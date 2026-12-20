@@ -5,7 +5,7 @@
 The JSON DTOs returned by the API.
 
 - **Serialisation.** By `serde`, in camelCase, with `null` written explicitly.
-- **Field order.** Fields come in the order shown. Two exceptions keep the order of the format of earlier versions (`d2r-http` `views/history.rs`, which writes the histories):
+- **Field order.** Fields come in the order shown. Two exceptions keep the field order of earlier versions. Both are histories, written by `d2r-http` `views/history.rs`:
   - `ScanRun`: from `startedAt` to `errorCount`, then the other fields in alphabetical order;
   - `BackupRun`: all its fields in alphabetical order.
 - **TypeScript.** The matching types are in `frontend/src/api.ts`.
@@ -19,8 +19,8 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/models.rs` | the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…). It declares one module per domain in `models/`, below |
 | `models/saves.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo` |
 | `models/quests.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
-| `models/skills.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, made from the skill levels of `d2r_core::statistics::skills` of both weapon sets, their sources as `SourceLine`s |
-| `models/statistics.rs` | `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage` |
+| `models/skills.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
+| `models/statistics.rs` | `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage` |
 | `models/items.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `models/sets_and_uniques.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `models/archive.rs` | `MoveResult` |
@@ -31,7 +31,7 @@ The JSON DTOs returned by the API.
 | `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `HistoryKind`, `DataImportResult` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
 | `backend/crates/d2r-http/src/router/collection.rs` | the answers of the start of a collection and of its novelties cleared: `CollectionStarted`, `CollectionSeen` |
-| `backend/crates/d2r-http/src/views.rs` | the DTOs of the state routes and of the histories: `Status`, `Settings` (`SettingsView`), `BackupOverview`, `ScanRun`, `BackupRun` (`BackupRunRow`), built from the records of the use cases. It declares its modules in `views/` (`state.rs`, `history.rs`) |
+| `backend/crates/d2r-http/src/views.rs` | the DTOs of the state routes and of the histories: `Status`, `Settings` (`SettingsView`), `BackupOverview`, `ScanRun`, `BackupRun` (`BackupRunRow`). Built from the records of the use cases. It declares its modules in `views/` (`state.rs`, `history.rs`) |
 | `backend/crates/d2r-app/src/history/history_store.rs` | `RunPage` |
 | `backend/crates/d2r-app/src/backup/git_sync.rs` | `GitRepo` |
 | `backend/crates/d2r-http/src/api_error.rs` | the error body |
@@ -70,19 +70,19 @@ An item as the game describes it, in a given language.
 |---|---|
 | `category` | the category of the item, see the table below |
 | `quality` | `inferior`, `normal`, `superior`, `magic`, `set`, `rare`, `unique`, `crafted`, `tempered` or `unknown`. "runeword" is a facet and filter key, not a quality |
-| `tier` | `normal`, `exceptional` or `elite`; null for a base without a tier (charms, rings…) |
-| `strengthReq`, `dexterityReq` | the required strength and dexterity (`RG-OBJ-03`); null without requirement |
-| `requiredClass` | the class the type of the base is restricted to. `id` as `CharacterInfo.classId` (0 Amazon … 7 Warlock), `name` in the item language. Null for every class |
+| `tier` | `normal`, `exceptional` or `elite`. Null for a base without a tier (charms, rings…) |
+| `strengthReq`, `dexterityReq` | the required strength and dexterity (`RG-OBJ-03`). Null without requirement |
+| `requiredClass` | the class the type of the base is restricted to. `id` as `CharacterInfo.classId` (0 Amazon … 7 Warlock), `name` in the item language. Null when every class can use it |
 | `properties` | the lines as displayed in the game: the stats of the item, of its runeword and of its socketed items (gems, runes, jewels), merged |
 | `badges` | the statistics shown as icons in the item lists, see [Badge](#badge). Absent when there is none |
 | `socketed` | the socketed items, sorted in socket order |
 | `setKey`, `setItemId` | a set item |
 | `uniqueId` | a unique item (`uniqueitems.txt`) |
 | `invWidth`, `invHeight` | the size in the inventory, in cells (always set) |
-| `equipSlots` | the equipment slots (1–12) that accept the type of the item on a character, ascending; `[]` if it cannot be equipped (rule of `check_equip`: `d2r-core` `placement::equipment::check_equip` says whether an item can be equipped on a slot) |
+| `equipSlots` | the equipment slots (1–12) of a character that accept the type of the item, in ascending order. `[]` if it cannot be equipped. Rule of `check_equip`: `d2r-core` `placement::equipment::check_equip` says whether an item can be equipped on a slot |
 | `graphic` | the image variant read from the save (0 to 7; charms, rings, amulets, jewels) |
 
-The values of `category` are item type codes of the game: each category is a type and all its descendants.
+The values of `category` are item type codes of the game. Each category covers a type and all its descendants.
 
 | `category` | Category |
 |---|---|
@@ -98,8 +98,8 @@ The values of `category` are item type codes of the game: each category is a typ
 | `glov` | gloves |
 | `boot` | boots |
 | `belt` | belt |
-| `weap` | weapon; the throwing potions are `weap` |
-| `poti` | potion: listed only while `showMiscItems` is true, otherwise only in `hiddenItems` |
+| `weap` | weapon. The throwing potions are `weap` |
+| `poti` | potion. Listed only while `showMiscItems` is true, otherwise only in `hiddenItems` |
 | `misc` | miscellaneous |
 
 ### Badge
@@ -114,12 +114,12 @@ A statistic shown as an icon in the item lists.
 |---|---|
 | `stat` | `"fireResist"`, `"life"`, `"skillTab"`…: the 21 values of `BadgeStat` (openapi.yaml) |
 | `property` | the index of its line in `DescribedItem.properties`, shown on hover |
-| `value` | the number of that line; the minimum of a range |
+| `value` | the number of that line. For a range, its minimum |
 | `max` | the maximum of a range (poison damage a-b) |
 | `classId` | `skillTab`: the class of the tab, as `CharacterInfo.classId` |
 | `text` | `skillTab`: the line without its class, in the item language |
 
-The backend chooses the statistics and their order; the front end draws them (`itemBadges.ts`). No text of a property is read back, so the icons are the same in every language. Rules in [business-rules.md](../functional/business-rules.md).
+The backend chooses the statistics and their order. The front end draws them (`itemBadges.ts`). No text of a property is read back, so the icons are the same in every language. Rules in [business-rules.md](../functional/business-rules.md).
 
 ## ItemRecord
 
@@ -143,17 +143,17 @@ An item of the saves, where it lies.
 | `folder` | `""` = active (seen by the game) |
 | `location` | see the values below |
 | `x`, `y` | see the meaning below |
-| `contentHash` | the fingerprint of the bytes of the item in its file, without its position: 16 lower-case hexadecimal digits (FNV-1a 64-bit). The item move checks it to refuse an item modified since it was listed |
+| `contentHash` | the fingerprint of the bytes of the item in its file, without its position. 16 lower-case hexadecimal digits (FNV-1a 64-bit). The item move checks it and refuses an item modified since it was listed |
 | `compact` | a compact item of the game, with no game identifier: runes, gems, potions, scrolls, quest items, gold, ear… It moves only inside its own save (`RG-DEP-19`) |
-| `duplicateId` | its game identifier is held by several items of the saves of the scan |
+| `duplicateId` | several items of the saves of the scan hold its game identifier |
 
 ### Forms of `id`
 
 | Form | When |
 |---|---|
-| the game identifier in 8 lower-case hexadecimal digits (`1a2b3c4d`) | the general case; the same wherever the item lies |
+| the game identifier in 8 lower-case hexadecimal digits (`1a2b3c4d`) | the general case. The same wherever the item lies |
 | `<ownerId>#<8 hex digits>` | several saves hold this identifier (duplicated item) |
-| `<ownerId>#<n>`, `n` its order number in the file, recomputed after each write | a compact item (no game identifier), and each copy of an identifier its own save holds twice |
+| `<ownerId>#<n>`. `n` is the order number of the item in the file, recomputed after each write | a compact item (no game identifier), or each copy of an identifier that the same save holds twice |
 
 Backlog task TASK-49. A duplicate is counted over every top-level item of every readable save of the scan:
 
@@ -203,9 +203,9 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 | Field | Meaning |
 |---|---|
 | `classId`, `className`, `level`, `error` | an unreadable file gives `classId` -1, `className` "?", `level` 0, and `error` set |
-| `hasCube` | a Horadric Cube (code `box`) in the inventory or the personal stash: the rule of the `NO_CUBE` refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
-| `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `rotw` (3); `null` when its file cannot be read or its game version is unknown. With `hardcore`, its game mode (`RG-MOD-01`) |
-| `homonymFolders` | the OTHER folders of the saves holding a save of the same name, regardless of case (Backlog task TASK-50, `RG-ARC-06`). `""` is the active characters, first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
+| `hasCube` | true when a Horadric Cube (code `box`) is in the inventory or the personal stash. It is the rule of the `NO_CUBE` refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
+| `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `rotw` (3). `null` when its file cannot be read or its game version is unknown. With `hardcore`, it gives its game mode (`RG-MOD-01`) |
+| `homonymFolders` | the OTHER folders of the saves that hold a save of the same name, regardless of case (Backlog task TASK-50, `RG-ARC-06`). The active characters (`""`) come first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
 
 ```ts
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
@@ -217,13 +217,13 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | Field | Meaning |
 |---|---|
 | `hiddenItems` | see below |
-| `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group (`RG-DEP-02`); one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
-| `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read, or, for a save the game does not write, when its level is outside 1 to 99 |
-| `stats` | the statistics of the character (`EF-PERS-08`). When its save could not be read: all 0, with vitality, energy, mana, stamina null, resistances `[0, 0, 0]`, maxResistances 0, every list of `equippedSources` empty |
+| `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group (`RG-DEP-02`). Otherwise one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
+| `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read. Also null when its level is outside 1 to 99, in a save the game does not write |
+| `stats` | the statistics of the character (`EF-PERS-08`). When its save could not be read: every value is 0, except vitality, energy, mana and stamina, which are null. Resistances are `[0, 0, 0]`, maxResistances 0, and every list of `equippedSources` is empty |
 | `mercenaryStats` | the statistics of its mercenary (`EF-PERS-09`). Null without a mercenary of known type (`hireling.txt`) and experience |
 | `mercenary` | the identity of its mercenary (mercenary information, `EF-PERS-10`). Null without a mercenary, or with a type unknown to `hireling.txt` |
-| `quests` | its quests and waypoints, the five acts in order (`RG-QUE-01`), names in the interface language. `[]` when its save could not be read. The quests and waypoints sections come before the items: a save read far enough to give a character always gives them |
-| `skills` | its skill trees and the skills its items give outside its class. `{ trees: [], itemSkills: [], bonuses: [[], []] }` when its save could not be read: a file cut in the skills section is unreadable as a whole. For a class unknown to the game, three trees named "?" without skills |
+| `quests` | its quests and waypoints, for the five acts in order (`RG-QUE-01`). Names are in the interface language. `[]` when its save could not be read. The quests and waypoints sections come before the items, so a save read far enough to give a character always gives them |
+| `skills` | its skill trees and the skills its items give outside its class. `{ trees: [], itemSkills: [], bonuses: [[], []] }` when its save could not be read, because a file cut in the skills section is unreadable as a whole. For a class unknown to the game, three trees named "?" without skills |
 
 `hiddenItems` are the hidden items, that is the miscellaneous items while `showMiscItems` is false:
 
@@ -242,13 +242,13 @@ CharacterExperience { experience, levelExperience, nextLevelExperience: number |
 |---|---|
 | `experience` | the experience of the save |
 | `levelExperience` | the experience that reaches its level (`CharacterInfo.level`) |
-| `nextLevelExperience` | the one that reaches the next level; null at level 99, the highest level. Rule: [Experience of a character](../functional/business-rules.md#experience-of-a-character) |
+| `nextLevelExperience` | the experience that reaches the next level. Null at level 99, the highest level. Rule: [Experience of a character](../functional/business-rules.md#experience-of-a-character) |
 
 ```ts
 CarryConflict   { itemIds: string[] }
 ```
 
-`itemIds` are the `ItemRecord.id` of the items of the inventory sharing a `carry1` group (2 or more), in their order in the save. The groups come in the order of their first item. Computed by `d2r-core` `placement::limited_charms::inventory_conflicts`, which finds the groups held more than once.
+`itemIds` are the `ItemRecord.id` of the inventory items that share a `carry1` group. There are 2 or more, in their order in the save. The groups come in the order of their first item. Computed by `d2r-core` `placement::limited_charms::inventory_conflicts`, which finds the groups held more than once.
 
 ```ts
 OccupiedCells   { code, location: "inventory"|"stash"|"cube"|"stash-tab-<n>", x, y, width, height }
@@ -265,8 +265,13 @@ SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[], bonuses: [Sk
 | Field | Meaning |
 |---|---|
 | `trees` | those of its class, in the game's order: `SkillPage` 1 to 3 of `skilldesc.txt` (the tree of each skill) |
-| `itemSkills` | the skills of its items (`item_nonclassskill`) that are not skills of its class, of a level above 0 with weapon set I or II; and the auras its items give when equipped (`item_aura`, `aura: true`), even of a skill of its class. Sorted by id, a skill before the aura of that skill |
+| `itemSkills` | the skills and the auras its items give, see below |
 | `bonuses` | the skill bonuses of the active items with weapon set I, then II: the summary of the Skills tab. Sorted by kind (enum order), value descending, source name, then target |
+
+`itemSkills` holds two kinds of lines, sorted by id, a skill before the aura of that skill:
+
+- the skills of its items (`item_nonclassskill`) that are not skills of its class, of a level above 0 with weapon set I or II;
+- the auras its items give when equipped (`item_aura`, `aura: true`), even of a skill of its class.
 
 ```ts
 SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'elementSkills' | 'skill' | 'otherSkill' | 'aura', value: number,
@@ -274,7 +279,7 @@ SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'elementSkills' |
                   itemId: string | null, pieces: number | null }
 ```
 
-The `kind` of a bonus is the statistic of `itemstatcost.txt` it comes from (rules in business-rules.md):
+The `kind` of a bonus names the statistic of `itemstatcost.txt` it comes from. Rules in business-rules.md.
 
 | `kind` | Statistic | What it is |
 |---|---|---|
@@ -284,13 +289,16 @@ The `kind` of a bonus is the statistic of `itemstatcost.txt` it comes from (rule
 | `elementSkills` | `item_elemskill` | +N to the skills of an element: Magefist's +1 to Fire Skills |
 | `skill` | `item_singleskill` of a skill of its class | +N to one class skill |
 | `otherSkill` | `item_nonclassskill` | +N to one skill, for any class |
-| `aura` | `item_aura` | an aura when equipped; `value` is its level |
+| `aura` | `item_aura` | an aura when equipped. `value` is its level |
 
 | Field | Meaning |
 |---|---|
-| `value` | the levels it adds, the stats of a same source and kind summed; never 0 |
+| `value` | the levels it adds. The stats of the same source and kind are summed. Never 0 |
 | `target` | the tree (`tree`) or skill (`skill`, `otherSkill`, `aura`) name in the item language. For `elementSkills`, the text of the game without its value ("to Fire Skills", « aux compétences de Feu »). Null otherwise |
-| `source`, `name`, `itemId`, `pieces` | its source, as in `SourceLine`: kind; item or set name in the item language; `ItemRecord.id` of the item, null for a whole set; active pieces of a whole set |
+| `source` | the kind of its source, as in `SourceLine` |
+| `name` | the item or set name, in the item language |
+| `itemId` | the `ItemRecord.id` of the item. Null for a whole set |
+| `pieces` | the active pieces of a whole set |
 
 ```ts
 SkillTree       { name: string, skills: SkillCell[] }
@@ -313,8 +321,8 @@ SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requ
 | `requires` | the ids of `reqskill1` to `reqskill3` of `skills.txt`, its prerequisite skills |
 | `element` | a `SkillElement`, its damage element |
 | `base` | the points invested |
-| `levels` | the level with the active items of weapon set I, then II (computed by `d2r-core` `statistics::skills`; rules in business-rules.md) |
-| `sources` | their parts: a base line when `base` > 0, then each item and set bonus, named in the item language, adding up to the level |
+| `levels` | the level with the active items of weapon set I, then II. Computed by `d2r-core` `statistics::skills`. Rules in business-rules.md |
+| `sources` | the parts of each level, adding up to it: a base line when `base` > 0, then each item and set bonus, named in the item language |
 
 ```ts
 ItemSkillLine   { id, name, icon, element, aura: boolean, levels: [number, number], sources: [SourceLine[], SourceLine[]] }
@@ -352,12 +360,12 @@ WaypointLine    { name: string, active: boolean[3] }
 
 | Type | Field | Meaning |
 |---|---|---|
-| `QuestAct` | `quests` | those of the act in save order: 6, 3 in act IV |
-| `QuestAct` | `waypoints` | those of the act in the bit order of the save: 9, 3 in act IV |
+| `QuestAct` | `quests` | the quests of the act, in save order: 6, or 3 in act IV |
+| `QuestAct` | `waypoints` | the waypoints of the act, in the bit order of the save: 9, or 3 in act IV |
 | `QuestLine` | `id` | the stable key `a<act>q<n>` (`a1q1` … `a5q6`, save order) |
 | `QuestLine` | `name` | the title of `quests.json`, key `qstsa<act>q<n>` |
 | `QuestLine` | `difficulties` | Normal, Nightmare, Hell |
-| `QuestStatus` | `state`, `reward` | the state, and the reward not collected yet, of a quest in a difficulty, from its saved word (`RG-QUE-01`; `d2r-core` `quest_status` reads them; bits in business-rules.md, "Quests and waypoints") |
+| `QuestStatus` | `state`, `reward` | the state of a quest in a difficulty, and its reward not collected yet. `d2r-core` `quest_status` reads them from its saved word (`RG-QUE-01`). Bits in business-rules.md, "Quests and waypoints" |
 | `WaypointLine` | `name` | the area name (`levels.json`) |
 | `WaypointLine` | `active` | in Normal, Nightmare, Hell |
 
@@ -373,7 +381,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `base` | the values of the save, without the items |
 | `equipped` | two values with the active items (`RG-PERS-01`): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
 | `equippedSources` | the detail by source of each, parallel to `equipped` |
-| `unusableItems` | parallel to `equipped`: the ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, the character not meeting their requirements (`RG-PERS-01`). `[]` when everything counts. Computed by `d2r-core` `placement::attributes::character_unusable` |
+| `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements (`RG-PERS-01`). `[]` when everything counts. Computed by `d2r-core` `placement::attributes::character_unusable` |
 
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
@@ -387,14 +395,14 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
 | `equipped` | with the items it wears (no weapon swap) |
 | `equippedSources` | its detail by source |
 | `defense` | see `MercenaryDefense` |
-| `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage (rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary); computed by `d2r-core` `statistics::damage`) |
-| `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, the mercenary not meeting their requirements. `[]` when everything counts. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
+| `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
+| `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
 
 ```ts
 MercenaryDefense { base, withItems, sources: SourceLine[] }
 ```
 
-The defense of the mercenary. Rules: [Defense of the mercenary](../functional/business-rules.md#defense-of-the-mercenary); computed by `d2r-core` `statistics::defense`.
+The defense of the mercenary. Rules: [Defense of the mercenary](../functional/business-rules.md#defense-of-the-mercenary). Computed by `d2r-core` `statistics::defense`.
 
 | Field | Meaning |
 |---|---|
@@ -411,7 +419,7 @@ StatValues      { strength, dexterity, vitality: number | null, energy: number |
                   damageReduced, damageReducedPercent, magicDamageReduced }
 ```
 
-Rules: [Statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer); computed by `d2r-core` `statistics`.
+Rules: [Statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer). Computed by `d2r-core` `statistics`.
 
 | Field | Meaning |
 |---|---|
@@ -456,10 +464,18 @@ One part of a value.
 | Field | Meaning |
 |---|---|
 | `name` | the item (`item`, `ownSetBonus`) as the describer names it, or the set (`setBonus`), in the item language (`itemLanguage`). Null otherwise |
-| `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer (`CharacterDetail.items`, or `hiddenItems` for a hidden one), to open it (Skills tab). Null otherwise |
+| `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
 
-Order of the lines: base, quest, the items (worn by slot, then the charms) each followed by its own set bonuses, the whole sets, then percent / rounding, or rounding / penalty / cap. A part at 0 is left out.
+Order of the lines:
+
+1. base;
+2. quest;
+3. the items, worn items by slot then the charms, each followed by its own set bonuses;
+4. the whole sets;
+5. percent / rounding, or rounding / penalty / cap.
+
+A part at 0 is left out.
 
 ```ts
 DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | "magic", min, max,
@@ -484,7 +500,7 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `percent` | physical only: the damage the enhanced damage of the other items gives |
 | `rounding` | physical only: the rounding |
 
-- `name`: the item or set name in the item language; null otherwise.
+- `name`: the item or set name in the item language. Null otherwise.
 - `itemId`: as in `SourceLine`.
 - `pieces`: `setBonus` only.
 
@@ -501,13 +517,13 @@ The variant skill is the skill of the column `Skill2` of its row of `hireling.tx
 | Field | Meaning |
 |---|---|
 | `name`, `kind`, `variant` | in the interface language. `name` is "?" for a name number outside its list. `variant` is "" when the row has no `Skill2` |
-| `variantSkill` | the same skill, language-independent: its column `skill` of `skills.txt` (e.g. "Holy Freeze", "Fire Arrow", "Stun"); "" without `Skill2` |
+| `variantSkill` | the same skill, language-independent: its column `skill` of `skills.txt` (e.g. "Holy Freeze", "Fire Arrow", "Stun"). "" without `Skill2` |
 | `act` | 1–5 |
 | `difficulty` | 1–3: hired in Normal, Nightmare, Hell |
-| `levelExperience`, `nextLevelExperience` | the experience of the current / next level; the next one is null at 98 |
+| `levelExperience`, `nextLevelExperience` | the experience of the current level and of the next one. The next one is null at 98 |
 | `variantSkillLevel` | the base level of the variant skill ([Level of the variant skill](../functional/business-rules.md#level-of-the-variant-skill)) |
 | `variantSkillLevelWithItems` | its level with the items it wears and the set bonuses they make active |
-| `variantSkillLevelSources` | its detail by source, adding up to it: base line, then item / ownSetBonus / setBonus lines, a line at 0 left out |
+| `variantSkillLevelSources` | its detail by source, adding up to it: base line, then item / ownSetBonus / setBonus lines. A line at 0 is left out |
 | `auras` | the auras the items it wears give when equipped (`item_aura`), see below |
 
 - Without `Skill2`, `variantSkillLevel`, `variantSkillLevelWithItems` and `variantSkillLevelSources` are 0, 0 and `[]`. The level is computed by `d2r-core` `statistics::mercenary_variant_skill_level`.
@@ -523,8 +539,8 @@ MercenaryAura   { skill, name, element: SkillElement, level, sources: SourceLine
 
 | Field | Meaning |
 |---|---|
-| `skill` | the language-independent identifier, column `skill` of `skills.txt` (e.g. "Concentration"), for the icon; "" if unknown |
-| `name` | in the item language; "?" if unknown |
+| `skill` | the language-independent identifier, column `skill` of `skills.txt` (e.g. "Concentration"), for the icon. "" if unknown |
+| `name` | in the item language. "?" if unknown |
 | `element` | its damage element, as `ItemSkillLine.element` (`EType` of `skills.txt`): Holy Freeze "cold", Concentration null. Null without one or for an unknown skill |
 | `level` | the levels of the items that give it, added up |
 | `sources` | one item line per item (name, itemId, value), adding up to `level` |
@@ -541,7 +557,11 @@ StashDetail     { items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems
 
 | Field | Meaning |
 |---|---|
-| `gameKind`, `hardcore` | the game mode of the stash, taken from its file name: a name starting with `modern` belongs to Reign of the Warlock (`rotw`), any other to the Expansion (`expansion`); `hardcore` in the name makes it hardcore. Classic has no shared stash |
+| `gameKind`, `hardcore` | the game mode of the stash, taken from its file name, see below |
+
+- A file name that starts with `modern` belongs to Reign of the Warlock (`rotw`). Any other belongs to the Expansion (`expansion`).
+- `hardcore` in the file name makes the stash hardcore.
+- Classic has no shared stash.
 
 `StashInfo` counters. All of them are 0 if the file is unreadable.
 
@@ -575,13 +595,13 @@ ExportSheet     { sheet, label, items: ItemRecord[] }
 
 | Type | Field | Meaning |
 |---|---|---|
-| `ItemPage` | `codes` | the base types of the chosen category. Key = the codes joined by "," (bases with the same name grouped). Empty without a category |
+| `ItemPage` | `codes` | the base types of the chosen category. Bases with the same name form one entry. Its key is their codes joined by ",". Empty without a category |
 | `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>:<category key of the base>` (such as `runeword:spirit:shld`; `RG-OBJ-06`) or `item:<id>` |
 | `ExportSheet` | `sheet` | `uniques`, `sets`, `runewords`, `rares`, `tempered`, `crafted`, `magic`, `normal`, `charms` or `materials` |
 | `ExportSheet` | `label` | the label of the sheet in the interface language |
-| `ExportSheet` | `items` | as the item search returns them; at least one |
+| `ExportSheet` | `items` | as the item search returns them. At least one |
 
-`ExportSheet` is a sheet of the JSON export (`GET /items/export?format=json`). The answer is `ExportSheet[]` in the order of the sheets; a sheet with no items is absent.
+`ExportSheet` is a sheet of the JSON export (`GET /items/export?format=json`). The answer is `ExportSheet[]` in the order of the sheets. A sheet with no items is absent.
 
 ### Sets and uniques
 
@@ -598,7 +618,7 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 | `RunewordInfo` | `name` | the name of the runeword in the item language, that of its first copy |
 | `RunewordInfo` | `category` | the category key of the base of its copies: `weap`, `tors`, `helm` or `shld` (`DescribedItem.category`) |
 | `RunewordInfo` | `categoryLabel` | the label of that category, that of its first copy (`DescribedItem.categoryLabel`) |
-| `RunewordInfo` | `owners` | the copies made in a base of that category, at least one: active owners first, then by owner name without accents nor capitals (`RG-OBJ-06`) |
+| `RunewordInfo` | `owners` | the copies made in a base of that category, at least one. Active owners come first, then by owner name without accents nor capitals (`RG-OBJ-06`) |
 
 ### State and settings
 
@@ -618,22 +638,22 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `liveScan` | the continuous scan is active (game running) |
 | `Status` | `lastScanTrigger` | `STARTUP`, `SCHEDULED`, `MANUAL`, `CHANGE` or `LIVE` |
 | `Status` | `version` | the version of the application (1.2.0, the version of the Cargo workspace) |
-| `Status` | `gameMode` | the game mode shown: always the one of the settings, even when it has no save |
+| `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
-| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`); 0 when it is not started or cannot be read. Read from memory, so that the interface polls it cheaply |
-| `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings: 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings; in a request of change, the number the client read them at (optional) |
-| `Settings` | `gameKind`, `hardcore` | the game mode chosen; `rotw` and false by default |
-| `Settings` | `gameModeLocked` | the game mode cannot be changed while true; false by default |
-| `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed; false by default |
+| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. Read from memory, so that the interface can poll it cheaply |
+| `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings. 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings. In a change request: the number the client read them at (optional) |
+| `Settings` | `gameKind`, `hardcore` | the game mode chosen. `rotw` and false by default |
+| `Settings` | `gameModeLocked` | the game mode cannot be changed while true. False by default |
+| `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
 | `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |
-| `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`), a text, not a date of the API |
+| `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`). A text, not a date of the API |
 | `LogEntry` | `level` | `ERROR`, `WARN`, `INFO` or `DEBUG` |
 | `LogEntry` | `category` | the part of the application that wrote the line (`scan`, `git`, `move`…, see [configuration.md](configuration.md#categories)) |
 | `LogEntry` | `message` | the first line of the event |
-| `LogEntry` | `details` | its continuation lines, without their indentation; often empty |
+| `LogEntry` | `details` | its continuation lines, without their indentation. Often empty |
 
 ### Histories and backups
 
@@ -650,7 +670,7 @@ ScanRun         { id, startedAt, durationMs, triggerType, savesDir, language, it
 | `startedAt` | RFC 3339 UTC, 3 fraction digits: `2026-01-01T10:15:30.120Z` |
 | `reparsedFiles`, `cachedFiles` | the saves re-read from disk / taken from the in-memory cache |
 | `fullRewrite` | every save counted as rewritten: folder, language or build changed, or no history file |
-| `details` | null if no line. Otherwise one line per file, `STATUS\tidentifier[\tmessage]`, errors first, truncated to ~3,900 characters ("…"). `STATUS` is `NEW`, `MODIFIED`, `REWRITTEN`, `REMOVED` or `ERROR` |
+| `details` | null if no line. Otherwise one line per file, `STATUS\tidentifier[\tmessage]`, errors first. Truncated to ~3,900 characters ("…"). `STATUS` is `NEW`, `MODIFIED`, `REWRITTEN`, `REMOVED` or `ERROR` |
 
 ```ts
 BackupOverview  { enabled, dir, dirExists, onStartup, gameIntervalMinutes, dailyTime,
@@ -663,16 +683,16 @@ BackupOverview  { enabled, dir, dirExists, onStartup, gameIntervalMinutes, daily
 
 | Field | Meaning |
 |---|---|
-| `dir` | the backup folder; `""` = none |
-| `dirExists` | the backup folder is set and exists on the disk (`d2r-app` `Application::backup_dir_exists`); false otherwise, and the interface then disables its button that opens the folder |
+| `dir` | the backup folder. `""` = none |
+| `dirExists` | the backup folder is set and exists on the disk (`d2r-app` `Application::backup_dir_exists`). False otherwise. The interface then disables its button that opens the folder |
 | `git` | commit / push after each backup (only if enabled) |
 | `gitMessage` | the commit message template: `{date}`, `{time}`, `{trigger}` |
 | `defaultGitMessage` | the default template in the interface language (`git.defaultMessage` of the translation files) |
-| `gitSshKey` | the SSH private key for the push (path as entered); `""` = the machine's ssh |
-| `keptCopies` | the number of dated backups kept for each game mode after a backup, 10 by default; `0` = keep every backup. Also a field of the body of `PUT /api/backup`, refused when negative (see [api.md](api.md#backups-kept)) |
-| `nextDailyAt`, `nextGameAt` | in ms; 0 = none |
+| `gitSshKey` | the SSH private key for the push (path as entered). `""` = the machine's ssh |
+| `keptCopies` | the number of dated backups kept for each game mode after a backup. 10 by default. `0` = keep every backup. Also a field of the body of `PUT /api/backup`, refused when negative (see [api.md](api.md#backups-kept)) |
+| `nextDailyAt`, `nextGameAt` | in ms. 0 = none |
 | `lastRun` | the last backup (`BackupRun`), or null |
-| `gitRepo` | the `GitRepo` of the saves folder; its detection is cached for 30 s |
+| `gitRepo` | the `GitRepo` of the saves folder. Its detection is cached for 30 s |
 
 ```ts
 GitRepo         { gitFound, repo, branch, upstream, error }
@@ -681,9 +701,9 @@ GitRepo         { gitFound, repo, branch, upstream, error }
 | Field | Meaning |
 |---|---|
 | `gitFound` | false: the git command was not found |
-| `repo` | the repository root; null if the folder is not in a repository |
+| `repo` | the repository root. Null if the folder is not in a repository |
 | `branch` | null: detached HEAD or empty repository |
-| `upstream` | the tracked remote branch (`origin/main`); null = no push |
+| `upstream` | the tracked remote branch (`origin/main`). Null = no push |
 
 ```ts
 RunPage<T>      { items: T[], total, page, size }
@@ -705,12 +725,12 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 |---|---|
 | `startedAt` | same format as `ScanRun.startedAt` |
 | `triggerType` | `STARTUP`, `GAME_START`, `GAME`, `GAME_STOP`, `DAILY` or `MANUAL` |
-| `targetDirs` | the dated folders filled by the backup, one per game mode that had files, `<dir>/YYYYMMDD-<mode>`; empty when no mode had any |
-| `createdFolder` | at least one of these folders was created by this backup |
-| `copiedNames` | the relative paths copied, one per line, cut at 3,900 UTF-16 units with a final line "…"; null if none |
+| `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`: one per game mode that had files. Empty when no mode had any |
+| `createdFolder` | this backup created at least one of these folders |
+| `copiedNames` | the relative paths copied, one per line, cut at 3,900 UTF-16 units with a final line "…". Null if none |
 | `error` | the blocking error, or the first failure on a file |
-| `gitStatus` | `NOTHING`, `COMMITTED`, `PUSHED` or `ERROR`; null = git option disabled |
-| `gitCommit` | the short hash of the commit created by this backup, or null |
+| `gitStatus` | `NOTHING`, `COMMITTED`, `PUSHED` or `ERROR`. Null = git option disabled |
+| `gitCommit` | the short hash of the commit this backup created, or null |
 | `gitMessage` | the git error (output of the command), or "no remote branch" |
 
 ```ts
@@ -719,16 +739,16 @@ RestoreResult   { name, folder, replaced: boolean, setAside: string | null, file
 RestoreRequest  { folder?, name }
 ```
 
-`BackupCopy` is a dated folder of the game mode shown, `<backupDir>/YYYYMMDD-<mode>`: eight ASCII digits forming a valid date, then `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`. `day` is that name. The list is newest first. `characterCount` counts its `.d2s` files at its root and in its archive folders, without reading them. A dated or archive folder that cannot be listed counts 0, and the day is still listed.
+`BackupCopy` is a dated folder of the game mode shown, `<backupDir>/YYYYMMDD-<mode>`. Its name is eight ASCII digits forming a valid date, then `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`. `day` is that name. The list is newest first. `characterCount` counts its `.d2s` files at its root and in its archive folders, without reading them. A dated or archive folder that cannot be listed counts 0, and the day is still listed.
 
 | Type | Field | Meaning |
 |---|---|---|
-| `RestoreResult` | `folder` | where the character was restored; `""` for the active characters |
+| `RestoreResult` | `folder` | where the character was restored. `""` for the active characters |
 | `RestoreResult` | `replaced` | a current character of that name was set aside, into `setAside` |
-| `RestoreResult` | `setAside` | full path, in the data folder: `"C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012"`; null when there was none |
+| `RestoreResult` | `setAside` | full path, in the data folder: `"C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012"`. Null when there was none |
 | `RestoreResult` | `files` | the names of the restored files |
-| `RestoreRequest` | `folder` | the body of `POST /api/backup/copies/{day}/restore`: the folder of the character in the backup; `""` or absent: its top |
-| `RestoreRequest` | `name` | required; `MISSING_PARAMETER` without it |
+| `RestoreRequest` | `folder` | in the body of `POST /api/backup/copies/{day}/restore`: the folder of the character in the backup. `""` or absent: its top |
+| `RestoreRequest` | `name` | required. `MISSING_PARAMETER` without it |
 
 ### Character move
 
@@ -736,7 +756,7 @@ RestoreRequest  { folder?, name }
 MoveResult      { name, from, to, files: string[] }
 ```
 
-A character moved by `POST /api/characters/move`, answered as `{ moved: MoveResult[] }` in the order asked.
+A character moved by `POST /api/characters/move`. The route answers `{ moved: MoveResult[] }`, in the order asked.
 
 - `from` / `to`: folders, `""` for the active characters;
 - `files`: the names of the files moved.
@@ -758,17 +778,17 @@ MoveWarning     { kind, message, required, actual, base }
 | `MoveDestination` | `slot` | 1–12, for `equipped` / `mercenary` only |
 | `MoveDestination` | `cell` | `{ x, y }`, optional (first free cell) |
 | `MovePreview` | `location`, `locationLabel` | where the item arrives: `ItemRecord.location` and its label in the interface language |
-| `MovePreview` | `x`, `y` | column and row; equipment: `x` = slot number (1–12), `y` = 0 |
+| `MovePreview` | `x`, `y` | column and row. Equipment: `x` = slot number (1–12), `y` = 0 |
 | `MovePreview` | `contentHash` | of the item, to give back to `POST /api/items/move` |
-| `MovePreview` | `warnings` | in the order class, level, strength, dexterity; they never block the move |
-| `MoveSeriesItem` | `cell`, `slot` | an item of the series of `POST /api/items/move/preview-series`; `cell` `{ x, y }` or `slot` overrides the destination's. For `equipped` / `mercenary` without any slot, the server finds the first free slot that takes the item (in `x` of its preview) |
+| `MovePreview` | `warnings` | in the order class, level, strength, dexterity. They never block the move |
+| `MoveSeriesItem` | `cell`, `slot` | an item of the series of `POST /api/items/move/preview-series`. Its `cell` `{ x, y }` or `slot` overrides the one of the destination. For `equipped` / `mercenary` without any slot, the server finds the first free slot that takes the item, and gives it in `x` of its preview |
 | `MoveSeriesPreview` | `items` | the answer of the series preview, one entry per item in the order given |
 | `MoveSeriesPreview` | `preview` | where the item would arrive, after the previous accepted items |
 | `MoveSeriesPreview` | `error` | why it is refused: code and message of the single preview |
 | `MoveWarning` | `kind` | `class`, `level`, `strength` or `dexterity` |
 | `MoveWarning` | `required`, `actual` | null for the class |
 | `MoveWarning` | `actual` | strength / dexterity: the effective value of the wearer, base + active items (`RG-DEP-08`) |
-| `MoveWarning` | `base` | strength / dexterity: without the items; null for class and level |
+| `MoveWarning` | `base` | strength / dexterity: without the items. Null for class and level |
 
 ### Move buffer
 
@@ -787,14 +807,14 @@ UnverifiedBufferItem { reference, name, file }
 | `BufferedItem` | `name` | in the item language when it was added |
 | `BufferedItem` | `itemId` | where the item lies now, as in `ItemRecord` |
 | `BufferedItem` | `duplicateId` | as `ItemRecord.duplicateId`, from the last scan |
-| `BufferedItem` | `item` | the item as read at this read of the buffer, described as `ItemRecord.item`, for its image and card: in the items language, at the level of its owner (the character's, 99 for a shared stash) |
+| `BufferedItem` | `item` | the item as read when the buffer is read, described as `ItemRecord.item`, for its image and card. In the item language, at the level of its owner: the character's, or 99 for a shared stash |
 | `BufferedItem` | `ownerId`, `folder`, `location`, `locationLabel`, `x`, `y` | where the item lies now, as in `ItemRecord` |
 | `BufferedItem` | `invWidth`, `invHeight` | the inventory size of the item (as `DescribedItem`), for the footprint of a dragged entry |
 | `BufferedItem` | `equipSlots` | the slots that accept the item (as `DescribedItem`), for the footprint on a doll |
 | `BufferedItem` | `contentHash` | to give to `POST /api/items/move` |
 | `RemovedBufferItem` | `reason` | `missing` or `modified` |
 | `RemovedBufferItem` | `message` | in the interface language, without the name |
-| `UnverifiedBufferItem` | `file` | `<folder>/<file>` that cannot be read; the reference is kept |
+| `UnverifiedBufferItem` | `file` | `<folder>/<file>` that cannot be read. The reference is kept |
 
 ### Favourite lists
 
@@ -811,16 +831,16 @@ FavouritesBufferResult { favourites: FavouritesView, buffer: BufferView,
 
 **`FavouritesView`**: the favourite lists (Backlog task TASK-26), sorted by name regardless of case.
 
-**`FavouriteList`** (`FavouriteListView` in the Rust code): `name` as typed (trimmed); `entries` in the order they were added.
+**`FavouriteList`** (`FavouriteListView` in the Rust code): `name` is as typed (trimmed). `entries` come in the order they were added.
 
 **`FavouriteItem`**: the stored entry (`StoredFavourite`), its fields at the level of the entry.
 
 | Field | Meaning |
 |---|---|
-| `id` | the game identifier of the item, 8 lower-case hexadecimal digits: the key of the entry, never an `ItemRecord.id` with an owner |
+| `id` | the game identifier of the item, in 8 lower-case hexadecimal digits. It is the key of the entry, never an `ItemRecord.id` with an owner |
 | `name`, `baseName`, `quality`, `code`, `category`, `graphic`, `uniqueId`, `setItemId`, `invWidth`, `invHeight` | a snapshot of the `DescribedItem`, see below |
 | `lastSeen` | where its first copy lay the last time a scan found it, kept while not found. Null when no scan has recorded it |
-| `copies` | the listed items of the last scan that hold its game identifier, in the order of the scan. `[]` = not found (hidden items are not listed); several = a duplicated identifier |
+| `copies` | the listed items of the last scan that hold its game identifier, in the order of the scan. `[]` = not found (hidden items are not listed). Several = a duplicated identifier |
 
 The snapshot holds the name, baseName, quality and category keys, base code, image variant, unique / set item id and inventory size:
 
@@ -843,7 +863,7 @@ The snapshot holds the name, baseName, quality and category keys, base code, ima
 | `added` | the names of the entries (`FavouriteItem.name`) whose item was added |
 | `alreadyInBuffer` | those whose item the buffer already held |
 | `notFound` | those without copy, or whose first copy the buffer refused |
-| `firstCopyOnly` | those whose identifier is held by several items: only the first copy was taken. Also counted in one of the three lists above |
+| `firstCopyOnly` | those whose identifier several items hold. Only the first copy was taken. Each is also in one of the three lists above |
 
 Each list of names is in the order of the favourite list.
 
@@ -872,20 +892,24 @@ CollectionRestoreRequest { day }
 CollectionRestored { day, startedAt, found, setAside }
 ```
 
-**`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25; rules in [business-rules.md](../functional/business-rules.md#collection)). It is built from the catalogue of the kind of game of the mode, the collection kept in memory and the items of the last scan.
+**`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). It is built from:
+
+- the catalogue of the kind of game of the mode;
+- the collection kept in memory;
+- the items of the last scan.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `gameMode` | `GameMode` | the mode shown, whose collection this is (`{ gameKind, hardcore }`, as in the status) |
 | `state` | string | `notStarted`, `started` or `unreadable` |
-| `startedAt` | integer or null | when the collection was started, in milliseconds since 1970 (UTC), like `lastModified`; null unless `started` |
-| `found` | integer | entries of the catalogue found; 0 unless `started` |
-| `total` | integer | entries of the catalogue of the mode (676 in Reign of the Warlock, 639 in the Expansion); 0 when `unreadable` |
-| `novelties` | integer | finds of entries of the catalogue not seen by the user yet; 0 unless `started` |
+| `startedAt` | integer or null | when the collection was started, in milliseconds since 1970 (UTC), like `lastModified`. Null unless `started` |
+| `found` | integer | entries of the catalogue found. 0 unless `started` |
+| `total` | integer | entries of the catalogue of the mode (676 in Reign of the Warlock, 639 in the Expansion). 0 when `unreadable` |
+| `novelties` | integer | finds of entries of the catalogue not seen by the user yet. 0 unless `started` |
 | `originLabels` | `OriginLabels` | the label of each origin of a find, in the interface language, given once for the whole view |
 | `categories` | `CollectionGroup[]` | the four categories, in this order: `uniques`, `setItems`, `runes`, `runewords`. `notStarted`: the four categories with their `total` alone (`found` 0, no `groups`, no `entries`). `unreadable`: `[]` |
-| `lastFinds` | `RecentFind[]` | the 20 most recent finds whose `origin` is `chronicle` or `scan`, most recent first, then by `key` (the `foundBefore` finds are left out); `[]` unless `started` |
-| `progress` | `ProgressPoint[]` | one point per local day holding at least one find, oldest first; `[]` unless `started` |
+| `lastFinds` | `RecentFind[]` | the 20 most recent finds whose `origin` is `chronicle` or `scan`, most recent first, then by `key`. The `foundBefore` finds are left out. `[]` unless `started` |
+| `progress` | `ProgressPoint[]` | one point per local day holding at least one find, oldest first. `[]` unless `started` |
 
 The three states hold:
 
@@ -899,12 +923,25 @@ The three states hold:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `key` | string | a category (`uniques`, `setItems`, `runes`, `runewords`); a family of uniques (`weapons`, `armour`, `jewelleryAndCharms`); a type of weapon or of armour: the category of the item type of the bases in the interface of the game (`UICategory` of `itemtypes.txt`; weapons `axes`, `wands`, `maces`, `scept`, `sword`, `daggs`, `spear`, `poles`, `stave`, `bows`, `xbows`, `amazo`, `sorce`, `assas`, `throw`, `javel`; armour `helms`, `armor`, `shlds`, `glove`, `boots`, `belts`, `barbh`, `necro`, `palad`, `druid`, `circl`, `warlo`); a type of jewellery: the category of the bases (`amul`, `ring`, `char`, `jewl`: the keys of `DescribedItem.category`), also the type of a weapon or armour whose item type has no `UICategory` (`weap`, `helm`…); the tier of the bases of a type of weapon or of armour (`normal`, `exceptional`, `elite`); the key of a set (`SetInfo.key`). Unique among the groups of a same parent, so the path of keys names a group (`uniques/weapons/axes/elite`) |
-| `label` | string | in the interface language; the name of a set in the item language |
-| `found` | integer | entries found in this group and all its sub-groups: the percentage is `found / total` |
+| `key` | string | the key of the group, see below. Unique among the groups of a same parent, so the path of keys names a group (`uniques/weapons/axes/elite`) |
+| `label` | string | in the interface language. The name of a set is in the item language |
+| `found` | integer | entries found in this group and all its sub-groups. The percentage is `found / total` |
 | `total` | integer | entries in this group and all its sub-groups |
 | `groups` | `CollectionGroup[]` | its sub-groups |
 | `entries` | `CollectionEntry[]` | its own entries, outside its sub-groups |
+
+The values of `key`:
+
+| Group | `key` |
+|---|---|
+| a category | `uniques`, `setItems`, `runes`, `runewords` |
+| a family of uniques | `weapons`, `armour`, `jewelleryAndCharms` |
+| a type of weapon | the category of the item type of the bases in the interface of the game (`UICategory` of `itemtypes.txt`): `axes`, `wands`, `maces`, `scept`, `sword`, `daggs`, `spear`, `poles`, `stave`, `bows`, `xbows`, `amazo`, `sorce`, `assas`, `throw`, `javel` |
+| a type of armour | the same `UICategory`: `helms`, `armor`, `shlds`, `glove`, `boots`, `belts`, `barbh`, `necro`, `palad`, `druid`, `circl`, `warlo` |
+| a type of jewellery | the category of the bases, a key of `DescribedItem.category`: `amul`, `ring`, `char`, `jewl` |
+| a type of weapon or armour whose item type has no `UICategory` | the category of the bases, as for jewellery: `weap`, `helm`… |
+| the tier of the bases of a type of weapon or of armour | `normal`, `exceptional`, `elite` |
+| a set | the key of the set (`SetInfo.key`) |
 
 The tree of the wall:
 
@@ -925,25 +962,31 @@ The tree of the wall:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`); a runeword row of the results has another key, which adds the category of its base |
+| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`). A runeword row of the results has another key, which adds the category of its base |
 | `name` | string | in the item language |
-| `code` | string or null | the code of the base, for its picture; null for a runeword |
-| `category` | string or null | the category of the base (`DescribedItem.category`), for its pictogram when no picture exists; null for a runeword |
+| `code` | string or null | the code of the base, for its picture. Null for a runeword |
+| `category` | string or null | the category of the base (`DescribedItem.category`), for its pictogram when no picture exists. Null for a runeword |
 | `uniqueId` | integer or null | the identifier of a unique, for its own picture (`DescribedItem.uniqueId`) |
 | `setItemId` | integer or null | the identifier of a set item, for its own picture (`DescribedItem.setItemId`) |
-| `runes` | string[] | the codes of the runes of a runeword, in the order they go into the item: its picture is these runes side by side; `[]` for the other entries |
-| `state` | string | `missing` (never found; a rune made in the Horadric Cube too, though the last scan holds it: it is not a find), `owned` (found, and the last scan sees a copy), `notOwned` (found, but no copy in the last scan) |
-| `find` | `EntryFind` or null | its find; null when `missing` |
-| `copies` | `CollectionCopy[]` | the copies of the last scan, active owners first, then by owner name (regardless of case and accents); `[]` unless `owned` |
+| `runes` | string[] | the codes of the runes of a runeword, in the order they go into the item. Its picture is these runes side by side. `[]` for the other entries |
+| `state` | string | `missing`, `owned` or `notOwned`, see below |
+| `find` | `EntryFind` or null | its find. Null when `missing` |
+| `copies` | `CollectionCopy[]` | the copies of the last scan, active owners first, then by owner name (regardless of case and accents). `[]` unless `owned` |
 
-An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
+| `state` | When |
+|---|---|
+| `missing` | never found. A rune made in the Horadric Cube stays `missing` too, though the last scan holds it: it is not a find |
+| `owned` | found, and the last scan sees a copy |
+| `notOwned` | found, but no copy in the last scan |
+
+An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a jewel or a charm without an own picture shows its first variant.
 
 **`EntryFind`**:
 
 | Field | Type | Meaning |
 |---|---|---|
 | `foundAt` | integer | the first time it was found, in milliseconds since 1970 (UTC) |
-| `origin` | string | `chronicle`, `scan` or `foundBefore`; labelled by `originLabels` |
+| `origin` | string | `chronicle`, `scan` or `foundBefore`. Labelled by `originLabels` |
 | `source` | string or null | the name of the monster or object that dropped it, in the item language, when the Chronicle gives a known one |
 | `novelty` | boolean | not seen by the user yet |
 
@@ -951,8 +994,8 @@ An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `itemId`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `location`, `locationLabel` | as in `SetOwner` | the item that lies in the save: the copy itself or, for a copy in a socket, the item that holds it |
-| `socketedIn` | string or null | the name of the item that holds the copy in a socket, in the item language; null for a copy that is not socketed |
+| `itemId`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `location`, `locationLabel` | as in `SetOwner` | the item that lies in the save. It is the copy itself, or the item that holds it for a copy in a socket |
+| `socketedIn` | string or null | the name of the item that holds the copy in a socket, in the item language. Null for a copy that is not socketed |
 
 **`RecentFind`**: `key`, `name`, `foundAt`, `origin` and `source`, as in `CollectionEntry` and `EntryFind`.
 
@@ -961,36 +1004,36 @@ An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a 
 | Field | Type | Meaning |
 |---|---|---|
 | `date` | string | the local day, `YYYY-MM-DD`, in the time zone of the machine |
-| `found` | integer | the entries found by the end of that day; the last point gives `found` of the view |
+| `found` | integer | the entries found by the end of that day. The last point gives `found` of the view |
 
 **`CollectionStarted`**: the answer of `POST /api/collection/start`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `fromChronicle` | integer | the finds taken from the Chronicle, with their date and source; 0 for a new collection |
-| `foundBefore` | integer | the entries the items of the last scan hold and the Chronicle does not; 0 for a new collection |
+| `fromChronicle` | integer | the finds taken from the Chronicle, with their date and source. 0 for a new collection |
+| `foundBefore` | integer | the entries the items of the last scan hold and the Chronicle does not. 0 for a new collection |
 
 **`CollectionSeen`**: the answer of `POST /api/collection/seen`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `seen` | integer | the novelties cleared; 0 when there was none or when the collection is not started |
+| `seen` | integer | the novelties cleared. 0 when there was none or when the collection is not started |
 
-**`CollectionBackup`**: a copy of the collection of the mode shown, written by a backup at the top of its dated folder (`collection.json`); an element of the answer of `GET /api/collection/copies`, newest first.
+**`CollectionBackup`**: a copy of the collection of the mode shown. A backup writes it at the top of its dated folder (`collection.json`). It is an element of the answer of `GET /api/collection/copies`, newest first.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `day` | string | the name of the dated folder, `YYYYMMDD-<suffix of the mode>` (`20261216-ROTW`), as `BackupCopy.day`: the key of the restore |
+| `day` | string | the name of the dated folder, `YYYYMMDD-<suffix of the mode>` (`20261216-ROTW`), as `BackupCopy.day`. It is the key of the restore |
 | `date` | string | the same day, `YYYY-MM-DD` |
-| `readable` | boolean | false when the copy cannot be read: it is never restored |
-| `startedAt` | integer or null | when the collection of the copy was started, in milliseconds since 1970; null when it cannot be read |
-| `found` | integer or null | the entries of the catalogue the copy holds as found, counted as `found` of the view; null when it cannot be read |
+| `readable` | boolean | false when the copy cannot be read. Such a copy is never restored |
+| `startedAt` | integer or null | when the collection of the copy was started, in milliseconds since 1970. Null when it cannot be read |
+| `found` | integer or null | the entries of the catalogue the copy holds as found, counted as `found` of the view. Null when it cannot be read |
 
 **`CollectionRestoreRequest`**: the body of `POST /api/collection/restore`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `day` | string | the dated folder of the copy to restore (`CollectionBackup.day`); absent or null is refused with `MISSING_PARAMETER` |
+| `day` | string | the dated folder of the copy to restore (`CollectionBackup.day`). Absent or null is refused with `MISSING_PARAMETER` |
 
 **`CollectionRestored`**: the answer of `POST /api/collection/restore`.
 
@@ -999,7 +1042,7 @@ An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a 
 | `day` | string | the dated folder of the copy restored |
 | `startedAt` | integer | when the collection restored was started, in milliseconds since 1970 |
 | `found` | integer | the entries of the catalogue it holds as found |
-| `setAside` | string or null | the full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file |
+| `setAside` | string or null | the full path of the file the collection replaced. That file is set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`. Null when the mode had no collection file |
 
 ### Import of the data
 
@@ -1015,7 +1058,7 @@ ImportedHistory       { history, exists }
 DataImportResult      { settings, collections, favouriteLists, histories }
 ```
 
-**`DataImportInspection`**: the answer of `POST /api/data/import/inspect`, what the zip of an export holds compared with the data folder (`EF-DON-02`, see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
+**`DataImportInspection`**: the answer of `POST /api/data/import/inspect`. It compares what the zip of an export holds with the data folder (`EF-DON-02`, see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1026,7 +1069,7 @@ DataImportResult      { settings, collections, favouriteLists, histories }
 | `favouriteLists` | `ImportedFavouriteList[]` | the favourite lists of the zip |
 | `histories` | `ImportedHistory[]` | the histories of the zip |
 
-**`ImportedCollection`**: a collection of the zip, and the one of its mode in the data folder that the import replaces.
+**`ImportedCollection`**: a collection of the zip, and the collection of the same mode in the data folder. The import replaces that one.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1040,8 +1083,8 @@ DataImportResult      { settings, collections, favouriteLists, histories }
 | Field | Type | Meaning |
 |---|---|---|
 | `state` | string | `notStarted`, `started` or `unreadable` |
-| `startedAt` | integer or null | when it was started; null unless `started` |
-| `found` | integer or null | its finds, counted as `found` of `ImportedCollection`; null unless `started` |
+| `startedAt` | integer or null | when it was started. Null unless `started` |
+| `found` | integer or null | its finds, counted as `found` of `ImportedCollection`. Null unless `started` |
 
 **`ImportedFavouriteList`**: a favourite list of the zip.
 
@@ -1049,14 +1092,14 @@ DataImportResult      { settings, collections, favouriteLists, histories }
 |---|---|---|
 | `mode` | `GameMode` | its game mode |
 | `name` | string | its name: the name of its file without the extension |
-| `exists` | boolean | the data folder holds a list of that file, which the import replaces |
+| `exists` | boolean | the data folder holds a list of that file. The import replaces it |
 
 **`ImportedHistory`**: a history of the zip.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `history` | string | `scans` (the history of the scans) or `backups` (the history of the backups) |
-| `exists` | boolean | the data folder holds that history, which the import replaces |
+| `exists` | boolean | the data folder holds that history. The import replaces it |
 
 **`DataImportResult`**: the answer of `POST /api/data/import`, what the import replaced.
 

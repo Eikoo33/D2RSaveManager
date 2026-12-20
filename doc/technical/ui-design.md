@@ -160,7 +160,7 @@ Where each one is used:
 - **`--footprint`** *(item move)*:
   - the footprint of a dragged item where it would fit;
   - the frame of the buffer panel under a dragged item.
-- **`--unusable-bg`** *(unusable items)*: the background of an item tile whose requirements its wearer does not meet (`.tile.unusable` of `ItemGrid` and `EquipmentDoll`), like the red background of the game.
+- **`--unusable-bg`** *(unusable items)*: the background of an item tile when its wearer does not meet the item's requirements (`.tile.unusable` of `ItemGrid` and `EquipmentDoll`). It is like the red background of the game.
   - It is kept on hover.
   - An unusable item that is also the item shown keeps this red background under the blue outline of `.sel`. The `.unusable` rule comes after `.sel`, with the same specificity.
   - Character sheet only (Overview, Character and Mercenary tabs), never in the Transfer tab.
@@ -171,9 +171,12 @@ Where each one is used:
 - **`--blue`**: a secondary accent. *(character statistics)* A statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
-  - It is the game's gold: colour code `ÿc4` (the code the game puts in a text to switch to that colour) = rgb(199, 179, 119), with which the game writes these lines.
+  - It is the game's gold, rgb(199, 179, 119): the game writes these lines with it.
+  - Its colour code is `ÿc4`: the code the game puts in a text to switch to that colour.
   - The own set bonus of an item stays set green (`q-set`), as in the game.
-- **`--charm`** *(charm sources)*: the whole line (name and value) of a source that is a charm (small, large or grand charm, any quality) in a composition: detail of a statistic, composition of a skill level, item bonuses of the skills summary. Global class `.tone-charm`.
+- **`--charm`** *(charm sources)*: the whole line (name and value) of a source that is a charm, in a composition. Global class `.tone-charm`.
+  - A charm is a small, large or grand charm, of any quality.
+  - The compositions are: detail of a statistic, composition of a skill level, item bonuses of the skills summary.
   - A **dark** blue, distinct from `--blue` (raised by items) and from the magic blue `--q-magic`.
   - Contrast: 4.2:1 on the tooltip background `rgba(8, 7, 6, 0.96)`, 3.9:1 on `--panel`, 3.6:1 on `--panel-2`.
   - In the same compositions, two other sources have their own tone:
@@ -210,7 +213,7 @@ Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and 
 2. otherwise a rune (category `rune`) takes `.q-rune`, whatever its quality: the game writes rune names in orange;
 3. otherwise the item takes the class of its quality.
 
-The tile of an item in a grid (`ItemGrid`: inventory, personal stash, cube, shared stash tabs, Transfer tab, Move to preview) takes its border from `qualityClass` called without the category: a rune keeps the border of an ordinary item (`.q-normal`), only its name is orange.
+The tile of an item in a grid takes its border from `qualityClass` called without the category. So a rune keeps the border of an ordinary item (`.q-normal`). Only its name is orange. The grids (`ItemGrid`) are the inventory, personal stash, cube, shared stash tabs, Transfer tab and Move to preview.
 
 | Quality | Class | Colour |
 |---|---|---|
@@ -227,7 +230,7 @@ The tile of an item in a grid (`ItemGrid`: inventory, personal stash, cube, shar
 
 ### Character classes
 
-The name of a character is in the colour of its class, on the cards and in the title of the sheet. The class portrait has a border of that colour. The colours are `CLASS_COLOR` of `classIcons.ts` (one colour per class), read through `classColor` (the colour of a class id).
+The name of a character is in the colour of its class, on the cards and in the title of the sheet. The class portrait has a border of that colour. The colours are in `CLASS_COLOR` of `classIcons.ts`, one colour per class. `classColor` reads them: it gives the colour of a class id.
 
 ### Other fixed colours
 
@@ -302,7 +305,10 @@ Besides the colours, `:root` (`style.css`) holds:
 
 - Scrolling areas: class `.scroll` (thin scroll bar in `--border-strong`).
 - An empty list shows a centred muted text (`.empty`).
-- When the mode shown has no save at all, that text names the mode instead: "No save in Reign of the Warlock, Hardcore." It replaces the text of the list (characters, shared stashes, items, dated copies), so the user never reads "no result for this search" in a mode that is empty. The Move sub-tab of Transfer, whose owner panels would stay blank, shows the same sentence as a muted line under its help.
+- When the mode shown has no save at all, that text names the mode instead: "No save in Reign of the Warlock, Hardcore."
+  - It replaces the text of the list: characters, shared stashes, items, dated copies.
+  - So the user never reads "no result for this search" in a mode that is empty.
+  - The Move sub-tab of Transfer shows the same sentence as a muted line under its help. Otherwise its owner panels would stay blank.
 
 ## 4. Meaning of the outlines and marks
 
@@ -312,7 +318,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 
 | State | Mark | Where |
 |---|---|---|
-| Ordinary item | 1 px border in the colour of its quality (`currentColor`; a rune keeps the white border of a normal item), dark background; hover lightens the background | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
+| Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background, lighter on hover. A rune keeps the white border of a normal item | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
 | Item shown (selected, its card displayed) | **blue** outline in a layout, warm background in a list (details below) | sheets, layouts, Items tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
@@ -326,7 +332,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 | *(item move)* Item tile of the "Move to…" series | included, excluded or greyed (details below) | tiles of the dialog |
 | *(item move)* Footprint of a dragged item | **white** 2 px frame (`--footprint`), **red** when it would not fit (details below) | every drag and drop: Transfer tab, "Move to…" preview |
 | *(item move)* Buffer panel under a dragged item | frame outlined in **white** (details below) | Transfer tab |
-| *(favourite lists, TASK-26)* Item in a favourite list (button) | the ★ of its row **full and gold** (`--gold`, `.star.on`); hollow ☆ in the muted colour of a `ghost` button otherwise; its tooltip names the lists | lists of the sheets, Items tab |
+| *(favourite lists, TASK-26)* Item in a favourite list (button) | the ★ of its row is **full and gold** (`--gold`, `.star.on`), otherwise a hollow ☆, muted like a `ghost` button. Its tooltip names the lists | lists of the sheets, Items tab |
 | *(favourite lists, TASK-26)* Item in a favourite list (mark) | **gold** ★ mark (details below) | lists, layouts, Items tab |
 | *(favourite lists)* Entry of a list that holds the item asked by ★ | 1 px **gold** border of its line (`.entry.target`), while the lists are filtered on that item | Favourites sub-tab |
 | *(favourite lists)* Entry not found in the saves | the whole line or tile at 50 % opacity (`.missing`), "Not found" under its name (details below) | Favourites sub-tab, favourites panel |
@@ -365,7 +371,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 |---|---|
 | included | ticked gold checkbox, 1 px **gold-dim** border |
 | excluded | empty checkbox, 1 px **dashed** `--border` border, whole tile at 45 % opacity |
-| greyed (included but refused or warned) | image and text in grey (`grayscale`, 60 % opacity); its reason underneath in its own colour: error text, or warning yellow |
+| greyed (included but refused or warned) | image and text in grey (`grayscale`, 60 % opacity). Its reason underneath, in error text or in warning yellow |
 
 **Footprint of a dragged item.**
 
@@ -415,7 +421,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
   - ✎ and the drawn bin of a favourite list (`small`);
   - ✕ that removes an entry from its list;
   - ✕ of the item filter;
-  - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads).
+  - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads);
   - 📂 and 🗑 of a dated copy, in the Restore sub-tab of the Backups tab.
 - **Exception: the buffer button** *(item move)*. `BufferToggle` is icon-only but **framed** (`small buffer-toggle`):
   - an 18 px inbox icon, about 28 px high;
@@ -434,7 +440,10 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 - **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer panel, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…
-  - A button that can be disabled says why in its `title` while it is. Example: "Move" of "Move to…" says that a move is in progress, that the move stopped, or that no included item fits the destination.
+  - A disabled button says why in its `title`. Example: while "Move" of "Move to…" is disabled, its `title` says one of:
+    - a move is in progress;
+    - the move stopped;
+    - no included item fits the destination.
   - An icon-only button's `title` is its action: "Close", "Remove from the buffer".
 
 ### States and fields
@@ -478,7 +487,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | `homonym` | `HomonymBadge` | a character present in several folders (section 4) | `--duplicate` |
 | `space` | `CharactersView` | free-room count of a mule card, with the item shape | light green on the dark green of the free spots |
 | `copies` | Items tab | "N copies" of a group | gold on gold-dim |
-| `novelties` | header (`App.vue`) | number of finds of the collection not seen yet, on the Collection tab; its tooltip and label say "N new find(s)" | gold on gold-dim, like `copies`: a count that draws the eye without meaning a warning |
+| `novelties` | header (`App.vue`) | on the Collection tab, the number of finds of the collection not seen yet. Tooltip and label: "N new find(s)" | gold on gold-dim, like `copies`. The count draws the eye but is not a warning |
 | `trig` | `ScansView`, `BackupSettings` | trigger of a history row | see below |
 | `new` | backup history | "new folder" of a backup run | soft green `#9fd49a` |
 | `git` | backup history | git outcome of a backup run | soft green when committed or pushed, `--error` on an error |
@@ -582,11 +591,15 @@ Left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, 
 2. **Tabs** (12 px from the brand, gap 4): Characters, Items, Collection, *(item move)* Transfer, Backups, Scans.
    - Each tab is a button padded 6 × 14, muted and unframed.
    - The active one is gold, framed (`--border-strong`), on a `--panel-3` background.
-   - Collection carries, after its label and a space, the badge of its **novelties** (`novelties`, section 6): the number of finds of the collection of the mode shown that the user has not seen yet. It is absent at 0, and disappears as soon as the user consults the tab, including when a scan records a find while the tab is shown.
+   - Collection carries the badge of its **novelties** (`novelties`, section 6), after its label and a space. The badge counts the finds of the collection of the mode shown that the user has not seen yet.
+   - The badge is absent at 0. It disappears as soon as the user consults the tab. This holds also when a scan records a find while the tab is shown.
 3. A spacer pushes the rest to the right.
 4. **The game mode block** (`.mode`), three lines:
    1. the mode shown, written in full ("Reign of the Warlock · Softcore"): gold, 12.5 px;
-   2. the two selectors (kind of game, softcore or hardcore) and the framed `small` button "Switch"; this line is absent while the mode is locked. A switch shows the mode asked, even without any save; if the status still shows another mode, an info toast names the mode asked and the mode shown instead;
+   2. the two selectors (kind of game, softcore or hardcore) and the framed `small` button "Switch":
+      - this line is absent while the mode is locked;
+      - a switch shows the mode asked, even without any save;
+      - if the status still shows another mode, an info toast names the mode asked and the mode shown instead;
    3. the **statistics** (12.5 px, muted).
 5. The yellow **"game running"** badge, while the game runs.
 6. **Four buttons**, all `ghost`:
@@ -594,7 +607,7 @@ Left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, 
    | Button | Action |
    |---|---|
    | ⟳ | rescan; its `title` gives the last and next scans |
-   | ? | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons, because it leads to a file rather than acting in the page |
+   | ? | downloads the user guide as a PDF. It is a link `a.ghost`, drawn exactly like the ghost buttons: it leads to a file rather than acting in the page |
    | ⚙ | settings |
    | ⓘ | about |
 
@@ -653,7 +666,8 @@ There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever
 
 Top → bottom, padding 14 × 10, gap 8, right border, translucent panel background.
 
-- It holds within the tab height. It scrolls on its own (`overflow-y: auto`, thin `.scroll` bar) when its entries exceed the window height (many folders, small window). The page never grows.
+- It holds within the tab height. The page never grows.
+- It scrolls on its own (`overflow-y: auto`, thin `.scroll` bar) when its entries exceed the window height: many folders, or a small window.
 
 Its content, top → bottom:
 
@@ -662,7 +676,7 @@ Its content, top → bottom:
    1. 18 px icon: crossed swords for the active saves, a folder for an archive;
    2. label: takes the rest, ellipsis on one line;
    3. the fold chevron ▾: active saves only, turned −90° when folded;
-   4. the character count (12 px, muted) at the right end. On an archive folder, hovering hides the count and shows ✎ and ✕ (`ghost small`) in its place. ✕ is disabled, with a `title` giving the reason, on a folder that lists characters or holds saves of other game modes.
+   4. the character count (12 px, muted) at the right end. On an archive folder, hovering hides the count and shows ✎ and ✕ (`ghost small`) in its place. ✕ is disabled on a folder that lists characters or holds saves of other game modes. Its `title` then gives the reason.
 3. **Sub-entries**, under the active saves, unless folded:
    - Played;
    - Mules, only when a mule pattern exists;
@@ -718,7 +732,7 @@ Top → bottom:
    | skull | `#f4ecdc` |
    | eye sockets, nose and teeth | `#3b0d08` |
 
-   These colours are those of the game's banner; they are not variables of the theme.
+   These colours are those of the game's banner. They are not variables of the theme.
 
 States of a card:
 
@@ -732,7 +746,7 @@ States of a card:
 
 - the toolbar holds only its title;
 - without an open sheet, the cards are in **one column as wide as the widest card, 230 px at least**, with the name on one line;
-- with a stash sheet open, the cards take the **300 px** of the list column: the badges wrap on several lines, and a long name wraps inside the card;
+- with a stash sheet open, the cards take the **300 px** of the list column. The badges wrap on several lines, and a long name wraps inside the card;
 - the name is never truncated (no ellipsis);
 - dashed border;
 - a 30 px chest drawing instead of the portrait;
@@ -745,7 +759,10 @@ States of a card:
 - It slides in from 30 px on the right with a fade (0.18 s).
 - It holds `CharacterDetail` or `StashDetail`.
 
-**Closing.** On closing, the layout leaves its sheet mode at once, so the leaving drawer falls into the third (`auto`) column. It is held at `min(720px, 55vw)` while it slides out. Otherwise its content's max-content width (layout panels at 100vw) would crush the list.
+**Closing.**
+
+- On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
+- While it slides out, the drawer is held at `min(720px, 55vw)`. Otherwise the max-content width of its content (layout panels at 100vw) would crush the list.
 
 ### 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
 
@@ -760,7 +777,7 @@ Same frame as the character sheet (padding 16 × 18, gap 10). Top → bottom:
    - "N tabs, M items" (muted);
    - badges: archived in…, file name, gold.
 2. **Actions**: one wrapping line (gap 8):
-   - first the **tab chips**: pills, padding 3 × 9, 12.5 px, gap 5, wrapping. "All tabs", then one chip per tab with its count (faint, 11 px). The chosen chip is gold, an empty tab at 55 % opacity;
+   - first the **tab chips**: pills, padding 3 × 9, 12.5 px, gap 5, wrapping. "All tabs", then one chip per tab with its count (faint, 11 px). The chosen chip is gold. An empty tab is at 55 % opacity;
    - then the filter field: it takes the rest, 160 px at least.
 3. `MoveSelectionBar` *(item move)*, the partial-read error line, the "modified" line (12 px, faint).
 4. **Body** (below).
@@ -774,37 +791,41 @@ A grid of two columns, as on the character sheet, gap 14:
 | 1200 px and more | `minmax(0, 1fr)` | **360 px** |
 | under 1200 px | `minmax(0, 1fr)` | **300 px** |
 
-Its rows are "layout" (natural height), then "rest": the list scrolls, 300 px at least (`--list-min-height`). Below that, the whole sheet scrolls, as on the character sheet.
+Its rows are "layout" (natural height), then "rest". The list scrolls and keeps 300 px at least (`--list-min-height`). Below that height, the whole sheet scrolls, as on the character sheet.
 
 What the body shows depends on the tab chosen:
 
 | Tab chosen | Body |
 |---|---|
 | **All tabs** or **one normal tab** | layout and list, placed by the width of the sheet (below) |
-| **Runes, Gems or Materials** | no layout and no card column; the list takes the whole width |
+| **Runes, Gems or Materials** | no layout and no card column. The list takes the whole width |
 
 The card column (`.preview-column`) holds the sticky card, which scrolls inside itself, as on the character sheet.
 
 #### Placement by the width of the sheet
 
-*(Backlog task TASK-51)* The placement depends on the width of the sheet's body, by the same rule in both views (all tabs, one tab). It goes through a container query: `.detail` is the `stash-sheet` container, whose content width is that of `.body`. There is no JavaScript measure.
+*(Backlog task TASK-51)* The placement depends on the width of the sheet's body. Both views (all tabs, one tab) follow the same rule.
+
+- A container query chooses the placement. There is no JavaScript measure.
+- `.detail` is the `stash-sheet` container. Its content width is that of `.body`.
 
 | Sheet | Body width | Placement |
 |---|---|---|
-| **wide** | at least **766 px** | the layout is in the left column above the list, its grids wrapping within that column. The card column spans both rows |
-| **narrow** | below 766 px | the layout spans both columns above them. Then the list and the card column side by side, in the second row |
+| **wide** | at least **766 px** | the layout is in the left column above the list. Its grids wrap within that column. The card column spans both rows |
+| **narrow** | below 766 px | the layout spans both columns above them. In the second row, the list and the card column are side by side |
 
 **Wide sheet.**
 
 - 766 px = two layout grids of 190 px (`minmax(190px, 1fr)` of `.layout-grids`) + their 12 px gap + the 14 px column gap of the body + the 360 px card column.
 - The card column starts level with the layout, just under the selection bar and the "modified" line. It runs beside the layout and the list down the whole sheet, as on the character sheet.
-- Under 1200 px of window width (300 px card column), the drawer never reaches this width, so a single threshold is enough.
+- Under 1200 px of window width, the card column is 300 px. The drawer then never reaches 766 px, so a single threshold is enough.
 
 **Narrow sheet.**
 
 - Example: the drawer of the Characters tab at a 1440 px window is about 485 px.
-- With the card beside it, the left column would be too narrow (74 px at 485 px), and the grids would run under the card.
-- The one-tab view follows the same threshold, although its single grid (at most 340 px) would fit from about 564 px (190 + 14 + 360). So the placement does not jump when switching between one tab and all tabs. On a narrow sheet, the single grid gets the whole width instead of a squeezed left column.
+- With the card beside it, the left column would be too narrow: 74 px at 485 px. The grids would run under the card.
+- The one-tab view follows the same 766 px threshold. Its single grid (at most 340 px) would fit from about 564 px (190 + 14 + 360), but the same threshold keeps the placement from jumping when switching between one tab and all tabs.
+- On a narrow sheet, the single grid gets the whole width instead of a squeezed left column.
 
 #### Layout
 
@@ -846,7 +867,7 @@ A grid, full height:
 
 #### Filters column
 
-On the left. It scrolls: padding 14, gap 16, right border, translucent panel background. Top → bottom:
+On the left. It scrolls. Padding 14, gap 16, right border, translucent panel background. Top → bottom:
 
 1. **Search**: the search field (full width, 15 px, padding 9 × 12), the syntax help (11.5 px, faint), then the **example buttons** (`small`, wrapping, gap 4).
 2. **Location**: a segmented control of three buttons of equal width (All, Active, Archived), joined. The chosen one is gold on brown.
@@ -854,7 +875,7 @@ On the left. It scrolls: padding 14, gap 16, right border, translucent panel bac
 4. **Type**: chips. For a category with sub-types, a second row of chips (with a 26 px icon each), indented 8 px behind a 2 px left border.
 5. **Options**:
    - the "ethereal only" checkbox;
-   - the "minimum sockets" and "owner" lists, each a label followed by its list. The list takes the rest. The owner list is 180 px at most.
+   - the "minimum sockets" and "owner" lists. Each is a label followed by its list. The list takes the rest. The owner list is 180 px at most.
 6. The "Reset" button.
 
 Block titles: 11 px, upper case, faint.
@@ -878,14 +899,14 @@ In the centre. Top → bottom:
 3. `ItemBadges`, clipped when too wide;
 4. the owner (`OwnerLink`, archive-folder badge). Under it (12 px, faint), the location.
 
-- The row is followed on its right by the `BufferToggle` *(item move)*, 16 px from the right edge (as the row's left padding), so that the scroll bar never covers it.
-- Row and button are wrapped in a `div.result`. It carries the bottom rule and the background (hover `--panel-2`, a copy's darker background, selection). So the highlight covers the whole line, button included.
+- The `BufferToggle` *(item move)* follows the row on its right. It stands 16 px from the right edge, like the row's left padding, so that the scroll bar never covers it.
+- A `div.result` wraps the row and the button. It carries the bottom rule and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole line, button included.
 - **Under 1200 px** the badges column is hidden: `34px · minmax(0, 1.4fr) · minmax(0, 1fr)`.
 - Selected row: a warm background `#2a2118` and a 3 px gold bar on the left, over the whole line (buffer button included).
 
 **Group banner.** Several copies of one unique, set item, runeword… share a banner. It has the same grid:
 
-- a 14 px chevron before the name, drawn in SVG (`.chevron`): a stroked `--faint` "v", 2.5 px stroke, 2 px right margin, turned −90° while closed. *(TASK-26)* It is drawn because the "▾" character is missing from Georgia: it falls small on the baseline and reads as a comma once turned;
+- a 14 px chevron before the name, drawn in SVG (`.chevron`): a stroked `--faint` "v", 2.5 px stroke, 2 px right margin, turned −90° while closed. *(TASK-26)* It is drawn because Georgia has no "▾" character. The character then falls small on the baseline and reads as a comma once turned;
 - `BufferMark` and `FavouriteMark`, with `×N`;
 - the badges column is empty;
 - the owner column shows a gold "N copies" badge, and under it the owners on one line (ellipsis, "+N" for the rest);
@@ -895,7 +916,7 @@ An open banner has a `--panel-2` background. Its copies follow, indented (left p
 
 #### Card column of the Items tab
 
-On the right: a framed block (radius 8, padding 16, margin 12). It takes the height of its content, at most the column height (`calc(100% − 24px)`), and then scrolls. Top → bottom:
+On the right: a framed block (radius 8, padding 16, margin 12). It takes the height of its content. Its height stops at the column height (`calc(100% − 24px)`), and then it scrolls. Top → bottom:
 
 1. `ItemTooltip`;
 2. the "where" block (13 px, gap 4, 12 px above): owner link and class, location, size, archive badge;
@@ -920,12 +941,19 @@ All the dialogs share:
 
 | Dialog | `z-index` | Width | Gap | Position |
 |---|---|---|---|---|
-| Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 | centred horizontally, at 112 px from the top, the same position on its three tabs; it is not centred vertically. It is at most `100vh − 224px` high: the same 112 px are kept under it. The panel of the tab scrolls inside when it is taller. Its buttons stay visible at the bottom while it scrolls |
+| Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 | centred horizontally, 112 px from the top (below) |
 | Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
 | About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 | centred |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 | centred |
 | *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 | centred |
 | Restore of a copy of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | `min(520px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
+
+Position of the Settings window:
+
+- It is centred horizontally, at 112 px from the top. It is not centred vertically.
+- It keeps the same position on its three tabs.
+- It is at most `100vh − 224px` high: the same 112 px are kept under it.
+- When the panel of the tab is taller, the panel scrolls inside. The buttons stay visible at the bottom while it scrolls.
 
 #### Settings
 
@@ -949,21 +977,38 @@ The window keeps the same width on every tab, so that it does not move when the 
 8. Cancel / Save.
 
 - A text field (saves folder, mule pattern) takes the whole width: a Windows path is long.
-- A drop-down list (languages, log level) takes the width of its content, 220 px at least, aligned left: its choices are short, and a list stretched over the whole window would be an empty bar.
+- A drop-down list (languages, log level) takes the width of its content, 220 px at least, aligned left. Its choices are short: a list stretched over the whole window would be an empty bar.
 
 **Log tab**, top → bottom:
 
 1. one line: the filter by lowest level, the filter by category, then the framed buttons "Refresh" and "Open the logs folder";
 2. two faint lines: the hierarchy of the levels, then the level written at present;
-3. the table of the events, in a zone of 60 % of the height of the window at most, which scrolls under a sticky header;
+3. the table of the events, in a zone at most 60 % of the window height. The zone scrolls under a sticky header;
 4. Close, framed, aligned right.
+
+The filter by level of the Log tab is a minimum, and says so:
+
+- each entry names what it shows ("Warning and more serious", "Error only"). It never names a single level, which would read as an exact filter;
+- an entry below the level written is marked "(not written at present)". It stays selectable: nothing new is written at that level, but the file may hold older lines.
+
+| Element of the table | Look | Why |
+|---|---|---|
+| level Error | error text (`.error-text`) | a failure |
+| level Warning | warning yellow `#ffcc66` | a warning (warnings stay yellow) |
+| levels Information and Debug | the colour of the text | nothing to notice |
+| continuation lines | folded. A `small` framed button "Details (n)" unfolds them under the event, in a grey `pre` over the four columns | the error text of git is long and rarely needed |
+| order | the most recent event on top | like the histories of the Scans and Backups tabs |
 
 **Data tab**, top → bottom:
 
-1. one sentence: what the export holds (the settings, the collections, the favourite lists, the histories) and what it does not hold (the move buffer, the versions set aside, the logs);
-2. one line, gap 8: the framed text buttons "Export the data…" (a link `a.button`, the browser downloads the zip named by the backend) and "Import data…" (opens the file picker, zip only);
-3. while the file chosen is read, "Reading the file…", `--muted`; both buttons are inactive meanwhile (the link dimmed to 0.5, its click cancelled);
-4. the message of a refused file, `.error-text`; no window opens;
+1. one sentence on what the export holds and does not hold:
+   - it holds the settings, the collections, the favourite lists, the histories;
+   - it does not hold the move buffer, the versions set aside, the logs;
+2. one line, gap 8, with two framed text buttons:
+   - "Export the data…": a link `a.button`. The browser downloads the zip named by the backend;
+   - "Import data…": opens the file picker, zip only;
+3. while the file chosen is read, "Reading the file…", `--muted`. Both buttons are inactive meanwhile: the link is dimmed to 0.5 and its click cancelled;
+4. the message of a refused file, `.error-text`. No window opens;
 5. Close, framed, aligned right.
 
 The import of the data never starts from the tab: the file chosen first opens the window "Import data".
@@ -972,9 +1017,11 @@ The import of the data never starts from the tab: the file chosen first opens th
 
 1. the title;
 2. the origin, `--muted`: the date of the export and the version of the application that made it;
-3. the two rules, in the colour of the text: what is listed replaces the files of the application **without a copy** of what is replaced; what the file does not hold is kept;
-4. the settings: replaced (the paths of another computer imported as they are), or not in the file and kept;
-5. "Collections", "Favourite lists", "Histories", each a `--muted` heading over a framed list (`--border`, `--radius`, `--panel` background, rows separated by a `--border` line, padding 8 × 14), shown only when the file holds one:
+3. the two rules, in the colour of the text:
+   - what is listed replaces the files of the application, **without a copy** of what is replaced;
+   - what the file does not hold is kept;
+4. the settings: either replaced, the paths of another computer imported as they are, or not in the file and kept;
+5. "Collections", "Favourite lists", "Histories", each shown only when the file holds one. Each is a `--muted` heading over a framed list: `--border`, `--radius`, `--panel` background, rows separated by a `--border` line, padding 8 × 14.
 
    | List | Row |
    |---|---|
@@ -983,33 +1030,23 @@ The import of the data never starts from the tab: the file chosen first opens th
    | Histories | the history, then on the right in `--muted` "replaces the current history" or "new" |
 
 6. while the import runs, "Importing the data…", `--muted`, `role="status"`;
-7. the message of a refused import, `.error-text`; the window stays open;
+7. the message of a refused import, `.error-text`. The window stays open;
 8. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening.
 
-- **Warning of a collection that loses finds**: when the imported collection holds fewer finds than the current one, one more line in its row, in the warning yellow `#ffcc66` with a 3 px yellow left border (like the carry-limit warnings), giving both numbers.
-- **"Import" is `danger`**: unlike the restore of a character or of a collection, nothing is set aside; what is replaced is lost.
+- **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `#ffcc66`, with a 3 px yellow left border, like the carry-limit warnings.
+- **"Import" is `danger`**: nothing is set aside, unlike the restore of a character or of a collection. What is replaced is lost.
 - **Escape** closes the import window only, never the Settings window under it.
-- **Success**: a success toast gives the settings replaced or kept and the number of collections, favourite lists and histories written; the window closes, the interface follows the settings imported (its language included) without reloading the page.
-
-The filter by level is a minimum, and says so:
-
-- each entry names what it shows ("Warning and more serious", "Error only"), never a single level, which would read as an exact filter;
-- an entry below the level written is marked "(not written at present)" and stays selectable: nothing new is written at that level, but the file may hold older lines.
-
-| Element of the table | Look | Why |
-|---|---|---|
-| level Error | error text (`.error-text`) | a failure |
-| level Warning | warning yellow `#ffcc66` | a warning (warnings stay yellow) |
-| levels Information and Debug | the colour of the text | nothing to notice |
-| continuation lines | folded; a `small` framed button "Details (n)" unfolds them under the event, in a grey `pre` over the four columns | the error text of git is long and rarely needed |
-| order | the most recent event on top | like the histories of the Scans and Backups tabs |
+- **Success**:
+  - a success toast gives the settings replaced or kept, and the number of collections, favourite lists and histories written;
+  - the window closes;
+  - the interface follows the settings imported, its language included, without reloading the page.
 
 #### About
 
 Top → bottom:
 
 1. the title;
-2. a **centred header** (column, gap 6), closed by a 1 px `--border` separator, 14 px below the header:
+2. a **centred header** (column, gap 6). A 1 px `--border` separator closes it, 14 px below:
    - the application icon: the logo of the header, `/favicon.svg`, 64 px;
    - the name of the application in the title font (serif, 22 px, gold);
    - "Version x.y.z" as a `badge` pill;
@@ -1038,19 +1075,19 @@ Top → bottom:
 2. **The items of the series**, as tiles, always shown:
    - a grid of columns **220 px** wide at least, stretched to the width (`repeat(auto-fill, minmax(220px, 1fr))`, gap 6). Each tile is as high as its content, aligned to the top;
    - a tile is a clickable `label`: min height 64 px, padding 4 × 6, radius 6, gap 8, pointer cursor, `--panel-3` on hover;
-   - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): 32 px type icon, name in its quality colour, owner, then container, both muted 12 px;
+   - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): 32 px type icon, name in its quality colour, owner, then container. Owner and container are muted, 12 px;
    - states: section 4;
-   - under a refused or warned tile (gap 3), its reason, 12 px, padding 0 × 6: the refusal in error text, or the warnings as a yellow list (indented 24 px).
+   - under a refused or warned tile (gap 3), its reason, 12 px, padding 0 × 6. A refusal is in error text. Warnings are a yellow list, indented 24 px.
 3. **Read error**, if any.
 4. **Destination**: two lists side by side, each `flex: 1 1 200px`, wrapping to two lines on a narrow dialog:
    - the owner list: a single list in three groups, active characters, mules, shared stashes. An empty group is not shown;
-   - the place list. For a character: inventory, personal stash, cube, Equipment, and Mercenary when it has one. For a stash: its tabs. There is no entry per slot: the slot of each item is chosen automatically and can be changed by dragging in the preview.
-5. **Layout preview**, centred, `cols × 34` px wide (8 or 6 columns for a doll, the grid width otherwise), never wider than the dialog:
+   - the place list. For a character: inventory, personal stash, cube, Equipment, and Mercenary when it has one. For a stash: its tabs. There is no entry per slot. The slot of each item is chosen automatically, and dragging in the preview changes it.
+5. **Layout preview**, centred, never wider than the dialog. Its width is `cols × 34` px: 8 or 6 columns for a doll, the grid width otherwise. It shows:
    - an `EquipmentDoll` or an `ItemGrid`, with the items already there and the arriving ones outlined in cyan;
    - or, instead, the error that prevents drawing it;
    - above it, the message of a cancelled rearrangement (`.error-text`);
-   - under it, while a rearrangement exists, the note that the items already there move only on "Move". It is muted, not a warning colour: it informs, it does not alert.
-6. **Partial-move warning**, when only part of the included items can be moved (some refused or warned, at least one movable):
+   - under it, while a rearrangement exists, a note: the items already there move only on "Move". The note is muted, not in a warning colour: it informs, it does not alert.
+6. **Partial-move warning**, when only part of the included items can be moved: some are refused or warned, and at least one is movable:
    - yellow text (`#ffcc66`, a warning, not the error red), a 3 px yellow bar on the left, padding-left 10, gap 4;
    - first line: the items that will be moved, "To be moved (1 of 3): Ring". Excluded items are not counted;
    - second line: the announcement of those that will not, "Not moved (left in place, still selected): the greyed tiles, reason underneath.";
@@ -1076,19 +1113,23 @@ Top → bottom:
 
 #### Restore sub-tab
 
-*(restore from a backup)* The lists use the page frame of the Settings sub-tab (1180 px at most, centred, padding 20 22 40), which scrolls on its own, without the card.
+*(restore from a backup)* The lists use the page frame of the Settings sub-tab, without the card: 1180 px at most, centred, padding 20 22 40. The frame scrolls on its own.
 
-**Header.** One line above the list, 14 px below, aligned right: the framed text button "Open the backup folder" (`EF-RST-03`), like "Open the logs folder" of the Logs tab. When the folder cannot be opened (none set, or missing on the disk), it is disabled and its `title` says why.
+**Header.** One line above the list, 14 px below, aligned right. It holds the framed text button "Open the backup folder" (`EF-RST-03`), like "Open the logs folder" of the Logs tab.
+
+- The button is disabled when the folder cannot be opened: none is set, or it is missing on the disk.
+- Its `title` then says why.
 
 **Dated copies.** One framed list: `--panel` background, `--border` border, radius 8, one `--border` separator per copy.
 
 - Each copy is a row (padding right 8):
   1. a button without its own frame (padding 9 × 14) that takes the rest of the row: the date in full on the left, the number of characters on the right (muted);
   2. a 📂 icon-only `ghost` button that opens the folder of the copy (`EF-RST-03`), with a `title` and an `aria-label` naming its date;
-  3. a 🗑 icon-only `ghost` button that deletes the copy (`EF-RST-04`), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder: it names the day and says the copy goes to the Windows Recycle Bin.
+  3. a 🗑 icon-only `ghost` button that deletes the copy (`EF-RST-04`), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder. The confirmation names the day and says the copy goes to the Windows Recycle Bin.
 - Hover of the row: `--panel-3` background, and the date in gold.
 - The empty state is the `.empty` text.
-- An error is its `.error-text`, then the muted hint. A refused opening of a folder or deletion of a copy is its `.error-text` line under the header, the same line for both.
+- An error of the list is its `.error-text`, then the muted hint.
+- A refused opening of a folder and a refused deletion of a copy share one `.error-text` line, under the header.
 
 **Characters of a copy.**
 
@@ -1099,7 +1140,7 @@ Top → bottom:
 
 **Sheet of a backup character.**
 
-A **copy banner** across the top: margin 12 18 0, padding 8 × 12, radius 8, with the warm background `#2a2118` and `--gold-dim` border of the selection bar. Left → right, gap 12:
+A **copy banner** across the top: margin 12 18 0, padding 8 × 12, radius 8. It has the warm background `#2a2118` and the `--gold-dim` border of the selection bar. Left → right, gap 12:
 
 1. "← Characters of the backup" (framed, `small`);
 2. "Backup of {date}", in gold, 600 (it takes the rest);
@@ -1112,10 +1153,13 @@ Under it (8 px, margin 0 18), the outcome:
 | success | two lines (below) |
 | refusal | one 13 px `.error-text` line |
 
-On success, two lines 4 px apart, both 16 px, 600, in the success green `#9fd49a` (the green of a positive state, as the detected git repository of the Settings sub-tab):
+On success, two lines 4 px apart, both 16 px, 600. They are in the success green `#9fd49a`, the green of a positive state, as the detected git repository of the Settings sub-tab:
 
 1. "{name} restored to {folder}.";
-2. where the replaced character was set aside, or that none was replaced. It names the set-aside folder by its full path, in a 14 px `code` that wraps anywhere and can be selected. The path is to be kept, so it stays on screen rather than in a toast.
+2. where the replaced character was set aside, or that none was replaced:
+   - the line names the set-aside folder by its full path;
+   - the path is in a 14 px `code` that wraps anywhere and can be selected;
+   - the user must keep the path, so it stays on screen rather than in a toast.
 
 The sheet takes the rest of the height and scrolls in itself, as in the drawer of the Characters tab.
 
@@ -1142,7 +1186,9 @@ A column (gap 14, padding 16 0 18, bottom border).
 
 1. The main checkbox "Back up the saves automatically" (bold).
 2. The backup folder: label, full-width field, hint with an example.
-3. The number of dated copies kept per game mode (`EF-COP-04`): label, number field (80 px), then its hint under it, always visible. The hint says that the count is per game mode, that the older copies are permanently deleted after each backup, and that 0 keeps them all. It is outside the fieldsets, never greyed out: **Back up now** also deletes the older copies.
+3. The number of dated copies kept per game mode (`EF-COP-04`): label, number field (80 px), then its hint under it, always visible.
+   - The hint says three things: the count is per game mode, the older copies are permanently deleted after each backup, and 0 keeps them all.
+   - The field is outside the fieldsets and never greyed out: **Back up now** also deletes the older copies.
 4. The **"When"** fieldset: border, radius 8, padding 10 14 12, gap 10. It is at 50 % opacity and disabled while the automatic copy is off. It holds:
    - the "at start-up" checkbox;
    - a line "While the game is running: at launch, every [number, 80 px] minutes and when it closes", with its hint;
@@ -1223,11 +1269,11 @@ Under the list, one line (gap 16, 8 px above, 12.5 px):
 
 | Part | Width |
 |---|---|
-| content of **Favourites** | **centred with a maximum width** of **1180 px** (`--page-width`, the width of the Backups and Scans pages), with 22 px at least on each side, as the Backups pages |
-| content of **Move** | the **whole width** of the window (padding 14 × 18), since it shows two owner layouts side by side plus the buffer and the card column |
-| sub-tab bar | centred on 1180 px on both sub-tabs, like the Backups pages: it lines up with the content of Favourites, not with the full-width content of Move |
+| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`, the width of the Backups and Scans pages). At least 22 px on each side, as the Backups pages |
+| content of **Move** | the **whole width** of the window (padding 14 × 18). It shows two owner layouts side by side, plus the buffer and the card column |
+| sub-tab bar | centred on 1180 px on both sub-tabs, like the Backups pages. It lines up with the content of Favourites, not with the full-width content of Move |
 
-- The centring widens the side padding of the scroll container (`.centred-page` of `style.css`), so its scroll bar stays at the edge of the window.
+- The centring widens the side padding of the scroll container (`.centred-page` of `style.css`). So the scroll bar stays at the edge of the window.
 - The columns keep their behaviour on a narrow window: the layouts wrap inside their half.
 
 #### Move sub-tab
@@ -1251,17 +1297,17 @@ It has **two columns** (CSS grid, gap 16):
    - a grid of two equal columns (`minmax(0, 1fr)` each), aligned to the top;
    - separated by a **vertical rule**: 1 px `--border-strong` (a neutral border, no meaning) on the left of the right panel;
    - 24 px on each side of the rule: padding right of the left panel, padding left of the right panel;
-   - the right panel stretches to the height of the row, so the rule goes down to the bottom of the taller of the two.
+   - the right panel stretches to the height of the row. So the rule goes down to the bottom of the taller of the two.
 
 #### Card column of the Transfer tab
 
-`aside.item-card.panel`, framed, with a fixed width of 360 px of content plus the frame: `calc(360px + var(--panel-frame))`. It is the only frame of the tab that shows an item card.
+`aside.item-card.panel`, framed. Its width is fixed: 360 px of content plus the frame, `calc(360px + var(--panel-frame))`. It is the only frame of the tab that shows an item card.
 
 - It ends with its content (`align-self: start`), not at the bottom of the tab (TASK-26).
 - It stays in view at the top while the tab scrolls: the column itself is `position: sticky; top: 0`.
 - A card taller than the visible height is cut at the bottom until the tab is scrolled to its end.
 
-It shows the `ItemTooltip` (and under it, *(favourite lists)*, `ItemFavouriteLists`) of the last item hovered:
+It shows the `ItemTooltip` of the last item hovered. *(favourite lists)* `ItemFavouriteLists` follows under it. The items it follows, and what a click on them does:
 
 | Item hovered | Click |
 |---|---|
@@ -1282,7 +1328,7 @@ Framed (`.panel`, section 3). Each block takes a line of its own (a flex column,
 
 **Tile grid:**
 
-- columns **220 px** wide at least, that stretch to fill the whole width of the panel (`repeat(auto-fill, minmax(220px, 1fr))`): as many tiles per row as fit, no empty band on the right;
+- columns **220 px** wide at least, stretched to fill the whole width of the panel (`repeat(auto-fill, minmax(220px, 1fr))`). As many tiles per row as fit, and no empty band on the right;
 - rows **64 px**, gap 6, wrapping over the available width;
 - its height is **fixed at three rows** (`3 × 64 + 2 × 6` = 204 px). It scrolls inside past that.
 
@@ -1309,7 +1355,8 @@ Hovering a tile shows its card in the card column of the tab. No tile is outline
 **Empty buffer**:
 
 - The head keeps its own line.
-- Under it, the muted invitation is centred, horizontally and vertically, in an area of exactly the height of the tiles: three rows, `--entries-height`, defined once on `.buffer-panel` from `--tile-height` and `--tile-gap`.
+- Under it, the muted invitation is centred, horizontally and vertically, in an area of exactly the height of the tiles: three rows.
+- That height is `--entries-height`, defined once on `.buffer-panel` from `--tile-height` and `--tile-gap`.
 - So the panel keeps the same size with or without items. Notices and errors add their lines in both cases.
 
 #### Owner panel
@@ -1324,8 +1371,8 @@ Top → bottom (gap 10):
 2. For a character, the **carry-limit warnings**: the same yellow lines as on the character sheet (section 7.3).
 3. Then one of:
    - the read error;
-   - the character's `CharacterLayout` in `movable` mode: equipment with the mercenary below it, inventory with the cube below it, personal stash. A mule has neither the equipment nor the cube. Fixed column widths of `cols × 34` px plus the panel frame, wrapping;
-   - the shared stash tabs: framed panels whose 10 × 10 grid is a fixed **340 px** (`flex: 0 0 calc(340px + var(--panel-frame))`), wrapping (gap 12 × 16), each under its title and count.
+   - the character's `CharacterLayout` in `movable` mode: equipment with the mercenary below it, inventory with the cube below it, personal stash. A mule has neither the equipment nor the cube. The columns wrap and have fixed widths: `cols × 34` px plus the panel frame;
+   - the shared stash tabs, each a framed panel under its title and count. Its 10 × 10 grid is a fixed **340 px** (`flex: 0 0 calc(340px + var(--panel-frame))`). The panels wrap (gap 12 × 16).
 
 **Centring**:
 
@@ -1360,7 +1407,7 @@ Differences with the buffer tiles:
 - `×N` in the orange `--duplicate`, 6 px after it, when the item has several copies;
 - then the owner, then the place, each on its line with ellipsis (12 px, muted).
 
-**Without a copy**, the tile is at 50 % opacity and its second line says "Not found", or "Not found — last seen: owner" when it has a last place, that place on the third line.
+**Without a copy**, the tile is at 50 % opacity. Its second line says "Not found". When the item has a last place, the second line says "Not found — last seen: owner", and that place is on the third line.
 
 Hovering a found tile shows its card in the card column. A click does nothing.
 
@@ -1385,7 +1432,7 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 5. the refusal line (error text, 8 px above);
 6. the new-list form (below).
 
-**A list line** (gap 4, padding 5 × 8, radius 6, transparent border, pointer cursor, hover `--panel-3`):
+**A list line** (4 px between lines, padding 5 × 8, radius 6, transparent border, pointer cursor, hover `--panel-3`):
 
 - the name (ellipsis);
 - its number of items (12 px, `--faint`);
@@ -1399,11 +1446,11 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 The two tool buttons:
 
 - `.tools button`: inline-flex, centred, 14 px, line height 1, padding 3 × 6, so both have the same size;
-- the bin is an SVG `svg.bin`, 14 px, stroked in `currentColor`, so it takes the muted colour of the icon buttons, which a 🗑 emoji, with its own colours, would not.
+- the bin is an SVG `svg.bin`, 14 px, stroked in `currentColor`. So it takes the muted colour of the icon buttons. A 🗑 emoji would keep its own colours.
 
 **New-list form** (10 px above, gap 6, `align-items: stretch`):
 
-- the field (`type="text"`, so it has the field style of `style.css`, like the rename field) takes the line;
+- the field takes the line. It is `type="text"`, so it has the field style of `style.css`, like the rename field;
 - then the small "New list" button, on one line, as high as the field.
 
 **Items column** (a flex column, gap 10), top → bottom:
@@ -1413,13 +1460,13 @@ The two tool buttons:
 3. one line per entry (below);
 4. "Add items" (h4) and the item search (below).
 
-**An entry line** (gap 4, padding 4 × 6, 1 px `--border` border, radius 6, hover `--panel-3`, gap 8):
+**An entry line** (4 px between lines, padding 4 × 6, 1 px `--border` border, radius 6, hover `--panel-3`, gap 8):
 
 1. the 32 px image. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
 2. a text column:
    - the name in its quality colour (`.item-name`), then `×N` in `--duplicate`;
-   - one 12 px muted line per copy, "owner · place". It is written by `recordPlace` of `ownerLabel.ts` (the owner, then the place of an item), so an archived owner is followed by its folder;
-   - "Not found" without a copy ("Not found — last seen: owner · place" when it has a last place). The line is then at 50 % opacity;
+   - one 12 px muted line per copy, "owner · place". `recordPlace` of `ownerLabel.ts` writes it: the owner, then the place of an item. So an archived owner is followed by its folder;
+   - without a copy, "Not found", or "Not found — last seen: owner · place" when the item has a last place. The line is then at 50 % opacity;
 3. ✕ (`ghost`), at the end.
 
 The entry of a filtered item has a gold border.
@@ -1427,16 +1474,22 @@ The entry of a filtered item has a gold border.
 **Item search**: a search field across the width, then one row per result (bottom rule).
 
 - *(TASK-26)* The **whole row is a button** (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Full width, padding 3 × 4, gap 8, left-aligned. Hover `--panel-3` background, focus the gold outline of the buttons.
-- The row shows the 26 px image, then the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). It is written by `recordPlace`, so an archived owner shows its folder.
+- The row shows the 26 px image, then the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
 - A click adds the item to the list shown, without a menu (TASK-26). The row has no + button.
 
 States of a result row:
 
 | Item | Look | Click |
 |---|---|---|
-| already in the list shown | **marked**: at the end of its row, in gold, 11.5 px, without wrapping, "✓ Already in the list" (also its tooltip). Not greyed; it keeps its card on hover, but has no hover background and a default cursor | does nothing |
+| already in the list shown | **marked** with "✓ Already in the list" (below) | does nothing |
 | a compact item | the row is disabled: 45 % opacity, its reason as tooltip | — |
 | in other lists only | neither marked nor greyed | adds it |
+
+The mark of an item already in the list shown:
+
+- "✓ Already in the list" stands at the end of its row, in gold, 11.5 px, without wrapping. It is also the tooltip of the row;
+- the row is not greyed. It keeps its card on hover;
+- it has no hover background and a default cursor.
 
 Hovering or focusing a row shows its card in the card column.
 
@@ -1464,7 +1517,7 @@ Leaving a result shows again what was there before.
   | "Move to…" | opens `ItemMoveDialog` |
   | *(favourite lists, TASK-26)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
 
-- That menu has one plain entry per list, with no tick, since the picked items may be in some lists and not others. Then "New list…".
+- That menu has one plain entry per list, then "New list…". The entries have no tick: the picked items may be in some lists and not others.
 
 #### Favourite buttons of a row
 
@@ -1472,11 +1525,12 @@ Leaving a result shows again what was there before.
 
 | Button | Look | Action |
 |---|---|---|
-| ★ | `ghost`; full and gold when the item is in a list, hollow ☆ otherwise | opens Transfer › Favourites, filtered on that item |
+| ★ | `ghost`. Full and gold when the item is in a list, hollow ☆ otherwise | opens Transfer › Favourites, filtered on that item |
 | + | `ghost` | opens the menu of the lists under it |
 
-- On a compact item both stay, disabled (45 % opacity), their tooltip saying why. So the feature is seen and its absence explained.
-- The item card carries no button: it follows the hover, and changes or disappears when the mouse goes to it. The lists of the item are a read-only box under the card (`ItemFavouriteLists`, below), apart from what the game describes.
+- On a compact item both buttons stay, disabled (45 % opacity). Their tooltip says why. So the feature is seen and its absence explained.
+- The item card carries no button. The card follows the hover, so it changes or disappears when the mouse goes to it.
+- The lists of the item are a read-only box under the card (`ItemFavouriteLists`, below), apart from what the game describes.
 
 #### `ItemTooltip`
 
@@ -1529,7 +1583,7 @@ Under the card (12 px above), framed: radius 8, padding 10 × 12, dark backgroun
 - 26 px icon, name, base (faint);
 - then its owners (12.5 px), or "none".
 
-**`UniquePanel`** (the copies of a unique): "only copy" when alone, then the owners, behind a 2 px left border in the unique colour.
+**`UniquePanel`** (the copies of a unique): "only copy" when alone, then the owners. A 2 px left border in the unique colour runs beside them.
 
 **`RunewordPanel`** (the copies of a runeword on a base of the same family): the same box, with the runeword colour for the name and the left border.
 
@@ -1540,7 +1594,7 @@ Under the card (12 px above), framed: radius 8, padding 10 × 12, dark backgroun
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | pills (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit |
-| `ItemTypeIcon` | the image of an item type | a framed square of 32 px (26 px `small`); the image at 82 % at most, a pictogram at 62 % |
+| `ItemTypeIcon` | the image of an item type | a framed square of 32 px (26 px `small`). The image fills 82 % at most, a pictogram 62 % |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
@@ -1587,12 +1641,12 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 
 ### 7.10 Collection tab: start of a collection (`CollectionStart`)
 
-While the collection of the game mode shown is not started, the card of the Collection tab shows, under its title and introduction, from top to bottom (14 px between blocks):
+While the collection of the game mode shown is not started, the card of the Collection tab shows the blocks below. They come under its title and introduction, top → bottom, 14 px apart:
 
 1. the sentence "The collection of this game mode is not started.";
 2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find");
 3. the question "How do you want to start it?", in semi-bold;
-4. the two choices side by side, as two boxes of a grid (260 px wide at least, they go one under the other when the card is narrower; gap 14);
+4. the two choices side by side, as two boxes of a grid, gap 14. Each box is 260 px wide at least. On a narrower card, the boxes go one under the other;
 5. while the start runs, the progress text (faint, `role="status"`);
 6. after a refusal, the message of the error (`.error-text`), except for a collection already started (see below).
 
@@ -1601,9 +1655,16 @@ Each choice is a box with a `--border` outline, radius 8, padding 12 × 14, hold
 | Part | Look |
 |---|---|
 | the button ("New collection", "Take over what exists") | a framed text button (`button` style), never `ghost`: it is an action with a text |
-| its explanation | faint text, 13 px, 520 px wide at most, under the button (gap 6); linked to the button by `aria-describedby`, so that a screen reader reads it with the button |
+| its explanation | faint text, 13 px, 520 px wide at most, under the button (gap 6) |
 
-The explanation of the take-over depends on the kind of game of the mode: in Reign of the Warlock it starts with the game's Chronicle, in the Expansion it says that there is no Chronicle.
+The explanation is linked to the button by `aria-describedby`, so that a screen reader reads it with the button.
+
+The explanation of the take-over depends on the kind of game of the mode:
+
+| Kind of game | Explanation of the take-over |
+|---|---|
+| Reign of the Warlock | it starts with the game's Chronicle |
+| Expansion | it says that there is no Chronicle |
 
 **Why a confirmation.** A started collection cannot be reset from the interface. Each button therefore opens the confirmation dialog (`DialogHost`, section 9) before anything is written:
 
@@ -1612,11 +1673,14 @@ The explanation of the take-over depends on the kind of game of the mode: in Rei
 - its confirm button carries the label of the choice;
 - it is not a danger dialog: nothing existing is destroyed.
 
-**While the start runs**, both buttons are disabled, so that a second start cannot be sent; the take-over can take a moment, which the progress text says.
+**While the start runs**, both buttons are disabled, so that a second start cannot be sent. The take-over can take a moment, and the progress text says so.
 
-**Success** is reported by a success toast (section 9), the way the other actions of the application report theirs; the tab then shows the started collection.
+**Success**: a success toast (section 9) reports it, as for the other actions of the application. The tab then shows the started collection.
 
-**A collection already started elsewhere** (another window started it first) is refused. Its message goes into an error toast (section 9), then the tab shows the started collection. The message cannot stay in the `.error-text` line: that line belongs to the start screen, which the started collection replaces.
+**A collection already started elsewhere** is refused: another window started it first.
+
+- Its message goes into an error toast (section 9). Then the tab shows the started collection.
+- The message cannot stay in the `.error-text` line: that line belongs to the start screen, and the started collection replaces that screen.
 
 ### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
 
@@ -1630,8 +1694,8 @@ Three panels (`.panel`, gap 12, 14 under the intro), left → right:
 2. the last finds;
 3. the progress chart.
 
-- The panels sit side by side while each keeps 280 px (`repeat(auto-fit, minmax(280px, 1fr))`), and stack on a narrow window.
-- They align at the top; each keeps its own height.
+- The panels sit side by side while each keeps 280 px (`repeat(auto-fit, minmax(280px, 1fr))`). They stack on a narrow window.
+- They align at the top. Each keeps its own height.
 
 #### Bars of the collection
 
@@ -1639,15 +1703,20 @@ Three panels (`.panel`, gap 12, 14 under the intro), left → right:
 |---|---|
 | found count | "675 / 676 found (99%)", 15 px, gold, like the summary of the tab |
 | bar | 6 px high, pill, `--border` border, `--panel-2` background, filled in `--gold-dim` up to the percentage, as the experience bar |
-| category row | a four-column grid shared by the rows, so that they align: label, bar, count (muted), percentage; 12.5 px, numbers in tabular figures |
+| category row | 12.5 px, numbers in tabular figures. Four columns: label, bar, count (muted), percentage. The rows share one grid, so that they align |
 | complete (100 %) | the fill of the bar and the percentage in the success green `#9fd49a` |
 
-The success green marks a complete collection or category: 100 % only means everything is found, since the percentage is rounded down. No new colour: completion is a success, and the green of sets stays for set items.
+The success green marks a complete collection or category.
+
+- The percentage is rounded down, so 100 % only means everything is found.
+- There is no new colour: completion is a success. The green of sets stays for set items.
 
 #### List of the last finds
 
-- One row per find, separated by a `--border` line: the name on its own line (13 px, in the colour of its kind: unique gold, set green, runeword gold, rune orange), then the date and time (faint), the origin as a small `.badge` and the source (muted), 12 px, wrapping.
-- The date is absolute, date and time, as in the histories: the list holds finds of several months, and a relative form ("3 days ago") would change while the tab stays open.
+- One row per find. A `--border` line separates the rows. A row holds:
+  - the name on its own line, 13 px, in the colour of its kind: unique gold, set green, runeword gold, rune orange;
+  - then, 12 px and wrapping: the date and time (faint), the origin as a small `.badge`, and the source (muted).
+- The date is absolute, date and time, as in the histories. The list holds finds of several months, and a relative form ("3 days ago") would change while the tab stays open.
 - The list scrolls inside its panel beyond 200 px (`.scroll`).
 - Empty: one short muted sentence, "No find yet.".
 
@@ -1655,14 +1724,20 @@ The success green marks a complete collection or category: 100 % only means ever
 
 | Part | Look |
 |---|---|
-| curve | a step line, 1.5 px gold, over its area in `--gold-dim` at 35 % opacity; the last point a gold dot |
+| curve | a step line, 1.5 px gold, over its area in `--gold-dim` at 35 % opacity. The last point is a gold dot |
 | frame | two dashed `--border` lines: the total at the top, 0 at the bottom |
-| labels | 11.5 px, faint, tabular figures: the total and 0 on the left, the found count of the last point on the right at its height (gold), the first and last dates under the chart |
+| labels | 11.5 px, faint, tabular figures (below) |
 | caption | the numbers in a sentence, 12 px, muted, under the dates |
-| size | the SVG takes the width of its panel through its `viewBox` (300 × 100), its height follows |
+| size | the SVG takes the width of its panel through its `viewBox` (300 × 100). Its height follows |
+
+The labels of the chart:
+
+- the total and 0 on the left;
+- the found count of the last point on the right, at its height, in gold;
+- the first and last dates under the chart.
 
 - **A step curve**: the count is cumulative and only rises on the days that hold a find. A sloped line would show finds between two days where there were none.
-- **A real time scale**: two points a month apart are a month apart, so that a pause in the hunt reads as a flat step.
+- **A real time scale**: two points a month apart are a month apart on the chart. So a pause in the hunt reads as a flat step.
 - **The full height is the total of the catalogue**: the height of the curve reads as the share of the collection found, not as a growth that always fills the chart.
 - One day only: the dot alone, in the middle, with its value. No day: one short muted sentence.
 
@@ -1670,7 +1745,10 @@ The success green marks a complete collection or category: 100 % only means ever
 
 The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary of the tab. Top → bottom:
 
-1. the **filter**: a segmented control of four `small` buttons, joined, like the Location control of the Items tab. The chosen one is gold on brown (`#4a3622`, gold-dim border). On the same line, 16 px to its right, the two icon buttons "Expand all" and "Collapse all" (see below), 2 px apart; the line wraps on a narrow window;
+1. the **filter**: a segmented control of four `small` buttons, joined, like the Location control of the Items tab.
+   - The chosen one is gold on brown (`#4a3622`, gold-dim border).
+   - On the same line, 16 px to its right, come the two icon buttons "Expand all" and "Collapse all" (see below), 2 px apart.
+   - The line wraps on a narrow window;
 2. the **groups**, in the order of the tree, each a heading then its tiles;
 3. on the right, while an entry is open, the **detail** column.
 
@@ -1679,9 +1757,11 @@ The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary
 | Aspect | Choice |
 |---|---|
 | Button | icon only, `ghost small` (no frame until hovered), 3 px × 5 px padding, centred on the line of the filter |
-| Icon | inline SVG, 16 px: a double chevron down for "Expand all", a double chevron up for "Collapse all"; the same 2.5 stroke with round caps as the chevron of the group headings, in the colour of the button (`--muted`, `--text` on hover) |
+| Icon | inline SVG, 16 px: a double chevron down for "Expand all", a double chevron up for "Collapse all" (below) |
 | Text | none visible: the label is the tooltip (`title`) and the accessible name (`aria-label`) |
-| Disabled | when it can change nothing; the icon is dimmed by the global disabled opacity |
+| Disabled | when it can change nothing. The global disabled opacity dims the icon |
+
+The icon has the same 2.5 stroke with round caps as the chevron of the group headings. It takes the colour of the button: `--muted`, `--text` on hover.
 
 #### Group headings
 
@@ -1690,10 +1770,23 @@ The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary
 | category | Georgia 16 px, gold | none |
 | sub-group: a family of the uniques, a set | 14 px, semi-bold, text colour | 12 px |
 | type: a type of the uniques (axes, helms…) | 13 px, semi-bold | 24 px |
-| tier and deeper: the tier of a type (normal, exceptional, elite); a deeper group keeps this look | 12 px, semi-bold, `--muted` | 36 px |
+| tier and deeper: the tier of a type (normal, exceptional, elite). A deeper group keeps this look | 12 px, semi-bold, `--muted` | 36 px |
 
-- The heading is a button without a frame: a 14 px chevron (the one of the group banners of the Items tab, turned −90° while folded), the label, then "count / total (percent%)" in 12 px `--muted`.
-- The count follows the filter: the found ones under All and Found, the missing ones under Missing, those no longer owned under No longer owned; the percentage is that of the count shown. The text keeps the same short form under every filter (the pressed filter button says what is shown); the `title` of the heading names what is counted ("3 / 10 missing (30%)"), on hover and for a screen reader.
+- The heading is a button without a frame. Left → right:
+  1. a 14 px chevron, the one of the group banners of the Items tab, turned −90° while folded;
+  2. the label;
+  3. "count / total (percent%)" in 12 px `--muted`.
+- The count follows the filter:
+
+  | Filter | Count |
+  |---|---|
+  | All, Found | the found entries |
+  | Missing | the missing entries |
+  | No longer owned | the entries no longer owned |
+
+- The percentage is that of the count shown.
+- The text keeps the same short form under every filter: the pressed filter button says what is shown.
+- The `title` of the heading names what is counted ("3 / 10 missing (30%)"), on hover and for a screen reader.
 - Hovering the heading turns its label gold.
 - The tiles of a group follow its heading, 22 px in, wrapping, with gaps of 10 px between rows and 6 px between tiles.
 
@@ -1703,32 +1796,34 @@ A compact tile: 86 px wide, at least 86 px high, padding 6 × 4, radius 6, 1 px 
 
 - **Picture**: 44 px high, at most 64 px wide, kept in its proportions.
 - **Name under the picture**, always visible: Georgia 11.5 px semi-bold, two lines at most, centred, in the colour of its quality (unique gold `q-unique`, set green `q-set`, rune orange `q-rune`, runeword `q-runeword`).
-  - Most uniques have no picture of their own and show the picture of their base: the picture alone would not tell two uniques of the same base apart. The name is therefore under the picture rather than on hover.
+  - Most uniques have no picture of their own and show the picture of their base. The picture alone would not tell two uniques of the same base apart. So the name is under the picture rather than on hover.
   - The full name and the state are also its `title` and its accessible name.
-- **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them (six runes at most), its name below.
+- **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them, six runes at most. Its name is below.
 - A found tile is a button: hover gives a `--panel-2` background and a gold-dim border, focus the gold outline of every button.
 
 #### The three states, the novelty and the entry shown
 
 | State | Look | Why |
 |---|---|---|
-| missing | picture in grey (`filter: grayscale(1)`) at 40 % opacity; name in `--muted`, normal weight; not clickable | absent but still readable: the name keeps a 6.7:1 contrast on the tile |
+| missing | picture in grey (`filter: grayscale(1)`) at 40 % opacity. Name in `--muted`, normal weight. Not clickable | absent but still readable: the name keeps a 6.7:1 contrast on the tile |
 | found, owned | picture and name in colour | the ordinary look of an item |
 | found, no longer owned | in colour, dashed `--border-strong` border, and a 12 px circle crossed out in `--muted` in the top right corner | a discreet mark: the entry still counts as found |
-| new find (any found state) | gold border, and a "New" pill astride the top edge: 9.5 px gold text, gold-dim border, `--panel-2` background | the gold of the novelties badge of the tab, which draws the eye without meaning a warning |
+| new find (any found state) | gold border, and a "New" pill astride the top edge: 9.5 px gold text, gold-dim border, `--panel-2` background | the gold of the novelties badge of the tab: it draws the eye but is not a warning |
 | detail open | **blue** 2 px outline (`--selected`, offset −1 px) on a dark blue background `rgba(24, 40, 78, 0.9)` | the meaning "item shown" of the layouts |
 
 A missing tile opens nothing: its only information, its name, is already on the tile.
 
 #### Detail column
 
-- A 300 px column on the right of the wall, 16 px apart; the wall keeps the rest and its tiles wrap again. Without an open entry, the wall takes the whole width.
-- The column sticks to the top of the page while the wall scrolls (`position: sticky`, 12 px from the top), and scrolls by itself when it is taller than the window.
+- A 300 px column on the right of the wall, 16 px apart. The wall keeps the rest, and its tiles wrap again. Without an open entry, the wall takes the whole width.
+- The column sticks to the top of the page while the wall scrolls (`position: sticky`, 12 px from the top). It scrolls by itself when it is taller than the window.
 - A framed block, as the card column of the Items tab: radius 8, padding 14 × 16, dark background, 13 px.
 - Top → bottom:
   1. the name (Georgia 15 px, colour of its quality) and the ✕ (`ghost`) on the right;
   2. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
-  3. the title of the copies (11 px, upper case, faint), then one line per copy behind a 2 px `--border-strong` left border: the owner link with its place, the class in faint, the archive-folder badge; the copies socketed in the same item share one line, followed by "×2" in faint, as a quantity of the Items tab;
+  3. the title of the copies (11 px, upper case, faint), then one line per copy, behind a 2 px `--border-strong` left border:
+     - a line holds the owner link with its place, the class in faint, the archive-folder badge;
+     - the copies socketed in the same item share one line, followed by "×2" in faint, as a quantity of the Items tab;
   4. or "No copy left in the saves." in `--muted`.
 - The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
 
@@ -1738,9 +1833,9 @@ The way back after a loss of the collection (`EF-COL-11`).
 
 #### Button of the tab
 
-- "Restore a copy…": a framed text button, `small`, on the right of the header of the card, at the height of the title; the title and the introduction keep the rest of the width (gap 14).
+- "Restore a copy…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
 - Shown in every state of the collection read: started, not started, unreadable. An unreadable or lost collection is exactly the case where a copy helps.
-- Hidden while nothing is read, and when the last read failed: the window compares the copy with the collection read.
+- Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the copy with it.
 
 #### Window of the copies
 
@@ -1751,18 +1846,22 @@ It shares the common frame of the dialogs (section 7.6). Top → bottom:
 3. one of:
    - "Loading…", `--muted`;
    - the message of a refused read, `.error-text`;
-   - when there is no copy, one `--muted` sentence: no backup holds a copy yet, one is made at each save backup;
+   - when there is no copy, one `--muted` sentence: no backup holds a copy yet, and each save backup makes one;
    - the list of the copies;
 4. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
-5. the message of a refused restore, `.error-text`; the window stays open;
-6. "Close", framed, on the right; it has the focus at opening.
+5. the message of a refused restore, `.error-text`. The window stays open;
+6. "Close", framed, on the right. It has the focus at opening.
 
-The list of the copies takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7): a framed block (`--border`, `--radius`, `--panel` background), one row per copy, rows separated by a `--border` line.
+The list of the copies takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7):
+
+- a framed block: `--border`, `--radius`, `--panel` background;
+- one row per copy;
+- rows separated by a `--border` line.
 
 | Row | Look |
 |---|---|
-| readable copy | a button over the whole row, without frame, padding 9 × 14: the date on the left, "started on …, N found" in `--muted` on the right; hover gives `--panel-3` and turns the date gold |
-| unreadable copy | the date, then "cannot be read" in `.error-text`; the button is disabled (dimmed by the global disabled opacity) and has no hover: it cannot be chosen |
+| readable copy | a button over the whole row, without frame, padding 9 × 14. The date on the left, "started on …, N found" in `--muted` on the right. Hover gives `--panel-3` and turns the date gold |
+| unreadable copy | the date, then "cannot be read" in `.error-text`. The button is disabled, dimmed by the global disabled opacity. It has no hover: it cannot be chosen |
 | while a restore runs | every row disabled, so that a second restore cannot be sent |
 
 #### Confirmation
@@ -1770,20 +1869,26 @@ The list of the copies takes the look of the list of the Restore sub-tab of the 
 Choosing a copy opens the confirmation dialog (`DialogHost`, section 9), above the window:
 
 - the title names the date of the backup;
-- the text compares both collections: the copy (start, finds), then the current one (start and finds, or "not started", or "cannot be read"), and says the current one is set aside in the data folder, not deleted;
-- when the copy holds fewer finds than the current collection, one more sentence starting with "Warning:" says so, with both numbers;
-- the confirm button is "Restore", `primary`, not `danger`: like the restore of a character, nothing is destroyed, the collection replaced is set aside.
+- the text compares both collections:
+  - the copy: start, finds;
+  - then the current one: start and finds, or "not started", or "cannot be read";
+- the text also says that the current collection is set aside in the data folder, not deleted;
+- when the copy holds fewer finds than the current collection, one more sentence says so, with both numbers. It starts with "Warning:";
+- the confirm button is "Restore", `primary`, not `danger`. As for the restore of a character, nothing is destroyed: the collection replaced is set aside.
 
 #### Outcome
 
-- **Success**: a success toast (section 9) says the backup restored and its number of finds, then the full path where the collection replaced was set aside, when there was one. The window closes; the tab shows the collection restored.
-- **Refusal**: the message stays in the window, under the list; the copies can be chosen again.
+- **Success**:
+  - a success toast (section 9) names the backup restored and its number of finds;
+  - when a collection was replaced, the toast then gives the full path where it was set aside;
+  - the window closes, and the tab shows the collection restored.
+- **Refusal**: the message stays in the window, under the list. The copies can be chosen again.
 
 ## 8. Images and icons
 
 ### Item images
 
-An item gets a real image when the game has one. It is chosen by `itemTypeIcon(code, category, hints)` of `itemTypeIcons.ts` (the image or pictogram of an item):
+An item gets a real image when the game has one. `itemTypeIcon(code, category, hints)` of `itemTypeIcons.ts` chooses the image or the pictogram of an item:
 
 | Folder | Images |
 |---|---|
@@ -1814,11 +1919,11 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 | Dialog | `z-index` | Notes |
 |---|---|---|
-| `DialogHost`: confirmation, alert | 100 | over a backdrop; the "Cancel" button is framed |
+| `DialogHost`: confirmation, alert | 100 | over a backdrop. The "Cancel" button is framed |
 | Settings | 90 | under them |
-| *(item move)* "Move to…" | 90 | under them, so that the alert of a running game shows above it; a click on its backdrop closes it |
-| Restore of a copy of the collection | 90 | under them, so that its confirmation shows above it; a click on its backdrop closes it |
-| Import of the data | 95 | inside the Settings window, above it; Escape and a click on its backdrop close it alone |
+| *(item move)* "Move to…" | 90 | under them, so that the alert of a running game shows above it. A click on its backdrop closes it |
+| Restore of a copy of the collection | 90 | under them, so that its confirmation shows above it. A click on its backdrop closes it |
+| Import of the data | 95 | inside the Settings window, above it. Escape and a click on its backdrop close it alone |
 
 ### Toasts
 
@@ -1831,7 +1936,9 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
   | error | red |
   | information | neutral (`--panel-3`) |
 
-- *(favourite lists)* An action on several items ("Put in the buffer" of a list, "Add to a list…" of the pick bar) gives **one** toast. It sums up the fate of each item, one sentence per outcome that names items: "Put in the buffer: …", "Already in the buffer: …", "Not found: …"…
+- *(favourite lists)* An action on several items gives **one** toast. Such actions are "Put in the buffer" of a list and "Add to a list…" of the pick bar.
+  - The toast sums up the fate of each item.
+  - It has one sentence per outcome that names items: "Put in the buffer: …", "Already in the buffer: …", "Not found: …"…
   - It is a success when at least one item was added.
   - It is an information otherwise.
 
@@ -1845,7 +1952,13 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 **Where the error text is used.**
 
-- The class `.error-text` is used by: the failed rows of the histories, the sheet read errors, the invalid mule regex, the git repository line in error, the refusal of the start of a collection, the refusal of a file to import or of an import.
+- The class `.error-text` is used by:
+  - the failed rows of the histories;
+  - the sheet read errors;
+  - the invalid mule regex;
+  - the git repository line in error;
+  - the refusal of the start of a collection;
+  - the refusal of a file to import or of an import.
 - The "unreadable" status of the scans also uses `var(--error)`.
 - Examples of yellow warnings: the "folder not found" banner, the "partial" badge, an imported collection that holds fewer finds than the current one.
 
@@ -1899,7 +2012,7 @@ Every owner name is a link (`OwnerLink`). It opens the sheet, selects the item, 
   - from and to the buffer panel;
   - inside the "Move to…" preview.
 - The footprint (section 4) shows where the item would land before the drop.
-- The drop is checked by the server preview. A refused drop, or one with warnings, moves nothing and says why.
+- The server preview checks the drop. A refused drop, or one with warnings, moves nothing and says why.
 
 ### Favourite lists
 
@@ -1929,10 +2042,10 @@ Every owner name is a link (`OwnerLink`). It opens the sheet, selects the item, 
 
 *(item move)*
 
-- Instead of text, the chosen place is drawn with the items already there, and the arriving items outlined in cyan, placed one after the other.
-- An arriving item can be dragged to another cell or slot. So can an item already there: a rearrangement, moved only on "Move".
+- Instead of text, the preview draws the chosen place with the items already there. The arriving items are outlined in cyan, placed one after the other.
+- An arriving item can be dragged to another cell or slot. So can an item already there: this is a rearrangement, moved only on "Move".
 - Text remains only for warnings and refusals, each under the greyed tile of its item.
-- The items without either are moved even when others cannot be, after a yellow warning that names what will and will not be moved.
+- The items without a warning or a refusal are moved, even when others cannot be. A yellow warning first names what will and will not be moved.
 - The items of the series are tiles that a click includes or excludes. All are included at first. The preview follows the included ones only.
 
 ### Periodic refresh

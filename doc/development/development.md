@@ -103,11 +103,13 @@ Before the comparison, the body is normalised like the golden replay:
 |---|---|
 | `<TIMESTAMP>` | a `timestamp` or `startedAt`, only in the date format of the API (`2026-01-01T10:15:30.120Z`). A server that writes its dates in another format shows them as gaps |
 | `<TIMESTAMP>` | `nextScanAt` other than 0. The value 0 means no scan planned, and stays |
-| `<TIMESTAMP>` | in a body with a numeric `startedAt` at its root (`GET /api/collection` of a started collection), that `startedAt` and every `foundAt` equal to it: the start of the collection and the finds taken over then, dated by each server at its own time. The other dates of the finds (Chronicle, scans) are compared |
+| `<TIMESTAMP>` | a numeric `startedAt` at the root of a body, and every `foundAt` equal to it (see below the table) |
 | `<DURATION>` | the `durationMs` of a scan |
 | `<REVISION>` | the `revision` of the status, the `fingerprint` of a scan |
 | `<BACKUP_DIR>` | the backup folder of each server, wherever it appears in a string. It is replaced before the saves folder. An empty backup folder replaces nothing |
 | `<SAVES_DIR>` | the saves folder of each server |
+
+A numeric `startedAt` at the root of a body is the start of a collection (`GET /api/collection` of a started collection). The finds taken over at that start have a `foundAt` equal to it. Each server dates them at its own time. The other dates of the finds (Chronicle, scans) are compared.
 
 Not normalised: the `version` of the status and the `build` of the scans. Two servers of different versions show them as gaps.
 
@@ -115,13 +117,14 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 218 of the index (113 GET and 105 writes), in the order of the index, but eleven of them, refusals included:
-   - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`), which would open a window on the machine;
-   - the four deletions of a backup (`DELETE /api/backup/copies/{day}`), which would send a folder of the copies of a server to the real Recycle Bin;
-   - the import of the data (`POST /api/data/import`), which would replace the files of the data folder of a server.
-   - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server, or by an empty string when there is no backup folder.
-   - Among them, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors, then `{"dir":"<BACKUP_DIR>"}` sets it back.
-   - Among them, the restore of `Eikar` from the backup `20260101` really restores it on a server whose backup folder holds that day. Otherwise it is a refusal.
+1. **The golden requests**: the 218 of the index (113 GET and 105 writes), in the order of the index.
+   - Eleven of them are not sent, refusals included:
+     - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
+     - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a folder of the copies of a server to the real Recycle Bin;
+     - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
+   - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
+   - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
+   - Among the requests sent, the restore of `Eikar` from the backup `20260101` really restores it on a server whose backup folder holds that day. Otherwise it is a refusal.
 2. **A real sequence**:
    - create, rename then delete the folder `xtask-compare`;
    - archive, then restore, the first character active on both sides;
@@ -140,7 +143,7 @@ Guards and effects:
 
 #### With `--exhaustive [--max-searches N]`
 
-After the golden requests (and the writes, with `--writes`), `compare` walks the data itself. The data is discovered in the responses of the `--reference` server and sent to both servers:
+After the golden requests (and the writes, with `--writes`), `compare` walks the data itself. It discovers the data in the responses of the `--reference` server, and sends the requests to both servers:
 
 - the folders, and the characters of each folder;
 - the detail of every character;
@@ -174,10 +177,16 @@ D2R_SAVES_DIR='C:\path\to\copy' WSLENV="D2R_SAVES_DIR:$WSLENV" \
   cargo.exe test --release -p d2r-infra --test measure_scan -- --ignored --nocapture
 ```
 
-The test `backend/crates/d2r-infra/tests/measure_store_queries.rs` is ignored by default and read-only too. It wraps the file system adapter in a decorator that counts the calls of each method of the `SaveStore` port (the port through which the application lists, inspects and reads the saves), then prints a table of these calls for:
+The test `backend/crates/d2r-infra/tests/measure_store_queries.rs` is ignored by default and read-only too.
 
-1. a cold scan, a warm scan, and a quick fingerprint (`refresh_if_changed`, the check made every `liveScanSeconds` seconds while the game runs, see [architecture.md](../technical/architecture.md)) that finds no change;
-2. the two lookups the other readers of the saves folder are built on: the listing of the archive folders (`is_archive_folder`, used by the restore and the buffer) and the files of the first active character (`character_files`, used by the restore and the lookup of an item's owner file).
+- It wraps the file system adapter in a decorator.
+- The decorator counts the calls of each method of the `SaveStore` port. Through this port, the application lists, inspects and reads the saves.
+- The test then prints a table of these calls for the cases below.
+
+1. A cold scan, a warm scan, and a quick fingerprint that finds no change. The quick fingerprint (`refresh_if_changed`) is the check made every `liveScanSeconds` seconds while the game runs (see [architecture.md](../technical/architecture.md)).
+2. The two lookups that the other readers of the saves folder are built on:
+   - the listing of the archive folders (`is_archive_folder`, used by the restore and the buffer);
+   - the files of the first active character (`character_files`, used by the restore and the lookup of an item's owner file).
 
 It is run like the first one, on a copy:
 
@@ -208,9 +217,9 @@ The lints are those of the workspace (`backend/Cargo.toml`), inherited by every 
 
 - `cargo.exe clippy --fix --allow-no-vcs --workspace --all-targets` rewrites the `unreachable_pub` findings. `--allow-no-vcs` is needed in a git worktree, which cargo does not recognise as a repository.
 - Instead of a truncating `as`:
-  - a number of bits read from a save goes through `BitReader::read_bits_u8::<N>` or `read_bits_u16::<N>` of `d2r-save`, the bit reader of the save format, whose bound is checked at compile time;
+  - a number of bits read from a save goes through `BitReader::read_bits_u8::<N>` or `read_bits_u16::<N>` of `d2r-save`. `BitReader` is the bit reader of the save format. The bound of these reads is checked at compile time;
   - elsewhere, `From` / `try_from`.
-- The only `#[expect]` is on `truncated_i32` of `d2r-infra/src/json_settings_store.rs`, which truncates a decimal of `settings.json` to an `i32`: a float has no safe conversion to an integer.
+- The only `#[expect]` is on `truncated_i32` of `d2r-infra/src/json_settings_store.rs`. This function truncates a decimal of `settings.json` to an `i32`. A float has no safe conversion to an integer.
 
 ## Launch scripts
 
@@ -271,7 +280,7 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 ### The two executables
 
-The crate `d2r-server` builds **two executables** with the same code, `startup::launch`, which runs the backend until it stops:
+The crate `d2r-server` builds **two executables**. Both run the same code, `startup::launch`, which runs the backend until it stops.
 
 | Executable | Use |
 |---|---|
@@ -309,7 +318,7 @@ Steps:
    - serving a copy of `frontend/dist/`.
 3. **Add a page `zz-shot.html`** to that copy of `dist/`. It:
    - loads the application in a full-size iframe;
-   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `collection`, `transfer`, `backup`, `scans`). A tab clicked in headless mode keeps the highlight of the previous one, the CSS transitions being frozen;
+   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `collection`, `transfer`, `backup`, `scans`). In headless mode the CSS transitions are frozen, so a clicked tab keeps the highlight of the previous one;
    - runs the clicks of one scenario: open a card, type a search, tick items and open **Move to…**, choose owners in the Transfer tab, hover a statistic or a tile.
 4. **Take each screenshot with headless Edge**:
    ```bash
@@ -345,7 +354,8 @@ What the script `scripts/user-guide-pdf.mjs` does:
 3. It turns the relative links to other documents into GitHub links (`https://github.com/Eikoo33/D2RSaveManager/blob/main/doc/…`). The anchors of the guide stay internal.
 4. It drops the "← Index" line.
 5. It adds a title page (name and version of `package.json`) and a print stylesheet: A4, light background, images at the page width, no page break inside an image, a table or a code block.
-6. It writes the HTML to a temporary folder of the OS, deleted afterwards, and has it printed by headless Edge (`--headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf`, own temporary profile).
+6. It writes the HTML to a temporary folder of the OS, and deletes the folder afterwards.
+7. It has headless Edge print the HTML to PDF (`--headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf`), with its own temporary profile.
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.

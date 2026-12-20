@@ -107,7 +107,7 @@ What the files of `d2r-core` do:
 | `translations/<code>.json` | the backend texts of one language |
 | `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up (`text`, `text_with`) |
 | `donnees/strings/*.json` | the game string tables |
-| `src/string_table.rs` | reads the string tables; `Entry` is one string with its text in each language |
+| `src/string_table.rs` | reads the string tables. `Entry` is one string with its text in each language |
 | `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` | compare the descriptions of the reference items and statistics with the golden files |
 
 ## What happens today with an unknown language code
@@ -155,10 +155,12 @@ Read from the code (2026-12-17).
 
 | Where the code comes from | What the code does | Result |
 |---|---|---|
-| Front end, interface language | `lang` (`frontend/src/i18n.ts`): `store.status.language`, else the `lang` key of `localStorage` (written by `refreshStatus`). A code not in `LANGUAGES` gives **`en`** | English interface. In practice only the `localStorage` value can be unknown (a downgrade): the backend sends only its own codes |
+| Front end, interface language | `lang` (`frontend/src/i18n.ts`): `store.status.language`, else the `lang` key of `localStorage` (written by `refreshStatus`). A code not in `LANGUAGES` gives **`en`** | English interface (see below the table) |
 | Front end, item language | `itemLang` (`i18n.ts`): a code not in `LANGUAGES` gives **`en`** | English search examples and item-card labels |
 | Front end, a key missing from a dictionary | `translate` (`i18n.ts`): `messages[key] ?? key` | the key itself is shown. Cannot happen with the typed dictionaries, see step F1 |
 | Installer: `/LANGUAGE=de`, `/ITEMLANGUAGE=de` or a previous value | `LangIndex` (`installer/windows/D2RSaveManager.iss`) gives the first language of `FillLangs` for an unknown code | English selected and written to `settings.json` |
+
+For the interface language, in practice only the `localStorage` value can be unknown, after a downgrade. The backend sends only its own codes.
 
 ## Before starting: decisions to ask the user
 
@@ -173,7 +175,9 @@ Read from the code (2026-12-17).
   - About 200 API files and 410 KB of stats per language.
   - Recommended, because they are the only check of every text of the language.
   - They need the user's approval like any new test data.
-- *Decision* **Installer wizard**: whether the setup itself is also offered in that language (an Inno Setup `.isl` file and the `CustomMessages` of the language), or only the combo boxes get the new entry.
+- *Decision* **Installer wizard**, one of:
+  - the setup itself is also offered in that language: an Inno Setup `.isl` file and the `CustomMessages` of the language;
+  - only the combo boxes get the new entry.
 - *Decision* **Who translates** the ~650 interface keys and the ~200 backend keys, and who reviews them. The procedure assumes the translation is supplied or approved by the user.
 
 ## Step-by-step procedure
@@ -217,7 +221,7 @@ flowchart LR
    // in key():
    Language::De => "de",
    ```
-   - **Add the variant at the end.** The scan fingerprint uses the discriminant (`languages.ui as i64`, `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_its_languages_and_its_misc_items`). Inserting a variant before `Fr` changes the fingerprint (and the revision) of the existing languages and breaks that test.
+   - **Add the variant at the end.** The scan fingerprint uses the discriminant: `languages.ui as i64` in `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_its_languages_and_its_misc_items`. Inserting a variant before `Fr` changes the fingerprint and the revision of the existing languages. It also breaks that test.
    - The serde name comes from `rename_all = "lowercase"` (`De` → `"de"`). `key()` must return the same string: the JSON round-trip test checks it.
    - The compiler then points at every place to complete: `key`, `translations::file` (step B2), `string_table::Entry::text` (step B3).
 3. **What `Language::ALL` drives**, with no other change:
@@ -232,7 +236,7 @@ flowchart LR
 
 1. **Create the file**: copy `translations/en.json` to `translations/<code>.json` and translate every value.
 
-   Rules checked by the tests of `d2r_core::translations` (`backend/crates/d2r-core/src/translations.rs`, module `tests`), which already loop over `Language::ALL`:
+   The tests of `d2r_core::translations` check the rules below. They are in the module `tests` of `backend/crates/d2r-core/src/translations.rs`, and already loop over `Language::ALL`.
 
    | Rule | Test |
    |---|---|
@@ -246,14 +250,19 @@ flowchart LR
    Other rules:
 
    - **Typography**: composed messages carry the spacing of the language (`en.json` writes `{file}: {reason}`, `fr.json` `{file} : {reason}`).
-   - **`git.defaultMessage`** is the default commit message of the language. Its `{date}`, `{time}`, `{trigger}` placeholders must stay: the settings recognise any language's default message and replace it when the language changes (`AppSettings::new` and `update` of `settings.rs`).
+   - **`git.defaultMessage`** is the default commit message of the language. Its `{date}`, `{time}`, `{trigger}` placeholders must stay. The settings recognise the default message of any language, and replace it when the language changes (`AppSettings::new` and `update` of `settings.rs`).
    - **Texts without words** stay in the code (`HC` / `SC` for hardcore / softcore, `?`, `{path}: {reason}`), see [architecture.md](../technical/architecture.md).
 2. **Register it** in `translations::file` (`translations.rs`):
    ```rust
    Language::De => include_str!("../translations/de.json"),
    ```
 3. **Test**: add the new language to `a_text_is_looked_up_by_its_key_in_the_language_asked_for` (`text(De, "location.inventory") == "Inventar"`).
-4. **Nothing else** to change in `d2r-app`, `d2r-infra`, `d2r-http` or `d2r-server`: the tray menu, the export (sheet names, headers, file name), the history details, the error messages and the location labels take their texts from this file.
+4. **Nothing else** to change in `d2r-app`, `d2r-infra`, `d2r-http` or `d2r-server`. These take their texts from this file:
+   - the tray menu;
+   - the export: sheet names, headers, file name;
+   - the history details;
+   - the error messages;
+   - the location labels.
 
 ### B3. The game's texts: one more column in the string tables
 
@@ -313,10 +322,10 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - Every `Entry { … }` literal of the tests (`string_table.rs`, `fn entry`) gets the new field.
    - With three languages or more, a map from `Language` to text (or an array indexed by position in `Language::ALL`) avoids one field per language. That is a refactoring to agree on with the user.
 5. **Markup of the game strings.**
-   - The describer (`backend/crates/d2r-core/src/describe/text_format.rs`) handles the gender tags of the game generically: `[ms]`, `[fs]`…, a `[` followed by two lower-case ASCII letters and `]`. It also removes the colour codes.
+   - The describer (`backend/crates/d2r-core/src/describe/text_format.rs`) handles the gender tags of the game generically. A gender tag is a `[` followed by two lower-case ASCII letters and `]`: `[ms]`, `[fs]`… The describer also removes the colour codes.
    - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
    - The golden describe files of step C2 make it visible.
-6. **Binary size**: each column adds the size of its texts to the embedded tables (today about 840 KB for the twelve files with two columns). Mention the growth to the user.
+6. **Binary size**: each column adds the size of its texts to the embedded tables. Today the twelve files weigh about 840 KB with two columns. Mention the growth to the user.
 7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_service.rs`, `item_move/save_items.rs`): leave it.
 
 ### B4. Settings, storage, HTTP, server: nothing to write
@@ -353,7 +362,8 @@ Then:
 
 1. **Create the folders.**
    - `backend/testdata/golden/describe/de/`, empty.
-   - `backend/testdata/golden/api/de/`, holding one file for each of the 218 names of `API_REQUESTS` (`d2r-replay`), with only its `request` (copy the `request` part of the `en/` file). The update mode writes the `response` (see `backend/testdata/golden/README.md`).
+   - `backend/testdata/golden/api/de/`, holding one file for each of the 218 names of `API_REQUESTS` (`d2r-replay`).
+   - Each of these files holds only its `request`: copy the `request` part of the `en/` file. The update mode writes the `response` (see `backend/testdata/golden/README.md`).
 2. **Regenerate**: [Golden files](game-data-update.md#golden-files).
 3. **Review.**
    - `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`).
@@ -379,7 +389,7 @@ Then:
    Rules of `messages`:
 
    - same `{param}` placeholders, no empty text;
-   - keys with a singular variant (`…One`, chosen by the caller when the number is 1) exist because `t()` has no plural rule;
+   - `t()` has no plural rule, so some keys have a singular variant (`…One`). The caller chooses it when the number is 1;
    - a language with more plural forms (Polish, Czech) cannot be expressed with these keys alone: that would be a change of `t()` to agree on with the user;
    - the `userGuide` key says the PDF is in English: keep saying so.
 
@@ -423,7 +433,7 @@ This suits the languages written in the Latin alphabet, the only ones the applic
 
 ### I1. Installer (`installer/windows/D2RSaveManager.iss`)
 
-1. **`FillLangs`**: one line, `AddLang('de', 'Deutsch');`, after the others (the first language is the default). These follow: both lists, `/LANGUAGE=de`, `/ITEMLANGUAGE=de`, the value of a previous installation and the line written to `settings.json`.
+1. **`FillLangs`**: one line, `AddLang('de', 'Deutsch');`, after the others. The first language is the default. These follow from that line: both lists, `/LANGUAGE=de`, `/ITEMLANGUAGE=de`, the value of a previous installation and the line written to `settings.json`.
 2. **Header comment**: the codes named for `/LANGUAGE=` and `/ITEMLANGUAGE=`.
 3. *Decision* **Wizard language**:
    - a `[Languages]` entry: `Name: "german"; MessagesFile: "compiler:Languages\German.isl"`;

@@ -15,7 +15,9 @@ The data folder is the folder of `settings.json`:
 
 - `%USERPROFILE%\.d2r-save-manager\` by default;
 - or the folder of the file given by `d2r.settings-file` / `D2R_SETTINGS_FILE` (see [configuration.md](configuration.md));
-- for an installed application, the folder chosen in the Windows setup, which sets the user variable `D2R_SETTINGS_FILE` and can move the data to another folder (see [windows-installer.md](../installation/windows-installer.md#data-folder)).
+- for an installed application, the folder chosen in the Windows setup (see [windows-installer.md](../installation/windows-installer.md#data-folder)).
+
+The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move the data to another folder.
 
 `d2r-infra` `JsonSettingsStore::data_dir` gives this folder.
 
@@ -43,7 +45,7 @@ The data folder is the folder of `settings.json`:
 
 ## History files
 
-The histories are written by `d2r-infra` `JsonHistoryStore`, the adapter of the port `HistoryStore` of `d2r-app` (the trait through which the use cases read and write the histories).
+`d2r-infra` `JsonHistoryStore` writes the histories. It is the adapter of the port `HistoryStore` of `d2r-app`: the trait through which the use cases read and write the histories.
 
 **Format.**
 
@@ -53,8 +55,8 @@ The histories are written by `d2r-infra` `JsonHistoryStore`, the adapter of the 
 
 **Writes and failures.**
 
-- Each write goes to a temporary file of the same folder, then is renamed: a file is never left half-written.
-- The two files are independent. An unreadable file (not JSON, another version, unknown field) is logged as a warning and its history starts empty, without touching the other.
+- Each write goes to a temporary file of the same folder, then the file is renamed. So a file is never left half-written.
+- The two files are independent. An unreadable file (not JSON, another version, unknown field) is logged as a warning. Its history starts empty, and the other file is not touched.
 - A missing file is an empty history, without a warning.
 - A write that fails is logged, and the record stays in memory until the next write.
 
@@ -85,7 +87,7 @@ A record of a backup holds its number and its run:
 - start, duration;
 - trigger: `STARTUP` / `GAME_START` / `GAME` / `GAME_STOP` / `DAILY` / `MANUAL`;
 - source folder, dated folders filled (`targetDirs`, one per game mode), folder created;
-  - a record written by an older version holds a single `targetDir`: it is read as a list of one folder, and the file is rewritten with `targetDirs` at the next backup;
+  - a record written by an older version holds a single `targetDir`. It is read as a list of one folder. The next backup rewrites the file with `targetDirs`;
 - files copied, up to date and failed, bytes copied;
 - names copied: one per line, cut at 3,900 UTF-16 units with a final `…`;
 - error: 1,000 characters at most;
@@ -93,7 +95,7 @@ A record of a backup holds its number and its run:
 
 **Numbering.** Numbers start at 1 and follow the last one present in the file. After a purge or a deleted file, numbering restarts from the last number left.
 
-**Detail of a scan.** It compares the scan with the `signatures` of the previous one: a save that is new, modified (another signature) or gone is detailed.
+**Detail of a scan.** It compares the scan with the `signatures` of the previous one. It details each save that is new, modified (another signature) or gone.
 
 Every save counts as `REWRITTEN` (`fullRewrite`, `RG-LANG-01`) when:
 
@@ -102,13 +104,13 @@ Every save counts as `REWRITTEN` (`fullRewrite`, `RG-LANG-01`) when:
 
 The ERROR lines keep the typed error. Their text is written when the history is read, in the interface language of that moment.
 
-**Served by the API.** The API serves these histories through `GET /api/scans` and `GET /api/backup/runs` (pages, newest first), and the last backup in `GET /api/backup` (`lastRun`). It uses the flat shape described in [data-model.md](data-model.md): ISO dates, `details` as text cut at about 3,900 characters.
+**Served by the API.** The API serves these histories through `GET /api/scans` and `GET /api/backup/runs` (pages, newest first). It serves the last backup in `GET /api/backup` (`lastRun`). It uses the flat shape described in [data-model.md](data-model.md): ISO dates, `details` as text cut at about 3,900 characters.
 
 ## Move buffer
 
 A move buffer keeps the **references** of the items put aside to be moved, never their content. An item stays in its save until it is dropped (decisions in the Backlog task TASK-8).
 
-**One file per game mode.** Each game mode (the kind of game, and softcore or hardcore: see [business-rules.md](../functional/business-rules.md), "Game modes") has its own buffer, in its own file `move-buffer-<suffix>.json`:
+**One file per game mode.** A game mode is a kind of game, played in softcore or in hardcore (see [business-rules.md](../functional/business-rules.md), "Game modes"). Each game mode has its own buffer, in its own file `move-buffer-<suffix>.json`:
 
 | Game mode | Suffix |
 |---|---|
@@ -118,21 +120,21 @@ A move buffer keeps the **references** of the items put aside to be moved, never
 | Expansion, hardcore | `expansion-hardcore` |
 
 - The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
-- The application reads and writes the buffer of the mode shown. A write to one file never touches another, and an unreadable file only empties the buffer of its mode.
-- **The buffers of older versions.** The key of Reign of the Warlock was `warlock`, and before the modes the buffer had no suffix. These files are taken over:
+- The application reads and writes the buffer of the mode shown. A write to one file never touches another. An unreadable file only empties the buffer of its mode.
+- **The buffers of older versions.** The key of Reign of the Warlock was `warlock`. Before the modes, the buffer had no suffix. The application takes these files over:
 
   | Game mode | Files read, the first that exists |
   |---|---|
   | Reign of the Warlock, softcore | `move-buffer-rotw.json`, then `move-buffer-warlock.json`, then `move-buffer.json` |
   | Reign of the Warlock, hardcore | `move-buffer-rotw-hardcore.json`, then `move-buffer-warlock-hardcore.json` |
 
-  - The first successful write of a mode creates its `rotw` file, then deletes its old files, and logs it. A failed write leaves the old files untouched.
-  - An old file that cannot be deleted is logged; it is no longer read, since the `rotw` file exists.
+  - The first successful write of a mode creates its `rotw` file, then deletes its old files. The log records it. A failed write leaves the old files untouched.
+  - An old file that cannot be deleted is logged. It is no longer read, since the `rotw` file exists.
 
-- It is written by `d2r-infra` `JsonMoveBufferStore`, the adapter of the port `MoveBufferStore` of `d2r-app` (the trait through which the item move reads and writes the buffer).
-- It belongs to the item move: created by the server in its data folder, served by the `/api/buffer` routes.
+- `d2r-infra` `JsonMoveBufferStore` writes the buffer. It is the adapter of the port `MoveBufferStore` of `d2r-app`: the trait through which the item move reads and writes the buffer.
+- The buffer belongs to the item move. The server creates it in its data folder, and the `/api/buffer` routes serve it.
 
-**Format.** A JSON object `{"version":1,"references":[…]}`, written compact through a temporary file then renamed, like the histories. The data folder is created if missing.
+**Format.** A JSON object `{"version":1,"references":[…]}`. It is written compact to a temporary file, then renamed, like the histories. The data folder is created if missing.
 
 Each reference:
 
@@ -163,7 +165,7 @@ Each reference:
 
 ## Collections
 
-The folder `collection/` holds the collection of each game mode, one file per mode (Backlog task TASK-25; the rules: [business-rules.md](../functional/business-rules.md#collection)).
+The folder `collection/` holds the collection of each game mode, one file per mode (Backlog task TASK-25). The rules are in [business-rules.md](../functional/business-rules.md#collection).
 
 **One file per game mode.** The name of the file is the suffix of the mode, as for the move buffer:
 
@@ -177,26 +179,36 @@ The folder `collection/` holds the collection of each game mode, one file per mo
 - The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
 - No file means that the collection of the mode is not started.
 - A write to one file never touches another.
-- The files are written by `d2r-infra` `JsonCollectionStore`, the adapter of the port `CollectionStore` of `d2r-app` (the trait through which the use cases read and write a collection).
+- `d2r-infra` `JsonCollectionStore` writes the files. It is the adapter of the port `CollectionStore` of `d2r-app`: the trait through which the use cases read and write a collection.
 
-**Format.** A JSON object, written compact through a temporary file of the folder then renamed, like the histories: a failed write leaves the previous file whole. The folder is created at the first write.
+**Format.** A JSON object. It is written compact to a temporary file of the folder, then renamed, like the histories. A failed write leaves the previous file whole. The first write creates the folder.
 
 | Field | Meaning |
 |---|---|
 | `version` | the version of the format, `1` |
 | `startedAt` | when the collection was started, in milliseconds since 1970 (UTC) |
 | `finds` | the entries of the catalogue found, sorted by key, so that writing the same collection again gives the same file |
-| `runeCounts` | the number of each rune the last recorded scan saw in the saves of the mode, by rune code (`r01` El … `r33` Zod), sorted by code; a rune not held is not written. It tells a rune picked up from a rune made in the Horadric Cube at the next scan (see [business-rules.md](../functional/business-rules.md#a-rune-made-in-the-horadric-cube-is-not-a-find)). Absent until a scan that read every save is recorded, and in a file written by a version that did not keep it: such a file is read as is, the next scan records every rune held and writes the numbers |
+| `runeCounts` | the number of each rune the last recorded scan saw in the saves of the mode, by rune code; see below |
+
+`runeCounts`:
+
+- Its keys are the rune codes (`r01` El … `r33` Zod), sorted by code.
+- A rune not held is not written.
+- At the next scan, it tells a rune picked up from a rune made in the Horadric Cube (see [business-rules.md](../functional/business-rules.md#a-rune-made-in-the-horadric-cube-is-not-a-find)).
+- It is absent until a scan that read every save is recorded.
+- It is also absent in a file written by a version that did not keep it. Such a file is read as is. The next scan records every rune held and writes the numbers.
 
 Each find:
 
 | Field | Meaning |
 |---|---|
-| `key` | the key of the entry in the catalogue (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`). A key the catalogue of the mode no longer holds (a unique on a quest item, now left out, or an original sunder charm in Reign of the Warlock) is read and written back as it is, but counted nowhere |
+| `key` | the key of the entry in the catalogue (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`); see below the table |
 | `foundAt` | the first time it was found, in milliseconds since 1970 (UTC): the date of the Chronicle, otherwise the scan that saw it |
 | `origin` | `chronicle` (the Chronicle of the game), `scan` (a scan after the start) or `foundBefore` (the scan of the take-over: found at some time before) |
 | `source` | for a `chronicle` find only, the identifier of the monster or chest that dropped the item, as the game writes it; absent when the Chronicle gives none |
 | `novelty` | `true` while the user has not seen the find |
+
+The catalogue of the mode may no longer hold a key. Examples: a unique on a quest item, now left out, or an original sunder charm in Reign of the Warlock. Such a key is read and written back as it is, but counted nowhere.
 
 Example:
 
@@ -216,7 +228,7 @@ Example:
 | the file cannot be opened (held by another program, refused) | the error of the system |
 
 - Each reason is preceded by the path of the file.
-- The reading logs it as a warning, and never rewrites nor deletes the file: the user can repair it by hand.
+- The reading logs it as a warning. It never rewrites nor deletes the file, so the user can repair it by hand.
 
 **When the files are read and written.** The application reads the file of a mode once, the first time it needs it, then keeps the collection in memory:
 
@@ -243,7 +255,8 @@ Example:
 
 - The file has the format of `collection/<mode>.json` above, so that the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
 - It is written through a temporary file `collection.json.tmp` of the dated folder, then renamed.
-- It is rewritten only when the collection differs from it; an unreadable collection never replaces it.
+- It is rewritten only when the collection differs from it.
+- An unreadable collection never replaces it.
 
 **Restore of a copy.** The user can put a copy back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
 
@@ -258,9 +271,11 @@ Example:
 | Entry | What it holds | Written by |
 |---|---|---|
 | `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
-| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its copies, as it was, readable or not; `<suffix>` is the one of the dated folders of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`) | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its copies, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
 
-- A mode without a collection file sets nothing aside. A file of that name already there is never overwritten: the restore is refused.
+- `<suffix>` is the suffix of the dated folders of the mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`.
+- A mode without a collection file sets nothing aside.
+- A file of that name already there is never overwritten: the restore is refused.
 - The folder is created at the first restore that replaces a character or a collection.
 - The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand.
 - The uninstaller deletes it with the rest of the data folder only when the user accepts.
@@ -290,25 +305,34 @@ The folder `favourites/` holds one file per favourite list (Backlog task TASK-26
 - The same list name can exist in two modes.
 - Everything below describes the folder of one mode.
 
-- It is written by `d2r-infra` `JsonFavouritesStore`, the adapter of the port `FavouritesStore` of `d2r-app` (the trait through which the favourite lists are read and written).
-- It is created by the server in its data folder at the first write, and served by the `/api/favourites` routes.
+- `d2r-infra` `JsonFavouritesStore` writes the folder. It is the adapter of the port `FavouritesStore` of `d2r-app`: the trait through which the favourite lists are read and written.
+- The server creates the folder in its data folder at the first write. The `/api/favourites` routes serve it.
 - Each file is named after the list: `<list name>.json`, the name as typed (trimmed).
 - Like the buffer, a list never holds the content of an item, only what is needed to find it again and to show it when it is gone.
 
 ### Lists found at the root
 
-The `.json` files found at the root of `favourites/` are lists of Reign of the Warlock softcore, written there by an older version. At each use of the lists of that mode (reading, creating, renaming, saving or deleting a list), they are moved to `favourites/rotw/` before the use itself. The move is made under the lock of the changes of the lists, like every reading:
+The `.json` files found at the root of `favourites/` are lists of Reign of the Warlock softcore, written there by an older version. Each use of the lists of that mode first moves them to `favourites/rotw/`. A use is reading, creating, renaming, saving or deleting a list. The move is made under the lock of the changes of the lists, like every reading:
 
-1. A file `<list name>.json.renamed` of the root, left by an interrupted rename, is first taken back at the root, as in the folder of a mode (see **Interrupted rename** in [Rename](#rename)).
+1. An interrupted rename can leave a file `<list name>.json.renamed` at the root. Such a file is first taken back at the root, as in the folder of a mode (see **Interrupted rename** in [Rename](#rename)).
 2. Each `.json` file of the root is read, then handled according to the table below.
 3. When at least one list was moved, the log gives their number.
 
 | `.json` file of the root | What happens |
 |---|---|
-| a list whose name no file of `favourites/rotw/` has, regardless of case | it is moved to `favourites/rotw/<list name>.json`: its content is unchanged, the file takes the name of the list |
-| a list whose name a file of `favourites/rotw/` already has, regardless of case (a list that cannot be read included) | it is renamed `<list name> (2)`, or `(3)`, `(4)`… the first free name: it is written to `favourites/rotw/` under that name, with its entries in the same order, then its file at the root is deleted; the log names the old and the new name. Both lists are shown |
+| a list whose name is free in `favourites/rotw/`, regardless of case | it is moved to `favourites/rotw/<list name>.json`: its content is unchanged, the file takes the name of the list |
+| a list whose name is already taken by a file of `favourites/rotw/`, regardless of case, even a list that cannot be read | it is renamed: see below the table |
 | a file that cannot be read, or is not a list | it stays at the root, untouched, and is not shown among the lists of the mode; a warning is logged |
 | a list that cannot be moved (file locked, rights, folder `rotw/` that cannot be created) | it stays at the root, untouched; a warning is logged, and the other lists are moved |
+
+A list whose name is taken is moved under a new name:
+
+1. Its new name is the first free name among `<list name> (2)`, `(3)`, `(4)`…
+2. It is written to `favourites/rotw/` under that name, with its entries in the same order.
+3. Its file at the root is deleted.
+4. The log names the old and the new name.
+
+Both lists are shown.
 
 - A file left at the root is tried again at each use, so a file repaired or unlocked by hand is moved at the next use.
 - Its warning is logged once per file while the application runs, again after the next start.
@@ -376,11 +400,11 @@ The version is `1`. No conversion is needed either way:
 3. The `.renamed` file is deleted.
 4. If the write fails, the `.renamed` file is moved back.
 
-Moving aside first is what makes a rename that changes the case only work on Windows, where the new file would otherwise overwrite the old one before it is deleted.
+Moving aside first makes a rename that changes only the case work on Windows. Without it, the new file would overwrite the old one before the old one is deleted.
 
-The lists are always read under the lock of their changes, `FavouritesService::lists` included (the use case that reads every list). A read takes back a `.renamed` file left aside: without the lock, a read in the middle of a rename would restore the old list and make the rename fail.
+The lists are always read under the lock of their changes. This includes `FavouritesService::lists`, the use case that reads every list. A read takes back a `.renamed` file left aside. Without the lock, a read in the middle of a rename would restore the old list and make the rename fail.
 
-**Interrupted rename.** At each read of the lists, a `<name>.json.renamed` file left by a rename that did not finish is handled so. Either way a warning is logged.
+**Interrupted rename.** A rename that did not finish can leave a `<name>.json.renamed` file. Each read of the lists handles it as below. Either way a warning is logged.
 
 | Case | What happens |
 |---|---|
@@ -416,7 +440,8 @@ Deleting a list deletes its file. The items stay in their saves.
 - events from the level of the setting `logLevel` (`info` by default), in local time, in English;
 - also written to the console of `d2r-server.exe`;
 - the folder of the Windows user written `%USERPROFILE%`;
-- beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, the older ones shift up and `d2r.log.max-files` of them are kept (`.1.log` to `.5.log` by default).
+- beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;
+- `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default).
 
 | Crate | Module | What it does |
 |---|---|---|
@@ -428,7 +453,7 @@ Deleting a list deletes its file. The items stay in their saves.
 
 ## Export of the data
 
-The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /api/data/export`, see [api.md](api.md#export-of-the-data)). `d2r-infra` `FsDataFolder` reads the files and writes the zip; it is the adapter of the port `DataFolder` of `d2r-app` (the trait through which the export reads the data folder as a whole).
+The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /api/data/export`, see [api.md](api.md#export-of-the-data)). `d2r-infra` `FsDataFolder` reads the files and writes the zip. It is the adapter of the port `DataFolder` of `d2r-app`: the trait through which the export reads the data folder as a whole.
 
 **What the zip holds**, at the root of the zip:
 
@@ -443,7 +468,7 @@ The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /a
 
 - Each file is in the zip at its path of the data folder, with its bytes as they are on the disk, and only when it exists.
 - The entries are deflated.
-- The stores write each file through a temporary file then rename it: a file read by the export is always whole.
+- The stores write each file to a temporary file, then rename it. So a file read by the export is always whole.
 
 **What is left out:**
 
@@ -463,7 +488,7 @@ The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /a
 
 Example: `{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.7.0","exportedAt":1797757507000}`.
 
-**A file that cannot be read** fails the whole export: nothing is sent, the log gives the path and the reason.
+**A file that cannot be read** fails the whole export. Nothing is sent. The log gives the path and the reason.
 
 ## Import of the data
 
@@ -471,10 +496,18 @@ The zip of an export can be imported into the data folder (`EF-DON-02`, routes `
 
 **What is checked first**, the whole zip, before anything is written:
 
-- its size: 10,000 entries at most, and 256 MiB at most once inflated, counted from the sizes the entries declare, then while each entry is read, through a reader bounded by what is left (a declared size may lie or be missing);
+- its size: 10,000 entries at most, and 256 MiB at most once inflated;
 - its manifest: the `format` and the `version` 1 of the table above;
 - the path of each entry: one of the entries of the table above, nothing else;
-- each file, by the parser of its store (the one the application reads that file with): the settings as `settings.json` is read, the collections, the favourite lists and the histories with their `version` 1 and their fields; a newer version is refused.
+- each file, by the parser of its store: the one the application reads that file with.
+
+The inflated size is counted twice. It is first counted from the sizes the entries declare. It is counted again while each entry is read, through a reader bounded by what is left: a declared size may lie or be missing.
+
+The parsers check each file as follows:
+
+- the settings are read as `settings.json` is read;
+- the collections, the favourite lists and the histories are read with their `version` 1 and their fields;
+- a newer version is refused.
 
 **What the import writes:**
 
@@ -483,14 +516,21 @@ The zip of an export can be imported into the data folder (`EF-DON-02`, routes `
 | a file | the file at the same path is replaced by the bytes of the zip, as they are |
 | no file at a path | the file at that path, if any, is kept |
 
-- Each file is written through a temporary file of its folder (`.tmp`), renamed over it, its folders created; a failed rename removes the temporary file.
+- Each file is written to a temporary file of its folder (`.tmp`), then renamed over it. Its folders are created. A failed rename removes the temporary file.
 - The files replaced are not copied first, and nothing is deleted.
-- The files are written in the order of the zip; the first that cannot be written stops the import, the files before it staying written.
+- The files are written in the order of the zip. The first file that cannot be written stops the import. The files written before it stay written.
 - `settings.json` is written as it is in the zip: its format (`JsonSettingsStore`, one key per line, `\r\n`) is the one of the exporting application.
 
-**What the application reads again**, at once, even after a failed write: the settings, the history of the scans, the history of the backups and the collections of the modes of the zip (see [configuration.md](configuration.md#settings-of-an-import)). The favourite lists are read from their files at each use. The saves are then scanned, even after a failed write: the collections imported take at once what the saves hold.
+**What the application reads again**, at once, even after a failed write (see [configuration.md](configuration.md#settings-of-an-import)):
+
+- the settings;
+- the history of the scans;
+- the history of the backups;
+- the collections of the modes of the zip.
+
+The favourite lists are read from their files at each use. The saves are then scanned, even after a failed write. So the collections imported take at once what the saves hold.
 
 ## What is not stored
 
-- **Parsed saves**: the cache of the parsed files stays in memory and is rebuilt at each start-up (about 40 ms for 91 files). Only the saves whose date or size changed are re-read during a run (`EF-SCAN-06`).
+- **Parsed saves**: the cache of the parsed files stays in memory. It is rebuilt at each start-up (about 40 ms for 91 files). Only the saves whose date or size changed are re-read during a run (`EF-SCAN-06`).
 - **Content of the scans** (characters, stashes, items): never stored; the API works on the in-memory snapshot.

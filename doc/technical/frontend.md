@@ -58,7 +58,12 @@ The left-hand menu lists:
 - Shared stash;
 - the archive folders.
 
-The ✕ of an archive folder is disabled when the folder lists characters (`characterCount > 0`) or holds saves of other game modes only (`FolderInfo.holdsOtherModes`, `RG-MOD-06`). Its `title` says which: "Only an empty folder can be deleted", or `folder.deleteOtherModes`, "This folder holds saves of other game modes".
+The ✕ of an archive folder is disabled in two cases. Its `title` says which:
+
+| Case | `title` |
+|---|---|
+| the folder lists characters (`characterCount > 0`) | "Only an empty folder can be deleted" |
+| the folder holds saves of other game modes only (`FolderInfo.holdsOtherModes`, `RG-MOD-06`) | `folder.deleteOtherModes`, "This folder holds saves of other game modes" |
 
 It collapses. It scrolls on its own when there are many folders, so the page does not grow. Characters can be dropped onto it by drag and drop.
 
@@ -88,17 +93,17 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 A character card carries:
 
 - the class portrait;
-- the name in the class colour (`classColor` / `CLASS_COLOR` of `classIcons.ts`: one colour per class id; also used for the title of `CharacterDetail`);
+- the name in the class colour (`classColor` / `CLASS_COLOR` of `classIcons.ts`: one colour per class id);
 - the HC, Ladder, RotW and **Mule** badges;
 - the item count.
 
-A name that is too long is cut with "…".
+The title of `CharacterDetail` uses the same class colour. A name that is too long is cut with "…".
 
 The Shared stash view differs:
 
 - it stacks its cards in a single column, all as wide as the widest (at least 230 px), with the stash name in full on one line;
 - with a stash sheet open, that column is 300 px wide, as for the characters, and a long stash name wraps (`.layout.has-drawer .card.stash .name`);
-- under "N tabs · N items", a stash card carries `.badge` pills, which wrap (`stashBadges`, keys `stash.card.*`, fields of `StashInfo`, numbers through `formatNumber`). Each pill is shown only if its value is non-zero:
+- under "N tabs · N items", a stash card carries `.badge` pills, which wrap (`stashBadges`). Their keys are `stash.card.*`, their values are fields of `StashInfo`, and their numbers go through `formatNumber`. A pill shows only when its value is non-zero:
 
   | Pill | Value | Colour class |
   |---|---|---|
@@ -144,7 +149,7 @@ When a sheet is open, the list moves to a 300 px column and the sheet takes the 
 The "Room for" selector (`SizeSelect`, value `spaceSize`) keeps only the mules that have room for an item size. It is hidden in the Played characters view.
 
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
-- Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. The page's `mousedown` is listened to only while the list is open.
+- Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. It listens to the `mousedown` of the page only while the list is open.
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
@@ -211,7 +216,7 @@ The header shows the file name and a "Gold in stash" pill (`stash.gold`, `StashI
 
 A collapsible "Layout" block shows the normal tabs as 10 × 10 grids (`ItemGrid`, shared with `CharacterLayout`): all of them, or the chosen tab.
 
-It is placed by the width of the sheet (Backlog task TASK-51), in CSS only: a container query `@container stash-sheet (width >= 766px)`, `.detail` being the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
+Its place depends on the width of the sheet (Backlog task TASK-51). CSS alone places it, with the container query `@container stash-sheet (width >= 766px)`. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
 
 | Width | Arrangement |
 |---|---|
@@ -226,7 +231,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 
 - The list, the tab counts and the chips read `items` only.
 - Each grid also draws the hidden items of its tab. They are selectable, with their card. A selected or picked hidden item survives a reread.
-- Each grid gets the hidden cells of its tab without a served item (`unservedCells`), hatched and taken.
+- Each grid also gets the hidden cells of its tab that have no served item (`unservedCells`). They are drawn hatched and taken.
 
 ### Tabs of the stash
 
@@ -237,7 +242,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 
 ### Preview and scrolling
 
-- The item preview has the width of that of the character sheet: 360 px (300 px below 1200 px of width). The list takes the rest.
+- The item preview is as wide as on the character sheet: 360 px, and 300 px below 1200 px of width. The list takes the rest.
 - As on the character sheet, the list scrolls inside itself (300 px at least).
 - The whole sheet scrolls when the layout and that minimum do not fit. The preview sticks at the top of the visible part (`.preview-column`).
 
@@ -247,8 +252,9 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 - None is collapsed by default.
 - Their state is kept in `localStorage`, under its own key `d2r.collapsedGroups.stash`.
 - As on the character sheet, a search expands every group, and the item asked for by another screen opens its group without remembering it.
-- The up / down arrows move the selection (`EF-COF-05`): `onKey` of `useListKeys`, listened to on the whole sheet (`section.detail`), walks through `navigable`, the items of the expanded groups in the displayed order. The stacks of the special tabs are left out, since a click does not select them either.
-- The collapsed-groups logic is shared by both sheets: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search. Its `setCollapsed` (replacing every folded group at once) is used only by the wall of the collection.
+- The up / down arrows move the selection (`EF-COF-05`). The whole sheet (`section.detail`) listens to them with `onKey` of `useListKeys`. It walks through `navigable`: the items of the expanded groups, in the displayed order.
+- The stacks of the special tabs are left out of `navigable`, since a click does not select them either.
+- Both sheets share the collapsed-groups logic: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search. Only the wall of the collection uses its `setCollapsed`, which replaces every folded group at once.
 
 ## Items tab
 
@@ -264,7 +270,7 @@ The Options block holds, under "Ethereal only", the checkbox "In the buffer only
 
 - it is sent as `buffered=true`, only when checked, like `ethereal`;
 - the server keeps only the items of the move buffer. The text and the other filters, the sort, the paging and the counts apply as usual;
-- while it is checked, a change of the buffer (the `itemId`s of `moveBuffer.entries`: an item put in or taken out) runs the search again;
+- while it is checked, a change of the buffer runs the search again. A change is an item put in or taken out (the `itemId`s of `moveBuffer.entries`);
 - when it is not checked, a change of the buffer does nothing more.
 
 ### Results
@@ -274,6 +280,7 @@ The Options block holds, under "Ethereal only", the checkbox "In the buffer only
 
 Copies of the same unique, set item or runeword are grouped in an expandable banner. The copies of a runeword are grouped by family of their base (weapon, body armour, helm, shield): Spirit on a sword and Spirit on a shield are two banners. The key of a row (`ItemGroup.key`) is opaque to the front end, which never builds nor reads it.
 
+The banner of a group:
 
 - its chevron is an inline SVG (`svg.chevron`, 14 px, stroked in `--faint`, turned −90° while closed);
 - it is not the "▾" character, which is missing from Georgia, the font of `.item-name`, and reads as a comma (TASK-26);
@@ -302,12 +309,18 @@ The composable returns the answer (`info`) and the loading flag (`loading`), giv
 3. shows the loading text until the answer, then drops an answer that arrives after the key changed;
 4. reports a failure with `toastError` (an error toast) and stays empty.
 
-The box itself is `CopiesPanel` (presentational): the title (the item type icon, the name in the quality colour `tone`, the count, faint), the "only copy" sentence when there is a single copy, then one `OwnerLink` per copy (plain text with `readOnly`), with a `FolderBadge` for an archived owner. The copy shown on the card (`itemId`) is marked `self`.
+The box itself is `CopiesPanel`, a presentational component. It shows, in this order:
+
+1. the title: the item type icon, the name in the quality colour `tone`, and the count, faint;
+2. the "only copy" sentence, when there is a single copy;
+3. one `OwnerLink` per copy (plain text with `readOnly`), with a `FolderBadge` for an archived owner.
+
+The copy shown on the card (`itemId`) is marked `self`.
 
 ### Keyboard
 
 - The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through the visible rows (`navigable`: the single item, the collapsed banner, or the copies of an expanded banner).
-- After each keyboard move, the selected row (`.row.sel` of the `listEl` list) is brought into view by `scrollIntoView({ block: 'nearest' })` after `nextTick`, without animation, so as to keep up with key repeat.
+- After each keyboard move, `scrollIntoView({ block: 'nearest' })` brings the selected row (`.row.sel` of the `listEl` list) into view, after `nextTick`. It runs without animation, so as to keep up with key repeat.
 - A click does not scroll the list.
 - Arrows pressed in a drop-down list of the tab (`<select>`: sockets, owner, sort) are left to it (TASK-68).
 
@@ -333,7 +346,9 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 |---|---|---|
 | title `h2` | "Collection", in both languages | `tab.collection` |
 | `.intro` | one sentence: what the collection shows | `collection.intro` |
-| `button.restore-copy` (`small`), right of the title | "Restore a copy…": opens the window of the copies, see [Restore of a copy of the collection](#restore-of-a-copy-of-the-collection). Shown as soon as a collection is read, whatever its state (started, not started, unreadable); hidden while nothing is read and when the last read failed | `collection.restore.open` |
+| `button.restore-copy` (`small`), right of the title | "Restore a copy…": opens the window of the copies, see [Restore of a copy of the collection](#restore-of-a-copy-of-the-collection) | `collection.restore.open` |
+
+The "Restore a copy…" button shows as soon as a collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read and when the last read failed.
 
 ### State of the collection
 
@@ -341,27 +356,52 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 
 The view never calls the API itself: it goes through `collection.ts`, in the style of `favourites.ts`.
 
-| Export | What it does |
-|---|---|
-| `collection` | reactive state: `view` (the last `CollectionView` read, null until a read succeeds), `loading` (a read is running), `error` (the message of the last failed read, in the interface language; null after a read that succeeds) |
-| `loadCollection()` | reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place |
-| `startCollection(choice)` | `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`), then reads the view again; returns `{ fromChronicle, foundBefore }` (`CollectionStart`). A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read |
-| `restoreCollection(day)` | `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`), then **consults** the collection, as `followCollection()` does (the tab shows it: its novelties are cleared); returns the `CollectionRestored`. A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) is thrown, without a new read |
-| `markCollectionSeen()` | `POST /api/collection/seen` (`api.markCollectionSeen()`), then sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status. The view read keeps the novelties it shows. A refusal is thrown and the count stays |
-| `followCollection()` | called in the `setup` of `CollectionView`, see below |
-| `collectionPercent(found, total)` | the percentage found, **rounded down** to a whole number, so that 100 % only means everything is found (675 / 676 gives 99); 0 when there is nothing to find |
+Its exports:
 
-`followCollection()` **consults** the collection: it reads the view, then, when the read succeeded and the view has novelties (`novelties > 0`), clears them with `markCollectionSeen()`.
+- `collection`: the reactive state.
+
+  | Field | What it holds |
+  |---|---|
+  | `view` | the last `CollectionView` read; null until a read succeeds |
+  | `loading` | a read is running |
+  | `error` | the message of the last failed read, in the interface language; null after a read that succeeds |
+
+- `loadCollection()` reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place.
+- `startCollection(choice)`:
+  1. sends `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`);
+  2. reads the view again;
+  3. returns `{ fromChronicle, foundBefore }` (`CollectionStart`).
+
+  A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read.
+- `restoreCollection(day)`:
+  1. sends `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`);
+  2. **consults** the collection, as `followCollection()` does: the tab shows it, so its novelties are cleared;
+  3. returns the `CollectionRestored`.
+
+  A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) is thrown, without a new read.
+- `markCollectionSeen()`:
+  1. sends `POST /api/collection/seen` (`api.markCollectionSeen()`);
+  2. sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status.
+
+  The view read keeps the novelties it shows. A refusal is thrown and the count stays.
+- `followCollection()` is called in the `setup` of `CollectionView`, see below.
+- `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
+
+`followCollection()` **consults** the collection: it reads the view. When the read succeeded and the view has novelties (`novelties > 0`), it clears them with `markCollectionSeen()`.
 
 | When | What happens |
 |---|---|
 | the tab is shown (first mount, or return to the kept-alive view) | one consultation |
 | the saves change (`store.revision`) or the game mode shown changes, while the tab is shown | one consultation |
-| the same, while another tab is shown | nothing; the next showing consults |
+| the same, while another tab is shown | nothing: the next showing consults |
 | the view read has no novelty, or the read failed | nothing is cleared |
-| the clearing is refused | no message; the count of the status stays, the next consultation tries again |
+| the clearing is refused | no message: the count of the status stays, and the next consultation tries again |
 
-So the novelties are cleared only by a read that brought them: never at every poll of the status, never when there is nothing to clear, and a find recorded by a scan while the tab is shown is cleared by the read that follows that scan.
+So only a read that brought the novelties clears them:
+
+- never at every poll of the status;
+- never when there is nothing to clear;
+- a find that a scan records while the tab is shown is cleared by the read that follows that scan.
 
 ### States of the view
 
@@ -377,7 +417,7 @@ So the novelties are cleared only by a read that brought them: never at every po
 
 (`CollectionStart`, `EF-COL-01`, `EF-COL-02`)
 
-`CollectionView` shows it while the collection of the mode shown is not started; its prop `view` is the `CollectionView` read.
+`CollectionView` shows it while the collection of the mode shown is not started. Its prop `view` is the `CollectionView` read.
 
 | Element | Content | Keys |
 |---|---|---|
@@ -394,17 +434,22 @@ The kind of game is taken from `view.gameMode.gameKind`, never from a translated
 
 A click on a button runs these steps:
 
-1. **Confirmation** (`confirmDialog` of `dialogs.ts`), since nothing resets a started collection: title `collection.start.confirmTitle`; text `collection.start.confirm.new` or `collection.start.confirm.takeOver`, whose `{mode}` is `collection.start.mode` ("Reign of the Warlock, Hardcore", from `gameMode.kind.*` and `gameMode.hardcore.*`); confirm button with the label of the choice. Refused, nothing is sent.
-2. **Start**: `startCollection(choice)` of `collection.ts`. Until it ends, both buttons are disabled and `.progress` is shown; a previous error is cleared.
+1. **Confirmation** (`confirmDialog` of `dialogs.ts`), since nothing resets a started collection:
+   - title `collection.start.confirmTitle`;
+   - text `collection.start.confirm.new` or `collection.start.confirm.takeOver`. Its `{mode}` is `collection.start.mode` ("Reign of the Warlock, Hardcore", from `gameMode.kind.*` and `gameMode.hardcore.*`);
+   - confirm button with the label of the choice.
+
+   Refused, nothing is sent.
+2. **Start**: `startCollection(choice)` of `collection.ts`. Until it ends, both buttons are disabled and `.progress` is shown. A previous error is cleared.
 3. **Outcome**:
 
 | Outcome | What the user sees |
 |---|---|
-| success, new collection | a success toast, `collection.start.done.new`; the view read again shows the started collection |
+| success, new collection | a success toast, `collection.start.done.new`, and the view read again shows the started collection |
 | success, take-over in Reign of the Warlock | a success toast, `collection.start.done.takeOver.rotw`: `{chronicle}` finds from the Chronicle (`fromChronicle`), `{before}` found before (`foundBefore`) |
 | success, take-over in the Expansion | a success toast, `collection.start.done.takeOver.expansion`: `{before}` found before |
-| refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in an error toast (`toastError` of `store.ts`), then the view is read again (`loadCollection()`), which shows the started collection; the toast outlives the start screen that the started collection replaces |
-| any other refusal | the message in `.error-text`; the buttons are enabled again, nothing is read again |
+| refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in an error toast (`toastError` of `store.ts`), then `loadCollection()` reads the view again and shows the started collection. The toast outlives the start screen that the started collection replaces |
+| any other refusal | the message in `.error-text`. The buttons are enabled again and nothing is read again |
 
 ### Restore of a copy of the collection
 
@@ -442,9 +487,9 @@ A click on a readable copy runs these steps:
 
 | Outcome | What the user sees |
 |---|---|
-| success, a collection set aside (`setAside`) | a success toast: `collection.restore.done` (date of the backup, finds of the collection restored), then `collection.restore.setAside` with the full path; the window closes, the tab shows the collection read again |
+| success, a collection set aside (`setAside`) | a success toast: `collection.restore.done` (date of the backup, finds of the collection restored), then `collection.restore.setAside` with the full path. The window closes and the tab shows the collection read again |
 | success, no collection set aside (`setAside` null) | the same toast, `collection.restore.done` alone |
-| refusal | the message in `.restore-error`; the window stays open and the copies can be chosen again |
+| refusal | the message in `.restore-error`. The window stays open and the copies can be chosen again |
 
 ### Statistics of the collection
 
@@ -454,16 +499,31 @@ A click on a readable copy runs these steps:
 
 | Panel | Content | Keys |
 |---|---|---|
-| `.summary` | `.found`: "675 / 676 found (99%)", then the bar of the whole collection; then `.categories`, one row per category in the order of `categories`: its label, its bar, `.count` "408 / 409", `.percent` "99%" | `collection.found`, `collection.stats.count`, `stats.percent` |
-| `.recent` | title "Last finds"; `.last-finds`, the `lastFinds` in the order received (most recent first; the backend leaves out the finds found before), see below; when the list is empty, `.no-finds` "No find yet.", as right after a take-over | `collection.stats.lastFinds`, `collection.stats.noFinds` |
-| `.progress` | title "Progress"; the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
+| `.summary` | the count found and the bars, see below | `collection.found`, `collection.stats.count`, `stats.percent` |
+| `.recent` | title "Last finds", then the last finds, see below | `collection.stats.lastFinds`, `collection.stats.noFinds` |
+| `.progress` | title "Progress", then the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
 
-- Every percentage is `collectionPercent` (rounded down, 0 when the total is 0), written through `stats.percent`; numbers go through `formatNumber`.
+The `.summary` panel shows, from top to bottom:
+
+1. `.found`: "675 / 676 found (99%)";
+2. the bar of the whole collection;
+3. `.categories`: one row per category, in the order of `categories`. A row holds its label, its bar, `.count` "408 / 409" and `.percent` "99%".
+
+The `.recent` panel shows `.last-finds`: the `lastFinds` in the order received, most recent first. The backend leaves out the finds found before. When the list is empty, the panel shows `.no-finds` "No find yet.", as right after a take-over. The rows are described in [Last finds](#last-finds).
+
+- Every percentage is `collectionPercent` (rounded down, 0 when the total is 0), written through `stats.percent`.
+- Numbers go through `formatNumber`.
 - A category whose percentage is 100 gets the class `complete` on its row: its bar and its percentage turn to the success green.
 
 #### Bar of a percentage
 
-`CollectionBar` (props `label`, `percent`) is a `role="progressbar"` (`aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow` the percentage, `aria-label` the label: "Collection" for the whole, the category label otherwise). At 100 it gets the class `complete`. The whole collection uses the label of the tab (`tab.collection`).
+`CollectionBar` (props `label`, `percent`) is a `role="progressbar"`:
+
+- `aria-valuemin` is 0 and `aria-valuemax` is 100;
+- `aria-valuenow` is the percentage;
+- `aria-label` is the label: "Collection" for the whole, the category label otherwise.
+
+At 100 it gets the class `complete`. The whole collection uses the label of the tab (`tab.collection`).
 
 #### Last finds
 
@@ -494,15 +554,21 @@ Each row of `.last-finds` gives:
 - The SVG has `role="img"` and an `aria-label` that states the numbers: "From 12/01/2026 to 12/31/2026: 60 / 100 found", or "On 12/01/2026: 25 / 100 found". The same sentence is the visible `figcaption`.
 - Left of the chart: the total (`.y-total`, top) and 0 (`.y-zero`, bottom). Right of it: the found count of the last point (`.y-found`), at the height of that point.
 - Dates of the days go through `formatDay` (`i18n.ts`): a `YYYY-MM-DD` day in the date format of the language, without time nor time zone shift.
-- The chart gives no caption for the jump of a take-over day: the view does not say reliably which day a take-over was (the last finds hold only 20 finds, and none found before).
+- The chart gives no caption for the jump of a take-over day. The view does not say reliably which day a take-over was: the last finds hold only 20 finds, and none of those found before.
 
 `collectionChart.ts` holds the pure functions of the chart, in the coordinates of the `viewBox` `0 0 CHART_WIDTH CHART_HEIGHT` (300 × 100):
 
 | Function | What it does |
 |---|---|
-| `chartPoints(progress, total)` | one point per day. `x`: a real time scale, the first day at 0, the last at `CHART_WIDTH`, by the number of calendar days (UTC, so that a change of the clock does not shift a day); a single day in the middle. `y`: `CHART_HEIGHT` for 0 found, 0 for `total`. Values rounded to the hundredth |
+| `chartPoints(progress, total)` | one point per day, see below |
 | `stepLine(points)` | the step path: `M x0 y0`, then `H x V y` per point (the count of a day holds until the next day, then rises) |
 | `stepArea(points)` | the same path closed on the base line: `… V 100 H x0 Z` |
+
+The points of `chartPoints`:
+
+- `x` is a real time scale: the first day at 0, the last at `CHART_WIDTH`, by the number of calendar days. Days are counted in UTC, so that a change of the clock does not shift a day. A single day is in the middle.
+- `y` is `CHART_HEIGHT` for 0 found, and 0 for `total`.
+- Values are rounded to the hundredth.
 
 ### Wall of the collection
 
@@ -519,22 +585,28 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 **The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
 
 - each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` and `h6` below (`h6` at most). The uniques use all four: category, family (weapons), type (axes), tier (elite);
-- each group carries the class of its depth, `depth-0` to `depth-3`: a category, a family, a type, a tier, each one step further in, its tiles with it; a deeper group keeps `depth-3` (look and indent of each: [ui-design.md, 7.12 Collection tab: the wall](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail));
-- the heading is a button that folds the group (`aria-expanded`): its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent` on the count shown); what the count is follows the filter (see the table of the filter below);
+- each group carries the class of its depth, `depth-0` to `depth-3`: a category, a family, a type, a tier. Each depth is one step further in, its tiles with it. A deeper group keeps `depth-3`. Look and indent of each: [ui-design.md, 7.12 Collection tab: the wall](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail);
+- the heading is a button that folds the group (`aria-expanded`). It shows its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent` on the count shown). What the count is follows the filter (see the table of the filter below);
 - a group's own entries follow its heading, as tiles, then its sub-groups.
 
 The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/axes/elite`), so no tile has a watcher of its own.
 
 **Folded groups.** `useCollapsedGroups` of `collapsedGroups.ts`, under the `localStorage` key `d2r.collapsedGroups.collection`. A group is remembered by its path of keys, unique in the tree. None is folded by default. A folded group hides its tiles and its sub-groups, not its heading.
 
-**Expand all, collapse all.** Two icon-only `ghost` buttons on the line of the filter, on its right: an inline SVG double chevron (down to expand, up to collapse), the label of the key below as `title` and `aria-label`. Both go through `setCollapsed` of `useCollapsedGroups`, which replaces the folded groups at once and remembers them under the same key, as a fold made by hand.
+**Expand all, collapse all.** Two icon-only `ghost` buttons stand on the line of the filter, on its right.
+
+- Each is an inline SVG double chevron: down to expand, up to collapse.
+- Its `title` and `aria-label` are the label of its key, in the table below.
+- Both go through `setCollapsed` of `useCollapsedGroups`. It replaces the folded groups at once and remembers them under the same key, as a fold made by hand.
 
 | Button | Key | Folded groups afterwards | Disabled when |
 |---|---|---|---|
 | Expand all | `collection.wall.expandAll` | none | no group of the tree is folded |
-| Collapse all | `collection.wall.collapseAll` | every group of the tree, at every depth: only the categories are left, folded; a category unfolded by hand shows its sub-groups folded | every group of the tree is folded |
+| Collapse all | `collection.wall.collapseAll` | every group of the tree, at every depth | every group of the tree is folded |
 
-The groups counted are those of the whole tree received (`view.categories`, `allPaths`), not only those the filter shows: a group hidden by the filter is folded too, and does not come back unfolded when the filter changes.
+After Collapse all, only the categories are left, folded. A category unfolded by hand shows its sub-groups folded.
+
+The groups counted are those of the whole tree received (`view.categories`, `allPaths`), not only those the filter shows. So a group hidden by the filter is folded too. It does not come back unfolded when the filter changes.
 
 **The filter.** Four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`):
 
@@ -554,15 +626,15 @@ The groups counted are those of the whole tree received (`view.categories`, `all
   | Missing | `total - found` of the group | of the missing ones: 3 / 10 gives 30%, recomputed on the count shown | `collection.wall.countTitle.missing`: "3 / 10 missing (30%)" |
   | No longer owned | entries `notOwned` of the group and of all its sub-groups, at any depth | of those no longer owned | `collection.wall.countTitle.notOwned`: "2 / 10 no longer owned (20%)" |
 
-  The visible text stays "count / total (percent%)" whatever the filter; the `title` of the heading button names what is counted, shown on hover and read by a screen reader as the description of the button. The numbers of the statistics (`CollectionStats`) never follow the filter.
+  The visible text stays "count / total (percent%)" whatever the filter. The `title` of the heading button names what is counted. It shows on hover, and a screen reader reads it as the description of the button. The numbers of the statistics (`CollectionStats`) never follow the filter.
 - When no group is left, `.empty`: "No entry matches this filter." (`collection.wall.empty`).
 - The choice is not remembered: the wall opens on "All".
 
 **The detail.** A click on a found tile opens its detail in a column on the right (`aside.side`):
 
-1. the key of the entry is kept, and the entry is looked up again in each view read (`findFound` of `collectionWall.ts`), so that the detail follows the scans;
+1. the wall keeps the key of the entry and looks the entry up again in each view read (`findFound` of `collectionWall.ts`), so that the detail follows the scans;
 2. the focus moves to the detail panel (`tabindex="-1"`);
-3. Escape anywhere in the wall, or the ✕ of the panel, closes it, and the focus goes back to the tile that opened it.
+3. Escape anywhere in the wall, or the ✕ of the panel, closes it. The focus goes back to the tile that opened it.
 
 When the entry is no longer found in the view read (another game mode, for example), the detail closes by itself.
 
@@ -576,7 +648,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
-| `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received: the copies socketed in the same item share the line of the first one; a copy that is not socketed always has its own line |
+| `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received. The copies socketed in the same item share the line of the first one. A copy that is not socketed always has its own line |
 
 ### Tile of an entry
 
@@ -589,7 +661,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `notOwned` | the same, with the mark `.gone` (`aria-hidden`) | "Name (found, no longer owned)" |
 | any, with `find.novelty` | the pill `.new`, "New" (`aria-hidden`) | "Name (found, new find)" |
 
-- The name is `collection.wall.tile` or, for a novelty, `collection.wall.tileNew`; the state is `collection.wall.state.<state>`.
+- The name is `collection.wall.tile` or, for a novelty, `collection.wall.tileNew`. The state is `collection.wall.state.<state>`.
 - The picture is `itemTypeIcon(code, category, entry)` of `itemTypeIcons.ts`: the own picture of the unique or set item (`uniqueId`, `setItemId`), else the picture of its base, else the pictogram of its category. An entry has no picture variant: a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
 - A runeword (`runes` not empty) shows the pictures of its runes side by side, in the order of `runes` (`itemTypeIcon(code, 'rune')`), and gets the class `.runeword`.
 - The name is under the picture, in the class of `entryTone`, clamped to two lines.
@@ -606,12 +678,28 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
 | `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
 | `.copies-title` | "2 copy(ies) in the saves": the number of copies, not of lines | `collection.detail.copies` |
-| `.copies` | one line per copy, or per item holding several copies (`groupCopies`): `OwnerLink` (owner name, then its place; `itemId` given, so the click opens the sheet on the item), `.times` "×2" (faint, real text) when the line holds several copies, the class of the owner in parentheses when known, `FolderBadge` with the folder of an archived owner | `collection.detail.socketedIn` |
+| `.copies` | one line per copy, or per item holding several copies (`groupCopies`), see below | `collection.detail.socketedIn` |
 | `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
+
+A line of `.copies` holds:
+
+1. `OwnerLink`: the owner name, then its place. It gets the `itemId`, so the click opens the sheet on the item;
+2. `.times` "×2" (faint, real text), when the line holds several copies;
+3. the class of the owner in parentheses, when known;
+4. `FolderBadge` with the folder of an archived owner.
 
 The place of a copy is its `locationLabel`. A copy in a socket adds "socketed in {item}", the name of the item that holds it (`socketedIn`, in the item language): "Equipped — Left hand · socketed in Spirit".
 
-Two copies are socketed in the same item when both are socketed (`socketedIn` not null) and share the owner (`ownerType`, `ownerId`) and the `itemId`: the `itemId` of a socketed copy is the identifier of the item that holds it. A runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) thus gives one line "Eikrud · Mercenary · socketed in Infinity ×2". The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines. Copies that are not socketed are never grouped, since each one opens its own item.
+Two copies are socketed in the same item when:
+
+- both are socketed (`socketedIn` not null);
+- they share the owner (`ownerType`, `ownerId`);
+- they share the `itemId`. The `itemId` of a socketed copy is the identifier of the item that holds it.
+
+So a runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) gives one line "Eikrud · Mercenary · socketed in Infinity ×2".
+
+- The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines.
+- Copies that are not socketed are never grouped, since each one opens its own item.
 
 ## Backups tab
 
@@ -626,7 +714,8 @@ Two copies are socketed in the same item when both are socketed (`socketedIn` no
 
 - The last sub-tab chosen is kept in `localStorage`, key `backupTab`: `settings` or `restore`. Any other value falls back on Settings.
 - Both panels are kept alive by a `KeepAlive`: what was typed and not saved in the Settings form survives a trip through Restore.
-- The Settings polling stops while Restore is shown, and refreshes on return, like when leaving the Backups tab (`usePolling`). It refreshes the state of the backups and the history; the form is filled from the configuration kept ([Configuration kept by the front end](#configuration-kept-by-the-front-end)), never from that refresh.
+- The Settings polling stops while Restore is shown, and refreshes on return, like when leaving the Backups tab (`usePolling`).
+- The polling refreshes the state of the backups and the history. The form is filled from the configuration kept ([Configuration kept by the front end](#configuration-kept-by-the-front-end)), never from that refresh.
 
 ## Restore sub-tab of the Backups tab
 
@@ -644,7 +733,7 @@ flowchart LR
 
 ### Dated copies
 
-`api.backupCopies()` is read on mount and again each time the sub-tab is shown again (`onActivated` after the first mount), so that a copy made or a copies folder set meanwhile in Settings appears. There is no polling.
+The sub-tab reads `api.backupCopies()` on mount, and again each time it is shown again (`onActivated` after the first mount). So a copy made or a copies folder set meanwhile in Settings appears. There is no polling.
 
 - The backend only gives the copies of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open copy and its sheet are closed and the list is read again.
 - A copy is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
@@ -670,7 +759,10 @@ It shows a framed list, one row `.copy-row` per copy, in the order received (new
 
 Above the list (whatever its state: reading, refused, empty), the header `.restore-head` holds the framed text button `button.open-folder`, "Open the backup folder" (`restore.openFolder`). It opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`).
 
-Whether the folder can be opened comes from `BackupOverview.dirExists`. `api.backup()` is read each time the copies are read (mount, return to the sub-tab, change of the mode shown), because the folder can appear on the disk at any time (first backup) and the configuration kept by the front end ([Configuration kept by the front end](#configuration-kept-by-the-front-end)) holds only the settings, not this state.
+Whether the folder can be opened comes from `BackupOverview.dirExists`. The sub-tab reads `api.backup()` each time it reads the copies: on mount, on return to the sub-tab, and when the mode shown changes. Two reasons:
+
+- the folder can appear on the disk at any time (first backup);
+- the configuration kept by the front end ([Configuration kept by the front end](#configuration-kept-by-the-front-end)) holds only the settings, not this state.
 
 | State of the backups | Button |
 |---|---|
@@ -688,14 +780,14 @@ A refused action on a folder (opening from the header or from the 📂 of a copy
 The 🗑 of a copy opens a `confirmDialog`:
 
 - title `restore.deleteTitle`, "Delete the backup of {date}?" / « Supprimer la copie du {date} ? »;
-- text `restore.deleteText`: the copy is sent to the Windows Recycle Bin, from where it can be put back by hand, and its characters can no longer be restored from the list;
+- text `restore.deleteText`: the copy is sent to the Windows Recycle Bin, from where it can be put back by hand. Its characters can no longer be restored from the list;
 - OK `restore.delete`, "Delete" / « Supprimer », `danger`.
 
 | Answer | What happens |
 |---|---|
 | refused | nothing: no call, the list is not read again |
 | accepted | `api.deleteBackupCopy(day)`, then the list of copies is read again (`loadCopies`) |
-| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`; the list is not read again |
+| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`, and the list is not read again |
 
 ### Characters of a copy
 
@@ -706,7 +798,12 @@ A click on a copy reads `api.backupCharacters(day)`. The level shows:
 3. one section per folder of the copy: the active characters first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`). The sections are titled like the sections of the Characters tab, with their count;
 4. the cards in the order received: `CharacterCard` read-only (neither `selectable` nor `draggable`).
 
-- While reading: "Loading…". A refusal: the API message (`.error-text`). An empty copy: `restore.noCharacters`.
+| Case | Display |
+|---|---|
+| reading | "Loading…" |
+| refusal | the API message (`.error-text`) |
+| empty copy | `restore.noCharacters` |
+
 - Each opening of a copy has its request number. An answer or a refusal that comes after another opening is ignored, so the list is always that of the copy shown (TASK-61).
 
 ### Sheet
@@ -724,7 +821,7 @@ Then comes `CharacterDetail`, with `backupDay` (the day of the copy) and `folder
 **Restore** opens a `confirmDialog`:
 
 - title `restore.confirmTitle`, "Restore {name}?";
-- text `restore.confirmText`: the backup version replaces the current character of that name, which is not deleted but moved into the `set-aside` folder of the data folder, from where it can be put back by hand;
+- text `restore.confirmText`: the backup version replaces the current character of that name. The current character is not deleted: it is moved into the `set-aside` folder of the data folder, from where it can be put back by hand;
 - OK "Restore", not `danger`: nothing is removed.
 
 | Answer | What happens |
@@ -736,8 +833,8 @@ Outcome:
 
 | Outcome | Display |
 |---|---|
-| success | under the banner, two lines; then `changed()` (`store.revision` + status), as after an archiving, so that the views of the saves read them again |
-| failure (game running, several characters of that name, file left, interrupted…) | the API message in `.error-text` under the banner; no refresh. `GAME_RUNNING` is not forced (`RG-RST-01`) |
+| success | two lines under the banner, then `changed()` (`store.revision` + status), as after an archiving, so that the views of the saves read them again |
+| failure (game running, several characters of that name, file left, interrupted…) | the API message in `.error-text` under the banner, and no refresh. `GAME_RUNNING` is not forced (`RG-RST-01`) |
 
 The two lines of a success:
 
@@ -753,7 +850,7 @@ Both lines are cleared when another character is opened.
 ### Form
 
 1. The enable checkbox.
-2. The backup folder, with an example of the day's folder of the mode shown under the field: the date and the suffix of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`; `ROTW` while the status is not read), `…/20261218-ROTW`. It follows a change of the mode shown.
+2. The backup folder. Under the field, an example shows the day's folder of the mode shown, `…/20261218-ROTW`: the date, then the suffix of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`). The suffix is `ROTW` while the status is not read. The example follows a change of the mode shown.
 3. The number of dated copies kept per game mode (`label.field.kept`, `keptCopies`), see [Copies kept](#copies-kept).
 4. "When": at startup, during the game every N minutes, every day at a time (in two 24 h lists).
 5. The "Git" block, see below.
@@ -765,7 +862,7 @@ At the top right: the next backup during the game, the next daily backup, or "di
 
 (`EF-COP-04`, `RG-COP-08`, Backlog task TASK-77)
 
-The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`), outside the greyed-out "When" and "Git" blocks: the deletion also follows **Back up now**, so it stays editable while automatic backup is not ticked.
+The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`). It stands outside the greyed-out "When" and "Git" blocks: the deletion also follows **Back up now**, so the field stays editable while automatic backup is not ticked.
 
 | Element | Key | English / French |
 |---|---|---|
@@ -773,7 +870,7 @@ The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`
 | help text, always visible under the field (`small.faint`) | `backup.keptCopiesHint` | "Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies." / « Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies. » |
 
 - It is filled from the configuration kept by the front end, like the other fields (10 while no configuration is read).
-- **Save** sends it with the other backup settings (`saveBackup` of `config.ts`), as `Number(value) || 0`, like the interval of "When": an empty field is sent as 0, so all copies are kept.
+- **Save** sends it with the other backup settings (`saveBackup` of `config.ts`), as `Number(value) || 0`, like the interval of "When". So an empty field is sent as 0, and all copies are kept.
 - The introduction of the card (`backup.intro`) also says that, beyond this number, the oldest dated copies of each game mode are deleted.
 
 ### Git block
@@ -784,19 +881,27 @@ The "Git" block is a `fieldset`, greyed out as long as automatic backup is not t
 |---|---|
 | `git` checkbox | enables the git commit; disabled if no repository is detected |
 | "Commit message" field `gitMessage` | 200 characters; see below |
-| "SSH key (push)" field `gitSshKey` | path of a private key without a passphrase; disabled like the message when `git` is not ticked; empty = the ssh configuration of the account running the application |
-| line of the detected repository `gitRepo` | root, branch, remote branch or "commit only" (in green); "not in a git repository" (in grey); "git not found" / detection error (in red, `error-text`) |
+| "SSH key (push)" field `gitSshKey` | path of a private key without a passphrase. Empty: the ssh configuration of the account running the application. Disabled like the message when `git` is not ticked |
+| line of the detected repository `gitRepo` | the repository detected, see below |
+
+The line of the detected repository shows one of three texts:
+
+| Text | Colour |
+|---|---|
+| root, branch, remote branch or "commit only" | green |
+| "not in a git repository" | grey |
+| "git not found" / detection error | red (`error-text`) |
 
 Known limit: the help text `backup.gitSshKeyHint` says the SSH key is required for the Windows service, but the application has no Windows service.
 
 Default commit message:
 
 - it is `defaultGitMessage` of `BackupOverview`, served by the backend in the interface language. There is no constant on the front end;
-- it is followed after each `GET` / `PUT /api/backup` and `POST /api/backup/run` response;
+- the front end takes it again from each `GET` / `PUT /api/backup` and `POST /api/backup/run` response;
 - it is used as the placeholder, by the "Default message" button (disabled when the field already holds it), and by the `gitMessageExample` preview of an empty field;
 - the preview is computed like the backend message (`git_sync` of `d2r-app`), with today's date and the "Manual" trigger.
 
-The message field itself follows the `gitMessage` of the periodic re-read, of the return to the tab and of the **Back up now** response, as long as it still holds the last value received (`receivedGitMessage`, `followGitMessage`). So a message being typed is never overwritten.
+The message field itself follows the `gitMessage` of three answers: the periodic re-read, the return to the tab and the **Back up now** response. It follows them only as long as it still holds the last value received (`receivedGitMessage`, `followGitMessage`). So a message being typed is never overwritten.
 
 The other fields of the form are only filled at load and after **Save**.
 
@@ -806,7 +911,10 @@ One `<details>` per backup:
 
 - date;
 - trigger (coloured badge);
-- dated folders and "new folder" (`.target`): the last segment of each folder of `targetDirs`, joined by ", " (`20261208-ROTW, 20261208-EXPANSION-HC`), the full paths in the `title`, one per line; "—" without a `title` when the list is empty;
+- dated folders and "new folder" (`.target`):
+  - the last segment of each folder of `targetDirs`, joined by ", " (`20261208-ROTW, 20261208-EXPANSION-HC`);
+  - the full paths in the `title`, one per line;
+  - "—" without a `title` when the list is empty;
 - files copied and size (`formatBytes`);
 - up-to-date files;
 - failures;
@@ -826,9 +934,11 @@ A git error after **Back up now** is also shown as a toast.
 The tab holds:
 
 - the scan interval (min) and the live scan (s);
-- the **Scan now** and **Save** buttons (`PUT /api/settings`, partial fields, through `saveSettings` of `config.ts`); the form is filled from the configuration kept, not from a request of its own;
+- the **Scan now** and **Save** buttons (`PUT /api/settings`, partial fields, through `saveSettings` of `config.ts`);
 - the last and next scan;
 - the history, from `GET /api/scans`: trigger, content read, files rewritten / removed or "unchanged", errors, duration.
+
+The form is filled from the configuration kept, not from a request of its own.
 
 Each scan expands, from `ScanRun.details`:
 
@@ -843,7 +953,7 @@ Each scan expands, from `ScanRun.details`:
 
 - In these two tabs, the history is paginated on the server side (`HistoryPager`: "21–40 of 57", "« ‹ page 2 / 3 › »").
 - 20 / 50 / 100 rows per page (`PAGE_SIZES` of `pagedHistory.ts`, shared with `HistoryPager`). The size is kept in `localStorage`: `d2r.backupPageSize`, `d2r.scanPageSize`.
-- A size read from `localStorage` is used only if it is one of `PAGE_SIZES`; otherwise the size is 20. The API refuses a size outside 1 to 100 ([api.md](api.md#page-and-size-out-of-range)), so a stale or hand-edited value must not reach it.
+- A size read from `localStorage` is used only if it is one of `PAGE_SIZES`. Otherwise the size is 20. The API refuses a size outside 1 to 100 ([api.md](api.md#page-and-size-out-of-range)), so a stale or hand-edited value must not reach it.
 - A new backup or a manual scan returns to the first page.
 - Under 900 px of window width, a history row stacks on three lines instead of overflowing: date, trigger and duration; target folder or content; result.
 
@@ -856,10 +966,34 @@ Each scan expands, from `ScanRun.details`:
 
 | Composable | File | What it does |
 |---|---|---|
-| `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | the copies of the item under its card: `fetch(key())` when the key is not null, again on a new key and at each `store.revision`; a late answer is dropped, a failure goes to `toastError`. Used by `UniquePanel` and `RunewordPanel` ([Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)) |
-| `useListKeys(navigable, selected, listEl, rowSelector)` | `listKeys.ts` | the `onKey` handler of the up / down arrows on a list of items: selects the previous or the next item of `navigable()`, stops at the first and at the last, takes the first when nothing is selected, and scrolls the row `rowSelector` of `listEl` into view; a drop-down list (`SELECT`) keeps its arrows. Used by `CharacterDetail`, `StashDetail` and `ItemsView` |
-| `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | the page read, the current page and the size; `load()` goes back to the last page when the current one became empty, and rejects when the API fails; `setPage` / `setSize` for `HistoryPager`, which show the error; `setSize` keeps the first displayed row visible |
-| `usePolling(load, refresh)` | `polling.ts` | `load()` on mount, then `refresh()` every 5 s; the timer stops when the tab is deactivated or unmounted, and the tab is refreshed at once when it comes back |
+| `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
+| `useListKeys(navigable, selected, listEl, rowSelector)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
+| `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
+| `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
+
+`useCopiesLoading` is used by `UniquePanel` and `RunewordPanel` ([Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)). It:
+
+- calls `fetch(key())` when the key is not null, again on a new key and at each `store.revision`;
+- drops a late answer;
+- sends a failure to `toastError`.
+
+`useListKeys` is used by `CharacterDetail`, `StashDetail` and `ItemsView`. Its handler:
+
+- selects the previous or the next item of `navigable()`;
+- stops at the first and at the last item, and takes the first when nothing is selected;
+- scrolls the row `rowSelector` of `listEl` into view;
+- leaves its arrows to a drop-down list (`SELECT`).
+
+`usePagedHistory`:
+
+- `load()` goes back to the last page when the current one became empty. It rejects when the API fails;
+- `setPage` / `setSize` serve `HistoryPager`, and they show the error;
+- `setSize` keeps the first displayed row visible.
+
+`usePolling`:
+
+- the timer stops when the tab is deactivated or unmounted;
+- the tab is refreshed at once when it comes back.
 
 The scan interval is not in ⚙ Settings: `SettingsDialog` points to the Scans tab.
 
@@ -890,7 +1024,7 @@ The front end reads the settings once and keeps them in `config`, a reactive sta
 | the reading fails (backend stopped) | keeps what it had and tries again at the next status |
 | the two readings answer two different versions | keeps nothing and tries again at the next status |
 
-`reloadConfig()` reads both again whatever the version kept: after an import of the data, whose answer does not carry the settings (see [Data tab](#data-tab)). A failure keeps what it had, like `ensureConfig`.
+`reloadConfig()` reads both again, whatever the version kept. It serves after an import of the data, whose answer does not carry the settings (see [Data tab](#data-tab)). A failure keeps what it had, like `ensureConfig`.
 
 No other code calls `api.settings()`: showing a screen, switching the game mode, a change of `store.revision` and the periodic refresh send no request for the settings.
 
@@ -898,10 +1032,16 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 
 | Function | Used by | What it keeps |
 |---|---|---|
-| `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker` | the `Settings` answered and their version; when the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
+| `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker` | the `Settings` answered and their version. When the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
 | `saveBackup(patch)` | `BackupSettings` | the backup settings answered and their version |
 
-**A save refused with `SETTINGS_CHANGED`** (`settingsChanged(e)` recognises it): `config.ts` reads the configuration again, then the error goes on to the form, which shows the message of the backend in an error toast and fills itself with the configuration read again. `GameModePicker` puts its selectors back on the mode shown.
+**A save refused with `SETTINGS_CHANGED`** (`settingsChanged(e)` recognises it):
+
+1. `config.ts` reads the configuration again;
+2. the error goes on to the form;
+3. the form shows the message of the backend in an error toast, and fills itself with the configuration read again.
+
+`GameModePicker` puts its selectors back on the mode shown.
 
 **How each form follows the configuration kept:**
 
@@ -909,12 +1049,17 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 |---|---|
 | Settings window | it is filled again entirely: a value typed and not saved is replaced |
 | Scans tab | it is filled again only when the scan interval or the live scan changed |
-| `BackupSettings` | filled once, when it is mounted or when the configuration arrives; afterwards only the commit message follows, and only if it was not edited |
+| `BackupSettings` | filled once, when it is mounted or when the configuration arrives. Afterwards only the commit message follows, and only if it was not edited |
 | `GameModePicker`, `LogPanel` | they read `gameModeLocked` and `logLevel` in `config.settings` |
 
 ### Tabs
 
-The window has three tabs (`role="tablist"`, each a `role="tab"` button with `aria-selected`, the content in a `role="tabpanel"`; keyboard: Tab, then Enter or Space):
+The window has three tabs:
+
+- they form a `role="tablist"`;
+- each tab is a `role="tab"` button with `aria-selected`;
+- the content is in a `role="tabpanel"`;
+- keyboard: Tab, then Enter or Space.
 
 | Tab | Key | Content |
 |---|---|---|
@@ -934,18 +1079,23 @@ The window has three tabs (`role="tablist"`, each a `role="tab"` button with `ar
 | interface language | one `<option>` per entry of `LANGUAGES` |
 | item language | one `<option>` per entry of `LANGUAGES` |
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
-| log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`; bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`). The hint gives the hierarchy of the levels (Error > Warning > Information > Debug) |
+| log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`, see below |
 | checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
 | checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the `gameModeLocked` setting: "Lock the game mode" (`EF-MOD-03`). The window sends neither `gameKind` nor `hardcore` |
 
-The lists are filtered by the backend through the scan; the front end only sends the setting.
+The log level field:
+
+- is bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`);
+- has a hint that gives the hierarchy of the levels (Error > Warning > Information > Debug).
+
+For the miscellaneous items, the backend filters the item lists through the scan. The front end only sends the setting.
 
 ### Buttons of the dialog
 
 - **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with `SETTINGS_CHANGED` leaves the window open, filled with the settings read again.
 - Cancel, Escape and a click on the backdrop close without saving.
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
-- Save and Cancel belong to the form of the Settings tab; the Log and Data tabs have only their Close button.
+- Save and Cancel belong to the form of the Settings tab. The Log and Data tabs have only their Close button.
 
 ### Log tab
 
@@ -953,19 +1103,38 @@ The lists are filtered by the backend through the scan; the front end only sends
 
 | Part | What it does |
 |---|---|
-| filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; always sent to the API (`level=debug`). Each entry is named as a minimum (`log.minLevel.<level>`: "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only"). An entry below the level written is wrapped in `log.notWritten` ("… (not written at present)") and stays selectable |
+| filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; see below |
 | hierarchy (`log.hierarchy`, `p.hierarchy.faint`) | one line under the filters: "Levels, from the most to the least serious: Error > Warning > Information > Debug." |
 | level written (`log.writtenLevel`, `p.written.faint`) | "Level written at present: Information": the `logLevel` setting, shown only once the settings are read |
 | filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
 | "Refresh" (`log.refresh`) | reads the log again |
 | "Open the logs folder" (`log.openFolder`) | `api.openLogFolder()` (`POST /api/logs/open-folder`); a failure is shown as an error toast, a success shows nothing |
-| table | one row per event: time, level, category, message; the most recent on top (the API answers the oldest first, the panel reverses the list) |
+| table | one row per event: time, level, category, message. The most recent is on top: the API answers the oldest first, and the panel reverses the list |
 | "Details (n)" (`log.details`) | on an event that has continuation lines: a `small` framed button with `aria-expanded` that unfolds them in a row under the event |
 
-- **Loading.** `api.logs(filter)` (`GET /api/logs`) is called when the panel is mounted, when a filter changes and on Refresh. The level written is the `logLevel` of the configuration kept (`config.settings`). Settings not read yet leave the lines shown, without the level written and without marks on the entries, and add no error message. Each reading folds the details again. The parameter `lines` is not sent: the backend answers its 200 last events.
+The "Minimum level" filter:
+
+- is always sent to the API (`level=debug`);
+- names each entry as a minimum (`log.minLevel.<level>`): "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only";
+- wraps an entry below the level written in `log.notWritten` ("… (not written at present)"). That entry stays selectable.
+
+How the panel works:
+
+- **Loading.** The panel calls `api.logs(filter)` (`GET /api/logs`) when it is mounted, when a filter changes and on Refresh.
+  - The level written is the `logLevel` of the configuration kept (`config.settings`).
+  - While the settings are not read, the lines still show, without the level written and without marks on the entries. No error message is added.
+  - Each reading folds the details again.
+  - The parameter `lines` is not sent: the backend answers its 200 last events.
 - **Level.** The level of a line is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
-- **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious: an entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
-- **States.** `loading` before the first answer; `log.empty` ("No lines" / "Aucune ligne") for an empty answer; `log.loadError` in `.error-text` when the reading fails, cleared by the next successful reading.
+- **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious. An entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
+- **States.**
+
+  | State | Display |
+  |---|---|
+  | before the first answer | `loading` |
+  | empty answer | `log.empty` ("No lines" / "Aucune ligne") |
+  | the reading fails | `log.loadError` in `.error-text`, cleared by the next successful reading |
+
 - **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { level?, category? }`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
 
 ### Data tab
@@ -982,12 +1151,12 @@ The export and the import of the data of the application: the settings, the coll
 | `.progress` (`role="status"`) | "Reading the file…", while the zip is inspected | `data.inspecting` |
 | `.inspect-error.error-text` | the message of a refused inspection; no window is opened | none: the message of `ApiError` |
 
-While an inspection runs, `button.import` is disabled and the export link carries `aria-disabled="true"`, its click being cancelled.
+While an inspection runs, `button.import` is disabled and the export link carries `aria-disabled="true"`. Its click is cancelled.
 
 A file chosen runs these steps:
 
 1. **Reset of the field**: the `input` is emptied at once, so that the same file can be chosen again (otherwise no `change` comes).
-2. **Inspection**: `api.inspectDataImport(file)` (`POST /api/data/import/inspect`); nothing is written. A previous `.inspect-error` is cleared.
+2. **Inspection**: `api.inspectDataImport(file)` (`POST /api/data/import/inspect`). Nothing is written. A previous `.inspect-error` is cleared.
 3. **Window**: `DataImportDialog` opens with the file and the `DataImportInspection` answered.
 4. **Import**, on "Import" only: `importData(file)` of `dataImport.ts`, the same file.
 
@@ -1005,41 +1174,41 @@ flowchart TD
   run -->|other refusal| importError
 ```
 
-**Window `DataImportDialog`.** Props `file` (the zip) and `inspection`; it emits `close`. It is mounted inside the Settings window: its Escape handler stops the event, so that only the import window closes.
+**Window `DataImportDialog`.** Its props are `file` (the zip) and `inspection`. It emits `close`. It is mounted inside the Settings window. Its Escape handler stops the event, so that only the import window closes.
 
 | Element | Content | Keys |
 |---|---|---|
 | `h3` | "Import data" | `data.import.title` |
 | `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
 | `.rules` | the two rules: the files listed replace those of the application without a copy of what they replace; what the file does not hold is kept | `data.import.rules` |
-| `.settings` | the settings replace the current ones, the paths of another computer imported as they are; or they are not in the file and the current ones are kept | `data.import.settings.true`, `data.import.settings.false` |
+| `.settings` | either the settings replace the current ones, and the paths of another computer are imported as they are; or they are not in the file, and the current ones are kept | `data.import.settings.true`, `data.import.settings.false` |
 | `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (start and finds of the file), `.current` (start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.notStarted`, `collection.restore.unreadable` |
 | `.fewer` in a collection row | when the current collection is started and the imported one holds fewer finds: a warning with both numbers | `data.import.fewer` |
 | `.lists` (only when the file holds one) | one row per favourite list: `.mode`, `.name`, `.fate`: "replaces the existing list" (`exists`) or "new" | `data.import.lists`, `data.import.list.true`, `data.import.list.false` |
 | `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
 | `.progress` (`role="status"`) | "Importing the data…", while the import runs; both buttons are disabled meanwhile | `data.import.running` |
 | `.import-error.error-text` | the message of the last refused import, cleared by the next try | none: the message of `ApiError` |
-| `button.cancel` | "Cancel": closes without writing; it takes the focus at opening, so that Enter does not start the import and Escape closes at once | `cancel` |
+| `button.cancel` | "Cancel": closes without writing. It takes the focus at opening, so that Enter does not start the import and Escape closes at once | `cancel` |
 | `button.danger` | "Import": the import, `danger` since nothing is kept of what is replaced | `data.import.confirm` |
 
 Escape and a mousedown on the backdrop close the window too, without writing.
 
 | Outcome of the import | What the user sees |
 |---|---|
-| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written; the window closes |
-| refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`; the window stays open; the front end reads everything again, as after a success |
-| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`; the window stays open; nothing is read again |
+| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. The window closes |
+| refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
+| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
 
 **What is read again after an import that wrote** (`importData` of `dataImport.ts`), without reloading the page, in this order:
 
-1. the settings and the backup settings: `reloadConfig()` of `config.ts`; the forms that follow `config` fill themselves again (the Settings tab among them);
-2. the status: `refreshStatus()` of `store.ts`; its language becomes the interface language, as after a save of the settings, so the toast is already in that language;
+1. the settings and the backup settings: `reloadConfig()` of `config.ts`. The forms that follow `config` fill themselves again, the Settings tab among them;
+2. the status: `refreshStatus()` of `store.ts`. Its language becomes the interface language, as after a save of the settings, so the toast is already in that language;
 3. every view that follows `store.revision`: `changed()`:
 
    | Store or view | What happens |
    |---|---|
-   | `collection.ts` | the Collection tab, when shown, consults the collection again; otherwise at its next showing |
-   | `favourites.ts` | the favourite lists are read again while a view follows them; otherwise when the first one mounts |
+   | `collection.ts` | the Collection tab consults the collection again when it is shown, otherwise at its next showing |
+   | `favourites.ts` | the favourite lists are read again while a view follows them, otherwise when the first one mounts |
    | histories of the Scans and Backups tabs | refreshed when their tab is shown again (`usePolling`) |
    | sheets and lists | read again, like after any change |
 
@@ -1047,7 +1216,10 @@ Escape and a mousedown on the backdrop close the window too, without writing.
 
 (`AboutDialog`, `EF-ETAT-03`)
 
-The ⓘ button of the header (`ghost`, right after ⚙, `title` and `aria-label` `about`) opens a window (`role="dialog"`, same backdrop and frame as `SettingsDialog`, `z-index: 90`).
+The ⓘ button of the header opens a window.
+
+- The button is `ghost`, right after ⚙. Its `title` and `aria-label` are `about`.
+- The window is a `role="dialog"`, with the same backdrop and frame as `SettingsDialog`, and `z-index: 90`.
 
 From top to bottom:
 
@@ -1057,7 +1229,7 @@ From top to bottom:
    - the name "D2R Save Manager" (`h2.name`), not translated, like the title of the header;
    - "Version {version}" (`span.version.badge`, `about.version`, `Status.version`), absent as long as no status was read;
 3. the licence (`about.license`, "License: Apache-2.0" / "Licence : Apache-2.0");
-4. three links, presented as framed compact buttons (`a.button small`, global rule of `style.css`, with a decorative external-link SVG `.external`), opened in a new tab (`target="_blank"`, `rel="noopener"`):
+4. three links. Each looks like a framed compact button (`a.button small`, global rule of `style.css`), with a decorative external-link SVG `.external`. Each opens in a new tab (`target="_blank"`, `rel="noopener"`):
 
    | Link | Key | Target |
    |---|---|---|
@@ -1087,7 +1259,7 @@ Escape and a click on the backdrop close it too.
 2. reads `tag_name` and `html_url`;
 3. returns the release only when `isNewer(tag, version)`.
 
-`isNewer`: both versions are made of numbers separated by dots (`/^\d+(\.\d+)*$/`), compared number by number; missing numbers count as 0.
+`isNewer` compares two versions made of numbers separated by dots (`/^\d+(\.\d+)*$/`). It compares them number by number. Missing numbers count as 0.
 
 | Case | Result |
 |---|---|
@@ -1155,9 +1327,17 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 | Scans | `ScansView` | `tab.scans` |
 
 - The tab shown has the class `on`. The views stay alive between two tabs (`KeepAlive`).
-- The Collection tab carries the **badge of the novelties** of the collection of the mode shown: `collectionNovelties` of the status, shown only when it is greater than 0, as a `span.badge.novelties` with `role="img"` after the label and a space. Its text is the number; its `title` and `aria-label` say it in words (`collection.novelties`: "3 new find(s)"), so that the name of the tab reads "Collection 3 new find(s)". Consulting the tab clears it (see [State of the collection](#state-of-the-collection)).
+- The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
-- A request to open a sheet (`store.navigate`) switches to Characters, a request to open the favourites (`store.openFavourites`) to Transfer.
+- A request to open a sheet (`store.navigate`) switches to Characters.
+- A request to open the favourites (`store.openFavourites`) switches to Transfer.
+
+The badge of the novelties:
+
+- shows `collectionNovelties` of the status, only when it is greater than 0;
+- is a `span.badge.novelties` with `role="img"`, after the label and a space;
+- has the number as its text. Its `title` and `aria-label` say it in words (`collection.novelties`: "3 new find(s)"), so that the name of the tab reads "Collection 3 new find(s)";
+- is cleared by consulting the tab (see [State of the collection](#state-of-the-collection)).
 
 The "?" is a link, not a button:
 
@@ -1200,7 +1380,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 |---|---|
 | `modeName(mode)` | the name of a mode in the interface language, `gameMode.name` built from `gameMode.kind.*` and `gameMode.hardcore.*`: "Reign of the Warlock, Hardcore" |
 | `sameMode(a, b)` | true when both modes have the same kind of game and the same hardcore flag |
-| `noSaveInMode` | a computed text, `gameMode.noSave`: "No save in Reign of the Warlock, Hardcore." / « Aucune sauvegarde en Reign of the Warlock, Hardcore. », when the mode shown (`status.gameMode`) is absent from the modes that have saves (`status.gameModes`); `null` otherwise, and while the status is not read |
+| `noSaveInMode` | a computed text, `gameMode.noSave`: "No save in Reign of the Warlock, Hardcore." / « Aucune sauvegarde en Reign of the Warlock, Hardcore. », when the mode shown (`status.gameMode`) is absent from the modes that have saves (`status.gameModes`). `null` otherwise, and while the status is not read |
 
 Where an empty mode would leave a blank area or a misleading text, the view shows `noSaveInMode` instead:
 
@@ -1213,13 +1393,18 @@ Where an empty mode would leave a blank area or a misleading text, the view show
 | Transfer › Move | `p.no-save` (muted) under the help, since the owner panels have nothing to offer | nothing (a new line) |
 | Backups › Restore | the `.empty` text of the dated copies, when there is none | `restore.none` |
 
-The other empty texts stay, since they are right in an empty mode: the buffer (`buffer.empty`), the favourite lists (`favourites.empty`, each mode has its own), the Collection (each mode has its own collection, started or not) and the Scans history (it covers every mode).
+The other empty texts stay, since they are right in an empty mode:
+
+- the buffer (`buffer.empty`);
+- the favourite lists (`favourites.empty`): each mode has its own;
+- the Collection: each mode has its own collection, started or not;
+- the Scans history: it covers every mode.
 
 ### Hardcore banner
 
 (`HardcoreBanner.vue`, `EF-MOD-04`)
 
-An inline SVG (`viewBox 0 0 24 34`): a red banner torn at the bottom, with a white skull. `role="img"`; its `aria-label` and `<title>` are `t('hardcore')`.
+An inline SVG (`viewBox 0 0 24 34`): a red banner torn at the bottom, with a white skull. It is `role="img"`. Its `aria-label` and `<title>` are `t('hardcore')`.
 
 | Where | Size | Place |
 |---|---|---|
@@ -1342,10 +1527,10 @@ The reactive `store`:
 | Function | What it does |
 |---|---|
 | `refreshStatus()` | reads the status and keeps its language in `localStorage` (`lang`) |
-| `toast(text, kind, ms)` | shows a toast; `kind` is `ok`, `error` or `info`; 4.5 s by default |
+| `toast(text, kind, ms)` | shows a toast. `kind` is `ok`, `error` or `info`. 4.5 s by default |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
-| `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`; `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
+| `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`. `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 
@@ -1389,9 +1574,13 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `inspectDataImport(zip)` | POST `/api/data/import/inspect`; `DataImportInspection` `{ exportedAt, applicationVersion, settings, collections, favouriteLists, histories }` |
 | `importData(zip)` | POST `/api/data/import`; `DataImportResult` `{ settings, collections, favouriteLists, histories }` (counts) |
 
-- A `Blob` body (the zip) is sent as is by `request`, with the header `Content-Type: application/zip` forced: a browser may label a `File` `application/x-zip-compressed`, which the backend refuses (415). No `FormData`.
-- `ImportedCollection` `{ mode, startedAt, found, current }`, `current` being a `CurrentCollection` `{ state, startedAt, found }` (`state`: `notStarted`, `started` or `unreadable`; `startedAt` and `found` null outside `started`).
-- `ImportedFavouriteList` `{ mode, name, exists }`, `ImportedHistory` `{ history, exists }` (`history`: `scans` or `backups`); `exists` says the file replaces one of the application.
+- `request` sends a `Blob` body (the zip) as is, and forces the header `Content-Type: application/zip`. A browser may label a `File` `application/x-zip-compressed`, which the backend refuses (415). No `FormData`.
+- `ImportedCollection` is `{ mode, startedAt, found, current }`. Its `current` is a `CurrentCollection` `{ state, startedAt, found }`:
+  - `state` is `notStarted`, `started` or `unreadable`;
+  - `startedAt` and `found` are null outside `started`.
+- `ImportedFavouriteList` is `{ mode, name, exists }`.
+- `ImportedHistory` is `{ history, exists }`, with `history` `scans` or `backups`.
+- In both, `exists` says the file replaces one of the application.
 
 ### Routes of the favourite lists
 
@@ -1484,7 +1673,7 @@ Nothing else in the front end depends on the language:
 
 1. Copy `locales/fr.ts` to `locales/<code>.ts` and translate it: name, locale, messages, examples, units.
 2. Add `<code>` to `LANGUAGES`.
-3. The backend needs its own changes too (`Language` variant, translation file, a column of the game string tables), since it only accepts `en` / `fr` in its settings (`language`, `itemLanguage`, see [configuration.md](configuration.md)).
+3. The backend needs its own changes too: a `Language` variant, a translation file, a column of the game string tables. It only accepts `en` / `fr` in its settings (`language`, `itemLanguage`, see [configuration.md](configuration.md)).
 
 The whole procedure, step by step: [new-language.md](../procedures/new-language.md).
 

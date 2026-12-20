@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-The properties of the backend and the file `settings.json`. The properties are read by `d2r-server`, module `config`, which builds the configuration of the server. The order of precedence (`RG-REG-01` of the [functional specification](../functional/functional-specification.md)) is described in [business-rules.md](../functional/business-rules.md).
+The properties of the backend and the file `settings.json`. The module `config` of `d2r-server` reads the properties and builds the configuration of the server. The order of precedence (`RG-REG-01` of the [functional specification](../functional/functional-specification.md)) is described in [business-rules.md](../functional/business-rules.md).
 
 ## Properties
 
@@ -12,7 +12,7 @@ Each property is read, in this order:
 3. else its environment variable;
 4. else its default.
 
-**Invalid values.** An invalid value refuses to start, with the name of the property and the value (`Invalid value of d2r.port: 'abc'`). Invalid values are:
+**Invalid values.** The server refuses to start on an invalid value. The message gives the name of the property and the value (`Invalid value of d2r.port: 'abc'`). Invalid values are:
 
 - a port or an interval that is not an integer;
 - a boolean other than `true` / `false` / `on` / `off` / `yes` / `no` / `1` / `0`;
@@ -43,7 +43,7 @@ The configuration is tested without starting the server.
 | `d2r.backup.git` | `D2R_BACKUP_GIT` | `false`: commit and push of the saves folder after each backup, if it is in a git repository; only if automatic backup is enabled |
 | `d2r.backup.git-message` | `D2R_BACKUP_GIT_MESSAGE` | empty = the default message: the template of the commit message, see [Commit message](#commit-message) |
 | `d2r.git` | `D2R_GIT` | empty = `git` from the `PATH`: the git executable for the commit / push |
-| `d2r.settings-file` | `D2R_SETTINGS_FILE` | `%USERPROFILE%\.d2r-save-manager\settings.json`. Its folder is the **data folder** (see [storage.md](storage.md)). The Windows setup sets this variable for the user, to the data folder chosen during the installation (see [windows-installer.md](../installation/windows-installer.md#data-folder)) |
+| `d2r.settings-file` | `D2R_SETTINGS_FILE` | `%USERPROFILE%\.d2r-save-manager\settings.json`: the settings file, see below the table |
 | `d2r.log.max-size-mb` | `D2R_LOG_MAX_SIZE_MB` | `10`: the size of the log file before it rolls, in MiB, at least 1 |
 | `d2r.log.max-files` | `D2R_LOG_MAX_FILES` | `5`: the number of rolled log files kept, at least 1 |
 | `d2r.tray` | `D2R_TRAY` | `true`: the notification-area icon; `false` for the tests or a run without a session |
@@ -51,19 +51,25 @@ The configuration is tested without starting the server.
 | `d2r.address` | `D2R_ADDRESS` | `127.0.0.1` |
 | `d2r.web-dir` | `D2R_WEB_DIR` | none: the backend only serves the API. See [Web folder](#web-folder) |
 
+The settings file:
+
+- The folder of `d2r.settings-file` is the **data folder** (see [storage.md](storage.md)).
+- The Windows setup sets the variable `D2R_SETTINGS_FILE` for the user, to the data folder chosen during the installation (see [windows-installer.md](../installation/windows-installer.md#data-folder)).
+
 ### Languages
 
-`d2r.language` is the interface language. A language is read:
+`d2r.language` is the interface language.
 
-- regardless of case, surrounding spaces and region (`FR`, `fr-CA`);
-- an unknown one, here or in `settings.json`, is English, with a warning in the log;
-- a blank one is the default here, and leaves the configured one in `settings.json`.
+- A language is read regardless of case, surrounding spaces and region (`FR`, `fr-CA`).
+- An unknown language, here or in `settings.json`, is English, with a warning in the log.
+- A blank language here is the default, and leaves the language configured in `settings.json`.
 
 ### Daily time
 
 `d2r.backup.daily-time` is in the local time of the machine.
 
-- It is written `H:mm` or `HH:mm`, and served and written back as `HH:mm`: `7:05` becomes `07:05`.
+- It is written `H:mm` or `HH:mm`.
+- It is served and written back as `HH:mm`: `7:05` becomes `07:05`.
 - Empty = none.
 - Invalid = `22:00`.
 
@@ -80,7 +86,7 @@ A value equal to the default of another language is read as the default of the i
 
 ### Web folder
 
-`d2r.web-dir` is a folder (`C:/app/web/` or `C:/app/web`: the final slash is optional, no `file:` prefix). The backend serves the compiled front end of that folder on every path outside `/api`, with a `Cache-Control` per file (see [architecture.md](architecture.md)).
+`d2r.web-dir` is a folder, such as `C:/app/web/` or `C:/app/web`. The final slash is optional, and there is no `file:` prefix. The backend serves the compiled front end of that folder on every path outside `/api`, with a `Cache-Control` per file (see [architecture.md](architecture.md)).
 
 ### Other variables read
 
@@ -91,7 +97,7 @@ A value equal to the default of another language is read as the default of the i
 
 ## Settings editable in the interface (`settings.json`)
 
-Stored in `settings.json` of the data folder. The labels are those of the English interface (`frontend/src/locales/en.ts`); "…" stands for the field typed in.
+These settings are stored in `settings.json` of the data folder. The labels are those of the English interface (`frontend/src/locales/en.ts`). "…" stands for the field typed in.
 
 | Where in the interface | Label in the interface (en) | Key | Meaning |
 |---|---|---|---|
@@ -99,10 +105,10 @@ Stored in `settings.json` of the data folder. The labels are those of the Englis
 | ⚙ Settings | "Interface language" | `language` | the interface language |
 | ⚙ Settings | "Item language" | `itemLanguage` | the language of the items |
 | ⚙ Settings | "Mule pattern" | `muleRegex` | the pattern of the names of the mules |
-| ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property. Applied at once, without a restart (see [Logs](#logs)) |
-| ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property. An input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
-| ⚙ Settings | "Lock the game mode" | `gameModeLocked` | while `true`, the game mode shown cannot be changed: a change of `gameKind` or `hardcore` is refused, and the header hides its selectors; `false` by default, no property |
-| header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property. With `hardcore`, an input of the scan: changing it scans the saves again. The Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
+| ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property |
+| ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property |
+| ⚙ Settings | "Lock the game mode" | `gameModeLocked` | while `true`, the game mode shown cannot be changed; `false` by default, no property |
+| header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property |
 | header | the selector "Softcore" / "Hardcore" | `hardcore` | whether the mode chosen is hardcore; `false` by default, no property |
 | **Scans** tab | "Automatic scan every … minutes" | `scanIntervalMinutes` | minutes between two scheduled scans |
 | **Scans** tab | "Continuous scan while the game is running, every … seconds" | `liveScanSeconds` | the interval of the live scan |
@@ -110,30 +116,42 @@ Stored in `settings.json` of the data folder. The labels are those of the Englis
 | **Backups** tab | "Backup folder" | `backupDir` | the backup folder |
 | **Backups** tab | "When the application starts" | `backupOnStartup` | a backup at start-up |
 | **Backups** tab | "While the game is running: at launch, every … minutes and when it closes" | `backupGameIntervalMinutes` | minutes between two backups during the game |
-| **Backups** tab | "Every day at" | `backupDailyTime` | the time of the daily backup. A valid time of the file is normalized to `HH:mm`, an invalid one is ignored |
+| **Backups** tab | "Every day at" | `backupDailyTime` | the time of the daily backup |
 | **Backups** tab | "After each backup, commit and push the game saves folder" | `backupGit` | commit and push after each backup |
 | **Backups** tab | "Commit message" | `backupGitMessage` | the template of the commit message |
 | **Backups** tab | "SSH key (push)" | `backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
-| **Backups** tab | "Dated copies kept per game mode" | `backupKeptCopies` | the number of dated backups kept for each game mode (`EF-COP-04`, `RG-COP-08`), the folders without a mode forming a group of their own; `10` by default, `0` = keep everything; no property. A negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
+| **Backups** tab | "Dated copies kept per game mode" | `backupKeptCopies` | the number of dated backups kept for each game mode (`EF-COP-04`, `RG-COP-08`); `10` by default, `0` = keep everything; no property |
+
+Details of some keys:
+
+| Key | Detail |
+|---|---|
+| `logLevel` | applied at once, without a restart (see [Logs](#logs)) |
+| `showMiscItems` | an input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
+| `gameModeLocked` | while `true`, a change of `gameKind` or `hardcore` is refused, and the header hides its selectors |
+| `gameKind` | with `hardcore`, an input of the scan: changing it scans the saves again |
+| `gameKind`, `hardcore` | the Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
+| `backupDailyTime` | a valid time of the file is normalized to `HH:mm`; an invalid one is ignored |
+| `backupKeptCopies` | the folders without a mode form a group of their own; a negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
 
 ### Priority
 
-The properties only give the default values: a key present in `settings.json` wins. The exception is `d2r.saves-dir`, which wins over the saved folder.
+The properties only give the default values. A key present in `settings.json` wins over them. The exception is `d2r.saves-dir`: it wins over the saved folder.
 
 ### Format of the file
 
-The file is written by `d2r-infra` `JsonSettingsStore`, which reads and writes the settings:
+`d2r-infra` `JsonSettingsStore` reads and writes the settings. It writes the file:
 
 - one key per line;
 - non-ASCII characters escaped (`é`);
 - `\r\n` line endings;
 - through a temporary file (`settings.json.tmp`), then renamed.
 
-The Windows installer re-reads it line by line to keep the keys it does not set (see [windows-installer.md](../installation/windows-installer.md)): do not change this format.
+The Windows installer re-reads it line by line, to keep the keys it does not set (see [windows-installer.md](../installation/windows-installer.md)). Do not change this format.
 
 ### Settings of an import
 
-An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-data)) writes the `settings.json` of the zip as it is, then the application reads it again at once, like after a save from the interface:
+An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-data)) writes the `settings.json` of the zip as it is. The application then reads it again at once, as after a save from the interface:
 
 | Settings | Taken into account |
 |---|---|
@@ -145,7 +163,7 @@ An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-da
 | `backupOnStartup` | at the next start, by nature |
 | `savesDir` | at once, unless a folder of the saves is configured at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`): the configured folder stays |
 
-The port and the address are not in `settings.json`: an import never changes them. After every import, with or without settings, the saves are scanned once (trigger `CHANGE`).
+The port and the address are not in `settings.json`, so an import never changes them. After every import, with or without settings, the saves are scanned once (trigger `CHANGE`).
 
 ### Reading the file
 
@@ -153,13 +171,13 @@ The port and the address are not in `settings.json`: an import never changes the
 - A value of the wrong type is ignored.
 - An unknown `logLevel` is ignored, with a warning in the log (`Unknown log level ignored: <value>`): the level stays `info`.
 - A mule pattern is validated by the `regex` crate: a pattern with lookaround or a back-reference is refused.
-- An entered path is used as typed, trimmed of the Unicode whitespace (`str::trim`: no-break spaces included, control characters kept).
+- An entered path is used as typed. Only the Unicode whitespace around it is trimmed (`str::trim`): no-break spaces are trimmed, control characters are kept.
 
 ## Logs
 
 The logs are written:
 
-- to the console: `d2r-server.exe`; `d2r-save-manager.exe` only when its output is redirected;
+- to the console of `d2r-server.exe`, and to the console of `d2r-save-manager.exe` only when its output is redirected;
 - to `logs/d2r-save-manager.log` in the data folder: a single file for the whole application.
 
 The messages are short English sentences.
@@ -179,7 +197,9 @@ The messages are short English sentences.
 | Level | `ERROR`, `WARN`, `INFO` or `DEBUG`, aligned on five characters |
 | Category | between brackets, aligned on twelve characters: the part of the application that wrote the line (table below) |
 | Message | the text of the event |
-| Continuation lines | the next lines of a message of several lines, each indented by four spaces: a line that starts with a date is always a new event |
+| Continuation lines | the next lines of a message of several lines, each indented by four spaces |
+
+A line that starts with a date is always a new event.
 
 ### Categories
 
@@ -210,7 +230,9 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | `info` (default) | the scans, the backups, each git command with its exit code, each item moved or refused, the changes of settings |
 | `debug` | one line per request received by the API: method, path with its query, status, duration (`GET /api/items?q=shako 200 12 ms`) |
 
-- The lines written at start-up before the settings are read (`Data folder: …`) and while they are read (`Saves folder: …`) are written at `info` whatever the level.
+- Two kinds of start-up lines are written at `info` whatever the level:
+  - the lines written before the settings are read (`Data folder: …`);
+  - the lines written while they are read (`Saves folder: …`).
 - `debug` is for a diagnosis: the interface sends many requests.
 
 ### What the logs record
@@ -265,7 +287,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A collection that cannot be written: at its start (`POST /api/collection/start`), after a scan (written again at the next scan), when its novelties are cleared (`POST /api/collection/seen`) | `ERROR` | `The collection of <mode> cannot be written: <error>` (category `collection`); the route that answers the refusal (500 `IO_ERROR`) logs nothing more |
 | The same write after a scan, failing again: each scan writes it again while the disk refuses, until a write succeeds | `DEBUG` | `The collection of <mode> still cannot be written: <error>` (category `collection`); the next failure after a successful write is an `ERROR` again |
 | A scan that records at least one new find, or a find that takes the date of the Chronicle, in the collection of a game mode, shown or not (`EF-COL-03`): one line per collection changed; nothing when nothing changes | `INFO` | `Collection of <mode>: <n> new finds, <n> updated from the Chronicle` (category `collection`) |
-| A rune a scan takes as made in the Horadric Cube from the runes just below, and does not record, when it is not found yet (`EF-COL-09`) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
+| A rune not found yet that a scan takes as made in the Horadric Cube from the runes just below, so does not record (`EF-COL-09`) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
 | A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
 | The novelties of a collection cleared once seen (`EF-COL-04`) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
 | An export of the data (`EF-DON-01`) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`): the files of the data folder in the zip, the manifest not counted, and the size of the zip |
@@ -288,28 +310,31 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 
 ### Personal data
 
-- **Folder of the Windows user.** In every line, in the file and on the console, the folder of the user (the value of `USERPROFILE` read at start-up) is written `%USERPROFILE%`, whatever its case. It is replaced only as a whole folder name: with `C:\Users\Me`, the path `C:\Users\Me2` is left as it is. The short form of a path (`C:\Users\ALEXAN~1`) is not recognised.
+- **Folder of the Windows user.** In every line, in the file and on the console, the folder of the user is written `%USERPROFILE%`, whatever its case. This folder is the value of `USERPROFILE` read at start-up. It is replaced only as a whole folder name: with `C:\Users\Me`, the path `C:\Users\Me2` is left as it is. The short form of a path (`C:\Users\ALEXAN~1`) is not recognised.
 - **git.** A user name, a password or a token in an `http://` or `https://` address is removed from the arguments and from the output of git before they are written (`https://me:token@host/…` becomes `https://host/…`).
 - The names of the characters and the other paths are written as they are: the logs stay on the machine.
 
 ### Rolling
 
 - Beyond `d2r.log.max-size-mb`, the file becomes `d2r-save-manager.1.log` and the older ones shift up.
-- `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default); the oldest is lost.
+- `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default). The oldest is lost.
 - A log file that cannot be opened leaves the logs on the console, with a warning.
 
 ### Reading the logs
 
 - The **Log** tab of the Settings window shows the last lines (see [frontend.md](frontend.md)), read by `GET /api/logs` (see [api.md](api.md)).
-- The button "Open the logs folder" of that tab and the entry of the same name of the menu of the notification-area icon open the folder `logs` in the Explorer. The folder is created first when it does not exist.
+- Two commands open the folder `logs` in the Explorer:
+  - the button "Open the logs folder" of that tab;
+  - the entry of the same name in the menu of the notification-area icon.
+- The folder is created first when it does not exist.
 
 ## Single instance
 
-Only one backend runs per data folder. It holds an exclusive lock on `d2r-save-manager.lock` of that folder. The system releases the lock when the process ends, even abruptly; the file stays and can be deleted.
+Only one backend runs per data folder. It holds an exclusive lock on `d2r-save-manager.lock` of that folder. The system releases the lock when the process ends, even abruptly. The file stays and can be deleted.
 
 A second launch on the same folder starts nothing:
 
-1. it opens the interface of the running one in the default browser: `http://<d2r.address>:<d2r.port>/` of its own configuration, `127.0.0.1` / `::1` for a generic address `0.0.0.0` / `::`;
+1. it opens the interface of the running one in the default browser, at `http://<d2r.address>:<d2r.port>/` of its own configuration. A generic address `0.0.0.0` / `::` becomes `127.0.0.1` / `::1`;
 2. it ends with success.
 
 ## Notification-area icon

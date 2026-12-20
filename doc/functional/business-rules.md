@@ -30,9 +30,12 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 
 An item is a miscellaneous item in two cases: by its type, or because it is one of the real quest items.
 
-The codes below are those of the game tables: a **type code** is the `Code` column of `itemtypes.txt` (a family of items), a **base code** is the `code` column of `misc.txt` or `weapons.txt` (one item).
+The codes below are those of the game tables:
 
-**Case 1: its type.** The type of the item is one of the eight types below, or derives from one of them. A type derives from another through the `Equiv1` / `Equiv2` columns of `itemtypes.txt`, at any depth: a healing potion has the type `hpot`, whose `Equiv1` is `poti`.
+- a **type code** is the `Code` column of `itemtypes.txt`: a family of items;
+- a **base code** is the `code` column of `misc.txt` or `weapons.txt`: one item.
+
+**Case 1: its type.** The type of the item is one of the eight types below, or derives from one of them. A type derives from another through the `Equiv1` / `Equiv2` columns of `itemtypes.txt`, at any depth. Example: a healing potion has the type `hpot`, and the `Equiv1` of `hpot` is `poti`.
 
 | Type code | Name in `itemtypes.txt` | What it covers | Types that derive from it |
 |---|---|---|---|
@@ -172,7 +175,7 @@ How these names are written: [Implementation, Item id](../technical/rules-implem
 
 (`RG-DEP-19`)
 
-Deduced from the game: the bases whose column `compactsave` of `misc.txt` is 1 are saved in the short form of the game, with the compact flag and without identifier. There are 109 of them in version 105:
+Deduced from the game. The bases whose column `compactsave` of `misc.txt` is 1 are saved in the short form of the game: with the compact flag, and without identifier. Version 105 has 109 of them:
 
 - the 33 runes;
 - the 35 gems and skulls;
@@ -196,10 +199,10 @@ Two rules:
 
 ### Graft of bytes
 
-The move is not a full writer: it never encodes a save again from what it read. It moves the bytes of the item:
+The move is not a full writer. It never encodes a save again from what it read. It moves the bytes of the item:
 
-1. The bytes of the item, its socketed items included, are cut out of the source list.
-2. They are inserted as they are at the end of the destination list. Inside one list, they are left in place.
+1. The move cuts the bytes of the item, its socketed items included, out of the source list.
+2. It inserts them as they are at the end of the destination list. For a move inside one list, it leaves them in place.
 3. Only bits 35 to 52 of the item change: mode, body slot, column, row, page (see [Where an item lies](#where-an-item-lies)).
 4. Then these are corrected:
    - the item counts of the lists;
@@ -209,7 +212,7 @@ The move is not a full writer: it never encodes a save again from what it read. 
 Two consequences:
 
 - Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are (`RG-DEP-14`).
-- An item on the ground is refused by the graft: its position is longer, 16 bits per coordinate.
+- The graft refuses an item on the ground. Its position is longer: 16 bits per coordinate.
 
 ### Check order
 
@@ -226,7 +229,7 @@ A move and a preview check, in this order:
 9. the two saves have the same version (`RG-DEP-09`);
 10. then the place:
     - the character has a cube, for a move into the cube (`RG-DEP-04`);
-    - one unique per `carry1` group in an inventory (`RG-DEP-02`). `carry1` is a column of `uniqueitems.txt`: a group of uniques of which an inventory holds one at most (see [One unique per inventory](#one-unique-per-inventory));
+    - one unique per `carry1` group in an inventory (`RG-DEP-02`). `carry1` is a column of `uniqueitems.txt`. It gives a group of uniques, and an inventory holds one unique of each group at most (see [One unique per inventory](#one-unique-per-inventory));
     - the size of the item is known (`RG-DEP-05`);
     - the chosen cell, or else the first free cell (`RG-DEP-05`);
     - or, for the equipment, the equipment rules and their warnings (`RG-DEP-06` to `RG-DEP-08`).
@@ -253,22 +256,22 @@ The API code of each refusal: [Implementation of the business rules](../technica
 
 (`RG-DEP-13`)
 
-1. Each rewritten save is read again in memory before anything is written. It must hold, list by list, exactly the expected bytes: every tab of a `.d2i`, materials and chronicle included. Otherwise the move fails, and nothing is written.
+1. The move reads each rewritten save again in memory, before it writes anything. Each list must hold exactly the expected bytes. This covers every tab of a `.d2i`, the materials and chronicle tabs included. Otherwise the move fails, and nothing is written.
 2. Each save is copied to `<file name>.bak`, overwriting the previous copy.
 3. Its new content is written to `<file name>.tmp`.
-4. The temporary files are renamed over the saves only once every copy and every temporary file is written.
+4. Once every copy and every temporary file is written, the temporary files are renamed over the saves.
 5. If a rename fails, the saves already rewritten are put back from their `.bak`.
 
 Also:
 
 - a read-only save is refused;
-- as soon as the rewrite was attempted, even if it failed, the application drops what it knows of the saves: the next read scans them again.
+- as soon as the rewrite was attempted, even if it failed, the application drops what it knows of the saves. The next read scans them again.
 
 ### One write at a time
 
 (`RG-DEP-13`, `RG-COP-05`)
 
-One lock of the writes of the saves is taken by:
+A single lock covers the writes of the saves. These take it:
 
 - the move;
 - the archiving;
@@ -281,7 +284,7 @@ So a backup never sees an item twice, or not at all, between the two renames of 
 
 (`RG-DEP-11`, `RG-DEP-12`)
 
-- The preview of a series places each accepted item on a simulated destination, for the next ones, in the order received.
+- The preview of a series places the items in the order received. It places each accepted item on a simulated destination, which the next items see.
 - A refused item takes no room.
 - The interface then moves the movable items one by one, in that same order.
 - After each move, it finds the next item again by its [fingerprint](#fingerprint).
@@ -311,11 +314,11 @@ A choice of the application, not a rule of the game.
 - **Cost**: deterministic, at most 10 000 placements tried, a few milliseconds.
 - **On what**: the items of that grid without a chosen cell that come from **another save** than the destination.
 - **What keeps its place**: the items moved inside the destination save, the chosen cells and the equipment.
-- **Cells left by an item of the destination save**: they count as free to the search when the item comes before every item the search moves. These are the rearrangements of the destination, sent first by the interface. Otherwise they count as taken, so that the moves stay valid in the order received, which is the order of execution.
+- **Cells left by an item of the destination save**: they count as free to the search when the item comes before every item the search moves. These are the rearrangements of the destination, sent first by the interface. Otherwise they count as taken. So the moves stay valid in the order received, which is the order of execution.
 - **Result**: the search keeps a placement only if it fits strictly more of these items. On a tie, the first free cells win.
 - **Check again**: the placement found is checked again by the sequential rules (cube, one unique per `carry1` group…), in the order received.
 
-**Known limit.** A charm of a `carry1` group left out by the search can let a later charm of its group be accepted, on the first free cell. That place is valid only in the order received. This is very unlikely.
+**Known limit.** The search can leave out a charm of a `carry1` group. A later charm of the same group can then be accepted, on the first free cell. That place is valid only in the order received. This is very unlikely.
 
 ### Buffer
 
@@ -334,9 +337,9 @@ The references are kept in a file of the data folder ([storage.md](../technical/
 
 **Adding an item.** The application reads the file again, at the number the last scan gave the item.
 
-1. **Item changed.** Before any other check of the item, an item that does not have the game identifier the scan saw is refused: the save changed since the scan. The item is not looked for elsewhere in the file. From a favourite list, it is reported as not found, and the others are added.
+1. **Item changed.** This check comes before any other check of the item. The item must still have the game identifier the scan saw. Otherwise it is refused: the save changed since the scan. The item is not looked for elsewhere in the file. From a favourite list, it is reported as not found, and the others are added.
 2. **Source.** The sources the move refuses are refused (`RG-DEP-03`).
-3. **Duplicate.** An item already in the buffer is refused: the same identifier in a file of the same name, or, without identifier, the same place of the same file.
+3. **Duplicate.** An item already in the buffer is refused. For an item with an identifier, that is the same identifier in a file of the same name. For an item without identifier, it is the same place of the same file.
 
 **Reading the buffer.** At each read, a reference is looked for in its file, then in the file of the same name of the other folders: the root, then the archive folders by name.
 
@@ -365,7 +368,7 @@ flowchart TD
 
 (`RG-DEP-11`, `RG-DEP-15`)
 
-The fingerprint of an item is a 64-bit hash of its bytes, its socketed items included, with its position bits (35 to 52) counted as zeros. So an item only moved in the game is not seen as modified.
+The fingerprint of an item is a 64-bit hash of its bytes, its socketed items included. The hash counts the position bits (35 to 52) as zeros. So an item only moved in the game is not seen as modified.
 
 ## Favourite lists
 
@@ -378,7 +381,7 @@ A favourite list is a named list of precise items, kept by the application.
 
 ### An entry is a game identifier
 
-Each entry of a list is keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see [Item id](#item-id)). It is never a place, a file or a description to match. How the identifier is written: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists).
+Each entry of a list is keyed by a game identifier. The game gives this 32-bit identifier to a complete item when it creates it (TASK-49, see [Item id](#item-id)). The key is never a place, a file or a description to match. How the identifier is written: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists).
 
 What follows from it:
 
@@ -409,7 +412,7 @@ The checks are made in this order:
 3. the item is not compact;
 4. the item is not hidden.
 
-An entry added while the setting was on stays in its list. While the setting hides it, it has no copy (the copies are the **listed** items only) and it is shown as not found.
+An entry added while the setting was on stays in its list. While the setting hides it, it has no copy, because the copies are the **listed** items only. It is then shown as not found.
 
 ### The entry keeps a snapshot
 
@@ -437,11 +440,19 @@ The copies of an entry are the listed items of the last scan that hold its ident
 
 The copies are in the order of the scan: the active saves before those of the archive folders.
 
-Nothing is resolved from the saves at the request: an item moved since the last scan is found again once the saves are scanned.
+A request does not read the saves to find the copies. An item moved since the last scan is found again once the saves are scanned.
 
 ### Refresh after each scan
 
-**When.** After each scan of the saves, once the scan is recorded in the history: at start, on the timer, while the game runs, on a manual scan, after an archiving, after a move, after a change of settings.
+**When.** After each scan of the saves, once the scan is recorded in the history. A scan runs:
+
+- at start;
+- on the timer;
+- while the game runs;
+- on a manual scan;
+- after an archiving;
+- after a move;
+- after a change of settings.
 
 **What.** For every entry that has a copy, the scan takes again from its **first copy** in scan order:
 
@@ -458,7 +469,7 @@ An entry without copy keeps both as they are. Its last known location stays abse
 
 ### A list put in the buffer
 
-The first copy of each entry, in the order of the list, is added to the current buffer, after what it already holds, in one write.
+The application adds the first copy of each entry to the current buffer, in the order of the list. The copies go after what the buffer already holds, in one write.
 
 | Case of an entry | What happens | Reported |
 |---|---|---|
@@ -475,7 +486,7 @@ Around the action:
 
 ### List names
 
-Each list is kept as one file named after it ([storage.md](../technical/storage.md#favourite-lists)), so a name follows the Windows rules of a single-level file name:
+Each list is kept as one file named after it ([storage.md](../technical/storage.md#favourite-lists)). So a list name follows the Windows rules of a single-level file name:
 
 - trimmed of its Unicode whitespace;
 - 1 to 80 UTF-16 units;
@@ -487,7 +498,8 @@ Unlike an archive folder, `backup` is accepted (it reserves nothing here).
 
 Names and case:
 
-- names are unique **regardless of case** (Unicode lower case), the names of the list files that cannot be read included (such a file is never overwritten);
+- names are unique **regardless of case** (Unicode lower case);
+- the names of the list files that cannot be read count too: such a file is never overwritten;
 - a rename may change the case only;
 - lists are sorted by name regardless of case;
 - every action finds a list regardless of case (`Runes`, `runes`).
@@ -550,7 +562,11 @@ The application shows the saves of one mode, the mode shown.
 
 - A character without a known mode is listed in every mode, with its error.
 - The move buffer and the favourite lists are kept per mode. Those that existed before the modes belong to Reign of the Warlock softcore.
-- The favourite lists that existed before the modes are moved to the folder of the lists of Reign of the Warlock softcore at their first use, each with its name and its items in the same order. A list whose name a list of that mode already has, regardless of case, is renamed `<name> (2)`, or the first free number after it, so that both are shown. A file that cannot be read or moved is left where it is, and tried again at the next use. Details: [storage.md](../technical/storage.md#lists-found-at-the-root).
+- The favourite lists that existed before the modes are moved to the folder of the lists of Reign of the Warlock softcore at their first use. Each keeps its name, and its items in the same order.
+- A list of that mode may already have the same name, regardless of case. Then the moved list is renamed `<name> (2)`, or the first free number after it, so that both are shown.
+- A file that cannot be read or moved is left where it is. It is tried again at the next use.
+
+Details: [storage.md](../technical/storage.md#lists-found-at-the-root).
 
 ### Which mode is shown
 
@@ -593,7 +609,7 @@ Source: deduced from the game, which only keeps its shared stashes in the saves 
 ### Archive folders
 
 - The count of characters of a folder counts the characters listed in the mode shown.
-- A folder that lists no character in the mode shown but holds saves of other modes cannot be deleted, and the refusal says why.
+- A folder may list no character in the mode shown and still hold saves of other modes. Such a folder cannot be deleted, and the refusal says why.
 
 ### Backups per mode
 
@@ -632,7 +648,7 @@ In the dated folder of the day of a mode, a character has a single copy, the mos
 
 The files of the other characters of that name are not copied. The choice is made in each mode on its own: two characters of the same name in two modes go to two dated folders.
 
-**What is removed.** After the copy of a mode, the files of each character copied that lie in another folder of the dated folder of the day are removed from the backup: the files of the character (`RG-ARC-01`), nothing else.
+**What is removed.** After the copy of a mode, the backup looks at each character copied. Its files may also lie in another folder of the dated folder of the day. The backup removes them: the files of the character (`RG-ARC-01`), nothing else.
 
 | Situation | Result |
 |---|---|
@@ -642,13 +658,13 @@ The files of the other characters of that name are not copied. The choice is mad
 | a save or a folder of the saves could not be read during the backup | nothing is removed in that backup: the save that could not be read may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
-- Only the dated folder of the day is cleaned this way: the backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).
+- Only the dated folder of the day is cleaned this way. The backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).
 - The shared stashes and the other files are not concerned.
-- A folder of the backup emptied this way stays, empty: a backup only shows the folders that hold characters.
+- A folder of the backup emptied this way stays, empty. A backup only shows the folders that hold characters.
 
 ### Backups kept
 
-After each backup that ends without error, only the most recent dated folders are kept, the number of backups kept being a setting (10 by default) (`RG-COP-08`, `EF-COP-04`):
+After each backup that ends without error, only the most recent dated folders are kept (`RG-COP-08`, `EF-COP-04`). The number of backups kept is a setting, 10 by default:
 
 | Group | Kept |
 |---|---|
@@ -660,14 +676,14 @@ After each backup that ends without error, only the most recent dated folders ar
 - A folder the backup just wrote is never deleted.
 - Only a folder whose name is exactly a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file of the copies folder is left alone.
 - A backup that ended with an error deletes nothing.
-- A folder that cannot be deleted is logged; the backup does not fail for it.
+- A folder that cannot be deleted is logged. The backup does not fail for it.
 
 ### Deleting a backup
 
 The user can delete a dated backup of the mode shown, one at a time (`EF-RST-04`, `RG-RST-08`):
 
 - the folder goes to the Windows Recycle Bin, from where it can be put back;
-- only a backup the restore lists can be deleted: a folder of another mode, without a mode or that is not a date is refused as unknown;
+- only a backup the restore lists can be deleted. A folder of another mode, a folder without a mode or a folder that is not a date is refused as unknown;
 - the deletion is refused while a backup runs, while an import of the data writes, or while a copy of the collection is restored. The message names what runs;
 - if the Recycle Bin refuses the folder, the deletion fails and the folder stays.
 
@@ -685,11 +701,13 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 ### What is copied
 
-- The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD-<mode>`, today's local date, one folder per game mode (`EF-COP-01`, [Backups per mode](#backups-per-mode)).
+- The backup copies the whole saves folder, archive subfolders included, to `<backup folder>/YYYYMMDD-<mode>`. `YYYYMMDD` is today's local date. There is one folder per game mode (`EF-COP-01`, [Backups per mode](#backups-per-mode)).
 - The collection of each mode whose collection is started is copied into the folder of its mode ([Copies of a collection](#copies-of-a-collection), `EF-COL-10`).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
 - The copy keeps the original date of the file (`RG-COP-01`).
-- A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`), and the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept), `RG-COP-08`).
+- A file that has disappeared from the saves stays in the day's backup (`RG-COP-02`). A backup removes only:
+  - the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-07`);
+  - the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept), `RG-COP-08`).
 
 ### What is left out
 
@@ -708,12 +726,12 @@ Neither copied by the backup nor committed by git:
 1. The file is copied to `<file>.d2rtmp`.
 2. The `.d2rtmp` is renamed to the file.
 
-If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason of the file says so, with the name of the `.d2rtmp` and why it could not be deleted (message: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab)).
+If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason of the file says so. It gives the name of the `.d2rtmp` and why it could not be deleted (message: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab)).
 
 ### Folders and paths
 
-- An entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace: no-break spaces are removed, control characters are kept. The setting keeps the text as entered (`RG-REG-02`).
-- The backup folder is absolute and never inside the saves folder, because the scan would see archive folders there. It is refused when the settings are saved, and checked again at every backup (`RG-COP-04`).
+- An entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace. The trim removes no-break spaces and keeps control characters. The setting keeps the text as entered (`RG-REG-02`).
+- The backup folder is absolute. It is never inside the saves folder, because the scan would see archive folders there. A folder that breaks this rule is refused when the settings are saved, and the rule is checked again at every backup (`RG-COP-04`).
 - Backups do not overlap (`RG-COP-04`).
 
 ### Triggers
@@ -730,7 +748,7 @@ If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be delet
 | manual | the button of the interface, even with the backups disabled |
 
 - Whether the game runs is checked every 15 seconds.
-- The daily time is always kept as `HH:mm`: a time typed `7:05`, in the interface, in the settings file or in the configuration, becomes `07:05`.
+- The daily time is always kept as `HH:mm`. A time typed `7:05` becomes `07:05`, in the interface, in the settings file or in the configuration.
 - Nothing automatic happens while the automatic backup is disabled or the backup folder is empty.
 
 The codes of the triggers and the setting keys: [Implementation, Saves backup](../technical/rules-implementation.md#saves-backup).
@@ -778,7 +796,8 @@ flowchart TD
 - It runs with the user's configuration and credentials.
 - It runs without a terminal and detached from the console, so it can never wait for an answer.
 - It is stopped, with its child processes, after 60 seconds (180 seconds for a push).
-- The save files are never transformed (no line-ending conversion), and a saves folder that belongs to another Windows account is accepted.
+- The save files are never transformed: no line-ending conversion.
+- A saves folder that belongs to another Windows account is accepted.
 
 ### Author of the commit
 
@@ -795,7 +814,7 @@ The setting of the SSH key is a path, used as typed.
 |---|---|---|
 | empty | the machine's ssh, in batch mode | a passphrase or an unknown host key makes the push fail at once, instead of waiting for the time limit |
 | empty, and the user chose their own ssh command, in the environment of the application or in the configuration of the repository | the user's ssh, unchanged | the user's choice is checked just before the push |
-| a key file | ssh with that key only, in batch mode; a new host is accepted and remembered in `<data folder>/known_hosts` | every git process uses it |
+| a key file | ssh with that key only, in batch mode. A new host is accepted and remembered in `<data folder>/known_hosts` | every git process uses it |
 | a key file that does not exist | git is not launched | the result is an error that names the missing key |
 
 The variable and the git setting of the user's own ssh command, and the command given to git: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves). The message of a missing key: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab).
@@ -836,7 +855,7 @@ The result is written in the backup record:
 | nothing | nothing was committed nor pushed |
 | committed | committed, and the branch tracks no remote branch |
 | pushed | pushed |
-| error | a commit or a push failed; the commit is given if it was created |
+| error | a commit or a push failed. The commit is given if it was created |
 
 A failed commit or push does not mark the backup itself as failed. It is logged as a warning.
 
@@ -852,7 +871,7 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 
 (`EF-RST-01`)
 
-- One character of a dated backup (`<backup folder>/YYYYMMDD`), with all its files (`RG-ARC-01`): the regular files of its name with a character extension, `.d2s` among them.
+- One character of a dated backup (`<backup folder>/YYYYMMDD`), with all its files (`RG-ARC-01`). Its files are the regular files of its name with a character extension, `.d2s` among them.
 - The character is taken at the top of the backup or in one of its archive folders.
 - The shared stash is not restored.
 - The backup is only read (`RG-RST-06`, `RG-COP-02`).
@@ -863,7 +882,7 @@ Nothing is written before every check has passed.
 
 | # | Check | Refused when |
 |---|---|---|
-| 1 | the game | `D2R.exe` runs; never forced (`RG-RST-01`) |
+| 1 | the game | `D2R.exe` runs. Never forced (`RG-RST-01`) |
 | 2 | the day | it is not eight ASCII digits forming a valid date, or its folder does not exist |
 | 3 | the folder name | it breaks the rules of an archive folder name (`RG-ARC-05`) |
 | 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup |
@@ -874,7 +893,7 @@ Nothing is written before every check has passed.
 
 ### Where the character is restored
 
-The application looks for the characters of that name in the saves: a `.d2s` regular file whose base name equals the name regardless of case (the comparison of the archiving), at the top of the saves and in each archive folder.
+The application looks for the characters of that name at the top of the saves and in each archive folder. Such a character is a `.d2s` regular file whose base name equals the name, regardless of case. This is the comparison of the archiving.
 
 | Found | What happens | Requirement |
 |---|---|---|
@@ -929,7 +948,7 @@ If a write fails, every write already done is undone, the last first:
 - the originals are put back;
 - the set-aside copies and the folders created are deleted.
 
-What cannot be undone is logged as an error, and the rest is still undone. The error then says that the restore was interrupted and the files put back (message: [functional specification](functional-specification.md#415-restore-from-a-backup)).
+What cannot be undone is logged as an error. The rest is still undone. The error then says that the restore was interrupted and the files put back (message: [functional specification](functional-specification.md#415-restore-from-a-backup)).
 
 A set-aside copy is deleted by the undo only if its original is back with the same content. Otherwise it is kept, and the error says where.
 
@@ -943,7 +962,7 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 
 (Backlog task TASK-88; `EF-DON-01`, `EF-DON-02`)
 
-Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data); what an import writes: [storage.md](../technical/storage.md#import-of-the-data).
+Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data). What an import writes: [storage.md](../technical/storage.md#import-of-the-data).
 
 ### What is exported
 
@@ -960,32 +979,37 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 
 ### What is imported
 
-The import reads a zip made by the export. It runs in two steps: the inspection shows what the zip holds and what it would replace, without writing anything; the import, confirmed by the user, writes it.
+The import reads a zip made by the export. It runs in two steps:
+
+1. The inspection shows what the zip holds and what it would replace. It writes nothing.
+2. The import, confirmed by the user, writes it.
 
 **What is checked first**, the whole zip, before any file is written:
 
 | Check | Refused when |
 |---|---|
-| the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated: what the files declare is checked first, then what they really inflate to while they are read, since a declared size may lie |
+| the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated |
 | the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
-| the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip; a folder, an absolute path, `..` or `\` is no such file |
+| the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip |
 | each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
 
-A zip refused by these checks writes nothing.
+- The size is checked twice: first what the files declare, then what they really inflate to while they are read. A declared size may lie.
+- A folder, an absolute path, `..` or `\` is never one of the files an export holds.
+- A zip refused by these checks writes nothing.
 
 **What the import writes:**
 
 - each file of the zip replaces the file at the same path, as it is in the zip;
 - the files replaced are not copied first;
 - the files of the data folder that the zip does not hold are kept: nothing is deleted;
-- the settings of the zip are taken as a whole, except the folder of the saves when one is configured at the start of the application (command line or environment variable): the configured folder stays;
-- a file that cannot be written stops the import: the files written before it stay written, and the message names them.
+- the settings of the zip are taken as a whole, with one exception: the folder of the saves configured at the start of the application (command line or environment variable). When there is one, the configured folder stays;
+- a file that cannot be written stops the import. The files written before it stay written, and the message names them.
 
 **What the application does afterwards**, at once, without a restart, even after a failed write:
 
 - it reads the settings again: the scan, the live view, the daily backup and the level of the logs follow the new ones (see [configuration.md](../technical/configuration.md#settings-of-an-import));
 - it reads the histories again, and the collections of the modes the zip holds;
-- it scans the saves, whatever the zip holds: the collections imported take at once what the saves hold (the import answers once the scan is over).
+- it scans the saves, whatever the zip holds. The collections imported take at once what the saves hold. The import answers once the scan is over.
 
 **When it is refused:**
 
@@ -1042,7 +1066,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 (`EF-OBJ-01`)
 
-Some properties name a monster: the statistics whose description function (column `descfunc` of `itemstatcost.txt`) is 22 or 23, among them the statistic 155 "Reanimate as".
+Some properties name a monster. They are the statistics whose description function is 22 or 23. The description function is the column `descfunc` of `itemstatcost.txt`. Among these statistics is the statistic 155 "Reanimate as".
 
 - The table of the monsters, `monstats.txt`, is not bundled with the application.
 - The description only knows the monsters that game items carry: index 1, "Returned" ("Ranimé" in French), read from the game on 2026-12-08.
@@ -1143,7 +1167,7 @@ The same computation gives the required strength and the required dexterity.
 | 4 | at least 0 | |
 | 5 | the highest with the requirements of its socketed items, by the same rule | no socketable item of the game has one |
 
-The percent of step 2 is the sum of the statistic 91 of the item, of its runeword and of the items in its sockets. A socketed jewel "Requirements -15%" lowers its holder: its statistics join those of its holder (D2R behaviour).
+The percent of step 2 is the sum of the statistic 91 of the item, of its runeword and of the items in its sockets. A socketed jewel "Requirements -15%" lowers the requirements of its holder, because its statistics join those of its holder (D2R behaviour).
 
 Examples checked against the game:
 
@@ -1237,7 +1261,7 @@ The types of `itemtypes.txt` form a tree: a type derives from the types of its c
 | 14 | `poti` | potion |
 | 15 | `misc` | miscellaneous |
 
-**Category of a type in the interface of the game.** The column `UICategory` of `itemtypes.txt` gives a type the category the game uses to sort items in its interface; its value is also the key of the label of that category in the game strings (`item-names.json`). Each type has its own value, not inherited from its parent types; a type without one has none. The collection sorts the unique weapons and armour by it (see [The wall of the collection](#the-wall-of-the-collection)). Every weapon type and every armour type of the game has one. The weapon types:
+**Category of a type in the interface of the game.** The column `UICategory` of `itemtypes.txt` gives a type the category the game uses to sort items in its interface. Its value is also the key of the label of that category in the game strings (`item-names.json`). Each type has its own value: it is not inherited from its parent types. A type without one has none. The collection sorts the unique weapons and armour by it (see [The wall of the collection](#the-wall-of-the-collection)). Every weapon type and every armour type of the game has one. The weapon types:
 
 | `UICategory` | Label (en / fr) | Weapon types (`type`) |
 |---|---|---|
@@ -1346,7 +1370,7 @@ The armour types, in the order of `armor.txt`. The column `Class` of the type (s
 
 **An equipped item** is placed by its body slot, 1 to 12. The game writes its column equal to its slot, row 0 and no page. A stored item has the body slot 0.
 
-**Bits of the position.** The position is bits 35 to 52 of every item, in every version 97 to 105 and every format (complete, compact, ear), except on the ground, where the coordinates take 16 bits each.
+**Bits of the position.** The position is bits 35 to 52 of every item. This holds in every version 97 to 105 and every format (complete, compact, ear). The exception is an item on the ground: its coordinates take 16 bits each.
 
 **Item lists of a character file (`.d2s`).** Each list starts with the letters `JM` and a 16-bit count of its top-level items. In order:
 
@@ -1362,7 +1386,9 @@ The items of a list are contiguous. Each one starts and ends on a byte boundary,
 | Field | Where | Value |
 |---|---|---|
 | size | 32 bits at offset 8 | the size of the file |
-| checksum | 32 bits at offset 12 | computed over the whole file, its own four bytes counted as zero: for each byte, the sum is rotated one bit to the left, then the byte is added |
+| checksum | 32 bits at offset 12 | computed over the whole file, its own four bytes counted as zero |
+
+How the checksum is computed: for each byte, the sum is rotated one bit to the left, then the byte is added.
 
 The values of `location` and the slot numbers served by the API: [data-model.md](../technical/data-model.md#itemrecord).
 
@@ -1386,11 +1412,11 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 | `glov` | gloves | 10 |
 
 - So a shield goes in either hand, and a ring on either ring slot.
-- Slots 11 and 12 are the hands of the second weapon set. Every character the application reads has one: only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
+- Slots 11 and 12 are the hands of the second weapon set. Every character the application reads has one. Only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
 
-1. the slots are tried in the order of their numbers, 1 to 12, on the simulated destination of the series: the slots taken by the earlier items of the series count as taken;
+1. the slots are tried in the order of their numbers, 1 to 12, on the simulated destination of the series. The slots taken by the earlier items of the series count as taken;
 2. each slot is checked with every equipment rule:
    - the body locations of the item type;
    - the slot is free;
@@ -1439,9 +1465,9 @@ An item whose type is restricted to a class (column `Class` of `itemtypes.txt`),
 **What an item requires.**
 
 - The required level is the game's complete rule (`RG-OBJ-02`, see [Required level](#required-level)).
-- The required strength and dexterity are the complete requirements of the item, the values of its description: the percent, then 10 less when ethereal, then the highest with its socketed items (see [Required strength and dexterity](#required-strength-and-dexterity)). The rule is written in a single place, and the warnings carry that value.
+- The required strength and dexterity are the complete requirements of the item: the values of its description. They count the percent, then 10 less when ethereal, then the highest with its socketed items (see [Required strength and dexterity](#required-strength-and-dexterity)). The rule is written in a single place. The warnings carry that value.
 
-**What the wearer has.** As the game does (D2R behaviour), the requirements are compared with the **effective** strength and dexterity of the wearer:
+**What the wearer has.** As the game does (D2R behaviour), the move compares the requirements with the **effective** strength and dexterity of the wearer:
 
 - its base values. For a character, the points given: statistics 0 and 2 of the `.d2s`. For a mercenary, see [Mercenaries](#mercenaries);
 - plus the statistics of its active items that it can use (see [Active items](#active-items)). An item whose requirements it does not meet, its own included, does not count;
@@ -1496,7 +1522,7 @@ flowchart TD
 
 This follows the game.
 
-**Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5, the game exchanging the two sets when they are switched. The active-set field of the `.d2s` header (offset 16) is not read, as it would only tell which tab, I or II, is shown.
+**Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5. When the sets are switched, the game exchanges them. The active-set field of the `.d2s` header (offset 16) is not read: it would only tell which tab, I or II, is shown.
 
 #### The stats counted on an active item
 
@@ -1522,7 +1548,7 @@ A set item has bonuses of its own, which it gives when enough other pieces of it
 - In the tables: the columns `aprop1a` to `aprop5b` of `setitems.txt`, five bonuses of two properties each.
 - In the save: one list of statistics per bonus, announced by a 5-bit mask, one bit per list (save format).
 
-They count when the active pieces unlock them, by `setitems.txt` `add func` (D2R behaviour, as the game data guide describes the column):
+They count when the active pieces unlock them. The column `add func` of `setitems.txt` gives how (D2R behaviour, as the game data guide describes the column):
 
 | `add func` | The list `n` counts | Rows |
 | --- | --- | --- |
@@ -1532,11 +1558,11 @@ They count when the active pieces unlock them, by `setitems.txt` `add func` (D2R
 
 For `add func` 1, this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game.
 
-The pieces worn are the set items (found by the column `*ID` of `setitems.txt`, their set by the column `set`) among the active items, each piece once: a piece in the other weapon set, in a grid or worn twice counts once or not at all.
+The pieces worn are the set items among the active items. A set item is found by the column `*ID` of `setitems.txt`, and its set by the column `set`. Each piece counts once at most: a piece in the other weapon set, in a grid or worn twice counts once or not at all.
 
 #### Runes and gems in sockets
 
-The runes and gems in sockets are compact items: they save no statistic. They give the properties of their row of `gems.txt` (found by its column `code`), in the columns of the kind of the item whose socket they fill (D2R behaviour):
+The runes and gems in sockets are compact items: they save no statistic. They give the properties of their row of `gems.txt`, found by its column `code`. The columns read depend on the kind of the item whose socket they fill (D2R behaviour):
 
 | Item whose socket they fill | Columns of `gems.txt` |
 | --- | --- |
@@ -1576,7 +1602,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 
 | Function | The stat takes | Example |
 | --- | --- | --- |
-| in general | the value of the property (its minimum: the tables read give a fixed value, but for a range of damage) | |
+| in general | the value of the property: its minimum. The tables read give a fixed value, except for a range of damage | |
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
 | 17 | its parameter (a value per character level) | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
@@ -1610,18 +1636,23 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 
 #### Source of `gems.txt` and `properties.txt`
 
-- **Where they come from**: converted from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), `json/gems.json` and `json/properties.json` at commit `85b25c06` (2026-11-14, "Updated for new patch"), keeping only the columns read, not from the game archives of 3.4.95032 like the other tables.
+- **Where they come from**: converted from `json/gems.json` and `json/properties.json` of [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), at commit `85b25c06` (2026-11-14, "Updated for new patch"). Only the columns read are kept. Unlike the other tables, they do not come from the game archives of 3.4.95032.
 - **Compared with our tables extracted from the game**:
   - `hireling`: identical;
-  - `uniqueitems`, `setitems` and `sets`: identical on the identifiers, codes, `carry1`, `add func` and `set`, and different only on the rows that d2data marks for the ladder seasons 15 and 16 (27 uniques, 8 set items, 2 sets: other properties or values, none of strength or dexterity);
+  - `uniqueitems`, `setitems` and `sets`: identical on the identifiers, codes, `carry1`, `add func` and `set`. They differ only on the rows that d2data marks for the ladder seasons 15 and 16: 27 uniques, 8 set items and 2 sets. These rows have other properties or values, none of strength or dexterity;
   - so d2data holds a later state or the ladder variant.
 - **Known limit**: `gems.txt` and `properties.txt` could not be compared with the game version 3.4.95032 (no copy extracted from it).
 
 #### An item counts only if its wearer can use it
 
-D2R behaviour, checked in the game on Eikar: his Ondal's Wisdom and Sandstorm Trek, beyond him, give nothing, and his statistics with weapon set I then match the game's exactly.
+D2R behaviour, checked in the game on Eikar. His Ondal's Wisdom and Sandstorm Trek are beyond him and give nothing. His statistics with weapon set I then match the game's exactly.
 
-Every statistic, the detail by source, the defense, damage and skill level of the mercenary and the effective strength and dexterity of the move warnings follow this rule.
+These follow this rule:
+
+- every statistic;
+- the detail by source;
+- the defense, damage and skill level of the mercenary;
+- the effective strength and dexterity of the move warnings.
 
 **The three conditions.**
 
@@ -1631,13 +1662,13 @@ Every statistic, the detail by source, the defense, damage and skill level of th
 | its **class** | that of the character, and for a mercenary its equivalent class | `itemtypes.txt` `Class`; `hireling.txt`: the rogue the amazon, the barbarian the barbarian, none for the others |
 | its **complete required strength and dexterity** (the values of its card) | at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus | |
 
-The class condition is the class rule of the move, which refuses a mercenary any other class item (a decision of the application: the game does not let a mercenary wear such an item, so one found on it does not count).
+The class condition is the class rule of the move. That rule refuses a mercenary any other class item. It is a decision of the application: the game does not let a mercenary wear such an item, so one found on it does not count.
 
 **How the items are dropped.**
 
 1. Every active item counts at first.
 2. The items whose level or class is not met are dropped.
-3. Then, in rounds, every item whose strength or dexterity is not met with the other items still counted is dropped together with the others of the round.
+3. Then come rounds. In each round, the items whose strength or dexterity is not met with the other items still counted are dropped together.
 4. The remaining items are checked again, until a round drops none.
 
 This always ends and always gives the same result. Dropping an item can make another one drop: an item whose strength came from a dropped one.
@@ -1669,7 +1700,7 @@ For the statistics, the character has two **weapon sets**: the set displayed is 
 | II | the same slots with the hands of slots 11 and 12 instead of 4 and 5 |
 
 - The charms of the inventory count in both.
-- The set pieces are counted on the active items of the set chosen (a set weapon of the other set is no piece, for the own and the whole-set bonuses).
+- The set pieces are counted on the active items of the weapon set chosen. A set weapon of the other weapon set is no piece, for the own and for the whole-set bonuses.
 - The equipment warnings keep set I.
 - The mercenary has no second set.
 
@@ -1687,9 +1718,9 @@ A per character level statistic is a statistic whose `op` is 2 in `itemstatcost.
 | 3 | eighths | life 216, mana 217, strength 220, dexterity 221, energy 222, vitality 223, resistances 230 to 233, gold find 239, magic find 240 |
 | 1 | halves | attack rating 224, 225, 245, 246 |
 
-**Exception: `item_stamina_perlevel` (242)**, `op` 2 towards `maxstamina` in `itemstatcost.txt`, is **not resolved**: it does not raise the maximum stamina, so it gives no part to its detail either.
+**Exception: `item_stamina_perlevel` (242).** In `itemstatcost.txt`, its `op` is 2, towards `maxstamina`. It is **not resolved**: it does not raise the maximum stamina, so it gives no part to its detail either.
 
-- Deduced from the game, Ilda's Sandstorm Trek: its card shows "+91 Maximum Stamina (Based on Character Level)" at level 91, and the game shows a maximum stamina of 515, the 483 of the save + 32 for the 32 points of vitality of her items, not 606.
+- Deduced from the game, on Ilda's Sandstorm Trek. At level 91, its card shows "+91 Maximum Stamina (Based on Character Level)". The game shows a maximum stamina of 515, not 606: the 483 of the save + 32 for the 32 points of vitality of her items.
 - One observation, to confirm with another item.
 - Seen again in the game on 2026-12-14: still 515.
 
@@ -1735,7 +1766,7 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
 | + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina |
 
-- The percent on the base value only comes from `itemstatcost.txt` `op` 11 (a percentage of the base stat of the wearer), checked in the game on 2026-12-14 (Eikar's Arachnid Mesh, 5 %: mana 325, as the game shows).
+- The percent applies to the base value only. This comes from `op` 11 of `itemstatcost.txt`: a percentage of the base stat of the wearer. Checked in the game on 2026-12-14: with Eikar's Arachnid Mesh, 5 %, the mana is 325, as the game shows.
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
 
 #### Resistances
@@ -1747,11 +1778,11 @@ A resistance is computed in this order:
 1. the base: 0 for the character, the values of its type for the mercenary;
 2. + **Anya's scrolls** (character only, see below);
 3. + the resistances of the items: the statistics `fireresist` (fire), `coldresist` (cold), `lightresist` (lightning), `poisonresist` (poison);
-4. minus the penalty of the difficulty: 0 in Normal, 40 in Nightmare, 100 in Hell; also for the mercenary;
+4. minus the penalty of the difficulty: 0 in Normal, 40 in Nightmare, 100 in Hell. It applies to the mercenary too;
 5. capped at the maximum resistance: 75 + the maximum resistance of the items (the statistics `maxfireresist`, `maxcoldresist`, `maxlightresist`, `maxpoisonresist`), at most 95;
 6. and never below −100.
 
-**Anya's scrolls.** Character only: +10 to fire, cold, lightning and poison per scroll of resistance of the quest "Prison of Ice" (act 5) read, counted **by difficulty**. The column of a difficulty counts the scrolls read in that difficulty and in the ones before it, so up to +10 / +20 / +30:
+**Anya's scrolls.** Character only. Each scroll of resistance read gives +10 to fire, cold, lightning and poison. The scroll comes from the quest "Prison of Ice" (act 5). The scrolls are counted **by difficulty**. The column of a difficulty counts the scrolls read in that difficulty and in the ones before it, so up to +10 / +20 / +30:
 
 | Column | Scrolls counted |
 | --- | --- |
@@ -1787,7 +1818,7 @@ These statistics are the totals of the active items, with no other computation:
 | reductions | `damageresist` | "Physical Damage Received Reduced by N%" | percent |
 | reductions | `magic_damage_reduction` | "Magic Damage Reduced by N" | points |
 
-The texts are the strings of the game named by the column `descstrpos` of each statistic in `itemstatcost.txt` (`ModStr4m`, `ModStr4v`, `ModStr4p`, `ModStr4s`, `ModStr4y`, `ModStr1x`, `ModStr1w`, `ModStr2u`, `ModStr2uPercent`, `ModStr2t`, in the order of the table), in `item-modifiers.json`.
+The texts are strings of the game, in `item-modifiers.json`. The column `descstrpos` of each statistic in `itemstatcost.txt` names its string: `ModStr4m`, `ModStr4v`, `ModStr4p`, `ModStr4s`, `ModStr4y`, `ModStr1x`, `ModStr1w`, `ModStr2u`, `ModStr2uPercent`, `ModStr2t`, in the order of the table.
 
 #### Detail by source
 
@@ -1808,15 +1839,20 @@ The per level stats are resolved on the values of each source alone (rounded dow
 
 **Parts by kind of statistic.**
 
-| Statistic | Parts |
-| --- | --- |
-| Life, mana and stamina | each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then a percent part: the percent of the items summed × the base value / 100, rounded down |
-| Resistances, for each difficulty | in order: the base value, Anya's scrolls (character only, +10 per scroll read in that difficulty or a previous one, left out at 0), the sources, the penalty of the difficulty (0, −40, −100), the cap (down to the maximum resistance, or up to −100) |
-| Maximum resistances | the base 75 and the sources, then the cap (down to 95) |
+- **Life, mana and stamina.**
+  1. Each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down.
+  2. Then a percent part: the percent of the items summed × the base value / 100, rounded down.
+- **Resistances, for each difficulty.** In order:
+  1. the base value;
+  2. Anya's scrolls: character only, +10 per scroll read in that difficulty or a previous one, left out at 0;
+  3. the sources;
+  4. the penalty of the difficulty (0, −40, −100);
+  5. the cap: down to the maximum resistance, or up to −100.
+- **Maximum resistances.** The base 75 and the sources, then the cap (down to 95).
 
 **Rounding and empty parts.**
 
-- A rounding part closes the sources (before the penalty of a resistance): the difference between the value and the sum of the parts, when the parts rounded down on their own do not add up to it (per level stats, quarters, percent).
+- A rounding part closes the sources, before the penalty of a resistance. It holds the difference between the value and the sum of the parts. It appears when the parts, rounded down on their own, do not add up to the value (per level stats, quarters, percent).
 - A part of 0 is left out (a base of 0 too).
 - A statistic that has no value (vitality, energy, mana and stamina of the mercenary) has no detail.
 
@@ -1828,7 +1864,7 @@ Choices of the application:
 - the whole sets in the order of their first piece;
 - the maximum resistances detailed too.
 
-**What is shown.** One line per part, the item named as its description names it and the set by its name, in the item language. The maximum resistances are not shown.
+**What is shown.** One line per part. An item is named as its description names it, and a set by its name, in the item language. The maximum resistances are not shown.
 
 #### Damage of the mercenary
 
@@ -1838,7 +1874,7 @@ The damages of the mercenary with the items it wears.
 - Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
 - The auras and the skills are not counted (`RG-PERS-03`).
 
-Every rule below is **deduced from the game** (D2 mechanics as the community documents them: Arreat Summit, Amazon Basin) unless a table is named, and is to be checked against the mercenary panel of the game.
+Every rule below is **deduced from the game**, unless a table is named. The source is the D2 mechanics as the community documents them: Arreat Summit, Amazon Basin. Each rule is to be checked against the mercenary panel of the game.
 
 ##### Physical damage
 
@@ -1901,7 +1937,7 @@ Their per level maximums (`op` 2) are resolved as for the other statistics.
 
 ##### Poison damage
 
-- Per source: its damage per frame, in 256ths (`poisonmindam`, `poisonmaxdam`), over its length in frames (`poisonlength`), as its item card shows it: `value × length / 256`, rounded half up. Example: a Tal rune in a weapon gives 75 over 5 seconds.
+- Per source: its damage per frame, in 256ths (`poisonmindam`, `poisonmaxdam`), over its length in frames (`poisonlength`). It is computed as its item card shows it: `value × length / 256`, rounded half up. Example: a Tal rune in a weapon gives 75 over 5 seconds.
 - The damage is the sum of the sources.
 - Its length is the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down.
 
@@ -2008,12 +2044,10 @@ In the formulas, `Level` is the level of that row.
 
 What supports each formula:
 
-| Value | Evidence |
-|---|---|
-| strength, dexterity | not checked in the game nor in D2MOO. The rows of the table are consistent with the formula for the dexterity, and one point above for the strength of some rows: the Rogue gives 76 at level 36 by the formula, 77 in its row |
-| strength, dexterity | the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity |
-| damage | the rows of the table follow from each other so: the desert mercenary has 24–31 at level 43, that is 7–14 + 4 × 34 / 8, and 67–74 at level 94 in Hell |
-| resistances | the rows of the table follow from each other so: the desert mercenary has 86 at level 43, that is 18 + 8 × 34 / 4 |
+- **Strength, dexterity**: not checked in the game nor in D2MOO. The rows of the table are consistent with the formula for the dexterity. For the strength, some rows are one point above: the Rogue gives 76 at level 36 by the formula, 77 in its row.
+- **Strength, dexterity**: the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity.
+- **Damage**: the rows of the table follow from each other so. The desert mercenary has 24–31 at level 43, that is 7–14 + 4 × 34 / 8, and 67–74 at level 94 in Hell.
+- **Resistances**: the rows of the table follow from each other so. The desert mercenary has 86 at level 43, that is 18 + 8 × 34 / 4.
 
 - The strength and the dexterity of a mercenary are not read in the save.
 - Without a known experience, a mercenary gets no strength nor dexterity warning.
@@ -2187,7 +2221,7 @@ Example, Ilda's mercenary (level 90), as in the game:
 (base code `box`; source: D2R behaviour)
 
 - The game opens a cube only from the inventory or the personal stash. So a character has a cube grid only when a `box` lies there (`RG-DEP-04`).
-- That the cube stays with its character is a choice of the application, not a rule of the game (`RG-DEP-01`).
+- The cube stays with its character. This is a choice of the application, not a rule of the game (`RG-DEP-01`).
 - The cube is not a miscellaneous item (`RG-OBJ-01`): the full export includes it, in "Runes, gems and materials" (`RG-EXP-01`).
 
 ### One unique per inventory
@@ -2275,7 +2309,7 @@ While the setting "Show miscellaneous items in the item lists" is off:
 
 (source: `runes.txt`, columns `itype1` to `itype6`; `itemtypes.txt`, columns `Equiv1` and `Equiv2`; the grouping is a choice of the application)
 
-A runeword is made in a base whose item type descends from one of the item types its row of `runes.txt` allows, in the columns `itype1` to `itype6`. The application gathers the copies of a runeword by two things (`RG-OBJ-06`):
+A runeword is made in a base. The item type of that base descends from one of the item types allowed by the row of the runeword in `runes.txt`, columns `itype1` to `itype6`. The application gathers the copies of a runeword by two things (`RG-OBJ-06`):
 
 1. the name of the runeword;
 2. the category of the base it is made in (see [Item types](#item-types)): weapon, body armour, helm or shield.
@@ -2289,7 +2323,7 @@ A runeword is made in a base whose item type descends from one of the item types
 - The game makes no such difference: it is a choice of the application, so that the copies listed together are interchangeable.
 - The grouping serves the box of the copies under the card of a runeword (`EF-OBJ-06`) and the rows of the search results (`EF-RECH-05`).
 
-Five runewords of the game allow bases of two categories; every other runeword allows one:
+Five runewords of the game allow bases of two categories. Every other runeword allows one:
 
 | Runeword | Item types allowed (`itype1` to `itype6`) | Categories |
 |---|---|---|
@@ -2299,7 +2333,7 @@ Five runewords of the game allow bases of two categories; every other runeword a
 | Phoenix | `weap`, `shld` | weapon, shield |
 | Spirit | `swor` (swords), `shld` | weapon, shield |
 
-Exile allows the item type `pala` (paladin items), which descends from no category: its bases are paladin auric shields (`ashd`), so its copies are shields.
+Exile allows the item type `pala` (paladin items). This type descends from no category. Its bases are paladin auric shields (`ashd`), so its copies are shields.
 
 ### Identifier and ethereal
 
@@ -2320,12 +2354,12 @@ Exile allows the item type `pala` (paladin items), which descends from no catego
 
 (source: save format)
 
-An item that cannot be read (unknown base or statistic, end of the file…) makes its whole list unreadable, the items of that list read before it included: the next item cannot be found without it.
+An item that cannot be read (unknown base or statistic, end of the file…) makes its whole list unreadable. This includes the items of that list read before it. The reason: the next item cannot be found without it.
 
 | File | What is kept | What is lost |
 |---|---|---|
-| a character file (`.d2s`), whose lists are read in order: character, corpses, mercenary, iron golem | the lists before the error; the error is kept with the save, as a partial read (`EF-SCAN-03`) | the failing list and those after it |
-| a shared stash (`.d2i`), whose tabs are each read on their own | the other tabs | the items of the tab whose list fails; the tab keeps its error |
+| a character file (`.d2s`), whose lists are read in order: character, corpses, mercenary, iron golem | the lists before the error. The error is kept with the save, as a partial read (`EF-SCAN-03`) | the failing list and those after it |
+| a shared stash (`.d2i`), whose tabs are each read on their own | the other tabs | the items of the tab whose list fails. The tab keeps its error |
 
 An unknown quality is not an error by itself: the item has no data specific to the quality.
 
@@ -2392,7 +2426,7 @@ A quest whose bit 1 is set and bit 0 clear has a reward to collect:
 |---|---|
 | Tools of the Trade (quest 2) | Charsi's imbue |
 | Siege on Harrogath (quest 21) | Larzuk's socket |
-| Betrayal of Harrogath (quest 24) | Anya personalizes an item. Found after Eikar's word `0x801E` in Nightmare and Hell; to be confirmed in the game |
+| Betrayal of Harrogath (quest 24) | Anya personalizes an item. Found after Eikar's word `0x801E` in Nightmare and Hell. To be confirmed in the game |
 | any other quest | a pending reward, not named |
 
 One more case: Prison of Ice (quest 23) completed (bit 0) with bit 7 clear has Anya's scroll of resistance still to read.
@@ -2559,7 +2593,7 @@ Source: `itemstatcost.txt`.
 **About the tab of `item_addskill_tab`.** The tree is the column `SkillPage` of `skilldesc.txt`, in the order of `StrSkillTab1` to `StrSkillTab3` of `charstats.txt`. Checked two ways:
 
 - on the reference saves: Lydia's "+1 to Bow and Crossbow Skills" grand charms, tab 0, raise her tree 1. Her Fire Arrow goes from 20 to 25 with her +1 amulet;
-- for every class and tab, by a test: the text the game gives the statistic, through `StrSkillTab<tab + 1>`, names the tree of page tab + 1, and the first skill of that tree in the game is raised.
+- for every class and tab, by a test. The game gives the statistic a text through `StrSkillTab<tab + 1>`. That text names the tree of page tab + 1, and the first skill of that tree in the game is raised.
 
 | Class, tab 0 | Text | Tree | Skill raised |
 |---|---|---|---|
@@ -2581,8 +2615,13 @@ Source: `itemstatcost.txt`.
 | Skill of the class | Level |
 |---|---|
 | with points invested | the points, plus every bonus that applies to it |
-| without points, and at least one active bonus **names** it (an `item_singleskill` or `item_nonclassskill` whose parameter is that skill) | the sum of every bonus that applies to it: the named ones, plus `item_allskills`, `item_addclassskills`, `item_addskill_tab` of its tree and `item_elemskill` of its element. Each source is listed in its detail |
+| without points, and at least one active bonus **names** it (an `item_singleskill` or `item_nonclassskill` whose parameter is that skill) | the sum of every bonus that applies to it (see below) |
 | without points, and no bonus names it | 0, without sources, whatever the other bonuses |
+
+For a skill without points that a bonus names:
+
+- the bonuses that apply to it are the named ones, plus `item_allskills`, `item_addclassskills`, `item_addskill_tab` of its tree and `item_elemskill` of its element;
+- each source is listed in its detail.
 
 Examples, as the game shows them:
 
@@ -2604,7 +2643,7 @@ A line at 0 is left out.
 
 ### Skills from items outside the class
 
-These are the skills that an `item_nonclassskill` of the active items names and that are not skills of the class of the character. Example: Teleport of Enigma on a Barbarian.
+An `item_nonclassskill` of the active items can name a skill that is not a skill of the class of the character. These skills are the skills from items outside the class. Example: Teleport of Enigma on a Barbarian.
 
 - They have no points. They are named by these bonuses (see [Skill without points](#skill-without-points)).
 - Their level is the sum of these bonuses, of the `item_allskills` and of the `item_elemskill` of their element. Example: a Fire Ball of Trang-Oul's Avatar with Magefist.
@@ -2680,7 +2719,7 @@ An aura has one line per item, even when another item gives the same aura with a
 - an `item_singleskill` of a skill of another class (the levels never count them);
 - anything from an item it cannot use.
 
-**Listed without points.** A bonus of the kinds all skills, class skills, tree or skill is listed even when the skills it targets have no point invested and no bonus naming them, so that it raises none of them (see [Skill without points](#skill-without-points)): the summary says what the items give.
+**Listed without points.** A bonus of the kinds all skills, class skills, tree or skill is listed even when it raises none of the skills it targets. This happens when these skills have no point invested and no bonus naming them (see [Skill without points](#skill-without-points)). The summary says what the items give.
 
 **Sum.**
 
@@ -2692,7 +2731,7 @@ An aura has one line per item, even when another item gives the same aura with a
 
 ## Collection
 
-The collection tracks, for each game mode, which items of the game have been found at least once (Backlog task TASK-25). Its catalogue is the list of everything there is to find, taken from the game tables.
+For each game mode, the collection tracks which items of the game have been found at least once (Backlog task TASK-25). Its catalogue is the list of everything there is to find, taken from the game tables.
 
 ### What the collection counts
 
@@ -2808,9 +2847,15 @@ What the list of the Expansion holds, and why:
 
 The runes exist in both kinds of game: the lists name none.
 
-Each list is checked against the catalogue of everything the rules above count. Each line gives the key of an entry and its English name. A key that catalogue does not hold, a name that is not the name of that entry, or a key listed twice is refused. After a game patch, the lists are kept by hand: see [Keeping the lists of what only exists in one kind of game](../procedures/collection-kind-only-lists.md).
+Each list is checked against the catalogue of everything the rules above count. Each line gives the key of an entry and its English name. These are refused:
 
-A find already recorded under a key the catalogue of its game mode no longer holds, such as an original sunder charm in a collection of Reign of the Warlock, stays in the collection file and is not counted. A find of the Chronicle on such a row is ignored.
+- a key that catalogue does not hold;
+- a name that is not the name of that entry;
+- a key listed twice.
+
+After a game patch, the lists are kept by hand: see [Keeping the lists of what only exists in one kind of game](../procedures/collection-kind-only-lists.md).
+
+A find may be recorded under a key that the catalogue of its game mode no longer holds. Example: an original sunder charm in a collection of Reign of the Warlock. Such a find stays in the collection file and is not counted. A find of the Chronicle on such a row is ignored.
 
 What the tables hold, and why they cannot tell the kind of game:
 
@@ -2880,7 +2925,7 @@ The Chronicle is the reference for what it holds. A choice of the application.
 
 An item sold, lost or destroyed stays counted. A choice of the application.
 
-A find whose entry the catalogue of the mode no longer holds stays in the collection file too, but nothing counts it (see [Percentages of the collection](#percentages-of-the-collection)).
+The catalogue of the mode may no longer hold the entry of a find. Such a find stays in the collection file too, but nothing counts it (see [Percentages of the collection](#percentages-of-the-collection)).
 
 ### Novelties
 
@@ -2914,7 +2959,7 @@ Starting the collection of a mode never touches the collections of the other mod
 The take-over records, in this order:
 
 1. **The Chronicle** of the shared stash of the mode. Only the shared stashes of Reign of the Warlock have one, and softcore and hardcore each have their own file. Each find of the Chronicle keeps its date and its source (origin Chronicle).
-2. **What the saves of the mode hold**: each entry of the catalogue that an item of the mode stands for, and that the Chronicle did not give, is found before (origin found before), dated the take-over, without a carrier.
+2. **What the saves of the mode hold**: an item of the mode stands for an entry of the catalogue. Each such entry that the Chronicle did not give is found before (origin found before). It is dated the take-over, without a carrier.
 
 What counts in step 2:
 
@@ -2932,7 +2977,10 @@ What counts in step 2:
 - The setting that shows the miscellaneous items changes nothing: the catalogue holds none of them.
 - No find of the take-over is a novelty (see [Novelties](#novelties)).
 
-Sources: the Chronicle and the items read from the saves (save format); the order and what counts are choices of the application.
+Sources:
+
+- the Chronicle and the items read from the saves: save format;
+- the order and what counts: choices of the application.
 
 ### Finds after a scan
 
@@ -2949,7 +2997,7 @@ What a started collection records, in this order:
 1. **The Chronicle** of the shared stash of the mode (Reign of the Warlock only), at every scan:
    - an entry not found yet becomes a find with the date and the source of the Chronicle (origin Chronicle);
    - a find first recorded by a scan or by the take-over takes the date, the source and the origin of the Chronicle (see [The Chronicle is the reference](#the-chronicle-is-the-reference)).
-2. **What the saves of the mode hold**: each entry of the catalogue an item stands for, and that is not found yet, becomes a find dated the end of the scan, without a carrier (origin scan). This covers the Expansion, the runes and what the Chronicle leaves out. A rune made in the Horadric Cube is the exception: it is not recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
+2. **What the saves of the mode hold**: each entry of the catalogue that an item stands for and that is not found yet becomes a find. It is dated the end of the scan, without a carrier (origin scan). This covers the Expansion, the runes and what the Chronicle leaves out. A rune made in the Horadric Cube is the exception: it is not recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
 
 What counts in step 2 is what counts for the take-over (see [Taking over what exists](#taking-over-what-exists)).
 
@@ -2959,15 +3007,18 @@ What counts in step 2 is what counts for the take-over (see [Taking over what ex
 | a rune appears between two scans, made in the Horadric Cube | nothing is recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | an item disappears (sold, lost, destroyed) | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
 | nothing new, and the same number of each rune | nothing is written |
-| the collection cannot be written | its new finds are kept in memory and written at the next scan; nothing is lost |
+| the collection cannot be written | its new finds are kept in memory and written at the next scan. Nothing is lost |
 | a Chronicle cannot be read | the scan records the items of the saves alone |
 
 - Each new find is a novelty (see [Novelties](#novelties)).
-- The collections of every mode are recorded at each scan, not only the one of the mode shown: a scan reads the saves of every mode. A find of a mode not shown follows the same rules, in the same order, as a find of the mode shown:
+- The collections of every mode are recorded at each scan, not only the one of the mode shown. A scan reads the saves of every mode. A find of a mode not shown follows the same rules, in the same order, as a find of the mode shown:
   - it is dated the end of the scan that saw it, or takes the date of the Chronicle;
   - it is a novelty until the user consults the collection of its mode, once that mode is shown.
 
-Sources: the Chronicle and the items read from the saves (save format); the order, the dates and the modes recorded are choices of the application.
+Sources:
+
+- the Chronicle and the items read from the saves: save format;
+- the order, the dates and the modes recorded: choices of the application.
 
 ### A rune made in the Horadric Cube is not a find
 
@@ -2985,7 +3036,7 @@ A save holds neither an identifier nor an origin for a rune: a rune is a compact
 - El, the lowest rune, is never made in the cube.
 - Most of these recipes also take a gem. The collection does not follow gems: only the runes count in the deduction.
 
-**The numbers of runes.** The collection of a mode keeps, with its finds, the number of each rune the last recorded scan saw in the saves of the mode. They are counted where the take-over counts (see [Taking over what exists](#taking-over-what-exists)), every rune included:
+**The numbers of runes.** With its finds, the collection of a mode keeps the number of each rune that the last recorded scan saw in the saves of the mode. The runes are counted where the take-over counts (see [Taking over what exists](#taking-over-what-exists)), every rune included:
 
 - a rune in a socket counts one;
 - a stack of runes in the materials tab of a shared stash of Reign of the Warlock counts its quantity;
@@ -3016,11 +3067,16 @@ A save holds neither an identifier nor an origin for a rune: a rune is a compact
 - The take-over does not change: the runes present at the take-over are found before, in both kinds of game, since the Chronicle holds no rune (see [Taking over what exists](#taking-over-what-exists)). The deduction only applies to the runes that appear afterwards.
 - A rune made in the cube stays missing on the wall, even though the saves hold it (see [States of an entry](#states-of-an-entry)).
 
-**A scan that missed a save.** When a save of the scan cannot be read (a character or a shared stash, whole or one of its items), or the saves folder is missing, its runes are missing from the scan: they would come back at the next scan as a false rise. A false find is worse than a late one, so:
+**A scan that missed a save.** A scan can miss a save in two cases:
+
+- a save cannot be read: a character or a shared stash, whole or one of its items;
+- the saves folder is missing.
+
+Its runes are then missing from the scan. They would come back at the next scan as a false rise. A false find is worse than a late one, so:
 
 | The collection keeps numbers | What a scan that missed a save does with the runes |
 |---|---|
-| no | records every rune held, as before; keeps no numbers |
+| no | records every rune held, as before. Keeps no numbers |
 | yes | records no rune, and keeps the numbers of the last scan that read every save |
 
 The next scan that reads every save compares its numbers with those kept: a rune picked up meanwhile is recorded then, a rune made in the cube meanwhile is not.
@@ -3030,7 +3086,11 @@ The next scan that reads every save compares its numbers with those kept: a rune
 | a shared stash, or a character whose mode is known (one of its items cannot be read) | its mode |
 | a character whose file cannot be read: its mode is unknown | every mode |
 
-Sources: the rune upgrade recipes are deduced from the game (`cubemain.txt`); the rule that a rune made in the cube is not a find, and the deduction between two scans, are choices of the user; what a scan that missed a save does is a choice of the application.
+Sources:
+
+- the rune upgrade recipes: deduced from the game (`cubemain.txt`);
+- the rule that a rune made in the cube is not a find, and the deduction between two scans: choices of the user;
+- what a scan that missed a save does: a choice of the application.
 
 ### Novelties consulted
 
@@ -3081,12 +3141,13 @@ The tier of a base (see [Item bases](#item-bases)):
 
 - Categories come in this order: uniques, set items, runes, runewords.
 - The families and the types come in the order of their first entry in the catalogue.
-- The body armour type is labelled as the body armour category of the application, "Body armor" / "Armures de corps": the game names its `UICategory` "Armor" / "Armures", as the family that holds it.
+- The body armour type takes the label of the body armour category of the application: "Body armor" / "Armures de corps". The game names its `UICategory` "Armor" / "Armures", like the family that holds it.
 - A weapon or armour base whose type has no `UICategory` lies in the type of its category instead (helms, shields… for the armour, weapons for a weapon), labelled as the category facet. No base of the game is in that case: a test fails when a patch breaks it.
 - The tiers come in the order normal, exceptional, elite. A tier without entry has no group.
 - An entry whose base has no tier lies in its type directly, outside any tier: all the jewellery and charms. Every weapon and armour base of a unique has a tier.
 - The entries come in the order of the catalogue, in each group.
-- The label of a category, a family, a type or a tier is in the interface language; the name of a set or of an entry is in the item language.
+- The label of a category, a family, a type or a tier is in the interface language.
+- The name of a set or of an entry is in the item language.
 
 The unique weapons and armour, by type and tier (normal / exceptional / elite):
 
@@ -3146,7 +3207,7 @@ A choice of the application.
 
 ### Last finds
 
-The 20 most recent finds, most recent first; two finds of the same date come by their key. Each gives its name, its date, its origin and its source. A choice of the application.
+The 20 most recent finds, most recent first. Two finds of the same date come by their key. Each gives its name, its date, its origin and its source. A choice of the application.
 
 - Only the finds of the Chronicle and those seen by a scan are listed.
 - The finds found before the start are left out: they all carry the date of the take-over, so they would hide the real last finds of the Chronicle.
@@ -3183,7 +3244,7 @@ flowchart TD
 | the collection of the mode is not started | nothing, no log |
 | the collection is started | it is written as `collection.json` at the top of the dated folder of the day of its mode |
 | the copy of the day already holds the same collection | it is left as it is |
-| the collection cannot be read | it is not copied, so that it never replaces the good copy of the day; the log says so |
+| the collection cannot be read | it is not copied, so that it never replaces the good copy of the day. The log says so |
 | the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
 
 - The collection copied is the one the application holds: the file of the data folder with what was recorded since.

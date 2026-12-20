@@ -16,9 +16,9 @@ How we test, what blocks a change, and who does what. The build commands are in 
 4. **Exact sets, no threshold**: no gate has a percentage that could be lowered.
    - Each gate compares a report to a versioned ledger, line by line, in both directions.
    - A new gap fails. So does a ledger line that has become unnecessary, so that it gets removed.
-   - A "the score dropped a little" therefore cannot go unnoticed, and the ledger can only shrink.
+   - So a small drop of the score cannot go unnoticed, and the ledger can only shrink.
 5. **Determinism**: the gates depend neither on real saves nor on the network.
-   - The measurements on real saves (`measure_scan` and `measure_store_queries`, ignored by default) is run separately, on a copy, and does not count towards the gates.
+   - The measurements on real saves (`measure_scan` and `measure_store_queries`) are ignored by default. They are run separately, on a copy, and do not count towards the gates.
    - A Rust test never reads a file outside `backend/`: cargo-mutants tests a copy of `backend/` alone.
 
 ## The gates
@@ -50,17 +50,17 @@ The gate tool is the `backend/xtask` crate, tested like the rest (100% of lines 
 5. **mutations** (below);
 6. `cargo deny check` (below).
 
-A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 (and a missing or unreadable ledger) do not stop the run: you see everything at once. The output, in English, ends with `GATES OK` (code 0) or `<n> gap(s)` (code 1).
+A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 do not stop the run, nor does a missing or unreadable ledger: you see everything at once. The output, in English, ends with `GATES OK` (code 0) or `<n> gap(s)` (code 1).
 
 #### Step 4: coverage
 
 - Command: `cargo +<nightly> llvm-cov --branch --workspace --json --summary-only`.
 - It uses the pinned nightly of `backend/rust-toolchain-coverage.toml`, because branch measurement only exists on nightly. Everything else uses the stable toolchain of `backend/rust-toolchain.toml`.
-- Every file must have 0 missed lines and 0 missed branches, unless it is listed in `backend/quality/coverage-ledger.txt`. Its key is the path relative to `backend/`. The ledger is read by `xtask/src/ledger.rs`.
+- Every file must have 0 missed lines and 0 missed branches, unless it is listed in `backend/quality/coverage-ledger.txt`. Its key is the path relative to `backend/`. `xtask/src/ledger.rs` reads the ledger.
 - A binary launched by an integration test (`env!("CARGO_BIN_EXE_…")`) is measured: that is how the `main` functions are covered.
 - A `main` returns an `ExitCode`: `std::process::exit` prevents the coverage data from being written on Windows.
-- Pitfall: a function compiled twice (unit tests and executable) is reported by the JSON summary of llvm-cov with its best copy, not their union.
-- Pitfall: a closure is a function of its own for llvm-cov, in a test file too. A closure that a test passes without it ever being called counts one missed line. Reuse a closure that another case of the same test calls.
+- Pitfall: a function can be compiled twice (unit tests and executable). The JSON summary of llvm-cov then reports its best copy, not the union of both.
+- Pitfall: a closure is a function of its own for llvm-cov, in a test file too. A closure that a test passes but never calls counts one missed line. Reuse a closure that another case of the same test calls.
 
 #### Step 5: mutations
 
@@ -96,15 +96,21 @@ A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 (and
 
 | When | Mutation check |
 |---|---|
-| each increment | `verify --without-mutants`, then only the mutations of the changed lines: `git diff HEAD --relative=backend` and `cargo mutants --in-diff`, new files marked with `git add -N`. This avoids rerunning all the mutants every time |
+| each increment | `verify --without-mutants`, then only the mutations of the changed lines (below) |
 | CI with `mutations: true` | the full mutation run, by the CI shards: about 40 min per shard on the Windows runners of a private repository |
-| a push, a release | no full mutation run, until further notice: `release.yml` calls `ci.yml` with `mutations: false`, so the CI only runs `verify --without-mutants` |
+| a push, a release | no full mutation run, until further notice |
 
-The mutations of each increment's diff are therefore the only mutation check.
+`release.yml` calls `ci.yml` with `mutations: false`, so the CI only runs `verify --without-mutants`. The mutations of each increment's diff are therefore the only mutation check.
+
+The mutations of the changed lines avoid rerunning all the mutants every time:
+
+1. mark the new files with `git add -N`;
+2. take the diff with `git diff HEAD --relative=backend`;
+3. run `cargo mutants --in-diff` on it.
 
 The CI splits the mutations into shards (see [development.md](development.md)):
 
-- **A shard** (`cargo xtask mutants --shard k/n`, report in `target/mutants-k/mutants.out/`) fails:
+- **A shard** runs `cargo xtask mutants --shard k/n`. Its report is in `target/mutants-k/mutants.out/`. A shard fails:
   - if a missed or timed-out mutant is not in `quality/mutants-survivors.txt`;
   - if its report is missing;
   - if the baseline fails.
@@ -127,8 +133,9 @@ Common format: one line per exception, `key | justification`. Blank lines and `#
 | --- | --- |
 | `frontend/coverage-ledger.txt` | path from `frontend/` (`src/components/ItemGrid.vue`) |
 | `backend/quality/coverage-ledger.txt` | path from `backend/` (`xtask/src/main.rs`) |
-| `backend/quality/mutants-survivors.txt` | `<file>: <description>` (`xtask/src/ledger.rs: replace > with >= in compare`); the key is what precedes the **last** ` \| `, because a description may contain one |
+| `backend/quality/mutants-survivors.txt` | `<file>: <description>` (`xtask/src/ledger.rs: replace > with >= in compare`) |
 
+- In `mutants-survivors.txt`, the key is what precedes the **last** ` | `, because a description may contain one.
 - All three ledgers are empty today.
 - No ledger has a `DEBT` line: `xtask` refuses it.
 
@@ -145,7 +152,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Front end | 1788, in 105 files | 100% | empty |
 | Rust backend | 3008 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
 
-This table gives the last figures validated by the runners, and nothing else: whoever adds or removes tests replaces the figures.
+This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
 What each change tested, and why, is:
 
@@ -156,7 +163,7 @@ What each change tested, and why, is:
 
 | Level | Where | Role |
 | --- | --- | --- |
-| Rust unit | `#[cfg(test)] mod tests` in each module of `backend/crates/*/src/` and `backend/xtask/src/` | pure logic and use cases with hand-written fakes of the ports; adapters on real files in a temporary folder |
+| Rust unit | `#[cfg(test)] mod tests` in each module of `backend/crates/*/src/` and `backend/xtask/src/` | pure logic, use cases with hand-written fakes of the ports, adapters on real files in a temporary folder |
 | Rust integration | `backend/crates/*/tests/*.rs`, `backend/xtask/tests/usage.rs` | reference saves, golden files, the real executables (`d2r-server/tests/startup.rs`), the real notification-area icon |
 | Golden | the golden tests below; files in [`backend/testdata/golden/`](../../backend/testdata/golden/README.md), regenerated by `D2R_GOLDEN_UPDATE=1` | reference outputs compared character for character |
 | Front unit | `frontend/src/**/*.test.ts` | modules and components, API mocked by `vi.spyOn(api, …)` |
@@ -193,7 +200,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | `save_rewriter` | the rewrite of the saves, files held in memory, with the refusal of a given operation on demand |
 | `table_writer` | a writer of an export format, answering configured bytes or a failure |
 
-- The `testing` module is compiled for the tests of `d2r-app` and, through the `testing` feature, for the tests of `d2r-infra`, `d2r-http` and `d2r-server`. It is never in the delivered binary.
+- The `testing` module is compiled for the tests of `d2r-app`. The `testing` feature also compiles it for the tests of `d2r-infra`, `d2r-http` and `d2r-server`. It is never in the delivered binary.
 - It is excluded from mutations in `backend/.cargo/mutants.toml`.
 - Other fakes:
   - the router of `d2r-http` is tested on `FakeApp`, a fake of the application facade;
@@ -206,7 +213,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - A hand-written fake blocks at a chosen point until the test releases it: `GatedStore` of `testing/save_store.rs`, used by the tests of `scan/library.rs`.
 - Every wait is bounded by `recv_timeout`, so that a test never hangs.
 - The result of a correct implementation never depends on a `sleep`.
-- A characterization test (green from the start) is allowed for an invariant that a refactoring could break, if it is shown red against the broken implementation.
+- A characterization test is green from the start. It is allowed for an invariant that a refactoring could break, if it is shown red against the broken implementation.
 
 #### Files
 
@@ -231,12 +238,15 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | `ModernSharedStashSoftCoreV2.d2i` | | the shared stash |
 
 - Together they cover everything that the 91 real saves cover.
-- They are never modified. A case that no save reaches is tested with bytes built by the test (`BitWriter` of `d2r-save`, the bit writer of the save format) or with a copy altered in memory.
+- They are never modified.
+- A case that no save reaches is tested in one of two ways:
+  - with bytes built by the test, through `BitWriter` of `d2r-save`, the bit writer of the save format;
+  - with a copy altered in memory.
 
 #### Golden files
 
 - A difference is a bug of the Rust.
-- They are only changed after an intended change, decided with the user, by the update mode `D2R_GOLDEN_UPDATE=1`.
+- Only the update mode `D2R_GOLDEN_UPDATE=1` changes them, after an intended change decided with the user.
 - The diff is reviewed line by line (see [`backend/testdata/golden/README.md`](../../backend/testdata/golden/README.md)).
 
 #### Git
@@ -267,7 +277,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `vi.useFakeTimers()` for delays.
 - We test what the user sees or receives (rendering, events, API calls), not the internal state.
 - Test files are also checked by `vue-tsc`.
-- Test data shared by several test files lives in a `src/<name>.fixture.ts` module, outside the application (only imported by tests). `src/statValues.fixture.ts` serves every `CharacterDetail` fixture:
+- Test data shared by several test files lives in a `src/<name>.fixture.ts` module. Only tests import it: it stays outside the application.
+- `src/statValues.fixture.ts` serves every `CharacterDetail` fixture:
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
 
@@ -282,10 +293,10 @@ The main Claude Code session is the **orchestrator**. It does not write the feat
 
 | Agent (`.claude/agents/`) | Model | Role |
 | --- | --- | --- |
-| `rust-developer` | Opus | one Rust backend increment: red test, minimal code, refactoring; in the Windows clone `C:\dev\D2RSaveManager`, through `cargo.exe` |
+| `rust-developer` | Opus | one Rust backend increment (red test, minimal code, refactoring), in the Windows clone `C:\dev\D2RSaveManager`, through `cargo.exe` |
 | `frontend-developer` | Opus | same for the front |
-| `rust-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | runs the tests and `cargo xtask verify` of the Rust backend and reports; modifies no file |
-| `frontend-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | runs the front tests and reports; modifies no file |
+| `rust-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | runs the tests and `cargo xtask verify` of the Rust backend, reports, and modifies no file |
+| `frontend-test-runner` | Haiku 5.5 (`claude-haiku-5-5`) | runs the front tests, reports, and modifies no file |
 
 - The project has no mobile application, hence no mobile agent.
 - Up to **10 developer agents** work in parallel, one increment at a time each, on independent increments.
@@ -308,7 +319,7 @@ flowchart LR
 5. the next increment only starts at that point.
 
 - The developer may run the tests themselves to iterate quickly, but only the runner's report is authoritative.
-- The documentation is updated by the orchestrator at the end of the task, as CLAUDE.md requires.
+- The orchestrator updates the documentation at the end of the task, as CLAUDE.md requires.
 
 ## Decisions
 

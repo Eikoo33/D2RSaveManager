@@ -58,7 +58,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `DATA_IMPORT_RUNNING` | 409 | a backup to delete, a collection to restore, or another import, while an import of the data writes | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
 | `DATA_IMPORT_WRITE_FAILED` | 500 | a file of the import could not be written, the import stops there | `EF-DON-02` |
 
-The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)); the addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
+The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)). The addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
 The codes of the item move are `SAVE_UNREADABLE`, `SOURCE_NOT_ALLOWED`, `VERSION_MISMATCH`, `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF`, `COMPACT_ITEM_STAYS_IN_FILE`, `HIDDEN_ITEM_TO_SHARED_STASH`, `UNKNOWN_SIZE`, `NO_CUBE`, `UNIQUE_CHARM_ALREADY_IN_INVENTORY`, `NO_ROOM`, `CELL_REFUSED`, `EQUIP_REFUSED` and `ITEM_CHANGED`.
 
@@ -106,7 +106,7 @@ A wrongly typed query parameter (`unique=abc`, `ethereal=maybe`) gives `{ code: 
 
 #### Page and size out of range
 
-The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET /backup/runs`) are never bounded silently. A value outside its range is refused with 400 `BAD_REQUEST`, and the message names the parameter, the number received and the range expected:
+The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET /backup/runs`) are never bounded silently. A value outside its range is refused with 400 `BAD_REQUEST`. The message names the parameter, the number received and the range expected:
 
 | Request | Message (en) | Message (fr) |
 |---|---|---|
@@ -140,14 +140,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/run` | immediate backup, see [Backup](#backup) |
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the copies folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
-| GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day` (the name of its dated folder, `YYYYMMDD-<mode>`), `folder` and `archived` giving their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves (`name` required, `folder` "" or absent for the top of the backup) |
+| GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
+| GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
-| GET / POST | `/folders` | list / creation of the archive folders (`{ name }`, response **201**); see [Folder names](#folder-names) |
+| GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
-| GET | `/characters` | `CharacterInfo[]`; `homonymFolders` names the other folders holding a character of the same name (`RG-ARC-06`) |
+| GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name (`RG-ARC-06`) |
 | GET | `/character?folder=&name=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
@@ -158,11 +158,11 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/items/move/preview` | `{ itemId, destination }` → `MovePreview`: checks a move of one item without writing anything (see below) |
 | POST | `/items/move/preview-series` | `{ destination, items: [{ itemId, cell?, slot? }] }` → `{ items: [{ itemId, preview, error }] }`: previews a series of moves to one place, each item after the previous ones, without writing anything (see below) |
 | POST | `/items/move` | `{ itemId, contentHash, destination }` → `MovePreview`: moves one item, then the next scan sees it at its new place (see below) |
-| GET / DELETE | `/buffer` | the move buffer: `BufferView` (DELETE empties it); see below |
+| GET / DELETE | `/buffer` | the move buffer: `BufferView`. DELETE empties it. See below |
 | POST | `/buffer` | `{ itemId }` → **201** + `BufferView`: puts an item aside |
 | POST | `/buffer/remove` | `{ reference }` → `BufferView`: removes one reference |
-| GET / POST | `/favourites` | the favourite lists: `FavouritesView`; POST `{ name }` → **201** + `FavouritesView`: creates an empty list (see [Favourite lists](#favourite-lists)) |
-| PATCH / DELETE | `/favourites/{name}` | `{ newName }` → `FavouritesView`: renames the list `name` (regardless of case); DELETE deletes it → `FavouritesView` |
+| GET / POST | `/favourites` | the favourite lists: `FavouritesView`. POST `{ name }` → **201** + `FavouritesView`: creates an empty list. See [Favourite lists](#favourite-lists) |
+| PATCH / DELETE | `/favourites/{name}` | `{ newName }` → `FavouritesView`: renames the list `name`, found regardless of case. DELETE deletes it → `FavouritesView` |
 | POST | `/favourites/{name}/items` | `{ itemId }` → `FavouritesView`: adds an item of the last scan at the end of the list |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
@@ -176,7 +176,9 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/data/import` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again |
 | GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
-| GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
+| GET | `/items/export?format=` | export of the whole inventory as a file to download, see below. `format` is required: `csv`, `json` or `xlsx` |
+
+In the backup routes, `{day}` is the name of the dated folder of a backup, `YYYYMMDD-<mode>`.
 
 ### Routes by function of the interface
 
@@ -224,7 +226,10 @@ Rules of `PUT /settings`:
 - `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
 - `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: expansion, rotw)`. The check is `d2r-app` `settings::game_kind_update`;
-- while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 `BAD_REQUEST`, `The game mode is locked: unlock it in the settings before changing it`. The `gameModeLocked` of the request applies first: unlocking and changing the mode in one request is accepted, locking and changing it in one request is refused, and sending the values already set is accepted;
+- while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 `BAD_REQUEST`, `The game mode is locked: unlock it in the settings before changing it`. The `gameModeLocked` of the request applies first:
+  - unlocking and changing the mode in one request is accepted;
+  - locking and changing it in one request is refused;
+  - sending the values already set is accepted;
 - a change of `gameKind` or `hardcore` scans the saves again before the answer;
 - `logLevel` accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
 
@@ -232,7 +237,7 @@ Rules of `PUT /settings`:
 
 The application numbers its settings, so that a client that keeps them knows when they changed elsewhere (`EF-REG-03`).
 
-- **The number.** It is 1 when the application starts and grows by 1 at each change of the settings or of the backup settings that changes at least one value. A request that is refused, or that sends the values already set, leaves it as it is. It is kept in memory only: it starts again at 1 with the application, so a client compares it for equality, never for order.
+- **The number.** It is 1 when the application starts. It grows by 1 at each change of the settings or of the backup settings that changes at least one value. A request that is refused, or that sends the values already set, leaves it as it is. It is kept in memory only, so it starts again at 1 with the application. A client therefore compares it for equality, never for order.
 - **Where it is answered.** `settingsVersion` of `GET /status`, and of the answers of `GET /settings`, `PUT /settings`, `GET /backup` and `PUT /backup`: the number of the settings answered.
 - **Where it is sent.** `PUT /settings` and `PUT /backup` take an optional `settingsVersion`: the number the client read its settings at.
 
@@ -242,7 +247,8 @@ The application numbers its settings, so that a client that keeps them knows whe
 | the current number | the change applies |
 | any other number | 409 `SETTINGS_CHANGED`, nothing is changed |
 
-- The check comes before every other refusal of the request, and the check and the change are made under one lock: two changes sent on the same number cannot both apply.
+- The check comes before every other refusal of the request.
+- The check and the change are made under one lock: two changes sent on the same number cannot both apply.
 - Message: `The settings were changed elsewhere since this page read them: they have been read again, check them and save again.` / `Les réglages ont été modifiés ailleurs depuis leur lecture par cette page : ils ont été relus, vérifiez-les puis enregistrez de nouveau.`
 - The refusal is logged, see [configuration.md](configuration.md#what-the-logs-record).
 
@@ -261,10 +267,10 @@ The code: `d2r-app` `settings::check_version`, which compares the number sent wi
 | `category` | a category of the logs (`scan`, `git`…), compared exactly | every category |
 
 - **Events.** An event is a dated line of the log and its continuation lines (`details`, without their indentation). The events that pass the filters are answered from the oldest to the newest.
-- **Files read.** The current file first, then the rolled ones from the newest while events are missing. The reading stops at the first file that does not exist; a file that cannot be read gives no line.
-- **Line out of format.** A line that is neither dated nor indented (a file of an earlier version, a cut line) is kept whole as a continuation line of the event before it, and ignored before the first event of a file.
+- **Files read.** The current file first, then the rolled ones from the newest while events are missing. The reading stops at the first file that does not exist. A file that cannot be read gives no line.
+- **Line out of format.** A line that is neither dated nor indented (a file of an earlier version, a cut line) is kept whole as a continuation line of the event before it. Before the first event of a file, it is ignored.
 - **Categories.** `categories` is the sorted list of every category the application writes, `app` included, whatever the events answered. An unknown `category` answers no event.
-- **No log file.** The answer has no event; it is not an error.
+- **No log file.** The answer has no event. It is not an error.
 - **Refusals**, 400 `BAD_REQUEST`, `lines` checked before `level`:
 
   | Request | Message (en) |
@@ -288,7 +294,7 @@ The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the readin
 | `page` | integer from 0 | 0 |
 | `size` | integer from 1 to 100 | 20 |
 
-A value outside these ranges is refused, see [Page and size out of range](#page-and-size-out-of-range). A page beyond the last one is answered empty, it is not an error.
+A value outside these ranges is refused, see [Page and size out of range](#page-and-size-out-of-range). A page beyond the last one is answered empty. It is not an error.
 
 `ScanRun` holds, among others, `changed`, `writtenFiles`, `removedFiles`, `reparsedFiles`, `cachedFiles`, `fullRewrite`, `details`, `itemLanguage` and `build`. See [storage.md](storage.md) for their meaning.
 
@@ -300,7 +306,7 @@ A value outside these ranges is refused, see [Page and size out of range](#page-
 - the state;
 - the last backup (`lastRun`);
 - `defaultGitMessage`, the default commit message of the interface language: the one used when `gitMessage` is sent empty;
-- `dirExists`, true when the backup folder is set and exists on the disk: the interface disables its button that opens the folder otherwise;
+- `dirExists`, true when the backup folder is set and exists on the disk. Otherwise, the interface disables its button that opens the folder;
 - `settingsVersion`, the version number of the settings answered (see [Version of the settings](#version-of-the-settings)).
 
 **`PUT /backup`** takes these fields. An absent field is unchanged.
@@ -316,15 +322,19 @@ A value outside these ranges is refused, see [Page and size out of range](#page-
 | `gitMessage` | one line, 200 characters at most; `""` = the default message of the interface language | the commit message |
 | `gitSshKey` | the path of an SSH private key for the push; `""` = the machine's ssh | the key of the push |
 | `keptCopies` | integer, 0 or more; `0` = keep every backup | the number of dated backups kept for each game mode after a backup (see [Backups kept](#backups-kept)) |
-| `settingsVersion` | integer, optional | the version number the client read the settings at; another number than the current one is refused 409 `SETTINGS_CHANGED` before any other check (see [Version of the settings](#version-of-the-settings)) |
+| `settingsVersion` | integer, optional | the version number the client read the settings at, see [Version of the settings](#version-of-the-settings) |
+
+A `settingsVersion` other than the current one is refused 409 `SETTINGS_CHANGED`, before any other check.
 
 It is refused (400) in these cases:
 
 - `enabled` without a folder;
 - a relative folder, or one inside the saves folder;
 - an invalid time;
-- a negative `keptCopies` (a value that is not an integer is refused 400 `MALFORMED_BODY`, like any refused body);
+- a negative `keptCopies`;
 - a commit message on several lines, or too long.
+
+A `keptCopies` that is not an integer is refused 400 `MALFORMED_BODY`, like any refused body.
 
 It reschedules the daily backup and answers `BackupOverview`.
 
@@ -332,21 +342,21 @@ It reschedules the daily backup and answers `BackupOverview`.
 
 #### Backups kept
 
-After each backup that ends without error, the oldest dated folders of the copies folder are deleted for good (no Recycle Bin), so that `keptCopies` remain in each group (`EF-COP-04`, `RG-COP-08`):
+After each backup that ends without error, the oldest dated folders of the copies folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group (`EF-COP-04`, `RG-COP-08`):
 
 | Group | Folders |
 |---|---|
 | one per game mode | `YYYYMMDD-<mode>`, `<mode>` being `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC` |
 | the folders without a mode | `YYYYMMDD`, written before the backups by mode |
 
-- Only a folder whose name is a valid date, with or without a known mode suffix, is counted and deleted; any other folder or file is left alone.
+- Only a folder whose name is a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file is left alone.
 - The newest are kept, by the date of their name. A folder written by the backup that just ran is never deleted.
 - `keptCopies` at `0` keeps everything. A backup that ends with an error deletes nothing.
 - A folder that cannot be deleted is logged (`WARN`) and does not make the backup fail.
 
 ### Folder names
 
-A folder name is the name of a creation, the new name of a rename, or the target of `/characters/move`. It is trimmed of its Unicode whitespace, then refused with 400 `BAD_REQUEST` in these cases. The message quotes the name as it was sent.
+A folder name is the name of a creation, the new name of a rename, or the target of `/characters/move`. Its Unicode whitespace is trimmed first. The name is then refused with 400 `BAD_REQUEST` in these cases. The message quotes the name as it was sent.
 
 | Case | Message |
 |---|---|
@@ -359,7 +369,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 ### Character detail
 
-`GET /character?folder=&name=` answers `CharacterDetail`. Its fields are detailed in [data-model.md](data-model.md); what each one gives:
+`GET /character?folder=&name=` answers `CharacterDetail`. Its fields are detailed in [data-model.md](data-model.md). What each one gives:
 
 | Field | What it gives | Requirement |
 |---|---|---|
@@ -389,16 +399,17 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 Without a variant skill, `variantSkillLevel`, `variantSkillLevelWithItems` and `variantSkillLevelSources` are 0, 0 and `[]`.
 
-`auras` (auras of the mercenary's items, `EF-PERS-11`) is a list of `MercenaryAura { skill, name, element, level, sources }`:
+`auras` gives the auras of the mercenary's items (`EF-PERS-11`). It is a list of `MercenaryAura { skill, name, element, level, sources }`:
 
 | Field | What it gives |
 |---|---|
 | `skill` | the language-independent identifier, column `skill` of `skills.txt`, for the icon |
 | `name` | in the item language |
-| `element` | its damage element: `fire`, `cold`, `lightning`, `poison`, `magic` or null. From the column `EType` of `skills.txt` (the element of the damage of the skill). Null without one or for an unknown skill. Holy Freeze is `cold`, Concentration null |
+| `element` | its damage element: `fire`, `cold`, `lightning`, `poison`, `magic` or null |
 | `level` | the levels of its items, added up |
 | `sources` | one `item` `SourceLine` per item that gives it |
 
+- `element` comes from the column `EType` of `skills.txt`, the element of the damage of the skill. It is null without one or for an unknown skill. Holy Freeze is `cold`, Concentration null.
 - The items whose requirements it does not meet are left out.
 - The list is sorted by skill id, and `[]` without any aura.
 - Its own aura is not one of them.
@@ -416,7 +427,7 @@ The hidden items are the miscellaneous items while the setting `showMiscItems` i
 
 #### `inventoryCarryConflicts`
 
-The limited uniques its inventory holds more than once. The game does not produce this state: it is left by an older tool. The list is there to warn of them (`RG-DEP-02`), and it is empty if there is none.
+The limited uniques its inventory holds more than once. The game does not produce this state: it is left by an older tool. The list is there to warn of them (`RG-DEP-02`). It is empty if there is none.
 
 #### `experience`
 
@@ -441,7 +452,7 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 
 Both are in `stats` (one per weapon set) and in `mercenaryStats` (one).
 
-**`unusableItems`** gives the ids (`ItemRecord.id`) of the active items that do not count, their wearer not meeting their requirements (`RG-PERS-01`).
+**`unusableItems`** gives the ids (`ItemRecord.id`) of the active items that do not count, because their wearer does not meet their requirements (`RG-PERS-01`).
 
 - The active items are the worn items and, for the character, the charms of its inventory.
 - In `stats`, there is one list per weapon set, parallel to `equipped`. In `mercenaryStats`, one list.
@@ -450,7 +461,7 @@ Both are in `stats` (one per weapon set) and in `mercenaryStats` (one).
 
 **`equippedSources`** details each value with the items by source: a `StatBreakdown` of lines `SourceLine { kind, name, itemId, pieces, value }` adding up to the value.
 
-- `itemId` is the `ItemRecord.id` of the item of an `item` or `ownSetBonus` line, among the items of its wearer, so that the Skills tab opens it. It is null otherwise.
+- For an `item` or `ownSetBonus` line, `itemId` is the `ItemRecord.id` of the item, among the items of its wearer. The Skills tab opens the item with it. It is null for the other lines.
 - A `quest` line holds the scrolls of Anya's quest in the resistances of a character.
 - The items and sets are named in the item language.
 
@@ -490,10 +501,13 @@ Its quests and waypoints by act: `QuestAct { act, quests: QuestLine[], waypoints
 
 | Field | What it gives |
 |---|---|
-| `kind` | one of `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`; the statistic of each is in [data-model.md](data-model.md#other-dtos). `elementSkills` is `item_elemskill`, Magefist's +1 to Fire Skills. `aura` is `item_aura`, an aura when equipped |
+| `kind` | one of `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura` |
 | `value` | the levels it adds; for `aura`, its level |
-| `target` | the tree or skill name. For `elementSkills`, the text of the game without its value ("to Fire Skills"). Null for `allSkills` and `classSkills` |
+| `target` | the tree or skill name |
 | `source`, `name`, `itemId`, `pieces` | its source, as in a `SourceLine`; `itemId` null for a whole set |
+
+- **`kind`.** The statistic of each kind is in [data-model.md](data-model.md#other-dtos). `elementSkills` is `item_elemskill`, Magefist's +1 to Fire Skills. `aura` is `item_aura`, an aura when equipped.
+- **`target`.** For `elementSkills`, it is the text of the game without its value ("to Fire Skills"). It is null for `allSkills` and `classSkills`.
 
 The bonuses are sorted by kind, value descending, source name, then target.
 
@@ -502,13 +516,16 @@ The bonuses are sorted by kind, value descending, source name, then target.
 `POST /characters/move` takes `{ characters: [{folder, name}], target, createTarget?, force? }` and answers `{ moved: [{ name, from, to, files }] }`.
 
 - It is refused if D2R.exe is running, unless `force` is set.
-- 409 `FILE_EXISTS`, nothing moved (`RG-ARC-02`, Backlog task TASK-50), when the target folder already holds:
+- It is refused with 409 `FILE_EXISTS`, and nothing is moved, when the target folder already holds (`RG-ARC-02`, Backlog task TASK-50):
   - a save of the name, regardless of case: `Lydia is already in the active characters: move cancelled.`, `Lydia is already in the folder “Mules”: move cancelled.`;
   - another file of the character: `The folder “Mules” already contains lydia.key: move of Lydia cancelled.`, `The active characters folder already contains …`.
 
 ### Game modes
 
-The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`expansion`, `rotw`) and softcore or hardcore. A Classic character save is ignored (`RG-MOD-09`): it is never served, and a move or an addition to the buffer that names it answers `CHARACTER_NOT_FOUND`. No route takes the mode as a parameter: every route that lists, searches, counts or changes something works on the mode shown.
+The application shows one game mode at a time (`EF-MOD-01`). A game mode is the kind of game (`expansion`, `rotw`) and softcore or hardcore.
+
+- A Classic character save is ignored (`RG-MOD-09`). It is never served. A move or an addition to the buffer that names it answers `CHARACTER_NOT_FOUND`.
+- No route takes the mode as a parameter. Every route that lists, searches, counts or changes something works on the mode shown.
 
 | Where | Field | What it gives |
 |---|---|---|
@@ -541,7 +558,7 @@ Refusals:
 
 **`GET /stashes`** answers `StashInfo[]`. See `data-model.md`.
 
-- Only the shared stashes of the saves folder itself are listed: a shared stash file lying in an archive folder is ignored (`RG-MOD-07`). A stash therefore carries no folder.
+- Only the shared stashes of the saves folder itself are listed. A shared stash file in an archive folder is ignored (`RG-MOD-07`). A stash therefore carries no folder.
 - A request naming such a stash answers like an unknown stash.
 
 | Field | What it gives |
@@ -564,11 +581,13 @@ Refusals:
 | Parameter | Values | Meaning |
 |---|---|---|
 | `q` | text | the searched text, see the syntax below |
-| `code` | base codes separated by commas, e.g. `cm3,cs2` (`cm3` the Grand Charm, `cs2` the Crafted Sunder Charm, column `code` of `misc.txt`) | the bases, inside `category` |
+| `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside `category` |
 | `buffered` | `true`: only the items of the move buffer (see [Move buffer](#move-buffer)); `false` or absent: all | |
 | `minSockets` | integer; 0 or below filters nothing | the least number of sockets |
 | `page` | integer from 0, 0 by default | refused out of range, see [Page and size out of range](#page-and-size-out-of-range) |
 | `size` | integer from 1 to 1000, 100 by default | refused out of range |
+
+In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
 **Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
 
@@ -580,7 +599,16 @@ Refusals:
 | `ring -magic` | excludes "magic" |
 | `"faster run/walk"` | exact phrase |
 
-**Rows of the results.** The copies of the same unique, set item or runeword make one row (`ItemGroup`), whose `key` is `unique:<id>`, `set:<setItemId>`, `runeword:<normalized name>:<category key>` (`RG-OBJ-06`: a runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows) or `item:<id>` for any other item.
+**Rows of the results.** The copies of the same unique, set item or runeword make one row (`ItemGroup`). Its `key`:
+
+| Item | `key` |
+|---|---|
+| a unique | `unique:<id>` |
+| a set item | `set:<setItemId>` |
+| a runeword | `runeword:<normalized name>:<category key>` |
+| any other item | `item:<id>` |
+
+A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows (`RG-OBJ-06`).
 
 ### Copies of a runeword
 
@@ -603,20 +631,20 @@ The copies are sorted like those of `/unique`: active owners first, then by owne
 The dated backups are the folders `<copies folder>/YYYYMMDD-<mode>` of the game mode shown, whose date is valid (`EF-COP-01`, `RG-MOD-10`). `<mode>` is `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`.
 
 - The mode is the mode shown by the saves, not the mode chosen in the settings.
-- A folder of another mode, or without a mode in its name (`YYYYMMDD`), is not a backup for these routes: naming it answers 404 `NOT_FOUND`, "No backup of the day {day}".
-- A backup is read in the mode shown only: a backup without any character of that mode lists none, except those that cannot be read.
+- A folder of another mode, or without a mode in its name (`YYYYMMDD`), is not a backup for these routes. A request that names it answers 404 `NOT_FOUND`, "No backup of the day {day}".
+- A backup is read in the mode shown only. A backup without any character of that mode lists none, except those that cannot be read.
 
 - Each is read through its own snapshot, never the library of the saves. `d2r-app` `BackupSnapshots` builds and keeps these snapshots of the backups.
 - They are read in the languages and with the miscellaneous items of the settings.
 
-**`GET /backup/copies`** gives `BackupCopy { day, date, characterCount }`, newest first. `day` is the name of the folder (`20261216-ROTW`), passed as it is to the other routes; `date` is its date.
+**`GET /backup/copies`** gives `BackupCopy { day, date, characterCount }`, newest first. `day` is the name of the folder (`20261216-ROTW`), passed as it is to the other routes. `date` is its date.
 
 - It is `[]` when the copies folder does not exist.
 - A dated folder that cannot be read counts 0 characters.
 
-**`POST /backup/copies/{day}/restore`** takes `{ folder?, name }`, `folder` "" or absent for the top of the backup. It copies all the files of the character from the backup, which is never modified:
+**`POST /backup/copies/{day}/restore`** takes `{ folder?, name }`. An empty or absent `folder` is the top of the backup. It copies all the files of the character from the backup. The backup is never modified:
 
-1. Everything is checked before the first write. A character whose save, in the backup, is not of the mode shown, or cannot be read, is refused: 409 `DIFFERENT_GAME_MODE`.
+1. Everything is checked before the first write. The restore is refused with 409 `DIFFERENT_GAME_MODE` when the save of the character in the backup is not of the mode shown, or cannot be read.
 2. A character of that name in the saves (active or archived) is replaced in its folder. Its files are first moved into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`, at the date and local time of the restore (see [storage.md](storage.md#versions-set-aside-by-a-restore)).
 3. Without one, the character goes to the folder it had in the backup, created if missing.
 4. A failure midway puts everything back.
@@ -626,9 +654,9 @@ The rules of the restore (`RG-RST-01` to `RG-RST-07`): [Restore from a backup](.
 
 The response is `RestoreResult { name, folder, replaced, setAside, files }`. `setAside` is the full path of the set-aside folder (`C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`), null when nothing was replaced.
 
-The whole restore is checked end to end on real files by `d2r-server` `tests/restore.rs`: a real backup run, the restore, the set-aside folder, the next scan and the next backup run, a missing character, a refusal for two homonyms.
+`d2r-server` `tests/restore.rs` checks the whole restore end to end on real files: a real backup run, the restore, the set-aside folder, the next scan and the next backup run, a missing character, a refusal for two homonyms.
 
-**`DELETE /backup/copies/{day}`** sends the folder of the backup `day` to the Windows Recycle Bin, from where the user can put it back (`EF-RST-04`, `RG-RST-08`). `day` is checked like in the other routes: only a dated backup that `GET /backup/copies` lists can be deleted. It answers **204** without a body. Refused cases, beyond those of the table below:
+**`DELETE /backup/copies/{day}`** sends the folder of the backup `day` to the Windows Recycle Bin (`EF-RST-04`, `RG-RST-08`). The user can put it back from there. `day` is checked like in the other routes: only a dated backup that `GET /backup/copies` lists can be deleted. It answers **204** without a body. Refused cases, beyond those of the table below:
 
 | Status | Code | When | Message |
 |---|---|---|---|
@@ -637,7 +665,7 @@ The whole restore is checked end to end on real files by `d2r-server` `tests/res
 | 409 | `COLLECTION_RESTORE_RUNNING` | a copy of the collection is restored: wait for its end | `A restore of the collection is running: wait for its end before deleting a backup.` |
 | 500 | `IO_ERROR` | the Recycle Bin refused the folder | `The backup {day} could not be sent to the Recycle Bin: {reason}` |
 
-Errors of these routes (no code of their own, except the three refusals of the deletion while something else runs):
+Errors of these routes. They have no code of their own, except the three refusals of the deletion while something else runs:
 
 | Status | Code | When | Message | Requirement |
 |---|---|---|---|---|
@@ -648,7 +676,7 @@ Errors of these routes (no code of their own, except the three refusals of the d
 | 404 | `NOT_FOUND` | an unknown day, or one that is not a valid date | `No backup of the day 20261301` / `Aucune copie du jour 20261301` | `RG-RST-07` |
 | 404 | `NOT_FOUND` | a character missing from that place of the backup | `No save of Nope at this place of the backup of the day 20260101` | `RG-RST-07` |
 | 404 | `NOT_FOUND` | the saves folder | | |
-| 409 | `GAME_RUNNING` | D2R.exe runs; there is no way to force the restore | | `RG-RST-01` |
+| 409 | `GAME_RUNNING` | D2R.exe runs. The restore cannot be forced | | `RG-RST-01` |
 | 409 | `FILE_EXISTS` | several characters of that name in the saves | `Several characters are named Lydia (Active characters, Archive): keep only one before restoring.` | `RG-RST-03` |
 | 409 | `FILE_EXISTS` | the set-aside folder already exists | | `RG-RST-04` |
 | 409 | `FILE_EXISTS` | the target folder already holds a file of the character that is not one of the current character set aside | | `RG-RST-06` |
@@ -702,14 +730,14 @@ Errors, in the single format:
 | Case | Status | Code | Message |
 |---|---|---|---|
 | `format` absent | 400 | `MISSING_PARAMETER` | `Missing parameter: format` |
-| an unknown value, compared as is (`CSV` and an empty `format=` are refused); refused before any scan | 400 | `BAD_REQUEST` | `Invalid value of format: 'pdf' (csv, json or xlsx expected)` / `Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)` |
-| a file that cannot be written; logged like the other input / output errors | 500 | `IO_ERROR` | `Cannot write the export file: {reason}` / `Écriture du fichier d'export impossible : {reason}` |
+| an unknown value, compared as is (`CSV` and an empty `format=` are refused), refused before any scan | 400 | `BAD_REQUEST` | `Invalid value of format: 'pdf' (csv, json or xlsx expected)` / `Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)` |
+| a file that cannot be written, logged like the other input / output errors | 500 | `IO_ERROR` | `Cannot write the export file: {reason}` / `Écriture du fichier d'export impossible : {reason}` |
 | another method than GET | 405 | `METHOD_NOT_ALLOWED` | header `Allow: GET,HEAD` |
 
 Tests:
 
 - the golden files record the JSON export and the two refusals of `format`, in English and in French;
-- the zip and the workbook are binary and named after the day: they are checked by the router tests (`d2r-http` `router/export`, with fake writers: exact bytes and headers);
+- the zip and the workbook are binary and named after the day. The router tests check them (`d2r-http` `router/export`, with fake writers: exact bytes and headers);
 - `d2r-server` `tests/inventory_export.rs` runs the real writers on the reference saves: the zip and the workbook are read back, their files and tabs named after the sheets of the JSON export.
 
 ### Export of the data
@@ -717,7 +745,8 @@ Tests:
 `GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists and the histories (`EF-DON-01`). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
 
 - Nothing is written: the files are read as they are on the disk.
-- The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`, dated by the local time of the export, the same name in every language.
+- The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`.
+- The file name is dated by the local time of the export. It is the same in every language.
 
 Errors, in the single format:
 
@@ -730,9 +759,10 @@ The reason of the failed read is logged by the use case (see [configuration.md](
 
 Tests:
 
-- the zip is binary and dated by the time of the export: no golden file records it, and `contract_golden.rs` leaves this operation out of the operations to exercise (`FILE_ONLY`);
+- the zip is binary and dated by the time of the export, so no golden file records it. `contract_golden.rs` leaves this operation out of the operations to exercise (`FILE_ONLY`);
 - the router tests (`d2r-http` `router/data`) check the headers, the bytes and the refusal against the contract, with a fake application;
-- `d2r-infra` `data_folder` checks the files read and the zip written on a temporary data folder, and `d2r-server` `tests/data_zip.rs` reads back the zip of the assembled application.
+- `d2r-infra` `data_folder` checks the files read and the zip written on a temporary data folder;
+- `d2r-server` `tests/data_zip.rs` reads back the zip of the assembled application.
 
 ### Import of the data
 
@@ -745,17 +775,21 @@ The body:
 
 The two routes check the zip whole first, the same way, before anything is written:
 
-1. the zip can be read, holds 10,000 entries at most, and its entries make 256 MiB at most once inflated (268,435,456 bytes: the sizes they declare first, then each entry read through a reader bounded by what is left, since a declared size may lie or be missing), and its first entry is `manifest.json`;
+1. the zip:
+   - can be read;
+   - holds 10,000 entries at most;
+   - makes 256 MiB at most once inflated (268,435,456 bytes). The sizes the entries declare are checked first. Then each entry is read through a reader bounded by what is left, since a declared size may lie or be missing;
+   - has `manifest.json` as its first entry;
 2. the manifest is the one of an export (`format` `d2r-save-manager-data`) of version 1;
-3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json` (a list name Windows accepts), `history/scans.json`, `history/backups.json`; a folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
-4. each file is read by the reader of its kind, the one the application reads it with; a newer version of its format is refused.
+3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json` with a list name Windows accepts, `history/scans.json`, `history/backups.json`. A folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
+4. each file is read by the reader of its kind, the one the application reads it with. A newer version of its format is refused.
 
 `inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. `import` writes the files and answers `DataImportResult`:
 
-1. refused at once while another import runs, then while a backup of the saves or a restore of a copy of the collection runs;
-2. each file written over the one of the data folder, in the order of the zip, through a temporary file renamed over it; the first failure stops the import;
-3. the settings, the histories and the collections the zip held read again by the application, even after a failure;
-4. the saves scanned (trigger `CHANGE`), even after a failure, so that the collections imported are completed at once by what the saves hold; the answer comes after the scan.
+1. The import is refused at once while another import runs, then while a backup of the saves or a restore of a copy of the collection runs.
+2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
+3. The application reads again the settings, the histories and the collections the zip held, even after a failure.
+4. The saves are scanned (trigger `CHANGE`), even after a failure. The scan completes the imported collections at once with what the saves hold. The answer comes after the scan.
 
 Errors, in the single format:
 
@@ -775,14 +809,18 @@ Errors, in the single format:
 
 Tests:
 
-- the golden files `error-data-import-inspect-missing-zip` and `error-data-import-missing-zip` send each route without a body (`MALFORMED_BODY`): a golden exchange sends JSON only;
+- the golden files `error-data-import-inspect-missing-zip` and `error-data-import-missing-zip` send each route without a body (`MALFORMED_BODY`), because a golden exchange sends JSON only;
 - the router tests (`d2r-http` `router/data`) check the zip passed on, its own limit, the refusals of the body and of the application, against the contract, with a fake application;
-- `d2r-app` `data::data_import` checks the use case with a fake data folder, and the facade tests (`facade/tests/data_import.rs`) the locks and what is read again;
-- `d2r-infra` `data_folder` checks the zip read and its bounds (with small bounds, a zip written as a stream included), the manifest, the check of each kind and the write on a temporary data folder, and `d2r-server` `tests/data_zip.rs` imports the export of one data folder into another.
+- `d2r-app` `data::data_import` checks the use case with a fake data folder;
+- the facade tests (`facade/tests/data_import.rs`) check the locks and what is read again;
+- `d2r-infra` `data_folder` checks, on a temporary data folder: the zip read and its bounds (with small bounds, a zip written as a stream included), the manifest, the check of each kind and the write;
+- `d2r-server` `tests/data_zip.rs` imports the export of one data folder into another.
 
 ### Item move
 
-Rules: [business-rules.md](../functional/business-rules.md#item-move) "Item move"; requirements `EF-DEP-01` to `EF-DEP-06` and `RG-DEP-01` to `RG-DEP-19` of the [functional specification](../functional/functional-specification.md#414-item-move); decisions: the Backlog task TASK-8.
+- Rules: [business-rules.md](../functional/business-rules.md#item-move) "Item move".
+- Requirements: `EF-DEP-01` to `EF-DEP-06` and `RG-DEP-01` to `RG-DEP-19` of the [functional specification](../functional/functional-specification.md#414-item-move).
+- Decisions: the Backlog task TASK-8.
 
 `POST /items/move/preview` and `POST /items/move` move **one** item:
 
@@ -793,7 +831,7 @@ Rules: [business-rules.md](../functional/business-rules.md#item-move) "Item move
 
 | Field | Meaning |
 |---|---|
-| `itemId` | `ItemRecord.id`, see below. The server finds the item through the last scan; an id that names no item is `NOT_FOUND` |
+| `itemId` | `ItemRecord.id`, see below. The server finds the item through the last scan. An id that names no item is `NOT_FOUND` |
 | `destination` | `{ owner, place, slot?, cell? }`, see below |
 | `contentHash` | `POST /items/move` only: the `ItemRecord.contentHash` of the item as last seen. The move is refused (`ITEM_CHANGED`, nothing written) if the item no longer has it |
 
@@ -803,7 +841,9 @@ The forms of `itemId` (Backlog task TASK-49):
 |---|---|
 | 8 lower-case hexadecimal digits (`1a2b3c4d`) | the game identifier of the item, the same wherever the item lies |
 | `<ownerId>#<8 hex digits>` | several saves hold this identifier (duplicated item) |
-| `<ownerId>#<n>`, `n` its order number in the file, recomputed after each write | a compact item (no game identifier), and each copy of an identifier its own save holds twice |
+| `<ownerId>#<n>`, `n` being the order number of the item in its file | a compact item (no game identifier), and each copy of an identifier held twice by the same save |
+
+The order number `n` is recomputed after each write.
 
 The fields of `destination`:
 
@@ -812,7 +852,7 @@ The fields of `destination`:
 | `owner` | an id of `CharacterInfo` / `StashInfo` |
 | `place` | `inventory`, `stash`, `cube`, `equipped`, `mercenary` (character) or `stash-tab-<n>` (shared stash) |
 | `slot` | 1 to 12; required for `equipped` / `mercenary`, refused elsewhere |
-| `cell` | `{ x, y }`, optional: the top left cell (none: the first free cell); refused for the equipment |
+| `cell` | `{ x, y }`, optional: the top left cell. Without it, the first free cell. Refused for the equipment |
 
 #### Answer
 
@@ -820,9 +860,10 @@ Both routes answer a `MovePreview`: `location`, `locationLabel`, `x`, `y` of arr
 
 - they come in the order class, level, strength, dexterity of the character;
 - the level is compared with the complete required level of the item;
-- for the mercenary: the level, against its own level computed from its experience, then strength and dexterity, with their own texts (`Requires level 62; the mercenary is level 1.`);
+- for the mercenary, they come in the order level, strength, dexterity, with their own texts (`Requires level 62; the mercenary is level 1.`). The level is compared with its own level, computed from its experience;
 - strength and dexterity are compared with the effective values of the wearer: its base values raised by its active items, the moved item left out (`RG-DEP-08`);
-- `actual` is the effective value and `base` the value without the items (`null` for the class and the level), and the text gives both: `Requires 100 strength; the character has 96 (base 82).`, `… the mercenary has …`;
+- `actual` is the effective value and `base` the value without the items (`null` for the class and the level);
+- the text gives both: `Requires 100 strength; the character has 96 (base 82).`, `… the mercenary has …`;
 - there is none for a mercenary whose experience is unknown.
 
 #### Errors
@@ -830,14 +871,16 @@ Both routes answer a `MovePreview`: `location`, `locationLabel`, `x`, `y` of arr
 | Status | Code | When | Requirement |
 |---|---|---|---|
 | 400 | `MISSING_PARAMETER` | a missing field of the body, named by its JSON path (`Missing parameter: destination.place`) | |
-| 400 | `BAD_REQUEST` | an invalid `place`; a `slot` or a `cell` where it does not apply; a `place` the destination save does not have (a `stash-tab-<n>` for a character, a grid or a slot for a shared stash) | |
+| 400 | `BAD_REQUEST` | an invalid `place` | |
+| 400 | `BAD_REQUEST` | a `slot` or a `cell` where it does not apply | |
+| 400 | `BAD_REQUEST` | a `place` the destination save does not have: a `stash-tab-<n>` for a character, a grid or a slot for a shared stash | |
 | 404 | `NOT_FOUND` | an unknown item, character or stash; a tab the shared stash does not have (`stash-tab-0`, or a number beyond its normal tabs: `The shared stash has no tab 0.`); an archive folder that does not exist | `RG-DEP-04`, `RG-DEP-16` |
-| 409 | `GAME_RUNNING` | D2R is running; this cannot be forced here | `RG-DEP-10` |
+| 409 | `GAME_RUNNING` | D2R is running. The move cannot be forced | `RG-DEP-10` |
 | 409 | refusals of the move | see the table below | |
 | 500 | `MOVE_FAILED` | a write that fails, the files being left as they were | `RG-DEP-13` |
-| 500 | `IO_ERROR` | another input / output error; also an archive folder that exists but cannot be listed | `RG-DEP-13` |
+| 500 | `IO_ERROR` | another input / output error, or an archive folder that exists but cannot be listed | `RG-DEP-13` |
 
-Each 500 writes **one** log line (`Item move failed: <error and its causes>`); a refusal writes none.
+Each 500 writes **one** log line (`Item move failed: <error and its causes>`). A refusal writes none.
 
 Refusals of the move (409):
 
@@ -863,11 +906,11 @@ Messages and order of some refusals:
 - **`CUBE_LEAVES_CHARACTER`**: `The Horadric Cube cannot leave its character: only its inventory or its personal stash.` / `Le Cube horadrique ne peut pas quitter son personnage : seulement son inventaire ou son coffre personnel.`
 - **`CUBE_INTO_ITSELF`**: `The Horadric Cube cannot be put into itself.` / `Le Cube horadrique ne peut pas être placé dans lui-même.`
 - **The two cube rules** are checked before the version and the place.
-- **`COMPACT_ITEM_STAYS_IN_FILE`** is checked after the Horadric Cube rules and before the hidden item rule, also for each item of a series: `The item cannot be moved out of its character.` / `L'objet n'est pas déplaçable hors du personnage.`
+- **`COMPACT_ITEM_STAYS_IN_FILE`** is checked after the Horadric Cube rules and before the hidden item rule. It is also checked for each item of a series. Message: `The item cannot be moved out of its character.` / `L'objet n'est pas déplaçable hors du personnage.`
 - **`HIDDEN_ITEM_TO_SHARED_STASH`**:
   - a hidden item is a miscellaneous item while the `showMiscItems` setting is false. The rule is the scan's: `d2r-app` `scan::MiscItems::hides` says whether the setting hides an item code;
   - such an item is served in `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` and moved by its `ItemRecord.id` like any item;
-  - it is refused when it goes to a shared stash, where it would no longer be shown: its own shared stash included (another tab or cell), and in a series;
+  - it is refused when it goes to a shared stash, where it would no longer be shown. This includes its own shared stash (another tab or cell) and a series;
   - message (en / fr):
     - `This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character.`
     - `Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage.`
@@ -882,21 +925,21 @@ Messages and order of some refusals:
 #### Lock and tests
 
 - The execution holds the write lock of the saves, as archiving, the copy and the git commit do.
-- The golden files record 20 previews and refusals (10 previews, single and series, and 10 refusals) and one successful move (`item-move`), just before `rescan`.
+- The golden files record 20 previews and refusals: 10 previews, single and series, and 10 refusals. They also record one successful move (`item-move`), just before `rescan`.
 - No golden file records `HIDDEN_ITEM_TO_SHARED_STASH` nor `HIDDEN_ITEM_NOT_BUFFERABLE`. The service tests (`d2r-app` `move_service/tests/potions.rs`, `buffer`, `facade`) and the router tests check them.
 
 #### Preview of a series
 
 `POST /items/move/preview-series` serves the layout preview of "Move to…".
 
-**Body:** `{ destination: { owner, place, slot? }, items: [{ itemId, cell?: { x, y }, slot? }] }`. An item's own `cell` or `slot` overrides the first free cell / the slot of the destination: it is a place chosen by dragging in the preview.
+**Body:** `{ destination: { owner, place, slot? }, items: [{ itemId, cell?: { x, y }, slot? }] }`. An item's own `cell` or `slot` is a place chosen by dragging in the preview. It overrides the first free cell / the slot of the destination.
 
-**First free slot.** For `equipped` / `mercenary`, an item whose slot neither it nor the destination gives goes to the first free slot that takes it, on the simulated destination of the series. The rule: `RG-DEP-06` of the [functional specification](../functional/functional-specification.md#414-item-move) and [Equipment slots](../functional/business-rules.md#equipment-slots).
+**First free slot.** For `equipped` / `mercenary`, an item may have no slot: neither its own nor the one of the destination. It then goes to the first free slot that takes it, on the simulated destination of the series. The rule: `RG-DEP-06` of the [functional specification](../functional/functional-specification.md#414-item-move) and [Equipment slots](../functional/business-rules.md#equipment-slots).
 
 - The slot found is returned in `x` of the item's `MovePreview`, and in its `locationLabel` for the character.
 - When no slot is both free and accepted, the item gets `EQUIP_REFUSED`, with the refusal of the first slot that takes its type, or else with the refusal every slot gives.
 
-**Order of the series.** The items are checked in the given order, on a simulated copy of the destination: an accepted item takes its room for the following ones, a refused one takes none and does not stop the others ([Series](../functional/business-rules.md#series), `RG-DEP-12`). For the API:
+**Order of the series.** The items are checked in the given order, on a simulated copy of the destination ([Series](../functional/business-rules.md#series), `RG-DEP-12`). An accepted item takes its room for the following ones. A refused item takes none and does not stop the others. For the API:
 
 - the same item twice is previewed as two independent moves;
 - a limited unique charm placed in the inventory by an earlier item of the series counts, so a second one of its group gets `UNIQUE_CHARM_ALREADY_IN_INVENTORY` (`RG-DEP-02`);
@@ -906,7 +949,7 @@ Messages and order of some refusals:
 
 - There is one entry per item, in the given order, `itemId` as sent.
 - The error of an item has the code and the translated message of the single preview: `NO_ROOM`, `CELL_REFUSED`, `EQUIP_REFUSED`, `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF`, `HIDDEN_ITEM_TO_SHARED_STASH`, `UNIQUE_CHARM_ALREADY_IN_INVENTORY`, `SOURCE_NOT_ALLOWED`, `NOT_FOUND`, `VERSION_MISMATCH`, `IO_ERROR`…
-- An `IO_ERROR` is logged once; a refusal is not.
+- An `IO_ERROR` is logged once. A refusal is not.
 
 **Errors of the whole request:**
 
@@ -919,15 +962,15 @@ Messages and order of some refusals:
 | `BAD_REQUEST` | an empty `items`: `The series names no item: items must name at least one item.` |
 | `BAD_REQUEST` | a `slot` or a `cell` where it does not apply, naming the real field (`items[1].slot is only for…`; `destination.cell` for the single preview) |
 
-**Packing.** When an item gets `NO_ROOM` in a grid, the cells returned may come from a bounded search (`business-rules.md`, "packing of a series"). It moves only items coming from another save, without a chosen cell, so that the series stays valid in any order. The interface executes the moves in the order of the request, each to its returned cell.
+**Packing.** When an item gets `NO_ROOM` in a grid, the cells returned may come from a bounded search (`business-rules.md`, "packing of a series"). This search moves only the items that come from another save and have no chosen cell. The series thus stays valid in any order. The interface executes the moves in the order of the request, each to its returned cell.
 
 #### Move buffer
 
-`/buffer`, same feature: references of items put aside to be moved later (see [storage.md](storage.md#move-buffer)).
+`/buffer` belongs to the same feature. It holds references of items put aside to be moved later (see [storage.md](storage.md#move-buffer)).
 
 **What every route answers.** The whole `BufferView` (`entries`, `removed`, `unverified`), read again after the command.
 
-- Each entry carries its item described as the scan describes it (`item`, a `DescribedItem` in the language of the items), read from the save at this read of the buffer.
+- Each entry carries its item (`item`), a `DescribedItem` in the language of the items, described as the scan describes it. The item is read from the save at this read of the buffer.
 - The routes work while D2R runs: they write no save.
 
 **Routes:**
@@ -970,7 +1013,7 @@ Order of the refusals of an addition (the rules: [Buffer](../functional/business
 3. **`COMPACT_ITEM_NOT_BUFFERABLE`** has the message of `COMPACT_ITEM_STAYS_IN_FILE`. It is checked after the source and before the hidden item rule, whatever the setting.
 4. **`HIDDEN_ITEM_NOT_BUFFERABLE`** (`RG-DEP-18`): a miscellaneous item while the `showMiscItems` setting is false.
    - Message: `This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner.` / `Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.`
-   - It is refused only when added: a reference added while the setting was true stays in the buffer, and is listed once the setting is false.
+   - It is refused only when added. A reference added while the setting was true stays in the buffer, and is listed once the setting is false.
 
 **Search of the buffer.** `GET /items?buffered=true` keeps only the items of the buffer:
 
@@ -980,13 +1023,15 @@ Order of the refusals of an addition (the rules: [Buffer](../functional/business
 4. An empty buffer gives an empty page.
 
 - Without `buffered=true`, the buffer is not read.
-- The ids of the buffer are read from the saves at this request, those of the items from the snapshot of the last scan: an item moved since the scan is found again once the saves are scanned.
+- The ids of the buffer are read from the saves at this request. The ids of the items come from the snapshot of the last scan. An item moved since the scan is therefore found again once the saves are scanned.
 - An invalid value (`buffered=maybe`) is refused like `ethereal`: `BAD_REQUEST`, `Invalid value of buffered: 'maybe' (true or false expected)`. It is checked after `ethereal` and before `minSockets`.
 
 **Golden files.** They record:
 
-- 13 exchanges of the buffer and the refusal of a missing archive folder for the move, between `error-item-move-item-changed` and `item-move`, the buffer emptied before the move;
-- the search of the buffer: `items-buffered`, after `buffer`, two items; `items-buffered-empty`, after `buffer-clear`.
+- 13 exchanges of the buffer and the refusal of a missing archive folder for the move. They lie between `error-item-move-item-changed` and `item-move`, and the buffer is emptied before the move;
+- the search of the buffer:
+  - `items-buffered`, after `buffer`, two items;
+  - `items-buffered-empty`, after `buffer-clear`.
 
 ### Favourite lists
 
@@ -1016,7 +1061,9 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
   - The item is kept as the scan describes it, in the item language of the settings (`FavouriteItem`).
   - An item whose game identifier is already in the list changes nothing (answered 200).
   - The item is looked for among the listed items and the hidden items served to the layouts.
-  - Checks, in this order: the list is looked for first (an unknown list answers `NOT_FOUND`, 404, whatever the item); then the item is refused when it is unknown, compact (no game identifier) or hidden by the settings.
+  - Checks, in this order:
+    1. The list is looked for. An unknown list answers `NOT_FOUND` (404), whatever the item.
+    2. The item is refused when it is unknown, compact (no game identifier) or hidden by the settings.
 - **`DELETE /favourites/{name}/items/{id}`**: removes the entry `id`.
   - `id` is a `FavouriteItem.id`, 8 lower-case hexadecimal digits, compared regardless of ASCII case: `F4A3BC82` removes `f4a3bc82`.
   - No entry matching answers `NOT_FOUND`.
@@ -1024,8 +1071,8 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
 
 **Put a list in the buffer.**
 
-1. Of each entry, the first of its copies in the last scan is taken, in the order of the list.
-2. They are added after what the buffer holds, the buffer written once. `d2r-app` `BufferService::add_items` adds several items to the buffer in one write.
+1. For each entry, in the order of the list, the first of its copies in the last scan is taken.
+2. These items are added after what the buffer holds. The buffer is written once: `d2r-app` `BufferService::add_items` adds several items to the buffer in one write.
 3. The items are named in the item language of the settings.
 4. The list is unchanged.
 
@@ -1068,7 +1115,7 @@ Backlog task TASK-25. Rules: [business-rules.md](../functional/business-rules.md
 The collection of the **game mode shown** (`Status.gameMode`): the mode of the snapshot of the settings, as for every other read.
 
 - The routes write no save: they are served while D2R runs.
-- The collections are read once per mode from the data folder, then kept in memory: the routes and the step after each scan share the same copy.
+- The collections are read once per mode from the data folder, then kept in memory. The routes and the step after each scan share the same copy.
 - The copies of a collection are the `collection.json` files a backup writes at the top of the dated folders of its mode (`<copies folder>/YYYYMMDD-<suffix>`, `EF-COL-10`).
 
 **The routes:**
@@ -1076,13 +1123,18 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | Route | Body | Answer | What it does |
 |---|---|---|---|
 | `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing |
-| `POST /collection/start` | `{ "choice": "new" \| "takeOver" }` | `{ fromChronicle, foundBefore }` | starts the collection: `new` with nothing found, `takeOver` with the finds of the Chronicle, then every entry the items of the last scan hold, found before (`EF-COL-01`, `EF-COL-02`) |
-| `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more (`EF-COL-04`); `seen` is the number cleared, 0 when there was none or when the collection is not started, and nothing is written then |
-| `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, 0 when it is not started or cannot be read; read from memory |
-| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding a copy of the collection, newest first; a copy that cannot be read is listed with `readable: false`; `[]` when no backup folder is set, when it does not exist or when it holds no copy (`EF-COL-11`) |
+| `POST /collection/start` | `{ "choice": "new" \| "takeOver" }` | `{ fromChronicle, foundBefore }` | starts the collection (`EF-COL-01`, `EF-COL-02`) |
+| `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more (`EF-COL-04`) |
+| `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory |
+| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding a copy of the collection, newest first (`EF-COL-11`) |
 | `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | the collection of the mode shown replaced by the copy of that dated folder, after the current file is set aside (`EF-COL-11`) |
 
-`fromChronicle` and `foundBefore` count the new finds of each origin; both are 0 for `new`.
+Details of the routes:
+
+- **Start.** `new` starts with nothing found. `takeOver` starts with the finds of the Chronicle, then every entry the items of the last scan hold, found before. `fromChronicle` and `foundBefore` count the new finds of each origin. Both are 0 for `new`.
+- **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
+- **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read.
+- **List of the copies.** A copy that cannot be read is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when it holds no copy.
 
 **The restore of a copy**, in this order:
 
@@ -1093,9 +1145,9 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 2. Refused when the dated folder of the mode shown has no copy, or does not exist, or no backup folder is set (`COLLECTION_COPY_NOT_FOUND`).
 3. Refused when the copy cannot be read (`COLLECTION_COPY_UNREADABLE`): an unreadable copy is never restored.
 4. The current file of the collection, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing is changed (`IO_ERROR`). A mode without a collection file sets nothing aside: `setAside` is `null`.
-5. The copy is written as the collection of the mode, then kept in memory: `GET /collection` and `collectionNovelties` show it at once, and the next scans record their finds into it.
+5. The copy is written as the collection of the mode, then kept in memory. `GET /collection` and `collectionNovelties` show it at once. The next scans record their finds into it.
 
-No confirmation is asked by the API: the interface asks it before the request.
+The API asks no confirmation. The interface asks it before the request.
 
 **Errors** (single format; messages in the interface language):
 
@@ -1116,4 +1168,16 @@ No confirmation is asked by the API: the interface asks it before the request.
 | 500 | `IO_ERROR` | restore: the current collection cannot be set aside, nothing changed | `The current collection could not be set aside: nothing was changed.` / `La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.` |
 | 500 | `IO_ERROR` | list of the copies: the backup folder cannot be read | the error of the disk, as for the backups |
 
-The reason of a failed read or write, and every restore done or refused, is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)); the route logs nothing more, except a backup folder that cannot be listed, logged by the route of the list. The golden files record 11 exchanges of the collection, between `favourites-buffer-cleared` and `logs`: the collection not started, its novelties cleared while not started, the two refused choices, the take-over of the reference saves (509 finds from the Chronicle, 49 found before), the start refused once started, the collection taken over (558 found of 676), its novelties cleared, the list of its copies (`[]`: the backup of the replay holds none), and the restores refused for a missing `day` and for a backup without a copy (see `backend/testdata/golden/README.md`).
+The use case logs the reason of a failed read or write, and every restore done or refused (see [configuration.md](configuration.md#what-the-logs-record)). The route logs nothing more, except a backup folder that cannot be listed: the route of the list logs it.
+
+The golden files record 11 exchanges of the collection, between `favourites-buffer-cleared` and `logs` (see `backend/testdata/golden/README.md`):
+
+- the collection not started;
+- its novelties cleared while not started;
+- the two refused choices;
+- the take-over of the reference saves (509 finds from the Chronicle, 49 found before);
+- the start refused once started;
+- the collection taken over (558 found of 676);
+- its novelties cleared;
+- the list of its copies (`[]`: the backup of the replay holds none);
+- the restores refused for a missing `day` and for a backup without a copy.
