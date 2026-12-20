@@ -1,12 +1,14 @@
 ---
 id: TASK-97
 title: Test that keeps the error codes of the front end in step with the backend
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-20T16:59:55Z'
+updated_date: '2026-12-20T18:40:28Z'
 labels:
   - frontend
   - backend
+milestone: m-10
 dependencies: []
 type: task
 ordinal: 105000
@@ -37,3 +39,12 @@ Open questions, to ask when the task is launched:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | Release 1.7 | user |
+| 2026-12-20 | The contract openapi.yaml is the reference: a Rust test checks the backend answers exactly its codes, a front-end test checks ApiErrorCode holds them all and nothing else; no generated code | user |
+<!-- SECTION:NOTES:END -->

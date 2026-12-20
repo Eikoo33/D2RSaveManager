@@ -1,12 +1,14 @@
 ---
 id: TASK-98
 title: A refusal message of its own while a backup deletion is running
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-20T17:00:04Z'
+updated_date: '2026-12-20T18:40:29Z'
 labels:
   - backend
   - frontend
+milestone: m-10
 dependencies: []
 type: enhancement
 ordinal: 106000
@@ -39,3 +41,13 @@ Open questions, to ask when the task is launched:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | Release 1.7 | user |
+| 2026-12-20 | A code of its own for a refusal while a backup deletion runs, like DATA_IMPORT_RUNNING and COLLECTION_RESTORE_RUNNING | user |
+| 2026-12-20 | Every action really refused during a backup deletion names the deletion in progress | user |
+<!-- SECTION:NOTES:END -->
