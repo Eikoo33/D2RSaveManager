@@ -1576,7 +1576,10 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - **RG-MOD-07** Shared stash of an archive folder. A shared stash file lying in an archive folder is ignored: not listed, not searched, never the origin nor the destination of a move. The log says so once (`EF-JRN-01`).
 
-- **RG-MOD-08** Buffer and favourite lists. Each mode has its own move buffer and its own favourite lists; a switch loses nothing. The buffer and the lists that existed before the modes belong to Reign of the Warlock softcore.
+- **RG-MOD-08** Buffer and favourite lists. Each mode has its own move buffer and its own favourite lists; a switch loses nothing. The buffer and the lists that existed before the modes belong to Reign of the Warlock softcore:
+  - those lists are moved to the folder of the lists of Reign of the Warlock softcore the first time its lists are shown or changed, with their names and their items in the same order;
+  - a list whose name a list of that mode already has, regardless of case, is renamed with the first free number, "Runes (2)" then "Runes (3)", so that both lists are shown;
+  - a list that cannot be read or moved stays where it is, out of the lists shown, and is tried again each time the lists are used. The log says so once while the application runs (`EF-JRN-01`).
 
 - **RG-MOD-09** Classic is not supported. The application exists to pass items between characters, and the game gives Classic no way to do it (no shared stash); its other rules differ too (four acts, a smaller personal stash, other statistics). A Classic character save is ignored wherever it lies: not listed, not searched, not counted, never the origin nor the destination of a move. The log says so once per file (`EF-JRN-01`). The moves of files between folders still treat it as a file; the backup does not copy it.
 
