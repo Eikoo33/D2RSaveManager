@@ -405,6 +405,18 @@ async fn a_refused_deletion_is_answered_with_the_code_and_status_of_its_error() 
             "A backup is running: wait for its end before deleting a backup.",
         ),
         (
+            RestoreError::DataImportRunning,
+            409,
+            "DATA_IMPORT_RUNNING",
+            "An import of the data is running: wait for its end before deleting a backup.",
+        ),
+        (
+            RestoreError::CollectionRestoreRunning,
+            409,
+            "COLLECTION_RESTORE_RUNNING",
+            "A restore of the collection is running: wait for its end before deleting a backup.",
+        ),
+        (
             RestoreError::NoBackupFolder,
             400,
             "BAD_REQUEST",
@@ -442,6 +454,8 @@ async fn the_answers_of_a_deletion_respect_the_contract() {
             day: day("20260101"),
         },
         RestoreError::BackupRunning,
+        RestoreError::DataImportRunning,
+        RestoreError::CollectionRestoreRunning,
         RestoreError::NoBackupFolder,
         RestoreError::Store(SaveStoreError::Unlistable {
             folder: PathBuf::from("copies"),

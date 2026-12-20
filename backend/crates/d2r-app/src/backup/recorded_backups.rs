@@ -2,12 +2,23 @@
 //! call that started it returns, and is seen running until it is recorded.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, PoisonError, TryLockError};
+use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
 use crate::history::backup_history::{BackupHistory, BackupRecord};
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
+
+/// A work done while no copy runs: no copy nor other such work runs meanwhile.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExclusiveWork {
+    /// The deletion of a backup by the user.
+    BackupDeletion,
+    /// The restore of a copy of the collection of a game mode.
+    CollectionRestore,
+    /// The writes of an import of the data.
+    DataImport,
+}
 
 /// The copies of `backups`, each one recorded in the history kept through a [`HistoryStore`].
 pub struct RecordedBackups<B, H> {
@@ -19,6 +30,25 @@ pub struct RecordedBackups<B, H> {
     /// Set from the start of a copy to the end of its record: a copy no longer seen running
     /// is in the history.
     running: AtomicBool,
+    /// The work that holds `recording`, none while a copy holds it or while it is free. Held
+    /// while `recording` is tried, taken by a work and given back: a work refused reads what
+    /// holds it.
+    working: Mutex<Option<ExclusiveWork>>,
+}
+
+/// The hold of a work on the copies: given back, even by a work that panicked, while
+/// `working` is held, so that no work refused meanwhile reads a work that ended.
+struct Held<'a> {
+    working: &'a Mutex<Option<ExclusiveWork>>,
+    recording: Option<MutexGuard<'a, ()>>,
+}
+
+impl Drop for Held<'_> {
+    fn drop(&mut self) {
+        let mut working = self.working.lock().unwrap_or_else(PoisonError::into_inner);
+        *working = None;
+        self.recording = None;
+    }
 }
 
 impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
@@ -29,6 +59,7 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
             history: BackupHistory::new(store),
             recording: Mutex::new(()),
             running: AtomicBool::new(false),
+            working: Mutex::new(None),
         }
     }
 
@@ -43,16 +74,31 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
         self.running.load(Ordering::SeqCst)
     }
 
-    /// What `work` gives, done while no copy runs nor is being recorded: a copy asked meanwhile
-    /// waits for its end. None, `work` not done, while a copy runs.
-    pub fn unless_running<T>(&self, work: impl FnOnce() -> T) -> Option<T> {
-        let _recording = match self.recording.try_lock() {
-            Ok(recording) => recording,
-            // a copy that panicked: none runs any more
-            Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
-            Err(TryLockError::WouldBlock) => return None,
+    /// What `work`, of the kind `kind`, gives, done while no copy runs nor is being recorded
+    /// and while no other work runs: a copy asked meanwhile waits for its end. Refused, `work`
+    /// not done, with what runs: `None` for a copy, the kind of the other work otherwise.
+    pub fn unless_running<T>(
+        &self,
+        kind: ExclusiveWork,
+        work: impl FnOnce() -> T,
+    ) -> Result<T, Option<ExclusiveWork>> {
+        let held = {
+            let mut working = self.working.lock().unwrap_or_else(PoisonError::into_inner);
+            let recording = match self.recording.try_lock() {
+                Ok(recording) => recording,
+                // a copy or a work that panicked: none runs any more
+                Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+                Err(TryLockError::WouldBlock) => return Err(*working),
+            };
+            *working = Some(kind);
+            Held {
+                working: &self.working,
+                recording: Some(recording),
+            }
         };
-        Some(work())
+        let done = work();
+        drop(held);
+        Ok(done)
     }
 
     /// Reads the history of the copies again from its store, which an import of the data
@@ -94,7 +140,7 @@ mod tests {
 
     use tracing::Level;
 
-    use super::RecordedBackups;
+    use super::{ExclusiveWork, RecordedBackups};
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
     use crate::history::backup_history::{BackupHistoryData, BackupRecord};
@@ -167,6 +213,9 @@ mod tests {
     }
 
     type Recorded = RecordedBackups<FakeBackups, FakeHistoryStore>;
+
+    /// The answer to a work of the tests: what it gives, or what runs.
+    type Answer = Result<u8, Option<ExclusiveWork>>;
 
     /// Numbers and starts of the copies written to `store`.
     fn written(store: &FakeHistoryStore) -> Vec<(u64, i64)> {
@@ -305,7 +354,7 @@ mod tests {
         ));
         let other = recorded.clone();
         let (copied_during_the_work, copy) = recorded
-            .unless_running(|| {
+            .unless_running(ExclusiveWork::DataImport, || {
                 let copy = thread::spawn(move || {
                     other.run(BackupTrigger::Manual).expect("copied");
                 });
@@ -334,7 +383,7 @@ mod tests {
                 run: run(5, BackupTrigger::Daily),
             }],
         });
-        recorded.unless_running(|| recorded.reload_history());
+        let _ = recorded.unless_running(ExclusiveWork::DataImport, || recorded.reload_history());
         assert_eq!(recorded.last().map(|record| record.id), Some(41));
     }
 
@@ -345,15 +394,74 @@ mod tests {
             backups.clone(),
             FakeHistoryStore::default(),
         ));
-        let done: Arc<Mutex<Vec<Option<u8>>>> = Arc::default();
+        let done: Arc<Mutex<Vec<Answer>>> = Arc::default();
         let (during, answers) = (recorded.clone(), done.clone());
         backups.state().during_run = Some(Box::new(move || {
-            let answer = during.unless_running(seven);
+            let answer = during.unless_running(ExclusiveWork::DataImport, seven);
             answers.lock().expect("done").push(answer);
         }));
         recorded.run(BackupTrigger::Manual).expect("copied");
-        assert_eq!(*done.lock().expect("done"), [None]);
-        assert_eq!(recorded.unless_running(seven), Some(7));
+        // no work runs: the copy does
+        assert_eq!(*done.lock().expect("done"), [Err(None)]);
+        assert_eq!(
+            recorded.unless_running(ExclusiveWork::DataImport, seven),
+            Ok(7)
+        );
+    }
+
+    #[test]
+    fn a_work_asked_during_another_work_is_not_done_and_names_it() {
+        let recorded = RecordedBackups::new(FakeBackups::default(), FakeHistoryStore::default());
+        let answer = recorded.unless_running(ExclusiveWork::CollectionRestore, || {
+            recorded.unless_running(ExclusiveWork::DataImport, seven)
+        });
+        assert_eq!(answer, Ok(Err(Some(ExclusiveWork::CollectionRestore))));
+    }
+
+    /// The answer to a work asked during the next copy of `backups`, once a work, ended or
+    /// panicked, left `recorded`.
+    fn asked_during_a_copy(recorded: &Arc<Recorded>, backups: &FakeBackups) -> Answer {
+        let (answer, answer_rx) = std::sync::mpsc::channel();
+        let during = recorded.clone();
+        backups.state().during_run = Some(Box::new(move || {
+            let refused = during.unless_running(ExclusiveWork::BackupDeletion, seven);
+            answer.send(refused).expect("test waiting");
+        }));
+        recorded.run(BackupTrigger::Manual).expect("copied");
+        answer_rx.recv().expect("asked during the copy")
+    }
+
+    #[test]
+    fn a_work_ended_no_longer_holds_the_copies() {
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> = Arc::new(RecordedBackups::new(
+            backups.clone(),
+            FakeHistoryStore::default(),
+        ));
+        assert_eq!(
+            recorded.unless_running(ExclusiveWork::CollectionRestore, seven),
+            Ok(7)
+        );
+        assert_eq!(asked_during_a_copy(&recorded, &backups), Err(None));
+    }
+
+    #[test]
+    fn a_work_that_panicked_no_longer_holds_the_copies() {
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> = Arc::new(RecordedBackups::new(
+            backups.clone(),
+            FakeHistoryStore::default(),
+        ));
+        let panicking = recorded.clone();
+        let work = thread::spawn(move || {
+            panicking.unless_running(ExclusiveWork::DataImport, || panic!("the work panics"))
+        });
+        assert!(work.join().is_err());
+        assert_eq!(asked_during_a_copy(&recorded, &backups), Err(None));
+        assert_eq!(
+            recorded.unless_running(ExclusiveWork::DataImport, seven),
+            Ok(7)
+        );
     }
 
     #[test]
@@ -367,7 +475,10 @@ mod tests {
         let panicking = recorded.clone();
         let copy = thread::spawn(move || panicking.run(BackupTrigger::Manual));
         assert!(copy.join().is_err());
-        assert_eq!(recorded.unless_running(seven), Some(7));
+        assert_eq!(
+            recorded.unless_running(ExclusiveWork::DataImport, seven),
+            Ok(7)
+        );
     }
 
     #[test]

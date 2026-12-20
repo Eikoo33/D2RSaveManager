@@ -10,6 +10,7 @@ use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::GameMode;
 use thiserror::Error;
 
+use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::mode_collection::Collection;
 use crate::data::data_folder::{CheckedContent, DataFile, DataFolder, Manifest};
@@ -56,6 +57,9 @@ pub enum DataImportError {
     /// A backup of the saves is running.
     #[error("a backup is running")]
     BackupRunning,
+    /// A copy of a collection is being restored.
+    #[error("a restore of the collection is running")]
+    CollectionRestoreRunning,
 }
 
 /// A file of a zip, checked by the reader of its kind.
@@ -311,13 +315,25 @@ pub fn refused(error: DataImportError) -> DataImportError {
     error
 }
 
+/// The refusal of the writes of an import while a backup (`None`) or a work (`running`) runs,
+/// logged with what runs. Another import is refused before (`ImportRunning`).
+pub fn refused_while_running(running: Option<ExclusiveWork>) -> DataImportError {
+    refused(match running {
+        Some(ExclusiveWork::CollectionRestore) => DataImportError::CollectionRestoreRunning,
+        _ => DataImportError::BackupRunning,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use tracing::Level;
 
-    use super::{CheckedFile, CheckedImport, DataImport, DataImportError, refused};
+    use super::{
+        CheckedFile, CheckedImport, DataImport, DataImportError, refused, refused_while_running,
+    };
+    use crate::backup::recorded_backups::ExclusiveWork;
     use crate::collection::mode_collection::{Collection, Recording, Sighting};
     use crate::data::data_folder::{CheckedContent, DataFile, Manifest};
     use crate::models::collection::CollectionState;
@@ -826,5 +842,30 @@ mod tests {
             DataImportError::ImportRunning.to_string(),
             "another import of the data is running"
         );
+    }
+
+    #[test]
+    fn an_import_asked_while_a_backup_or_a_work_runs_is_refused_with_what_runs_and_logged() {
+        let cases = [
+            (None, DataImportError::BackupRunning, "a backup is running"),
+            (
+                Some(ExclusiveWork::BackupDeletion),
+                DataImportError::BackupRunning,
+                "a backup is running",
+            ),
+            (
+                Some(ExclusiveWork::CollectionRestore),
+                DataImportError::CollectionRestoreRunning,
+                "a restore of the collection is running",
+            ),
+        ];
+        for (running, expected, why) in cases {
+            let (error, logs) = captured(|| refused_while_running(running));
+            assert_eq!(error, expected);
+            assert_eq!(
+                logs,
+                [(Level::INFO, format!("The data import is refused: {why}"))]
+            );
+        }
     }
 }

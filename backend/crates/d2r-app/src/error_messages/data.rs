@@ -73,6 +73,10 @@ impl ToErrorReport for DataImportError {
                 ErrorCode::BackupRunning,
                 text(language, "error.data.importBackupRunning").to_owned(),
             ),
+            DataImportError::CollectionRestoreRunning => error(
+                ErrorCode::CollectionRestoreRunning,
+                text(language, "error.data.importCollectionRestoreRunning").to_owned(),
+            ),
         }
     }
 }
@@ -163,6 +167,14 @@ mod tests {
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before importing the data.",
                 "Une copie est en cours : attendez sa fin avant d'importer les données.",
+            ),
+            (
+                DataImportError::CollectionRestoreRunning,
+                ErrorCode::CollectionRestoreRunning,
+                "A restore of the collection is running: wait for its end before importing the \
+                 data.",
+                "Une restauration de la collection est en cours : attendez sa fin avant \
+                 d'importer les données.",
             ),
         ];
         for (refusal, code, en, fr) in cases {

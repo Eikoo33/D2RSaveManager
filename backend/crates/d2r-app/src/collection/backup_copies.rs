@@ -11,6 +11,7 @@ use thiserror::Error;
 
 use crate::backup::collection_copies::COPY_FILE;
 use crate::backup::copies::DatedFolder;
+use crate::backup::recorded_backups::ExclusiveWork;
 use crate::backup::restore::SET_ASIDE_DIR;
 use crate::collection::collection_service::SharedCollections;
 use crate::collection::collection_store::LoadedCollection;
@@ -40,6 +41,12 @@ pub enum CollectionCopyError {
     /// A backup of the saves is running.
     #[error("a backup is running")]
     BackupRunning,
+    /// An import of the data is writing.
+    #[error("an import of the data is running")]
+    DataImportRunning,
+    /// Another copy of a collection is being restored.
+    #[error("a restore of the collection is running")]
+    CollectionRestoreRunning,
     /// The current collection could not be set aside, for the reason given: nothing changed.
     #[error("the current collection cannot be set aside: {0}")]
     NotSetAside(String),
@@ -95,15 +102,19 @@ pub struct CopyRestore<'a> {
 }
 
 /// The refusal of the restore of the collection of `mode` from the backup `day` while a backup
-/// runs, logged.
+/// (`None`) or a work (`running`) runs, logged with what runs.
 pub fn restore_refused_while_running(
     mode: GameMode,
     day: &str,
+    running: Option<ExclusiveWork>,
 ) -> Result<CollectionRestored, CollectionCopyError> {
-    tracing::info!(
-        "Restore of the collection of {mode} from the backup {day} refused: a backup is running"
-    );
-    Err(CollectionCopyError::BackupRunning)
+    let error = match running {
+        Some(ExclusiveWork::DataImport) => CollectionCopyError::DataImportRunning,
+        Some(ExclusiveWork::CollectionRestore) => CollectionCopyError::CollectionRestoreRunning,
+        Some(ExclusiveWork::BackupDeletion) | None => CollectionCopyError::BackupRunning,
+    };
+    tracing::info!("Restore of the collection of {mode} from the backup {day} refused: {error}");
+    Err(error)
 }
 
 impl SharedCollections {

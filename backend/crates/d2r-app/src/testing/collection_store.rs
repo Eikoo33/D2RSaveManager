@@ -1,6 +1,6 @@
 //! Hand-written store of the collections for the tests: the collection of each game mode and
 //! the copies held in memory, a collection or a copy that cannot be read or written on demand,
-//! and the number of reads and writes.
+//! the number of reads and writes, and a work done when the next collection is set aside.
 
 use std::collections::HashMap;
 use std::io;
@@ -26,6 +26,8 @@ struct State {
     unwritable_copies: bool,
     set_aside: Vec<(GameMode, PathBuf)>,
     set_aside_refused: bool,
+    /// Done when the next collection is set aside, before it is.
+    during_set_aside: Option<Box<dyn FnOnce() + Send>>,
 }
 
 /// Size the fake store gives to each copy it writes, in bytes.
@@ -78,6 +80,12 @@ impl FakeCollectionStore {
     pub fn refusing_set_aside(self) -> Self {
         self.state().set_aside_refused = true;
         self
+    }
+
+    /// Does `work` when the next collection is set aside, before it is, without holding the
+    /// store: `work` may use it.
+    pub fn during_next_set_aside(&self, work: impl FnOnce() + Send + 'static) {
+        self.state().during_set_aside = Some(Box::new(work));
     }
 
     /// The collections set aside, each with the file it was copied to, in order.
@@ -175,6 +183,10 @@ impl CollectionCopyStore for FakeCollectionStore {
 
     /// A collection held or unreadable has a file; the file set aside is only noted.
     fn set_aside(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        let during = self.state().during_set_aside.take();
+        if let Some(work) = during {
+            work();
+        }
         let mut state = self.state();
         if state.set_aside_refused {
             return Err(io::Error::other("data disk full"));
@@ -323,5 +335,19 @@ mod tests {
         let refusing = FakeCollectionStore::default().refusing_set_aside();
         let error = refusing.set_aside(HARDCORE, to).expect_err("refused");
         assert_eq!(error.to_string(), "data disk full");
+    }
+
+    #[test]
+    fn a_work_is_done_once_when_the_next_collection_is_set_aside_before_it_is() {
+        let store = FakeCollectionStore::default().with_collection(HARDCORE, started(1));
+        let during = store.clone();
+        store.during_next_set_aside(move || {
+            // the store is free, and nothing is set aside yet
+            assert_eq!(during.set_aside_files(), []);
+        });
+        let to = Path::new("set-aside/a.json");
+        assert!(store.set_aside(HARDCORE, to).expect("set aside"));
+        assert!(store.set_aside(HARDCORE, to).expect("set aside"));
+        assert_eq!(store.set_aside_files().len(), 2);
     }
 }

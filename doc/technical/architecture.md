@@ -831,7 +831,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
   - They are read through `BackupSnapshots`, in the languages and with the miscellaneous items of the settings, never through the `SaveLibrary`.
   - An unknown character is `RestoreError::CharacterNotFound`.
 - `restore_character(RestoreRequest)`: `RestoreService::restore` into the saves folder of the settings. The next snapshot of the saves scans again (`Change`).
-- `delete_backup(day)`: `copies::delete_copy` of the mode shown, through `RecordedBackups::unless_running`: refused (`RestoreError::BackupRunning`) while a backup runs, and a backup asked meanwhile waits for the end of the deletion.
+- `delete_backup(day)`: `copies::delete_copy` of the mode shown, through `RecordedBackups::unless_running`. It is refused while a backup (`RestoreError::BackupRunning`), the writes of an import (`DataImportRunning`) or a restore of the collection (`CollectionRestoreRunning`) run. A backup asked meanwhile waits for the end of the deletion.
 - `open_backup_folder` and `open_backup_copy_folder(day)`: the folder of the copies, or the folder of the backup `day` checked by `day_dir` in the mode shown, opened by `backup::explorer::open_in_explorer`. A folder is never created: the folder of the copies must exist (`BackupDirNotFound`), and `day_dir` refuses a day it does not find (`BackupNotFound`).
 
 `FavouritesCommands`:
@@ -932,7 +932,7 @@ The facade keeps the collections as a `SharedCollections` (the store of the coll
 |---|---|
 | `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode, with the copy of the collection of the mode (`SharedCollections`); the ports `BackupTarget`, `CommitSaves` |
 | `collection_copies` | `copy_collection`: the copy of the collection of a game mode, as the application holds it, into `collection.json` of its dated folder through the port `CollectionCopyStore`, unless the copy of the day is already that collection; an unreadable collection is not copied; `CollectionCopy` tells what it did, `COPY_FILE` names the file |
-| `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded. `unless_running` does a work under the same lock, or nothing while a backup runs |
+| `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded. `unless_running` does a work of an `ExclusiveWork` kind under the same lock, or nothing while a backup or another work runs: the refusal then names what runs (`None` for a backup, the kind of the work otherwise) |
 | `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
 | `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
 | `kept_copies` | `remove_old_copies`: after a backup without error, deletes for good the dated folders of each group (game mode, or no mode) beyond the number of backups kept |
@@ -1094,7 +1094,7 @@ The data of the data folder as a whole: the settings, the collections, the favou
 The facade (`facade.rs`, `DataCommands::import_data`) holds the import together with the rest of the application:
 
 1. the flag of the import running (`AtomicBool`): a second import is refused;
-2. the lock of the backups (`RecordedBackups::unless_running`): refused while a backup runs, and no backup starts before the end;
+2. the lock of the backups (`RecordedBackups::unless_running`): refused while a backup, a deletion of a backup or a restore of the collection runs, and no backup starts before the end;
 3. the recording of the scans (`RecordedScans::replacing_history`), when the zip holds the history of the scans, read again after the write;
 4. the lock of the writes of the favourite lists;
 5. the known collections: those of the modes of the zip are forgotten (`KnownCollections::forget`), read again from their files at the next use;
@@ -1111,8 +1111,9 @@ flowchart TD
     Check -- refused --> NotWritten[error, nothing written]
     Check -- checked --> Flag{another import running?}
     Flag -- yes --> Running[DATA_IMPORT_RUNNING]
-    Flag -- no --> Backups{a backup running?}
-    Backups -- yes --> BackupRunning[BACKUP_RUNNING]
+    Flag -- no --> Backups{a backup, a deletion of a backup<br/>or a restore of the collection running?}
+    Backups -- a backup or a deletion of a backup --> BackupRunning[BACKUP_RUNNING]
+    Backups -- a restore of the collection --> RestoreRunning[COLLECTION_RESTORE_RUNNING]
     Backups -- no --> Locks[locks: scans, favourite lists, collections forgotten, settings]
     Locks --> Write[DataImport::write: each file through a temporary file]
     Write --> Reload[settings, histories read again]

@@ -346,7 +346,7 @@ The view never calls the API itself: it goes through `collection.ts`, in the sty
 | `collection` | reactive state: `view` (the last `CollectionView` read, null until a read succeeds), `loading` (a read is running), `error` (the message of the last failed read, in the interface language; null after a read that succeeds) |
 | `loadCollection()` | reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place |
 | `startCollection(choice)` | `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`), then reads the view again; returns `{ fromChronicle, foundBefore }` (`CollectionStart`). A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read |
-| `restoreCollection(day)` | `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`), then **consults** the collection, as `followCollection()` does (the tab shows it: its novelties are cleared); returns the `CollectionRestored`. A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `BACKUP_RUNNING`, `IO_ERROR`) is thrown, without a new read |
+| `restoreCollection(day)` | `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`), then **consults** the collection, as `followCollection()` does (the tab shows it: its novelties are cleared); returns the `CollectionRestored`. A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) is thrown, without a new read |
 | `markCollectionSeen()` | `POST /api/collection/seen` (`api.markCollectionSeen()`), then sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status. The view read keeps the novelties it shows. A refusal is thrown and the count stays |
 | `followCollection()` | called in the `setup` of `CollectionView`, see below |
 | `collectionPercent(found, total)` | the percentage found, **rounded down** to a whole number, so that 100 % only means everything is found (675 / 676 gives 99); 0 when there is nothing to find |
@@ -695,7 +695,7 @@ The 🗑 of a copy opens a `confirmDialog`:
 |---|---|
 | refused | nothing: no call, the list is not read again |
 | accepted | `api.deleteBackupCopy(day)`, then the list of copies is read again (`loadCopies`) |
-| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`; the list is not read again |
+| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`; the list is not read again |
 
 ### Characters of a copy
 
@@ -1028,7 +1028,7 @@ Escape and a mousedown on the backdrop close the window too, without writing.
 |---|---|
 | success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written; the window closes |
 | refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`; the window stays open; the front end reads everything again, as after a success |
-| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`; the window stays open; nothing is read again |
+| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`; the window stays open; nothing is read again |
 
 **What is read again after an import that wrote** (`importData` of `dataImport.ts`), without reloading the page, in this order:
 

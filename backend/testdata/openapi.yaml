@@ -235,21 +235,24 @@ paths:
       description: |
         The whole dated folder goes to the Recycle Bin, where the user can still get it back. Only a backup listed by
         `GET /backup/copies` can be deleted: any other name is not found (404), like the other routes of a backup.
-        Refused (409 BACKUP_RUNNING) while a backup of the saves runs; a backup asked during the deletion waits for its
-        end. Rejected (400) when no copies folder is set.
+        Refused (409) while something else runs, the code naming it:
+        - a backup of the saves (`BACKUP_RUNNING`);
+        - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
+        - a restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
+        A backup asked during the deletion waits for its end. Rejected (400) when no copies folder is set.
       responses:
         '204':
           description: Backup sent to the Recycle Bin
         '400': { $ref: '#/components/responses/BadRequestApi' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: A backup of the saves is running
+          description: A backup of the saves, an import of the data or a restore of the collection is running
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: BACKUP_RUNNING } }
+                  - properties: { code: { enum: [BACKUP_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '500': { $ref: '#/components/responses/IoError' }
 
   /backup/copies/{day}/characters:
@@ -1243,8 +1246,11 @@ paths:
         The current file `collection/<mode>.json` of the data folder, readable or not, is first copied aside to
         `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` of the data folder; when that fails, nothing is changed
         (500 `IO_ERROR`). The collection restored is served at once by `GET /collection` and the novelties; the next
-        scans record their finds into it. No save is written, so it is served while the game runs. Refused (409
-        `BACKUP_RUNNING`) while a backup of the saves runs.
+        scans record their finds into it. No save is written, so it is served while the game runs. Refused (409) while
+        something else runs, the code naming it:
+        - a backup of the saves (`BACKUP_RUNNING`);
+        - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
+        - another restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
       requestBody:
         required: true
         content:
@@ -1266,13 +1272,13 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: COLLECTION_COPY_NOT_FOUND } }
         '409':
-          description: The copy cannot be read (it is never restored), or a backup of the saves is running
+          description: The copy cannot be read (it is never restored), or a backup of the saves, an import of the data or another restore of the collection is running
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [COLLECTION_COPY_UNREADABLE, BACKUP_RUNNING] } }
+                  - properties: { code: { enum: [COLLECTION_COPY_UNREADABLE, BACKUP_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500':
@@ -1408,13 +1414,17 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [MALFORMED_BODY, DATA_IMPORT_NOT_AN_EXPORT, DATA_IMPORT_UNREADABLE_FILE] } }
         '409':
-          description: A backup of the saves is running (`BACKUP_RUNNING`), or another import (`DATA_IMPORT_RUNNING`); nothing is written
+          description: |
+            Something else runs, the code naming it. Nothing is written.
+            - A backup of the saves (`BACKUP_RUNNING`).
+            - Another import (`DATA_IMPORT_RUNNING`).
+            - A restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [BACKUP_RUNNING, DATA_IMPORT_RUNNING] } }
+                  - properties: { code: { enum: [BACKUP_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '413':
           description: 'Zip larger than 64 MB, 67,108,864 bytes (413 of the HTTP layer, `Request body too large (limit: 64 MB)`)'
           content:
@@ -1657,14 +1667,15 @@ components:
         - COLLECTION_ALREADY_STARTED # 409: the collection of the game mode shown is already started
         - COLLECTION_COPY_NOT_FOUND # 404: no copy of the collection of the game mode shown in this dated backup
         - COLLECTION_COPY_UNREADABLE # 409: the copy of the collection in this dated backup cannot be read, it is never restored
-        - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted, a collection not restored nor the data imported meanwhile
+        - BACKUP_RUNNING     # 409: a backup of the saves is running, so a backup is not deleted, a collection not restored and the data not imported
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - DATA_EXPORT_FAILED # 500: a file of the data folder could not be read, the data are not exported
         - DATA_IMPORT_NOT_AN_EXPORT # 400: the file to import is not an export of the data
         - DATA_IMPORT_UNREADABLE_FILE # 400: a file of the export to import is refused by the reader of its kind
         - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
-        - DATA_IMPORT_RUNNING # 409: another import of the data is running
+        - DATA_IMPORT_RUNNING # 409: an import of the data is running, so another import, a deletion of a backup and a restore of the collection are refused
+        - COLLECTION_RESTORE_RUNNING # 409: a restore of a copy of the collection is running, so an import, a deletion of a backup and another restore are refused
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type

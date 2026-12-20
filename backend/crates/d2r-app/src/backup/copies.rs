@@ -9,6 +9,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{extension, may_be_archive_folder};
 
+use crate::backup::recorded_backups::ExclusiveWork;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::models::restore::BackupCopy;
@@ -185,10 +186,19 @@ pub fn day_dir(
     }
 }
 
-/// The refusal of the deletion of the backup `day` while a backup runs, logged.
-pub fn deletion_refused_while_running(day: &str) -> Result<(), RestoreError> {
-    tracing::info!("Deletion of the backup {day} refused: a backup is running");
-    Err(RestoreError::BackupRunning)
+/// The refusal of the deletion of the backup `day` while a backup (`None`) or a work
+/// (`running`) runs, logged with what runs.
+pub fn deletion_refused_while_running(
+    day: &str,
+    running: Option<ExclusiveWork>,
+) -> Result<(), RestoreError> {
+    let error = match running {
+        Some(ExclusiveWork::DataImport) => RestoreError::DataImportRunning,
+        Some(ExclusiveWork::CollectionRestore) => RestoreError::CollectionRestoreRunning,
+        Some(ExclusiveWork::BackupDeletion) | None => RestoreError::BackupRunning,
+    };
+    tracing::info!("Deletion of the backup {day} refused: {error}");
+    Err(error)
 }
 
 /// Sends the dated folder `day` of the mode `mode` of `copies_dir` to the Recycle Bin through
@@ -280,7 +290,11 @@ mod tests {
     use d2r_core::language::Language;
     use tracing::Level;
 
-    use super::{BackupSnapshots, backup_group, day_dir, delete_copy, list_copies};
+    use super::{
+        BackupSnapshots, backup_group, day_dir, delete_copy, deletion_refused_while_running,
+        list_copies,
+    };
+    use crate::backup::recorded_backups::ExclusiveWork;
     use crate::backup::restore_error::RestoreError;
     use crate::models::restore::BackupCopy;
     use crate::save_store::SaveStoreError;
@@ -836,6 +850,40 @@ mod tests {
                 day_dir(&disk, "copies".as_ref(), day, WARLOCK),
                 not_found(day),
                 "{day}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_deletion_asked_while_a_backup_or_a_work_runs_is_refused_with_what_runs_and_logged() {
+        let cases = [
+            (None, RestoreError::BackupRunning, "a backup is running"),
+            (
+                Some(ExclusiveWork::BackupDeletion),
+                RestoreError::BackupRunning,
+                "a backup is running",
+            ),
+            (
+                Some(ExclusiveWork::DataImport),
+                RestoreError::DataImportRunning,
+                "an import of the data is running",
+            ),
+            (
+                Some(ExclusiveWork::CollectionRestore),
+                RestoreError::CollectionRestoreRunning,
+                "a restore of the collection is running",
+            ),
+        ];
+        for (running, expected, why) in cases {
+            let (refused, logs) =
+                captured(|| deletion_refused_while_running("20261215-ROTW", running));
+            assert_eq!(refused, Err(expected));
+            assert_eq!(
+                logs,
+                [(
+                    Level::INFO,
+                    format!("Deletion of the backup 20261215-ROTW refused: {why}")
+                )]
             );
         }
     }
