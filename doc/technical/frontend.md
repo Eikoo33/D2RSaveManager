@@ -744,7 +744,7 @@ flowchart LR
   C -- "← Characters of the backup" or ✕ --> B
 ```
 
-### Dated copies
+### Dated backups
 
 The sub-tab reads `api.backupCopies()` on mount, and again each time it is shown again (`onActivated` after the first mount). So a backup made or a backup folder set meanwhile in Settings appears. There is no polling.
 
@@ -757,7 +757,7 @@ It shows a framed list, one row `.copy-row` per dated backup, in the order recei
    - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
    - its number of characters (`.count`, `restore.characters` / `restore.charactersOne`);
 2. a 📂 button (`button.ghost.open-copy-folder`) that opens the folder of that backup in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the backup. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
-3. a 🗑 button (`button.ghost.delete-copy`) that deletes that backup, without opening it (see [Delete a copy](#delete-a-copy)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer la copie du {date} ».
+3. a 🗑 button (`button.ghost.delete-copy`) that deletes that backup, without opening it (see [Delete a backup](#delete-a-backup)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer la copie du {date} ».
 
 | Case | Display |
 |---|---|
@@ -786,7 +786,7 @@ Whether the folder can be opened comes from `BackupOverview.dirExists`. The sub-
 
 A refused action on a folder (opening from the header or from the 📂 of a dated backup, deletion of a dated backup) shows the API message in `p.action-error.error-text` under the header. The next attempt clears it.
 
-#### Delete a copy
+#### Delete a backup
 
 (`EF-RST-04`, `RG-RST-08`, Backlog task TASK-77)
 
@@ -802,7 +802,7 @@ The 🗑 of a dated backup opens a `confirmDialog`:
 | accepted | `api.deleteBackupCopy(day)`, then the list of backups is read again (`loadCopies`) |
 | accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`, and the list is not read again |
 
-### Characters of a copy
+### Characters of a backup
 
 A click on a dated backup reads `api.backupCharacters(day)`. The level shows:
 
@@ -864,14 +864,14 @@ Both lines are cleared when another character is opened.
 
 1. The enable checkbox.
 2. The backup folder. Under the field, an example shows the day's folder of the mode shown, `…/20261218-ROTW`: the date, then the suffix of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`). The suffix is `ROTW` while the status is not read. The example follows a change of the mode shown.
-3. The number of dated backups kept per game mode (`label.field.kept`, `keptCopies`), see [Copies kept](#copies-kept).
+3. The number of dated backups kept per game mode (`label.field.kept`, `keptCopies`), see [Backups kept](#backups-kept).
 4. "When": at startup, during the game every N minutes, every day at a time (in two 24 h lists).
 5. The "Git" block, see below.
 6. The **Back up now** (`POST /api/backup/run`) and **Save** (`PUT /api/backup`) buttons.
 
 At the top right: the next backup during the game, the next daily backup, or "disabled".
 
-### Copies kept
+### Backups kept
 
 (`EF-COP-04`, `RG-COP-08`, Backlog task TASK-77)
 

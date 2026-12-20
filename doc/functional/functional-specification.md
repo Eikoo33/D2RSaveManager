@@ -55,7 +55,7 @@ The interface is a web application, served on the user's machine by the backend,
 | Shared stash | `.d2i` file, common to the characters of a mode (softcore / hardcore), in tabs |
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
 | Scan | reading the saves, describing the items, updating the index and the scan history |
-| Backup | duplication of the saves folder into `<copies folder>/YYYYMMDD` (the date of the day: year, month, day) |
+| Backup | duplication of the saves folder into `<backup folder>/YYYYMMDD-<mode>`: the date of the day (year, month, day), then the suffix of the game mode |
 | Copies (of an item) | several items of the same unique, the same set piece or the same runeword made in a base of the same kind (`RG-OBJ-06`) |
 
 ## 4. Functional requirements
@@ -639,9 +639,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Copies made outside the application** are signalled. Names are compared regardless of case. The card of each copy and the header of its sheet carry an orange badge "⧉ {n} copies" / "⧉ {n} exemplaires". Its tooltip names the other folders ("Also in: Active characters, Mules" / "Aussi dans : Personnages actifs, Mules").
   - **A character copied then renamed** is not detected by its name. Its items carry the duplicated identifier mark (RG-DEP-19).
 
-### 4.9 Copying the saves (Backups tab)
+### 4.9 Backing up the saves (Backups tab)
 
-- **EF-COP-01** The system backs up the saves into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>`.
+- **EF-COP-01** The system backs up the saves into one dated folder per game mode, `<backup folder>/YYYYMMDD-<mode>`.
   - The archives are included, the hidden folders excluded.
   - `YYYYMMDD` is the local date of the day. The folders and what goes into each are in `RG-MOD-10`.
   - It also copies there the collection of each game mode whose collection is started (EF-COL-10).
@@ -1283,7 +1283,7 @@ Moving items between saves, and inside one save.
 
 ### 4.15 Restore from a backup
 
-- **EF-RST-01** A character of a dated backup can be restored into the saves. The backup is one of the game mode shown (`<copies folder>/YYYYMMDD-<mode>`, EF-COP-01, `RG-MOD-10`). The character may be active or archived in it. All its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
+- **EF-RST-01** A character of a dated backup can be restored into the saves. The backup is one of the game mode shown (`<backup folder>/YYYYMMDD-<mode>`, EF-COP-01, `RG-MOD-10`). The character may be active or archived in it. All its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
 
 - **EF-RST-02** The **Backups** tab has two sub-tabs.
   - **Settings**, shown first and opened by default: the backup and git settings, the next backup, the history of the backups, git.

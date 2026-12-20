@@ -208,12 +208,12 @@ paths:
     get:
       operationId: listBackupCopies
       tags: [backups]
-      summary: Dated backups of the game mode shown, in the copies folder, newest first
+      summary: Dated backups of the game mode shown, in the backup folder, newest first
       description: |
-        The folders `<copies folder>/YYYYMMDD-<suffix>` whose date is valid and whose suffix is the one of the game mode
+        The folders `<backup folder>/YYYYMMDD-<suffix>` whose date is valid and whose suffix is the one of the game mode
         shown (`gameMode` of the status): `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`. The folders of the other
-        modes and the dated folders without a suffix are not listed. `[]` when the copies folder does not exist.
-        Rejected (400) when no copies folder is set.
+        modes and the dated folders without a suffix are not listed. `[]` when the backup folder does not exist.
+        Rejected (400) when no backup folder is set.
       responses:
         '200':
           description: Dated backups
@@ -239,7 +239,7 @@ paths:
         - a backup of the saves (`BACKUP_RUNNING`);
         - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
         - a restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
-        A backup asked during the deletion waits for its end. Rejected (400) when no copies folder is set.
+        A backup asked during the deletion waits for its end. Rejected (400) when no backup folder is set.
       responses:
         '204':
           description: Backup sent to the Recycle Bin
@@ -1225,9 +1225,9 @@ paths:
       tags: [collection]
       summary: The copies of the collection of the game mode shown kept by the backups, newest first
       description: |
-        Each dated folder of the game mode shown in the copies folder (`<copies folder>/YYYYMMDD-<suffix>`) that holds
+        Each dated folder of the game mode shown in the backup folder (`<backup folder>/YYYYMMDD-<suffix>`) that holds
         a `collection.json`, written there by a backup. A copy that cannot be read is listed, marked unreadable. `[]`
-        when no copies folder is set, when it does not exist or when it holds no copy.
+        when no backup folder is set, when it does not exist or when it holds no copy.
       responses:
         '200':
           description: The copies of the collection
@@ -1264,7 +1264,7 @@ paths:
               schema: { $ref: '#/components/schemas/CollectionRestored' }
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404':
-          description: No copy of the collection in this dated folder of the game mode shown (or no such folder, or no copies folder set)
+          description: No copy of the collection in this dated folder of the game mode shown (or no such folder, or no backup folder set)
           content:
             application/json:
               schema:
@@ -1282,7 +1282,7 @@ paths:
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500':
-          description: The current collection cannot be set aside, the collection cannot be written, or the copies folder cannot be read
+          description: The current collection cannot be set aside, the collection cannot be written, or the backup folder cannot be read
           content:
             application/json:
               schema:
@@ -1994,7 +1994,7 @@ components:
         page: { type: integer, format: int32, minimum: 0 }
         size: { type: integer, format: int32, minimum: 1, maximum: 100 }
     BackupCopy:
-      description: A dated folder of the game mode shown, in the copies folder (`<copies folder>/YYYYMMDD-<suffix of the mode>`)
+      description: A dated folder of the game mode shown, in the backup folder (`<backup folder>/YYYYMMDD-<suffix of the mode>`)
       type: object
       additionalProperties: false
       required: [day, date, characterCount]
@@ -3264,7 +3264,7 @@ components:
         favouriteLists: { type: integer, format: int32, minimum: 0, description: 'favourite lists written' }
         histories: { type: integer, format: int32, minimum: 0, description: 'histories replaced' }
     CollectionBackup:
-      description: A copy of the collection of the game mode shown, written by a backup into its dated folder (`<copies folder>/YYYYMMDD-<suffix>/collection.json`)
+      description: A copy of the collection of the game mode shown, written by a backup into its dated folder (`<backup folder>/YYYYMMDD-<suffix>/collection.json`)
       type: object
       additionalProperties: false
       required: [day, date, readable, startedAt, found]
