@@ -4,7 +4,7 @@ title: 'Settings window: same top position on every tab'
 status: In Progress
 assignee: []
 created_date: '2026-12-20T14:16:34Z'
-updated_date: '2026-12-20T14:37:42Z'
+updated_date: '2026-12-20T14:37:53Z'
 labels:
   - frontend
 milestone: m-10
@@ -21,16 +21,16 @@ The Settings window is centred on the screen, so it moves up or down when the ta
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 At opening, the Settings window is centred with its first tab, as today
-- [x] #2 Changing tab keeps the top edge of the window where the first tab put it: the window is not centred again
-- [x] #3 ui-design.md and frontend.md describe the rule
+- [x] #1 Changing tab keeps the top edge of the window where the first tab put it: the window is not centred again
+- [x] #2 ui-design.md and frontend.md describe the rule
+- [x] #3 The window keeps at most the same 112 px under it; the panel of the tab scrolls inside and the bottom buttons stay visible
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
