@@ -1,16 +1,25 @@
 //! The collection of the items found (Backlog task TASK-25), one per game mode, kept in the
-//! data folder through the port `collection_store`: the finds of a mode and the rules that
-//! record them (`mode_collection`), the number of each rune the saves hold and what its rise
-//! means, picked up or made in the Horadric Cube (`rune_counts`), and the use cases (`collection_service`): start the
-//! collection of a mode, new or taken over from what exists, record the finds of each scan,
-//! count and clear the novelties; the view of a collection for the Collection tab
-//! (`collection_view`); and the port to the copies of the collections that the backups make
-//! (`copy_store`).
+//! data folder through the port `collection_store`. Its parts:
+//!
+//! - `mode_collection`: the finds of a mode and the rules that record them;
+//! - `rune_counts`: the number of each rune the saves hold, and what its rise means (picked up,
+//!   or made in the Horadric Cube);
+//! - `collection_service`: the use cases. They start the collection of a mode, new or taken
+//!   over from what exists, record the finds of each scan, and count and clear the novelties;
+//! - `collection_view`: the view of a collection for the Collection tab;
+//! - `copy_store`: the port to the copies of the collections that the backups make;
+//! - `dated_collection` (Backlog task TASK-86): a collection that counts only what is found
+//!   after its start, and becomes a trophy once complete;
+//! - `start_snapshot`: what the saves of a mode held when a dated collection started;
+//! - `item_identity`: the identity of an item, to tell an item of the snapshot from a new one.
 
 pub mod backup_copies;
 pub mod collection_service;
 pub mod collection_store;
 pub(crate) mod collection_view;
 pub mod copy_store;
+pub mod dated_collection;
+pub mod item_identity;
 pub mod mode_collection;
 pub mod rune_counts;
+pub mod start_snapshot;

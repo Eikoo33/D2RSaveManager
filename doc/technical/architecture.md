@@ -200,7 +200,7 @@ backend/
       src/item_move/          item move and move buffer
       src/export/             inventory export
       src/favourites/         favourite lists
-      src/collection/         collection of the items found, per game mode, the port of its copies and their restore
+      src/collection/         collection of the items found, per game mode, the port of its copies and their restore, the dated collection
       src/data/               export and import of the data of the data folder
       src/settings/           settings
       src/logs/               format of the log lines, reading of the logs
@@ -1318,6 +1318,9 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `backup_copies` | the copies of the collection of a mode in the dated backups, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
+| `item_identity` | `ItemIdentity`, the identity of a complete item (below) |
+| `start_snapshot` | `StartSnapshot`, what the saves of a mode held when a dated collection started (below) |
+| `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
 
 `RuneGain::MadeInCube` is a rune made in the Horadric Cube from the runes lost just below, runes upgraded in a row included.
 
@@ -1369,6 +1372,30 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 - The finds are in a private map sorted by catalogue key: no find is ever removed.
 
 The rules: [Collection](rules-implementation.md#collection).
+
+`ItemIdentity` tells an item held at the start of a dated collection from a new one:
+
+- `ItemIdentity::of(identifier, content_hash)` gives the identity of an item.
+- `Id` is the game identifier of the item, when it is not 0.
+- `Content` is the content hash of an item whose game identifier is 0. This hash is `d2r_core::move_buffer::content_hash`: the bytes of the item, socketed items included, without its mode and position.
+- A compact item, such as a rune, has no identity.
+- As text, an identity is `id:` and 8 hexadecimal digits, or `content:` and 16 hexadecimal digits (`Display`, `FromStr`).
+
+`StartSnapshot` holds the identity of every item of the mode at the start, catalogue entry or not, socketed items included. It also holds the number of each rune (`RuneCounts`). `holds(identity)` says whether an item was there at the start.
+
+`DatedCollection` wraps a `Collection` and its `StartSnapshot`:
+
+- `start(at, snapshot)` starts it with nothing found. The runes of the snapshot are the numbers of its last recorded scan.
+- `record(seen, catalogue)` records what a scan saw (`SeenInMode`: its date, the finds of the Chronicles, the `SeenItem`s, the numbers of runes). Every new find is a novelty. It returns `DatedRecorded`: new finds, finds updated by the Chronicle, numbers of runes replaced, collection completed.
+- `ended_at()` is the date of the scan that found the last entry of the catalogue. A complete collection records nothing more: it is a trophy.
+
+`record` takes, in order:
+
+1. the finds of the Chronicles dated from the start; an older one never counts;
+2. the entries of the items whose identity the snapshot does not hold; an item of the snapshot never counts, even when it became a runeword;
+3. the runes picked up, by `RuneCounts::gains` against the numbers of the last recorded scan. A rune made in the Horadric Cube does not count.
+
+When a save of the mode could not be read, `SeenInMode.runes` is none. No rune is recorded then, and the numbers kept stay.
 
 #### favourites/
 
