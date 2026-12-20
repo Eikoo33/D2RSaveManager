@@ -405,7 +405,7 @@ Escape or ✕ closes the detail. A missing entry has no detail.
 
 ### Archiving a character
 
-Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted. A character exists in one folder only: a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
+Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters", or open its sheet and press the button on the right of its header, whatever the tab of the sheet: **Back to active characters**, or **Back to active mules** for a mule. Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted. A character exists in one folder only: a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
 
 ![An archive folder](images/user-guide/archive.png)
 
