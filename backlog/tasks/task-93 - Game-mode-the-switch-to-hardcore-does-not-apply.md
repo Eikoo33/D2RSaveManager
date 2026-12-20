@@ -1,10 +1,10 @@
 ---
 id: TASK-93
 title: 'Game mode: the switch to hardcore does not apply'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-19T23:02:29Z'
-updated_date: '2026-12-19T23:39:06Z'
+updated_date: '2026-12-20T06:08:12Z'
 labels:
   - frontend
   - backend
@@ -47,8 +47,8 @@ Questions kept for the start of the task:
 <!-- AC:BEGIN -->
 - [x] #1 The questions of the description are asked to the user through the question dialog and their answers recorded in the notes before any development
 - [x] #2 The fault is reproduced by an automated test that fails before the fix
-- [ ] #3 Choosing Hardcore then the switch button shows the hardcore saves of the kind of game chosen, for the Expansion and for Reign of the Warlock, and the header says Hardcore
-- [ ] #4 Switching back to Softcore works the same way
+- [x] #3 Choosing Hardcore then the switch button shows the hardcore saves of the kind of game chosen, for the Expansion and for Reign of the Warlock, and the header says Hardcore
+- [x] #4 Switching back to Softcore works the same way
 - [x] #5 A switch the backend refuses or cannot apply is told to the user by a message, never silently ignored
 - [x] #6 A mode the user switched to is shown even without any save: the header says that mode, the lists are empty and say there is no save in this mode
 - [x] #7 No fallback: the mode shown is always the one of the settings, Reign of the Warlock softcore when none is set
@@ -60,8 +60,8 @@ Questions kept for the start of the task:
 - [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -108,3 +108,15 @@ Branch `feature/empty-game-mode`, created from `main` (a65af0c7).
 | Open: `collection.start.mode` has the same format as `gameMode.name` | possible duplicate, left for the user's decision |
 | Open: setup built for the compile check | holds the old executable: rebuild before the manual test |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by d084c4e5 (branch feature/empty-game-mode), shipped in release 1.7.
+
+- Backend: the mode of the settings is always the mode shown, even without saves; the fallback to the first mode found is removed.
+- Interface: the tabs say "No save in <mode>." for an empty mode; the picker tells when another mode is shown.
+- Installer: page Game mode, gameKind and hardcore written only when settings.json does not hold them, /GAMEKIND and /HARDCORE.
+- Checks on the merged result: Rust GATES OK (2862 passed, 2 ignored), front 1732 tests at 100%, build OK, setup script compiled; groma scan and lint: 29 findings, 29 accepted, 0 new (one component created by the scan for gameMode.ts).
+- Left open: acceptance criterion 8 is not checked, the manual test of the setup on a test Windows account (installer-manual-test.md, part 6) is still to be done by the user.
+<!-- SECTION:FINAL_SUMMARY:END -->
