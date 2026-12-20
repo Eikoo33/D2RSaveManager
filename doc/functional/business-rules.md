@@ -727,7 +727,7 @@ Neither copied by the backup nor committed by git:
 1. The file is copied to `<file>.d2rtmp`.
 2. The `.d2rtmp` is renamed to the file.
 
-If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason of the file says so. It gives the name of the `.d2rtmp` and why it could not be deleted (message: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab)).
+If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason of the file says so. It gives the name of the `.d2rtmp` and why it could not be deleted (message: [functional specification](functional-specification.md#49-backing-up-the-saves-backups-tab)).
 
 ### Folders and paths
 
@@ -818,7 +818,7 @@ The setting of the SSH key is a path, used as typed.
 | a key file | ssh with that key only, in batch mode. A new host is accepted and remembered in `<data folder>/known_hosts` | every git process uses it |
 | a key file that does not exist | git is not launched | the result is an error that names the missing key |
 
-The variable and the git setting of the user's own ssh command, and the command given to git: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves). The message of a missing key: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab).
+The variable and the git setting of the user's own ssh command, and the command given to git: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves). The message of a missing key: [functional specification](functional-specification.md#49-backing-up-the-saves-backups-tab).
 
 ### Commit message
 

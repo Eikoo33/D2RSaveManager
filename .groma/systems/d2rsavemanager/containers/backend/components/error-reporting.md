@@ -24,6 +24,8 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/error_messages/collection.rs
       symbol: to_error_report
+    - scanner: rust
+      file: backend/crates/d2r-app/src/error_messages/data.rs
   technology: Rust, crate d2r-app
 description: Error codes and user texts of the typed errors
 ---

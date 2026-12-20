@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:21:21Z'
-updated_date: '2026-12-20T15:43:25Z'
+updated_date: '2026-12-20T17:00:11Z'
 labels:
   - backend
   - game-data
@@ -125,4 +125,28 @@ Not proved (assumed): an item found before a patch shows the new required level 
 | 2026-12-20 | The order of the lines of an Expansion item follows the Expansion tables | user |
 | 2026-12-20 | The collection of the Expansion keeps excluding the 12 uniques and the 5 items of Warlord's Glory that the game does not drop | user |
 | 2026-12-20 | The codec that reads a save stays chosen by the save version; only the description takes the kind of game | orchestrator |
+
+Increment 1 validated (2026-12-20): commit 37707acc on feature/game-tables-per-kind, runner: GATES OK, 3019 passed, 2 ignored, ledgers unchanged, openapi copies identical, golden stable on replay.
+
+| Finding of increment 1 | Detail |
+|---|---|
+| Folders | d2r-core donnees/excel/reign-of-the-warlock/ and expansion/ (17 tables each); d2r-save codec/105/ reads every save, codec/105-expansion/ serves the description only |
+| Rows | the Expansion lacks rows of its own to Reign of the Warlock (unique *ID 426 to 437, skills 427 and 428, 31 rows of skilldesc, types csch and cs2); every shared row keeps its key and position; the positional tables have the same number of rows |
+| disableChronicle | the column does not exist in the Expansion tables: the Expansion collection reads its exclusions in the Reign of the Warlock tables |
+| Golden changed | The Atlantean levelReq 42 to 35 (MuleItemIII); Summon Tainted and Sigil Death element fire, +1 level through Magefist (Eikar) |
+| Control | every cell of the 22 Reign of the Warlock tables equals the raw game files of build 3.4.95032 (pinkufairy/D2R-Excel, no licence: used to compare only, nothing embedded from it) |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | Folder names reign-of-the-warlock and expansion | developer, accepted by the orchestrator |
+| 2026-12-20 | properties.txt of the Expansion stays the whole file of the game, the Reign of the Warlock one stays reduced to 29 columns: the code reads columns by name | orchestrator |
+
+Increment 2 validated (2026-12-20): commit a6dd4345, runner: GATES OK, 3040 passed, 2 ignored, ledgers, golden and openapi unchanged. Mutations on the diff (developer): 232 tested, 134 caught, 98 unviable, none missed. Binary d2r-server.exe: 13,392,896 to 14,337,024 bytes.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | An item whose base exists only in Reign of the Warlock, found in an Expansion save, is ignored (not listed, searched, counted nor moved); it stays in the file | user |
+| 2026-12-20 | A character of an unknown game version is described with the Reign of the Warlock tables | user |
+| 2026-12-20 | Access to the tables: <Table>::game(kind), loaded once per kind by PerKind (per_kind.rs); GameKind::describing(version) gives the kind of a save | developer, accepted by the orchestrator |
+| 2026-12-20 | The collection catalogue of both kinds is built from the Reign of the Warlock tables, the only ones with disableChronicle | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

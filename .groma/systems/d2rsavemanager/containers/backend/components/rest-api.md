@@ -55,6 +55,8 @@ groma:
       file: backend/crates/d2r-http/src/router/logs.rs
     - scanner: rust
       file: backend/crates/d2r-http/src/router/collection.rs
+    - scanner: rust
+      file: backend/crates/d2r-http/src/router/data.rs
   technology: Rust, crate d2r-http, axum
 description: The /api/* routes, their parameters, views and errors
 ---
@@ -68,3 +70,4 @@ The axum router of the API: typed query parameters and strict JSON bodies, one h
 | [backend/crates/d2r-http/src/router.rs](../../../../../../backend/crates/d2r-http/src/router.rs) | [backend/crates/d2r-app/src/facade.rs](../../../../../../backend/crates/d2r-app/src/facade.rs) | Calls use cases | Application port |
 | [backend/crates/d2r-http/src/router.rs](../../../../../../backend/crates/d2r-http/src/router.rs) | [backend/crates/d2r-app/src/error_messages.rs](../../../../../../backend/crates/d2r-app/src/error_messages.rs) | Reports errors | ToErrorReport |
 | [backend/crates/d2r-http/src/router.rs](../../../../../../backend/crates/d2r-http/src/router.rs) | [backend/crates/d2r-app/src/models.rs](../../../../../../backend/crates/d2r-app/src/models.rs) | Serialises the DTOs | serde |
+| [backend/crates/d2r-http/src/router/data.rs](../../../../../../backend/crates/d2r-http/src/router/data.rs) | [backend/crates/d2r-app/src/data.rs](../../../../../../backend/crates/d2r-app/src/data.rs) | Serves the zip and receives the import | Rust |

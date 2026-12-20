@@ -628,7 +628,7 @@ The copies are sorted like those of `/unique`: active owners first, then by owne
 
 ### Restore from a backup
 
-The dated backups are the folders `<copies folder>/YYYYMMDD-<mode>` of the game mode shown, whose date is valid (`EF-COP-01`, `RG-MOD-10`). `<mode>` is `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`.
+The dated backups are the folders `<backup folder>/YYYYMMDD-<mode>` of the game mode shown, whose date is valid (`EF-COP-01`, `RG-MOD-10`). `<mode>` is `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`.
 
 - The mode is the mode shown by the saves, not the mode chosen in the settings.
 - A folder of another mode, or without a mode in its name (`YYYYMMDD`), is not a backup for these routes. A request that names it answers 404 `NOT_FOUND`, "No backup of the day {day}".
@@ -1128,7 +1128,7 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 
 - The routes write no save: they are served while D2R runs.
 - The collections are read once per mode from the data folder, then kept in memory. The routes and the step after each scan share the same copy.
-- The copies of a collection are the `collection.json` files a backup writes at the top of the dated folders of its mode (`<copies folder>/YYYYMMDD-<suffix>`, `EF-COL-10`).
+- The copies of a collection are the `collection.json` files a backup writes at the top of the dated folders of its mode (`<backup folder>/YYYYMMDD-<suffix>`, `EF-COL-10`).
 
 **The routes:**
 
