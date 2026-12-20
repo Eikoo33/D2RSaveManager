@@ -1552,7 +1552,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
   - Choosing a value in a selector changes nothing until "Switch" is pressed.
   - "Switch" is disabled while the selectors hold the mode shown, and during a switch.
-  - A mode without any save can be chosen: its lists are empty.
+  - A mode without any save can be chosen: it is shown, its lists empty (`RG-MOD-03`).
   - After a switch, every tab shows the new mode: characters, shared stashes, items, search, transfer, move buffer, favourite lists, the open dated backup copy. An open sheet of a character that does not exist in the new mode is closed.
   - The mode is not a field of the Settings window.
 
@@ -1566,7 +1566,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - **RG-MOD-02** What follows the mode. The characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists, the dated backup copies offered for a restore and their characters are those of the mode shown. The backups (which fill one dated folder per mode, `RG-MOD-10`), the moves of characters between folders and the warning of a character of the same name in another folder cover every mode. A character without a known mode is listed in every mode, with its error.
 
-- **RG-MOD-03** Which mode is shown. The mode chosen when it has at least one save; otherwise the first mode that has some, in the order Reign of the Warlock, Expansion, softcore before hardcore; without any save, the mode chosen. The mode chosen is kept from one start to the next.
+- **RG-MOD-03** Which mode is shown. Always the mode chosen, even when it has no save: its lists are then empty. Without a mode ever chosen, Reign of the Warlock softcore. The mode chosen is kept from one start to the next.
 
 - **RG-MOD-04** No exchange between modes. A move of an item between two saves of different modes is refused, in both directions: two characters, a character and a shared stash, two shared stashes. The refusal names both modes. It also applies to the preview, to a series and to an item dropped from the buffer. An item of a save of another mode than the one shown cannot be put into the buffer.
 
@@ -1685,6 +1685,22 @@ The data folder is the folder where the application keeps its settings, its hist
   | answer Yes | deleted | proposes the default folder |
   | silent uninstallation, the one an update runs included | kept, no question | proposes that folder |
   | the data folder does not exist | nothing to keep, no question | proposes the default folder |
+
+- **EF-INS-05** Choice of the game mode. The installer has a page "Game mode" / "Mode de jeu", after the page of the languages. It asks which game mode the application shows at its first start (`EF-MOD-01`), and says that the mode can be switched at any time in the header of the application.
+
+  | List, in English / in French | Choices, the first being the default |
+  |---|---|
+  | "Kind of game:" / "Type de partie :" | Reign of the Warlock, Expansion |
+  | "Softcore or hardcore:" / "Softcore ou hardcore :" | Softcore, Hardcore |
+
+  | Settings of the data folder chosen | Page | Mode after the installation |
+  |---|---|---|
+  | none, or settings written before the game modes | shown | the mode chosen on the page |
+  | they already hold a game mode | not shown | unchanged: an update never changes the mode chosen in the application |
+  | the data are moved from a folder whose settings hold a game mode (`EF-INS-02`) | not shown | the mode of the old folder |
+
+  - The lock of the game mode (`EF-MOD-03`) is never changed by the installer.
+  - A silent installation shows no page (`EF-INS-03`). It writes the mode given as parameters, Reign of the Warlock softcore without them, and only when the settings hold no game mode.
 
 ### 4.20 Collection
 
@@ -1848,6 +1864,7 @@ API errors are rendered in the interface language.
   - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing.
   - **Reinstallation**: it keeps the settings made in the interface.
   - **Data folder**: the installer lets the user choose it, updates included, and offers to move the data when it changes (`EF-INS-01`, `EF-INS-02`).
+  - **Game mode**: the installer asks the mode shown at the first start, and never changes a mode the settings already hold (`EF-INS-05`).
   - **Uninstaller**: it asks whether to delete the data, and keeps them by default (`EF-INS-04`).
   - **Installation folder**: the installer lets the user choose it, updates included.
   - **A version already installed**, in that folder or another one:

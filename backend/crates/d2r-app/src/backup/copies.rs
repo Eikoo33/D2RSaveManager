@@ -16,7 +16,7 @@ use crate::save_store::{EntryKind, ListedEntry, SaveStore};
 use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::SaveCache;
 use crate::scan::save_files::file_name;
-use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves_of_mode};
+use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
 use crate::time::clock::Clock;
 
 /// The snapshot of the last backup read, kept while its files do not change. A backup is
@@ -48,10 +48,9 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
     }
 
     /// The snapshot of the backup folder of `settings` (its `saves_dir`), scanned in their
-    /// languages, with their miscellaneous items and in exactly their mode, without falling
-    /// back on another one ([`scan_saves_of_mode`]): the last one if it was taken
-    /// of the same folder with the same settings, and its files did not change since;
-    /// otherwise a new scan, which replaces it.
+    /// languages, with their miscellaneous items and in their mode ([`scan_saves`]): the last
+    /// one if it was taken of the same folder with the same settings, and its files did not
+    /// change since; otherwise a new scan, which replaces it.
     pub fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot> {
         let mut slot = self.slot.lock().unwrap_or_else(PoisonError::into_inner);
         let fingerprint = quick_fingerprint(&self.store, settings);
@@ -59,12 +58,12 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
             && snapshot.root == settings.saves_dir
             && snapshot.languages == settings.languages
             && snapshot.misc_items == settings.misc_items
-            && snapshot.chosen_mode == settings.game_mode
+            && snapshot.game_mode == settings.game_mode
             && snapshot.fingerprint == fingerprint
         {
             return Arc::clone(snapshot);
         }
-        let snapshot = Arc::new(scan_saves_of_mode(
+        let snapshot = Arc::new(scan_saves(
             &self.store,
             &self.describer,
             &self.clock,
@@ -454,7 +453,7 @@ mod tests {
                     next.root.as_path(),
                     next.languages,
                     next.misc_items,
-                    next.chosen_mode
+                    next.game_mode
                 ),
                 (Path::new(dir), languages, misc_items, game_mode)
             );

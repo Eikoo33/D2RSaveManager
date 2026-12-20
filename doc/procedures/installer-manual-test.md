@@ -4,7 +4,7 @@
 
 Manual procedure to check the Windows setup by hand. The script of the setup, `installer/windows/D2RSaveManager.iss`, has no automated test: follow this procedure after every change of that script, and before a release that changes it.
 
-What the installer does is in [windows-installer.md](../installation/windows-installer.md). What the user sees is in the [functional specification](../functional/functional-specification.md): `EF-INS-01` to `EF-INS-04` and `RG-INS-01` to `RG-INS-03` (installation and data folder), and `ENF-05` (operation). Each case below names the requirement it checks.
+What the installer does is in [windows-installer.md](../installation/windows-installer.md). What the user sees is in the [functional specification](../functional/functional-specification.md): `EF-INS-01` to `EF-INS-04` and `RG-INS-01` to `RG-INS-03` (installation and data folder), `EF-INS-05` (game mode), and `ENF-05` (operation). Each case below names the requirement it checks.
 
 ## Contents
 
@@ -16,6 +16,7 @@ What the installer does is in [windows-installer.md](../installation/windows-ins
 - [Part 3: silent installation](#part-3-silent-installation)
 - [Part 4: uninstallation](#part-4-uninstallation)
 - [Part 5: updates and unusual layouts](#part-5-updates-and-unusual-layouts)
+- [Part 6: game mode](#part-6-game-mode)
 - [Checklist](#checklist)
 
 ## Rules
@@ -65,7 +66,7 @@ These cases check what the setup did before the data folder page existed. Start 
 
 **Expected**
 
-1. The pages come in this order: installation folder, saves folder and port, data folder, languages, scans and mules, Git, ready to install.
+1. The pages come in this order: installation folder, saves folder and port, data folder, languages, game mode, scans and mules, Git, ready to install.
 2. The installation folder proposed is `%LOCALAPPDATA%\Programs\D2R Save Manager`.
 3. No administrator right is asked.
 4. The texts are in the language of Windows when it is French, in English otherwise.
@@ -92,7 +93,7 @@ Each value is refused on Next with its message, and the wizard stays on the page
 **Expected**
 
 1. The interface opens in the browser on `http://127.0.0.1:18080/`, in French.
-2. `settings.json` holds `savesDir`, `language` = `fr`, `itemLanguage` = `en`, `scanIntervalMinutes` = `5`, `liveScanSeconds` = `3` and `muleRegex`, with the values typed.
+2. `settings.json` holds `savesDir`, `language` = `fr`, `itemLanguage` = `en`, `scanIntervalMinutes` = `5`, `liveScanSeconds` = `3` and `muleRegex`, with the values typed, and the two keys of the game mode (see [Part 6](#part-6-game-mode)).
 3. The Run value `D2RSaveManager` holds `--d2r.port=18080` and `--d2r.web-dir`, without `--open` and without `--d2r.settings-file`.
 4. The Start menu has the shortcut of the application and the shortcut of its uninstallation.
 5. The icon of the application is in the notification area.
@@ -129,7 +130,7 @@ Start with an earlier version installed and running, with the automatic backup e
 1. The installation folder proposed is the one of the earlier version.
 2. The confirmation names the installed version, its folder and the new version, and says that the data and preferences are kept.
 3. Cancel ends the setup at once, without the "Exit Setup?" question, and nothing is changed: the earlier version still runs.
-4. The option pages are filled with the values of the earlier installation.
+4. The option pages are filled with the values of the earlier installation. The game mode page is not one of them: it follows [Part 6](#part-6-game-mode).
 5. After the installation, `settings.json` still holds the keys the setup does not set (the backup keys).
 6. The log holds `Stopping: asked by --quit` at the time of the update.
 7. No question about deleting the data is asked during the update.
@@ -177,7 +178,7 @@ Start from the clean state.
 
 1. The page proposes `%USERPROFILE%\.d2r-save-manager`.
 2. The variable is `%USERPROFILE%\.d2r-save-manager\settings.json`, with `%USERPROFILE%` expanded.
-3. `settings.json` is written there with the six keys of the setup.
+3. `settings.json` is written there with the six keys the setup always writes, and the two keys of the game mode.
 4. The application runs on that folder: lock held, `Data folder:` line in the log.
 5. Step 3 opens the interface of the same instance.
 
@@ -519,6 +520,100 @@ Start with the application installed in `D:\D2RData\app`, on the data folder `D:
 3. `D:\D2RData` holds nothing else.
 4. The application starts on `D:\New`.
 
+## Part 6: game mode
+
+The setup asks the game mode and writes it only while `settings.json` does not hold it (`EF-INS-05`). The two keys are `gameKind` (`"rotw"` or `"expansion"`) and `hardcore` (`true` or `false`).
+
+To prepare a `settings.json` by hand, quit the application first, edit the file with a text editor, and keep one key per line with a comma after each line but the last.
+
+### Case 6.1: first installation, each mode (`EF-INS-05`)
+
+Start from the clean state. Run the case four times, once per row.
+
+**Steps**
+
+1. Run the setup and go to the game mode page, after the languages page.
+2. Choose the values of the row, and install with "Start D2R Save Manager now" ticked.
+
+**Expected, every run**
+
+1. The page is titled "Game mode", with the lists "Kind of game:" and "Softcore or hardcore:". They start on Reign of the Warlock and Softcore.
+2. `settings.json` holds the two lines of the row, once each, and is valid JSON.
+3. The header of the application writes the mode of the row, even when the test saves hold no save of that mode.
+
+| Run | Kind of game | Softcore or hardcore | Lines expected in `settings.json` | Mode written in the header |
+|---|---|---|---|---|
+| a | Reign of the Warlock | Softcore | `"gameKind" : "rotw"` and `"hardcore" : false` | Reign of the Warlock · Softcore |
+| b | Reign of the Warlock | Hardcore | `"gameKind" : "rotw"` and `"hardcore" : true` | Reign of the Warlock · Hardcore |
+| c | Expansion | Softcore | `"gameKind" : "expansion"` and `"hardcore" : false` | Expansion · Softcore |
+| d | Expansion | Hardcore | `"gameKind" : "expansion"` and `"hardcore" : true` | Expansion · Hardcore |
+
+### Case 6.2: update, the mode is already in the settings (`EF-INS-05`)
+
+Start from the end of case 6.1 run a. In the application, switch to Expansion · Hardcore with the selectors of the header. Note the three lines `gameKind`, `hardcore` and `gameModeLocked` of `settings.json`.
+
+**Steps**
+
+1. Run the setup, keep the data folder, and go through the pages with Next and Back.
+2. Install.
+
+**Expected**
+
+1. The game mode page is not shown, forwards or backwards: Next on the languages page goes to the scans and mules page.
+2. After the installation, the three lines noted are unchanged, and each key is there once.
+3. The application starts on Expansion · Hardcore.
+
+### Case 6.3: settings written before the game modes (`EF-INS-05`)
+
+Start with the application installed. Quit it, and remove the lines `gameKind`, `hardcore` and `gameModeLocked` from `settings.json`.
+
+**Steps**
+
+1. Run the setup, keep the data folder, and go to the game mode page.
+2. Choose Expansion and Hardcore, and install.
+
+**Expected**
+
+1. The page is shown, on Reign of the Warlock and Softcore.
+2. `settings.json` holds `"gameKind" : "expansion"` and `"hardcore" : true`, and every other line it held.
+
+### Case 6.4: only one key, and the old value of the kind (`EF-INS-05`)
+
+Start with the application installed. Quit it. Run the case twice, each from a `settings.json` prepared by hand.
+
+| Run | `settings.json` prepared | Chosen on the page | Expected |
+|---|---|---|---|
+| a | the line `"gameKind" : "expansion"`, no `hardcore` line | Reign of the Warlock, Hardcore | the page is shown; `gameKind` is still `"expansion"`, and `"hardcore" : true` is added |
+| b | the lines `"gameKind" : "warlock"` and `"hardcore" : true` | nothing | the page is not shown; both lines are unchanged, and the application starts on Reign of the Warlock · Hardcore |
+
+### Case 6.5: the page follows the data folder chosen (`EF-INS-05`, `EF-INS-02`)
+
+Start with the application installed on `D:\D2RData`, its `settings.json` holding the mode Expansion · Softcore. `D:\New` does not exist. Run the case twice.
+
+**Steps**
+
+1. Run the setup, type `D:\New` on the data folder page, click Next and give the answer of the run to the question of the move.
+2. Go on with Next. When the game mode page is shown, choose Reign of the Warlock and Hardcore.
+3. Install.
+
+| Run | Answer to the move | Game mode page | Mode in `D:\New\settings.json` |
+|---|---|---|---|
+| a | Yes | not shown | the one of the old folder: `"expansion"`, `false` |
+| b | No | shown | the one chosen: `"rotw"`, `true` |
+
+In the run b, `D:\D2RData\settings.json` is unchanged.
+
+### Case 6.6: silent installation and the mode (`EF-INS-05`, `EF-INS-03`)
+
+Run each row from its own start, with `/VERYSILENT` and the parameters of the row.
+
+| Run | Start | Parameters | Expected in `settings.json` |
+|---|---|---|---|
+| a | clean state | none | `"gameKind" : "rotw"` and `"hardcore" : false` |
+| b | clean state | `/GAMEKIND=expansion /HARDCORE=true` | `"gameKind" : "expansion"` and `"hardcore" : true` |
+| c | clean state | `/GAMEKIND=classic /HARDCORE=yes` | the defaults: `"rotw"` and `false` |
+| d | the end of the run b | `/GAMEKIND=rotw /HARDCORE=false` | unchanged: `"expansion"` and `true`, each key once |
+
 ## Checklist
 
 - [ ] Run on a Windows test account, never on the real account, with test saves
@@ -527,5 +622,6 @@ Start with the application installed in `D:\D2RData\app`, on the data folder `D:
 - [ ] Part 3: cases 3.1 to 3.5
 - [ ] Part 4: cases 4.1 (runs a and b) to 4.5
 - [ ] Part 5: cases 5.1 to 5.3
+- [ ] Part 6: cases 6.1 (runs a to d), 6.2, 6.3, 6.4 (runs a and b), 6.5 (runs a and b) and 6.6 (runs a to d)
 - [ ] Every failed case reported with what was expected and what happened
 - [ ] The test account brought back to the clean state

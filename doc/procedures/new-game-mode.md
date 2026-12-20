@@ -40,7 +40,7 @@ Decisions to ask the user:
 | Decision | Today |
 |---|---|
 | the name of the kind in the interface, in each language | "Reign of the Warlock" in both |
-| its place in the order of preference of the mode shown | the newest kind first |
+| its place in the order of the modes (`gameModes` of the status) | the newest kind first |
 | whether it becomes the mode chosen by default | Reign of the Warlock softcore; changing it moves nobody's saves, but see the pitfall on the files without a suffix |
 | the reference saves to version | one softcore and one hardcore character per kind, and the hardcore stash |
 
@@ -50,7 +50,7 @@ Decisions to ask the user:
 |---|---|---|---|
 | `d2r-core` | `src/game_mode.rs` | `GameKind` | the kinds, with `ALL`, `key` (the API key), `from_key`, `accepted_keys` (the keys named in a refusal) |
 | | | `GameKind::of_game_version` | the kind of a character from its game version |
-| | | `GameMode::ALL` | the four modes, in the order of preference of the mode shown |
+| | | `GameMode::ALL` | the four modes, in the order of the lists of modes |
 | | | `GameMode::of_shared_stash` | the mode of a shared stash from its file name |
 | | | `GameMode::default` | the mode chosen when the settings name none |
 | | | `Display` of `GameMode` | the mode in English, for the logs |
@@ -87,7 +87,7 @@ In `backend/crates/d2r-core/src/game_mode.rs`, tests of the same file first:
 |---|---|
 | a variant `<Kind>` of `GameKind`, added to `ALL`, with its key in `key` | `the_key_of_a_kind_is_its_lower_case_name_and_reads_back` |
 | its game version in `of_game_version` | `the_kind_of_a_character_is_its_game_version`, `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag` |
-| its two modes in `GameMode::ALL`, at the place decided | `the_modes_are_listed_in_the_order_of_preference_of_the_mode_shown`, `the_mode_shown_is_the_chosen_one_when_it_has_saves_otherwise_the_first_found` |
+| its two modes in `GameMode::ALL`, at the place decided | `the_modes_are_listed_warlock_first_and_softcore_before_hardcore`, `the_modes_found_are_listed_once_in_the_order_of_all_the_modes` |
 | the name of its shared stash files in `of_shared_stash` | `the_mode_of_a_shared_stash_is_read_from_its_file_name` |
 | its English name in `Display` | `a_mode_is_written_in_english_for_the_logs` |
 | its suffix in `backup_suffix`, in capitals, never renamed afterwards | `the_suffix_of_the_dated_backups_of_a_mode_is_fixed_and_upper_case` |
@@ -127,7 +127,19 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 | `src/locales/en.ts`, then every other `locales/<code>.ts` | `gameMode.kind.<kind>` | the parity test of `i18n.test.ts` |
 | `src/components/CharacterCard.vue` | a badge of the new game version, if the user wants one, beside "RotW" | `CharacterCard.test.ts` |
 
-### 8. Checks
+### 8. Installer (`installer/windows/D2RSaveManager.iss`)
+
+The page "Game mode" of the setup offers the kinds of game (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)). The script has no automated test.
+
+1. **Value**: a constant beside `KindRotw` and `KindExpansion`, holding the key of the new kind (`GameKind::key`).
+2. **Label**: a `CustomMessages` entry beside `GameKindRotw` and `GameKindExpansion`, in every language of the setup, with the text of `gameMode.kind.<kind>` of the front end.
+3. **List**: one more item of `Kinds` in `CreateModePage`, which builds the page. The order of the list is the order of the positions below.
+4. **Position**: the position of the new kind in `InitialKindIndex`, which reads `/GAMEKIND`, and in `ChosenKind`, which gives the value written to `settings.json`.
+5. **Default**: the first item of the list is the kind proposed. *Decision*: ask the user whether the new kind becomes the default.
+6. **Header comment**: the values named for `/GAMEKIND=`.
+7. **Documents**: the table of the page and the parameter `/GAMEKIND` in `windows-installer.md`, `EF-INS-05` of the functional specification, and the cases of part 6 of [installer-manual-test.md](installer-manual-test.md), which is then followed on a test account.
+
+### 9. Checks
 
 1. The runs of [game-data-update.md](game-data-update.md): Rust gates, front-end gates.
 2. On a copy of the saves holding characters of every kind:
@@ -140,7 +152,7 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 
 | Document | What |
 |---|---|
-| `doc/functional/business-rules.md` ("Game modes") | the table of the kinds, the mode of a save, the order of preference, the personal stash |
+| `doc/functional/business-rules.md` ("Game modes") | the table of the kinds, the mode of a save, the order of the modes, the personal stash |
 | `doc/technical/rules-implementation.md` ("Game modes") | the keys of `GameKind` |
 | `doc/functional/functional-specification.md` (`EF-MOD-01`, `RG-MOD-01`, `RG-MOD-03`, `RG-MOD-10`) | the kinds offered, the order |
 | `doc/technical/api.md`, `data-model.md`, `openapi.yaml` | the values of `gameKind` |
@@ -169,4 +181,5 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 - [ ] Personal stash, if the size differs.
 - [ ] Contract: the three enums of `openapi.yaml`, its copy identical; golden files reviewed.
 - [ ] Front end: `GAME_KINDS`, locales.
+- [ ] Installer: value, label, list, positions, header comment; manual test of part 6.
 - [ ] Gates green, check on a copy, documents updated.

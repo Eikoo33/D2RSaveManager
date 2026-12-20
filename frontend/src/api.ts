@@ -28,8 +28,8 @@ export interface Status {
   /** scan en continu actif (jeu lancé) : les sauvegardes écrites par le jeu sont prises en compte aussitôt */
   liveScan?: boolean
   /**
-   * mode affiché : celui des réglages s'il a des sauvegardes, sinon le premier qui en a ; listes, recherche et
-   * compteurs ne portent que sur lui
+   * mode affiché : celui des réglages, même sans aucune sauvegarde (il manque alors à `gameModes`) ; listes, recherche
+   * et compteurs ne portent que sur lui
    */
   gameMode: GameMode
   /** modes qui ont des sauvegardes */
@@ -65,7 +65,7 @@ export interface Settings {
   showMiscItems: boolean
   /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
   logLevel: LogLevel
-  /** mode choisi (type de partie) ; peut différer du mode affiché (`Status.gameMode`) s'il n'a aucune sauvegarde */
+  /** mode choisi (type de partie), celui que le statut affiche (`Status.gameMode`) */
   gameKind: GameKind
   /** mode choisi : hardcore ou non */
   hardcore: boolean

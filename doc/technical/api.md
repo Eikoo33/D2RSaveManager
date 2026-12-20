@@ -498,8 +498,8 @@ The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`
 | Where | Field | What it gives |
 |---|---|---|
 | `GET /status` | `gameMode: { gameKind, hardcore }` | the mode shown |
-| `GET /status` | `gameModes: GameMode[]` | the modes that have at least one save, in the order of preference of the mode shown |
-| `GET /settings`, `PUT /settings` | `gameKind`, `hardcore` | the mode chosen. It differs from the mode shown when the mode chosen has no save (`RG-MOD-03`) |
+| `GET /status` | `gameModes: GameMode[]` | the modes that have at least one save, Reign of the Warlock first, softcore before hardcore |
+| `GET /settings`, `PUT /settings` | `gameKind`, `hardcore` | the mode chosen, always the mode shown, even when it has no save: every route then answers empty lists (`RG-MOD-03`) |
 | `GET /settings`, `PUT /settings` | `gameModeLocked` | the lock of the mode |
 | `CharacterInfo` | `gameKind` | the kind of game of the character, `null` when its file cannot be read |
 | `StashInfo` | `gameKind`, `hardcore` | the mode of the shared stash, taken from its file name |

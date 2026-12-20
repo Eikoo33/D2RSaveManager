@@ -7,6 +7,7 @@ import {
   type BackupCopy,
   type BackupOverview,
   type CharacterInfo,
+  type GameMode,
   type RestoreResult,
   type Status,
 } from '../api'
@@ -58,12 +59,19 @@ const OLD = character({ id: 'Anciens/Vieux', name: 'Vieux', folder: 'Anciens', a
 /** état des sauvegardes : un dossier réglé et présent sur le disque */
 const BACKUP = { dir: 'D:\\Backups', dirExists: true } as BackupOverview
 
+/** mode affiché au départ, qui a des sauvegardes */
+const EXPANSION: GameMode = { gameKind: 'expansion', hardcore: false }
+/** statut lu : mode affiché Expansion, qui a des sauvegardes, interface dans la langue `language` */
+const statusIn = (language: 'en' | 'fr') =>
+  ({ language, muleRegex: '', gameMode: EXPANSION, gameModes: [EXPANSION] }) as Status
+
 const text = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 beforeEach(() => {
   vi.restoreAllMocks()
   dialog.current = null
-  store.status = { language: 'en', muleRegex: '' } as Status
+  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  store.status = statusIn('en')
   vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
 })
 
@@ -85,7 +93,7 @@ describe('liste des copies', () => {
   })
 
   it('date les copies dans la langue de l’interface', async () => {
-    store.status = { language: 'fr', muleRegex: '' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
     expect(w.findAll('.copy').map((c) => [c.find('.date').text(), c.find('.count').text()])).toEqual([
@@ -115,6 +123,13 @@ describe('liste des copies', () => {
     const w = await view()
     expect(w.find('.empty').text()).toBe('No backup yet: the dated copies appear here after the first backup.')
     expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it('aucune copie dans un mode affiché sans aucune sauvegarde : le dit en nommant le mode', async () => {
+    store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true }, gameModes: [EXPANSION] }
+    vi.spyOn(api, 'backupCopies').mockResolvedValue([])
+    const w = await view()
+    expect(w.find('.empty').text()).toBe('No save in Reign of the Warlock, Hardcore.')
   })
 
   it('relit les copies à chaque retour sur le sous-onglet (le dossier des copies réglé entre-temps)', async () => {
@@ -248,7 +263,7 @@ describe('réponses tardives d’une copie quittée', () => {
       setAside: null,
       files: [],
     })
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const { w, a, b } = await reopened(0, 1)
     b.resolve([MULE])
     await flushPromises()
@@ -331,7 +346,7 @@ describe('changement du mode affiché', () => {
   /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; le backend n'en sert que `ROTW_COPY` */
   async function switchToRotw() {
     vi.mocked(api.backupCopies).mockResolvedValue([ROTW_COPY])
-    store.status = { language: 'en', muleRegex: '', gameMode: ROTW } as Status
+    store.status = { ...store.status!, gameMode: ROTW }
     await flushPromises()
   }
 
@@ -437,7 +452,7 @@ describe('restauration', () => {
 
   it('confirmée : restaure le personnage, nomme sa place et la mise de côté, rafraîchit les vues', async () => {
     const restore = vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
-    const status = vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const status = vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const revision = store.revision
     const w = await sheetOpen()
     await restoreConfirmed(w)
@@ -453,16 +468,16 @@ describe('restauration', () => {
 
   it('le chemin de la mise de côté est un code à part, copiable tel quel', async () => {
     vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const w = await sheetOpen()
     await restoreConfirmed(w)
     expect(w.findAll('.restored code.path').map((c) => c.text())).toEqual([SET_ASIDE])
   })
 
   it('en français : la confirmation et la mise de côté, avec le chemin complet', async () => {
-    store.status = { language: 'fr', muleRegex: '' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('fr'))
     const w = await sheetOpen()
     await restoreButton(w).trigger('click')
     expect(dialog.current?.message).toBe(
@@ -479,7 +494,7 @@ describe('restauration', () => {
 
   it('sans personnage remplacé, le dit ; le dossier d’archive est nommé', async () => {
     vi.spyOn(api, 'restoreCharacter').mockResolvedValue({ ...RESULT, folder: 'Mules', replaced: false, setAside: null })
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const w = await sheetOpen()
     await restoreConfirmed(w)
     expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
@@ -508,7 +523,7 @@ describe('restauration', () => {
   it('le bouton est désactivé pendant la restauration', async () => {
     let finish!: (r: RestoreResult) => void
     vi.spyOn(api, 'restoreCharacter').mockReturnValue(new Promise((resolve) => (finish = resolve)))
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const w = await sheetOpen()
     await restoreConfirmed(w)
     expect(restoreButton(w).attributes('disabled')).toBeDefined()
@@ -521,7 +536,7 @@ describe('restauration', () => {
     vi.spyOn(api, 'restoreCharacter')
       .mockRejectedValueOnce(new ApiError(409, 'GAME_RUNNING', 'Game running'))
       .mockResolvedValueOnce(RESULT)
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const w = await sheetOpen()
     await restoreConfirmed(w)
     expect(w.find('.backup-banner ~ .error-text').text()).toBe('Game running')
@@ -534,7 +549,7 @@ describe('restauration', () => {
     vi.spyOn(api, 'restoreCharacter')
       .mockResolvedValueOnce(RESULT)
       .mockRejectedValueOnce(new ApiError(409, 'GAME_RUNNING', 'Game running'))
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const w = await sheetOpen()
     await restoreConfirmed(w)
     expect(w.find('.restored').exists()).toBe(true)
@@ -545,7 +560,7 @@ describe('restauration', () => {
 
   it('une nouvelle confirmation refusée garde le résultat de la restauration précédente', async () => {
     const restore = vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
-    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    vi.spyOn(api, 'status').mockResolvedValue(statusIn('en'))
     const w = await sheetOpen()
     await restoreConfirmed(w)
     await restoreButton(w).trigger('click')
@@ -718,7 +733,7 @@ describe('suppression d’une copie', () => {
   })
 
   it('en français : la confirmation et le bouton nomment la copie et la corbeille', async () => {
-    store.status = { language: 'fr', muleRegex: '' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
     expect(deleteButtons(w)[1].attributes('title')).toBe('Supprimer la copie du mardi 1 décembre 2026')

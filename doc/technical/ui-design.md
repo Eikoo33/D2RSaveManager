@@ -301,6 +301,7 @@ Besides the colours, `:root` (`style.css`) holds:
 
 - Scrolling areas: class `.scroll` (thin scroll bar in `--border-strong`).
 - An empty list shows a centred muted text (`.empty`).
+- When the mode shown has no save at all, that text names the mode instead: "No save in Reign of the Warlock, Hardcore." It replaces the text of the list (characters, shared stashes, items, dated copies), so the user never reads "no result for this search" in a mode that is empty. The Move sub-tab of Transfer, whose owner panels would stay blank, shows the same sentence as a muted line under its help.
 
 ## 4. Meaning of the outlines and marks
 
@@ -582,7 +583,7 @@ Left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, 
 3. A spacer pushes the rest to the right.
 4. **The game mode block** (`.mode`), three lines:
    1. the mode shown, written in full ("Reign of the Warlock · Softcore"): gold, 12.5 px;
-   2. the two selectors (kind of game, softcore or hardcore) and the framed `small` button "Switch"; this line is absent while the mode is locked;
+   2. the two selectors (kind of game, softcore or hardcore) and the framed `small` button "Switch"; this line is absent while the mode is locked. A switch shows the mode asked, even without any save; if the status still shows another mode, an info toast names the mode asked and the mode shown instead;
    3. the **statistics** (12.5 px, muted).
 5. The yellow **"game running"** badge, while the game runs.
 6. **Four buttons**, all `ghost`:

@@ -208,10 +208,10 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 | Classic character ignored | `game_mode::is_classic(game_version)` (game version 1); the scan drops it in `Walk::read_folder` of `scan/snapshot.rs` (`is_classic_read`) and logs it once through `SaveCache::newly_ignored`; `MoveService::read` and the buffer answer that the character is not found |
 | mode of a character | `GameMode::of_character(game_version, hardcore)`, `None` for an unknown game version (`GameKind::of_game_version`) |
 | mode of a shared stash | `GameMode::of_shared_stash(file_name)` |
-| order of preference and mode shown | `GameMode::ALL`, `GameMode::shown_among` (the mode shown among the modes found), `GameMode::in_order` (the modes found, in that order) |
-| the mode chosen | settings `gameKind` and `hardcore` (`Settings.game_mode` of `d2r-app`), checked by `settings::game_kind_update` |
+| order of the modes | `GameMode::ALL` (Reign of the Warlock first, softcore before hardcore), `GameMode::in_order` (the modes found, in that order) |
+| the mode chosen, which is the mode shown | settings `gameKind` and `hardcore` (`Settings.game_mode` of `d2r-app`), checked by `settings::game_kind_update`; `GameMode::default` (Reign of the Warlock softcore) when the file of the settings names none |
 | the lock | setting `gameModeLocked`; `AppSettings::update` refuses with `SettingsError::GameModeLocked` |
-| the mode as an input of the scan | `ScanSettings.game_mode` of `d2r-app` `scan/library.rs`, part of the fingerprint; `Snapshot.chosen_mode`, `Snapshot.game_mode` (shown) and `Snapshot.game_modes` (found) |
+| the mode as an input of the scan | `ScanSettings.game_mode` of `d2r-app` `scan/library.rs`, part of the fingerprint; `Snapshot.game_mode` (shown: the one of the settings, even without saves) and `Snapshot.game_modes` (found) |
 | what the scan keeps | `scan/snapshot.rs`: every file is read, only the saves of the mode shown and the characters without a known mode are scanned; the item keys and the signatures cover every mode |
 | homonyms on every mode | `scan/homonyms.rs` `mark_homonyms`, fed by `scan_saves_and_characters` |
 | count of a folder | `FolderInfo.characterCount` and `holdsOtherModes`, built by `ReadFolder::info`; `Snapshot::holds_only_other_modes` |

@@ -6,6 +6,7 @@ import { api, ApiError, type BackupCopy, type BackupOverview, type CharacterInfo
 import { confirmDialog, folderLabel } from '../dialogs'
 import { locale, t } from '../i18n'
 import { changed, store } from '../store'
+import { noSaveInMode } from '../gameMode'
 import CharacterCard from './CharacterCard.vue'
 import CharacterDetail from './CharacterDetail.vue'
 
@@ -252,7 +253,7 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
         <p class="error-text">{{ error }}</p>
         <p v-if="noFolder" class="hint muted">{{ t('restore.noFolder') }}</p>
       </template>
-      <div v-else-if="copies.length === 0" class="empty">{{ t('restore.none') }}</div>
+      <div v-else-if="copies.length === 0" class="empty">{{ noSaveInMode ?? t('restore.none') }}</div>
       <div v-else class="copies">
         <div v-for="c in copies" :key="c.day" class="copy-row">
           <button type="button" class="copy" @click="openCopy(c)">
