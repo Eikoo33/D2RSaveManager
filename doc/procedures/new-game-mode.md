@@ -71,7 +71,7 @@ Decisions to ask the user:
 | | `src/placement.rs` | `Grid::PERSONAL_STASH` | the size of the personal stash, the same for every kind |
 | | `src/scan_labels.rs` | `game_version_label`, `stash_name` | the label of a game version, the name of a shared stash |
 | | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count, minus the list kept by hand for the other kind (`expansion-only.txt` for Reign of the Warlock, `reign-of-the-warlock-only.txt` for the Expansion) |
-| | `translations/en.json`, `fr.json` | `gameMode.kind.<variant>`, `gameVersion.*` | the texts. `<variant>` is the Rust variant in lower case (`gameMode.kind.warlock`), not the API key |
+| | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts. `<kind>` is the API key of the kind (`gameMode.kind.rotw`), as in the front end |
 | `d2r-app` | `src/error_messages/item_move.rs` | `mode_label` | the name of a mode in a refusal |
 | | `src/settings.rs` | `game_kind_update` | checks the kind of a change of settings |
 | `d2r-infra` | `src/json_move_buffer_store.rs` | `JsonMoveBufferStore::file` | the buffer file of a mode, named from `GameKind::key` |
@@ -111,7 +111,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
 
 ### 3. `d2r-core`: texts and sizes
 
-1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<variant>`, in its alphabetical place. `<variant>` is `<Kind>` in lower case, the name that `mode_label` uses.
+1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<kind>`, in its alphabetical place. `mode_label` uses this key.
 2. `scan_labels.rs` `game_version_label`: the label of the new game version, with its key `gameVersion.*` (detailed in [new-save-format.md](new-save-format.md)).
 3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind need other names than "hardcore" / "softcore".
 4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. The user decides which entries the new kind holds, because the tables do not tell it (see [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)). Ask, then pin its counts in `collection_catalogue/tests.rs`.
@@ -216,7 +216,7 @@ The files without a suffix are handled by:
 - [ ] Game version, stash file names and personal stash size collected; decisions asked.
 - [ ] Reference saves versioned with the user's approval.
 - [ ] `GameKind` (variant, `ALL`, `key`, `of_game_version`), `GameMode::ALL`, `of_shared_stash`, `Display`.
-- [ ] Texts: `gameMode.kind.<variant>` and `gameVersion.*` in `en.json` and `fr.json`; `mode_label`.
+- [ ] Texts: `gameMode.kind.<kind>` and `gameVersion.*` in `en.json` and `fr.json`; `mode_label`.
 - [ ] Personal stash, if the size differs.
 - [ ] Contract: the three enums of `openapi.yaml`, its copy identical; golden files reviewed.
 - [ ] Front end: `GAME_KINDS`, locales.
