@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { api, ApiError, EXPORT_FORMATS, instantMs } from './api'
+import { api, API_ERROR_CODES, ApiError, EXPORT_FORMATS, instantMs } from './api'
 import type { ApiInstant, ExportFormat, Status } from './api'
 import { store } from './store'
+// le contrat de l'API, lu comme texte (Vite résout le chemin depuis ce fichier)
+import contract from '../../doc/technical/openapi.yaml?raw'
 
 /** réponse simulée du backend */
 function reply(body: unknown, status = 200): Response {
@@ -402,5 +404,25 @@ describe('dates du backend', () => {
   it('lit un instant RFC 3339 UTC à millisecondes', () => {
     expectTypeOf<ApiInstant>().toEqualTypeOf<string>()
     expect(instantMs('2025-12-07T15:04:00.120Z')).toBe(1765119840120)
+  })
+})
+
+/**
+ * codes du schéma ErrorCode du contrat, sans lecteur YAML : le bloc commence à la ligne `    ErrorCode:`,
+ * chaque code est une ligne `        - CODE` de son enum, le bloc finit à la ligne suivante indentée d'au plus 4 espaces
+ */
+function contractErrorCodes(): string[] {
+  const lines = contract.split(/\r?\n/)
+  const start = lines.indexOf('    ErrorCode:')
+  expect(start, 'schéma ErrorCode introuvable dans openapi.yaml').toBeGreaterThanOrEqual(0)
+  const end = lines.findIndex((line, i) => i > start && /^ {0,4}\S/.test(line))
+  const codes = lines.slice(start + 1, end).flatMap((line) => /^ {8}- ([A-Z_]+)/.exec(line)?.[1] ?? [])
+  expect(codes, 'aucun code dans le schéma ErrorCode de openapi.yaml').not.toHaveLength(0)
+  return codes
+}
+
+describe("codes d'erreur", () => {
+  it('le front connaît exactement les codes du contrat openapi.yaml', () => {
+    expect([...API_ERROR_CODES].sort()).toEqual(contractErrorCodes().sort())
   })
 })

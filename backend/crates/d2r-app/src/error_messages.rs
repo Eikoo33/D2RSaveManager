@@ -21,6 +21,25 @@ use crate::scan::read_queries::NotFound;
 use crate::settings::SettingsError;
 use crate::settings::log_level::LogLevel;
 
+/// Declares the enum of the codes with `ALL`, the list of its variants, so that the list
+/// cannot forget a code (for the tests that compare the codes with the API contract).
+macro_rules! listed_codes {
+    (
+        $(#[$attribute:meta])*
+        pub enum $name:ident { $($(#[$variant_attribute:meta])* $variant:ident,)* }
+    ) => {
+        $(#[$attribute])*
+        pub enum $name { $($(#[$variant_attribute])* $variant,)* }
+
+        impl $name {
+            /// Every code, in the order of their declaration.
+            #[cfg(feature = "testing")]
+            pub const ALL: &[$name] = &[$($name::$variant),*];
+        }
+    };
+}
+
+listed_codes! {
 /// Code of a refusal, written in screaming snake case (`NOT_FOUND`, `FILE_EXISTS`…).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -114,6 +133,7 @@ pub enum ErrorCode {
     CollectionCopyNotFound,
     /// The copy of the collection cannot be read: it is never restored.
     CollectionCopyUnreadable,
+}
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.

@@ -4,7 +4,7 @@ title: A refusal message of its own while a backup deletion is running
 status: In Progress
 assignee: []
 created_date: '2026-12-20T17:00:04Z'
-updated_date: '2026-12-20T18:40:29Z'
+updated_date: '2026-12-20T19:00:09Z'
 labels:
   - backend
   - frontend
@@ -50,4 +50,6 @@ Open questions, to ask when the task is launched:
 | 2026-12-20 | Release 1.7 | user |
 | 2026-12-20 | A code of its own for a refusal while a backup deletion runs, like DATA_IMPORT_RUNNING and COLLECTION_RESTORE_RUNNING | user |
 | 2026-12-20 | Every action really refused during a backup deletion names the deletion in progress | user |
+
+Finding of the backend increment (2026-12-20): only three actions are refused while a backup deletion runs (another deletion, the restore of the collection, the data import). A backup asked meanwhile waits, the restore of a character is not concerned. No new refusal is created.
 <!-- SECTION:NOTES:END -->

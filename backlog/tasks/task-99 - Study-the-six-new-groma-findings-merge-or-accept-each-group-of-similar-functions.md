@@ -3,12 +3,14 @@ id: TASK-99
 title: >-
   Study the six new groma findings: merge or accept each group of similar
   functions
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-20T17:12:00Z'
+updated_date: '2026-12-20T19:00:08Z'
 labels:
   - backend
   - frontend
+milestone: m-10
 dependencies: []
 type: refactor
 ordinal: 107000
@@ -46,3 +48,22 @@ Open question, to ask when the task is launched: which release (milestone) it go
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | Release 1.7 | user |
+
+Study of 2026-12-20 (read-only, on main), then the user's decisions:
+
+| # | Group | What is common | Decision | By |
+|---|---|---|---|---|
+| 1 | deletion_refused_while_running, restore_refused_while_running (and the unreported refused_while_running of the data import) | the same choice of an error from what runs; two error types, two logs, two domains | decided after the merge of TASK-98, which changes these functions | orchestrator |
+| 2 | list_name, base_name | the same body, to the character | merge: the import calls base_name of d2r-core | user |
+| 3 | add_to_buffer, restore, create_list, rename_list, add_item | one line, already shared (json_body); body, refusal and answer are each route's own | accept, one line replaces the former one | user |
+| 4 | load of the settings store, load of versioned_json | the same body, only the parser differs | merge | user |
+| 5 | save of the settings store, replace of versioned_json | the same body; the data import already writes settings.json through replace; the format of settings.json is made before the write | merge | user |
+| 6 | summary of CollectionRestoreDialog and of DataImportDialog | the same text; the neighbour currentSummary is nearly the same | merge both into collection.ts | user |
+<!-- SECTION:NOTES:END -->

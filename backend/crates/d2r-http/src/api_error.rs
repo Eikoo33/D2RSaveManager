@@ -24,6 +24,25 @@ pub(crate) struct ErrorBody<C = ErrorCode> {
     pub timestamp: String,
 }
 
+/// Declares the enum of the codes with `ALL`, the list of its variants, so that the list
+/// cannot forget a code (for the test that compares the codes with the API contract).
+macro_rules! listed_codes {
+    (
+        $(#[$attribute:meta])*
+        pub(crate) enum $name:ident { $($(#[$variant_attribute:meta])* $variant:ident,)* }
+    ) => {
+        $(#[$attribute])*
+        pub(crate) enum $name { $($(#[$variant_attribute])* $variant,)* }
+
+        impl $name {
+            /// Every code, in the order of their declaration.
+            #[cfg(test)]
+            pub(crate) const ALL: &[$name] = &[$($name::$variant),*];
+        }
+    };
+}
+
+listed_codes! {
 /// Refusals of the HTTP layer itself, before any use case: their codes complete the
 /// application's [`ErrorCode`] in the same `code` field.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -41,6 +60,7 @@ pub(crate) enum HttpErrorCode {
     MissingParameter,
     /// The body is larger than the limit.
     PayloadTooLarge,
+}
 }
 
 impl HttpErrorCode {
@@ -169,9 +189,8 @@ fn status(code: ErrorCode) -> StatusCode {
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
-
-    use std::path::PathBuf;
+    use std::collections::BTreeSet;
+    use std::path::{Path, PathBuf};
 
     use d2r_app::archive::ArchiveError;
     use d2r_app::error_chain::ErrorChain;
@@ -180,10 +199,12 @@ mod tests {
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
+    use serde::Serialize;
     use serde_json::Value;
     use tracing::Level;
 
-    use super::{ApiError, ErrorBody, status};
+    use super::{ApiError, ErrorBody, HttpErrorCode, status};
+    use crate::contract::Contract;
 
     /// Every code, with its HTTP status.
     const STATUSES: [(ErrorCode, u16); 44] = [
@@ -281,6 +302,114 @@ mod tests {
             }
         }
         assert!(checked >= 2 * 25, "{checked} golden errors");
+    }
+
+    /// Text of the copy of the contract, `backend/testdata/openapi.yaml`.
+    fn contract_text() -> String {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/openapi.yaml");
+        std::fs::read_to_string(path).expect("contract")
+    }
+
+    /// The contract text with its single `from` replaced by `to`.
+    fn edited(text: &str, from: &str, to: &str) -> String {
+        assert_eq!(text.matches(from).count(), 1, "{from}");
+        text.replace(from, to)
+    }
+
+    /// The code as written in a body (`NOT_FOUND`).
+    fn written(code: &impl Serialize) -> String {
+        serde_json::to_value(code)
+            .expect("serializable")
+            .as_str()
+            .expect("a string")
+            .to_owned()
+    }
+
+    /// Differences between the codes that the backend can answer and the error codes of the
+    /// contract `text`: codes answered but absent from the contract, codes of the contract never
+    /// answered, codes cited by the contract outside its `ErrorCode` schema.
+    fn code_differences(text: &str) -> Vec<String> {
+        let contract = Contract::parse(text).expect("contract");
+        let answered: BTreeSet<String> = ErrorCode::ALL
+            .iter()
+            .map(written)
+            .chain(HttpErrorCode::ALL.iter().map(written))
+            .collect();
+        let listed = contract.error_codes();
+        let cited = contract.cited_error_codes();
+        let lines = |why: &str, codes: BTreeSet<&String>| {
+            codes
+                .into_iter()
+                .map(|code| format!("{why}: {code}"))
+                .collect::<Vec<_>>()
+        };
+        [
+            lines(
+                "answered, not in the contract",
+                answered.difference(&listed).collect(),
+            ),
+            lines(
+                "in the contract, never answered",
+                listed.difference(&answered).collect(),
+            ),
+            lines(
+                "cited, not in ErrorCode",
+                cited.difference(&listed).collect(),
+            ),
+        ]
+        .concat()
+    }
+
+    #[test]
+    fn the_backend_answers_exactly_the_error_codes_of_the_contract() {
+        assert_eq!(code_differences(&contract_text()), [""; 0]);
+    }
+
+    #[test]
+    fn a_code_answered_but_missing_from_the_contract_is_a_difference() {
+        let text = contract_text();
+        let text = edited(&text, "        - NOT_FOUND ", "        # NOT_FOUND ");
+        let text = edited(
+            &text,
+            "        - PAYLOAD_TOO_LARGE ",
+            "        # PAYLOAD_TOO_LARGE ",
+        );
+        // both codes stay cited by responses of the contract
+        assert_eq!(
+            code_differences(&text),
+            [
+                "answered, not in the contract: NOT_FOUND",
+                "answered, not in the contract: PAYLOAD_TOO_LARGE",
+                "cited, not in ErrorCode: NOT_FOUND",
+                "cited, not in ErrorCode: PAYLOAD_TOO_LARGE"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_code_of_the_contract_never_answered_is_a_difference() {
+        let text = edited(
+            &contract_text(),
+            "      enum:\n        - BAD_REQUEST",
+            "      enum:\n        - NEVER_ANSWERED\n        - BAD_REQUEST",
+        );
+        assert_eq!(
+            code_differences(&text),
+            ["in the contract, never answered: NEVER_ANSWERED"]
+        );
+    }
+
+    #[test]
+    fn a_code_cited_outside_the_error_code_schema_is_a_difference() {
+        let text = edited(
+            &contract_text(),
+            "{ code: { const: SETTINGS_CHANGED } }",
+            "{ code: { enum: [SETTINGS_CHANGED, NOT_LISTED] } }",
+        );
+        assert_eq!(
+            code_differences(&text),
+            ["cited, not in ErrorCode: NOT_LISTED"]
+        );
     }
 
     #[test]
