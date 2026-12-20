@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { api, type CollectionBackup, type CollectionView } from '../api'
-import { restoreCollection } from '../collection'
+import { collectionSummary, currentCollectionSummary, restoreCollection } from '../collection'
 import { confirmDialog } from '../dialogs'
-import { formatDate, formatDay, formatNumber, t } from '../i18n'
+import { formatDay, formatNumber, t } from '../i18n'
 import { toast } from '../store'
 
 // Fenêtre « Restaurer une copie… » de l'onglet Collection : les copies de la collection du mode affiché gardées par les
@@ -23,25 +23,13 @@ const restoring = ref(false)
 /** restauration refusée : le message de l'API, effacé à la restauration suivante */
 const restoreError = ref('')
 
-/** début et trouvailles d'une collection commencée */
-function summary(startedAt: number, found: number): string {
-  return t('collection.restore.summary', { started: formatDate(startedAt), found: formatNumber(found) })
-}
-
-/** la collection actuelle, pour la comparaison de la confirmation */
-function currentSummary(): string {
-  const v = props.current
-  if (v.state === 'started') return summary(v.startedAt!, v.found)
-  return t(v.state === 'notStarted' ? 'collection.restore.notStarted' : 'collection.restore.unreadable')
-}
-
 /** restaure la copie choisie, après une confirmation qui la compare à la collection actuelle */
 async function choose(c: CollectionBackup) {
   const date = formatDay(c.date)
   let message = t('collection.restore.confirmText', {
     date,
-    copy: summary(c.startedAt!, c.found!),
-    current: currentSummary(),
+    copy: collectionSummary(c.startedAt!, c.found!),
+    current: currentCollectionSummary(props.current),
   })
   const { state, found } = props.current
   if (state === 'started' && c.found! < found) {
@@ -88,7 +76,7 @@ onMounted(async () => {
         <li v-for="c in copies" :key="c.day">
           <button type="button" class="copy" :disabled="!c.readable || restoring" @click="choose(c)">
             <span class="date">{{ formatDay(c.date) }}</span>
-            <span v-if="c.readable" class="summary">{{ summary(c.startedAt!, c.found!) }}</span>
+            <span v-if="c.readable" class="summary">{{ collectionSummary(c.startedAt!, c.found!) }}</span>
             <span v-else class="error-text">{{ t('collection.restore.unreadable') }}</span>
           </button>
         </li>
