@@ -102,7 +102,7 @@ async fn without_a_folder_of_the_copies_the_backups_are_a_bad_request_in_the_int
     // golden `api/en|fr/error-backup-copies-without-dir.json`
     for (language, message) in [
         (Language::En, "No backup folder configured"),
-        (Language::Fr, "Aucun dossier de copie n'est configuré"),
+        (Language::Fr, "Aucun dossier de backup n'est configuré"),
     ] {
         let app = refusing(app_in(language), RestoreError::NoBackupFolder);
         assert_eq!(
@@ -198,7 +198,7 @@ async fn a_character_missing_from_a_backup_is_not_found_in_the_interface_languag
         ),
         (
             Language::Fr,
-            "Aucune sauvegarde de Nope à cet endroit de la copie du jour 20260101-ROTW",
+            "Aucune sauvegarde de Nope à cet endroit du backup du jour 20260101-ROTW",
         ),
     ] {
         let app = Arc::new(app_in(language));

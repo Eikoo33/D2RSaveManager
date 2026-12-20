@@ -170,13 +170,13 @@ mod tests {
                 DataImportError::BackupRunning,
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before importing the data.",
-                "Une copie est en cours : attendez sa fin avant d'importer les données.",
+                "Un backup est en cours : attendez sa fin avant d'importer les données.",
             ),
             (
                 DataImportError::BackupDeletionRunning,
                 ErrorCode::BackupDeletionRunning,
                 "A backup deletion is running: wait for its end before importing the data.",
-                "Une suppression de copie est en cours : attendez sa fin avant d'importer les \
+                "Une suppression de backup est en cours : attendez sa fin avant d'importer les \
                  données.",
             ),
             (

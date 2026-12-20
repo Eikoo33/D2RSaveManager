@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Le nombre de copies conservées ne peut pas être négatif",
+      "message": "Le nombre de backups conservés ne peut pas être négatif",
       "timestamp": "<TIMESTAMP>"
     }
   }

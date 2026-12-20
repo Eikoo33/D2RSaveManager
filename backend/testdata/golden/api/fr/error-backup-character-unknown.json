@@ -12,7 +12,7 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Aucune sauvegarde de Nope à cet endroit de la copie du jour 20260101-ROTW",
+      "message": "Aucune sauvegarde de Nope à cet endroit du backup du jour 20260101-ROTW",
       "timestamp": "<TIMESTAMP>"
     }
   }

@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Le dossier des copies doit être un chemin absolu",
+      "message": "Le dossier des backups doit être un chemin absolu",
       "timestamp": "<TIMESTAMP>"
     }
   }

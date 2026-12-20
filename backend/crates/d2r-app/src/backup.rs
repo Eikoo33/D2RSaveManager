@@ -1262,7 +1262,7 @@ mod tests {
                 .expect("run")
                 .error
                 .as_deref(),
-            Some("Le dossier des copies est dans le dossier des sauvegardes")
+            Some("Le dossier des backups est dans le dossier des sauvegardes")
         );
     }
 

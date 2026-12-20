@@ -555,7 +555,7 @@ mod tests {
                     "Rescanner",
                     "-",
                     "Jeu lancé",
-                    "Aucune copie",
+                    "Aucun backup",
                     "-",
                     "Ouvrir le dossier des journaux",
                     "Quitter",
