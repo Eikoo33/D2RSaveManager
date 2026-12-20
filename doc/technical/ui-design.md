@@ -62,7 +62,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupsettings-backuprestore-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
-  - [7.10 Collection tab: start of a collection (`CollectionStart`)](#710-collection-tab-start-of-a-collection-collectionstart)
+  - [7.10 Collection tab: collection not started yet](#710-collection-tab-collection-not-started-yet)
   - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
   - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
   - [7.13 Collection tab: restore of a copy (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-copy-collectionrestoredialog)
@@ -551,7 +551,6 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | one owner of the Move sub-tab: its lists and its layout |
 | `FavouritesView` | the Favourites sub-tab |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
-| `CollectionStart` | the Collection tab while the collection of the mode is not started: what there is to find, the two ways to start it |
 | `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
 | `CollectionRestoreDialog` | the window "Restore a copy…" of the Collection tab: the copies of the collection kept by the backups |
 
@@ -1649,48 +1648,14 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
 - the keyboard focus goes to its first entry at opening.
 
-### 7.10 Collection tab: start of a collection (`CollectionStart`)
+### 7.10 Collection tab: collection not started yet
 
-While the collection of the game mode shown is not started, the card of the Collection tab shows the blocks below. They come under its title and introduction, top → bottom, 14 px apart:
+A collection starts by itself at the first scan that finds saves of its game mode. Until then, the card of the Collection tab shows the blocks below. They come under its title and introduction, top → bottom, 14 px apart:
 
-1. the sentence "The collection of this game mode is not started.";
-2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find");
-3. the question "How do you want to start it?", in semi-bold;
-4. the two choices side by side, as two boxes of a grid, gap 14. Each box is 260 px wide at least. On a narrower card, the boxes go one under the other;
-5. while the start runs, the progress text (faint, `role="status"`);
-6. after a refusal, the message of the error (`.error-text`), except for a collection already started (see below).
+1. the sentence "No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.";
+2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find").
 
-Each choice is a box with a `--border` outline, radius 8, padding 12 × 14, holding:
-
-| Part | Look |
-|---|---|
-| the button ("New collection", "Take over what exists") | a framed text button (`button` style), never `ghost`: it is an action with a text |
-| its explanation | faint text, 13 px, 520 px wide at most, under the button (gap 6) |
-
-The explanation is linked to the button by `aria-describedby`, so that a screen reader reads it with the button.
-
-The explanation of the take-over depends on the kind of game of the mode:
-
-| Kind of game | Explanation of the take-over |
-|---|---|
-| Reign of the Warlock | it starts with the game's Chronicle |
-| Expansion | it says that there is no Chronicle |
-
-**Why a confirmation.** A started collection cannot be reset from the interface. Each button therefore opens the confirmation dialog (`DialogHost`, section 9) before anything is written:
-
-- its title is "Start the collection";
-- its text is specific to the choice and names the mode ("Reign of the Warlock, Hardcore");
-- its confirm button carries the label of the choice;
-- it is not a danger dialog: nothing existing is destroyed.
-
-**While the start runs**, both buttons are disabled, so that a second start cannot be sent. The take-over can take a moment, and the progress text says so.
-
-**Success**: a success toast (section 9) reports it, as for the other actions of the application. The tab then shows the started collection.
-
-**A collection already started elsewhere** is refused: another window started it first.
-
-- Its message goes into an error toast (section 9). Then the tab shows the started collection.
-- The message cannot stay in the `.error-text` line: that line belongs to the start screen, and the started collection replaces that screen.
+There is no button to start the collection: the user never starts it.
 
 ### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
 

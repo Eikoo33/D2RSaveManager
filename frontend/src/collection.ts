@@ -2,8 +2,6 @@ import { onActivated, onDeactivated, onMounted, onUnmounted, reactive, watch } f
 import {
   api,
   type CollectionRestored,
-  type CollectionStart,
-  type CollectionStartChoice,
   type CollectionView,
   type CurrentCollection,
 } from './api'
@@ -16,8 +14,7 @@ import { store } from './store'
  *   changement des sauvegardes (`store.revision`) ou du mode affiché tant qu'il est affiché ; chaque lecture qui
  *   apporte des nouveautés les efface (`markCollectionSeen`) ;
  * - `collection.view`, `collection.loading`, `collection.error` (réactifs) : ce que la vue montre ;
- * - `startCollection(choix)`, `restoreCollection(jour)`, `markCollectionSeen()` : ce que change l'utilisateur ; chaque
- *   refus est levé.
+ * - `restoreCollection(jour)`, `markCollectionSeen()` : ce que change l'utilisateur ; chaque refus est levé.
  */
 export const collection = reactive({
   /** dernière vue lue ; null tant qu'aucune lecture n'a réussi */
@@ -39,13 +36,6 @@ export async function loadCollection(): Promise<void> {
   } finally {
     collection.loading = false
   }
-}
-
-/** démarre la collection du mode affiché, puis la relit ; renvoie ce qui a été repris. Un refus est levé. */
-export async function startCollection(choice: CollectionStartChoice): Promise<CollectionStart> {
-  const start = await api.startCollection(choice)
-  await loadCollection()
-  return start
 }
 
 /**

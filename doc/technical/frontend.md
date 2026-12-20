@@ -380,12 +380,6 @@ Its exports:
   | `error` | the message of the last failed read, in the interface language; null after a read that succeeds |
 
 - `loadCollection()` reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place.
-- `startCollection(choice)`:
-  1. sends `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`);
-  2. reads the view again;
-  3. returns `{ fromChronicle, foundBefore }` (`CollectionStart`).
-
-  A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read.
 - `restoreCollection(day)`:
   1. sends `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`);
   2. **consults** the collection, as `followCollection()` does: the tab shows it, so its novelties are cleared;
@@ -427,46 +421,19 @@ So only a read that brought the novelties clears them:
 | a read failed | the message of the error (`.error-text`), instead of the view read before, which may be of another mode | none: the message of `ApiError` |
 | nothing read yet | `.loading`: "Loading…" | `loading` |
 | `state` `unreadable` | an error text (`.error-text`) | `collection.unreadable` |
-| `state` `notStarted` | the start screen `CollectionStart`, see [Start of a collection](#start-of-a-collection) | `collection.notStarted`, `collection.toFind`, `collection.start.*` |
+| `state` `notStarted` | the message of a collection not started yet, see [Collection not started yet](#collection-not-started-yet) | `collection.notStarted`, `collection.toFind` |
 | `state` `started` | the statistics of the collection (`CollectionStats`), see [Statistics of the collection](#statistics-of-the-collection), then the wall (`CollectionWall`), see [Wall of the collection](#wall-of-the-collection) | `collection.found`, `collection.stats.*`, `collection.wall.*`, `collection.detail.*` |
 
-### Start of a collection
+### Collection not started yet
 
-(`CollectionStart`, `EF-COL-01`, `EF-COL-02`)
+(`EF-COL-01`)
 
-`CollectionView` shows it while the collection of the mode shown is not started. Its prop `view` is the `CollectionView` read.
+The collection of a game mode starts by itself. The first scan that finds saves of the mode starts it. So the state `notStarted` means that no scan has found a save of the mode shown yet. `CollectionView` then shows a message and what there is to find. It offers no button to start the collection.
 
 | Element | Content | Keys |
 |---|---|---|
-| `.state` | the collection of this game mode is not started | `collection.notStarted` |
+| `.state` | no save of this game mode has been found yet; the collection will start by itself at the first scan that finds one | `collection.notStarted` |
 | `.to-find` | one line per category, "Uniques: 409 to find" (label from the backend, number in the format of the language) | `collection.toFind` |
-| `.question` | "How do you want to start it?" | `collection.start.question` |
-| `button.new` | "New collection" | `collection.start.new` |
-| `button.takeOver` | "Take over what exists" | `collection.start.takeOver` |
-| `.hint` under each button | what the choice does, linked to its button by `aria-describedby` (identifier from `useId()`) | `collection.start.hint.new`; `collection.start.hint.takeOver.<kind>`, one text per kind of game (`GameKind`: `rotw` reads the Chronicle first, `expansion` says there is none) |
-| `.progress` (`role="status"`) | while the start runs | `collection.start.running.new`, `collection.start.running.takeOver` |
-| `.error-text` | the message of the last refusal | none: the message of `ApiError` |
-
-The kind of game is taken from `view.gameMode.gameKind`, never from a translated text.
-
-A click on a button runs these steps:
-
-1. **Confirmation** (`confirmDialog` of `dialogs.ts`), since nothing resets a started collection:
-   - title `collection.start.confirmTitle`;
-   - text `collection.start.confirm.new` or `collection.start.confirm.takeOver`. Its `{mode}` is `collection.start.mode` ("Reign of the Warlock, Hardcore", from `gameMode.kind.*` and `gameMode.hardcore.*`);
-   - confirm button with the label of the choice.
-
-   Refused, nothing is sent.
-2. **Start**: `startCollection(choice)` of `collection.ts`. Until it ends, both buttons are disabled and `.progress` is shown. A previous error is cleared.
-3. **Outcome**:
-
-| Outcome | What the user sees |
-|---|---|
-| success, new collection | a success toast, `collection.start.done.new`, and the view read again shows the started collection |
-| success, take-over in Reign of the Warlock | a success toast, `collection.start.done.takeOver.rotw`: `{chronicle}` finds from the Chronicle (`fromChronicle`), `{before}` found before (`foundBefore`) |
-| success, take-over in the Expansion | a success toast, `collection.start.done.takeOver.expansion`: `{before}` found before |
-| refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in an error toast (`toastError` of `store.ts`), then `loadCollection()` reads the view again and shows the started collection. The toast outlives the start screen that the started collection replaces |
-| any other refusal | the message in `.error-text`. The buttons are enabled again and nothing is read again |
 
 ### Restore of a copy of the collection
 
@@ -1578,7 +1545,6 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | Function | Route and answer |
 |---|---|
 | `collection()` | GET `/api/collection`; `CollectionView` |
-| `startCollection(choice)` | POST `/api/collection/start` `{ choice }`; `CollectionStart` `{ fromChronicle, foundBefore }` |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found }`, newest first (`startedAt` and `found` null for an unreadable copy) |
 | `restoreCollection(day)` | POST `/api/collection/restore` `{ day }`; `CollectionRestored` `{ day, startedAt, found, setAside }` (`setAside` null when the mode had no collection file) |
