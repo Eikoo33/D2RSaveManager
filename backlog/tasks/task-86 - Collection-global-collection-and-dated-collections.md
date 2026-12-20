@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T21:31:45Z'
+updated_date: '2026-12-20T22:37:11Z'
 labels:
   - backend
   - frontend
@@ -137,4 +137,14 @@ Open questions for the user:
 | --- | --- | --- |
 | 2026-12-20 | A setting of the Settings window turns the dated collections off: nothing about them is then shown in the interface (no selector, no button, no trophy). Enabled by default | user |
 | 2026-12-20 | When the setting is turned off, the dated collection in progress and the trophies are kept and frozen: the dated collection records nothing until the setting is turned on again. The user is warned of it when turning the setting off | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | Restore of a backup that holds no dated collection: the dated collection in progress is kept. When the backup holds one, it replaces the one in progress, which is set aside first | user (second sentence: orchestrator) |
+| 2026-12-20 | The trophies of a restored backup or of an imported zip are added to those of the mode; a trophy with the same start date is not doubled; no trophy is ever lost | user |
+| 2026-12-20 | Import of a zip without a dated collection: the dated collection in progress is kept, as every file the zip does not hold | user |
+| 2026-12-20 | An unreadable dated collection can be deleted from the Collection tab after a confirmation; its file is set aside first | user |
+| 2026-12-20 | The end date of a dated collection is the date of the scan that finds its last entry | developer, accepted by the orchestrator |
+| 2026-12-20 | Storage: collection/<mode>-dated.json and collection/<mode>-trophies.json next to the file of the global collection, which is unchanged; a port of its own (DatedCollectionStore); a complete collection becomes a trophy by: written complete, trophy added, dated file deleted | developer, accepted by the orchestrator |
+| 2026-12-20 | The move buffer only keeps references: its items stay in their save and are in the start snapshot like the others | developer (finding) |
 <!-- SECTION:NOTES:END -->
