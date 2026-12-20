@@ -190,9 +190,9 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 
 | Fake (`testing::…`) | Port it replaces | What it fakes | What it lets a test check |
 |---|---|---|---|
-| `backup_target` | `BackupTarget`, the files of the save backup | a backup folder where nothing is written: every copy and deletion is noted, with refusals on demand | the backup, the copies kept and the deletion of older copies |
+| `backup_target` | `BackupTarget`, the files of the save backup | a backup folder where nothing is written: every copy and deletion is noted, with refusals on demand | the backup, the dated backups kept, and the deletion of the older copy of a character and of the oldest dated backups |
 | `clock` | `Clock`, the time and the time zone | a clock whose each reading advances the time by a fixed step | dates, durations and timers |
-| `collection_store` | `CollectionStore` and `CollectionCopyStore`, the collections and their copies | the collection of each game mode and its copies, held in memory, unreadable or unwritable on demand, with the number of reads and writes | the collection, its backup copies and the import of the data |
+| `collection_store` | `CollectionStore` and `CollectionCopyStore`, the collections and their copies | the collection of each game mode and its copies, held in memory, unreadable or unwritable on demand, with the number of reads and writes | the collection, its copies in the dated backups and the import of the data |
 | `data_folder` | `DataFolder`, the data folder read by the export and written by the import | the files of the folder held in memory, with a zip written as text | what the export zips, and what the import checks and writes |
 | `disk` | `SaveStore`, `SaveWriter` and `SaveRewriter`, the save files | a disk held in memory, with the refusals of a real disk on demand | the archive, the restore, the backup copies and the writes of the item move |
 | `save_store` | `SaveStore`, the reading of the save files | the saves folder held in memory; `GatedStore` stops a scan until the test releases it | the scan, its cache and its concurrency |

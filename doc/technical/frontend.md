@@ -301,7 +301,7 @@ The banner of a group:
 
 ### Copies of a unique or a runeword
 
-Under the card of the selected item, two boxes list every copy of the same item and where it is. They are mounted after `SetPanel` in the Items tab (`ItemsView`), the character sheet (`CharacterDetail`, with `readOnly` on a backup copy) and the shared stash (`StashDetail`).
+Under the card of the selected item, two boxes list every copy of the same item and where it is. They are mounted after `SetPanel` in the Items tab (`ItemsView`), the character sheet (`CharacterDetail`, with `readOnly` on a dated backup) and the shared stash (`StashDetail`).
 
 | Component | Shown for | API call | Count | Alone |
 |---|---|---|---|---|
@@ -738,7 +738,7 @@ Three levels in one panel, none remembered:
 
 ```mermaid
 flowchart LR
-  A[Dated copies] -- click on a copy --> B[Characters of a copy]
+  A[Dated backups] -- click on a dated backup --> B[Characters of a backup]
   B -- click on a card --> C[Sheet]
   B -- "← All backups" --> A
   C -- "← Characters of the backup" or ✕ --> B
@@ -746,25 +746,25 @@ flowchart LR
 
 ### Dated copies
 
-The sub-tab reads `api.backupCopies()` on mount, and again each time it is shown again (`onActivated` after the first mount). So a copy made or a copies folder set meanwhile in Settings appears. There is no polling.
+The sub-tab reads `api.backupCopies()` on mount, and again each time it is shown again (`onActivated` after the first mount). So a backup made or a backup folder set meanwhile in Settings appears. There is no polling.
 
-- The backend only gives the copies of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open copy and its sheet are closed and the list is read again.
-- A copy is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
+- The backend only gives the dated backups of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open backup and its sheet are closed and the list is read again.
+- A dated backup is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
 
-It shows a framed list, one row `.copy-row` per copy, in the order received (newest first). The row holds:
+It shows a framed list, one row `.copy-row` per dated backup, in the order received (newest first). The row holds:
 
-1. a button `.copy` that opens the copy, with:
+1. a button `.copy` that opens the backup, with:
    - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
    - its number of characters (`.count`, `restore.characters` / `restore.charactersOne`);
-2. a 📂 button (`button.ghost.open-copy-folder`) that opens the folder of that copy in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the copy. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
-3. a 🗑 button (`button.ghost.delete-copy`) that deletes that copy, without opening it (see [Delete a copy](#delete-a-copy)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer la copie du {date} ».
+2. a 📂 button (`button.ghost.open-copy-folder`) that opens the folder of that backup in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the backup. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
+3. a 🗑 button (`button.ghost.delete-copy`) that deletes that backup, without opening it (see [Delete a copy](#delete-a-copy)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer la copie du {date} ».
 
 | Case | Display |
 |---|---|
 | reading | "Loading…" |
 | refused read | the API message in `.error-text` |
-| refused with `BAD_REQUEST` (no copies folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings sub-tab.") |
-| no copy | `restore.none` (`.empty`); in a mode shown without any save, `noSaveInMode` instead (see [Mode shown without any save](#mode-shown-without-any-save)) |
+| refused with `BAD_REQUEST` (no backup folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings sub-tab.") |
+| no backup | `restore.none` (`.empty`); in a mode shown without any save, `noSaveInMode` instead (see [Mode shown without any save](#mode-shown-without-any-save)) |
 
 #### Header: open the backup folder
 
@@ -772,7 +772,7 @@ It shows a framed list, one row `.copy-row` per copy, in the order received (new
 
 Above the list (whatever its state: reading, refused, empty), the header `.restore-head` holds the framed text button `button.open-folder`, "Open the backup folder" (`restore.openFolder`). It opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`).
 
-Whether the folder can be opened comes from `BackupOverview.dirExists`. The sub-tab reads `api.backup()` each time it reads the copies: on mount, on return to the sub-tab, and when the mode shown changes. Two reasons:
+Whether the folder can be opened comes from `BackupOverview.dirExists`. The sub-tab reads `api.backup()` each time it reads the dated backups: on mount, on return to the sub-tab, and when the mode shown changes. Two reasons:
 
 - the folder can appear on the disk at any time (first backup);
 - the configuration kept by the front end ([Configuration kept by the front end](#configuration-kept-by-the-front-end)) holds only the settings, not this state.
@@ -784,52 +784,52 @@ Whether the folder can be opened comes from `BackupOverview.dirExists`. The sub-
 | no folder set (`dir` empty) | disabled, `title` `restore.folderNotSet`: "No backup folder is set: choose one in the Settings sub-tab." |
 | folder set but missing on the disk | disabled, `title` `restore.folderMissing`: "The backup folder {dir} was not found on the disk." |
 
-A refused action on a folder (opening from the header or from the 📂 of a copy, deletion of a copy) shows the API message in `p.action-error.error-text` under the header. The next attempt clears it.
+A refused action on a folder (opening from the header or from the 📂 of a dated backup, deletion of a dated backup) shows the API message in `p.action-error.error-text` under the header. The next attempt clears it.
 
 #### Delete a copy
 
 (`EF-RST-04`, `RG-RST-08`, Backlog task TASK-77)
 
-The 🗑 of a copy opens a `confirmDialog`:
+The 🗑 of a dated backup opens a `confirmDialog`:
 
 - title `restore.deleteTitle`, "Delete the backup of {date}?" / « Supprimer la copie du {date} ? »;
-- text `restore.deleteText`: the copy is sent to the Windows Recycle Bin, from where it can be put back by hand. Its characters can no longer be restored from the list;
+- text `restore.deleteText`: the backup is sent to the Windows Recycle Bin, from where it can be put back by hand. Its characters can no longer be restored from the list;
 - OK `restore.delete`, "Delete" / « Supprimer », `danger`.
 
 | Answer | What happens |
 |---|---|
 | refused | nothing: no call, the list is not read again |
-| accepted | `api.deleteBackupCopy(day)`, then the list of copies is read again (`loadCopies`) |
+| accepted | `api.deleteBackupCopy(day)`, then the list of backups is read again (`loadCopies`) |
 | accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`, and the list is not read again |
 
 ### Characters of a copy
 
-A click on a copy reads `api.backupCharacters(day)`. The level shows:
+A click on a dated backup reads `api.backupCharacters(day)`. The level shows:
 
 1. a "← All backups" button (`button.back small`, `restore.backToCopies`);
 2. the title "Backup of {date}" (`restore.backupOf`, h2);
-3. one section per folder of the copy: the active characters first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`). The sections are titled like the sections of the Characters tab, with their count;
+3. one section per folder of the backup: the active characters first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`). The sections are titled like the sections of the Characters tab, with their count;
 4. the cards in the order received: `CharacterCard` read-only (neither `selectable` nor `draggable`).
 
 | Case | Display |
 |---|---|
 | reading | "Loading…" |
 | refusal | the API message (`.error-text`) |
-| empty copy | `restore.noCharacters` |
+| empty backup | `restore.noCharacters` |
 
-- Each opening of a copy has its request number. An answer or a refusal that comes after another opening is ignored, so the list is always that of the copy shown (TASK-61).
+- Each opening of a backup has its request number. An answer or a refusal that comes after another opening is ignored, so the list is always that of the backup shown (TASK-61).
 
 ### Sheet
 
 (a click on a card)
 
-Above the sheet, the banner of the copy (`.backup-banner`):
+Above the sheet, the banner of the backup (`.backup-banner`):
 
 1. "← Characters of the backup" (`button.back small`, `restore.backToCharacters`). The ✕ of the sheet does the same, without reading the characters again;
 2. "Backup of {date}" (`.label`);
 3. **Restore** (`button.restore primary`, `restore.restore`).
 
-Then comes `CharacterDetail`, with `backupDay` (the day of the copy) and `folders: []`, in the read-only [backup mode](frontend-character-sheet.md#backup-mode), in a `.sheet` that takes the rest of the height.
+Then comes `CharacterDetail`, with `backupDay` (the day of the backup) and `folders: []`, in the read-only [backup mode](frontend-character-sheet.md#backup-mode), in a `.sheet` that takes the rest of the height.
 
 **Restore** opens a `confirmDialog`:
 
@@ -840,7 +840,7 @@ Then comes `CharacterDetail`, with `backupDay` (the day of the copy) and `folder
 | Answer | What happens |
 |---|---|
 | refused | nothing |
-| accepted | the outcome of the previous restore is cleared (TASK-63), then `api.restoreCharacter(day, character.folder, character.name)` is called (the folder of the character in the copy), with the button disabled until the answer |
+| accepted | the outcome of the previous restore is cleared (TASK-63), then `api.restoreCharacter(day, character.folder, character.name)` is called (the folder of the character in the backup), with the button disabled until the answer |
 
 Outcome:
 
@@ -864,7 +864,7 @@ Both lines are cleared when another character is opened.
 
 1. The enable checkbox.
 2. The backup folder. Under the field, an example shows the day's folder of the mode shown, `…/20261218-ROTW`: the date, then the suffix of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`). The suffix is `ROTW` while the status is not read. The example follows a change of the mode shown.
-3. The number of dated copies kept per game mode (`label.field.kept`, `keptCopies`), see [Copies kept](#copies-kept).
+3. The number of dated backups kept per game mode (`label.field.kept`, `keptCopies`), see [Copies kept](#copies-kept).
 4. "When": at startup, during the game every N minutes, every day at a time (in two 24 h lists).
 5. The "Git" block, see below.
 6. The **Back up now** (`POST /api/backup/run`) and **Save** (`PUT /api/backup`) buttons.
@@ -883,8 +883,8 @@ The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`
 | help text, always visible under the field (`small.faint`) | `backup.keptCopiesHint` | "Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies." / « Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies. » |
 
 - It is filled from the configuration kept by the front end, like the other fields (10 while no configuration is read).
-- **Save** sends it with the other backup settings (`saveBackup` of `config.ts`), as `Number(value) || 0`, like the interval of "When". So an empty field is sent as 0, and all copies are kept.
-- The introduction of the card (`backup.intro`) also says that, beyond this number, the oldest dated copies of each game mode are deleted.
+- **Save** sends it with the other backup settings (`saveBackup` of `config.ts`), as `Number(value) || 0`, like the interval of "When". So an empty field is sent as 0, and all dated backups are kept.
+- The introduction of the card (`backup.intro`) also says that, beyond this number, the oldest dated backups of each game mode are deleted.
 
 ### Git block
 
@@ -1404,7 +1404,7 @@ Where an empty mode would leave a blank area or a misleading text, the view show
 | Items | the `.empty` text of the results | `items.none` |
 | `ItemSearchPicker` (Transfer › Favourites, adding items) | the `.empty` text after a search | `items.none` |
 | Transfer › Move | `p.no-save` (muted) under the help, since the owner panels have nothing to offer | nothing (a new line) |
-| Backups › Restore | the `.empty` text of the dated copies, when there is none | `restore.none` |
+| Backups › Restore | the `.empty` text of the dated backups, when there is none | `restore.none` |
 
 The other empty texts stay, since they are right in an empty mode:
 
@@ -1422,7 +1422,7 @@ An inline SVG (`viewBox 0 0 24 34`): a red banner torn at the bottom, with a whi
 | Where | Size | Place |
 |---|---|---|
 | `CharacterCard` | 20 × 28 px | hanging from the top edge, 8 px from the right edge |
-| header of `CharacterDetail`, the read-only sheet of a dated copy included | 26 × 37 px | hanging from the top edge, just before ✕ |
+| header of `CharacterDetail`, the read-only sheet of a dated backup included | 26 × 37 px | hanging from the top edge, just before ✕ |
 
 It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
 
@@ -1560,12 +1560,12 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | Function | Answer |
 |---|---|
 | `backupCopies()` | `BackupCopy[]` `{ day, date, characterCount }`, newest first |
-| `backupCharacters(day)` | the `CharacterInfo[]` of that copy |
-| `backupCharacter(day, folder, name)` | the `CharacterDetail` of a character of the copy |
+| `backupCharacters(day)` | the `CharacterInfo[]` of that backup |
+| `backupCharacter(day, folder, name)` | the `CharacterDetail` of a character of the backup |
 | `restoreCharacter(day, folder, name)` | POST `{ folder, name }`; `RestoreResult` `{ name, folder, replaced, setAside, files }` |
 | `openBackupFolder()` | POST `/api/backup/open-folder`, 204: opens the backup folder of the settings in the Windows Explorer |
-| `openBackupCopyFolder(day)` | POST `/api/backup/copies/{day}/open-folder`, 204: opens the folder of that copy in the Windows Explorer |
-| `deleteBackupCopy(day)` | DELETE `/api/backup/copies/{day}`, 204: sends that copy to the Windows Recycle Bin |
+| `openBackupCopyFolder(day)` | POST `/api/backup/copies/{day}/open-folder`, 204: opens the folder of that backup in the Windows Explorer |
+| `deleteBackupCopy(day)` | DELETE `/api/backup/copies/{day}`, 204: sends that backup to the Windows Recycle Bin |
 
 `day`, `folder` and `name` are encoded with `encodeURIComponent`.
 

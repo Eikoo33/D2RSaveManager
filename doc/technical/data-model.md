@@ -740,7 +740,7 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 | `triggerType` | `STARTUP`, `GAME_START`, `GAME`, `GAME_STOP`, `DAILY` or `MANUAL` |
 | `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`: one per game mode that had files. Empty when no mode had any |
 | `createdFolder` | this backup created at least one of these folders |
-| `copiedNames` | the relative paths copied, one per line, cut at 3,900 UTF-16 units with a final line "…". Null if none |
+| `copiedNames` | null if no file was copied. Otherwise the paths of the copied files, relative to the saves folder, one per line. Each path is added whole. Once the text reaches 3,900 UTF-16 units (the length JavaScript counts), a last line "…" is added, and the paths after it are dropped. The path that reaches the limit is kept, so the text can pass 3,900 units |
 | `error` | the blocking error, or the first failure on a file |
 | `gitStatus` | `NOTHING`, `COMMITTED`, `PUSHED` or `ERROR`. Null = git option disabled |
 | `gitCommit` | the short hash of the commit this backup created, or null |
@@ -760,7 +760,7 @@ RestoreRequest  { folder?, name }
 | `RestoreResult` | `replaced` | a current character of that name was set aside, into `setAside` |
 | `RestoreResult` | `setAside` | full path, in the data folder: `"C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012"`. Null when there was none |
 | `RestoreResult` | `files` | the names of the restored files |
-| `RestoreRequest` | `folder` | in the body of `POST /api/backup/copies/{day}/restore`: the archive folder of the character in the dated folder. Absent, empty or only spaces: the character is at the top of the dated folder, where the active characters are |
+| `RestoreRequest` | `folder` | in the body of `POST /api/backup/copies/{day}/restore`: the archive folder of the character in the dated backup. Absent, empty or only spaces: the character is at the top of the dated backup, where the active characters are. It also sets the destination when no current character has that name: the files then go to the folder of the same name in the saves folder, created if missing, or to the top of the saves folder when `folder` is empty. When a current character has that name, the files go to its folder, whatever `folder` says |
 | `RestoreRequest` | `name` | required. `MISSING_PARAMETER` without it |
 
 ### Character move

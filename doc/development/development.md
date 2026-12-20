@@ -120,7 +120,7 @@ The run has three parts:
 1. **The golden requests**: the 218 of the index (113 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
-     - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a folder of the copies of a server to the real Recycle Bin;
+     - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
    - None of these eleven is a GET. So 207 requests are sent: the 113 GET and 94 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.

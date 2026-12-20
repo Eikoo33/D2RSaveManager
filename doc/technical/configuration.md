@@ -256,7 +256,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | An unknown kind of game in `settings.json` at start-up (`classic` included) | `WARN` | `Unknown game kind ignored: <value>` |
 | A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | A shared stash file found in an archive folder | `WARN` | `Shared stash ignored in the archive folder <folder>: <file> (the game only keeps shared stashes in the saves folder)` (category `scan`). Written once while the file stays there, and again if it disappears then comes back |
-| A backup of the saves | `INFO` (`WARN` when it failed) | `Backup of the saves (<trigger>) to <dated folders filled, one per game mode>: <n> file(s) copied, <n> unchanged`; the folder of the copies alone when no mode had files (category `backup`) |
+| A backup of the saves | `INFO` (`WARN` when it failed) | `Backup of the saves (<trigger>) to <dated folders filled, one per game mode>: <n> file(s) copied, <n> unchanged`; the backup folder alone when no mode had files (category `backup`) |
 | A backup of the saves that copied the collection of at least one game mode (`EF-COL-10`); nothing when every copy was already up to date | `INFO` | `Collections copied by the backup (<trigger>): <modes, separated by semicolons>`, each mode as `Reign of the Warlock, softcore` (category `backup`) |
 | A collection a backup cannot read, not copied (`EF-COL-10`) | `WARN` | `The collection of <mode> cannot be read, not copied to the backup <dated folder>: <reason>` (category `backup`) |
 | The copy of a collection into its dated folder that fails (`EF-COL-10`) | `WARN` | `The collection of <mode> could not be copied to the backup <dated folder>: <error>` (category `backup`); the backup ends with this failure as its error |
@@ -264,7 +264,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A file of an older copy that cannot be removed | `WARN` | `Older copy of <name> not removed from the backup <dated folder>: <file>: <reason>` (category `backup`) |
 | The older backups removed after a backup (`RG-COP-08`) | `INFO` | `Older backups removed, the <n> newest of each game mode kept: <folders removed, separated by commas>` (category `backup`) |
 | An older backup that cannot be removed | `WARN` | `The older backup <folder> could not be removed: <reason>` (category `backup`) |
-| The copies folder that cannot be listed to remove the older backups | `WARN` | `Older backups not removed: <cause>` (category `backup`) |
+| The backup folder that cannot be listed to remove the older backups | `WARN` | `Older backups not removed: <cause>` (category `backup`) |
 | A backup deleted by the user (`EF-RST-04`) | `INFO` | `Backup <day> deleted by the user: sent to the Recycle Bin` (category `backup`) |
 | A backup that the Recycle Bin refuses | `WARN` | `The backup <day> could not be sent to the Recycle Bin: <reason>` (category `backup`) |
 | A deletion of a backup refused while something else runs (`RG-RST-08`) | `INFO` | `Deletion of the backup <day> refused: ` then `a backup is running`, `an import of the data is running` or `a restore of the collection is running` (category `backup`) |

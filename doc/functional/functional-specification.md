@@ -14,7 +14,7 @@ D2R Save Manager is a **local** manager for the saves of *Diablo II: Resurrected
 - put characters away in archive folders, invisible to the game, and put them back in play;
 - search for an item across all saves;
 - find a mule that still has room;
-- regularly copy the saves into dated folders, with an optional git commit and push;
+- regularly back up the saves into dated folders, with an optional git commit and push;
 - move items between characters and shared stashes, or inside a save (section 4.14);
 - keep named lists of favourite items and put a whole list in the move buffer (section 4.16);
 - see the statistics of a character and of its mercenary, base and with their items, and the requirements of an item (sections 4.2 and 4.5).
@@ -32,9 +32,9 @@ Only exception: **moving** items between saves and inside a save (section 4.14),
 | Actor | Role |
 |---|---|
 | Player | sole user: browses, organises, searches and configures the application from their browser |
-| D2R game | writes the `.d2s` (characters) and `.d2i` (shared stashes). Its process, `D2R.exe`, conditions archiving and triggers scans and copies |
-| Internal schedulers | trigger the automatic scan, the live scan and the copies |
-| Git (optional) | versions and pushes the saves folder after a copy. The user installs Git for Windows: the installer does not include it |
+| D2R game | writes the `.d2s` (characters) and `.d2i` (shared stashes). Its process, `D2R.exe`, conditions archiving and triggers scans and backups |
+| Internal schedulers | trigger the automatic scan, the live scan and the backups |
+| Git (optional) | versions and pushes the saves folder after a backup. The user installs Git for Windows: the installer does not include it |
 
 Delivery:
 
@@ -55,7 +55,7 @@ The interface is a web application, served on the user's machine by the backend,
 | Shared stash | `.d2i` file, common to the characters of a mode (softcore / hardcore), in tabs |
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
 | Scan | reading the saves, describing the items, updating the index and the scan history |
-| Copy (backup) | duplication of the saves folder into `<copies folder>/YYYYMMDD` (the date of the day: year, month, day) |
+| Backup | duplication of the saves folder into `<copies folder>/YYYYMMDD` (the date of the day: year, month, day) |
 | Copies (of an item) | several items of the same unique, the same set piece or the same runeword made in a base of the same kind (`RG-OBJ-06`) |
 
 ## 4. Functional requirements
@@ -641,82 +641,82 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the saves into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>`.
+- **EF-COP-01** The system backs up the saves into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>`.
   - The archives are included, the hidden folders excluded.
   - `YYYYMMDD` is the local date of the day. The folders and what goes into each are in `RG-MOD-10`.
   - It also copies there the collection of each game mode whose collection is started (EF-COL-10).
 
-- **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
+- **EF-COP-02** Triggers, only if automatic backup is enabled and a folder is chosen:
   - at application startup;
   - during play: when D2R starts, every N minutes (30 by default, 0 = none) and when it closes;
   - every day at a fixed time (22:00 by default, empty = none).
 
-  The manual copy ("Back up now") works even when disabled.
+  The manual backup ("Back up now") works even when disabled.
 
 - **EF-COP-03** The tab shows:
-  - the next copy (during play, daily) or "disabled";
-  - the paginated history of the copies: date, trigger, dated folder ("new folder"), files copied and size, up-to-date files, failures, duration, git result.
+  - the next backup (during play, daily) or "disabled";
+  - the paginated history of the backups: date, trigger, dated folder ("new folder"), files copied and size, up-to-date files, failures, duration, git result.
 
   A row expands to the list of files copied and the git message.
 
-- **EF-COP-04** Number of dated copies kept. The setting "Dated copies kept per game mode" / "Copies datées conservées par mode de jeu" of the Settings sub-tab gives how many dated copies each game mode keeps (RG-COP-08).
+- **EF-COP-04** Number of dated backups kept. The setting "Dated copies kept per game mode" / "Copies datées conservées par mode de jeu" of the Settings sub-tab gives how many dated backups each game mode keeps (RG-COP-08).
 
   | Value | What it means |
   |---|---|
   | 10 | the default |
-  | a whole number above 0 | each game mode keeps that many dated copies, the most recent ones |
-  | 0, or the field left empty | every copy is kept |
+  | a whole number above 0 | each game mode keeps that many dated backups, the most recent ones |
+  | 0, or the field left empty | every dated backup is kept |
   | a negative number | refused when the settings are saved |
 
-  - A help text, always shown under the field, says how the copies are counted:
+  - A help text, always shown under the field, says how the dated backups are counted:
     - English: "Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies."
     - French: "Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies."
-  - The introduction of the tab also says that the oldest dated copies of each game mode are deleted beyond this number.
-  - The field stays editable while automatic copy is disabled: the manual copy removes the oldest copies too.
+  - The introduction of the tab also says that the oldest dated backups of each game mode are deleted beyond this number.
+  - The field stays editable while automatic backup is disabled: the manual backup removes the oldest dated backups too.
 
-- **RG-COP-01** Only these files are copied: the files missing from the copy, and those whose size or date differs (tolerance of one second). The original date is kept.
+- **RG-COP-01** Only these files are copied: the files missing from the dated backup, and those whose size or date differs (tolerance of one second). The original date is kept.
 
-- **RG-COP-02** Nothing is ever deleted in the saves. In the copies, the application removes only:
-  - the older copies of a character in the copy of the day (RG-COP-07);
-  - the oldest dated copies, beyond the number of copies kept (RG-COP-08);
-  - a dated copy that the user deletes (EF-RST-04).
+- **RG-COP-02** Nothing is ever deleted in the saves. In the dated backups, the application removes only:
+  - the older copies of a character in the dated backup of the day (RG-COP-07);
+  - the oldest dated backups, beyond the number of dated backups kept (RG-COP-08);
+  - a dated backup that the user deletes (EF-RST-04).
 
 - **RG-COP-03** Safe writing: copy to a temporary file then rename, and no truncated file. The failure of one file is noted without stopping the others.
   - **Temporary file that cannot be deleted**: when the copy or the rename of a file fails and its temporary file cannot be deleted, the failure reason of the file says so, in the interface language:
     - English: "<file>: <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)"
     - French: "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)"
 
-- **RG-COP-04** The copies folder is absolute and never inside the saves folder.
-  - This is refused at save time, then checked at each copy.
-  - Two copies never overlap.
+- **RG-COP-04** The backup folder is absolute and never inside the saves folder.
+  - This is refused at save time, then checked at each backup.
+  - Two backups never overlap.
 
 - **RG-COP-05** The item move leaves safety copies (`*.bak`) and temporary files (`*.tmp`) in the saves folder. They are neither copied nor committed to git, whatever the case of their extension. The `.gitignore` of the saves repository is not touched.
 
 - **RG-COP-06** The versions set aside by a restore are outside the saves folder (`RG-RST-04`): they are neither copied nor committed to git.
 
-- **RG-COP-07** One copy of a character per copy of the day. In the dated folder of the day of a game mode, a character has a single copy: the most recent one. The character is recognised by its name, whatever the case.
+- **RG-COP-07** One copy of a character per dated backup of the day. In the dated folder of the day of a game mode, a character has a single copy: the most recent one. The character is recognised by its name, whatever the case.
   - When the same name is in several folders of the saves, only the character saved most recently is copied. At the same date, the active character comes first, then the archive folders in the order of their names.
-  - After a copy, the files of that character lying in another folder of the copy of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last copy of the day.
-  - A character that is no longer in the saves stays in the copy. Nothing is removed for a character whose copy failed, nor when a save could not be read during the copy.
-  - The copies of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log (EF-JRN-01).
+  - After a backup, the files of that character lying in another folder of the dated backup of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last backup of the day.
+  - A character that is no longer in the saves stays in the dated backup. Nothing is removed for a character whose copy failed, nor when a save could not be read during the backup.
+  - The dated backups of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log (EF-JRN-01).
 
-- **RG-COP-08** Copies kept. After each copy that ends without error, whatever triggered it, the oldest dated copies are deleted, so that each group keeps at most the number of copies of the setting (EF-COP-04).
+- **RG-COP-08** Dated backups kept. After each backup that ends without error, whatever triggered it, the oldest dated backups are deleted, so that each group keeps at most the number of dated backups of the setting (EF-COP-04).
 
   | Group | Dated folders | Kept |
   |---|---|---|
   | each game mode, counted on its own | `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION`, `YYYYMMDD-EXPANSION-HC` (`RG-MOD-10`) | its most recent ones, by the date of their name |
   | the dated folders without a mode, a group of their own | `YYYYMMDD`, written before the game modes and not listed by the application | its most recent ones, by the date of their name |
 
-  - **Deleted for good**: a copy removed this way does not go to the Windows Recycle Bin.
-  - **The copy just written** is never deleted.
-  - **0** keeps every copy.
-  - **A copy that ends with an error** deletes nothing.
-  - **Anything else in the copies folder** is left alone: only a folder whose name is exactly a valid date, with or without the suffix of a mode, is counted and deleted.
-  - **A dated copy that cannot be deleted** does not make the copy of the saves fail. It is written to the log, like each removal (EF-JRN-01).
+  - **Deleted for good**: a dated backup removed this way does not go to the Windows Recycle Bin.
+  - **The dated backup just written** is never deleted.
+  - **0** keeps every dated backup.
+  - **A backup that ends with an error** deletes nothing.
+  - **Anything else in the backup folder** is left alone: only a folder whose name is exactly a valid date, with or without the suffix of a mode, is counted and deleted.
+  - **A dated backup that cannot be deleted** does not make the backup of the saves fail. It is written to the log, like each removal (EF-JRN-01).
 
-- **EF-GIT-01** Git option, active only with automatic copy.
-  - **Commit**: after each copy, even a failed one, the changes of the saves folder are committed, if it is in a git repository. Only its own changes are committed, without the files of `RG-COP-05`.
-  - **Push**: they are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
+- **EF-GIT-01** Git option, active only with automatic backup.
+  - **Commit**: after each backup, even a failed one, the changes of the saves folder are committed, if it is in a git repository. Only its own changes are committed, without the files of `RG-COP-05`.
+  - **Push**: they are then pushed if the branch tracks a remote branch. A failed push is retried at the next backup.
   - **Missing SSH key**: when the SSH key set in the settings does not exist, git is not launched and the git result is an error:
     - English: "SSH key not found: <path>"
     - French: "clé SSH introuvable : <chemin>"
@@ -730,7 +730,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Refresh**: the Backups tab shows the stored message as it changes (periodic refresh, return to the tab, after a backup) as long as the user has not modified the field. A message being typed is never overwritten.
   - **SSH key**: a private SSH key can be given for the push.
 
-- **RG-GIT-01** Result of a git copy: nothing to commit, commit, pushed, push failed, or error (a missing SSH key is one). An error after "Back up now" is also shown as a notification.
+- **RG-GIT-01** Result of git after a backup: nothing to commit, commit, pushed, push failed, or error (a missing SSH key is one). An error after "Back up now" is also shown as a notification.
 
 ### 4.10 Settings and status
 
@@ -757,7 +757,7 @@ The interface is a web application, served on the user's machine by the backend,
   - when a tab is taller than the room available, its content scrolls;
   - the buttons at the bottom of the window stay visible.
 
-  The Scans tab holds the scan interval and the live scan. The Backups tab holds the copy settings.
+  The Scans tab holds the scan interval and the live scan. The Backups tab holds the backup settings.
 
 - **EF-REG-02** Settings apply without a restart and are saved in the settings file of the data folder ([storage.md](../technical/storage.md#data-folder)).
 
@@ -1206,7 +1206,7 @@ Moving items between saves, and inside one save.
 
   - **Interrupted rename**: if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies: "The move was interrupted and some saves keep their new content; their original is in their safety copy: {files}" / "Le déplacement a été interrompu et des sauvegardes gardent leur nouveau contenu ; leur original est dans leur copie de sécurité : {files}".
   - **Guarantee**: an item is never lost nor doubled.
-  - **One write at a time**: move, archiving, backup copy and git commit wait for each other.
+  - **One write at a time**: move, archiving, backup and git commit wait for each other.
   - **Backups**: the `.bak` and `.tmp` files are neither backed up nor committed (RG-COP-05).
   - **After a move**, the next scan sees the item at its new place.
 
@@ -1286,7 +1286,7 @@ Moving items between saves, and inside one save.
 - **EF-RST-01** A character of a dated backup can be restored into the saves. The backup is one of the game mode shown (`<copies folder>/YYYYMMDD-<mode>`, EF-COP-01, `RG-MOD-10`). The character may be active or archived in it. All its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
 
 - **EF-RST-02** The **Backups** tab has two sub-tabs.
-  - **Settings**, shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git.
+  - **Settings**, shown first and opened by default: the backup and git settings, the next backup, the history of the backups, git.
   - **Restore**: the dated backups, newest first, with their number of characters.
     - Above the list, a button opens the backup folder in the Explorer of Windows (EF-RST-03).
     - The row of a backup has a 📂 button that opens its folder (EF-RST-03) and a 🗑 button that deletes it (EF-RST-04).
@@ -1335,7 +1335,7 @@ Moving items between saves, and inside one save.
   - Without the confirmation, nothing happens.
   - A refused deletion shows its reason under the button of EF-RST-03, and the list stays as it was (RG-RST-08).
   - Each deletion, done or refused, is written to the log (EF-JRN-01).
-  - The oldest backups removed after a copy of the saves follow another rule: they are deleted for good, without the Recycle Bin (RG-COP-08).
+  - The oldest backups removed after a backup of the saves follow another rule: they are deleted for good, without the Recycle Bin (RG-COP-08).
 
 - **RG-RST-01** The restore is refused while `D2R.exe` is running, and cannot be forced.
 
@@ -1382,7 +1382,7 @@ Moving items between saves, and inside one save.
   | the folder is not a dated backup that the list shows: another game mode, a dated folder without a mode, any other name | refused as unknown: "No backup of the day {day}" / "Aucune copie du jour {day}" |
   | the Windows Recycle Bin refuses the folder | the deletion fails and the folder stays: "The backup {day} could not be sent to the Recycle Bin: {reason}" / "La copie {day} n'a pas pu être envoyée à la corbeille : {reason}" |
 
-  A copy of the saves asked during a deletion waits for its end.
+  A backup of the saves asked during a deletion waits for its end.
   - **Invalid folder name**: refused.
 
 ### 4.16 Favourite lists
@@ -1553,7 +1553,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a change of settings refused because they changed elsewhere since the page read them (EF-REG-03) | information |
   | the older copy of a character removed from the backup of the day (RG-COP-07) | information |
   | a file of an older copy that cannot be removed | warning |
-  | the oldest dated backups removed after a backup, beyond the number of copies kept (RG-COP-08) | information |
+  | the oldest dated backups removed after a backup, beyond the number of dated backups kept (RG-COP-08) | information |
   | an older dated backup that cannot be removed | warning |
   | the backup folder that cannot be listed to remove the older dated backups | warning |
   | a dated backup deleted by the user, sent to the Recycle Bin (EF-RST-04) | information |
@@ -1636,7 +1636,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
   - Choosing a value in a selector changes nothing until "Switch" is pressed.
   - "Switch" is disabled while the selectors hold the mode shown, and during a switch.
   - A mode without any save can be chosen: it is shown, its lists empty (`RG-MOD-03`).
-  - After a switch, every tab shows the new mode: characters, shared stashes, items, search, transfer, move buffer, favourite lists, the open dated backup copy. An open sheet of a character that does not exist in the new mode is closed.
+  - After a switch, every tab shows the new mode: characters, shared stashes, items, search, transfer, move buffer, favourite lists, the open dated backup. An open sheet of a character that does not exist in the new mode is closed.
   - The mode is not a field of the Settings window.
 
 - **EF-MOD-02** Mode shown. The header always writes the mode shown in full, for example "Reign of the Warlock · Softcore", whatever the selectors hold.
@@ -1648,7 +1648,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 - **RG-MOD-01** Mode of a save. The mode of a character is its kind of game and its hardcore flag, read in its save. The mode of a shared stash comes from its file name. A character whose file cannot be read has no known mode.
 
 - **RG-MOD-02** What follows the mode.
-  - **The mode shown**: the characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists, the dated backup copies offered for a restore and their characters.
+  - **The mode shown**: the characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists, the dated backups offered for a restore and their characters.
   - **Every mode**: the backups, which fill one dated folder per mode (`RG-MOD-10`), the moves of characters between folders, and the warning of a character of the same name in another folder.
   - **A character without a known mode** is listed in every mode, with its error.
 
@@ -1669,7 +1669,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - **RG-MOD-09** Classic is not supported. The application exists to pass items between characters, and the game gives Classic no way to do it: it has no shared stash. Its other rules differ too: four acts, a smaller personal stash, other statistics. A Classic character save is ignored wherever it lies: not listed, not searched, not counted, never the origin nor the destination of a move. The log says so once per file (`EF-JRN-01`). The moves of files between folders still treat it as a file. The backup does not copy it.
 
-- **RG-MOD-10** Backups per mode. A backup never mixes two modes: each mode has its own dated folder in the folder of the copies.
+- **RG-MOD-10** Backups per mode. A backup never mixes two modes: each mode has its own dated folder in the backup folder.
 
   | Mode | Dated folder |
   |---|---|
@@ -1689,7 +1689,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
   - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
   - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.
-  - A dated folder without a mode in its name (`YYYYMMDD`) is neither listed, nor completed, nor renamed. Only the removal of the oldest copies can delete it (RG-COP-08).
+  - A dated folder without a mode in its name (`YYYYMMDD`) is neither listed, nor completed, nor renamed. Only the removal of the oldest dated backups can delete it (RG-COP-08).
 
 ### 4.19 Installation and data folder
 
@@ -1949,8 +1949,8 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | the collection cannot be read | it is not copied, so that it never replaces the good copy of the day. The log says so |
   | the mode has no character nor shared stash | its dated folder is still created, holding only the copy |
 
-  - One copy per day and per mode, deleted with its dated folder by the removal of the oldest copies (RG-COP-08).
-  - The history of the copies counts it like a file: copied, up to date or failed (EF-COP-03). A copy that fails makes the backup end with an error.
+  - One copy per day and per mode, deleted with its dated folder by the removal of the oldest dated backups (RG-COP-08).
+  - The history of the backups counts it like a file: copied, up to date or failed (EF-COP-03). A copy that fails makes the backup end with an error.
   - Nothing is written in the saves folder.
 
 - **EF-COL-11** Restore of a copy of the collection. The system lists the copies of the collection of the game mode shown that the backups keep (EF-COL-10), newest first. Each copy shows its day, when the collection was started and the number of entries found, or that it cannot be read. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
@@ -2021,7 +2021,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Characters | folder menu, cards, character or stash sheet | 4.2, 4.3, 4.4, 4.8 |
 | Items | search, facets, grouped results, preview, full export | 4.5, 4.6, 4.13 |
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
-| Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
+| Backups | Settings sub-tab (backup and git settings, backup history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
 | ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, miscellaneous items, lock of the game mode, log level; Log tab: the last lines of the log; Data tab: export and import of the data | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
@@ -2035,7 +2035,7 @@ API errors are rendered in the interface language.
 
 ## 6. Non-functional requirements
 
-- **ENF-01 Integrity of the saves**: the application never modifies the content of a save. It reads, moves (archiving) and copies (backup).
+- **ENF-01 Integrity of the saves**: the application never modifies the content of a save. It reads, moves (archiving) and backs up.
   - **Only exception**: the item move (section 4.14). It rewrites only the item lists of the saves concerned:
     - the bytes of the moved item are moved unchanged, only its position changes (RG-DEP-14);
     - the counts, the size and the integrity check of the save that depend on them are corrected ([Graft of bytes](business-rules.md#graft-of-bytes));
@@ -2045,7 +2045,7 @@ API errors are rendered in the interface language.
 
 - **ENF-03 Responsiveness**: the interface reflects a save written by the game within 2 to 4 seconds during a game. A scan without changes rereads no save.
 
-- **ENF-04 Robustness**: an unreadable save, or a failing copy or git, stops neither the application nor the processing of the other files. The error is recorded in the history.
+- **ENF-04 Robustness**: an unreadable save, or a failing backup or git, stops neither the application nor the processing of the other files. The error is recorded in the history.
 
 - **ENF-05 Operation**:
   - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing.

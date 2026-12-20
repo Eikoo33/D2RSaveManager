@@ -306,7 +306,7 @@ Besides the colours, `:root` (`style.css`) holds:
 - Scrolling areas: class `.scroll` (thin scroll bar in `--border-strong`).
 - An empty list shows a centred muted text (`.empty`).
 - When the mode shown has no save at all, that text names the mode instead: "No save in Reign of the Warlock, Hardcore."
-  - It replaces the text of the list: characters, shared stashes, items, dated copies.
+  - It replaces the text of the list: characters, shared stashes, items, dated backups.
   - So the user never reads "no result for this search" in a mode that is empty.
   - The Move sub-tab of Transfer shows the same sentence as a muted line under its help. Otherwise its owner panels would stay blank.
 
@@ -422,7 +422,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
   - ✕ that removes an entry from its list;
   - ✕ of the item filter;
   - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads);
-  - 📂 and 🗑 of a dated copy, in the Restore sub-tab of the Backups tab.
+  - 📂 and 🗑 of a dated backup, in the Restore sub-tab of the Backups tab.
 - **Exception: the buffer button** *(item move)*. `BufferToggle` is icon-only but **framed** (`small buffer-toggle`):
   - an 18 px inbox icon, about 28 px high;
   - grey when the item is not in the buffer;
@@ -1104,8 +1104,8 @@ Top → bottom:
 
 | Sub-tab (en / fr) | Content |
 |---|---|
-| **Settings** / « Paramétrage » | first, opened by default: the copy settings, the next copy, the history and git, described below |
-| **Restore** / « Restauration » | the dated copies and their characters |
+| **Settings** / « Paramétrage » | first, opened by default: the backup settings, the next backup, the history and git, described below |
+| **Restore** / « Restauration » | the dated backups and their characters |
 
 - The bar is in the style of the tabs of the character sheet and of the header (`.tabs`): buttons padded 6 × 14, muted and unframed, gap 4. The active one is gold, framed `--border-strong`, on a `--panel-3` background.
 - Roles `role="tablist"` / `tab` / `tabpanel`.
@@ -1121,18 +1121,18 @@ Top → bottom:
 - The button is disabled when the folder cannot be opened: none is set, or it is missing on the disk.
 - Its `title` then says why.
 
-**Dated copies.** One framed list: `--panel` background, `--border` border, radius 8, one `--border` separator per copy.
+**Dated backups.** One framed list: `--panel` background, `--border` border, radius 8, one `--border` separator per backup.
 
-- Each copy is a row (padding right 8):
+- Each dated backup is a row (padding right 8):
   1. a button without its own frame (padding 9 × 14) that takes the rest of the row: the date in full on the left, the number of characters on the right (muted);
-  2. a 📂 icon-only `ghost` button that opens the folder of the copy (`EF-RST-03`), with a `title` and an `aria-label` naming its date;
-  3. a 🗑 icon-only `ghost` button that deletes the copy (`EF-RST-04`), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder. The confirmation names the day and says the copy goes to the Windows Recycle Bin.
+  2. a 📂 icon-only `ghost` button that opens the folder of the backup (`EF-RST-03`), with a `title` and an `aria-label` naming its date;
+  3. a 🗑 icon-only `ghost` button that deletes the backup (`EF-RST-04`), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder. The confirmation names the day and says the backup goes to the Windows Recycle Bin.
 - Hover of the row: `--panel-3` background, and the date in gold.
 - The empty state is the `.empty` text.
 - An error of the list is its `.error-text`, then the muted hint.
-- A refused opening of a folder and a refused deletion of a copy share one `.error-text` line, under the header.
+- A refused opening of a folder and a refused deletion of a backup share one `.error-text` line, under the header.
 
-**Characters of a copy.**
+**Characters of a backup.**
 
 - A head line (gap 14, 14 px below): "← All backups" (framed, `small`), then the title (h2 18 px gold).
 - Then the sections and cards of the Characters tab. The section titles are upper case (11.5 px, muted), with their count and a bottom rule.
@@ -1141,7 +1141,7 @@ Top → bottom:
 
 **Sheet of a backup character.**
 
-A **copy banner** across the top: margin 12 18 0, padding 8 × 12, radius 8. It has the warm background `#2a2118` and the `--gold-dim` border of the selection bar. Left → right, gap 12:
+A **backup banner** across the top: margin 12 18 0, padding 8 × 12, radius 8. It has the warm background `#2a2118` and the `--gold-dim` border of the selection bar. Left → right, gap 12:
 
 1. "← Characters of the backup" (framed, `small`);
 2. "Backup of {date}", in gold, 600 (it takes the rest);
@@ -1187,14 +1187,14 @@ A column (gap 14, padding 16 0 18, bottom border).
 
 1. The main checkbox "Back up the saves automatically" (bold).
 2. The backup folder: label, full-width field, hint with an example.
-3. The number of dated copies kept per game mode (`EF-COP-04`): label, number field (80 px), then its hint under it, always visible.
-   - The hint says three things: the count is per game mode, the older copies are permanently deleted after each backup, and 0 keeps them all.
-   - The field is outside the fieldsets and never greyed out: **Back up now** also deletes the older copies.
-4. The **"When"** fieldset: border, radius 8, padding 10 14 12, gap 10. It is at 50 % opacity and disabled while the automatic copy is off. It holds:
+3. The number of dated backups kept per game mode (`EF-COP-04`): label, number field (80 px), then its hint under it, always visible.
+   - The hint says three things: the count is per game mode, the older dated backups are permanently deleted after each backup, and 0 keeps them all.
+   - The field is outside the fieldsets and never greyed out: **Back up now** also deletes the older dated backups.
+4. The **"When"** fieldset: border, radius 8, padding 10 14 12, gap 10. It is at 50 % opacity and disabled while the automatic backup is off. It holds:
    - the "at start-up" checkbox;
    - a line "While the game is running: at launch, every [number, 80 px] minutes and when it closes", with its hint;
    - a line "Every day at" (checkbox), then [hour] : [minute] (two lists), with its hint.
-5. The **Git** fieldset: the same frame, disabled while the automatic copy is off. It holds:
+5. The **Git** fieldset: the same frame, disabled while the automatic backup is off. It holds:
    - the checkbox;
    - the repository line (it breaks anywhere);
    - the commit message: a field taking the line, then a small "default" button on the same line, then the hint;
