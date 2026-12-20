@@ -189,16 +189,18 @@ The contract is the reference of the error codes. Its list is the `enum` of the 
 | Side | Test | What it checks |
 |---|---|---|
 | backend | `d2r-http` `api_error.rs`, `the_backend_answers_exactly_the_error_codes_of_the_contract` | the codes the backend can answer are exactly the codes of the contract, and every code that a response cites is in the `ErrorCode` schema |
-| front end | `api.test.ts` | `ApiErrorCode` holds exactly the codes of the contract |
+| front end | `frontend/src/api.test.ts`, `le front connaît exactement les codes du contrat openapi.yaml` | `API_ERROR_CODES`, the list behind `ApiErrorCode`, holds exactly the codes of the contract |
 
 The backend test reads the copy `backend/testdata/openapi.yaml`. It takes the backend codes from `ErrorCode::ALL` of `d2r-app` and `HttpErrorCode::ALL` of `d2r-http`. The macro `listed_codes!` writes these lists from the variants of each enum, so a new variant is always in its list. Three more tests edit a copy of the contract in memory: a code removed from the schema, a code never answered, and a code cited outside the schema. Each one must be reported.
+
+The front-end test reads `doc/technical/openapi.yaml` as text, through a Vite `?raw` import. It needs no YAML reader. It reads the lines of the `enum` of `ErrorCode`, one code per line. It fails when the schema is missing or lists no code. It compares the two lists sorted, so the order does not matter.
 
 A new error code therefore goes in four places, in the same change:
 
 1. a variant of `ErrorCode` (`d2r-app` `error_messages.rs`) or of `HttpErrorCode` (`d2r-http` `api_error.rs`);
 2. the `enum` of the schema `ErrorCode` in both copies of `openapi.yaml`, and the responses that answer it;
 3. the code and its status in [api.md](../technical/api.md);
-4. `ApiErrorCode` in `frontend/src/api.ts`.
+4. `API_ERROR_CODES` in `frontend/src/api.ts` (the type `ApiErrorCode` follows it).
 
 ### Rust test conventions
 
