@@ -1,11 +1,11 @@
 ---
 id: TASK-88
 title: 'Collection and data: protect the collection files, export and import the data'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-19T19:03:04Z'
-updated_date: '2026-12-20T13:57:08Z'
+updated_date: '2026-12-20T14:01:52Z'
 labels:
   - backend
   - frontend
@@ -46,8 +46,8 @@ Nothing is ever written in the saves folder of the game.
 - [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -96,4 +96,21 @@ Decisions:
 | 2026-12-20 | The wording of the documents changed by this task is reviewed by the doc-reviewer on main, after the merge, with the whole documents | orchestrator |
 
 Checks of 2026-12-20, end of the development: Rust runner on the merged branch fe276b6c: GATES OK, 3008 passed, 2 ignored, ledgers unchanged, both openapi.yaml identical. Front runner on ff7b5b9e: 1788 tests in 105 files, 100 % lines and branches, build OK (the 97.63 % announced by the developer was wrong). Screenshots taken on a copy of the reference saves (own port and data folder), copies deleted afterwards. Open point for the user: a refusal of its own when a backup deletion runs (today BACKUP_RUNNING). Left for the merge into main: groma scan and lint, Final Summary.
+
+groma after the merge (2026-12-20): scan ok, 16 components created, 89 refreshed; lint: 34 findings, 28 accepted, 6 new, 2 stale lines of groma-accepted.txt, reported to the user, who decides.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by 7652a5af; ships in release 1.7.
+
+What changed:
+- each save backup copies the collection of each started mode as collection.json into the dated folder of its mode; the Collection tab lists these copies and restores one after a confirmation, the replaced collection being set aside;
+- the Data tab of the Settings window exports the settings, the collections, the favourite lists and the histories as a zip, and imports such a zip: checked whole before the first write, bounded, applied without a restart, followed by a scan;
+- a backup deletion, a restore of a collection copy and an import exclude each other, and each refusal names what runs.
+
+Checks: Rust runner GATES OK, 3008 passed, 2 ignored; front runner 1788 tests in 105 files, 100 % lines and branches, build OK; the code merged into main is identical to the code checked.
+
+Follow-ups: TASK-86 extends the copy and the zip to the dated collection and the trophies; open point: a refusal of its own when a backup deletion runs.
+<!-- SECTION:FINAL_SUMMARY:END -->
