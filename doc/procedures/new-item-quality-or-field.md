@@ -404,6 +404,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    | Place | What it does | When to change it |
    |---|---|---|
    | `describe_item` of `described_item.rs` (`unique_id`, `set_item_id`) | the identifier of the unique / set row | the front must show the new row's own image or a details panel (then also a new `DescribedItem` field, see procedure B) |
+   | `Catalogue::key_of_saved` of `d2r-core` `collection_catalogue.rs` | the key of the collection of a saved item, for the modes the scan does not show: `unique:<row>`, `set:<row>` | the new quality has entries in the collection: give it the same key as `Catalogue::key_of` gives its description; the test `the_key_of_each_item_of_the_reference_saves_as_saved_is_the_key_of_its_description` (`d2r-core` `tests/collection_keys_reference_saves.rs`) compares both on the reference saves |
    | `placement/attributes.rs` `set_row` | set bonuses of worn items | the new quality takes part in a set |
    | `placement/limited_charms.rs` `limited_unique` | Annihilus, Torch, Gheed: one per character | the new quality takes part in a carry limit |
    | `statistics.rs` and `statistics/*.rs` | read `item.stats`, not the quality | the quality changes how stats apply |

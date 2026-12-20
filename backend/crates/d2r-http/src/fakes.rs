@@ -246,6 +246,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         skills: Default::default(),
         signatures: Vec::new(),
         item_keys: ItemKeys::default(),
+        other_modes: Vec::new(),
     }
 }
 

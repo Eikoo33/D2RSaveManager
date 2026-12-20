@@ -25,6 +25,7 @@ use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTrigger};
 use crate::collection::collection_service::{CollectionError, StartChoice};
 use crate::collection::mode_collection::{Collection, Origin};
+use crate::collection::rune_counts::RuneCounts;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
@@ -1346,7 +1347,7 @@ fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() 
 }
 
 #[test]
-fn each_scan_records_the_new_finds_in_the_collection_of_the_mode_shown() {
+fn each_scan_records_the_new_finds_in_the_collection_of_each_mode() {
     let mut fixture = with_lydia("en");
     fixture.disk = fixture
         .disk
@@ -1394,10 +1395,72 @@ fn each_scan_records_the_new_finds_in_the_collection_of_the_mode_shown() {
         )),
         "{logged:?}"
     );
-    assert_eq!(fixture.collections.collection(hardcore), Some(started));
+    // the collection of a mode not shown without saves finds nothing, and keeps that it holds
+    // no rune
+    let mut counted = started;
+    counted.keep_rune_counts(RuneCounts::default());
+    assert_eq!(fixture.collections.collection(hardcore), Some(counted));
+    assert_eq!(fixture.collections.writes(), 2);
     // a scan that changes nothing writes nothing
     facade.rescan_now();
-    assert_eq!(fixture.collections.writes(), 1);
+    assert_eq!(fixture.collections.writes(), 2);
+}
+
+#[test]
+fn each_scan_records_the_finds_of_a_mode_not_shown_as_when_it_is_shown() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\ModernSharedStashSoftCoreV2.d2i", STASH);
+    let warlock = GameMode::default();
+    fixture.collections = FakeCollectionStore::default().with_collection(
+        warlock,
+        Collection::start(Timestamp::from_millis(T0 - MINUTE)),
+    );
+    let facade = fixture.facade();
+    // the Expansion, hardcore, shown: Lydia and her shared stash are not
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(GameKind::Expansion),
+            hardcore: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let (snapshot, logged) = captured(|| facade.snapshot(&scan_settings(&facade)));
+    assert!(snapshot.characters.is_empty());
+    let collection = fixture.collections.collection(warlock).expect("started");
+    let origins = |origin: fn(&Origin) -> bool| {
+        collection
+            .finds()
+            .filter(|(_, find)| origin(&find.origin))
+            .count()
+    };
+    // the same finds as when Reign of the Warlock, softcore, is shown
+    assert_eq!(
+        (
+            origins(|origin| matches!(origin, Origin::Chronicle { .. })),
+            origins(|origin| *origin == Origin::Scan),
+        ),
+        (509, 40)
+    );
+    assert!(
+        collection
+            .finds()
+            .filter(|(_, find)| find.origin == Origin::Scan)
+            .all(|(_, find)| find.found_at == snapshot.scanned_at)
+    );
+    assert!(
+        logged.contains(&(
+            Level::INFO,
+            "Collection of Reign of the Warlock, softcore: 549 new finds, 0 updated from the \
+             Chronicle"
+                .to_owned()
+        )),
+        "{logged:?}"
+    );
+    assert_eq!(facade.collection_novelties(warlock), 549);
 }
 
 #[test]
@@ -1439,8 +1502,8 @@ fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode
     );
     assert_eq!(facade.mark_collection_seen(), Ok(novelties));
     assert_eq!(facade.collection_novelties(mode), 0);
-    // read once from the store, then kept in memory
-    assert_eq!(fixture.collections.loads(), 2);
+    // the collection of each mode read once from the store, then kept in memory
+    assert_eq!(fixture.collections.loads(), GameMode::ALL.len());
     assert_eq!(fixture.collections.writes(), 3);
 }
 

@@ -348,6 +348,7 @@ mod tests {
             skills: HashMap::new(),
             signatures: Vec::new(),
             item_keys: keys(),
+            other_modes: Vec::new(),
         }
     }
 

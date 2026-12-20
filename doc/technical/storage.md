@@ -222,9 +222,9 @@ Example:
 
 | Moment | File |
 |---|---|
-| the first need of a mode (its start, the first scan that shows it) | read |
+| the first need of a mode (its start, the first scan, which records every mode, shown or not) | read |
 | the start of a collection | written |
-| a scan that records a new find, or a find that takes the date of the Chronicle | written; a failed write is tried again at the next scan |
+| a scan that records a new find in the collection of the mode, or a find that takes the date of the Chronicle | written; a failed write is tried again at the next scan |
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
