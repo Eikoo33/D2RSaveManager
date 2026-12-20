@@ -25,7 +25,7 @@ use serde_json::Value;
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
-use crate::{json_collection_store, json_settings_store, versioned_json};
+use crate::{json_collection_store, json_file, json_settings_store, versioned_json};
 
 /// Name of the manifest at the root of the zip.
 const MANIFEST: &str = "manifest.json";
@@ -180,7 +180,7 @@ impl DataFolder for FsDataFolder {
     }
 
     fn write(&self, file: &DataFile, bytes: &[u8]) -> io::Result<()> {
-        versioned_json::replace(&self.dir.join(file.path()), bytes)
+        json_file::replace(&self.dir.join(file.path()), bytes)
     }
 }
 

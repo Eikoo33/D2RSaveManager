@@ -1491,6 +1491,7 @@ The outbound adapters.
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one sub-folder per game mode, one file per list; moves the lists found at the root to `favourites/rotw/` (below) |
 | `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode, and the copies of the collections (below) |
 | `data_folder` | `FsDataFolder` | the data folder as a whole, for the export and the import of the data (below) |
+| `json_file` | — | the read and the write of a JSON file of the data folder, whatever its format (below) |
 | `versioned_json` | — | the files that start with `"version": 1` (below) |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
@@ -1520,10 +1521,13 @@ The outbound adapters.
 - **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
   - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;
   - it checks its manifest, and each file with the parser of its store;
-  - it writes a file through `versioned_json::replace`.
-- **`versioned_json`.** It is shared by the histories, the move buffer, the favourite lists and the collections.
+  - it writes a file through `json_file::replace`.
+- **`json_file`.** It is shared by `settings.json` and the files of `versioned_json`.
+  - `load` reads a whole file and hands its text to the parser of its format. An absent file gives nothing. An error starts with the path of the file.
   - `replace` writes a file through a temporary file, then renames it. The import of the data uses it too.
-  - `parse` reads a file. The check of an import uses it too.
+- **`versioned_json`.** It is shared by the histories, the move buffer, the favourite lists and the collections.
+  - `load` and `save` go through `json_file`. `save` writes the version first.
+  - `parse` reads the text of a file. The check of an import uses it too.
 
 ### d2r-http modules
 

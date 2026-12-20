@@ -1,13 +1,14 @@
 //! The file of the settings, `settings.json` (`SettingsStore` port).
 
 use std::fmt::Write as _;
-use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
 use d2r_app::settings::{Settings, daily_time_text};
 use serde_json::{Map, Value};
+
+use crate::json_file;
 
 /// Line separator of Windows (the backend runs on Windows only).
 const LINE_SEPARATOR: &str = "\r\n";
@@ -37,24 +38,12 @@ impl JsonSettingsStore {
 
 impl SettingsStore for JsonSettingsStore {
     fn load(&self) -> Result<Option<StoredSettings>, String> {
-        if !self.file.is_file() {
-            return Ok(None);
-        }
-        let unreadable = |reason: String| format!("{}: {reason}", self.file.display());
-        let text = fs::read_to_string(&self.file).map_err(|e| unreadable(e.to_string()))?;
-        parse(&text).map(Some).map_err(unreadable)
+        json_file::load(&self.file, parse)
     }
 
     /// Writes into a temporary file of the same folder, then renames it over the file.
     fn save(&self, settings: &Settings) -> io::Result<()> {
-        // a root has no folder: its write fails
-        fs::create_dir_all(self.file.parent().unwrap_or(Path::new("")))?;
-        let mut temporary = self.file.clone().into_os_string();
-        temporary.push(".tmp");
-        fs::write(&temporary, json(settings))?;
-        fs::rename(&temporary, &self.file).inspect_err(|_| {
-            let _ = fs::remove_file(&temporary);
-        })
+        json_file::replace(&self.file, json(settings).as_bytes())
     }
 }
 
@@ -434,6 +423,27 @@ mod tests {
         }
         fs::write(dir.path().join("settings.json"), [b'{', 0xFF, b'}']).expect("written");
         assert!(store(&dir).load().is_err());
+    }
+
+    #[test]
+    fn an_unreadable_file_is_reported_by_its_path_then_the_reason() {
+        let dir = TempDir::new().expect("temporary folder");
+        let path = dir.path().join("settings.json").display().to_string();
+        assert_eq!(
+            holding(&dir, "[1]").load(),
+            Err(format!("{path}: not a JSON object"))
+        );
+        assert_eq!(
+            holding(&dir, "{").load(),
+            Err(format!(
+                "{path}: EOF while parsing an object at line 1 column 1"
+            ))
+        );
+        fs::write(dir.path().join("settings.json"), [b'{', 0xFF, b'}']).expect("written");
+        assert_eq!(
+            store(&dir).load(),
+            Err(format!("{path}: stream did not contain valid UTF-8"))
+        );
     }
 
     #[test]
