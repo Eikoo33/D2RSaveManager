@@ -46,7 +46,8 @@ pub enum RestoreError {
         /// Folder of the copies.
         dir: PathBuf,
     },
-    /// The day is not a dated folder (`YYYYMMDD`, a valid date) of the folder of the copies.
+    /// The day names no backup of the backup folder. A backup folder is named `YYYYMMDD-<suffix>`:
+    /// a valid date, then the suffix of the game mode shown (`GameMode::backup_suffix`).
     #[error("no backup of the day {day}")]
     BackupNotFound {
         /// Day asked.

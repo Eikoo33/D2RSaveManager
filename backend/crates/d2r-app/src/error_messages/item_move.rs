@@ -186,7 +186,7 @@ fn mode_label(mode: Option<GameMode>, language: Language) -> String {
         language,
         match mode.game_kind {
             GameKind::Expansion => "gameMode.kind.expansion",
-            GameKind::Warlock => "gameMode.kind.warlock",
+            GameKind::Warlock => "gameMode.kind.rotw",
         },
     );
     let key = if mode.hardcore {
