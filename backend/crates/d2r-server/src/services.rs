@@ -12,6 +12,7 @@ use d2r_app::folder_opener::FolderOpener;
 use d2r_app::logs::logs_folder;
 use d2r_app::time::clock::Clock;
 use d2r_infra::csv_zip_writer::CsvZipWriter;
+use d2r_infra::data_folder::FsDataFolder;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::git_process::ProcessGit;
@@ -53,6 +54,7 @@ impl<C: Clock + Clone + Send + Sync + 'static> Ports for ServerPorts<C> {
     type MoveBuffer = JsonMoveBufferStore;
     type Favourites = JsonFavouritesStore;
     type Collections = JsonCollectionStore;
+    type Data = FsDataFolder;
     type LogLevels = LevelSwitch;
     type LogFiles = LogFolder;
     type Folders = Folders;
@@ -110,6 +112,7 @@ pub fn services_at<C: Clock + Clone + Send + Sync + 'static>(
             move_buffer: JsonMoveBufferStore::new(&data_dir),
             favourites: JsonFavouritesStore::new(&data_dir),
             collections: JsonCollectionStore::new(&data_dir),
+            data: FsDataFolder::new(&data_dir),
             log_levels,
             log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),
             folders,
@@ -137,10 +140,11 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::collection::collection_service::StartChoice;
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
-        Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
-        LogCommands, RestoreCommands, TrayFacade,
+        Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
+        DataCommands, FavouritesCommands, LogCommands, RestoreCommands, TrayFacade,
     };
     use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::logs::recent_logs::LogQuery;
@@ -354,6 +358,28 @@ mod tests {
     }
 
     #[test]
+    fn the_collection_is_copied_on_the_disk_into_the_dated_folder_of_its_mode() {
+        let fixture = Fixture::new().with_copies();
+        fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
+        let services = fixture.services();
+        services.start_collection(StartChoice::New).unwrap();
+
+        services.run_backup(BackupTrigger::Manual).unwrap();
+
+        let target = PathBuf::from(&services.last_backup().unwrap().run.target_dirs[0]);
+        assert_eq!(
+            fs::read_to_string(target.join("collection.json")).unwrap(),
+            fs::read_to_string(fixture.path("data/collection/rotw.json")).unwrap()
+        );
+        // nothing written in the saves folder but the character
+        let saves: Vec<_> = fs::read_dir(fixture.path("saves"))
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        assert_eq!(saves, ["Lydia.d2s"]);
+    }
+
+    #[test]
     fn the_game_is_the_one_of_the_probe() {
         let fixture = Fixture::new();
         fixture.game.0.store(true, Ordering::SeqCst);
@@ -481,6 +507,21 @@ mod tests {
         fs::create_dir_all(&backup).unwrap();
         assert_eq!(fixture.services().delete_backup("20261216-ROTW"), Ok(()));
         assert_eq!(fixture.trash.trashed(), [backup]);
+    }
+
+    #[test]
+    fn the_data_are_exported_from_the_data_folder() {
+        let fixture = Fixture::new();
+        fs::create_dir_all(fixture.path("data")).unwrap();
+        fs::write(fixture.path("data/settings.json"), r#"{"language":"en"}"#).unwrap();
+
+        let exported = fixture.services().export_data().unwrap();
+
+        let mut zip = zip::ZipArchive::new(io::Cursor::new(exported.bytes)).unwrap();
+        let mut settings = String::new();
+        io::Read::read_to_string(&mut zip.by_name("settings.json").unwrap(), &mut settings)
+            .unwrap();
+        assert_eq!(settings, r#"{"language":"en"}"#);
     }
 
     #[test]

@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: To Do
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T06:24:53Z'
+updated_date: '2026-12-20T11:50:27Z'
 labels:
   - backend
   - frontend
@@ -59,7 +59,7 @@ Open questions for the user:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open questions of the description are answered by the user and recorded in the notes before any development
+- [x] #1 The open questions of the description are answered by the user and recorded in the notes before any development
 - [ ] #2 Each game mode has one global collection, started without a choice screen by the take-over of what exists
 - [ ] #3 A dated collection counts only what is found after its start date, and nothing the saves held at that date
 - [ ] #4 A new dated collection is refused while another one is in progress and not complete, and allowed after its deletion
@@ -97,4 +97,13 @@ Open questions for the user:
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-19 | TASK-85 (restart the collection of a game mode) is merged into this task: the reset asked there becomes the deletion of the dated collection. Its requirements are taken over as acceptance criteria: danger confirmation naming the mode and saying the finds and their dates are lost, collections of the other modes unchanged, refusal with an error code when there is nothing to delete, INFO log of the deletion and ERROR log of a failed write, the confirmation of the start no longer saying a started collection cannot be reset | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | Question 3: separate task (TASK-25 is delivered); question 5: milestone 1.7 | user |
+| 2026-12-20 | Question 4: a dated collection complete at 100 % is kept as a trophy (start date, end date, duration, read-only); a new dated collection can then start | user |
+| 2026-12-20 | Interface: a selector at the top of the Collection tab switches between the global collection, the dated one and the trophies; same wall, statistics and detail; the novelties badge counts the dated collection in progress when there is one, the global one otherwise | user |
+| 2026-12-20 | The collection already started of a mode becomes its global collection, with its finds and dates; a mode without one gets its global collection automatically at the first scan that finds saves of it, by take-over, without novelties | user |
+| 2026-12-20 | The copy at each backup and the data zip of TASK-88 cover the global collection, the dated one in progress and the trophies; the restore of a copy puts back the whole of the mode | user |
+| 2026-12-20 | Development starts after TASK-88 is merged into main | user |
 <!-- SECTION:NOTES:END -->

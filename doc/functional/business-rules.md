@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, export and import of the data, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
 ## Archiving
 
@@ -612,9 +612,10 @@ What a backup copies:
 |---|---|
 | the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
 | a shared stash of the saves folder | the folder of its mode |
+| the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Copies of a collection](#copies-of-a-collection)) |
 | a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
 
-- Every backup, whatever triggers it, fills the folders of all the modes that have files. A mode without any file gets no folder.
+- Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection. A mode without any file nor started collection gets no folder.
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
 - A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept), `RG-COP-08`).
 
@@ -667,7 +668,7 @@ The user can delete a dated backup of the mode shown, one at a time (`EF-RST-04`
 
 - the folder goes to the Windows Recycle Bin, from where it can be put back;
 - only a backup the restore lists can be deleted: a folder of another mode, without a mode or that is not a date is refused as unknown;
-- the deletion is refused while a backup runs;
+- the deletion is refused while a backup runs, while an import of the data writes, or while a copy of the collection is restored. The message names what runs;
 - if the Recycle Bin refuses the folder, the deletion fails and the folder stays.
 
 ## Mules
@@ -684,7 +685,8 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 ### What is copied
 
-- The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD`, today's local date (`EF-COP-01`).
+- The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD-<mode>`, today's local date, one folder per game mode (`EF-COP-01`, [Backups per mode](#backups-per-mode)).
+- The collection of each mode whose collection is started is copied into the folder of its mode ([Copies of a collection](#copies-of-a-collection), `EF-COL-10`).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
 - The copy keeps the original date of the file (`RG-COP-01`).
 - A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`), and the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept), `RG-COP-08`).
@@ -936,6 +938,88 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 - The restore holds the lock of the writes of the saves from its first check to its last write.
 - The library of the saves is invalidated once a write was attempted, success or failure. It is never invalidated after a refusal.
 - One information line is logged per restore (its text: [Implementation, Restore from a backup](../technical/rules-implementation.md#restore-from-a-backup)).
+
+## Export and import of the data
+
+(Backlog task TASK-88; `EF-DON-01`, `EF-DON-02`)
+
+Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data); what an import writes: [storage.md](../technical/storage.md#import-of-the-data).
+
+### What is exported
+
+| Held by the zip | Left out |
+|---|---|
+| the settings | the move buffers: they only hold references to items of the saves |
+| the collection of each game mode | the versions of characters set aside by a restore |
+| the favourite lists of each game mode | the logs |
+| the history of the scans and the history of the backups | the lock of the running instance, the fingerprints of the git servers, the temporary files of the writes, the files of older versions |
+
+- Each file is exported as it is on the disk, only when it exists.
+- The export writes nothing, in the data folder nor in the saves.
+- A file that cannot be read fails the whole export: no partial zip is sent.
+
+### What is imported
+
+The import reads a zip made by the export. It runs in two steps: the inspection shows what the zip holds and what it would replace, without writing anything; the import, confirmed by the user, writes it.
+
+**What is checked first**, the whole zip, before any file is written:
+
+| Check | Refused when |
+|---|---|
+| the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated: what the files declare is checked first, then what they really inflate to while they are read, since a declared size may lie |
+| the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
+| the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip; a folder, an absolute path, `..` or `\` is no such file |
+| each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
+
+A zip refused by these checks writes nothing.
+
+**What the import writes:**
+
+- each file of the zip replaces the file at the same path, as it is in the zip;
+- the files replaced are not copied first;
+- the files of the data folder that the zip does not hold are kept: nothing is deleted;
+- the settings of the zip are taken as a whole, except the folder of the saves when one is configured at the start of the application (command line or environment variable): the configured folder stays;
+- a file that cannot be written stops the import: the files written before it stay written, and the message names them.
+
+**What the application does afterwards**, at once, without a restart, even after a failed write:
+
+- it reads the settings again: the scan, the live view, the daily backup and the level of the logs follow the new ones (see [configuration.md](../technical/configuration.md#settings-of-an-import));
+- it reads the histories again, and the collections of the modes the zip holds;
+- it scans the saves, whatever the zip holds: the collections imported take at once what the saves hold (the import answers once the scan is over).
+
+**When it is refused:**
+
+| Situation | Refusal |
+|---|---|
+| a save backup is running | the import waits for no backup: it is refused |
+| another import is running | refused |
+| a copy of the collection is being restored | refused |
+
+Each refusal names what runs.
+
+While an import writes, the scans, the changes of the settings, the backups and the writes of the favourite lists wait for its end.
+
+```mermaid
+flowchart TD
+    Zip[zip of an export] --> Size{10,000 files and 256 MiB inflated at most?}
+    Size -- no --> Refused
+    Size -- yes --> Manifest{manifest of version 1, first?}
+    Manifest -- no --> Refused[refused: not an export, nothing written]
+    Manifest -- yes --> Paths{each path a file of an export, once?}
+    Paths -- no --> Refused
+    Paths -- yes --> Read{each file read by its reader?}
+    Read -- no --> Unreadable[refused: the file cannot be read, nothing written]
+    Read -- yes --> Inspect[inspection: what would be replaced]
+    Inspect --> Confirm{confirmed by the user?}
+    Confirm -- no --> Kept[nothing written]
+    Confirm -- yes --> Busy{a backup, another import<br/>or a restore of the collection running?}
+    Busy -- yes --> BusyRefused[refused, naming what runs, nothing written]
+    Busy -- no --> Write[each file written in the order of the zip]
+    Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
+    Write -- all written --> Reload[settings, histories and collections read again]
+    Stopped --> Reload
+    Reload --> Scan[saves scanned]
+```
 
 ## Settings priority order
 
@@ -3077,3 +3161,71 @@ The number of entries found by the end of each day, from the first day of a find
 - Only the days holding at least one find have a point.
 - The finds found before the start count on the day of the take-over: their date is the take-over.
 - The finds of the Chronicle count on the day the Chronicle gives.
+
+### Copies of a collection
+
+Each backup of the saves, whatever triggers it, also copies the collection of each game mode into the dated folder of that mode in the backup folder (`EF-COL-10`). A choice of the application.
+
+```mermaid
+flowchart TD
+    A[Backup of the saves] --> B{Collection of the mode}
+    B -- not started --> N[Nothing]
+    B -- unreadable --> W[Not copied, a warning in the log]
+    B -- started --> C{Copy of the day<br/>holds the same collection?}
+    C -- yes --> U[Left as it is: counted unchanged]
+    C -- no --> D[collection.json written<br/>in the dated folder of the mode]
+    D -- written --> K[Counted copied]
+    D -- refused --> F[Counted failed:<br/>the backup ends with an error]
+```
+
+| Case | What the backup does |
+|---|---|
+| the collection of the mode is not started | nothing, no log |
+| the collection is started | it is written as `collection.json` at the top of the dated folder of the day of its mode |
+| the copy of the day already holds the same collection | it is left as it is |
+| the collection cannot be read | it is not copied, so that it never replaces the good copy of the day; the log says so |
+| the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
+
+- The collection copied is the one the application holds: the file of the data folder with what was recorded since.
+- One copy per day and per mode. It is deleted with its dated folder by the removal of the oldest backups ([Backups kept](#backups-kept)).
+- The copy counts in the history of the backups like a file: copied, unchanged or failed. A copy that fails is a failure of the backup, like a file that cannot be copied: that backup removes no older backup.
+- Nothing is written in the saves folder: the backup folder is never inside it (`RG-COP-04`).
+- A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
+- `collection.json` is never taken for a character, a shared stash nor an archive folder.
+
+#### Restore of a copy
+
+The user can put a copy of the collection of the mode shown back as its collection (`EF-COL-11`). A choice of the application.
+
+```mermaid
+flowchart TD
+    A[Restore of the copy of a dated backup] --> R{A backup of the saves, an import of the data<br/>or another restore runs?}
+    R -- yes --> X1[Refused: wait for its end,<br/>the message naming what runs]
+    R -- no --> B{collection.json in the dated folder<br/>of the mode shown?}
+    B -- no --> X2[Refused: no copy]
+    B -- yes --> C{The copy can be read?}
+    C -- no --> X3[Refused: never restored]
+    C -- yes --> S{The mode has a collection file?}
+    S -- no --> W[The copy written as the collection]
+    S -- yes --> T[The file copied as it is<br/>to the versions set aside]
+    T -- refused --> X4[Refused: nothing changed]
+    T -- copied --> W
+    W -- written --> D[Shown at once;<br/>the next scans record into it]
+    W -- refused --> X5[Failed: the error is shown]
+```
+
+| Case | What the restore does |
+|---|---|
+| a backup of the saves is running | refused, as the deletion of a backup |
+| an import of the data is writing | refused, as the deletion of a backup |
+| another copy of the collection is being restored | refused |
+| the dated folder of the mode shown holds no `collection.json`, or does not exist | refused |
+| the copy cannot be read | refused: an unreadable copy is never restored |
+| the current collection is readable or not | it is set aside first, as it is, with the date and time of the restore |
+| the mode has no collection file | nothing is set aside |
+| the current collection cannot be set aside | refused, nothing changed |
+
+- The restore replaces the whole collection: its start date, its finds, their dates and sources, and the numbers of runes of the copy. The finds recorded since the copy are lost from it, and kept in the version set aside.
+- The novelties are those the copy held, not yet seen when the backup copied it.
+- The next scan records as usual what the saves hold and the copy does not, as novelties (`EF-COL-03`).
+- Only a copy of the mode shown is restored: the dated folders of the other modes are never read by it.

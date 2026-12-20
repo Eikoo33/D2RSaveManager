@@ -305,6 +305,14 @@ describe('routes', () => {
       { choice: 'takeOver' },
     ],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
+    ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
+    [
+      'restoreCollection',
+      () => api.restoreCollection('20261220-ROTW'),
+      'POST',
+      '/api/collection/restore',
+      { day: '20261220-ROTW' },
+    ],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()
@@ -364,6 +372,29 @@ describe("export de l'inventaire", () => {
       '/api/items/export?format=xlsx',
     ])
     expect(spy).not.toHaveBeenCalled()
+  })
+})
+
+describe('export et import des données', () => {
+  it("donne l'URL de téléchargement de l'export, sans appeler le backend", () => {
+    const spy = stubFetch()
+    expect(api.dataExportUrl()).toBe('/api/data/export')
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['inspectDataImport', (f: Blob) => api.inspectDataImport(f), '/api/data/import/inspect'],
+    ['importData', (f: Blob) => api.importData(f), '/api/data/import'],
+  ] as const)('%s envoie le zip tel quel, en application/zip quel que soit son type', async (_n, call, url) => {
+    const spy = stubFetch({})
+    // un navigateur peut nommer ainsi le type d'un zip : le backend le refuserait (415)
+    const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'application/x-zip-compressed' })
+    await call(file)
+    expect(spy).toHaveBeenCalledWith(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/zip' },
+      body: file,
+    })
   })
 })
 

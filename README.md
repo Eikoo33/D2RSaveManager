@@ -71,6 +71,11 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection.png"><img src="doc/functional/images/user-guide/collection.png" alt="The Collection tab"></a><br><sub>The Collection tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-entry.png"><img src="doc/functional/images/user-guide/collection-entry.png" alt="The detail of a found entry"></a><br><sub>The detail of a found entry</sub></td>
   </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-restore.png"><img src="doc/functional/images/user-guide/collection-restore.png" alt="The copies of a collection"></a><br><sub>The copies of a collection</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-tab.png"><img src="doc/functional/images/user-guide/data-tab.png" alt="The Data tab of the Settings window"></a><br><sub>The Data tab of the Settings window</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-import.png"><img src="doc/functional/images/user-guide/data-import.png" alt="The window of an import"></a><br><sub>The window of an import</sub></td>
+  </tr>
 </table>
 
 ## Installation

@@ -79,6 +79,16 @@ impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
         run.is_some()
     }
 
+    /// What `work` returns, run while no scan runs nor records (no scan starts before it
+    /// ends), then the history of the scans read again from its store, which `work` may have
+    /// replaced (an import of the data).
+    pub fn replacing_history<T>(&self, work: impl FnOnce() -> T) -> T {
+        let _recording = self.recording();
+        let done = work();
+        self.history.reload();
+        done
+    }
+
     /// The page `page` of `size` scans of the history, the most recent first.
     pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
         self.history.page(page, size)
@@ -113,6 +123,7 @@ mod tests {
 
     use super::RecordedScans;
     use crate::history::history_store::HistoryPageSize;
+    use crate::history::scan_history::ScanHistoryData;
     use crate::save_store::SaveStore;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::{Languages, MiscItems};
@@ -287,6 +298,48 @@ mod tests {
         in_scan_order.sort_unstable();
         assert_eq!(runs.len(), 160);
         assert_eq!(starts, in_scan_order);
+    }
+
+    #[test]
+    fn a_history_replaced_waits_for_the_scan_in_progress_then_is_read_again() {
+        let store = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));
+        let library = Arc::new(SaveLibrary::new(
+            store.clone(),
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+        ));
+        let histories = FakeHistoryStore::default();
+        let scans = RecordedScans::new(library, histories.clone());
+        let _ = scans.snapshot(&settings());
+        let (reached, release) = store.arm();
+        let (scans, histories) = (&scans, &histories);
+        let (during_scan, replaced) = thread::scope(|scope| {
+            scope.spawn(|| scans.refresh(&settings(), ScanTrigger::Manual));
+            reached.recv_timeout(WAIT).expect("scan started");
+            let (ran, ran_rx) = mpsc::channel();
+            let replacing = scope.spawn(move || {
+                scans.replacing_history(|| {
+                    let _ = ran.send(());
+                    let _ = histories.clone().with_scans(ScanHistoryData::default());
+                    "replaced"
+                })
+            });
+            let during_scan = ran_rx.recv_timeout(Duration::from_millis(200));
+            release.send(()).expect("scan waiting");
+            ran_rx
+                .recv_timeout(WAIT)
+                .expect("run once the scan recorded");
+            (during_scan, replacing.join().expect("replaced"))
+        });
+        assert!(during_scan.is_err(), "the work ran during the scan");
+        assert_eq!(replaced, "replaced");
+        // the two scans were written, then replaced by the work
+        assert_eq!(
+            scans
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .total,
+            0
+        );
     }
 
     #[test]

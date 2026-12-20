@@ -5,7 +5,8 @@
 //! its inbound adapters (routes, timers, icon).
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
@@ -15,20 +16,32 @@ use d2r_core::move_buffer::ItemReference;
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
 use crate::backup::copies::{
-    BackupSnapshots, day_dir, delete_copy, deletion_refused_while_running, list_copies,
+    BackupSnapshots, dated_folders, day_dir, delete_copy, deletion_refused_while_running,
+    list_copies,
 };
 use crate::backup::explorer::open_in_explorer;
 use crate::backup::game_process::{GameProbe, GameProcess};
 use crate::backup::git_sync::{GitClient, GitRepo, GitSync};
-use crate::backup::recorded_backups::RecordedBackups;
+use crate::backup::recorded_backups::{ExclusiveWork, RecordedBackups};
 use crate::backup::restore::{RestoreRequest, RestoreService};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
+use crate::collection::backup_copies::{
+    CollectionCopyError, CopyRestore, list_copies as list_collection_copies,
+    restore_refused_while_running,
+};
 use crate::collection::collection_service::{
-    CollectionError, CollectionService, CollectionStart, KnownCollections, StartChoice,
+    CollectionError, CollectionService, CollectionStart, SharedCollections, StartChoice,
 };
 use crate::collection::collection_store::CollectionStore;
+use crate::collection::copy_store::CollectionCopyStore;
+use crate::data::data_export::{DataExportFile, export_data};
+use crate::data::data_folder::DataFile;
+use crate::data::data_folder::{DataFolder, UnreadableDataFile};
+use crate::data::data_import::{
+    CheckedImport, DataImport, DataImportError, refused, refused_while_running,
+};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
@@ -40,7 +53,7 @@ use crate::history::backup_history::BackupRecord;
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands, DataCommands,
     FavouritesCommands, Job, Jobs, LastCopy, LogCommands, MoveCommands, RestoreCommands,
     SettingsCommands, TrayFacade,
 };
@@ -56,7 +69,8 @@ use crate::logs::logs_folder;
 use crate::logs::recent_logs::{LogQuery, recent_logs};
 use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
-use crate::models::collection::CollectionView;
+use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
+use crate::models::data::{DataImportInspection, DataImportResult};
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -67,7 +81,7 @@ use crate::scan::MiscItems;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use crate::scan::read_queries;
 use crate::scan::recorded_scans::RecordedScans;
-use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
+use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, follow_settings, update_settings};
 use crate::scan::snapshot::Snapshot;
 use crate::settings::log_level::LogLevelSwitch;
 use crate::settings::settings_store::SettingsStore;
@@ -107,7 +121,9 @@ pub trait Ports: 'static {
     /// The files of the favourite lists.
     type Favourites: FavouritesStore + Send + Sync + 'static;
     /// The files of the collections.
-    type Collections: CollectionStore + Send + Sync + 'static;
+    type Collections: CollectionStore + CollectionCopyStore + Send + Sync + 'static;
+    /// The data folder as a whole, for the export and the import of the data.
+    type Data: DataFolder + Send + Sync + 'static;
     /// The switch of the level of the logs.
     type LogLevels: LogLevelSwitch + Send + Sync + 'static;
     /// The log files, read back.
@@ -144,6 +160,8 @@ pub struct Adapters<P: Ports> {
     pub favourites: P::Favourites,
     /// The files of the collections.
     pub collections: P::Collections,
+    /// The data folder as a whole.
+    pub data: P::Data,
     /// The switch of the level of the logs.
     pub log_levels: P::LogLevels,
     /// The log files.
@@ -200,6 +218,15 @@ type Copies<P> = Arc<
 type CopySchedule<P> =
     BackupScheduler<Copies<P>, Game<P>, <P as Ports>::Clock, <P as Ports>::Settings>;
 
+/// An import of the data running: its flag, cleared when it ends, even by a panic.
+struct Importing<'a>(&'a AtomicBool);
+
+impl Drop for Importing<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
+
 /// The use cases of the application over the adapters of `P`, behind its inbound ports.
 pub struct AppFacade<P: Ports> {
     settings: Arc<AppSettings<P::Settings>>,
@@ -222,11 +249,14 @@ pub struct AppFacade<P: Ports> {
     favourite_lists: Arc<P::Favourites>,
     /// The lock of the changes of the favourite lists, shared with the refresh after a scan.
     favourites_writing: Arc<Mutex<()>>,
-    /// The files of the collections, shared with the record after a scan.
-    collections: Arc<P::Collections>,
-    /// The collections known in memory, shared with the record after a scan: the routes and
-    /// the scans see the same collections, read once from their files.
-    known_collections: Arc<Mutex<KnownCollections>>,
+    /// The files of the collections and the collections known in memory, shared with the
+    /// record after a scan and with the copies: the routes, the scans and the copies see the
+    /// same collections, read once from their files.
+    collections: SharedCollections,
+    /// The data folder as a whole, for the export and the import of the data.
+    data: P::Data,
+    /// Set while an import of the data runs: one import at a time.
+    importing: AtomicBool,
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
     log_files: P::LogFiles,
@@ -234,6 +264,8 @@ pub struct AppFacade<P: Ports> {
     trash: P::Trash,
     /// The folder of the logs of the data folder.
     logs_folder: PathBuf,
+    /// The data folder, where a restore of a collection sets the one it replaces aside.
+    data_dir: PathBuf,
 }
 
 impl<P: Ports> AppFacade<P> {
@@ -254,6 +286,7 @@ impl<P: Ports> AppFacade<P> {
             move_buffer,
             favourites,
             collections,
+            data,
             log_levels,
             log_files,
             folders,
@@ -278,12 +311,8 @@ impl<P: Ports> AppFacade<P> {
         // time; neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
         let collections = Arc::new(collections);
-        let known_collections = Arc::new(Mutex::new(KnownCollections::default()));
-        let recorded_collections = (
-            collections.clone(),
-            known_collections.clone(),
-            clock.clone(),
-        );
+        let collections = SharedCollections::new(collections.clone(), collections);
+        let recorded_collections = (collections.clone(), clock.clone());
         let scans = Arc::new(
             RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
                 move |snapshot| {
@@ -294,13 +323,8 @@ impl<P: Ports> AppFacade<P> {
                         writing,
                     }
                     .refresh(&|lists| refreshed(lists, snapshot));
-                    let (store, known, clock) = &recorded_collections;
-                    CollectionService {
-                        store: &**store,
-                        clock,
-                        known,
-                    }
-                    .record_scan(snapshot);
+                    let (collections, clock) = &recorded_collections;
+                    collections.service(clock).record_scan(snapshot);
                 },
             ),
         );
@@ -333,6 +357,7 @@ impl<P: Ports> AppFacade<P> {
                 git.clone(),
                 clock.clone(),
                 writes.clone(),
+                collections.clone(),
             ),
             histories,
         ));
@@ -374,12 +399,14 @@ impl<P: Ports> AppFacade<P> {
             favourite_lists,
             favourites_writing,
             collections,
-            known_collections,
+            data,
+            importing: AtomicBool::new(false),
             writes,
             log_files,
             folders,
             trash,
             logs_folder: logs_folder(&setup.data_dir),
+            data_dir: setup.data_dir.clone(),
         }
     }
 
@@ -439,10 +466,24 @@ impl<P: Ports> AppFacade<P> {
     /// The use cases of the collections, over their files and the collections known in
     /// memory.
     fn collection_service(&self) -> CollectionService<'_> {
-        CollectionService {
-            store: &*self.collections,
-            clock: &self.clock,
-            known: &self.known_collections,
+        self.collections.service(&self.clock)
+    }
+
+    /// The import of the data, over the data folder and the files of the collections.
+    fn data_import(&self) -> DataImport<'_> {
+        DataImport {
+            folder: &self.data,
+            collections: &*self.collections.store,
+        }
+    }
+
+    /// What `work` returns, run while no scan runs nor records when `import` holds the history
+    /// of the scans, which is then read again; run at once otherwise.
+    fn replacing_scan_history<T>(&self, import: &CheckedImport, work: impl FnOnce() -> T) -> T {
+        if import.holds(&DataFile::ScanHistory) {
+            self.scans.replacing_history(work)
+        } else {
+            work()
         }
     }
 
@@ -599,16 +640,17 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
             .restore(&settings.saves_dir, &copies_dir, mode, request)
     }
 
-    /// Refused while a copy runs; a copy asked during the deletion waits for its end.
+    /// Refused while a copy, an import or a restore of the collection runs, the refusal naming
+    /// it. A copy asked during the deletion waits for its end.
     fn delete_backup(&self, day: &str) -> Result<(), RestoreError> {
         self.copies
-            .unless_running(|| {
+            .unless_running(ExclusiveWork::BackupDeletion, || {
                 let settings = self.settings.current();
                 let copies_dir = copies_dir(&settings)?;
                 let mode = self.snapshot_of(&settings).game_mode;
                 delete_copy(&self.saves, &self.trash, &copies_dir, day, mode)
             })
-            .unwrap_or_else(|| deletion_refused_while_running(day))
+            .unwrap_or_else(|running| deletion_refused_while_running(day, running))
     }
 
     fn open_backup_folder(&self) -> Result<(), RestoreError> {
@@ -752,6 +794,109 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
 
     fn collection_novelties(&self, mode: GameMode) -> usize {
         self.collection_service().novelties(mode)
+    }
+
+    fn collection_copies(&self) -> Result<Vec<CollectionBackup>, CollectionCopyError> {
+        let settings = self.settings.current();
+        let Ok(copies_dir) = copies_dir(&settings) else {
+            return Ok(Vec::new());
+        };
+        let mode = self.snapshot_of(&settings).game_mode;
+        let folders = dated_folders(&self.saves, &copies_dir, mode)?;
+        Ok(list_collection_copies(
+            &*self.collections.copies,
+            folders,
+            mode,
+        ))
+    }
+
+    /// Refused while a copy, an import or another restore runs, the refusal naming it. A copy
+    /// asked during the restore waits for its end.
+    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+        let settings = self.settings.current();
+        let mode = self.snapshot_of(&settings).game_mode;
+        self.copies
+            .unless_running(ExclusiveWork::CollectionRestore, || {
+                let folder = copies_dir(&settings)
+                    .ok()
+                    .and_then(|dir| day_dir(&self.saves, &dir, day, mode).ok());
+                self.collections.restore_copy(
+                    &self.clock,
+                    CopyRestore {
+                        mode,
+                        day,
+                        folder: folder.as_deref(),
+                        data_dir: &self.data_dir,
+                    },
+                )
+            })
+            .unwrap_or_else(|running| restore_refused_while_running(mode, day, running))
+    }
+}
+
+impl<P: Ports> DataCommands for AppFacade<P> {
+    fn export_data(&self) -> Result<DataExportFile, UnreadableDataFile> {
+        export_data(&self.data, &self.clock)
+    }
+
+    fn inspect_data_import(&self, zip: &[u8]) -> Result<DataImportInspection, DataImportError> {
+        self.data_import().inspect(zip)
+    }
+
+    /// One import at a time, checked before any other lock; then, while no copy, deletion of a
+    /// backup nor restore of the collection runs (refused, naming what runs; a copy asked
+    /// meanwhile waits), under the locks of the writers of what the zip holds: the
+    /// recording of the scans for their history, the lock of the favourite lists, the
+    /// collections known in memory, the lock of the settings. What the zip held is read again
+    /// under those locks, even after a write that failed: the memory follows the disk. The
+    /// saves are then scanned (`Change`), so that the collections imported are completed at
+    /// once by what the saves hold.
+    fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError> {
+        if self.importing.swap(true, Ordering::SeqCst) {
+            return Err(refused(DataImportError::ImportRunning));
+        }
+        let _importing = Importing(&self.importing);
+        let use_case = self.data_import();
+        let import = use_case.check(zip)?;
+        let previous = self.settings.current();
+        let written = self
+            .copies
+            .unless_running(ExclusiveWork::DataImport, || {
+                let written = self.replacing_scan_history(&import, || {
+                    let _favourites = self
+                        .favourites_writing
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner);
+                    let mut known = self
+                        .collections
+                        .known
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner);
+                    let written = if import.holds(&DataFile::Settings) {
+                        self.settings.reloaded_after(|| use_case.write(&import))
+                    } else {
+                        use_case.write(&import)
+                    };
+                    for mode in import.collection_modes() {
+                        known.forget(mode);
+                    }
+                    written
+                });
+                if import.holds(&DataFile::BackupHistory) {
+                    self.copies.reload_history();
+                }
+                written
+            })
+            .map_err(refused_while_running)?;
+        let current = self.settings.current();
+        if import.holds(&DataFile::Settings) {
+            follow_settings(&self.scan_schedule, &previous, &current);
+            self.copy_schedule.reschedule_daily();
+        }
+        // even after a write that failed: what was written is completed by the saves
+        self.scans
+            .refresh(&ScanSettings::of(&current), ScanTrigger::Change);
+        written
     }
 }
 

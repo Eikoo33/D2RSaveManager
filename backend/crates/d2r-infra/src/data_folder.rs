@@ -1,0 +1,829 @@
+//! The data folder as a whole (`DataFolder` port), for the export and the import of the data:
+//! the files an export holds, read from the disk as they are, and the zip that holds them with
+//! its manifest, `manifest.json`; for an import, the entries of a zip, its manifest, the check
+//! of each file by the parser of its store (the one the application reads it with), and the
+//! write of each file through a temporary file renamed over it.
+//!
+//! The stores write each file through a temporary file then rename it: a file read here is
+//! always whole, the old one or the new one. Their temporary files (`.tmp`, `.renamed`) are
+//! left out.
+
+use std::fs;
+use std::io::{self, Cursor, Read, Write};
+use std::path::{Path, PathBuf};
+
+use d2r_app::data::data_folder::{
+    CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
+};
+use d2r_app::favourites::favourite_list::FavouriteList;
+use d2r_app::history::backup_history::BackupHistoryData;
+use d2r_app::history::scan_history::ScanHistoryData;
+use d2r_app::time::timestamp::Timestamp;
+use d2r_core::game_mode::GameMode;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use zip::write::SimpleFileOptions;
+use zip::{ZipArchive, ZipWriter};
+
+use crate::{json_collection_store, json_settings_store, versioned_json};
+
+/// Name of the manifest at the root of the zip.
+const MANIFEST: &str = "manifest.json";
+
+/// What the manifest says the zip is: an export of the data of the application.
+const FORMAT: &str = "d2r-save-manager-data";
+
+/// Version of the format of the export.
+const VERSION: u32 = 1;
+
+/// What the zip of an import may hold at most: its number of entries, and the bytes of all
+/// its entries once inflated.
+#[derive(Clone, Copy, Debug)]
+struct Bounds {
+    entries: usize,
+    bytes: u64,
+}
+
+/// The bounds of the zip of an import: 10 000 entries, 256 MiB once inflated.
+const IMPORT_BOUNDS: Bounds = Bounds {
+    entries: 10_000,
+    bytes: 256 * 1024 * 1024,
+};
+
+/// The data folder `dir` (`JsonSettingsStore::data_dir`).
+#[derive(Clone, Debug)]
+pub struct FsDataFolder {
+    dir: PathBuf,
+}
+
+impl FsDataFolder {
+    /// The data folder `dir`.
+    pub fn new(dir: &Path) -> Self {
+        FsDataFolder {
+            dir: dir.to_owned(),
+        }
+    }
+
+    /// `file` with its bytes, none when it does not exist; why it cannot be read otherwise.
+    fn read(&self, file: DataFile) -> Result<Option<DataFileBytes>, UnreadableDataFile> {
+        match fs::read(self.dir.join(file.path())) {
+            Ok(bytes) => Ok(Some(DataFileBytes { file, bytes })),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(unreadable(file.path(), &error)),
+        }
+    }
+
+    /// The favourite lists of `mode`, sorted by the name of their file: the `.json` files of
+    /// its folder (extension regardless of case), none when the folder does not exist.
+    fn favourite_lists(&self, mode: GameMode) -> Result<Vec<DataFile>, UnreadableDataFile> {
+        let folder = DataFile::favourites_folder(mode);
+        let entries = match fs::read_dir(self.dir.join(&folder)) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(unreadable(folder, &error)),
+        };
+        let mut files: Vec<String> = entries
+            .flatten()
+            .filter(|entry| entry.path().is_file() && is_json(&entry.path()))
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        files.sort();
+        Ok(files
+            .into_iter()
+            .map(|file| DataFile::FavouriteList { mode, file })
+            .collect())
+    }
+}
+
+/// Whether `path` has the extension `json`, regardless of case.
+fn is_json(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("json"))
+}
+
+/// The file or folder at `path` of the data folder, that cannot be read for `error`.
+fn unreadable(path: String, error: &io::Error) -> UnreadableDataFile {
+    UnreadableDataFile {
+        path,
+        reason: error.to_string(),
+    }
+}
+
+impl DataFolder for FsDataFolder {
+    fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile> {
+        let mut candidates = vec![DataFile::Settings];
+        candidates.extend(GameMode::ALL.map(DataFile::Collection));
+        for mode in GameMode::ALL {
+            candidates.extend(self.favourite_lists(mode)?);
+        }
+        candidates.extend([DataFile::ScanHistory, DataFile::BackupHistory]);
+        candidates
+            .into_iter()
+            .filter_map(|file| self.read(file).transpose())
+            .collect()
+    }
+
+    /// The manifest first, then each file in the order of `files`, deflated.
+    fn zip(&self, manifest: &Manifest, files: &[DataFileBytes]) -> Vec<u8> {
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        let manifest = serde_json::to_vec(&StoredManifest::of(manifest)).expect("a JSON object");
+        entry(&mut zip, MANIFEST, &manifest);
+        for file in files {
+            entry(&mut zip, &file.file.path(), &file.bytes);
+        }
+        zip.finish().expect("a zip in memory").into_inner()
+    }
+
+    fn unzip(&self, zip: &[u8]) -> Result<Vec<ZipEntry>, String> {
+        unzip_within(zip, IMPORT_BOUNDS)
+    }
+
+    /// The format and the version are checked before the other fields, which another version
+    /// may name otherwise.
+    fn read_manifest(&self, bytes: &[u8]) -> Result<Manifest, String> {
+        let value: Value = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+        if value.get("format").and_then(Value::as_str) != Some(FORMAT) {
+            return Err("not the manifest of an export of the data".to_owned());
+        }
+        let version = value.get("version").unwrap_or(&Value::Null);
+        if *version != VERSION {
+            return Err(format!("unsupported version {version}"));
+        }
+        let manifest: ReadManifest = serde_json::from_value(value).map_err(|e| e.to_string())?;
+        Ok(Manifest {
+            application_version: manifest.application_version,
+            exported_at: manifest.exported_at,
+        })
+    }
+
+    fn check(&self, file: &DataFile, bytes: &[u8]) -> Result<CheckedContent, String> {
+        let text = std::str::from_utf8(bytes).map_err(|e| e.to_string())?;
+        match file {
+            DataFile::Settings => json_settings_store::parse(text).map(|_| CheckedContent::Other),
+            DataFile::Collection(_) => {
+                json_collection_store::collection_of(text).map(CheckedContent::Collection)
+            }
+            DataFile::FavouriteList { .. } => {
+                versioned_json::parse::<FavouriteList>(text).map(|_| CheckedContent::Other)
+            }
+            DataFile::ScanHistory => {
+                versioned_json::parse::<ScanHistoryData>(text).map(|_| CheckedContent::Other)
+            }
+            DataFile::BackupHistory => {
+                versioned_json::parse::<BackupHistoryData>(text).map(|_| CheckedContent::Other)
+            }
+        }
+    }
+
+    fn exists(&self, file: &DataFile) -> bool {
+        self.dir.join(file.path()).is_file()
+    }
+
+    fn write(&self, file: &DataFile, bytes: &[u8]) -> io::Result<()> {
+        versioned_json::replace(&self.dir.join(file.path()), bytes)
+    }
+}
+
+/// Writes the entry `name` holding `bytes` into `zip`, deflated.
+fn entry(zip: &mut ZipWriter<Cursor<Vec<u8>>>, name: &str, bytes: &[u8]) {
+    zip.start_file(name, SimpleFileOptions::default())
+        .expect("a path of the data folder, once in the zip");
+    zip.write_all(bytes).expect("a zip in memory");
+}
+
+/// The fields of a manifest of version 1 that the import reads.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ReadManifest {
+    application_version: String,
+    exported_at: Timestamp,
+}
+
+/// The manifest as its file holds it.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StoredManifest<'a> {
+    format: &'static str,
+    version: u32,
+    application_version: &'a str,
+    exported_at: Timestamp,
+}
+
+impl<'a> StoredManifest<'a> {
+    /// The file content of `manifest`.
+    fn of(manifest: &'a Manifest) -> Self {
+        StoredManifest {
+            format: FORMAT,
+            version: VERSION,
+            application_version: &manifest.application_version,
+            exported_at: manifest.exported_at,
+        }
+    }
+}
+
+/// The entries of `zip`, within `bounds`: refused when it holds more entries, or when they
+/// declare more bytes once inflated; each entry is read through a reader bounded by what is
+/// left, since a declared size may lie or be missing (an entry written with a data
+/// descriptor).
+fn unzip_within(zip: &[u8], bounds: Bounds) -> Result<Vec<ZipEntry>, String> {
+    let mut archive = ZipArchive::new(Cursor::new(zip)).map_err(|e| e.to_string())?;
+    if archive.len() > bounds.entries {
+        return Err(format!(
+            "the zip holds more than {} entries",
+            bounds.entries
+        ));
+    }
+    let too_large = format!("the zip inflates to more than {} bytes", bounds.bytes);
+    if archive
+        .decompressed_size()
+        .is_some_and(|size| size > u128::from(bounds.bytes))
+    {
+        return Err(too_large);
+    }
+    let mut left = bounds.bytes;
+    let mut entries = Vec::with_capacity(archive.len());
+    for index in 0..archive.len() {
+        let entry = archive.by_index(index).map_err(|e| e.to_string())?;
+        let name = String::from_utf8_lossy(entry.name_raw()).into_owned();
+        let mut bytes = Vec::new();
+        entry
+            .take(left + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|error| format!("{name}: {error}"))?;
+        left = left
+            .checked_sub(bytes.len() as u64)
+            .ok_or_else(|| too_large.clone())?;
+        entries.push(ZipEntry { name, bytes });
+    }
+    Ok(entries)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs::{self, OpenOptions};
+    use std::io::{Cursor, Read, Write};
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::path::Path;
+
+    use d2r_app::collection::mode_collection::{Collection, Recording, Sighting};
+    use d2r_app::data::data_folder::{
+        CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
+    };
+    use d2r_app::history::backup_history::BackupHistoryData;
+    use d2r_app::history::scan_history::ScanHistoryData;
+    use d2r_app::time::timestamp::Timestamp;
+    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
+    use d2r_core::game_mode::GameMode;
+    use tempfile::TempDir;
+    use zip::write::SimpleFileOptions;
+    use zip::{CompressionMethod, ZipArchive, ZipWriter};
+
+    use super::{Bounds, FsDataFolder, IMPORT_BOUNDS, unzip_within};
+
+    /// Writes `content` at `path` of the data folder `dir`, its folders created.
+    fn write(dir: &Path, path: &str, content: &[u8]) {
+        let file = dir.join(path);
+        fs::create_dir_all(file.parent().expect("a folder")).expect("folder");
+        fs::write(file, content).expect("written");
+    }
+
+    /// The files the export of `dir` holds.
+    fn exported(dir: &Path) -> Vec<DataFileBytes> {
+        FsDataFolder::new(dir).exported_files().expect("readable")
+    }
+
+    #[test]
+    fn an_empty_data_folder_exports_nothing() {
+        let dir = TempDir::new().expect("temporary folder");
+        assert_eq!(exported(dir.path()), []);
+    }
+
+    #[test]
+    fn the_settings_the_collections_the_favourite_lists_and_the_histories_are_exported_as_they_are()
+    {
+        let dir = TempDir::new().expect("temporary folder");
+        for path in [
+            "history/backups.json",
+            "history/scans.json",
+            "favourites/expansion-hardcore/Rings.json",
+            "favourites/rotw/Runes.json",
+            "favourites/rotw/Gloves.JSON",
+            "collection/expansion.json",
+            "collection/rotw.json",
+            "settings.json",
+        ] {
+            write(dir.path(), path, path.as_bytes());
+        }
+
+        let files = FsDataFolder::new(dir.path())
+            .exported_files()
+            .expect("readable");
+
+        let file = |file: DataFile| {
+            let bytes = file.path().into_bytes();
+            DataFileBytes { file, bytes }
+        };
+        let list = |mode, name: &str| DataFile::FavouriteList {
+            mode,
+            file: name.to_owned(),
+        };
+        assert_eq!(
+            files,
+            [
+                file(DataFile::Settings),
+                file(DataFile::Collection(GameMode::new(Warlock, false))),
+                file(DataFile::Collection(GameMode::new(Expansion, false))),
+                file(list(GameMode::new(Warlock, false), "Gloves.JSON")),
+                file(list(GameMode::new(Warlock, false), "Runes.json")),
+                file(list(GameMode::new(Expansion, true), "Rings.json")),
+                file(DataFile::ScanHistory),
+                file(DataFile::BackupHistory),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_buffer_the_versions_set_aside_the_logs_and_the_other_files_are_left_out() {
+        let dir = TempDir::new().expect("temporary folder");
+        for path in [
+            "move-buffer-rotw.json",
+            "set-aside/20261220/Eikar-101500/Eikar.d2s",
+            "logs/d2r-save-manager.log",
+            "d2r-save-manager.lock",
+            "known_hosts",
+            "settings.json.tmp",
+            "collection/rotw.json.tmp",
+            "collection/notes.json",
+            "favourites/Old.json",
+            "favourites/warlock-hardcore/Old.json",
+            "favourites/rotw/Runes.json.tmp",
+            "favourites/rotw/Runes.json.renamed",
+            "favourites/rotw/notes.txt",
+            "favourites/rotw/folder.json/Inside.json",
+            "history/other.json",
+        ] {
+            write(dir.path(), path, b"{}");
+        }
+        assert_eq!(exported(dir.path()), []);
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_read_fails_the_export_with_its_path() {
+        let dir = TempDir::new().expect("temporary folder");
+        write(dir.path(), "settings.json", b"{}");
+        write(dir.path(), "history/scans.json", b"{}");
+        // held by another program, without sharing
+        let _held = OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(dir.path().join("history/scans.json"))
+            .expect("opened");
+
+        let refused = FsDataFolder::new(dir.path()).exported_files();
+
+        let UnreadableDataFile { path, reason } = refused.expect_err("refused");
+        assert_eq!(path, "history/scans.json");
+        assert!(reason.contains("os error 32"), "{reason}");
+    }
+
+    #[test]
+    fn a_folder_of_favourite_lists_that_cannot_be_listed_fails_the_export_with_its_path() {
+        let dir = TempDir::new().expect("temporary folder");
+        // a file in place of the folder of the lists of Reign of the Warlock, softcore
+        write(dir.path(), "favourites/rotw", b"not a folder");
+
+        let refused = FsDataFolder::new(dir.path()).exported_files();
+
+        let UnreadableDataFile { path, .. } = refused.expect_err("refused");
+        assert_eq!(path, "favourites/rotw");
+    }
+
+    /// The entries of the zip `bytes`: name, compression and content.
+    fn entries(bytes: Vec<u8>) -> Vec<(String, CompressionMethod, String)> {
+        let mut zip = ZipArchive::new(Cursor::new(bytes)).expect("a zip");
+        (0..zip.len())
+            .map(|index| {
+                let mut entry = zip.by_index(index).expect("an entry");
+                let mut content = String::new();
+                entry.read_to_string(&mut content).expect("text");
+                let name = entry.name().expect("a name").into_owned();
+                (name, entry.compression(), content)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_zip_holds_the_manifest_then_each_file_at_its_path_deflated() {
+        let dir = TempDir::new().expect("temporary folder");
+        let manifest = Manifest {
+            application_version: "1.7.0".to_owned(),
+            exported_at: Timestamp::from_millis(1_797_757_507_000),
+        };
+        let files = [
+            DataFileBytes {
+                file: DataFile::Settings,
+                bytes: b"{\r\n  \"language\" : \"fr\"\r\n}".to_vec(),
+            },
+            DataFileBytes {
+                file: DataFile::FavouriteList {
+                    mode: GameMode::new(Expansion, true),
+                    file: "Épées.json".to_owned(),
+                },
+                bytes: b"{}".to_vec(),
+            },
+        ];
+
+        let zip = FsDataFolder::new(dir.path()).zip(&manifest, &files);
+
+        let deflated = CompressionMethod::Deflated;
+        assert_eq!(
+            entries(zip),
+            [
+                (
+                    "manifest.json".to_owned(),
+                    deflated,
+                    r#"{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.7.0","exportedAt":1797757507000}"#
+                        .to_owned()
+                ),
+                (
+                    "settings.json".to_owned(),
+                    deflated,
+                    "{\r\n  \"language\" : \"fr\"\r\n}".to_owned()
+                ),
+                (
+                    "favourites/expansion-hardcore/Épées.json".to_owned(),
+                    deflated,
+                    "{}".to_owned()
+                ),
+            ]
+        );
+    }
+    /// A zip of `entries` (name, content), written with the `zip` crate; a name ending with `/`
+    /// is a folder.
+    fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        for (name, bytes) in entries {
+            if name.ends_with('/') {
+                zip.add_directory(*name, SimpleFileOptions::default())
+                    .expect("a folder");
+            } else {
+                zip.start_file(*name, SimpleFileOptions::default())
+                    .expect("a file");
+                zip.write_all(bytes).expect("written");
+            }
+        }
+        zip.finish().expect("a zip").into_inner()
+    }
+
+    fn folder() -> (TempDir, FsDataFolder) {
+        let dir = TempDir::new().expect("temporary folder");
+        let folder = FsDataFolder::new(dir.path());
+        (dir, folder)
+    }
+
+    #[test]
+    fn the_entries_of_a_zip_are_read_in_its_order_folders_included() {
+        let (_dir, folder) = folder();
+        let zip = zip_of(&[
+            ("manifest.json", b"{}"),
+            ("collection/", b""),
+            ("collection/rotw.json", b"{\"version\":1}"),
+        ]);
+        let entry = |name: &str, bytes: &[u8]| ZipEntry {
+            name: name.to_owned(),
+            bytes: bytes.to_vec(),
+        };
+        assert_eq!(
+            folder.unzip(&zip),
+            Ok(vec![
+                entry("manifest.json", b"{}"),
+                entry("collection/", b""),
+                entry("collection/rotw.json", b"{\"version\":1}"),
+            ])
+        );
+    }
+
+    #[test]
+    fn the_export_of_the_data_is_read_back_by_the_import() {
+        let (_dir, folder) = folder();
+        let manifest = Manifest {
+            application_version: "1.7.0".to_owned(),
+            exported_at: Timestamp::from_millis(1_797_757_507_000),
+        };
+        let file = DataFileBytes {
+            file: DataFile::ScanHistory,
+            bytes: b"{\"version\":1}".to_vec(),
+        };
+        let entries = folder
+            .unzip(&folder.zip(&manifest, &[file]))
+            .expect("a zip");
+        assert_eq!(
+            entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(),
+            ["manifest.json", "history/scans.json"]
+        );
+        assert_eq!(folder.read_manifest(&entries[0].bytes), Ok(manifest));
+    }
+
+    #[test]
+    fn what_is_not_a_zip_or_holds_a_damaged_entry_is_refused_with_its_reason() {
+        let (_dir, folder) = folder();
+        let not_a_zip = folder.unzip(b"PK not a zip");
+        assert!(not_a_zip.is_err(), "{not_a_zip:?}");
+        // the content of a stored entry altered after its checksum was written
+        let mut damaged = {
+            let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+            let options =
+                SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+            zip.start_file("settings.json", options).expect("a file");
+            zip.write_all(b"{\"language\":\"fr\"}").expect("written");
+            zip.finish().expect("a zip").into_inner()
+        };
+        let content = damaged
+            .windows(8)
+            .position(|window| window == b"language")
+            .expect("the content");
+        damaged[content] = b'L';
+        let reason = folder.unzip(&damaged).expect_err("refused");
+        assert!(reason.starts_with("settings.json: "), "{reason}");
+    }
+
+    #[test]
+    fn an_entry_whose_local_header_is_damaged_is_refused() {
+        let (_dir, folder) = folder();
+        let mut damaged = {
+            let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+            zip.start_file("settings.json", SimpleFileOptions::default())
+                .expect("a file");
+            zip.write_all(b"{}").expect("written");
+            zip.finish().expect("a zip").into_inner()
+        };
+        // the signature of the local header of the entry, which the central directory points to
+        damaged[0] = b'X';
+
+        let reason = folder.unzip(&damaged).expect_err("refused");
+
+        assert!(!reason.starts_with("settings.json"), "{reason}");
+    }
+
+    #[test]
+    fn only_the_manifest_of_an_export_of_version_1_is_read() {
+        let (_dir, folder) = folder();
+        let manifest = |text: &str| folder.read_manifest(text.as_bytes());
+        assert_eq!(
+            manifest(
+                r#"{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.6.0","exportedAt":1797757507000}"#
+            ),
+            Ok(Manifest {
+                application_version: "1.6.0".to_owned(),
+                exported_at: Timestamp::from_millis(1_797_757_507_000),
+            })
+        );
+        for (text, reason) in [
+            (
+                r#"{"format":"d2r-save-manager-data","version":2,"applicationVersion":"9.0.0","exportedAt":1}"#,
+                "unsupported version 2",
+            ),
+            (
+                r#"{"format":"another","version":1}"#,
+                "not the manifest of an export of the data",
+            ),
+            (
+                r#"{"version":1}"#,
+                "not the manifest of an export of the data",
+            ),
+            (
+                r#"{"format":"d2r-save-manager-data"}"#,
+                "unsupported version null",
+            ),
+            ("[]", "not the manifest of an export of the data"),
+            (
+                r#"{"format":"d2r-save-manager-data","version":1,"exportedAt":1}"#,
+                "missing field `applicationVersion`",
+            ),
+        ] {
+            assert_eq!(manifest(text), Err(reason.to_owned()), "{text}");
+        }
+        let not_json = manifest("{");
+        assert!(not_json.is_err(), "{not_json:?}");
+    }
+
+    /// `content` as written by the stores of the data folder: its version first.
+    fn versioned(content: &impl serde::Serialize) -> Vec<u8> {
+        let json = serde_json::to_string(content).expect("JSON");
+        format!("{{\"version\":1,{}", &json[1..]).into_bytes()
+    }
+
+    const WARLOCK: GameMode = GameMode::new(Warlock, false);
+
+    #[test]
+    fn each_file_is_checked_by_the_reader_of_its_kind() {
+        let (_dir, folder) = folder();
+        let collection = br#"{"version":1,"startedAt":1767225600000,"finds":[{"key":"r01","foundAt":1767225600000,"origin":"scan","novelty":true}]}"#;
+        let started = Timestamp::from_millis(1_767_225_600_000);
+        let mut expected = Collection::start(started);
+        expected.record(Sighting::scan("r01", started), Recording::AfterStart);
+        assert_eq!(
+            folder.check(&DataFile::Collection(WARLOCK), collection),
+            Ok(CheckedContent::Collection(expected))
+        );
+        let list = DataFile::FavouriteList {
+            mode: WARLOCK,
+            file: "Runes.json".to_owned(),
+        };
+        for (file, bytes) in [
+            (
+                DataFile::Settings,
+                "\u{feff}{\r\n  \"language\" : \"fr\"\r\n}"
+                    .as_bytes()
+                    .to_vec(),
+            ),
+            (
+                list,
+                br#"{"version":1,"name":"Runes","entries":[]}"#.to_vec(),
+            ),
+            (
+                DataFile::ScanHistory,
+                versioned(&ScanHistoryData::default()),
+            ),
+            (
+                DataFile::BackupHistory,
+                versioned(&BackupHistoryData::default()),
+            ),
+        ] {
+            assert_eq!(
+                folder.check(&file, &bytes),
+                Ok(CheckedContent::Other),
+                "{file:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_file_its_reader_refuses_is_refused_with_its_reason() {
+        let (_dir, folder) = folder();
+        let list = DataFile::FavouriteList {
+            mode: WARLOCK,
+            file: "Runes.json".to_owned(),
+        };
+        let collection = DataFile::Collection(WARLOCK);
+        for (file, bytes, reason) in [
+            (&DataFile::Settings, "[]".as_bytes(), "not a JSON object"),
+            (&DataFile::Settings, b"\xff{}", "invalid utf-8 sequence of 1 bytes from index 0"),
+            (&collection, br#"{"version":2,"startedAt":1,"finds":[]}"#, "unsupported version 2"),
+            (&collection, br#"{"version":1,"startedAt":1,"finds":[{"key":"r01","foundAt":1,"origin":"scan","novelty":true},{"key":"r01","foundAt":1,"origin":"scan","novelty":true}]}"#, "the find r01 is written twice"),
+            (&list, br#"{"version":1,"name":"Runes"}"#, "missing field `entries`"),
+            (&DataFile::ScanHistory, b"{}", "unsupported version null"),
+            (&DataFile::BackupHistory, br#"{"version":1,"runs":3}"#, "invalid type: integer `3`, expected a sequence"),
+        ] {
+            assert_eq!(folder.check(file, bytes), Err(reason.to_owned()), "{file:?}");
+        }
+    }
+
+    #[test]
+    fn a_file_exists_once_written_through_a_temporary_file_its_folders_created() {
+        let (dir, folder) = folder();
+        let list = DataFile::FavouriteList {
+            mode: GameMode::new(Expansion, true),
+            file: "Runes.json".to_owned(),
+        };
+        assert!(!folder.exists(&list));
+        folder.write(&list, b"first").expect("written");
+        folder.write(&list, b"second").expect("replaced");
+        assert!(folder.exists(&list));
+        let written = dir.path().join("favourites/expansion-hardcore");
+        assert_eq!(
+            fs::read(written.join("Runes.json")).expect("read"),
+            b"second"
+        );
+        let names: Vec<_> = fs::read_dir(written)
+            .expect("listed")
+            .map(|entry| entry.expect("an entry").file_name())
+            .collect();
+        assert_eq!(names, ["Runes.json"]);
+    }
+
+    #[test]
+    fn a_write_that_fails_leaves_no_temporary_file() {
+        let (dir, folder) = folder();
+        // a folder in place of the file
+        fs::create_dir_all(dir.path().join("history/scans.json")).expect("folder");
+        assert!(folder.write(&DataFile::ScanHistory, b"{}").is_err());
+        let names: Vec<_> = fs::read_dir(dir.path().join("history"))
+            .expect("listed")
+            .map(|entry| entry.expect("an entry").file_name())
+            .collect();
+        assert_eq!(names, ["scans.json"]);
+        // a folder that cannot be created: a file in its place
+        write(dir.path(), "collection", b"not a folder");
+        assert!(folder.write(&DataFile::Collection(WARLOCK), b"{}").is_err());
+    }
+
+    /// `zip`, a zip of one entry, whose size once inflated is declared to be `size`, in its
+    /// local header and in its central directory.
+    fn declaring(mut zip: Vec<u8>, size: u32) -> Vec<u8> {
+        let central = zip
+            .windows(4)
+            .rposition(|window| window == b"PK\x01\x02")
+            .expect("the central directory");
+        zip[22..26].copy_from_slice(&size.to_le_bytes());
+        zip[central + 24..central + 28].copy_from_slice(&size.to_le_bytes());
+        zip
+    }
+
+    #[test]
+    fn a_zip_of_more_entries_than_its_bound_is_refused() {
+        let bounds = Bounds {
+            entries: 2,
+            bytes: 100,
+        };
+        let two = zip_of(&[("a", b"1"), ("b", b"2")]);
+        assert_eq!(
+            unzip_within(&two, bounds).map(|entries| entries.len()),
+            Ok(2)
+        );
+
+        let three = zip_of(&[("a", b"1"), ("b", b"2"), ("c", b"3")]);
+
+        assert_eq!(
+            unzip_within(&three, bounds).err(),
+            Some("the zip holds more than 2 entries".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_zip_whose_entries_inflate_beyond_their_bound_is_refused() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        let ten = zip_of(&[("a", &[0; 6]), ("b", &[0; 4])]);
+        assert!(unzip_within(&ten, bounds).is_ok());
+
+        let eleven = zip_of(&[("a", &[0; 6]), ("b", &[0; 5])]);
+
+        assert_eq!(
+            unzip_within(&eleven, bounds).err(),
+            Some("the zip inflates to more than 10 bytes".to_owned())
+        );
+    }
+
+    #[test]
+    fn entries_without_a_declared_size_are_bounded_while_they_are_read() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        // a zip written as a stream: the sizes of its entries follow their data
+        let streamed = |sizes: &[usize]| {
+            let mut zip = ZipWriter::new_stream(Vec::new());
+            for (index, size) in sizes.iter().enumerate() {
+                zip.start_file(format!("{index}"), SimpleFileOptions::default())
+                    .expect("a file");
+                zip.write_all(&vec![0; *size]).expect("written");
+            }
+            zip.finish().expect("a zip").into_inner()
+        };
+        assert_eq!(
+            unzip_within(&streamed(&[6, 4]), bounds).map(|entries| entries.len()),
+            Ok(2)
+        );
+
+        assert_eq!(
+            unzip_within(&streamed(&[6, 5]), bounds).err(),
+            Some("the zip inflates to more than 10 bytes".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_zip_that_declares_more_than_its_bound_is_refused_before_inflating() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        let declared = declaring(zip_of(&[("a", b"small")]), 11);
+
+        assert_eq!(
+            unzip_within(&declared, bounds).err(),
+            Some("the zip inflates to more than 10 bytes".to_owned())
+        );
+    }
+
+    #[test]
+    fn an_entry_that_inflates_beyond_its_declared_size_is_bounded_all_the_same() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        let lying = declaring(zip_of(&[("a", &[0; 1000])]), 1);
+
+        assert!(unzip_within(&lying, bounds).is_err());
+    }
+
+    #[test]
+    fn the_zip_of_an_import_holds_10000_entries_and_256_mib_inflated_at_most() {
+        assert_eq!(
+            (IMPORT_BOUNDS.entries, IMPORT_BOUNDS.bytes),
+            (10_000, 268_435_456)
+        );
+    }
+}

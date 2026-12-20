@@ -43,6 +43,12 @@ export async function ensureConfig(version: number | undefined) {
   await readConfig()
 }
 
+/**
+ * Relit la configuration quelle que soit sa version : après un import des données, dont la réponse ne porte pas les
+ * réglages. Un échec garde la configuration, comme `ensureConfig`.
+ */
+export const reloadConfig = readConfig
+
 /** refus d'un enregistrement : les réglages ont changé depuis la version envoyée */
 export function settingsChanged(e: unknown): boolean {
   return e instanceof ApiError && e.code === 'SETTINGS_CHANGED'

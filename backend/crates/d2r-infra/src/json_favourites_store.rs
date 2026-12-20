@@ -227,7 +227,7 @@ impl FavouritesStore for JsonFavouritesStore {
             Some(file) => file,
             None => folder.join(format!("{}.json", list.name)),
         };
-        versioned_json::save(&file, list)
+        versioned_json::save(&file, list).map(drop)
     }
 
     fn rename(&self, mode: GameMode, old_name: &str, list: &FavouriteList) -> io::Result<()> {

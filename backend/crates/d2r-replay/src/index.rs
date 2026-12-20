@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 213] = [
+pub const API_REQUESTS: [&str; 218] = [
     "status",
     "settings",
     "backup",
@@ -192,6 +192,11 @@ pub const API_REQUESTS: [&str; 213] = [
     "error-collection-start-already-started",
     "collection-taken-over",
     "collection-seen",
+    "collection-copies-none",
+    "error-collection-restore-missing-day",
+    "error-collection-restore-without-copy",
+    "error-data-import-inspect-missing-zip",
+    "error-data-import-missing-zip",
     "logs",
     "logs-level-category",
     "error-logs-lines-zero",

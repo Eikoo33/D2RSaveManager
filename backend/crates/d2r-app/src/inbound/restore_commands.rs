@@ -34,8 +34,9 @@ pub trait RestoreCommands {
     fn restore_character(&self, request: RestoreRequest<'_>)
     -> Result<RestoreResult, RestoreError>;
 
-    /// Sends the backup `day` of the mode shown to the Recycle Bin (`delete_copy`);
-    /// refused while a copy of the saves runs (`BackupRunning`).
+    /// Sends the backup `day` of the mode shown to the Recycle Bin (`delete_copy`). Refused
+    /// while a copy of the saves (`BackupRunning`), the writes of an import
+    /// (`DataImportRunning`) or a restore of the collection (`CollectionRestoreRunning`) run.
     fn delete_backup(&self, day: &str) -> Result<(), RestoreError>;
 
     /// Opens the folder of the copies in the file explorer; refused (`BackupDirNotFound`) when

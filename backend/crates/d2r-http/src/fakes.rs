@@ -50,6 +50,8 @@ mod restore_commands;
 pub(crate) use restore_commands::{FakeRestore, RestoreCommand};
 mod log_commands;
 pub(crate) use log_commands::FakeLogs;
+mod data_commands;
+pub(crate) use data_commands::FakeData;
 
 /// 2026-01-01T00:00:00Z, the time of the fake clock.
 pub(crate) const NEW_YEAR: i64 = 1_767_225_600_000;
@@ -125,6 +127,8 @@ pub(crate) struct FakeApp {
     pub restore: FakeRestore,
     /// The logs.
     pub logs: FakeLogs,
+    /// The data of the data folder.
+    pub data: FakeData,
     /// The clock: stopped at [`NEW_YEAR`] unless a test makes it advance.
     pub clock: FakeClock,
 }
@@ -203,6 +207,7 @@ impl FakeApp {
             collections: FakeCollections::default(),
             restore: FakeRestore::new(empty_snapshot(PathBuf::from("C:/copies/20260101"))),
             logs: FakeLogs::default(),
+            data: FakeData::default(),
             clock: FakeClock::new(NEW_YEAR, 0),
         }
     }

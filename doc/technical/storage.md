@@ -5,9 +5,9 @@
 The application has **no database**.
 
 - **In memory.** The API serves an in-memory snapshot of the last scan, rebuilt from the saves.
-- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`).
+- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too.
 - **Kept between two launches**, in the **data folder**: the settings, the histories of the scans and of the backups, the logs and a few technical files.
-- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores.
+- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections).
 
 ## Data folder
 
@@ -36,6 +36,7 @@ The data folder is the folder of `settings.json`:
   set-aside/
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
+      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its copies (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
 ```
@@ -227,14 +228,40 @@ Example:
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
+| the restore of one of its copies (below) | copied as it is to `set-aside/`, then written with the copy |
+| a backup of the saves | read (the first time), never written; its copy written into the backup folder (below) |
 
 - A file repaired by hand while the application runs is read at the next start of the application.
 
+**Copies in the backups.** Each backup of the saves copies the collection of each started mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+
+```
+<backup folder>/
+  YYYYMMDD-<suffix of the mode>/
+    collection.json          the collection of the mode, as the application held it at the last backup of the day
+```
+
+- The file has the format of `collection/<mode>.json` above, so that the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
+- It is written through a temporary file `collection.json.tmp` of the dated folder, then renamed.
+- It is rewritten only when the collection differs from it; an unreadable collection never replaces it.
+
+**Restore of a copy.** The user can put a copy back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+
+1. A copy that cannot be read is never restored.
+2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.
+3. The copy is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
+
 ## Versions set aside by a restore
 
-`set-aside/YYYYMMDD/<Name>-HHMMSS/` (`RG-RST-04`) holds the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content. `d2r-app` `backup::restore` makes the restore and fills this folder.
+`set-aside/YYYYMMDD/` holds what a restore replaced, at the local date and time of the restore:
 
-- The folder is created at the first restore that replaces a character.
+| Entry | What it holds | Written by |
+|---|---|---|
+| `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
+| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its copies, as it was, readable or not; `<suffix>` is the one of the dated folders of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`) | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+
+- A mode without a collection file sets nothing aside. A file of that name already there is never overwritten: the restore is refused.
+- The folder is created at the first restore that replaces a character or a collection.
 - The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand.
 - The uninstaller deletes it with the rest of the data folder only when the user accepts.
 
@@ -398,6 +425,70 @@ Deleting a list deletes its file. The items stay in their saves.
 | `d2r-infra` | `rolling_file` | the log file rolled by size |
 | `d2r-infra` | `log_folder` | reads the lines of the current file, then of the rolled ones |
 | `d2r-server` | `logging` | sets up the logs: console and file, level, masking of the folder of the user |
+
+## Export of the data
+
+The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /api/data/export`, see [api.md](api.md#export-of-the-data)). `d2r-infra` `FsDataFolder` reads the files and writes the zip; it is the adapter of the port `DataFolder` of `d2r-app` (the trait through which the export reads the data folder as a whole).
+
+**What the zip holds**, at the root of the zip:
+
+| Entry | Content |
+|---|---|
+| `manifest.json` | the manifest of the export, below |
+| `settings.json` | the settings |
+| `collection/<mode>.json` | the collection of each game mode, `<mode>` its suffix (`rotw`, `expansion-hardcore`…) |
+| `favourites/<mode>/<list name>.json` | each favourite list of each game mode: the `.json` files of the folder of the mode, extension regardless of case |
+| `history/scans.json` | the history of the scans |
+| `history/backups.json` | the history of the backups |
+
+- Each file is in the zip at its path of the data folder, with its bytes as they are on the disk, and only when it exists.
+- The entries are deflated.
+- The stores write each file through a temporary file then rename it: a file read by the export is always whole.
+
+**What is left out:**
+
+- the move buffers (`move-buffer-<mode>.json`);
+- the versions set aside by a restore (`set-aside/`);
+- the logs (`logs/`), the lock and `known_hosts`;
+- the temporary files of the writes (`.tmp`, `.renamed`), the lists of an older version left at the root of `favourites/` or in `favourites/warlock-hardcore/`, and any other file.
+
+**The manifest**, `manifest.json`, a compact JSON object:
+
+| Field | Meaning |
+|---|---|
+| `format` | `d2r-save-manager-data`: the zip is an export of the data of the application |
+| `version` | the version of the format of the export, `1` |
+| `applicationVersion` | the version of the application that wrote it (`1.7.0`) |
+| `exportedAt` | when it was written, in milliseconds since 1970 (UTC) |
+
+Example: `{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.7.0","exportedAt":1797757507000}`.
+
+**A file that cannot be read** fails the whole export: nothing is sent, the log gives the path and the reason.
+
+## Import of the data
+
+The zip of an export can be imported into the data folder (`EF-DON-02`, routes `POST /api/data/import/inspect` and `POST /api/data/import`, see [api.md](api.md#import-of-the-data)). `d2r-infra` `FsDataFolder` reads the zip, its manifest and each file, and writes the files.
+
+**What is checked first**, the whole zip, before anything is written:
+
+- its size: 10,000 entries at most, and 256 MiB at most once inflated, counted from the sizes the entries declare, then while each entry is read, through a reader bounded by what is left (a declared size may lie or be missing);
+- its manifest: the `format` and the `version` 1 of the table above;
+- the path of each entry: one of the entries of the table above, nothing else;
+- each file, by the parser of its store (the one the application reads that file with): the settings as `settings.json` is read, the collections, the favourite lists and the histories with their `version` 1 and their fields; a newer version is refused.
+
+**What the import writes:**
+
+| The zip holds | The data folder |
+|---|---|
+| a file | the file at the same path is replaced by the bytes of the zip, as they are |
+| no file at a path | the file at that path, if any, is kept |
+
+- Each file is written through a temporary file of its folder (`.tmp`), renamed over it, its folders created; a failed rename removes the temporary file.
+- The files replaced are not copied first, and nothing is deleted.
+- The files are written in the order of the zip; the first that cannot be written stops the import, the files before it staying written.
+- `settings.json` is written as it is in the zip: its format (`JsonSettingsStore`, one key per line, `\r\n`) is the one of the exporting application.
+
+**What the application reads again**, at once, even after a failed write: the settings, the history of the scans, the history of the backups and the collections of the modes of the zip (see [configuration.md](configuration.md#settings-of-an-import)). The favourite lists are read from their files at each use. The saves are then scanned, even after a failed write: the collections imported take at once what the saves hold.
 
 ## What is not stored
 

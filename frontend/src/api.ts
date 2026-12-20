@@ -1116,6 +1116,80 @@ export interface CollectionStart {
   foundBefore: number
 }
 
+/**
+ * copie de la collection du mode affiché gardée par une copie quotidienne (`GET /api/collection/copies`, la plus
+ * récente d'abord) ; une copie illisible n'a ni date de début ni trouvailles, et ne se restaure pas
+ */
+export interface CollectionBackup {
+  /** nom du dossier de la copie (`20261216-ROTW`) : la clé de la restauration, jamais affiché */
+  day: string
+  /** même jour, au format ISO (`2026-12-16`) */
+  date: string
+  readable: boolean
+  /** début de la collection copiée, en millisecondes ; null si la copie est illisible */
+  startedAt: number | null
+  /** entrées trouvées de la collection copiée ; null si la copie est illisible */
+  found: number | null
+}
+
+/** collection restaurée depuis une copie (`POST /api/collection/restore`) */
+export interface CollectionRestored {
+  day: string
+  startedAt: number
+  found: number
+  /** chemin complet du fichier de la collection remplacée, mis de côté ; null si le mode n'en avait pas */
+  setAside: string | null
+}
+
+/** collection actuelle d'un mode, comparée à celle d'un zip d'import ; début et trouvailles null hors `started` */
+export interface CurrentCollection {
+  state: 'notStarted' | 'started' | 'unreadable'
+  startedAt: number | null
+  found: number | null
+}
+
+/** collection d'un mode contenue dans un zip d'import */
+export interface ImportedCollection {
+  mode: GameMode
+  /** début, en millisecondes */
+  startedAt: number
+  found: number
+  current: CurrentCollection
+}
+
+/** liste de favoris d'un mode contenue dans un zip d'import ; `exists` : elle remplace une liste du même nom */
+export interface ImportedFavouriteList {
+  mode: GameMode
+  name: string
+  exists: boolean
+}
+
+/** historique contenu dans un zip d'import ; `exists` : il remplace celui de l'application */
+export interface ImportedHistory {
+  history: 'scans' | 'backups'
+  exists: boolean
+}
+
+/** contenu d'un zip d'export (`POST /api/data/import/inspect`), rien n'est écrit */
+export interface DataImportInspection {
+  /** moment de l'export, en millisecondes UTC */
+  exportedAt: number
+  applicationVersion: string
+  /** le zip contient les réglages */
+  settings: boolean
+  collections: ImportedCollection[]
+  favouriteLists: ImportedFavouriteList[]
+  histories: ImportedHistory[]
+}
+
+/** ce qu'un import a écrit (`POST /api/data/import`) */
+export interface DataImportResult {
+  settings: boolean
+  collections: number
+  favouriteLists: number
+  histories: number
+}
+
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
 export interface BackupCopy {
   /** nom du dossier de la copie (`20261216-ROTW`) : la clé des autres routes de la copie, jamais affichée */
@@ -1145,33 +1219,53 @@ export interface RestoreResult {
 export type ApiErrorCode =
   | 'BAD_REQUEST'
   | 'NOT_FOUND'
+  | 'IO_ERROR'
   | 'GAME_RUNNING'
   | 'SAME_FOLDER'
   | 'FILE_EXISTS'
   | 'FOLDER_EXISTS'
   | 'FOLDER_NOT_EMPTY'
-  | 'IO_ERROR'
+  | 'FOLDER_HOLDS_OTHER_MODES'
+  | 'SAVE_UNREADABLE'
+  | 'SOURCE_NOT_ALLOWED'
+  | 'DIFFERENT_GAME_MODE'
+  | 'DEAD_HARDCORE_CHARACTER'
+  | 'VERSION_MISMATCH'
+  | 'UNKNOWN_SIZE'
+  | 'CUBE_LEAVES_CHARACTER'
+  | 'CUBE_INTO_ITSELF'
+  | 'HIDDEN_ITEM_TO_SHARED_STASH'
+  | 'COMPACT_ITEM_STAYS_IN_FILE'
+  | 'NO_CUBE'
+  | 'UNIQUE_CHARM_ALREADY_IN_INVENTORY'
+  | 'NO_ROOM'
+  | 'CELL_REFUSED'
+  | 'EQUIP_REFUSED'
+  | 'ITEM_CHANGED'
+  | 'ALREADY_IN_BUFFER'
+  | 'HIDDEN_ITEM_NOT_BUFFERABLE'
+  | 'COMPACT_ITEM_NOT_BUFFERABLE'
+  | 'MOVE_FAILED'
+  | 'FAVOURITE_LIST_EXISTS'
+  | 'COMPACT_ITEM_NOT_FAVOURITE'
+  | 'HIDDEN_ITEM_NOT_FAVOURITE'
+  | 'SETTINGS_CHANGED'
+  | 'BACKUP_RUNNING'
+  | 'COLLECTION_ALREADY_STARTED'
+  | 'DATA_EXPORT_FAILED'
+  | 'DATA_IMPORT_NOT_AN_EXPORT'
+  | 'DATA_IMPORT_UNREADABLE_FILE'
+  | 'DATA_IMPORT_WRITE_FAILED'
+  | 'DATA_IMPORT_RUNNING'
+  | 'COLLECTION_RESTORE_RUNNING'
+  | 'COLLECTION_COPY_NOT_FOUND'
+  | 'COLLECTION_COPY_UNREADABLE'
   | 'ROUTE_NOT_FOUND'
   | 'METHOD_NOT_ALLOWED'
   | 'MALFORMED_BODY'
   | 'UNSUPPORTED_MEDIA_TYPE'
   | 'MISSING_PARAMETER'
   | 'PAYLOAD_TOO_LARGE'
-  | 'SAVE_UNREADABLE'
-  | 'SOURCE_NOT_ALLOWED'
-  | 'VERSION_MISMATCH'
-  | 'UNKNOWN_SIZE'
-  | 'NO_CUBE'
-  | 'NO_ROOM'
-  | 'CELL_REFUSED'
-  | 'EQUIP_REFUSED'
-  | 'ITEM_CHANGED'
-  | 'MOVE_FAILED'
-  | 'ALREADY_IN_BUFFER'
-  | 'FAVOURITE_LIST_EXISTS'
-  | 'COMPACT_ITEM_NOT_FAVOURITE'
-  | 'HIDDEN_ITEM_NOT_FAVOURITE'
-  | 'COLLECTION_ALREADY_STARTED'
 
 /** corps de toute réponse d'erreur du backend, application comme couche HTTP */
 export interface ApiErrorBody {
@@ -1199,14 +1293,18 @@ function isApiErrorBody(data: unknown): data is ApiErrorBody {
   return typeof body?.code === 'string' && typeof body.message === 'string'
 }
 
+/** en-têtes et corps d'une requête : rien, un zip (`Blob`) envoyé tel quel, ou des données en JSON */
+function payload(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
+  if (body === undefined) return { headers: undefined, body: undefined }
+  // type forcé : un navigateur peut nommer un zip application/x-zip-compressed, que le backend refuse
+  if (body instanceof Blob) return { headers: { 'Content-Type': 'application/zip' }, body }
+  return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+}
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response
   try {
-    res = await fetch(url, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
+    res = await fetch(url, { method, ...payload(body) })
   } catch {
     throw new ApiError(0, 'OFFLINE', t('offline'))
   }
@@ -1340,6 +1438,10 @@ export const api = {
     request<CollectionStart>('POST', '/api/collection/start', { choice }),
   /** efface les nouveautés de la collection du mode affiché ; renvoie leur nombre */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
+  /** copies de la collection du mode affiché gardées par les copies quotidiennes, la plus récente d'abord */
+  collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
+  /** remplace la collection du mode affiché par sa copie du dossier daté `day` ; l'actuelle est mise de côté */
+  restoreCollection: (day: string) => request<CollectionRestored>('POST', '/api/collection/restore', { day }),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)
@@ -1353,4 +1455,11 @@ export const api = {
    * et le backend nomme le fichier (Content-Disposition)
    */
   exportUrl: (format: ExportFormat) => `/api/items/export?format=${format}`,
+
+  /** URL de téléchargement du zip des données de l'application : on y navigue, le backend nomme le fichier */
+  dataExportUrl: () => '/api/data/export',
+  /** ce que contient un zip d'export et ce qu'il remplacerait ; rien n'est écrit */
+  inspectDataImport: (zip: Blob) => request<DataImportInspection>('POST', '/api/data/import/inspect', zip),
+  /** importe un zip d'export : ses fichiers remplacent ceux de l'application, sans copie de ce qu'ils remplacent */
+  importData: (zip: Blob) => request<DataImportResult>('POST', '/api/data/import', zip),
 }

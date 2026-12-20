@@ -131,6 +131,22 @@ The file is written by `d2r-infra` `JsonSettingsStore`, which reads and writes t
 
 The Windows installer re-reads it line by line to keep the keys it does not set (see [windows-installer.md](../installation/windows-installer.md)): do not change this format.
 
+### Settings of an import
+
+An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-data)) writes the `settings.json` of the zip as it is, then the application reads it again at once, like after a save from the interface:
+
+| Settings | Taken into account |
+|---|---|
+| `language`, `itemLanguage`, `muleRegex`, `showMiscItems`, `gameKind`, `hardcore`, `gameModeLocked` | at once: the version of the settings goes up by 1, and the scan follows its inputs |
+| `logLevel` | at once |
+| `scanIntervalMinutes`, `liveScanSeconds` | at once: the next scheduled scan is planned again |
+| `backupDailyTime` | at once: the next daily backup is planned again |
+| the other backup settings | at the next backup, which reads them |
+| `backupOnStartup` | at the next start, by nature |
+| `savesDir` | at once, unless a folder of the saves is configured at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`): the configured folder stays |
+
+The port and the address are not in `settings.json`: an import never changes them. After every import, with or without settings, the saves are scanned once (trigger `CHANGE`).
+
 ### Reading the file
 
 - Unknown keys are not kept.
@@ -177,6 +193,7 @@ The messages are short English sentences.
 | `archive` | the archive folders |
 | `favourites` | the favourite lists |
 | `collection` | the collections of the items found, one per game mode |
+| `data` | the export and the import of the data of the data folder |
 | `history` | the histories of the scans and of the backups |
 | `http` | the requests received by the API |
 | `server` | the start, the stop, the timers, the notification-area icon |
@@ -218,6 +235,9 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | A shared stash file found in an archive folder | `WARN` | `Shared stash ignored in the archive folder <folder>: <file> (the game only keeps shared stashes in the saves folder)` (category `scan`). Written once while the file stays there, and again if it disappears then comes back |
 | A backup of the saves | `INFO` (`WARN` when it failed) | `Backup of the saves (<trigger>) to <dated folders filled, one per game mode>: <n> file(s) copied, <n> unchanged`; the folder of the copies alone when no mode had files (category `backup`) |
+| A backup of the saves that copied the collection of at least one game mode (`EF-COL-10`); nothing when every copy was already up to date | `INFO` | `Collections copied by the backup (<trigger>): <modes, separated by semicolons>`, each mode as `Reign of the Warlock, softcore` (category `backup`) |
+| A collection a backup cannot read, not copied (`EF-COL-10`) | `WARN` | `The collection of <mode> cannot be read, not copied to the backup <dated folder>: <reason>` (category `backup`) |
+| The copy of a collection into its dated folder that fails (`EF-COL-10`) | `WARN` | `The collection of <mode> could not be copied to the backup <dated folder>: <error>` (category `backup`); the backup ends with this failure as its error |
 | The older copy of a character removed from the backup of the day | `INFO` | `Older copy of <name> removed from the backup <dated folder>: <folder> (<n> file(s)), kept in <folder>`; the root is written `the active characters` (category `backup`) |
 | A file of an older copy that cannot be removed | `WARN` | `Older copy of <name> not removed from the backup <dated folder>: <file>: <reason>` (category `backup`) |
 | The older backups removed after a backup (`RG-COP-08`) | `INFO` | `Older backups removed, the <n> newest of each game mode kept: <folders removed, separated by commas>` (category `backup`) |
@@ -225,7 +245,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | The copies folder that cannot be listed to remove the older backups | `WARN` | `Older backups not removed: <cause>` (category `backup`) |
 | A backup deleted by the user (`EF-RST-04`) | `INFO` | `Backup <day> deleted by the user: sent to the Recycle Bin` (category `backup`) |
 | A backup that the Recycle Bin refuses | `WARN` | `The backup <day> could not be sent to the Recycle Bin: <reason>` (category `backup`) |
-| A deletion of a backup refused while a backup runs (`RG-RST-08`) | `INFO` | `Deletion of the backup <day> refused: a backup is running` (category `backup`) |
+| A deletion of a backup refused while something else runs (`RG-RST-08`) | `INFO` | `Deletion of the backup <day> refused: ` then `a backup is running`, `an import of the data is running` or `a restore of the collection is running` (category `backup`) |
 | The backup folder or a dated backup opened in the Explorer (`EF-RST-03`) | `INFO` | `Backup folder opened in the Explorer: <folder>` (category `backup`) |
 | The same opening refused: no backup folder set, a backup folder missing on the disk, or a day that is not a backup listed | `INFO` | `Backup folder not opened in the Explorer: <reason>`, the reason being `no folder of the copies is set`, `backup folder not found: <folder>` or `no backup of the day <day>` (category `backup`) |
 | The Explorer that cannot be launched on a folder (logs or backups) | `WARN` | `Cannot open <folder> with explorer.exe: <error>` (category `server`) |
@@ -248,6 +268,16 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A rune a scan takes as made in the Horadric Cube from the runes just below, and does not record, when it is not found yet (`EF-COL-09`) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
 | A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
 | The novelties of a collection cleared once seen (`EF-COL-04`) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
+| An export of the data (`EF-DON-01`) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`): the files of the data folder in the zip, the manifest not counted, and the size of the zip |
+| An export of the data that fails on a file or a folder of the data folder that cannot be read | `ERROR` | `The data cannot be exported: <path>: <reason>` (category `data`), `<path>` in the data folder (`history/scans.json`); the route that answers the refusal (500 `DATA_EXPORT_FAILED`) logs nothing more |
+| An import of the data inspected (`EF-DON-02`) | `INFO` | `Data import inspected: <n> files, exported by version <version>` (category `data`), the manifest not counted |
+| An import of the data refused by a rule | `INFO` | `The data import is refused: <reason>` (category `data`): `not an export of the data: <reason>`, `the file <path> cannot be read: <reason>`, `another import of the data is running`, `a backup is running` or `a restore of the collection is running` |
+| A collection replaced by an import | `INFO` | `Collection of <mode> replaced by the import: <before> before, <n> finds after` (category `data`), `<before>` being `<n> finds`, `not started` or `unreadable` |
+| An import of the data done | `INFO` | `Data imported: <n> files (settings: <yes or no>, collections: <n>, favourite lists: <n>, histories: <n>)` (category `data`) |
+| An import of the data stopped by a file that cannot be written | `ERROR` | `The data import stopped: the file <path> cannot be written: <reason>; files written before: <paths>` (category `data`); the application reads its data again from the disk |
+| A collection restored from a copy of a backup (`EF-COL-11`) | `INFO` | `Collection of <mode> restored from the backup <dated folder>: <before> before, <n> finds after; the collection replaced set aside in <file>`, or `; no collection replaced` when the mode had no file; `<before>` is `<n> finds`, `not started` or `unreadable` (category `collection`) |
+| A restore of a collection refused (`EF-COL-11`) | `INFO` | `Restore of the collection of <mode> from the backup <dated folder> refused: ` then `no copy of the collection in it`, `the copy cannot be read: <reason>`, `a backup is running`, `an import of the data is running` or `a restore of the collection is running` (category `collection`) |
+| A restore of a collection that fails, nothing changed or the collection not written (`EF-COL-11`) | `ERROR` | `Restore of the collection of <mode> from the backup <dated folder> failed: ` then `the current collection cannot be set aside in <file>: <error>` or `the collection cannot be written: <error>` (category `collection`) |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.

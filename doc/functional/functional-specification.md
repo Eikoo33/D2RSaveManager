@@ -633,7 +633,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the saves, archives included and hidden folders excluded, into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>` (local date of the day; folders and what goes into each: `RG-MOD-10`).
+- **EF-COP-01** The system copies the saves, archives included and hidden folders excluded, into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>` (local date of the day; folders and what goes into each: `RG-MOD-10`). It also copies there the collection of each game mode whose collection is started (EF-COL-10).
 
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
@@ -1331,6 +1331,8 @@ Moving items between saves, and inside one save.
   | Case | What happens |
   |---|---|
   | a copy of the saves is running | refused, and cannot be forced: "A backup is running: wait for its end before deleting a backup." / "Une copie est en cours : attendez sa fin avant de supprimer une copie." |
+  | an import of the data is writing | refused: "An import of the data is running: wait for its end before deleting a backup." / "Un import des données est en cours : attendez sa fin avant de supprimer une copie." |
+  | a copy of the collection is being restored (EF-COL-11) | refused: "A restore of the collection is running: wait for its end before deleting a backup." / "Une restauration de la collection est en cours : attendez sa fin avant de supprimer une copie." |
   | the folder is not a dated backup that the list shows: another game mode, a dated folder without a mode, any other name | refused as unknown: "No backup of the day {day}" / "Aucune copie du jour {day}" |
   | the Windows Recycle Bin refuses the folder | the deletion fails and the folder stays: "The backup {day} could not be sent to the Recycle Bin: {reason}" / "La copie {day} n'a pas pu être envoyée à la corbeille : {reason}" |
 
@@ -1498,7 +1500,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the oldest dated backups removed after a backup, beyond the number of copies kept (RG-COP-08) | information |
   | an older dated backup that cannot be removed; the backup folder that cannot be listed to remove them | warning |
   | a dated backup deleted by the user, sent to the Recycle Bin (EF-RST-04) | information |
-  | a deletion of a dated backup refused while a backup runs (RG-RST-08) | information |
+  | a deletion of a dated backup refused while a backup, an import or a restore of the collection runs (RG-RST-08) | information |
   | a dated backup that the Recycle Bin refuses | warning |
   | the backup folder or a dated backup opened in the Explorer, and an opening refused with its reason (EF-RST-03) | information |
   | the Explorer that cannot be started on a folder | warning |
@@ -1515,6 +1517,17 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
   | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
+  | an export of the data, with its number of files and its size (EF-DON-01) | information |
+  | an export of the data that fails on a file that cannot be read | error |
+  | an import of the data inspected, with its number of files and the version that exported it (EF-DON-02) | information |
+  | an import of the data done, with the number of files of each kind, and the finds of each collection before and after | information |
+  | an import of the data refused: not an export, a file that cannot be read, a backup, another import or a restore of the collection running | information |
+  | an import of the data stopped by a file that cannot be written, with the files written before it | error |
+  | the collections a backup copied, by game mode (EF-COL-10) | information |
+  | a collection a backup cannot read and does not copy; a copy of a collection that fails (EF-COL-10) | warning |
+  | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
+  | a restore of a collection refused: no copy in the backup, a copy that cannot be read, a backup, an import or another restore running (EF-COL-11) | information |
+  | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1600,8 +1613,8 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
   | Expansion, softcore | `YYYYMMDD-EXPANSION` |
   | Expansion, hardcore | `YYYYMMDD-EXPANSION-HC` |
 
-  - Every backup, whatever triggers it, fills the folders of all the modes that have files.
-  - The files of a readable character go to the folder of its mode, at the same place as in the saves; a shared stash of the saves folder goes to the folder of its mode.
+  - Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection.
+  - The files of a readable character go to the folder of its mode, at the same place as in the saves; a shared stash of the saves folder goes to the folder of its mode; the collection of a mode goes to the top of the folder of its mode, as `collection.json` (EF-COL-10).
   - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
   - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.
   - A dated folder without a mode in its name (`YYYYMMDD`) is neither listed, nor completed, nor renamed. Only the removal of the oldest copies can delete it (RG-COP-08).
@@ -1838,6 +1851,72 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
   - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
 
+- **EF-COL-10** Copy of the collection at each backup. Each backup of the saves (EF-COP-01, whatever triggers it) copies the collection of each game mode whose collection is started into the dated folder of the day of that mode, as `collection.json`:
+
+  | Case | What happens |
+  |---|---|
+  | the collection is not started | nothing |
+  | the collection is started | it is copied; the copy of the day is replaced when the collection changed since |
+  | the collection cannot be read | it is not copied, so that it never replaces the good copy of the day; the log says so |
+  | the mode has no character nor shared stash | its dated folder is still created, holding only the copy |
+
+  - One copy per day and per mode, deleted with its dated folder by the removal of the oldest copies (RG-COP-08).
+  - The history of the copies counts it like a file: copied, up to date or failed (EF-COP-03). A copy that fails makes the backup end with an error.
+  - Nothing is written in the saves folder.
+
+- **EF-COL-11** Restore of a copy of the collection. The system lists the copies of the collection of the game mode shown kept by the backups (EF-COL-10), newest first: for each, its day, when the collection was started and the number of entries found, or the fact that it cannot be read. The user can put one of them back as the collection of the mode shown; the interface asks a confirmation first.
+
+  | Case | What happens |
+  |---|---|
+  | the backup holds no copy of the collection of the mode shown | refused |
+  | the copy cannot be read | refused: an unreadable copy is never restored |
+  | a backup of the saves is running | refused: the user waits for its end |
+  | an import of the data is writing | refused: the user waits for its end |
+  | another copy of the collection is being restored | refused |
+  | the current collection cannot be set aside | refused, nothing is changed |
+  | the copy can be read | the current collection, readable or not, is set aside in the data folder, then replaced by the copy |
+
+  - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
+  - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore; the application never reads it back.
+  - A mode without a collection gets the copy, nothing is set aside.
+  - No save is written: the restore is allowed while the game runs.
+  - Each restore, done or refused, is written to the log (EF-JRN-01).
+
+### 4.21 Export and import of the data
+
+The data of the application live in its data folder ([storage.md](../technical/storage.md#data-folder)), outside the saves: a lost data folder loses the collections, the favourite lists, the settings and the histories. They can be exported as a zip, kept anywhere by the user, and imported back (Backlog task TASK-88; rules: [business-rules.md](business-rules.md#export-and-import-of-the-data)).
+
+- **EF-DON-01** Export of the data, from the Settings. The application gives a zip to download, named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` after the local date and time of the export. It holds:
+
+  | Held | Left out |
+  |---|---|
+  | the settings | the buffers of the items to move |
+  | the collection of each game mode | the versions of characters set aside by a restore |
+  | the favourite lists of each game mode | the logs |
+  | the history of the scans and the history of the backups | the technical files of the data folder |
+
+  - Each file is exported as it is, only when it exists; the export changes nothing.
+  - When a file cannot be read, nothing is exported, and the error names the file.
+  - Each export, done or failed, is written to the log (EF-JRN-01).
+
+- **EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export.
+  1. **Inspection**: the application checks the whole zip and shows what it holds, without writing anything:
+
+     | Shown | Detail |
+     |---|---|
+     | the export | its date and the version of the application that made it |
+     | the settings | whether the zip holds them |
+     | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable) |
+     | each favourite list | its game mode, its name, and whether a list of that name already exists |
+     | each history | the scans or the backups, and whether it already exists |
+
+  2. **Confirmation**: the user confirms the replacement.
+  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The settings, the histories and the collections are taken into account at once, without a restart; the folder of the saves configured at the start of the application stays.
+  4. **Scan**: the saves are scanned at once, whatever the zip holds, even after a failed write: the collections imported take what the saves hold.
+  - **Refused, nothing written**: a file that is not an export of the application, a zip too large once inflated (more than 10,000 files or 256 MiB), a file of the zip that cannot be read (the message names it), a save backup running, another import running, a restore of a copy of the collection running. The message names what runs.
+  - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
+  - Each inspection, import and refusal is written to the log (EF-JRN-01).
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -1847,7 +1926,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
-| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log | 4.10, 4.11, 4.17 |
+| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log; export and import of the data | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 
 The histories of the Backups and Scans tabs:

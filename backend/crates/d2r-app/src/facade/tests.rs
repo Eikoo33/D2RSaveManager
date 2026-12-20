@@ -23,16 +23,18 @@ use crate::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
 use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTrigger};
+use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_service::{CollectionError, StartChoice};
-use crate::collection::mode_collection::{Collection, Origin};
+use crate::collection::mode_collection::{Collection, Origin, Recording, Sighting};
 use crate::collection::rune_counts::RuneCounts;
+use crate::data::data_folder::DataFile;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
 use crate::favourites::favourites_service::FavouritesError;
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands, DataCommands,
     FavouritesCommands, Job, Jobs, LastCopy, LogCommands, MoveCommands, RestoreCommands,
     SettingsCommands, TrayFacade,
 };
@@ -42,7 +44,7 @@ use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::logs::recent_logs::LogQuery;
 use crate::models::buffer::BufferView;
-use crate::models::collection::CollectionState;
+use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionState};
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -57,6 +59,7 @@ use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsU
 use crate::testing::backup_target::FakeBackupTarget;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::folder_opener::FakeFolderOpener;
@@ -70,6 +73,8 @@ use crate::testing::table_writer::FakeTableWriter;
 use crate::testing::trash::FakeTrash;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
+
+mod data_import;
 
 /// 2026-06-15 10:00 UTC.
 const T0: i64 = 1_781_517_600_000;
@@ -152,6 +157,7 @@ impl Ports for FakePorts {
     type MoveBuffer = FakeMoveBufferStore;
     type Favourites = FakeFavouritesStore;
     type Collections = FakeCollectionStore;
+    type Data = FakeDataFolder;
     type LogLevels = FakeLogLevels;
     type LogFiles = FakeLogFiles;
     type Folders = Arc<FakeFolderOpener>;
@@ -173,6 +179,8 @@ struct Fixture {
     buffer: FakeMoveBufferStore,
     favourites: FakeFavouritesStore,
     collections: FakeCollectionStore,
+    data: FakeDataFolder,
+    settings: FakeSettingsStore,
     git: FakeGit,
     log_levels: FakeLogLevels,
     log_files: FakeLogFiles,
@@ -198,6 +206,8 @@ impl Fixture {
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             collections: FakeCollectionStore::default(),
+            data: FakeDataFolder::default(),
+            settings: FakeSettingsStore::empty(),
             git: FakeGit::default(),
             log_levels: FakeLogLevels::default(),
             log_files: FakeLogFiles::default(),
@@ -220,7 +230,7 @@ impl Fixture {
                 saves: self.disk.clone(),
                 clock: self.clock.clone(),
                 histories: self.histories.clone(),
-                settings: FakeSettingsStore::empty(),
+                settings: self.settings.clone(),
                 game: self.game.clone(),
                 backup_target: self.target.clone(),
                 git: self.git.clone(),
@@ -229,6 +239,7 @@ impl Fixture {
                 move_buffer: self.buffer.clone(),
                 favourites: self.favourites.clone(),
                 collections: self.collections.clone(),
+                data: self.data.clone(),
                 log_levels: self.log_levels.clone(),
                 log_files: self.log_files.clone(),
                 folders: self.folders.clone(),
@@ -303,6 +314,20 @@ fn the_folder_of_the_logs_of_the_data_folder_is_opened_from_the_routes_and_from_
     TrayFacade::open_logs_folder(&facade);
     let logs = PathBuf::from("C:\\data\\logs");
     assert_eq!(fixture.folders.opened(), [logs.clone(), logs]);
+}
+
+#[test]
+fn the_data_are_exported_from_the_data_folder_dated_by_the_clock() {
+    let mut fixture = Fixture::new();
+    fixture.data = FakeDataFolder::default().with_file(DataFile::Settings, b"{}");
+
+    let exported = fixture.facade().export_data().expect("exported");
+
+    assert_eq!(exported.name, "d2r-save-manager-data-20260615-100000.zip");
+    assert_eq!(
+        String::from_utf8(exported.bytes).expect("text"),
+        format!("manifest {} {T0}\nsettings.json", env!("CARGO_PKG_VERSION"))
+    );
 }
 
 #[test]
@@ -2334,6 +2359,217 @@ fn a_backup_is_not_deleted_while_a_copy_runs() {
     assert_eq!(fixture.trash.trashed(), Vec::<PathBuf>::new());
     // once the copy is over
     assert_eq!(facade.delete_backup("20261215-ROTW"), Ok(()));
+}
+
+/// A collection started at `millis` with the first `found` runes found, as novelties.
+fn runes_found(millis: i64, found: usize) -> Collection {
+    let mut collection = Collection::start(Timestamp::from_millis(millis));
+    for rune in 1..=found {
+        collection.record(
+            Sighting::scan(format!("rune:r{rune:02}"), Timestamp::from_millis(millis)),
+            Recording::AfterStart,
+        );
+    }
+    collection
+}
+
+/// [`with_backups`], the collection of Reign of the Warlock, softcore, started with 5 runes
+/// found; the backup of the 16th holds a copy of it with 3 runes found, that of the 15th an
+/// unreadable copy, that of the Expansion, hardcore, a copy of its own.
+fn with_collection_copies() -> Fixture {
+    let mut fixture = with_backups();
+    fixture.collections = FakeCollectionStore::default()
+        .with_collection(GameMode::default(), runes_found(1, 5))
+        .with_copy(
+            "C:\\D2R\\copies\\20261216-ROTW\\collection.json",
+            runes_found(2, 3),
+        )
+        .unreadable_copy(
+            "C:\\D2R\\copies\\20261215-ROTW\\collection.json",
+            "bad json",
+        )
+        .with_copy(
+            "C:\\D2R\\copies\\20261217-EXPANSION-HC\\collection.json",
+            runes_found(3, 1),
+        );
+    fixture
+}
+
+#[test]
+fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
+    let facade = with_collection_copies().facade();
+    assert_eq!(
+        facade.collection_copies(),
+        Ok(vec![
+            CollectionBackup {
+                day: "20261216-ROTW".to_owned(),
+                date: "2026-12-16".to_owned(),
+                readable: true,
+                started_at: Some(Timestamp::from_millis(2)),
+                found: Some(3),
+            },
+            CollectionBackup {
+                day: "20261215-ROTW".to_owned(),
+                date: "2026-12-15".to_owned(),
+                readable: false,
+                started_at: None,
+                found: None,
+            },
+        ])
+    );
+    // no folder of the copies set, or none on the disk
+    for dir in [" ", "C:\\D2R\\elsewhere"] {
+        let mut fixture = with_collection_copies();
+        fixture.configured.backup_dir = dir.to_owned();
+        assert_eq!(fixture.facade().collection_copies(), Ok(Vec::new()));
+    }
+    // a folder of the copies that cannot be listed
+    let mut fixture = with_collection_copies();
+    fixture.disk = fixture.disk.clone().with_unlistable(COPIES);
+    assert!(matches!(
+        fixture.facade().collection_copies(),
+        Err(CollectionCopyError::Store(_))
+    ));
+}
+
+#[test]
+fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_on_with_it() {
+    let fixture = with_collection_copies();
+    let facade = fixture.facade();
+    let mode = GameMode::default();
+    // the first scan recorded the finds of Lydia in the collection kept
+    assert!(facade.collection().found > 5);
+    let restored = facade
+        .restore_collection("20261216-ROTW")
+        .expect("restored");
+    assert_eq!(
+        restored,
+        CollectionRestored {
+            day: "20261216-ROTW".to_owned(),
+            started_at: Timestamp::from_millis(2),
+            found: 3,
+            set_aside: Some(
+                "C:\\data\\set-aside\\20260615\\collection-ROTW-100000.json".to_owned()
+            ),
+        }
+    );
+    assert_eq!(
+        fixture.collections.set_aside_files(),
+        [(
+            mode,
+            PathBuf::from("C:\\data\\set-aside\\20260615\\collection-ROTW-100000.json")
+        )]
+    );
+    let view = facade.collection();
+    assert_eq!((view.found, view.novelties), (3, 3));
+    assert_eq!(facade.collection_novelties(mode), 3);
+    assert_eq!(
+        fixture.collections.collection(mode),
+        Some(runes_found(2, 3))
+    );
+    // the next scan records the finds of the saves in the collection restored
+    facade.rescan_now();
+    assert!(facade.collection().found > 3);
+}
+
+#[test]
+fn only_a_readable_copy_of_a_backup_of_the_mode_shown_is_restored() {
+    let fixture = with_collection_copies();
+    let facade = fixture.facade();
+    let kept = facade.collection();
+    for day in [
+        "20261217-EXPANSION-HC",
+        "20261216",
+        "notes",
+        "..",
+        "20261214-ROTW",
+    ] {
+        assert_eq!(
+            facade.restore_collection(day),
+            Err(CollectionCopyError::NotFound {
+                day: day.to_owned()
+            })
+        );
+    }
+    assert_eq!(
+        facade.restore_collection("20261215-ROTW"),
+        Err(CollectionCopyError::Unreadable {
+            day: "20261215-ROTW".to_owned(),
+            reason: "bad json".to_owned(),
+        })
+    );
+    let mut unset = with_collection_copies();
+    unset.configured.backup_dir = " ".to_owned();
+    assert_eq!(
+        unset.facade().restore_collection("20261216-ROTW"),
+        Err(CollectionCopyError::NotFound {
+            day: "20261216-ROTW".to_owned()
+        })
+    );
+    assert_eq!(facade.collection(), kept);
+    assert_eq!(fixture.collections.set_aside_files(), []);
+}
+
+#[test]
+fn a_collection_is_not_restored_while_a_copy_runs() {
+    let fixture = with_collection_copies();
+    let facade = Arc::new(fixture.facade());
+    let (restored, restored_rx) = mpsc::channel();
+    let during = facade.clone();
+    fixture.target.during_next_copy(move || {
+        restored
+            .send(during.restore_collection("20261216-ROTW"))
+            .expect("test waiting");
+    });
+    facade.run_backup(BackupTrigger::Manual).expect("copied");
+    assert_eq!(
+        restored_rx.recv().expect("asked during the copy"),
+        Err(CollectionCopyError::BackupRunning)
+    );
+    // once the copy is over
+    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+}
+
+#[test]
+fn a_backup_is_not_deleted_nor_another_copy_restored_while_a_collection_is_restored() {
+    let fixture = with_collection_copies();
+    let facade = Arc::new(fixture.facade());
+    let (answers, answers_rx) = mpsc::channel();
+    let during = facade.clone();
+    fixture.collections.during_next_set_aside(move || {
+        let answer = captured(|| {
+            (
+                during.delete_backup("20261215-ROTW"),
+                during.restore_collection("20261216-ROTW"),
+            )
+        });
+        answers.send(answer).expect("test waiting");
+    });
+
+    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+
+    let ((deleted, restored), logs) = answers_rx.recv().expect("asked during the restore");
+    assert_eq!(deleted, Err(RestoreError::CollectionRestoreRunning));
+    assert_eq!(restored, Err(CollectionCopyError::CollectionRestoreRunning));
+    assert_eq!(
+        logs,
+        [
+            (
+                Level::INFO,
+                "Deletion of the backup 20261215-ROTW refused: a restore of the collection is \
+                 running"
+                    .to_owned()
+            ),
+            (
+                Level::INFO,
+                "Restore of the collection of Reign of the Warlock, softcore from the backup \
+                 20261216-ROTW refused: a restore of the collection is running"
+                    .to_owned()
+            )
+        ]
+    );
+    assert_eq!(fixture.trash.trashed(), Vec::<PathBuf>::new());
+    assert_eq!(fixture.collections.set_aside_files().len(), 1);
 }
 
 #[test]

@@ -41,7 +41,8 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `FILE_EXISTS` | 409 | the target already holds a file of the character | `RG-ARC-02`, `RG-RST-03`, `RG-RST-04`, `RG-RST-06` |
 | `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
 | `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
-| `BACKUP_RUNNING` | 409 | a backup to delete while a backup runs | `RG-RST-08` |
+| `BACKUP_RUNNING` | 409 | a backup to delete, a collection to restore, or the data to import, while a backup runs | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
+| `COLLECTION_RESTORE_RUNNING` | 409 | a backup to delete, another collection to restore, or the data to import, while a copy of the collection is restored | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
 | `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
 | `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
 | codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
@@ -49,6 +50,13 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
 | `COLLECTION_ALREADY_STARTED` | 409 | the collection of the game mode shown is already started: see [Collection](#collection) | `EF-COL-01` |
+| `COLLECTION_COPY_NOT_FOUND` | 404 | no copy of the collection of the game mode shown in the backup named: see [Collection](#collection) | `EF-COL-11` |
+| `COLLECTION_COPY_UNREADABLE` | 409 | the copy of the collection in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
+| `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
+| `DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | `EF-DON-02` |
+| `DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | `EF-DON-02` |
+| `DATA_IMPORT_RUNNING` | 409 | a backup to delete, a collection to restore, or another import, while an import of the data writes | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
+| `DATA_IMPORT_WRITE_FAILED` | 500 | a file of the import could not be written, the import stops there | `EF-DON-02` |
 
 The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)); the addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
@@ -76,6 +84,7 @@ Details of these cases:
 - **Detail of a body that cannot be read.** It is the English text of axum.
 - **Empty body without Content-Type.** It is an absent body (400), not a 415.
 - **Size limit.** 2 MB is 2,097,152 bytes, the default limit of axum. Such a body is refused before being read as JSON, whatever its Content-Type.
+- **The zip of an import.** The two routes of the import take a zip instead of JSON, with texts of their own: see [Import of the data](#import-of-the-data).
 
 ## Reading the requests
 
@@ -160,6 +169,11 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
 | POST | `/collection/start` | `{ choice }` → `{ fromChronicle, foundBefore }`: starts the collection of the mode shown, new or taken over |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown |
+| GET | `/collection/copies` | `CollectionBackup[]`: the copies of the collection of the mode shown kept by the backups, newest first |
+| POST | `/collection/restore` | `{ day }` → `CollectionRestored`: replaces the collection of the mode shown by its copy in a backup |
+| GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
+| POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
+| POST | `/data/import` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again |
 | GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
@@ -177,10 +191,11 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-OBJ-06`, `RG-OBJ-06`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
-| Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08` |
+| Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
+| Data of the data folder | `GET /api/data/export`, `POST /api/data/import/inspect`, `POST /api/data/import` | `EF-DON-01`, `EF-DON-02` |
 
 ### Settings
 
@@ -618,9 +633,11 @@ The whole restore is checked end to end on real files by `d2r-server` `tests/res
 | Status | Code | When | Message |
 |---|---|---|---|
 | 409 | `BACKUP_RUNNING` | a backup runs: wait for its end | `A backup is running: wait for its end before deleting a backup.` |
+| 409 | `DATA_IMPORT_RUNNING` | an import of the data writes: wait for its end | `An import of the data is running: wait for its end before deleting a backup.` |
+| 409 | `COLLECTION_RESTORE_RUNNING` | a copy of the collection is restored: wait for its end | `A restore of the collection is running: wait for its end before deleting a backup.` |
 | 500 | `IO_ERROR` | the Recycle Bin refused the folder | `The backup {day} could not be sent to the Recycle Bin: {reason}` |
 
-Errors of these routes (no code of their own, except `BACKUP_RUNNING` of the deletion):
+Errors of these routes (no code of their own, except the three refusals of the deletion while something else runs):
 
 | Status | Code | When | Message | Requirement |
 |---|---|---|---|---|
@@ -694,6 +711,74 @@ Tests:
 - the golden files record the JSON export and the two refusals of `format`, in English and in French;
 - the zip and the workbook are binary and named after the day: they are checked by the router tests (`d2r-http` `router/export`, with fake writers: exact bytes and headers);
 - `d2r-server` `tests/inventory_export.rs` runs the real writers on the reference saves: the zip and the workbook are read back, their files and tabs named after the sheets of the JSON export.
+
+### Export of the data
+
+`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists and the histories (`EF-DON-01`). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+
+- Nothing is written: the files are read as they are on the disk.
+- The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`, dated by the local time of the export, the same name in every language.
+
+Errors, in the single format:
+
+| Case | Status | Code | Message (en / fr) |
+|---|---|---|---|
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read (held by another program, refused) | 500 | `DATA_EXPORT_FAILED` | `The data could not be exported: the file {path} could not be read.` / `Les données n'ont pas pu être exportées : le fichier {path} n'a pas pu être lu.`, `{path}` being its path in the data folder (`history/scans.json`) |
+| another method than GET | 405 | `METHOD_NOT_ALLOWED` | header `Allow: GET,HEAD` |
+
+The reason of the failed read is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)), not in the message.
+
+Tests:
+
+- the zip is binary and dated by the time of the export: no golden file records it, and `contract_golden.rs` leaves this operation out of the operations to exercise (`FILE_ONLY`);
+- the router tests (`d2r-http` `router/data`) check the headers, the bytes and the refusal against the contract, with a fake application;
+- `d2r-infra` `data_folder` checks the files read and the zip written on a temporary data folder, and `d2r-server` `tests/data_zip.rs` reads back the zip of the assembled application.
+
+### Import of the data
+
+`POST /api/data/import/inspect` and `POST /api/data/import` take the zip of an export as their body (`EF-DON-02`). What the import replaces: [storage.md](storage.md#import-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+
+The body:
+
+- is the zip itself, `Content-Type: application/zip` (case and parameters ignored);
+- may reach 64 MB, 67,108,864 bytes, a limit of these two routes only (the other bodies: 2 MB).
+
+The two routes check the zip whole first, the same way, before anything is written:
+
+1. the zip can be read, holds 10,000 entries at most, and its entries make 256 MiB at most once inflated (268,435,456 bytes: the sizes they declare first, then each entry read through a reader bounded by what is left, since a declared size may lie or be missing), and its first entry is `manifest.json`;
+2. the manifest is the one of an export (`format` `d2r-save-manager-data`) of version 1;
+3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json` (a list name Windows accepts), `history/scans.json`, `history/backups.json`; a folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
+4. each file is read by the reader of its kind, the one the application reads it with; a newer version of its format is refused.
+
+`inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. `import` writes the files and answers `DataImportResult`:
+
+1. refused at once while another import runs, then while a backup of the saves or a restore of a copy of the collection runs;
+2. each file written over the one of the data folder, in the order of the zip, through a temporary file renamed over it; the first failure stops the import;
+3. the settings, the histories and the collections the zip held read again by the application, even after a failure;
+4. the saves scanned (trigger `CHANGE`), even after a failure, so that the collections imported are completed at once by what the saves hold; the answer comes after the scan.
+
+Errors, in the single format:
+
+| Case | Status | Code | Message (en / fr) |
+|---|---|---|---|
+| no zip (empty body) | 400 | `MALFORMED_BODY` | `Missing zip body` / `Corps zip absent` |
+| a body without Content-Type or of another type | 415 | `UNSUPPORTED_MEDIA_TYPE` | `Unsupported content type: the body must be a zip (application/zip)` / `Type de contenu non pris en charge : le corps doit être un zip (application/zip)`, header `Accept: application/zip` |
+| a body larger than 64 MB | 413 | `PAYLOAD_TOO_LARGE` | `Request body too large (limit: 64 MB)` / `Corps de requête trop volumineux (limite : 64 Mo)` |
+| not an export (steps 1 to 3) | 400 | `DATA_IMPORT_NOT_AN_EXPORT` | `This file is not an export of the data of D2R Save Manager ({reason}).` / `Ce fichier n'est pas un export des données de D2R Save Manager ({reason}).` |
+| a file refused by its reader (step 4) | 400 | `DATA_IMPORT_UNREADABLE_FILE` | `The data were not imported: the file {path} of the export cannot be read ({reason}). Nothing was written.` / `Les données n'ont pas été importées : le fichier {path} de l'export ne peut pas être lu ({reason}). Rien n'a été écrit.` |
+| `import` while another import runs | 409 | `DATA_IMPORT_RUNNING` | `An import of the data is already running.` / `Un import des données est déjà en cours.` |
+| `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Une copie est en cours : attendez sa fin avant d'importer les données.` |
+| `import` while a copy of the collection is restored | 409 | `COLLECTION_RESTORE_RUNNING` | `A restore of the collection is running: wait for its end before importing the data.` / `Une restauration de la collection est en cours : attendez sa fin avant d'importer les données.` |
+| `import`: a file that cannot be written | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
+
+`{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`, `the zip holds more than 10000 entries`, `the zip inflates to more than 268435456 bytes`). `{path}` is the path of the file in the zip and in the data folder.
+
+Tests:
+
+- the golden files `error-data-import-inspect-missing-zip` and `error-data-import-missing-zip` send each route without a body (`MALFORMED_BODY`): a golden exchange sends JSON only;
+- the router tests (`d2r-http` `router/data`) check the zip passed on, its own limit, the refusals of the body and of the application, against the contract, with a fake application;
+- `d2r-app` `data::data_import` checks the use case with a fake data folder, and the facade tests (`facade/tests/data_import.rs`) the locks and what is read again;
+- `d2r-infra` `data_folder` checks the zip read and its bounds (with small bounds, a zip written as a stream included), the manifest, the check of each kind and the write on a temporary data folder, and `d2r-server` `tests/data_zip.rs` imports the export of one data folder into another.
 
 ### Item move
 
@@ -984,6 +1069,7 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 
 - The routes write no save: they are served while D2R runs.
 - The collections are read once per mode from the data folder, then kept in memory: the routes and the step after each scan share the same copy.
+- The copies of a collection are the `collection.json` files a backup writes at the top of the dated folders of its mode (`<copies folder>/YYYYMMDD-<suffix>`, `EF-COL-10`).
 
 **The routes:**
 
@@ -993,8 +1079,23 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | `POST /collection/start` | `{ "choice": "new" \| "takeOver" }` | `{ fromChronicle, foundBefore }` | starts the collection: `new` with nothing found, `takeOver` with the finds of the Chronicle, then every entry the items of the last scan hold, found before (`EF-COL-01`, `EF-COL-02`) |
 | `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more (`EF-COL-04`); `seen` is the number cleared, 0 when there was none or when the collection is not started, and nothing is written then |
 | `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, 0 when it is not started or cannot be read; read from memory |
+| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding a copy of the collection, newest first; a copy that cannot be read is listed with `readable: false`; `[]` when no backup folder is set, when it does not exist or when it holds no copy (`EF-COL-11`) |
+| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | the collection of the mode shown replaced by the copy of that dated folder, after the current file is set aside (`EF-COL-11`) |
 
 `fromChronicle` and `foundBefore` count the new finds of each origin; both are 0 for `new`.
+
+**The restore of a copy**, in this order:
+
+1. Refused while something else runs, the code naming it:
+   - a backup of the saves (`BACKUP_RUNNING`);
+   - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
+   - another restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
+2. Refused when the dated folder of the mode shown has no copy, or does not exist, or no backup folder is set (`COLLECTION_COPY_NOT_FOUND`).
+3. Refused when the copy cannot be read (`COLLECTION_COPY_UNREADABLE`): an unreadable copy is never restored.
+4. The current file of the collection, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing is changed (`IO_ERROR`). A mode without a collection file sets nothing aside: `setAside` is `null`.
+5. The copy is written as the collection of the mode, then kept in memory: `GET /collection` and `collectionNovelties` show it at once, and the next scans record their finds into it.
+
+No confirmation is asked by the API: the interface asks it before the request.
 
 **Errors** (single format; messages in the interface language):
 
@@ -1005,6 +1106,14 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body, no body included | as for every route |
 | 409 | `COLLECTION_ALREADY_STARTED` | the collection of the mode is already started (`EF-COL-01`) | `The collection of this game mode is already started.` / `La collection de ce mode de jeu est déjà commencée.` |
 | 500 | `IO_ERROR` | the collection kept cannot be read: the start is refused, the file left as it is | `The collection of this game mode could not be read: it is kept as it is.` / `La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.` |
-| 500 | `IO_ERROR` | the collection cannot be written (start, novelties cleared) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+| 500 | `IO_ERROR` | the collection cannot be written (start, novelties cleared, restore) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+| 400 | `MISSING_PARAMETER` | restore: `day` absent or null | `Missing parameter: day` / `Paramètre manquant : day` |
+| 404 | `COLLECTION_COPY_NOT_FOUND` | restore: no copy of the collection in that dated folder of the mode shown | `The backup 20260101-ROTW holds no copy of the collection.` / `La copie 20260101-ROTW ne contient pas la collection.` |
+| 409 | `COLLECTION_COPY_UNREADABLE` | restore: the copy cannot be read | `The collection kept in the backup 20260101-ROTW cannot be read: it is not restored.` / `La collection gardée dans la copie 20260101-ROTW est illisible : elle n'est pas restaurée.` |
+| 409 | `BACKUP_RUNNING` | restore: a backup of the saves runs | `A backup is running: wait for its end before restoring the collection.` / `Une copie est en cours : attendez sa fin avant de restaurer la collection.` |
+| 409 | `DATA_IMPORT_RUNNING` | restore: an import of the data writes | `An import of the data is running: wait for its end before restoring the collection.` / `Un import des données est en cours : attendez sa fin avant de restaurer la collection.` |
+| 409 | `COLLECTION_RESTORE_RUNNING` | restore: another copy of the collection is being restored | `A restore of the collection is already running.` / `Une restauration de la collection est déjà en cours.` |
+| 500 | `IO_ERROR` | restore: the current collection cannot be set aside, nothing changed | `The current collection could not be set aside: nothing was changed.` / `La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.` |
+| 500 | `IO_ERROR` | list of the copies: the backup folder cannot be read | the error of the disk, as for the backups |
 
-The reason of a failed read or write is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)); the route logs nothing more. The golden files record 8 exchanges of the collection, between `favourites-buffer-cleared` and `logs`: the collection not started, its novelties cleared while not started, the two refused choices, the take-over of the reference saves (509 finds from the Chronicle, 49 found before), the start refused once started, the collection taken over (558 found of 676), its novelties cleared (see `backend/testdata/golden/README.md`).
+The reason of a failed read or write, and every restore done or refused, is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)); the route logs nothing more, except a backup folder that cannot be listed, logged by the route of the list. The golden files record 11 exchanges of the collection, between `favourites-buffer-cleared` and `logs`: the collection not started, its novelties cleared while not started, the two refused choices, the take-over of the reference saves (509 finds from the Chronicle, 49 found before), the start refused once started, the collection taken over (558 found of 676), its novelties cleared, the list of its copies (`[]`: the backup of the replay holds none), and the restores refused for a missing `day` and for a backup without a copy (see `backend/testdata/golden/README.md`).

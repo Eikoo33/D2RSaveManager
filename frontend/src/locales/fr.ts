@@ -87,6 +87,38 @@ const messages: Record<Key, string> = {
   'settings.saved': 'Réglages enregistrés',
   'settings.tab.settings': 'Paramètres',
   'settings.tab.log': 'Journal',
+  'settings.tab.data': 'Données',
+  'data.intro':
+    "L'export contient les réglages, les collections, les listes de favoris et les historiques des scans et des sauvegardes. Il ne contient ni le tampon de déplacement, ni les versions mises de côté, ni les journaux.",
+  'data.export': 'Exporter les données…',
+  'data.import': 'Importer des données…',
+  'data.inspecting': 'Lecture du fichier…',
+  'data.import.title': 'Importer des données',
+  'data.import.origin': 'Export du {date}, fait par D2R Save Manager {version}.',
+  'data.import.rules':
+    "Les fichiers listés remplacent ceux de l'application, sans copie de ce qu'ils remplacent. Ce que le fichier ne contient pas est gardé.",
+  'data.import.settings.true':
+    "Réglages : remplacent les réglages actuels ; les chemins d'un autre ordinateur sont importés tels quels",
+  'data.import.settings.false': 'Réglages : absents du fichier, les réglages actuels sont gardés',
+  'data.import.collections': 'Collections',
+  'data.import.imported': 'importée : {summary}',
+  'data.import.current': 'actuelle : {summary}',
+  'data.import.fewer':
+    "Attention : la collection importée contient moins de trouvailles ({imported}) que l'actuelle ({current}).",
+  'data.import.lists': 'Listes de favoris',
+  'data.import.list.true': 'remplace la liste existante',
+  'data.import.list.false': 'nouvelle',
+  'data.import.histories': 'Historiques',
+  'data.import.history.scans': 'Historique des scans',
+  'data.import.history.backups': 'Historique des sauvegardes',
+  'data.import.historyFate.true': "remplace l'historique actuel",
+  'data.import.historyFate.false': 'nouveau',
+  'data.import.confirm': 'Importer',
+  'data.import.running': 'Import des données…',
+  'data.import.done':
+    'Données importées : réglages {settings} ; collections : {collections} ; listes de favoris : {favouriteLists} ; historiques : {histories}.',
+  'data.import.doneSettings.true': 'remplacés',
+  'data.import.doneSettings.false': 'gardés',
   'settings.gameModeLocked': 'Verrouiller le mode de jeu',
   'settings.gameModeLockedHint':
     "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
@@ -145,6 +177,23 @@ const messages: Record<Key, string> = {
   'collection.start.done.new': "Collection commencée : rien de trouvé pour l'instant.",
   'collection.start.done.takeOver.rotw': 'Collection reprise : {chronicle} trouvaille(s) de la Chronique, {before} trouvé(s) avant.',
   'collection.start.done.takeOver.expansion': 'Collection reprise : {before} trouvé(s) avant.',
+  'collection.restore.title': 'Restaurer une copie de la collection',
+  'collection.restore.summary': 'commencée le {started}, {found} trouvé(s)',
+  'collection.restore.unreadable': 'illisible',
+  'collection.restore.none':
+    'Aucune copie ne contient encore la collection : elle est copiée à chaque copie des sauvegardes.',
+  'collection.restore.open': 'Restaurer une copie…',
+  'collection.restore.intro':
+    'Chaque copie des sauvegardes garde la collection de ce mode de jeu, telle qu’elle était ce jour-là. Choisissez la copie à remettre en place.',
+  'collection.restore.notStarted': 'pas commencée',
+  'collection.restore.confirmTitle': 'Restaurer la collection de la copie du {date} ?',
+  'collection.restore.confirmText':
+    "La collection de la copie du {date} ({copy}) remplace la collection actuelle ({current}). La collection actuelle n'est pas supprimée : elle est mise de côté dans le dossier set-aside du dossier de données de l'application.",
+  'collection.restore.fewer':
+    'Attention : la copie contient moins de trouvailles ({copy}) que la collection actuelle ({current}).',
+  'collection.restore.running': 'Restauration de la collection…',
+  'collection.restore.done': 'Collection de la copie du {date} restaurée : {found} trouvé(s).',
+  'collection.restore.setAside': 'La collection remplacée a été mise de côté dans {path}.',
   'collection.stats.count': '{found} / {total}',
   'collection.stats.lastFinds': 'Dernières trouvailles',
   'collection.stats.noFinds': "Aucune trouvaille pour l'instant.",
