@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:08:49Z'
-updated_date: '2026-12-20T12:13:39Z'
+updated_date: '2026-12-20T14:49:41Z'
 labels:
   - docs
 milestone: m-10
@@ -65,14 +65,14 @@ The points of the documents reviewed later are added to this table.
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commit | Check | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | general-purpose (Opus) | ui-design-character-sheet.md: three points | | | in progress |
-| 1 | 2 | general-purpose (Opus) | new-item-type.md: four points | | | in progress |
-| 1 | 3 | general-purpose (Opus) | game-data-update.md: two points | | | in progress |
-| 1 | 4 | general-purpose (Opus) | frontend-item-move.md: four points | | | in progress |
-| 1 | 5 | general-purpose (Opus) | frontend-character-sheet.md: unclear sentences | | | in progress |
-| 1 | 6 | general-purpose (Opus) | new-item-location.md, new-item-quality-or-field.md, new-class-or-skills.md | | | in progress |
-| 1 | 7 | general-purpose (Opus) | release.md, windows-installer.md | | | in progress |
-| 2 | 8 | orchestrator | points of the later waves of the wording review | | | to do |
+| 1 | 1 | general-purpose (Opus) | ui-design-character-sheet.md: three points | 3a85a3a9 | checked in the code | done |
+| 1 | 2 | general-purpose (Opus) | new-item-type.md: four points | 54b953de | checked in the code | done |
+| 1 | 3 | general-purpose (Opus) | game-data-update.md: two points | 846c73b6 | checked in the code | done |
+| 1 | 4 | general-purpose (Opus) | frontend-item-move.md: four points | 630bcdd5 | checked in the code | done |
+| 1 | 5 | general-purpose (Opus) | frontend-character-sheet.md: unclear sentences | 0f0a946c | checked in the code | done |
+| 1 | 6 | general-purpose (Opus) | new-item-location.md, new-item-quality-or-field.md, new-class-or-skills.md | 1edde792 | checked in the code | done |
+| 1 | 7 | general-purpose (Opus) | release.md, windows-installer.md | 51fea8aa | checked in the code | done |
+| 2 | 8 | doc-reviewer x10, then orchestrator | wording review of the 13 remaining documents (branch wt/doc-review); their points of substance added to the table and handled | | | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
