@@ -117,7 +117,7 @@ The script has no automated test. After every change of it, follow the manual pr
 - **Without administrator rights** (`PrivilegesRequired=lowest`).
 - Folder: `%LOCALAPPDATA%\Programs\D2R Save Manager`.
 - Start menu of the user.
-- Its own `AppId`, distinct from that of the Java backend's installer.
+- Its own `AppId`, separate from that of the Java backend's setup (see [Former backend](#former-backend)).
 
 ### What is installed
 
@@ -152,7 +152,8 @@ The forced stop also covers a version without `--quit`.
 ### No embedded git
 
 - The setup installs no git.
-- The setups up to 1.2 installed MinGit in `{app}\git`. When the setup updates such an installation, it deletes that folder (`[InstallDelete]`).
+- The application takes `git` from the `PATH`.
+- An installation made by a setup of version 1.2 or earlier holds MinGit, a minimal git for Windows, in `{app}\git`. The application does not use it. The setup deletes this folder when it updates such an installation (`[InstallDelete]`).
 
 ### Installation folder page
 
@@ -361,7 +362,9 @@ The functions and variables of the script involved:
 - The setup writes the user variable `D2R_SETTINGS_FILE` = `<data folder>\settings.json` (value of `HKCU\Environment`, section `[Registry]`). The application reads it as its settings file (see [configuration.md](../technical/configuration.md#properties)).
 - The setup always writes it, for the default folder too. So the next setup and the uninstaller find the data folder in a single place.
 - The uninstaller keeps it when the data folder is kept. Otherwise it removes it (see [Uninstallation and the data folder](#uninstallation-and-the-data-folder)). The entry of `[Registry]` therefore has no `uninsdeletevalue` flag.
-- `ChangesEnvironment=yes`: the setup and the uninstaller tell the running programs that the environment changed. The Explorer, which starts the shortcut, then reads the variable again. A program that ignores this message only sees the variable once the session is opened again.
+- `ChangesEnvironment=yes`: the setup and the uninstaller tell the running programs that the environment changed.
+  - The Explorer reads its environment again on this message. A program that the Explorer starts afterwards, the Start menu shortcut included, inherits the new value of the variable.
+  - A program that ignores this message only sees the variable once the session is opened again.
 - A process started before the change keeps its old environment, the setup included. So the setup never relies on the variable for what it runs itself. The launch at the end of the installation and every `--quit` name the settings file with `--d2r.settings-file`.
 
 #### Refused folders
@@ -448,6 +451,8 @@ The script removes the variable at step 3, before the uninstaller tells the runn
 ### Former backend
 
 An installation of the Java backend (`legacy` branch, a Windows service) is ignored entirely: no detection, no removal of its service, no carrying over of its settings.
+
+The setup has its own `AppId`, different from that of the Java backend's setup. Windows therefore treats them as two separate applications.
 
 ### Icon of the setup
 

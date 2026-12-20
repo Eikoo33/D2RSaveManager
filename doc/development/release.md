@@ -211,7 +211,7 @@ flowchart LR
    - the release note `doc/versions/release-notes/X.Y.md` must exist and not be empty, unless the release already exists. An existing release keeps its note.
 2. **`ci`**: `ci.yml` is called with `mutations: false`. It runs the front end on Ubuntu and `cargo xtask verify --without-mutants` on Windows. This is the only check of the release commit. The push of that commit to `main` also starts a CI run, but that run skips its jobs.
 3. **`windows`**: builds the setup on `windows-latest`:
-   - Rust toolchain of `rust-toolchain.toml`;
+   - Rust toolchain named by the `channel` of `backend/rust-toolchain.toml`;
    - `cargo-about` 0.9.3;
    - Node 22;
    - Inno Setup;
