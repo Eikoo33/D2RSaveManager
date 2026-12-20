@@ -394,6 +394,31 @@ fn an_import_is_refused_while_a_copy_of_the_collection_is_restored() {
 }
 
 #[test]
+fn an_import_is_refused_while_a_backup_is_deleted() {
+    let fixture = importing(super::with_backups());
+    let facade = Arc::new(fixture.facade());
+    let (refused, refused_rx) = mpsc::channel();
+    let during = facade.clone();
+    fixture.trash.during_next_send(move || {
+        let answer = captured(|| during.import_data(&every_file()));
+        refused.send(answer).expect("test waiting");
+    });
+
+    assert_eq!(facade.delete_backup("20261215-ROTW"), Ok(()));
+
+    let (answer, logs) = refused_rx.try_recv().expect("asked during the deletion");
+    assert_eq!(answer, Err(DataImportError::BackupDeletionRunning));
+    assert_eq!(
+        logs,
+        [(
+            Level::INFO,
+            "The data import is refused: a backup deletion is running".to_owned()
+        )]
+    );
+    assert_eq!(fixture.data.written(), []);
+}
+
+#[test]
 fn a_backup_is_not_deleted_while_an_import_writes() {
     let fixture = importing(super::with_backups());
     let facade: Arc<Mutex<Option<Arc<super::Facade>>>> = Arc::default();

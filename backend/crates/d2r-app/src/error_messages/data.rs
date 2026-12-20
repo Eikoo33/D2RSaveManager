@@ -73,6 +73,10 @@ impl ToErrorReport for DataImportError {
                 ErrorCode::BackupRunning,
                 text(language, "error.data.importBackupRunning").to_owned(),
             ),
+            DataImportError::BackupDeletionRunning => error(
+                ErrorCode::BackupDeletionRunning,
+                text(language, "error.data.importBackupDeletionRunning").to_owned(),
+            ),
             DataImportError::CollectionRestoreRunning => error(
                 ErrorCode::CollectionRestoreRunning,
                 text(language, "error.data.importCollectionRestoreRunning").to_owned(),
@@ -167,6 +171,13 @@ mod tests {
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before importing the data.",
                 "Une copie est en cours : attendez sa fin avant d'importer les données.",
+            ),
+            (
+                DataImportError::BackupDeletionRunning,
+                ErrorCode::BackupDeletionRunning,
+                "A backup deletion is running: wait for its end before importing the data.",
+                "Une suppression de copie est en cours : attendez sa fin avant d'importer les \
+                 données.",
             ),
             (
                 DataImportError::CollectionRestoreRunning,

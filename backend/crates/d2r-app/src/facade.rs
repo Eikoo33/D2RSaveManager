@@ -635,8 +635,8 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
             .restore(&settings.saves_dir, &copies_dir, mode, request)
     }
 
-    /// Refused while a copy, an import or a restore of the collection runs, the refusal naming
-    /// it. A copy asked during the deletion waits for its end.
+    /// Refused while a copy, another deletion, an import or a restore of the collection runs,
+    /// the refusal naming it. A copy asked during the deletion waits for its end.
     fn delete_backup(&self, day: &str) -> Result<(), RestoreError> {
         self.copies
             .unless_running(ExclusiveWork::BackupDeletion, || {
@@ -805,8 +805,8 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
         ))
     }
 
-    /// Refused while a copy, an import or another restore runs, the refusal naming it. A copy
-    /// asked during the restore waits for its end.
+    /// Refused while a copy, a deletion of a backup, an import or another restore runs, the
+    /// refusal naming it. A copy asked during the restore waits for its end.
     fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
         let settings = self.settings.current();
         let mode = self.snapshot_of(&settings).game_mode;

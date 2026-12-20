@@ -902,7 +902,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store;
 - settings_store, history_store, table_writer, log_levels, log_files, folder_opener;
 - backup_target: `FakeBackupTarget`, the fake of the port `BackupTarget`;
-- trash: `FakeTrash`, the fake of the port `Trash`;
+- trash: `FakeTrash`, the fake of the port `Trash`. `during_next_send` runs a test action while the next path is sent to the Recycle Bin;
 - collection_store: `FakeCollectionStore`.
   - As the fake of `CollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes.
   - As the fake of `CollectionCopyStore`: copies by file in memory, an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes.
@@ -946,6 +946,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - `delete_backup(day)`: `copies::delete_copy` of the mode shown, through `RecordedBackups::unless_running`.
   - It is refused while one of these runs:
     - a backup (`RestoreError::BackupRunning`);
+    - another deletion of a backup (`BackupDeletionRunning`);
     - the writes of an import (`DataImportRunning`);
     - a restore of the collection (`CollectionRestoreRunning`).
   - A backup asked meanwhile waits for the end of the deletion.
@@ -1121,7 +1122,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - It runs under the `SavesWriteLock`. The library is invalidated once a write was attempted.
 - Ports: `SaveWriter` + `SaveRewriter` (deletion of a copied file on rollback), `GameProbe`, `Clock`, `Invalidate`.
 
-**`RestoreError`**: `GameRunning`, `SavesDirNotFound`, `NoBackupFolder`, `BackupNotFound`, `FolderName`, `CharacterNotFound`, `SeveralCharacters`, `SetAsideExists`, `FileExists`, `SetAsideCopyDiffers`, `Interrupted`, `InterruptedSetAsideKept`, `Store`.
+**`RestoreError`**: `GameRunning`, `BackupRunning`, `BackupDeletionRunning`, `DataImportRunning`, `CollectionRestoreRunning`, `NotTrashed`, `BackupDirNotFound`, `DifferentGameMode`, `SavesDirNotFound`, `NoBackupFolder`, `BackupNotFound`, `FolderName`, `CharacterNotFound`, `SeveralCharacters`, `SetAsideExists`, `FileExists`, `SetAsideCopyDiffers`, `Interrupted`, `InterruptedSetAsideKept`, `Store`.
 
 #### history/
 
@@ -1290,7 +1291,8 @@ flowchart TD
     Check -- checked --> Flag{another import running?}
     Flag -- yes --> Running[DATA_IMPORT_RUNNING]
     Flag -- no --> Backups{a backup, a deletion of a backup<br/>or a restore of the collection running?}
-    Backups -- a backup or a deletion of a backup --> BackupRunning[BACKUP_RUNNING]
+    Backups -- a backup --> BackupRunning[BACKUP_RUNNING]
+    Backups -- a deletion of a backup --> DeletionRunning[BACKUP_DELETION_RUNNING]
     Backups -- a restore of the collection --> RestoreRunning[COLLECTION_RESTORE_RUNNING]
     Backups -- no --> Locks[locks: scans, favourite lists, collections forgotten, settings]
     Locks --> Write[DataImport::write: each file through a temporary file]

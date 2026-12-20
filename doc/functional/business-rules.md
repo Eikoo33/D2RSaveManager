@@ -685,8 +685,20 @@ The user can delete a dated backup of the mode shown, one at a time (`EF-RST-04`
 
 - the folder goes to the Windows Recycle Bin, from where it can be put back;
 - only a backup the restore lists can be deleted. A folder of another mode, a folder without a mode or a folder that is not a date is refused as unknown;
-- the deletion is refused while a backup runs, while an import of the data writes, or while a copy of the collection is restored. The message names what runs;
 - if the Recycle Bin refuses the folder, the deletion fails and the folder stays.
+
+**What runs at the same time.** A deletion never runs at the same time as a backup, another deletion, an import of the data or a restore of the collection. The action asked second is refused, and its message names what runs:
+
+| Running | Asked meanwhile | What happens |
+|---|---|---|
+| a backup of the saves | a deletion of a backup | refused: a backup is running |
+| another deletion of a backup | a deletion of a backup | refused: a backup deletion is running |
+| an import of the data, while it writes | a deletion of a backup | refused: an import is running |
+| a restore of the collection | a deletion of a backup | refused: a restore of the collection is running |
+| a deletion of a backup | a backup of the saves, manual or scheduled | not refused: the backup waits for the end of the deletion |
+| a deletion of a backup | a restore of the collection | refused: a backup deletion is running |
+| a deletion of a backup | an import of the data | refused: a backup deletion is running |
+| a deletion of a backup | a restore of a character | not refused: the restore does not touch the backups |
 
 ## Mules
 
@@ -1017,6 +1029,7 @@ The import reads a zip made by the export. It runs in two steps:
 | Situation | Refusal |
 |---|---|
 | a save backup is running | the import waits for no backup: it is refused |
+| a backup is being deleted | refused |
 | another import is running | refused |
 | a copy of the collection is being restored | refused |
 
@@ -1037,7 +1050,7 @@ flowchart TD
     Read -- yes --> Inspect[inspection: what would be replaced]
     Inspect --> Confirm{confirmed by the user?}
     Confirm -- no --> Kept[nothing written]
-    Confirm -- yes --> Busy{a backup, another import<br/>or a restore of the collection running?}
+    Confirm -- yes --> Busy{a backup, a deletion of a backup,<br/>another import or a restore<br/>of the collection running?}
     Busy -- yes --> BusyRefused[refused, naming what runs, nothing written]
     Busy -- no --> Write[each file written in the order of the zip]
     Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
@@ -3364,7 +3377,7 @@ The user can put a copy of the collection of the mode shown back as its collecti
 
 ```mermaid
 flowchart TD
-    A[Restore of the copy of a dated backup] --> R{A backup of the saves, an import of the data<br/>or another restore runs?}
+    A[Restore of the copy of a dated backup] --> R{A backup of the saves, a deletion of a backup,<br/>an import of the data or another restore runs?}
     R -- yes --> X1[Refused: wait for its end,<br/>the message naming what runs]
     R -- no --> B{collection.json in the dated folder<br/>of the mode shown?}
     B -- no --> X2[Refused: no copy]
@@ -3382,6 +3395,7 @@ flowchart TD
 | Case | What the restore does |
 |---|---|
 | a backup of the saves is running | refused, as the deletion of a backup |
+| a backup is being deleted | refused |
 | an import of the data is writing | refused, as the deletion of a backup |
 | another copy of the collection is being restored | refused |
 | the dated folder of the mode shown holds no `collection.json`, or does not exist | refused |

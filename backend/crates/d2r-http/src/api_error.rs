@@ -159,6 +159,7 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::HiddenItemNotFavourite
         | ErrorCode::SettingsChanged
         | ErrorCode::BackupRunning
+        | ErrorCode::BackupDeletionRunning
         | ErrorCode::CollectionAlreadyStarted
         | ErrorCode::DataImportRunning
         | ErrorCode::CollectionRestoreRunning
@@ -185,7 +186,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 43] = [
+    const STATUSES: [(ErrorCode, u16); 44] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -220,6 +221,7 @@ mod tests {
         (ErrorCode::HiddenItemNotFavourite, 409),
         (ErrorCode::SettingsChanged, 409),
         (ErrorCode::BackupRunning, 409),
+        (ErrorCode::BackupDeletionRunning, 409),
         (ErrorCode::CollectionAlreadyStarted, 409),
         (ErrorCode::DataExportFailed, 500),
         (ErrorCode::DataImportNotAnExport, 400),

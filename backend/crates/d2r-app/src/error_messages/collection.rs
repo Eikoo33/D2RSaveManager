@@ -42,6 +42,10 @@ impl ToErrorReport for CollectionCopyError {
                 ErrorCode::BackupRunning,
                 owned(language, "error.collection.backupRunning"),
             ),
+            CollectionCopyError::BackupDeletionRunning => error(
+                ErrorCode::BackupDeletionRunning,
+                owned(language, "error.collection.backupDeletionRunning"),
+            ),
             CollectionCopyError::DataImportRunning => error(
                 ErrorCode::DataImportRunning,
                 owned(language, "error.collection.importRunning"),
@@ -148,6 +152,15 @@ mod tests {
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before restoring the collection.",
                 "Une copie est en cours : attendez sa fin avant de restaurer la collection.",
+            )
+        );
+        assert_eq!(
+            both(&CollectionCopyError::BackupDeletionRunning),
+            expected(
+                ErrorCode::BackupDeletionRunning,
+                "A backup deletion is running: wait for its end before restoring the collection.",
+                "Une suppression de copie est en cours : attendez sa fin avant de restaurer la \
+                 collection.",
             )
         );
         assert_eq!(

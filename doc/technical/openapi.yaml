@@ -237,6 +237,7 @@ paths:
         `GET /backup/copies` can be deleted: any other name is not found (404), like the other routes of a backup.
         Refused (409) while something else runs, the code naming it:
         - a backup of the saves (`BACKUP_RUNNING`);
+        - the deletion of another backup (`BACKUP_DELETION_RUNNING`);
         - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
         - a restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
         A backup asked during the deletion waits for its end. Rejected (400) when no backup folder is set.
@@ -246,13 +247,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestApi' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: A backup of the saves, an import of the data or a restore of the collection is running
+          description: A backup of the saves, the deletion of another backup, an import of the data or a restore of the collection is running
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [BACKUP_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
+                  - properties: { code: { enum: [BACKUP_RUNNING, BACKUP_DELETION_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '500': { $ref: '#/components/responses/IoError' }
 
   /backup/copies/{day}/characters:
@@ -1249,6 +1250,7 @@ paths:
         scans record their finds into it. No save is written, so it is served while the game runs. Refused (409) while
         something else runs, the code naming it:
         - a backup of the saves (`BACKUP_RUNNING`);
+        - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
         - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
         - another restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
       requestBody:
@@ -1272,13 +1274,13 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: COLLECTION_COPY_NOT_FOUND } }
         '409':
-          description: The copy cannot be read (it is never restored), or a backup of the saves, an import of the data or another restore of the collection is running
+          description: The copy cannot be read (it is never restored), or a backup of the saves, the deletion of a backup, an import of the data or another restore of the collection is running
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [COLLECTION_COPY_UNREADABLE, BACKUP_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
+                  - properties: { code: { enum: [COLLECTION_COPY_UNREADABLE, BACKUP_RUNNING, BACKUP_DELETION_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500':
@@ -1417,6 +1419,7 @@ paths:
           description: |
             Something else runs, the code naming it. Nothing is written.
             - A backup of the saves (`BACKUP_RUNNING`).
+            - The deletion of a backup (`BACKUP_DELETION_RUNNING`).
             - Another import (`DATA_IMPORT_RUNNING`).
             - A restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
           content:
@@ -1424,7 +1427,7 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [BACKUP_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
+                  - properties: { code: { enum: [BACKUP_RUNNING, BACKUP_DELETION_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '413':
           description: 'Zip larger than 64 MB, 67,108,864 bytes (413 of the HTTP layer, `Request body too large (limit: 64 MB)`)'
           content:
@@ -1668,6 +1671,7 @@ components:
         - COLLECTION_COPY_NOT_FOUND # 404: no copy of the collection of the game mode shown in this dated backup
         - COLLECTION_COPY_UNREADABLE # 409: the copy of the collection in this dated backup cannot be read, it is never restored
         - BACKUP_RUNNING     # 409: a backup of the saves is running, so a backup is not deleted, a collection not restored and the data not imported
+        - BACKUP_DELETION_RUNNING # 409: a deletion of a backup is running, so another deletion, a restore of the collection and an import are refused
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - DATA_EXPORT_FAILED # 500: a file of the data folder could not be read, the data are not exported

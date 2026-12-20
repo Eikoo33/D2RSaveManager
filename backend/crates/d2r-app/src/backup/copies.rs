@@ -191,7 +191,8 @@ pub fn deletion_refused_while_running(
     let error = match running {
         Some(ExclusiveWork::DataImport) => RestoreError::DataImportRunning,
         Some(ExclusiveWork::CollectionRestore) => RestoreError::CollectionRestoreRunning,
-        Some(ExclusiveWork::BackupDeletion) | None => RestoreError::BackupRunning,
+        Some(ExclusiveWork::BackupDeletion) => RestoreError::BackupDeletionRunning,
+        None => RestoreError::BackupRunning,
     };
     tracing::info!("Deletion of the backup {day} refused: {error}");
     Err(error)
@@ -847,8 +848,8 @@ mod tests {
             (None, RestoreError::BackupRunning, "a backup is running"),
             (
                 Some(ExclusiveWork::BackupDeletion),
-                RestoreError::BackupRunning,
-                "a backup is running",
+                RestoreError::BackupDeletionRunning,
+                "a backup deletion is running",
             ),
             (
                 Some(ExclusiveWork::DataImport),

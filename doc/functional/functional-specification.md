@@ -1398,12 +1398,21 @@ Moving items between saves, and inside one save.
   | Case | What happens |
   |---|---|
   | a copy of the saves is running | refused, and cannot be forced: "A backup is running: wait for its end before deleting a backup." / "Une copie est en cours : attendez sa fin avant de supprimer une copie." |
+  | another dated backup is being deleted | refused: "A backup deletion is running: wait for its end before deleting a backup." / "Une suppression de copie est en cours : attendez sa fin avant de supprimer une copie." |
   | an import of the data is writing | refused: "An import of the data is running: wait for its end before deleting a backup." / "Un import des données est en cours : attendez sa fin avant de supprimer une copie." |
   | a copy of the collection is being restored (EF-COL-11) | refused: "A restore of the collection is running: wait for its end before deleting a backup." / "Une restauration de la collection est en cours : attendez sa fin avant de supprimer une copie." |
   | the folder is not a dated backup that the list shows: another game mode, a dated folder without a mode, any other name | refused as unknown: "No backup of the day {day}" / "Aucune copie du jour {day}" |
   | the Windows Recycle Bin refuses the folder | the deletion fails and the folder stays: "The backup {day} could not be sent to the Recycle Bin: {reason}" / "La copie {day} n'a pas pu être envoyée à la corbeille : {reason}" |
 
-  A backup of the saves asked during a deletion waits for its end.
+  During a deletion:
+
+  | Asked meanwhile | What happens |
+  |---|---|
+  | a backup of the saves, manual or scheduled | it waits for the end of the deletion |
+  | a restore of a copy of the collection (EF-COL-11) | refused: "A backup deletion is running: wait for its end before restoring the collection." / "Une suppression de copie est en cours : attendez sa fin avant de restaurer la collection." |
+  | an import of the data (EF-DON-02) | refused: "A backup deletion is running: wait for its end before importing the data." / "Une suppression de copie est en cours : attendez sa fin avant d'importer les données." |
+  | a restore of a character | not refused |
+
   - **Invalid folder name**: refused.
 
 ### 4.16 Favourite lists
@@ -1578,7 +1587,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an older dated backup that cannot be removed | warning |
   | the backup folder that cannot be listed to remove the older dated backups | warning |
   | a dated backup deleted by the user, sent to the Recycle Bin (EF-RST-04) | information |
-  | a deletion of a dated backup refused while a backup, an import or a restore of the collection runs (RG-RST-08) | information |
+  | a deletion of a dated backup refused while a backup, another deletion, an import or a restore of the collection runs (RG-RST-08) | information |
   | a dated backup that the Recycle Bin refuses | warning |
   | the backup folder or a dated backup opened in the Explorer, and an opening refused with its reason (EF-RST-03) | information |
   | the Explorer that cannot be started on a folder | warning |
@@ -1604,13 +1613,13 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an export of the data that fails on a file that cannot be read | error |
   | an import of the data inspected, with its number of files and the version that exported it (EF-DON-02) | information |
   | an import of the data done, with the number of files of each kind, and the finds of each collection before and after | information |
-  | an import of the data refused: not an export, a file that cannot be read, a backup, another import or a restore of the collection running | information |
+  | an import of the data refused: not an export, a file that cannot be read, a backup, a deletion of a backup, another import or a restore of the collection running | information |
   | an import of the data stopped by a file that cannot be written, with the files written before it | error |
   | the collections a backup copied, by game mode (EF-COL-10) | information |
   | a collection a backup cannot read and does not copy (EF-COL-10) | warning |
   | a copy of a collection that fails (EF-COL-10) | warning |
   | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
-  | a restore of a collection refused: no copy in the backup, a copy that cannot be read, a backup, an import or another restore running (EF-COL-11) | information |
+  | a restore of a collection refused: no copy in the backup, a copy that cannot be read, a backup, a deletion of a backup, an import or another restore running (EF-COL-11) | information |
   | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
@@ -1982,6 +1991,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | the backup holds no copy of the collection of the mode shown | refused |
   | the copy cannot be read | refused: an unreadable copy is never restored |
   | a backup of the saves is running | refused: the user waits for its end |
+  | a dated backup is being deleted (RG-RST-08) | refused: the user waits for its end |
   | an import of the data is writing | refused: the user waits for its end |
   | another copy of the collection is being restored | refused |
   | the current collection cannot be set aside | refused, nothing is changed |
@@ -2029,6 +2039,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
     - a zip too large once inflated: more than 10,000 files or 256 MiB;
     - a file of the zip that cannot be read: the message names it;
     - a save backup running;
+    - a deletion of a dated backup running (RG-RST-08);
     - another import running;
     - a restore of a copy of the collection running.
 

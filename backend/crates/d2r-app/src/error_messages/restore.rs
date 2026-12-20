@@ -23,6 +23,10 @@ impl ToErrorReport for RestoreError {
                 ErrorCode::BackupRunning,
                 owned(language, "error.backup.running"),
             ),
+            RestoreError::BackupDeletionRunning => error(
+                ErrorCode::BackupDeletionRunning,
+                owned(language, "error.backup.deletionRunning"),
+            ),
             RestoreError::DataImportRunning => error(
                 ErrorCode::DataImportRunning,
                 owned(language, "error.backup.importRunning"),
@@ -155,6 +159,19 @@ mod tests {
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before deleting a backup.",
                 "Une copie est en cours : attendez sa fin avant de supprimer une copie.",
+            )
+        );
+    }
+
+    #[test]
+    fn a_running_deletion_of_a_backup_refuses_another_deletion_with_its_own_code() {
+        assert_eq!(
+            both(&RestoreError::BackupDeletionRunning),
+            expected(
+                ErrorCode::BackupDeletionRunning,
+                "A backup deletion is running: wait for its end before deleting a backup.",
+                "Une suppression de copie est en cours : attendez sa fin avant de supprimer une \
+                 copie.",
             )
         );
     }
