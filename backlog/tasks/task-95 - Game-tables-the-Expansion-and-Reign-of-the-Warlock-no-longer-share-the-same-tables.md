@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:21:21Z'
-updated_date: '2026-12-20T16:06:44Z'
+updated_date: '2026-12-20T17:00:11Z'
 labels:
   - backend
   - game-data
@@ -140,4 +140,13 @@ Increment 1 validated (2026-12-20): commit 37707acc on feature/game-tables-per-k
 |---|---|---|
 | 2026-12-20 | Folder names reign-of-the-warlock and expansion | developer, accepted by the orchestrator |
 | 2026-12-20 | properties.txt of the Expansion stays the whole file of the game, the Reign of the Warlock one stays reduced to 29 columns: the code reads columns by name | orchestrator |
+
+Increment 2 validated (2026-12-20): commit a6dd4345, runner: GATES OK, 3040 passed, 2 ignored, ledgers, golden and openapi unchanged. Mutations on the diff (developer): 232 tested, 134 caught, 98 unviable, none missed. Binary d2r-server.exe: 13,392,896 to 14,337,024 bytes.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | An item whose base exists only in Reign of the Warlock, found in an Expansion save, is ignored (not listed, searched, counted nor moved); it stays in the file | user |
+| 2026-12-20 | A character of an unknown game version is described with the Reign of the Warlock tables | user |
+| 2026-12-20 | Access to the tables: <Table>::game(kind), loaded once per kind by PerKind (per_kind.rs); GameKind::describing(version) gives the kind of a save | developer, accepted by the orchestrator |
+| 2026-12-20 | The collection catalogue of both kinds is built from the Reign of the Warlock tables, the only ones with disableChronicle | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

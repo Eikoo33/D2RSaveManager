@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:08:49Z'
-updated_date: '2026-12-20T15:43:25Z'
+updated_date: '2026-12-20T17:00:10Z'
 labels:
   - docs
 milestone: m-10
@@ -152,4 +152,15 @@ Left open, each needing a decision or a change outside the documents:
 | Backend key gameMode.kind.warlock against front-end key gameMode.kind.rotw | code, a naming choice |
 | A test that keeps ApiErrorCode of the front end in step with the backend | proposed, not decided |
 | The claims on the comparison with d2data | TASK-95 |
+
+User decisions of 2026-12-20 on the open points:
+
+| Point | Decision |
+|---|---|
+| Five headings that say copy for a backup | renamed, with their links |
+| Placeholder <copies folder> | renamed <backup folder> everywhere, openapi.yaml and its copy included |
+| Comment of restore_error.rs | corrected |
+| Key gameMode.kind.warlock of the backend | renamed gameMode.kind.rotw, as in the front end |
+| Test on ApiErrorCode | a task of its own |
+| Message of a deletion refused during another deletion | a task of its own |
 <!-- SECTION:NOTES:END -->
