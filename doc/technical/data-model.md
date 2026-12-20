@@ -1035,27 +1035,27 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 |---|---|---|
 | `seen` | integer | the novelties cleared. 0 when there was none or when the collection is not started |
 
-**`CollectionBackup`**: a copy of the collection of the mode shown. A backup writes it at the top of its dated folder (`collection.json`). It is an element of the answer of `GET /api/collection/copies`, newest first.
+**`CollectionBackup`**: a backup of the collection of the mode shown. A backup writes it at the top of its dated folder (`collection.json`). It is an element of the answer of `GET /api/collection/copies`, newest first.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `day` | string | the name of the dated folder, `YYYYMMDD-<suffix of the mode>` (`20261216-ROTW`), as `BackupCopy.day`. It is the key of the restore |
 | `date` | string | the same day, `YYYY-MM-DD` |
-| `readable` | boolean | false when the copy cannot be read. Such a copy is never restored |
-| `startedAt` | integer or null | when the collection of the copy was started, in milliseconds since 1970. Null when it cannot be read |
-| `found` | integer or null | the entries of the catalogue the copy holds as found, counted as `found` of the view. Null when it cannot be read |
+| `readable` | boolean | false when the backup of the collection cannot be read. Such a backup is never restored |
+| `startedAt` | integer or null | when the collection of the backup was started, in milliseconds since 1970. Null when it cannot be read |
+| `found` | integer or null | the entries of the catalogue the backup holds as found, counted as `found` of the view. Null when it cannot be read |
 
 **`CollectionRestoreRequest`**: the body of `POST /api/collection/restore`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `day` | string | the dated folder of the copy to restore (`CollectionBackup.day`). Absent or null is refused with `MISSING_PARAMETER` |
+| `day` | string | the dated folder of the backup of the collection to restore (`CollectionBackup.day`). Absent or null is refused with `MISSING_PARAMETER` |
 
 **`CollectionRestored`**: the answer of `POST /api/collection/restore`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `day` | string | the dated folder of the copy restored |
+| `day` | string | the dated folder of the backup of the collection restored |
 | `startedAt` | integer | when the collection restored was started, in milliseconds since 1970 |
 | `found` | integer | the entries of the catalogue it holds as found |
 | `setAside` | string or null | the full path of the file the collection replaced. That file is set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`. Null when the mode had no collection file |

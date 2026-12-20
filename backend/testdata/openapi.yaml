@@ -239,7 +239,7 @@ paths:
         - a backup of the saves (`BACKUP_RUNNING`);
         - the deletion of another backup (`BACKUP_DELETION_RUNNING`);
         - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
-        - a restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
+        - a restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`).
         A backup asked during the deletion waits for its end. Rejected (400) when no backup folder is set.
       responses:
         '204':
@@ -1224,14 +1224,14 @@ paths:
     get:
       operationId: listCollectionCopies
       tags: [collection]
-      summary: The copies of the collection of the game mode shown kept by the backups, newest first
+      summary: The backups of the collection of the game mode shown, newest first
       description: |
         Each dated folder of the game mode shown in the backup folder (`<backup folder>/YYYYMMDD-<suffix>`) that holds
-        a `collection.json`, written there by a backup. A copy that cannot be read is listed, marked unreadable. `[]`
-        when no backup folder is set, when it does not exist or when it holds no copy.
+        a `collection.json`, written there by a backup. A backup of the collection that cannot be read is listed, marked unreadable.
+        `[]` when no backup folder is set, when it does not exist or when no backup holds the collection.
       responses:
         '200':
-          description: The copies of the collection
+          description: The backups of the collection
           content:
             application/json:
               schema:
@@ -1242,7 +1242,7 @@ paths:
     post:
       operationId: restoreCollection
       tags: [collection]
-      summary: Replaces the collection of the game mode shown by its copy in a dated backup
+      summary: Replaces the collection of the game mode shown by the collection kept in a dated backup
       description: |
         The current file `collection/<mode>.json` of the data folder, readable or not, is first copied aside to
         `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` of the data folder; when that fails, nothing is changed
@@ -1252,7 +1252,7 @@ paths:
         - a backup of the saves (`BACKUP_RUNNING`);
         - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
         - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
-        - another restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
+        - another restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`).
       requestBody:
         required: true
         content:
@@ -1266,7 +1266,7 @@ paths:
               schema: { $ref: '#/components/schemas/CollectionRestored' }
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404':
-          description: No copy of the collection in this dated folder of the game mode shown (or no such folder, or no backup folder set)
+          description: This dated folder of the game mode shown does not hold the collection (or no such folder, or no backup folder set)
           content:
             application/json:
               schema:
@@ -1274,7 +1274,7 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: COLLECTION_COPY_NOT_FOUND } }
         '409':
-          description: The copy cannot be read (it is never restored), or a backup of the saves, the deletion of a backup, an import of the data or another restore of the collection is running
+          description: The backup of the collection cannot be read (it is never restored), or a backup of the saves, the deletion of a backup, an import of the data or another restore of the collection is running
           content:
             application/json:
               schema:
@@ -1421,7 +1421,7 @@ paths:
             - A backup of the saves (`BACKUP_RUNNING`).
             - The deletion of a backup (`BACKUP_DELETION_RUNNING`).
             - Another import (`DATA_IMPORT_RUNNING`).
-            - A restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
+            - A restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`).
           content:
             application/json:
               schema:
@@ -1668,8 +1668,8 @@ components:
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
         - COLLECTION_ALREADY_STARTED # 409: the collection of the game mode shown is already started
-        - COLLECTION_COPY_NOT_FOUND # 404: no copy of the collection of the game mode shown in this dated backup
-        - COLLECTION_COPY_UNREADABLE # 409: the copy of the collection in this dated backup cannot be read, it is never restored
+        - COLLECTION_COPY_NOT_FOUND # 404: this dated backup does not hold the collection of the game mode shown
+        - COLLECTION_COPY_UNREADABLE # 409: the collection kept in this dated backup cannot be read, it is never restored
         - BACKUP_RUNNING     # 409: a backup of the saves is running, so a backup is not deleted, a collection not restored and the data not imported
         - BACKUP_DELETION_RUNNING # 409: a deletion of a backup is running, so another deletion, a restore of the collection and an import are refused
         - IO_ERROR           # 500
@@ -1679,7 +1679,7 @@ components:
         - DATA_IMPORT_UNREADABLE_FILE # 400: a file of the export to import is refused by the reader of its kind
         - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
         - DATA_IMPORT_RUNNING # 409: an import of the data is running, so another import, a deletion of a backup and a restore of the collection are refused
-        - COLLECTION_RESTORE_RUNNING # 409: a restore of a copy of the collection is running, so an import, a deletion of a backup and another restore are refused
+        - COLLECTION_RESTORE_RUNNING # 409: a restore of a backup of the collection is running, so an import, a deletion of a backup and another restore are refused
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
@@ -3268,28 +3268,28 @@ components:
         favouriteLists: { type: integer, format: int32, minimum: 0, description: 'favourite lists written' }
         histories: { type: integer, format: int32, minimum: 0, description: 'histories replaced' }
     CollectionBackup:
-      description: A copy of the collection of the game mode shown, written by a backup into its dated folder (`<backup folder>/YYYYMMDD-<suffix>/collection.json`)
+      description: A backup of the collection of the game mode shown, written by a backup into its dated folder (`<backup folder>/YYYYMMDD-<suffix>/collection.json`)
       type: object
       additionalProperties: false
       required: [day, date, readable, startedAt, found]
       properties:
         day: { type: string, pattern: '^[0-9]{8}-(ROTW|ROTW-HC|EXPANSION|EXPANSION-HC)$', description: 'name of the dated folder (`BackupCopy.day`): the key of `POST /collection/restore`' }
         date: { type: string, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', description: 'the same day, `YYYY-MM-DD`' }
-        readable: { type: boolean, description: 'false when the copy cannot be read: it is never restored' }
-        startedAt: { type: [integer, 'null'], format: int64, description: 'when the collection of the copy was started (ms since 1970); null when it cannot be read' }
-        found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'entries of the catalogue the copy holds as found; null when it cannot be read' }
+        readable: { type: boolean, description: 'false when the backup of the collection cannot be read: it is never restored' }
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when the collection of the backup was started (ms since 1970); null when it cannot be read' }
+        found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'entries of the catalogue the backup of the collection holds as found; null when it cannot be read' }
     CollectionRestoreRequest:
       type: object
       additionalProperties: false
       required: [day]
       properties:
-        day: { type: string, description: 'dated folder of the copy (`CollectionBackup.day`); absent or null is refused (400 `MISSING_PARAMETER`), another type too (400 `MALFORMED_BODY`)' }
+        day: { type: string, description: 'dated folder of the backup of the collection (`CollectionBackup.day`); absent or null is refused (400 `MISSING_PARAMETER`), another type too (400 `MALFORMED_BODY`)' }
     CollectionRestored:
       type: object
       additionalProperties: false
       required: [day, startedAt, found, setAside]
       properties:
-        day: { type: string, description: 'dated folder of the copy restored' }
+        day: { type: string, description: 'dated folder of the backup of the collection restored' }
         startedAt: { type: integer, format: int64, description: 'when the collection restored was started (ms since 1970)' }
         found: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue it holds as found' }
         setAside: { type: [string, 'null'], description: 'full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file' }

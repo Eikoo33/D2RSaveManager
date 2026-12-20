@@ -159,7 +159,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **Backup folders at hand:** open the backup folder, or the folder of one dated backup, in the Windows Explorer; delete a dated backup you no longer need, which goes to the Windows Recycle Bin.
 - **History:** backups and scans each have their own history, viewable in the interface.
-- **Collections kept with the backups:** each backup also copies the collection of each game mode. A copy can be put back from the Collection tab.
+- **Collections kept with the backups:** each backup also copies the collection of each game mode. The backup of a collection can be put back from the Collection tab.
 - **Export and import of the data:** the settings, the collections, the favourite lists and the histories go into one zip file, from ⚙ Settings. The file can be imported on this computer or on another one.
 
 **Languages**
@@ -409,23 +409,23 @@ Escape or ✕ closes the detail. A missing entry has no detail.
 
 #### Restoring a copy of the collection
 
-Each [backup of the saves](#backing-up-the-saves-with-git) also keeps a copy of the collection of each game mode. If a collection is lost or damaged, you can put a copy back.
+Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection of each game mode. If a collection is lost or damaged, you can put a backup of it back.
 
 1. Open the **Collection** tab of the game mode.
-2. Click **Restore a copy…** at the top right of the tab. The button is there whether the collection is started, not started or unreadable.
-3. The window lists the backups that hold a copy of this collection, newest first. Each line gives the day of the backup, when the copied collection was started and how many entries it has found.
-4. Click a copy. A confirmation compares the copy with the current collection. It warns you when the copy has fewer finds.
+2. Click **Restore a backup…** at the top right of the tab. The button is there whether the collection is started, not started or unreadable.
+3. The window lists the backups that hold this collection, newest first. Each line gives the day of the backup, when the collection it holds was started and how many entries it has found.
+4. Click a backup. A confirmation compares the backup with the current collection. It warns you when the backup has fewer finds.
 5. Click **Restore**.
 
 - **Nothing is lost:** the collection that was replaced is not deleted. It is set aside in the `set-aside` folder of the data folder, and the message of the restore gives its path.
-- **An unreadable copy** is listed as such and cannot be chosen.
-- **No copy listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first.
+- **An unreadable backup of the collection** is listed as such and cannot be chosen.
+- **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first.
 - **Refused while a backup or an import of the data is running:** wait for its end, then restore again.
-- **After the restore:** the next scan adds what your saves hold and the copy did not have.
+- **After the restore:** the next scan adds what your saves hold and the backup did not have.
 
-![The copies of a collection](images/user-guide/collection-restore.png)
+![The backups of a collection](images/user-guide/collection-restore.png)
 
-*The window of the copies of a collection: one line per backup that holds a copy.*
+*The window of the backups of a collection: one line per backup that holds it.*
 
 ### Archiving a character
 
@@ -441,12 +441,12 @@ A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.c
 
 Each backup goes to one folder per game mode, `<backup folder>/YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` and `YYYYMMDD-EXPANSION-HC` (see [Game modes](#game-modes)): the files of a character go to the folder of its mode, with its shared stash. Backups made on the same day update the same folders, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
 
-Each backup also copies the collection of each game mode whose collection is started. The copy is the file `collection.json` of the dated folder of that mode.
+Each backup also copies the collection of each game mode whose collection is started. This backup of the collection is the file `collection.json` of the dated folder of that mode.
 
-- **One copy per day:** a backup of the same day replaces the copy when the collection has changed.
+- **One backup of the collection per day:** a backup of the same day replaces it when the collection has changed.
 - **A mode without a character:** when a mode has a collection but no save, its dated folder is still created. It then holds only `collection.json`, and the Restore sub-tab lists it with no character.
-- **An unreadable collection is not copied:** the good copy of the day is kept.
-- **To put a copy back:** see [Restoring a copy of the collection](#restoring-a-copy-of-the-collection).
+- **An unreadable collection is not copied:** the good backup of the collection of the day is kept.
+- **To put a backup of the collection back:** see [Restoring a copy of the collection](#restoring-a-copy-of-the-collection).
 
 ![The Backups tab](images/user-guide/backups.png)
 
@@ -454,7 +454,7 @@ Each backup also copies the collection of each game mode whose collection is sta
 
 #### How many backups are kept
 
-The setting **Dated copies kept per game mode** of the Settings sub-tab limits the number of dated backups (10 by default). Click **Save** after changing it.
+The setting **Dated backups kept per game mode** of the Settings sub-tab limits the number of dated backups (10 by default). Click **Save** after changing it.
 
 - **Counted per game mode:** each game mode keeps its own most recent dated backups, up to this number. With 10, you can have 10 backups of Reign of the Warlock, 10 of Reign of the Warlock hardcore, 10 of Expansion and 10 of Expansion hardcore.
 - **When:** after each backup that ends without error, automatic or started with **Back up now**, the older dated backups of each game mode are deleted.
@@ -533,7 +533,7 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `collection/<mode>.json` | the collection of a game mode: when it was started and each entry found, with its date and origin; one file per mode, none while the collection of the mode is not started |
 | `favourites/<mode>/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content), in one sub-folder per game mode: `rotw`, `rotw-hardcore`, `expansion`, `expansion-hardcore`. A list found directly in `favourites/`, where earlier versions wrote those of Reign of the Warlock softcore, is moved to `rotw` the next time these lists are used; when its name is already taken there, it becomes "<name> (2)" |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
-| `set-aside/YYYYMMDD/collection-<MODE>-HHMMSS.json` | each collection replaced by the restore of a copy |
+| `set-aside/YYYYMMDD/collection-<MODE>-HHMMSS.json` | each collection replaced by the restore of a backup of the collection |
 
 There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
@@ -620,7 +620,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **"The settings were changed elsewhere since this page read them…"** The settings were changed in another browser tab, or by another program, after this page read them. The page has read them again and filled the form with them: check the values, then save again. Nothing was lost on the other side.
 - **"The two saves are of different game modes."** Items never move between game modes, as in the game.
 - **"… is a dead hardcore character."** No item leaves nor enters the save of a hardcore character that died.
-- **An old backup has disappeared.** Each game mode keeps only its most recent dated backups, 10 by default: the older ones are deleted for good after each backup. Raise **Dated copies kept per game mode** in the **Backups** tab, or set it to 0 to keep them all (see [How many backups are kept](#how-many-backups-are-kept)). A backup you deleted yourself with 🗑 is in the Windows Recycle Bin.
+- **An old backup has disappeared.** Each game mode keeps only its most recent dated backups, 10 by default: the older ones are deleted for good after each backup. Raise **Dated backups kept per game mode** in the **Backups** tab, or set it to 0 to keep them all (see [How many backups are kept](#how-many-backups-are-kept)). A backup you deleted yourself with 🗑 is in the Windows Recycle Bin.
 - **"A backup is running: wait for its end before deleting a backup."** A backup cannot be deleted while the saves are being backed up: try again a few seconds later.
 - **"A backup deletion is running: wait for its end before deleting a backup."** Only one backup is deleted at a time. Try again once the first deletion is done.
 - **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed.

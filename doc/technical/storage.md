@@ -38,7 +38,7 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
   set-aside/
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
-      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its copies (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
+      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its backups (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
 ```
@@ -240,12 +240,12 @@ Example:
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
-| the restore of one of its copies (below) | copied as it is to `set-aside/`, then written with the copy |
-| a backup of the saves | read (the first time), never written; its copy written into the backup folder (below) |
+| the restore of one of its backups (below) | copied as it is to `set-aside/`, then written with the backup |
+| a backup of the saves | read (the first time), never written; its backup written into the backup folder (below) |
 
 - A file repaired by hand while the application runs is read at the next start of the application.
 
-**Copies in the backups.** Each backup of the saves copies the collection of each started mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+**Backups of the collections.** Each backup of the saves copies the collection of each started mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
 
 ```
 <backup folder>/
@@ -258,11 +258,11 @@ Example:
 - It is rewritten only when the collection differs from it.
 - An unreadable collection never replaces it.
 
-**Restore of a copy.** The user can put a copy back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+**Restore of a backup.** The user can put a backup of the collection back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
 
-1. A copy that cannot be read is never restored.
+1. A backup of the collection that cannot be read is never restored.
 2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.
-3. The copy is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
+3. The backup of the collection is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
 
 ## Versions set aside by a restore
 
@@ -271,7 +271,7 @@ Example:
 | Entry | What it holds | Written by |
 |---|---|---|
 | `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
-| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its copies, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its backups, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
 
 - `<suffix>` is the suffix of the dated folders of the mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`.
 - A mode without a collection file sets nothing aside.

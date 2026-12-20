@@ -1031,7 +1031,7 @@ The import reads a zip made by the export. It runs in two steps:
 | a save backup is running | the import waits for no backup: it is refused |
 | a backup is being deleted | refused |
 | another import is running | refused |
-| a copy of the collection is being restored | refused |
+| a backup of the collection is being restored | refused |
 
 Each refusal names what runs.
 
@@ -3349,7 +3349,7 @@ flowchart TD
     A[Backup of the saves] --> B{Collection of the mode}
     B -- not started --> N[Nothing]
     B -- unreadable --> W[Not copied, a warning in the log]
-    B -- started --> C{Copy of the day<br/>holds the same collection?}
+    B -- started --> C{Backup of the day<br/>holds the same collection?}
     C -- yes --> U[Left as it is: counted unchanged]
     C -- no --> D[collection.json written<br/>in the dated folder of the mode]
     D -- written --> K[Counted copied]
@@ -3360,31 +3360,31 @@ flowchart TD
 |---|---|
 | the collection of the mode is not started | nothing, no log |
 | the collection is started | it is written as `collection.json` at the top of the dated folder of the day of its mode |
-| the copy of the day already holds the same collection | it is left as it is |
-| the collection cannot be read | it is not copied, so that it never replaces the good copy of the day. The log says so |
+| the backup of the day already holds the same collection | it is left as it is |
+| the collection cannot be read | it is not copied, so that it never replaces the good backup of the collection of the day. The log says so |
 | the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
 
 - The collection copied is the one the application holds: the file of the data folder with what was recorded since.
-- One copy per day and per mode. It is deleted with its dated folder by the removal of the oldest backups ([Backups kept](#backups-kept)).
-- The copy counts in the history of the backups like a file: copied, unchanged or failed. A copy that fails is a failure of the backup, like a file that cannot be copied: that backup removes no older backup.
+- One backup of the collection per day and per mode. It is deleted with its dated folder by the removal of the oldest backups ([Backups kept](#backups-kept)).
+- The backup of the collection counts in the history of the backups like a file: copied, unchanged or failed. A backup of the collection that fails is a failure of the backup, like a file that cannot be copied: that backup removes no older backup.
 - Nothing is written in the saves folder: the backup folder is never inside it (`RG-COP-04`).
 - A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
 - `collection.json` is never taken for a character, a shared stash nor an archive folder.
 
 #### Restore of a copy
 
-The user can put a copy of the collection of the mode shown back as its collection (`EF-COL-11`). A choice of the application.
+The user can put a backup of the collection of the mode shown back as its collection (`EF-COL-11`). A choice of the application.
 
 ```mermaid
 flowchart TD
-    A[Restore of the copy of a dated backup] --> R{A backup of the saves, a deletion of a backup,<br/>an import of the data or another restore runs?}
+    A[Restore of the collection of a dated backup] --> R{A backup of the saves, a deletion of a backup,<br/>an import of the data or another restore runs?}
     R -- yes --> X1[Refused: wait for its end,<br/>the message naming what runs]
     R -- no --> B{collection.json in the dated folder<br/>of the mode shown?}
-    B -- no --> X2[Refused: no copy]
-    B -- yes --> C{The copy can be read?}
+    B -- no --> X2[Refused: no backup of the collection]
+    B -- yes --> C{The backup of the collection<br/>can be read?}
     C -- no --> X3[Refused: never restored]
     C -- yes --> S{The mode has a collection file?}
-    S -- no --> W[The copy written as the collection]
+    S -- no --> W[The backup of the collection<br/>written as the collection]
     S -- yes --> T[The file copied as it is<br/>to the versions set aside]
     T -- refused --> X4[Refused: nothing changed]
     T -- copied --> W
@@ -3397,14 +3397,14 @@ flowchart TD
 | a backup of the saves is running | refused, as the deletion of a backup |
 | a backup is being deleted | refused |
 | an import of the data is writing | refused, as the deletion of a backup |
-| another copy of the collection is being restored | refused |
+| another backup of the collection is being restored | refused |
 | the dated folder of the mode shown holds no `collection.json`, or does not exist | refused |
-| the copy cannot be read | refused: an unreadable copy is never restored |
+| the backup of the collection cannot be read | refused: an unreadable backup of the collection is never restored |
 | the current collection is readable or not | it is set aside first, as it is, with the date and time of the restore |
 | the mode has no collection file | nothing is set aside |
 | the current collection cannot be set aside | refused, nothing changed |
 
-- The restore replaces the whole collection: its start date, its finds, their dates and sources, and the numbers of runes of the copy. The finds recorded since the copy are lost from it, and kept in the version set aside.
-- The novelties are those the copy held, not yet seen when the backup copied it.
-- The next scan records as usual what the saves hold and the copy does not, as novelties (`EF-COL-03`).
-- Only a copy of the mode shown is restored: the dated folders of the other modes are never read by it.
+- The restore replaces the whole collection: its start date, its finds, their dates and sources, and the numbers of runes of the backup. The finds recorded since the backup are lost from it, and kept in the version set aside.
+- The novelties are those the backup of the collection held, not yet seen when the backup copied it.
+- The next scan records as usual what the saves hold and the backup of the collection does not, as novelties (`EF-COL-03`).
+- Only a backup of the collection of the mode shown is restored: the dated folders of the other modes are never read by it.

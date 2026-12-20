@@ -359,9 +359,9 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 |---|---|---|
 | title `h2` | "Collection", in both languages | `tab.collection` |
 | `.intro` | one sentence: what the collection shows | `collection.intro` |
-| `button.restore-copy` (`small`), right of the title | "Restore a copy…": opens the window of the copies, see [Restore of a copy of the collection](#restore-of-a-copy-of-the-collection) | `collection.restore.open` |
+| `button.restore-copy` (`small`), right of the title | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a copy of the collection](#restore-of-a-copy-of-the-collection) | `collection.restore.open` |
 
-The "Restore a copy…" button shows as soon as a collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read and when the last read failed.
+The "Restore a backup…" button shows as soon as a collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read and when the last read failed.
 
 ### State of the collection
 
@@ -472,30 +472,30 @@ A click on a button runs these steps:
 
 (`CollectionRestoreDialog`, `EF-COL-11`)
 
-`CollectionView` mounts the window while it is open. Its prop `current` is the `CollectionView` read by the tab (`collection.view`): the collection the copy would replace. It emits `close`.
+`CollectionView` mounts the window while it is open. Its prop `current` is the `CollectionView` read by the tab (`collection.view`): the collection the backup would replace. It emits `close`.
 
 | Element | Content | Keys |
 |---|---|---|
-| `h3` | "Restore a copy of the collection" | `collection.restore.title` |
-| `.intro` | what the copies are: each save backup keeps the collection of the mode as it was that day | `collection.restore.intro` |
+| `h3` | "Restore a backup of the collection" | `collection.restore.title` |
+| `.intro` | what the backups of the collection are: each save backup keeps the collection of the mode as it was that day | `collection.restore.intro` |
 | `.loading` | while `api.collectionCopies()` is read | `loading` |
 | `.error-text` | the message of a refused read | none: the message of `ApiError` |
-| `.empty` | no copy: no backup holds a copy of the collection yet, a copy is made at each save backup | `collection.restore.none` |
-| `.copies`, one `button.copy` per copy, in the order received (newest first) | `.date`: the date of the backup (`formatDay` of `i18n.ts`); `.summary`: "started on {started}, {found} found" (`collectionSummary` of `collection.ts`) | `collection.restore.summary` |
-| `button.copy` of an unreadable copy (`readable: false`) | the date, then "cannot be read" in `.error-text`; the button is disabled: the copy cannot be chosen | `collection.restore.unreadable` |
+| `.empty` | no backup holds the collection yet: it is copied at each save backup | `collection.restore.none` |
+| `.copies`, one `button.copy` per backup of the collection, in the order received (newest first) | `.date`: the date of the backup (`formatDay` of `i18n.ts`); `.summary`: "started on {started}, {found} found" (`collectionSummary` of `collection.ts`) | `collection.restore.summary` |
+| `button.copy` of an unreadable backup of the collection (`readable: false`) | the date, then "cannot be read" in `.error-text`; the button is disabled: this backup cannot be chosen | `collection.restore.unreadable` |
 | `.progress` (`role="status"`) | while a restore runs; every `button.copy` is disabled meanwhile | `collection.restore.running` |
 | `.restore-error.error-text` | the message of the last refused restore | none: the message of `ApiError` |
 | "Close" button | closes the window; it takes the focus at opening, so that Escape closes it at once | `close` |
 
 Escape and a mousedown on the backdrop close the window too.
 
-A click on a readable copy runs these steps:
+A click on a readable backup of the collection runs these steps:
 
 1. **Confirmation** (`confirmDialog` of `dialogs.ts`, above the window):
    - title `collection.restore.confirmTitle`, naming the date of the backup;
-   - text `collection.restore.confirmText`: the copy (`{copy}`, `collection.restore.summary`) replaces the current collection (`{current}`), which is set aside in the `set-aside` folder of the data folder;
+   - text `collection.restore.confirmText`: the backup of the collection (`{copy}`, `collection.restore.summary`) replaces the current collection (`{current}`), which is set aside in the `set-aside` folder of the data folder;
    - `{current}` is `currentCollectionSummary` of `collection.ts`: `collection.restore.summary` for a started collection, `collection.restore.notStarted` or `collection.restore.unreadable` otherwise;
-   - when the current collection is started and the copy holds fewer finds (`found`), the warning `collection.restore.fewer` is added after the text;
+   - when the current collection is started and the backup holds fewer finds (`found`), the warning `collection.restore.fewer` is added after the text;
    - confirm button "Restore" (`restore.restore`), not `danger`, like the restore of a character.
 
    Refused, nothing is sent.
@@ -506,7 +506,7 @@ A click on a readable copy runs these steps:
 |---|---|
 | success, a collection set aside (`setAside`) | a success toast: `collection.restore.done` (date of the backup, finds of the collection restored), then `collection.restore.setAside` with the full path. The window closes and the tab shows the collection read again |
 | success, no collection set aside (`setAside` null) | the same toast, `collection.restore.done` alone |
-| refusal | the message in `.restore-error`. The window stays open and the copies can be chosen again |
+| refusal | the message in `.restore-error`. The window stays open and the backups can be chosen again |
 
 ### Statistics of the collection
 
@@ -761,7 +761,7 @@ It shows a framed list, one row `.copy-row` per dated backup, in the order recei
    - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
    - its number of characters (`.count`, `restore.characters` / `restore.charactersOne`);
 2. a 📂 button (`button.ghost.open-copy-folder`) that opens the folder of that backup in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the backup. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
-3. a 🗑 button (`button.ghost.delete-copy`) that deletes that backup, without opening it (see [Delete a backup](#delete-a-backup)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer la copie du {date} ».
+3. a 🗑 button (`button.ghost.delete-copy`) that deletes that backup, without opening it (see [Delete a backup](#delete-a-backup)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer le backup du {date} ».
 
 | Case | Display |
 |---|---|
@@ -796,7 +796,7 @@ A refused action on a folder (opening from the header or from the 📂 of a date
 
 The 🗑 of a dated backup opens a `confirmDialog`:
 
-- title `restore.deleteTitle`, "Delete the backup of {date}?" / « Supprimer la copie du {date} ? »;
+- title `restore.deleteTitle`, "Delete the backup of {date}?" / « Supprimer le backup du {date} ? »;
 - text `restore.deleteText`: the backup is sent to the Windows Recycle Bin, from where it can be put back by hand. Its characters can no longer be restored from the list;
 - OK `restore.delete`, "Delete" / « Supprimer », `danger`.
 
@@ -883,8 +883,8 @@ The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`
 
 | Element | Key | English / French |
 |---|---|---|
-| label | `backup.keptCopies` | "Dated copies kept per game mode" / « Copies datées conservées par mode de jeu » |
-| help text, always visible under the field (`small.faint`) | `backup.keptCopiesHint` | "Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies." / « Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies. » |
+| label | `backup.keptCopies` | "Dated backups kept per game mode" / « Backups datés gardés par mode de jeu » |
+| help text, always visible under the field (`small.faint`) | `backup.keptCopiesHint` | "Counted per game mode: each game mode keeps its most recent dated backups, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all backups." / « Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille). 0 = garder tous les backups. » |
 
 - It is filled from the configuration kept by the front end, like the other fields (10 while no configuration is read).
 - **Save** sends it with the other backup settings (`saveBackup` of `config.ts`), as `Number(value) || 0`, like the interval of "When". So an empty field is sent as 0, and all dated backups are kept.
@@ -1580,7 +1580,7 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `collection()` | GET `/api/collection`; `CollectionView` |
 | `startCollection(choice)` | POST `/api/collection/start` `{ choice }`; `CollectionStart` `{ fromChronicle, foundBefore }` |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
-| `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found }`, newest first (`startedAt` and `found` null for an unreadable copy) |
+| `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found }`, newest first (`startedAt` and `found` null for an unreadable backup of the collection) |
 | `restoreCollection(day)` | POST `/api/collection/restore` `{ day }`; `CollectionRestored` `{ day, startedAt, found, setAside }` (`setAside` null when the mode had no collection file) |
 
 ### Routes of the data

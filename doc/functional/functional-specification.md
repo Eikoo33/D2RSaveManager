@@ -680,7 +680,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   A row expands to the list of files copied and the git message.
 
-- **EF-COP-04** Number of dated backups kept. The setting "Dated copies kept per game mode" / "Copies datées conservées par mode de jeu" of the Settings sub-tab gives how many dated backups each game mode keeps (RG-COP-08).
+- **EF-COP-04** Number of dated backups kept. The setting "Dated backups kept per game mode" / "Backups datés gardés par mode de jeu" of the Settings sub-tab gives how many dated backups each game mode keeps (RG-COP-08).
 
   | Value | What it means |
   |---|---|
@@ -690,8 +690,8 @@ The interface is a web application, served on the user's machine by the backend,
   | a negative number | refused when the settings are saved |
 
   - A help text, always shown under the field, says how the dated backups are counted:
-    - English: "Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies."
-    - French: "Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies."
+    - English: "Counted per game mode: each game mode keeps its most recent dated backups, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all backups."
+    - French: "Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille). 0 = garder tous les backups."
   - The introduction of the tab also says that the oldest dated backups of each game mode are deleted beyond this number.
   - The field stays editable while automatic backup is disabled: the manual backup removes the oldest dated backups too.
 
@@ -1323,8 +1323,8 @@ Moving items between saves, and inside one save.
 
   | Button | Where | Folder opened |
   |---|---|---|
-  | "Open the backup folder" / "Ouvrir le dossier des copies" | above the list of the dated backups, whatever the list shows | the backup folder of the settings |
-  | 📂, "Open the folder of the backup of {date}" / "Ouvrir le dossier de la copie du {date}" | on the row of each dated backup | the dated folder of that backup |
+  | "Open the backup folder" / "Ouvrir le dossier des backups" | above the list of the dated backups, whatever the list shows | the backup folder of the settings |
+  | 📂, "Open the folder of the backup of {date}" / "Ouvrir le dossier du backup du {date}" | on the row of each dated backup | the dated folder of that backup |
 
   - The 📂 button does not open the list of the characters of the backup.
   - Only these folders can be opened: the backup folder of the settings, and a dated backup that the list shows. No other path is ever opened.
@@ -1333,21 +1333,21 @@ Moving items between saves, and inside one save.
 
     | Case | Tooltip |
     |---|---|
-    | no backup folder is set | "No backup folder is set: choose one in the Settings sub-tab." / "Aucun dossier des copies n’est réglé : choisissez-en un dans le sous-onglet Paramétrage." |
-    | the backup folder is set but does not exist on the disk | "The backup folder {dir} was not found on the disk." / "Le dossier des copies {dir} est introuvable sur le disque." |
+    | no backup folder is set | "No backup folder is set: choose one in the Settings sub-tab." / "Aucun dossier des backups n’est réglé : choisissez-en un dans le sous-onglet Paramétrage." |
+    | the backup folder is set but does not exist on the disk | "The backup folder {dir} was not found on the disk." / "Le dossier des backups {dir} est introuvable sur le disque." |
 
   - A refused opening shows its reason under the button:
 
     | Case | Reason |
     |---|---|
-    | no backup folder is set | "No backup folder configured" / "Aucun dossier de copie n'est configuré" |
-    | the backup folder is not on the disk | "Backup folder not found: {folder}" / "Dossier de copie introuvable : {folder}" |
-    | the dated backup is no longer there | "No backup of the day {day}" / "Aucune copie du jour {day}" |
+    | no backup folder is set | "No backup folder configured" / "Aucun dossier de backup n'est configuré" |
+    | the backup folder is not on the disk | "Backup folder not found: {folder}" / "Dossier de backup introuvable : {folder}" |
+    | the dated backup is no longer there | "No backup of the day {day}" / "Aucun backup du jour {day}" |
 
   - Each opening, done or refused, is written to the log (EF-JRN-01).
 
-- **EF-RST-04** Deleting a dated backup. The 🗑 button of the row of a dated backup, "Delete the backup of {date}" / "Supprimer la copie du {date}", deletes that backup, one at a time.
-  1. A confirmation is asked: "Delete the backup of {date}?" / "Supprimer la copie du {date} ?". Its button is "Delete" / "Supprimer". It says that:
+- **EF-RST-04** Deleting a dated backup. The 🗑 button of the row of a dated backup, "Delete the backup of {date}" / "Supprimer le backup du {date}", deletes that backup, one at a time.
+  1. A confirmation is asked: "Delete the backup of {date}?" / "Supprimer le backup du {date} ?". Its button is "Delete" / "Supprimer". It says that:
      - the backup goes to the Windows Recycle Bin, from where it can be put back by hand;
      - its characters can no longer be restored from the list.
   2. Once confirmed, the whole dated folder of the backup is sent to the Windows Recycle Bin.
@@ -1397,20 +1397,20 @@ Moving items between saves, and inside one save.
 
   | Case | What happens |
   |---|---|
-  | a copy of the saves is running | refused, and cannot be forced: "A backup is running: wait for its end before deleting a backup." / "Une copie est en cours : attendez sa fin avant de supprimer une copie." |
-  | another dated backup is being deleted | refused: "A backup deletion is running: wait for its end before deleting a backup." / "Une suppression de copie est en cours : attendez sa fin avant de supprimer une copie." |
-  | an import of the data is writing | refused: "An import of the data is running: wait for its end before deleting a backup." / "Un import des données est en cours : attendez sa fin avant de supprimer une copie." |
-  | a copy of the collection is being restored (EF-COL-11) | refused: "A restore of the collection is running: wait for its end before deleting a backup." / "Une restauration de la collection est en cours : attendez sa fin avant de supprimer une copie." |
-  | the folder is not a dated backup that the list shows: another game mode, a dated folder without a mode, any other name | refused as unknown: "No backup of the day {day}" / "Aucune copie du jour {day}" |
-  | the Windows Recycle Bin refuses the folder | the deletion fails and the folder stays: "The backup {day} could not be sent to the Recycle Bin: {reason}" / "La copie {day} n'a pas pu être envoyée à la corbeille : {reason}" |
+  | a backup of the saves is running | refused, and cannot be forced: "A backup is running: wait for its end before deleting a backup." / "Un backup est en cours : attendez sa fin avant de supprimer un backup." |
+  | another dated backup is being deleted | refused: "A backup deletion is running: wait for its end before deleting a backup." / "Une suppression de backup est en cours : attendez sa fin avant de supprimer un backup." |
+  | an import of the data is writing | refused: "An import of the data is running: wait for its end before deleting a backup." / "Un import des données est en cours : attendez sa fin avant de supprimer un backup." |
+  | a backup of the collection is being restored (EF-COL-11) | refused: "A restore of the collection is running: wait for its end before deleting a backup." / "Une restauration de la collection est en cours : attendez sa fin avant de supprimer un backup." |
+  | the folder is not a dated backup that the list shows: another game mode, a dated folder without a mode, any other name | refused as unknown: "No backup of the day {day}" / "Aucun backup du jour {day}" |
+  | the Windows Recycle Bin refuses the folder | the deletion fails and the folder stays: "The backup {day} could not be sent to the Recycle Bin: {reason}" / "Le backup {day} n'a pas pu être envoyé à la corbeille : {reason}" |
 
   During a deletion:
 
   | Asked meanwhile | What happens |
   |---|---|
   | a backup of the saves, manual or scheduled | it waits for the end of the deletion |
-  | a restore of a copy of the collection (EF-COL-11) | refused: "A backup deletion is running: wait for its end before restoring the collection." / "Une suppression de copie est en cours : attendez sa fin avant de restaurer la collection." |
-  | an import of the data (EF-DON-02) | refused: "A backup deletion is running: wait for its end before importing the data." / "Une suppression de copie est en cours : attendez sa fin avant d'importer les données." |
+  | a restore of a backup of the collection (EF-COL-11) | refused: "A backup deletion is running: wait for its end before restoring the collection." / "Une suppression de backup est en cours : attendez sa fin avant de restaurer la collection." |
+  | an import of the data (EF-DON-02) | refused: "A backup deletion is running: wait for its end before importing the data." / "Une suppression de backup est en cours : attendez sa fin avant d'importer les données." |
   | a restore of a character | not refused |
 
   - **Invalid folder name**: refused.
@@ -1617,9 +1617,9 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an import of the data stopped by a file that cannot be written, with the files written before it | error |
   | the collections a backup copied, by game mode (EF-COL-10) | information |
   | a collection a backup cannot read and does not copy (EF-COL-10) | warning |
-  | a copy of a collection that fails (EF-COL-10) | warning |
+  | a backup of a collection that fails (EF-COL-10) | warning |
   | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
-  | a restore of a collection refused: no copy in the backup, a copy that cannot be read, a backup, a deletion of a backup, an import or another restore running (EF-COL-11) | information |
+  | a restore of a collection refused: no collection in the backup, a backup of the collection that cannot be read, a backup, a deletion of a backup, an import or another restore running (EF-COL-11) | information |
   | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
@@ -1971,35 +1971,35 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
   - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
 
-- **EF-COL-10** Copy of the collection at each backup. Each backup of the saves (EF-COP-01, whatever triggers it) copies the collection of each game mode whose collection is started into the dated folder of the day of that mode, as `collection.json`:
+- **EF-COL-10** Backup of the collection at each backup of the saves. Each backup of the saves (EF-COP-01, whatever triggers it) copies the collection of each game mode whose collection is started into the dated folder of the day of that mode, as `collection.json`:
 
   | Case | What happens |
   |---|---|
   | the collection is not started | nothing |
-  | the collection is started | it is copied. The copy of the day is replaced when the collection changed since |
-  | the collection cannot be read | it is not copied, so that it never replaces the good copy of the day. The log says so |
-  | the mode has no character nor shared stash | its dated folder is still created, holding only the copy |
+  | the collection is started | it is copied. The backup of the collection of the day is replaced when the collection changed since |
+  | the collection cannot be read | it is not copied, so that it never replaces the good backup of the collection of the day. The log says so |
+  | the mode has no character nor shared stash | its dated folder is still created, holding only the collection |
 
-  - One copy per day and per mode, deleted with its dated folder by the removal of the oldest dated backups (RG-COP-08).
-  - The history of the backups counts it like a file: copied, up to date or failed (EF-COP-03). A copy that fails makes the backup end with an error.
+  - One backup of the collection per day and per mode, deleted with its dated folder by the removal of the oldest dated backups (RG-COP-08).
+  - The history of the backups counts it like a file: copied, up to date or failed (EF-COP-03). A backup of the collection that fails makes the backup end with an error.
   - Nothing is written in the saves folder.
 
-- **EF-COL-11** Restore of a copy of the collection. The system lists the copies of the collection of the game mode shown that the backups keep (EF-COL-10), newest first. Each copy shows its day, when the collection was started and the number of entries found, or that it cannot be read. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
+- **EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown (EF-COL-10), newest first. Each backup of the collection shows its day, when the collection was started and the number of entries found, or that it cannot be read. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
 
   | Case | What happens |
   |---|---|
-  | the backup holds no copy of the collection of the mode shown | refused |
-  | the copy cannot be read | refused: an unreadable copy is never restored |
+  | the backup does not hold the collection of the mode shown | refused |
+  | the backup of the collection cannot be read | refused: an unreadable backup of the collection is never restored |
   | a backup of the saves is running | refused: the user waits for its end |
   | a dated backup is being deleted (RG-RST-08) | refused: the user waits for its end |
   | an import of the data is writing | refused: the user waits for its end |
-  | another copy of the collection is being restored | refused |
+  | another backup of the collection is being restored | refused |
   | the current collection cannot be set aside | refused, nothing is changed |
-  | the copy can be read | the current collection, readable or not, is set aside in the data folder, then replaced by the copy |
+  | the backup of the collection can be read | the current collection, readable or not, is set aside in the data folder, then replaced by the backup of the collection |
 
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
-  - A mode without a collection gets the copy, nothing is set aside.
+  - A mode without a collection gets the backup of the collection, nothing is set aside.
   - No save is written: the restore is allowed while the game runs.
   - Each restore, done or refused, is written to the log (EF-JRN-01).
 
@@ -2041,7 +2041,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
     - a save backup running;
     - a deletion of a dated backup running (RG-RST-08);
     - another import running;
-    - a restore of a copy of the collection running.
+    - a restore of a backup of the collection running.
 
     The message names what runs.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
