@@ -52,8 +52,10 @@ The item move of the web application, with its buffer and the favourite lists: c
 
 ### Pick checkbox
 
-In the item list of `CharacterDetail` and `StashDetail`, each row (`.row`, also `.hover-check-host`) starts with a checkbox `input.pick` (also `.hover-check`; `aria-label` and `title` `pick.toggle`).
+In the item list of `CharacterDetail` and `StashDetail`, each row starts with a checkbox `input.pick`.
 
+- The row has the classes `.row` and `.hover-check-host`.
+- The checkbox also has the class `.hover-check`. Its `aria-label` and its `title` are `pick.toggle`.
 - The checkbox is there only for an item that can be moved (`isPickable`): equipped, mercenary, inventory, personal stash, cube, normal tabs of a shared stash.
 - Other rows keep an empty `span.pick`, for the alignment.
 - The `.list` gets `.checking` while one of its own items is picked. An item picked on another sheet does not count.
@@ -86,13 +88,13 @@ It holds, in order:
 1. the count (`pick.count` / `pick.countOne`);
 2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
 3. a framed `small` button "Move to…" (`move.to`), which opens `ItemMoveDialog` with the picked items;
-4. a framed `small` button "Add to a list…" (favourite lists, TASK-26, `EF-FAV-06`; `favourite.addSelection`, `title` `favourite.addSelectionHint`, `aria-haspopup="menu"`, `aria-expanded`).
+4. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, `EF-FAV-06`). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
 
 "Add to a list…" opens `FavouriteListMenu` under it, without `checked`:
 
 - one plain button per list, then "New list…";
 - it uses `useDropdown`;
-- it closes on Escape (which gives the focus back to the button), on a click elsewhere, on a second click, and after each choice;
+- it closes on Escape, on a click elsewhere, on a second click, and after each choice. Escape gives the focus back to the button;
 - the list chosen, or created, receives the picked items through `addToFavouriteList(list, pickedItems(), create)`;
 - the selection stays.
 
@@ -128,7 +130,7 @@ The place (`group.*` keys), without one entry per slot:
 |---|---|
 | a character | inventory, personal stash |
 | | the cube, only when it has one (`hasCube` of `CharacterSummary`) and is not a mule |
-| | "Equipment", except for a mule (a name matching `muleRegex`, `isMule` of `store.ts`); its other places stay |
+| | "Equipment", except for a mule (`isMule` of `store.ts`: a name matching `muleRegex`). A mule keeps its other places |
 | | "Mercenary", only when it has one (`hasMercenary`) |
 | a stash | its tabs |
 
@@ -136,17 +138,17 @@ Changing the owner empties the place, so a place the new owner lacks is never ke
 
 ### Items of the series
 
-Under the title there is always one tile per picked item, before a destination is chosen too.
+Under the title, the window always shows one tile per picked item. The tiles show even before a destination is chosen.
 
-- The tiles are `ul.series` / `li.member`, a CSS grid of `auto-fill` columns of 220 px at least, as the buffer.
-- Each tile is a `label` that wraps a checkbox and an `ItemTile`: reduced image, name in its quality colour, owner as in the owner list (`Bob (Mules)` for an archived one), container `locationLabel`.
+- The tiles are `ul.series` / `li.member`. They form a CSS grid of `auto-fill` columns of 220 px at least, as in the buffer.
+- Each tile is a `label` that wraps a checkbox and an `ItemTile`. The `ItemTile` shows the reduced image, the name in its quality colour, the owner as in the owner list (`Bob (Mules)` for an archived one) and the container (`locationLabel`).
 - Every item is **included** at opening.
 - A click anywhere on the tile (or Space on its checkbox) excludes it (`li.excluded`), or includes it again.
 
 Only the included items are sent to the series preview.
 
 - The preview is asked again at each toggle, once a place is chosen.
-- The server places the remaining items again, so an excluded item gives back the slot or the cells it took. Two rings for one free ring slot: the one kept gets it.
+- The server places the remaining items again, so an excluded item gives back the slot or the cells it took. Example: with two rings and one free ring slot, the ring kept gets the slot.
 - The exclusions are kept when the destination changes.
 
 An excluded item:
@@ -156,14 +158,14 @@ An excluded item:
 - loses its place chosen by dragging;
 - when it already lies in the chosen place, is drawn there as an item of the place, not as arriving.
 
-With no item included, no preview is asked, because the server refuses an empty series (`BAD_REQUEST`, the API code of an invalid request). Nothing arrives and "Move" stays unavailable.
+With no item included, the window asks no preview. The server refuses an empty series with `BAD_REQUEST`, the API code of an invalid request. Nothing arrives and "Move" stays unavailable.
 
 A refused item, or one with warnings, has its tile **greyed** (`li.blocked`), with its **reason under it**:
 
 - refused: `p.reason.refused.error-text`, the message of the server alone, since the tile names the item;
 - warnings: `ul.reason.warnings`, one line per warning, in yellow.
 
-Excluding another item may let the server accept it; its tile then becomes active again.
+Excluding another item may let the server accept it. Its tile then becomes active again.
 
 ### Destination and series preview
 
@@ -176,17 +178,17 @@ The destination sent is `{ owner, place }`, never a slot nor a cell.
 
 As soon as a place is chosen, two requests are made together:
 
-- the owner is read (`api.character` / `api.stash`, both giving `items`, `hiddenCells` and `hiddenItems`: the hidden items are drawn and their cells are not hatched);
+- the owner is read with `api.character` / `api.stash`. Both give `items`, `hiddenCells` and `hiddenItems`. The hidden items are drawn, and their cells are not hatched;
 - **one series preview** (`api.previewItemMoveSeries(destination, items)`, `POST /api/items/move/preview-series`): each item is placed after the previous ones.
 
 ### Layout preview
 
-The layout preview (`.preview-layout`, width columns × 34 px) shows only the chosen place, with `movable`:
+The layout preview (`.preview-layout`) is as wide as the columns of the place × 34 px. It shows only the chosen place, with `movable`:
 
 | Place | Drawn as |
 |---|---|
 | inventory, personal stash, cube, a tab | an `ItemGrid` (10×4, 10×10, 3×4, a tab 10×10), with the hidden cells of the place |
-| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary); weapon set II when an arriving item's slot is 11 or 12; slots from `dollSlots.ts` |
+| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary). It shows weapon set II when an arriving item's slot is 11 or 12. Its slots come from `dollSlots.ts` |
 
 It draws:
 
@@ -195,22 +197,22 @@ It draws:
 
 Dragging in the layout preview:
 
-- only an arriving item can be dragged. `.preview-layout.dragging` makes the tiles transparent to the pointer, and `dragend` cancels;
-- dropped on a cell or slot, its `cell` / `slot` is kept and the series preview is asked again;
-- dropped on the cell or slot it already has in the preview, nothing is asked again (`isOwnSpot` against its `MovePreview`);
+- only an arriving item can be dragged. `.preview-layout.dragging` makes the tiles transparent to the pointer. `dragend` cancels the drag;
+- when the item is dropped on a cell or slot, the window keeps its `cell` / `slot` and asks the series preview again;
+- when the item is dropped on the cell or slot it already has in the preview, nothing is asked again (`isOwnSpot` against its `MovePreview`);
 - the chosen places are forgotten when the owner or the place changes.
 
 ### Messages
 
 - Text is shown only for an item refused or warned, under its tile. There is no separate list of messages.
-- A failure of the whole preview other than `GAME_RUNNING` (refusal because D2R is running) refuses each included item with that message.
+- `GAME_RUNNING` is the refusal because D2R is running. Any other failure of the whole preview refuses each included item with its message.
 - An unreadable owner gives `.layout-error.error-text`.
 - A `GAME_RUNNING` answer opens an alert (`alertDialog`, `role="alertdialog"`, a single OK button). The move cannot be forced.
-- A failure to read the owners (`api.characters` / `api.stashes`) is shown as a lasting `.load-error.error-text`, with the text of the error, and no destination is offered.
+- A failure to read the owners (`api.characters` / `api.stashes`) is shown as a lasting `.load-error.error-text`, with the text of the error. No destination is offered then.
 
 ### Movable items and the "Move" button
 
-An **included** item is **movable** when its preview is accepted **without warning**. A refused item, or one with warnings (which still block its own move), is not moved.
+An **included** item is **movable** when its preview is accepted **without warning**. A refused item is not moved. An item with warnings is not moved either: its warnings block its own move.
 
 | Case | "Move" button (`primary`, `type="button"`) |
 |---|---|
@@ -218,7 +220,7 @@ An **included** item is **movable** when its preview is accepted **without warni
 | no movable item | unavailable |
 | after a `GAME_RUNNING` during the series | available again, to retry once the game is closed |
 
-While only part of the **included** items is movable, a warning `.partial` sits under the layout preview (yellow `#ffcc66` text, 3 px yellow bar on the left):
+While only part of the **included** items is movable, a warning `.partial` sits under the layout preview. Its text is yellow (`#ffcc66`), with a 3 px yellow bar on the left. It holds two lines:
 
 1. `itemMove.partialMoved`: "To be moved ({n} of {total}): {names}" / "À déplacer ({n} sur {total}) : {names}". The names are the movable items, in the order of the picks; `total` counts the included items only;
 2. `itemMove.partialNotMoved`: "Not moved (left in place, still selected): the greyed tiles, reason underneath." / "Non déplacés (laissés en place, toujours sélectionnés) : les tuiles grisées, raison dessous."
@@ -228,8 +230,8 @@ The reasons are written once, under the greyed tiles.
 ### Running the series
 
 1. The series moves the **movable** items only, one by one, in the order of the picks. The others stay picked.
-2. Each move is `api.moveItem`, with the `contentHash` of the item and the **cell or slot of its preview**, so that each item lands where shown.
-3. Before each item after the first, the source sheet is read again and the item is found by its `contentHash`, skipping those the series just put at the destination. An item no longer there gives `itemMove.notFound`.
+2. Each move is `api.moveItem`, with the `contentHash` of the item and the **cell or slot of its preview**. So each item lands where shown.
+3. Before each item after the first, the series reads the source sheet again. It finds the item by its `contentHash`, and skips the items it just put at the destination. An item no longer there gives `itemMove.notFound`.
 4. A moved item leaves the selection.
 5. The first refusal stops the series with `itemMove.stopped` (`.error-text`).
 6. If at least one item moved, the views are refreshed (`changed()`).
@@ -254,17 +256,18 @@ Only the arriving items leave the selection and count in the toast.
 5. an item without a size last.
 
 - The sort is stable.
-- It is used for the request of `previewSeries` (whose answers are mapped back in the order sent) and for the moves of `move()`.
+- It orders the request of `previewSeries` and the moves of `move()`.
+- The answers of `previewSeries` are mapped back in the order sent.
 - The tiles keep the order of the series, and so do the names of the partial-move warning.
 
 ### Rearrangements
 
 Every item drawn in the preview is draggable: arriving or already at the place, hidden items included. The hidden cells left hatched are not.
 
-- An item already at the place dropped elsewhere becomes a rearrangement: a map item → cell/slot, in the order of the drops. An item dropped again goes last.
+- When an item already at the place is dropped elsewhere, it becomes a rearrangement. The rearrangements are a map item → cell/slot, in the order of the drops. An item dropped again goes last.
 - Rearrangements are sent before the series in `previewSeries`, and moved first by `move()`.
 - The answers are mapped back in the order sent: rearrangements, then the series.
-- A refused or warned rearrangement is removed, and the preview is asked again until none is refused. Its message (`itemMove.refused`) shows in `p.rearrange-error.error-text`, above the preview.
+- A refused or warned rearrangement is removed. The preview is asked again until none is refused. Its message (`itemMove.refused`) shows in `p.rearrange-error.error-text`, above the preview.
 - While a rearrangement exists, the note `itemMove.rearrangeNote` (`p.rearrange-note.muted`) shows under the preview.
 - If the whole preview request fails, the rearrangements are kept but drawn at their original places.
 
@@ -283,11 +286,11 @@ The tab is `TransferView` (TASK-26), with two sub-tabs (`EF-FAV-01`):
 | **Move** / « Déplacer » | `MoveView`, described here | `transfer.tab.move` |
 | **Favourites** / « Favoris » | `FavouritesView`, see [Favourite lists](#favourite-lists) | `transfer.tab.favourites` |
 
-- The bar is a `div.tabs` (`role="tablist"`, buttons `role="tab"` with `aria-selected`, the shown one `on`), in the style of the sub-tabs of the Backups tab.
-- The bar is always centred with the global class `.centred-page` of `style.css`, on both sub-tabs (TASK-26). It lines up with the content of Favourites; Move keeps the whole width.
-- Then comes `div.tab-panel` (`role="tabpanel"`), holding both views in a `KeepAlive`: the owners chosen and the hovered card of Move survive a trip through Favourites.
+- The bar is a `div.tabs` (`role="tablist"`), in the style of the sub-tabs of the Backups tab. Its buttons have `role="tab"` and `aria-selected`. The shown one has the class `on`.
+- The bar is always centred with the global class `.centred-page` of `style.css`, on both sub-tabs (TASK-26). It lines up with the content of Favourites. Move keeps the whole width.
+- Then comes `div.tab-panel` (`role="tabpanel"`). It holds both views in a `KeepAlive`, so the owners chosen and the hovered card of Move survive a trip through Favourites.
 - The last sub-tab chosen is kept in `localStorage`, key `transferTab`: `move` or `favourites`. Any other value falls back on Move.
-- A request of `openFavourites` (`store.ts`) switches to Favourites, even made before the tab was mounted (`immediate` watch).
+- A request of `openFavourites` (`store.ts`) switches to Favourites. This works even for a request made before the tab was mounted (`immediate` watch).
 
 ### Layout of the Move sub-tab
 
@@ -296,33 +299,33 @@ The tab is `TransferView` (TASK-26), with two sub-tabs (`EF-FAV-01`):
 The left column holds, in order:
 
 1. a help line (`moveView.help`);
-   - under it, when the mode shown has no save at all, a muted line `p.no-save` with `noSaveInMode` of `gameMode.ts` ("No save in Reign of the Warlock, Hardcore."): the owner panels have nothing to offer (see [frontend.md, Mode shown without any save](frontend.md#mode-shown-without-any-save));
+   - under it, a muted line `p.no-save` when the mode shown has no save at all. It shows `noSaveInMode` of `gameMode.ts` ("No save in Reign of the Warlock, Hardcore."). The owner panels then have nothing to offer (see [frontend.md, Mode shown without any save](frontend.md#mode-shown-without-any-save));
 2. the `MoveSelectionBar`, with "Move to…" and "Add to a list…";
 3. the buffer panel;
 4. the favourites panel (`FavouritesPanel`, see [Favourite lists](#favourite-lists));
-5. two `OwnerPanel` side by side, separated by a vertical rule: a `--border-strong` border on the left of the right panel, which stretches to the height of the row, 24 px on each side.
+5. two `OwnerPanel` side by side, separated by a vertical rule. The rule is a `--border-strong` border on the left of the right panel. It stretches to the height of the row, with 24 px on each side.
 
 The right column is the card column (see [Card column](#card-column)).
 
 ### Owner panels (`OwnerPanel`)
 
-Each panel is empty at opening (not remembered). Its owners stand side by side on one row:
+Each panel is empty at opening: its owner is not remembered. Its owners stand side by side on one row:
 
 1. a `select` of the active characters (non-mules);
 2. a `select` of the mules (`isMule`);
-3. one framed text button per shared stash returned by `api.stashes()` (`button.stash-owner`), named by `StashInfo.name`: one in practice. The button of the stash shown carries the class `on` and `aria-pressed="true"`; pressing it again does not unselect the stash.
+3. one framed text button (`button.stash-owner`) per shared stash returned by `api.stashes()`, named by `StashInfo.name`. In practice there is one. The button of the stash shown carries the class `on` and `aria-pressed="true"`. Pressing it again does not unselect the stash.
 
 - Each list has its own muted prompt option: `itemMove.chooseActive` / `chooseMule`, "Active character…", "Mule…".
 - The characters are in their order, archived ones as in `ItemMoveDialog`.
 - An empty list is not rendered.
-- All lists drive the same `owner`: the list holding the chosen owner shows it, the others stay on their prompt (`.owner.unset`).
+- All lists drive the same `owner`. The list holding the chosen owner shows it. The others stay on their prompt (`.owner.unset`).
 
 What a panel draws:
 
 | Owner | Content |
 |---|---|
 | a character | `CharacterLayout` with `movable`: equipment with the mercenary below it, inventory with the cube below it, personal stash |
-| a mule (`isMule` of the `name` prop) | no equipment panel nor cube; the mercenary alone in its column when it has one. Neither is a drop target, as in "Move to…" |
+| a mule (`isMule` of the `name` prop) | no equipment panel nor cube. Neither is a drop target, as in "Move to…". The mercenary stands alone in its column when it has one |
 | a stash | one 10×10 grid per normal tab, empty ones included ("Tab N") |
 
 The Overview of the character sheet, without `movable`, shows no doll at all for a mule.
@@ -330,7 +333,7 @@ The Overview of the character sheet, without `movable`, shows no doll at all for
 ### Reading the owners
 
 - A panel reads its owner again when `store.revision` changes, and calls `prunePicks`.
-- A read failure is a lasting `.load-error.error-text`, the grids hidden behind it.
+- A read failure shows a lasting `.load-error.error-text`. The grids are hidden behind it.
 - Both owners are read the same way: `items`, `hiddenCells`, `hiddenItems` of `api.character` or `api.stash`.
   - The hidden items of a character (`CharacterLayout` `hidden-items`) and of the normal tabs of a shared stash are drawn in their grid or doll, and never counted.
   - The hidden cells without a served item stay hatched and taken (red footprint).
@@ -340,7 +343,7 @@ The Overview of the character sheet, without `movable`, shows no doll at all for
 
 - a reread of the same owner (after a move, `changed()`) keeps the items and hidden cells shown until the answer, then replaces them. The read error too stays until the answer;
 - choosing another owner (or none) empties the grids and the error at once;
-- only the last read started counts (`lastRead` counter). A late answer of an older read (owner changed meanwhile, or a newer reread) is ignored, without `prunePicks` nor `items`.
+- only the last read started counts (`lastRead` counter). A late answer of an older read is ignored: no `prunePicks` and no `items`. A read is older when the owner changed meanwhile, or when a newer reread started.
 
 Nothing else re-mounts the grids:
 
@@ -368,7 +371,7 @@ Native HTML5 drag and drop. With `movable`:
 
 | Part of the state | What it is |
 |---|---|
-| the dragged item | `{ id, width, height, equipSlots }`, given by `startItemDrag(e, id, width, height, equipSlots)`: the inventory size of the tile, or `invWidth` / `invHeight` of a buffer entry. An unknown size counts as one cell |
+| the dragged item | `{ id, width, height, equipSlots }`, given by `startItemDrag(e, id, width, height, equipSlots)`. The size is the inventory size of the tile, or `invWidth` / `invHeight` of a buffer entry. An unknown size counts as one cell |
 | the hovered zone | one `Symbol` per grid or doll, so only one footprint shows at a time |
 | an enter / leave counter | a `dragleave` of the old cell after the `dragenter` of the new one does not clear it |
 
@@ -387,7 +390,7 @@ Native HTML5 drag and drop. With `movable`:
 - another item occupies it in the weapon set shown;
 - or the slot does not accept the item: its number (11 / 12 for weapon set II) is not in the `equipSlots` of the dragged item, carried by the drag state.
 
-The same check runs on the mercenary doll; the mercenary's own weapon rules stay with the server.
+The same check runs on the mercenary doll. The mercenary's own weapon rules stay with the server.
 
 This is a local check only: the server preview stays the reference at the drop. It works in every `ItemGrid` / `EquipmentDoll` with `movable` (Transfer tab and the preview of "Move to…").
 
@@ -406,8 +409,8 @@ The panels of `CharacterLayout` have fixed widths with 34 px cells, and wrap ins
 | cube | 102 px |
 
 - The panel frame `--panel-frame` is added to these widths.
-- The stash tabs are framed panels whose grid is 340 px wide, and wrap.
-- An owner panel keeps its content in its half (`overflow-x: auto`) and centres it, wrapped rows included: `justify-content: safe center` on `.tabs` and, through `:deep`, on the `.layout-panels` of its `CharacterLayout`. The owner lists stay above, across the width. The character sheet does not centre its panels this way.
+- The stash tabs are framed panels with a grid 340 px wide. They wrap.
+- An owner panel keeps its content in its half (`overflow-x: auto`). It centres the content, wrapped rows included, with `justify-content: safe center`. This rule is set on `.tabs` and, through `:deep`, on the `.layout-panels` of its `CharacterLayout`. The owner lists stay above, across the width. The character sheet does not centre its panels this way.
 - An empty buffer keeps the size of three rows of tiles (see [Move buffer](#move-buffer)).
 
 #### What a drop does
@@ -417,18 +420,22 @@ Each drop is checked by `api.previewItemMove`.
 | Answer of the preview | What happens |
 |---|---|
 | accepted without warning | `api.moveItem` with the `contentHash`, then the toast `itemMove.doneOne`, `unpick`, `changed()`, and both panels are read again |
-| warnings | nothing moves; `.drop-result` says "{name} not moved:" / "Objet non déplacé : {name}" (`moveView.notMoved`), followed by the warnings |
+| warnings | nothing moves. `.drop-result` says "{name} not moved:" / "Objet non déplacé : {name}" (`moveView.notMoved`), followed by the warnings |
 | refusal | `itemMove.refused` (`.refused.error-text`) |
-| `GAME_RUNNING` | the alert opens; no way to force |
+| `GAME_RUNNING` | the alert opens. The move cannot be forced |
 
 - A drop without a dragged item, or after `dragend`, is ignored.
 
 **A drop on its own place does nothing**:
 
-- it is a drop where the destination has the owner (`ownerId`), the place (`location`) and the cell (`x`, `y`) or the slot (`x` of an equipped item) of the dragged item. The dragged item is a layout tile, or a buffer entry whose place is kept at `dragstart`;
+- it is a drop whose destination matches the dragged item on:
+  - the owner (`ownerId`);
+  - the place (`location`);
+  - the cell (`x`, `y`), or the slot (`x` of an equipped item);
+- the dragged item is a layout tile, or a buffer entry. The place of a buffer entry is kept at `dragstart`;
 - no route is called: no preview, no move, no `changed()`, no toast, no message;
 - the selection is unchanged, and a buffer entry stays in the buffer;
-- the message of the previous drop stays shown, as after an ignored drop: only a drop that reaches the server clears it;
+- the message of the previous drop stays shown, as after an ignored drop. Only a drop that reaches the server clears it;
 - a drop on another cell, even overlapping its current place, stays a real move checked by the server;
 - the check is `isOwnSpot(target, at)` (`itemDrag.ts`): `slot === x`, or `cell` equal to `(x, y)`.
 
@@ -436,21 +443,24 @@ Each drop is checked by `api.previewItemMove`.
 
 The card column is the only frame of the tab that shows an item card.
 
-- `MoveView` is a CSS grid of two columns: `.main` (everything else) and, on the right, a framed column of 360 px plus the frame (`aside.item-card.panel`, `calc(360px + var(--panel-frame))`).
+- `MoveView` is a CSS grid of two columns. `.main` holds everything else. On the right, the card column (`aside.item-card.panel`) is framed and 360 px wide plus the frame (`calc(360px + var(--panel-frame))`).
 - The column ends with its content and sticks to the top (`align-self: start`, `position: sticky; top: 0`).
-- The scroll container of the tab is `.move-view` itself (`height: 100%`, `overflow: auto`, inside the `.content` of `App`; padding 14 × 18, the whole width).
+- The scroll container of the tab is `.move-view` itself, inside the `.content` of `App`. It has `height: 100%`, `overflow: auto`, a padding of 14 × 18, and the whole width.
 - So the column stays in view while the tab scrolls.
 
 What it shows:
 
-- the card (`ItemTooltip`) of the last hovered tile: of the buffer panel, of the favourites panel (a found item only: the card of its first copy), or of the two owner panels;
+- the card (`ItemTooltip`) of the last hovered tile. The tile is in one of these panels:
+  - the buffer panel;
+  - the favourites panel, for a found item only. The card is that of its first copy;
+  - one of the two owner panels;
 - while none was hovered, a muted invitation `moveView.hoverHint` ("Hover an item to see its card" / "Survolez un objet pour voir sa fiche").
 
 Hover events:
 
 | Component | Event |
 |---|---|
-| `ItemGrid`, `EquipmentDoll` | `hover(item)` on `mouseenter` of a tile, in every mode (no listener outside the Transfer tab); relayed by `CharacterLayout` and `OwnerPanel` |
+| `ItemGrid`, `EquipmentDoll` | `hover(item)` on `mouseenter` of a tile, in every mode. Only the Transfer tab listens to it. `CharacterLayout` and `OwnerPanel` relay it |
 | `BufferPanel` | `hover(entry)` on `mouseenter` of a tile |
 | `FavouritesPanel` | `hover(entry)` |
 
@@ -460,13 +470,18 @@ Hover events:
 
 How the card follows the item:
 
-1. `OwnerPanel` emits `items(list)` at the end of each read (none without an owner, or when the read fails).
+1. `OwnerPanel` emits `items(list)` at the end of each read. The list is empty without an owner, or when the read fails.
 2. `MoveView` keeps the key of the hovered item:
    - `{ id }` of a layout item;
    - `{ reference }` of a buffer entry;
    - `{ favourite }`: the game identifier of an entry of the favourites panel, looked up in every list of `favourites.ts`.
 3. It shows the item of that key among the items last read by the two panels, or among the buffer entries. The card follows the new description after a reread.
-4. When the key is no longer there (moved, owner changed, item gone, entry out of the buffer, favourite with no copy left or removed), the card is forgotten, and does not come back if the item returns.
+4. When the key is no longer there, the card is forgotten. It does not come back if the item returns. The key goes away when:
+   - the item moved;
+   - the owner changed;
+   - the item is gone;
+   - the entry left the buffer;
+   - the favourite has no copy left, or was removed.
 
 ## Carry-limit warnings
 
@@ -475,12 +490,12 @@ How the card follows the item:
 `api.character` returns `inventoryCarryConflicts`, always present:
 
 - it is an array of `CarryConflict { itemIds }`;
-- one entry per game "carry1" group held 2 or more times in the character's own inventory. `carry1` is a column of `uniqueitems.txt`: a group of uniques of which an inventory holds one at most.
+- one entry per game "carry1" group that the character's own inventory holds 2 or more times. `carry1` is a column of `uniqueitems.txt`. It defines a group of uniques, and an inventory holds one of them at most.
 
 `CarryConflicts` (props `conflicts`, `items`) renders one `p.carry-conflict` per entry:
 
 - "Inventory: the game allows only one of these, this character holds several: {names}." / "Inventaire : un seul de ce type est permis par le jeu, ce personnage en a plusieurs : {names}.";
-- `names` is the `item.name` of the items of the answer whose `id` is listed (item language, as in the lists), joined by ", ";
+- `names` holds the `item.name` of the listed items, found by `id` in the answer, joined by ", ". The names are in the item language, as in the lists;
 - nothing when the array is empty.
 
 Where it is shown:
@@ -488,7 +503,7 @@ Where it is shown:
 | View | Place |
 |---|---|
 | `CharacterDetail` | right after the partial-read line |
-| `OwnerPanel`, for a character | under the owner lists and above the grids; emptied with the grids when the owner changes |
+| `OwnerPanel`, for a character | under the owner lists and above the grids. Emptied with the grids when the owner changes |
 | `OwnerPanel`, for a shared stash, no owner or a read failure | none |
 
 It is text only: no outline of the tiles (style: [ui-design.md, Carry-limit warnings](ui-design-character-sheet.md#carry-limit-warnings)).
@@ -540,7 +555,7 @@ A compact item:
 
 - has no buffer button (`BufferToggle`: `isPickable(item) && !item.compact`);
 - keeps its pick checkbox;
-- is not offered the drop on the buffer panel: no white outline, `dragover` not accepted, no server call;
+- cannot be dropped on the buffer panel: no white outline, `dragover` not accepted, no server call;
 - turns the footprint red on a grid or doll of another owner:
   - `itemDrag.item.stayIn` keeps the owner of a dragged compact item (`null` otherwise);
   - `outOfFile(owner)` compares it with the prop `owner` of `ItemGrid` and `EquipmentDoll`, given by `CharacterLayout` and `OwnerPanel`. An absent `owner` counts as another owner.
@@ -569,7 +584,7 @@ A duplicated identifier is shown by `DuplicateMark` (orange ⧉, key `badge.dupl
 | Action | What it does |
 |---|---|
 | `readBuffer` | reads the buffer |
-| `putInBuffer(item)` | adds one item; returns the refusal (item named) or null; never changes the selection |
+| `putInBuffer(item)` | adds one item. Returns the refusal (item named) or null. Never changes the selection |
 | `takeOutOfBuffer` | removes an entry by its reference |
 | `emptyBuffer` | empties the buffer |
 | `closeNotice` | closes a message |
@@ -590,13 +605,16 @@ Every route answers the whole view, applied as received:
 An icon-only button `.buffer-toggle`:
 
 - class `small`, inbox pictogram `BUFFER_ICON`, class `on` when the item is in the buffer (colour `var(--buffer)`);
-- look, and why this icon-only button is framed: [ui-design.md, Rules](ui-design.md#rules);
+- its look, and why this icon-only button is framed, are in [ui-design.md, Rules](ui-design.md#rules);
 - `aria-pressed`, `title` / `aria-label` `buffer.put` or `buffer.remove`, `@click.stop`.
 
 It is rendered only for a movable item (`isPickable`):
 
-- after the item button of each row of the lists of `CharacterDetail` and `StashDetail`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`), and the list has a 12 px right padding;
-- after each result or unfolded copy of `ItemsView`. Each is wrapped in a `div.result` that carries the bottom rule, the right padding of 16 px that keeps the button away from the scroll bar, and the background (hover, copy, selection through `.result:has(> .row.sel)`), so the highlight covers the button.
+- after the item button of each row of the lists of `CharacterDetail` and `StashDetail`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`). The list has a 12 px right padding;
+- after each result or unfolded copy of `ItemsView`. Each is wrapped in a `div.result`, which carries:
+  - the bottom rule;
+  - a right padding of 16 px, which keeps the button away from the scroll bar;
+  - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the button.
 
 A click toggles (`toggleBuffer`):
 
@@ -617,7 +635,7 @@ A cyan `span.buffer-mark` (`role="img"`, `title` / `aria-label` `buffer.in` "In 
 
 - On the top right corner of the tile, in `ItemGrid` and `EquipmentDoll` (class `corner`).
 - Next to the item name, in the lists and the Items results.
-- Given a list of ids (banner of a group of copies in the Items tab, which has no button), it shows `×N`, the number of copies in the buffer, and nothing at 0.
+- Given a list of ids, it shows `×N`: the number of copies in the buffer. It shows nothing at 0. This is the case of the banner of a group of copies in the Items tab, which has no button.
 
 The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 
@@ -632,7 +650,7 @@ In the Transfer tab, `BufferPanel` stands above the two owner panels. Its title 
 
 The entries are **tiles** side by side:
 
-- `ul.entries`, a CSS grid of `auto-fill` columns of 220 px at least, stretched to fill the width of the panel (`minmax(220px, 1fr)`), rows of 64 px, wrapping over the width;
+- `ul.entries` is a CSS grid of `auto-fill` columns of 220 px at least. The columns stretch to fill the width of the panel (`minmax(220px, 1fr)`). The rows are 64 px high and wrap over the width;
 - each tile is draggable;
 - `BufferedItem.item` is the item described like `ItemRecord.item`.
 
@@ -640,7 +658,7 @@ A tile holds:
 
 1. the reduced image (`ItemTypeIcon :item`, as in the item lists);
 2. the name of the described item (`item.name`, in today's item language), in its quality colour (`qualityClass`);
-3. the owner (`.owner`; the `ownerId` while the owners are not read) and, below it, the place (`.place`, `locationLabel`), on two lines;
+3. the owner (`.owner`) and, below it, the place (`.place`, `locationLabel`), on two lines. The owner line shows the `ownerId` while the owners are not read;
 4. its ✕ (`ghost`).
 
 The image and three lines are the component `ItemTile`, shared with the item tiles of "Move to…" and of `FavouritesPanel`:
@@ -655,20 +673,20 @@ The image and three lines are the component `ItemTile`, shared with the item til
 
 - The grid and the frame of the tiles are the global `.tile-grid` of `style.css`, with the sizes `--tile-width`, `--tile-height`, `--tile-gap` on `:root` (TASK-26).
 - The fixed height, the drag and the ✕ stay in `BufferPanel`.
-- The list is 3 tile rows high (fixed height, rows plus gaps) and scrolls inside past that.
-- The panel has no card of its own: hovering a tile emits `hover(entry)`, and `MoveView` shows its card in the card column of the tab.
+- The list has a fixed height of 3 tile rows, gaps included. Past that, it scrolls inside.
+- The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then shows its card in the card column of the tab.
 - A click on a tile chooses nothing.
 
 Empty buffer:
 
-- no tiles; the head keeps its line;
-- the invitation (`p.empty`, `buffer.empty`) is centred in an area of the height of the list (`--entries-height`, three tile rows plus two gaps, defined once on `.buffer-panel`);
+- there are no tiles, but the head keeps its line;
+- the invitation (`p.empty`, `buffer.empty`) is centred in an area as high as the list. That height is `--entries-height`: three tile rows plus two gaps, defined once on `.buffer-panel`;
 - so the panel keeps the same size with or without items.
 
 Other content:
 
 - an unverified reference has its message and a framed "Remove from the buffer" button;
-- "Empty the buffer" asks a confirmation (`confirmDialog`, not `danger`: the items stay in their saves). It is hidden when there is nothing to empty. It closes the messages of the unverified references only;
+- "Empty the buffer" asks a confirmation (`confirmDialog`). It is not `danger`, since the items stay in their saves. It is hidden when there is nothing to empty. It closes the messages of the unverified references only;
 - the panel reads the buffer at opening and when `store.revision` changes (`followBuffer`);
 - a read failure is a lasting `.load-error.error-text`;
 - a failed removal or emptying is a `.refused.error-text`.
@@ -681,15 +699,15 @@ Other content:
 Outline while an item of a layout is dragged over the panel:
 
 - the panel is a drop zone of `itemDrag.ts`, with its own `Symbol`: `enterDropZone` on `dragenter`, `leaveDropZone` on `dragleave`. The enter / leave counter keeps the outline while the pointer crosses the tiles;
-- it carries the class `.drop-target`, a white frame (`var(--footprint)`): border colour plus a 1 px inset `box-shadow`, so 2 px without changing the size of the panel;
+- it carries the class `.drop-target`: a white frame (`var(--footprint)`). The frame is the border colour plus a 1 px inset `box-shadow`. So it is 2 px wide without changing the size of the panel;
 - the outline goes away when the item leaves the panel, at the drop (`endItemDrag`) and at `dragend`;
-- an entry dragged from the buffer itself does not outline it (a flag set at its `dragstart`, cleared at its `dragend`).
+- an entry dragged from the buffer itself does not outline it. A flag is set at its `dragstart` and cleared at its `dragend`.
 
 An entry dropped on a cell or slot:
 
 1. goes through the preview and the move like a dragged item;
 2. then its reference is removed (`takeOutOfBuffer`), before `changed()` and the toast;
-3. if that removal fails after a successful move, the move is still refreshed and confirmed, and the failure is shown.
+3. if that removal fails after a successful move, the move is still refreshed and confirmed. The failure is shown too.
 
 ## Favourite lists
 
@@ -722,17 +740,26 @@ An entry dropped on a cell or slot:
 - The reactive `favourites` holds `lists`: the `FavouriteList[]` of the API.
 - Every route of the favourites answers the whole `FavouritesView` (the view of the API), which replaces the lists.
 
-`followFavourites()` is called in the `setup` of each view that shows the lists: `CharacterDetail` outside the backup mode, `StashDetail`, `ItemsView`, `MoveSelectionBar`, `FavouritesView`, `FavouritesPanel`. It counts the open views:
+Each view that shows the lists calls `followFavourites()` in its `setup`:
+
+- `CharacterDetail`, outside the backup mode;
+- `StashDetail`;
+- `ItemsView`;
+- `MoveSelectionBar`;
+- `FavouritesView`;
+- `FavouritesPanel`.
+
+`followFavourites()` counts the open views:
 
 - the first one mounted reads the lists (`api.favourites()`);
 - a view opened next to another reads nothing;
-- a single module-level `watch` of `store.revision` reads them again once per change of the saves while at least one view is open, since the copies of the items may have changed;
-- a failed read is an error toast only (no line in the views), and the lists stay as they were.
+- a single module-level `watch` of `store.revision` reads them again once per change of the saves, while at least one view is open. The copies of the items may have changed;
+- a failed read is an error toast only, with no line in the views. The lists stay as they were.
 
 | Read function | What it returns |
 |---|---|
 | `listNames()` | the names, in the order of the backend: by name regardless of case |
-| `listsOf(itemId)` | the lists one of whose entries has a copy with that `ItemRecord.id` |
+| `listsOf(itemId)` | the lists that hold an entry with a copy of that `ItemRecord.id` |
 
 #### Actions
 
@@ -743,10 +770,10 @@ For the item rows and the pick bar, each refusal is an error toast (`toastError`
 | Action | What it does |
 |---|---|
 | `toggleFavourite(list, record, on)` | adds the item by its `id`, or removes the entry that holds that copy, by its game identifier `FavouriteItem.id` |
-| `createFavouriteList(name, record?)` | creates the list, then adds the item; a refused list receives nothing |
+| `createFavouriteList(name, record?)` | creates the list, then adds the item. A refused list receives nothing |
 | `addToFavouriteList(list, records, create?)` | adds several items, see below |
 
-For the favourites views, each refusal is thrown, so that the view shows it in place: `createList`, `renameList`, `deleteList`, `addToList`, `removeFromList` and `favouritesToBuffer`.
+For the favourites views, each refusal is thrown, and the view shows it in place. These actions are `createList`, `renameList`, `deleteList`, `addToList`, `removeFromList` and `favouritesToBuffer`.
 
 `addToFavouriteList`:
 
@@ -763,10 +790,10 @@ A refusal of the backend is an error toast and stops the series (no summary). Th
 `favouritesToBuffer(list)` (`api.favouritesToBuffer`):
 
 1. applies the lists received;
-2. shows the new buffer (`showBuffer` of `moveBuffer.ts`, which applies a `BufferView` like the routes of the buffer);
+2. shows the new buffer with `showBuffer` of `moveBuffer.ts`. `showBuffer` applies a `BufferView`, like the routes of the buffer;
 3. sums up in a toast, with the parts `favourites.added`, `favourites.alreadyInBuffer`, `favourites.notFoundNames`, `favourites.firstCopyOnly`:
    - `{names}` are joined by ", ";
-   - each part shows only when it names items, and the parts are joined by a space;
+   - each part shows only when it names items. The parts are joined by a space;
    - a success when `added` is not empty, an information otherwise.
 
 #### Lists box under a card
@@ -785,7 +812,7 @@ It is placed right after the `ItemTooltip` of every view that shows a card of a 
 Its content:
 
 - a `section.item-favourite-lists`, framed like the card (look: [ui-design.md, `ItemFavouriteLists`](ui-design.md#itemfavouritelists));
-- a `h4.panel-title.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`, in the interface language, since the box is not part of the card;
+- a `h4.panel-title.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the box is not part of the card;
 - one `li` per list of `listsOf(itemId)`, in the order of the lists;
 - nothing when the item is in no list;
 - read-only.
@@ -800,7 +827,7 @@ It does not read the lists itself: the view around it calls `followFavourites()`
 
 Prop `item: ItemRecord`. It stands right after `BufferToggle` on each row of:
 
-- `CharacterDetail`, not in the backup mode (neither is rendered there);
+- `CharacterDetail`, except in the backup mode, where neither of the two is rendered;
 - `StashDetail`;
 - `ItemsView`: each result and each unfolded copy.
 
@@ -824,17 +851,17 @@ The view calls `followFavourites()` once for all its rows.
 
 Pure: props `inLists`, `lists`, `disabled`; events `open`, `toggle`, `create`.
 
-It is a `span.favourite-buttons` whose clicks stop there (`@click.stop`): a row is never selected nor picked by them.
+It is a `span.favourite-buttons`. Its clicks stop there (`@click.stop`), so they never select nor pick a row.
 
 | Button | Look | What it does |
 |---|---|---|
-| ★ (`button.ghost.star`) | `★` with the class `on` when `inLists` is not empty, `☆` otherwise; `title` and `aria-label` `favourite.in` with the lists joined by ", ", or `favourite.inNone` | emits `open` |
+| ★ (`button.ghost.star`) | `★` with the class `on` when `inLists` is not empty, `☆` otherwise. Its `title` and `aria-label` are `favourite.in` with the lists joined by ", ", or `favourite.inNone` | emits `open` |
 | + (`button.ghost.add`, `favourite.add`, `aria-haspopup="menu"`, `aria-expanded`) | | opens or closes `FavouriteListMenu`, with `checked` = `inLists` |
 
 - The menu uses `useDropdown` of `dropdown.ts`: a click outside closes it.
 - Escape closes it and gives the focus back to +.
 - Each `toggle` or `create` closes it.
-- Disabled, both buttons stay visible, with the `title` / `aria-label` `favourite.cannot`.
+- When disabled, both buttons stay visible, with the `title` / `aria-label` `favourite.cannot`.
 
 #### `FavouriteListMenu`
 
@@ -849,7 +876,7 @@ It is a `div.menu` (`role="menu"`), under its button and aligned on its right ed
 
 - Then comes `button.ghost.new` "New list…" (`favourite.newList`). On click, it is replaced by a form:
   - a field (`aria-label` `favourite.newList`, focused);
-  - a `small` "Create" (`favourite.create`), disabled while the field is blank, which emits `create` with the trimmed name.
+  - a `small` "Create" (`favourite.create`). It is disabled while the field is blank. It emits `create` with the trimmed name.
 - At its opening, the keyboard focus goes to its first field or button.
 - Escape emits `escape`.
 
@@ -867,18 +894,18 @@ All three watch it with `immediate`, so a request made before a view was mounted
 
 (`FavouritesView`, `EF-FAV-02`)
 
-The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + var(--panel-frame))`, gap 16) that scrolls as a whole. With `.centred-page` (TASK-26), its content is centred, 1180 px at most.
+The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + var(--panel-frame))`, gap 16). It scrolls as a whole. With `.centred-page` (TASK-26), its content is centred and 1180 px wide at most.
 
 #### Lists column
 
 `aside.lists-column` holds, in order:
 
 1. the title `favourites.title`;
-2. the filter of an item asked by ★ (`itemFilter`: the `itemId` of the last `openFavourites` request, null without one):
+2. the filter of an item asked by ★. `itemFilter` is the `itemId` of the last `openFavourites` request, or null without one:
    - `div.item-filter` `favourites.itemFilter`, with a `ghost small` ✕ `favourites.itemFilterClear` that clears it;
    - only the lists that hold the item are shown;
    - `favourites.itemInNoList` when none does;
-3. `ul.lists`, one `li` per list shown (the chosen one `on`; a click chooses it):
+3. `ul.lists`, one `li` per list shown. The chosen one has the class `on`. A click on a list chooses it. Each `li` holds:
    - its name;
    - its number of entries (`.count`);
    - ✎ (`ghost small rename`, `favourites.rename`), see below;
@@ -886,7 +913,7 @@ The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + v
 4. without any list, `favourites.empty`;
 5. the refusal of the last action on the lists (`.refused.error-text`);
 6. the form `.new-list`:
-   - a field (`type="text"`, like `.rename-input`, so that both take the field style of `style.css`; `favourites.newPlaceholder`);
+   - a field with the placeholder `favourites.newPlaceholder`. It has `type="text"`, like `.rename-input`, so that both take the field style of `style.css`;
    - a `small` submit `favourites.create`, disabled while blank;
    - the created list becomes the chosen one.
 
@@ -902,11 +929,11 @@ Renaming with ✎: the name becomes a field `.rename-input`.
 
 Deleting with the bin:
 
-- the bin is an inline `svg.bin`, 14 px, stroked in `currentColor` (the 🗑 emoji would keep its own colours);
+- the bin is an inline `svg.bin`, 14 px, stroked in `currentColor`. The 🗑 emoji would keep its own colours;
 - its hint is `favourites.deleteHint`;
 - it asks a `confirmDialog`: `favourites.deleteTitle` / `favourites.deleteText` / `favourites.delete`, `danger`.
 
-The chosen list (`chosenName`) is kept while the sub-tab stays mounted, not in `localStorage`. When it is not (or no longer) shown, the chosen list is the first shown.
+The chosen list (`chosenName`) is kept while the sub-tab stays mounted, not in `localStorage`. When the chosen list is not shown, or no longer shown, the first list shown becomes the chosen one.
 
 #### Items column
 
@@ -919,24 +946,24 @@ The chosen list (`chosenName`) is kept while the sub-tab stays mounted, not in `
 
 An entry (`li.entry`) holds:
 
-- `ItemTypeIcon`, from the snapshot of the entry (`code`, `category`, `quality`, the entry as hints), with `DuplicateMark` in its top left corner when it has several copies;
+- `ItemTypeIcon`, from the snapshot of the entry (`code`, `category`, `quality`, the entry as hints). When the entry has several copies, `DuplicateMark` sits in its top left corner;
 - the name in its quality colour, with the global class `.item-name` (Georgia, weight 600, `style.css`);
 - `×N` (`.times`, `--duplicate`) when it has several copies;
 - one line per copy (`recordPlace(copy)`);
-- without a copy, `notFoundText(entry)` (TASK-26: `favourites.notFoundLastSeen` with the last place, `favourites.notFound` without one) and the class `missing`;
+- without a copy, `notFoundText(entry)` (TASK-26) and the class `missing`. The text is `favourites.notFoundLastSeen` with the last place, or `favourites.notFound` without one;
 - the class `target` when it holds the filtered item;
 - a `ghost` ✕ (`favourites.remove`).
 
 `ItemSearchPicker` in this column (TASK-26):
 
 - its default `exclude`: only a compact item is refused (`favourite.cannot`);
-- `marked` gives `favourites.alreadyInList` when one of the entries of the shown list has this copy (`ItemRecord.id`) among its copies;
-- `pick` adds the result to the shown list with `toggleFavourite(list, record, true)`. Its refusal is an error toast (the module's; no line in the column);
-- an item in other lists only is neither marked nor refused, since an entry is only a reference that may be in any number of lists.
+- `marked` gives `favourites.alreadyInList` when an entry of the shown list has this copy (`ItemRecord.id`) among its copies;
+- `pick` adds the result to the shown list with `toggleFavourite(list, record, true)`. Its refusal is the error toast of the module, with no line in the column;
+- an item that is only in other lists is neither marked nor refused. An entry is only a reference, and it may be in any number of lists.
 
 #### Card column of the sub-tab
 
-`aside.item-card.panel`, itself `position: sticky; top: 0` and `align-self: start`. It shows the `ItemTooltip` and `ItemFavouriteLists` of, by priority:
+The column is `aside.item-card.panel`, with `position: sticky; top: 0` and `align-self: start`. It shows the `ItemTooltip` and `ItemFavouriteLists` of the first of these that applies:
 
 1. the search result hovered or focused (`hover` of the picker);
 2. otherwise, the first copy of the last hovered entry of the chosen list that has a copy;
@@ -963,7 +990,7 @@ Leaving the result gives back what was shown before.
 - Only the last request counts.
 - A blank field searches nothing.
 - The items of every group of the page are flattened: one copy per row `li.result`.
-- `items.none` after a search without result; in a mode shown without any save, `noSaveInMode` of `gameMode.ts` instead.
+- `items.none` after a search without result. In a mode shown without any save, `noSaveInMode` of `gameMode.ts` shows instead.
 - The error of the search shows in `.error-text`.
 - It keeps nothing.
 
@@ -979,10 +1006,10 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 | Row | `title` | Click |
 |---|---|---|
 | excluded | the reason of `exclude` | disabled |
-| marked | the reason of `marked` | not disabled (it keeps its look, its focus and its card), but `aria-disabled="true"` and its click emits nothing |
+| marked | the reason of `marked` | not disabled, so it keeps its look, its focus and its card. It has `aria-disabled="true"`, and its click emits nothing |
 | other | `favourite.add` | emits `pick(record)` |
 
-`hover` emits the record on `mouseenter` / `focusin` of its row, and `null` on `mouseleave` / `focusout` and at each new search (the hovered row may disappear).
+`hover` emits the record on `mouseenter` / `focusin` of its row. It emits `null` on `mouseleave` / `focusout`, and at each new search, since the hovered row may disappear.
 
 ### Favourites panel
 
@@ -991,8 +1018,8 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 #### Head and state
 
 - A `section.panel` under `BufferPanel` in `MoveView`.
-- Head: a `ghost` ▸ / ▾ (not `small`; `favourites.panelShow` / `favourites.panelHide`, `aria-expanded`), then the `panel-title` `favourites.panelTitle`.
-- Its state is in `localStorage`, key `favouritesPanel`: `open`, anything else collapsed. So it is collapsed by default.
+- Head: a `ghost` ▸ / ▾ button, then the `panel-title` `favourites.panelTitle`. The button is not `small`. It uses `favourites.panelShow` / `favourites.panelHide` and has `aria-expanded`.
+- Its state is in `localStorage`, key `favouritesPanel`. The value `open` opens it. Any other value collapses it, so it is collapsed by default.
 
 #### Open panel
 
@@ -1002,12 +1029,12 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 | a list without entries | the list selector and "Put in the buffer", then `favourites.listEmpty` |
 | otherwise | the list selector, "Put in the buffer", then the entries as tiles |
 
-- The list selector is a `select` of the lists (`title` `favourites.panelList`). The choice is kept in `localStorage`, key `favouritesPanelList`. The first list is taken when it no longer exists.
+- The list selector is a `select` of the lists (`title` `favourites.panelList`). The choice is kept in `localStorage`, key `favouritesPanelList`. When the kept list no longer exists, the panel takes the first list.
 - The `small` "Put in the buffer" (`buffer.put`, `favourites.toBufferHint`) is disabled when no entry has a copy. Its refusal (`.refused.error-text`) stays until another list is chosen or the next put.
 
 The entries are tiles laid out like those of the buffer (TASK-26):
 
-- `ul.entries.tile-grid`, each `li.entry` holding an `ItemTile` with the favourite snapshot as `item`, no ✕;
+- `ul.entries.tile-grid`. Each `li.entry` holds an `ItemTile`, with the favourite snapshot as `item` and no ✕;
 - the name in its quality colour (UI font, no `.item-name`), followed by `×N` (`times`, from two copies on);
 - then `.owner` (`recordOwner` of the first copy) and `.place` (`locationLabel` of its location), on their own lines.
 
@@ -1032,8 +1059,8 @@ Prop `itemId: string | string[]`. Built like `BufferMark`:
 
 It is shown wherever `BufferMark` is, right after it:
 
-- the tiles of `ItemGrid` and `EquipmentDoll`, with the classes `corner corner-bottom`: bottom right corner. The buffer mark is top right, `DuplicateMark` top left;
+- the tiles of `ItemGrid` and `EquipmentDoll`, in the bottom right corner (classes `corner corner-bottom`). The buffer mark is in the top right corner, and `DuplicateMark` in the top left one;
 - the rows of `CharacterDetail` (not in the backup mode), `StashDetail` and `ItemsView` (results and group banners).
 
-- `ItemGrid`, `EquipmentDoll` and `CharacterLayout` take the optional `readOnly` (a backup sheet): neither mark is rendered on their tiles.
-- It does not read the lists itself: the views around it call `followFavourites()`. In Transfer › Move, `FavouritesPanel`, always mounted under the buffer, does it for the tiles of `OwnerPanel`.
+- `ItemGrid`, `EquipmentDoll` and `CharacterLayout` take the optional `readOnly` (a backup sheet). With it, neither mark is rendered on their tiles.
+- It does not read the lists itself: the views around it call `followFavourites()`. In Transfer › Move, `FavouritesPanel` does it for the tiles of `OwnerPanel`. That panel is always mounted under the buffer.
