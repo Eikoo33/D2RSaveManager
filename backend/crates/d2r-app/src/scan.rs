@@ -19,6 +19,7 @@ pub mod stash_scan;
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::scan_labels::Location;
@@ -63,12 +64,12 @@ impl MiscItems {
         }
     }
 
-    /// Whether the item of code `code` is hidden from the item lists: a miscellaneous item
-    /// (`ItemBase.misc_item`) while they are hidden. A hidden item goes neither to a shared
-    /// stash nor into the move buffer.
-    pub(crate) fn hides(self, code: &str) -> bool {
+    /// Whether the item of code `code`, of a save of the kind of game `kind`, is hidden from
+    /// the item lists: a miscellaneous item (`ItemBase.misc_item`) while they are hidden. A
+    /// hidden item goes neither to a shared stash nor into the move buffer.
+    pub(crate) fn hides(self, kind: GameKind, code: &str) -> bool {
         self == MiscItems::Hidden
-            && CodecTables::game()
+            && CodecTables::game(kind)
                 .item(code)
                 .is_some_and(|base| base.misc_item)
     }
@@ -107,10 +108,11 @@ impl Serialize for SaveError {
     }
 }
 
-/// Whether an item is hidden by a scan whose miscellaneous items are `misc_items`: it is then
-/// neither in the detail, nor in the stashes, nor in the search, nor in the counters.
-pub(crate) fn is_hidden(record: &ItemRecord, misc_items: MiscItems) -> bool {
-    misc_items.hides(&record.item.code)
+/// Whether an item of a save of the kind of game `kind` is hidden by a scan whose
+/// miscellaneous items are `misc_items`: it is then neither in the detail, nor in the stashes,
+/// nor in the search, nor in the counters.
+pub(crate) fn is_hidden(kind: GameKind, record: &ItemRecord, misc_items: MiscItems) -> bool {
+    misc_items.hides(kind, &record.item.code)
 }
 
 /// The cells of its grid taken by the item `record`.
@@ -209,6 +211,7 @@ pub(crate) fn position(item: &Item) -> (u16, u16) {
 #[cfg(test)]
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
@@ -234,7 +237,8 @@ mod tests {
             code: code.to_owned(),
             ..Item::new(0)
         };
-        let described = ItemDescriber::game().describe_item(&item, 1, Language::En);
+        let described =
+            ItemDescriber::game(GameKind::Warlock).describe_item(&item, 1, Language::En);
         owner.record(
             (0, None),
             described,
@@ -251,7 +255,7 @@ mod tests {
         let hidden = |misc_items| {
             codes
                 .into_iter()
-                .filter(|code| is_hidden(&record(code), misc_items))
+                .filter(|code| is_hidden(GameKind::Warlock, &record(code), misc_items))
                 .collect::<Vec<_>>()
         };
         assert_eq!(
@@ -288,7 +292,8 @@ mod tests {
             code: "lsd".to_owned(),
             ..Item::new(0)
         };
-        let described = ItemDescriber::game().describe_item(&sword, 1, Language::En);
+        let described =
+            ItemDescriber::game(GameKind::Warlock).describe_item(&sword, 1, Language::En);
         identifiers
             .into_iter()
             .enumerate()

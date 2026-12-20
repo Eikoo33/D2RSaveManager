@@ -430,7 +430,6 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use d2r_core::save_files::FolderNameError;
@@ -1397,11 +1396,7 @@ mod tests {
     #[test]
     fn after_a_move_the_library_scans_again_and_sees_the_character_in_its_new_folder() {
         let disk = saves().with_file("saves/Azula.d2s", "not a save");
-        let library = SaveLibrary::new(
-            disk.clone(),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-        );
+        let library = SaveLibrary::new(disk.clone(), FakeClock::new(1000, 25));
         let settings = ScanSettings {
             saves_dir: PathBuf::from(SAVES),
             languages: Languages {

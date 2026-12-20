@@ -92,7 +92,10 @@ pub fn tables(snapshot: &Snapshot) -> Vec<ExportTable> {
 
 /// The exported items of `snapshot`, archived ones included, grouped by sheet (see [`group`]).
 fn groups(snapshot: &Snapshot) -> Vec<(Sheet, Vec<&ItemRecord>)> {
-    group(snapshot.items.iter().map(|indexed| &indexed.record))
+    group(
+        snapshot.game_mode.game_kind,
+        snapshot.items.iter().map(|indexed| &indexed.record),
+    )
 }
 
 /// Name of the file of `format` exported on `day`: `<base>-YYYY-MM-DD.<extension>`, its base
@@ -110,6 +113,7 @@ pub fn file_name(format: ExportFormat, language: Language, day: DateTime) -> Str
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameKind;
     use std::collections::{BTreeSet, HashMap};
     use std::path::PathBuf;
 
@@ -156,7 +160,7 @@ mod tests {
     fn record(id: &str, code: &str, quality: QualityData, folder: &str) -> ItemRecord {
         ItemRecord {
             id: id.to_owned(),
-            item: ItemDescriber::game().describe_item(
+            item: ItemDescriber::game(GameKind::Warlock).describe_item(
                 &Item {
                     code: code.to_owned(),
                     quality,
@@ -270,7 +274,6 @@ mod tests {
             .with_file("Shared.d2i", Ok(STASH.to_vec()), 3);
         scan_saves(
             &store,
-            &ItemDescriber::game(),
             &FakeClock::new(0, 0),
             &ScanSettings {
                 saves_dir: PathBuf::from(SAVES),
@@ -289,7 +292,7 @@ mod tests {
             .into_iter()
             .flat_map(|(_, items)| items)
             .filter(|record| {
-                CodecTables::game()
+                CodecTables::game(GameKind::Warlock)
                     .item(&record.item.code)
                     .expect("a known base")
                     .misc_item

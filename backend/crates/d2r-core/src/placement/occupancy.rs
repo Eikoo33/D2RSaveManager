@@ -149,6 +149,7 @@ mod tests {
         stash_occupancy,
     };
     use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
     use crate::placement::{Cell, Grid, Rect, Size, check_cell};
     use crate::scan_labels::Location;
 
@@ -180,7 +181,7 @@ mod tests {
     }
 
     fn game() -> &'static CodecTables {
-        CodecTables::game()
+        CodecTables::game(GameKind::Warlock)
     }
 
     /// Tables whose only items are those of `misc` (`code`, `invwidth`, `invheight`).

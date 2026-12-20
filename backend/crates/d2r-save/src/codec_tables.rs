@@ -81,6 +81,11 @@ static TABLES_105: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&
 /// (`d2r-core`) reads them too.
 pub const SOURCES_105: CodecSources<'static> = sources!("105");
 
+/// The five game files of version 105 of the Expansion: the item description (`d2r-core`) of
+/// a save of the Expansion reads them. A save of either kind of game is read with
+/// [`SOURCES_105`]: both give every field the same width.
+pub const SOURCES_105_EXPANSION: CodecSources<'static> = sources!("105-expansion");
+
 /// Number of possible stat identifiers (9 bits).
 pub const STAT_COUNT: usize = 512;
 

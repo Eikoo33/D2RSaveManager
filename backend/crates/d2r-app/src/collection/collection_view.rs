@@ -113,7 +113,7 @@ fn wall(
     snapshot: &Snapshot,
 ) -> Vec<CollectionGroup> {
     let languages = snapshot.languages;
-    let codec = CodecTables::game();
+    let codec = CodecTables::game(snapshot.game_mode.game_kind);
     let mut copies = copies(catalogue, snapshot);
     let mut wall = Wall::default();
     for entry in catalogue.entries() {

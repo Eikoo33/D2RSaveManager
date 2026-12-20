@@ -1205,7 +1205,7 @@ Where the tables and the reference saves are in the repository: [Implementation,
 
 Where the tables come from:
 
-- The Expansion and Reign of the Warlock each have their own tables. The application embeds both sets. Today it reads the tables of Reign of the Warlock for both kinds of game (Backlog task TASK-95).
+- The Expansion and Reign of the Warlock each have their own tables. The application embeds both sets. Each save is described with the tables of its kind of game (see [Tables of each kind of game](#tables-of-each-kind-of-game)).
 - The tables of Reign of the Warlock are at patch 3.4. The patches 3.3 and 3.4 changed some values in Reign of the Warlock only, never in the Expansion.
 
 | Tables | Taken from |
@@ -1216,6 +1216,36 @@ Where the tables come from:
 | the tables of the Expansion | the game files of D2ItemToolkit `base/`; for the six tables it does not have, the file of Reign of the Warlock with the values of d2data `base/` applied |
 
 The detail of each table, and what differs between the two kinds of game: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
+
+### Tables of each kind of game
+
+The application reads every save with the same tables: the reading tables of its save version. The Expansion and Reign of the Warlock write their items with the same fields and widths. Source: the tables of both kinds compared.
+
+The application then describes each save with the tables of its kind of game. This covers the name of an item, its properties and their order, its requirements, the bonuses of its set, the statistics of the wearer, the skills, the placement, the export and the messages.
+
+| Save | Its kind of game | Source |
+|---|---|---|
+| a character | its game version: 2 the Expansion, 3 Reign of the Warlock | save format |
+| a character of another game version | Reign of the Warlock, the latest kind | a choice of the application |
+| a shared stash | its file name (see [Mode of a save](#mode-of-a-save)) | D2R behaviour |
+
+What changes for an item of the Expansion:
+
+| What | Expansion | Reign of the Warlock | Source |
+|---|---|---|---|
+| required level of The Battlebranch | 25 | 17 | `uniqueitems.txt` `lvl req` |
+| required level of The Atlantean | 42 | 35 | `uniqueitems.txt` `lvl req` |
+| bonus of the whole set Angelical Raiment | no skill bonus | +1 to all skills | `sets.txt` `FCode5`, `FMin5` |
+| bonus of the whole set Isenhart's Armory | +20% run and walk speed | +30% run and walk speed, +25% faster hit recovery | `sets.txt` `FCode5` to `FMax6` |
+| order of "Indestructible" and "x% chance to cast…" | in the order of the stats in the item | "Indestructible" first | `itemstatcost.txt` `descpriority` |
+
+Content of Reign of the Warlock only:
+
+- A unique or a skill of Reign of the Warlock only is unknown to the tables of the Expansion. In a save of the Expansion, such a unique is described as an item of its quality, without its unique name. Source: a choice of the application.
+- A base of Reign of the Warlock only keeps its row of Reign of the Warlock in a save of the Expansion. The reading knows it, so every read item has a base. Source: a choice of the application.
+- The game never puts this content in a save of the Expansion.
+
+The collection of the Expansion is the exception. Its catalogue comes from the tables of Reign of the Warlock (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)).
 
 Each rule gives its source, one of:
 
@@ -2860,6 +2890,8 @@ What the list of the Expansion holds, and why:
 | the six original sunder charms: Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | `uniqueitems.txt` 401 to 406 | the sunder charms of the Expansion, replaced in Reign of the Warlock by the latent and renewed ones |
 
 The runes exist in both kinds of game: the lists name none.
+
+Both catalogues are built from the tables of Reign of the Warlock. Only they have the column `disableChronicle`. So the catalogue of the Expansion leaves out the same rows the Chronicle leaves out: Azurewrath, Constricting Ring, Darkfear… and the five items of Warlord's Glory. The game does not drop them. Source: a choice of the application.
 
 Each list is checked against the catalogue of everything the rules above count. Each line gives the key of an entry and its English name. These are refused:
 

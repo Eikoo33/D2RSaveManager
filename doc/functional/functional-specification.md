@@ -508,6 +508,18 @@ The interface is a web application, served on the user's machine by the backend,
   - The kind is that of the base, given by the game data, never deduced from a name.
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
+- **RG-OBJ-07** Each item is described with the game data of its kind of game. The Expansion and Reign of the Warlock have their own data.
+  - **Kind of a save**: a character has the kind of its game version. A shared stash has the kind of its file name. A character of an unknown game version is described as one of Reign of the Warlock.
+  - **Where it applies**: the card, the required level, the set bonuses, the statistics and the skills of a character, the move checks, the export and the messages.
+  - **What differs today**, for an item of the Expansion:
+    - The Battlebranch requires level 25, The Atlantean level 42 (17 and 35 in Reign of the Warlock);
+    - the whole set Angelical Raiment gives no skill bonus;
+    - the whole set Isenhart's Armory gives 20% run and walk speed and no faster hit recovery;
+    - "x% chance to cast…" can come before "Indestructible" on the card.
+  - **Content of Reign of the Warlock only**, found in a save of the Expansion: a unique of Reign of the Warlock only shows as an item of its quality, without its unique name. The game never puts such an item there.
+  - **Collection**: the catalogue of the Expansion still leaves out the items the game does not drop (`EF-COL-05`).
+  - **Business rule**: [Tables of each kind of game](business-rules.md#tables-of-each-kind-of-game). **Technical**: [Tables of each kind of game](../technical/rules-implementation.md#tables-of-each-kind-of-game).
+
 - **EF-OBJ-03** Items have their game image when it exists:
   - for charms, rings, amulets and jewels, the image variant assigned by the game;
   - for uniques and set pieces that do not have the image of their base, their own image.

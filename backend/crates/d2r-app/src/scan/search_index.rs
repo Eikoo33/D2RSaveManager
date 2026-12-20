@@ -179,6 +179,7 @@ fn append_item(text: &mut String, item: &DescribedItem) {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
@@ -207,7 +208,7 @@ mod tests {
             properties: strings(properties),
             set_bonuses: strings(set_bonuses),
             socketed,
-            ..ItemDescriber::game().describe_item(
+            ..ItemDescriber::game(GameKind::Warlock).describe_item(
                 &Item {
                     code: "r08".to_owned(),
                     ..Item::new(0)

@@ -300,7 +300,7 @@ mod tests {
     fn potion() -> ItemRecord {
         ItemRecord {
             id: "Old/Eikar#3".to_owned(),
-            item: ItemDescriber::game().describe_item(
+            item: ItemDescriber::game(GameKind::Warlock).describe_item(
                 &Item {
                     code: "hp5".to_owned(),
                     ..Item::new(0)

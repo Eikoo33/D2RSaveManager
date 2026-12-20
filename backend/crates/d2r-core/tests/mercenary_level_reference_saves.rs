@@ -4,6 +4,7 @@
 
 use std::path::Path;
 
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::mercenaries::{Mercenaries, MercenaryIdentity};
 use d2r_core::skills_and_classes::SkillsAndClasses;
@@ -23,7 +24,7 @@ fn mercenary_level(name: &str) -> Option<u8> {
     let character = read(name);
     let mercenary_type = character.mercenary_type?;
     let experience = character.mercenary_experience?;
-    Mercenaries::game().level(mercenary_type, experience)
+    Mercenaries::game(GameKind::Warlock).level(mercenary_type, experience)
 }
 
 #[test]
@@ -40,10 +41,10 @@ fn levels_of_the_mercenaries_of_the_reference_characters() {
 
 /// Identity of the mercenary of the reference character `name` in `language`.
 fn identity(name: &str, language: Language) -> Option<MercenaryIdentity> {
-    Mercenaries::game().identity(
+    Mercenaries::game(GameKind::Warlock).identity(
         &read(name),
         StringTable::game(),
-        SkillsAndClasses::game(),
+        SkillsAndClasses::game(GameKind::Warlock),
         language,
     )
 }

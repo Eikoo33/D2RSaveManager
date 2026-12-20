@@ -625,6 +625,41 @@ Where the rules come from, in the repository:
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
 
+### Tables of each kind of game
+
+The rule: [Tables of each kind of game](../functional/business-rules.md#tables-of-each-kind-of-game).
+
+| Part | Crate | Module, function or type | What it does |
+|---|---|---|---|
+| Reading | `d2r-save` | `CodecTables::for_version` | the codec of the save version reads both kinds. `SOURCES_105_EXPANSION` (`codec/105-expansion/`) only serves the description |
+| Loader | `d2r-core` | `per_kind::PerKind` | two tables, each parsed on its first use (`LazyLock`); `get(kind)` gives the one of a `GameKind` |
+| Loader | `d2r-core` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
+| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `SkillsAndClasses` |
+| Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
+| Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
+| Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
+| Base of Reign of the Warlock only | `d2r-core` | `CodecTables::with_bases_of` | the Expansion takes the bases it lacks (`cs2`) from Reign of the Warlock |
+| Equipment slots | `d2r-core` | `EquipmentTypes` of `placement::equipment` | one set, read from `itemtypes.txt` of Reign of the Warlock: the Expansion only lacks `warl`, `grim` and `cjwl` |
+| Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | each save takes the tables of its kind; `MiscItems::hides` and `is_hidden` take the kind |
+| Move, buffer | `d2r-app` | `save_kind` of `item_move::move_service`, `ReadSave::kind` of `item_move::buffer` (the save read by the buffer) | the kind of the save that holds the item |
+| Snapshot reads | `d2r-app` | `set_info`, the wall of the collection, the export | the kind of the mode shown (`Snapshot.game_mode`) |
+
+The kind is computed from the save itself. So the parse cache and the scan fingerprint need no change.
+
+Tests:
+
+| Test | File | What it checks |
+|---|---|---|
+| `each_kind_of_game_has_its_own_…` | each table module of `d2r-core` | one value per kind, e.g. `lvl req` of The Battlebranch 25 / 17 |
+| `the_required_level_of_a_unique_is_that_of_the_tables_of_its_kind_of_game` | `describe/described_item.rs` | The Battlebranch 25 / 17, The Atlantean 42 / 35 |
+| `a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion` | `describe/described_item.rs` | unique 430 in the Expansion: no unique, no panic |
+| `the_lines_are_ordered_by_the_priorities_of_the_kind_of_game` | `describe/stats.rs` | "Indestructible" and "chance to cast" in both orders |
+| `the_full_set_bonuses_are_those_of_the_tables_of_the_kind_of_game` | `statistics.rs` | Isenhart's Armory and Angelical Raiment worn whole |
+| `a_base_of_reign_of_the_warlock_only_keeps_its_row_in_the_expansion` | `codec_tables.rs` | `cs2` in the Expansion |
+| `the_catalogue_of_the_expansion_leaves_out_what_the_chronicle_of_reign_of_the_warlock_leaves_out` | `collection_catalogue/tests.rs` | the rows left out of the catalogue of the Expansion |
+| `the_items_of_a_character_are_described_with_the_tables_of_its_kind_of_game`, `the_items_of_a_stash_are_described_with_the_tables_of_its_kind_of_game` | `d2r-app` `scan/character_scan.rs`, `scan/stash_scan.rs` | the scan of each kind |
+| `a_save_is_of_the_kind_of_its_character_or_of_the_name_of_its_stash`, `the_required_level_of_the_move_is_that_of_the_tables_of_the_kind_of_game` | `d2r-app` `item_move/move_service/tests.rs` | the kind of a move |
+
 ### Experience, mercenaries and the other game rules
 
 | Rule | Crate | Module, function or field | What it does |
@@ -892,7 +927,7 @@ The two lists are files of `backend/crates/d2r-core/donnees/collection/`, embedd
 | `reign-of-the-warlock-only.txt` | `WARLOCK_ONLY_LIST` | `EXPANSION_CATALOGUE`, the one of `GameKind::Expansion` |
 | `expansion-only.txt` | `EXPANSION_ONLY_LIST` | `WARLOCK_CATALOGUE`, the one of `GameKind::Warlock` |
 
-Both catalogues come from `TABLES_CATALOGUE`, the catalogue `Catalogue::build` makes of the game tables. `tables_catalogue_without` reads a list against it (`KindOnlyList::parse`) and gives `TABLES_CATALOGUE.without(&list)`.
+Both catalogues come from `TABLES_CATALOGUE`, the catalogue `Catalogue::build` makes of the game tables of Reign of the Warlock (`::game(GameKind::Warlock)`). Only they have `disableChronicle`. `tables_catalogue_without` reads a list against it (`KindOnlyList::parse`) and gives `TABLES_CATALOGUE.without(&list)`.
 
 The charm exception of `collected_base` applies to both catalogues. All these sunder charms have `disableChronicle` set, so only the lists tell them apart:
 

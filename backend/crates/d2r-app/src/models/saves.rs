@@ -504,7 +504,7 @@ mod tests {
                 },
             },
             &SkillNames {
-                skills: SkillsAndClasses::game(),
+                skills: SkillsAndClasses::game(GameKind::Warlock),
                 strings: StringTable::game(),
                 language: Language::Fr,
                 sources: &SourceNames {

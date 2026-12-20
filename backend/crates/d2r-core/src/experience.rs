@@ -2,16 +2,17 @@
 //! same for every class.
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 
-/// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Experience> = LazyLock::new(|| {
-    Experience::parse(include_str!(
-        "../donnees/excel/reign-of-the-warlock/experience.txt"
-    ))
-});
+use crate::game_mode::GameKind;
+use crate::per_kind::{PerKind, excel};
+
+/// Table of each kind of game, parsed on first use.
+static GAME_TABLE: PerKind<Experience> = PerKind::new(
+    || Experience::parse(excel!("expansion", "experience")),
+    || Experience::parse(excel!("reign-of-the-warlock", "experience")),
+);
 
 /// The experience that reaches each level of a character.
 pub struct Experience {
@@ -31,9 +32,9 @@ pub struct LevelExperience {
 }
 
 impl Experience {
-    /// Table of the game, parsed on first use.
-    pub fn game() -> &'static Experience {
-        &GAME_TABLE
+    /// Table of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static Experience {
+        GAME_TABLE.get(kind)
     }
 
     /// Parses the text of `experience.txt`: the row `MaxLvl` gives the highest level, each
@@ -82,10 +83,11 @@ impl Experience {
 #[cfg(test)]
 mod tests {
     use super::{Experience, LevelExperience};
+    use crate::game_mode::GameKind;
 
     #[test]
     fn the_game_gives_the_experience_of_a_level_and_of_the_next_one() {
-        let experience = Experience::game();
+        let experience = Experience::game(GameKind::Warlock);
         assert_eq!(
             experience.level(1),
             Some(LevelExperience {
@@ -119,7 +121,7 @@ mod tests {
 
     #[test]
     fn a_level_the_table_does_not_hold_has_no_experience() {
-        let experience = Experience::game();
+        let experience = Experience::game(GameKind::Warlock);
         assert_eq!(experience.level(0), None);
         assert_eq!(experience.level(100), None);
         assert_eq!(experience.level(u8::MAX), None);
@@ -133,5 +135,12 @@ mod tests {
             let cells: Vec<&str> = line.split('\t').collect();
             assert!(cells[2..9].iter().all(|cell| *cell == cells[1]), "{line}");
         }
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_experience() {
+        let level = |kind| Experience::game(kind).level(98);
+        assert!(level(GameKind::Warlock).is_some());
+        assert_eq!(level(GameKind::Expansion), level(GameKind::Warlock));
     }
 }

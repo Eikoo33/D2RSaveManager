@@ -1,19 +1,18 @@
 //! Runewords of the game (`runes.txt`).
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 
+use crate::game_mode::GameKind;
+use crate::per_kind::{PerKind, excel};
 use crate::string_table::StringTable;
 
-/// Runewords of the game, parsed on first use.
-static GAME_RUNEWORDS: LazyLock<Runewords> = LazyLock::new(|| {
-    Runewords::parse(
-        include_str!("../donnees/excel/reign-of-the-warlock/runes.txt"),
-        StringTable::game(),
-    )
-});
+/// Runewords of each kind of game, parsed on first use.
+static GAME_RUNEWORDS: PerKind<Runewords> = PerKind::new(
+    || Runewords::parse(excel!("expansion", "runes"), StringTable::game()),
+    || Runewords::parse(excel!("reign-of-the-warlock", "runes"), StringTable::game()),
+);
 
 /// A runeword of `runes.txt`.
 #[derive(Debug, PartialEq)]
@@ -36,9 +35,9 @@ pub struct Runewords {
 }
 
 impl Runewords {
-    /// Runewords of the game, parsed on first use.
-    pub fn game() -> &'static Runewords {
-        &GAME_RUNEWORDS
+    /// Runewords of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static Runewords {
+        GAME_RUNEWORDS.get(kind)
     }
 
     /// Parses the text of `runes.txt`; the keys of the names are looked up in `strings`.
@@ -93,6 +92,7 @@ impl Runewords {
 #[cfg(test)]
 mod tests {
     use super::{RunewordDef, Runewords};
+    use crate::game_mode::GameKind;
     use crate::string_table::StringTable;
 
     fn runewords() -> Runewords {
@@ -173,7 +173,7 @@ mod tests {
     #[test]
     fn runewords_of_the_game() {
         let name_key = |saved_id| {
-            Runewords::game()
+            Runewords::game(GameKind::Warlock)
                 .runeword(saved_id)
                 .map(|runeword| runeword.name_key.as_str())
         };
@@ -191,7 +191,7 @@ mod tests {
     #[test]
     fn the_runes_of_runewords_of_the_game() {
         let runes = |saved_id| {
-            Runewords::game()
+            Runewords::game(GameKind::Warlock)
                 .runeword(saved_id)
                 .map(|runeword| runeword.runes.join(" "))
         };
@@ -199,5 +199,17 @@ mod tests {
         assert_eq!(runes(20635).as_deref(), Some("r07 r10 r09 r11"));
         assert_eq!(runes(20575).as_deref(), Some("r31 r23 r31 r29 r31 r30"));
         assert_eq!(runes(27650).as_deref(), Some("r24 r08 r16"));
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_runewords() {
+        // Coven: a runeword of Reign of the Warlock only, that the Expansion does not make
+        let complete = |kind| {
+            Runewords::game(kind)
+                .runeword(27650)
+                .map(|coven| coven.complete)
+        };
+        assert_eq!(complete(GameKind::Expansion), Some(false));
+        assert_eq!(complete(GameKind::Warlock), Some(true));
     }
 }

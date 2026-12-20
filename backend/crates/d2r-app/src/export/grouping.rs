@@ -1,19 +1,22 @@
 //! Items of the export grouped by sheet.
 
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 
 use crate::export::sheet::Sheet;
 use crate::models::export::ExportSheet;
 use crate::models::items::ItemRecord;
 
-/// The sheets of `items`, in the order of [`Sheet::ALL`], each with its items in the order of
-/// `items`; a sheet without items is absent.
+/// The sheets of `items`, items of saves of the kind of game `kind`, in the order of
+/// [`Sheet::ALL`], each with its items in the order of `items`; a sheet without items is
+/// absent.
 pub fn group<'a>(
+    kind: GameKind,
     items: impl IntoIterator<Item = &'a ItemRecord>,
 ) -> Vec<(Sheet, Vec<&'a ItemRecord>)> {
     let sorted: Vec<(Sheet, &ItemRecord)> = items
         .into_iter()
-        .filter_map(|record| Some((Sheet::of(&record.item)?, record)))
+        .filter_map(|record| Some((Sheet::of(kind, &record.item)?, record)))
         .collect();
     Sheet::ALL
         .into_iter()
@@ -48,6 +51,7 @@ pub fn json_sheets<'a>(
 #[cfg(test)]
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::scan_labels::Location;
     use d2r_save::item::{Item, QualityData};
@@ -73,7 +77,7 @@ mod tests {
     fn record(id: &str, code: &str, quality: QualityData) -> ItemRecord {
         ItemRecord {
             id: id.to_owned(),
-            item: ItemDescriber::game().describe_item(
+            item: ItemDescriber::game(GameKind::Warlock).describe_item(
                 &Item {
                     code: code.to_owned(),
                     quality,
@@ -117,7 +121,7 @@ mod tests {
             record("other magic axe", "hax", MAGIC),
         ];
         assert_eq!(
-            ids(&group(&items)),
+            ids(&group(GameKind::Warlock, &items)),
             [
                 (Sheet::Uniques, vec!["unique axe"]),
                 (Sheet::Magic, vec!["magic axe", "other magic axe"]),
@@ -136,7 +140,7 @@ mod tests {
             record("other normal axe", "hax", NORMAL),
         ];
         assert_eq!(
-            ids(&group(&items)),
+            ids(&group(GameKind::Warlock, &items)),
             [(
                 Sheet::Normal,
                 vec![
@@ -165,7 +169,7 @@ mod tests {
             record("throwing potion", "ops", NORMAL),
         ];
         assert_eq!(
-            ids(&group(&items)),
+            ids(&group(GameKind::Warlock, &items)),
             [
                 (Sheet::Magic, vec!["arrows"]),
                 (Sheet::Normal, vec!["axe"]),
@@ -179,8 +183,11 @@ mod tests {
 
     #[test]
     fn nothing_to_export_gives_no_sheet() {
-        assert_eq!(group(&[record("potion", "hp5", NORMAL)]), []);
-        assert_eq!(group(&[]), []);
+        assert_eq!(
+            group(GameKind::Warlock, &[record("potion", "hp5", NORMAL)]),
+            []
+        );
+        assert_eq!(group(GameKind::Warlock, &[]), []);
     }
 
     #[test]
@@ -191,7 +198,7 @@ mod tests {
             ..record("archived axe", "hax", UNIQUE)
         };
         let items = [record("active axe", "hax", UNIQUE), archived];
-        let groups = group(&items);
+        let groups = group(GameKind::Warlock, &items);
         assert_eq!(
             ids(&groups),
             [(Sheet::Uniques, vec!["active axe", "archived axe"])]

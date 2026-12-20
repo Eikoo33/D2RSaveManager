@@ -24,6 +24,7 @@ use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameKind;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use serde::ser::SerializeMap;
@@ -391,7 +392,7 @@ fn golden_text<B: Serialize>(request: &Request, body: B) -> String {
 }
 
 /// The golden text of the answer to `request`, by the use cases on `snapshot`.
-fn answer(snapshot: &Snapshot, describer: &ItemDescriber<'_>, request: &Request) -> String {
+fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request) -> String {
     let param = |name| request.param(name).unwrap();
     match request.path {
         "/api/folders" => golden_text(request, &snapshot.folders),
@@ -418,10 +419,7 @@ fn answer(snapshot: &Snapshot, describer: &ItemDescriber<'_>, request: &Request)
             request,
             runeword_info(snapshot, &param("name"), &param("category")).unwrap(),
         ),
-        "/api/set" => golden_text(
-            request,
-            set_info(snapshot, describer, &param("key")).unwrap(),
-        ),
+        "/api/set" => golden_text(request, set_info(snapshot, &param("key")).unwrap()),
         "/api/items" => golden_text(
             request,
             search_items(&snapshot.items, &request.item_query()),
@@ -455,11 +453,7 @@ const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
 /// (`golden/api/<key>/`).
 fn check(language: Language) {
     let folder = language.key();
-    let library = SaveLibrary::new(
-        MemoryStore::reference_saves(),
-        StoppedClock,
-        ItemDescriber::game(),
-    );
+    let library = SaveLibrary::new(MemoryStore::reference_saves(), StoppedClock);
     let snapshot = library.current(&ScanSettings {
         saves_dir: PathBuf::from("saves"),
         languages: Languages {
@@ -469,7 +463,7 @@ fn check(language: Language) {
         misc_items: MiscItems::Hidden,
         game_mode: GameMode::default(),
     });
-    let describer = ItemDescriber::game();
+    let describer = ItemDescriber::game(GameKind::Warlock);
     let golden = testdata().join("golden/api").join(folder);
     let update = std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1");
     let differences: Vec<String> = requests()

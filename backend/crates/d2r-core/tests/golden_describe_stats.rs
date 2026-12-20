@@ -9,6 +9,7 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_save::item::ItemStat;
 use serde_json::Value;
@@ -114,7 +115,7 @@ fn case_stats(id: Option<i32>, case: &Value) -> Vec<ItemStat> {
 /// Rewrites the lines of every case of the golden file in `language` with the lines produced,
 /// in the format of the golden files (`to_string_pretty` followed by a line feed).
 fn update(language: Language) {
-    let describer = ItemDescriber::game();
+    let describer = ItemDescriber::game(GameKind::Warlock);
     let mut golden = golden(language);
     let describe = |id: Option<i32>, case: &mut Value| {
         let stats = case_stats(id, case);
@@ -142,7 +143,7 @@ fn check(language: Language) {
         update(language);
         return;
     }
-    let describer = ItemDescriber::game();
+    let describer = ItemDescriber::game(GameKind::Warlock);
     let differences: Vec<String> = cases(&golden(language))
         .iter()
         .filter_map(|case| {

@@ -23,7 +23,6 @@ use d2r_app::testing::log_capture::{Logged, captured};
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use serde_json::Value;
@@ -214,10 +213,7 @@ impl FakeApp {
 
     /// The state of a router whose application is `app`.
     pub(crate) fn state(app: &Arc<FakeApp>) -> ApiState {
-        ApiState {
-            app: app.clone(),
-            describer: ItemDescriber::game(),
-        }
+        ApiState { app: app.clone() }
     }
 }
 

@@ -9,7 +9,7 @@ use std::{iter, slice};
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::{GameMode, is_classic};
+use d2r_core::game_mode::{GameKind, GameMode, is_classic};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{
     AlreadyInBuffer, Candidate, ItemPlace, ItemReference, MoveBuffer, Resolution, SaveFile,
@@ -333,15 +333,16 @@ impl BufferService<'_> {
         if found.item.identifier.is_none() {
             return Err(BufferError::CompactItemNotBufferable);
         }
-        if self.misc_items.hides(&found.item.code) {
+        let kind = save.kind(&file.name);
+        if self.misc_items.hides(kind, &found.item.code) {
             return Err(BufferError::HiddenItemNotBufferable);
         }
         let list = found.origin.list().expect("a movable item lies in a list");
         // the name of an item does not depend on the level of its owner
-        let name = ItemDescriber::game()
+        let name = ItemDescriber::game(kind)
             .describe_item(found.item, 1, language)
             .name;
-        let item_at = move_log::item_at(found.item, &item.owner, found.origin);
+        let item_at = move_log::item_at(kind, found.item, &item.owner, found.origin);
         Ok((
             ItemReference::new(file, list, found.item, &bytes, name),
             item_at,
@@ -539,6 +540,15 @@ impl ReadSave {
         }
     }
 
+    /// The kind of game whose tables describe this save, of the file `name`: of a character,
+    /// its game version ([`GameKind::describing`]); of a shared stash, its file name.
+    fn kind(&self, name: &str) -> GameKind {
+        match self {
+            ReadSave::Character(character) => GameKind::describing(character.game_version),
+            ReadSave::Stash(_) => GameMode::of_shared_stash(name).game_kind,
+        }
+    }
+
     /// Whether this save, of the file `name`, is of the game mode `mode`, as the scan sees it:
     /// a character of no known kind of game is of every mode, a Classic one of none.
     fn is_of_mode(&self, name: &str, mode: GameMode) -> bool {
@@ -581,7 +591,8 @@ impl ReadSave {
         } else {
             base_name(&file.name)
         };
-        let (location, (x, y)) = found.listed();
+        let kind = self.kind(&file.name);
+        let (location, (x, y)) = found.listed(kind);
         let level = match self {
             ReadSave::Character(character) => description_level(character),
             ReadSave::Stash(_) => STASH_LEVEL,
@@ -600,7 +611,7 @@ impl ReadSave {
             location,
             x,
             y,
-            item: ItemDescriber::game().describe_item(found.item, level, language),
+            item: ItemDescriber::game(kind).describe_item(found.item, level, language),
         }
     }
 
@@ -787,7 +798,6 @@ mod tests {
     /// The item `number` of the save `name` whose content is `bytes`, described as the scan
     /// describes it (`ItemRecord.item`), in `language`.
     fn scanned(bytes: &[u8], name: &str, number: usize, language: Language) -> DescribedItem {
-        let describer = ItemDescriber::game();
         let file = Path::new(name);
         let metadata = FileMetadata {
             modified: Timestamp::from_millis(0),
@@ -813,26 +823,10 @@ mod tests {
                 .collect()
         };
         let records = if name.ends_with(".d2i") {
-            scan_stash(
-                Ok((&read_d2i(bytes), bytes)),
-                &describer,
-                file,
-                metadata,
-                view,
-            )
-            .items
+            scan_stash(Ok((&read_d2i(bytes), bytes)), file, metadata, view).items
         } else {
             let character = read_d2s(bytes).expect("character");
-            scan_character(
-                Ok((&character, bytes)),
-                &describer,
-                file,
-                metadata,
-                "",
-                &[],
-                view,
-            )
-            .items
+            scan_character(Ok((&character, bytes)), file, metadata, "", &[], view).items
         };
         records
             .into_iter()
@@ -1941,7 +1935,7 @@ mod tests {
             Location::Belt,
             (11, 0),
             // the scan does not list a potion: described as Lydia's items are
-            ItemDescriber::game().describe_item(
+            ItemDescriber::game(GameKind::Warlock).describe_item(
                 &read_d2s(LYDIA).expect("character").items[28],
                 i32::from(read_d2s(LYDIA).expect("character").level),
                 Language::En,

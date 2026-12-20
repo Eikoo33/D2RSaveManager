@@ -182,7 +182,7 @@ mod tests {
     fn item(owner_id: &str, x: u16) -> ItemRecord {
         ItemRecord {
             id: format!("{owner_id}#{x}"),
-            item: ItemDescriber::game().describe_item(
+            item: ItemDescriber::game(GameKind::Warlock).describe_item(
                 &Item {
                     code: "r08".to_owned(),
                     ..Item::new(0)

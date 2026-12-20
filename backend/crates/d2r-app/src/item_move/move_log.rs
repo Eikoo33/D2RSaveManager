@@ -6,6 +6,7 @@
 //! `<owner>/<place>`, the owner prefixed by its archive folder if it has one.
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::placement::equipment::Wearer;
 use d2r_core::scan_labels::{Location, character_location, slot_name};
@@ -19,9 +20,10 @@ use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{Destination, ItemMoveError, Target, grid_location};
 use crate::item_move::save_items::Origin;
 
-/// Logs that `item`, which lay at `origin` in the save of `from`, went to `destination`, at
-/// `placement`.
+/// Logs that `item`, which lay at `origin` in the save of `from`, of the kind of game `kind`,
+/// went to `destination`, at `placement`.
 pub(crate) fn moved(
+    kind: GameKind,
     item: &Item,
     (from, origin): (&OwnerId, Origin),
     destination: &Destination,
@@ -29,7 +31,7 @@ pub(crate) fn moved(
 ) {
     tracing::info!(
         "Item moved: {} -> {}/{}",
-        item_at(item, from, origin),
+        item_at(kind, item, from, origin),
         owner(&destination.owner),
         target_place(destination.target, equipped_slot(placement))
     );
@@ -77,12 +79,12 @@ pub(crate) fn buffer_refused(item: &ItemId, error: &BufferError) {
     }
 }
 
-/// `<name>, <owner>/<place>` of `item`, which lies at `origin` in the save of `owner`, its
-/// name in English.
-pub(crate) fn item_at(item: &Item, owner: &OwnerId, origin: Origin) -> String {
+/// `<name>, <owner>/<place>` of `item`, which lies at `origin` in the save of `owner`, of the
+/// kind of game `kind`, its name in English.
+pub(crate) fn item_at(kind: GameKind, item: &Item, owner: &OwnerId, origin: Origin) -> String {
     format!(
         "{}, {}/{}",
-        name(item),
+        name(kind, item),
         self::owner(owner),
         source_place(origin, item)
     )
@@ -117,10 +119,10 @@ fn code_name(code: ErrorCode) -> String {
     code
 }
 
-/// Name of `item`, in English.
-fn name(item: &Item) -> String {
+/// Name of `item`, of a save of the kind of game `kind`, in English.
+fn name(kind: GameKind, item: &Item) -> String {
     // the name of an item does not depend on the level of its owner
-    ItemDescriber::game()
+    ItemDescriber::game(kind)
         .describe_item(item, 1, Language::En)
         .name
 }

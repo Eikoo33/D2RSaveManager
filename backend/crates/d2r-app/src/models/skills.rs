@@ -308,6 +308,7 @@ impl SkillNames<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses, tree_name};
     use d2r_core::statistics::skills::{
@@ -422,7 +423,7 @@ mod tests {
     /// The skills of a Barbarian (class 4) of 1 point in each skill, Bash (126) raised by
     /// `bash` with the item 0, and given `items` by its items.
     fn barbarian(bash: Option<(usize, i64)>, items: Vec<CharacterSkill>) -> CharacterSkills {
-        let tables = SkillsAndClasses::game();
+        let tables = SkillsAndClasses::game(GameKind::Warlock);
         CharacterSkills {
             class: tables
                 .class_skill_ids(4)
@@ -445,7 +446,7 @@ mod tests {
             class_id,
             levels,
             &SkillNames {
-                skills: SkillsAndClasses::game(),
+                skills: SkillsAndClasses::game(GameKind::Warlock),
                 strings: StringTable::game(),
                 language,
                 sources: &SourceNames {
@@ -459,7 +460,7 @@ mod tests {
 
     #[test]
     fn the_three_trees_of_the_class_hold_its_skills_by_page_named_in_the_given_language() {
-        let tables = SkillsAndClasses::game();
+        let tables = SkillsAndClasses::game(GameKind::Warlock);
         let strings = StringTable::game();
         let trees = trees_of(
             4,

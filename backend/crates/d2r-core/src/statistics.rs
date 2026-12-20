@@ -8,6 +8,7 @@
 use d2r_save::character::Character;
 
 use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, StatTotals, WeaponSet, character_detailed_totals, character_totals,
@@ -224,22 +225,23 @@ pub struct Breakdown {
 
 /// The parts of the statistics of `character` with its items, with the weapon set I then
 /// the weapon set II.
-pub fn character_breakdown(tables: &CodecTables, character: &Character) -> [Breakdown; 2] {
-    let base = character_base(character);
+pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown; 2] {
+    let tables = CodecTables::game(kind);
+    let base = character_base(kind, character);
     [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         base.breakdown(
             tables,
-            &character_detailed_totals(tables, character, weapon_set),
+            &character_detailed_totals(kind, character, weapon_set),
         )
     })
 }
 
 /// The parts of the statistics of the mercenary of `character` with the items it wears;
 /// `None` without a mercenary, or when its type or its experience is unknown.
-pub fn mercenary_breakdown(tables: &CodecTables, character: &Character) -> Option<Breakdown> {
-    let (mercenary, base) = mercenary_base(character)?;
-    let detailed = mercenary_items_detailed_totals(tables, character, mercenary);
-    Some(base.breakdown(tables, &detailed))
+pub fn mercenary_breakdown(kind: GameKind, character: &Character) -> Option<Breakdown> {
+    let (mercenary, base) = mercenary_base(kind, character)?;
+    let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
+    Some(base.breakdown(CodecTables::game(kind), &detailed))
 }
 
 impl From<ItemSource> for Source {
@@ -253,9 +255,10 @@ impl From<ItemSource> for Source {
 }
 
 /// The statistics of `character`.
-pub fn character_statistics(tables: &CodecTables, character: &Character) -> CharacterStatistics {
-    let base = character_base(character);
-    let equipped = |weapon_set| base.with(tables, &character_totals(tables, character, weapon_set));
+pub fn character_statistics(kind: GameKind, character: &Character) -> CharacterStatistics {
+    let tables = CodecTables::game(kind);
+    let base = character_base(kind, character);
+    let equipped = |weapon_set| base.with(tables, &character_totals(kind, character, weapon_set));
     CharacterStatistics {
         unused_stat_points: character.unused_stat_points,
         unused_skill_points: character.unused_skill_points,
@@ -265,9 +268,9 @@ pub fn character_statistics(tables: &CodecTables, character: &Character) -> Char
 }
 
 /// The base values of `character`: those of its save, the resistances of the scrolls of
-/// Anya's quest it read, and the rates of its class.
-fn character_base(character: &Character) -> Base {
-    let class = SkillsAndClasses::game().class_def(i32::from(character.class_id));
+/// Anya's quest it read, and the rates of its class in the tables of the kind of game `kind`.
+fn character_base(kind: GameKind, character: &Character) -> Base {
+    let class = SkillsAndClasses::game(kind).class_def(i32::from(character.class_id));
     Base {
         strength: i64::from(character.strength),
         dexterity: i64::from(character.dexterity),
@@ -288,18 +291,13 @@ fn character_base(character: &Character) -> Base {
 
 /// The statistics of the mercenary of `character`; `None` without a mercenary, or when its
 /// type or its experience is unknown.
-pub fn mercenary_statistics(
-    tables: &CodecTables,
-    character: &Character,
-) -> Option<MercenaryStatistics> {
-    let (mercenary, base) = mercenary_base(character)?;
+pub fn mercenary_statistics(kind: GameKind, character: &Character) -> Option<MercenaryStatistics> {
+    let tables = CodecTables::game(kind);
+    let (mercenary, base) = mercenary_base(kind, character)?;
     Some(MercenaryStatistics {
         level: mercenary.1,
         base: base.with(tables, &StatTotals::default()),
-        equipped: base.with(
-            tables,
-            &mercenary_items_totals(tables, character, mercenary),
-        ),
+        equipped: base.with(tables, &mercenary_items_totals(kind, character, mercenary)),
     })
 }
 
@@ -314,10 +312,11 @@ fn anya_resistance(scrolls: [bool; 3]) -> [i64; 3] {
 }
 
 /// The type and level of the mercenary of `character` and its base values: those of its type
-/// at its level; `None` without a mercenary, or when its type or its experience is unknown.
-fn mercenary_base(character: &Character) -> Option<((u16, u8), Base)> {
-    let (mercenary_type, level) = mercenary_level(character)?;
-    let attributes = Mercenaries::game()
+/// at its level, in the tables of the kind of game `kind`; `None` without a mercenary, or when
+/// its type or its experience is unknown.
+fn mercenary_base(kind: GameKind, character: &Character) -> Option<((u16, u8), Base)> {
+    let (mercenary_type, level) = mercenary_level(kind, character)?;
+    let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
     let base = Base {
@@ -627,12 +626,12 @@ pub struct SkillLevel {
 /// `skills`; `None` without a mercenary, when its type or its experience is unknown, or when
 /// its type has no variant skill.
 pub fn mercenary_variant_skill_level(
-    tables: &CodecTables,
+    kind: GameKind,
     skills: &SkillsAndClasses,
     character: &Character,
 ) -> Option<SkillLevel> {
-    let (mercenary_type, level) = mercenary_level(character)?;
-    let mercenaries = Mercenaries::game();
+    let (mercenary_type, level) = mercenary_level(kind, character)?;
+    let mercenaries = Mercenaries::game(kind);
     let skill = mercenaries
         .mercenary(mercenary_type)
         .and_then(|mercenary| skills.skill_named(&mercenary.variant_skill))?;
@@ -644,7 +643,7 @@ pub fn mercenary_variant_skill_level(
     );
     let lines: Vec<(Source, i64)> = std::iter::once((Source::Base, base))
         .chain(
-            mercenary_skill_bonuses(tables, character, (mercenary_type, level), skill.id)
+            mercenary_skill_bonuses(kind, character, (mercenary_type, level), skill.id)
                 .into_iter()
                 .map(|(source, value)| (Source::from(source), value)),
         )
@@ -667,6 +666,8 @@ mod tests {
         mercenary_statistics, mercenary_variant_skill_level,
     };
     use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
+    use crate::placement::attributes::{WeaponSet, character_totals};
     use crate::skills_and_classes::SkillsAndClasses;
 
     const STRENGTH: i32 = 0;
@@ -713,7 +714,7 @@ mod tests {
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
-        let tables = CodecTables::game();
+        let tables = CodecTables::game(GameKind::Warlock);
         let names = [
             (STRENGTH, "strength"),
             (ENERGY, "energy"),
@@ -796,7 +797,7 @@ mod tests {
 
     /// Statistics of `character`.
     fn of(character: &Character) -> CharacterStatistics {
-        character_statistics(CodecTables::game(), character)
+        character_statistics(GameKind::Warlock, character)
     }
 
     /// The statistics of the naked Amazon of [`amazon`].
@@ -1069,7 +1070,7 @@ mod tests {
             ],
         )];
         let items = vec![worn("amu", 2, &[(STRENGTH, 50)])];
-        let statistics = mercenary_statistics(CodecTables::game(), &hiring(merc_items, items))
+        let statistics = mercenary_statistics(GameKind::Warlock, &hiring(merc_items, items))
             .expect("a known mercenary");
         assert_eq!(statistics.level, 94);
         assert_eq!(statistics.base, naked_mercenary());
@@ -1167,10 +1168,10 @@ mod tests {
             ..hiring(vec![], vec![])
         };
         let statistics =
-            mercenary_statistics(CodecTables::game(), &character).expect("a known mercenary");
+            mercenary_statistics(GameKind::Warlock, &character).expect("a known mercenary");
         assert_eq!(statistics.base, naked_mercenary());
         let breakdown =
-            mercenary_breakdown(CodecTables::game(), &character).expect("a known mercenary");
+            mercenary_breakdown(GameKind::Warlock, &character).expect("a known mercenary");
         assert_eq!(
             breakdown.resistances.fire[2],
             detail(&[(Source::Base, 161), (Source::Penalty, -100)])
@@ -1352,7 +1353,7 @@ mod tests {
             &include_bytes!("../../../testdata/saves/Eikar.d2s")[..],
             &include_bytes!("../../../testdata/saves/Lydia.d2s")[..],
         ] {
-            let statistics = mercenary_statistics(CodecTables::game(), &reference(bytes))
+            let statistics = mercenary_statistics(GameKind::Warlock, &reference(bytes))
                 .expect("a known mercenary");
             assert_eq!(statistics.base, naked_mercenary());
             assert_eq!(statistics.equipped, naked_mercenary());
@@ -1362,7 +1363,7 @@ mod tests {
     #[test]
     fn a_character_without_a_mercenary_has_no_mercenary_statistics() {
         assert_eq!(
-            mercenary_statistics(CodecTables::game(), &amazon(vec![])),
+            mercenary_statistics(GameKind::Warlock, &amazon(vec![])),
             None
         );
     }
@@ -1380,7 +1381,7 @@ mod tests {
 
     /// The parts of the statistics of `character` with the weapon set I.
     fn first_breakdown(character: &Character) -> Breakdown {
-        let [first, _] = character_breakdown(CodecTables::game(), character);
+        let [first, _] = character_breakdown(GameKind::Warlock, character);
         first
     }
 
@@ -1669,7 +1670,7 @@ mod tests {
             ],
         )];
         let items = vec![worn("amu", 2, &[(STRENGTH, 50)])];
-        let breakdown = mercenary_breakdown(CodecTables::game(), &hiring(merc_items, items))
+        let breakdown = mercenary_breakdown(GameKind::Warlock, &hiring(merc_items, items))
             .expect("a known mercenary");
         let cap = Source::Item { index: 0 };
         assert_eq!(
@@ -1717,7 +1718,7 @@ mod tests {
     #[test]
     fn a_character_without_a_mercenary_has_no_mercenary_parts() {
         assert_eq!(
-            mercenary_breakdown(CodecTables::game(), &amazon(vec![])),
+            mercenary_breakdown(GameKind::Warlock, &amazon(vec![])),
             None
         );
     }
@@ -1732,6 +1733,34 @@ mod tests {
             set_bonus_stats: vec![own],
             ..worn(code, slot, &[])
         }
+    }
+
+    #[test]
+    fn the_full_set_bonuses_are_those_of_the_tables_of_the_kind_of_game() {
+        // Isenhart's Armory: 20% faster run and walk in the Expansion; 30% and 25% faster hit
+        // recovery in Reign of the Warlock (patch 3.4)
+        let isenhart = amazon(vec![
+            set_piece("bsd", 13, 4, &[]),
+            set_piece("gts", 14, 5, &[]),
+            set_piece("brs", 15, 3, &[]),
+            set_piece("fhl", 16, 1, &[]),
+        ]);
+        let values = |kind| {
+            let equipped = &character_statistics(kind, &isenhart).equipped[0];
+            (equipped.run_walk, equipped.hit_recovery)
+        };
+        assert_eq!(values(GameKind::Expansion), (20, 0));
+        assert_eq!(values(GameKind::Warlock), (30, 25));
+        // Angelical Raiment: +1 to all skills in Reign of the Warlock only (patch 3.3)
+        let angelic = amazon(vec![
+            set_piece("sbr", 50, 4, &[]),
+            set_piece("rng", 51, 3, &[]),
+            set_piece("rin", 52, 6, &[]),
+            set_piece("amu", 53, 2, &[]),
+        ]);
+        let all_skills = |kind| character_totals(kind, &angelic, WeaponSet::First).get(ALL_SKILLS);
+        assert_eq!(all_skills(GameKind::Expansion), 0);
+        assert_eq!(all_skills(GameKind::Warlock), 1);
     }
 
     #[test]
@@ -1766,7 +1795,7 @@ mod tests {
             worn("hax", 4, &[(ATTACK_SPEED, 20)]),
             worn("hax", 11, &[(ATTACK_SPEED, 30)]),
         ];
-        let [first, second] = character_breakdown(CodecTables::game(), &amazon(items));
+        let [first, second] = character_breakdown(GameKind::Warlock, &amazon(items));
         assert_eq!(
             first.attack_speed,
             detail(&[(Source::Item { index: 0 }, 20)])
@@ -1873,18 +1902,18 @@ mod tests {
             include_bytes!("../../../testdata/saves/MuleItemVI.d2s"),
             include_bytes!("../../../testdata/saves/TotoI.d2s"),
         ];
-        let tables = CodecTables::game();
+        let kind = GameKind::Warlock;
         for bytes in saves {
             let character = reference(bytes);
-            let statistics = character_statistics(tables, &character);
-            let breakdowns = character_breakdown(tables, &character);
+            let statistics = character_statistics(kind, &character);
+            let breakdowns = character_breakdown(kind, &character);
             for (breakdown, values) in breakdowns.iter().zip(&statistics.equipped) {
                 for (name, sum, value) in sums_and_values(breakdown, values) {
                     assert_eq!(sum, value, "{} {name}", character.name);
                 }
             }
-            let mercenary = mercenary_statistics(tables, &character).map(|stats| stats.equipped);
-            let breakdown = mercenary_breakdown(tables, &character);
+            let mercenary = mercenary_statistics(kind, &character).map(|stats| stats.equipped);
+            let breakdown = mercenary_breakdown(kind, &character);
             assert_eq!(
                 mercenary.is_some(),
                 breakdown.is_some(),
@@ -1913,12 +1942,16 @@ mod tests {
 
     /// The level of the variant skill of the mercenary of `character`.
     fn variant_skill_level(character: &Character) -> Option<SkillLevel> {
-        mercenary_variant_skill_level(CodecTables::game(), SkillsAndClasses::game(), character)
+        mercenary_variant_skill_level(
+            GameKind::Warlock,
+            SkillsAndClasses::game(GameKind::Warlock),
+            character,
+        )
     }
 
     #[test]
     fn the_skills_of_the_game_are_those_of_the_tests() {
-        let skills = SkillsAndClasses::game();
+        let skills = SkillsAndClasses::game(GameKind::Warlock);
         let id = |name| skills.skill_named(name).map(|skill| skill.id);
         assert_eq!(id("Holy Freeze"), Some(HOLY_FREEZE));
         assert_eq!(id("Might"), Some(MIGHT));
@@ -2010,7 +2043,7 @@ mod tests {
         // skills that do not know Holy Freeze
         let skills = SkillsAndClasses::parse("skill\t*Id\tcharclass\nMight\t98\tpal\n", "", "");
         assert_eq!(
-            mercenary_variant_skill_level(CodecTables::game(), &skills, &hiring(vec![], vec![])),
+            mercenary_variant_skill_level(GameKind::Warlock, &skills, &hiring(vec![], vec![])),
             None
         );
     }

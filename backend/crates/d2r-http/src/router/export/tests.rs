@@ -26,6 +26,7 @@ use tracing::Level;
 use super::super::router;
 use super::super::tests::contract;
 use crate::fakes::{FakeApp, captured_above_debug, empty_snapshot, error_now, fake_export};
+use d2r_core::game_mode::GameKind;
 
 /// An answer of the router: status, headers read as text, and the bytes of its body.
 struct Answer {
@@ -83,7 +84,7 @@ const UNIQUE: QualityData = QualityData::Unique { row: NO_ROW };
 fn item(n: usize, code: &str, quality: QualityData) -> IndexedItem {
     IndexedItem::new(ItemRecord {
         id: format!("/Aaron#{n}"),
-        item: ItemDescriber::game().describe_item(
+        item: ItemDescriber::game(GameKind::Warlock).describe_item(
             &Item {
                 code: code.to_owned(),
                 quality,

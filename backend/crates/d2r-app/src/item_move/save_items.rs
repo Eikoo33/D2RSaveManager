@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemList;
 use d2r_core::save_files::extension;
@@ -144,8 +145,9 @@ impl NumberedItem<'_> {
         }
     }
 
-    /// Where the scan lists the item, and its cell or slot (`ItemRecord.location`, `x`, `y`).
-    pub(crate) fn listed(&self) -> (Location, (u16, u16)) {
+    /// Where the scan lists the item, of a save of the kind of game `kind`, and its cell or slot
+    /// (`ItemRecord.location`, `x`, `y`).
+    pub(crate) fn listed(&self, kind: GameKind) -> (Location, (u16, u16)) {
         let location = match self.origin {
             Origin::Character => character_location(self.item),
             Origin::Mercenary => Location::Mercenary,
@@ -154,7 +156,7 @@ impl NumberedItem<'_> {
             Origin::NormalTab { number, .. } => Location::StashTab(number),
             Origin::MaterialsTab(_) => {
                 // the scan lists a stack in the tab of its category, without a cell
-                let item = ItemDescriber::game().describe_item(self.item, 1, Language::En);
+                let item = ItemDescriber::game(kind).describe_item(self.item, 1, Language::En);
                 return (materials_location(item.category), (0, 0));
             }
         };
@@ -214,6 +216,7 @@ fn numbered<'a>(lists: impl Iterator<Item = (Origin, &'a [Item])>) -> Vec<Number
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameKind;
     use std::path::{Path, PathBuf};
 
     use d2r_core::move_buffer::ItemList;
@@ -248,7 +251,7 @@ mod tests {
                     item.number,
                     item.origin,
                     item.origin.list(),
-                    item.listed(),
+                    item.listed(GameKind::Warlock),
                     item.movable(),
                 )
             })
@@ -301,7 +304,7 @@ mod tests {
             (
                 charge.origin,
                 charge.origin.list(),
-                charge.listed(),
+                charge.listed(GameKind::Warlock),
                 charge.movable()
             ),
             (
@@ -320,7 +323,7 @@ mod tests {
             (
                 sapphire.origin,
                 sapphire.origin.list(),
-                sapphire.listed(),
+                sapphire.listed(GameKind::Warlock),
                 sapphire.movable()
             ),
             (

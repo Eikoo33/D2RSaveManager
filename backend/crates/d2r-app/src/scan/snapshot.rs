@@ -5,7 +5,6 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
@@ -138,19 +137,17 @@ pub struct Signature {
 /// `cache`, or changed since, are read; the files not seen are forgotten from it.
 pub fn scan_saves(
     store: &dyn SaveStore,
-    describer: &ItemDescriber<'_>,
     clock: &dyn Clock,
     settings: &ScanSettings,
     cache: &mut SaveCache,
 ) -> Snapshot {
-    scan_saves_and_characters(store, describer, clock, settings, cache).0
+    scan_saves_and_characters(store, clock, settings, cache).0
 }
 
 /// [`scan_saves`], with the folder and the name of every character found, whatever its mode,
 /// in the order of the walk.
 pub(crate) fn scan_saves_and_characters(
     store: &dyn SaveStore,
-    describer: &ItemDescriber<'_>,
     clock: &dyn Clock,
     settings: &ScanSettings,
     cache: &mut SaveCache,
@@ -171,7 +168,6 @@ pub(crate) fn scan_saves_and_characters(
             cold: false,
         },
         cache,
-        describer,
         languages,
         misc_items,
         snapshot: Snapshot {
@@ -293,7 +289,6 @@ struct Walk<'a> {
     store: &'a dyn SaveStore,
     reader: Reader<'a>,
     cache: &'a mut SaveCache,
-    describer: &'a ItemDescriber<'a>,
     languages: Languages,
     misc_items: MiscItems,
     snapshot: Snapshot,
@@ -525,13 +520,12 @@ impl Walk<'_> {
                     .ok()
                     .and_then(|read| read.analysis.as_ref().ok())
                     .expect("a character of a known mode was read");
-                entries.add_character(character, self.misc_items, self.describer);
+                entries.add_character(character, self.misc_items);
             }
             SaveContent::Stash(read) => entries.add_stash(
                 &format!("/{}", file_name(&save.file)),
                 read.as_deref().ok().map(|read| read.analysis.as_slice()),
                 self.misc_items,
-                self.describer,
             ),
         }
     }
@@ -555,7 +549,6 @@ impl Walk<'_> {
         };
         let detail = scan_character(
             read,
-            self.describer,
             &save.file,
             metadata,
             &folder.name,
@@ -616,7 +609,6 @@ impl Walk<'_> {
                 .as_deref()
                 .map(|read| (read.analysis.as_slice(), read.bytes.as_slice()))
                 .map_err(Clone::clone),
-            self.describer,
             &save.file,
             metadata,
             view,
@@ -792,7 +784,7 @@ mod tests {
 
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::describe::described_item::DescribedItem;
-    use d2r_core::describe::item_describer::ItemDescriber;
+
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_save::character::read_d2s;
@@ -865,7 +857,6 @@ mod tests {
     ) -> Snapshot {
         scan_saves(
             store,
-            &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
             &settings_of(root, languages, misc_items),
             cache,
@@ -1128,7 +1119,6 @@ mod tests {
     fn scan_in(store: &FakeStore, game_mode: GameMode) -> Snapshot {
         scan_saves(
             store,
-            &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
             &ScanSettings {
                 game_mode,
@@ -1439,12 +1429,10 @@ mod tests {
         let store = FakeStore::new(&[], &["Archive"])
             .with_file("Archive/Eikar.d2s", Ok(EIKAR.to_vec()), 1)
             .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 2);
-        let describer = ItemDescriber::game();
         let files = store.list(&saves("Archive")).expect("listable");
         let file = saves("Archive/Eikar.d2s");
         let eikar = scan_character(
             Ok((&read_d2s(EIKAR).expect("readable"), EIKAR)),
-            &describer,
             &file,
             store.metadata(&file).expect("metadata"),
             "Archive",
@@ -1454,7 +1442,6 @@ mod tests {
         let file = saves("ModernShared.d2i");
         let stash = scan_stash(
             Ok((&read_d2i(MODERN), MODERN)),
-            &describer,
             &file,
             store.metadata(&file).expect("metadata"),
             hidden(&ItemKeys::default()),
@@ -1601,7 +1588,6 @@ mod tests {
         // the mode: its kind (0 expansion, 1 Reign of the Warlock) twice, plus 1 for hardcore
         let expansion_hardcore = scan_saves(
             &store,
-            &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
             &ScanSettings {
                 game_mode: GameMode::new(GameKind::Expansion, true),
@@ -1966,7 +1952,6 @@ mod tests {
             let ((snapshot, characters), logged) = captured(|| {
                 scan_saves_and_characters(
                     store,
-                    &ItemDescriber::game(),
                     &FakeClock::new(1000, 25),
                     &settings_of(Path::new(SAVES), ENGLISH, MiscItems::Hidden),
                     &mut cache,

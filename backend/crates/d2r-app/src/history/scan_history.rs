@@ -253,7 +253,6 @@ mod tests {
     use std::sync::Arc;
     use std::time::Duration;
 
-    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use d2r_save::error::ReadError;
@@ -289,7 +288,6 @@ mod tests {
     fn scanned(store: &FakeStore, root: &Path, languages: Languages) -> Arc<Snapshot> {
         Arc::new(scan_saves(
             store,
-            &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
             &ScanSettings {
                 saves_dir: root.to_path_buf(),

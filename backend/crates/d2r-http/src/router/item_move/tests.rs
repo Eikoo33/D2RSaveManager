@@ -475,7 +475,7 @@ async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal(
         ),
         (|| ItemMoveError::NoCube, 409, "NO_CUBE"),
         (
-            || ItemMoveError::UniqueCharmAlreadyInInventory(359),
+            || ItemMoveError::UniqueCharmAlreadyInInventory(359, GameKind::Warlock),
             409,
             "UNIQUE_CHARM_ALREADY_IN_INVENTORY",
         ),

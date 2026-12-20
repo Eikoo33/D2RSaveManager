@@ -172,12 +172,10 @@ fn sorted_owners(copies: &[&ItemRecord]) -> Vec<SetOwner> {
 }
 
 /// The set `key` and its items, each with its copies (active owners first, then by owner
-/// name), named in the language of the items of `snapshot`.
-pub fn set_info(
-    snapshot: &Snapshot,
-    describer: &ItemDescriber<'_>,
-    key: &str,
-) -> Result<SetInfo, NotFound> {
+/// name), named in the language of the items of `snapshot`, read in the tables of the kind of
+/// game of its mode.
+pub fn set_info(snapshot: &Snapshot, key: &str) -> Result<SetInfo, NotFound> {
+    let describer = ItemDescriber::game(snapshot.game_mode.game_kind);
     let mut owners: HashMap<i32, Vec<SetOwner>> = HashMap::new();
     for record in snapshot.items.iter().map(|item| &item.record) {
         // the set key and the set item come from the same row of the table
@@ -338,7 +336,7 @@ mod tests {
         let (folder, owner_name) = owner_id.split_once('/').expect("an owner identifier");
         let mut record = ItemRecord {
             id: format!("{owner_id}#{n}"),
-            item: ItemDescriber::game().describe_item(
+            item: ItemDescriber::game(GameKind::Warlock).describe_item(
                 &Item {
                     code: "r08".to_owned(),
                     ..Item::new(0)
@@ -816,8 +814,8 @@ mod tests {
             vec![lydia, eva, plain("/Fred", 5), elsewhere, fred, helm],
         );
         library.languages.items = Language::Fr;
-        let describer = ItemDescriber::game();
-        let set = set_info(&library, &describer, MAVINAS_BATTLE_HYMN).expect("found");
+        let describer = ItemDescriber::game(GameKind::Warlock);
+        let set = set_info(&library, MAVINAS_BATTLE_HYMN).expect("found");
         assert_eq!(set.key, MAVINAS_BATTLE_HYMN);
         assert_eq!(
             set.name,
@@ -858,7 +856,7 @@ mod tests {
         assert_eq!(set.members[1].owners, embrace);
         assert!(set.members[2].owners.is_empty());
         assert_eq!(
-            set_info(&library, &describer, "Unknown set"),
+            set_info(&library, "Unknown set"),
             Err(NotFound::Set {
                 key: "Unknown set".to_owned()
             })

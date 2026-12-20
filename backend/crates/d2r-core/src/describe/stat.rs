@@ -221,6 +221,7 @@ fn per_level(value: i32, character_level: i32, op_param: i32) -> i32 {
 #[cfg(test)]
 mod tests {
     use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
 
     /// Texts of stat `id` alone, without parameter, in English and in French, for a character
@@ -230,7 +231,7 @@ mod tests {
     }
 
     fn texts_at_level(id: i32, value: i32, level: i32) -> (Option<String>, Option<String>) {
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         (
             describer.stat_text(id, 0, value, level, En),
             describer.stat_text(id, 0, value, level, Fr),
@@ -306,7 +307,7 @@ mod tests {
     #[test]
     fn function_10_takes_the_value_in_128ths_like_function_5() {
         // no stat of the game uses function 10
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         assert_eq!(
             describer.describe(10, "ModStr3u", "", 0, 32, En),
             Some("Hit Causes Monster to Flee +25%".to_owned())
@@ -433,7 +434,7 @@ mod tests {
 
     /// Texts of stat `id` with its parameter `layer`, in English and in French.
     fn texts_with(id: i32, layer: i32, value: i32) -> (Option<String>, Option<String>) {
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         (
             describer.stat_text(id, layer, value, 50, En),
             describer.stat_text(id, layer, value, 50, Fr),

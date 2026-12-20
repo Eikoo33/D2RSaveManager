@@ -29,6 +29,7 @@ use tracing::Level;
 use super::super::router;
 use super::super::tests::contract;
 use crate::fakes::{BufferCommand, FakeApp, captured_above_debug, error_now};
+use d2r_core::game_mode::GameKind;
 
 /// The route of the buffer.
 const BUFFER: &str = "/api/buffer";
@@ -103,7 +104,7 @@ fn rune() -> DescribedItem {
         inv_width: 2,
         inv_height: 3,
         equip_slots: vec![1],
-        ..ItemDescriber::game().describe_item(&rune, 1, Language::En)
+        ..ItemDescriber::game(GameKind::Warlock).describe_item(&rune, 1, Language::En)
     }
 }
 

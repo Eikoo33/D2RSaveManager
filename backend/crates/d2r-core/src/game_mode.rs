@@ -51,6 +51,13 @@ impl GameKind {
             _ => None,
         }
     }
+
+    /// The kind of game whose tables describe a character of game version `version`: its kind
+    /// ([`GameKind::of_game_version`]); for a version of no known kind, Reign of the Warlock,
+    /// the latest kind (the application ignores the Classic characters).
+    pub fn describing(version: u8) -> GameKind {
+        GameKind::of_game_version(version).unwrap_or(GameKind::Warlock)
+    }
 }
 
 /// Whether a character of game version `game_version` is a Classic one (game version 1): the
@@ -179,6 +186,14 @@ mod tests {
     fn the_kind_of_a_character_is_its_game_version_and_classic_is_none() {
         let kinds: Vec<_> = (0..=4).map(GameKind::of_game_version).collect();
         assert_eq!(kinds, [None, None, Some(Expansion), Some(Warlock), None]);
+    }
+
+    #[test]
+    fn a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock() {
+        assert_eq!(GameKind::describing(2), GameKind::Expansion);
+        assert_eq!(GameKind::describing(3), GameKind::Warlock);
+        assert_eq!(GameKind::describing(0), GameKind::Warlock);
+        assert_eq!(GameKind::describing(4), GameKind::Warlock);
     }
 
     #[test]

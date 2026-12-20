@@ -208,8 +208,19 @@ The Expansion and Reign of the Warlock each have their own game tables. In the g
 
 What the code reads:
 
-- every reader takes the tables of Reign of the Warlock, for both kinds of game;
-- no code reads the tables of the Expansion yet: only tests do (Backlog task TASK-95).
+| Use | Tables |
+|---|---|
+| Reading a save (`d2r-save`) | the codec of its version: `codec/105/` for both kinds |
+| Describing an item, its required level, the set bonuses, the statistics, the skills, the placement, the export, the messages | the tables of the kind of the save |
+| The collection catalogue | the tables of Reign of the Warlock, for both kinds (below) |
+| The equipment slots of an item type (`EquipmentTypes` of `placement/equipment.rs`) | `itemtypes.txt` of Reign of the Warlock, for both kinds: the Expansion only lacks types of Reign of the Warlock (`warl`, `grim`, `cjwl`) |
+
+- The kind of a character comes from its game version. A version that is no kind of game is described with Reign of the Warlock, the latest kind.
+- The kind of a shared stash comes from its file name (`Modern…` for Reign of the Warlock).
+- Each table module loads its two sets on first use. `<Table>::game(kind)` gives the set of a kind (`CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `SkillsAndClasses`). `ItemDescriber::game(kind)` gathers them. The loader is `PerKind` of `d2r-core` `per_kind.rs`.
+- A row of Reign of the Warlock only is an unknown row in the Expansion: a unique of `*ID` 426 to 437 is described as an item of its quality without its unique name. Nothing panics.
+- A base of Reign of the Warlock only (`cs2`) keeps its row of Reign of the Warlock in the Expansion. The codec that reads the save knows it, so every read item has a base.
+- The collection of the Expansion leaves out what the Chronicle of Reign of the Warlock leaves out. The Expansion tables have no `disableChronicle` column. So both catalogues are built from the tables of Reign of the Warlock. The catalogue of the Expansion then leaves out the content of Reign of the Warlock only ([Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)).
 
 **One set of tables reads both kinds of game.** A save is read with the codec tables of its version, never of its kind. The Expansion gives every field of a save the same width as Reign of the Warlock. The test `codec_tables_per_kind.rs` (`backend/crates/d2r-save/tests/`) checks it:
 
@@ -981,9 +992,9 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
    | New content | Test | File (`backend/crates/d2r-core/src/`) | What it checks |
    |---|---|---|---|
-   | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game().unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
+   | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game(<kind>).unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
-   | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game().runeword(<string id>)` gives the new `name_key` |
+   | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game(<kind>).runeword(<string id>)` gives the new `name_key` |
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md) |
    | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
@@ -1032,7 +1043,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
 
 1. **Test first**:
    - in `backend/crates/d2r-save/src/codec_tables.rs`: extend `reads_the_item_bases_of_the_game_tables` with the new code and its expected `ItemBase` families (`ItemBase`: what reading must know about a base). Or extend `picks_the_tables_by_version`, which already checks that `wa1` (Old Book) exists only in 105;
-   - in `backend/crates/d2r-core/src/codec_tables.rs`: a test on `CodecTables::game().item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`.
+   - in `backend/crates/d2r-core/src/codec_tables.rs`: a test on `CodecTables::game(<kind>).item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`.
 2. **Replace** `weapons.txt`, `armor.txt`, `misc.txt` and `itemtypes.txt` of `backend/crates/d2r-save/donnees/codec/105/` (whole files).
    - The `105/` folder serves every version from 104 on.
    - If the patch changed a width an older save of the same version relies on, it needs a new folder and a version split ([new-save-format.md](new-save-format.md)).
@@ -1127,7 +1138,7 @@ flowchart LR
       - poison spread over its length;
       - description groups such as "all resistances";
    3. calls `stat_text` for every stat not yet consumed;
-   4. sorts the lines by decreasing `descpriority` (stable sort).
+   4. sorts the lines by decreasing `descpriority` (stable sort). The priorities are those of the kind of game of the save.
 2. `stat_text` (`stat.rs`):
    1. drops a stat without row or with `descfunc` 0;
    2. applies the per-level value;
@@ -1183,7 +1194,7 @@ The functions used by the 105 tables are 5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 
    ```rust
    #[test]
    fn function_30_shows_the_value_in_tenths() {
-       let describer = ItemDescriber::game();
+       let describer = ItemDescriber::game(GameKind::Warlock);
        assert_eq!(
            describer.describe(30, "<a key of item-modifiers.json>", "", 0, 25, En),
            Some("<the text the game shows>".to_owned())

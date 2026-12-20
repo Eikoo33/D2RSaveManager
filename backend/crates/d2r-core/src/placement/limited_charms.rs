@@ -6,46 +6,53 @@
 use d2r_save::character::Character;
 use d2r_save::item::{Item, QualityData};
 
+use crate::game_mode::GameKind;
 use crate::scan_labels::{Location, character_location};
 use crate::uniques_and_sets::UniquesAndSets;
 
-/// The unique row (`*ID`) and the `carry1` group of `item` if it is a limited unique.
-fn limited_unique(item: &Item) -> Option<(u16, u16)> {
+/// The unique row (`*ID`) and the `carry1` group of `item` if it is a limited unique in the
+/// tables of the kind of game `kind`.
+fn limited_unique(kind: GameKind, item: &Item) -> Option<(u16, u16)> {
     match item.quality {
         QualityData::Unique { row } => {
-            Some((row, UniquesAndSets::game().unique(row)?.carry_group?))
+            Some((row, UniquesAndSets::game(kind).unique(row)?.carry_group?))
         }
         _ => None,
     }
 }
 
 /// The limited uniques of the inventory of `character`: their index in `character.items`,
-/// their unique row and their `carry1` group.
-fn inventory_limited(character: &Character) -> impl Iterator<Item = (usize, (u16, u16))> {
+/// their unique row and their `carry1` group, in the tables of the kind of game `kind`.
+fn inventory_limited(
+    kind: GameKind,
+    character: &Character,
+) -> impl Iterator<Item = (usize, (u16, u16))> {
     character
         .items
         .iter()
         .enumerate()
         .filter(|(_, held)| character_location(held) == Location::Inventory)
-        .filter_map(|(index, held)| Some((index, limited_unique(held)?)))
+        .filter_map(move |(index, held)| Some((index, limited_unique(kind, held)?)))
 }
 
 /// The unique row (`*ID` of `uniqueitems.txt`) of the item of the inventory of `character`
 /// that shares the `carry1` group of `item`, if `item` is a limited unique and the inventory
-/// already holds one of its group; none otherwise.
-pub fn inventory_already_holds(character: &Character, item: &Item) -> Option<u16> {
-    let (_, group) = limited_unique(item)?;
-    inventory_limited(character)
+/// already holds one of its group; none otherwise. The groups are those of the tables of the
+/// kind of game `kind`.
+pub fn inventory_already_holds(kind: GameKind, character: &Character, item: &Item) -> Option<u16> {
+    let (_, group) = limited_unique(kind, item)?;
+    inventory_limited(kind, character)
         .find(|&(_, (_, held_group))| held_group == group)
         .map(|(_, (row, _))| row)
 }
 
 /// The `carry1` groups held more than once in the inventory of `character` (a state the game
 /// does not produce, but an older tool may have): for each, the indexes in `character.items`
-/// of its items, in increasing order; the groups in the order of their first item.
-pub fn inventory_conflicts(character: &Character) -> Vec<Vec<usize>> {
+/// of its items, in increasing order; the groups in the order of their first item. The groups
+/// are those of the tables of the kind of game `kind`.
+pub fn inventory_conflicts(kind: GameKind, character: &Character) -> Vec<Vec<usize>> {
     let mut groups: Vec<(u16, Vec<usize>)> = Vec::new();
-    for (index, (_, group)) in inventory_limited(character) {
+    for (index, (_, group)) in inventory_limited(kind, character) {
         match groups.iter_mut().find(|(known, _)| *known == group) {
             Some((_, indexes)) => indexes.push(index),
             None => groups.push((group, vec![index])),
@@ -64,6 +71,7 @@ mod tests {
     use d2r_save::item::{Item, Mode, QualityData};
 
     use super::{inventory_already_holds, inventory_conflicts};
+    use crate::game_mode::GameKind;
 
     /// `*ID` of Gheed's Fortune, Annihilus and Hellfire Torch.
     const GHEED: u16 = 359;
@@ -102,19 +110,26 @@ mod tests {
     fn an_inventory_holds_one_gheeds_fortune_one_annihilus_and_one_hellfire_torch() {
         for row in [GHEED, ANNIHILUS, TORCH] {
             assert_eq!(
-                inventory_already_holds(&holding(vec![unique(row)]), &unique(row)),
+                inventory_already_holds(
+                    GameKind::Warlock,
+                    &holding(vec![unique(row)]),
+                    &unique(row)
+                ),
                 Some(row),
                 "{row}"
             );
             assert_eq!(
-                inventory_already_holds(&holding(vec![]), &unique(row)),
+                inventory_already_holds(GameKind::Warlock, &holding(vec![]), &unique(row)),
                 None,
                 "{row}"
             );
         }
         // another limited charm, or another unique, does not count
         let others = holding(vec![unique(ANNIHILUS), unique(TORCH), unique(248)]);
-        assert_eq!(inventory_already_holds(&others, &unique(GHEED)), None);
+        assert_eq!(
+            inventory_already_holds(GameKind::Warlock, &others, &unique(GHEED)),
+            None
+        );
     }
 
     #[test]
@@ -122,7 +137,11 @@ mod tests {
         for held in SUNDER_CHARMS {
             for moved in SUNDER_CHARMS {
                 assert_eq!(
-                    inventory_already_holds(&holding(vec![unique(held)]), &unique(moved)),
+                    inventory_already_holds(
+                        GameKind::Warlock,
+                        &holding(vec![unique(held)]),
+                        &unique(moved)
+                    ),
                     Some(held),
                     "{held} {moved}"
                 );
@@ -130,9 +149,12 @@ mod tests {
         }
         // a latent sunder charm is not limited, and does not count
         let latent = holding(vec![unique(LATENT_COLD_RUPTURE)]);
-        assert_eq!(inventory_already_holds(&latent, &unique(427)), None);
         assert_eq!(
-            inventory_already_holds(&latent, &unique(LATENT_COLD_RUPTURE)),
+            inventory_already_holds(GameKind::Warlock, &latent, &unique(427)),
+            None
+        );
+        assert_eq!(
+            inventory_already_holds(GameKind::Warlock, &latent, &unique(LATENT_COLD_RUPTURE)),
             None
         );
     }
@@ -142,7 +164,7 @@ mod tests {
         for page in [3, 4] {
             let elsewhere = holding(vec![stored(QualityData::Unique { row: GHEED }, page)]);
             assert_eq!(
-                inventory_already_holds(&elsewhere, &unique(GHEED)),
+                inventory_already_holds(GameKind::Warlock, &elsewhere, &unique(GHEED)),
                 None,
                 "{page}"
             );
@@ -157,15 +179,30 @@ mod tests {
             stored(QualityData::Set { row: GHEED }, 0),
             stored(QualityData::Normal { charm_affix: None }, 0),
         ]);
-        assert_eq!(inventory_already_holds(&others, &unique(248)), None);
-        assert_eq!(inventory_already_holds(&others, &unique(GHEED)), None);
+        assert_eq!(
+            inventory_already_holds(GameKind::Warlock, &others, &unique(248)),
+            None
+        );
+        assert_eq!(
+            inventory_already_holds(GameKind::Warlock, &others, &unique(GHEED)),
+            None
+        );
         let set = stored(QualityData::Set { row: GHEED }, 0);
-        assert_eq!(inventory_already_holds(&others, &set), None);
+        assert_eq!(
+            inventory_already_holds(GameKind::Warlock, &others, &set),
+            None
+        );
         let charm = stored(QualityData::Normal { charm_affix: None }, 0);
-        assert_eq!(inventory_already_holds(&others, &charm), None);
+        assert_eq!(
+            inventory_already_holds(GameKind::Warlock, &others, &charm),
+            None
+        );
         // a unique row the game does not know
         let unknown = holding(vec![unique(u16::MAX)]);
-        assert_eq!(inventory_already_holds(&unknown, &unique(u16::MAX)), None);
+        assert_eq!(
+            inventory_already_holds(GameKind::Warlock, &unknown, &unique(u16::MAX)),
+            None
+        );
     }
 
     #[test]
@@ -180,7 +217,7 @@ mod tests {
             unique(433),
         ]);
         assert_eq!(
-            inventory_conflicts(&character),
+            inventory_conflicts(GameKind::Warlock, &character),
             vec![vec![0, 5], vec![1, 4, 6]]
         );
     }
@@ -202,6 +239,9 @@ mod tests {
             stored(QualityData::Unique { row: GHEED }, 3),
             stored(QualityData::Unique { row: 433 }, 4),
         ]);
-        assert_eq!(inventory_conflicts(&character), Vec::<Vec<usize>>::new());
+        assert_eq!(
+            inventory_conflicts(GameKind::Warlock, &character),
+            Vec::<Vec<usize>>::new()
+        );
     }
 }

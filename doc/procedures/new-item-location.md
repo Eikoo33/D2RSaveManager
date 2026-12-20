@@ -450,7 +450,7 @@ First ask the user, and record the answers in `business-rules.md`:
    2. `item_move/save_items.rs` `stash_items`: the **same** arm, so that the numbers match the scan. Add:
       - a new `Origin` variant and its `list()`;
       - `movable()`: a new `RefusedSource` variant if it cannot leave, with its text in `error_messages/item_move.rs` `source_key` and both translation files;
-      - `listed()`.
+      - `listed(kind)`.
 
       Test in the `tests` module of `save_items.rs`. It compares `stash_items` with the scan of the reference stash.
    3. If the tab receives items:

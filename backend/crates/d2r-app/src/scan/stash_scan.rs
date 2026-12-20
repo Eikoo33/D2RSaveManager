@@ -49,10 +49,10 @@ pub struct StashChronicle {
 
 /// Scans the shared stash saved in `file`, in the saves folder (the scan ignores the shared
 /// stashes of the archive folders), as read from its file (`read`: the tabs and the bytes of
-/// the file); `metadata` are those of the file.
+/// the file); `metadata` are those of the file. Its items are described with the tables of its
+/// kind of game.
 pub fn scan_stash(
     read: Result<(&[StashTab], &[u8]), SaveStoreError>,
-    describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
     view: ScanView<'_>,
@@ -66,24 +66,20 @@ pub fn scan_stash(
         last_modified: metadata.modified,
     };
     match read {
-        Ok((tabs, bytes)) => readable(describer, source, tabs, bytes, view),
+        Ok((tabs, bytes)) => readable(source, tabs, bytes, view),
         Err(error) => unreadable(source, SaveError::Store(error)),
     }
 }
 
 /// A stash read from its file `bytes`: its information, counters and listed items.
-fn readable(
-    describer: &ItemDescriber<'_>,
-    source: Source,
-    tabs: &[StashTab],
-    bytes: &[u8],
-    view: ScanView<'_>,
-) -> ScannedStash {
+fn readable(source: Source, tabs: &[StashTab], bytes: &[u8], view: ScanView<'_>) -> ScannedStash {
     let ScanView {
         languages,
         misc_items,
         keys,
     } = view;
+    let kind = source.mode.game_kind;
+    let describer = &ItemDescriber::game(kind);
     let owner = Owner {
         kind: OwnerKind::Stash,
         id: &source.id,
@@ -150,12 +146,12 @@ fn readable(
     let hidden_items: Vec<ItemRecord> = items
         .iter()
         .filter(|record| {
-            is_hidden(record, misc_items) && matches!(record.location, Location::StashTab(_))
+            is_hidden(kind, record, misc_items) && matches!(record.location, Location::StashTab(_))
         })
         .cloned()
         .collect();
     let hidden_cells = hidden_items.iter().map(occupied_cells).collect();
-    items.retain(|record| !is_hidden(record, misc_items));
+    items.retain(|record| !is_hidden(kind, record, misc_items));
     let count = |filter: fn(&ItemRecord) -> bool| -> u64 {
         items
             .iter()
@@ -293,7 +289,7 @@ fn unreadable(source: Source, error: SaveError) -> ScannedStash {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::describe::item_describer::ItemDescriber;
+
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
@@ -327,7 +323,6 @@ mod tests {
             read.as_ref()
                 .map(|(tabs, bytes)| (tabs.as_slice(), bytes.as_slice()))
                 .map_err(Clone::clone),
-            &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
             ScanView {
@@ -403,7 +398,6 @@ mod tests {
             last_modified: Timestamp::from_millis(0),
         };
         readable(
-            &ItemDescriber::game(),
             source,
             &tabs,
             &ITEM_BYTES,
@@ -522,6 +516,17 @@ mod tests {
             ),
             (3, 3, false, 3210, 3)
         );
+    }
+
+    #[test]
+    fn the_items_of_a_stash_are_described_with_the_tables_of_its_kind_of_game() {
+        // The Battlebranch requires level 25 in the Expansion, 17 in Reign of the Warlock
+        let battlebranch = Item {
+            quality: QualityData::Unique { row: 51 },
+            ..item("pax", 0, 0)
+        };
+        let scanned = stash(vec![tab(TabKind::Normal, 0, vec![battlebranch])], ENGLISH);
+        assert_eq!(scanned.items[0].item.level_req, Some(25));
     }
 
     /// Stack `code` of the materials tab, its size and quantity read in the file.

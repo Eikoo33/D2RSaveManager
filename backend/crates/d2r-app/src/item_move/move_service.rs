@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::{GameMode, is_classic};
+use d2r_core::game_mode::{GameKind, GameMode, is_classic};
 use d2r_core::move_buffer::ItemList as BufferList;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{
@@ -221,9 +221,9 @@ pub enum ItemMoveError {
     /// The item is a unique of which an inventory holds one per `carry1` group of
     /// `uniqueitems.txt` (Gheed's Fortune, Annihilus, Hellfire Torch, the sunder charms), and
     /// the inventory of the destination already holds one of its group: the row of that held
-    /// unique in `uniqueitems.txt`.
+    /// unique in `uniqueitems.txt` of the kind of game of the save.
     #[error("the inventory already holds the unique charm {0}")]
-    UniqueCharmAlreadyInInventory(u16),
+    UniqueCharmAlreadyInInventory(u16, GameKind),
     /// The grid has no free place for the item.
     #[error("no room for the item")]
     NoRoom,
@@ -305,6 +305,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let source_file = self.save_file(saves_dir, &series_move.item.owner)?;
         let (source_bytes, source) = self.read(&source_file, &series_move.item.owner)?;
         check_modes((&source_file, &source), (destination_file, receiver))?;
+        let kind = save_kind((&source_file, &source));
         check_alive(&series_move.item.owner, &source)?;
         let Found {
             item: moved,
@@ -314,14 +315,14 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let same_save = source_file == destination_file;
         check_cube(&moved, same_save, series_move.target)?;
         check_compact(&moved, same_save)?;
-        check_hidden(&moved, misc_items, destination_file)?;
+        check_hidden(kind, &moved, misc_items, destination_file)?;
         let mut after = receiver.clone();
         if same_save {
             // inside its file, the item leaves its own cells and slot
             after.remove(&moved.byte_range);
         }
         let (placement, warnings, receiving) =
-            check_target(&after, &moved, version, series_move.target)?;
+            check_target(kind, &after, &moved, version, series_move.target)?;
         let item_hash = content_hash(&source_bytes[moved.byte_range.clone()]);
         after.place(moved, placement, receiving);
         let preview = MovePreview {
@@ -357,6 +358,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             (&source_file, &source),
             (&destination_file, destination_save),
         )?;
+        let kind = save_kind((&source_file, &source));
         check_alive(&item.owner, &source)?;
         check_alive(&destination.owner, destination_save)?;
         let Found {
@@ -367,7 +369,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         } = source.item(item)?;
         check_cube(&moved, same_save, destination.target)?;
         check_compact(&moved, same_save)?;
-        check_hidden(&moved, misc_items, &destination_file)?;
+        check_hidden(kind, &moved, misc_items, &destination_file)?;
         let (destination_bytes, receiver) = match other_save {
             Some((bytes, receiver)) => (Some(bytes), receiver),
             None => {
@@ -378,7 +380,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             }
         };
         let (placement, warnings, receiving) =
-            check_target(&receiver, &moved, version, destination.target)?;
+            check_target(kind, &receiver, &moved, version, destination.target)?;
         let item_hash = content_hash(&source_bytes[moved.byte_range.clone()]);
         let graft = MoveGraft {
             version,
@@ -396,7 +398,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         };
         Ok(Plan {
             graft,
-            moved: (moved, origin),
+            moved: (kind, moved, origin),
             preview: MovePreview {
                 placement,
                 warnings,
@@ -477,8 +479,9 @@ impl<S: SaveStore, G: GameProbe, R: SaveRewriter, L: Invalidate> MoveService<S, 
         let rewritten = rewrite_saves(&self.rewriter, &rewrites);
         self.library.invalidate();
         rewritten?;
-        let (moved, origin) = &plan.moved;
+        let (kind, moved, origin) = &plan.moved;
         move_log::moved(
+            *kind,
             moved,
             (&item.owner, *origin),
             destination,
@@ -498,8 +501,8 @@ struct SaveContent {
 struct Plan {
     /// What its execution changes in the files.
     graft: MoveGraft,
-    /// The item moved, and the list it leaves.
-    moved: (Item, Origin),
+    /// The kind of game of its save, the item moved, and the list it leaves.
+    moved: (GameKind, Item, Origin),
     /// Where the item goes, the warnings and the hash of the item.
     preview: MovePreview,
 }
@@ -884,6 +887,15 @@ fn save_mode((file, save): (&Path, &Save)) -> Option<GameMode> {
     }
 }
 
+/// The kind of game whose tables describe `save`, read from `file`: of a character, its game
+/// version ([`GameKind::describing`]); of a shared stash, its file name.
+fn save_kind((file, save): (&Path, &Save)) -> GameKind {
+    match save {
+        Save::Character(character) => GameKind::describing(character.game_version),
+        Save::Stash(_) => GameMode::of_shared_stash(&file_name(file)).game_kind,
+    }
+}
+
 /// Refuses a move from or to `save`, the save of `owner`, if it is a dead hardcore character.
 fn check_alive(owner: &OwnerId, save: &Save) -> Result<(), ItemMoveError> {
     match save {
@@ -923,14 +935,16 @@ fn check_compact(moved: &Item, same_save: bool) -> Result<(), ItemMoveError> {
     }
 }
 
-/// Refuses to move `moved` to the save `destination_file` if it is a shared stash and
-/// `misc_items` hide the item: the hidden items of a shared stash are not shown.
+/// Refuses to move `moved`, an item of a save of the kind of game `kind`, to the save
+/// `destination_file` if it is a shared stash and `misc_items` hide the item: the hidden items
+/// of a shared stash are not shown.
 fn check_hidden(
+    kind: GameKind,
     moved: &Item,
     misc_items: MiscItems,
     destination_file: &Path,
 ) -> Result<(), ItemMoveError> {
-    if misc_items.hides(&moved.code) && is_stash(&file_name(destination_file)) {
+    if misc_items.hides(kind, &moved.code) && is_stash(&file_name(destination_file)) {
         Err(ItemMoveError::HiddenItemToSharedStash)
     } else {
         Ok(())
@@ -938,15 +952,16 @@ fn check_hidden(
 }
 
 /// Where `moved`, an item of a file of `version`, goes at `target` of `receiver`, the warnings
-/// of its equipment and the list that receives it; refused if `receiver` does not take it
-/// there.
+/// of its equipment and the list that receives it, read in the tables of the kind of game
+/// `kind`; refused if `receiver` does not take it there.
 fn check_target(
+    kind: GameKind,
     receiver: &Save,
     moved: &Item,
     version: u32,
     target: Target,
 ) -> Result<(Placement, Vec<EquipWarning>, Receiving), ItemMoveError> {
-    let tables = CodecTables::game();
+    let tables = CodecTables::game(kind);
     let same_version = |destination| {
         if destination == version {
             Ok(())
@@ -960,7 +975,7 @@ fn check_target(
     match (receiver, target) {
         (Save::Character(receiver), Target::Grid { page, cell }) => {
             same_version(receiver.version)?;
-            let (x, y) = place_in_grid(tables, receiver, moved, page, cell)?;
+            let (x, y) = place_in_grid(kind, receiver, moved, page, cell)?;
             Ok((
                 Placement::Stored { page, x, y },
                 Vec::new(),
@@ -969,15 +984,15 @@ fn check_target(
         }
         (Save::Character(receiver), Target::Equip { wearer, slot }) => {
             same_version(receiver.version)?;
-            let required_level = required_level(moved);
-            let warnings = check_equip(tables, receiver, moved, required_level, wearer, slot)
+            let required_level = required_level(kind, moved);
+            let warnings = check_equip(kind, receiver, moved, required_level, wearer, slot)
                 .map_err(ItemMoveError::Equip)?;
             Ok(equipped(wearer, slot, warnings))
         }
         (Save::Character(receiver), Target::FreeSlot { wearer }) => {
             same_version(receiver.version)?;
-            let required_level = required_level(moved);
-            let (slot, warnings) = first_free_slot(tables, receiver, moved, required_level, wearer)
+            let required_level = required_level(kind, moved);
+            let (slot, warnings) = first_free_slot(kind, receiver, moved, required_level, wearer)
                 .map_err(ItemMoveError::Equip)?;
             Ok(equipped(wearer, slot, warnings))
         }
@@ -1022,9 +1037,10 @@ fn normal_tab(tabs: &[StashTab], number: u32) -> Option<&StashTab> {
         })
 }
 
-/// The complete level `item` requires (`DescribedItem.level_req`), none without requirement.
-fn required_level(item: &Item) -> Option<u32> {
-    ItemDescriber::game()
+/// The complete level `item` requires (`DescribedItem.level_req`) in the tables of the kind of
+/// game `kind`, none without requirement.
+fn required_level(kind: GameKind, item: &Item) -> Option<u32> {
+    ItemDescriber::game(kind)
         .item_required_level(item)
         .map(i32::unsigned_abs)
 }
@@ -1039,9 +1055,9 @@ pub(crate) fn grid_location(page: StoragePage) -> Location {
 }
 
 /// Column and row where `item` goes in the grid `page` of `receiver`: on `cell`, or on the
-/// first free cell.
+/// first free cell, read in the tables of the kind of game `kind`.
 fn place_in_grid(
-    tables: &CodecTables,
+    kind: GameKind,
     receiver: &Character,
     item: &Item,
     page: StoragePage,
@@ -1052,10 +1068,11 @@ fn place_in_grid(
         return Err(ItemMoveError::NoCube);
     }
     if location == Location::Inventory
-        && let Some(unique) = inventory_already_holds(receiver, item)
+        && let Some(unique) = inventory_already_holds(kind, receiver, item)
     {
-        return Err(ItemMoveError::UniqueCharmAlreadyInInventory(unique));
+        return Err(ItemMoveError::UniqueCharmAlreadyInInventory(unique, kind));
     }
+    let tables = CodecTables::game(kind);
     let occupancy =
         character_occupancy(tables, receiver, location).expect("a grid of the character");
     place(tables, &occupancy, item, cell)

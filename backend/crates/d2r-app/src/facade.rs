@@ -8,7 +8,6 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemReference;
@@ -298,14 +297,10 @@ impl<P: Ports> AppFacade<P> {
             })
             .applying_log_level(log_levels),
         );
-        let library = Arc::new(SaveLibrary::new(
-            saves.clone(),
-            clock.clone(),
-            ItemDescriber::game(),
-        ));
+        let library = Arc::new(SaveLibrary::new(saves.clone(), clock.clone()));
         let favourite_lists = Arc::new(favourites);
         let favourites_writing = Arc::new(Mutex::new(()));
-        let backups = BackupSnapshots::new(saves.clone(), clock.clone(), ItemDescriber::game());
+        let backups = BackupSnapshots::new(saves.clone(), clock.clone());
         // after each scan, the favourite lists take their items as found ("where is it now"),
         // then the collection of every mode records what the scan saw of it for the first
         // time; neither step stops the other

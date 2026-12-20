@@ -24,6 +24,7 @@ use d2r_save::character::Character;
 
 use super::{Detail, Source, detail};
 use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{ItemSource, mercenary_level, mercenary_source_stats};
 
@@ -47,15 +48,16 @@ pub struct MercenaryDefense {
 /// items and `dexterity` with them; `None` without a mercenary, or when its type or its
 /// experience is unknown.
 pub fn mercenary_defense(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     base_dexterity: i64,
     dexterity: i64,
 ) -> Option<MercenaryDefense> {
-    let (mercenary_type, level) = mercenary_level(character)?;
+    let tables = CodecTables::game(kind);
+    let (mercenary_type, level) = mercenary_level(kind, character)?;
     let quarter = |dexterity: i64| dexterity.div_euclid(4);
     let base = i64::from(
-        Mercenaries::game()
+        Mercenaries::game(kind)
             .attributes(mercenary_type, level)
             .expect("a type with a level has attributes")
             .defense,
@@ -67,7 +69,7 @@ pub fn mercenary_defense(
     let mut lines = vec![(Source::Base, base)];
     // the enhanced defense of each armour so far, by its index
     let mut percents: HashMap<usize, i64> = HashMap::new();
-    for (source, stats) in mercenary_source_stats(tables, character, (mercenary_type, level)) {
+    for (source, stats) in mercenary_source_stats(kind, character, (mercenary_type, level)) {
         let sum = |id: i32| -> i64 {
             stats
                 .iter()
@@ -109,6 +111,7 @@ mod tests {
 
     use super::{MercenaryDefense, mercenary_defense};
     use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
     use crate::statistics::{Contribution, Source, mercenary_statistics};
 
     const ENHANCED_DEFENSE: i32 = 16;
@@ -118,7 +121,7 @@ mod tests {
     /// Identifiers of the stats of `itemstatcost.txt` the tests use, checked by their name.
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
-        let tables = CodecTables::game();
+        let tables = CodecTables::game(GameKind::Warlock);
         for (id, name) in [
             (ENHANCED_DEFENSE, "item_armor_percent"),
             (DEFENSE, "armorclass"),
@@ -166,7 +169,7 @@ mod tests {
 
     /// The defense of the mercenary of `character`, without dexterity.
     fn defense(character: &Character) -> Option<MercenaryDefense> {
-        mercenary_defense(CodecTables::game(), character, 0, 0)
+        mercenary_defense(GameKind::Warlock, character, 0, 0)
     }
 
     /// The parts `lines`.
@@ -197,7 +200,7 @@ mod tests {
         // 101 / 4 = 25.25 and 110 / 4 = 27.5, rounded down: 25 in the base, 2 more with items
         let merc_items = vec![worn("rin", 6, None, &[(DEFENSE, 10)])];
         assert_eq!(
-            mercenary_defense(CodecTables::game(), &hiring(merc_items), 101, 110),
+            mercenary_defense(GameKind::Warlock, &hiring(merc_items), 101, 110),
             Some(MercenaryDefense {
                 base: 1584,
                 with_items: 1596,
@@ -214,7 +217,7 @@ mod tests {
     fn the_dexterity_line_is_left_out_when_the_items_add_no_quarter_of_dexterity() {
         // 100 / 4 and 103 / 4 both give 25
         assert_eq!(
-            mercenary_defense(CodecTables::game(), &hiring(vec![]), 100, 103),
+            mercenary_defense(GameKind::Warlock, &hiring(vec![]), 100, 103),
             Some(MercenaryDefense {
                 base: 1584,
                 with_items: 1584,
@@ -330,10 +333,9 @@ mod tests {
     /// dexterity without and with its items.
     fn reference(bytes: &[u8]) -> Option<MercenaryDefense> {
         let character = d2r_save::character::read_d2s(bytes).expect("a reference save");
-        let tables = CodecTables::game();
-        let statistics = mercenary_statistics(tables, &character).expect("a mercenary");
+        let statistics = mercenary_statistics(GameKind::Warlock, &character).expect("a mercenary");
         mercenary_defense(
-            tables,
+            GameKind::Warlock,
             &character,
             statistics.base.dexterity,
             statistics.equipped.dexterity,

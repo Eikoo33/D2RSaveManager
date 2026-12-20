@@ -119,12 +119,12 @@ impl ToErrorReport for ItemMoveError {
                 message("error.itemMove.compactItem"),
             ),
             ItemMoveError::NoCube => error(ErrorCode::NoCube, message("error.itemMove.noCube")),
-            ItemMoveError::UniqueCharmAlreadyInInventory(unique) => error(
+            ItemMoveError::UniqueCharmAlreadyInInventory(unique, kind) => error(
                 ErrorCode::UniqueCharmAlreadyInInventory,
                 text_with(
                     language,
                     "error.itemMove.uniqueCharmAlreadyInInventory",
-                    &[("name", &unique_name(*unique, language))],
+                    &[("name", &unique_name(*kind, *unique, language))],
                 ),
             ),
             ItemMoveError::NoRoom => error(ErrorCode::NoRoom, message("error.itemMove.noRoom")),
@@ -197,9 +197,10 @@ fn mode_label(mode: Option<GameMode>, language: Language) -> String {
     text_with(language, key, &[("kind", &kind)])
 }
 
-/// Name of the unique item `row` of `uniqueitems.txt`, one of the tables, in `language`.
-fn unique_name(row: u16, language: Language) -> String {
-    let unique = UniquesAndSets::game()
+/// Name of the unique item `row` of `uniqueitems.txt` of the kind of game `kind`, one of the
+/// tables, in `language`.
+fn unique_name(kind: GameKind, row: u16, language: Language) -> String {
+    let unique = UniquesAndSets::game(kind)
         .unique(row)
         .expect("a unique of the tables");
     StringTable::game()
@@ -282,6 +283,7 @@ impl ToErrorReport for InvalidMoveRequest {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameKind;
     use std::path::PathBuf;
 
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
@@ -638,31 +640,31 @@ mod tests {
                 "Le personnage n'a pas de Cube horadrique.",
             ),
             (
-                ItemMoveError::UniqueCharmAlreadyInInventory(359),
+                ItemMoveError::UniqueCharmAlreadyInInventory(359, GameKind::Warlock),
                 ErrorCode::UniqueCharmAlreadyInInventory,
                 "Only one charm of this kind per inventory: this character already has “Gheed's Fortune”.",
                 "Un seul charme de ce type par inventaire : ce personnage a déjà « Fortune de Gheed ».",
             ),
             (
-                ItemMoveError::UniqueCharmAlreadyInInventory(381),
+                ItemMoveError::UniqueCharmAlreadyInInventory(381, GameKind::Warlock),
                 ErrorCode::UniqueCharmAlreadyInInventory,
                 "Only one charm of this kind per inventory: this character already has “Annihilus”.",
                 "Un seul charme de ce type par inventaire : ce personnage a déjà « Annihilus ».",
             ),
             (
-                ItemMoveError::UniqueCharmAlreadyInInventory(400),
+                ItemMoveError::UniqueCharmAlreadyInInventory(400, GameKind::Warlock),
                 ErrorCode::UniqueCharmAlreadyInInventory,
                 "Only one charm of this kind per inventory: this character already has “Hellfire Torch”.",
                 "Un seul charme de ce type par inventaire : ce personnage a déjà « Torche des flammes infernales ».",
             ),
             (
-                ItemMoveError::UniqueCharmAlreadyInInventory(427),
+                ItemMoveError::UniqueCharmAlreadyInInventory(427, GameKind::Warlock),
                 ErrorCode::UniqueCharmAlreadyInInventory,
                 "Only one charm of this kind per inventory: this character already has “Renewed Cold Rupture”.",
                 "Un seul charme de ce type par inventaire : ce personnage a déjà « Rupture glaciale renouvelée ».",
             ),
             (
-                ItemMoveError::UniqueCharmAlreadyInInventory(437),
+                ItemMoveError::UniqueCharmAlreadyInInventory(437, GameKind::Warlock),
                 ErrorCode::UniqueCharmAlreadyInInventory,
                 "Only one charm of this kind per inventory: this character already has “Renewed Black Cleft”.",
                 "Un seul charme de ce type par inventaire : ce personnage a déjà « Fente noire renouvelée ».",

@@ -12,6 +12,7 @@ use crate::describe::item_describer::ItemDescriber;
 use crate::game_mode::GameKind::{self, Expansion, Warlock};
 use crate::language::Language::{self, En, Fr};
 use crate::runewords::Runewords;
+use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
 use crate::uniques_and_sets::UniquesAndSets;
 
@@ -57,7 +58,12 @@ fn catalogue() -> Catalogue {
     });
     let strings = StringTable::parse(&[STRINGS]);
     Catalogue::build(&CatalogueTables {
-        uniques_and_sets: &UniquesAndSets::parse(UNIQUES, SET_ITEMS, SETS),
+        uniques_and_sets: &UniquesAndSets::parse(
+            UNIQUES,
+            SET_ITEMS,
+            SETS,
+            SkillsAndClasses::game(GameKind::Warlock),
+        ),
         codec: &codec,
         runewords: &Runewords::parse(RUNES, &strings),
         strings: &strings,
@@ -204,7 +210,7 @@ fn game_key(item: &Item, language: Language) -> Option<&'static str> {
 
 /// Key of the catalogue of the kind of game `kind` for `item`, described in `language`.
 fn kind_key(kind: GameKind, item: &Item, language: Language) -> Option<&'static str> {
-    let described = ItemDescriber::game().describe_item(item, 50, language);
+    let described = ItemDescriber::game(kind).describe_item(item, 50, language);
     Catalogue::game(kind).key_of(&described, language)
 }
 
@@ -258,7 +264,7 @@ fn an_item_the_catalogue_does_not_hold_has_no_key() {
 
 /// Key of the catalogue of the kind of game `kind` for `item`, as saved, without describing it.
 fn saved_key(kind: GameKind, item: &Item) -> Option<&'static str> {
-    let describer = ItemDescriber::game();
+    let describer = ItemDescriber::game(kind);
     Catalogue::game(kind).key_of_saved(item, describer.uniques_and_sets, describer.runewords)
 }
 
@@ -433,7 +439,7 @@ fn a_runeword_entry_gives_its_runes_in_order() {
 #[test]
 fn the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms()
  {
-    let tables = UniquesAndSets::game();
+    let tables = UniquesAndSets::game(GameKind::Warlock);
     let left_out_uniques: BTreeSet<i32> = tables
         .uniques()
         .iter()
@@ -463,6 +469,58 @@ fn the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle
     for id in [401, 402, 403, 404, 405, 406, 427, 433, 434, 435, 436, 437] {
         assert!(uniques.contains(&id), "unique {id}");
     }
+}
+
+#[test]
+fn the_catalogue_of_the_expansion_leaves_out_what_the_chronicle_of_reign_of_the_warlock_leaves_out()
+{
+    // the tables of the Expansion have no `disableChronicle` column: they leave nothing out
+    let tables = UniquesAndSets::game(Expansion);
+    assert!(
+        tables
+            .uniques()
+            .iter()
+            .all(|unique| !unique.chronicle_disabled)
+    );
+    assert!(
+        tables
+            .set_items()
+            .iter()
+            .all(|item| !item.chronicle_disabled)
+    );
+    // Azurewrath, Constricting Ring, Darkfear and Warlord's Glory have a base in the Expansion,
+    // but the game does not drop them: its catalogue leaves them out, as Reign of the Warlock
+    let catalogue = Catalogue::game(Expansion);
+    for id in [29, 263, 346] {
+        assert!(
+            tables
+                .unique(id)
+                .is_some_and(|unique| !unique.code.is_empty())
+        );
+        assert!(catalogue.entry(&format!("unique:{id}")).is_none(), "{id}");
+    }
+    for id in 127..=131 {
+        assert!(
+            tables
+                .set_item(id)
+                .is_some_and(|item| !item.code.is_empty())
+        );
+        assert!(catalogue.entry(&format!("set:{id}")).is_none(), "{id}");
+    }
+    // every entry of the catalogue of the Expansion is a row of its own tables, on the same base
+    for entry in catalogue.entries() {
+        let code = match &entry.kind {
+            EntryKind::Unique { id, .. } => tables.unique(id_of(*id)).map(|unique| &unique.code),
+            EntryKind::SetItem { id, .. } => tables.set_item(id_of(*id)).map(|item| &item.code),
+            EntryKind::Rune | EntryKind::Runeword { .. } => entry.code.as_ref(),
+        };
+        assert_eq!(code, entry.code.as_ref(), "{}", entry.key);
+    }
+}
+
+/// The row `id` of a unique or a set item, as a save holds it.
+fn id_of(id: i32) -> u16 {
+    u16::try_from(id).expect("a row of the tables")
 }
 
 #[test]

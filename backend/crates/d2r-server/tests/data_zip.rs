@@ -15,7 +15,6 @@ use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::backup::game_process::GameProbe;
 use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::testing::trash::FakeTrash;
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_infra::system_clock::SystemClock;
@@ -69,7 +68,6 @@ fn application(dir: &Path) -> axum::Router {
             Arc::new(FakeFolderOpener::default()),
             Arc::new(FakeTrash::default()),
         )),
-        describer: ItemDescriber::game(),
     })
 }
 

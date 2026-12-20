@@ -10,7 +10,7 @@ use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::{Languages, MiscItems, ScanView};
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::codec_tables::CodecTables;
-use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::placement::Rect;
 use d2r_core::placement::occupancy::character_occupancy;
@@ -52,7 +52,6 @@ fn the_cells_taken_in_the_grids_of_the_reference_characters_are_those_the_applic
         let character = read_d2s(&bytes).expect("readable reference save");
         let detail = scan_character(
             Ok((&character, &bytes)),
-            &ItemDescriber::game(),
             &path,
             FileMetadata {
                 modified: Timestamp::from_millis(0),
@@ -86,18 +85,19 @@ fn the_cells_taken_in_the_grids_of_the_reference_characters_are_those_the_applic
                         .filter(|cells| cells.location == location)
                         .map(|cells| (cells.x, cells.y, cells.width, cells.height)),
                 );
-            let occupied = character_occupancy(CodecTables::game(), &character, location)
-                .expect("grid of a character")
-                .occupied
-                .into_iter()
-                .map(
-                    |Rect {
-                         x,
-                         y,
-                         width,
-                         height,
-                     }| (x, y, width, height),
-                );
+            let occupied =
+                character_occupancy(CodecTables::game(GameKind::Warlock), &character, location)
+                    .expect("grid of a character")
+                    .occupied
+                    .into_iter()
+                    .map(
+                        |Rect {
+                             x,
+                             y,
+                             width,
+                             height,
+                         }| (x, y, width, height),
+                    );
             assert_eq!(sorted(occupied), sorted(shown), "{name} {location:?}");
         }
     }

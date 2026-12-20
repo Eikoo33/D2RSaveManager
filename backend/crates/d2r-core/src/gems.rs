@@ -2,18 +2,18 @@
 //! whose socket it fills, which depend on the kind of that item.
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 
+use crate::game_mode::GameKind;
+use crate::per_kind::{PerKind, excel};
 use crate::properties::Property;
 
-/// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Gems> = LazyLock::new(|| {
-    Gems::parse(include_str!(
-        "../donnees/excel/reign-of-the-warlock/gems.txt"
-    ))
-});
+/// Table of each kind of game, parsed on first use.
+static GAME_TABLE: PerKind<Gems> = PerKind::new(
+    || Gems::parse(excel!("expansion", "gems")),
+    || Gems::parse(excel!("reign-of-the-warlock", "gems")),
+);
 
 /// The kind of item whose socket a rune or a gem fills, which picks its columns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,9 +33,9 @@ pub struct Gems {
 }
 
 impl Gems {
-    /// Table of the game, parsed on first use.
-    pub fn game() -> &'static Gems {
-        &GAME_TABLE
+    /// Table of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static Gems {
+        GAME_TABLE.get(kind)
     }
 
     /// Parses the text of `gems.txt`.
@@ -82,6 +82,7 @@ impl Gems {
 mod tests {
     use super::Gems;
     use super::Socketed::{InArmor, InShield, InWeapon};
+    use crate::game_mode::GameKind;
     use crate::properties::Property;
 
     /// Property `code` of parameter `param` and of value `value`.
@@ -123,7 +124,7 @@ mod tests {
 
     #[test]
     fn fal_and_ko_give_strength_and_dexterity_in_every_item() {
-        let game = Gems::game();
+        let game = Gems::game(GameKind::Warlock);
         for socketed in [InWeapon, InArmor, InShield] {
             assert_eq!(game.properties("r19", socketed), [property("str", 0, 10)]);
             assert_eq!(game.properties("r18", socketed), [property("dex", 0, 10)]);
@@ -136,11 +137,21 @@ mod tests {
     fn a_property_keeps_the_maximum_of_its_row() {
         // Ral in a weapon: 5 to 30 fire damage
         assert_eq!(
-            Gems::game().properties("r08", InWeapon),
+            Gems::game(GameKind::Warlock).properties("r08", InWeapon),
             [Property {
                 max: 30,
                 ..property("dmg-fire", 0, 5)
             }]
+        );
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_gems() {
+        let properties = |kind| Gems::game(kind).properties("gpy", InShield).to_vec();
+        assert!(!properties(GameKind::Warlock).is_empty());
+        assert_eq!(
+            properties(GameKind::Expansion),
+            properties(GameKind::Warlock)
         );
     }
 }

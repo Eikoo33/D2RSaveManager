@@ -9,6 +9,7 @@ use std::time::Instant;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameKind;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_infra::fs_save_store::FsSaveStore;
@@ -57,12 +58,12 @@ fn measure_a_cold_then_a_warm_scan() {
     let saves_dir = PathBuf::from(std::env::var_os("D2R_SAVES_DIR").expect("D2R_SAVES_DIR"));
     tracing::subscriber::with_default(Printer, || {
         let start = Instant::now();
-        let describer = ItemDescriber::game();
+        let _describer = ItemDescriber::game(GameKind::Warlock);
         println!(
             "Tables of the game loaded in {} ms",
             start.elapsed().as_millis()
         );
-        let library = SaveLibrary::new(FsSaveStore, SystemClock::local(), describer);
+        let library = SaveLibrary::new(FsSaveStore, SystemClock::local());
         let settings = ScanSettings {
             saves_dir,
             languages: Languages {

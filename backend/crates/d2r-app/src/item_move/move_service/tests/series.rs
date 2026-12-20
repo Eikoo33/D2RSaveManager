@@ -21,6 +21,7 @@ use crate::save_store::SaveStoreError;
 use crate::scan::MiscItems;
 use crate::testing::save_rewriter::FakeRewriter;
 use crate::testing::save_store::{FakeStore, SAVES, saves};
+use d2r_core::game_mode::GameKind;
 
 /// The preview of the series `moves` to the save of `owner`, on the saves of `store`, the game
 /// stopped.
@@ -105,7 +106,10 @@ fn each_item_of_a_series_goes_after_the_previous_ones() {
             in_inventory(hash(EIKAR, 0), 2, 1),
             Err(ItemMoveError::NoRoom),
             in_inventory(hash(EIKAR, 8), 9, 0),
-            Err(ItemMoveError::UniqueCharmAlreadyInInventory(359)),
+            Err(ItemMoveError::UniqueCharmAlreadyInInventory(
+                359,
+                GameKind::Warlock
+            )),
             Err(ItemMoveError::NoRoom),
         ])
     );
@@ -517,7 +521,10 @@ fn the_unique_charms_placed_by_a_series_count_and_those_it_takes_out_free_the_in
     assert!(previews[0].is_ok(), "{:?}", previews[0]);
     assert_eq!(
         previews[1],
-        Err(ItemMoveError::UniqueCharmAlreadyInInventory(400))
+        Err(ItemMoveError::UniqueCharmAlreadyInInventory(
+            400,
+            GameKind::Warlock
+        ))
     );
     assert!(previews[2].is_ok(), "{:?}", previews[2]);
     // Lydia's Gheed's Fortune (18) leaves her inventory: Eikar's (7) takes its place
