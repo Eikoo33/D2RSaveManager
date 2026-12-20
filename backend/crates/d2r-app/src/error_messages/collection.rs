@@ -129,7 +129,7 @@ mod tests {
             both(&CollectionCopyError::NotFound { day: day() }),
             expected(
                 ErrorCode::CollectionCopyNotFound,
-                "The backup 20261208-ROTW holds no backup of the collection.",
+                "The backup 20261208-ROTW does not hold the collection.",
                 "Le backup 20261208-ROTW ne contient pas la collection.",
             )
         );

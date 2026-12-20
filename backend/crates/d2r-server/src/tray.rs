@@ -220,7 +220,7 @@ mod tests {
             tray.texts(),
             TrayTexts {
                 open: "Ouvrir D2R Save Manager",
-                backup_now: "Sauvegarder maintenant",
+                backup_now: "Faire un backup maintenant",
                 rescan: "Rescanner",
                 open_logs: "Ouvrir le dossier des journaux",
                 quit: "Quitter",

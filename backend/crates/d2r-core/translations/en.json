@@ -63,7 +63,7 @@
   "error.collection.alreadyStarted": "The collection of this game mode is already started.",
   "error.collection.backupDeletionRunning": "A backup deletion is running: wait for its end before restoring the collection.",
   "error.collection.backupRunning": "A backup is running: wait for its end before restoring the collection.",
-  "error.collection.copyNotFound": "The backup {day} holds no backup of the collection.",
+  "error.collection.copyNotFound": "The backup {day} does not hold the collection.",
   "error.collection.copyUnreadable": "The collection kept in the backup {day} cannot be read: it is not restored.",
   "error.collection.importRunning": "An import of the data is running: wait for its end before restoring the collection.",
   "error.collection.notSetAside": "The current collection could not be set aside: nothing was changed.",
