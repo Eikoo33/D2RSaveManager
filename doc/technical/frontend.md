@@ -399,8 +399,8 @@ Its exports:
   The view read keeps the novelties it shows. A refusal is thrown and the count stays.
 - `followCollection()` is called in the `setup` of `CollectionView`, see below.
 - `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
-- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found" (`collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`).
-- `currentCollectionSummary(collection)` writes the current collection of a mode. It takes a `CurrentCollection`; a `CollectionView` fits too. A started collection gives `collectionSummary`. Otherwise it gives "not started" (`collection.restore.notStarted`) or "cannot be read" (`collection.restore.unreadable`).
+- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`.
+- `currentCollectionSummary(collection)` writes the current collection of a mode. It takes a `CurrentCollection`. A `CollectionView` fits too. A started collection gives `collectionSummary`. Otherwise it gives "not started" (`collection.restore.notStarted`) or "cannot be read" (`collection.restore.unreadable`).
 
 The restore window (`CollectionRestoreDialog`) and the import window (`DataImportDialog`) both use these two functions. So they always describe a collection the same way.
 
@@ -1199,7 +1199,7 @@ flowchart TD
 | `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
 | `.rules` | the two rules: the files listed replace those of the application without a copy of what they replace; what the file does not hold is kept | `data.import.rules` |
 | `.settings` | either the settings replace the current ones, and the paths of another computer are imported as they are; or they are not in the file, and the current ones are kept | `data.import.settings.true`, `data.import.settings.false` |
-| `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (start and finds of the file, `collectionSummary` of `collection.ts`), `.current` (start and finds of the current collection of that mode, or "not started", or "cannot be read": `currentCollectionSummary` of `collection.ts`) | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.notStarted`, `collection.restore.unreadable` |
+| `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (`collectionSummary` of `collection.ts`: start and finds of the file), `.current` (`currentCollectionSummary` of `collection.ts`: start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.notStarted`, `collection.restore.unreadable` |
 | `.fewer` in a collection row | when the current collection is started and the imported one holds fewer finds: a warning with both numbers | `data.import.fewer` |
 | `.lists` (only when the file holds one) | one row per favourite list: `.mode`, `.name`, `.fate`: "replaces the existing list" (`exists`) or "new" | `data.import.lists`, `data.import.list.true`, `data.import.list.false` |
 | `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
