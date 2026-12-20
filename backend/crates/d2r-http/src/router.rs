@@ -10,7 +10,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::rejection::BytesRejection;
-use axum::extract::{FromRequestParts, State};
+use axum::extract::{DefaultBodyLimit, FromRequestParts, State};
 use axum::http::header::{ACCEPT, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
 use axum::middleware::from_fn_with_state;
@@ -42,7 +42,7 @@ use crate::views::{
     StashDetailBody, Stashes, Status,
 };
 use backup_writes::{run_backup, update_backup};
-use body::{BodyError, RequestBody};
+use body::{BodyError, RequestBody, zip_body};
 use request_log::log_request;
 use settings_update::{rescan, update_settings};
 
@@ -55,6 +55,9 @@ pub(crate) struct Route {
     handler: Handler,
     /// Status of its answers: `200 OK` unless declared otherwise.
     status: StatusCode,
+    /// Largest body it reads, in bytes: the default limit of axum (2 MiB) unless declared
+    /// otherwise.
+    body_limit: Option<usize>,
 }
 
 /// How a route answers: its handler, serving the requests of a method with a status of
@@ -90,6 +93,10 @@ type Write<P, R> = fn(&ApiState, P, &RequestBody) -> Result<R, Failure>;
 /// A read route whose handler writes its whole answer (a file to download), its refusal
 /// answered like the others.
 type Download<P> = fn(&ApiState, P) -> Result<Response, Failure>;
+
+/// A route that reads the zip of its body (see [`with_zip`]): its answer to the bytes of the
+/// zip, the body `R` served as JSON.
+type Upload<R> = fn(&ApiState, &[u8]) -> Result<R, Failure>;
 
 /// A route that only runs a command, from the parameters `P` of the request, and answers
 /// without a body unless it is refused.
@@ -247,6 +254,13 @@ pub(crate) fn routes() -> Vec<Route> {
             without_body(collection::seen),
         ),
         route(Method::GET, "/api/data/export", download(data::export_data)),
+        route(
+            Method::POST,
+            "/api/data/import/inspect",
+            with_zip(data::inspect_import),
+        )
+        .limited(data::IMPORT_LIMIT),
+        route(Method::POST, "/api/data/import", with_zip(data::import)).limited(data::IMPORT_LIMIT),
         read("/api/logs", logs::recent_logs),
         route(
             Method::POST,
@@ -261,7 +275,11 @@ pub fn router(state: ApiState) -> Router {
     let mut router = Router::new();
     for route in routes() {
         let method = MethodFilter::try_from(route.method).expect("a method of the API");
-        router = router.route(route.path, (route.handler)(method, route.status));
+        let mut handler = (route.handler)(method, route.status);
+        if let Some(limit) = route.body_limit {
+            handler = handler.layer(DefaultBodyLimit::max(limit));
+        }
+        router = router.route(route.path, handler);
     }
     router
         .fallback(unknown_route)
@@ -282,6 +300,7 @@ fn route(method: Method, path: &'static str, handler: Handler) -> Route {
         path,
         handler,
         status: StatusCode::OK,
+        body_limit: None,
     }
 }
 
@@ -289,6 +308,14 @@ impl Route {
     /// The same route, its answers of status `status`.
     fn answering(self, status: StatusCode) -> Route {
         Route { status, ..self }
+    }
+
+    /// The same route, reading bodies of up to `bytes` bytes.
+    fn limited(self, bytes: usize) -> Route {
+        Route {
+            body_limit: Some(bytes),
+            ..self
+        }
     }
 }
 
@@ -329,6 +356,30 @@ fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
                 let answered = match bytes {
                     Ok(bytes) => handler(&state, params, &RequestBody { headers, bytes }),
                     Err(rejection) => Err(Failure::Body(rejection.into())),
+                };
+                answer(&state, status, answered)
+            },
+        )
+    })
+}
+
+/// A handler that answers from the zip of the body of the request (see [`body::zip_body`]); a
+/// body that axum could not read, too large or cut, is refused before the handler.
+fn with_zip<R: Answered>(handler: Upload<R>) -> Handler {
+    Box::new(move |method, status| {
+        on(
+            method,
+            move |State(state): State<ApiState>,
+                  headers: HeaderMap,
+                  bytes: Result<Bytes, BytesRejection>| async move {
+                let answered = match bytes {
+                    Ok(bytes) => {
+                        let body = RequestBody { headers, bytes };
+                        zip_body(&body)
+                            .map_err(Failure::Body)
+                            .and_then(|zip| handler(&state, zip))
+                    }
+                    Err(rejection) => Err(Failure::Body(BodyError::from(rejection).of_zip())),
                 };
                 answer(&state, status, answered)
             },
@@ -790,6 +841,21 @@ fn body_refusal(state: &ApiState, error: BodyError) -> Response {
         }
         BodyError::TooLarge => {
             let message = text(language, "error.http.payloadTooLarge").to_owned();
+            http_error(state, HttpErrorCode::PayloadTooLarge, message)
+        }
+        BodyError::MissingZip => {
+            let message = text(language, "error.http.missingZipBody").to_owned();
+            http_error(state, HttpErrorCode::MalformedBody, message)
+        }
+        BodyError::NotAZip => {
+            let message = text(language, "error.http.unsupportedZipType").to_owned();
+            let mut answer = http_error(state, HttpErrorCode::UnsupportedMediaType, message);
+            let accept = HeaderValue::from_static("application/zip");
+            answer.headers_mut().insert(ACCEPT, accept);
+            answer
+        }
+        BodyError::ZipTooLarge => {
+            let message = text(language, "error.http.zipTooLarge").to_owned();
             http_error(state, HttpErrorCode::PayloadTooLarge, message)
         }
     }

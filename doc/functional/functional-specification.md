@@ -1517,6 +1517,10 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
   | an export of the data, with its number of files and its size (EF-DON-01) | information |
   | an export of the data that fails on a file that cannot be read | error |
+  | an import of the data inspected, with its number of files and the version that exported it (EF-DON-02) | information |
+  | an import of the data done, with the number of files of each kind, and the finds of each collection before and after | information |
+  | an import of the data refused: not an export, a file that cannot be read, a backup or another import running | information |
+  | an import of the data stopped by a file that cannot be written, with the files written before it | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1842,7 +1846,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
 ### 4.21 Export and import of the data
 
-The data of the application live in its data folder ([storage.md](../technical/storage.md#data-folder)), outside the saves: a lost data folder loses the collections, the favourite lists, the settings and the histories. They can be exported as a zip, kept anywhere by the user (Backlog task TASK-88; rules: [business-rules.md](business-rules.md#export-and-import-of-the-data)).
+The data of the application live in its data folder ([storage.md](../technical/storage.md#data-folder)), outside the saves: a lost data folder loses the collections, the favourite lists, the settings and the histories. They can be exported as a zip, kept anywhere by the user, and imported back (Backlog task TASK-88; rules: [business-rules.md](business-rules.md#export-and-import-of-the-data)).
 
 - **EF-DON-01** Export of the data, from the Settings. The application gives a zip to download, named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` after the local date and time of the export. It holds:
 
@@ -1857,6 +1861,23 @@ The data of the application live in its data folder ([storage.md](../technical/s
   - When a file cannot be read, nothing is exported, and the error names the file.
   - Each export, done or failed, is written to the log (EF-JRN-01).
 
+- **EF-DON-02** Import of the data, from the Settings and from the Collection tab. The user chooses the zip of an export.
+  1. **Inspection**: the application checks the whole zip and shows what it holds, without writing anything:
+
+     | Shown | Detail |
+     |---|---|
+     | the export | its date and the version of the application that made it |
+     | the settings | whether the zip holds them |
+     | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable) |
+     | each favourite list | its game mode, its name, and whether a list of that name already exists |
+     | each history | the scans or the backups, and whether it already exists |
+
+  2. **Confirmation**: the user confirms the replacement.
+  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The settings, the histories and the collections are taken into account at once, without a restart; the folder of the saves configured at the start of the application stays.
+  - **Refused, nothing written**: a file that is not an export of the application, a file of the zip that cannot be read (the message names it), a save backup running, another import running.
+  - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
+  - Each inspection, import and refusal is written to the log (EF-JRN-01).
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -1866,7 +1887,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
-| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log; export of the data | 4.10, 4.11, 4.17, 4.21 |
+| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log; export and import of the data | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 
 The histories of the Backups and Scans tabs:

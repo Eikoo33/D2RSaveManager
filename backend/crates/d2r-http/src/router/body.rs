@@ -28,6 +28,10 @@
 //! (`DefaultBodyLimit`, 2 MiB): a larger one is refused with a `413` (`PAYLOAD_TOO_LARGE`),
 //! whatever its Content-Type, and one that cannot be read (cut connection) with a `400`
 //! (`MALFORMED_BODY`) giving the text of axum.
+//!
+//! The import of the data takes a zip instead ([`with_zip`](super::with_zip), read with
+//! [`zip_body`]), up to a limit of its own (64 MiB): `application/zip` only, refused with the
+//! same codes and texts of its own (missing zip, not a zip, larger than 64 MB).
 
 use axum::body::Bytes;
 use axum::extract::rejection::BytesRejection;
@@ -54,6 +58,12 @@ pub(crate) enum BodyError {
     UnsupportedMediaType,
     /// Larger than the limit of axum, 2 MiB: `413`.
     TooLarge,
+    /// The zip of an import is missing: `400`.
+    MissingZip,
+    /// The body of an import is not declared `application/zip`: `415`.
+    NotAZip,
+    /// The zip of an import is larger than its limit, 64 MiB: `413`.
+    ZipTooLarge,
 }
 
 impl From<BytesRejection> for BodyError {
@@ -64,6 +74,16 @@ impl From<BytesRejection> for BodyError {
             BodyError::TooLarge
         } else {
             BodyError::Malformed(rejection.body_text())
+        }
+    }
+}
+
+impl BodyError {
+    /// The refusal of the body of an import: too large beyond its own limit.
+    pub(crate) fn of_zip(self) -> Self {
+        match self {
+            BodyError::TooLarge => BodyError::ZipTooLarge,
+            error => error,
         }
     }
 }
@@ -88,14 +108,34 @@ pub(crate) fn json_body<T: DeserializeOwned>(request: &RequestBody) -> Result<T,
     serde_json::from_slice(bytes).map_err(|error| BodyError::Malformed(error.to_string()))
 }
 
+/// The bytes of the zip of `request`, declared `application/zip` (whatever its case and
+/// parameters); missing when empty, even without Content-Type.
+pub(crate) fn zip_body(request: &RequestBody) -> Result<&[u8], BodyError> {
+    match request.headers.get(CONTENT_TYPE) {
+        None if request.bytes.is_empty() => {}
+        Some(content_type) if essence(content_type).as_deref() == Some("application/zip") => {}
+        _ => return Err(BodyError::NotAZip),
+    }
+    if request.bytes.is_empty() {
+        return Err(BodyError::MissingZip);
+    }
+    Ok(&request.bytes)
+}
+
+/// The media type of `content_type` without its parameters, in lower case; none when it is
+/// not text.
+fn essence(content_type: &HeaderValue) -> Option<String> {
+    let content_type = content_type.to_str().ok()?;
+    let essence = content_type.split(';').next().unwrap_or_default();
+    Some(essence.trim().to_ascii_lowercase())
+}
+
 /// Whether `content_type` is a JSON type:
 /// `application/json` or `application/*+json`, case ignored, parameters too.
 fn is_json(content_type: &HeaderValue) -> bool {
-    let Ok(content_type) = content_type.to_str() else {
+    let Some(essence) = essence(content_type) else {
         return false;
     };
-    let essence = content_type.split(';').next().unwrap_or_default();
-    let essence = essence.trim().to_ascii_lowercase();
     essence == "application/json"
         || essence
             .strip_prefix("application/")
@@ -279,6 +319,15 @@ mod tests {
                 name: Some("a".to_owned()),
                 ..Folder::default()
             })
+        );
+    }
+
+    #[test]
+    fn only_a_body_too_large_is_refused_by_the_limit_of_the_zip() {
+        assert_eq!(BodyError::TooLarge.of_zip(), BodyError::ZipTooLarge);
+        assert_eq!(
+            BodyError::Malformed("cut".to_owned()).of_zip(),
+            BodyError::Malformed("cut".to_owned())
         );
     }
 }

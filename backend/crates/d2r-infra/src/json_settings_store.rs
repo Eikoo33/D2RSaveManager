@@ -42,33 +42,7 @@ impl SettingsStore for JsonSettingsStore {
         }
         let unreadable = |reason: String| format!("{}: {reason}", self.file.display());
         let text = fs::read_to_string(&self.file).map_err(|e| unreadable(e.to_string()))?;
-        let value: Value = serde_json::from_str(text.strip_prefix('\u{feff}').unwrap_or(&text))
-            .map_err(|e| unreadable(e.to_string()))?;
-        let Value::Object(map) = value else {
-            return Err(unreadable("not a JSON object".to_owned()));
-        };
-        Ok(Some(StoredSettings {
-            saves_dir: string(&map, "savesDir"),
-            language: string(&map, "language"),
-            item_language: string(&map, "itemLanguage"),
-            scan_interval_minutes: int(&map, "scanIntervalMinutes"),
-            live_scan_seconds: int(&map, "liveScanSeconds"),
-            mule_regex: string(&map, "muleRegex"),
-            show_misc_items: boolean(&map, "showMiscItems"),
-            log_level: string(&map, "logLevel"),
-            game_kind: string(&map, "gameKind"),
-            hardcore: boolean(&map, "hardcore"),
-            game_mode_locked: boolean(&map, "gameModeLocked"),
-            backup_enabled: boolean(&map, "backupEnabled"),
-            backup_dir: string(&map, "backupDir"),
-            backup_on_startup: boolean(&map, "backupOnStartup"),
-            backup_game_interval_minutes: int(&map, "backupGameIntervalMinutes"),
-            backup_daily_time: string(&map, "backupDailyTime"),
-            backup_git: boolean(&map, "backupGit"),
-            backup_git_message: string(&map, "backupGitMessage"),
-            backup_git_ssh_key: string(&map, "backupGitSshKey"),
-            backup_kept_copies: int(&map, "backupKeptCopies"),
-        }))
+        parse(&text).map(Some).map_err(unreadable)
     }
 
     /// Writes into a temporary file of the same folder, then renames it over the file.
@@ -82,6 +56,38 @@ impl SettingsStore for JsonSettingsStore {
             let _ = fs::remove_file(&temporary);
         })
     }
+}
+
+/// The settings of the file text `text` (a byte order mark ignored); why it cannot be read
+/// otherwise (not JSON, not an object).
+pub(crate) fn parse(text: &str) -> Result<StoredSettings, String> {
+    let value: Value = serde_json::from_str(text.strip_prefix('\u{feff}').unwrap_or(text))
+        .map_err(|e| e.to_string())?;
+    let Value::Object(map) = value else {
+        return Err("not a JSON object".to_owned());
+    };
+    Ok(StoredSettings {
+        saves_dir: string(&map, "savesDir"),
+        language: string(&map, "language"),
+        item_language: string(&map, "itemLanguage"),
+        scan_interval_minutes: int(&map, "scanIntervalMinutes"),
+        live_scan_seconds: int(&map, "liveScanSeconds"),
+        mule_regex: string(&map, "muleRegex"),
+        show_misc_items: boolean(&map, "showMiscItems"),
+        log_level: string(&map, "logLevel"),
+        game_kind: string(&map, "gameKind"),
+        hardcore: boolean(&map, "hardcore"),
+        game_mode_locked: boolean(&map, "gameModeLocked"),
+        backup_enabled: boolean(&map, "backupEnabled"),
+        backup_dir: string(&map, "backupDir"),
+        backup_on_startup: boolean(&map, "backupOnStartup"),
+        backup_game_interval_minutes: int(&map, "backupGameIntervalMinutes"),
+        backup_daily_time: string(&map, "backupDailyTime"),
+        backup_git: boolean(&map, "backupGit"),
+        backup_git_message: string(&map, "backupGitMessage"),
+        backup_git_ssh_key: string(&map, "backupGitSshKey"),
+        backup_kept_copies: int(&map, "backupKeptCopies"),
+    })
 }
 
 /// The string value of `key`, none if absent or of another type.

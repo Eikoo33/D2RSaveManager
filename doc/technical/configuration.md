@@ -131,6 +131,22 @@ The file is written by `d2r-infra` `JsonSettingsStore`, which reads and writes t
 
 The Windows installer re-reads it line by line to keep the keys it does not set (see [windows-installer.md](../installation/windows-installer.md)): do not change this format.
 
+### Settings of an import
+
+An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-data)) writes the `settings.json` of the zip as it is, then the application reads it again at once, like after a save from the interface:
+
+| Settings | Taken into account |
+|---|---|
+| `language`, `itemLanguage`, `muleRegex`, `showMiscItems`, `gameKind`, `hardcore`, `gameModeLocked` | at once: the version of the settings goes up by 1, and the scan follows its inputs |
+| `logLevel` | at once |
+| `scanIntervalMinutes`, `liveScanSeconds` | at once: the next scheduled scan is planned again |
+| `backupDailyTime` | at once: the next daily backup is planned again |
+| the other backup settings | at the next backup, which reads them |
+| `backupOnStartup` | at the next start, by nature |
+| `savesDir` | at once, unless a folder of the saves is configured at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`): the configured folder stays |
+
+The port and the address are not in `settings.json`: an import never changes them.
+
 ### Reading the file
 
 - Unknown keys are not kept.
@@ -177,7 +193,7 @@ The messages are short English sentences.
 | `archive` | the archive folders |
 | `favourites` | the favourite lists |
 | `collection` | the collections of the items found, one per game mode |
-| `data` | the export of the data of the data folder |
+| `data` | the export and the import of the data of the data folder |
 | `history` | the histories of the scans and of the backups |
 | `http` | the requests received by the API |
 | `server` | the start, the stop, the timers, the notification-area icon |
@@ -251,6 +267,11 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | The novelties of a collection cleared once seen (`EF-COL-04`) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
 | An export of the data (`EF-DON-01`) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`): the files of the data folder in the zip, the manifest not counted, and the size of the zip |
 | An export of the data that fails on a file or a folder of the data folder that cannot be read | `ERROR` | `The data cannot be exported: <path>: <reason>` (category `data`), `<path>` in the data folder (`history/scans.json`); the route that answers the refusal (500 `DATA_EXPORT_FAILED`) logs nothing more |
+| An import of the data inspected (`EF-DON-02`) | `INFO` | `Data import inspected: <n> files, exported by version <version>` (category `data`), the manifest not counted |
+| An import of the data refused by a rule | `INFO` | `The data import is refused: <reason>` (category `data`): `not an export of the data: <reason>`, `the file <path> cannot be read: <reason>`, `another import of the data is running` or `a backup is running` |
+| A collection replaced by an import | `INFO` | `Collection of <mode> replaced by the import: <before> before, <n> finds after` (category `data`), `<before>` being `<n> finds`, `not started` or `unreadable` |
+| An import of the data done | `INFO` | `Data imported: <n> files (settings: <yes or no>, collections: <n>, favourite lists: <n>, histories: <n>)` (category `data`) |
+| An import of the data stopped by a file that cannot be written | `ERROR` | `The data import stopped: the file <path> cannot be written: <reason>; files written before: <paths>` (category `data`); the application reads its data again from the disk |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.

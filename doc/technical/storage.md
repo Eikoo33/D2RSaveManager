@@ -438,6 +438,30 @@ Example: `{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.
 
 **A file that cannot be read** fails the whole export: nothing is sent, the log gives the path and the reason.
 
+## Import of the data
+
+The zip of an export can be imported into the data folder (`EF-DON-02`, routes `POST /api/data/import/inspect` and `POST /api/data/import`, see [api.md](api.md#import-of-the-data)). `d2r-infra` `FsDataFolder` reads the zip, its manifest and each file, and writes the files.
+
+**What is checked first**, the whole zip, before anything is written:
+
+- its manifest: the `format` and the `version` 1 of the table above;
+- the path of each entry: one of the entries of the table above, nothing else;
+- each file, by the parser of its store (the one the application reads that file with): the settings as `settings.json` is read, the collections, the favourite lists and the histories with their `version` 1 and their fields; a newer version is refused.
+
+**What the import writes:**
+
+| The zip holds | The data folder |
+|---|---|
+| a file | the file at the same path is replaced by the bytes of the zip, as they are |
+| no file at a path | the file at that path, if any, is kept |
+
+- Each file is written through a temporary file of its folder (`.tmp`), renamed over it, its folders created; a failed rename removes the temporary file.
+- The files replaced are not copied first, and nothing is deleted.
+- The files are written in the order of the zip; the first that cannot be written stops the import, the files before it staying written.
+- `settings.json` is written as it is in the zip: its format (`JsonSettingsStore`, one key per line, `\r\n`) is the one of the exporting application.
+
+**What the application reads again**, at once, even after a failed write: the settings, the history of the scans, the history of the backups and the collections of the modes of the zip (see [configuration.md](configuration.md#settings-of-an-import)). The favourite lists are read from their files at each use.
+
 ## What is not stored
 
 - **Parsed saves**: the cache of the parsed files stays in memory and is rebuilt at each start-up (about 40 ms for 91 files). Only the saves whose date or size changed are re-read during a run (`EF-SCAN-06`).

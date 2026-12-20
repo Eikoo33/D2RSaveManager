@@ -55,6 +55,13 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
         Some(work())
     }
 
+    /// Reads the history of the copies again from its store, which an import of the data
+    /// replaced; called from a work of [`RecordedBackups::unless_running`], so that no copy is
+    /// recorded meanwhile.
+    pub fn reload_history(&self) {
+        self.history.reload();
+    }
+
     /// The last copy recorded, none before the first one (`lastRun` of `GET /api/backup`).
     pub fn last(&self) -> Option<BackupRecord> {
         self.history.last()
@@ -314,6 +321,21 @@ mod tests {
     /// the generic `unless_running` goes through all its paths (its coverage keeps the best one).
     fn seven() -> u8 {
         7
+    }
+
+    #[test]
+    fn the_history_read_again_replaces_the_one_in_memory() {
+        let store = FakeHistoryStore::default();
+        let recorded = RecordedBackups::new(FakeBackups::default(), store.clone());
+        recorded.run(BackupTrigger::Manual).expect("copied");
+        let _ = store.with_backups(BackupHistoryData {
+            runs: vec![BackupRecord {
+                id: 41,
+                run: run(5, BackupTrigger::Daily),
+            }],
+        });
+        recorded.unless_running(|| recorded.reload_history());
+        assert_eq!(recorded.last().map(|record| record.id), Some(41));
     }
 
     #[test]

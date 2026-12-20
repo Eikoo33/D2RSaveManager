@@ -41,7 +41,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `FILE_EXISTS` | 409 | the target already holds a file of the character | `RG-ARC-02`, `RG-RST-03`, `RG-RST-04`, `RG-RST-06` |
 | `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
 | `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
-| `BACKUP_RUNNING` | 409 | a backup to delete while a backup runs | `RG-RST-08` |
+| `BACKUP_RUNNING` | 409 | a backup to delete, or the data to import, while a backup runs | `RG-RST-08`, `EF-DON-02` |
 | `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
 | `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
 | codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
@@ -50,6 +50,10 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
 | `COLLECTION_ALREADY_STARTED` | 409 | the collection of the game mode shown is already started: see [Collection](#collection) | `EF-COL-01` |
 | `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
+| `DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | `EF-DON-02` |
+| `DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | `EF-DON-02` |
+| `DATA_IMPORT_RUNNING` | 409 | another import of the data is running | `EF-DON-02` |
+| `DATA_IMPORT_WRITE_FAILED` | 500 | a file of the import could not be written, the import stops there | `EF-DON-02` |
 
 The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)); the addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
@@ -77,6 +81,7 @@ Details of these cases:
 - **Detail of a body that cannot be read.** It is the English text of axum.
 - **Empty body without Content-Type.** It is an absent body (400), not a 415.
 - **Size limit.** 2 MB is 2,097,152 bytes, the default limit of axum. Such a body is refused before being read as JSON, whatever its Content-Type.
+- **The zip of an import.** The two routes of the import take a zip instead of JSON, with texts of their own: see [Import of the data](#import-of-the-data).
 
 ## Reading the requests
 
@@ -162,6 +167,8 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/collection/start` | `{ choice }` → `{ fromChronicle, foundBefore }`: starts the collection of the mode shown, new or taken over |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
+| POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
+| POST | `/data/import` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again |
 | GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
@@ -183,7 +190,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
-| Data of the data folder | `GET /api/data/export` | `EF-DON-01` |
+| Data of the data folder | `GET /api/data/export`, `POST /api/data/import/inspect`, `POST /api/data/import` | `EF-DON-01`, `EF-DON-02` |
 
 ### Settings
 
@@ -718,7 +725,51 @@ Tests:
 
 - the zip is binary and dated by the time of the export: no golden file records it, and `contract_golden.rs` leaves this operation out of the operations to exercise (`FILE_ONLY`);
 - the router tests (`d2r-http` `router/data`) check the headers, the bytes and the refusal against the contract, with a fake application;
-- `d2r-infra` `data_folder` checks the files read and the zip written on a temporary data folder, and `d2r-server` `tests/data_export.rs` reads back the zip of the assembled application.
+- `d2r-infra` `data_folder` checks the files read and the zip written on a temporary data folder, and `d2r-server` `tests/data_zip.rs` reads back the zip of the assembled application.
+
+### Import of the data
+
+`POST /api/data/import/inspect` and `POST /api/data/import` take the zip of an export as their body (`EF-DON-02`). What the import replaces: [storage.md](storage.md#import-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+
+The body:
+
+- is the zip itself, `Content-Type: application/zip` (case and parameters ignored);
+- may reach 64 MB, 67,108,864 bytes, a limit of these two routes only (the other bodies: 2 MB).
+
+The two routes check the zip whole first, the same way, before anything is written:
+
+1. the zip can be read, and its first entry is `manifest.json`;
+2. the manifest is the one of an export (`format` `d2r-save-manager-data`) of version 1;
+3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json` (a list name Windows accepts), `history/scans.json`, `history/backups.json`; a folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
+4. each file is read by the reader of its kind, the one the application reads it with; a newer version of its format is refused.
+
+`inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. `import` writes the files and answers `DataImportResult`:
+
+1. refused at once while another import runs, then while a backup of the saves runs;
+2. each file written over the one of the data folder, in the order of the zip, through a temporary file renamed over it; the first failure stops the import;
+3. the settings, the histories and the collections the zip held read again by the application, even after a failure.
+
+Errors, in the single format:
+
+| Case | Status | Code | Message (en / fr) |
+|---|---|---|---|
+| no zip (empty body) | 400 | `MALFORMED_BODY` | `Missing zip body` / `Corps zip absent` |
+| a body without Content-Type or of another type | 415 | `UNSUPPORTED_MEDIA_TYPE` | `Unsupported content type: the body must be a zip (application/zip)` / `Type de contenu non pris en charge : le corps doit être un zip (application/zip)`, header `Accept: application/zip` |
+| a body larger than 64 MB | 413 | `PAYLOAD_TOO_LARGE` | `Request body too large (limit: 64 MB)` / `Corps de requête trop volumineux (limite : 64 Mo)` |
+| not an export (steps 1 to 3) | 400 | `DATA_IMPORT_NOT_AN_EXPORT` | `This file is not an export of the data of D2R Save Manager ({reason}).` / `Ce fichier n'est pas un export des données de D2R Save Manager ({reason}).` |
+| a file refused by its reader (step 4) | 400 | `DATA_IMPORT_UNREADABLE_FILE` | `The data were not imported: the file {path} of the export cannot be read ({reason}). Nothing was written.` / `Les données n'ont pas été importées : le fichier {path} de l'export ne peut pas être lu ({reason}). Rien n'a été écrit.` |
+| `import` while another import runs | 409 | `DATA_IMPORT_RUNNING` | `An import of the data is already running.` / `Un import des données est déjà en cours.` |
+| `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Une copie est en cours : attendez sa fin avant d'importer les données.` |
+| `import`: a file that cannot be written | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
+
+`{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`). `{path}` is the path of the file in the zip and in the data folder.
+
+Tests:
+
+- the golden files `error-data-import-inspect-missing-zip` and `error-data-import-missing-zip` send each route without a body (`MALFORMED_BODY`): a golden exchange sends JSON only;
+- the router tests (`d2r-http` `router/data`) check the zip passed on, its own limit, the refusals of the body and of the application, against the contract, with a fake application;
+- `d2r-app` `data::data_import` checks the use case with a fake data folder, and the facade tests (`facade/tests/data_import.rs`) the locks and what is read again;
+- `d2r-infra` `data_folder` checks the zip read, the manifest, the check of each kind and the write on a temporary data folder, and `d2r-server` `tests/data_zip.rs` imports the export of one data folder into another.
 
 ### Item move
 

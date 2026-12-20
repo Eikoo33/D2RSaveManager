@@ -98,6 +98,14 @@ pub enum ErrorCode {
     CollectionAlreadyStarted,
     /// A file of the data folder could not be read: the data could not be exported.
     DataExportFailed,
+    /// The file to import is not an export of the data.
+    DataImportNotAnExport,
+    /// A file of the export to import is refused by the reader of its kind.
+    DataImportUnreadableFile,
+    /// A file of the import could not be written.
+    DataImportWriteFailed,
+    /// Another import of the data is running.
+    DataImportRunning,
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.

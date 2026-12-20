@@ -73,6 +73,8 @@ use crate::testing::trash::FakeTrash;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
+mod data_import;
+
 /// 2026-06-15 10:00 UTC.
 const T0: i64 = 1_781_517_600_000;
 const SECOND: i64 = 1000;
@@ -177,6 +179,7 @@ struct Fixture {
     favourites: FakeFavouritesStore,
     collections: FakeCollectionStore,
     data: FakeDataFolder,
+    settings: FakeSettingsStore,
     git: FakeGit,
     log_levels: FakeLogLevels,
     log_files: FakeLogFiles,
@@ -203,6 +206,7 @@ impl Fixture {
             favourites: FakeFavouritesStore::default(),
             collections: FakeCollectionStore::default(),
             data: FakeDataFolder::default(),
+            settings: FakeSettingsStore::empty(),
             git: FakeGit::default(),
             log_levels: FakeLogLevels::default(),
             log_files: FakeLogFiles::default(),
@@ -225,7 +229,7 @@ impl Fixture {
                 saves: self.disk.clone(),
                 clock: self.clock.clone(),
                 histories: self.histories.clone(),
-                settings: FakeSettingsStore::empty(),
+                settings: self.settings.clone(),
                 game: self.game.clone(),
                 backup_target: self.target.clone(),
                 git: self.git.clone(),

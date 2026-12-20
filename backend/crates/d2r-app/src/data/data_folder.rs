@@ -1,10 +1,15 @@
-//! Port to the data folder as a whole, for the export of the data: the files an export holds,
-//! read as they are on the disk, and the zip that holds them; the adapter lives in
-//! `d2r-infra`.
+//! Port to the data folder as a whole, for the export and the import of the data: the files an
+//! export holds, read as they are on the disk, the zip that holds them, and for an import, its
+//! entries, its manifest, the check of each file by the reader of its kind and its write; the
+//! adapter lives in `d2r-infra`.
+
+use std::io;
 
 use d2r_core::game_mode::GameMode;
+use d2r_core::save_files::validate_windows_name;
 use thiserror::Error;
 
+use crate::collection::mode_collection::Collection;
 use crate::time::timestamp::Timestamp;
 
 /// A file of the data folder that an export of the data holds, named by its kind.
@@ -41,6 +46,24 @@ impl DataFile {
         }
     }
 
+    /// The file of the data folder at `path` in the zip of an export, its folders separated by
+    /// `/`; none for any other path (another file or folder, a folder entry, an absolute path,
+    /// `..`, a backslash, a favourite list whose file name Windows refuses).
+    pub fn parse(path: &str) -> Option<DataFile> {
+        let file = match path.split('/').collect::<Vec<_>>()[..] {
+            ["settings.json"] => DataFile::Settings,
+            ["collection", name] => DataFile::Collection(mode_of(name.strip_suffix(".json")?)?),
+            ["favourites", folder, file] => DataFile::FavouriteList {
+                mode: mode_of(folder)?,
+                file: list_file(file)?.to_owned(),
+            },
+            ["history", "scans.json"] => DataFile::ScanHistory,
+            ["history", "backups.json"] => DataFile::BackupHistory,
+            _ => return None,
+        };
+        Some(file)
+    }
+
     /// The path of the folder of the favourite lists of `mode` in the data folder,
     /// `favourites/<mode>`.
     pub fn favourites_folder(mode: GameMode) -> String {
@@ -53,6 +76,20 @@ impl DataFile {
 fn mode_folder(mode: GameMode) -> String {
     let hardcore = if mode.hardcore { "-hardcore" } else { "" };
     format!("{}{hardcore}", mode.game_kind.key())
+}
+
+/// The game mode whose name in the paths of the data folder is `name` (see [`mode_folder`]).
+fn mode_of(name: &str) -> Option<GameMode> {
+    GameMode::ALL
+        .into_iter()
+        .find(|mode| mode_folder(*mode) == name)
+}
+
+/// `file` if it can be the file of a favourite list: a name Windows accepts, followed by
+/// `.json` (regardless of case).
+fn list_file(file: &str) -> Option<&str> {
+    let (name, extension) = file.rsplit_once('.')?;
+    (extension.eq_ignore_ascii_case("json") && validate_windows_name(name).is_ok()).then_some(file)
 }
 
 /// A file of the data folder and its bytes.
@@ -84,7 +121,26 @@ pub struct Manifest {
     pub exported_at: Timestamp,
 }
 
-/// The data folder, as the export of the data reads it.
+/// An entry of a zip: its name, as the zip writes it, and its bytes (none for a folder).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZipEntry {
+    /// Its name in the zip, the folders separated by `/`.
+    pub name: String,
+    /// Its bytes, uncompressed.
+    pub bytes: Vec<u8>,
+}
+
+/// What a file of an import holds, once read by the reader of its kind, as far as the import
+/// needs it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CheckedContent {
+    /// The collection of a game mode.
+    Collection(Collection),
+    /// The settings, a favourite list or a history.
+    Other,
+}
+
+/// The data folder, as the export and the import of the data read and write it.
 pub trait DataFolder {
     /// Every file of the data folder that an export holds, with its bytes as they are on the
     /// disk: `settings.json`, the collection of each game mode, the favourite lists of each
@@ -94,6 +150,26 @@ pub trait DataFolder {
 
     /// The bytes of the zip holding the manifest `manifest` and `files`, each at its path.
     fn zip(&self, manifest: &Manifest, files: &[DataFileBytes]) -> Vec<u8>;
+
+    /// The entries of the zip `zip`, in its order, folders included; why it cannot be read
+    /// otherwise.
+    fn unzip(&self, zip: &[u8]) -> Result<Vec<ZipEntry>, String>;
+
+    /// The manifest of an export, read from the bytes of its `manifest.json`; why it is not the
+    /// manifest of an export of version 1 otherwise.
+    fn read_manifest(&self, bytes: &[u8]) -> Result<Manifest, String>;
+
+    /// What `bytes` hold as the content of `file`, read by the reader of its kind (the one the
+    /// application reads that file with); why that reader refuses them otherwise, a newer
+    /// version of its format included.
+    fn check(&self, file: &DataFile, bytes: &[u8]) -> Result<CheckedContent, String>;
+
+    /// Whether `file` exists in the data folder.
+    fn exists(&self, file: &DataFile) -> bool;
+
+    /// Writes `bytes` as `file`, its folders created, through a temporary file of its folder
+    /// renamed over it.
+    fn write(&self, file: &DataFile, bytes: &[u8]) -> io::Result<()>;
 }
 
 #[cfg(test)]
@@ -133,5 +209,65 @@ mod tests {
                 "history/backups.json",
             ]
         );
+    }
+
+    #[test]
+    fn the_paths_of_an_export_are_parsed_back_into_their_files() {
+        for file in [
+            DataFile::Settings,
+            DataFile::Collection(GameMode::new(Warlock, false)),
+            DataFile::Collection(GameMode::new(Expansion, true)),
+            DataFile::FavouriteList {
+                mode: GameMode::new(Warlock, true),
+                file: "Runes.json".to_owned(),
+            },
+            DataFile::FavouriteList {
+                mode: GameMode::new(Expansion, false),
+                file: "Gloves & rings.JSON".to_owned(),
+            },
+            DataFile::ScanHistory,
+            DataFile::BackupHistory,
+        ] {
+            assert_eq!(DataFile::parse(&file.path()), Some(file));
+        }
+    }
+
+    #[test]
+    fn any_other_path_is_no_file_of_the_data_folder() {
+        for path in [
+            "",
+            "manifest.json",
+            "settings.json/",
+            "Settings.json",
+            "/settings.json",
+            "C:/settings.json",
+            "./settings.json",
+            "move-buffer-rotw.json",
+            "known_hosts",
+            "collection/",
+            "collection/rotw.json.tmp",
+            "collection/warlock.json",
+            "collection/rotw/x.json",
+            "collection\\rotw.json",
+            "favourites/",
+            "favourites/rotw/",
+            "favourites/Runes.json",
+            "favourites/warlock-hardcore/Runes.json",
+            "favourites/rotw/Runes.txt",
+            "favourites/rotw/Runes",
+            "favourites/rotw/../settings.json",
+            "favourites/rotw/a/Runes.json",
+            "favourites/rotw/a\\Runes.json",
+            "favourites/rotw/CON.json",
+            "favourites/rotw/a?.json",
+            "favourites/rotw/.json",
+            "history/",
+            "history/other.json",
+            "history/scans.json/x",
+            "logs/d2r-save-manager.log",
+            "set-aside/20261220/Eikar-101500/Eikar.d2s",
+        ] {
+            assert_eq!(DataFile::parse(path), None, "{path}");
+        }
     }
 }

@@ -17,7 +17,7 @@ use crate::save_store::SaveStore;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
 use crate::settings::settings_store::SettingsStore;
-use crate::settings::{AppSettings, SettingsError, SettingsUpdate, VersionedSettings};
+use crate::settings::{AppSettings, Settings, SettingsError, SettingsUpdate, VersionedSettings};
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
@@ -68,14 +68,23 @@ pub fn update_settings<S: SettingsStore, T: Scans, G: GameProbe, C: Clock>(
     let previous = settings.current();
     settings.update(update)?;
     let versioned = settings.versioned();
-    let current = &versioned.settings;
+    follow_settings(scheduler, &previous, &versioned.settings);
+    Ok(versioned)
+}
+
+/// Schedules the scans of `scheduler` again when the settings changed from `previous` to
+/// `current`: their interval, the delay of the live check.
+pub fn follow_settings<T: Scans, G: GameProbe, C: Clock>(
+    scheduler: &ScanScheduler<T, G, C>,
+    previous: &Settings,
+    current: &Settings,
+) {
     if current.scan_interval_minutes != previous.scan_interval_minutes {
         scheduler.reschedule(current.scan_interval_minutes);
     }
     if current.live_scan_seconds != previous.live_scan_seconds {
         scheduler.reschedule_live(current.live_scan_seconds);
     }
-    Ok(versioned)
 }
 
 /// The periodic scan.

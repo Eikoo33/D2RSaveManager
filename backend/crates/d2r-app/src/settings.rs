@@ -209,6 +209,10 @@ pub struct AppSettings<S> {
     current: Mutex<VersionedSettings>,
     /// Where the level of the logs is applied, none = nowhere.
     log_levels: Option<LogLevels>,
+    /// The configured settings, under those of the file, without folder of the saves.
+    configured: Settings,
+    /// The configured folder of the saves, which comes before the one of the file.
+    configured_dir: Option<PathBuf>,
 }
 
 impl<S: SettingsStore> AppSettings<S> {
@@ -221,7 +225,7 @@ impl<S: SettingsStore> AppSettings<S> {
     ) -> Self {
         let configured_dir =
             (!configured.saves_dir.trim().is_empty()).then(|| path_of(&configured.saves_dir));
-        let mut settings = Settings {
+        let settings = Settings {
             saves_dir: PathBuf::new(),
             language: start_up_language(&configured.language, "language", CONFIGURATION)
                 .unwrap_or(DEFAULT_LANGUAGE),
@@ -260,35 +264,21 @@ impl<S: SettingsStore> AppSettings<S> {
                 kept_copies: DEFAULT_KEPT_COPIES,
             },
         };
-        let saved_dir = match store.load() {
-            Ok(Some(stored)) => apply(&mut settings, stored),
-            Ok(None) => None,
-            Err(reason) => {
-                tracing::warn!("Unreadable settings: {reason}");
-                None
-            }
-        };
-        // no message, or the default one of a language: the default one of the language (in
-        // memory; the file follows at its next write)
-        let message = &settings.backup.git_message;
-        if message.is_empty()
-            || Language::ALL
-                .map(default_git_message)
-                .contains(&message.as_str())
-        {
-            settings.backup.git_message = default_git_message(settings.language).to_owned();
-        }
-        settings.saves_dir = configured_dir
+        let (mut read, saved_dir) = read_from(&settings, &store);
+        read.saves_dir = configured_dir
+            .clone()
             .or(saved_dir)
             .unwrap_or_else(detect_saves_dir);
-        tracing::info!("Saves folder: {}", settings.saves_dir.display());
+        tracing::info!("Saves folder: {}", read.saves_dir.display());
         AppSettings {
             store,
             current: Mutex::new(VersionedSettings {
-                settings,
+                settings: read,
                 version: 1,
             }),
             log_levels: None,
+            configured: settings,
+            configured_dir,
         }
     }
 
@@ -397,6 +387,35 @@ impl<S: SettingsStore> AppSettings<S> {
             switch.set(level);
         }
         Ok(())
+    }
+
+    /// What `write` returns, run under the lock of the settings (no change of the settings
+    /// crosses it), then the settings read again from the file of the store, which `write` may
+    /// have replaced (an import of the data): the configured values under those of the file, a
+    /// configured folder of the saves first, then the one of the file, then the current one.
+    /// Their version goes up by 1 when they changed, and their level of the logs is applied.
+    pub fn reloaded_after<T>(&self, write: impl FnOnce() -> T) -> T {
+        let mut current = self.lock();
+        let written = write();
+        self.reload(&mut current);
+        written
+    }
+
+    /// The settings of `current` read again from the file of the store (see `reloaded_after`).
+    fn reload(&self, current: &mut VersionedSettings) {
+        let (mut settings, saved_dir) = read_from(&self.configured, &self.store);
+        settings.saves_dir = self
+            .configured_dir
+            .clone()
+            .or(saved_dir)
+            .unwrap_or_else(|| current.settings.saves_dir.clone());
+        if settings != current.settings {
+            current.version += 1;
+            current.settings = settings;
+        }
+        if let Some(switch) = &self.log_levels {
+            switch.set(current.settings.log_level);
+        }
     }
 
     /// The current settings and their version, locked; a lock poisoned by a panic still gives
@@ -760,6 +779,31 @@ fn start_up_language(value: &str, setting: &str, source: &str) -> Option<Languag
 /// Old key of Reign of the Warlock in the file, read as [`GameKind::Warlock`]: the next save
 /// of the settings writes its current key.
 const OLD_WARLOCK_KEY: &str = "warlock";
+
+/// The settings `configured` overridden by those of the file of `store`, and the folder of the
+/// saves of the file, if any; an unreadable file is logged and leaves the configured ones.
+fn read_from(configured: &Settings, store: &impl SettingsStore) -> (Settings, Option<PathBuf>) {
+    let mut settings = configured.clone();
+    let saved_dir = match store.load() {
+        Ok(Some(stored)) => apply(&mut settings, stored),
+        Ok(None) => None,
+        Err(reason) => {
+            tracing::warn!("Unreadable settings: {reason}");
+            None
+        }
+    };
+    // no message, or the default one of a language: the default one of the language (in
+    // memory; the file follows at its next write)
+    let message = &settings.backup.git_message;
+    if message.is_empty()
+        || Language::ALL
+            .map(default_git_message)
+            .contains(&message.as_str())
+    {
+        settings.backup.git_message = default_git_message(settings.language).to_owned();
+    }
+    (settings, saved_dir)
+}
 
 /// Applies the valid values of the file to `settings`, and returns its non-blank folder of
 /// the saves.
@@ -1791,6 +1835,76 @@ mod tests {
         assert!(settings.update(&refused).is_err());
         assert_eq!(settings.current().log_level, LogLevel::Debug);
         assert_eq!(levels.applied().len(), 3);
+    }
+
+    #[test]
+    fn the_settings_read_again_after_a_write_replace_the_current_ones() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            saves_dir: Some("D:\\first".to_owned()),
+            mule_regex: Some("^Ane".to_owned()),
+            ..StoredSettings::default()
+        });
+        let levels = FakeLogLevels::default();
+        let settings = AppSettings::new(&configured(""), store.clone(), detected)
+            .applying_log_level(levels.clone());
+        let before = settings.versioned();
+
+        let written = settings.reloaded_after(|| {
+            store.replace(StoredSettings {
+                language: Some("en".to_owned()),
+                scan_interval_minutes: Some(30),
+                log_level: Some("debug".to_owned()),
+                backup_dir: Some("E:\\copies".to_owned()),
+                ..StoredSettings::default()
+            });
+            "written"
+        });
+
+        assert_eq!(written, "written");
+        let after = settings.versioned();
+        assert_eq!(after.version, before.version + 1);
+        assert_eq!(
+            after.settings,
+            Settings {
+                language: Language::En,
+                scan_interval_minutes: 30,
+                log_level: LogLevel::Debug,
+                // absent from the file: the configured value
+                mule_regex: "^(Mule|Toto)".to_owned(),
+                // absent from the file: the current folder
+                saves_dir: PathBuf::from("D:\\first"),
+                backup: Backup {
+                    dir: "E:\\copies".to_owned(),
+                    git_message: ENGLISH_MESSAGE.to_owned(),
+                    ..before.settings.backup.clone()
+                },
+                ..before.settings
+            }
+        );
+        assert_eq!(levels.applied(), [LogLevel::Info, LogLevel::Debug]);
+        // read again unchanged: same version
+        settings.reloaded_after(|| ());
+        assert_eq!(settings.versioned().version, after.version);
+    }
+
+    #[test]
+    fn the_folder_of_the_saves_read_again_comes_after_a_configured_one() {
+        let store = FakeSettingsStore::empty();
+        let settings = AppSettings::new(&configured("saves"), store.clone(), detected);
+        settings.reloaded_after(|| {
+            store.replace(StoredSettings {
+                saves_dir: Some("D:\\imported".to_owned()),
+                ..StoredSettings::default()
+            });
+        });
+        assert_eq!(settings.current().saves_dir, PathBuf::from("saves"));
+        let unconfigured = AppSettings::new(&configured(""), store.clone(), detected);
+        store.replace(StoredSettings {
+            saves_dir: Some("D:\\other".to_owned()),
+            ..StoredSettings::default()
+        });
+        unconfigured.reloaded_after(|| ());
+        assert_eq!(unconfigured.current().saves_dir, PathBuf::from("D:\\other"));
     }
 
     #[test]

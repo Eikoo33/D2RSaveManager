@@ -121,11 +121,14 @@ impl ApiError {
 /// HTTP status of the answer for `code`.
 fn status(code: ErrorCode) -> StatusCode {
     match code {
-        ErrorCode::BadRequest => StatusCode::BAD_REQUEST,
+        ErrorCode::BadRequest
+        | ErrorCode::DataImportNotAnExport
+        | ErrorCode::DataImportUnreadableFile => StatusCode::BAD_REQUEST,
         ErrorCode::NotFound => StatusCode::NOT_FOUND,
-        ErrorCode::IoError | ErrorCode::MoveFailed | ErrorCode::DataExportFailed => {
-            StatusCode::INTERNAL_SERVER_ERROR
-        }
+        ErrorCode::IoError
+        | ErrorCode::MoveFailed
+        | ErrorCode::DataExportFailed
+        | ErrorCode::DataImportWriteFailed => StatusCode::INTERNAL_SERVER_ERROR,
         ErrorCode::GameRunning
         | ErrorCode::SameFolder
         | ErrorCode::FileExists
@@ -156,7 +159,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::HiddenItemNotFavourite
         | ErrorCode::SettingsChanged
         | ErrorCode::BackupRunning
-        | ErrorCode::CollectionAlreadyStarted => StatusCode::CONFLICT,
+        | ErrorCode::CollectionAlreadyStarted
+        | ErrorCode::DataImportRunning => StatusCode::CONFLICT,
     }
 }
 
@@ -179,7 +183,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 36] = [
+    const STATUSES: [(ErrorCode, u16); 40] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -216,6 +220,10 @@ mod tests {
         (ErrorCode::BackupRunning, 409),
         (ErrorCode::CollectionAlreadyStarted, 409),
         (ErrorCode::DataExportFailed, 500),
+        (ErrorCode::DataImportNotAnExport, 400),
+        (ErrorCode::DataImportUnreadableFile, 400),
+        (ErrorCode::DataImportWriteFailed, 500),
+        (ErrorCode::DataImportRunning, 409),
     ];
 
     #[test]

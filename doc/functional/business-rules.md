@@ -939,9 +939,9 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 
 ## Export and import of the data
 
-(Backlog task TASK-88; `EF-DON-01`)
+(Backlog task TASK-88; `EF-DON-01`, `EF-DON-02`)
 
-Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data).
+Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data); what an import writes: [storage.md](../technical/storage.md#import-of-the-data).
 
 ### What is exported
 
@@ -955,6 +955,61 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 - Each file is exported as it is on the disk, only when it exists.
 - The export writes nothing, in the data folder nor in the saves.
 - A file that cannot be read fails the whole export: no partial zip is sent.
+
+### What is imported
+
+The import reads a zip made by the export. It runs in two steps: the inspection shows what the zip holds and what it would replace, without writing anything; the import, confirmed by the user, writes it.
+
+**What is checked first**, the whole zip, before any file is written:
+
+| Check | Refused when |
+|---|---|
+| the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
+| the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip; a folder, an absolute path, `..` or `\` is no such file |
+| each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
+
+A zip refused by these checks writes nothing.
+
+**What the import writes:**
+
+- each file of the zip replaces the file at the same path, as it is in the zip;
+- the files replaced are not copied first;
+- the files of the data folder that the zip does not hold are kept: nothing is deleted;
+- the settings of the zip are taken as a whole, except the folder of the saves when one is configured at the start of the application (command line or environment variable): the configured folder stays;
+- a file that cannot be written stops the import: the files written before it stay written, and the message names them.
+
+**What the application does afterwards**, at once, without a restart, even after a failed write:
+
+- it reads the settings again: the scan, the live view, the daily backup and the level of the logs follow the new ones (see [configuration.md](../technical/configuration.md#settings-of-an-import));
+- it reads the histories again, and the collections of the modes the zip holds.
+
+**When it is refused:**
+
+| Situation | Refusal |
+|---|---|
+| a save backup is running | the import waits for no backup: it is refused |
+| another import is running | refused |
+
+While an import writes, the scans, the changes of the settings, the backups and the writes of the favourite lists wait for its end.
+
+```mermaid
+flowchart TD
+    Zip[zip of an export] --> Manifest{manifest of version 1, first?}
+    Manifest -- no --> Refused[refused: not an export, nothing written]
+    Manifest -- yes --> Paths{each path a file of an export, once?}
+    Paths -- no --> Refused
+    Paths -- yes --> Read{each file read by its reader?}
+    Read -- no --> Unreadable[refused: the file cannot be read, nothing written]
+    Read -- yes --> Inspect[inspection: what would be replaced]
+    Inspect --> Confirm{confirmed by the user?}
+    Confirm -- no --> Kept[nothing written]
+    Confirm -- yes --> Busy{a backup or another import running?}
+    Busy -- yes --> BusyRefused[refused, nothing written]
+    Busy -- no --> Write[each file written in the order of the zip]
+    Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
+    Write -- all written --> Reload[settings, histories and collections read again]
+    Stopped --> Reload
+```
 
 ## Settings priority order
 

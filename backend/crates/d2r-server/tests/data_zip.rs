@@ -1,6 +1,7 @@
-//! The export of the data by the assembled application, on a temporary data folder: the zip
-//! written by the real adapter is read back, and holds the manifest and the files of the data
-//! folder as they are on the disk.
+//! The export and the import of the data by the assembled application, on temporary data
+//! folders: the zip written by the real adapter is read back, and holds the manifest and the
+//! files of the data folder as they are on the disk; imported into another data folder, its
+//! files are written as they are, and the application reads them again at once.
 
 use std::fs;
 use std::io::{Cursor, Read};
@@ -8,6 +9,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use axum::body::{Body, to_bytes};
+use axum::http::Method;
 use axum::http::Request;
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::backup::game_process::GameProbe;
@@ -20,7 +22,7 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
-use serde_json::Value;
+use serde_json::{Value, json};
 use tempfile::TempDir;
 use tower::ServiceExt;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
@@ -75,6 +77,34 @@ fn application(dir: &Path) -> axum::Router {
 async fn get(app: &axum::Router, path: &str) -> axum::response::Response {
     let request = Request::get(path).body(Body::empty()).unwrap();
     app.clone().oneshot(request).await.unwrap()
+}
+
+/// The answer of `app` to `method path` with `body` of type `content_type`: its status and its
+/// JSON body.
+async fn send(
+    app: &axum::Router,
+    method: Method,
+    path: &str,
+    content_type: &str,
+    body: Vec<u8>,
+) -> (u16, Value) {
+    let request = Request::builder()
+        .method(method)
+        .uri(path)
+        .header(CONTENT_TYPE, content_type)
+        .body(Body::from(body))
+        .unwrap();
+    let response = app.clone().oneshot(request).await.unwrap();
+    let status = response.status().as_u16();
+    let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&body).unwrap())
+}
+
+/// The JSON body of the answer of `app` to `GET path`.
+async fn read(app: &axum::Router, path: &str) -> Value {
+    let response = get(app, path).await;
+    let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    serde_json::from_slice(&body).unwrap()
 }
 
 /// The entries of the zip `bytes`, by name, with their bytes.
@@ -133,4 +163,100 @@ async fn the_zip_of_the_data_holds_the_manifest_and_the_files_of_the_data_folder
     for (name, content) in &entries[1..] {
         assert_eq!(content, &fs::read(data.join(name)).unwrap(), "{name}");
     }
+}
+
+#[tokio::test]
+async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_read_again_at_once()
+{
+    let source = TempDir::new().unwrap();
+    let exporting = application(source.path());
+    let json = "application/json";
+    let settings = json!({ "muleRegex": "^Ane", "language": "fr" }).to_string();
+    let (status, _) = send(
+        &exporting,
+        Method::PUT,
+        "/api/settings",
+        json,
+        settings.into(),
+    )
+    .await;
+    assert_eq!(status, 200);
+    let start = json!({ "choice": "new" }).to_string();
+    let (status, _) = send(
+        &exporting,
+        Method::POST,
+        "/api/collection/start",
+        json,
+        start.into(),
+    )
+    .await;
+    assert_eq!(status, 200);
+    let list = json!({ "name": "Runes" }).to_string();
+    let (status, _) = send(
+        &exporting,
+        Method::POST,
+        "/api/favourites",
+        json,
+        list.into(),
+    )
+    .await;
+    assert_eq!(status, 201);
+    let export = get(&exporting, "/api/data/export").await;
+    let zip = to_bytes(export.into_body(), usize::MAX)
+        .await
+        .unwrap()
+        .to_vec();
+
+    let target = TempDir::new().unwrap();
+    let importing = application(target.path());
+    let before = read(&importing, "/api/settings").await;
+    let zip_type = "application/zip";
+    let inspect = "/api/data/import/inspect";
+    let (status, inspection) = send(&importing, Method::POST, inspect, zip_type, zip.clone()).await;
+    assert_eq!(status, 200, "{inspection}");
+    assert_eq!(inspection["settings"], true);
+    assert_eq!(
+        inspection["collections"][0]["current"]["state"],
+        "notStarted"
+    );
+    assert_eq!(inspection["favouriteLists"][0]["name"], "Runes");
+    assert_eq!(inspection["favouriteLists"][0]["exists"], false);
+
+    let (status, imported) = send(
+        &importing,
+        Method::POST,
+        "/api/data/import",
+        zip_type,
+        zip.clone(),
+    )
+    .await;
+
+    assert_eq!(status, 200, "{imported}");
+    assert_eq!(
+        imported,
+        json!({ "settings": true, "collections": 1, "favouriteLists": 1, "histories": 1 })
+    );
+    for (name, content) in &entries(zip)[1..] {
+        let written = fs::read(target.path().join("data").join(name)).unwrap();
+        assert_eq!(&written, content, "{name}");
+    }
+    let after = read(&importing, "/api/settings").await;
+    assert_eq!(after["muleRegex"], "^Ane");
+    assert_eq!(after["language"], "fr");
+    // the folder of the saves configured by the command line comes first
+    assert_eq!(after["savesDir"], before["savesDir"]);
+    assert_eq!(
+        after["settingsVersion"].as_u64(),
+        before["settingsVersion"]
+            .as_u64()
+            .map(|version| version + 1)
+    );
+    assert_eq!(
+        read(&importing, "/api/collection").await["state"],
+        "started"
+    );
+    assert_eq!(
+        read(&importing, "/api/favourites").await["lists"][0]["name"],
+        "Runes"
+    );
 }

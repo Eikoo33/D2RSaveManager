@@ -226,6 +226,12 @@ impl<H: HistoryStore> ScanHistory<H> {
         }
     }
 
+    /// Reads the history from the store again, replacing the one in memory (after an import
+    /// of the data); an unreadable history is logged and starts empty.
+    pub fn reload(&self) {
+        self.data.reload(self.store.load_scans(), "scans");
+    }
+
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
     pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
         page_of(&self.data.lock().runs, page, size)
@@ -407,6 +413,21 @@ mod tests {
                 runs: vec![record],
             })
         );
+    }
+
+    #[test]
+    fn the_history_read_again_replaces_the_one_in_memory() {
+        let store = FakeHistoryStore::default();
+        let history = history_of(store.clone());
+        let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
+        let _ = record(&history, &snapshot);
+        let _ = store.with_scans(ScanHistoryData::default());
+        history.reload();
+        let page = || history.page(0, HistoryPageSize::new(20).expect("a page size"));
+        assert_eq!(page().total, 0);
+        // the next scan rewrites every save, as after a history without its last base
+        let again = record(&history, &snapshot);
+        assert_eq!((again.id, again.full_rewrite), (1, true));
     }
 
     #[test]

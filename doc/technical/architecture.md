@@ -196,7 +196,7 @@ backend/
       src/export/             inventory export
       src/favourites/         favourite lists
       src/collection/         collection of the items found, per game mode
-      src/data/               export of the data of the data folder
+      src/data/               export and import of the data of the data folder
       src/settings/           settings
       src/logs/               format of the log lines, reading of the logs
       src/time/               clock, instants and durations
@@ -772,7 +772,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
-| `DataFolder` | `data::data_folder` | the data folder as a whole, for the export of the data: `exported_files` reads the files an export holds as they are on the disk, `zip` writes them with the manifest | `FsDataFolder` |
+| `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data: `exported_files` reads the files an export holds as they are on the disk, `zip` writes them with the manifest; `unzip` reads the entries of a zip, `read_manifest` its manifest, `check` a file by the reader of its kind, `exists` whether a file is on the disk, `write` replaces a file | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
@@ -793,7 +793,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes), data_folder (`FakeDataFolder`: the files of the data folder in memory, one unreadable on demand, a zip written as text: the manifest and the paths of its files), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes), data_folder (`FakeDataFolder`: the files of the data folder in memory, one unreadable on demand, a zip written as text: the manifest and the paths of its files; for the import, a zip of text read back, a check result per content, a write that fails on demand or runs a hook), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
@@ -816,7 +816,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
 | `CollectionCommands` | HTTP, routes `/api/collection…` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown (below). Part of Application |
-| `DataCommands` | HTTP, route `/api/data/export` | `export_data`: the zip of the data of the data folder (`data::data_export::export_data` over the port `DataFolder` and the clock). Part of Application |
+| `DataCommands` | HTTP, routes `/api/data/export`, `/api/data/import/inspect`, `/api/data/import` | `export_data`: the zip of the data of the data folder (`data::data_export::export_data` over the port `DataFolder` and the clock); `inspect_data_import`: what a zip holds next to the data folder; `import_data`: the zip written, under the locks of the import, and the settings, the histories and the collections read again (`data::data_import`). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
 | `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
 
@@ -858,6 +858,7 @@ The facade keeps the store of the collections and `KnownCollections` behind an `
 | `item_move` | `MovePreview` and its warnings in the interface language |
 | `buffer` | `BufferView` and its entries |
 | `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
+| `data` | `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
 | `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s ([data-model.md](data-model.md#collection)) |
 
 `models/statistics`:
@@ -1081,6 +1082,35 @@ The data of the data folder as a whole: the settings, the collections, the favou
 |---|---|
 | `data_folder` | the port `DataFolder`; `DataFile`, a file an export holds named by its kind (`Settings`, `Collection(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`) and its `path` in the data folder and in the zip; `DataFileBytes`; `UnreadableDataFile`, the path and the reason of a file that cannot be read; `Manifest`, the version of the application and the date of an export |
 | `data_export` | `export_data(folder, clock)`: the files of the data folder zipped with a manifest dated by the clock, as a `DataExportFile` named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` (local time); logged (category `data`) |
+| `data_import` | `DataImport` (over the ports `DataFolder` and `CollectionStore`): `check` reads the whole zip before any write (the manifest first, each path through `DataFile::parse`, each file by `DataFolder::check`) into a `CheckedImport`; `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`); `write` writes its files in the order of the zip and counts the finds of each collection before and after; `DataImportError`, the refusals and the failure; logged (category `data`) |
+
+The facade (`facade.rs`, `DataCommands::import_data`) holds the import together with the rest of the application:
+
+1. the flag of the import running (`AtomicBool`): a second import is refused;
+2. the lock of the backups (`RecordedBackups::unless_running`): refused while a backup runs, and no backup starts before the end;
+3. the recording of the scans (`RecordedScans::replacing_history`), when the zip holds the history of the scans, read again after the write;
+4. the lock of the writes of the favourite lists;
+5. the known collections: those of the modes of the zip are forgotten (`KnownCollections::forget`), read again from their files at the next use;
+6. the settings (`AppSettings::reloaded_after`), when the zip holds them: read again from the file after the write;
+7. the history of the backups (`RecordedBackups::reload_history`), when the zip holds it;
+8. after the locks: the scheduled scan (`scan_scheduler::follow_settings`) and the daily backup planned again.
+
+The memory is read again even when a file cannot be written midway.
+
+```mermaid
+flowchart TD
+    Route[POST /api/data/import] --> Check[DataImport::check: manifest, paths, each file]
+    Check -- refused --> NotWritten[error, nothing written]
+    Check -- checked --> Flag{another import running?}
+    Flag -- yes --> Running[DATA_IMPORT_RUNNING]
+    Flag -- no --> Backups{a backup running?}
+    Backups -- yes --> BackupRunning[BACKUP_RUNNING]
+    Backups -- no --> Locks[locks: scans, favourite lists, collections forgotten, settings]
+    Locks --> Write[DataImport::write: each file through a temporary file]
+    Write --> Reload[settings, histories read again]
+    Reload --> Schedule[scan and daily backup planned again]
+    Schedule --> Answer[DataImportResult, or DATA_IMPORT_WRITE_FAILED]
+```
 
 #### collection/
 
@@ -1193,8 +1223,8 @@ The outbound adapters.
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one sub-folder per game mode, one file per list; moves the lists found at the root to `favourites/rotw/` (below) |
 | `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched |
-| `data_folder` | `FsDataFolder` | the data folder as a whole, for the export of the data: reads the files an export holds as they are on the disk (`settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories), a missing one skipped, and writes the zip in memory, deflated, its `manifest.json` first ([storage.md](storage.md#export-of-the-data)) |
-| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer, the favourite lists and the collections |
+| `data_folder` | `FsDataFolder` | the data folder as a whole, for the export of the data: reads the files an export holds as they are on the disk (`settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories), a missing one skipped, and writes the zip in memory, deflated, its `manifest.json` first ([storage.md](storage.md#export-of-the-data)); for the import, reads the entries of a zip, checks its manifest and each file with the parser of its store, and writes a file through `versioned_json::replace` ([storage.md](storage.md#import-of-the-data)) |
+| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed (`replace`, also used by the import of the data), read by `parse` (also used by the check of an import); shared by the histories, the move buffer, the favourite lists and the collections |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
@@ -1213,7 +1243,7 @@ The inbound HTTP adapter (axum `Router`).
 | Module | What it does |
 |---|---|
 | `router` | the route table; the 404 / 405 answers; the refused bodies (codes below) |
-| `router/body.rs` | strict JSON bodies: missing, malformed (with the text of serde_json), not JSON, or larger than axum's 2 MiB limit |
+| `router/body.rs` | strict JSON bodies: missing, malformed (with the text of serde_json), not JSON, or larger than axum's 2 MiB limit; `zip_body`, the body of an import: missing, not `application/zip`, or larger than its own limit of 64 MiB |
 | `router/settings_update.rs` | `PUT /api/settings` and `POST /api/rescan` |
 | `router/archive.rs` | the archiving routes |
 | `router/export.rs` | `GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON |
@@ -1222,7 +1252,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
 | `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/start` and `POST /api/collection/seen`, through `CollectionCommands`; the answers `CollectionStarted` and `CollectionSeen` ([api.md](api.md#collection)) |
-| `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler), through `DataCommands` ([api.md](api.md#export-of-the-data)) |
+| `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`, whose command may also be refused: the refusal is answered like those of the other routes) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |

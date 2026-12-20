@@ -380,13 +380,36 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-app` | `data::data_export` (`export_data`) | the use case of the export: the files of the data folder, a manifest dated by the clock, the zip named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` in local time |
 | `d2r-app` | `data::data_folder` (`DataFolder`, `DataFile`) | the port to the data folder as a whole, and the files an export holds, each with its path |
 | `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the files from the disk as they are, a missing one skipped, and writes the zip, its `manifest.json` first |
-| `d2r-http` | `router/data.rs` | `GET /api/data/export`, the zip as a download |
+| `d2r-app` | `data::data_import` (`DataImport`, `CheckedImport`) | the use case of the import: `check` reads the manifest, the path and the content of each file of the zip before any write; `inspect` compares them with the data folder; `write` writes them in the order of the zip and counts the finds of each collection before and after |
+| `d2r-app` | `data::data_folder` (`DataFolder::unzip`, `read_manifest`, `check`, `exists`, `write`; `DataFile::parse`) | the port reads the entries of a zip, its manifest and each file by the reader of its kind, and writes a file; `DataFile::parse` turns a path of the zip into a file of an export, or refuses it |
+| `d2r-app` | `facade.rs` (`DataCommands::import_data`) | takes the locks in this order: the flag of the import running, the backups (`RecordedBackups::unless_running`), the recording of the scans (`RecordedScans::replacing_history`), the writes of the favourite lists, the known collections (`KnownCollections::forget`), the settings (`AppSettings::reloaded_after`); then reschedules the scan (`follow_settings`) and the daily backup |
+| `d2r-app` | `settings::AppSettings::reloaded_after` | runs the write under the lock of the settings, then reads the file again: the folder of the saves configured at the start first; the version goes up by 1 when the settings changed |
+| `d2r-app` | `RecordedScans::replacing_history`, `RecordedBackups::reload_history` | read the history of the scans and that of the backups again from their files |
+| `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the zip (`zip` crate), checks each file with the parser of its store (`json_settings_store::parse`, `json_collection_store::collection_of`, `versioned_json::parse`) and writes it through a temporary file renamed over it (`versioned_json::replace`) |
+| `d2r-http` | `router/data.rs` | `GET /api/data/export`, the zip as a download; `POST /api/data/import/inspect` and `POST /api/data/import`, the zip as the body, limited to 64 MiB |
+| `d2r-http` | `router/body.rs` (`zip_body`) | reads the body of an import: declared `application/zip`, not empty |
 
 | Refusal | Error | API code |
 |---|---|---|
 | a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read | `UnreadableDataFile` | `DATA_EXPORT_FAILED` (500) |
+| an import: no zip, no manifest first, a manifest of another format or version, a path that is no file of an export, a file twice | `DataImportError::NotAnExport` | `DATA_IMPORT_NOT_AN_EXPORT` (400) |
+| an import: a file its reader refuses | `DataImportError::UnreadableFile` | `DATA_IMPORT_UNREADABLE_FILE` (400) |
+| an import: a file that cannot be written | `DataImportError::WriteFailed` | `DATA_IMPORT_WRITE_FAILED` (500) |
+| an import while another runs | `DataImportError::ImportRunning` | `DATA_IMPORT_RUNNING` (409) |
+| an import while a save backup runs | `DataImportError::BackupRunning` | `BACKUP_RUNNING` (409) |
+| a body of an import that is missing, not `application/zip`, or larger than 64 MiB | `BodyError` | `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413) |
 
-The lines logged: `Data exported: <n> files, <n> bytes` (`INFO`), `The data cannot be exported: <path>: <reason>` (`ERROR`), category `data`.
+The lines logged, category `data`:
+
+| Level | Line |
+|---|---|
+| `INFO` | `Data exported: <n> files, <n> bytes` |
+| `ERROR` | `The data cannot be exported: <path>: <reason>` |
+| `INFO` | `Data import inspected: <n> files, exported by version <version>` |
+| `INFO` | `The data import is refused: <reason>` |
+| `INFO` | `Collection of <mode> replaced by the import: <n finds, not started or unreadable> before, <n> finds after` |
+| `INFO` | `Data imported: <n> files (settings: yes or no, collections: <n>, favourite lists: <n>, histories: <n>)` |
+| `ERROR` | `The data import stopped: the file <path> cannot be written: <reason>; files written before: <paths>` |
 
 ## Settings priority order
 

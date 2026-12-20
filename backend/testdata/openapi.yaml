@@ -1248,6 +1248,134 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: DATA_EXPORT_FAILED } }
+  /data/import/inspect:
+    post:
+      operationId: inspectDataImport
+      tags: [data]
+      summary: What the zip of an export holds, compared with the data folder, before an import; nothing is written
+      description: |
+        The zip is checked whole, as by the import: its manifest, the path of each entry, each file by the reader of its
+        kind. Each collection is compared with the one of its mode in the data folder; each favourite list and history
+        says whether the data folder holds that file already.
+      requestBody:
+        required: true
+        description: the zip of an export, as `GET /data/export` writes it
+        content:
+          application/zip:
+            schema: { type: string, description: 'bytes of the zip' }
+      responses:
+        '200':
+          description: What the zip holds
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DataImportInspection' }
+        '400':
+          description: |
+            Zip missing (`MALFORMED_BODY`, `Missing zip body`); not an export of the data (`DATA_IMPORT_NOT_AN_EXPORT`: not a
+            zip, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
+            that is no file of the data folder, a folder entry, an entry twice), the message giving the reason; or a file of
+            the zip refused by the reader of its kind (`DATA_IMPORT_UNREADABLE_FILE`, a newer version of its format
+            included), the message naming its path and the reason. Nothing is written.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [MALFORMED_BODY, DATA_IMPORT_NOT_AN_EXPORT, DATA_IMPORT_UNREADABLE_FILE] } }
+        '413':
+          description: 'Zip larger than 64 MB, 67,108,864 bytes (413 of the HTTP layer, `Request body too large (limit: 64 MB)`)'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: PAYLOAD_TOO_LARGE } }
+        '415':
+          description: Body sent without Content-Type or with a type other than `application/zip` (415 of the HTTP layer)
+          headers:
+            Accept:
+              description: '`application/zip`'
+              required: true
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: UNSUPPORTED_MEDIA_TYPE } }
+  /data/import:
+    post:
+      operationId: importData
+      tags: [data]
+      summary: Imports the zip of an export, each of its files replacing the one of the data folder
+      description: |
+        The zip is checked whole first (as by `POST /data/import/inspect`); then each file is written over the one of the
+        data folder, through a temporary file renamed over it, in the order of the zip. The files of the data folder that
+        the zip does not hold are kept; nothing is deleted, and the files replaced are not copied. The settings, the
+        histories and the collections of the zip are then read again by the application, even after a write that failed.
+        Refused while a backup of the saves or another import runs.
+      requestBody:
+        required: true
+        description: the zip of an export, as `GET /data/export` writes it
+        content:
+          application/zip:
+            schema: { type: string, description: 'bytes of the zip' }
+      responses:
+        '200':
+          description: What the import replaced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DataImportResult' }
+        '400':
+          description: |
+            Zip missing (`MALFORMED_BODY`, `Missing zip body`); not an export of the data (`DATA_IMPORT_NOT_AN_EXPORT`: not a
+            zip, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
+            that is no file of the data folder, a folder entry, an entry twice), the message giving the reason; or a file of
+            the zip refused by the reader of its kind (`DATA_IMPORT_UNREADABLE_FILE`, a newer version of its format
+            included), the message naming its path and the reason. Nothing is written.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [MALFORMED_BODY, DATA_IMPORT_NOT_AN_EXPORT, DATA_IMPORT_UNREADABLE_FILE] } }
+        '409':
+          description: A backup of the saves is running (`BACKUP_RUNNING`), or another import (`DATA_IMPORT_RUNNING`); nothing is written
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [BACKUP_RUNNING, DATA_IMPORT_RUNNING] } }
+        '413':
+          description: 'Zip larger than 64 MB, 67,108,864 bytes (413 of the HTTP layer, `Request body too large (limit: 64 MB)`)'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: PAYLOAD_TOO_LARGE } }
+        '415':
+          description: Body sent without Content-Type or with a type other than `application/zip` (415 of the HTTP layer)
+          headers:
+            Accept:
+              description: '`application/zip`'
+              required: true
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: UNSUPPORTED_MEDIA_TYPE } }
+        '500':
+          description: A file could not be written (`DATA_IMPORT_WRITE_FAILED`), the message naming it, the reason and the files written before it; the import stops there
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: DATA_IMPORT_WRITE_FAILED } }
 
   # ---------------------------------------------------------------- logs
   /logs:
@@ -1459,10 +1587,14 @@ components:
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
         - COLLECTION_ALREADY_STARTED # 409: the collection of the game mode shown is already started
-        - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted meanwhile
+        - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted nor the data imported meanwhile
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - DATA_EXPORT_FAILED # 500: a file of the data folder could not be read, the data are not exported
+        - DATA_IMPORT_NOT_AN_EXPORT # 400: the file to import is not an export of the data
+        - DATA_IMPORT_UNREADABLE_FILE # 400: a file of the export to import is refused by the reader of its kind
+        - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
+        - DATA_IMPORT_RUNNING # 409: another import of the data is running
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
@@ -2992,6 +3124,64 @@ components:
       required: [seen]
       properties:
         seen: { type: integer, format: int32, minimum: 0, description: 'novelties cleared; 0 when there was none or the collection is not started' }
+    DataImportInspection:
+      description: what the zip of an export holds, compared with the data folder
+      type: object
+      additionalProperties: false
+      required: [exportedAt, applicationVersion, settings, collections, favouriteLists, histories]
+      properties:
+        exportedAt: { type: integer, format: int64, description: 'when the export was written (ms since 1970), from its manifest' }
+        applicationVersion: { type: string, description: 'version of the application that wrote the export, from its manifest' }
+        settings: { type: boolean, description: 'the zip holds the settings' }
+        collections: { type: array, items: { $ref: '#/components/schemas/ImportedCollection' }, description: 'in the order of the zip' }
+        favouriteLists: { type: array, items: { $ref: '#/components/schemas/ImportedFavouriteList' }, description: 'in the order of the zip' }
+        histories: { type: array, items: { $ref: '#/components/schemas/ImportedHistory' }, description: 'in the order of the zip' }
+    ImportedCollection:
+      description: a collection of the zip, and the one of its mode in the data folder that the import replaces
+      type: object
+      additionalProperties: false
+      required: [mode, startedAt, found, current]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        startedAt: { type: integer, format: int64, description: 'when it was started (ms since 1970)' }
+        found: { type: integer, format: int32, minimum: 0, description: 'its finds among the entries of the catalogue of its mode, as `found` of the collection counts them' }
+        current: { $ref: '#/components/schemas/CurrentCollection' }
+    CurrentCollection:
+      description: the collection of a mode in the data folder
+      type: object
+      additionalProperties: false
+      required: [state, startedAt, found]
+      properties:
+        state: { type: string, enum: [notStarted, started, unreadable] }
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when it was started (ms since 1970); null unless started' }
+        found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'its finds, counted as those of the zip; null unless started' }
+    ImportedFavouriteList:
+      description: a favourite list of the zip
+      type: object
+      additionalProperties: false
+      required: [mode, name, exists]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        name: { type: string, description: 'the name of its file without the extension' }
+        exists: { type: boolean, description: 'the data folder holds a list of that file, which the import replaces' }
+    ImportedHistory:
+      description: a history of the zip
+      type: object
+      additionalProperties: false
+      required: [history, exists]
+      properties:
+        history: { type: string, enum: [scans, backups] }
+        exists: { type: boolean, description: 'the data folder holds that history, which the import replaces' }
+    DataImportResult:
+      description: what an import replaced
+      type: object
+      additionalProperties: false
+      required: [settings, collections, favouriteLists, histories]
+      properties:
+        settings: { type: boolean, description: 'the settings were replaced' }
+        collections: { type: integer, format: int32, minimum: 0, description: 'collections replaced' }
+        favouriteLists: { type: integer, format: int32, minimum: 0, description: 'favourite lists written' }
+        histories: { type: integer, format: int32, minimum: 0, description: 'histories replaced' }
     CollectionView:
       description: the collection of the game mode shown
       type: object
