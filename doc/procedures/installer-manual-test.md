@@ -2,9 +2,15 @@
 
 [← Index](../../llm.md)
 
-Manual procedure to check the Windows setup by hand. The script of the setup, `installer/windows/D2RSaveManager.iss`, has no automated test: follow this procedure after every change of that script, and before a release that changes it.
+This procedure checks the Windows setup by hand. The script of the setup is `installer/windows/D2RSaveManager.iss`. It has no automated test. Follow this procedure after every change of that script, and before a release that changes it.
 
-What the installer does is in [windows-installer.md](../installation/windows-installer.md). What the user sees is in the [functional specification](../functional/functional-specification.md): `EF-INS-01` to `EF-INS-04` and `RG-INS-01` to `RG-INS-03` (installation and data folder), `EF-INS-05` (game mode), and `ENF-05` (operation). Each case below names the requirement it checks.
+What the installer does is in [windows-installer.md](../installation/windows-installer.md). What the user sees is in the [functional specification](../functional/functional-specification.md):
+
+- `EF-INS-01` to `EF-INS-04` and `RG-INS-01` to `RG-INS-03`: installation and data folder;
+- `EF-INS-05`: game mode;
+- `ENF-05`: operation.
+
+Each case below names the requirement it checks.
 
 ## Contents
 
@@ -43,16 +49,21 @@ Between two cases, go back to the state the case asks for. "Clean state" means:
 
 | What to check | How |
 |---|---|
-| the user variable `D2R_SETTINGS_FILE` | `reg query HKCU\Environment /v D2R_SETTINGS_FILE` in a command prompt. "Unable to find" means it does not exist. Its value is the path of `settings.json`, whose folder is the data folder |
+| the user variable `D2R_SETTINGS_FILE` | `reg query HKCU\Environment /v D2R_SETTINGS_FILE` in a command prompt. "Unable to find" means it does not exist. Its value is the path of `settings.json`. The folder of that file is the data folder |
 | the data folder the application runs on | the line `Data folder: <folder>` written at each start in the log |
 | the log | `logs\d2r-save-manager.log` of the data folder |
 | a clean stop asked by the setup or the uninstaller | the line `Stopping: asked by --quit` in the log |
-| the running instance | the file `d2r-save-manager.lock` of the data folder cannot be deleted while it runs, and the icon is in the notification area |
+| the running instance | the file `d2r-save-manager.lock` of the data folder cannot be deleted while it runs. Its icon is in the notification area |
 | the launch at logon | `reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v D2RSaveManager` |
 | the settings | `settings.json` of the data folder, one key per line |
 | to remove the variable by hand | `reg delete HKCU\Environment /v D2R_SETTINGS_FILE /f`, then close and open the session |
 
-To fill a data folder with content worth moving: start the application, let it scan, create a favourite list, put an item in the move buffer, and enable the automatic backup in the settings (a key of `settings.json` that the setup does not set).
+To fill a data folder with content worth moving:
+
+1. start the application and let it scan;
+2. create a favourite list;
+3. put an item in the move buffer;
+4. enable the automatic backup in the settings. Its key of `settings.json` is one that the setup does not set.
 
 ## Part 1: installation and options
 
@@ -80,7 +91,7 @@ Each value is refused on Next with its message, and the wizard stays on the page
 | a | saves folder and port | port `0`, `70000`, `abc` or empty | "The port must be a number between 1 and 65535." |
 | b | scans and mules | interval `-1`, `1441` or `abc` | "The interval must be a number between 0 and 1440." |
 | c | scans and mules | continuous scan `3601` or `abc` | "The continuous scan must be a number of seconds between 0 and 3600." |
-| d | saves folder and port | a saves folder that does not exist | a question "This folder does not exist: … Continue anyway?": No stays on the page, Yes goes on |
+| d | saves folder and port | a saves folder that does not exist | the question "This folder does not exist: … Continue anyway?". No stays on the page. Yes goes on |
 
 ### Case 1.3: installation with chosen options (`ENF-05`, `EF-INS-01`)
 
@@ -93,7 +104,7 @@ Each value is refused on Next with its message, and the wizard stays on the page
 **Expected**
 
 1. The interface opens in the browser on `http://127.0.0.1:18080/`, in French.
-2. `settings.json` holds `savesDir`, `language` = `fr`, `itemLanguage` = `en`, `scanIntervalMinutes` = `5`, `liveScanSeconds` = `3` and `muleRegex`, with the values typed, and the two keys of the game mode (see [Part 6](#part-6-game-mode)).
+2. `settings.json` holds `savesDir`, `language` = `fr`, `itemLanguage` = `en`, `scanIntervalMinutes` = `5`, `liveScanSeconds` = `3` and `muleRegex`, with the values typed. It also holds the two keys of the game mode (see [Part 6](#part-6-game-mode)).
 3. The Run value `D2RSaveManager` holds `--d2r.port=18080` and `--d2r.web-dir`, without `--open` and without `--d2r.settings-file`.
 4. The Start menu has the shortcut of the application and the shortcut of its uninstallation.
 5. The icon of the application is in the notification area.
@@ -129,7 +140,7 @@ Start with an earlier version installed and running, with the automatic backup e
 
 1. The installation folder proposed is the one of the earlier version.
 2. The confirmation names the installed version, its folder and the new version, and says that the data and preferences are kept.
-3. Cancel ends the setup at once, without the "Exit Setup?" question, and nothing is changed: the earlier version still runs.
+3. Cancel ends the setup at once, without the "Exit Setup?" question. Nothing changes: the earlier version still runs.
 4. The option pages are filled with the values of the earlier installation. The game mode page is not one of them: it follows [Part 6](#part-6-game-mode).
 5. After the installation, `settings.json` still holds the keys the setup does not set (the backup keys).
 6. The log holds `Stopping: asked by --quit` at the time of the update.
@@ -148,7 +159,7 @@ Start with an earlier version installed.
 
 1. The confirmation says that the earlier version will be uninstalled and its folder deleted.
 2. After the installation, the old installation folder no longer exists.
-3. The application runs from the new folder, and the Run value and the shortcut name it.
+3. The application runs from the new folder. The Run value and the shortcut name that folder.
 4. The data folder and its content are unchanged.
 
 ### Case 1.7: Git page (`ENF-05`)
@@ -159,7 +170,7 @@ Start with an earlier version installed.
 
 **Expected**
 
-1. The page says that the commit and push of the saves need Git for Windows, gives its download address, and says that every other feature works without it.
+1. The page says that the commit and push of the saves need Git for Windows. It gives the download address of Git for Windows. It says that every other feature works without it.
 2. The page is shown whether git is installed or not.
 
 ## Part 2: data folder
@@ -179,7 +190,7 @@ Start from the clean state.
 1. The page proposes `%USERPROFILE%\.d2r-save-manager`.
 2. The variable is `%USERPROFILE%\.d2r-save-manager\settings.json`, with `%USERPROFILE%` expanded.
 3. `settings.json` is written there with the six keys the setup always writes, and the two keys of the game mode.
-4. The application runs on that folder: lock held, `Data folder:` line in the log.
+4. The application runs on that folder. It holds the lock there, and the log has the `Data folder:` line.
 5. Step 3 opens the interface of the same instance.
 
 ### Case 2.2: first installation, another folder (`EF-INS-01`)
@@ -195,14 +206,14 @@ Start from the clean state. `D:\D2RData` does not exist.
 **Expected**
 
 1. The folder is accepted and no question about a move is asked.
-2. The variable is `D:\D2RData\settings.json`, and the application writes in `D:\D2RData`.
+2. The variable is `D:\D2RData\settings.json`. The application writes in `D:\D2RData`.
 3. `%USERPROFILE%\.d2r-save-manager` is not created, at any step.
-4. Step 2: the application starts on `D:\D2RData` (`Data folder:` line). A start on the default folder here means that the shortcut did not see the variable.
+4. Step 2: the application starts on `D:\D2RData` (`Data folder:` line). If it starts on the default folder, the shortcut did not see the variable.
 5. Step 3: the application started at logon runs on `D:\D2RData`.
 
 ### Case 2.3: update, same data folder (`EF-INS-01`)
 
-Start from the end of case 2.2, the application running, the automatic backup enabled in its settings.
+Start from the end of case 2.2. The application runs, and the automatic backup is enabled in its settings.
 
 **Steps**
 
@@ -218,7 +229,7 @@ Start from the end of case 2.2, the application running, the automatic backup en
 
 ### Case 2.4: move accepted, no file of the same name (`EF-INS-02`, `RG-INS-02`)
 
-Start with the application installed on `D:\D2RData`, holding settings, histories, logs, a favourite list and a move buffer. `D:\New` does not exist, or is empty.
+Start with the application installed on `D:\D2RData`. That folder holds settings, histories, logs, a favourite list and a move buffer. `D:\New` does not exist, or is empty.
 
 **Steps**
 
@@ -230,7 +241,7 @@ Start with the application installed on `D:\D2RData`, holding settings, historie
 1. The question names both folders and offers Yes, No and Cancel.
 2. No second question is asked.
 3. `D:\New` holds `settings.json`, `history\`, `logs\`, `favourites\`, the `move-buffer-*.json` files and `set-aside\` when the old folder had one.
-4. `D:\New` holds no file ending with `.d2r-move`. Its `d2r-save-manager.lock`, if any, is the one of the instance started after the installation.
+4. `D:\New` holds no file ending with `.d2r-move`. If it holds a `d2r-save-manager.lock`, that lock belongs to the instance started after the installation.
 5. `D:\D2RData` no longer exists.
 6. The variable is `D:\New\settings.json`.
 7. The application starts on `D:\New` with its histories, its favourite list and its buffer.
@@ -239,9 +250,11 @@ Start with the application installed on `D:\D2RData`, holding settings, historie
 
 Start with the application installed on `D:\D2RData`, as in case 2.4. Prepare `D:\Other` with:
 
-- a `settings.json` holding one key the old folder does not have, and one key the old folder has with another value;
+- a `settings.json` with two keys:
+  - one key that the old folder does not have;
+  - one key that the old folder has, with another value;
 - a file `history\scans.json`;
-- a file `favourites\rotw\<list>.json` named like a list of the old folder (the lists of Reign of the Warlock softcore).
+- a file `favourites\rotw\<list>.json`, with the name of a list of the old folder. `favourites\rotw\` holds the lists of Reign of the Warlock softcore.
 
 Run the case twice, from the same start.
 
@@ -254,10 +267,10 @@ Run the case twice, from the same start.
 **Expected, both runs**
 
 1. The second question lists `history\scans.json` and `favourites\rotw\<list>.json`, and not `settings.json`.
-2. In `settings.json` of `D:\Other`, the key both folders had keeps the value of the old folder, and the key only the new folder had is still there.
-3. `settings.json` is valid JSON: a comma after each line but the last, and the closing `}`.
+2. In `settings.json` of `D:\Other`, the key both folders had keeps the value of the old folder. The key only the new folder had is still there.
+3. `settings.json` is valid JSON. Each line but the last ends with a comma, and the closing `}` is there.
 4. The files without a file of the same name are copied.
-5. `D:\D2RData` no longer exists, and the variable is `D:\Other\settings.json`.
+5. `D:\D2RData` no longer exists. The variable is `D:\Other\settings.json`.
 
 | Run | Answer | Expected for the two listed files |
 |---|---|---|
@@ -295,7 +308,7 @@ Start with the application installed on `D:\D2RData`. `D:\New` does not exist.
 
 ### Case 2.8: failed move (`RG-INS-03`)
 
-Start with the application installed on `D:\D2RData`, holding a file `move-buffer-<mode>.json`. In `D:\New`, create a `settings.json` and a **folder** named like that file, so that the file cannot be put in its place.
+Start with the application installed on `D:\D2RData`, holding a file `move-buffer-<mode>.json`. In `D:\New`, create a `settings.json`. Also create there a **folder** with the same name as that file. The file then cannot be put in its place.
 
 **Steps**
 
@@ -313,24 +326,24 @@ Start with the application installed on `D:\D2RData`, holding a file `move-buffe
 
 ### Case 2.9: refused folders (`RG-INS-01`)
 
-Start with any state. Each folder is typed on the data folder page; Next shows the message, followed by the folder, and stays on the page.
+Start from any state. Type each folder on the data folder page. For a refused folder, Next shows the message followed by the folder, and the wizard stays on the page.
 
 | # | Folder typed | Expected |
 |---|---|---|
-| a | `data` (no drive letter) | refused: not a full path. The message is the one of the application or the one of Inno Setup for an invalid path |
+| a | `data` (no drive letter) | refused: not a full path. The message comes from the application, or from Inno Setup for an invalid path |
 | b | the saves folder typed on the previous page, then a sub-folder of it | refused: "The data folder cannot be in the game save folder:" |
 | c | `%USERPROFILE%\Saved Games\Diablo II Resurrected\x` typed in full, while another saves folder is typed on the previous page | refused, same message |
 | d | the installation folder, then `<installation folder>\data` | refused: "The data folder cannot be in the installation folder:" |
 | e | `C:\Windows\x`, then `Z:\x` on a drive that does not exist | refused: "This folder cannot be written to:". No folder `x` is left behind |
 | f | an existing folder with files and no `settings.json`, such as `Documents` | refused: "This folder holds files but no settings.json…" |
 | g | an existing empty folder, then a folder that holds a `settings.json` | accepted |
-| h | `D:\`, then `D:/`, then `\\server\share` when a share is at hand, each even when empty or holding a `settings.json` | refused: "The data folder cannot be the root of a drive or of a network share. Choose a sub-folder:". `D:\x` is accepted |
+| h | `D:\`, then `D:/`, then `\\server\share` if a share is available. Each one may be empty or hold a `settings.json` | refused in every case: "The data folder cannot be the root of a drive or of a network share. Choose a sub-folder:". `D:\x` is accepted |
 
 After the accepted folders of the row g, go Back or cancel the setup.
 
 ## Part 3: silent installation
 
-The setup is run from a command prompt: `D2RSaveManager-setup-<version>.exe /VERYSILENT` followed by the parameters of the case. Wait for the process to end.
+Run the setup from a command prompt: `D2RSaveManager-setup-<version>.exe /VERYSILENT` followed by the parameters of the case. Wait for the process to end.
 
 ### Case 3.1: no parameter, a data folder in use (`EF-INS-03`)
 
@@ -396,7 +409,7 @@ Start from the clean state.
 
 1. `settings.json` holds the six values given.
 2. The Run value holds `--d2r.port=18081`.
-3. The application is not started by the setup.
+3. The setup does not start the application.
 
 ## Part 4: uninstallation
 
@@ -411,9 +424,9 @@ Start with the application installed and running on `D:\D2RData`. Run the case t
 
 **Expected, both runs**
 
-1. The question is asked before the files of the application are removed.
-2. It names `D:\D2RData`, not the default folder, and its default answer is No.
-3. The log holds `Stopping: asked by --quit`, and the application no longer runs.
+1. The uninstaller asks the question before it removes the files of the application.
+2. The question names `D:\D2RData`, not the default folder. Its default answer is No.
+3. The log holds `Stopping: asked by --quit`. The application no longer runs.
 4. The installation folder, the Run value and the shortcuts are removed.
 
 | Run | Answer | Data folder | Variable |
@@ -493,7 +506,7 @@ Start from the clean state, then install a release up to 1.5 and start it. The v
 
 ### Case 5.2: update with a change of data folder (`EF-INS-01`, `EF-INS-02`)
 
-Start with the version to test installed on `D:\D2RData`, so that the setup runs the uninstaller of the same version.
+Start with the version to test installed on `D:\D2RData`. The setup then runs the uninstaller of the same version.
 
 **Steps**
 
@@ -503,7 +516,7 @@ Start with the version to test installed on `D:\D2RData`, so that the setup runs
 
 1. The page proposes `D:\D2RData`.
 2. During the update, no question about deleting the data is asked.
-3. After the installation, the variable is `D:\New\settings.json`, the data are in `D:\New`, and `D:\D2RData` no longer exists.
+3. After the installation, the variable is `D:\New\settings.json`. The data are in `D:\New`, and `D:\D2RData` no longer exists.
 
 ### Case 5.3: installation folder inside the old data folder (`RG-INS-02`)
 
@@ -511,12 +524,14 @@ Start with the application installed in `D:\D2RData\app`, on the data folder `D:
 
 **Steps**
 
-1. Run the setup, keep the installation folder, type `D:\New` as the data folder, answer Yes to the move, and install.
+1. Run the setup and keep the installation folder.
+2. Type `D:\New` as the data folder.
+3. Answer Yes to the move, and install.
 
 **Expected**
 
 1. The data are in `D:\New`.
-2. `D:\D2RData\app` still exists and holds the application: it was neither copied nor deleted.
+2. `D:\D2RData\app` still exists and holds the application. The setup neither copied nor deleted it.
 3. `D:\D2RData` holds nothing else.
 4. The application starts on `D:\New`.
 
@@ -524,7 +539,11 @@ Start with the application installed in `D:\D2RData\app`, on the data folder `D:
 
 The setup asks the game mode and writes it only while `settings.json` does not hold it (`EF-INS-05`). The two keys are `gameKind` (`"rotw"` or `"expansion"`) and `hardcore` (`true` or `false`).
 
-To prepare a `settings.json` by hand, quit the application first, edit the file with a text editor, and keep one key per line with a comma after each line but the last.
+To prepare a `settings.json` by hand:
+
+1. quit the application first;
+2. edit the file with a text editor;
+3. keep one key per line, with a comma after each line but the last.
 
 ### Case 6.1: first installation, each mode (`EF-INS-05`)
 
@@ -532,12 +551,12 @@ Start from the clean state. Run the case four times, once per row.
 
 **Steps**
 
-1. Run the setup and go to the game mode page, after the languages page.
+1. Run the setup and go to the game mode page. It comes after the languages page.
 2. Choose the values of the row, and install with "Start D2R Save Manager now" ticked.
 
 **Expected, every run**
 
-1. The page is titled "Game mode", with the lists "Kind of game:" and "Softcore or hardcore:". They start on Reign of the Warlock and Softcore.
+1. The page is titled "Game mode". It has the lists "Kind of game:" and "Softcore or hardcore:". They start on Reign of the Warlock and Softcore.
 2. `settings.json` holds the two lines of the row, once each, and is valid JSON.
 3. The header of the application writes the mode of the row, even when the test saves hold no save of that mode.
 
@@ -559,7 +578,7 @@ Start from the end of case 6.1 run a. In the application, switch to Expansion ·
 
 **Expected**
 
-1. The game mode page is not shown, forwards or backwards: Next on the languages page goes to the scans and mules page.
+1. The game mode page is not shown, forwards or backwards. Next on the languages page goes to the scans and mules page.
 2. After the installation, the three lines noted are unchanged, and each key is there once.
 3. The application starts on Expansion · Hardcore.
 
@@ -583,18 +602,19 @@ Start with the application installed. Quit it. Run the case twice, each from a `
 
 | Run | `settings.json` prepared | Chosen on the page | Expected |
 |---|---|---|---|
-| a | the line `"gameKind" : "expansion"`, no `hardcore` line | Reign of the Warlock, Hardcore | the page is shown; `gameKind` is still `"expansion"`, and `"hardcore" : true` is added |
-| b | the lines `"gameKind" : "warlock"` and `"hardcore" : true` | nothing | the page is not shown; both lines are unchanged, and the application starts on Reign of the Warlock · Hardcore |
+| a | the line `"gameKind" : "expansion"`, no `hardcore` line | Reign of the Warlock, Hardcore | the page is shown. `gameKind` is still `"expansion"`, and `"hardcore" : true` is added |
+| b | the lines `"gameKind" : "warlock"` and `"hardcore" : true` | nothing | the page is not shown. Both lines are unchanged. The application starts on Reign of the Warlock · Hardcore |
 
 ### Case 6.5: the page follows the data folder chosen (`EF-INS-05`, `EF-INS-02`)
 
-Start with the application installed on `D:\D2RData`, its `settings.json` holding the mode Expansion · Softcore. `D:\New` does not exist. Run the case twice.
+Start with the application installed on `D:\D2RData`. Its `settings.json` holds the mode Expansion · Softcore. `D:\New` does not exist. Run the case twice.
 
 **Steps**
 
-1. Run the setup, type `D:\New` on the data folder page, click Next and give the answer of the run to the question of the move.
-2. Go on with Next. When the game mode page is shown, choose Reign of the Warlock and Hardcore.
-3. Install.
+1. Run the setup, type `D:\New` on the data folder page and click Next.
+2. Answer the question of the move with the answer of the run.
+3. Go on with Next. When the game mode page is shown, choose Reign of the Warlock and Hardcore.
+4. Install.
 
 | Run | Answer to the move | Game mode page | Mode in `D:\New\settings.json` |
 |---|---|---|---|
