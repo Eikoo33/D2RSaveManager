@@ -109,37 +109,40 @@ graph TD
 - **No logic in the inbound adapters.**
   - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
   - Any other inbound adapter would call the same use cases.
-  - The assembly holds no logic either. Sequencing the use cases (a scan, then its history) is the work of the facade of `d2r-app`, tested there with the fakes of the ports.
+  - The assembly holds no logic either. The facade of `d2r-app` sequences the use cases (a scan, then its history). Its tests use the fakes of the ports.
 - **The API DTOs live in `d2r-app`** (`models`).
   - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.
-  - These views are: status (whose counts and revision are built by `read_queries::snapshot_status`), settings, backup, histories, and the character and stash views whose error becomes a text in the interface language.
+  - These views are:
+    - status: `read_queries::snapshot_status` builds its counts and its revision;
+    - settings, backup, histories;
+    - the character and stash views, whose error becomes a text in the interface language.
   - Every body is a typed `Serialize` struct, no hand-built `serde_json::Value`.
 - **The language is a parameter, not a global state.** Each use case receives the languages (`Languages { ui, items }`) as an argument.
-- **The `showMiscItems` setting is a parameter too** (the setting that lists or hides the miscellaneous items), as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`).
+- **The `showMiscItems` setting is a parameter too.** This setting lists or hides the miscellaneous items. It is passed as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`).
   - It is an input of the scan, like the languages: `ScanSettings`, and `ScanView { languages, misc_items }` for the scan of one character or shared stash.
   - It is an input of the item move: `MoveService::preview` / `preview_series` / `execute` take it after the saves folder.
   - It is an input of the buffer: `BufferService.misc_items`.
   - The facade reads it from the current settings (`MiscItems::of`).
 - **The texts written for the user live in one file per language.** See [Texts of the backend](#texts-of-the-backend) below.
-- **The snapshot is immutable** and replaced as a whole (`Arc<Snapshot>` held by `SaveLibrary`). Reads never block a scan, and concurrent accesses share a single scan.
+- **The snapshot is immutable.** It is replaced as a whole: `SaveLibrary` holds an `Arc<Snapshot>`. Reads never block a scan. Concurrent accesses share a single scan.
 - **Errors are typed** in the domain and the application (`enum`s carrying their data).
-  - Their own `Display` is an English text for the logs, which does not repeat the cause given by `source()`.
+  - Their own `Display` is an English text for the logs. It does not repeat the cause that `source()` gives.
   - A log writes an error through `d2r_app::error_chain::ErrorChain`, which follows the chain of sources.
-  - `d2r-app` gives each one its error code and its text in the interface language (`error_messages`, `ToErrorReport`), so that every inbound adapter reports it the same way.
+  - `d2r-app` gives each one its error code and its text in the interface language (`error_messages`, `ToErrorReport`). So every inbound adapter reports it the same way.
   - The inbound adapters only choose the transport form: for HTTP, the HTTP status and `{ code, message, timestamp }`.
   - The only errors an inbound adapter defines are those of its own transport. For HTTP, a wrongly typed query parameter (`d2r-http` `params`).
   - No error of `d2r-app` or `d2r-core` names an HTTP parameter.
 - **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
 - **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes). The domain and the use cases stay synchronous, and the server runs them on blocking threads.
-- **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes, and reading or moving files stays in `d2r-infra`.
+- **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes. Reading or moving files stays in `d2r-infra`.
 - **No `unsafe`** (`unsafe_code = forbid` for the whole workspace). System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
 
 #### Texts of the backend
 
 - **Files.** One file per language, `d2r-core/translations/<language>.json`, embedded with `include_str!`.
 - **Format.** A flat JSON object from a dotted camelCase key (`location.stashTab`) to a whole sentence. Named parameters are written `{number}`. Keys are sorted.
-- **Lookup.** The code looks a text up with `d2r_core::translations::text(language, key)` or `text_with(language, key, &[("number", &n)])`, the key written as a literal. The substitution is single-pass: a value is never read again for parameters.
-- **No fallback.** A missing key or parameter value panics. This is a bug caught by the tests (every language has the keys and the parameters of English, every key is used by `crates/*/src`) and by the 100% coverage.
+- **Lookup.** The code looks a text up with `d2r_core::translations::text(language, key)` or `text_with(language, key, &[("number", &n)])`. The key is written as a literal. The substitution is single-pass: a value is never read again for parameters.
+- **No fallback.** A missing key or parameter value panics. Such a panic is a bug, caught by the tests and by the 100% coverage. The tests check that every language has the keys and the parameters of English, and that `crates/*/src` uses every key.
 - **Adding a language.** The matches are exhaustive, so the compiler asks for each of these:
   1. a `Language` variant listed in `Language::ALL` (with its `key`);
   2. its file registered in `translations::file`;
@@ -291,7 +294,7 @@ The save format, without input / output: bytes in, model out.
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
 | `character` | `read_d2s`, v97 to v105: the character, its quests, waypoints, base stats and skills section (points invested per class skill) |
-| `stash` | `read_d2i`, materials tab included; the Chronicle tab is read by `chronicle` |
+| `stash` | `read_d2i`, materials tab included. `chronicle` reads the Chronicle tab |
 | `chronicle` | `read_chronicle`: the finds of the Chronicle tab of a `.d2i` (set items, uniques, runewords), see [The Chronicle tab](#the-chronicle-tab) |
 | `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
 | `graft` | item move: `remove_item`, `insert_item`, `move_item` graft the bytes of an item into an item list of a `.d2s`, then rewrite the count, the size and the checksum; `d2s_checksum` |
@@ -321,9 +324,25 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
 
+Where the quests, Anya's scroll, the waypoints and the skills lie in the save:
+
+- **Quests.**
+  - Little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty.
+  - These bytes come after the `Woo!` marker (the marker that opens the quest section), its version and its size.
+  - Source: dschu012/d2s `src/d2/versions/default_header.ts`.
+- **Anya's scroll.** Bit 7 of the "Prison of Ice" quest word (act V quest 3, offset 74).
+- **Waypoints.**
+  - After the `WS` marker (the marker that opens the waypoint section) and 6 bytes, 24 bytes per difficulty.
+  - The 39-bit field comes after their first 2 bytes, least significant bit first: bit 0 Rogue Encampment … bit 38 Worldstone Keep Level 2.
+  - `Character` has a hand-written `Default`: the standard library gives none to an array of 39 elements.
+- **Skills.**
+  - After the `if` marker that follows the `gf` stats (the markers of the skills section and of the stats section).
+  - One byte per skill, in the order of the class skills of `skills.txt`, by `*Id` (the identifier column of `skills.txt`).
+  - The header gives the number of bytes, 30 in the game's files. Those beyond 30 are skipped.
+
 #### The Chronicle tab
 
-The Chronicle tab (type byte 2 of a tab header, `TabKind::Chronicle`) is the game's record of the set items, uniques and runewords the account has found. It exists in the shared stashes of Reign of the Warlock. It holds no item list. After its 64-byte tab header, its body is read by `chronicle::read_chronicle`. All values are little-endian.
+The Chronicle tab is the game's record of the set items, uniques and runewords the account has found. Its type byte in a tab header is 2 (`TabKind::Chronicle`). It exists in the shared stashes of Reign of the Warlock. It holds no item list. After its 64-byte tab header, its body is read by `chronicle::read_chronicle`. All values are little-endian.
 
 | Offset in the body | Size (bytes) | Field |
 |---|---|---|
@@ -352,25 +371,20 @@ What happens to a Chronicle that cannot be read:
 | wrong magic | `ReadError::ChronicleExpected`, with the 32 bits read |
 | a find that does not fit in the tab (counts larger than the data) | `ReadError::EndOfFile` at the start of that find |
 
-In every case, the error goes into `StashTab.error`, `StashTab.chronicle` stays empty, and `read_d2i` goes on with the next tab. The body stops at the declared end of the tab, so the finds are never read from the next tab.
+In every case:
 
-The scan of a shared stash (`d2r-app` `scan/stash_scan.rs`) carries the Chronicle tab, read or its error, in `ScannedStash.chronicle`; the snapshot keeps it in `Snapshot.chronicles` for the collection, or, for a stash of a mode not shown, in the `ModeEntries` of its mode (`Snapshot.other_modes`). Its error is not the error of the stash (`StashInfo.error`).
+- the error goes into `StashTab.error`;
+- `StashTab.chronicle` stays empty;
+- `read_d2i` goes on with the next tab.
 
-Where the last four lie in the save:
+The body stops at the declared end of the tab. So the finds are never read from the next tab.
 
-- **Quests.**
-  - Little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty.
-  - These bytes come after the `Woo!` marker (the marker that opens the quest section), its version and its size.
-  - Source: dschu012/d2s `src/d2/versions/default_header.ts`.
-- **Anya's scroll.** Bit 7 of the "Prison of Ice" quest word (act V quest 3, offset 74).
-- **Waypoints.**
-  - After the `WS` marker (the marker that opens the waypoint section) and 6 bytes, 24 bytes per difficulty.
-  - The 39-bit field comes after their first 2 bytes, least significant bit first: bit 0 Rogue Encampment … bit 38 Worldstone Keep Level 2.
-  - `Character` has a hand-written `Default`: the standard library gives none to an array of 39 elements.
-- **Skills.**
-  - After the `if` marker that follows the `gf` stats (the markers of the skills section and of the stats section).
-  - One byte per skill, in the order of the class skills of `skills.txt`, by `*Id` (the identifier column of `skills.txt`).
-  - The header gives the number of bytes, 30 in the game's files. Those beyond 30 are skipped.
+The scan of a shared stash (`d2r-app` `scan/stash_scan.rs`) puts the Chronicle tab in `ScannedStash.chronicle`: the tab read, or its error. The snapshot keeps it for the collection:
+
+- in `Snapshot.chronicles`;
+- or, for a stash of a mode not shown, in the `ModeEntries` of its mode (`Snapshot.other_modes`).
+
+The error of the Chronicle tab is not the error of the stash (`StashInfo.error`).
 
 ### d2r-core modules
 
@@ -403,7 +417,7 @@ The pure domain.
 | `statistics` | the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
-| `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)`, the rune of the rank just below and how many of it make one rune `code` (3 up to Pul, 2 from Um; none for El), deduced from the game since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+| `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
 | `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
@@ -482,7 +496,7 @@ The free space, the equipment and the attributes of the item move.
 - a location of a character: inventory, personal stash, cube. Its items are those that `scan_labels::character_location` puts there, potions and items on the ground included, socketed items excluded;
 - or a normal tab of a shared stash, numbered among the normal tabs.
 
-**Limited charms.** `carry1` is the column of `uniqueitems.txt` that gives the group of uniques an inventory holds at most one of (`UniqueDef.carry_group`).
+**Limited charms.** `carry1` is a column of `uniqueitems.txt` (`UniqueDef.carry_group`). It gives the group of a unique. An inventory holds at most one unique of each group.
 
 - The groups: Gheed's Fortune, Annihilus, Hellfire Torch, and the six renewed sunder charms as one group.
 - `inventory_already_holds` gives the row of the unique already held.
@@ -493,7 +507,10 @@ The free space, the equipment and the attributes of the item move.
 - `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts. Otherwise it gives the refusal of the first slot that takes the type of the item.
 - `required_class_id` gives the class a type is restricted to. It is read by `check_equip` and by the describer (`DescribedItem.requiredClass`).
 - `check_equip` checks that a `Slot` accepts the item for a `Wearer`.
-  - It reads the attributes of the wearer (below), the `type_code`, `two_handed`, `one_or_two_handed` of the `ItemBase` of codec_tables, and the `required_strength` / `required_dexterity` of the item through `describe::required_attributes`.
+  - It reads:
+    - the attributes of the wearer (below);
+    - the `type_code`, `two_handed`, `one_or_two_handed` of the `ItemBase` of codec_tables;
+    - the `required_strength` / `required_dexterity` of the item, through `describe::required_attributes`.
   - Refusals (`EquipRefusal`): body locations of the item types, free slot, rules of the hands.
   - The mercenary is checked by the rule of its kind (`mercenaries`). Class items are refused for it.
 
@@ -502,10 +519,12 @@ The free space, the equipment and the attributes of the item move.
   | Warning | When |
   |---|---|
   | `EquipWarning::Class` | the type is restricted to another class |
-  | `EquipWarning::Level` | the level of the character is below the complete required level of the item, given by the caller (`ItemDescriber::item_required_level`, which computes this level alone, without describing the item). For the mercenary, its level from `Mercenaries::level`; none if its experience is unknown |
+  | `EquipWarning::Level` | the level of the character, or of the mercenary, is below the complete required level of the item (below) |
   | `EquipWarning::Strength` / `Dexterity` | the effective strength or dexterity (from `attributes`) is below the complete required one of the item, for the character and for the mercenary. Carries the effective (`actual`) and `base` values |
 
-  The required strength and dexterity are computed by `check_equip` from the item and the tables, through `describe::required_attributes`: the values of `DescribedItem.strength_req` / `dexterity_req`.
+  - The caller gives the complete required level: `ItemDescriber::item_required_level` computes this level alone, without describing the item.
+  - The level of the mercenary comes from `Mercenaries::level`. There is no level warning if its experience is unknown.
+  - `check_equip` computes the required strength and dexterity from the item and the tables, through `describe::required_attributes`. They are the values of `DescribedItem.strength_req` / `dexterity_req`.
 
 **Attributes.** The active items of a wearer:
 
@@ -515,11 +534,23 @@ The free space, the equipment and the attributes of the item move.
 What the active items give:
 
 - own, runeword and socketed item stats, and per level variants;
-- the own set bonus lists of a set item, unlocked by the active pieces of its set, by `SetItemDef.add_func` (the `add func` column of `setitems.txt`: 1 by the other items of the set worn, 2 by their number, 0 never) and `Item.set_bonus_mask` (one bit per bonus list of the set item);
+- the own set bonus lists of a set item, unlocked by the active pieces of its set (below);
 - the properties of the runes and gems in sockets (`gems`, by the kind of the item);
 - the bonuses of the whole sets (`UniquesAndSets::set_bonuses`).
 
-Properties are turned into stats by `properties`.
+Two values decide which own set bonus lists the active pieces unlock:
+
+- `SetItemDef.add_func`, the `add func` column of `setitems.txt`:
+
+  | `add func` | The lists are unlocked |
+  |---|---|
+  | 1 | by the other items of the set worn |
+  | 2 | by their number |
+  | 0 | never |
+
+- `Item.set_bonus_mask`: one bit per bonus list of the set item.
+
+`properties` turns the properties into stats.
 
 | Function | Visibility | What it does |
 |---|---|---|
@@ -568,7 +599,7 @@ Items are dropped in rounds, until none drops.
 - `Experience::level(level)` gives `LevelExperience`: the experience that reaches a level of a character, and the one that reaches the next level.
 - There is no next level at the highest level (the `MaxLvl` row, 99). There is nothing for a level outside 1 to 99.
 - Every class has the same values: the `Amazon` column is read.
-- Read by `d2r-app` `character_scan` into `CharacterDetail.experience`. Stored by the scan in `Snapshot.experiences`.
+- `d2r-app` `character_scan` reads it into `CharacterDetail.experience`. The scan stores it in `Snapshot.experiences`.
 
 #### properties
 
@@ -606,11 +637,17 @@ Base values given by `Mercenaries::attributes`:
 | defense | `Defense`, raised by `Def/Lvl` per level |
 | damage | `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` eighths per level |
 
-`MercenaryIdentity`: the name (from `NameFirst`, the key of the first of its names in the strings of the game, plus the name number), the kind, the act, the difficulty, the variant (`Skill2`, the skill that sets the variant apart), dead, and the level and experience bounds.
+`MercenaryIdentity` holds:
+
+- the name: from `NameFirst`, the key of the first of its names in the strings of the game, plus the name number;
+- the kind, the act, the difficulty;
+- the variant: `Skill2`, the skill that sets the variant apart;
+- dead: whether the mercenary is dead;
+- the level and experience bounds.
 
 #### quest_status
 
-`quest_status(index, word)` gives `QuestStatus { state: QuestState, reward: Option<QuestReward> }`, serialized in camelCase, from the saved 16-bit word of the quest.
+`quest_status(index, word)` reads the saved 16-bit word of a quest. It gives `QuestStatus { state: QuestState, reward: Option<QuestReward> }`, serialized in camelCase.
 
 The bits of the word, as constants:
 
@@ -663,9 +700,9 @@ Values of a wearer:
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
 - `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Rounding`, `Penalty`, `Cap`.
-- `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It is counted in the base resistances of the character in the difficulty it was read in and the next ones, right after `Base` in their detail.
+- `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in the difficulty where the scroll was read and in the next ones. In their detail, it comes right after `Base`.
 
-**Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). None without a mercenary of known type and experience, or without a variant skill known to `skills`.
+**Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
 
 **Submodule `statistics/skills.rs`.** It reads `attributes::character_source_stats` and the trees of `SkillsAndClasses::class_skill_tree`.
 
@@ -674,14 +711,19 @@ Values of a wearer:
 | Field | What it holds |
 |---|---|
 | `class` | a `CharacterSkill { skill_id, level: SkillLevel }` per skill of the class, in the order of the save (below) |
-| `items` | the skills outside the class that an `item_nonclassskill` gives, raised by `item_allskills` and by `item_elemskill` of their element too; level above 0; by identifier |
+| `items` | the skills outside the class that an `item_nonclassskill` gives, with a level above 0, by identifier. `item_allskills` and `item_elemskill` of their element raise them too |
 | `bonuses` | a `SkillBonus { kind: SkillBonusKind, value, source: Source }` per source and kind that counts for the class (below) |
 | `auras` | the auras its active items give when equipped (`item_aura`), by identifier, served as the `ItemSkillLine`s with `aura` true (below) |
 
 A skill of `class`:
 
 - `base` is the points invested of `Character.skills`.
-- It is raised by `item_allskills`, `item_addclassskills` of its class, `item_addskill_tab` of the tree of the skill, `item_elemskill` of its element (`EType`), `item_singleskill` and `item_nonclassskill` of the skill.
+- These stats raise it:
+  - `item_allskills`;
+  - `item_addclassskills` of its class;
+  - `item_addskill_tab` of the tree of the skill;
+  - `item_elemskill` of its element (`EType`);
+  - `item_singleskill` and `item_nonclassskill` of the skill.
 - A skill without points is raised only when one of these last two names it.
 
 `bonuses`:
@@ -696,15 +738,15 @@ A skill of `class`:
 - the levels of a same aura are added up;
 - one detail line per source.
 
-`skills::mercenary_item_auras(tables, character)` gives the same auras for the items the mercenary wears that count for its statistics (`attributes::mercenary_source_stats`, source indexes in `Character.merc_items`). It is empty without a mercenary of known type and experience. The detail by source is built as for the variant skill.
+`skills::mercenary_item_auras(tables, character)` gives the same auras for the mercenary. It reads the items the mercenary wears that count for its statistics (`attributes::mercenary_source_stats`, source indexes in `Character.merc_items`). It is empty without a mercenary of known type and experience. The detail by source is built as for the variant skill.
 
-**Submodule `statistics/defense.rs`.** `defense::mercenary_defense(tables, character)` gives `MercenaryDefense`, none without a mercenary of known type and experience:
+**Submodule `statistics/defense.rs`.** `defense::mercenary_defense(tables, character)` gives `MercenaryDefense`. It gives none without a mercenary of known type and experience. `MercenaryDefense` holds:
 
 - `base`: `hireling.txt` at its level;
 - `with_items`;
 - `detail`: a `Base` line, then the item and set bonus lines. Each armour comes with its own enhanced defense, plus the defense and defense per level of every source, from `attributes::mercenary_source_stats`.
 
-**Submodule `statistics/damage.rs`.** `damage::mercenary_damage(tables, character)` gives the damages of the mercenary, none without a mercenary of known type and experience.
+**Submodule `statistics/damage.rs`.** `damage::mercenary_damage(tables, character)` gives the damages of the mercenary. It gives none without a mercenary of known type and experience.
 
 - `Damage { kind, min, max, seconds, detail }`.
 - `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out.
@@ -739,17 +781,19 @@ Names of the quests and of the waypoints in a language, from `quests.json` and `
 | `waypoint_act(index)` | the act of a waypoint: 9 waypoints per act, 3 in act IV |
 
 - The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
-- With `quest_status`, these are read by `d2r-app` `QuestAct::all` into `CharacterDetail.quests`, in the interface language.
+- `d2r-app` `QuestAct::all` reads them, with `quest_status`, into `CharacterDetail.quests`, in the interface language.
 
 #### chronicle_sources
 
-The Chronicle of a shared stash saves, for each unique and set item found, a 16-bit source: the numeric identifier (`id`) of a game string, the name of the monster that dropped the item or of the object opened.
+For each unique and set item found, the Chronicle of a shared stash saves a 16-bit source. This source is the numeric identifier (`id`) of a game string: the name of the monster that dropped the item, or of the object opened.
 
 | Function | What it gives |
 |---|---|
-| `source_name(source, language)` | the name of the source in the language, found by its `id` in `monsters.json`, `npcs.json` and `objects.json` (in this order: the first file that has the `id` wins); None for 0 (no source, as for a runeword) or an unknown `id` |
+| `source_name(source, language)` | the name of the source in the language (below) |
 
-- The three files have their own `StringTable`, apart from the texts of the item describer: some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`), which would change the describer's texts.
+- `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
+- It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
+- The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
 - Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 
 ### d2r-app modules
@@ -760,7 +804,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 | Port | Module | What it does | Adapter |
 |---|---|---|---|
-| `SaveStore` | `save_store` | reads the saves: folder listing, kind, date and size of an entry, content of a file. `list_with_kinds` lists a folder with the kind of each entry (`ListedEntry`, `EntryKind`: file, folder, other) in one call, and every store writes its own | `FsSaveStore` |
+| `SaveStore` | `save_store` | reads the saves: folder listing, kind, date and size of an entry, content of a file; `list_with_kinds` (below) | `FsSaveStore` |
 | `SaveWriter` | `save_store` | moves an entry, creates and deletes a folder, `copy_new_file` (below); never overwrites | `FsSaveStore` |
 | `SaveRewriter` | `save_store` | copies, writes, replaces and deletes a file, overwriting: for the item move, and to delete the files a restore copied when it is undone | `FsSaveStore` |
 | `SettingsStore` | `settings::settings_store` | the file of the settings, `settings.json` | `JsonSettingsStore` |
@@ -768,20 +812,50 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
 | `GameProbe` | `backup::game_process` | looks for the game process | `ProcessProbe` |
 | `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
-| `BackupTarget` | `backup` | `copy_files`: copies the files given, missing or changed, into a dated folder, and returns those whose copy is not up to date; `delete_file`: removes one file of a backup; `delete_folder`: deletes a whole folder of the copies for good, without the Recycle Bin | `FsBackupTarget` |
+| `BackupTarget` | `backup` | `copy_files`, `delete_file`, `delete_folder` (below) | `FsBackupTarget` |
 | `Trash` | `backup::trash` | `send_to_trash`: sends a folder to the Recycle Bin, from where the user can put it back | `RecycleBin` |
 | `CommitSaves` | `backup` | the commit after a backup | `GitSync` (in `d2r-app`) |
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
-| `CollectionCopyStore` | `collection::copy_store` | `load_copy` a copy of a collection from a file of a backup, without a log; `save_copy` writes one, its folders created, and gives its size; `set_aside` copies the file of the collection of a mode as it is to a new file of the data folder, before a restore | `JsonCollectionStore` |
-| `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data: `exported_files` reads the files an export holds as they are on the disk, `zip` writes them with the manifest; `unzip` reads the entries of a zip, `read_manifest` its manifest, `check` a file by the reader of its kind, `exists` whether a file is on the disk, `write` replaces a file | `FsDataFolder` |
+| `CollectionCopyStore` | `collection::copy_store` | the copies of a collection in the backups: `load_copy`, `save_copy`, `set_aside` (below) | `JsonCollectionStore` |
+| `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
 
-`copy_new_file` copies a file to a new one keeping its date, through `<to>.tmp` then a rename. It is refused if the target exists, and the temporary file is removed after a failure.
+**`SaveStore::list_with_kinds`** lists a folder with the kind of each entry (`ListedEntry`, `EntryKind`: file, folder, other), in one call. Every store writes its own `list_with_kinds`.
+
+**`copy_new_file`** copies a file to a new one and keeps its date. It goes through `<to>.tmp`, then a rename. It is refused if the target exists. The temporary file is removed after a failure.
+
+**`BackupTarget`:**
+
+| Method | What it does |
+|---|---|
+| `copy_files` | copies the files given, missing or changed, into a dated folder. Returns those whose copy is not up to date |
+| `delete_file` | removes one file of a backup |
+| `delete_folder` | deletes a whole folder of the copies for good, without the Recycle Bin |
+
+**`CollectionCopyStore`:**
+
+| Method | What it does |
+|---|---|
+| `load_copy` | reads a copy of a collection from a file of a backup, without a log |
+| `save_copy` | writes a copy, creates its folders, and gives its size |
+| `set_aside` | copies the file of the collection of a mode, as it is, to a new file of the data folder, before a restore |
+
+**`DataFolder`:**
+
+| Method | What it does |
+|---|---|
+| `exported_files` | reads the files an export holds, as they are on the disk |
+| `zip` | writes them with the manifest |
+| `unzip` | reads the entries of a zip |
+| `read_manifest` | reads its manifest |
+| `check` | checks a file with the reader of its kind |
+| `exists` | tells whether a file is on the disk |
+| `write` | replaces a file |
 
 #### Root of d2r-app
 
@@ -793,11 +867,36 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `archive` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted |
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
-| `page_size` | `PageSize<LARGEST, USUAL>`: the number of rows of a page, from 1 to `LARGEST`, `USUAL` by default; built by `new`, which gives nothing out of the range, so a page size is valid wherever it is held. Its two uses are `HistoryPageSize` (1 to 100, 20 by default, `history::history_store`) and `ItemPageSize` (1 to 1000, 100 by default, `scan::search_index`) |
+| `page_size` | `PageSize<LARGEST, USUAL>`, the number of rows of a page (below) |
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes; also the fake of `CollectionCopyStore`: copies by file in memory, an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes), data_folder (`FakeDataFolder`: the files of the data folder in memory, one unreadable on demand, a zip written as text: the manifest and the paths of its files; for the import, a zip of text read back, a check result per content, a write that fails on demand or runs a hook), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: the hand-written fakes of the ports, and `log_capture` (below) |
+
+**`PageSize`.**
+
+- `PageSize<LARGEST, USUAL>` is the number of rows of a page, from 1 to `LARGEST`. It is `USUAL` by default.
+- `new` builds it and gives nothing out of the range. So a page size is valid wherever it is held.
+- Its two uses:
+
+  | Type | Range | Default | Module |
+  |---|---|---|---|
+  | `HistoryPageSize` | 1 to 100 | 20 | `history::history_store` |
+  | `ItemPageSize` | 1 to 1000 | 100 | `scan::search_index` |
+
+**`testing`.** Tests and `testing` feature only. Its submodules are hand-written fakes of the ports, plus `log_capture`:
+
+- clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store;
+- settings_store, history_store, table_writer, log_levels, log_files, folder_opener;
+- backup_target: `FakeBackupTarget`, the fake of the port `BackupTarget`;
+- trash: `FakeTrash`, the fake of the port `Trash`;
+- collection_store: `FakeCollectionStore`.
+  - As the fake of `CollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes.
+  - As the fake of `CollectionCopyStore`: copies by file in memory, an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes.
+- data_folder: `FakeDataFolder`.
+  - The files of the data folder in memory, one unreadable on demand.
+  - A zip written as text: the manifest and the paths of its files.
+  - For the import: a zip of text read back, a check result per content, a write that fails on demand or runs a hook.
 
 **`AppFacade`.**
 
@@ -820,7 +919,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
 | `CollectionCommands` | HTTP, routes `/api/collection…` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown (below). Part of Application |
-| `DataCommands` | HTTP, routes `/api/data/export`, `/api/data/import/inspect`, `/api/data/import` | `export_data`: the zip of the data of the data folder (`data::data_export::export_data` over the port `DataFolder` and the clock); `inspect_data_import`: what a zip holds next to the data folder; `import_data`: the zip written, under the locks of the import, and the settings, the histories and the collections read again (`data::data_import`). Part of Application |
+| `DataCommands` | HTTP, routes `/api/data/export`, `/api/data/import/inspect`, `/api/data/import` | the export and the import of the data (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
 | `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
 
@@ -831,8 +930,16 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
   - They are read through `BackupSnapshots`, in the languages and with the miscellaneous items of the settings, never through the `SaveLibrary`.
   - An unknown character is `RestoreError::CharacterNotFound`.
 - `restore_character(RestoreRequest)`: `RestoreService::restore` into the saves folder of the settings. The next snapshot of the saves scans again (`Change`).
-- `delete_backup(day)`: `copies::delete_copy` of the mode shown, through `RecordedBackups::unless_running`. It is refused while a backup (`RestoreError::BackupRunning`), the writes of an import (`DataImportRunning`) or a restore of the collection (`CollectionRestoreRunning`) run. A backup asked meanwhile waits for the end of the deletion.
-- `open_backup_folder` and `open_backup_copy_folder(day)`: the folder of the copies, or the folder of the backup `day` checked by `day_dir` in the mode shown, opened by `backup::explorer::open_in_explorer`. A folder is never created: the folder of the copies must exist (`BackupDirNotFound`), and `day_dir` refuses a day it does not find (`BackupNotFound`).
+- `delete_backup(day)`: `copies::delete_copy` of the mode shown, through `RecordedBackups::unless_running`.
+  - It is refused while one of these runs:
+    - a backup (`RestoreError::BackupRunning`);
+    - the writes of an import (`DataImportRunning`);
+    - a restore of the collection (`CollectionRestoreRunning`).
+  - A backup asked meanwhile waits for the end of the deletion.
+- `open_backup_folder` and `open_backup_copy_folder(day)`: `backup::explorer::open_in_explorer` opens the folder of the copies, or the folder of the backup `day` in the mode shown, checked by `day_dir`.
+  - A folder is never created.
+  - The folder of the copies must exist (`BackupDirNotFound`).
+  - `day_dir` refuses a day it does not find (`BackupNotFound`).
 
 `FavouritesCommands`:
 
@@ -843,9 +950,16 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 - `collection`, `start_collection(StartChoice)` and `mark_collection_seen`: `CollectionService::view`, `start` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
-- `collection_copies` and `restore_collection(day)`: the copies of the collection of the mode shown in the dated backups (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`), and the restore of one of them (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`, the replaced file set aside in the data folder).
+- `collection_copies`: the copies of the collection of the mode shown in the dated backups (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`);
+- `restore_collection(day)`: the restore of one of these copies (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder.
 
-The facade keeps the collections as a `SharedCollections` (the store of the collections, that of their copies and `KnownCollections`, behind an `Arc`), shared with the step after each scan (`record_scan`) and with `BackupService`: the routes, the scans and the backups work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
+`DataCommands`:
+
+- `export_data`: the zip of the data of the data folder (`data::data_export::export_data` over the port `DataFolder` and the clock);
+- `inspect_data_import`: what a zip holds next to the data folder;
+- `import_data`: the zip written, under the locks of the import, then the settings, the histories and the collections read again (`data::data_import`).
+
+The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it holds the store of the collections, the store of their copies and `KnownCollections`. The facade shares it with the step after each scan (`record_scan`) and with `BackupService`. So the routes, the scans and the backups work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
 
 **API DTOs** (`models.rs` + `models/`):
 
@@ -888,14 +1002,16 @@ The facade keeps the collections as a `SharedCollections` (the store of the coll
 `models/skills`:
 
 - The skill trees of `CharacterDetail.skills`, and the skill bonuses of the items by weapon set, named and sorted by `SkillNames`.
-- `SkillNames`: skill and tree names in the item language. The tree and skill targets are in the item language, and the source is named by `SourceNames::name` as a `SourceLine`, the same `SourceNames` as the statistics, in the same language.
+- `SkillNames`: skill and tree names in the item language. The tree and skill targets are in the item language.
+- `SourceNames::name` names the source as a `SourceLine`. It is the same `SourceNames` as the statistics, in the same language.
 - Made by `SkillTrees::new` from the class tree of `SkillsAndClasses::class_skill_tree` and the `CharacterSkills` of `d2r_core::statistics::skills::character_skills`, for weapon sets I and II.
 - The icon of a skill from items comes from `SkillsAndClasses::skill_icon`.
 - Stored by the scan in `Snapshot.skills`.
 
 **`SavesWriteLock`.**
 
-- One in-memory lock, created by the facade and shared by clones with every service that writes the saves, so that two writes never cross. A second write waits.
+- One in-memory lock. The facade creates it and shares it, by clones, with every service that writes the saves.
+- So two writes never cross: a second write waits.
 - The copy of the saves (`BackupService`, around the selection of the files and `copy_files`) holds it while it reads the saves.
 - The git commit (`GitSync`, from `git add` to the commit read back, the push and the detection of the repository without it) holds it too.
 
@@ -920,10 +1036,13 @@ The facade keeps the collections as a `SharedCollections` (the store of the coll
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
 | `item_search` | the item search: facets, groups, sort, pages |
 
-- **`MiscItems`.** `MiscItems::of` reads the settings. `MiscItems::hides` a code: a miscellaneous item (`ItemBase.misc_item`) while they are hidden. This is the one rule of the scan, of the move and of the buffer. `is_hidden`: a record hidden by the scan.
+- **`MiscItems`.**
+  - `MiscItems::of` reads the settings.
+  - `MiscItems::hides` a code of a miscellaneous item (`ItemBase.misc_item`) while they are hidden. The scan, the move and the buffer share this one rule.
+  - `is_hidden` tells a record hidden by the scan.
 - **`mark_homonyms`.**
   - It fills `CharacterInfo.homonym_folders` with the other folders holding a save of the same name, regardless of case.
-  - It is called by `SaveLibrary::refresh_locked` after `scan_saves`. So the characters of a dated backup, scanned by `scan_saves` too, keep an empty list.
+  - `SaveLibrary::refresh_locked` calls it after `scan_saves`. `scan_saves` also scans the characters of a dated backup: they keep an empty list.
 - **`snapshot`.** It also holds the hidden items and cells of each character and shared stash, and the carry conflicts and statistics of each character, by its identifier. `read_queries::character` and `read_queries::stash` give them back.
 
 #### backup/
@@ -931,28 +1050,44 @@ The facade keeps the collections as a `SharedCollections` (the store of the coll
 | Module | What it does |
 |---|---|
 | `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode, with the copy of the collection of the mode (`SharedCollections`); the ports `BackupTarget`, `CommitSaves` |
-| `collection_copies` | `copy_collection`: the copy of the collection of a game mode, as the application holds it, into `collection.json` of its dated folder through the port `CollectionCopyStore`, unless the copy of the day is already that collection; an unreadable collection is not copied; `CollectionCopy` tells what it did, `COPY_FILE` names the file |
-| `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded. `unless_running` does a work of an `ExclusiveWork` kind under the same lock, or nothing while a backup or another work runs: the refusal then names what runs (`None` for a backup, the kind of the work otherwise) |
+| `collection_copies` | `copy_collection`: the copy of the collection of a game mode into `collection.json` of its dated folder (below) |
+| `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock (below) |
 | `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
 | `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
 | `kept_copies` | `remove_old_copies`: after a backup without error, deletes for good the dated folders of each group (game mode, or no mode) beyond the number of backups kept |
 | `trash` | the port `Trash` |
 | `copies` | the dated backups (below) |
-| `explorer` | `open_in_explorer`: opens a folder of the backups found, through the `FolderOpener` port, and logs it (`INFO`); a folder refused is logged (`INFO`) and not opened |
+| `explorer` | `open_in_explorer`: opens a folder of the backups found, through the `FolderOpener` port, and logs it (`INFO`). A refused folder is logged (`INFO`) and not opened |
 | `restore` | `RestoreService` (below) |
 | `restore_error` | `RestoreError` (below) |
 | `backup_scheduler` | the schedule of the backups |
-| `git_sync` | `GitSync`; the port `GitClient`. Each git command is logged with its exit code, a failure with its output; `without_credentials` removes the user name, the password or the token of an `http(s)` address from what is logged |
+| `git_sync` | `GitSync`; the port `GitClient`. Each git command is logged with its exit code, a failure with its output. `without_credentials` removes the user name, the password or the token of an `http(s)` address from what is logged |
 | `game_process` | `GameProcess`; the port `GameProbe` |
+
+**`collection_copies`.**
+
+- `copy_collection` copies the collection of a game mode, as the application holds it, into `collection.json` of its dated folder. It goes through the port `CollectionCopyStore`.
+- It copies nothing when the copy of the day is already that collection.
+- An unreadable collection is not copied.
+- `CollectionCopy` tells what it did. `COPY_FILE` names the file.
+
+**`recorded_backups`.**
+
+- `RecordedBackups` is a `Backups` itself. A backup stays running until it is recorded.
+- `unless_running` does a work of an `ExclusiveWork` kind under the same `recording` lock.
+- It does nothing while a backup or another work runs. The refusal then names what runs: `None` for a backup, the kind of the work otherwise.
 
 **`copies`.**
 
-- `dated_folders`: the folders `YYYYMMDD-<suffix>` (a valid date, the suffix of the mode given: `GameMode::backup_suffix`) of the folder of the copies, newest first, as `DatedFolder { day, date, path }`; also read by the list of the copies of a collection.
+- `dated_folders`: the dated folders of the folder of the copies, newest first, as `DatedFolder { day, date, path }`.
+  - Their name is `YYYYMMDD-<suffix>`: a valid date, then the suffix of the mode given (`GameMode::backup_suffix`).
+  - The list of the copies of a collection reads them too.
 - `list_copies`: the `dated_folders`, each with its number of characters.
   - Their `.d2s` are counted at the root and in the archive folders, without being read.
-  - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder. No query per file: the number of disk queries follows the number of folders, not the number of files, which keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
+  - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder.
+  - No query per file: the number of disk queries follows the number of folders, not the number of files. This keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
   - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
-- `day_dir`: a day checked (eight ASCII digits forming a date, then the suffix of the mode given, which also rules out any other path) and its folder.
+- `day_dir`: checks a day and gives its folder. A day is eight ASCII digits forming a date, then the suffix of the mode given. This check also rules out any other path.
 - `backup_group`: the group of a dated folder for the removal of the oldest backups: its game mode, none for a valid `YYYYMMDD`, or not a backup.
 - `delete_copy`: a day checked by `day_dir`, then its folder sent to the Recycle Bin through the `Trash` port, logged.
 - `BackupSnapshots`: a one-slot cache of the snapshot of a backup.
@@ -984,7 +1119,8 @@ The facade keeps the collections as a `SharedCollections` (the store of the coll
 | `scan_history` | the history of the scans |
 | `backup_history` | the history of the backups |
 
-- `Guarded<D>` holds the content of a history, read once from the store. An absent one is empty. An unreadable one is logged and empty. It sits behind a lock that outlives a thread that panicked while holding it.
+- `Guarded<D>` holds the content of a history, read once from the store. An absent one is empty. An unreadable one is logged and empty.
+- It sits behind a lock. The lock stays usable after a thread panicked while holding it.
 - `scan_history` and `backup_history` each keep their own records, numbering, retention and store calls over a `Guarded`.
 
 #### item_move/
@@ -1051,7 +1187,12 @@ If a rename fails, the files already replaced are put back from their `.bak`.
   - `Save`: a character or the tabs of a stash.
   - `MoveGraft`: the list left (`ItemList`) and the one receiving (`Receiving`, a character list or a tab).
   - The order of the checks is below.
-- `MoveService::execute`: the same checks, then the graft, the control reading of the rewritten files, `rewrite_saves`, then the library invalidated.
+- `MoveService::execute`:
+  1. the same checks;
+  2. the graft;
+  3. the control reading of the rewritten files;
+  4. `rewrite_saves`;
+  5. the library invalidated.
 - `MoveService::preview_series`, in `series` (below).
 
 The checks of `preview`, in order:
@@ -1065,7 +1206,9 @@ The checks of `preview`, in order:
 `preview_series`:
 
 1. A sequential pass, in the order received.
-2. For a grid where an item got `NoRoom`: `placement::packing::pack` over the items from another save without a chosen cell. The cells left by the items of the destination moved before them count as free: the destination is taken as it is after the moves preceding the first item searched.
+2. For a grid where an item got `NoRoom`, `placement::packing::pack` runs over the items that come from another save and have no chosen cell.
+   - The cells left by the items of the destination moved before them count as free.
+   - The destination is taken as it is after the moves that precede the first item searched.
 3. A second sequential pass, with the cells found.
 
 #### export/
@@ -1083,18 +1226,40 @@ The inventory export.
 
 #### data/
 
-The data of the data folder as a whole: the settings, the collections, the favourite lists and the histories (Backlog task TASK-88). Without I/O: the files and the zip go through the port `DataFolder`, whose adapter is `d2r-infra` `data_folder`.
+The data of the data folder as a whole: the settings, the collections, the favourite lists and the histories (Backlog task TASK-88). It does no I/O: the files and the zip go through the port `DataFolder`. Its adapter is `d2r-infra` `data_folder`.
 
 | Module | What it does |
 |---|---|
-| `data_folder` | the port `DataFolder`; `DataFile`, a file an export holds named by its kind (`Settings`, `Collection(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`) and its `path` in the data folder and in the zip; `DataFileBytes`; `UnreadableDataFile`, the path and the reason of a file that cannot be read; `Manifest`, the version of the application and the date of an export |
-| `data_export` | `export_data(folder, clock)`: the files of the data folder zipped with a manifest dated by the clock, as a `DataExportFile` named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` (local time); logged (category `data`) |
-| `data_import` | `DataImport` (over the ports `DataFolder` and `CollectionStore`): `check` reads the whole zip before any write (the manifest first, each path through `DataFile::parse`, each file by `DataFolder::check`) into a `CheckedImport`; `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`); `write` writes its files in the order of the zip and counts the finds of each collection before and after; `DataImportError`, the refusals and the failure; logged (category `data`) |
+| `data_folder` | the port `DataFolder` and the types of the files (below) |
+| `data_export` | `export_data(folder, clock)`: the files of the data folder zipped with a manifest dated by the clock (below) |
+| `data_import` | `DataImport`, over the ports `DataFolder` and `CollectionStore` (below) |
+
+Types of `data_folder`:
+
+| Type | What it is |
+|---|---|
+| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`), with its `path` in the data folder and in the zip |
+| `DataFileBytes` | a file of the data folder and its bytes |
+| `UnreadableDataFile` | the path and the reason of a file that cannot be read |
+| `Manifest` | the version of the application and the date of an export |
+
+`export_data` gives a `DataExportFile` named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip`, in local time. It is logged (category `data`).
+
+`DataImport`:
+
+- `check` reads the whole zip before any write, into a `CheckedImport`:
+  1. the manifest first;
+  2. each path, through `DataFile::parse`;
+  3. each file, by `DataFolder::check`.
+- `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`).
+- `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
+- `DataImportError`: the refusals and the failure.
+- The import is logged (category `data`).
 
 The facade (`facade.rs`, `DataCommands::import_data`) holds the import together with the rest of the application:
 
 1. the flag of the import running (`AtomicBool`): a second import is refused;
-2. the lock of the backups (`RecordedBackups::unless_running`): refused while a backup, a deletion of a backup or a restore of the collection runs, and no backup starts before the end;
+2. the lock of the backups (`RecordedBackups::unless_running`): the import is refused while a backup, a deletion of a backup or a restore of the collection runs. No backup starts before the end;
 3. the recording of the scans (`RecordedScans::replacing_history`), when the zip holds the history of the scans, read again after the write;
 4. the lock of the writes of the favourite lists;
 5. the known collections: those of the modes of the zip are forgotten (`KnownCollections::forget`), read again from their files at the next use;
@@ -1124,17 +1289,59 @@ flowchart TD
 
 #### collection/
 
-The collection of the items found, one per game mode (Backlog task TASK-25). Without I/O: the collections go through the port `CollectionStore`, whose adapter is `d2r-infra` `json_collection_store`, and the scan comes as a `Snapshot`.
+The collection of the items found, one per game mode (Backlog task TASK-25). It does no I/O:
+
+- the collections go through the port `CollectionStore`, whose adapter is `d2r-infra` `json_collection_store`;
+- the scan comes as a `Snapshot`.
 
 | Module | What it does |
 |---|---|
 | `mode_collection` | `Collection` (start date, finds of one mode and the numbers of runes of its last recorded scan), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
-| `rune_counts` | `RuneCounts`, the number of each rune held, by code, and `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (made in the Horadric Cube from the runes lost just below, runes upgraded in a row included) |
+| `rune_counts` | `RuneCounts`, the number of each rune held, by code. `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (below) |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
 | `copy_store` | the port `CollectionCopyStore`: the copies of the collections that the backups make, and the collection set aside before a restore |
-| `backup_copies` | the copies of the collection of a mode in the dated backups (`list_copies`, a `CollectionBackup` each) and the restore of one of them (`SharedCollections::restore_copy`, `CopyRestore`, `restore_refused_while_running`): the current file set aside in `set-aside/` of the data folder, then the copy written and kept in memory; `CollectionCopyError` ([rules-implementation.md](rules-implementation.md#restore-of-a-copy)) |
-| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the started collection of every mode (the mode shown from the described items, the others from `Snapshot.other_modes`), run after each scan, a rune only when it was picked up, not made in the Horadric Cube, and keeps the numbers of runes of a scan that read every save; `novelties` counts the novelties of a mode, `mark_seen` clears them; `current` gives the collection of a mode as it is held (for the copy at each backup); `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands`. `SharedCollections` holds the two stores and `KnownCollections`, shared by the facade, the step after each scan and `BackupService`; `service(clock)` gives a `CollectionService` over them |
-| `collection_view` | `collection_view`, the read model behind `CollectionService::view`: the catalogue of the mode, its collection and the items of the snapshot give a `CollectionView` (`models/collection.rs`): the wall in four categories and their sub-groups, the state and the copies of each entry, the last finds and the progress day by day |
+| `backup_copies` | the copies of the collection of a mode in the dated backups, and the restore of one of them (below) |
+| `collection_service` | `CollectionService`, `SharedCollections` (below) |
+| `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
+
+`RuneGain::MadeInCube` is a rune made in the Horadric Cube from the runes lost just below, runes upgraded in a row included.
+
+`backup_copies`:
+
+- `list_copies` lists the copies of the collection of a mode in the dated backups, a `CollectionBackup` each.
+- `SharedCollections::restore_copy` restores one of them (`CopyRestore`, `restore_refused_while_running`):
+  1. the current file is set aside in `set-aside/` of the data folder;
+  2. then the copy is written and kept in memory.
+- `CollectionCopyError`.
+- Rules: [rules-implementation.md](rules-implementation.md#restore-of-a-copy).
+
+`CollectionService` works over the collections kept in memory (`KnownCollections`). They are read once per mode from the store, under one lock shared by every change.
+
+| Function or type | What it does |
+|---|---|
+| `start` | starts the collection of the mode of a snapshot: new, or taken over from the Chronicles and the items of the snapshot (socketed items included) |
+| `record_scan` | records the finds of a scan in the started collection of every mode (below) |
+| `novelties` | counts the novelties of a mode |
+| `mark_seen` | clears them |
+| `current` | gives the collection of a mode as it is held, for the copy at each backup |
+| `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
+| `StartChoice` | how the user starts a collection |
+| `CollectionStart` | what the start recorded: the number of finds of each origin |
+| `CollectionError` | why a collection could not be started or changed |
+
+- `record_scan` runs after each scan.
+  - It reads the mode shown from the described items, and the other modes from `Snapshot.other_modes`.
+  - It records a rune only when it was picked up, not made in the Horadric Cube.
+  - It keeps the numbers of runes of a scan that read every save.
+- The routes reach `CollectionService` through `CollectionCommands`.
+- `SharedCollections` holds the two stores and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock)` gives a `CollectionService` over them.
+
+`collection_view` builds a `CollectionView` (`models/collection.rs`) from the catalogue of the mode, its collection and the items of the snapshot. The view holds:
+
+- the wall, in four categories and their sub-groups;
+- the state and the copies of each entry;
+- the last finds;
+- the progress day by day.
 
 `Collection`:
 
@@ -1170,9 +1377,9 @@ The favourite lists (Backlog task TASK-26).
 
 `FavouritesStore`:
 
-- `load` gives `LoadedLists`: the lists read and the `UnreadableList`s, files skipped whose name stays taken;
+- `load` gives `LoadedLists`: the lists read, and the `UnreadableList`s. An unreadable list is a file skipped, whose name stays taken;
 - `save`;
-- `rename`, a change of case only included;
+- `rename`, including a change of case only;
 - `delete`.
 
 `FavouritesService`:
@@ -1200,24 +1407,59 @@ The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-
 | Module | What it does |
 |---|---|
 | `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder |
-| `log_line` | the single source of the format of a line. `line` writes an event (date, level, category, message, continuation lines indented by `INDENT`), `read_line` reads a line back as `ReadLine::Event` or `ReadLine::Further` (a continuation line). `CATEGORIES` gives the category of each module, `category(target)` the category of the module that logged, `OTHER_CATEGORY` (`app`) being the one of every other module; `categories()` lists them sorted; `CATEGORY_WIDTH` aligns the messages |
+| `log_line` | the single source of the format of a line (below) |
 | `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
 | `log_files` | the port `LogFiles` |
 
-- A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves: `json_favourites_store` is `favourites`, `json_collection_store` `collection`, `json_settings_store` `settings`, `json_history_store` `history`, `json_move_buffer_store` `move`, `fs_backup_target` and `game_probe` `backup`, `git_process` `git`, `data_folder` `data`.
-- A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
+`log_line`:
+
+| Item | What it does |
+|---|---|
+| `line` | writes an event: date, level, category, message, continuation lines indented by `INDENT` |
+| `read_line` | reads a line back as `ReadLine::Event`, or as `ReadLine::Further` (a continuation line) |
+| `CATEGORIES` | the category of each module |
+| `category(target)` | the category of the module that logged |
+| `OTHER_CATEGORY` (`app`) | the category of every other module |
+| `categories()` | lists the categories, sorted |
+| `CATEGORY_WIDTH` | aligns the messages |
+
+A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves:
+
+| Module of `d2r-infra` | Category |
+|---|---|
+| `json_favourites_store` | `favourites` |
+| `json_collection_store` | `collection` |
+| `json_settings_store` | `settings` |
+| `json_history_store` | `history` |
+| `json_move_buffer_store` | `move` |
+| `fs_backup_target`, `game_probe` | `backup` |
+| `git_process` | `git` |
+| `data_folder` | `data` |
+
+A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
 
 #### settings/ and time/
 
 | Module | What it does |
 |---|---|
-| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `game_kind_update`: the same for the kind of game of the mode chosen; `log_level_update`: the same for a log level (all three go through the private `keyed_update`, which finds a typed value by its key and builds the refusal of an unknown one); `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
+| `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
 | `settings_store` | the port `SettingsStore` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
 | `time::timestamp` | `Timestamp`: an instant in milliseconds since 1970, serialised as such |
 | `time::millis` | a `Duration` as milliseconds, serde; a negative value read as 0 |
 | `time::local_time` | civil date and time of an instant |
+
+The typed updates of `settings`:
+
+| Function | What it gives |
+|---|---|
+| `language_update` | a typed language. A blank one changes nothing |
+| `game_kind_update` | the same for the kind of game of the mode chosen |
+| `log_level_update` | the same for a log level |
+
+- All three go through the private `keyed_update`. It finds a typed value by its key, and builds the refusal of an unknown one.
+- `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings.
 
 Instants and durations are `Timestamp` / `Duration` inside. They are milliseconds only at the edges: `d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`.
 
@@ -1227,16 +1469,16 @@ The outbound adapters.
 
 | Module | Adapter | What it does |
 |---|---|---|
-| `fs_save_store` | `FsSaveStore` | read, safe move, folders; the `SaveRewriter` of the item move (below). `read_folder` reads a folder and applies one function to each entry, for `list` (the paths) and `list_with_kinds` (the paths with their kinds). `list_with_kinds` takes the kind of an entry from the listing itself (`DirEntry::file_type`), without a query per entry; only a link (a junction included) or an unreadable kind is followed with `fs::metadata`, so that file and folder mean what `is_regular_file` and `is_directory` mean |
+| `fs_save_store` | `FsSaveStore` | read, safe move, folders; the `SaveRewriter` of the item move; the listing of a folder (below) |
 | `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves, and the deletion of the oldest backups |
 | `recycle_bin` | `RecycleBin` | the Windows Recycle Bin, through the crate `trash`, on a thread of its own (its COM apartment is set up on that thread) |
 | `json_settings_store` | `JsonSettingsStore` | `settings.json` |
 | `json_history_store` | `JsonHistoryStore` | the history files |
-| `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
+| `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode, and the files of older versions (below) |
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one sub-folder per game mode, one file per list; moves the lists found at the root to `favourites/rotw/` (below) |
-| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched. Also the copies of the collections in the backups (`CollectionCopyStore`), in the same format, read without a log, and the file of a mode copied as it is to `set-aside/` before a restore |
-| `data_folder` | `FsDataFolder` | the data folder as a whole, for the export of the data: reads the files an export holds as they are on the disk (`settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories), a missing one skipped, and writes the zip in memory, deflated, its `manifest.json` first ([storage.md](storage.md#export-of-the-data)); for the import, reads the entries of a zip within `IMPORT_BOUNDS` (10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left), checks its manifest and each file with the parser of its store, and writes a file through `versioned_json::replace` ([storage.md](storage.md#import-of-the-data)) |
-| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed (`replace`, also used by the import of the data), read by `parse` (also used by the check of an import); shared by the histories, the move buffer, the favourite lists and the collections |
+| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode, and the copies of the collections (below) |
+| `data_folder` | `FsDataFolder` | the data folder as a whole, for the export and the import of the data (below) |
+| `versioned_json` | — | the files that start with `"version": 1` (below) |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
@@ -1245,8 +1487,30 @@ The outbound adapters.
 | `csv_zip_writer` | `CsvZipWriter` | an adapter of the port `TableWriter` of the inventory export: a zip of CSV files, bytes built in memory |
 | `xlsx_writer` | `XlsxWriter<C: Clock>` | the other adapter of `TableWriter`: an `.xlsx` built in memory, the workbook dated with the instant of the clock |
 
+- **Listing of `FsSaveStore`.**
+  - `read_folder` reads a folder and applies one function to each entry. `list` uses it for the paths, `list_with_kinds` for the paths with their kinds.
+  - `list_with_kinds` takes the kind of an entry from the listing itself (`DirEntry::file_type`), without a query per entry.
+  - Only a link (a junction included) or an unreadable kind is followed with `fs::metadata`. So file and folder mean what `is_regular_file` and `is_directory` mean.
 - **`SaveRewriter` of `FsSaveStore`.** Copy and write overwrite, then `sync_all`, so that a file is on the disk before the rename that follows. Replace is a single rename, which Windows refuses onto a read-only file.
-- **`JsonFavouritesStore`.** The rename goes through `<name>.json.renamed`. An orphan `.renamed` is taken back at load (`files_taken_back`). `root_lists_moved`, called by `folder_of` for Reign of the Warlock softcore, moves the lists found at the root of `favourites/` to `favourites/rotw/` (`moved_list` renames a list whose name is taken); a file left at the root is logged once while the application runs (`left_at_root`).
+- **`JsonMoveBufferStore`.** While the file of the mode does not exist, it reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`). It deletes them after its first write (`old_files`, `remove_replaced`).
+- **`JsonFavouritesStore`.**
+  - The rename goes through `<name>.json.renamed`. An orphan `.renamed` is taken back at load (`files_taken_back`).
+  - `folder_of` calls `root_lists_moved` for Reign of the Warlock softcore. It moves the lists found at the root of `favourites/` to `favourites/rotw/`. `moved_list` renames a list whose name is taken.
+  - A file left at the root is logged once while the application runs (`left_at_root`).
+- **`JsonCollectionStore`.**
+  - A file of `collection/` that cannot be read is logged and left untouched.
+  - It also stores the copies of the collections in the backups (`CollectionCopyStore`), in the same format. It reads them without a log.
+  - Before a restore, it copies the file of a mode as it is to `set-aside/`.
+- **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
+  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;
+  - it writes the zip in memory, deflated, its `manifest.json` first.
+- **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
+  - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;
+  - it checks its manifest, and each file with the parser of its store;
+  - it writes a file through `versioned_json::replace`.
+- **`versioned_json`.** It is shared by the histories, the move buffer, the favourite lists and the collections.
+  - `replace` writes a file through a temporary file, then renames it. The import of the data uses it too.
+  - `parse` reads a file. The check of an import uses it too.
 
 ### d2r-http modules
 
@@ -1265,7 +1529,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
 | `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, `GET /api/collection/copies` and `POST /api/collection/restore`, through `CollectionCommands`; the answers `CollectionStarted` and `CollectionSeen` ([api.md](api.md#collection)) |
 | `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
-| `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`, whose command may also be refused: the refusal is answered like those of the other routes) |
+| `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`. The second is a command answered 204 without a body (`without_answer`, below) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
 | `params` | typed query extractor `Query<T>` (below) |
@@ -1295,6 +1559,8 @@ The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `pa
 - `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder` and `POST /api/backup/copies/{day}/open-folder`, commands answered 204 without a body (`without_answer`);
 - `name` missing is answered `MISSING_PARAMETER`.
 
+**`without_answer`.** A command answered 204 without a body may also be refused. The refusal is answered like those of the other routes.
+
 **Buffer routes.**
 
 - `GET`, `POST`, `DELETE /api/buffer`, and `POST /api/buffer/remove`.
@@ -1317,7 +1583,9 @@ Every list is answered after each command, even while D2R runs. Missing body fie
 - `Query<T>` reads a struct with serde. Repeated texts are joined by commas.
 - A refusal is answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value.
 - Its error `InvalidParameter` / `ParameterType` and its en / fr text are defined here.
-- `in_range` checks an integer against an `IntegerRange` (a least value, and a greatest one or none) and refuses a value outside it with the same `InvalidParameter`, of type `ParameterType::IntegerIn`, which names the range. The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
+- `in_range` checks an integer against an `IntegerRange`: a least value, and a greatest one or none.
+  - It refuses a value outside the range with the same `InvalidParameter`, of type `ParameterType::IntegerIn`, which names the range.
+  - The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
 
 **`views/`.**
 
@@ -1344,14 +1612,14 @@ Assembly and life cycle.
 | Module or file | What it does |
 |---|---|
 | `config` | the configuration of the executable |
-| `services` | `ServerPorts<C>`: the real outbound adapters, `JsonMoveBufferStore`, `JsonFavouritesStore`, `JsonCollectionStore` and `FsDataFolder` on the data folder included, over the clock `C` (`SystemClock` by default). `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests). `services_at(…, clock)` builds the same services over another clock: the replay of the golden files gives a stopped one, so that the dates the application records are always the same |
+| `services` | `ServerPorts<C>`, `services`, `services_at`: the construction of the application facade, no logic (below) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
 | `startup` | launch, `--open` |
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
-| `logging` | the logs: `dispatch` builds the subscriber that writes each event to the console and to the rolled file in the format of `d2r_app::logs::log_line`, and gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`). `masked` writes the folder of the user `%USERPROFILE%` in every line (`USER_PROFILE`), only when the folder name ends there (`continues_a_name`) |
+| `logging` | the logs: `dispatch`, `masked` (below) |
 | `browser` | opens the interface in the default browser; `InExplorer`, the adapter of `FolderOpener`, creates a folder then opens it with the same program (`explorer.exe`) |
 | `tray` | the menu of the icon |
 | `tray_loop` | the winit event loop: `TrayLoop`, `ApplicationHandler` run by `run_app` |
@@ -1361,6 +1629,25 @@ Assembly and life cycle.
 | `src/bin/d2r-save-manager.rs` | `d2r-save-manager.exe`, no console |
 | `build.rs` + `resources.rc` | the icon embedded in both executables, through embed-resource |
 | `icons/` | `d2r-save-manager.ico`, `tray-32.rgba` |
+
+**`services`.**
+
+- `ServerPorts<C>`: the real outbound adapters over the clock `C` (`SystemClock` by default). They include `JsonMoveBufferStore`, `JsonFavouritesStore`, `JsonCollectionStore` and `FsDataFolder` on the data folder.
+- `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, with no logic:
+
+  | Argument | What it is |
+  |---|---|
+  | `log_levels` | the `LevelSwitch` of the logs |
+  | `folders` | the `FolderOpener` |
+  | `trash` | the Recycle Bin (`RecycleBins`): `RecycleBin` in `startup`, a fake in the tests |
+
+- `services_at(…, clock)` builds the same services over another clock. The replay of the golden files gives a stopped one, so that the dates the application records are always the same.
+
+**`logging`.**
+
+- `dispatch` builds the subscriber. It writes each event to the console and to the rolled file, in the format of `d2r_app::logs::log_line`.
+- `dispatch` also gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`).
+- `masked` writes the folder of the user as `%USERPROFILE%` (`USER_PROFILE`) in every line. It does so only when the folder name ends there (`continues_a_name`).
 
 ### d2r-replay and xtask
 
@@ -1478,8 +1765,8 @@ flowchart LR
 3. **Describe.** `character_scan` and `stash_scan` describe each item with `d2r_core::describe`, in the **item language**. Locations, tabs and class names are in the **interface language**.
    - **Hidden items.** While the `showMiscItems` setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
      - the miscellaneous items (`scan::is_hidden`) are removed from the lists, the search index and the counts;
-     - those of the inventory, the personal stash, the cube and the equipment of a character, and of the normal tabs of a shared stash, are kept as records in `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner), for the layouts only;
-     - the cells of those of the grids and tabs are kept in `hiddenCells` (`Snapshot.hidden_cells`).
+     - the hidden items of a character (inventory, personal stash, cube, equipment) and of the normal tabs of a shared stash stay as records, for the layouts only. They go into `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner);
+     - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
 
      With the setting true, nothing is hidden.
    - A stack of the materials tab takes its size as quantity.
@@ -1490,7 +1777,7 @@ flowchart LR
 
      `ItemKeys::key` names each record (`ItemRecord.id`, `compact`, `duplicateId`). The facade resolves an `ItemKey` received by the move and the buffer through `ItemKeys::item`.
    - **Homonyms** (`RG-ARC-06`). Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`) before publishing the snapshot.
-   - **Modes not shown.** Only the saves of the mode shown, and the characters whose mode is unknown, are described. The saves of each other mode, already read, give a `scan::mode_entries::ModeEntries`, for the collection of that mode, without describing their items:
+   - **Modes not shown.** Only the saves of the mode shown, and the characters whose mode is unknown, are described. The saves of each other mode are already read. Without describing their items, they give a `scan::mode_entries::ModeEntries` for the collection of that mode:
      - the keys of the collection catalogue their items hold (`Catalogue::key_of_saved`), with how many of each;
      - the Chronicles of their shared stashes;
      - whether every save of the mode was read.
@@ -1504,7 +1791,7 @@ flowchart LR
      - by owner, the hidden items and cells;
      - by character, the carry conflicts, the statistics, the quests and the skill trees.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
-   - `SaveLibrary` has two locks, always taken in this order (`scanning` first, never `published` held while taking `scanning`):
+   - `SaveLibrary` has two locks. It always takes `scanning` first, and never takes `scanning` while it holds `published`:
 
      | Lock | Kind | Held |
      |---|---|---|
@@ -1528,19 +1815,25 @@ flowchart LR
      - It lists the root and its archive folders, as the walk of step 1 does.
      - Each `.d2s` and `.d2i` adds its path, its date of last change and its size, read from the metadata of the file.
      - A save added, modified, moved or deleted therefore changes it.
-     - `refresh_if_changed` compares it with the fingerprint of the published snapshot: equal, nothing is scanned; different, a scan runs, and its read through the cache (step 2) only re-reads the saves whose date or size changed.
+     - `refresh_if_changed` compares it with the fingerprint of the published snapshot:
+
+       | Fingerprints | Result |
+       |---|---|
+       | equal | nothing is scanned |
+       | different | a scan runs. Its read through the cache (step 2) only re-reads the saves whose date or size changed |
    - `ScanScheduler` decides when. `d2r-server` `timer` runs each job on a blocking thread.
    - The game is detected by `GameProcess` (port `GameProbe`, adapter `ProcessProbe` on `sysinfo`). Its answer is reused for 3 s.
 6. **Recording.** `SaveLibrary` returns each scan (`ScanRun`: trigger, start, snapshot, statistics) to its caller.
    - The use case `RecordedScans` (`scan/recorded_scans.rs`) composes the library and `ScanHistory`.
-   - It holds its `recording` lock from the start of a scan to the end of its recording. The recording is `ScanHistory::record`, which compares the signatures with the previous scan and writes `history/scans.json` (see [storage.md](storage.md)).
+   - It holds its `recording` lock from the start of a scan to the end of its recording.
+   - The recording is `ScanHistory::record`. It compares the signatures with the previous scan and writes `history/scans.json` (see [storage.md](storage.md)).
    - This keeps the order of the scans. A scan is in the history when the call that took it returns, hence before the HTTP answer.
    - A fresh snapshot is served without any lock. The locks are taken in the order `recording`, `scanning`, `published`.
    - A history that cannot be written is logged and does not fail the scan.
    - Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`).
    - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
      1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
-     2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates: the mode shown from the described items, each other mode from its `ModeEntries`. Only a changed collection is written; nothing for a collection not started or unreadable. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
+     2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. Only a changed collection is written. Nothing is written for a collection not started or unreadable. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
 
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.
@@ -1560,12 +1853,16 @@ flowchart LR
 
    Nothing automatic runs while the backup is not active (enabled and a folder set).
 2. **Copy.** `BackupService` runs one backup at a time.
-   1. `backup::mode_files::files_by_mode` lists the saves folder and its archive folders through the `SaveStore` port, and gives the files of each game mode: the files of each readable character (its mode read by `d2r_save::read_d2s_without_items`, which stops before the items) and the shared stashes of the root (their mode from their name). Hidden folders, Classic characters, saves that cannot be read and every other file are left out.
+   1. `backup::mode_files::files_by_mode` lists the saves folder and its archive folders through the `SaveStore` port. It gives the files of each game mode:
+      - the files of each readable character. `d2r_save::read_d2s_without_items` reads its mode and stops before the items;
+      - the shared stashes of the root. Their mode comes from their name.
+
+      Hidden folders, Classic characters, saves that cannot be read and every other file are left out.
    2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
    4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied, when the saves were all read (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).
-   5. For each game mode, `backup::collection_copies::copy_collection` writes its started collection, as the application holds it, into `collection.json` of the dated folder of the mode through the port `CollectionCopyStore` (`JsonCollectionStore`), unless that copy is already the collection; a mode without files gets its dated folder this way (see [business-rules.md](../functional/business-rules.md#copies-of-a-collection)).
-   6. When the backup ended without error, `backup::kept_copies::remove_old_copies` deletes, through `BackupTarget::delete_folder`, the dated folders beyond the number of backups kept in each group, never one just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
+   5. For each game mode, `backup::collection_copies::copy_collection` writes its started collection, as the application holds it, into `collection.json` of the dated folder of the mode through the port `CollectionCopyStore` (`JsonCollectionStore`), unless that copy is already the collection. A mode without files gets its dated folder this way (see [business-rules.md](../functional/business-rules.md#copies-of-a-collection)).
+   6. When the backup ended without error, `backup::kept_copies::remove_old_copies` deletes the dated folders beyond the number of backups kept in each group. It goes through `BackupTarget::delete_folder`, and never deletes a folder just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
    7. It returns a `BackupRun`.
 
    **Recording.** The use case `RecordedBackups` (`backup/recorded_backups.rs`) wraps a `Backups`.
@@ -1574,17 +1871,26 @@ flowchart LR
    - The scheduler and the commands both run through it.
    - A backup stays "running" (`RecordedBackups::is_running`) until it is recorded. So a backup seen finished by `GET /api/backup` is already its `lastRun`.
 3. **Git.** With the git option, `BackupService` then calls `GitSync` (port `CommitSaves`). It runs git through the `GitClient` port.
-   - `ProcessGit` runs `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`: no terminal, input closed, process detached from the console (it does not receive the console's stop events), 8,000 bytes of output kept.
-   - git runs in a Windows Job Object of its own, a group of processes that Windows ends together, created through the crate `process-wrap` (`spawn_in_job`):
+   - `ProcessGit` runs `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`:
+     - no terminal;
+     - input closed;
+     - process detached from the console: it does not receive the console's stop events;
+     - 8,000 bytes of output kept.
+   - git runs in a Windows Job Object of its own: a group of processes that Windows ends together. The crate `process-wrap` creates it (`spawn_in_job`):
      1. git is created suspended, put in the job, then resumed, so that every process it starts belongs to the job from its start;
      2. a process started by one of them stays in the job, even when its parent has ended since (a background command of a shell script of Git for Windows);
      3. the backend itself and the other processes of the machine are never in the job.
    - On a timeout, `stop` ends every process of the job at once (`TerminateJobObject`), waits for their end, and the call answers `NoAnswer`.
-   - When git ends in time, nothing is stopped: the end of git alone is waited for, not the end of its job, and an output kept open by a process it started is abandoned after 5 s. The job is then closed without stopping what is left in it.
+   - When git ends in time, nothing is stopped:
+     - the call waits for the end of git alone, not for the end of its job;
+     - an output kept open by a process that git started is abandoned after 5 s;
+     - the job is then closed without stopping what is left in it.
    - The repository shown in the tab (`GET /api/backup`) is detected by `GitSync` and cached for 30 s per folder.
    - Rules: [business-rules.md](../functional/business-rules.md).
-4. **Settings.** They are in `AppSettings` (`settings.rs`), kept with their version number in a `VersionedSettings { settings, version }` under one lock:
-   - `versioned` reads both together; `check_version` refuses a change sent on another number than the current one (`SettingsError::SettingsChanged`), and each change of a value adds 1 to the number (see [api.md](api.md#version-of-the-settings));
+4. **Settings.** They live in `AppSettings` (`settings.rs`). They are kept with their version number in a `VersionedSettings { settings, version }`, under one lock:
+   - `versioned` reads both together;
+   - `check_version` refuses a change sent on another number than the current one (`SettingsError::SettingsChanged`);
+   - each change of a value adds 1 to the number (see [api.md](api.md#version-of-the-settings));
    - `Backup::active`, `git_active`;
    - `daily_time`: an `Option<TimeOfDay>` parsed once, when the settings are built, loaded and updated. `daily_time_text` writes it back as `HH:MM`;
    - `update_backup`, with its refusals.
@@ -1601,7 +1907,9 @@ flowchart LR
   | the files of `/assets/` (named by Vite after a hash of their content) | `public, max-age=31536000, immutable` |
   | all the others (`/`, `index.html`, `favicon.svg`…) | `no-cache` |
 
-  So the browser revalidates the entry page at each opening (with `last-modified`), and never shows a new version with the assets of an old one (otherwise a blank page after an update, until a Ctrl+F5).
+  So the browser revalidates the entry page at each opening, with `last-modified`. It never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
 
   A missing file (the 404 of the API) and the answers of the API carry no `Cache-Control`.
-- **Facade.** The router only depends on the `Application` facade (plus the command traits). It is implemented by `d2r_app::facade::AppFacade` (built by `d2r-server` `services` over the real outbound adapters) and by a hand-written fake (`FakeApp`) in the router tests.
+- **Facade.** The router only depends on the `Application` facade (plus the command traits). Two types implement it:
+  - `d2r_app::facade::AppFacade`, built by `d2r-server` `services` over the real outbound adapters;
+  - a hand-written fake, `FakeApp`, in the router tests.
