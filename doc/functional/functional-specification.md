@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> What D2R Save Manager does, as the user sees it, established from the code and the documentation of version 0.17 and updated for the Rust backend. The how (crates, binary formats, tests) is in the other documents of [doc/](../../llm.md).
+> What D2R Save Manager does, as the user sees it. The how (crates, binary formats, tests) is in the other documents of [doc/](../../llm.md).
 >
 > Each requirement has an identifier so that it can be referred to: `EF-…` for a functional requirement, `RG-…` for a business rule, `ENF-…` for a non-functional requirement. Identifiers are never renumbered. A requirement that no longer applies stays, marked removed.
 
@@ -482,14 +482,15 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **RG-OBJ-03** The required strength, dexterity and class are the game's.
   - **Strength and dexterity**:
-    1. the requirement of the base;
-    2. changed by the "Requirements ±x%" of the item, of its runeword and of the jewels in its sockets (truncated toward 0);
+    1. the requirement of the base, from the game's tables of the bases;
+    2. changed by the "Requirements ±x%" / "Conditions requises : ±x%" of the item, of its runeword and of the jewels in its sockets (truncated toward 0);
     3. then 10 less for an ethereal item, at least 0;
     4. then the highest with its socketed items.
 
-    No requirement when 0.
+    No requirement when 0. The order of steps 2 and 3 is a hypothesis to check in the game: see the Backlog task TASK-30. The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity).
   - **Class**: the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language.
   - **Shown**: the card of the item shows them (`EF-OBJ-05`). Fields of the API: [data-model.md](../technical/data-model.md).
+  - **Move warnings**: the strength and dexterity warnings of the move compare with these values (`RG-DEP-08`).
 
 - **EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
   - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
@@ -540,7 +541,7 @@ The interface is a web application, served on the user's machine by the backend,
 - **EF-OBJ-05** Requirements on the item card: the card of an item shows every requirement to equip it, in the game's order:
   1. the required class, for a class item;
   2. the required dexterity;
-  3. the required strength (`RG-OBJ-04`);
+  3. the required strength (`RG-OBJ-03`);
   4. the required level (`RG-OBJ-02`).
 
   A requirement the item does not have is not shown.
@@ -554,14 +555,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   Elsewhere (search results, shared stashes, Transfer tab), no requirement is red.
 
-- **RG-OBJ-04** Required strength and dexterity (the game's rule).
-  1. Those of the base, from the game's tables of the bases.
-  2. The "requirements −x %" of the item, of its runeword and of the jewels in its sockets applied (truncated toward 0).
-  3. Then 10 less for an ethereal item. This order is a hypothesis to check in the game, see the Backlog task TASK-30.
-  4. At least 0.
-  5. The highest of this value and of the requirements of its socketed items.
-
-  The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity). The strength and dexterity warnings of the move compare with these values (`RG-DEP-08`).
+- **RG-OBJ-04** Required strength and dexterity (the game's rule). The rule is described once, in `RG-OBJ-03`.
 
 ### 4.6 Item search (Items tab)
 
@@ -740,13 +734,28 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.10 Settings and status
 
-- **EF-REG-01** ⚙ Settings. The window has two tabs: "Settings" / "Paramètres", open first, and "Log" / "Journal" (§ 4.17). The Settings tab holds:
+- **EF-REG-01** ⚙ Settings. The window has three tabs:
+
+  | Tab | Content |
+  |---|---|
+  | "Settings" / "Paramètres", open first | the settings listed below |
+  | "Log" / "Journal" | the last events of the log (`EF-JRN-03`) |
+  | "Data" / "Données" | the export and the import of the data (§ 4.21) |
+
+  The Settings tab holds:
   - saves folder;
   - interface language;
   - item language;
   - mule pattern (refused if invalid);
-  - "Log level" / "Niveau des journaux" (EF-JRN-02);
-  - "Show miscellaneous items in the item lists" / "Afficher les objets divers dans les listes d'objets" (unticked by default, with its hint, RG-OBJ-01).
+  - "Show miscellaneous items in the item lists" / "Afficher les objets divers dans les listes d'objets" (unticked by default, with its hint, RG-OBJ-01);
+  - "Lock the game mode" / "Verrouiller le mode de jeu" (`EF-MOD-03`);
+  - "Log level" / "Niveau des journaux" (EF-JRN-02).
+
+  The window keeps its place:
+  - it opens at the same place on its three tabs;
+  - it does not move when the tab changes;
+  - when a tab is taller than the room available, its content scrolls;
+  - the buttons at the bottom of the window stay visible.
 
   The Scans tab holds the scan interval and the live scan. The Backups tab holds the copy settings.
 
@@ -1131,7 +1140,7 @@ Moving items between saves, and inside one save.
     | strength | "Requires {required} strength; the mercenary has {actual} (base {base})." / "Demande {required} en force ; le mercenaire en a {actual} (base {base})." |
     | dexterity | the same, for the dexterity |
 
-  - **Required strength and dexterity**: the complete requirements of the item, those of its card (`RG-OBJ-04`: requirement percent, ethereal, socketed items).
+  - **Required strength and dexterity**: the complete requirements of the item, those of its card (`RG-OBJ-03`: requirement percent, ethereal, socketed items).
   - **Compared with the effective values**: as in the game, with the **effective** strength and dexterity of the wearer. The warning gives the effective value and the base value.
     - Character: its points given, plus the bonuses of its **active items**.
     - Mercenary: the values of its type and level, plus the bonuses of the items it wears only (neither the charms nor the items of the character).
@@ -1565,7 +1574,9 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a collection or a Chronicle that cannot be read when a collection starts | warning |
   | the new finds a scan records in a collection, and those that take the date of the Chronicle (EF-COL-03) | information |
   | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
-  | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
+  | a collection that cannot be written, when a collection starts or when its novelties are cleared | error |
+  | a collection that a scan cannot write, the first time | error |
+  | a collection that the following scans still cannot write, until a write succeeds again | debug |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
   | an export of the data, with its number of files and its size (EF-DON-01) | information |
   | an export of the data that fails on a file that cannot be read | error |
@@ -1645,7 +1656,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - **RG-MOD-04** No exchange between modes. A move of an item between two saves of different modes is refused, in both directions: two characters, a character and a shared stash, two shared stashes. The refusal names both modes. It also applies to the preview, to a series and to an item dropped from the buffer. An item of a save of another mode than the one shown cannot be put into the buffer.
 
-- **RG-MOD-05** Dead hardcore character. No item leaves nor enters the save of a dead hardcore character, a move inside its own save included; none of its items can be put into the buffer. A dead softcore character moves its items as before.
+- **RG-MOD-05** Dead hardcore character. No item leaves nor enters the save of a dead hardcore character, a move inside its own save included; none of its items can be put into the buffer. A dead softcore character is not concerned: its items move and go into the buffer like those of a living character.
 
 - **RG-MOD-06** Archive folders. The count of characters of a folder counts those listed in the mode shown. A folder that lists none but holds saves of other modes cannot be deleted: its delete button is disabled, and the refusal says that it holds saves of other game modes.
 
@@ -2012,7 +2023,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
-| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log; export and import of the data | 4.10, 4.11, 4.17, 4.21 |
+| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, miscellaneous items, lock of the game mode, log level; Log tab: the last lines of the log; Data tab: export and import of the data | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 
 The histories of the Backups and Scans tabs:
