@@ -4,10 +4,12 @@ title: 'Collection: protect the collection files'
 status: To Do
 assignee: []
 created_date: '2026-12-19T19:03:04Z'
+updated_date: '2026-12-20T06:24:56Z'
 labels:
   - backend
   - frontend
   - docs
+milestone: m-10
 dependencies: []
 type: enhancement
 ordinal: 96000
