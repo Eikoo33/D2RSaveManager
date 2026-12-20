@@ -296,7 +296,7 @@ Widths of the statistics columns, with the gaps of the grid (16 px between colum
    - its icon: 32 px, 1 px `--border` border, radius 4, centred on the line;
    - the variant name as the tooltip of the icon;
    - then the level of that skill with its items: "lvl 20", in `--text`, in `--blue` when the items raise it, `help` cursor;
-   - hovering the level opens the detail block of the statistics (`StatSources`). The block is aligned on its left edge, since the level sits near the left of the card;
+   - hovering the level opens the detail block of the statistics (`StatSources`). The left edge of the block is aligned on the left edge of the level. The level sits near the left of the card, so the block extends to the right;
    - "Prayer lvl 20" as text when the skill has no image;
    - the line is absent without variant nor level.
 4. **"Level 94"** (13 px).
@@ -459,7 +459,7 @@ The same rows have the same colours in the skill compositions and the skills sum
   | one | 218 px |
 
   A tree is 218 px (its width fixed by `width: min-content`), gap 16.
-- The list of skills from items stays outside this block.
+- The frame of skills from items is also inside this block, under the trees (see "Skills from items" below).
 
 **The three trees side by side, as in the game.**
 
@@ -497,11 +497,11 @@ Why rows of 84 px:
 
 **Level**, under the icon:
 
-- 13 px, semi-bold, tabular figures;
+- 11 px, semi-bold, tabular figures;
 - in a **small square in the interface colours**:
   - opaque `--panel-3` background, 1 px `--gold-dim` frame, 3 px radius;
   - 16 px high and at least 16 px wide, so the square has the same size for 1 or 2 digits;
-  - the number centred, 11 px;
+  - the number centred;
 - painted over the arrows, so that an arrow passes behind it.
 
 | Level | Shown |
@@ -510,7 +510,7 @@ Why rows of 84 px:
 | equal to the points invested | `--text` |
 | raised by items | **`--blue`**: the colour of a raised value of the statistics and of the mercenary's skill level |
 
-In the list of skills from items, the level keeps `--text` / `--blue`, with no square.
+In the frame of skills from items, the level sits in the same small square, dashed and always `--blue` (see "Skills from items" below).
 
 **Tooltip.** Hovering or focusing a level (help cursor, focusable) shows its composition with `StatSources`, the detail of the statistics:
 
@@ -547,7 +547,15 @@ A frame below the three tree frames, inside the block of the trees. So it has it
 
 A skill chosen then hidden by the toggle keeps its detail in the right column.
 
-**Rows.** The cells are laid out in rows of 10, 6 or 3: the width of one, two or three rows of trees. The tooltip is anchored left in the first cell of a row, right in the last, centred otherwise, as in a tree.
+**Rows.** A row holds as many cells as fit under the trees of one row:
+
+| Trees on one row | Cells per row |
+|---|---|
+| three | 10 |
+| two | 6 |
+| one | 3 |
+
+The tooltip is anchored left in the first cell of a row, right in the last, centred otherwise, as in a tree.
 
 ### Chosen skill
 
