@@ -12,6 +12,7 @@ use super::tests::{
     EXPANSION, NEW_YEAR_MINUTES, WARLOCK, WARLOCK_HC, chronicle, chronicle_of, described, held,
     pair, snapshot,
 };
+use crate::collection::mode_collection::Origin;
 use crate::scan::mode_entries::ModeEntries;
 use crate::scan::snapshot::Snapshot;
 use crate::testing::collection_store::FakeCollectionStore;
@@ -24,10 +25,11 @@ fn seen(mode: GameMode, held: &[(&'static str, u64)]) -> ModeEntries {
     }
 }
 
-/// A snapshot of Reign of the Warlock, softcore, shown with nothing, ended at `millis`, that
-/// saw `other_modes`.
+/// A snapshot of Reign of the Warlock, softcore, shown without any save, ended at `millis`,
+/// that saw saves of each mode of `other_modes`.
 fn showing_warlock(millis: i64, other_modes: Vec<ModeEntries>) -> Snapshot {
     Snapshot {
+        game_modes: other_modes.iter().map(|other| other.game_mode).collect(),
         other_modes,
         ..scanned_at(millis, snapshot(WARLOCK, Vec::new(), Vec::new()))
     }
@@ -59,17 +61,69 @@ fn a_scan_records_in_the_started_collection_of_a_mode_not_shown_what_it_saw_date
 }
 
 #[test]
-fn a_collection_not_started_of_a_mode_not_shown_records_nothing() {
+fn a_mode_not_shown_whose_saves_are_seen_gets_its_collection_by_take_over() {
+    let fixture = Fixture::new(FakeCollectionStore::default());
+    let warlock_hc = ModeEntries {
+        chronicles: vec![chronicle_of(
+            "/ModernSharedStashHardCoreV2.d2i",
+            Ok(chronicle()),
+        )],
+        ..seen(WARLOCK_HC, &[("unique:3", 1), ("rune:r33", 1)])
+    };
+    let logged = fixture.scan(&showing_warlock(FIRST_SCAN, vec![warlock_hc]));
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Global collection of Reign of the Warlock, hardcore started by take-over: 3 finds \
+             from the Chronicle, 1 found before"
+                .to_owned()
+        )]
+    );
+    let started = fixture.store.collection(WARLOCK_HC).expect("started");
+    assert_eq!(started.finds().count(), 4);
+    assert_eq!(
+        started
+            .find("rune:r33")
+            .map(|find| (find.origin, find.novelty)),
+        Some((Origin::FoundBefore, false))
+    );
+    assert_eq!(
+        started
+            .rune_counts()
+            .map(|counts| counts.counts().collect::<Vec<_>>()),
+        Some(vec![("r33", 1)])
+    );
+    // the mode shown has no save: it gets no collection
+    assert_eq!(fixture.store.collection(WARLOCK), None);
+    assert_eq!(fixture.store.writes(), 1);
+}
+
+#[test]
+fn a_mode_not_shown_without_any_save_gets_no_collection() {
     let fixture = Fixture::started(WARLOCK);
-    let logged = fixture.scan(&showing_warlock(
-        FIRST_SCAN,
-        vec![seen(EXPANSION, &[("rune:r01", 1)])],
-    ));
+    let logged = fixture.scan(&Snapshot {
+        other_modes: vec![seen(EXPANSION, &[])],
+        ..scanned_at(FIRST_SCAN, snapshot(WARLOCK, Vec::new(), Vec::new()))
+    });
     assert_eq!(fixture.store.collection(EXPANSION), None);
     // the collection shown, empty, keeps the numbers of its runes
     assert_eq!(fixture.kept(WARLOCK), []);
     assert_eq!(fixture.store.writes(), 1);
     assert_eq!(logged, []);
+}
+
+#[test]
+fn the_take_over_of_a_mode_not_shown_keeps_no_rune_numbers_while_a_save_cannot_be_read() {
+    let fixture = Fixture::new(FakeCollectionStore::default());
+    let missing = ModeEntries {
+        every_save_read: false,
+        ..seen(EXPANSION, &[("rune:r26", 1)])
+    };
+    fixture.scan(&showing_warlock(FIRST_SCAN, vec![missing]));
+    let started = fixture.store.collection(EXPANSION).expect("started");
+    assert_eq!(started.finds().count(), 1);
+    assert_eq!(started.rune_counts(), None);
 }
 
 #[test]

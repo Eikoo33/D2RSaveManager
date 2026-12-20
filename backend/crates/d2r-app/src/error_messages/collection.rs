@@ -12,13 +12,6 @@ use crate::collection::collection_service::CollectionError;
 impl ToErrorReport for CollectionError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
         match self {
-            CollectionError::AlreadyStarted => error(
-                ErrorCode::CollectionAlreadyStarted,
-                owned(language, "error.collection.alreadyStarted"),
-            ),
-            CollectionError::Unreadable(_) => {
-                io_error(owned(language, "error.collection.unreadable"))
-            }
             CollectionError::Unwritable(_) => {
                 io_error(owned(language, "error.collection.unwritable"))
             }
@@ -90,28 +83,7 @@ mod tests {
     }
 
     #[test]
-    fn a_collection_already_started_is_refused_with_its_own_code() {
-        assert_eq!(
-            both(&CollectionError::AlreadyStarted),
-            expected(
-                ErrorCode::CollectionAlreadyStarted,
-                "The collection of this game mode is already started.",
-                "La collection de ce mode de jeu est déjà commencée.",
-            )
-        );
-    }
-
-    #[test]
-    fn a_collection_that_cannot_be_read_or_written_is_a_disk_error_without_its_reason() {
-        assert_eq!(
-            both(&CollectionError::Unreadable("bad json".to_owned())),
-            expected(
-                ErrorCode::IoError,
-                "The collection of this game mode could not be read: it is kept as it is.",
-                "La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle \
-                 quelle.",
-            )
-        );
+    fn a_collection_that_cannot_be_written_is_a_disk_error_without_its_reason() {
         assert_eq!(
             both(&CollectionError::Unwritable("disk full".to_owned())),
             expected(

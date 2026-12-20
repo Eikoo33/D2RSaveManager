@@ -4,7 +4,7 @@
 use std::sync::Mutex;
 
 use d2r_app::collection::backup_copies::CollectionCopyError;
-use d2r_app::collection::collection_service::{CollectionError, CollectionStart, StartChoice};
+use d2r_app::collection::collection_service::CollectionError;
 use d2r_app::inbound::CollectionCommands;
 use d2r_app::models::collection::{
     CollectionBackup, CollectionRestored, CollectionState, CollectionView, OriginLabels,
@@ -18,7 +18,6 @@ use super::FakeApp;
 #[derive(Debug, PartialEq)]
 pub(crate) enum CollectionCommand {
     View,
-    Start(StartChoice),
     MarkSeen,
     Novelties(GameMode),
     Copies,
@@ -27,12 +26,10 @@ pub(crate) enum CollectionCommand {
 
 /// The answers of the collections, and the commands they received.
 pub(crate) struct FakeCollections {
-    /// Refusal of the next start or of the next clearing of the novelties, none for a success.
+    /// Refusal of the next clearing of the novelties, none for a success.
     pub refusal: Mutex<Option<CollectionError>>,
     /// The collection answered, made anew at each read.
     pub view: fn() -> CollectionView,
-    /// What a start answers.
-    pub start: CollectionStart,
     /// The novelties cleared by the next clearing.
     pub seen: usize,
     /// The novelties of each mode, none for the others.
@@ -51,10 +48,6 @@ impl Default for FakeCollections {
         FakeCollections {
             refusal: Mutex::default(),
             view: not_started,
-            start: CollectionStart {
-                from_chronicle: 0,
-                found_before: 0,
-            },
             seen: 0,
             novelties: Vec::new(),
             copy_refusal: Mutex::default(),
@@ -115,11 +108,6 @@ impl CollectionCommands for FakeApp {
             .unwrap()
             .push(CollectionCommand::View);
         (collections.view)()
-    }
-
-    fn start_collection(&self, choice: StartChoice) -> Result<CollectionStart, CollectionError> {
-        let collections = &self.collections;
-        collections.command(CollectionCommand::Start(choice), collections.start)
     }
 
     fn mark_collection_seen(&self) -> Result<usize, CollectionError> {

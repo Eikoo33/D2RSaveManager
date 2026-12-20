@@ -1076,7 +1076,7 @@ Tests:
 | `d2r-core` `tests/collection_keys_reference_saves.rs` | every item of the reference saves (`backend/testdata/saves/`), socketed items included: `key_of_saved` gives the key of `key_of` on its description, in both kinds of game and every language, and the four categories occur |
 | `collection_catalogue/kind_only_list.rs` | the format of a list and each `ListError`, and that both embedded lists are valid |
 
-### A collection is started by the user
+### One global collection per game mode
 
 The module `collection` of `d2r-app` holds the collection of a game mode. It is pure and without I/O. The port `CollectionStore` (`collection::collection_store`) keeps the collection.
 
@@ -1156,46 +1156,47 @@ Tests:
 - `testing/collection_store.rs`: the fake `FakeCollectionStore`;
 - `d2r-infra` `json_collection_store.rs`: the files, read back, unreadable, failed writes.
 
-### Starting a collection
+### The global collection starts by itself
 
-The use case is `CollectionService` of `d2r-app` `collection/collection_service.rs`.
+The use case is `CollectionService` of `d2r-app` `collection/collection_service.rs`. No route starts a collection: `record_scan` does it, after each scan (see [Finds after a scan](#finds-after-a-scan)).
 
 | Type or function | What it does |
 |---|---|
 | `CollectionService { store, clock, known }` | the store of the collections (`CollectionStore`), the clock that dates the start (`Clock`), and the collections known in memory (`&Mutex<KnownCollections>`, below) |
-| `CollectionService::start(&Snapshot, StartChoice)` | starts the collection of `Snapshot.game_mode`, the mode shown. Returns a `CollectionStart` or a `CollectionError` |
-| `StartChoice` | `New` (an empty collection) or `TakeOver` |
-| `CollectionStart { from_chronicle, found_before }` | the number of finds recorded from the Chronicle, and found before by the scan |
+| `CollectionService::record_scan(&Snapshot)` | for each mode, starts its collection or records the finds of the scan in it |
+| `CollectionService::take_over(&Seen)` | the global collection of a mode, started at `clock.now()` and filled by the take-over (below) |
+| `Snapshot.game_modes` | the modes of all the saves the scan found, every folder included. A mode has saves when it is in this list |
 
-Every service over the store shares the collections known in memory (see [Finds after a scan](#finds-after-a-scan)). Their lock makes a change read, change, then write a collection. Two changes never cross.
+Every service over the store shares the collections known in memory. Their lock makes a change read, change, then write a collection. Two changes never cross.
 
-`start` takes the lock, then:
+`record_seen` takes the lock, then:
 
-| The collection in memory (`CollectionStore::load` the first time) | Result | Written |
-|---|---|---|
-| `NotStarted` | `Collection::start(clock.now())`, then the take-over if asked. The store writes it | yes |
-| `Started(_)` | `CollectionError::AlreadyStarted` | no |
-| `Unreadable { reason }` | `CollectionError::Unreadable(reason)` | no |
-| `NotStarted`, but `save` fails | `CollectionError::Unwritable(error)` | no |
+| The collection in memory (`CollectionStore::load` the first time) | The mode has saves | Result | Written |
+|---|---|---|---|
+| `NotStarted` | yes | `take_over`, then `Started` in memory | yes; on failure, kept in memory and marked unsaved |
+| `NotStarted` | no | nothing | no |
+| `Started(_)` | yes or no | the finds of the scan recorded | when something changed |
+| `Unreadable { reason }` | yes or no | nothing: never overwritten | no |
 
-The refusals as the API answers them (`error_messages/collection.rs`, `ToErrorReport`):
+The log of the start: `INFO` `Global collection of <mode> started by take-over: <n> finds from the Chronicle, <n> found before` (category `collection`).
+
+The only refusal of `CollectionService` the API answers is that of `mark_seen` (`error_messages/collection.rs`, `ToErrorReport`):
 
 | `CollectionError` | Code | Message (en / fr) |
 |---|---|---|
-| `AlreadyStarted` | `COLLECTION_ALREADY_STARTED` (409) | `The collection of this game mode is already started.` / `La collection de ce mode de jeu est déjà commencée.` |
-| `Unreadable` | `IO_ERROR` (500) | `The collection of this game mode could not be read: it is kept as it is.` / `La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.` |
 | `Unwritable` | `IO_ERROR` (500) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
 
-The reason of a failed read or write stays in the logs.
+The reason of a failed write stays in the logs.
 
 ### Taking over what exists
 
-`take_over` fills the new collection with `Recording::TakeOver`. It reads the snapshot of the mode shown and the catalogue `Catalogue::game(mode.game_kind)`:
+`take_over` fills the new collection with `Recording::TakeOver`. It reads what the scan saw of the mode (`Seen`, see [Finds after a scan](#finds-after-a-scan)) and the catalogue `Catalogue::game(mode.game_kind)`:
 
-1. It reads each `StashChronicle` of `Snapshot.chronicles`:
+1. It reads each `StashChronicle` of `Seen.chronicles`:
    - `Err(ReadError)`: logged (`WARN`), skipped;
    - `Ok(Chronicle)`: each find recorded with `Sighting::chronicle(key, source, minutes)`.
-2. It reads each `IndexedItem` of `Snapshot.items`, with its socketed items at every depth (`with_socketed`, `DescribedItem.socketed`). It gets the key with `Catalogue::key_of(item, Snapshot.languages.items)`. When the item has a key, it records it with `Sighting::found_before(key, now)`.
+2. It reads each key of `Seen.held` and records it with `Sighting::found_before(key, now)`. For the mode shown, the keys come from `Snapshot.items` with their socketed items at every depth (`with_socketed`, `DescribedItem.socketed`), by `Catalogue::key_of(item, Snapshot.languages.items)`. For a mode not shown, they come from `ModeEntries.held`.
+3. When `Seen.every_save_read` is true, it keeps the number of each rune held (`keep_rune_counts`).
 
 `chronicle_keys` gives the key of a find of the Chronicle:
 
@@ -1207,14 +1208,14 @@ The reason of a failed read or write stays in the logs.
 
 A find without an entry is counted, and the count is logged (`DEBUG`).
 
-Each count of `CollectionStart` adds one per `Recorded::New`. An entry seen twice, or already given by the Chronicle, counts once.
+Each count of the log adds one per `Recorded::New`. An entry seen twice, or already given by the Chronicle, counts once.
 
 What the snapshot carries for it:
 
 | Field | Filled by | Content |
 |---|---|---|
 | `Snapshot.chronicles` | `Walk::stash` of `scan/snapshot.rs` | one `StashChronicle { stash_id, chronicle }` per shared stash of the mode shown that has a Chronicle tab, in the order of `Snapshot.stashes` |
-| `Snapshot.other_modes` | `scan_saves_and_characters` of `scan/snapshot.rs` | one `ModeEntries` per mode not shown, for the scans after the start (see [The modes not shown](#the-modes-not-shown)). The take-over does not read it |
+| `Snapshot.other_modes` | `scan_saves_and_characters` of `scan/snapshot.rs` | one `ModeEntries` per mode not shown (see [The modes not shown](#the-modes-not-shown)). Its take-over reads it too |
 | `ScannedStash.chronicle` | `scan_stash` of `scan/stash_scan.rs` | the Chronicle tab (`TabKind::Chronicle`) of the stash: `Ok(StashTab.chronicle)`, `Err(StashTab.error)`, or none without a Chronicle tab. Its error is not that of the stash (`StashInfo.error`) |
 
 The Chronicle comes from the tabs the parse cache keeps (`ReadFile<Vec<StashTab>>`). No file is read again.
@@ -1225,7 +1226,8 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/tests.rs` | built snapshots for each rule (choices, refusals, Chronicle, socketed items, catalogue of the kind of game, logs, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with `showMiscItems`; the other modes give none |
+| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with `showMiscItems`; the other modes are taken over with none, shown or not |
+| `collection/collection_service/scan_tests.rs`, `other_mode_tests.rs` | the start at the first scan that finds saves of a mode, shown or not, without novelties and with the numbers of runes; no start for a mode without saves; a start that cannot be written, kept and written at the next scan |
 | `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
 
@@ -1241,10 +1243,10 @@ The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collec
 | `KnownCollections` | by `GameMode`: the collection (`LoadedCollection`) and whether its last write failed. The collection is first as `CollectionStore::load` gave it the first time it was asked, then as changed since |
 
 - The store is read once per mode for the whole run of the application.
-- `start`, `record_scan`, `novelties` and `mark_seen` work on the copy in memory and write each change.
+- `record_scan`, `novelties` and `mark_seen` work on the copy in memory and write each change.
 - An unreadable collection stays unreadable until the application restarts. The adapter logs its `WARN` once per run.
 
-`record_scan` records every mode, one after the other. It records each mode through `record_seen(mode, at, seen)`, where `at` is `Snapshot.scanned_at`:
+`record_scan` records every mode, one after the other. It records each mode through `record_seen(mode, at, has_saves, seen)`, where `at` is `Snapshot.scanned_at` and `has_saves` tells that `Snapshot.game_modes` holds the mode:
 
 1. the mode shown, `Snapshot.game_mode`;
 2. each mode not shown, `ModeEntries.game_mode` of `Snapshot.other_modes`, in the order of `GameMode::ALL`.
@@ -1253,7 +1255,8 @@ The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collec
 
 | `KnownCollections` holds for the mode | What happens |
 |---|---|
-| `NotStarted` or `Unreadable` | nothing. What the scan saw of the mode is not even gathered (`seen` is not called) |
+| `NotStarted`, the mode has saves | `take_over` (see [The global collection starts by itself](#the-global-collection-starts-by-itself)) |
+| `NotStarted` without saves, or `Unreadable` | nothing. What the scan saw of the mode is not even gathered (`seen` is not called) |
 | `Started(collection)` | `record_finds` with `Recording::AfterStart` (below) |
 
 For a started collection, `record_finds`:
@@ -1294,7 +1297,8 @@ The log of a failed write:
 |---|---|
 | the first failed write after a scan | `ERROR` |
 | the next failed writes after a scan, while the collection stays unsaved | `DEBUG` (`still cannot be written`) |
-| a failure of `start` or `mark_seen` | always `ERROR`, as the user asked for them |
+| the failed write of a take-over | `ERROR`, then `DEBUG` at the next scans while it stays unsaved |
+| a failure of `mark_seen` | always `ERROR`, as the user asked for it |
 | an unreadable `StashChronicle` after a scan | `DEBUG` |
 | an unreadable `StashChronicle` in the take-over | `WARN` |
 
@@ -1346,7 +1350,7 @@ Tests:
 |---|---|
 | `scan/mode_entries.rs` | built characters and stashes: the four lists of a character, socketed items, the catalogue of the mode, a hidden item, the stacks, an unknown tab, the errors of the saves and of the tabs, the Chronicle read, empty or with its error |
 | `scan/snapshot.rs` | the reference saves of three modes: each mode not shown holds the keys and the Chronicles its own scan gives when shown; a character of unknown mode, a shared stash that cannot be read, a missing saves folder |
-| `collection/collection_service/other_mode_tests.rs` | a started collection of a mode not shown records its entries dated the scan and logs them; one not started records nothing; the mode shown and two others each record their own; the Chronicle of a mode not shown comes first; its runes follow the Horadric Cube and wait for a scan that reads every save |
+| `collection/collection_service/other_mode_tests.rs` | a started collection of a mode not shown records its entries dated the scan and logs them; a mode not shown whose saves are seen is taken over, with its numbers of runes only when every save was read; a mode without saves gets no collection; the mode shown and two others each record their own; the Chronicle of a mode not shown comes first; its runes follow the Horadric Cube and wait for a scan that reads every save |
 | `facade/tests.rs` | Lydia and the softcore shared stash, the Expansion hardcore shown: the collection of Reign of the Warlock softcore gets the same 509 finds from the Chronicle and 40 from the items as when it is shown |
 
 ### A rune made in the Horadric Cube is not a find
@@ -1437,7 +1441,7 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the items of the mode shown in its collection only, not started, unreadable (read once), a failed write then its retry, one `ERROR` per streak of failed writes, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
+| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the items of the mode shown in its collection only, the take-over at the first scan without novelties and with the numbers of runes, unreadable (read once), a failed write then its retry, one `ERROR` per streak of failed writes, a take-over that cannot be written then written at the next scan, nothing written when nothing changes, the novelties counted and cleared, a failed clearing |
 | `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 40 from the items, all novelties, and the started collection of a mode without saves keeps that it holds no rune; the same finds when the mode is not shown; a collection that cannot be written does not stop the refresh of the favourite lists; the commands of the routes and the scans share the collection kept in memory |
 | `testing/collection_store.rs` | the fake counts its reads and can be made writable again |
 
@@ -1453,7 +1457,7 @@ It writes nothing and records nothing. The DTOs are in `models/collection.rs` (s
 
 | `LoadedCollection` | `CollectionView` |
 |---|---|
-| `NotStarted` | `state` `notStarted`, `total` the number of entries of `Catalogue::game(game_kind)`, `categories` the four categories with their `total` alone |
+| `NotStarted`: no scan found a save of the mode yet | `state` `notStarted`, `total` the number of entries of `Catalogue::game(game_kind)`, `categories` the four categories with their `total` alone |
 | `Started(collection)` | `state` `started`, the full wall, `lastFinds` and `progress` |
 | `Unreadable { .. }` | `state` `unreadable`, `total` 0, every list empty |
 
@@ -1572,7 +1576,6 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | Command | Route | Use case |
 |---|---|---|
 | `collection()` | `GET /api/collection` | `CollectionService::view` |
-| `start_collection(StartChoice)` | `POST /api/collection/start` | `CollectionService::start` |
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
 | `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `collection::backup_copies::list_copies` (see [Copies of a collection](#copies-of-a-collection)) |
@@ -1590,10 +1593,6 @@ The step after each scan and `BackupService` share it. So the routes, the scans 
 
 | Body | Value | Result |
 |---|---|---|
-| `{ choice }` of the start | `new` | `StartChoice::New` |
-| `{ choice }` of the start | `takeOver` | `StartChoice::TakeOver` |
-| `{ choice }` of the start | `choice` absent or null | `MISSING_PARAMETER` |
-| `{ choice }` of the start | another value | `MALFORMED_BODY` |
 | `{ day }` of the restore | `day` absent or null | `MISSING_PARAMETER` |
 | `{ day }` of the restore | another type | `MALFORMED_BODY` |
 
@@ -1601,7 +1600,7 @@ How the errors are answered:
 
 | Error | Answered through | Logged by the route |
 |---|---|---|
-| a `CollectionError`: its code and message as in [Starting a collection](#starting-a-collection) | `ApiError::unlogged` | no: the use case logged it |
+| a `CollectionError`: its code and message as in [The global collection starts by itself](#the-global-collection-starts-by-itself) | `ApiError::unlogged` | no: the use case logged it |
 | a `CollectionCopyError` of the restore | `ApiError::unlogged` | no |
 | an error of the list: `CollectionCopyError::Store`, a backup folder that cannot be listed | `ApiError::of` | yes |
 
@@ -1609,7 +1608,7 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices and the restores without `day` refused before any command; each `CollectionError` and each refusal of a restore with its status, code and French message, logged by no route; a list of the copies that fails, logged by the route; `collectionNovelties` of the mode of the snapshot |
+| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the restores without `day` refused before any command; the refused clearing of the novelties and each refusal of a restore with its status, code and French message, logged by no route; a list of the copies that fails, logged by the route; `collectionNovelties` of the mode of the snapshot |
 | golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |
 
 ### Copies of a collection

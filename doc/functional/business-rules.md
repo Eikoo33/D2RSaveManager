@@ -2993,13 +2993,13 @@ What the tables hold, and why they cannot tell the kind of game:
 | a rune | its base | save format |
 | a runeword | its name: the save holds the identifier of the name of the runeword in the strings | save format |
 
-### A collection is started by the user
+### One global collection per game mode
 
-Each game mode has its own collection: the kind of game (Expansion or Reign of the Warlock) crossed with softcore or hardcore, four collections in all.
+Each game mode has one global collection. A game mode is the kind of game (Expansion or Reign of the Warlock) crossed with softcore or hardcore: four collections in all. The global collection is permanent. A choice of the user.
 
 | State | What it means | Source |
 |---|---|---|
-| not started | the user has not started the collection of this mode: nothing is counted | a choice of the application |
+| not started | no scan has found a save of this mode yet: nothing is counted | a choice of the user |
 | started | the collection counts the finds from its start date, even when nothing is found yet | a choice of the application |
 | unreadable | the collection is kept in the data folder but cannot be read: it is neither rewritten nor deleted, so that it can be repaired by hand | a choice of the application |
 
@@ -3022,7 +3022,7 @@ A find never keeps who carries the item: neither a character nor a stash. A choi
 |---|---|---|---|
 | Chronicle | the Chronicle of a shared stash of Reign of the Warlock holds the entry | the date the Chronicle gives | save format |
 | scan | a scan after the start sees an item of the entry in a save | the scan that saw it | a choice of the application |
-| found before | the scan of the take-over of what exists, when the collection starts, sees an item of the entry | the take-over | a choice of the application |
+| found before | the take-over of what exists, when the collection starts, sees an item of the entry | the take-over | a choice of the application |
 
 The Chronicle gives a date in minutes since 1970-01-01 00:00 UTC (save format).
 
@@ -3053,22 +3053,34 @@ A choice of the application.
 - Looking at the collection clears the novelties. The finds stay.
 - Only the finds of entries of the catalogue of the mode are counted as novelties.
 
-### Starting a collection
+### The global collection starts by itself
 
-The user starts the collection of the game mode shown, with one of two choices. A choice of the application.
+The user never starts the global collection. A scan starts it. A choice of the user.
 
-| Choice | What the collection holds at its start | Start date |
+```mermaid
+flowchart TD
+    A[A scan ends] --> B{For each game mode:<br/>its collection}
+    B -- started --> R[Records the finds of the scan]
+    B -- unreadable --> U[Nothing: left as it is]
+    B -- not started --> S{The scan found<br/>saves of the mode?}
+    S -- no --> N[Nothing: still not started]
+    S -- yes --> T[Started by the take-over<br/>of what exists]
+```
+
+| The collection of the mode | The scan found saves of the mode | What happens |
 |---|---|---|
-| new | nothing: every entry is still to find | the moment of the start |
-| take-over of what exists | the finds of the Chronicle, then every entry the saves of the mode hold (below) | the moment of the start |
+| not started | yes | it starts by the take-over of what exists (below), dated the moment of the take-over |
+| not started | no | nothing: it stays not started |
+| started | yes or no | it records the finds of the scan (see [Finds after a scan](#finds-after-a-scan)) |
+| kept but unreadable | yes or no | nothing: the kept collection is never overwritten |
 
-| Case | What happens |
-|---|---|
-| the collection of the mode is not started | it starts |
-| the collection of the mode is already started | the start is refused: the collection stays as it is |
-| the collection of the mode is kept but cannot be read | the start is refused: the kept collection is never overwritten |
-
-Starting the collection of a mode never touches the collections of the other modes.
+- The first scan of the application starts the collection of every mode whose saves it finds, shown or not.
+- A mode whose saves appear later gets its collection at the first scan that finds them.
+- A collection started before keeps its finds and their dates: it is the global collection of its mode.
+- Starting the collection of a mode never touches the collections of the other modes.
+- The take-over records no novelty (see [Novelties](#novelties)).
+- When every save of the mode was read, the collection keeps the number of each rune from its start (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
+- When the collection cannot be written, it stays started in memory. The next scan writes it again. Nothing is lost.
 
 ### Taking over what exists
 
@@ -3104,7 +3116,7 @@ After each scan, the collection of each game mode, shown or not, records what th
 
 | The collection of the mode | What a scan does |
 |---|---|
-| not started | nothing: the user starts it first |
+| not started | starts it by the take-over when the scan found saves of the mode, otherwise nothing (see [The global collection starts by itself](#the-global-collection-starts-by-itself)) |
 | started | records, in this order, the finds of the Chronicle, then the entries the saves of the mode hold |
 | unreadable | nothing: it is neither read again nor rewritten until the application restarts |
 
@@ -3160,7 +3172,7 @@ A save holds neither an identifier nor an origin for a rune: a rune is a compact
 
 **The deduction.** At each scan of a started collection that read every save of the mode:
 
-1. Without numbers kept (the first scan after the start, or a collection kept before the numbers were), there is nothing to compare: every rune held is recorded as before.
+1. Without numbers kept, there is nothing to compare: every rune held is recorded as before. This happens to a collection kept before the numbers were, or taken over while a save could not be read.
 2. Otherwise, for each rune whose number rose since the numbers kept (`gained` = now − before):
    1. The runes of the rank just below that are gone (`lost` = before − now, 0 when it rose) are those the cube can have used.
    2. The cube can have made `lost` ÷ the number one upgrade takes, rounded down. Runes upgraded in a row between two scans count too: the runes the cube made just below are added to those lost there (9 El make 3 Eld, which make a Tir, the Eld never being seen).
@@ -3225,7 +3237,7 @@ The Collection tab shows the collection of the game mode shown. A choice of the 
 
 | The collection of the mode | What the tab shows |
 |---|---|
-| not started | what there is to find: the number of entries of each category, and the offer to start it |
+| not started | what there is to find: the number of entries of each category |
 | started | the wall of every entry of the catalogue, its percentages and its statistics |
 | unreadable | that it cannot be read, nothing else |
 

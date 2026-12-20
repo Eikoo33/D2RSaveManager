@@ -1159,53 +1159,14 @@ paths:
       description: |
         Built from the catalogue of the kind of game of the mode shown, the collection kept in memory (read once from
         `collection/<mode>.json` of the data folder) and the items of the last scan. Records nothing; served while the
-        game runs.
+        game runs. Each mode has one global collection: the first scan that finds saves of the mode starts it by the
+        take-over of what exists. It is not started while no save of the mode was found.
       responses:
         '200':
           description: The collection, started, not started or unreadable (`state`)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CollectionView' }
-  /collection/start:
-    post:
-      operationId: startCollection
-      tags: [collection]
-      summary: Starts the collection of the game mode shown, empty or taken over from what exists
-      description: |
-        `takeOver`: the finds of the Chronicle of the shared stashes of the mode (Reign of the Warlock), with their date
-        and source, then every entry held by the items of the last scan (socketed items included), found before the
-        start. Written to `collection/<mode>.json` of the data folder; no save is written, so it is served while the
-        game runs.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/CollectionStartRequest' }
-      responses:
-        '200':
-          description: The collection started, with the number of finds of each origin
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CollectionStarted' }
-        '400': { $ref: '#/components/responses/BadRequestMove' }
-        '409':
-          description: The collection of the mode shown is already started
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: COLLECTION_ALREADY_STARTED } }
-        '413': { $ref: '#/components/responses/PayloadTooLarge' }
-        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
-        '500':
-          description: The collection of the mode shown is kept but cannot be read (it is left as it is), or it cannot be written
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: IO_ERROR } }
   /collection/seen:
     post:
       operationId: markCollectionSeen
@@ -1667,7 +1628,6 @@ components:
         - COMPACT_ITEM_NOT_FAVOURITE # 409: a compact item (without game identifier) cannot be a favourite
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
-        - COLLECTION_ALREADY_STARTED # 409: the collection of the game mode shown is already started
         - COLLECTION_COPY_NOT_FOUND # 404: no copy of the collection of the game mode shown in this dated backup
         - COLLECTION_COPY_UNREADABLE # 409: the copy of the collection in this dated backup cannot be read, it is never restored
         - BACKUP_RUNNING     # 409: a backup of the saves is running, so a backup is not deleted, a collection not restored and the data not imported
@@ -3190,19 +3150,6 @@ components:
         firstCopyOnly: { type: array, items: { type: string }, description: 'names of the entries whose game identifier is held by several items: only the first copy was taken' }
 
     # ---------------------------------------------------------------- collection
-    CollectionStartRequest:
-      type: object
-      additionalProperties: false
-      required: [choice]
-      properties:
-        choice: { type: string, enum: [new, takeOver], description: '`new`: nothing found; `takeOver`: the Chronicle, then the items of the last scan, found before. Another value is refused (400 `MALFORMED_BODY`), an absent or null one too (400 `MISSING_PARAMETER`)' }
-    CollectionStarted:
-      type: object
-      additionalProperties: false
-      required: [fromChronicle, foundBefore]
-      properties:
-        fromChronicle: { type: integer, format: int32, minimum: 0, description: 'finds taken from the Chronicle, with their date and source; 0 for `new`' }
-        foundBefore: { type: integer, format: int32, minimum: 0, description: 'entries held by the items of the last scan and not in the Chronicle; 0 for `new`' }
     CollectionSeen:
       type: object
       additionalProperties: false
@@ -3300,7 +3247,7 @@ components:
       required: [gameMode, state, startedAt, found, total, novelties, originLabels, categories, lastFinds, progress]
       properties:
         gameMode: { $ref: '#/components/schemas/GameMode' }
-        state: { type: string, enum: [notStarted, started, unreadable] }
+        state: { type: string, enum: [notStarted, started, unreadable], description: 'notStarted: no save of the mode found yet' }
         startedAt: { type: [integer, 'null'], format: int64, description: 'when the collection was started (ms since 1970); null unless started' }
         found: { type: integer, format: int32, minimum: 0, description: 'entries found; 0 unless started' }
         total: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue of the mode; 0 when unreadable' }

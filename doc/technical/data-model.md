@@ -33,7 +33,7 @@ The JSON DTOs returned by the API.
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
 | `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `HistoryKind`, `DataImportResult` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
-| `backend/crates/d2r-http/src/router/collection.rs` | the answers of the start of a collection and of its novelties cleared: `CollectionStarted`, `CollectionSeen` |
+| `backend/crates/d2r-http/src/router/collection.rs` | the answer of the novelties of a collection cleared: `CollectionSeen` |
 | `backend/crates/d2r-http/src/views.rs` | none of its own. It declares five modules in `views/`, below. They hold the answers that the API does not serve as `d2r-app` models them |
 | `views/state.rs` | `Status`, `Settings` (`SettingsView`), `BackupOverview` |
 | `views/history.rs` | `ScanRun`, `BackupRun` (`BackupRunRow`) |
@@ -901,7 +901,6 @@ CollectionCopy  { itemId, ownerType, ownerId, ownerName, ownerClass, folder, arc
                   socketedIn }
 RecentFind      { key, name, foundAt, origin, source }
 ProgressPoint   { date, found }
-CollectionStarted { fromChronicle, foundBefore }
 CollectionSeen  { seen }
 CollectionBackup   { day, date, readable, startedAt, found }
 CollectionRestoreRequest { day }
@@ -917,7 +916,7 @@ CollectionRestored { day, startedAt, found, setAside }
 | Field | Type | Meaning |
 |---|---|---|
 | `gameMode` | `GameMode` | the mode shown, whose collection this is (`{ gameKind, hardcore }`, as in the status) |
-| `state` | string | `notStarted`, `started` or `unreadable` |
+| `state` | string | `notStarted` (no scan has found a save of the mode yet), `started` or `unreadable` |
 | `startedAt` | integer or null | when the collection was started, in milliseconds since 1970 (UTC), like `lastModified`. Null unless `started` |
 | `found` | integer | entries of the catalogue found. 0 unless `started` |
 | `total` | integer | entries of the catalogue of the mode (676 in Reign of the Warlock, 639 in the Expansion). 0 when `unreadable` |
@@ -1021,13 +1020,6 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 |---|---|---|
 | `date` | string | the local day, `YYYY-MM-DD`, in the time zone of the machine |
 | `found` | integer | the entries found by the end of that day. The last point gives `found` of the view |
-
-**`CollectionStarted`**: the answer of `POST /api/collection/start`.
-
-| Field | Type | Meaning |
-|---|---|---|
-| `fromChronicle` | integer | the finds taken from the Chronicle, with their date and source. 0 for a new collection |
-| `foundBefore` | integer | the entries the items of the last scan hold and the Chronicle does not. 0 for a new collection |
 
 **`CollectionSeen`**: the answer of `POST /api/collection/seen`.
 

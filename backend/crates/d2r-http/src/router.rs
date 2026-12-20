@@ -245,11 +245,6 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/collection", collection::collection),
         route(
             Method::POST,
-            "/api/collection/start",
-            with_body(collection::start),
-        ),
-        route(
-            Method::POST,
             "/api/collection/seen",
             without_body(collection::seen),
         ),

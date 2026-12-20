@@ -140,7 +140,6 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
-    use d2r_app::collection::collection_service::StartChoice;
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
@@ -148,6 +147,7 @@ mod tests {
     };
     use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::logs::recent_logs::LogQuery;
+    use d2r_app::models::collection::CollectionState;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::testing::folder_opener::FakeFolderOpener;
@@ -362,7 +362,8 @@ mod tests {
         let fixture = Fixture::new().with_copies();
         fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
         let services = fixture.services();
-        services.start_collection(StartChoice::New).unwrap();
+        // the first scan sees Lydia: the collection of her mode is taken over
+        assert_eq!(services.collection().state, CollectionState::Started);
 
         services.run_backup(BackupTrigger::Manual).unwrap();
 

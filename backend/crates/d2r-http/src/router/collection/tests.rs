@@ -7,7 +7,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::collection::backup_copies::CollectionCopyError;
-use d2r_app::collection::collection_service::{CollectionError, CollectionStart, StartChoice};
+use d2r_app::collection::collection_service::CollectionError;
 use d2r_app::models::collection::CollectionBackup;
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::time::timestamp::Timestamp;
@@ -39,16 +39,11 @@ async fn send(app: &Arc<FakeApp>, method: &str, path: &str, body: Option<&str>) 
     )
 }
 
-/// A fake application in `language` whose start takes 3 finds from the Chronicle and 5 found
-/// before, whose clearing clears 4 novelties, refusing the next command with `refusal`, if
-/// any.
+/// A fake application in `language` whose clearing clears 4 novelties, refusing the next
+/// command with `refusal`, if any.
 fn app_with(refusal: Option<CollectionError>, language: Language) -> Arc<FakeApp> {
     let mut app = FakeApp::new();
     app.settings.language = language;
-    app.collections.start = CollectionStart {
-        from_chronicle: 3,
-        found_before: 5,
-    };
     app.collections.seen = 4;
     *app.collections.refusal.lock().unwrap() = refusal;
     Arc::new(app)
@@ -77,43 +72,6 @@ async fn the_collection_of_the_mode_shown_is_read() {
 }
 
 #[tokio::test]
-async fn a_start_answers_the_number_of_finds_of_each_origin() {
-    for (choice, asked) in [
-        ("takeOver", StartChoice::TakeOver),
-        ("new", StartChoice::New),
-    ] {
-        let app = app_with(None, Language::En);
-        let body = format!(r#"{{"choice":"{choice}"}}"#);
-        assert_eq!(
-            send(&app, "POST", "/api/collection/start", Some(&body)).await,
-            (200, json!({"fromChronicle": 3, "foundBefore": 5})),
-            "{choice}"
-        );
-        assert_eq!(received(&app), [CollectionCommand::Start(asked)]);
-    }
-}
-
-#[tokio::test]
-async fn a_start_without_a_known_choice_is_refused_before_any_command() {
-    let app = app_with(None, Language::En);
-    for body in ["{}", r#"{"choice":null}"#] {
-        assert_eq!(
-            send(&app, "POST", "/api/collection/start", Some(body)).await,
-            (
-                400,
-                error_now("MISSING_PARAMETER", "Missing parameter: choice")
-            ),
-            "{body}"
-        );
-    }
-    for body in [Some(r#"{"choice":"old"}"#), Some(r#"{"choice":1}"#), None] {
-        let (status, answer) = send(&app, "POST", "/api/collection/start", body).await;
-        assert_eq!((status, &answer["code"]), (400, &json!("MALFORMED_BODY")));
-    }
-    assert_eq!(received(&app), []);
-}
-
-#[tokio::test]
 async fn the_novelties_seen_are_cleared_and_counted() {
     let app = app_with(None, Language::En);
     assert_eq!(
@@ -123,62 +81,27 @@ async fn the_novelties_seen_are_cleared_and_counted() {
     assert_eq!(received(&app), [CollectionCommand::MarkSeen]);
 }
 
-/// A refusal of the collections, made anew for each request.
-type MakeRefusal = fn() -> CollectionError;
-
-/// A request refused: its path and body, the refusal, then the status, code and message
-/// answered.
-type RefusedCase<'a> = (&'a str, Option<&'a str>, MakeRefusal, u16, &'a str, &'a str);
-
 #[test]
-fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refusal() {
+fn a_refused_clearing_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .build()
         .unwrap();
-    let start = Some(r#"{"choice":"new"}"#);
-    let cases: [RefusedCase<'_>; 4] = [
+    let app = app_with(
+        Some(CollectionError::Unwritable("disk full".to_owned())),
+        Language::Fr,
+    );
+    let (answer, logged) =
+        captured_above_debug(|| runtime.block_on(send(&app, "POST", "/api/collection/seen", None)));
+    assert_eq!(
+        answer,
         (
-            "/api/collection/start",
-            start,
-            || CollectionError::AlreadyStarted,
-            409,
-            "COLLECTION_ALREADY_STARTED",
-            "La collection de ce mode de jeu est déjà commencée.",
-        ),
-        (
-            "/api/collection/start",
-            start,
-            || CollectionError::Unreadable("bad json".to_owned()),
             500,
-            "IO_ERROR",
-            "La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.",
-        ),
-        (
-            "/api/collection/start",
-            start,
-            || CollectionError::Unwritable("disk full".to_owned()),
-            500,
-            "IO_ERROR",
-            "La collection n'a pas pu être écrite.",
-        ),
-        (
-            "/api/collection/seen",
-            None,
-            || CollectionError::Unwritable("disk full".to_owned()),
-            500,
-            "IO_ERROR",
-            "La collection n'a pas pu être écrite.",
-        ),
-    ];
-    for (path, body, refusal, status, code, message) in cases {
-        let app = app_with(Some(refusal()), Language::Fr);
-        let (answer, logged) =
-            captured_above_debug(|| runtime.block_on(send(&app, "POST", path, body)));
-        assert_eq!(answer, (status, error_now(code, message)), "{path} {code}");
-        // the use case logged the failure: the route logs nothing more
-        assert_eq!(logged, [], "{path} {code}");
-        assert_eq!(received(&app).len(), 1, "{path} {code}");
-    }
+            error_now("IO_ERROR", "La collection n'a pas pu être écrite.")
+        )
+    );
+    // the use case logged the failure: the route logs nothing more
+    assert_eq!(logged, []);
+    assert_eq!(received(&app), [CollectionCommand::MarkSeen]);
 }
 
 #[tokio::test]

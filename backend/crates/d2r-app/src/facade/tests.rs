@@ -24,7 +24,6 @@ use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTrigger};
 use crate::collection::backup_copies::CollectionCopyError;
-use crate::collection::collection_service::{CollectionError, StartChoice};
 use crate::collection::mode_collection::{Collection, Origin, Recording, Sighting};
 use crate::collection::rune_counts::RuneCounts;
 use crate::data::data_folder::DataFile;
@@ -1500,24 +1499,15 @@ fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode
     let fixture = with_lydia("en");
     let facade = fixture.facade();
     let mode = GameMode::default();
-    assert_eq!(facade.collection().state, CollectionState::NotStarted);
-    assert_eq!(facade.mark_collection_seen(), Ok(0));
-    assert_eq!(facade.collection_novelties(mode), 0);
-
-    let start = facade
-        .start_collection(StartChoice::TakeOver)
-        .expect("started");
-    assert_eq!(start.from_chronicle, 0);
-    assert!(start.found_before > 0);
+    // the first scan sees Lydia: the collection of her mode is taken over, without novelties
     let view = facade.collection();
     assert_eq!(
-        (view.game_mode, view.state, view.found, view.novelties),
-        (mode, CollectionState::Started, start.found_before, 0)
+        (view.game_mode, view.state, view.novelties),
+        (mode, CollectionState::Started, 0)
     );
-    assert_eq!(
-        facade.start_collection(StartChoice::New),
-        Err(CollectionError::AlreadyStarted)
-    );
+    assert!(view.found > 0);
+    assert_eq!(facade.mark_collection_seen(), Ok(0));
+    assert_eq!(facade.collection_novelties(mode), 0);
 
     // a save that comes in: the next scan records its new finds in the same collection
     let _eikar = fixture

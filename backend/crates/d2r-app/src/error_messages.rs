@@ -115,8 +115,6 @@ pub enum ErrorCode {
     HiddenItemNotFavourite,
     /// The settings changed since the change was prepared.
     SettingsChanged,
-    /// The collection of the game mode is already started.
-    CollectionAlreadyStarted,
     /// A file of the data folder could not be read: the data could not be exported.
     DataExportFailed,
     /// The file to import is not an export of the data.

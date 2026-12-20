@@ -1,9 +1,10 @@
-//! The use cases of the collections, kept through the `CollectionStore` port: start the
-//! collection of a game mode, new or taken over from what exists (the Chronicle of its shared
-//! stash, then every item its scan sees); after each scan, record in the collection of every
-//! mode, shown or not, what the scan saw of it for the first time; count its novelties and
-//! clear them once the user has seen them. The collections are read once from the store and
-//! kept in memory; their changes are made one at a time.
+//! The use cases of the collections, kept through the `CollectionStore` port: after each scan,
+//! start the global collection of each game mode whose saves it sees and that has none yet, by
+//! the take-over of what exists (the Chronicle of its shared stashes, then every item the scan
+//! sees), or record in the collection of every mode, shown or not, what the scan saw of it for
+//! the first time; count its novelties and clear them once the user has seen them. The
+//! collections are read once from the store and kept in memory; their changes are made one at
+//! a time.
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -29,47 +30,12 @@ use crate::scan::stash_scan::{StashChronicle, units};
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
-/// How the user starts a collection.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum StartChoice {
-    /// A new collection, with nothing found.
-    New,
-    /// The take-over of what exists: the Chronicle, then every item of the scan.
-    TakeOver,
-}
-
-impl StartChoice {
-    /// The choice in the logs.
-    fn label(self) -> &'static str {
-        match self {
-            StartChoice::New => "new",
-            StartChoice::TakeOver => "take-over",
-        }
-    }
-}
-
-/// Why a collection could not be started or changed. Its `Display` is an English text for the
-/// logs.
+/// Why a collection could not be changed. Its `Display` is an English text for the logs.
 #[derive(Debug, PartialEq, Error)]
 pub enum CollectionError {
-    /// The collection of the mode is already started.
-    #[error("the collection is already started")]
-    AlreadyStarted,
-    /// The collection of the mode is kept but cannot be read, for the reason given.
-    #[error("the collection cannot be read: {0}")]
-    Unreadable(String),
     /// The collection cannot be written, for the reason given.
     #[error("the collection cannot be written: {0}")]
     Unwritable(String),
-}
-
-/// What the start of a collection recorded: the number of finds of each origin.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct CollectionStart {
-    /// Finds taken from the Chronicle, with their date and source.
-    pub from_chronicle: usize,
-    /// Entries seen by the scan and not in the Chronicle: found before the take-over.
-    pub found_before: usize,
 }
 
 /// The collections of the modes read from the store since the application started, as they
@@ -124,7 +90,7 @@ impl SharedCollections {
 pub struct CollectionService<'a> {
     /// The collections of the data folder.
     pub store: &'a dyn CollectionStore,
-    /// The clock that dates the start.
+    /// The clock that dates the start of a collection.
     pub clock: &'a dyn Clock,
     /// The collections known in memory, shared by every service over `store`; its lock makes
     /// the changes one at a time: a change reads then writes a collection, and two changes
@@ -133,73 +99,47 @@ pub struct CollectionService<'a> {
 }
 
 impl CollectionService<'_> {
-    /// Starts the collection of the mode of `snapshot` (the mode shown), as `choice` says:
-    /// empty, or taken over from the Chronicle of its shared stashes and the items of its scan.
-    /// A collection already started, or kept but unreadable, is refused and left as it is.
-    pub fn start(
-        &self,
-        snapshot: &Snapshot,
-        choice: StartChoice,
-    ) -> Result<CollectionStart, CollectionError> {
-        let mut known = self.known();
-        let mode = snapshot.game_mode;
-        let kept = known.of(self.store, mode);
-        match &kept.collection {
-            LoadedCollection::NotStarted => {}
-            LoadedCollection::Started(_) => {
-                tracing::info!("Collection start refused for {mode}: it is already started");
-                return Err(CollectionError::AlreadyStarted);
-            }
-            LoadedCollection::Unreadable { reason } => {
-                tracing::warn!(
-                    "Collection start refused for {mode}: the collection cannot be read, it is \
-                     kept as it is: {reason}"
-                );
-                return Err(CollectionError::Unreadable(reason.clone()));
-            }
-        }
-        let now = self.clock.now();
-        let mut collection = Collection::start(now);
-        let start = match choice {
-            StartChoice::New => CollectionStart {
-                from_chronicle: 0,
-                found_before: 0,
-            },
-            StartChoice::TakeOver => take_over(&mut collection, snapshot, now),
-        };
-        self.write(mode, &collection, false)?;
-        kept.collection = LoadedCollection::Started(collection);
-        tracing::info!(
-            "Collection started for {mode} ({}): {} finds from the Chronicle, {} found before",
-            choice.label(),
-            start.from_chronicle,
-            start.found_before
-        );
-        Ok(start)
-    }
-
-    /// Records in the collection of each mode, if it is started, what the scan of `snapshot`
-    /// saw for the first time, as novelties: the mode shown, then the modes not shown
-    /// ([`Snapshot::other_modes`]), each as `record_seen` says.
+    /// Records in the collection of each mode what the scan of `snapshot` saw of it: the mode
+    /// shown, then the modes not shown ([`Snapshot::other_modes`]), each as `record_seen` says,
+    /// a mode having saves when the scan found some of it ([`Snapshot::game_modes`]).
     pub fn record_scan(&self, snapshot: &Snapshot) {
         let at = snapshot.scanned_at;
-        self.record_seen(snapshot.game_mode, at, &|| Seen::shown(snapshot));
+        let saves_of = |mode| snapshot.game_modes.contains(&mode);
+        let shown = snapshot.game_mode;
+        self.record_seen(shown, at, saves_of(shown), &|| Seen::shown(snapshot));
         for other in &snapshot.other_modes {
-            self.record_seen(other.game_mode, at, &|| Seen::not_shown(other));
+            let mode = other.game_mode;
+            self.record_seen(mode, at, saves_of(mode), &|| Seen::not_shown(other));
         }
     }
 
-    /// Records in the collection of `mode`, if it is started, what a scan ended at `at` saw of
-    /// it for the first time (`seen`, only taken then), as novelties: the finds of its
+    /// Records in the collection of `mode` what a scan ended at `at` saw of it (`seen`, only
+    /// taken then). A mode that has saves (`has_saves`) and no collection yet gets its global
+    /// collection by take-over ([`CollectionService::take_over`]). A collection kept but
+    /// unreadable is left as it is. Otherwise, in a started collection, what the scan saw for
+    /// the first time is recorded as novelties: the finds of its
     /// Chronicles, then the entries its items hold, dated `at`. A rune is recorded only when it
     /// was picked up, not made in the Horadric Cube ([`recorded_runes`]); when every save of the
     /// mode was read, the number of each rune it holds is kept for the next scan.
-    fn record_seen<'a>(&self, mode: GameMode, at: Timestamp, seen: &dyn Fn() -> Seen<'a>) {
+    fn record_seen<'a>(
+        &self,
+        mode: GameMode,
+        at: Timestamp,
+        has_saves: bool,
+        seen: &dyn Fn() -> Seen<'a>,
+    ) {
         let mut known = self.known();
+        let kept = known.of(self.store, mode);
+        if has_saves && kept.collection == LoadedCollection::NotStarted {
+            let collection = self.take_over(&seen());
+            kept.unsaved = self.write(mode, &collection, false).is_err();
+            kept.collection = LoadedCollection::Started(collection);
+            return;
+        }
         let Known {
             collection: LoadedCollection::Started(collection),
             unsaved,
-        } = known.of(self.store, mode)
+        } = kept
         else {
             return;
         };
@@ -234,6 +174,38 @@ impl CollectionService<'_> {
         if changed || counted || *unsaved {
             *unsaved = self.write(mode, collection, *unsaved).is_err();
         }
+    }
+
+    /// The global collection of the mode of `seen`, started now by the take-over of what it
+    /// holds: the finds of its Chronicles, then every entry its items hold, as found before,
+    /// none of them a novelty. When every save of the mode was read, the number of each rune
+    /// it holds is kept from the start.
+    fn take_over(&self, seen: &Seen<'_>) -> Collection {
+        let now = self.clock.now();
+        let mut collection = Collection::start(now);
+        let recorded = record_finds(
+            &mut collection,
+            seen,
+            Recording::TakeOver,
+            &|key| Some(Sighting::found_before(key, now)),
+            &|stash, error| {
+                tracing::warn!(
+                    "The Chronicle of {stash} cannot be read, the take-over goes on with the \
+                     scan alone: {error}"
+                );
+            },
+        );
+        if seen.every_save_read {
+            collection.keep_rune_counts(held_runes(&seen.held));
+        }
+        tracing::info!(
+            "Global collection of {} started by take-over: {} finds from the Chronicle, {} \
+             found before",
+            seen.mode,
+            recorded.from_chronicle,
+            recorded.from_items
+        );
+        collection
     }
 
     /// The collection of `mode` as it is known now, read from the store the first time.
@@ -322,28 +294,6 @@ impl KnownCollections {
             collection: store.load(mode),
             unsaved: false,
         })
-    }
-}
-
-/// Records in `collection`, taken over at `now`, the finds of the Chronicles of `snapshot`,
-/// then every entry of the catalogue of its mode that its items hold (socketed items
-/// included), as found before.
-fn take_over(collection: &mut Collection, snapshot: &Snapshot, now: Timestamp) -> CollectionStart {
-    let recorded = record_finds(
-        collection,
-        &Seen::shown(snapshot),
-        Recording::TakeOver,
-        &|key| Some(Sighting::found_before(key, now)),
-        &|stash, error| {
-            tracing::warn!(
-                "The Chronicle of {stash} cannot be read, the take-over goes on with the scan \
-                 alone: {error}"
-            );
-        },
-    );
-    CollectionStart {
-        from_chronicle: recorded.from_chronicle,
-        found_before: recorded.from_items,
     }
 }
 

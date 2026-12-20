@@ -52,7 +52,6 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were | `RG-DEP-13` |
 | codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
-| `COLLECTION_ALREADY_STARTED` | 409 | the collection of the game mode shown is already started: see [Collection](#collection) | `EF-COL-01` |
 | `COLLECTION_COPY_NOT_FOUND` | 404 | no copy of the collection of the game mode shown in the backup named: see [Collection](#collection) | `EF-COL-11` |
 | `COLLECTION_COPY_UNREADABLE` | 409 | the copy of the collection in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
 | `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
@@ -170,7 +169,6 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
 | GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
-| POST | `/collection/start` | `{ choice }` → `{ fromChronicle, foundBefore }`: starts the collection of the mode shown, new or taken over |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown |
 | GET | `/collection/copies` | `CollectionBackup[]`: the copies of the collection of the mode shown kept by the backups, newest first |
 | POST | `/collection/restore` | `{ day }` → `CollectionRestored`: replaces the collection of the mode shown by its copy in a backup |
@@ -196,7 +194,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-OBJ-06`, `RG-OBJ-06`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
-| Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` |
+| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` |
 | Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
@@ -1133,6 +1131,7 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 
 - The routes write no save: they are served while D2R runs.
 - The collections are read once per mode from the data folder, then kept in memory. The routes and the step after each scan share the same copy.
+- No route starts a collection. Each mode has one global collection. The first scan that finds saves of the mode starts it by the take-over of what exists (`EF-COL-01`, `EF-COL-02`). Until then, `GET /collection` answers `state` `notStarted`.
 - The copies of a collection are the `collection.json` files a backup writes at the top of the dated folders of its mode (`<backup folder>/YYYYMMDD-<suffix>`, `EF-COL-10`).
 
 **The routes:**
@@ -1140,20 +1139,12 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | Route | Body | Answer | What it does |
 |---|---|---|---|
 | `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing |
-| `POST /collection/start` | `{ "choice": "new" \| "takeOver" }` | `{ fromChronicle, foundBefore }` | starts the collection (`EF-COL-01`, `EF-COL-02`) |
 | `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more (`EF-COL-04`) |
 | `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory |
 | `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding a copy of the collection, newest first (`EF-COL-11`) |
 | `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | the collection of the mode shown replaced by the copy of that dated folder, after the current file is set aside (`EF-COL-11`) |
 
 Details of the routes:
-
-- **Start.** What the collection starts with depends on `choice`:
-
-  | `choice` | The collection starts with | `fromChronicle` | `foundBefore` |
-  |---|---|---|---|
-  | `new` | nothing found | 0 | 0 |
-  | `takeOver` | the finds of the Chronicle, then every other entry the items of the last scan hold, marked "found before" | the new finds of the Chronicle | the new finds of the items |
 
 - **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
 - **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read.
@@ -1177,12 +1168,8 @@ The API asks no confirmation. The interface asks it before the request.
 
 | Status | Code | When | Message (en / fr) |
 |---|---|---|---|
-| 400 | `MISSING_PARAMETER` | `choice` absent or null | `Missing parameter: choice` / `Paramètre manquant : choice` |
-| 400 | `MALFORMED_BODY` | a `choice` other than `new` or `takeOver`, or of the wrong type | ``Invalid JSON body: unknown variant `old`, expected `new` or `takeOver` at line 1 column 15`` (the detail of serde_json) |
 | 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body, no body included | as for every route |
-| 409 | `COLLECTION_ALREADY_STARTED` | the collection of the mode is already started (`EF-COL-01`) | `The collection of this game mode is already started.` / `La collection de ce mode de jeu est déjà commencée.` |
-| 500 | `IO_ERROR` | the collection kept cannot be read: the start is refused, the file left as it is | `The collection of this game mode could not be read: it is kept as it is.` / `La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.` |
-| 500 | `IO_ERROR` | the collection cannot be written (start, novelties cleared, restore) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+| 500 | `IO_ERROR` | the collection cannot be written (novelties cleared, restore) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
 | 400 | `MISSING_PARAMETER` | restore: `day` absent or null | `Missing parameter: day` / `Paramètre manquant : day` |
 | 404 | `COLLECTION_COPY_NOT_FOUND` | restore: no copy of the collection in that dated folder of the mode shown | `The backup 20260101-ROTW holds no copy of the collection.` / `La copie 20260101-ROTW ne contient pas la collection.` |
 | 409 | `COLLECTION_COPY_UNREADABLE` | restore: the copy cannot be read | `The collection kept in the backup 20260101-ROTW cannot be read: it is not restored.` / `La collection gardée dans la copie 20260101-ROTW est illisible : elle n'est pas restaurée.` |
@@ -1195,14 +1182,9 @@ The API asks no confirmation. The interface asks it before the request.
 
 The use case logs the reason of a failed read or write, and every restore done or refused (see [configuration.md](configuration.md#what-the-logs-record)). The route logs nothing more, except a backup folder that cannot be listed: the route of the list logs it.
 
-The golden files record 11 exchanges of the collection, between `favourites-buffer-cleared` and `logs` (see `backend/testdata/golden/README.md`):
+The golden files record 5 exchanges of the collection, between `favourites-buffer-cleared` and `logs` (see `backend/testdata/golden/README.md`):
 
-- the collection not started;
-- its novelties cleared while not started;
-- the two refused choices;
-- the take-over of the reference saves (509 finds from the Chronicle, 49 found before);
-- the start refused once started;
-- the collection taken over (558 found of 676);
+- the collection taken over by the first scan of the reference saves (558 found of 676);
 - its novelties cleared;
 - the list of its copies (`[]`: the backup of the replay holds none);
 - the restores refused for a missing `day` and for a backup without a copy.

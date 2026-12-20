@@ -31,7 +31,7 @@ use crate::collection::backup_copies::{
     restore_refused_while_running,
 };
 use crate::collection::collection_service::{
-    CollectionError, CollectionService, CollectionStart, SharedCollections, StartChoice,
+    CollectionError, CollectionService, SharedCollections,
 };
 use crate::collection::collection_store::CollectionStore;
 use crate::collection::copy_store::CollectionCopyStore;
@@ -303,7 +303,7 @@ impl<P: Ports> AppFacade<P> {
         let backups = BackupSnapshots::new(saves.clone(), clock.clone());
         // after each scan, the favourite lists take their items as found ("where is it now"),
         // then the collection of every mode records what the scan saw of it for the first
-        // time; neither step stops the other
+        // time, or is started by the take-over of what exists; neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
         let collections = Arc::new(collections);
         let collections = SharedCollections::new(collections.clone(), collections);
@@ -775,11 +775,6 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
     fn collection(&self) -> CollectionView {
         let snapshot = self.snapshot_of(&self.settings.current());
         self.collection_service().view(&snapshot)
-    }
-
-    fn start_collection(&self, choice: StartChoice) -> Result<CollectionStart, CollectionError> {
-        let snapshot = self.snapshot_of(&self.settings.current());
-        self.collection_service().start(&snapshot, choice)
     }
 
     fn mark_collection_seen(&self) -> Result<usize, CollectionError> {

@@ -962,7 +962,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 `CollectionCommands` (`inbound/collection_commands.rs`):
 
-- `collection`, `start_collection(StartChoice)` and `mark_collection_seen`: `CollectionService::view`, `start` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
+- `collection` and `mark_collection_seen`: `CollectionService::view` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
 - `collection_copies`: the copies of the collection of the mode shown in the dated backups (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`);
 - `restore_collection(day)`: the restore of one of these copies (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder.
@@ -1334,15 +1334,13 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 
 | Function or type | What it does |
 |---|---|
-| `start` | starts the collection of the mode of a snapshot: new, or taken over from the Chronicles and the items of the snapshot (socketed items included) |
-| `record_scan` | records the finds of a scan in the started collection of every mode (below) |
+| `record_scan` | for every mode, starts its global collection by take-over when the scan found its saves and it has none, or records the finds of the scan in it (below) |
+| `take_over` | the global collection of a mode, filled with its Chronicles and the items the scan saw (socketed items included), without novelties |
 | `novelties` | counts the novelties of a mode |
 | `mark_seen` | clears them |
 | `current` | gives the collection of a mode as it is held, for the copy at each backup |
 | `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
-| `StartChoice` | how the user starts a collection |
-| `CollectionStart` | what the start recorded: the number of finds of each origin |
-| `CollectionError` | why a collection could not be started or changed |
+| `CollectionError` | why a collection could not be changed |
 
 - `record_scan` runs after each scan.
   - It reads the mode shown from the described items, and the other modes from `Snapshot.other_modes`.
@@ -1546,7 +1544,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
-| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, `GET /api/collection/copies` and `POST /api/collection/restore`, through `CollectionCommands`; the answers `CollectionStarted` and `CollectionSeen` ([api.md](api.md#collection)) |
+| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies` and `POST /api/collection/restore`, through `CollectionCommands`; the answer `CollectionSeen` ([api.md](api.md#collection)) |
 | `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`. The second is a command answered 204 without a body (`without_answer`, below) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
@@ -1855,7 +1853,7 @@ flowchart LR
    - Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`).
    - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
      1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
-     2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. Only a changed collection is written. Nothing is written for a collection not started or unreadable. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
+     2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. A mode whose saves the scan found (`Snapshot.game_modes`) and that has no collection gets its global collection by take-over. Only a changed collection is written. Nothing is written for an unreadable collection, nor for a mode without saves nor collection. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
 
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.
