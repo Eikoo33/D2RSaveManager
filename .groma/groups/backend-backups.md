@@ -16,3 +16,4 @@ The backup of the saves into dated folders and, optionally, a git commit and pus
 - [Backup folders in the Explorer](../systems/d2rsavemanager/containers/backend/components/explorer.md "explorer")
 - [Backups kept](../systems/d2rsavemanager/containers/backend/components/kept-copies.md "kept-copies")
 - [Recycle bin port](../systems/d2rsavemanager/containers/backend/components/trash.md "trash")
+- [Collection copies](../systems/d2rsavemanager/containers/backend/components/collection-copies.md "collection-copies")

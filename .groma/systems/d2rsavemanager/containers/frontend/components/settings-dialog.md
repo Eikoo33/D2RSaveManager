@@ -21,3 +21,4 @@ Folders, languages, mule pattern, scan schedule, display of miscellaneous items;
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [frontend/src/components/SettingsDialog.vue](../../../../../../frontend/src/components/SettingsDialog.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Saves the settings | TypeScript |
+| [frontend/src/components/SettingsDialog.vue](../../../../../../frontend/src/components/SettingsDialog.vue) | [frontend/src/components/DataPanel.vue](../../../../../../frontend/src/components/DataPanel.vue) | Shows the Data tab | Vue |
