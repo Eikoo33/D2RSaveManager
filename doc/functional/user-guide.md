@@ -159,6 +159,8 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **Backup folders at hand:** open the backup folder, or the folder of one dated backup, in the Windows Explorer; delete a dated backup you no longer need, which goes to the Windows Recycle Bin.
 - **History:** backups and scans each have their own history, viewable in the interface.
+- **Collections kept with the backups:** each backup also copies the collection of each game mode. A copy can be put back from the Collection tab.
+- **Export and import of the data:** the settings, the collections, the favourite lists and the histories go into one zip file, from ⚙ Settings. The file can be imported on this computer or on another one.
 
 **Languages**
 - **Two independent settings, in French or English:** the interface language and the item language, both English by default. Item texts come from the game's language files.
@@ -226,7 +228,7 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 ![The Settings window](images/user-guide/settings.png)
 
-*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, lock of the game mode, log level. The Log tab shows the [log](#logs).*
+*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, lock of the game mode, log level. The Log tab shows the [log](#logs). The Data tab [exports and imports the data](#exporting-and-importing-the-data).*
 
 ## Usage
 
@@ -403,6 +405,26 @@ Escape or ✕ closes the detail. A missing entry has no detail.
 
 *Harlequin Crest clicked on the wall: found on the date the Chronicle gives, dropped by a casket, and its four copies in the saves, each line opening the sheet of its owner.*
 
+#### Restoring a copy of the collection
+
+Each [backup of the saves](#backing-up-the-saves-with-git) also keeps a copy of the collection of each game mode. If a collection is lost or damaged, you can put a copy back.
+
+1. Open the **Collection** tab of the game mode.
+2. Click **Restore a copy…** at the top right of the tab. The button is there whether the collection is started, not started or unreadable.
+3. The window lists the backups that hold a copy of this collection, newest first. Each line gives the day of the backup, when the copied collection was started and how many entries it has found.
+4. Click a copy. A confirmation compares the copy with the current collection. It warns you when the copy has fewer finds.
+5. Click **Restore**.
+
+- **Nothing is lost:** the collection that was replaced is not deleted. It is set aside in the `set-aside` folder of the data folder, and the message of the restore gives its path.
+- **An unreadable copy** is listed as such and cannot be chosen.
+- **No copy listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first.
+- **Refused while a backup or an import of the data is running:** wait for its end, then restore again.
+- **After the restore:** the next scan adds what your saves hold and the copy did not have.
+
+![The copies of a collection](images/user-guide/collection-restore.png)
+
+*The window of the copies of a collection: one line per backup that holds a copy.*
+
 ### Archiving a character
 
 Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters", or open its sheet and press the button on the right of its header, whatever the tab of the sheet: **Back to active characters**, or **Back to active mules** for a mule. Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted. A character exists in one folder only: a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
@@ -416,6 +438,13 @@ A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.c
 ### Backing up the saves, with git
 
 Each backup goes to one folder per game mode, `<backup folder>/YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` and `YYYYMMDD-EXPANSION-HC` (see [Game modes](#game-modes)): the files of a character go to the folder of its mode, with its shared stash. Backups made on the same day update the same folders, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
+
+Each backup also copies the collection of each game mode whose collection is started. The copy is the file `collection.json` of the dated folder of that mode.
+
+- **One copy per day:** a backup of the same day replaces the copy when the collection has changed.
+- **A mode without a character:** when a mode has a collection but no save, its dated folder is still created. It then holds only `collection.json`, and the Restore sub-tab lists it with no character.
+- **An unreadable collection is not copied:** the good copy of the day is kept.
+- **To put a copy back:** see [Restoring a copy of the collection](#restoring-a-copy-of-the-collection).
 
 ![The Backups tab](images/user-guide/backups.png)
 
@@ -502,6 +531,7 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `collection/<mode>.json` | the collection of a game mode: when it was started and each entry found, with its date and origin; one file per mode, none while the collection of the mode is not started |
 | `favourites/<mode>/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content), in one sub-folder per game mode: `rotw`, `rotw-hardcore`, `expansion`, `expansion-hardcore`. A list found directly in `favourites/`, where earlier versions wrote those of Reign of the Warlock softcore, is moved to `rotw` the next time these lists are used; when its name is already taken there, it becomes "<name> (2)" |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
+| `set-aside/YYYYMMDD/collection-<MODE>-HHMMSS.json` | each collection replaced by the restore of a copy |
 
 There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
@@ -530,6 +560,40 @@ The saves folder is chosen in this order:
 | `D2R_WEB_DIR` | folder of the compiled front end served by the backend | none (API only) |
 
 Full list and details: [configuration.md](../technical/configuration.md). Storage: [storage.md](../technical/storage.md).
+
+### Exporting and importing the data
+
+The **Data** tab of the ⚙ Settings window saves your data in one zip file, and reads such a file back. Use it to keep an archive, or to move to another computer.
+
+| In the zip | Not in the zip |
+|---|---|
+| the settings | the move buffer |
+| the collection of each game mode | the versions set aside by the restores |
+| the favourite lists | the logs |
+| the scan history and the backup history | your saves: they are covered by the backups |
+
+**To export:** click **Export the data…**. The browser downloads `d2r-save-manager-data-<date>-<time>.zip`.
+
+**To import:**
+
+1. Click **Import data…** and choose a zip made by the export.
+2. A window lists what the file holds and what it replaces: the settings, each collection, each favourite list and each history. For a collection, it gives the finds of the file and those of the current collection. It warns you when the file has fewer.
+3. Click **Import**. Nothing is written before this click.
+
+- **No copy of what is replaced:** the files of the zip replace yours for good. Export your current data first if you may want them back.
+- **What the zip does not hold is kept:** a list or a collection that is not in the file stays as it is.
+- **No restart:** the application reads the imported data at once, then scans the saves.
+- **Settings of another computer:** its folders are imported as they are. Check the saves folder and the backup folder after the import.
+- **A file that is not such an export, or a damaged one, is refused whole.** Nothing is written.
+- **Refused while a backup is running:** wait for its end, then import again.
+
+![The Data tab of the Settings window](images/user-guide/data-tab.png)
+
+*The Data tab of the ⚙ Settings window: what the export holds, and the two buttons.*
+
+![The window of an import](images/user-guide/data-import.png)
+
+*The window of an import: what the file holds and what it replaces, before anything is written.*
 
 ### Logs
 
