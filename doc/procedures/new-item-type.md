@@ -193,10 +193,21 @@ flowchart TD
 | [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs) | search | the `category` filter, the category facet order by `Category::PRIORITY`, the base-type facet `codes`, the grouping keys |
 | [`scan/search_index.rs`](../../backend/crates/d2r-app/src/scan/search_index.rs) | search index | the category label is searched text |
 | [`scan/stash_scan.rs`](../../backend/crates/d2r-app/src/scan/stash_scan.rs) | `runes`, `gems` | counters by category |
-| [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs) | `Sheet::of` | the export sheet: potions and throwing potions never exported, charms, runes / gems / normal misc as materials |
+| [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs) | `Sheet::of` | the export sheet of an item (table below) |
 | [`item_move/save_items.rs`](../../backend/crates/d2r-app/src/item_move/save_items.rs) | move | the materials-tab location by category |
 | [`favourites/`](../../backend/crates/d2r-app/src/favourites/favourite_list.rs) | `StoredFavourite.category` | the code, stored as a string |
 | [`collection/collection_view.rs`](../../backend/crates/d2r-app/src/collection/collection_view.rs) | `Place::of`, `Kind`, `tiers` | the type of a unique on the wall of the collection, then its tier. The type is `ItemBase.ui_category` for a weapon or an armour. It is `ItemBase.category` for jewellery and charms, or when the `ui_category` is empty |
+
+`Sheet::of` gives the export sheet of an item. The first row that matches wins:
+
+| Item | Sheet |
+|---|---|
+| category `Potion`, or a throwing potion | none: never exported |
+| runeword | `Runewords` |
+| category `Charm`, any quality | `Charms` |
+| category `Rune` or `Gem`, any quality | `RunesGemsMaterials` |
+| category `Misc`, normal quality | `RunesGemsMaterials` |
+| any other item | the sheet of its quality: `Uniques`, `Sets`, `Rares`, `Tempered`, `Crafted`, `Magic`, otherwise `Normal` |
 
 #### `d2r-infra`, `d2r-http`, `d2r-server`
 
@@ -415,11 +426,12 @@ Example: a new root `talm` (Talismans). Everything happens in [`backend/crates/d
 5. **`label()`**: `Category::Talisman => "category.talisman",`.
    - Add the key to **both** [`translations/en.json`](../../backend/crates/d2r-core/translations/en.json) and `fr.json`, in alphabetical place (`"category.talisman": "Talismans"` / `"Talismans"`).
    - The tests of `d2r_core::translations` check the same keys in both files, sorted, each used as a literal.
-6. **Other `match` on `Category`.** The `match` of `code()` and `label()` are exhaustive: the compiler lists them. Every other `match` has a wildcard. For each one, decide whether the wildcard is right. If it is not, add an arm with its test:
+6. **Other `match` on `Category`.** The `match` of `code()` and `label()` name every variant and have no wildcard. Until steps 4 and 5 are done, the build fails on them with a "non-exhaustive patterns" error that names the missing variant. Every other `match` has a wildcard, so the compiler says nothing about it. For each one, decide whether the wildcard is right. If it is not, add an arm with its test:
 
    | `match` | File | Its test |
    |---|---|---|
    | `Sheet::of` | `d2r-app/src/export/sheet.rs` | `sheet.rs` tests |
+   | `UniqueFamily::of` | `d2r-core/src/collection_catalogue.rs` | `a_unique_is_in_the_family_of_its_base` of `collection_catalogue/tests.rs` |
    | `materials_location` | `d2r-core/src/scan_labels.rs` | the `materials_location` test of `scan_labels.rs` |
    | `socketed_properties` | `d2r-core/src/placement/attributes.rs` | the socketed tests of `attributes.rs` |
 
@@ -530,7 +542,11 @@ Only when a response changes: case C, or a reference item changes category, size
 - **Contract enum.**
   - The `Category` enum of `openapi.yaml` must list every `Category` code (`poti` included).
   - Only `contract_golden.rs` fails on a response with a value outside the enum. So no test checks a category that no reference save holds.
-- **Two `ItemTypes` readers**: `d2r-save::codec_tables::ItemTypes` is the only tree. `d2r-core` and `placement::equipment` reuse it with `SOURCES_105`. Do not copy the tables into `d2r-core`.
+- **One `ItemTypes` tree.**
+  - `d2r-save::codec_tables::ItemTypes` is the only tree of the types (`Code`, `Equiv1`, `Equiv2`).
+  - `d2r-core` reuses it with `SOURCES_105`: `parse_items` of `codec_tables.rs` and `EquipmentTypes::parse` of `placement/equipment.rs`.
+  - These two functions also read other columns of `itemtypes.txt` themselves: `UICategory` for `parse_items`, `BodyLoc1`, `BodyLoc2` and `Class` for `EquipmentTypes::parse`.
+  - Do not copy the tables into `d2r-core`.
 - **Lints.**
   - `unreachable_pub`: a new helper not used outside its crate is `pub(crate)`.
   - `clippy::cast_possible_truncation`: no truncating `as`.
@@ -552,7 +568,7 @@ Only when a response changes: case C, or a reference item changes category, size
 - [ ] Case C: `Category` variant, `PRIORITY` (length and place), `code()`, `label()`, `category.*` in `en.json` and `fr.json`; every wildcard `match` on `Category` reviewed
 - [ ] Case E: handled as a format change ([new-save-format.md](new-save-format.md))
 - [ ] `openapi.yaml` ×2 identical (`cmp`), golden files regenerated and reviewed
-- [ ] Front: `CATEGORY_PATHS`, images and `index.json`, `VARIANTS`, `SUB_TYPE_CATEGORIES` (and the hard-coded `category="char"`), badges
+- [ ] Front: `CATEGORY_PATHS`, images and `index.json`, `VARIANTS`, `SUB_TYPE_CATEGORIES`, the `'char'` test of `charmTones.ts`, badges
 - [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game
 - [ ] Documents updated (table above), user guide and its PDF if a screen changed
