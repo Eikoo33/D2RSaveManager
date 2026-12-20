@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:08:49Z'
-updated_date: '2026-12-20T14:49:41Z'
+updated_date: '2026-12-20T14:59:10Z'
 labels:
   - docs
 milestone: m-10
@@ -101,4 +101,42 @@ Open points:
 |---|---|---|
 | Comparison with d2data | A new comparison at d2data commit 85b25c06 (2026-12-20) contradicts 'none touching strength or dexterity': Dimoak's Hew (*ID 48) has dex 15 embedded and str 20 in d2data; lvl req of The Battlebranch and The Atlantian differ; 13 unmarked rows (*ID 359, 426 to 437) differ on columns the application does not read; sets has no season mark in d2data. The same claim is in business-rules.md, 'Source of gems.txt and properties.txt' | user decision |
 | Points of the later waves of the wording review | new-game-mode.md: the pitfall on the renamed key tells that the key went from warlock to rotw (history kept as a fact) | to check |
+
+Wave 2 of the wording review (13 documents, merged into main by 3533faf5). Points of substance reported by the reviewers, to check in the code then correct:
+
+| # | Document | Point to check |
+|---|---|---|
+| 1 | api.md 'Game modes', rules-implementation.md 'Game modes' (API codes of the refusals) | CHARACTER_NOT_FOUND does not exist in the backend: ItemMoveError::CharacterNotFound and BufferError::CharacterNotFound answer NOT_FOUND (404) |
+| 2 | api.md | 'copies folder' and 'backup folder' name the same folder: one word to choose (openapi.yaml and storage.md too) |
+| 3 | api.md | preview-series, errors: unclear whether 'destination.cell' is about the single preview or the series; Collection 'Start': 'then every entry the items of the last scan hold' only for takeOver? |
+| 4 | data-model.md 'Where they live in the Rust code' | views.rs declares 5 modules (archive, history, of_snapshot, saves, state), the text names 2; 17 DTOs have no file in the table |
+| 5 | data-model.md Status.version | the example '1.2.0' is outdated |
+| 6 | data-model.md | unclear: mercenaryStats 'Null without a mercenary of known type and experience'; ScanRun.details 'truncated to ~3,900 characters'; RestoreRequest.folder 'its top' |
+| 7 | functional-specification.md EF-REG-01 | 'The window has two tabs': three (Data); the Settings tab list omits 'Lock the game mode'; the row of section 5 does not name the Data tab |
+| 8 | functional-specification.md RG-OBJ-03 / RG-OBJ-04 | the same rule written twice, with different labels ('Requirements ±x%' / 'requirements −x %') |
+| 9 | functional-specification.md header | 'established from the code and the documentation of version 0.17 and updated for the Rust backend': history |
+| 10 | functional-specification.md | 'copy', 'backup', 'dated copy', 'dated backup' name one thing: a term to choose, the user's decision; RG-MOD-05 'as before' |
+| 11 | functional-specification.md EF-JRN-01 | row without a verb: 'a collection that cannot be written; after a scan, only the first failure...' |
+| 12 | ui-design.md 7.7 'Restore sub-tab', Header | 'the Logs tab': the tab is 'Log', a tab of the Settings window |
+| 13 | ui-design.md 7.8, 7.9 | inner gap of a list line (8 px) not documented; FavouriteListMenu said to look like ExportMenu, whose description has no border |
+| 14 | frontend.md 'Content of the cards' | 'the HC, Ladder, RotW and Mule badges': the HC pill was replaced by HardcoreBanner; Dead, partial and homonym badges missing |
+| 15 | frontend.md 'Content of the cards' (Shared stash) | the width of the column with a sheet open contradicts the bullet above and the CSS of CharactersView.vue |
+| 16 | frontend.md 'Git block' | the 'Known limit' quotes a text of backup.gitSshKeyHint about a Windows service that en.ts no longer has |
+| 17 | frontend.md 'Game mode', GameModePicker | 'with api.saveSettings': the component calls saveSettings of config.ts |
+| 18 | development.md 'Commands' and 'With --writes' | 'the 91 GET' and 'The 94 GET again': the code compares 113 GET |
+| 19 | testing.md 'Hand-written fakes' | 9 fakes listed, 7 more exist in d2r-app/src/testing (backup_target, collection_store, data_folder, folder_opener, log_files, log_levels, trash) |
+| 20 | testing.md 'Decisions' | 'The full mutation run in four CI shards, for a release only' contradicts the next bullet and the table |
+| 21 | testing.md / development.md | '91 real saves', '89 real characters', '99 saves': to reconcile |
+| 22 | new-language.md B1 | the test named no longer exists: it is the_fingerprint_of_an_empty_folder_comes_from_its_path_languages_misc_items_and_mode |
+| 23 | business-rules.md 'Favourite lists', List names | 'Unlike an archive folder, backup is accepted': an archive folder named backup is accepted too |
+| 24 | business-rules.md 'Restore from a backup' | the dated folder is written YYYYMMDD, the code restores from YYYYMMDD-<suffix of the mode>; the comment of restore_error.rs too |
+| 25 | business-rules.md | unclear: 'While it is locked', 'its own included', 'category facet' |
+| 26 | architecture.md 'Hexagonal architecture' | 'three zones', the table has four |
+| 27 | architecture.md | unclear: 'as for the copies' (AppFacade), 'the 404 of the API' (Cache-Control), 'charstats.txt rates in quarters' (StatValues) |
+| 28 | rules-implementation.md 'Active items' | the heading 'Which items are active' is empty |
+| 29 | configuration.md | the detail of gameKind does not say that a change of hardcore alone scans again |
+
+Moves made by the reviewers, checked by the orchestrator: architecture.md, the paragraph on where quests, Anya's scroll, waypoints and skills lie moved under 'What d2r-save reads'; ui-design.md, the filter by level moved under the Log tab; rules-implementation.md, a stray table row put back in its table.
+
+Also proposed, not decided: a test that keeps ApiErrorCode of the front end in step with the backend.
 <!-- SECTION:NOTES:END -->
