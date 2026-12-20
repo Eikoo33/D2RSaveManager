@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:21:21Z'
-updated_date: '2026-12-20T17:00:11Z'
+updated_date: '2026-12-20T17:30:23Z'
 labels:
   - backend
   - game-data
@@ -149,4 +149,18 @@ Increment 2 validated (2026-12-20): commit a6dd4345, runner: GATES OK, 3040 pass
 | 2026-12-20 | A character of an unknown game version is described with the Reign of the Warlock tables | user |
 | 2026-12-20 | Access to the tables: <Table>::game(kind), loaded once per kind by PerKind (per_kind.rs); GameKind::describing(version) gives the kind of a save | developer, accepted by the orchestrator |
 | 2026-12-20 | The collection catalogue of both kinds is built from the Reign of the Warlock tables, the only ones with disableChronicle | developer, accepted by the orchestrator |
+
+Increment 3 validated (2026-12-20): commit 6d55843e, runner: GATES OK, 3047 passed, 2 ignored, ledgers and golden unchanged, openapi copies identical. Mutations on the diff (developer): 33 tested, 18 caught, 15 unviable, none missed. main merged into the branch (04e2be30), wording reviewed by doc-reviewer (fe51d03d).
+
+| Changed behaviour | Before | After |
+|---|---|---|
+| Item of a base unknown to the Expansion tables, in an Expansion save | described with the Reign of the Warlock row | ignored: not listed, searched, counted, exported, moved nor buffered; its cells stay taken (hiddenCells); one WARN line when the save is read |
+| Size of such an item for the placement | one cell | the size of the Reign of the Warlock tables |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | A move or a buffer request on an ignored item answers NOT_FOUND, no code of its own | user |
+| 2026-12-20 | The user guide gets one sentence on the rules per kind of game, nothing on the ignored item | user |
+| 2026-12-20 | An ignored item worn by a character is removed from unusableItems | user |
+| 2026-12-20 | The tables kept once (game texts, collection catalogue, equipment types, codec of reading) are listed with their reason in rules-implementation.md | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
