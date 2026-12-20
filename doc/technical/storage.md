@@ -29,7 +29,7 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
   move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)
   collection/
     <mode>.json              the collection of a game mode: its start date, the entries of the catalogue found and the number of each rune of the last scan
-    <mode>-dated.json        the dated collection in progress of a game mode: its start date, its snapshot, its finds and the number of each rune of the last scan
+    <mode>-dated.json        the dated collection in progress of a game mode: its start date, its snapshot, its finds, the number of each rune of the last scan and its pauses
     <mode>-trophies.json     the trophies of a game mode: the dated collections complete at 100 %
   favourites/
     <mode>/
@@ -292,6 +292,7 @@ Next to the global collection, the folder `collection/` holds two more files per
 | `finds` | the entries of the catalogue found since the start, as in the global collection |
 | `runeCounts` | the number of each rune the last recorded scan saw, as in the global collection |
 | `snapshot` | what the saves of the mode held at the start (below) |
+| `pauses` | the pauses of the dated collection, in order (below); absent when it was never paused |
 
 `snapshot`:
 
@@ -304,11 +305,23 @@ Next to the global collection, the folder `collection/` holds two more files per
 - An item whose game identifier is 0 is `content:` and the 16 hexadecimal digits of the hash of its content.
 - The digits are lower case. The `id:` identities come first, then the `content:` ones, each in increasing order.
 - The snapshot can hold thousands of identities. Writing the same collection again gives the same file.
+- A resume adds the identities the saves hold then to `items`, and replaces `runeCounts` of the collection (see [business-rules.md](../functional/business-rules.md#the-pause-of-a-dated-collection)).
 
-Example:
+Each pause of `pauses` (`EF-COL-16`):
+
+| Field | Meaning |
+|---|---|
+| `from` | the first scan made with the setting `datedCollections` off, in milliseconds since 1970 (UTC) |
+| `to` | the scan that resumed the dated collection; absent while the pause lasts |
+
+- Only the last pause can be without `to`.
+- The pauses stay in the file after the resume: a find of the Chronicle dated in a pause never counts.
+- The field came with the pause, before any release of the file, so the version stays `1`. A file without `pauses` reads as a dated collection never paused.
+
+Example, paused from the minute 5 to the minute 6, then paused again from the minute 9:
 
 ```json
-{"version":1,"startedAt":1767225600000,"finds":[{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true}],"runeCounts":{"r24":3},"snapshot":{"items":["id:00000012","id:0000cafe","content:00000000000000ab"],"runeCounts":{"r24":2}}}
+{"version":1,"startedAt":1767225600000,"finds":[{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true}],"runeCounts":{"r24":3},"snapshot":{"items":["id:00000012","id:0000cafe","content:00000000000000ab"],"runeCounts":{"r24":2}},"pauses":[{"from":1767225900000,"to":1767225960000},{"from":1767226140000}]}
 ```
 
 **Format of the trophies.** A JSON object, `{"version":1,"trophies":[…]}`. The trophies are sorted by start date. Each trophy:
@@ -319,7 +332,7 @@ Example:
 | `endedAt` | when it was complete |
 | `finds` | its finds, as in the global collection |
 
-- A trophy keeps neither the snapshot nor the numbers of runes.
+- A trophy keeps neither the snapshot, nor the numbers of runes, nor the pauses.
 - Two trophies never have the same start date.
 
 Example:
@@ -339,7 +352,8 @@ Example:
 - The reading logs it as a warning. It never rewrites the file.
 - A trophy is never added to trophies that cannot be read.
 - The user can delete the dated collection, readable or not (`EF-COL-15`). Its file is first copied as it is to `set-aside/` (see [Versions set aside](#versions-set-aside-by-a-restore)), then deleted. A trophy is never deleted.
-- While the setting `datedCollections` is `false`, nothing writes these files.
+- While the setting `datedCollections` is `false`, only the start of a pause is written, once, into `<mode>-dated.json`. Nothing else writes these files.
+- A complete dated collection waits while its trophies cannot be read. It is kept as it is, and becomes a trophy at the first scan after the file of the trophies can be read again.
 
 **From a dated collection to a trophy.** A dated collection complete at 100 % becomes a trophy. The writes come in this order (`collection::dated_store::keep_as_trophy` of `d2r-app`):
 

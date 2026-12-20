@@ -129,7 +129,7 @@ Details of some keys:
 |---|---|
 | `logLevel` | applied at once, without a restart (see [Logs](#logs)) |
 | `showMiscItems` | an input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
-| `datedCollections` | when `false`, the dated collection in progress and the trophies are kept as they are. The scans record nothing in the dated collection until the key is `true` again. Turning it off or on is logged at `INFO` (see [business-rules.md](../functional/business-rules.md#the-setting-of-the-dated-collections)) |
+| `datedCollections` | when `false`, the dated collection in progress is paused and the trophies are kept as they are. The scans record nothing in the dated collection until the key is `true` again, and what is found meanwhile never counts. A change of the key from the interface scans at once. Turning it off or on is logged at `INFO` (see [business-rules.md](../functional/business-rules.md#the-pause-of-a-dated-collection)) |
 | `gameModeLocked` | while `true`, a change of `gameKind` or `hardcore` is refused, and the header hides its selectors |
 | `gameKind` | `gameKind` and `hardcore` together form the game mode, an input of the scan. A change of either key alone scans the saves again |
 | `gameKind`, `hardcore` | the Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
@@ -268,6 +268,10 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | The same write after a scan, failing again: each scan writes it again until a write succeeds | `DEBUG` | `The dated collection of <mode> still cannot be written: <error>` (category `collection`) |
 | A scan that records at least one new find, or a find that takes the date of the Chronicle, in the dated collection of a game mode, shown or not (`EF-COL-13`) | `INFO` | `Dated collection of <mode>: <n> new finds, <n> updated from the Chronicle` (category `collection`) |
 | A rune not found yet in the dated collection that a scan takes as made in the Horadric Cube (`EF-COL-13`) | `INFO` | `Dated collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`) |
+| The first scan made with the dated collections off, for a dated collection in progress (`EF-COL-16`) | `INFO` | `Dated collection of <mode> paused: nothing found counts until the dated collections are turned on again` (category `collection`) |
+| The first scan made with the dated collections on again that reads every save of the mode (`EF-COL-16`) | `INFO` | `Dated collection of <mode> resumed: <n> items added to its snapshot` (category `collection`) |
+| A scan with the dated collections on that cannot resume a paused dated collection: a save of the mode cannot be read (`EF-COL-16`) | `INFO` | `Resume of the dated collection of <mode> postponed: a save of the mode cannot be read` (category `collection`) |
+| The same, at the next scans, until a scan reads every save | `DEBUG` | `Resume of the dated collection of <mode> still postponed: a save of the mode cannot be read` (category `collection`) |
 | The novelties of a dated collection cleared once seen | `DEBUG` | `Dated collection of <mode>: <n> novelties seen` (category `collection`) |
 | A dated collection deleted by the user (`EF-COL-15`) | `INFO` | `Dated collection of <mode> deleted: <n> finds lost; set aside in <file>`; `unreadable` in place of the finds when it could not be read; `nothing set aside` when it had no file (category `collection`) |
 | A deletion of a dated collection refused (`EF-COL-15`) | `INFO` | `Deletion of the dated collection of <mode> refused: ` then `the dated collections are turned off` or `there is no dated collection` (category `collection`) |

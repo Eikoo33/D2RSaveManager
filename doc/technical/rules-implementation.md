@@ -1593,14 +1593,14 @@ The dated collections live in `d2r-app` `collection/`:
 
 | Module | What it holds |
 |---|---|
-| `dated_collection` | `DatedCollection`: the finds, the start snapshot and the end date; `record` records what a scan saw (`SeenInMode`) |
-| `start_snapshot` | `StartSnapshot`: the identities and the numbers of runes of the start |
+| `dated_collection` | `DatedCollection`: the finds, the start snapshot, the end date and the pauses (`Pause`); `record` records what a scan saw (`SeenInMode`); `pause` and `resume` |
+| `start_snapshot` | `StartSnapshot`: the identities and the numbers of runes of the start; `add` adds the identities of a resume |
 | `item_identity` | `ItemIdentity`: the identity of an item |
 | `trophy` | `Trophy`: a complete dated collection, read-only |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection` and `keep_as_trophy` |
 | `dated_service` | the use cases, as methods of `CollectionService`, and their error `DatedCollectionError` |
 
-`collection_service::KnownCollections` keeps the dated collection of each mode in memory, next to its global collection. Its `KnownDated` holds the `LoadedDatedCollection`, whether its last write failed (`unsaved`), and whether its last try to become a trophy failed (`trophy_failing`).
+`collection_service::KnownCollections` keeps the dated collection of each mode in memory, next to its global collection. Its `KnownDated` holds the `LoadedDatedCollection`, whether its last write failed (`unsaved`), whether its last try to become a trophy failed (`trophy_failing`), and whether the last scan could not resume it (`resume_postponed`).
 
 `CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting `datedCollections`. `SharedCollections::service(clock, dated_collections)` builds it: the facade passes `Settings::dated_collections` each time, and the step after each scan too.
 
@@ -1621,7 +1621,9 @@ Tests:
 | File | What it checks |
 |---|---|
 | `collection/collection_service/dated_tests.rs` | built snapshots for each use case below: the start and its refusals, the scans of the mode shown and of a mode not shown, the Chronicle, the runes, the failed writes, the trophy, the novelties, the deletion and its refusals, the overview and the views, `forget_dated` |
-| `facade/tests.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (nothing written), the deletion refused then done |
+| `facade/tests.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done |
+| `collection/dated_collection.rs` | the pause, the resume, the Chronicle dated in a pause |
+| `d2r-infra` `json_collection_store/dated.rs` | the pauses written and read back; a complete dated collection kept while the trophies cannot be read, then a trophy once they are repaired |
 
 ### Start of a dated collection
 
@@ -1647,9 +1649,9 @@ The identities of a scan come from `ItemIdentities` (see [Identities of the item
 
 ### What a dated collection counts
 
-`DatedCollection::record(seen, catalogue) -> DatedRecorded` records, in this order:
+`DatedCollection::record(seen, catalogue) -> DatedRecorded` records nothing when the collection is complete or paused. Otherwise it records, in this order:
 
-1. the `Sighting`s of `seen.chronicle` whose date is not before `started_at`;
+1. the `Sighting`s of `seen.chronicle` whose date is not before `started_at` and falls in no `Pause` (`in_pause`: from `from` to `to`, both included, or with no end while the pause lasts);
 2. each `SeenItem` of `seen.items` whose identity `StartSnapshot::holds` refuses, as `Sighting::scan` at `seen.at`;
 3. each rune `RuneCounts::gains` gives as `RuneGain::PickedUp`.
 
@@ -1675,10 +1677,17 @@ Before `record`, `record_seen_in` calls `collection_service::recorded_runes("Dat
 
 `record_dated`:
 
-1. returns at once when `dated_collections` is false, or when the dated collection is not `Kept`;
-2. records the scan when the collection is not complete (`record_seen_in`);
-3. writes it when `DatedRecorded` is not empty, or when `unsaved`. A failed write is an `ERROR`, then a `DEBUG` while `unsaved` stays true;
-4. once written and complete, calls `keep_as_trophy` (see below).
+1. returns at once when the dated collection is not `Kept`;
+2. then, by case:
+
+   | Case | What it does | Changed when |
+   |---|---|---|
+   | `dated_collections` is false | `pause(dated, mode, at)`: `DatedCollection::pause(at)` | the collection was in progress and not paused yet |
+   | `dated_collections` is true, `DatedCollection::paused()` | `resume(dated, mode, at, seen, resume_postponed)` (see [The pause of a dated collection](#the-pause-of-a-dated-collection)) | every save was read |
+   | otherwise | `record_seen_in`, when the collection is not complete | `DatedRecorded` is not empty |
+
+3. writes it when it changed, or when `unsaved`. A failed write is an `ERROR`, then a `DEBUG` while `unsaved` stays true;
+4. once written and complete, and `dated_collections` true, calls `keep_as_trophy` (see below).
 
 `Seen` carries `identities`: `Snapshot.identities` for the mode shown, `ModeEntries.identities` for a mode not shown.
 
@@ -1727,14 +1736,37 @@ The file name comes from `backup_copies::set_aside_file(data_dir, clock, name)`,
 
 ### The setting of the dated collections
 
-The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`, the key `datedCollections` of `settings.json` (`true` by default). `AppSettings::update` logs at `INFO` when it changes. Its effect goes through `CollectionService.dated_collections`:
+The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`, the key `datedCollections` of `settings.json` (`true` by default). `AppSettings::update` logs at `INFO` when it changes. `SettingsCommands::update_settings` of `AppFacade` scans at once (`ScanTrigger::Change`) when the value changes, so that the pause starts and the resume comes at the change. Its effect goes through `CollectionService.dated_collections`:
 
 | Use case | While the setting is false |
 |---|---|
-| `record_dated` | returns at once |
+| `record_dated` | pauses the dated collection in progress, then records nothing |
 | `start_dated`, `delete_dated` | `TurnedOff` |
 | `novelties`, `mark_seen` | the global collection only |
 | `dated_overview`, `dated_view`, `trophy_view` | unchanged |
+
+### The pause of a dated collection
+
+`DatedCollection` keeps its pauses as a `Vec<Pause>`, in order. A `Pause` holds `from` (a `Timestamp`) and `to` (none while it lasts). Only the last pause can still last.
+
+| Function | What it does |
+|---|---|
+| `DatedCollection::paused()` | whether the last pause has no `to` |
+| `DatedCollection::pause(at)` | adds `Pause { from: at, to: None }`; false, and nothing changed, when the collection is complete or paused already |
+| `DatedCollection::resume(at, identities, runes)` | sets `to` of the last pause to `at`, keeps `runes` as `Collection::rune_counts`, and adds `identities` to the snapshot (`StartSnapshot::add`). The number of identities added; none when the collection is not paused |
+| `DatedCollection::pauses()` | the pauses, for the store |
+
+The pause starts at the date of the first scan made with the setting off: `Snapshot.scanned_at`. The scan made at once by a change of the setting keeps that date close to the change.
+
+`dated_service::resume`, called by `record_dated`:
+
+| `Seen.every_save_read` | What it does | Log |
+|---|---|---|
+| false, `resume_postponed` false | nothing; sets `resume_postponed` | `INFO` |
+| false, `resume_postponed` true | nothing | `DEBUG` |
+| true | `DatedCollection::resume(at, Seen.identities.all, held_runes(Seen.held))`; clears `resume_postponed` | `INFO` with the number of identities added |
+
+The store writes the pauses in the file of the dated collection (see [storage.md](storage.md#dated-collections-and-trophies)). `Trophy::of` does not keep them.
 
 ### The routes of the collection
 

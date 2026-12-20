@@ -1618,6 +1618,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a deletion of a dated collection refused (EF-COL-15) | information |
   | a deletion of a dated collection that fails (EF-COL-15) | error |
   | the dated collections turned off or on (EF-COL-16) | information |
+  | a dated collection paused, then resumed with the number of items added to its start (EF-COL-16) | information |
+  | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits (EF-COL-16) | information; debug |
   | an export of the data, with its number of files and its size (EF-DON-01) | information |
   | an export of the data that fails on a file that cannot be read | error |
   | an import of the data inspected, with its number of files and the version that exported it (EF-DON-02) | information |
@@ -2041,6 +2043,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - When the dated collection cannot be written, the next scan writes it again. Nothing is lost.
 
 - **EF-COL-14** Trophies. A dated collection complete at 100 % becomes a trophy. A trophy keeps its start date, its end date and its finds. It is read-only and never deleted. The end date is the date of the scan that finds the last entry. A new dated collection can then start.
+  - When the trophies cannot be read, the complete dated collection stays as it is. Nothing is lost. It becomes a trophy at the first scan after the trophies can be read again.
 
 - **EF-COL-15** Deletion of a dated collection. The user can delete the dated collection of the mode shown, readable or not.
 
@@ -2055,9 +2058,20 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - Each deletion, done, refused or failed, is written to the log (EF-JRN-01).
 
 - **EF-COL-16** Turning the dated collections off. A setting turns the dated collections off. It is on by default.
+  - When the user turns the setting off, the interface warns: nothing counts until the setting is on again, and what is found meanwhile never counts.
+  - Turning the setting off scans at once. That scan pauses the dated collection in progress of each mode. The pause survives a restart.
   - Off, the dated collection in progress and the trophies are kept as they are. The scans record nothing in them, and nothing is deleted. The number of new finds is the one of the global collection.
-  - Turned on again, the next scan records again. An item found meanwhile and still in the saves counts then. A rune counts only when its number is above the one of the last recorded scan.
-  - Turning the setting off or on is written to the log (EF-JRN-01).
+  - Turning the setting on again scans at once. The first scan that reads every save of the mode resumes its dated collection:
+
+    | Found during the pause | Counts |
+    |---|---|
+    | an item still in the saves | never: it joins the items held at the start |
+    | an item sold or dropped during the pause | never |
+    | a rune picked up during the pause | never |
+    | a find of the Chronicle dated in the pause | never, even later |
+
+  - While a save of the mode cannot be read, the dated collection stays paused. The resume waits for a scan that reads every save.
+  - Turning the setting off or on, each pause and each resume are written to the log (EF-JRN-01).
 
 ### 4.21 Export and import of the data
 

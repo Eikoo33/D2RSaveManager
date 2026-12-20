@@ -3369,6 +3369,10 @@ Each game mode has its own dated collection and its own trophies. Nothing of a m
 stateDiagram-v2
     [*] --> InProgress: the user starts it
     InProgress --> InProgress: each scan records its new finds
+    InProgress --> Paused: a scan with the setting off
+    Paused --> Paused: the setting still off, or a save cannot be read
+    Paused --> InProgress: the first scan with the setting on that reads every save
+    Paused --> [*]: the user deletes it, the setting on
     InProgress --> Trophy: a scan finds the last entry of the catalogue
     InProgress --> [*]: the user deletes it
     Trophy --> [*]: never deleted
@@ -3433,14 +3437,14 @@ Sources: the identifier of an item: save format; what the snapshot holds: choice
 
 A scan records in a dated collection, in this order:
 
-1. **The Chronicle** of the shared stash of the mode (Reign of the Warlock only): each find dated from the start.
+1. **The Chronicle** of the shared stash of the mode (Reign of the Warlock only): each find dated from the start and out of every pause (see [The pause of a dated collection](#the-pause-of-a-dated-collection)).
 2. **The items** of the mode that are not in the start snapshot: each entry they hold.
 3. **The runes** whose number rose because one was picked up (see [Runes of a dated collection](#runes-of-a-dated-collection)).
 
 ```mermaid
 flowchart TD
     A[An entry seen by a scan] --> C{Seen by the Chronicle?}
-    C -- yes --> D{Found from the start date?}
+    C -- yes --> D{Found from the start date,<br/>out of every pause?}
     D -- yes --> Y[Counts, dated by the Chronicle]
     D -- no --> N[Does not count]
     C -- no --> R{A rune?}
@@ -3460,6 +3464,7 @@ flowchart TD
 | a runeword made after the start in a base held at the start | no: the base keeps its identity. It enters only through the Chronicle, when the Chronicle dates its first find after the start |
 | a find of the Chronicle dated from the start, even when the item is no longer in the saves | yes |
 | a find of the Chronicle dated before the start | never |
+| a find of the Chronicle dated in a pause | never |
 | an entry found again | no: the first find stays |
 
 - A find of a dated collection follows the rules of a find of the global collection: its origin, its date, the Chronicle as the reference (see [The Chronicle is the reference](#the-chronicle-is-the-reference)). It is never removed.
@@ -3506,7 +3511,7 @@ Sources: choices of the application.
 A dated collection complete at 100 % becomes a trophy (`EF-COL-14`). A choice of the user.
 
 - The end date is the date of the scan that finds the last entry of the catalogue.
-- A trophy keeps its start date, its end date and its finds. It does not keep the start snapshot nor the numbers of runes.
+- A trophy keeps its start date, its end date and its finds. It does not keep the start snapshot, the numbers of runes nor the pauses.
 - A trophy is read-only. It is never deleted.
 - Once the trophy is kept, the mode has no dated collection in progress. A new one can start.
 - The trophies of a mode are sorted by start date. Two trophies never have the same start date.
@@ -3514,7 +3519,8 @@ A dated collection complete at 100 % becomes a trophy (`EF-COL-14`). A choice of
 | Case | What happens |
 |---|---|
 | a scan finds the last entry | the complete collection is written, then kept as a trophy, then deleted |
-| the trophies cannot be read, or a write fails | the complete collection stays. The next scan tries again |
+| the trophies cannot be read, or a write fails | the complete collection stays as it is. Nothing is lost. The next scan tries again, and keeps it as a trophy once the trophies can be read |
+| the setting of the dated collections is off | the complete collection stays as it is. It becomes a trophy at the first scan made with the setting on |
 | a complete collection kept but not yet a trophy (a stop between two writes) | the next scan keeps it as a trophy |
 
 The order of the writes is in [storage.md](../technical/storage.md#dated-collections-and-trophies).
@@ -3562,22 +3568,50 @@ A setting turns the dated collections off (`EF-COL-16`). It is on by default. A 
 | The setting | What happens |
 |---|---|
 | on | the dated collections work as the sections above say |
+| turned off | a scan runs at once. It pauses the dated collection in progress of each mode |
 | off | the interface shows nothing about the dated collections. The dated collection in progress and the trophies are kept as they are. The scans record nothing in the dated collection: no find, no number of runes, no trophy. Nothing is deleted. Starting and deleting a dated collection are refused |
-| turned on again | the next scan records into the dated collection in progress again |
-
-What the next scan records after the setting is turned on again:
-
-| Found while the setting was off | Counts at the next scan |
-|---|---|
-| an item still in the saves | yes: its identity is not in the start snapshot. It is dated that scan |
-| an item no longer in the saves | only through the Chronicle, when the Chronicle dates its find from the start |
-| a rune | only when its number is above the number of the last recorded scan, before the setting was turned off |
+| turned on again | a scan runs at once. It resumes the paused dated collections (see [The pause of a dated collection](#the-pause-of-a-dated-collection)) |
 
 - The global collection does not depend on this setting.
-- The user is warned when turning the setting off.
+- The user is warned when turning the setting off: nothing counts until the setting is on again, and what is found meanwhile never counts.
 - Turning the setting off or on is logged.
 
-Sources: the setting and what it keeps: choices of the user; what counts after it is turned on again: a consequence of the rules above.
+Sources: the setting and what it keeps: choices of the user.
+
+### The pause of a dated collection
+
+While the setting is off, the dated collection in progress of each mode is paused. What is found during a pause never counts (`EF-COL-16`). A choice of the user.
+
+1. **The pause starts** at the first scan made with the setting off. Turning the setting off runs that scan at once. The start of the pause is kept in the file of the dated collection, so it survives a restart of the application.
+2. **During the pause**, the scans record nothing in the dated collection.
+3. **The resume** comes at the first scan made with the setting on that reads every save of the mode:
+   - every item the saves hold then joins the start snapshot;
+   - the number of each rune held becomes the number kept;
+   - the pause ends at the date of that scan. Its start and its end are kept with the dated collection;
+   - that scan records no find.
+4. **A save that cannot be read** at the resume: the dated collection stays paused. The resume waits for a scan that reads every save. Its items would otherwise be missing from the snapshot, as at the start.
+
+```mermaid
+flowchart TD
+    A[A scan, the dated collection paused] --> S{The setting is on?}
+    S -- no --> P[Stays paused, records nothing]
+    S -- yes --> R{Every save of the mode read?}
+    R -- no --> P2[Stays paused, the resume waits]
+    R -- yes --> U[Resumed: the items held join the snapshot,<br/>the runes held are the numbers kept,<br/>no find recorded]
+```
+
+| Found during a pause | Counts |
+|---|---|
+| an item still in the saves at the resume | never: it joins the start snapshot |
+| an item no longer in the saves at the resume (sold, dropped, used) | never: the scans of the pause recorded nothing |
+| a rune picked up | never: the numbers of the resume become the numbers kept |
+| a find of the Chronicle dated in the pause, from its start to its end | never, at the resume or later. The Chronicle is read again at each scan, so the pauses stay with the dated collection |
+| anything, while a save cannot be read at the resume | never: the pause goes on until a scan reads every save |
+
+- A complete dated collection is not paused. It becomes a trophy at the first scan made with the setting on.
+- A trophy does not keep the pauses of its dated collection.
+
+Sources: the pause and what it loses: choices of the user; the resume that waits for every save: the same reason as the refusal of the start.
 
 ### Copies of a collection
 

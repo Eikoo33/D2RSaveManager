@@ -1770,7 +1770,7 @@ components:
         muleRegex: { type: string }
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
-        datedCollections: { type: boolean, description: 'the dated collections are used (true by default); false, the dated collection in progress and the trophies are kept as they are, and the scans record nothing in them' }
+        datedCollections: { type: boolean, description: 'the dated collections are used (true by default); false, the dated collection in progress is paused and the trophies are kept as they are: the scans record nothing in them, and what is found meanwhile never counts. A change of the value scans the saves at once' }
         logLevel: { $ref: '#/components/schemas/LogLevel' }
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }

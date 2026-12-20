@@ -1387,18 +1387,19 @@ The rules: [Collection](rules-implementation.md#collection).
 - A compact item, such as a rune, has no identity.
 - As text, an identity is `id:` and 8 hexadecimal digits, or `content:` and 16 hexadecimal digits (`Display`, `FromStr`).
 
-`StartSnapshot` holds the identity of every item of the mode at the start, catalogue entry or not, socketed items included. It also holds the number of each rune (`RuneCounts`). `holds(identity)` says whether an item was there at the start. `identities()` gives them back sorted, for the store.
+`StartSnapshot` holds the identity of every item of the mode at the start, catalogue entry or not, socketed items included. It also holds the number of each rune (`RuneCounts`). `holds(identity)` says whether an item was there at the start. `identities()` gives them back sorted, for the store. `add(identities)` adds the items a resume finds.
 
 `DatedCollection` wraps a `Collection` and its `StartSnapshot`:
 
 - `start(at, snapshot)` starts it with nothing found. The runes of the snapshot are the numbers of its last recorded scan.
 - `record(seen, catalogue)` records what a scan saw (`SeenInMode`: its date, the finds of the Chronicles, the `SeenItem`s, the numbers of runes). Every new find is a novelty. It returns `DatedRecorded`: new finds, finds updated by the Chronicle, numbers of runes replaced, collection completed.
 - `ended_at()` is the date of the scan that found the last entry of the catalogue. A complete collection records nothing more: it is a trophy.
-- `restore(collection, snapshot, ended_at)` gives back the dated collection a store kept. `snapshot()` gives its `StartSnapshot`.
+- `pause(at)` pauses it while the dated collections are off: it records nothing then. `resume(at, identities, runes)` ends the pause: the items held join the snapshot, and the runes held become the numbers kept. `pauses()` gives the pauses (`Pause`: `from`, and `to` once resumed).
+- `restore(collection, snapshot, ended_at, pauses)` gives back the dated collection a store kept. `snapshot()` gives its `StartSnapshot`.
 
 `record` takes, in order:
 
-1. the finds of the Chronicles dated from the start; an older one never counts;
+1. the finds of the Chronicles dated from the start and out of every pause; another one never counts;
 2. the entries of the items whose identity the snapshot does not hold; an item of the snapshot never counts, even when it became a runeword;
 3. the runes picked up, by `RuneCounts::gains` against the numbers of the last recorded scan. A rune made in the Horadric Cube does not count.
 
@@ -1407,7 +1408,7 @@ When a save of the mode could not be read, `SeenInMode.runes` is none. No rune i
 `Trophy` is a dated collection complete at 100 %:
 
 - `Trophy::of(dated)` gives the trophy of a complete `DatedCollection`, none while it is in progress.
-- It keeps the start date, the end date and the finds. It drops the snapshot and the numbers of runes.
+- It keeps the start date, the end date and the finds. It drops the snapshot, the numbers of runes and the pauses.
 - `restore(started_at, ended_at, finds)` gives back the trophy a store kept.
 
 `dated_store`:
@@ -1422,7 +1423,7 @@ When a save of the mode could not be read, `SeenInMode.runes` is none. No rune i
 | Function or type | What it does |
 |---|---|
 | `start_dated` | starts the dated collection of the mode of a snapshot |
-| `record_dated` | records what a scan saw in the dated collection of a mode, writes it, and keeps it as a trophy once complete; called by `record_scan` |
+| `record_dated` | records what a scan saw in the dated collection of a mode, writes it, and keeps it as a trophy once complete; pauses it while the setting is off, and resumes it at the first scan that reads every save once it is on; called by `record_scan` |
 | `delete_dated` | sets the dated collection of a mode aside in the data folder, then deletes it |
 | `dated_overview` | the dated collection of a mode (`DatedState`) and its trophies (`TrophySummary`) |
 | `dated_view`, `trophy_view` | the `CollectionView` of the dated collection or of a trophy, built by `collection_view` |
@@ -1927,7 +1928,7 @@ flowchart LR
      1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
      2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. A mode whose saves the scan found (`Snapshot.game_modes`) and that has no collection gets its global collection by take-over. Only a changed collection is written. Nothing is written for an unreadable collection, nor for a mode without saves nor collection. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
 
-        Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). It does so only when the `datedCollections` setting is on and a dated collection is in progress. A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
+        Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). When the `datedCollections` setting is off, it pauses the dated collection in progress instead. When the setting is on again, it resumes a paused one. A change of the setting from the interface scans at once (`ScanTrigger::Change`). A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
 
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.
