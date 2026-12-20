@@ -679,7 +679,7 @@ The optional prop `part: 'equipment' | 'mercenary'` renders one part only.
 
 | Prop | Source | Goes to |
 |---|---|---|
-| `unusable` | `CharacterStats.unusableItems`, one list of item ids per weapon set | the list of the weapon set shown goes, as the `unusable` prop, to the character's doll and to the grids (only inventory charms can be in it) |
+| `unusable` | `CharacterStats.unusableItems`, one list of item ids per weapon set | the list of the weapon set shown goes, as the `unusable` prop, to the character's doll and to the grids. In the grids, only the charms of the inventory can be in this list |
 | `mercenaryUnusable` | `MercenaryStats.unusableItems` | the mercenary's doll |
 
 - `ItemGrid` and `EquipmentDoll` give these tiles the class `unusable`: red background `--unusable-bg`, see `ui-design.md`.
@@ -713,7 +713,7 @@ Each wearer has its own tab (character sheet in tabs).
 From top to bottom:
 
 1. the character's level and experience (character sheet in tabs), only when `CharacterDetail.experience` is not null:
-   - `div.character-xp`, with the flex column, 2 px gap, 13 px font and 460 px maximum width of the mercenary card, 10 px under it;
+   - `div.character-xp`: a flex column, with a 2 px gap, a 13 px font, a 460 px maximum width and a 10 px bottom margin. The mercenary card (`.merc-card` of `MercenaryCard`) has the same five values;
    - `ExperienceBar` with the level `character.level` and the three numbers of `experience`;
 2. `.wearer.character`, in two rows:
    - first row, `.wearer-body`: the character's doll and its I / II toggle on the left, then its main statistics next to it (one `.stats-column.stats-main`, title "Statistics", `StatsPanel only="main"`);
@@ -1008,7 +1008,7 @@ They draw `table.stats.combat`, between the main table and the resistances:
 | Row | Content |
 |---|---|
 | "Defense" (`stats.defense`) | base and with items, `raised` / `lowered`; hover → `StatSources` with `enhanced="defense"` |
-| "Damage" (`stats.damage.total` "Damage" / "Dégâts") | the sum of the minimums and maximums of every `DamageLine`, poison with its total; `colspan="2"`, `detailed`; none without damage |
+| "Damage" (`stats.damage.total` "Damage" / "Dégâts") | the sum of the minimums and maximums of every `DamageLine`, poison with its total. Its cell has `colspan="2"` and the class `detailed`. The row is not drawn when `damage` is empty |
 
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
 - The Damage row has the classes `damage <kind>` of its largest elemental part:
