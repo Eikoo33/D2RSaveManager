@@ -1,22 +1,32 @@
 //! Skills and character classes of the game (`skills.txt`, `skilldesc.txt`, `charstats.txt`).
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 use serde::Serialize;
 
+use crate::game_mode::GameKind;
 use crate::language::Language;
+use crate::per_kind::{PerKind, excel};
 use crate::string_table::StringTable;
 
-/// Tables of the game, parsed on first use.
-static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
-    SkillsAndClasses::parse(
-        include_str!("../donnees/excel/skills.txt"),
-        include_str!("../donnees/excel/skilldesc.txt"),
-        include_str!("../donnees/excel/charstats.txt"),
-    )
-});
+/// Tables of each kind of game, parsed on first use.
+static GAME_TABLES: PerKind<SkillsAndClasses> = PerKind::new(
+    || {
+        SkillsAndClasses::parse(
+            excel!("expansion", "skills"),
+            excel!("expansion", "skilldesc"),
+            excel!("expansion", "charstats"),
+        )
+    },
+    || {
+        SkillsAndClasses::parse(
+            excel!("reign-of-the-warlock", "skills"),
+            excel!("reign-of-the-warlock", "skilldesc"),
+            excel!("reign-of-the-warlock", "charstats"),
+        )
+    },
+);
 
 /// Codes of the classes (`charclass`), in the order of their identifiers.
 pub(crate) const CLASS_CODES: [&str; 8] = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"];
@@ -177,9 +187,9 @@ pub struct SkillsAndClasses {
 }
 
 impl SkillsAndClasses {
-    /// Tables of the game, parsed on first use.
-    pub fn game() -> &'static SkillsAndClasses {
-        &GAME_TABLES
+    /// Tables of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static SkillsAndClasses {
+        GAME_TABLES.get(kind)
     }
 
     /// Parses the texts of `skills.txt`, `skilldesc.txt` and `charstats.txt`.
@@ -258,8 +268,14 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         .map(|row| (descriptions.get(row, "skilldesc"), row))
         .collect();
     let table = TxtTable::parse(skills);
-    let ids_by_name: HashMap<String, i32> = (0..table.size())
-        .map(|row| {
+    // a row without `*Id` is a skill these tables do not have (the Warlock's skills in the
+    // Expansion)
+    let rows_with_id: Vec<usize> = (0..table.size())
+        .filter(|&row| !table.get(row, "*Id").is_empty())
+        .collect();
+    let ids_by_name: HashMap<String, i32> = rows_with_id
+        .iter()
+        .map(|&row| {
             (
                 table.get(row, "skill").to_owned(),
                 table.get_int(row, "*Id"),
@@ -268,7 +284,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         .collect();
     let mut definitions = HashMap::new();
     let mut cells = HashMap::new();
-    for row in 0..table.size() {
+    for &row in &rows_with_id {
         let id = table.get_int(row, "*Id");
         let description = rows.get(table.get(row, "skilldesc")).copied();
         let described = |column| description.map_or("", |line| descriptions.get(line, column));
@@ -356,6 +372,7 @@ mod tests {
         ClassDef, SkillDef, SkillElement, SkillTreeCell, SkillsAndClasses, class_name,
         element_skills_name, tree_name,
     };
+    use crate::game_mode::GameKind;
     use crate::language::Language::{self, En, Fr};
     use crate::string_table::StringTable;
 
@@ -417,7 +434,7 @@ mod tests {
 
     #[test]
     fn a_skill_is_named_by_the_strings_of_the_game_and_an_unknown_skill_by_a_question_mark() {
-        let tables = SkillsAndClasses::game();
+        let tables = SkillsAndClasses::game(GameKind::Warlock);
         let strings = StringTable::game();
         assert_eq!(tables.skill_name(strings, 54, En), "Teleport");
         assert_eq!(tables.skill_name(strings, 382, Fr), "Lier un démon");
@@ -426,7 +443,7 @@ mod tests {
 
     #[test]
     fn the_icon_of_a_skill_of_any_class_is_its_key_and_an_unknown_skill_has_none() {
-        let tables = SkillsAndClasses::game();
+        let tables = SkillsAndClasses::game(GameKind::Warlock);
         assert_eq!(tables.skill_icon(54), "teleport");
         assert_eq!(tables.skill_icon(114), "holyfreeze");
         assert_eq!(tables.skill_icon(-1), "");
@@ -656,7 +673,7 @@ mod tests {
     #[test]
     fn skills_of_the_game() {
         let skill = |id| {
-            SkillsAndClasses::game()
+            SkillsAndClasses::game(GameKind::Warlock)
                 .skill(id)
                 .map(|skill| (skill.name_key.as_str(), skill.class_id))
         };
@@ -675,7 +692,7 @@ mod tests {
     /// icon keys match the files of the mercenary card (`holyfreeze`, `blessedaim`).
     #[test]
     fn skill_trees_of_the_game() {
-        let tables = SkillsAndClasses::game();
+        let tables = SkillsAndClasses::game(GameKind::Warlock);
         let strings = StringTable::game();
         for class_id in 0..8 {
             let tree = tables.class_skill_tree(class_id);
@@ -731,7 +748,7 @@ mod tests {
     /// no class, from `EType`: `stun` is no damage element.
     #[test]
     fn damage_elements_of_the_game() {
-        let tables = SkillsAndClasses::game();
+        let tables = SkillsAndClasses::game(GameKind::Warlock);
         let cases = [
             ("Poison Javelin", Some(SkillElement::Poison)),
             ("Lightning Fury", Some(SkillElement::Lightning)),
@@ -762,7 +779,7 @@ mod tests {
     #[test]
     fn classes_of_the_game() {
         let class_only = |class_id| {
-            SkillsAndClasses::game()
+            SkillsAndClasses::game(GameKind::Warlock)
                 .class_def(class_id)
                 .map(|class| class.class_only.as_str())
         };
@@ -783,7 +800,7 @@ mod tests {
             ]
         );
         assert_eq!(
-            SkillsAndClasses::game().class_def(7),
+            SkillsAndClasses::game(GameKind::Warlock).class_def(7),
             Some(&ClassDef {
                 all_skills: "ModStrge9".to_owned(),
                 skill_tabs: [
@@ -797,5 +814,38 @@ mod tests {
                 mana_per_energy: 8,
             })
         );
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_skills() {
+        let expansion = SkillsAndClasses::game(GameKind::Expansion);
+        let warlock = SkillsAndClasses::game(GameKind::Warlock);
+        // Summon Tainted, a fire skill of the Warlock: the Expansion has no such skill
+        let element = |tables: &SkillsAndClasses| tables.skill_element(376);
+        assert_eq!(element(expansion), None);
+        assert_eq!(element(warlock), Some(SkillElement::Fire));
+        // the last skill of Reign of the Warlock
+        assert!(expansion.skill(428).is_none());
+        assert!(warlock.skill(428).is_some());
+        // the classes of both have the same rates
+        assert_eq!(expansion.class_def(0), warlock.class_def(0));
+    }
+
+    #[test]
+    fn a_row_without_an_identifier_is_an_unknown_skill() {
+        // the Expansion keeps the rows of the Warlock's skills (373 to 426) without their
+        // `*Id`: Summon Tainted (376) is unknown there, and Attack (0) stays Attack
+        let expansion = SkillsAndClasses::game(GameKind::Expansion);
+        assert!(expansion.skill(376).is_none());
+        assert!(expansion.skill_named("Summon Tainted").is_none());
+        assert_eq!(
+            expansion.skill(0).map(|skill| skill.skill.as_str()),
+            Some("Attack")
+        );
+        assert_eq!(
+            expansion.skill_named("Attack").map(|skill| skill.id),
+            Some(0)
+        );
+        assert!(expansion.class_skill_tree(7).is_empty());
     }
 }

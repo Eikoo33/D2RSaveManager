@@ -116,7 +116,6 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use tracing::Level;
@@ -151,7 +150,6 @@ mod tests {
         Arc::new(SaveLibrary::new(
             FakeStore::new(&["Azula.d2s"], &[]),
             FakeClock::new(1000, 25),
-            ItemDescriber::game(),
         ))
     }
 
@@ -303,11 +301,7 @@ mod tests {
     #[test]
     fn a_history_replaced_waits_for_the_scan_in_progress_then_is_read_again() {
         let store = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));
-        let library = Arc::new(SaveLibrary::new(
-            store.clone(),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-        ));
+        let library = Arc::new(SaveLibrary::new(store.clone(), FakeClock::new(1000, 25)));
         let histories = FakeHistoryStore::default();
         let scans = RecordedScans::new(library, histories.clone());
         let _ = scans.snapshot(&settings());
@@ -345,11 +339,7 @@ mod tests {
     #[test]
     fn a_read_of_a_fresh_snapshot_does_not_wait_for_a_scan_in_progress() {
         let store = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));
-        let library = Arc::new(SaveLibrary::new(
-            store.clone(),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-        ));
+        let library = Arc::new(SaveLibrary::new(store.clone(), FakeClock::new(1000, 25)));
         let scans = RecordedScans::new(library, FakeHistoryStore::default());
         let first = scans.snapshot(&settings());
         let (reached, release) = store.arm();
@@ -378,11 +368,7 @@ mod tests {
     #[test]
     fn a_read_without_snapshot_shares_the_scan_in_progress_recorded_once() {
         let store = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));
-        let library = Arc::new(SaveLibrary::new(
-            store.clone(),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-        ));
+        let library = Arc::new(SaveLibrary::new(store.clone(), FakeClock::new(1000, 25)));
         let scans = RecordedScans::new(Arc::clone(&library), FakeHistoryStore::default());
         let (reached, release) = store.arm();
         let scans = &scans;

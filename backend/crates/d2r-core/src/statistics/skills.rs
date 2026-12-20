@@ -12,7 +12,7 @@ use d2r_save::character::Character;
 use d2r_save::item::ItemStat;
 
 use super::{SkillLevel, Source, detail};
-use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
 };
@@ -114,14 +114,14 @@ pub struct SkillBonus {
 }
 
 /// The skill levels of `character` with the items of `weapon_set`, its skills read in
-/// `skills`.
+/// `skills`, its items in the tables of the kind of game `kind`.
 pub fn character_skills(
-    tables: &CodecTables,
+    kind: GameKind,
     skills: &SkillsAndClasses,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> CharacterSkills {
-    let sources = character_source_stats(tables, character, weapon_set);
+    let sources = character_source_stats(kind, character, weapon_set);
     let class_id = i32::from(character.class_id);
     let class: Vec<CharacterSkill> = skills
         .class_skill_tree(character.class_id)
@@ -181,10 +181,10 @@ pub fn character_skills(
 /// The auras the items the mercenary of `character` wears give when equipped (`item_aura`),
 /// sorted by identifier, as [`CharacterSkills::auras`]: the items whose requirements it does
 /// not meet are left out; empty without a mercenary, or when its type or its experience is
-/// unknown.
-pub fn mercenary_item_auras(tables: &CodecTables, character: &Character) -> Vec<CharacterSkill> {
-    mercenary_level(character).map_or_else(Vec::new, |mercenary| {
-        item_auras(&mercenary_source_stats(tables, character, mercenary))
+/// unknown. Its items are read in the tables of the kind of game `kind`.
+pub fn mercenary_item_auras(kind: GameKind, character: &Character) -> Vec<CharacterSkill> {
+    mercenary_level(kind, character).map_or_else(Vec::new, |mercenary| {
+        item_auras(&mercenary_source_stats(kind, character, mercenary))
     })
 }
 
@@ -323,8 +323,8 @@ mod tests {
         CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills,
         mercenary_item_auras,
     };
-    use crate::codec_tables::CodecTables;
     use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::{SkillsAndClasses, tree_name};
@@ -452,8 +452,8 @@ mod tests {
     /// The skill levels of `character` with the weapon set I.
     fn first_set(character: &Character) -> CharacterSkills {
         character_skills(
-            CodecTables::game(),
-            SkillsAndClasses::game(),
+            GameKind::Warlock,
+            SkillsAndClasses::game(GameKind::Warlock),
             character,
             WeaponSet::First,
         )
@@ -996,9 +996,9 @@ mod tests {
 
     #[test]
     fn the_tab_of_a_tab_bonus_is_the_tree_of_its_page_for_every_class() {
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         let strings = StringTable::game();
-        let game = SkillsAndClasses::game();
+        let game = SkillsAndClasses::game(GameKind::Warlock);
         for (class_id, tab, text, tree, first_skill) in TABS {
             let layer = 8 * i32::from(class_id) + tab;
             let stat = ItemStat {
@@ -1124,8 +1124,8 @@ mod tests {
         );
         let levels = |weapon_set| {
             let skills = character_skills(
-                CodecTables::game(),
-                SkillsAndClasses::game(),
+                GameKind::Warlock,
+                SkillsAndClasses::game(GameKind::Warlock),
                 &character,
                 weapon_set,
             );
@@ -1210,7 +1210,7 @@ mod tests {
         let helm = || Source::Item { index: 0 };
         let weapon = || Source::Item { index: 1 };
         assert_eq!(
-            mercenary_item_auras(CodecTables::game(), &hiring(merc_items)),
+            mercenary_item_auras(GameKind::Warlock, &hiring(merc_items)),
             vec![
                 skill(MIGHT, 0, 3, &[(helm(), 2), (weapon(), 1)]),
                 skill(FANATICISM, 0, 3, &[(weapon(), 3)]),
@@ -1221,10 +1221,7 @@ mod tests {
     #[test]
     fn without_a_mercenary_there_is_no_mercenary_aura() {
         let character = amazon(&[], vec![worn("hax", 4, &[(AURA, MIGHT, 2)])]);
-        assert_eq!(
-            mercenary_item_auras(CodecTables::game(), &character),
-            vec![]
-        );
+        assert_eq!(mercenary_item_auras(GameKind::Warlock, &character), vec![]);
     }
 
     #[test]

@@ -236,6 +236,8 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 The game keeps its characters apart, by kind of game (Expansion, Reign of the Warlock) and by softcore or hardcore: four game modes, which never meet. The application does the same and shows one mode at a time.
 
+Each character is described with the rules of its kind of game, so the same item can show a different required level in the Expansion and in Reign of the Warlock.
+
 Classic, the game without its expansions, is not supported: the application exists to pass items between characters, and the game gives Classic no way to do it (no shared stash). Classic characters are ignored.
 
 1. Read the mode shown in the header, written in full: for example **Reign of the Warlock · Softcore**.

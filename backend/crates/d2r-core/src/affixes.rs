@@ -1,21 +1,30 @@
 //! Affixes of the items: magic prefixes and suffixes (names and required levels), automatic
 //! affixes (required levels), rare names and low quality names.
 
-use std::sync::LazyLock;
-
 use d2r_save::txt_table::TxtTable;
 
-/// Affixes of the game, parsed on first use.
-static GAME_AFFIXES: LazyLock<Affixes> = LazyLock::new(|| {
-    Affixes::parse(&AffixSources {
-        magic_prefix: include_str!("../donnees/excel/magicprefix.txt"),
-        magic_suffix: include_str!("../donnees/excel/magicsuffix.txt"),
-        rare_prefix: include_str!("../donnees/excel/rareprefix.txt"),
-        rare_suffix: include_str!("../donnees/excel/raresuffix.txt"),
-        low_quality: include_str!("../donnees/excel/lowqualityitems.txt"),
-        automagic: include_str!("../donnees/excel/automagic.txt"),
-    })
-});
+use crate::game_mode::GameKind;
+use crate::per_kind::{PerKind, excel};
+
+/// The affix files of the folder `$kind` of `donnees/excel/`.
+macro_rules! affix_sources {
+    ($kind:literal) => {
+        AffixSources {
+            magic_prefix: excel!($kind, "magicprefix"),
+            magic_suffix: excel!($kind, "magicsuffix"),
+            rare_prefix: excel!($kind, "rareprefix"),
+            rare_suffix: excel!($kind, "raresuffix"),
+            low_quality: excel!($kind, "lowqualityitems"),
+            automagic: excel!($kind, "automagic"),
+        }
+    };
+}
+
+/// Affixes of each kind of game, parsed on first use.
+static GAME_AFFIXES: PerKind<Affixes> = PerKind::new(
+    || Affixes::parse(&affix_sources!("expansion")),
+    || Affixes::parse(&affix_sources!("reign-of-the-warlock")),
+);
 
 /// Texts of the affix files.
 pub struct AffixSources<'a> {
@@ -51,9 +60,9 @@ pub struct Affixes {
 }
 
 impl Affixes {
-    /// Affixes of the game, parsed on first use.
-    pub fn game() -> &'static Affixes {
-        &GAME_AFFIXES
+    /// Affixes of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static Affixes {
+        GAME_AFFIXES.get(kind)
     }
 
     /// Parses the affix files.
@@ -142,6 +151,7 @@ fn names(text: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{AffixSources, Affixes};
+    use crate::game_mode::GameKind;
 
     const NAMES: &str = "Name\nZero\nOne\nTwo\n";
 
@@ -200,7 +210,7 @@ mod tests {
 
     #[test]
     fn automatic_affixes_of_the_game() {
-        let affixes = Affixes::game();
+        let affixes = Affixes::game(GameKind::Warlock);
         // Archer's: the +3 to Bow and Crossbow Skills of Lydia's Ice, saved as 3
         assert_eq!(affixes.automatic_affix_level(3), Some(45));
         // automagic.txt has 44 rows, the last one of Inferno
@@ -248,7 +258,7 @@ mod tests {
 
     #[test]
     fn magic_affixes_of_the_game() {
-        let affixes = Affixes::game();
+        let affixes = Affixes::game(GameKind::Warlock);
         // "Archer's War Gauntlets of Alacrity" (golden of Lydia.d2s).
         assert_eq!(affixes.magic_prefix_key(435), Some("Archer's"));
         assert_eq!(affixes.magic_suffix_key(170), Some("of Alacrity"));
@@ -264,7 +274,7 @@ mod tests {
 
     #[test]
     fn rare_affixes_of_the_game() {
-        let affixes = Affixes::game();
+        let affixes = Affixes::game(GameKind::Warlock);
         // "Beast Master" (golden of Lydia.d2s): 155 suffixes, then the prefixes.
         assert_eq!(affixes.rare_affix_key(156), Some("Beast"));
         assert_eq!(affixes.rare_affix_key(146), Some("master"));
@@ -276,9 +286,17 @@ mod tests {
 
     #[test]
     fn low_quality_names_of_the_game() {
-        let affixes = Affixes::game();
+        let affixes = Affixes::game(GameKind::Warlock);
         assert_eq!(affixes.low_quality_key(0), Some("Crude"));
         assert_eq!(affixes.low_quality_key(3), Some("Low Quality"));
         assert_eq!(affixes.low_quality_key(4), None);
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_affixes() {
+        // the prefix 707, of Reign of the Warlock only, is named differently in the Expansion
+        let name = |kind| Affixes::game(kind).magic_prefix_key(707).map(str::to_owned);
+        assert_eq!(name(GameKind::Expansion).as_deref(), Some("Tainted"));
+        assert_eq!(name(GameKind::Warlock).as_deref(), Some("TaintedAffix"));
     }
 }

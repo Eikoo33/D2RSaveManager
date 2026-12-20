@@ -8,6 +8,7 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
+use d2r_core::game_mode::GameKind;
 use d2r_core::placement::occupancy::{Occupancy, character_occupancy, item_size, stash_occupancy};
 use d2r_core::placement::packing::pack;
 use d2r_core::placement::{Cell, Rect, Size};
@@ -15,7 +16,8 @@ use d2r_core::scan_labels::Location;
 use d2r_save::item_position::Placement;
 
 use super::{
-    ItemMoveError, MoveService, Save, SeriesMove, SeriesPreview, Target, check_alive, grid_location,
+    ItemMoveError, MoveService, Save, SeriesMove, SeriesPreview, Target, check_alive,
+    grid_location, save_kind,
 };
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
@@ -45,6 +47,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let (_, receiver) = self.read(&destination, owner)?;
         check_alive(owner, &receiver)?;
         let series = Series {
+            kind: save_kind((&destination, &receiver)),
             saves_dir,
             misc_items,
             moves,
@@ -152,7 +155,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let Occupancy {
             grid: cells,
             occupied,
-        } = grid_occupancy(after, grid);
+        } = grid_occupancy(series.kind, after, grid);
         let mut taken: Vec<Rect> = occupied
             .into_iter()
             .filter(|rect| !left.contains(rect))
@@ -167,7 +170,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         };
         let targets: Vec<Option<Target>> =
             before.moves.iter().map(|each| Some(each.target)).collect();
-        taken.extend(grid_occupancy(&self.run(&before, &targets).1, grid).occupied);
+        taken.extend(grid_occupancy(series.kind, &self.run(&before, &targets).1, grid).occupied);
         let sizes: Vec<Size> = movable.iter().map(|&(_, size)| size).collect();
         let found = pack(cells, &taken, &sizes);
         if found.iter().flatten().count() <= left.len() {
@@ -185,13 +188,16 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let file = self.save_file(saves_dir, &item.owner).expect(previewed);
         let (_, save) = self.read(&file, &item.owner).expect(previewed);
         let found = save.item(item).expect(previewed);
-        let size = item_size(CodecTables::game(), &found.item).expect(previewed);
+        let tables = CodecTables::game(save_kind((&file, &save)));
+        let size = item_size(tables, &found.item).expect(previewed);
         (file, size)
     }
 }
 
 /// A series of moves to one save.
 struct Series<'a> {
+    /// The kind of game of the destination, whose tables read its items.
+    kind: GameKind,
     /// The saves folder.
     saves_dir: &'a Path,
     /// Whether the miscellaneous items are hidden or listed.
@@ -249,9 +255,10 @@ fn covered(size: Size, cell: Cell) -> Rect {
     }
 }
 
-/// The grid `grid` of `save` and its taken cells, a grid a move of the series reached.
-fn grid_occupancy(save: &Save, grid: Location) -> Occupancy {
-    let tables = CodecTables::game();
+/// The grid `grid` of `save` and its taken cells, a grid a move of the series reached, read in
+/// the tables of the kind of game `kind`.
+fn grid_occupancy(kind: GameKind, save: &Save, grid: Location) -> Occupancy {
+    let tables = CodecTables::game(kind);
     match save {
         Save::Character(character) => character_occupancy(tables, character, grid),
         Save::Stash(tabs) => stash_occupancy(tables, tabs, grid),
@@ -261,6 +268,7 @@ fn grid_occupancy(save: &Save, grid: Location) -> Occupancy {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameKind;
     use d2r_core::placement::equipment::{Slot, Wearer};
     use d2r_core::placement::{Cell, Grid};
     use d2r_core::scan_labels::Location;
@@ -324,7 +332,7 @@ mod tests {
         let stash = Save::Stash(read_d2i(include_bytes!(
             "../../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i"
         )));
-        let occupancy = grid_occupancy(&stash, Location::StashTab(4));
+        let occupancy = grid_occupancy(GameKind::Warlock, &stash, Location::StashTab(4));
         assert_eq!(occupancy.grid, Grid::SHARED_STASH_TAB);
         assert!(occupancy.occupied.is_empty());
     }

@@ -27,6 +27,7 @@ In this procedure, the new kind has two names:
 - spot the problem in the Scans tab and the log;
 - work on a copy;
 - get the new tables;
+- the tables of each kind of game: the Expansion and Reign of the Warlock each have their own folder, with the same rows ([Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game));
 - golden files;
 - running the tests.
 
@@ -63,6 +64,7 @@ Decisions to ask the user:
 |---|---|---|---|
 | `d2r-core` | `src/game_mode.rs` | `GameKind` | the kinds, with `ALL`, `key` (the API key), `from_key`, `accepted_keys` (the keys named in a refusal) |
 | | | `GameKind::of_game_version` | the kind of a character from its game version |
+| | | `GameKind::describing` | the kind whose tables describe a character: its kind, or Reign of the Warlock for an unknown game version |
 | | | `GameMode::ALL` | the four modes, in the order of the lists of modes |
 | | | `GameMode::of_shared_stash` | the mode of a shared stash from its file name |
 | | | `GameMode::default` | the mode chosen when the settings name none |
@@ -70,6 +72,7 @@ Decisions to ask the user:
 | | | `GameMode::backup_suffix` | the suffix of the dated backup folder of a mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`) |
 | | `src/placement.rs` | `Grid::PERSONAL_STASH` | the size of the personal stash, the same for every kind |
 | | `src/scan_labels.rs` | `game_version_label`, `stash_name` | the label of a game version, the name of a shared stash |
+| | `src/per_kind.rs` | `PerKind`, `excel!` | the game tables of each kind: one loader per kind, and the path of a table in `donnees/excel/<kind>/` |
 | | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count, minus the list kept by hand for the other kind (`expansion-only.txt` for Reign of the Warlock, `reign-of-the-warlock-only.txt` for the Expansion) |
 | | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts. `<kind>` is the API key of the kind (`gameMode.kind.rotw`), as in the front end |
 | `d2r-app` | `src/error_messages/item_move.rs` | `mode_label` | the name of a mode in a refusal |
@@ -81,7 +84,7 @@ Decisions to ask the user:
 | | `src/locales/<code>.ts` | `gameMode.kind.<kind>` | the name of the kind |
 | | `src/components/CharacterCard.vue` | the "RotW" badge | shown for game version 3 only |
 
-Nothing else names a kind. The scan, the move, the buffer, the favourite lists, the folders and the header work on any `GameMode`.
+Nothing else names a kind. The scan, the move, the buffer, the favourite lists, the folders and the header work on any `GameMode`. They describe a save with `ItemDescriber::game(kind)`, or a table with `<Table>::game(kind)`, for the kind of that save.
 
 ## Procedure
 
@@ -115,7 +118,13 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
 2. `scan_labels.rs` `game_version_label`: the label of the new game version, with its key `gameVersion.*` (detailed in [new-save-format.md](new-save-format.md)).
 3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind need other names than "hardcore" / "softcore".
 4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. The user decides which entries the new kind holds, because the tables do not tell it (see [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)). Ask, then pin its counts in `collection_catalogue/tests.rs`.
-5. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. Today the size is one constant, `Grid::PERSONAL_STASH`, written again in the front end. It must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
+5. `per_kind.rs` `PerKind`: a third field and its loader for the new kind. The compiler points at the `match` of `get` as soon as the variant exists.
+   1. Add the folder `donnees/excel/<kind>/` with every description table, and its codec copy `d2r-save/donnees/codec/105-<kind>/` ([Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)).
+   2. Each table module passes its loader to `PerKind::new`: `codec_tables.rs`, `uniques_and_sets.rs`, `runewords.rs`, `affixes.rs`, `properties.rs`, `gems.rs`, `experience.rs`, `mercenaries.rs`, `skills_and_classes.rs`.
+   3. Extend the test `each_kind_of_game_has_its_own_…` of each of these modules with a value of the new kind.
+   4. `game_mode.rs` `GameKind::describing`: the new game version gives the new kind by `of_game_version`. Change the fallback only if the new kind becomes the latest.
+   5. A base the tables of the new kind lack is ignored in its saves, with no code to add (`scan::is_ignored`). Its cells take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
+6. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. Today the size is one constant, `Grid::PERSONAL_STASH`, written again in the front end. It must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
 
 ### 4. `d2r-app`
 

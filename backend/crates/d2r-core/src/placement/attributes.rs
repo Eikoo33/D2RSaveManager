@@ -30,10 +30,11 @@ use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 use crate::codec_tables::{Category, CodecTables};
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
-use crate::gems::{Gems, Socketed};
+use crate::game_mode::GameKind;
+use crate::gems::Socketed;
 use crate::mercenaries::Mercenaries;
 use crate::placement::equipment::required_class_id;
-use crate::properties::{Properties, Property};
+use crate::properties::Property;
 use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
 
 /// A strength or a dexterity: the base value and the value the active items make.
@@ -113,27 +114,25 @@ pub(crate) struct DetailedTotals {
 /// The bonuses of the items active on `character` with the weapon set `weapon_set`, in total
 /// and by source.
 pub(crate) fn character_detailed_totals(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> DetailedTotals {
-    let (_, counted) = character_counted(tables, character, weapon_set);
-    detailed_totals(tables, counted, character.level)
+    let (_, counted) = character_counted(kind, character, weapon_set);
+    detailed_totals(kind, counted, character.level)
 }
 
 /// The items active on `character` with the weapon set `weapon_set` (worn in use, charms of
 /// the inventory), then those of them that count for it, with their index in
-/// `Character.items`.
-fn character_counted<'a>(
-    tables: &CodecTables,
-    character: &'a Character,
+/// `Character.items`. An item whose base, or that of an item in its sockets, the tables of
+/// `kind` do not know is never active.
+fn character_counted(
+    kind: GameKind,
+    character: &Character,
     weapon_set: WeaponSet,
-) -> (Vec<usize>, Vec<(usize, &'a Item)>) {
-    let active: Vec<(usize, &Item)> = character
-        .items
-        .iter()
-        .enumerate()
-        .filter(|(_, item)| worn_in_use(item, weapon_set) || charm_of_the_inventory(tables, item))
+) -> (Vec<usize>, Vec<(usize, &Item)>) {
+    let active: Vec<(usize, &Item)> = known(kind, &character.items)
+        .filter(|(_, item)| worn_in_use(item, weapon_set) || charm_of_the_inventory(kind, item))
         .collect();
     let wearer = WearerProfile {
         level: character.level,
@@ -141,7 +140,7 @@ fn character_counted<'a>(
         base: (character.strength, character.dexterity),
     };
     let indexes = active.iter().map(|&(index, _)| index).collect();
-    (indexes, counted(tables, wearer, active.into_iter()))
+    (indexes, counted(kind, wearer, active.into_iter()))
 }
 
 /// The indexes of `active` that are not among the items of `counted`.
@@ -154,102 +153,112 @@ fn not_counted(active: impl IntoIterator<Item = usize>, counted: &[(usize, &Item
 
 /// The bonuses of the items active on `character` when it uses the weapon set `weapon_set`.
 pub fn character_totals(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> StatTotals {
-    character_detailed_totals(tables, character, weapon_set).total
+    character_detailed_totals(kind, character, weapon_set).total
 }
 
 /// The bonuses of the items the mercenary of `character` wears; `None` without a mercenary,
 /// or when its type or its experience is unknown.
-pub fn mercenary_totals(tables: &CodecTables, character: &Character) -> Option<StatTotals> {
-    let mercenary = mercenary_level(character)?;
-    Some(mercenary_items_totals(tables, character, mercenary))
+pub fn mercenary_totals(kind: GameKind, character: &Character) -> Option<StatTotals> {
+    let mercenary = mercenary_level(kind, character)?;
+    Some(mercenary_items_totals(kind, character, mercenary))
 }
 
 /// Strength and dexterity of `character`, with the bonuses of the items active on it (weapon
 /// set I).
-pub fn character_attributes(tables: &CodecTables, character: &Character) -> Attributes {
-    let totals = character_totals(tables, character, WeaponSet::First);
+pub fn character_attributes(kind: GameKind, character: &Character) -> Attributes {
+    let totals = character_totals(kind, character, WeaponSet::First);
     raise((character.strength, character.dexterity), &totals)
 }
 
 /// Strength and dexterity of the mercenary of `character`, with the bonuses of the items it
 /// wears; `None` without a mercenary, or when its type or its experience is unknown.
-pub fn mercenary_attributes(tables: &CodecTables, character: &Character) -> Option<Attributes> {
-    let mercenary = mercenary_level(character)?;
-    let totals = mercenary_items_totals(tables, character, mercenary);
-    Some(raise(WearerProfile::mercenary(mercenary).base, &totals))
+pub fn mercenary_attributes(kind: GameKind, character: &Character) -> Option<Attributes> {
+    let mercenary = mercenary_level(kind, character)?;
+    let totals = mercenary_items_totals(kind, character, mercenary);
+    Some(raise(
+        WearerProfile::mercenary(kind, mercenary).base,
+        &totals,
+    ))
 }
 
 /// Type and level of the mercenary of `character`, `None` without a mercenary, or when its
 /// type or its experience is unknown.
-pub(crate) fn mercenary_level(character: &Character) -> Option<(u16, u8)> {
+pub(crate) fn mercenary_level(kind: GameKind, character: &Character) -> Option<(u16, u8)> {
     let mercenary_type = character.mercenary_type?;
-    let level = Mercenaries::game().level(mercenary_type, character.mercenary_experience?)?;
+    let level = Mercenaries::game(kind).level(mercenary_type, character.mercenary_experience?)?;
     Some((mercenary_type, level))
 }
 
 /// The bonuses of the items the mercenary of `character`, of type and level `mercenary` (see
 /// [`mercenary_level`]), wears: the mercenary only has these items.
 pub(crate) fn mercenary_items_totals(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),
 ) -> StatTotals {
-    mercenary_items_detailed_totals(tables, character, mercenary).total
+    mercenary_items_detailed_totals(kind, character, mercenary).total
 }
 
 /// The bonuses of the items the mercenary of `character`, of type and level `mercenary`,
 /// wears, in total and by source.
 pub(crate) fn mercenary_items_detailed_totals(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),
 ) -> DetailedTotals {
     let (_, level) = mercenary;
-    detailed_totals(
-        tables,
-        mercenary_counted(tables, character, mercenary),
-        level,
-    )
+    detailed_totals(kind, mercenary_counted(kind, character, mercenary), level)
 }
 
 /// The items the mercenary of `character`, of type and level `mercenary`, wears and that
 /// count for it, with their index in `Character.merc_items`.
-pub(crate) fn mercenary_counted<'a>(
-    tables: &CodecTables,
-    character: &'a Character,
+pub(crate) fn mercenary_counted(
+    kind: GameKind,
+    character: &Character,
     mercenary: (u16, u8),
-) -> Vec<(usize, &'a Item)> {
+) -> Vec<(usize, &Item)> {
     counted(
-        tables,
-        WearerProfile::mercenary(mercenary),
-        character.merc_items.iter().enumerate(),
+        kind,
+        WearerProfile::mercenary(kind, mercenary),
+        known(kind, &character.merc_items),
     )
+}
+
+/// The items of `items` whose base, and that of the items in their sockets, the tables of
+/// `kind` know, with their index in `items`.
+fn known(kind: GameKind, items: &[Item]) -> impl Iterator<Item = (usize, &Item)> {
+    let tables = CodecTables::game(kind);
+    items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| tables.knows(item))
 }
 
 /// The indexes in `Character.items` of the items active on `character` with the weapon set
 /// `weapon_set` that do not count for it, their requirements not met.
 pub fn character_unusable(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<usize> {
-    let (active, counted) = character_counted(tables, character, weapon_set);
+    let (active, counted) = character_counted(kind, character, weapon_set);
     not_counted(active, &counted)
 }
 
 /// The indexes in `Character.merc_items` of the items the mercenary of `character` wears that
-/// do not count for it; none without a mercenary, or when its type or its experience is
-/// unknown.
-pub fn mercenary_unusable(tables: &CodecTables, character: &Character) -> Vec<usize> {
-    let Some(mercenary) = mercenary_level(character) else {
+/// do not count for it, their base known to the tables of `kind`; none without a mercenary,
+/// or when its type or its experience is unknown.
+pub fn mercenary_unusable(kind: GameKind, character: &Character) -> Vec<usize> {
+    let Some(mercenary) = mercenary_level(kind, character) else {
         return Vec::new();
     };
-    let counted = mercenary_counted(tables, character, mercenary);
-    not_counted(0..character.merc_items.len(), &counted)
+    let counted = mercenary_counted(kind, character, mercenary);
+    let worn = known(kind, &character.merc_items).map(|(index, _)| index);
+    not_counted(worn, &counted)
 }
 
 /// What decides whether a wearer can use an item: its level, its class and its base strength
@@ -269,8 +278,8 @@ impl WearerProfile {
     /// The mercenary of type and level `mercenary`: its values of `hireling.txt`. Like the
     /// move, which refuses it such an item, it can use no item restricted to another class
     /// than its equivalent one (the rogue: the amazon; the barbarian: the barbarian).
-    fn mercenary((mercenary_type, level): (u16, u8)) -> WearerProfile {
-        let mercenaries = Mercenaries::game();
+    fn mercenary(kind: GameKind, (mercenary_type, level): (u16, u8)) -> WearerProfile {
+        let mercenaries = Mercenaries::game(kind);
         let attributes = mercenaries
             .attributes(mercenary_type, level)
             .expect("a type with a level has attributes");
@@ -284,12 +293,13 @@ impl WearerProfile {
     }
 
     /// Whether the wearer has the complete level `item` requires and the class it is
-    /// restricted to, its base and its rows read in `describer`; never for an item of an
-    /// unknown base (the reading refuses such an item), whose requirements are unknown.
+    /// restricted to, its base and its rows read in `describer`, which knows the base of an
+    /// active item.
     fn has_level_and_class(&self, describer: &ItemDescriber<'_>, item: &Item) -> bool {
-        let Some(base) = describer.codec.item(&item.code) else {
-            return false;
-        };
+        let base = describer
+            .codec
+            .item(&item.code)
+            .expect("the base of an active item");
         describer
             .item_required_level(item)
             .is_none_or(|required| required <= i32::from(self.level))
@@ -297,19 +307,19 @@ impl WearerProfile {
     }
 
     /// Whether the wearer, its base values raised by the items `others`, has the complete
-    /// strength and dexterity `item` requires, read in `tables`.
+    /// strength and dexterity `item` requires, read in the tables of `kind`.
     fn is_strong_enough<'a>(
         &self,
-        tables: &CodecTables,
+        kind: GameKind,
         item: &Item,
         others: impl Iterator<Item = (usize, &'a Item)>,
     ) -> bool {
-        let required = required_attributes(tables, item);
+        let required = required_attributes(CodecTables::game(kind), item);
         if required.strength.or(required.dexterity).is_none() {
             return true;
         }
-        let raw = source_stats(tables, others);
-        let totals = resolve(tables, raw.iter().flat_map(|(_, stats)| stats), self.level);
+        let raw = source_stats(kind, others);
+        let totals = resolve(kind, raw.iter().flat_map(|(_, stats)| stats), self.level);
         let Attributes {
             strength,
             dexterity,
@@ -324,14 +334,14 @@ impl WearerProfile {
 
 /// The items of `active` (with their index in the items of their owner) that count for
 /// `wearer`: those of its level and class, then, until none drops, those whose strength and
-/// dexterity it has with the other items still counted, read in `tables`.
+/// dexterity it has with the other items still counted, read in the tables of `kind`.
 fn counted<'a>(
-    tables: &CodecTables,
+    kind: GameKind,
     wearer: WearerProfile,
     active: impl Iterator<Item = (usize, &'a Item)>,
 ) -> Vec<(usize, &'a Item)> {
-    // the required level is read in the tables of the game, as the move reads it
-    let describer = ItemDescriber::game();
+    // the required level is read in the tables of the kind of game, as the move reads it
+    let describer = ItemDescriber::game(kind);
     let mut counted: Vec<(usize, &Item)> = active
         .filter(|(_, item)| wearer.has_level_and_class(&describer, item))
         .collect();
@@ -342,7 +352,7 @@ fn counted<'a>(
             .copied()
             .filter(|&(index, item)| {
                 let others = counted.iter().copied().filter(|&(other, _)| other != index);
-                wearer.is_strong_enough(tables, item, others)
+                wearer.is_strong_enough(kind, item, others)
             })
             .collect();
         if kept.len() == counted.len() {
@@ -389,16 +399,16 @@ fn raise((strength, dexterity): (u32, u32), totals: &StatTotals) -> Attributes {
 
 /// The bonuses of the `active` items that count (with their index in the items of their
 /// owner) for a wearer of `level`, in total and by source (see [`source_stats`]), their stats
-/// read in `tables`.
-fn detailed_totals(tables: &CodecTables, active: Vec<(usize, &Item)>, level: u8) -> DetailedTotals {
-    let raw = source_stats(tables, active.into_iter());
+/// read in the tables of `kind`.
+fn detailed_totals(kind: GameKind, active: Vec<(usize, &Item)>, level: u8) -> DetailedTotals {
+    let raw = source_stats(kind, active.into_iter());
     DetailedTotals {
-        total: resolve(tables, raw.iter().flat_map(|(_, stats)| stats), level),
+        total: resolve(kind, raw.iter().flat_map(|(_, stats)| stats), level),
         sources: raw
             .iter()
             .map(|(source, stats)| SourceTotals {
                 source: source.clone(),
-                totals: resolve(tables, stats.iter(), level),
+                totals: resolve(kind, stats.iter(), level),
             })
             .collect(),
     }
@@ -406,9 +416,9 @@ fn detailed_totals(tables: &CodecTables, active: Vec<(usize, &Item)>, level: u8)
 
 /// The stats of `active` items (with their index in the items of their owner) by source:
 /// their stats, the properties of the runes and gems in their sockets, their own set bonuses
-/// and the bonuses of the whole sets they make, the properties read in `tables`.
+/// and the bonuses of the whole sets they make, the properties read in the tables of `kind`.
 fn source_stats<'a>(
-    tables: &CodecTables,
+    kind: GameKind,
     active: impl Iterator<Item = (usize, &'a Item)>,
 ) -> Vec<(ItemSource, Vec<ItemStat>)> {
     let mut active: Vec<(usize, &Item)> = active.collect();
@@ -419,19 +429,20 @@ fn source_stats<'a>(
     let items: Vec<&Item> = active.iter().map(|&(_, item)| item).collect();
     let worn_pieces = set_pieces(&items);
     let mut raw: Vec<(ItemSource, Vec<ItemStat>)> = Vec::new();
+    let describer = ItemDescriber::game(kind);
     for &(index, item) in &active {
-        let socketed = property_stats(tables, socketed_properties(tables, item));
+        let socketed = property_stats(describer, socketed_properties(describer, item));
         raw.push((
             ItemSource::Item { index },
             stats_of(item).cloned().chain(socketed).collect(),
         ));
-        let bonuses: Vec<ItemStat> = own_set_bonuses(item, &worn_pieces).cloned().collect();
+        let bonuses: Vec<ItemStat> = own_set_bonuses(kind, item, &worn_pieces).cloned().collect();
         if !bonuses.is_empty() {
             raw.push((ItemSource::OwnSetBonus { index }, bonuses));
         }
     }
-    for (set_key, pieces, properties) in whole_set_bonuses(&items, &worn_pieces) {
-        let bonuses = property_stats(tables, properties).collect();
+    for (set_key, pieces, properties) in whole_set_bonuses(kind, &items, &worn_pieces) {
+        let bonuses = property_stats(describer, properties).collect();
         raw.push((ItemSource::SetBonus { set_key, pieces }, bonuses));
     }
     raw
@@ -440,24 +451,24 @@ fn source_stats<'a>(
 /// The stats of the items active on `character` with the weapon set `weapon_set` that count
 /// for it, by source (see [`source_stats`]).
 pub(crate) fn character_source_stats(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<(ItemSource, Vec<ItemStat>)> {
-    let (_, counted) = character_counted(tables, character, weapon_set);
-    source_stats(tables, counted.into_iter())
+    let (_, counted) = character_counted(kind, character, weapon_set);
+    source_stats(kind, counted.into_iter())
 }
 
 /// The stats of the items that count for the mercenary of `character`, of type and level
 /// `mercenary`, by source (see [`source_stats`]).
 pub(crate) fn mercenary_source_stats(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),
 ) -> Vec<(ItemSource, Vec<ItemStat>)> {
     source_stats(
-        tables,
-        mercenary_counted(tables, character, mercenary).into_iter(),
+        kind,
+        mercenary_counted(kind, character, mercenary).into_iter(),
     )
 }
 
@@ -468,12 +479,12 @@ pub(crate) fn mercenary_source_stats(
 /// a skill of a class (`item_singleskill`) give nothing to a mercenary, which has no class
 /// (deduced from the game).
 pub(crate) fn mercenary_skill_bonuses(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),
     skill_id: i32,
 ) -> Vec<(ItemSource, i64)> {
-    mercenary_source_stats(tables, character, mercenary)
+    mercenary_source_stats(kind, character, mercenary)
         .into_iter()
         .map(|(source, stats)| {
             let levels = stats
@@ -488,24 +499,21 @@ pub(crate) fn mercenary_skill_bonuses(
         .collect()
 }
 
-/// The stats `properties` give, read in `tables`.
+/// The stats `properties` give, read in the tables of `describer`.
 pub(crate) fn property_stats<'a>(
-    tables: &'a CodecTables,
-    properties: impl IntoIterator<Item = &'static Property> + 'a,
+    describer: ItemDescriber<'a>,
+    properties: impl IntoIterator<Item = &'a Property> + 'a,
 ) -> impl Iterator<Item = ItemStat> + 'a {
     properties
         .into_iter()
-        .flat_map(|property| Properties::game().stats(tables, property))
+        .flat_map(move |property| describer.properties.stats(describer.codec, property))
 }
 
-/// The sum of `stats` by stat for a wearer of `level`, their stats read in `tables`. A stat
+/// The sum of `stats` by stat for a wearer of `level`, their stats read in the tables of `kind`. A stat
 /// per character level (`op` 2) is summed over the stats, then resolved into its stat,
 /// rounded down, except `item_stamina_perlevel`, kept as it is.
-fn resolve<'a>(
-    tables: &CodecTables,
-    stats: impl Iterator<Item = &'a ItemStat>,
-    level: u8,
-) -> StatTotals {
+fn resolve<'a>(kind: GameKind, stats: impl Iterator<Item = &'a ItemStat>, level: u8) -> StatTotals {
+    let tables = CodecTables::game(kind);
     let mut sums: HashMap<i32, i64> = HashMap::new();
     for stat in stats {
         *sums.entry(stat.id).or_default() += i64::from(stat.value);
@@ -526,20 +534,20 @@ fn resolve<'a>(
     StatTotals(totals)
 }
 
-/// The properties the runes and gems in the sockets of `item` give it (`gems.txt`), by the
-/// kind of `item`: a weapon, a shield, otherwise an armour.
+/// The properties the runes and gems in the sockets of `item` give it (`gems.txt` of
+/// `describer`), by what `item` is: a weapon, a shield, otherwise an armour.
 pub(crate) fn socketed_properties<'a>(
-    tables: &CodecTables,
+    describer: ItemDescriber<'a>,
     item: &'a Item,
-) -> impl Iterator<Item = &'static Property> + 'a {
-    let kind = match tables.item(&item.code).map(|base| base.category) {
+) -> impl Iterator<Item = &'a Property> + 'a {
+    let kind = match describer.codec.item(&item.code).map(|base| base.category) {
         Some(Category::Weapon) => Socketed::InWeapon,
         Some(Category::Shield) => Socketed::InShield,
         _ => Socketed::InArmor,
     };
     item.socketed
         .iter()
-        .flat_map(move |child| Gems::game().properties(&child.code, kind))
+        .flat_map(move |child| describer.gems.properties(&child.code, kind))
 }
 
 /// The bonuses of the whole sets of the set items of `active` (`sets.txt`) that the pieces
@@ -547,10 +555,11 @@ pub(crate) fn socketed_properties<'a>(
 /// number of pieces worn: a partial bonus with its number of pieces worn, the full set
 /// bonuses with every piece of the set.
 fn whole_set_bonuses(
+    kind: GameKind,
     active: &[&Item],
     worn_pieces: &HashSet<i32>,
 ) -> Vec<(String, usize, Vec<&'static Property>)> {
-    let tables = UniquesAndSets::game();
+    let tables = UniquesAndSets::game(kind);
     let mut sets: Vec<&str> = Vec::new();
     for definition in active
         .iter()
@@ -604,10 +613,11 @@ fn set_row(item: &Item) -> Option<u16> {
 /// set worn; by `add func` 1, the list `n` with the `n`-th other piece of its set worn (in the
 /// order of their identifiers); none otherwise.
 fn own_set_bonuses<'a>(
+    kind: GameKind,
     item: &'a Item,
     worn_pieces: &HashSet<i32>,
 ) -> impl Iterator<Item = &'a ItemStat> {
-    let tables = UniquesAndSets::game();
+    let tables = UniquesAndSets::game(kind);
     let definition = set_row(item).and_then(|row| tables.set_item(row));
     let active_lists: Vec<u8> = definition
         .map(|definition| {
@@ -660,10 +670,10 @@ fn worn_in_use(item: &Item, weapon_set: WeaponSet) -> bool {
 }
 
 /// Whether `item` is a charm stored in the inventory (page 0).
-fn charm_of_the_inventory(tables: &CodecTables, item: &Item) -> bool {
+fn charm_of_the_inventory(kind: GameKind, item: &Item) -> bool {
     item.mode == Mode::Stored
         && item.page == Some(0)
-        && tables
+        && CodecTables::game(kind)
             .item(&item.code)
             .is_some_and(|base| base.category == Category::Charm)
 }
@@ -678,7 +688,8 @@ mod tests {
         character_detailed_totals, character_totals, character_unusable, mercenary_attributes,
         mercenary_totals, mercenary_unusable, socketed_properties,
     };
-    use crate::codec_tables::CodecTables;
+    use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
 
     const STRENGTH: i32 = 0;
     const ENERGY: i32 = 1;
@@ -747,7 +758,7 @@ mod tests {
 
     /// Strength and dexterity of `character`.
     fn of(character: &Character) -> Attributes {
-        character_attributes(CodecTables::game(), character)
+        character_attributes(GameKind::Warlock, character)
     }
 
     /// Strength and dexterity of these base and effective values.
@@ -990,9 +1001,12 @@ mod tests {
         // a perfect topaz: lightning damage in a weapon, magic find in an armour, lightning
         // resistance in a shield
         let codes = |code, slot| -> Vec<String> {
-            socketed_properties(CodecTables::game(), &socketed(code, slot, &["gpy"]))
-                .map(|property| property.code.clone())
-                .collect()
+            socketed_properties(
+                ItemDescriber::game(GameKind::Warlock),
+                &socketed(code, slot, &["gpy"]),
+            )
+            .map(|property| property.code.clone())
+            .collect()
         };
         assert_eq!(codes("hax", 4), ["ltng-min", "ltng-max"]);
         assert_eq!(codes("cap", 1), ["mag%"]);
@@ -1096,7 +1110,7 @@ mod tests {
     #[test]
     fn a_mercenary_has_the_base_values_of_its_type_and_level() {
         assert_eq!(
-            mercenary_attributes(CodecTables::game(), &hiring(vec![], vec![])),
+            mercenary_attributes(GameKind::Warlock, &hiring(vec![], vec![])),
             Some(attributes((206, 206), (167, 167)))
         );
     }
@@ -1113,7 +1127,7 @@ mod tests {
             worn("amu", 2, &[(DEXTERITY, 3)]),
         ];
         assert_eq!(
-            mercenary_attributes(CodecTables::game(), &hiring(merc_items, items)),
+            mercenary_attributes(GameKind::Warlock, &hiring(merc_items, items)),
             Some(attributes((206, 211), (167, 214)))
         );
     }
@@ -1135,7 +1149,7 @@ mod tests {
         assert_eq!(of(&eikar), attributes((47, 54), (20, 27)));
         // his mercenary of level 94 wears nothing that raises them
         assert_eq!(
-            mercenary_attributes(CodecTables::game(), &eikar),
+            mercenary_attributes(GameKind::Warlock, &eikar),
             Some(attributes((206, 206), (167, 167)))
         );
     }
@@ -1153,7 +1167,7 @@ mod tests {
         ];
         let items = vec![set_piece("gts", 14, 5, &[])];
         assert_eq!(
-            mercenary_attributes(CodecTables::game(), &hiring(merc_items, items)),
+            mercenary_attributes(GameKind::Warlock, &hiring(merc_items, items)),
             Some(attributes((206, 226), (167, 167)))
         );
     }
@@ -1169,7 +1183,7 @@ mod tests {
             ..hiring(vec![], vec![])
         };
         for character in [character(vec![]), unknown_type, unknown_experience] {
-            assert_eq!(mercenary_attributes(CodecTables::game(), &character), None);
+            assert_eq!(mercenary_attributes(GameKind::Warlock, &character), None);
         }
     }
 
@@ -1266,7 +1280,7 @@ mod tests {
             worn("xhb", 9, &[(DEXTERITY, 3)]),
         ];
         assert_eq!(
-            mercenary_attributes(CodecTables::game(), &hiring(merc_items, vec![])),
+            mercenary_attributes(GameKind::Warlock, &hiring(merc_items, vec![])),
             Some(attributes((206, 206), (167, 170)))
         );
     }
@@ -1282,7 +1296,7 @@ mod tests {
             worn("kri", 11, &[]),
         ];
         let character = character(items);
-        let unusable = |weapon_set| character_unusable(CodecTables::game(), &character, weapon_set);
+        let unusable = |weapon_set| character_unusable(GameKind::Warlock, &character, weapon_set);
         assert_eq!(unusable(WeaponSet::First), vec![0, 2]);
         assert_eq!(unusable(WeaponSet::Second), vec![0, 2, 4]);
     }
@@ -1296,16 +1310,48 @@ mod tests {
         ];
         let items = vec![worn("cap", 1, &[(LEVEL_REQUIREMENT, 51)])];
         assert_eq!(
-            mercenary_unusable(CodecTables::game(), &hiring(merc_items, items)),
+            mercenary_unusable(GameKind::Warlock, &hiring(merc_items, items)),
             vec![0, 1]
         );
         let no_mercenary = character(vec![worn("cap", 1, &[(LEVEL_REQUIREMENT, 51)])]);
-        assert!(mercenary_unusable(CodecTables::game(), &no_mercenary).is_empty());
+        assert!(mercenary_unusable(GameKind::Warlock, &no_mercenary).is_empty());
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_tables_is_never_active() {
+        // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: worn, or
+        // in the socket of a Hand Axe, it neither counts nor is unusable
+        let axe = || Item {
+            socketed: vec![item("cs2", &[])],
+            ..worn("hax", 4, &[(STRENGTH, 10)])
+        };
+        let items = vec![worn("cs2", 1, &[(STRENGTH, 5)]), axe()];
+        let character = hiring(items.clone(), items);
+        let expansion = GameKind::Expansion;
+        assert!(character_unusable(expansion, &character, WeaponSet::First).is_empty());
+        assert!(mercenary_unusable(expansion, &character).is_empty());
+        assert_eq!(
+            character_attributes(expansion, &character),
+            attributes((82, 82), (40, 40))
+        );
+        assert_eq!(
+            mercenary_totals(expansion, &character),
+            mercenary_totals(expansion, &hiring(vec![], vec![]))
+        );
+        // the tables of Reign of the Warlock know it: it counts for a character of level 99
+        let level_99 = Character {
+            level: 99,
+            ..character
+        };
+        assert_eq!(
+            character_attributes(GameKind::Warlock, &level_99),
+            attributes((82, 97), (40, 40))
+        );
     }
 
     /// Bonus totals of `character` with the weapon set `weapon_set`.
     fn totals(character: &Character, weapon_set: WeaponSet) -> super::StatTotals {
-        character_totals(CodecTables::game(), character, weapon_set)
+        character_totals(GameKind::Warlock, character, weapon_set)
     }
 
     #[test]
@@ -1414,19 +1460,19 @@ mod tests {
             worn("tbl", 3, &[(MAGIC_FIND_PER_LEVEL, 4)]),
         ];
         let items = vec![stored("cm1", 0, &[(LIFE, 4)])];
-        let totals = mercenary_totals(CodecTables::game(), &hiring(merc_items, items))
+        let totals = mercenary_totals(GameKind::Warlock, &hiring(merc_items, items))
             .expect("a known mercenary");
         assert_eq!(totals.get(LIFE), 20);
         assert_eq!(totals.get(MAGIC_FIND), 47);
         assert_eq!(
-            mercenary_totals(CodecTables::game(), &character(vec![])),
+            mercenary_totals(GameKind::Warlock, &character(vec![])),
             None
         );
     }
 
     /// The strength each source of the active items of `character` (weapon set I) gives.
     fn strength_by_source(character: &Character) -> Vec<(ItemSource, i64)> {
-        character_detailed_totals(CodecTables::game(), character, WeaponSet::First)
+        character_detailed_totals(GameKind::Warlock, character, WeaponSet::First)
             .sources
             .into_iter()
             .map(|source| (source.source, source.totals.get(STRENGTH)))
@@ -1454,7 +1500,7 @@ mod tests {
                 (ItemSource::Item { index: 0 }, 4),
             ]
         );
-        let detailed = character_detailed_totals(CodecTables::game(), &hired, WeaponSet::First);
+        let detailed = character_detailed_totals(GameKind::Warlock, &hired, WeaponSet::First);
         assert_eq!(detailed.total.get(STRENGTH), 53);
     }
 

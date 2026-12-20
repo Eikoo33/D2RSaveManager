@@ -6,7 +6,6 @@
 
 use std::path::Path;
 
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{Slot, Wearer};
@@ -137,7 +136,6 @@ fn a_moved_potion_is_served_at_its_new_place_by_the_next_scan() {
     let character = read_d2s(rewritten).expect("readable");
     let detail = scan_character(
         Ok((&character, rewritten)),
-        &ItemDescriber::game(),
         &file,
         FileMetadata {
             modified: Timestamp::from_millis(0),

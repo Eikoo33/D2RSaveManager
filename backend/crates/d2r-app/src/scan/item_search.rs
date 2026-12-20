@@ -275,6 +275,7 @@ fn ordered(mut facet: Vec<Facet>, rank: impl Fn(&str) -> Option<usize>) -> Vec<F
 mod tests {
     use d2r_core::codec_tables::Category;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
@@ -287,7 +288,7 @@ mod tests {
     fn item(n: usize, name: &str, change: impl FnOnce(&mut ItemRecord)) -> IndexedItem {
         let mut record = ItemRecord {
             id: format!("/Azula#{n}"),
-            item: ItemDescriber::game().describe_item(
+            item: ItemDescriber::game(GameKind::Warlock).describe_item(
                 &Item {
                     code: "r08".to_owned(),
                     ..Item::new(0)

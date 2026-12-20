@@ -710,8 +710,7 @@ struct SetParams {
 fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<SetInfo, Failure> {
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
-    read_queries::set_info(&snapshot, &state.describer, &key)
-        .map_err(|error| app_error(&error, &settings))
+    read_queries::set_info(&snapshot, &key).map_err(|error| app_error(&error, &settings))
 }
 
 /// Parameters of `GET /api/items`, in a fixed order (the first wrongly typed one is

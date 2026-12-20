@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use d2r_core::codec_tables::Tier;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_save::character::read_d2s;
 use d2r_save::item::Item;
@@ -97,8 +98,9 @@ fn sorted(value: Value) -> Value {
     }
 }
 
-fn describe_all(items: &[Item], language: Language, character_level: i32) -> Value {
-    let describer = ItemDescriber::game();
+/// Descriptions of `items` with the tables of `kind`.
+fn describe_all(kind: GameKind, items: &[Item], language: Language, character_level: i32) -> Value {
+    let describer = ItemDescriber::game(kind);
     Value::Array(
         items
             .iter()
@@ -110,22 +112,24 @@ fn describe_all(items: &[Item], language: Language, character_level: i32) -> Val
 fn character_document(bytes: &[u8], language: Language) -> Value {
     let character = read_d2s(bytes).unwrap();
     let level = i32::from(character.level.max(1));
+    let kind = GameKind::describing(character.game_version);
     json!({
         "characterLevel": level,
-        "corpseItems": describe_all(&character.corpse_items, language, level),
-        "golemItems": describe_all(&character.golem_items, language, level),
-        "items": describe_all(&character.items, language, level),
-        "mercItems": describe_all(&character.merc_items, language, level),
+        "corpseItems": describe_all(kind, &character.corpse_items, language, level),
+        "golemItems": describe_all(kind, &character.golem_items, language, level),
+        "items": describe_all(kind, &character.items, language, level),
+        "mercItems": describe_all(kind, &character.merc_items, language, level),
     })
 }
 
-fn stash_document(bytes: &[u8], language: Language) -> Value {
+fn stash_document(name: &str, bytes: &[u8], language: Language) -> Value {
+    let kind = GameMode::of_shared_stash(name).game_kind;
     let tabs: Vec<Value> = read_d2i(bytes)
         .iter()
         .map(|tab| {
             json!({
                 "index": tab.index,
-                "items": describe_all(&tab.items, language, STASH_LEVEL),
+                "items": describe_all(kind, &tab.items, language, STASH_LEVEL),
                 "type": tab.kind.byte(),
             })
         })
@@ -173,7 +177,7 @@ fn check(name: &str) {
     let bytes = std::fs::read(testdata().join("saves").join(name)).unwrap();
     for language in Language::ALL {
         let document = if name.ends_with(".d2i") {
-            stash_document(&bytes, language)
+            stash_document(name, &bytes, language)
         } else {
             character_document(&bytes, language)
         };

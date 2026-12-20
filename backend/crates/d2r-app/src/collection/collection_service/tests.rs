@@ -33,6 +33,7 @@ use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::testing::save_store::{FakeStore, SAVES, WAIT};
 use crate::time::timestamp::Timestamp;
+use d2r_core::game_mode::GameKind;
 
 /// 2026-01-01T00:00:00Z, in minutes since 1970.
 pub(super) const NEW_YEAR_MINUTES: u32 = 29_453_760;
@@ -66,7 +67,7 @@ fn start(
 
 /// The item of code `code`, described in English.
 pub(super) fn described(code: &str) -> DescribedItem {
-    ItemDescriber::game().describe_item(
+    ItemDescriber::game(GameKind::Warlock).describe_item(
         &Item {
             code: code.to_owned(),
             ..Item::new(0)
@@ -682,7 +683,6 @@ pub(super) fn reference_snapshot(
 ) -> Snapshot {
     scan_saves(
         store,
-        &ItemDescriber::game(),
         &FakeClock::new(0, 0),
         &ScanSettings {
             saves_dir: PathBuf::from(SAVES),

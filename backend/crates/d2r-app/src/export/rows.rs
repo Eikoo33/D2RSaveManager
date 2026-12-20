@@ -86,6 +86,7 @@ fn yes_no(value: bool, language: Language) -> String {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
@@ -95,7 +96,7 @@ mod tests {
 
     /// Record of a Hand Axe held by Azula, whose description is given by `describe`.
     fn record(describe: impl FnOnce(&mut DescribedItem)) -> ItemRecord {
-        let mut item = ItemDescriber::game().describe_item(
+        let mut item = ItemDescriber::game(GameKind::Warlock).describe_item(
             &Item {
                 code: "hax".to_owned(),
                 ..Item::new(0)
@@ -203,7 +204,7 @@ mod tests {
 
     /// Item of base `code` named `name`, with `properties`, as socketed in another item.
     fn socketed(code: &str, name: &str, properties: &[&str]) -> DescribedItem {
-        let mut item = ItemDescriber::game().describe_item(
+        let mut item = ItemDescriber::game(GameKind::Warlock).describe_item(
             &Item {
                 code: code.to_owned(),
                 ..Item::new(0)

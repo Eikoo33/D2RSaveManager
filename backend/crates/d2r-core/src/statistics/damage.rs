@@ -6,6 +6,7 @@ use d2r_save::character::Character;
 use super::Source;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
 use crate::describe::stats;
+use crate::game_mode::GameKind;
 use crate::mercenaries::{Mercenaries, MercenaryAttributes};
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
@@ -56,17 +57,18 @@ pub struct Damage {
 
 /// The damages of the mercenary of `character`; `None` without a mercenary, or when its type
 /// or its experience is unknown.
-pub fn mercenary_damage(tables: &CodecTables, character: &Character) -> Option<Vec<Damage>> {
-    let (mercenary_type, level) = mercenary_level(character)?;
-    let attributes = Mercenaries::game()
+pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Damage>> {
+    let tables = CodecTables::game(kind);
+    let (mercenary_type, level) = mercenary_level(kind, character)?;
+    let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
-    let detailed = mercenary_items_detailed_totals(tables, character, (mercenary_type, level));
+    let detailed = mercenary_items_detailed_totals(kind, character, (mercenary_type, level));
     let mut damages = vec![physical(
         tables,
         (level, attributes),
         &detailed,
-        weapon(tables, character, (mercenary_type, level)),
+        weapon(kind, character, (mercenary_type, level)),
     )];
     let [fire, cold, lightning, magic] =
         ELEMENTS.map(|(kind, min, max)| elemental(tables, &detailed, kind, (min, max)));
@@ -148,17 +150,14 @@ impl Weapon<'_> {
 
 /// The weapon the mercenary of `character`, of type and level `mercenary`, holds: a weapon on
 /// a hand (slot 4 or 5; a mercenary only has worn items) that counts for it (see
-/// [`mercenary_counted`]), `None` if it holds none.
-fn weapon<'a>(
-    tables: &'a CodecTables,
-    character: &Character,
-    mercenary: (u16, u8),
-) -> Option<Weapon<'a>> {
-    mercenary_counted(tables, character, mercenary)
+/// [`mercenary_counted`]), `None` if it holds none; its base read in the tables of the kind of
+/// game `kind`.
+fn weapon(kind: GameKind, character: &Character, mercenary: (u16, u8)) -> Option<Weapon<'static>> {
+    mercenary_counted(kind, character, mercenary)
         .into_iter()
         .filter(|(_, item)| HANDS.contains(&item.body_location))
         .find_map(|(index, item)| {
-            tables
+            CodecTables::game(kind)
                 .item(&item.code)
                 .filter(|base| base.category == Category::Weapon)
                 .map(|base| Weapon {
@@ -336,6 +335,7 @@ mod tests {
 
     use super::{Damage, DamageKind, DamagePart, mercenary_damage};
     use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
     use crate::statistics::Source;
 
     /// A desert mercenary of act 2 in Hell (type 34) of level 94, strength 206 and dexterity
@@ -352,7 +352,7 @@ mod tests {
 
     /// The damages of the mercenary of `character`.
     fn damages(character: &Character) -> Vec<Damage> {
-        mercenary_damage(CodecTables::game(), character).expect("a known mercenary")
+        mercenary_damage(GameKind::Warlock, character).expect("a known mercenary")
     }
 
     /// `itemstatcost.txt`
@@ -379,7 +379,7 @@ mod tests {
     /// Identifiers of the stats of the tests, checked by their name.
     #[test]
     fn the_stats_of_the_tests_are_those_of_the_game() {
-        let tables = CodecTables::game();
+        let tables = CodecTables::game(GameKind::Warlock);
         for (id, name) in [
             (STRENGTH, "strength"),
             (LEVEL_REQUIREMENT, "item_levelreq"),
@@ -829,7 +829,7 @@ mod tests {
     #[test]
     fn a_character_without_a_known_mercenary_has_no_mercenary_damage() {
         assert_eq!(
-            mercenary_damage(CodecTables::game(), &Character::default()),
+            mercenary_damage(GameKind::Warlock, &Character::default()),
             None
         );
     }

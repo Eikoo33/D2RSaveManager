@@ -118,6 +118,7 @@ mod tests {
     };
 
     use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
 
     const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
@@ -134,7 +135,7 @@ mod tests {
 
     /// Names of `item` in English and in French.
     fn names(item: &Item) -> (String, String) {
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         (describer.name(item, En), describer.name(item, Fr))
     }
 

@@ -10,6 +10,7 @@ use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
 use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
 use crate::placement::{Cell, Grid, Rect, Size};
 use crate::scan_labels::{Location, character_location};
 
@@ -109,13 +110,15 @@ pub fn item_size(tables: &CodecTables, item: &Item) -> Result<Size, UnknownSize>
         .ok_or(UnknownSize)
 }
 
-/// Size of an occupant whose base is unknown or of size 0: one cell, to be safe.
+/// Size of an occupant whose base is unknown, even to the tables of Reign of the Warlock, or of
+/// size 0: one cell, to be safe.
 const ONE_CELL: Size = Size {
     width: NonZeroU32::MIN,
     height: NonZeroU32::MIN,
 };
 
-/// `grid` and the rectangles its `items` take; a socketed item lies in its parent.
+/// `grid` and the rectangles its `items` take, each of the size of its base in `tables`, else
+/// in the tables of Reign of the Warlock; a socketed item lies in its parent.
 fn occupancy<'a>(
     tables: &CodecTables,
     grid: Grid,
@@ -124,7 +127,11 @@ fn occupancy<'a>(
     let occupied = items
         .into_iter()
         .map(|item| {
-            let size = item_size(tables, item).unwrap_or(ONE_CELL);
+            // a base unknown to `tables` (of Reign of the Warlock only, in a save of the
+            // Expansion) still takes its cells
+            let size = item_size(tables, item)
+                .or_else(|_| item_size(CodecTables::game(GameKind::Warlock), item))
+                .unwrap_or(ONE_CELL);
             Rect::covered_by(
                 size,
                 Cell {
@@ -149,6 +156,7 @@ mod tests {
         stash_occupancy,
     };
     use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
     use crate::placement::{Cell, Grid, Rect, Size, check_cell};
     use crate::scan_labels::Location;
 
@@ -180,7 +188,7 @@ mod tests {
     }
 
     fn game() -> &'static CodecTables {
-        CodecTables::game()
+        CodecTables::game(GameKind::Warlock)
     }
 
     /// Tables whose only items are those of `misc` (`code`, `invwidth`, `invheight`).
@@ -455,6 +463,26 @@ mod tests {
                 Err(GridError::NotAGrid(location))
             );
         }
+    }
+
+    #[test]
+    fn an_occupant_of_a_base_unknown_to_its_tables_takes_its_size_in_reign_of_the_warlock() {
+        // the Crafted Sunder Charm, 1 × 3, is only in the tables of Reign of the Warlock
+        let expansion = CodecTables::game(GameKind::Expansion);
+        let character = Character {
+            items: vec![stored("cs2", 2, 1, 0)],
+            ..Character::default()
+        };
+        assert_eq!(
+            character_occupancy(expansion, &character, Location::Inventory)
+                .map(|grid| grid.occupied),
+            Ok(vec![rect(2, 1, 1, 3)])
+        );
+        let tabs = [tab(TabKind::Normal, vec![stored("cs2", 4, 5, 0)])];
+        assert_eq!(
+            stash_occupancy(expansion, &tabs, Location::StashTab(1)).map(|grid| grid.occupied),
+            Ok(vec![rect(4, 5, 1, 3)])
+        );
     }
 
     #[test]

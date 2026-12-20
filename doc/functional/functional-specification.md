@@ -508,6 +508,27 @@ The interface is a web application, served on the user's machine by the backend,
   - The kind is that of the base, given by the game data, never deduced from a name.
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
+- **RG-OBJ-07** The application describes each item with the game data of its kind of game. The Expansion and Reign of the Warlock have their own data.
+  - **Kind of a save**: a character has the kind of its game version. A shared stash has the kind of its file name. A character of an unknown game version is described as one of Reign of the Warlock.
+  - **Where it applies**: the card, the required level, the set bonuses, the statistics and the skills of a character, the move checks, the export and the messages.
+  - **What differs today**, for an item of the Expansion:
+    - The Battlebranch requires level 25 (17 in Reign of the Warlock).
+    - The Atlantean requires level 42 (35 in Reign of the Warlock).
+    - The whole set Angelical Raiment gives no skill bonus.
+    - The whole set Isenhart's Armory gives 20% run and walk speed and no faster hit recovery.
+    - "x% chance to cast…" can come before "Indestructible" on the card.
+  - **Content of Reign of the Warlock only**, found in a save of the Expansion. The game never puts such content there.
+    - A unique that exists only in Reign of the Warlock shows as an item of its quality, without its unique name.
+    - A skill that exists only in Reign of the Warlock is unknown. The skills of the Warlock are such skills. An item that gives such a skill names it by its number ("+2 to #376"). The skills of the character show it as "?".
+  - **Base of Reign of the Warlock only**, found in a save of the Expansion (the Crafted Sunder Charm): the item is ignored. The same holds for an item that holds such an item in a socket.
+    - It is not listed, searched, counted, exported nor moved. It does not go into the buffer.
+    - Its statistics and its skills do not count. It never shows as an item its wearer cannot use. It does not count in the limit of one per inventory (Annihilus, Gheed's Fortune, Hellfire Torch, sunder charms).
+    - Its cells stay taken in its grid. They show as hatched cells, and no item is placed on them.
+    - The save file keeps the item: the application does not remove it.
+    - The log names the item each time its save is read.
+  - **Collection**: the catalogue of the Expansion still leaves out the items the game does not drop (`EF-COL-05`).
+  - **Business rule**: [Tables of each kind of game](business-rules.md#tables-of-each-kind-of-game). **Technical**: [Tables of each kind of game](../technical/rules-implementation.md#tables-of-each-kind-of-game).
+
 - **EF-OBJ-03** Items have their game image when it exists:
   - for charms, rings, amulets and jewels, the image variant assigned by the game;
   - for uniques and set pieces that do not have the image of their base, their own image.
@@ -1562,6 +1583,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the backup folder or a dated backup opened in the Explorer, and an opening refused with its reason (EF-RST-03) | information |
   | the Explorer that cannot be started on a folder | warning |
   | a shared stash file ignored in an archive folder, a Classic character ignored | warning |
+  | an item ignored because its base is unknown to the kind of game of its save (RG-OBJ-07) | warning |
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git | warning |
   | git that cannot be started | warning |

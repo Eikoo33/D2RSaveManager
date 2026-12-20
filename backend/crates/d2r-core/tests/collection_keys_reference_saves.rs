@@ -57,7 +57,7 @@ fn with_socketed(item: &Item) -> Vec<&Item> {
 
 #[test]
 fn the_key_of_each_item_of_the_reference_saves_as_saved_is_the_key_of_its_description() {
-    let describer = ItemDescriber::game();
+    let describer = ItemDescriber::game(GameKind::Warlock);
     let mut kinds = BTreeSet::new();
     let mut items = 0;
     for file in reference_saves() {

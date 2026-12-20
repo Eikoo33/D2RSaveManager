@@ -35,17 +35,17 @@ use crate::models::statistics::{
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{
-    Languages, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells, position,
+    Languages, Owner, SaveError, ScanView, describer_of, is_hidden, is_ignored, item_hash,
+    occupied_cells, position,
 };
 use crate::time::timestamp::Timestamp;
 
 /// Scans the character saved in `file`, of the archive `folder` (empty for the active
 /// characters), as read from its file (`read`: the character and the bytes of the file);
 /// `metadata` are those of the file, `folder_files` all the files of its folder; its items
-/// shown as `view` tells.
+/// shown as `view` tells, described with the tables of its kind of game.
 pub fn scan_character(
     read: Result<(&Character, &[u8]), SaveError>,
-    describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
     folder: &str,
@@ -62,7 +62,7 @@ pub fn scan_character(
         last_modified: metadata.modified,
     };
     match read {
-        Ok((character, bytes)) => readable(describer, source, character, bytes, view),
+        Ok((character, bytes)) => readable(source, character, bytes, view),
         Err(error) => unreadable(source, error),
     }
 }
@@ -140,9 +140,10 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
     }
 }
 
-/// Detail of a character read from its save `bytes`: its information and its listed items.
+/// Detail of a character read from its save `bytes`: its information and its listed items,
+/// described with the tables of its kind of game. An item the scan ignores ([`is_ignored`])
+/// only keeps its cells in a grid.
 fn readable(
-    describer: &ItemDescriber<'_>,
     source: Source,
     character: &Character,
     bytes: &[u8],
@@ -153,6 +154,8 @@ fn readable(
         misc_items,
         keys,
     } = view;
+    let kind = GameKind::describing(character.game_version);
+    let describer = &ItemDescriber::game(kind);
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
     let owner = Owner {
         kind: OwnerKind::Character,
@@ -172,38 +175,26 @@ fn readable(
         .chain(fixed(&character.merc_items, Location::Mercenary))
         .chain(fixed(&character.corpse_items, Location::Corpse))
         .chain(fixed(&character.golem_items, Location::Golem));
-    let mut items: Vec<ItemRecord> = located
+    // every item has its record, the ignored ones included: the statistics name their sources
+    // by their index among all the items
+    let (items, ignored): (Vec<ItemRecord>, Vec<bool>) = located
         .enumerate()
         .map(|(number, (item, location))| {
-            let described = describer.describe_item(item, level, languages.items);
-            owner.record(
+            let described = describer_of(kind, item).describe_item(item, level, languages.items);
+            let record = owner.record(
                 (number, item.identifier),
                 described,
                 location,
                 position(item),
                 item_hash(bytes, item),
-            )
+            );
+            (record, is_ignored(kind, item))
         })
-        .collect();
-    let (stats, mercenary_stats, mercenary) = wearers(describer, character, &items, languages);
-    let skills = skill_trees(describer, character, &items, languages);
-    // the hidden items of the grids and of the equipment are served for the layouts, never
-    // listed nor counted
-    let hidden_items: Vec<ItemRecord> = items
-        .iter()
-        .filter(|record| {
-            is_hidden(record, misc_items)
-                && (is_grid(record.location) || matches!(record.location, Location::Equipped(_)))
-        })
-        .cloned()
-        .collect();
-    let hidden_cells = hidden_items
-        .iter()
-        .filter(|record| is_grid(record.location))
-        .map(occupied_cells)
-        .collect();
+        .unzip();
+    let (stats, mercenary_stats, mercenary) = wearers(kind, character, &items, languages);
+    let skills = skill_trees(kind, character, &items, languages);
     // the items of the character are numbered first: their indexes are their numbers
-    let inventory_carry_conflicts = inventory_conflicts(character)
+    let inventory_carry_conflicts = inventory_conflicts(kind, character)
         .into_iter()
         .map(|indexes| CarryConflict {
             item_ids: indexes
@@ -212,7 +203,29 @@ fn readable(
                 .collect(),
         })
         .collect();
-    items.retain(|record| !is_hidden(record, misc_items));
+    let (ignored_items, items): (Vec<_>, Vec<_>) = items
+        .into_iter()
+        .zip(ignored)
+        .partition(|(_, ignored)| *ignored);
+    let mut items: Vec<ItemRecord> = items.into_iter().map(|(record, _)| record).collect();
+    // the hidden items of the grids and of the equipment are served for the layouts, never
+    // listed nor counted
+    let hidden_items: Vec<ItemRecord> = items
+        .iter()
+        .filter(|record| {
+            is_hidden(kind, record, misc_items)
+                && (is_grid(record.location) || matches!(record.location, Location::Equipped(_)))
+        })
+        .cloned()
+        .collect();
+    // an ignored item only keeps its cells
+    let hidden_cells = hidden_items
+        .iter()
+        .chain(ignored_items.iter().map(|(record, _)| record))
+        .filter(|record| is_grid(record.location))
+        .map(occupied_cells)
+        .collect();
+    items.retain(|record| !is_hidden(kind, record, misc_items));
     let info = CharacterInfo {
         archived: !source.folder.is_empty(),
         id: source.id,
@@ -244,7 +257,7 @@ fn readable(
         hidden_cells,
         hidden_items,
         inventory_carry_conflicts,
-        experience: experience(character),
+        experience: experience(kind, character),
         stats,
         mercenary_stats,
         mercenary,
@@ -253,10 +266,10 @@ fn readable(
     }
 }
 
-/// The experience of `character` and the experience that reaches its level and the next one;
-/// none if `experience.txt` does not hold its level.
-fn experience(character: &Character) -> Option<CharacterExperience> {
-    let level = Experience::game().level(character.level)?;
+/// The experience of `character` and the experience that reaches its level and the next one,
+/// in the tables of the kind of game `kind`; none if `experience.txt` does not hold its level.
+fn experience(kind: GameKind, character: &Character) -> Option<CharacterExperience> {
+    let level = Experience::game(kind).level(character.level)?;
     Some(CharacterExperience {
         experience: character.experience,
         level_experience: level.level_experience,
@@ -266,9 +279,9 @@ fn experience(character: &Character) -> Option<CharacterExperience> {
 
 /// The statistics of `character` and of its mercenary, and its mercenary, their sources named
 /// by `records`, the records of all its items (those of the character, then those of the
-/// mercenary).
+/// mercenary), with the tables of the kind of game `kind`.
 fn wearers(
-    describer: &ItemDescriber<'_>,
+    kind: GameKind,
     character: &Character,
     records: &[ItemRecord],
     languages: Languages,
@@ -277,7 +290,7 @@ fn wearers(
     Option<MercenaryStats>,
     Option<MercenaryInfo>,
 ) {
-    let tables = describer.codec;
+    let describer = ItemDescriber::game(kind);
     let set = |set_key: &str| describer.set_name(set_key, languages.items);
     let character_records = &records[..character.items.len()];
     let character_item = |index: usize| character_records[index].item.name.clone();
@@ -288,12 +301,12 @@ fn wearers(
         set: &set,
     };
     let stats = CharacterStats::new(
-        character_statistics(tables, character),
-        character_breakdown(tables, character)
+        character_statistics(kind, character),
+        character_breakdown(kind, character)
             .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
         [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
             ids(
-                character_unusable(tables, character, weapon_set),
+                character_unusable(kind, character, weapon_set),
                 character_records,
             )
         }),
@@ -306,12 +319,12 @@ fn wearers(
         item_id: &mercenary_item_id,
         set: &set,
     };
-    let mercenary_stats = mercenary_statistics(tables, character)
-        .zip(mercenary_breakdown(tables, character))
-        .zip(mercenary_damage(tables, character))
+    let mercenary_stats = mercenary_statistics(kind, character)
+        .zip(mercenary_breakdown(kind, character))
+        .zip(mercenary_damage(kind, character))
         .map(|((statistics, breakdown), damage)| {
             let defense = mercenary_defense(
-                tables,
+                kind,
                 character,
                 statistics.base.dexterity,
                 statistics.equipped.dexterity,
@@ -325,10 +338,10 @@ fn wearers(
                     .into_iter()
                     .map(|damage| DamageLine::new(damage, &mercenary_names))
                     .collect(),
-                ids(mercenary_unusable(tables, character), mercenary_records),
+                ids(mercenary_unusable(kind, character), mercenary_records),
             )
         });
-    let mercenary = Mercenaries::game()
+    let mercenary = Mercenaries::game(kind)
         .identity(
             character,
             describer.strings,
@@ -337,11 +350,11 @@ fn wearers(
         )
         .map(|identity| {
             let skill_level =
-                mercenary_variant_skill_level(tables, describer.skills_and_classes, character);
+                mercenary_variant_skill_level(kind, describer.skills_and_classes, character);
             MercenaryInfo::new(
                 identity,
                 skill_level.unwrap_or_default(),
-                mercenary_item_auras(tables, character),
+                mercenary_item_auras(kind, character),
                 &SkillNames {
                     skills: describer.skills_and_classes,
                     strings: describer.strings,
@@ -354,23 +367,19 @@ fn wearers(
 }
 
 /// The skill trees of `character`, its sources named by `records`, the records of its items
-/// (those of the character first).
+/// (those of the character first), with the tables of the kind of game `kind`.
 fn skill_trees(
-    describer: &ItemDescriber<'_>,
+    kind: GameKind,
     character: &Character,
     records: &[ItemRecord],
     languages: Languages,
 ) -> SkillTrees {
+    let describer = ItemDescriber::game(kind);
     let item = |index: usize| records[index].item.name.clone();
     let item_id = |index: usize| records[index].id.clone();
     let set = |set_key: &str| describer.set_name(set_key, languages.items);
     let levels = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        character_skills(
-            describer.codec,
-            describer.skills_and_classes,
-            character,
-            weapon_set,
-        )
+        character_skills(kind, describer.skills_and_classes, character, weapon_set)
     });
     SkillTrees::new(
         character.class_id,
@@ -411,8 +420,8 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::{Category, CodecTables};
-    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::codec_tables::Category;
+
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
@@ -479,7 +488,6 @@ mod tests {
             read.as_ref()
                 .map(|(character, bytes)| (character, bytes.as_slice()))
                 .map_err(Clone::clone),
-            &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
             folder,
@@ -680,7 +688,7 @@ mod tests {
                 &ring_of_fire.sources[1]
             ),
             (
-                SkillsAndClasses::game().skill_name(strings, 394, Language::En),
+                SkillsAndClasses::game(GameKind::Warlock).skill_name(strings, 394, Language::En),
                 20,
                 [29, 26],
                 &vec![
@@ -956,12 +964,11 @@ mod tests {
     #[test]
     fn a_readable_save_gives_the_statistics_of_the_character_and_of_its_mercenary() {
         let character = read_d2s(EIKAR).expect("reference save");
-        let tables = CodecTables::game();
         let detail = eikar("", ENGLISH);
         assert_eq!(
             detail.stats,
             CharacterStats::new(
-                character_statistics(tables, &character),
+                character_statistics(GameKind::Warlock, &character),
                 detail.stats.equipped_sources.clone(),
                 detail.stats.unusable_items.clone()
             )
@@ -970,7 +977,7 @@ mod tests {
         assert_eq!(mercenary.level, 94);
         assert_eq!(
             Some(&mercenary),
-            mercenary_statistics(tables, &character)
+            mercenary_statistics(GameKind::Warlock, &character)
                 .map(|statistics| MercenaryStats::new(
                     statistics,
                     mercenary.equipped_sources.clone(),
@@ -1396,7 +1403,6 @@ mod tests {
             last_modified: Timestamp::from_millis(0),
         };
         readable(
-            &ItemDescriber::game(),
             source,
             &character,
             &ITEM_BYTES,
@@ -1880,6 +1886,219 @@ mod tests {
             ["+2 Defense (Based on Character Level)"]
         );
         assert_eq!(detail.character.level, 0);
+    }
+
+    #[test]
+    fn the_items_of_a_character_are_described_with_the_tables_of_its_kind_of_game() {
+        // The Battlebranch requires level 25 in the Expansion, 17 in Reign of the Warlock; a
+        // character of an unknown game version is described as one of Reign of the Warlock
+        let level_req = |game_version| {
+            let character = Character {
+                game_version,
+                items: vec![Item {
+                    quality: QualityData::Unique { row: 51 },
+                    ..item("pax", Mode::Stored, 0, 0, 0, Some(1))
+                }],
+                ..Character::default()
+            };
+            azula(character, ENGLISH).items[0].item.level_req
+        };
+        assert_eq!(level_req(2), Some(25));
+        assert_eq!(level_req(3), Some(17));
+        assert_eq!(level_req(4), Some(17));
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken() {
+        // the Crafted Sunder Charm (`cs2`, 1 × 3 in Reign of the Warlock) is unknown to the
+        // tables of the Expansion; this one gives 10 strength (stat 0)
+        let charm = Item {
+            stats: vec![ItemStat {
+                id: 0,
+                layer: 0,
+                value: 10,
+            }],
+            ..item("cs2", Mode::Stored, 0, 1, 0, Some(0))
+        };
+        let rune = item("r08", Mode::Stored, 0, 4, 0, Some(3));
+        let expansion = |items| Character {
+            game_version: 2,
+            items,
+            ..Character::default()
+        };
+        let detail = azula(expansion(vec![charm, rune.clone()]), ENGLISH);
+        assert_eq!(
+            places(&detail.items),
+            [(
+                "/Azula#1",
+                Location::Cube,
+                "Horadric Cube",
+                4,
+                0,
+                "Ral Rune"
+            )]
+        );
+        assert_eq!(detail.character.item_count, 1);
+        assert!(detail.hidden_items.is_empty());
+        assert_eq!(
+            detail.hidden_cells,
+            [OccupiedCells {
+                code: "cs2".to_owned(),
+                location: Location::Inventory,
+                x: 1,
+                y: 0,
+                width: 1,
+                height: 3,
+            }]
+        );
+        // its strength does not count
+        assert_eq!(
+            detail.stats.equipped,
+            azula(expansion(vec![rune]), ENGLISH).stats.equipped
+        );
+    }
+
+    #[test]
+    fn an_ignored_item_worn_by_the_character_or_its_mercenary_is_not_listed_as_unusable() {
+        // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: worn on
+        // the head of the character and of its mercenary, it is ignored
+        let worn_charm = || item("cs2", Mode::Equipped, 1, 0, 0, None);
+        let character = Character {
+            game_version: 2,
+            level: 50,
+            items: vec![worn_charm()],
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            merc_items: vec![worn_charm()],
+            ..Character::default()
+        };
+        let detail = azula(character, ENGLISH);
+        assert_eq!(
+            detail.stats.unusable_items,
+            [Vec::<String>::new(), Vec::new()]
+        );
+        assert_eq!(
+            detail
+                .mercenary_stats
+                .expect("a known mercenary")
+                .unusable_items,
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_socket() {
+        // a Hand Axe in the right hand of the character and of its mercenary, with +10
+        // strength (stat 0) and +1 to all skills (stat 127), holds in a socket a Crafted Sunder
+        // Charm (`cs2`), unknown to the tables of the Expansion: both axes are ignored
+        let axe = || Item {
+            stats: vec![
+                ItemStat {
+                    id: 0,
+                    layer: 0,
+                    value: 10,
+                },
+                ItemStat {
+                    id: 127,
+                    layer: 0,
+                    value: 1,
+                },
+            ],
+            socketed: vec![item("cs2", Mode::Other(6), 0, 0, 0, None)],
+            ..item("hax", Mode::Equipped, 4, 0, 0, None)
+        };
+        let character = |items: Vec<Item>, merc_items: Vec<Item>| Character {
+            game_version: 2,
+            level: 50,
+            items,
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            merc_items,
+            ..Character::default()
+        };
+        let detail = azula(character(vec![axe()], vec![axe()]), ENGLISH);
+        let response = serde_json::to_string(&detail).expect("a detail serializes");
+        assert!(!response.contains("/Azula#"), "{response}");
+        // their strength and their skills do not count
+        let without = azula(character(Vec::new(), Vec::new()), ENGLISH);
+        assert_eq!(detail.stats, without.stats);
+        assert_eq!(detail.mercenary_stats, without.mercenary_stats);
+        assert_eq!(detail.skills, without.skills);
+    }
+
+    #[test]
+    fn an_ignored_limited_unique_of_the_inventory_makes_no_carry_conflict() {
+        // two Annihilus (unique row 381) in the inventory, one of them on a Crafted Sunder
+        // Charm (`cs2`), unknown to the tables of the Expansion
+        let annihilus = |code, x| Item {
+            quality: QualityData::Unique { row: 381 },
+            ..item(code, Mode::Stored, 0, x, 0, Some(0))
+        };
+        let character = Character {
+            game_version: 2,
+            items: vec![annihilus("cs2", 0), annihilus("cm1", 2)],
+            ..Character::default()
+        };
+        let detail = azula(character, ENGLISH);
+        assert!(detail.inventory_carry_conflicts.is_empty());
+    }
+
+    #[test]
+    fn a_skill_of_reign_of_the_warlock_only_is_unknown_to_a_character_of_the_expansion() {
+        // +2 to Summon Tainted (376), a skill of the Warlock (`item_nonclassskill`, stat 97),
+        // and +1 to it (Warlock Only) (`item_singleskill`, stat 107)
+        let ring = Item {
+            stats: vec![
+                ItemStat {
+                    id: 97,
+                    layer: 376,
+                    value: 2,
+                },
+                ItemStat {
+                    id: 107,
+                    layer: 376,
+                    value: 1,
+                },
+            ],
+            ..item("rin", Mode::Equipped, 6, 0, 0, None)
+        };
+        let skills = |game_version| {
+            let character = Character {
+                game_version,
+                level: 50,
+                items: vec![ring.clone()],
+                ..Character::default()
+            };
+            let detail = azula(character, ENGLISH);
+            let skills = &detail.skills.item_skills;
+            (
+                detail.items[0].item.properties.clone(),
+                skills
+                    .iter()
+                    .map(|skill| (skill.id, skill.name.clone(), skill.icon.clone()))
+                    .collect::<Vec<_>>(),
+            )
+        };
+        assert_eq!(
+            skills(3),
+            (
+                vec![
+                    "+2 to Summon Tainted".to_owned(),
+                    "+1 to Summon Tainted (Warlock Only)".to_owned()
+                ],
+                vec![(376, "Summon Tainted".to_owned(), "summontainted".to_owned())]
+            )
+        );
+        // the Expansion names it by its identifier on the card, and by `?` in the skills
+        assert_eq!(
+            skills(2),
+            (
+                vec!["+2 to #376".to_owned(), "+1 to #376".to_owned()],
+                vec![(376, "?".to_owned(), String::new())]
+            )
+        );
     }
 
     #[test]

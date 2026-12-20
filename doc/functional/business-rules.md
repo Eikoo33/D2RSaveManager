@@ -1205,10 +1205,68 @@ Where the tables and the reference saves are in the repository: [Implementation,
 
 Where the tables come from:
 
+- The Expansion and Reign of the Warlock each have their own tables. The application embeds both sets. Each save is described with the tables of its kind of game (see [Tables of each kind of game](#tables-of-each-kind-of-game)). A few tables are kept once for both kinds, such as the catalogue of the collection (see [the tables kept once](../technical/rules-implementation.md#tables-of-each-kind-of-game), in the section Tables of each kind of game).
+- The tables of Reign of the Warlock are at patch 3.4. The patches 3.3 and 3.4 changed some values in Reign of the Warlock only, never in the Expansion.
+
 | Tables | Taken from |
 |---|---|
-| `hireling.txt`, `automagic.txt` | extracted from a copy of the archives of D2R 3.4.95032 |
-| `gems.txt`, `properties.txt`, `experience.txt` | converted from blizzhackers/d2data, MIT, commit `85b25c06` (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
+| most tables of Reign of the Warlock | the game files of ResurrectedTrader/D2ItemToolkit (MIT), with the values of blizzhackers/d2data (MIT, commit `85b25c06`) applied on them |
+| `hireling.txt`, `automagic.txt` of Reign of the Warlock | extracted from a copy of the archives of D2R 3.4.95032 |
+| `gems.txt`, `properties.txt`, `experience.txt` of Reign of the Warlock | converted from blizzhackers/d2data (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
+| the tables of the Expansion | the game files of D2ItemToolkit `base/` |
+| the six tables of the Expansion that D2ItemToolkit does not have | the file of Reign of the Warlock, with the values of d2data `base/` applied |
+
+The detail of each table, and what differs between the two kinds of game: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
+
+### Tables of each kind of game
+
+The application reads every save with the reading tables of its save version. These tables are the same for both kinds of game. The Expansion and Reign of the Warlock write their items with the same fields and widths. Source: the tables of both kinds compared.
+
+The application then describes each save with the tables of its kind of game. These tables give:
+
+- the name of an item;
+- its properties and their order;
+- its requirements;
+- the bonuses of its set;
+- the statistics of the wearer;
+- the skills;
+- the placement;
+- the export;
+- the messages.
+
+| Save | Its kind of game | Source |
+|---|---|---|
+| a character | its game version: 2 the Expansion, 3 Reign of the Warlock | save format |
+| a character of another game version | Reign of the Warlock, the latest kind | a choice of the application |
+| a shared stash | its file name (see [Mode of a save](#mode-of-a-save)) | D2R behaviour |
+
+What changes for an item of the Expansion:
+
+| What | Expansion | Reign of the Warlock | Source |
+|---|---|---|---|
+| required level of The Battlebranch | 25 | 17 | `uniqueitems.txt` `lvl req` |
+| required level of The Atlantean | 42 | 35 | `uniqueitems.txt` `lvl req` |
+| bonus of the whole set Angelical Raiment | no skill bonus | +1 to all skills | `sets.txt` `FCode5`, `FMin5` |
+| bonus of the whole set Isenhart's Armory | +20% run and walk speed | +30% run and walk speed, +25% faster hit recovery | `sets.txt` `FCode5` to `FMax6` |
+| order of "Indestructible" and "x% chance to cast…" | in the order of the stats in the item | "Indestructible" first | `itemstatcost.txt` `descpriority` |
+
+Content of Reign of the Warlock only:
+
+- A unique of Reign of the Warlock only is unknown to the tables of the Expansion. In a save of the Expansion, such a unique is described as an item of its quality, without its unique name. Source: a choice of the application.
+- A skill of Reign of the Warlock only is unknown too. These are the skills of `*Id` 373 to 428 of `skills.txt`. They are the skills of the Warlock and some monster skills. The Expansion keeps the rows 373 to 426 without their `*Id`. It does not have 427 and 428. Source: `skills.txt` of both kinds.
+
+  | Where such a skill appears in a save of the Expansion | What the application shows | Source |
+  |---|---|---|
+  | a property of an item that gives it (`item_nonclassskill`, `item_singleskill`) | the skill named by its identifier: "+2 to #376" | a choice of the application |
+  | the skills that the items of a character give | a skill named "?", without an icon. Its levels still count | a choice of the application |
+  | the skill trees of a character | no tree: no class of the Expansion has these skills | `skills.txt` `charclass` |
+
+  A Warlock in a save of the Expansion comes from a damaged file. It shows no skill tree.
+
+- A base of Reign of the Warlock only is unknown too. Such an item is ignored (see [Item of a base unknown to its kind of game](#item-of-a-base-unknown-to-its-kind-of-game)).
+- The game never puts this content in a save of the Expansion. It only comes from a renamed or damaged file. Source: deduced from the game.
+
+The collection of the Expansion is the exception. Its catalogue comes from the tables of Reign of the Warlock (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)).
 
 Each rule gives its source, one of:
 
@@ -1220,6 +1278,35 @@ Each rule gives its source, one of:
 A rule that is a choice of the application, not of the game, says so.
 
 Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#game-rules-about-items).
+
+### Item of a base unknown to its kind of game
+
+One base exists only in Reign of the Warlock: the Crafted Sunder Charm (code `cs2`, 1 × 3 cells). The application still reads such an item in a save of the Expansion. Otherwise it would read the items after it at the wrong place.
+
+The application then ignores the item. An item that holds such an item in a socket is ignored too.
+
+| What | For an ignored item | Source |
+|---|---|---|
+| list, search, counters, collection, export | the item is left out | deduced from the game |
+| move and buffer | the item is not found | deduced from the game |
+| its statistics and its skills | they count neither for the character nor for its mercenary | deduced from the game |
+| the items a wearer cannot use | the item is never among them | a choice of the application |
+| the limit of one per inventory (Gheed's Fortune, Annihilus, Hellfire Torch, sunder charms) | the item does not count: it makes no conflict and refuses no move | deduced from the game |
+| its cells in a grid | they stay taken: no item is placed on them | deduced from the game |
+| size of its cells | the size of its base in the tables of Reign of the Warlock | `misc.txt` `invwidth`, `invheight` |
+| the save file | unchanged: the item stays in it | a choice of the application |
+
+The game never writes this base in a save of the Expansion. So the item has no place in the data of that kind of game.
+
+When the application reads the save, the log names each ignored item (see [Logs](../technical/configuration.md#what-the-logs-record)).
+
+```mermaid
+flowchart TD
+    read[Item read from a save] --> known{Do the tables of its kind of game know its base<br/>and the bases of its socketed items?}
+    known -->|yes| described[Described with the tables of its kind:<br/>listed, searched, counted, movable]
+    known -->|no| ignored[Ignored: not listed, searched, counted, exported nor moved;<br/>no statistics, no skills, not counted in the one-per-inventory limit]
+    ignored --> cells[Its grid cells stay taken,<br/>at its size in Reign of the Warlock]
+```
 
 ### Item bases
 
@@ -1643,12 +1730,19 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 
 #### Source of `gems.txt` and `properties.txt`
 
-- **Where they come from**: converted from `json/gems.json` and `json/properties.json` of [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), at commit `85b25c06` (2026-11-14, "Updated for new patch"). Only the columns read are kept. Unlike the other tables, they do not come from the game archives of 3.4.95032.
-- **Compared with our tables extracted from the game**:
-  - `hireling`: identical;
-  - `uniqueitems`, `setitems` and `sets`: identical on the identifiers, codes, `carry1`, `add func` and `set`. They differ only on the rows that d2data marks for the ladder seasons 15 and 16: 27 uniques, 8 set items and 2 sets. These rows have other properties or values, none of strength or dexterity;
-  - so d2data holds a later state or the ladder variant.
-- **Known limit**: `gems.txt` and `properties.txt` could not be compared with the game version 3.4.95032 (no copy extracted from it).
+- **Where they come from**: converted from `json/gems.json` and `json/properties.json` of [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), at commit `85b25c06` (2026-11-14, "Updated for new patch"). Only the columns read are kept.
+- **Checked against the game**: they equal the raw tables of build 3.4.95032 on every cell. The only difference: they do not have the `Expansion` separator row.
+- **The other tables of Reign of the Warlock** carry the values of the same commit of d2data. These values hold the patches 3.3 and 3.4.
+  - On the columns that the application reads, these patches change:
+    - the required level of two uniques;
+    - the full bonuses of two sets;
+    - the element of two skills.
+  - The full bonuses of Angelical Raiment and Isenhart's Armory reach the statistics of the wearer: all skills, run and walk speed, hit recovery. None changes strength or dexterity.
+  - The two skills are Summon Tainted and Sigil Death. They become fire skills (`EType` of `skills.txt`).
+    - They are skills of the Warlock.
+    - A bonus to fire skills now raises them for a character who has them. This bonus is the property `item_elemskill`, such as "+1 to Fire Skills" of Magefist.
+    - The Expansion has no Warlock. It does not know these skills. No item of the Expansion gives them. So the change has no effect on a save of the Expansion.
+  - The list of these changes: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### An item counts only if its wearer can use it
 
@@ -2853,6 +2947,8 @@ What the list of the Expansion holds, and why:
 | the six original sunder charms: Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | `uniqueitems.txt` 401 to 406 | the sunder charms of the Expansion, replaced in Reign of the Warlock by the latent and renewed ones |
 
 The runes exist in both kinds of game: the lists name none.
+
+Both catalogues are built from the tables of Reign of the Warlock. Only these tables have the column `disableChronicle`. So the catalogue of the Expansion leaves out the same rows the Chronicle leaves out: Azurewrath, Constricting Ring, Darkfear… and the five items of Warlord's Glory. The game does not drop them. Source: a choice of the application.
 
 Each list is checked against the catalogue of everything the rules above count. Each line gives the key of an entry and its English name. These are refused:
 

@@ -5,17 +5,26 @@
 //! item types (`ItemTypes`).
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
-use d2r_save::codec_tables::{CodecSources, ItemTypes, SOURCES_105, STAT_COUNT, stat_id};
+use d2r_save::codec_tables::{
+    CodecSources, ItemTypes, SOURCES_105, SOURCES_105_EXPANSION, STAT_COUNT, stat_id,
+};
+use d2r_save::item::Item;
 use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
+use crate::game_mode::GameKind;
 use crate::language::Language;
+use crate::per_kind::PerKind;
 use crate::translations;
 
-/// Tables of the game files of version 105, shared with `d2r-save`.
-static GAME_TABLES: LazyLock<CodecTables> = LazyLock::new(|| CodecTables::parse(&SOURCES_105));
+/// Tables of the game files of version 105 of each kind of game, shared with `d2r-save`.
+/// The bases of Reign of the Warlock only (`cs2`) are unknown to the Expansion: the scan
+/// ignores such an item in a save of the Expansion.
+static GAME_TABLES: PerKind<CodecTables> = PerKind::new(
+    || CodecTables::parse(&SOURCES_105_EXPANSION),
+    || CodecTables::parse(&SOURCES_105),
+);
 
 /// A stat of `itemstatcost.txt`.
 #[derive(Debug, PartialEq)]
@@ -236,9 +245,9 @@ pub struct CodecTables {
 }
 
 impl CodecTables {
-    /// Tables of the game, parsed on first use.
-    pub fn game() -> &'static CodecTables {
-        LazyLock::force(&GAME_TABLES)
+    /// Tables of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static CodecTables {
+        GAME_TABLES.get(kind)
     }
 
     /// Parses the game files.
@@ -249,6 +258,11 @@ impl CodecTables {
             desc_groups,
             items: parse_items(sources),
         }
+    }
+
+    /// Whether these tables know the base of `item` and those of the items socketed in it.
+    pub fn knows(&self, item: &Item) -> bool {
+        self.items.contains_key(&item.code) && item.socketed.iter().all(|child| self.knows(child))
     }
 
     /// Stat `id`, `None` if no row defines it.
@@ -425,8 +439,10 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
 #[cfg(test)]
 mod tests {
     use super::{Category, CodecTables, ItemBase, StatDef, Tier};
+    use crate::game_mode::GameKind;
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
+    use d2r_save::item::Item;
     use std::ptr;
 
     #[test]
@@ -752,7 +768,7 @@ mod tests {
 
     #[test]
     fn only_the_real_quest_items_are_misc_items() {
-        let game = CodecTables::game();
+        let game = CodecTables::game(GameKind::Warlock);
         let misc_item = |code| game.item(code).unwrap().misc_item;
         let real = [
             "bks", "bkd", "xyz", "j34", "g34", "bbb", "tr1", "mss", "ass", "qey", "qhr", "qbr",
@@ -775,7 +791,7 @@ mod tests {
 
     #[test]
     fn the_misc_items_of_the_game_tables() {
-        let game = CodecTables::game();
+        let game = CodecTables::game(GameKind::Warlock);
         let misc_item = |code| game.item(code).unwrap().misc_item;
         // potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears
         for code in [
@@ -892,8 +908,8 @@ mod tests {
 
     #[test]
     fn reads_the_stats_of_the_game_tables() {
-        let game = CodecTables::game();
-        assert!(ptr::eq(game, CodecTables::game()));
+        let game = CodecTables::game(GameKind::Warlock);
+        assert!(ptr::eq(game, CodecTables::game(GameKind::Warlock)));
         let strength = game.stat(0).unwrap();
         assert_eq!(
             strength,
@@ -948,7 +964,7 @@ mod tests {
         ];
         for item in categories
             .into_iter()
-            .flat_map(|category| CodecTables::game().items_of(category))
+            .flat_map(|category| CodecTables::game(GameKind::Warlock).items_of(category))
         {
             let key = item.ui_category.as_str();
             assert!(
@@ -961,7 +977,7 @@ mod tests {
 
     #[test]
     fn a_stat_is_found_by_its_name() {
-        let game = CodecTables::game();
+        let game = CodecTables::game(GameKind::Warlock);
         assert_eq!(game.stat_id("strength"), Some(0));
         assert_eq!(game.stat_id("dexterity"), Some(2));
         assert_eq!(game.stat_id("item_dexterity_perlevel"), Some(221));
@@ -972,7 +988,7 @@ mod tests {
 
     #[test]
     fn reads_the_items_of_the_game_tables() {
-        let game = CodecTables::game();
+        let game = CodecTables::game(GameKind::Warlock);
         assert_eq!(
             game.item("uap"),
             Some(&ItemBase {
@@ -1037,7 +1053,7 @@ mod tests {
 
     #[test]
     fn reads_the_required_strength_and_dexterity_of_the_game_tables() {
-        let game = CodecTables::game();
+        let game = CodecTables::game(GameKind::Warlock);
         let required = |code| {
             let item = game.item(code).unwrap();
             (item.required_strength, item.required_dexterity)
@@ -1093,5 +1109,43 @@ mod tests {
                 ("Divers", "Misc"),
             ]
         );
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_description_of_the_stats() {
+        // "x% chance to cast…" (`item_skillonhit`) comes after "Indestructible" (160) in Reign
+        // of the Warlock only
+        let priority = |kind| {
+            let tables = CodecTables::game(kind);
+            tables.stat(198).expect("a stat").desc_priority
+        };
+        assert_eq!(priority(GameKind::Expansion), 160);
+        assert_eq!(priority(GameKind::Warlock), 158);
+        // the bases of both have the same size
+        let size = |kind| {
+            let base = CodecTables::game(kind).item("uap").expect("a base");
+            (base.inv_width, base.inv_height)
+        };
+        assert_eq!(size(GameKind::Expansion), size(GameKind::Warlock));
+    }
+
+    #[test]
+    fn a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion() {
+        // the Crafted Sunder Charm is only in the tables of Reign of the Warlock
+        let expansion = CodecTables::game(GameKind::Expansion);
+        let warlock = CodecTables::game(GameKind::Warlock);
+        let item = |code: &str, socketed: Vec<Item>| Item {
+            code: code.to_owned(),
+            socketed,
+            ..Item::new(0)
+        };
+        let charm = item("cs2", Vec::new());
+        let sword_with = |child: &Item| item("lsd", vec![item("r01", Vec::new()), child.clone()]);
+        assert!(!expansion.knows(&charm));
+        assert!(warlock.knows(&charm));
+        // an item socketed with it is unknown too
+        assert!(!expansion.knows(&sword_with(&charm)));
+        assert!(warlock.knows(&sword_with(&charm)));
+        assert!(expansion.knows(&sword_with(&item("r02", Vec::new()))));
     }
 }

@@ -246,7 +246,6 @@ mod tests {
 
     use std::path::PathBuf;
 
-    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
 
@@ -644,7 +643,6 @@ mod tests {
         let library = Arc::new(SaveLibrary::new(
             FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]),
             FakeClock::new(1000, 25),
-            ItemDescriber::game(),
         ));
         let settings = Arc::new(app_settings());
         let recorded = Arc::new(RecordedScans::new(

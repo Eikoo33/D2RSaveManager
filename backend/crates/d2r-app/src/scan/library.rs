@@ -4,7 +4,6 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use serde::{Deserialize, Serialize};
 
@@ -97,7 +96,6 @@ pub struct ScanRun {
 pub struct SaveLibrary<S, C> {
     store: S,
     clock: C,
-    describer: ItemDescriber<'static>,
     published: RwLock<Published>,
     scanning: Mutex<SaveCache>,
 }
@@ -111,11 +109,10 @@ struct Published {
 
 impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
     /// Library without snapshot: the first access scans.
-    pub fn new(store: S, clock: C, describer: ItemDescriber<'static>) -> Self {
+    pub fn new(store: S, clock: C) -> Self {
         SaveLibrary {
             store,
             clock,
-            describer,
             published: RwLock::default(),
             scanning: Mutex::default(),
         }
@@ -220,7 +217,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
     ) -> ScanRun {
         let start = self.clock.now();
         let (mut snapshot, every_character) =
-            scan_saves_and_characters(&self.store, &self.describer, &self.clock, settings, cache);
+            scan_saves_and_characters(&self.store, &self.clock, settings, cache);
         mark_homonyms(&mut snapshot.characters, &every_character);
         let snapshot = Arc::new(snapshot);
         let stats = cache.take_stats();
@@ -262,7 +259,6 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use tracing::Level;
@@ -331,7 +327,7 @@ mod tests {
 
     /// Library of `store`, the clock starting at 1000 and advancing by 25 ms.
     fn library(store: FakeStore) -> SaveLibrary<FakeStore, FakeClock> {
-        SaveLibrary::new(store, FakeClock::new(1000, 25), ItemDescriber::game())
+        SaveLibrary::new(store, FakeClock::new(1000, 25))
     }
 
     #[test]
@@ -629,11 +625,7 @@ mod tests {
     #[test]
     fn a_check_scans_without_snapshot_with_other_settings_or_when_a_save_changed() {
         let store = Changing::new(FakeStore::new(&["Azula.d2s"], &[]));
-        let library = SaveLibrary::new(
-            store.clone(),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-        );
+        let library = SaveLibrary::new(store.clone(), FakeClock::new(1000, 25));
         assert!(
             library
                 .refresh_if_changed(&settings(), ScanTrigger::Live)
@@ -740,7 +732,6 @@ mod tests {
         Arc::new(SaveLibrary::new(
             GatedStore::new(FakeStore::new(&["Azula.d2s"], &[])),
             FakeClock::new(1000, 25),
-            ItemDescriber::game(),
         ))
     }
 

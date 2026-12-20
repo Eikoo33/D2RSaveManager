@@ -140,7 +140,7 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
     let (folder, owner_name) = owner_id.split_once('/').unwrap();
     IndexedItem::new(ItemRecord {
         id: format!("{owner_id}#{n}"),
-        item: ItemDescriber::game().describe_item(
+        item: ItemDescriber::game(GameKind::Warlock).describe_item(
             &Item {
                 code: "r08".to_owned(),
                 ..Item::new(0)
@@ -672,7 +672,7 @@ fn item_of(
     change: impl FnOnce(&mut DescribedItem),
 ) -> IndexedItem {
     let mut record = item(owner_id, n).record;
-    record.item = ItemDescriber::game().describe_item(
+    record.item = ItemDescriber::game(GameKind::Warlock).describe_item(
         &Item {
             code: code.to_owned(),
             ..Item::new(0)

@@ -180,6 +180,7 @@ mod tests {
 
     use super::{Badge, BadgeStat};
     use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
     use crate::language::Language::{self, En, Fr};
 
     // itemstatcost.txt
@@ -255,7 +256,7 @@ mod tests {
 
     /// Properties and badges of `item` in `language`, for a character of level 50.
     fn described(item: &Item, language: Language) -> (Vec<String>, Vec<Badge>) {
-        let described = ItemDescriber::game().describe_item(item, 50, language);
+        let described = ItemDescriber::game(GameKind::Warlock).describe_item(item, 50, language);
         (described.properties, described.badges)
     }
 
@@ -799,8 +800,10 @@ mod tests {
                 stat(POISONLENGTH, 128),
             ],
         );
-        let json = serde_json::to_value(ItemDescriber::game().describe_item(&charm, 50, En))
-            .expect("serializable");
+        let json = serde_json::to_value(
+            ItemDescriber::game(GameKind::Warlock).describe_item(&charm, 50, En),
+        )
+        .expect("serializable");
         assert_eq!(
             json["badges"],
             serde_json::json!([
@@ -808,7 +811,7 @@ mod tests {
                 {"stat": "poisonDamage", "property": 1, "value": 1, "max": 2}
             ])
         );
-        let without = serde_json::to_value(ItemDescriber::game().describe_item(
+        let without = serde_json::to_value(ItemDescriber::game(GameKind::Warlock).describe_item(
             &item("cap", vec![stat(MAXHP, 1)]),
             50,
             En,

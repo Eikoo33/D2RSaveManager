@@ -138,7 +138,7 @@ impl ItemDescriber<'_> {
             _ => (None, None),
         };
 
-        let gems_and_runes = property_stats(self.codec, socketed_properties(self.codec, item));
+        let gems_and_runes = property_stats(*self, socketed_properties(*self, item));
         let stats: Vec<ItemStat> = stats_of(item).cloned().chain(gems_and_runes).collect();
         let set_bonuses = item
             .set_bonus_stats
@@ -263,6 +263,7 @@ mod tests {
     use super::{DescribedItem, RequiredClass, SetMemberDef};
     use crate::codec_tables::{Category, Tier};
     use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
 
     // itemstatcost.txt
@@ -316,7 +317,7 @@ mod tests {
 
     /// Descriptions of `item` in English and in French, for a character of level 50.
     fn both(item: &Item) -> (DescribedItem, DescribedItem) {
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         (
             describer.describe_item(item, 50, En),
             describer.describe_item(item, 50, Fr),
@@ -324,7 +325,7 @@ mod tests {
     }
 
     fn english(item: &Item) -> DescribedItem {
-        ItemDescriber::game().describe_item(item, 50, En)
+        ItemDescriber::game(GameKind::Warlock).describe_item(item, 50, En)
     }
 
     fn stat(id: i32, value: i32) -> ItemStat {
@@ -522,6 +523,39 @@ mod tests {
                 item.quality
             );
         }
+    }
+
+    #[test]
+    fn the_required_level_of_a_unique_is_that_of_the_tables_of_its_kind_of_game() {
+        // the patches 3.3 and 3.4 lowered it in Reign of the Warlock only
+        let level = |kind, item: &Item| ItemDescriber::game(kind).describe_item(item, 50, En);
+        let cases = [
+            // The Battlebranch, base 0
+            (unique("pax", 51), Some(25), Some(17)),
+            // The Atlantean, base 25
+            (unique("9wd", 161), Some(42), Some(35)),
+        ];
+        for (item, expansion, warlock) in cases {
+            assert_eq!(level(GameKind::Expansion, &item).level_req, expansion);
+            assert_eq!(level(GameKind::Warlock, &item).level_req, warlock);
+        }
+    }
+
+    #[test]
+    fn a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion() {
+        // PreCrafted Rotting Fissure (unique 430, base cm3, level 75), a rupture charm of Reign
+        // of the Warlock: the Expansion has no such row
+        let charm = unique("cm3", 430);
+        let warlock = ItemDescriber::game(GameKind::Warlock).describe_item(&charm, 50, En);
+        let expansion = ItemDescriber::game(GameKind::Expansion).describe_item(&charm, 50, En);
+        assert_eq!(
+            (warlock.unique_id, warlock.level_req),
+            (Some(430), Some(75))
+        );
+        assert_eq!(
+            (expansion.unique_id, expansion.level_req, expansion.name),
+            (None, None, english(&item("cm3", NORMAL)).name)
+        );
     }
 
     /// Quality data of a magic item with this prefix and suffix, as saved (0: none).
@@ -837,7 +871,7 @@ mod tests {
     #[test]
     fn the_required_class_is_that_of_the_type_of_the_base_named_in_the_language() {
         let class = |code, language| {
-            ItemDescriber::game()
+            ItemDescriber::game(GameKind::Warlock)
                 .describe_item(&item(code, NORMAL), 50, language)
                 .required_class
         };
@@ -966,7 +1000,7 @@ mod tests {
             runeword_stats: vec![stat(STRENGTH, 5)],
             ..item("amb", NORMAL)
         };
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         // 12 * 20 / 2^3 = 30
         assert_eq!(
             (
@@ -1013,7 +1047,7 @@ mod tests {
             socketed: vec![rune("r28", 3), rune("r11", 0), jewel, rune("r13", 2)],
             ..item("amb", NORMAL)
         };
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         let socketed = describer.describe_item(&bow, 20, Fr).socketed;
         let names: Vec<&str> = socketed.iter().map(|child| child.name.as_str()).collect();
         assert_eq!(names, ["Rune Amn", "Joyau", "Rune Shael", "Rune Lo"]);
@@ -1096,7 +1130,7 @@ mod tests {
 
     #[test]
     fn a_set_is_named_in_the_language_and_an_unknown_set_by_its_key() {
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         assert_eq!(
             (
                 describer.set_name(MAVINAS_BATTLE_HYMN, En),
@@ -1129,7 +1163,7 @@ mod tests {
 
     #[test]
     fn the_members_of_a_set_are_listed_in_the_order_of_the_game_and_an_unknown_set_has_none() {
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         assert_eq!(
             describer.set_members(MAVINAS_BATTLE_HYMN, En),
             [

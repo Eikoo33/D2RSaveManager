@@ -210,6 +210,7 @@ fn stored(id: String, record: &ItemRecord) -> StoredFavourite {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameKind;
     use std::collections::HashMap;
     use std::path::PathBuf;
 
@@ -274,7 +275,7 @@ mod tests {
             },
             identifier,
         );
-        let mut item = ItemDescriber::game().describe_item(
+        let mut item = ItemDescriber::game(GameKind::Warlock).describe_item(
             &Item {
                 code: "hax".to_owned(),
                 ..Item::new(0)

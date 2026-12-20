@@ -9,7 +9,7 @@ use std::{iter, slice};
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::{GameMode, is_classic};
+use d2r_core::game_mode::{GameKind, GameMode, is_classic};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{
     AlreadyInBuffer, Candidate, ItemPlace, ItemReference, MoveBuffer, Resolution, SaveFile,
@@ -31,11 +31,11 @@ use crate::item_move::save_items::{
     NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
 use crate::save_store::{SaveStore, SaveStoreError};
-use crate::scan::MiscItems;
 use crate::scan::character_scan::description_level;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::stash_scan::STASH_LEVEL;
+use crate::scan::{MiscItems, is_ignored};
 
 /// Why an action on the buffer failed. Its `Display` is an English text for the logs.
 #[derive(Debug, PartialEq, Error)]
@@ -46,7 +46,7 @@ pub enum BufferError {
     /// The save file is not a readable save.
     #[error("the save cannot be read")]
     Format(#[source] ReadError),
-    /// The save has no item of this number.
+    /// The save has no item of this number, or the scan ignores it.
     #[error("no such item in the save")]
     NoSuchItem,
     /// The item of this number does not have the game identifier the last scan saw on it:
@@ -286,7 +286,8 @@ impl BufferService<'_> {
     /// the item of its number no longer has the game identifier the scan saw on it (checked
     /// first, as the other refusals would be about another item), if the move would not take
     /// it from where it lies, if it is compact, or if the settings hide it; a save of another
-    /// game mode holds no item for this buffer, and a Classic character is not found.
+    /// game mode holds no item for this buffer, nor an item the scan ignores, and a Classic
+    /// character is not found.
     fn reference(
         &self,
         scanned: &ScannedItem,
@@ -329,19 +330,24 @@ impl BufferService<'_> {
         {
             return Err(BufferError::ItemChanged);
         }
+        // the scan does not list an item it ignores
+        let kind = save.kind(&file.name);
+        if is_ignored(kind, found.item) {
+            return Err(BufferError::NoSuchItem);
+        }
         found.movable().map_err(BufferError::SourceNotAllowed)?;
         if found.item.identifier.is_none() {
             return Err(BufferError::CompactItemNotBufferable);
         }
-        if self.misc_items.hides(&found.item.code) {
+        if self.misc_items.hides(kind, &found.item.code) {
             return Err(BufferError::HiddenItemNotBufferable);
         }
         let list = found.origin.list().expect("a movable item lies in a list");
         // the name of an item does not depend on the level of its owner
-        let name = ItemDescriber::game()
+        let name = ItemDescriber::game(kind)
             .describe_item(found.item, 1, language)
             .name;
-        let item_at = move_log::item_at(found.item, &item.owner, found.origin);
+        let item_at = move_log::item_at(kind, found.item, &item.owner, found.origin);
         Ok((
             ItemReference::new(file, list, found.item, &bytes, name),
             item_at,
@@ -539,6 +545,15 @@ impl ReadSave {
         }
     }
 
+    /// The kind of game whose tables describe this save, of the file `name`: of a character,
+    /// its game version ([`GameKind::describing`]); of a shared stash, its file name.
+    fn kind(&self, name: &str) -> GameKind {
+        match self {
+            ReadSave::Character(character) => GameKind::describing(character.game_version),
+            ReadSave::Stash(_) => GameMode::of_shared_stash(name).game_kind,
+        }
+    }
+
     /// Whether this save, of the file `name`, is of the game mode `mode`, as the scan sees it:
     /// a character of no known kind of game is of every mode, a Classic one of none.
     fn is_of_mode(&self, name: &str, mode: GameMode) -> bool {
@@ -581,7 +596,8 @@ impl ReadSave {
         } else {
             base_name(&file.name)
         };
-        let (location, (x, y)) = found.listed();
+        let kind = self.kind(&file.name);
+        let (location, (x, y)) = found.listed(kind);
         let level = match self {
             ReadSave::Character(character) => description_level(character),
             ReadSave::Stash(_) => STASH_LEVEL,
@@ -600,7 +616,7 @@ impl ReadSave {
             location,
             x,
             y,
-            item: ItemDescriber::game().describe_item(found.item, level, language),
+            item: ItemDescriber::game(kind).describe_item(found.item, level, language),
         }
     }
 
@@ -787,7 +803,6 @@ mod tests {
     /// The item `number` of the save `name` whose content is `bytes`, described as the scan
     /// describes it (`ItemRecord.item`), in `language`.
     fn scanned(bytes: &[u8], name: &str, number: usize, language: Language) -> DescribedItem {
-        let describer = ItemDescriber::game();
         let file = Path::new(name);
         let metadata = FileMetadata {
             modified: Timestamp::from_millis(0),
@@ -813,26 +828,10 @@ mod tests {
                 .collect()
         };
         let records = if name.ends_with(".d2i") {
-            scan_stash(
-                Ok((&read_d2i(bytes), bytes)),
-                &describer,
-                file,
-                metadata,
-                view,
-            )
-            .items
+            scan_stash(Ok((&read_d2i(bytes), bytes)), file, metadata, view).items
         } else {
             let character = read_d2s(bytes).expect("character");
-            scan_character(
-                Ok((&character, bytes)),
-                &describer,
-                file,
-                metadata,
-                "",
-                &[],
-                view,
-            )
-            .items
+            scan_character(Ok((&character, bytes)), file, metadata, "", &[], view).items
         };
         records
             .into_iter()
@@ -1124,6 +1123,27 @@ mod tests {
             );
         }
         assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_kind_of_game_is_not_found() {
+        // the reference stash under the name of the Expansion: its Crafted Sunder Charm (47,
+        // `cs2`) is of a base of Reign of the Warlock only, ignored by the scan
+        let saves = store(&[], &[("SharedStashSoftCoreV2.d2i", STASH)]);
+        let buffer = FakeMoveBufferStore::default();
+        let expansion = BufferService {
+            mode: GameMode::new(GameKind::Expansion, false),
+            ..service(&saves, &buffer)
+        };
+        assert_eq!(
+            expansion.add_item(&unchecked("/SharedStashSoftCoreV2.d2i#47"), Language::En),
+            Err(BufferError::NoSuchItem)
+        );
+        assert!(
+            expansion
+                .add_item(&unchecked("/SharedStashSoftCoreV2.d2i#46"), Language::En)
+                .is_ok()
+        );
     }
 
     /// Classic, hardcore (not supported): a short staff with a game identifier (6), after the
@@ -1941,7 +1961,7 @@ mod tests {
             Location::Belt,
             (11, 0),
             // the scan does not list a potion: described as Lydia's items are
-            ItemDescriber::game().describe_item(
+            ItemDescriber::game(GameKind::Warlock).describe_item(
                 &read_d2s(LYDIA).expect("character").items[28],
                 i32::from(read_d2s(LYDIA).expect("character").level),
                 Language::En,

@@ -9,6 +9,7 @@ use super::{
 };
 use crate::item_move::item_id::ItemId;
 use crate::item_move::move_service::{Destination, ItemMoveError};
+use d2r_core::game_mode::GameKind;
 
 /// `*ID` of Gheed's Fortune in `uniqueitems.txt`.
 const GHEED: u16 = 359;
@@ -34,7 +35,10 @@ fn an_inventory_that_holds_the_unique_charm_refuses_a_second_one() {
             &eikars_gheed(),
             &grid("Lydia", StoragePage::Inventory, None)
         ),
-        Err(ItemMoveError::UniqueCharmAlreadyInInventory(GHEED))
+        Err(ItemMoveError::UniqueCharmAlreadyInInventory(
+            GHEED,
+            GameKind::Warlock
+        ))
     );
     // the Gheed's Fortune of the shared stash (tab 4), to Eikar's inventory
     assert_eq!(
@@ -44,7 +48,10 @@ fn an_inventory_that_holds_the_unique_charm_refuses_a_second_one() {
             &grid("Eikar", StoragePage::Inventory, Some((0, 0)))
         )
         .map(|_| ()),
-        Err(ItemMoveError::UniqueCharmAlreadyInInventory(GHEED))
+        Err(ItemMoveError::UniqueCharmAlreadyInInventory(
+            GHEED,
+            GameKind::Warlock
+        ))
     );
 }
 
@@ -101,7 +108,10 @@ fn a_refused_second_unique_charm_writes_nothing() {
     );
     assert_eq!(
         executed.result,
-        Err(ItemMoveError::UniqueCharmAlreadyInInventory(GHEED))
+        Err(ItemMoveError::UniqueCharmAlreadyInInventory(
+            GHEED,
+            GameKind::Warlock
+        ))
     );
     assert_files(&executed.files, &untouched(&[]));
     assert_eq!(executed.invalidations, 0);

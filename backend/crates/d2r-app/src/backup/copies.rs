@@ -5,7 +5,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{extension, may_be_archive_folder};
 
@@ -26,7 +25,6 @@ use crate::time::clock::Clock;
 pub struct BackupSnapshots<S, C> {
     store: S,
     clock: C,
-    describer: ItemDescriber<'static>,
     slot: Mutex<Slot>,
 }
 
@@ -39,11 +37,10 @@ struct Slot {
 
 impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
     /// No snapshot yet: the first read scans.
-    pub fn new(store: S, clock: C, describer: ItemDescriber<'static>) -> Self {
+    pub fn new(store: S, clock: C) -> Self {
         BackupSnapshots {
             store,
             clock,
-            describer,
             slot: Mutex::default(),
         }
     }
@@ -66,7 +63,6 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
         }
         let snapshot = Arc::new(scan_saves(
             &self.store,
-            &self.describer,
             &self.clock,
             settings,
             &mut slot.cache,
@@ -285,7 +281,6 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
 
-    use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use tracing::Level;
@@ -342,11 +337,7 @@ mod tests {
     }
 
     fn snapshots(disk: &FakeDisk) -> BackupSnapshots<FakeDisk, FakeClock> {
-        BackupSnapshots::new(
-            disk.clone(),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-        )
+        BackupSnapshots::new(disk.clone(), FakeClock::new(1000, 25))
     }
 
     /// Names and folders of the characters of a snapshot.
@@ -411,11 +402,7 @@ mod tests {
     #[test]
     fn reading_a_backup_leaves_the_library_of_the_saves_untouched() {
         let disk = disk();
-        let library = SaveLibrary::new(
-            disk.clone(),
-            FakeClock::new(1000, 25),
-            ItemDescriber::game(),
-        );
+        let library = SaveLibrary::new(disk.clone(), FakeClock::new(1000, 25));
         let settings = at("saves", ENGLISH, MiscItems::Hidden);
         let live = library.current(&settings);
         let (_, logged) =

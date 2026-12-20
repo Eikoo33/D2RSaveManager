@@ -9,6 +9,7 @@ use std::process::Command;
 use std::thread;
 
 use d2r_core::codec_tables::CodecTables;
+use d2r_core::game_mode::GameKind;
 
 /// Variable telling the child process to build the tables.
 const CHILD: &str = "D2R_CODEC_TABLES_STACK_CHILD";
@@ -20,7 +21,7 @@ const STACK_SIZE: usize = 128 * 1024;
 fn the_game_tables_are_built_on_a_128_kib_stack() {
     if env::var_os(CHILD).is_some() {
         let builder = thread::Builder::new().stack_size(STACK_SIZE);
-        let thread = builder.spawn(|| CodecTables::game().stat(0).is_some());
+        let thread = builder.spawn(|| CodecTables::game(GameKind::Warlock).stat(0).is_some());
         assert!(thread.unwrap().join().unwrap(), "stat 0 of the game");
         return;
     }

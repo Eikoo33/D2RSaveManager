@@ -171,6 +171,7 @@ fn file_id(file: &SaveFile) -> String {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
     use d2r_core::scan_labels::Location;
@@ -195,7 +196,7 @@ mod tests {
             inv_width: 2,
             inv_height: 3,
             equip_slots: vec![1],
-            ..ItemDescriber::game().describe_item(&lydia.items[0], 1, En)
+            ..ItemDescriber::game(GameKind::Warlock).describe_item(&lydia.items[0], 1, En)
         }
     }
 

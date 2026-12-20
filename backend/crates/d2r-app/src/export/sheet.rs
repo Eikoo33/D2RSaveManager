@@ -2,6 +2,7 @@
 
 use d2r_core::codec_tables::{Category, CodecTables};
 use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::translations;
 
@@ -84,9 +85,10 @@ impl Sheet {
     /// in the charms whatever its quality; runes, gems and the normal misc items (scrolls,
     /// tomes, keys, arrows and bolts, the Horadric Cube, ears, quest items, essences, tokens,
     /// organs, worldstone shards…) are materials; any other item is in the sheet of its
-    /// quality, the superior, inferior and unknown qualities with the normal one.
-    pub fn of(item: &DescribedItem) -> Option<Sheet> {
-        let throwing_potion = CodecTables::game()
+    /// quality, the superior, inferior and unknown qualities with the normal one. Its base is
+    /// read in the tables of the kind of game `kind`.
+    pub fn of(kind: GameKind, item: &DescribedItem) -> Option<Sheet> {
+        let throwing_potion = CodecTables::game(kind)
             .item(&item.code)
             .is_some_and(|base| base.throwing_potion);
         if item.category == Category::Potion || throwing_potion {
@@ -115,6 +117,7 @@ impl Sheet {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language::{En, Fr};
     use d2r_save::character::read_d2s;
     use d2r_save::item::{FLAG_RUNEWORD, Item, QualityData, RareAffixes, RareName};
@@ -158,7 +161,7 @@ mod tests {
     /// Description of the item of `code`, `quality` and `flags`, the other fields at their
     /// default values.
     fn described(code: &str, quality: QualityData, flags: u32) -> DescribedItem {
-        ItemDescriber::game().describe_item(
+        ItemDescriber::game(GameKind::Warlock).describe_item(
             &Item {
                 code: code.to_owned(),
                 quality,
@@ -170,7 +173,7 @@ mod tests {
     }
 
     fn sheet(code: &str, quality: QualityData) -> Option<Sheet> {
-        Sheet::of(&described(code, quality, 0))
+        Sheet::of(GameKind::Warlock, &described(code, quality, 0))
     }
 
     /// Name and sheet of every item of `items`, socketed ones excluded.
@@ -178,8 +181,11 @@ mod tests {
         items
             .iter()
             .map(|item| {
-                let described = ItemDescriber::game().describe_item(item, 50, En);
-                (described.name.clone(), Sheet::of(&described))
+                let described = ItemDescriber::game(GameKind::Warlock).describe_item(item, 50, En);
+                (
+                    described.name.clone(),
+                    Sheet::of(GameKind::Warlock, &described),
+                )
             })
             .collect()
     }
@@ -302,7 +308,7 @@ mod tests {
     fn a_runeword_is_in_the_runewords_whatever_the_quality_of_its_base() {
         for quality in [NORMAL, SUPERIOR] {
             assert_eq!(
-                Sheet::of(&described("crs", quality, FLAG_RUNEWORD)),
+                Sheet::of(GameKind::Warlock, &described("crs", quality, FLAG_RUNEWORD)),
                 Some(Sheet::Runewords),
                 "{quality:?}"
             );

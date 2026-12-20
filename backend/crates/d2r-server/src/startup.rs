@@ -12,7 +12,6 @@ use std::task::Poll;
 use std::time::Duration;
 
 use d2r_app::inbound::Job;
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_infra::game_probe::ProcessProbe;
@@ -221,10 +220,7 @@ async fn serve(
             Box::new(move || asked.notify_one()),
         ))
     });
-    let api = router(ApiState {
-        app: services,
-        describer: ItemDescriber::game(),
-    });
+    let api = router(ApiState { app: services });
     let asked = first(quit.notified_owned(), until_asked(data_dir));
     let stop = first(shutdown(listening), asked);
     let served = server

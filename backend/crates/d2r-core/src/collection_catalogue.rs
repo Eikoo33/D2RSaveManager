@@ -32,12 +32,14 @@ const EXPANSION_ONLY_LIST: &str = include_str!("../donnees/collection/expansion-
 const WARLOCK_ONLY_LIST: &str = include_str!("../donnees/collection/reign-of-the-warlock-only.txt");
 
 /// Catalogue of everything the game tables count, built on first use: the one of each kind of
-/// game leaves out the list of the other kind.
+/// game leaves out the list of the other kind. Both come from the tables of Reign of the
+/// Warlock, the only ones with `disableChronicle`: so the Expansion leaves out what the
+/// Chronicle leaves out.
 static TABLES_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
     Catalogue::build(&CatalogueTables {
-        uniques_and_sets: UniquesAndSets::game(),
-        codec: CodecTables::game(),
-        runewords: Runewords::game(),
+        uniques_and_sets: UniquesAndSets::game(GameKind::Warlock),
+        codec: CodecTables::game(GameKind::Warlock),
+        runewords: Runewords::game(GameKind::Warlock),
         strings: StringTable::game(),
     })
 });

@@ -18,7 +18,8 @@ use crate::models::saves::{OccupiedCells, StashInfo};
 use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::save_files::file_name;
 use crate::scan::{
-    Languages, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells, position,
+    Languages, Owner, SaveError, ScanView, describer_of, is_hidden, is_ignored, item_hash,
+    occupied_cells, position,
 };
 use crate::time::timestamp::Timestamp;
 
@@ -29,7 +30,7 @@ pub struct ScannedStash {
     pub stash: StashInfo,
     /// Its listed items.
     pub items: Vec<ItemRecord>,
-    /// Cells of its normal tabs taken by its hidden items.
+    /// Cells of its normal tabs taken by its hidden items and by the items the scan ignores.
     pub hidden_cells: Vec<OccupiedCells>,
     /// The hidden items of its normal tabs, for the layouts.
     pub hidden_items: Vec<ItemRecord>,
@@ -49,10 +50,10 @@ pub struct StashChronicle {
 
 /// Scans the shared stash saved in `file`, in the saves folder (the scan ignores the shared
 /// stashes of the archive folders), as read from its file (`read`: the tabs and the bytes of
-/// the file); `metadata` are those of the file.
+/// the file); `metadata` are those of the file. Its items are described with the tables of its
+/// kind of game.
 pub fn scan_stash(
     read: Result<(&[StashTab], &[u8]), SaveStoreError>,
-    describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
     view: ScanView<'_>,
@@ -66,24 +67,20 @@ pub fn scan_stash(
         last_modified: metadata.modified,
     };
     match read {
-        Ok((tabs, bytes)) => readable(describer, source, tabs, bytes, view),
+        Ok((tabs, bytes)) => readable(source, tabs, bytes, view),
         Err(error) => unreadable(source, SaveError::Store(error)),
     }
 }
 
-/// A stash read from its file `bytes`: its information, counters and listed items.
-fn readable(
-    describer: &ItemDescriber<'_>,
-    source: Source,
-    tabs: &[StashTab],
-    bytes: &[u8],
-    view: ScanView<'_>,
-) -> ScannedStash {
+/// A stash read from its file `bytes`: its information, counters and listed items. An item the
+/// scan ignores ([`is_ignored`]) only keeps its cells in a normal tab.
+fn readable(source: Source, tabs: &[StashTab], bytes: &[u8], view: ScanView<'_>) -> ScannedStash {
     let ScanView {
         languages,
         misc_items,
         keys,
     } = view;
+    let kind = source.mode.game_kind;
     let owner = Owner {
         kind: OwnerKind::Stash,
         id: &source.id,
@@ -95,6 +92,8 @@ fn readable(
         ui: languages.ui,
     };
     let mut items = Vec::new();
+    // the cells of the ignored items of the normal tabs
+    let mut ignored_cells = Vec::new();
     let mut number = 0;
     let mut normal_tabs = 0;
     let mut materials_tab = false;
@@ -107,9 +106,10 @@ fn readable(
             TabKind::Materials => {
                 materials_tab = true;
                 for item in &tab.items {
+                    let describer = describer_of(kind, item);
                     let (stack, quantity) =
-                        stack(describer, &owner, number, item, bytes, languages);
-                    if quantity > 0 {
+                        stack(&describer, &owner, number, item, bytes, languages);
+                    if quantity > 0 && !is_ignored(kind, item) {
                         items.push(stack);
                     }
                     number += 1;
@@ -120,14 +120,20 @@ fn readable(
                 normal_tabs += 1;
                 let location = Location::StashTab(normal_tabs);
                 for item in &tab.items {
-                    let described = describer.describe_item(item, STASH_LEVEL, languages.items);
-                    items.push(owner.record(
+                    let described =
+                        describer_of(kind, item).describe_item(item, STASH_LEVEL, languages.items);
+                    let record = owner.record(
                         (number, item.identifier),
                         described,
                         location,
                         position(item),
                         item_hash(bytes, item),
-                    ));
+                    );
+                    if is_ignored(kind, item) {
+                        ignored_cells.push(occupied_cells(&record));
+                    } else {
+                        items.push(record);
+                    }
                     number += 1;
                 }
             }
@@ -150,12 +156,16 @@ fn readable(
     let hidden_items: Vec<ItemRecord> = items
         .iter()
         .filter(|record| {
-            is_hidden(record, misc_items) && matches!(record.location, Location::StashTab(_))
+            is_hidden(kind, record, misc_items) && matches!(record.location, Location::StashTab(_))
         })
         .cloned()
         .collect();
-    let hidden_cells = hidden_items.iter().map(occupied_cells).collect();
-    items.retain(|record| !is_hidden(record, misc_items));
+    let hidden_cells = hidden_items
+        .iter()
+        .map(occupied_cells)
+        .chain(ignored_cells)
+        .collect();
+    items.retain(|record| !is_hidden(kind, record, misc_items));
     let count = |filter: fn(&ItemRecord) -> bool| -> u64 {
         items
             .iter()
@@ -293,7 +303,7 @@ fn unreadable(source: Source, error: SaveError) -> ScannedStash {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::describe::item_describer::ItemDescriber;
+
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
@@ -327,7 +337,6 @@ mod tests {
             read.as_ref()
                 .map(|(tabs, bytes)| (tabs.as_slice(), bytes.as_slice()))
                 .map_err(Clone::clone),
-            &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
             ScanView {
@@ -403,7 +412,6 @@ mod tests {
             last_modified: Timestamp::from_millis(0),
         };
         readable(
-            &ItemDescriber::game(),
             source,
             &tabs,
             &ITEM_BYTES,
@@ -522,6 +530,17 @@ mod tests {
             ),
             (3, 3, false, 3210, 3)
         );
+    }
+
+    #[test]
+    fn the_items_of_a_stash_are_described_with_the_tables_of_its_kind_of_game() {
+        // The Battlebranch requires level 25 in the Expansion, 17 in Reign of the Warlock
+        let battlebranch = Item {
+            quality: QualityData::Unique { row: 51 },
+            ..item("pax", 0, 0)
+        };
+        let scanned = stash(vec![tab(TabKind::Normal, 0, vec![battlebranch])], ENGLISH);
+        assert_eq!(scanned.items[0].item.level_req, Some(25));
     }
 
     /// Stack `code` of the materials tab, its size and quantity read in the file.
@@ -749,6 +768,49 @@ mod tests {
                 cells("hp1", Location::StashTab(1), 4, 5),
                 cells("isc", Location::StashTab(2), 1, 1),
             ]
+        );
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken() {
+        // the Crafted Sunder Charm (`cs2`, 1 × 3 in Reign of the Warlock) is unknown to the
+        // tables of the Expansion
+        let scanned = stash_with(
+            vec![
+                tab(
+                    TabKind::Normal,
+                    0,
+                    vec![item("cs2", 4, 5), item("r08", 2, 3)],
+                ),
+                tab(
+                    TabKind::Materials,
+                    0,
+                    vec![stack("cs2", Some(1), None), stack("r10", Some(2), None)],
+                ),
+            ],
+            ENGLISH,
+            MiscItems::Listed,
+        );
+        let listed: Vec<_> = scanned.items.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(
+            listed,
+            [
+                "/SharedStashSoftCoreV2.d2i#1",
+                "/SharedStashSoftCoreV2.d2i#3"
+            ]
+        );
+        assert_eq!((scanned.stash.item_count, scanned.stash.runes), (2, 3));
+        assert!(scanned.hidden_items.is_empty());
+        assert_eq!(
+            scanned.hidden_cells,
+            [OccupiedCells {
+                code: "cs2".to_owned(),
+                location: Location::StashTab(1),
+                x: 4,
+                y: 5,
+                width: 1,
+                height: 3,
+            }]
         );
     }
 

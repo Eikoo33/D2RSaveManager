@@ -13,6 +13,7 @@ pub mod gems;
 pub mod language;
 pub mod mercenaries;
 pub mod move_buffer;
+mod per_kind;
 pub mod placement;
 pub mod properties;
 pub mod quest_names;

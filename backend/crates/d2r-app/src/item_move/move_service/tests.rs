@@ -11,15 +11,16 @@ use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
-use d2r_save::character::read_d2s;
+use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::{ReadError, Section};
 use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item};
-use d2r_save::item::Mode;
+use d2r_save::item::{Item, Mode, QualityData};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash_graft::StashGraftError;
 
 use super::{
-    Destination, ItemMoveError, MovePreview, MoveService, RefusedSource, Target, verify_rewrite,
+    Destination, ItemMoveError, MovePreview, MoveService, RefusedSource, Save, Target,
+    verify_rewrite,
 };
 use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
@@ -29,6 +30,7 @@ use crate::save_store::SaveStoreError;
 use crate::scan::MiscItems;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
+use d2r_core::game_mode::GameKind;
 
 mod game_modes;
 mod limited_charms;
@@ -639,7 +641,7 @@ fn the_level_warning_is_against_the_complete_required_level() {
 fn the_required_level_of_the_move_is_the_one_of_the_description() {
     // every item of the character lists of the reference characters, with or without
     // requirement: Lydia's Lycander's Aim (2) requires 42, her Gauntlets of Alacrity (26) 45
-    let describer = ItemDescriber::game();
+    let describer = ItemDescriber::game(GameKind::Warlock);
     let mut levels = Vec::new();
     for save in [EIKAR, LYDIA, TOTO, MULE_III] {
         let character = read_d2s(save).unwrap();
@@ -648,14 +650,62 @@ fn the_required_level_of_the_move_is_the_one_of_the_description() {
                 .describe_item(item, i32::from(character.level), Language::En)
                 .level_req
                 .map(i32::unsigned_abs);
-            assert_eq!(super::required_level(item), described);
+            assert_eq!(super::required_level(GameKind::Warlock, item), described);
             levels.push(described);
         }
     }
     let lydia = read_d2s(LYDIA).unwrap();
-    assert_eq!(super::required_level(&lydia.items[2]), Some(42));
-    assert_eq!(super::required_level(&lydia.items[26]), Some(45));
+    assert_eq!(
+        super::required_level(GameKind::Warlock, &lydia.items[2]),
+        Some(42)
+    );
+    assert_eq!(
+        super::required_level(GameKind::Warlock, &lydia.items[26]),
+        Some(45)
+    );
     assert!(levels.contains(&None));
+}
+
+#[test]
+fn the_required_level_of_the_move_is_that_of_the_tables_of_the_kind_of_game() {
+    // The Battlebranch requires level 25 in the Expansion, 17 in Reign of the Warlock
+    let battlebranch = Item {
+        code: "pax".to_owned(),
+        quality: QualityData::Unique { row: 51 },
+        ..Item::new(0)
+    };
+    assert_eq!(
+        super::required_level(GameKind::Expansion, &battlebranch),
+        Some(25)
+    );
+    assert_eq!(
+        super::required_level(GameKind::Warlock, &battlebranch),
+        Some(17)
+    );
+}
+
+#[test]
+fn a_save_is_of_the_kind_of_its_character_or_of_the_name_of_its_stash() {
+    let character = |game_version| {
+        Save::Character(Box::new(Character {
+            game_version,
+            ..Character::default()
+        }))
+    };
+    let kind = |file: &str, save: &Save| super::save_kind((Path::new(file), save));
+    assert_eq!(kind("A.d2s", &character(2)), GameKind::Expansion);
+    assert_eq!(kind("A.d2s", &character(3)), GameKind::Warlock);
+    // a character of an unknown game version is described as one of Reign of the Warlock
+    assert_eq!(kind("A.d2s", &character(4)), GameKind::Warlock);
+    let stash = Save::Stash(Vec::new());
+    assert_eq!(
+        kind("C:\\saves\\SharedStashSoftCoreV2.d2i", &stash),
+        GameKind::Expansion
+    );
+    assert_eq!(
+        kind("C:\\saves\\ModernSharedStashSoftCoreV2.d2i", &stash),
+        GameKind::Warlock
+    );
 }
 
 #[test]
@@ -976,7 +1026,7 @@ fn every_error_has_an_english_text_for_the_logs() {
         ),
         (ItemMoveError::NoCube, "the character has no Horadric Cube"),
         (
-            ItemMoveError::UniqueCharmAlreadyInInventory(359),
+            ItemMoveError::UniqueCharmAlreadyInInventory(359, GameKind::Warlock),
             "the inventory already holds the unique charm 359",
         ),
         (ItemMoveError::NoRoom, "no room for the item"),

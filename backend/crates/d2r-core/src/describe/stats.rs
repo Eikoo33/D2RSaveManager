@@ -267,6 +267,7 @@ mod tests {
     use d2r_save::item::ItemStat;
 
     use crate::describe::item_describer::ItemDescriber;
+    use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
 
     // itemstatcost.txt
@@ -299,11 +300,14 @@ mod tests {
     const ITEM_SINGLESKILL: i32 = 107;
     const ITEM_RESTINPEACE: i32 = 108;
     const ITEM_PREVENTHEAL: i32 = 117;
+    const ITEM_INDESCTRUCTIBLE: i32 = 152;
+    const ITEM_SKILLONHIT: i32 = 198;
     const ITEM_RESIST_COLD_PERLEVEL: i32 = 230;
 
     // skills.txt
     const FIRE_WALL: i32 = 51;
     const BLIZZARD: i32 = 59;
+    const FROST_NOVA: i32 = 44;
 
     /// Properties of the stats `(id, layer, value)`, in English and in French, for a character
     /// of level 50.
@@ -312,7 +316,7 @@ mod tests {
             .iter()
             .map(|&(id, layer, value)| ItemStat { id, layer, value })
             .collect();
-        let describer = ItemDescriber::game();
+        let describer = ItemDescriber::game(GameKind::Warlock);
         (
             describer.describe_stats(&stats, 50, En),
             describer.describe_stats(&stats, 50, Fr),
@@ -381,6 +385,37 @@ mod tests {
                     "Empêche les monstres de guérir"
                 ],
             )
+        );
+    }
+
+    #[test]
+    fn the_lines_are_ordered_by_the_priorities_of_the_kind_of_game() {
+        // "Indestructible" (160) and "10% Chance to cast level 3 Frost Nova on striking": 158
+        // in Reign of the Warlock, 160 in the Expansion, where the stats keep their order
+        let stats = [
+            ItemStat {
+                id: ITEM_SKILLONHIT,
+                layer: (FROST_NOVA << 6) | 3,
+                value: 10,
+            },
+            ItemStat {
+                id: ITEM_INDESCTRUCTIBLE,
+                layer: 0,
+                value: 1,
+            },
+        ];
+        let lines = |kind| ItemDescriber::game(kind).describe_stats(&stats, 50, En);
+        let warlock = lines(GameKind::Warlock);
+        assert_eq!(
+            warlock,
+            [
+                "Indestructible",
+                "10% Chance to cast level 3 Frost Nova on striking"
+            ]
+        );
+        assert_eq!(
+            lines(GameKind::Expansion),
+            [warlock[1].clone(), warlock[0].clone()]
         );
     }
 

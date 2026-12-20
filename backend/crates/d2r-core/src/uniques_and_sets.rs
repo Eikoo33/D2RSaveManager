@@ -2,21 +2,33 @@
 //! `sets.txt`).
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
 
+use crate::game_mode::GameKind;
+use crate::per_kind::{PerKind, excel};
 use crate::properties::Property;
 use crate::skills_and_classes::SkillsAndClasses;
 
-/// Tables of the game, parsed on first use.
-static GAME_TABLES: LazyLock<UniquesAndSets> = LazyLock::new(|| {
-    UniquesAndSets::parse(
-        include_str!("../donnees/excel/uniqueitems.txt"),
-        include_str!("../donnees/excel/setitems.txt"),
-        include_str!("../donnees/excel/sets.txt"),
-    )
-});
+/// Tables of each kind of game, parsed on first use.
+static GAME_TABLES: PerKind<UniquesAndSets> = PerKind::new(
+    || {
+        UniquesAndSets::parse(
+            excel!("expansion", "uniqueitems"),
+            excel!("expansion", "setitems"),
+            excel!("expansion", "sets"),
+            SkillsAndClasses::game(GameKind::Expansion),
+        )
+    },
+    || {
+        UniquesAndSets::parse(
+            excel!("reign-of-the-warlock", "uniqueitems"),
+            excel!("reign-of-the-warlock", "setitems"),
+            excel!("reign-of-the-warlock", "sets"),
+            SkillsAndClasses::game(GameKind::Warlock),
+        )
+    },
+);
 
 /// A unique item of `uniqueitems.txt`.
 #[derive(Debug, PartialEq)]
@@ -68,15 +80,11 @@ pub struct SetBonuses {
 }
 
 /// The parameter `text` of a property of `sets.txt`: its number, else the identifier of the
-/// skill it names (`skill` of `skills.txt`: `oskill` of Trang-Oul's Avatar), else 0.
-fn param(text: &str) -> i32 {
+/// skill of `skills` it names (`skill` of `skills.txt`: `oskill` of Trang-Oul's Avatar), else 0.
+fn param(text: &str, skills: &SkillsAndClasses) -> i32 {
     text.parse()
         .ok()
-        .or_else(|| {
-            SkillsAndClasses::game()
-                .skill_named(text)
-                .map(|skill| skill.id)
-        })
+        .or_else(|| skills.skill_named(text).map(|skill| skill.id))
         .unwrap_or(0)
 }
 
@@ -91,13 +99,19 @@ pub struct UniquesAndSets {
 }
 
 impl UniquesAndSets {
-    /// Tables of the game, parsed on first use.
-    pub fn game() -> &'static UniquesAndSets {
-        &GAME_TABLES
+    /// Tables of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static UniquesAndSets {
+        GAME_TABLES.get(kind)
     }
 
-    /// Parses the texts of `uniqueitems.txt`, `setitems.txt` and `sets.txt`.
-    pub fn parse(uniqueitems: &str, setitems: &str, sets: &str) -> UniquesAndSets {
+    /// Parses the texts of `uniqueitems.txt`, `setitems.txt` and `sets.txt`; a skill a set
+    /// bonus names is looked up in `skills`.
+    pub fn parse(
+        uniqueitems: &str,
+        setitems: &str,
+        sets: &str,
+        skills: &SkillsAndClasses,
+    ) -> UniquesAndSets {
         let uniques = by_identifier(uniqueitems, |table, row, id| UniqueDef {
             id,
             name_key: table.get(row, "index").to_owned(),
@@ -134,7 +148,7 @@ impl UniquesAndSets {
                     let code = table.get(row, &column("Code"));
                     (!code.is_empty()).then(|| Property {
                         code: code.to_owned(),
-                        param: param(table.get(row, &column("Param"))),
+                        param: param(table.get(row, &column("Param")), skills),
                         value: table.get_int(row, &column("Min")),
                         max: table.get_int(row, &column("Max")),
                     })
@@ -230,14 +244,21 @@ fn by_identifier<T>(text: &str, read: impl Fn(&TxtTable, usize, i32) -> T) -> Ha
 #[cfg(test)]
 mod tests {
     use super::{SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
+    use crate::game_mode::GameKind;
     use crate::properties::Property;
+    use crate::skills_and_classes::SkillsAndClasses;
 
     fn uniques(uniqueitems: &str) -> UniquesAndSets {
-        UniquesAndSets::parse(uniqueitems, "", "")
+        UniquesAndSets::parse(
+            uniqueitems,
+            "",
+            "",
+            SkillsAndClasses::game(GameKind::Warlock),
+        )
     }
 
     fn set_items(setitems: &str) -> UniquesAndSets {
-        UniquesAndSets::parse("", setitems, "")
+        UniquesAndSets::parse("", setitems, "", SkillsAndClasses::game(GameKind::Warlock))
     }
 
     #[test]
@@ -287,6 +308,7 @@ mod tests {
              Warlord's Conquest\t127\tWarlord's Glory\thgl\t1\n\
              Civerb's Ward\t0\tCiverb's Vestments\tlrg\t\n",
             "",
+            SkillsAndClasses::game(GameKind::Warlock),
         );
         let uniques: Vec<(i32, bool)> = tables
             .uniques()
@@ -385,6 +407,7 @@ mod tests {
             "index\tname\n\
              Civerb's Vestments\tCiverb's Vestments Name\n\
              Expansion\n",
+            SkillsAndClasses::game(GameKind::Warlock),
         );
         assert_eq!(
             tables.set_name_key("Civerb's Vestments"),
@@ -415,6 +438,7 @@ mod tests {
              Set\tSet\tstr\t\t10\t12\tdex/lvl\t5\t\t\tdex\t\t3\t3\tall-stats\t\t2\t4\t\
              state\tfullsetgeneric\t1\t1\n\
              Plain\tPlain\n",
+            SkillsAndClasses::game(GameKind::Warlock),
         );
         assert_eq!(
             tables.set_bonuses("Set"),
@@ -446,7 +470,7 @@ mod tests {
     #[test]
     fn bonuses_of_the_sets_of_the_game() {
         // Isenhart's Armory: +10 strength with 2 items, +10 dexterity with 3
-        let isenhart = UniquesAndSets::game()
+        let isenhart = UniquesAndSets::game(GameKind::Warlock)
             .set_bonuses("Isenhart's Armory")
             .expect("a set");
         assert_eq!(
@@ -454,13 +478,13 @@ mod tests {
             [(2, property("str", 0, 10)), (3, property("dex", 0, 10))]
         );
         // Civerb's Vestments: +15 strength with the full set
-        let civerb = UniquesAndSets::game()
+        let civerb = UniquesAndSets::game(GameKind::Warlock)
             .set_bonuses("Civerb's Vestments")
             .expect("a set");
         assert_eq!(civerb.full[0], property("str", 0, 15));
         // Trang-Oul's Avatar: +18 to Fire Ball with 2 items, +3 to Fire Mastery with the full
         // set, the skills named by their `skill` in `skills.txt`
-        let trang_oul = UniquesAndSets::game()
+        let trang_oul = UniquesAndSets::game(GameKind::Warlock)
             .set_bonuses("Trang-Oul's Avatar")
             .expect("a set");
         assert_eq!(trang_oul.partial[1], (2, property("oskill", 47, 18)));
@@ -469,7 +493,7 @@ mod tests {
 
     #[test]
     fn uniques_of_the_game() {
-        let harlequin_crest = UniquesAndSets::game().unique(248);
+        let harlequin_crest = UniquesAndSets::game(GameKind::Warlock).unique(248);
         assert_eq!(
             harlequin_crest,
             Some(&UniqueDef {
@@ -485,7 +509,7 @@ mod tests {
 
     #[test]
     fn sets_of_the_game() {
-        let tables = UniquesAndSets::game();
+        let tables = UniquesAndSets::game(GameKind::Warlock);
         assert_eq!(
             tables.set_item(92),
             Some(&SetItemDef {
@@ -519,5 +543,23 @@ mod tests {
             "M'avina's Battle Hymn"
         );
         assert_eq!(tables.set_name_key("Expansion"), "Expansion");
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_uniques_and_sets() {
+        let expansion = UniquesAndSets::game(GameKind::Expansion);
+        let warlock = UniquesAndSets::game(GameKind::Warlock);
+        // The Battlebranch: the patch 3.4 lowered its required level in Reign of the Warlock
+        let level = |tables: &UniquesAndSets| tables.unique(51).map(|unique| unique.level_req);
+        assert_eq!(level(expansion), Some(25));
+        assert_eq!(level(warlock), Some(17));
+        // Angelical Raiment: +1 to all skills with the full set in Reign of the Warlock only
+        let full =
+            |tables: &'static UniquesAndSets, set| &tables.set_bonuses(set).expect("a set").full;
+        assert!(!full(expansion, "Angelical Raiment").contains(&property("allskills", 0, 1)));
+        assert!(full(warlock, "Angelical Raiment").contains(&property("allskills", 0, 1)));
+        // the rupture charms of Reign of the Warlock are not in the Expansion
+        assert!(expansion.unique(430).is_none());
+        assert!(warlock.unique(430).is_some());
     }
 }

@@ -180,13 +180,15 @@ backend/
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
     d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
-      donnees/codec/          embedded tables
+      donnees/codec/          embedded tables: <97|99|105>/ read the saves (105/ is Reign of the Warlock),
+                              105-expansion/ the same five tables of the Expansion
     d2r-core/     pure domain: game tables, item description, search, labels,
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, defense, damage)
-      donnees/excel/, donnees/strings/   embedded tables
+      donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
+      donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
@@ -301,7 +303,7 @@ The save format, without input / output: bytes in, model out.
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
 | `error` | `ReadError` |
 | `bit_writer` | bit writer that only serves the tests |
-| `donnees/codec/` | embedded tables |
+| `donnees/codec/` | embedded tables. `97/`, `99/` and `105/` read the saves, one folder per save version. `105/` is Reign of the Warlock. `105-expansion/` holds the same five tables for the Expansion. They describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
 
 A full writer (re-encoding items) is designed, not implemented. The item move only grafts bytes (`item_position`, `graft`, `stash_graft`).
 
@@ -392,7 +394,8 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `codec_tables` | the codec tables on the description side; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties` and `mercenaries` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
+| `codec_tables` | the codec tables on the description side, one set per kind of game; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `runewords` | the runewords of the game (`runes.txt`), in the order of the table, with whether the game makes them (`complete`) and their runes in order (`Rune1` to `Rune6`) |
@@ -404,7 +407,7 @@ The pure domain.
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
-| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the modes found, in the order of `ALL` (`in_order`) |
+| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the kind whose tables describe a character (`GameKind::describing`); the modes found, in the order of `ALL` (`in_order`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | lengths counted in UTF-16, like Windows and the `maxlength` of the front end |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |
@@ -419,7 +422,8 @@ The pure domain.
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
-| `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
+| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
+| `donnees/strings/` | embedded texts of the game (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
@@ -429,13 +433,16 @@ Embedded tables of `donnees/`:
 - `mercenaries.json`: the mercenary names.
 - `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
 - `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Read by `chronicle_sources` only.
-- `gems.txt`, `properties.txt` and `experience.txt`: converted from blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`).
+- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
+- `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
+- Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### skills_and_classes
 
 | Function or type | What it does |
 |---|---|
 | `class_name` | the name of a class in a language, read by the describer and by `d2r-app` |
+| `SkillsAndClasses::parse` | reads the skills. It leaves out a row of `skills.txt` without `*Id` (the skill identifier). The Expansion keeps the rows of the Warlock's skills, but without this identifier |
 | `class_skill_ids` | the 30 skills of a class in save order |
 | `class_skill_tree` | the layout of its skill trees, `SkillTreeCell` |
 | `tree_name`, `skill_name` | names of a tree and of a skill in a language |
@@ -453,7 +460,7 @@ Embedded tables of `donnees/`:
 | `stat` | the text of a stat |
 | `stats` | the properties of an item: each stat described, the stats of a group paired into one line |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
-| `item_describer` | the describer of the items |
+| `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
 | `required_level` | the complete required level of the game, `RG-OBJ-02` |
 | `required_attributes` | the required strength and dexterity of the game, `RG-OBJ-03`, read by the describer and by `placement::equipment` |
@@ -480,7 +487,7 @@ The free space, the equipment and the attributes of the item move.
 | `occupancy` | `is_cube` | the item is a Horadric Cube (`box`, its base code) |
 | `occupancy` | `has_cube` | a Horadric Cube in the inventory or the personal stash: the single rule of the `hasCube` field of the scan and of the `NO_CUBE` refusal of the move |
 | `limited_charms` | `inventory_already_holds` | the unique of the same `carry1` group already held, the rule of the `UNIQUE_CHARM_ALREADY_IN_INVENTORY` refusal (below) |
-| `limited_charms` | `inventory_conflicts` | the `carry1` groups an inventory already holds more than once (below) |
+| `limited_charms` | `inventory_conflicts` | the `carry1` groups an inventory already holds more than once (below). Both functions leave out an item when the tables of the kind do not know its base or the base of one of its socketed items |
 | `equipment` | `first_free_slot`, `required_class_id`, `check_equip` | the equipment checks (below) |
 | `attributes` | totals, attributes, unusable items | the stats of the active items (below) |
 
@@ -563,6 +570,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
 | `character_unusable(tables, character, WeaponSet)`, `mercenary_unusable(tables, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
+| `known` | private | the items that the tables of the kind know (`CodecTables::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |
 
 `op` is the column of `itemstatcost.txt` giving the operation by which a stat changes another one: 2 is a value per character level. `op_stat1` (`op stat1`) is the first stat it changes.
 
@@ -680,12 +688,12 @@ Values of a wearer:
 
 | Function or type | What it gives |
 |---|---|
-| `character_statistics(tables, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `attributes::character_totals`) |
+| `character_statistics(kind, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `attributes::character_totals`) |
 | `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears). None without a mercenary of known type and experience |
 | `StatValues` | the values (below) |
-| `character_breakdown(tables, character)` | `[Breakdown; 2]`, weapon set I then II: the detail by source of the values with items |
+| `character_breakdown(kind, character)` | `[Breakdown; 2]`, weapon set I then II: the detail by source of the values with items |
 | `mercenary_breakdown` | `Option<Breakdown>`, the same for the mercenary |
-| `mercenary_variant_skill_level(tables, skills, character)` | `SkillLevel` of the variant skill (below) |
+| `mercenary_variant_skill_level(kind, skills, character)` | `SkillLevel` of the variant skill (below) |
 
 `StatValues` holds:
 
@@ -907,7 +915,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 - It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store, the favourites store, the collections store and the data folder included.
 - It implements every inbound port.
-- It owns one `BackupSnapshots`: the snapshot of the last backup read, with its own describer, apart from the library.
+- It owns one `BackupSnapshots`: the snapshot of the last backup read, apart from the library.
 - It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
 - `copies_dir` gives the backup folder of the current settings, trimmed by `local_path` and made absolute by `absolute`. `BackupService::run` builds the folder where it writes the backups the same way. A blank folder is refused (`NoBackupFolder`).
 - `existing_copies_dir` also refuses a backup folder that the `SaveStore` does not find (`BackupDirNotFound`). It answers `Application::backup_dir_exists` (`dirExists` of `GET /api/backup`) and `open_backup_folder`.
@@ -1538,7 +1546,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
 | `params` | typed query extractor `Query<T>` (below) |
-| `ports` | `ApiState`: the application through `d2r_app::inbound::Application`, and the describer |
+| `ports` | `ApiState`: the application through `d2r_app::inbound::Application` |
 | `views.rs` + `views/` | typed `Serialize` DTOs, fields in the served order (below) |
 | `api_error` | the HTTP status of each code, the error bodies (below) |
 | `json_time` | `rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z` |
@@ -1749,7 +1757,7 @@ flowchart LR
   trigger["trigger: STARTUP, SCHEDULED, MANUAL, CHANGE, LIVE"] --> recorded["RecordedScans"]
   recorded --> library["SaveLibrary: scan_saves"]
   library --> read["cached_read: ParseCache or read_d2s / read_d2i"]
-  read --> describe["mode shown: character_scan / stash_scan: describe"]
+  read --> describe["mode shown: character_scan / stash_scan: describe with the tables of the kind of each save"]
   read --> others["modes not shown: mode_entries: catalogue keys and Chronicles"]
   describe --> snapshot["immutable Snapshot"]
   others --> snapshot
@@ -1768,12 +1776,14 @@ flowchart LR
    - Each re-read save gives a log line: INFO, DEBUG during a cold scan, WARN if unreadable.
    - Each scan ends with a summary: files re-read, taken from the cache.
 3. **Describe.** `character_scan` and `stash_scan` describe each item with `d2r_core::describe`, in the **item language**. Locations, tabs and class names are in the **interface language**.
+   - **Tables of each kind.** Each save is described with the tables of its kind of game (`ItemDescriber::game(kind)`). A character takes the kind of its game version (`GameKind::describing`). A shared stash takes the kind of its file name. The kind comes from the save itself, so the parse cache and the fingerprint do not depend on it ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)).
    - **Hidden items.** While the `showMiscItems` setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
      - the miscellaneous items (`scan::is_hidden`) are removed from the lists, the search index and the counts;
      - the hidden items of a character (inventory, personal stash, cube, equipment) and of the normal tabs of a shared stash stay as records, for the layouts only. They go into `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner);
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
 
      With the setting true, nothing is hidden.
+   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. It is also the case of an item that holds such an item in a socket (`CodecTables::knows` checks the socketed items too). The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
    - A stack of the materials tab takes its size as quantity.
    - **Item keys** (TASK-49). Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save:
      - the game identifiers held by several items;

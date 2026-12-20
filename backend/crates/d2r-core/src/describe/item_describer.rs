@@ -3,7 +3,10 @@
 
 use crate::affixes::Affixes;
 use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
+use crate::gems::Gems;
 use crate::language::Language;
+use crate::properties::Properties;
 use crate::runewords::Runewords;
 use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
@@ -24,18 +27,24 @@ pub struct ItemDescriber<'a> {
     pub uniques_and_sets: &'a UniquesAndSets,
     /// Skills and character classes.
     pub skills_and_classes: &'a SkillsAndClasses,
+    /// The stats each property code gives.
+    pub properties: &'a Properties,
+    /// The properties of the runes and gems in a socket.
+    pub gems: &'a Gems,
 }
 
 impl ItemDescriber<'static> {
-    /// Describer with the tables of the game.
-    pub fn game() -> ItemDescriber<'static> {
+    /// Describer with the tables of the kind of game `kind`.
+    pub fn game(kind: GameKind) -> ItemDescriber<'static> {
         ItemDescriber {
-            codec: CodecTables::game(),
+            codec: CodecTables::game(kind),
             strings: StringTable::game(),
-            affixes: Affixes::game(),
-            runewords: Runewords::game(),
-            uniques_and_sets: UniquesAndSets::game(),
-            skills_and_classes: SkillsAndClasses::game(),
+            affixes: Affixes::game(kind),
+            runewords: Runewords::game(kind),
+            uniques_and_sets: UniquesAndSets::game(kind),
+            skills_and_classes: SkillsAndClasses::game(kind),
+            properties: Properties::game(kind),
+            gems: Gems::game(kind),
         }
     }
 }

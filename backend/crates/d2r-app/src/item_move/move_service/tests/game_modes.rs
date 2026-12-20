@@ -9,13 +9,14 @@ use d2r_core::game_mode::GameKind::{Expansion, Warlock};
 use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::Cell;
+use d2r_core::placement::equipment::Wearer;
 use d2r_save::item_position::StoragePage;
 use d2r_save::stash::read_d2i;
 use tracing::Level;
 
 use super::{
-    Game, LYDIA, SaveFile, assert_files, execute, grid, hash, item, owner, preview, store, stored,
-    untouched,
+    Game, LYDIA, STASH, SaveFile, assert_files, execute, grid, hash, item, owner, preview, store,
+    stored, untouched,
 };
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{
@@ -543,5 +544,43 @@ fn the_refusals_of_the_modes_have_an_english_text_for_the_logs() {
     assert_eq!(
         archived.to_string(),
         "Archive/Azula is a dead hardcore character"
+    );
+}
+
+/// The reference stash of Reign of the Warlock under the name of the shared stash of the
+/// Expansion, hardcore: its Crafted Sunder Charm (47, `cs2`, 1 × 3 at the column 8, row 2 of
+/// its second normal tab) is of a base of Reign of the Warlock only.
+fn expansion_stash_with_a_sunder_charm<'a>() -> [SaveFile<'a>; 1] {
+    [(EXPANSION_HC_STASH_NAME, Ok(STASH.to_vec()))]
+}
+
+#[test]
+fn an_item_of_a_base_unknown_to_the_kind_of_game_is_not_found() {
+    let changed = expansion_stash_with_a_sunder_charm();
+    let charm = of(EXPANSION_HC_STASH_NAME, 47);
+    let not_found = || Err(ItemMoveError::ItemNotFound(charm.clone()));
+    for destination in [
+        tab(EXPANSION_HC_STASH_NAME, 1),
+        grid("TestExpensionHC", StoragePage::Inventory, None),
+        Destination {
+            owner: owner("", "TestExpensionHC"),
+            target: Target::FreeSlot {
+                wearer: Wearer::Character,
+            },
+        },
+    ] {
+        assert_eq!(
+            preview_modes(&changed, &charm, &destination),
+            not_found(),
+            "{destination:?}"
+        );
+    }
+    assert_eq!(
+        series(
+            &changed,
+            &owner("", "TestExpensionHC"),
+            &[to_stash(charm.clone())]
+        ),
+        Ok(vec![not_found()])
     );
 }

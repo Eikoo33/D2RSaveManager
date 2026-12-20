@@ -17,6 +17,7 @@ use d2r_save::txt_table::TxtTable;
 
 use crate::codec_tables::{CodecTables, ItemBase};
 use crate::describe::required_attributes::required_attributes;
+use crate::game_mode::GameKind;
 use crate::mercenaries::{Mercenaries, MercenaryKind};
 use crate::placement::attributes::{Attributes, character_attributes, mercenary_attributes};
 use crate::skills_and_classes::CLASS_CODES;
@@ -190,9 +191,9 @@ pub enum EquipWarning {
 /// Whether `item`, which requires the level `required_level` (none without requirement), can
 /// be equipped by `wearer` of `character` on `slot`, given the items the character already
 /// wears; the warnings when it can. The strength and dexterity `item` requires are computed
-/// here from `item` and `tables`, by the rule of its description.
+/// here from `item` and the tables of the kind of game `kind`, by the rule of its description.
 pub fn check_equip(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     item: &Item,
     required_level: Option<u32>,
@@ -200,8 +201,9 @@ pub fn check_equip(
     slot: Slot,
 ) -> Result<Vec<EquipWarning>, EquipRefusal> {
     if wearer == Wearer::Mercenary {
-        return check_mercenary_equip(tables, character, item, required_level, slot);
+        return check_mercenary_equip(kind, character, item, required_level, slot);
     }
+    let tables = CodecTables::game(kind);
     let base = equippable_base(tables, item)?;
     let accepted = TYPES.slots(&base.type_code);
     if !accepted.contains(&slot) {
@@ -218,7 +220,7 @@ pub fn check_equip(
         .map(|required_class_id| EquipWarning::Class { required_class_id });
     let level = level_warning(required_level, u32::from(character.level));
     let [strength, dexterity] =
-        attribute_warnings(tables, item, &character_attributes(tables, character));
+        attribute_warnings(tables, item, &character_attributes(kind, character));
     Ok([class, level, strength, dexterity]
         .into_iter()
         .flatten()
@@ -262,7 +264,7 @@ fn attribute_warnings(
 /// the first slot that takes the type of the item (a slot taken, the other hand, a class…),
 /// or the refusal of the item by every slot (an item no slot takes, no mercenary…).
 pub fn first_free_slot(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     item: &Item,
     required_level: Option<u32>,
@@ -270,7 +272,7 @@ pub fn first_free_slot(
 ) -> Result<(Slot, Vec<EquipWarning>), EquipRefusal> {
     let mut refusal = None;
     for slot in Slot::ALL {
-        match check_equip(tables, character, item, required_level, wearer, slot) {
+        match check_equip(kind, character, item, required_level, wearer, slot) {
             Ok(warnings) => return Ok((slot, warnings)),
             Err(EquipRefusal::WrongSlot { .. } | EquipRefusal::NotAMercenarySlot) => {}
             Err(other) => {
@@ -317,14 +319,15 @@ fn level_warning(required_level: Option<u32>, actual: u32) -> Option<EquipWarnin
 /// wears) is below the complete requirement of the item; none of these warnings when its
 /// experience is unknown.
 fn check_mercenary_equip(
-    tables: &CodecTables,
+    kind: GameKind,
     character: &Character,
     item: &Item,
     required_level: Option<u32>,
     slot: Slot,
 ) -> Result<Vec<EquipWarning>, EquipRefusal> {
+    let tables = CodecTables::game(kind);
     let mercenary_type = character.mercenary_type.ok_or(EquipRefusal::NoMercenary)?;
-    let mercenary = Mercenaries::game()
+    let mercenary = Mercenaries::game(kind)
         .mercenary(mercenary_type)
         .ok_or(EquipRefusal::UnknownMercenary)?;
     let base = equippable_base(tables, item)?;
@@ -358,9 +361,9 @@ fn check_mercenary_equip(
     }
     let level = character
         .mercenary_experience
-        .and_then(|experience| Mercenaries::game().level(mercenary_type, experience))
+        .and_then(|experience| Mercenaries::game(kind).level(mercenary_type, experience))
         .and_then(|actual| level_warning(required_level, u32::from(actual)));
-    let attributes = mercenary_attributes(tables, character)
+    let attributes = mercenary_attributes(kind, character)
         .map(|attributes| attribute_warnings(tables, item, &attributes))
         .unwrap_or_default();
     Ok([level].into_iter().chain(attributes).flatten().collect())
@@ -632,6 +635,7 @@ mod tests {
         first_free_slot,
     };
     use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
 
     const AMAZON: u8 = 0;
     const SORCERESS: u8 = 1;
@@ -721,7 +725,7 @@ mod tests {
         slot: Slot,
     ) -> Result<Vec<EquipWarning>, EquipRefusal> {
         check_equip(
-            CodecTables::game(),
+            GameKind::Warlock,
             character,
             &item(code),
             required_level,
@@ -809,7 +813,10 @@ mod tests {
         ];
         let naked = character(AMAZON, &[]);
         for (code, expected) in cases {
-            let type_code = &CodecTables::game().item(code).expect("a base").type_code;
+            let type_code = &CodecTables::game(GameKind::Warlock)
+                .item(code)
+                .expect("a base")
+                .type_code;
             assert_eq!(accepted_slot_numbers(type_code), expected, "{code}");
             let equippable: Vec<u8> = (1..=12)
                 .filter(|&number| {
@@ -1071,7 +1078,7 @@ mod tests {
         slot: Slot,
     ) -> Result<Vec<EquipWarning>, EquipRefusal> {
         check_equip(
-            CodecTables::game(),
+            GameKind::Warlock,
             character,
             &item(code),
             None,
@@ -1501,7 +1508,7 @@ mod tests {
         // uap (Shako): reqstr 50, ethereal 40; the rogue of level 1 has 35
         assert_eq!(
             check_equip(
-                CodecTables::game(),
+                GameKind::Warlock,
                 &rogue_wearing(vec![]),
                 &ethereal("uap"),
                 None,
@@ -1690,7 +1697,7 @@ mod tests {
         slot: Slot,
     ) -> Result<Vec<EquipWarning>, EquipRefusal> {
         check_equip(
-            CodecTables::game(),
+            GameKind::Warlock,
             character,
             item,
             None,
@@ -1847,7 +1854,7 @@ mod tests {
         slot: Slot,
     ) -> Result<Vec<EquipWarning>, EquipRefusal> {
         check_equip(
-            CodecTables::game(),
+            GameKind::Warlock,
             character,
             &item(code),
             required_level,
@@ -1965,7 +1972,7 @@ mod tests {
         wearer: Wearer,
     ) -> Result<(Slot, Vec<EquipWarning>), EquipRefusal> {
         first_free_slot(
-            CodecTables::game(),
+            GameKind::Warlock,
             character,
             &item(code),
             required_level,

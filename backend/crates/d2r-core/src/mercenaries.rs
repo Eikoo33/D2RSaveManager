@@ -4,20 +4,23 @@
 //! `mercenaries.json`).
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use d2r_save::character::Character;
 use d2r_save::txt_table::TxtTable;
 
+use crate::game_mode::GameKind;
 use crate::language::Language;
+use crate::per_kind::{PerKind, excel};
 use crate::skills_and_classes::{CLASS_CODES, SkillsAndClasses};
 use crate::statistics::Elements;
 use crate::string_table::StringTable;
 use crate::translations::text;
 
-/// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Mercenaries> =
-    LazyLock::new(|| Mercenaries::parse(include_str!("../donnees/excel/hireling.txt")));
+/// Table of each kind of game, parsed on first use.
+static GAME_TABLE: PerKind<Mercenaries> = PerKind::new(
+    || Mercenaries::parse(excel!("expansion", "hireling")),
+    || Mercenaries::parse(excel!("reign-of-the-warlock", "hireling")),
+);
 
 /// Kind of a mercenary, from its monster class (`Class`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -135,9 +138,9 @@ impl LevelStep {
 }
 
 impl Mercenaries {
-    /// Table of the game, parsed on first use.
-    pub fn game() -> &'static Mercenaries {
-        &GAME_TABLE
+    /// Table of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static Mercenaries {
+        GAME_TABLE.get(kind)
     }
 
     /// Parses the text of `hireling.txt`: only the expansion rows (`Version` 100) of a known
@@ -402,6 +405,7 @@ mod tests {
     use d2r_save::character::Character;
 
     use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryIdentity, MercenaryKind};
+    use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Elements;
@@ -994,7 +998,7 @@ mod tests {
     /// Base level of the variant skill of a mercenary of the game of type `mercenary_type` at
     /// `level`.
     fn variant_skill_level(mercenary_type: u16, level: u8) -> Option<u32> {
-        Mercenaries::game()
+        Mercenaries::game(GameKind::Warlock)
             .attributes(mercenary_type, level)
             .map(|base| base.variant_skill_level)
     }
@@ -1032,7 +1036,7 @@ mod tests {
     /// 15 + 19 × 8 / 32; their defense 1027 + 28 × 19.
     #[test]
     fn attributes_of_the_mercenaries_of_the_game() {
-        let game = Mercenaries::game();
+        let game = Mercenaries::game(GameKind::Warlock);
         let expected = |variant_skill_level| {
             Some(MercenaryAttributes {
                 strength: 206,
@@ -1053,7 +1057,7 @@ mod tests {
     /// Lydia's (11, Exp/Lvl 120 from level 43, 120 from level 75).
     #[test]
     fn levels_of_the_mercenaries_of_the_game() {
-        let game = Mercenaries::game();
+        let game = Mercenaries::game(GameKind::Warlock);
         assert_eq!(game.level(34, 110_609_912), Some(94));
         assert_eq!(game.level(11, 100_734_770), Some(94));
         // first rogue of the game: 100, then 110 from level 36
@@ -1067,7 +1071,7 @@ mod tests {
     #[test]
     fn mercenaries_of_the_game() {
         use MercenaryKind::{Barbarian, Desert, IronWolf, Rogue};
-        let game = Mercenaries::game();
+        let game = Mercenaries::game(GameKind::Warlock);
         let all: Vec<_> = (0..=39)
             .map(|id| {
                 game.mercenary(id)
@@ -1093,6 +1097,16 @@ mod tests {
         assert_eq!(
             game.mercenary(11).map(|mercenary| mercenary.kind),
             Some(Desert)
+        );
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_mercenaries() {
+        let attributes = |kind| Mercenaries::game(kind).attributes(1, 50);
+        assert!(attributes(GameKind::Warlock).is_some());
+        assert_eq!(
+            attributes(GameKind::Expansion),
+            attributes(GameKind::Warlock)
         );
     }
 }

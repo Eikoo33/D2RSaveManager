@@ -12,7 +12,6 @@ use d2r_app::save_store::{FileMetadata, ListedEntry, SaveStore, SaveStoreError};
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use d2r_app::scan::save_files::{character_files, is_archive_folder};
 use d2r_app::scan::{Languages, MiscItems};
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_infra::fs_save_store::FsSaveStore;
@@ -114,7 +113,7 @@ fn count_the_queries_of_a_scan() {
     );
     println!("|---|---|---|---|---|---|---|---|");
 
-    let library = SaveLibrary::new(store(), SystemClock::local(), ItemDescriber::game());
+    let library = SaveLibrary::new(store(), SystemClock::local());
     let cold = library.current(&settings);
     counts.print_row("cold scan");
     library.refresh(&settings, ScanTrigger::Manual);

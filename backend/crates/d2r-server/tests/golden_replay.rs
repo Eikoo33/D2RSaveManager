@@ -13,7 +13,6 @@ use d2r_app::backup::game_process::GameProbe;
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::testing::trash::FakeTrash;
-use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_http::contract::Contract;
 use d2r_http::ports::ApiState;
@@ -174,10 +173,7 @@ async fn replay_language(language: &str) {
     // the startup scan and the startup copy (none: the copies are disabled)
     services.start_scans();
     services.start_backups();
-    let app = router(ApiState {
-        app: services,
-        describer: ItemDescriber::game(),
-    });
+    let app = router(ApiState { app: services });
     let contract = Contract::parse(&fs::read_to_string(testdata("openapi.yaml")).unwrap()).unwrap();
     let golden_dir = testdata("golden/api").join(language);
     let saves_dir = saves.display().to_string();

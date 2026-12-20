@@ -2,16 +2,19 @@
 //! (`gems.txt`, `sets.txt`…) gives to an item.
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 use d2r_save::item::ItemStat;
 use d2r_save::txt_table::TxtTable;
 
 use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
+use crate::per_kind::{PerKind, excel};
 
-/// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Properties> =
-    LazyLock::new(|| Properties::parse(include_str!("../donnees/excel/properties.txt")));
+/// Table of each kind of game, parsed on first use.
+static GAME_TABLE: PerKind<Properties> = PerKind::new(
+    || Properties::parse(excel!("expansion", "properties")),
+    || Properties::parse(excel!("reign-of-the-warlock", "properties")),
+);
 
 /// Function of a property whose stat is a value per character level, valued by the
 /// parameter of the property (`str/lvl`, `dex/lvl`…).
@@ -76,9 +79,9 @@ pub struct Properties {
 }
 
 impl Properties {
-    /// Table of the game, parsed on first use.
-    pub fn game() -> &'static Properties {
-        &GAME_TABLE
+    /// Table of the kind of game `kind`, parsed on first use.
+    pub fn game(kind: GameKind) -> &'static Properties {
+        GAME_TABLE.get(kind)
     }
 
     /// Parses the text of `properties.txt`.
@@ -141,6 +144,7 @@ mod tests {
 
     use super::{Properties, Property};
     use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
 
     /// The stats of the property `code` of parameter `param` and of value `value`, by
     /// `properties`.
@@ -152,7 +156,7 @@ mod tests {
             max: value,
         };
         properties
-            .stats(CodecTables::game(), &property)
+            .stats(CodecTables::game(GameKind::Warlock), &property)
             .into_iter()
             .map(|ItemStat { id, value, .. }| (id, value))
             .collect()
@@ -195,7 +199,7 @@ mod tests {
 
     #[test]
     fn properties_of_the_game() {
-        let game = Properties::game();
+        let game = Properties::game(GameKind::Warlock);
         assert_eq!(stats(game, "str", 0, 10), [(0, 10)]);
         assert_eq!(stats(game, "dex", 0, 10), [(2, 10)]);
         assert_eq!(
@@ -210,7 +214,7 @@ mod tests {
     fn the_damage_properties_give_the_stats_the_game_gives_them() {
         // the functions 5, 6 and 7 name no stat: the game gives the damage of every hand and
         // of a throw, and the enhanced damage on both bounds
-        let game = Properties::game();
+        let game = Properties::game(GameKind::Warlock);
         assert_eq!(stats(game, "dmg-min", 0, 9), [(21, 9), (23, 9), (159, 9)]);
         assert_eq!(stats(game, "dmg-max", 0, 7), [(22, 7), (24, 7), (160, 7)]);
         assert_eq!(stats(game, "dmg%", 0, 50), [(17, 50), (18, 50)]);
@@ -224,8 +228,8 @@ mod tests {
             value: 5,
             max: 30,
         };
-        let stats: Vec<(i32, i32)> = Properties::game()
-            .stats(CodecTables::game(), &property)
+        let stats: Vec<(i32, i32)> = Properties::game(GameKind::Warlock)
+            .stats(CodecTables::game(GameKind::Warlock), &property)
             .into_iter()
             .map(|ItemStat { id, value, .. }| (id, value))
             .collect();
@@ -241,8 +245,8 @@ mod tests {
                 value,
                 max: value,
             };
-            Properties::game()
-                .stats(CodecTables::game(), &property)
+            Properties::game(GameKind::Warlock)
+                .stats(CodecTables::game(GameKind::Warlock), &property)
                 .into_iter()
                 .map(|ItemStat { id, layer, value }| (id, layer, value))
                 .collect()
@@ -258,5 +262,22 @@ mod tests {
         assert_eq!(stats("skilltab", 10, 1), [(188, 10, 1)]);
         // the other functions: no layer
         assert_eq!(stats("str", 7, 10), [(0, 0, 10)]);
+    }
+
+    #[test]
+    fn each_kind_of_game_has_its_own_properties() {
+        // the Expansion holds the whole game file, Reign of the Warlock 29 columns: the stats
+        // of a property are the same
+        let stats = |kind| {
+            let property = Property {
+                code: "dmg%".to_owned(),
+                param: 0,
+                value: 50,
+                max: 50,
+            };
+            Properties::game(kind).stats(CodecTables::game(kind), &property)
+        };
+        assert!(!stats(GameKind::Warlock).is_empty());
+        assert_eq!(stats(GameKind::Expansion), stats(GameKind::Warlock));
     }
 }
