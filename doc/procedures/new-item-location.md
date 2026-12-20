@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Manual procedure for a patch or an expansion of Diablo II: Resurrected that adds a **place where an item can lie**:
+This manual procedure applies when a patch or an expansion of Diablo II: Resurrected adds a **place where an item can lie**:
 
 - more shared stash tabs;
 - a new kind of stash tab;
@@ -24,7 +24,13 @@ Manual procedure for a patch or an expansion of Diablo II: Resurrected that adds
 
 ### Related procedures
 
-The general steps of a patch (spot the problem in the Scans tab and the log, work on a copy, get the new tables) are in [game-data-update.md](game-data-update.md). This file covers what is specific to locations.
+[game-data-update.md](game-data-update.md) holds the general steps of a patch:
+
+- spot the problem in the Scans tab and the log;
+- work on a copy;
+- get the new tables.
+
+This file covers what is specific to locations.
 
 The other procedures for game changes:
 
@@ -49,14 +55,20 @@ The other procedures for game changes:
 
 Read these tables before any case. Each row is a place to look at, and most cases touch several rows.
 
-Markers of a `.d2s` named below: `JM` starts an item list (then a 16-bit count of items), `jf` starts the mercenary section, `kf` starts the iron golem section.
+The markers of a `.d2s` named below:
+
+| Marker | What it starts |
+|---|---|
+| `JM` | an item list, followed by a 16-bit count of items |
+| `jf` | the mercenary section |
+| `kf` | the iron golem section |
 
 ### `d2r-save`: reading and writing the save
 
 | File (`backend/crates/d2r-save/src/`) | Name | What it does |
 |---|---|---|
 | `item.rs` | `Mode` | the 3-bit mode of an item: 0 stored, 1 equipped, 2 belt, 3 ground, 4 cursor, 5 to 7 `Other(n)` |
-| `item.rs` | `read_position` | reads the mode, then body location (4 bits), column (4 bits), row (4 bits), page + 1 (3 bits); on the ground, two 16-bit coordinates instead |
+| `item.rs` | `read_position` | reads the mode, then body location (4 bits), column (4 bits), row (4 bits), page + 1 (3 bits). On the ground, it reads two 16-bit coordinates instead |
 | `item.rs` | `Item.body_location`, `x`, `y`, `page: Option<u8>` | the position kept in the read item |
 | `character.rs` | `read_d2s`, `read_items` | read the item lists of a `.d2s`, in this order (see below) |
 | `character.rs` | `Character.items`, `item_list`, `corpse_items`, `merc_items`, `merc_item_list`, `golem_items`, `item_error` | the lists read, their byte spans, and the error that stopped the reading |
@@ -73,7 +85,7 @@ Markers of a `.d2s` named below: `JM` starts an item list (then a 16-bit count o
 | `item_position.rs` | `SLOTS` | the slots that can be written: `1..=12` |
 | `item_position.rs` | `place_item` | rewrites only the position bits of an item |
 | `graft.rs` | `ListKind::Character`, `ListKind::Mercenary` | cut / insert / move an item in a list of a `.d2s` |
-| `stash_graft.rs` | `read_tab` | the same in a tab of a `.d2i`; refuses any `TabKind` but a normal tab |
+| `stash_graft.rs` | `read_tab` | the same in a tab of a `.d2i`. It refuses any `TabKind` but a normal tab |
 
 The item lists of a `.d2s`, in the order read by `read_items`:
 
@@ -121,7 +133,7 @@ The 64-byte header of a `.d2i` tab:
 | `src/move_buffer.rs` | `ItemList` | the list a buffer reference points to: `Character`, `Mercenary`, `StashTab(index)` |
 | `translations/en.json`, `fr.json` | `location.*`, `location.slot.*`, `error.read.missingSection.*` | the labels of locations and slots, and the texts of a missing section |
 
-The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `itemtypes.txt` (the game table of item types: the two body places where an item type can be equipped). They are:
+The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `itemtypes.txt`. This game table lists the item types. Its two columns give the two body places where an item type can be equipped. The codes are:
 
 | Code | Slot |
 |---|---|
@@ -138,17 +150,17 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 
 | File (`backend/crates/d2r-app/src/`) | Name | What it does |
 |---|---|---|
-| `scan/character_scan.rs` | `readable` | locates each item of a character (`character_location`; `fixed(...)` for mercenary, corpse and golem: every item of the list at one location) and numbers them in that order |
+| `scan/character_scan.rs` | `readable` | locates each item of a character, then numbers the items in that order. The character's own items go through `character_location`. The mercenary, corpse and golem lists go through `fixed(...)`: every item of the list gets one location |
 | `scan/character_scan.rs` | `is_grid` | whether a location is a grid of a character (inventory, personal stash, cube) |
 | `scan/character_scan.rs` | — | the hidden items of the grids and of the equipment |
-| `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`; materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`; chronicle tab kept apart in `ScannedStash.chronicle` (for the collection); unknown tabs skipped |
+| `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`. Materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`. Chronicle tab → kept apart in `ScannedStash.chronicle`, for the collection. Unknown tabs → skipped |
 | `scan/stash_scan.rs` | `StashInfo.normal_tabs`, `materials_tab`, `tab_count` | the tabs a stash has |
-| `scan/mode_entries.rs` | `ModeEntries::add_character`, `ModeEntries::add_stash` | for the collection of a mode not shown, the catalogue keys of the items of a character (its four lists) and of a shared stash (normal tabs one each, the stacks of the materials tab their quantity, the chronicle tab kept, unknown tabs skipped), without describing them |
+| `scan/mode_entries.rs` | `ModeEntries::add_character`, `ModeEntries::add_stash` | collect the catalogue keys of the items of a character (its four lists) and of a shared stash, for the collection of a mode not shown. They do not describe the items. In a stash, an item of a normal tab counts one, a stack of the materials tab counts its quantity, the chronicle tab is kept and unknown tabs are skipped |
 | `scan.rs` | `position` | the `x` / `y` of a record: `(body_location, 0)` when equipped, else `(x, y)` |
 | `scan.rs` | `occupied_cells` | the cells of its grid taken by an item |
 | `scan.rs` | `Owner::record` | builds the record of an item of an owner |
 | `item_move/save_items.rs` | `Origin` | the list an item numbered by the scan comes from |
-| `item_move/save_items.rs` | `character_items`, `stash_items` | number the items with the **same numbering as the scan**: item ids rest on it |
+| `item_move/save_items.rs` | `character_items`, `stash_items` | number the items with the **same numbering as the scan**. Item ids rest on this numbering |
 | `item_move/save_items.rs` | `NumberedItem::movable` | where an item may leave from |
 | `item_move/save_items.rs` | `NumberedItem::listed` | where the scan lists the item, and its cell or slot |
 | `item_move/move_request.rs` | `place_kind` | the API keys a move can target: `inventory`, `stash`, `cube`, `equipped`, `mercenary`, `stash-tab-<n>` |
@@ -201,13 +213,13 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 
 ### Three facts that shape every case
 
-1. **The page numbers 0 / 3 / 4 are written in three places** that must stay in step:
+1. **The page numbers 0 / 3 / 4 are written in three places.** The three must stay in step:
    - `character_location` (`scan_labels.rs`, reading);
    - `position_fields` (`item_position.rs`, writing);
    - `Save::place` (`move_service.rs`, the simulated save of a series).
-2. **The item numbering of the scan and of the move are two separate loops** that must give the same numbers:
-   - on one side `character_scan::readable` / `stash_scan::readable`;
-   - on the other `save_items::character_items` / `stash_items`, and `scan/snapshot.rs` `identifiers` (the game identifiers of the items in the order of their numbers, for the item keys), built on them.
+2. **The scan and the move number the items in two separate loops.** The two loops must give the same numbers:
+   - on one side, `character_scan::readable` / `stash_scan::readable`;
+   - on the other side, `save_items::character_items` / `stash_items`, and `scan/snapshot.rs` `identifiers`, built on them. `identifiers` gives the game identifiers of the items in the order of their numbers, for the item keys.
 
    A compact item (rune, gem, potion…) is named `<owner>#<n>` by that number. If the two loops disagree, the move takes the wrong item.
 3. **The grid sizes are written once in the backend** (`d2r-core` `placement::Grid`) **and four times in the front end**. The API sends no grid size. The four front-end places:
@@ -227,7 +239,7 @@ flowchart LR
 
 ## What happens today with an unknown location
 
-Found by reading the code (no run). API codes named below (details in [api.md](../technical/api.md)):
+This section comes from reading the code, not from a run. [api.md](../technical/api.md) details the API codes named below:
 
 | Code | Meaning |
 |---|---|
@@ -242,9 +254,9 @@ Found by reading the code (no run). API codes named below (details in [api.md](.
 Backend:
 
 - `TabKind::from_byte` gives `Unknown(byte)` (`d2r-save/src/stash.rs`).
-- Its item list is still read: only a chronicle tab is read otherwise, as a Chronicle (`stash.rs`, `read_d2i`).
+- `read_d2i` still reads its item list (`stash.rs`). Only a chronicle tab is read another way, as a Chronicle.
 - The scan adds its gold (`d2r-app/src/scan/stash_scan.rs`, `readable`), then skips it (`stash_scan.rs`). Its items are **neither listed, numbered nor counted**.
-- A read error of its list is not reported in `StashInfo.error`: the `continue` skips it.
+- `StashInfo.error` does not report a read error of its list: the `continue` skips it.
 - `save_items::stash_items` skips it too (`d2r-app/src/item_move/save_items.rs`), so numbering stays consistent.
 - A move into or out of the same stash still verifies every tab after the graft. If that tab's list does not read back without error, every move of that stash is refused (`MOVE_FAILED`, `move_service.rs`, `verify_stash_rewrite`).
 
@@ -266,7 +278,10 @@ Front end:
 
 ### Mode 5 to 7 (`Mode::Other`)
 
-Backend: located by its page like a stored item (`scan_labels.rs`, `character_location`), but `movable` refuses it by its mode (`RefusedSource::Mode`, `save_items.rs`).
+Backend:
+
+- `character_location` locates it by its page, like a stored item (`scan_labels.rs`).
+- `movable` refuses it by its mode (`RefusedSource::Mode`, `save_items.rs`).
 
 Front end: as above for its location.
 
@@ -276,7 +291,7 @@ Backend:
 
 - `Location::Equipped(13)`, and `x` = 13 (`scan.rs` `position`).
 - Label `Equipped — ?`: `slot_name` returns `?` (`scan_labels.rs`).
-- Not active: `worn_in_use` only takes slots 1 to 3, 6 to 10 and the hands (`d2r-core/src/placement/attributes.rs`), so its stats count in no statistic.
+- Not active: `worn_in_use` only takes slots 1 to 3, 6 to 10 and the hands (`d2r-core/src/placement/attributes.rs`). Its stats count in no statistic.
 - It can leave: `movable` accepts any equipped item.
 - No move can target it:
   - `Slot::from_number` refuses it (`move_request.rs`, `BAD_REQUEST`, text `error.itemMove.request.slot`);
@@ -287,21 +302,21 @@ Front end:
 
 - listed in the **Equipment** group, named "Equipment" without a slot (`ownerLabel.ts`);
 - **not drawn** on the doll: `EquipmentDoll.vue` `slotItem` finds no slot with this number;
-- for a mercenary, the full doll is shown instead of the 4-slot one (`CharacterLayout.vue`, `mercFullDoll`), still without the item.
+- for a mercenary, the layout shows the full doll instead of the 4-slot one (`CharacterLayout.vue`, `mercFullDoll`). The item is still not drawn.
 
 ### Column or row past the known grid (e.g. inventory x = 12)
 
 Backend:
 
 - Listed at its place, no error.
-- `Rect` (`placement.rs`, the rectangle of cells an item takes, as read from the save) may overflow the grid ("damaged save"): the cells it covers inside the grid count as taken.
+- `Rect` (`placement.rs`) is the rectangle of cells an item takes, as read from the save. It may overflow the grid ("damaged save"). The cells it covers inside the grid count as taken.
 - It can be moved.
 - A move to a cell past the grid is refused: `check_cell` → `CELL_REFUSED`, text `error.itemMove.cell.outsideGrid`.
 - Any value over 15 is refused by `place_item` (`LAST_CELL`).
 
 Front end:
 
-- `ItemGrid.vue` places the tile with `grid-column: x+1 / span w`. CSS Grid then creates implicit columns or rows, so the tile is drawn outside the frame of the grid (not checked visually).
+- `ItemGrid.vue` places the tile with `grid-column: x+1 / span w`. CSS Grid then creates implicit columns or rows, so the tile is drawn outside the frame of the grid. This was not checked visually.
 - `freeSpace.ts` clamps to the grid.
 
 ### A new `location` key sent by the backend
@@ -312,7 +327,7 @@ Front end:
 
 - `locationLabel` shows the raw i18n key `group.<key>` (`ownerLabel.ts`): `translate` falls back to the key (`i18n.ts`).
 - The character sheet **drops the item silently**: `groups` keeps only the keys of `ORDER` (`CharacterDetail.vue`).
-- The stash sheet shows the item in a tab of its own, after the known tabs, named by the label the backend sends and without a layout grid (`tabs` of `StashDetail.vue`).
+- The stash sheet shows the item in a tab of its own (`tabs` of `StashDetail.vue`). This tab comes after the known tabs and has no layout grid. Its name is the label the backend sends.
 
 ### A new section inserted before a known one in a `.d2s`
 
@@ -340,7 +355,7 @@ Front end: nothing shown.
 Backend:
 
 - Read and numbered `stash-tab-1` … `stash-tab-n`, with no limit.
-- A destination `stash-tab-n` beyond the stash is refused at preview (`ItemMoveError::NoSuchTab`, `NOT_FOUND`, text `error.itemMove.noSuchTab`).
+- The preview refuses a destination `stash-tab-n` beyond the stash (`ItemMoveError::NoSuchTab`, `NOT_FOUND`, text `error.itemMove.noSuchTab`).
 
 Front end:
 
@@ -352,10 +367,10 @@ Front end:
 Backend:
 
 - Both are read.
-- Their stacks all go to `stash-runes` / `stash-gems` / `stash-materials` (`materials_location`, `scan_labels.rs`: any category other than rune and gem is "materials").
+- Their stacks all go to `stash-runes` / `stash-gems` / `stash-materials` (`materials_location`, `scan_labels.rs`). Any category other than rune and gem is "materials".
 - `tab_count` adds 3 once.
 
-Front end: shown merged in the three special tabs.
+Front end: the three special tabs show them merged.
 
 ## Procedure
 
@@ -375,9 +390,9 @@ flowchart LR
 
 1. Make a save in the game with an item in the new place. Copy it to a temporary folder (never touch the real saves).
 2. Compare it with a save from before the patch:
-   - for a `.d2i`: dump each tab header (64 bytes: offset 20 is the type, offset 16 the size, offset 8 the version), and check whether a new type byte or a new non-tab block appears;
-   - for a `.d2s`: find the item in the parse golden file format by running `read_d2s` in a throw-away test (or compare the `parse/` output of the new save once the test exists), and read its `mode`, `body_location`, `x`, `y`, `page`.
-3. Decide the case (table above). If the 4-bit column / row / slot or the 3-bit page do not hold the new values, the item layout changed: follow [new-save-format.md](new-save-format.md) first.
+   - for a `.d2i`: dump each tab header. A header is 64 bytes: offset 20 is the type, offset 16 the size, offset 8 the version. Check whether a new type byte or a new non-tab block appears;
+   - for a `.d2s`: run `read_d2s` in a throw-away test to find the item in the parse golden file format. Once the test exists, you can compare the `parse/` output of the new save instead. Read the item's `mode`, `body_location`, `x`, `y`, `page`.
+3. Decide the case (table above). If the 4-bit column / row / slot or the 3-bit page do not hold the new values, the item layout changed. Follow [new-save-format.md](new-save-format.md) first.
 
 ### Case A: more normal tabs
 
@@ -389,7 +404,7 @@ flowchart LR
    - `OwnerPanel.vue`: Transfer tab, one 10 × 10 panel per tab;
    - `ItemMoveDialog.vue`: the `places` select.
 
-   A layout change goes through a `StashDetail.test.ts` / `OwnerPanel.test.ts` test first, and into `ui-design.md`.
+   A layout change starts with a `StashDetail.test.ts` / `OwnerPanel.test.ts` test. Record it in `ui-design.md`.
 3. **Documents**:
    - `functional-specification.md` (`EF-COF-*`), if a number of tabs is written there;
    - the user guide, if the screenshots of the stash change.
@@ -413,8 +428,8 @@ First ask the user, and record the answers in `business-rules.md`:
       Relics,
       // from_byte: 3 => Self::Relics,   byte: Self::Relics => 3,
       ```
-   3. If the tab has no item list (like `Chronicle`, whose branch of `read_d2i` reads its body with `chronicle::read_chronicle`), give it its own branch in `read_d2i`, which reads nothing or its own content.
-   4. If it may give or receive items: `stash_graft::read_tab` refuses every kind but `Normal` (`stash_graft.rs`). Widen it, and extend `backend/crates/d2r-save/tests/stash_graft.rs`: a graft into and out of the new tab, the size of the tab corrected.
+   3. If the tab has no item list, give it its own branch in `read_d2i`. That branch reads nothing, or the tab's own content. `Chronicle` works this way: its branch of `read_d2i` reads its body with `chronicle::read_chronicle`.
+   4. If it may give or receive items: `stash_graft::read_tab` refuses every kind but `Normal` (`stash_graft.rs`). Widen it. Extend `backend/crates/d2r-save/tests/stash_graft.rs` with a graft into and out of the new tab, the size of the tab corrected.
    5. The `parse/ModernSharedStashSoftCoreV2.d2i.json` golden file writes the type as a number: nothing changes unless a reference save holds the new tab.
 2. **`d2r-core`** (`backend/crates/d2r-core/src/scan_labels.rs`):
    1. Test first in its `tests` module: the key and the label of the new location in `Language::En` and `Fr`.
@@ -422,22 +437,22 @@ First ask the user, and record the answers in `business-rules.md`:
    3. Add the label to `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (`location.stashRelics`, keys sorted). The tests of `d2r_core::translations` check the parity, and that each key is used as a literal in `crates/*/src`.
    4. If the tab is a grid that receives items:
       - add a `Grid` constant in `placement.rs`;
-      - add an arm in `placement/occupancy.rs` `stash_occupancy`, with a test in its `tests` module (which already builds `tab(TabKind::Unknown(7), …)`).
+      - add an arm in `placement/occupancy.rs` `stash_occupancy`, with a test in its `tests` module. That module already builds `tab(TabKind::Unknown(7), …)`.
 3. **`d2r-app`**:
-   1. `scan/stash_scan.rs` `readable`: a new arm of `match tab.kind` (today `TabKind::Chronicle` keeps the Chronicle in `ScannedStash.chronicle`, `TabKind::Unknown(_) => continue`), with its own numbering if needed. Decide:
+   1. `scan/stash_scan.rs` `readable`: a new arm of `match tab.kind`, with its own numbering if needed. Today, `TabKind::Chronicle` keeps the Chronicle in `ScannedStash.chronicle`, and `TabKind::Unknown(_) => continue` skips the tab. Decide:
       - whether its items enter the counters (`runes`, `gems`, `materials`, `uniques`…) and `tab_count`;
-      - whether its items are stacks that count their quantity: `units` (`stash_scan.rs`) gives the quantity for `StashRunes`, `StashGems` and `StashMaterials`, 1 otherwise. The stash counters and the numbers of runes of the collection share it (`held_entries` of `collection/collection_service.rs`): a stack of runes counted 1 would make a rune taken from it look like a rune picked up;
+      - whether its items are stacks that count their quantity. `units` (`stash_scan.rs`) gives the quantity for `StashRunes`, `StashGems` and `StashMaterials`, and 1 otherwise. The stash counters and the numbers of runes of the collection share it (`held_entries` of `collection/collection_service.rs`). If a stack of runes counted 1, a rune taken from it would look like a rune picked up;
       - whether its hidden items are served (`hidden_items` keeps only `Location::StashTab(_)`).
 
-      Give `scan/mode_entries.rs` `ModeEntries::add_stash` the same arm of `match tab.kind`: it counts the items of the modes not shown for their collection, and must count them as `readable` does (a stack its quantity, through `stack_quantity`), with a test in its `tests` module (helpers `tab(kind, items)`, `stash_of(mode, tabs)`).
+      Give `scan/mode_entries.rs` `ModeEntries::add_stash` the same arm of `match tab.kind`. It counts the items of the modes not shown, for their collection. It must count them as `readable` does: a stack counts its quantity, through `stack_quantity`. Add a test in its `tests` module (helpers `tab(kind, items)`, `stash_of(mode, tabs)`).
 
-      Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Test first in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).
+      Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Write the test first, in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).
    2. `item_move/save_items.rs` `stash_items`: the **same** arm, so that the numbers match the scan. Add:
       - a new `Origin` variant and its `list()`;
       - `movable()`: a new `RefusedSource` variant if it cannot leave, with its text in `error_messages/item_move.rs` `source_key` and both translation files;
       - `listed()`.
 
-      Test in the `tests` module of `save_items.rs` (it compares `stash_items` with the scan of the reference stash).
+      Test in the `tests` module of `save_items.rs`. It compares `stash_items` with the scan of the reference stash.
    3. If the tab receives items:
 
       | File | Name | Change |
@@ -457,7 +472,7 @@ First ask the user, and record the answers in `business-rules.md`:
    - `StashInfo`, for a new field.
 
    Copy it to `backend/testdata/openapi.yaml` and check with `cmp`. Regenerate the golden files (see [Contract and golden files](#contract-and-golden-files)).
-5. **`d2r-http`**: nothing specific (the routes serialize the DTOs). The contract tests (`backend/crates/d2r-http/tests/contract_golden.rs`, `src/contract/schema.rs`) validate the new key against the schema.
+5. **`d2r-http`**: nothing specific, since the routes serialize the DTOs. The contract tests (`backend/crates/d2r-http/tests/contract_golden.rs`, `src/contract/schema.rs`) validate the new key against the schema.
 6. **Front end**:
 
    | File | Change |
@@ -474,7 +489,7 @@ First ask the user, and record the answers in `business-rules.md`:
    - otherwise: the tab in `tabs` (built from `normalTabs` / `materialsTab`) and in `tabOrder`;
    - a tab with a grid: in `layoutTabs`, with its size.
 
-   A key missing from `tabs` still shows, as a tab of its own placed last and without a grid: add it to give it its place.
+   A key missing from `tabs` still shows, as a tab of its own, placed last and without a grid. Add the key to `tabs` to give its tab its place.
 
    Tests first:
    - `StashDetail.test.ts`: the tab chip, its count, its list;
@@ -491,9 +506,9 @@ First ask the user, and record the answers in `business-rules.md`:
    - `placement/packing.rs` `tests`, if they rely on the size (e.g. `CUBE_CORNER`, a cube full but for four cells of its top left corner);
    - `backend/crates/d2r-app/tests/grid_occupancy.rs`: reference saves.
 
-   If the size depends on the save (e.g. only for an expansion character, or by game version), the constant becomes a function of the `Character` (or of the tab header). Change `character_occupancy` / `stash_occupancy` accordingly, and pass what they need.
+   The size may depend on the save, e.g. only for an expansion character, or by game version. Then the constant becomes a function of the `Character`, or of the tab header. Change `character_occupancy` / `stash_occupancy` to match, and pass them what they need.
 2. **`d2r-save`**: nothing while columns and rows stay ≤ 15 (`LAST_CELL`). Past that, the item layout changes ([new-save-format.md](new-save-format.md)).
-3. **`d2r-app`**: nothing in the code: the move uses `Grid` through the occupancy. The series tests in `item_move/move_service/tests/series.rs` that fill a grid (`NO_ROOM`: no free place for the item) must be updated to the new capacity.
+3. **`d2r-app`**: nothing in the code, since the move uses `Grid` through the occupancy. Some series tests in `item_move/move_service/tests/series.rs` fill a grid (`NO_ROOM`: no free place for the item). Update them to the new capacity.
 4. **Contract**: nothing (no grid size in the API).
 5. **Front end**, all four places, tests first:
 
@@ -524,7 +539,7 @@ First ask the user:
 
 1. **Game tables**: if the patch adds a body location code, update `itemtypes.txt` of the codec tables (`backend/crates/d2r-save/donnees/codec/105/`). `d2r-core` reads it through `SOURCES_105.itemtypes` (`placement/equipment.rs`). Procedure: [game-data-update.md](game-data-update.md).
 2. **`d2r-save`** (`backend/crates/d2r-save/src/item_position.rs`): widen `SLOTS` (`1..=12`). Test first, in its `tests` module:
-   - add the new slot to `PLACEMENTS`, the list of positions each test item is moved to: bits 35 to 52 written, nothing else changed;
+   - add the new slot to `PLACEMENTS`, the list of positions each test item is moved to. The test checks that bits 35 to 52 are written and that nothing else changed;
    - add it to the out-of-range test.
 3. **`d2r-core`**:
    1. `placement/equipment.rs`:
@@ -551,7 +566,7 @@ First ask the user:
 4. **`d2r-app`**:
    - `item_move/move_request.rs`: nothing in the code (`Slot::from_number` follows `Slot::ALL`). Its test `an_equipment_slot_is_one_of_the_character_or_of_its_mercenary` and the refusal of slot 13 move to the new bound.
    - `error_messages/item_move.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
-   - `scan/character_scan.rs`: nothing (hidden equipped items are served for any `Equipped(_)`). Add a test with an item on the new slot if a reference save has one.
+   - `scan/character_scan.rs`: nothing, since the scan serves hidden equipped items for any `Equipped(_)`. Add a test with an item on the new slot if a reference save has one.
 5. **Contract**:
    - `MoveDestination.slot` and the slot of the series item: `maximum: 12` → new maximum, and the descriptions "1 head … 12 left swap hand";
    - the description of `ItemRecord.x`;
@@ -560,7 +575,7 @@ First ask the user:
 
    | File | Change |
    |---|---|
-   | `dollSlots.ts` | an entry in `SLOTS` (`key`, `locations: [13]`, `x`, `y`, `w`, `h` on the 8 × 7 doll; enlarge `DOLL_COLS` / `DOLL_ROWS` if there is no room), and in `MERC_SLOTS` if the mercenary uses it |
+   | `dollSlots.ts` | an entry in `SLOTS`: `key`, `locations: [13]`, `x`, `y`, `w`, `h` on the 8 × 7 doll. Enlarge `DOLL_COLS` / `DOLL_ROWS` if there is no room. An entry in `MERC_SLOTS` too, if the mercenary uses it |
    | `locales/en.ts` / `fr.ts` | `layout.slot.<key>` |
    | `ownerLabel.ts` | nothing: it finds the name through `SLOTS` |
    | `CharacterLayout.vue` `hasSwap`, `CharacterDetail.vue` (the label after "—") | follow |
@@ -618,7 +633,7 @@ First ask the user:
    | File | Change |
    |---|---|
    | `CharacterLayout.vue` | `GridKey`, a `grid(...)` panel in `columns` |
-   | `CharacterDetail.vue` | `ORDER`: **mandatory**, a key outside `ORDER` is dropped from the list |
+   | `CharacterDetail.vue` | `ORDER`: **mandatory**. A key outside `ORDER` is dropped from the list |
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
    | `freeSpace.ts` | `GRIDS`, if it counts in the free room of mules (`RG-MULE-01`; ask the user) |
@@ -635,24 +650,24 @@ First ask the user:
 
 ### Case F: a new section or item list in a save
 
-This changes the layout of the file. First read [new-save-format.md](new-save-format.md) for the version handling (`CodecTables::for_version`, a layout that depends on the version), then:
+This changes the layout of the file. First read [new-save-format.md](new-save-format.md) for the version handling: `CodecTables::for_version`, a layout that depends on the version. Then:
 
 1. **`d2r-save`**:
    1. `.d2s` (`character.rs`): read the new section where the game writes it, behind a version test if older saves do not have it.
-      - A section with a marker: a constant `…_MARKER`, and `expect_marker` with a new `Section` variant. In `error.rs`, its `Display` gives the text of the logs. `d2r-app/src/error_messages.rs` maps it to a translation key `error.read.missingSection.<name>`, to add to both translation files.
-      - An item list: a field in `Character` (`Vec<Item>`, and `Option<ItemListSpan>` if it can be grafted), filled in `read_items`, and its `Default` written by hand (the `impl Default for Character`).
-   2. `.d2i` (`stash.rs`): a block that is not a tab stops `read_d2i` today. Read it explicitly, and keep `StashTab` indexes stable: the buffer and the move use `StashTab::index`.
+      - A section with a marker: a constant `…_MARKER`, and `expect_marker` with a new `Section` variant. In `error.rs`, its `Display` gives the text of the logs. `d2r-app/src/error_messages.rs` maps it to a translation key `error.read.missingSection.<name>`. Add that key to both translation files.
+      - An item list: a field in `Character`, filled in `read_items`. The field is a `Vec<Item>`, with an `Option<ItemListSpan>` if it can be grafted. Write its `Default` by hand, in the `impl Default for Character`.
+   2. `.d2i` (`stash.rs`): today a block that is not a tab stops `read_d2i`. Read it explicitly. Keep the `StashTab` indexes stable: the buffer and the move use `StashTab::index`.
    3. Graft (`graft.rs`): a `ListKind` variant and its arm in `read_list`, if items can be moved to or from it.
    4. Tests first:
       - the `tests` module of `character.rs` builds whole saves (`tail: [corpses(&[]), b"jf"…].concat()`): add the new section;
-      - `tests/reference_saves.rs` and `tests/golden_parse.rs`, with a save of the new version (the `parse/` golden format gets a new key: see its README);
+      - `tests/reference_saves.rs` and `tests/golden_parse.rs`, with a save of the new version. The `parse/` golden format gets a new key: see its README;
       - `tests/graft.rs`, for a graft into the new list.
 2. **`d2r-core`**: a `Location` (as in case B or E), and `move_buffer::ItemList` if the buffer may reference items of the new list.
 3. **`d2r-app`**:
 
    | File | Name | Change |
    |---|---|---|
-   | `scan/character_scan.rs` | `readable` | chain the new list in `located` (`fixed(&character.<list>, Location::<New>)`) **at the end**, after the golem: inserting it earlier renumbers every compact item after it |
+   | `scan/character_scan.rs` | `readable` | chain the new list in `located` (`fixed(&character.<list>, Location::<New>)`) **at the end**, after the golem. Inserted earlier, it renumbers every compact item after it |
    | `scan/mode_entries.rs` | `ModeEntries::add_character` | chain the new list too, so that the collection of a mode not shown counts its items as the mode shown does |
    | `item_move/save_items.rs` | `character_items` | the same list in the same place: an `Origin` variant, `list`, `movable`, `listed` |
    | `item_move/move_service.rs` | `lists_of` | the read-back after a move compares every list: the new list must be in it |
@@ -661,7 +676,7 @@ This changes the layout of the file. First read [new-save-format.md](new-save-fo
    | `item_move/reference_key.rs` | — | the list name in a reference key (`character`, `mercenary`, `tab<index>`), with its parsing test |
 
    Tests: `character_scan.rs`, `mode_entries.rs`, `save_items.rs`, `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
-4. **`d2r-infra`** (`json_move_buffer_store.rs`): the `list` value in `move-buffer-<mode>.json` (today `character`, `mercenary`, `stashTab`). An unknown list makes the whole buffer file unreadable: it starts empty (`storage.md`). Add the value and its round-trip test.
+4. **`d2r-infra`** (`json_move_buffer_store.rs`): the `list` value in `move-buffer-<mode>.json` (today `character`, `mercenary`, `stashTab`). An unknown list makes the whole buffer file unreadable, and the buffer then starts empty (`storage.md`). Add the value and its round-trip test.
 5. **Contract, front end, documents**:
    - as in case E for the location;
    - `storage.md`, for the buffer list value;
@@ -677,9 +692,9 @@ When a location key, a `StashInfo` field or a move parameter changes:
    cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml
    ```
 2. Regenerate the golden files: [Golden files](game-data-update.md#golden-files).
-   - In the diff, a `location` or a `locationLabel` that changed for an item that did not move is a bug, often a numbering shift (see [the three facts](#three-facts-that-shape-every-case)).
+   - In the diff, look at each `location` and `locationLabel` that changed. A change for an item that did not move is a bug, often a numbering shift (see [the three facts](#three-facts-that-shape-every-case)).
    - A new key written by a test goes in its alphabetical place.
-3. A new route request (e.g. a preview into the new place) is added as a file holding only its `request`, and its name in `API_REQUESTS` of `d2r-replay` (the list of the golden exchanges replayed). The update mode writes its response.
+3. Add a new route request (e.g. a preview into the new place) as a file that holds only its `request`. Add its name to `API_REQUESTS` of `d2r-replay`, the list of the golden exchanges replayed. The update mode writes its response.
 4. Commit the contract and the golden files with the change that explains them.
 
 ## Checks
@@ -689,7 +704,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 3. Compare with the game, on the copy, for the new place:
    - the item appears at the same place (grid cell, doll slot, tab) and with the same label as in the game;
    - the counts of the stash header (`tabCount`, runes, gems, materials) and of the character;
-   - a move into and out of the new place, then the file opened again in the game (on a copy installed for the test only, with the user's agreement): the item is where the preview said, nothing else moved;
+   - a move into and out of the new place. Then open the file again in the game, on a copy installed for the test only, with the user's agreement. The item is where the preview said, and nothing else moved;
    - the free room of a mule (Characters tab), if a grid size changed;
    - a save of the previous version still reads the same: no change in `git diff backend/testdata/golden` for the old reference saves.
 
@@ -721,20 +736,20 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | **Page numbers in three places** | `character_location`, `position_fields`, `Save::place`. Missing one gives a move that writes page 4 but simulates page 0 in a series, or a scan that lists the moved item under **Other**. |
 | **Never rename an existing location key** | It is stored in `favourites/<list>.json` (`lastSeen.location`), and the front end matches keys literally (`ORDER`, `PICKABLE`, `SPECIAL_TABS`, `GRID_SIZES`, `locationLabel`). An old key would show as a raw i18n key. |
 | **Every key the backend can send must be known to the front end** | `StashDetail.vue` shows an unknown stash key in a tab of its own, placed last and without a grid. `CharacterDetail.vue` drops an unknown character key. Update the front end in the same feature as the backend. |
-| **Front-end grid sizes are duplicated** | Four places (see above); the API carries none. |
+| **Front-end grid sizes are duplicated** | Four places (see above). The API carries none. |
 | **Bit widths** | Column, row and slot: 4 bits (0 to 15). Page: 3 bits (page + 1, so 0 to 6). Tab size: 16 bits (`TabTooLarge` past 65 535 bytes). Past these, it is a save format change. |
 | **Hidden items** | A new grid must be in `is_grid` (`character_scan.rs`) or the `StashTab(_)` filter of `stash_scan.rs`. Otherwise its hidden potions take no cell in the layout, and a move may be previewed onto them. `check_hidden` refuses a hidden item to any `.d2i`, which covers a new stash tab. |
 | **Two languages** | A location label is in the **interface** language (`languages.ui`, `Owner.ui`, `t()`), not the item language. |
 | **Translations** | A backend label goes into `en.json` and `fr.json` (same keys, sorted, used as a literal). A front-end key goes into `locales/en.ts`, and is typed in `locales/fr.ts`. |
 | **Lints** | `unreachable_pub`: a new helper not leaving its crate is `pub(crate)`. `clippy::cast_possible_truncation`: read bits with `read_bits_u8::<N>`, convert with `u8::try_from`, as `place` does for a cell. |
-| **Coverage** | The `TabKind::Unknown` and `Location::Other` arms must stay covered. A new arm needs its own test, also in the exhaustive tests that list every `Location` (`placement/occupancy.rs` tests list them for `NotAGrid`). |
+| **Coverage** | The `TabKind::Unknown` and `Location::Other` arms must stay covered. A new arm needs its own test. Add it also to the exhaustive tests that list every `Location`: the `placement/occupancy.rs` tests list them for `NotAGrid`. |
 | **Golden key order** | A key added to a golden JSON written by a test goes in its alphabetical place: `cargo test --workspace` turns `preserve_order` on, cargo-mutants does not. |
 | **Windows only** | No `cfg(not(windows))`. Test saves are copies in a temporary folder, never a file outside `backend/`. |
 | **Reference saves** | Never modified: alter an in-memory copy. A new one is added only with the user's approval. |
 
 ## Checklist
 
-- [ ] Case identified on a copy (tab type byte, mode / slot / page / column / row of the item); bit widths still fit, otherwise [new-save-format.md](new-save-format.md)
+- [ ] Case identified on a copy (tab type byte, mode / slot / page / column / row of the item). Bit widths still fit, otherwise [new-save-format.md](new-save-format.md)
 - [ ] Decisions asked to the user and written in `business-rules.md` (listed, counted, movable, destination, active, shown where)
 - [ ] `d2r-save`: `TabKind` / `StoragePage` / `SLOTS` / sections / `ListKind`, tests first
 - [ ] `d2r-core`: `Location` (key, label, `character_location` / `materials_location`), translations en + fr, `Grid`, occupancy, `Slot`, `worn_in_use`, `ItemList`
