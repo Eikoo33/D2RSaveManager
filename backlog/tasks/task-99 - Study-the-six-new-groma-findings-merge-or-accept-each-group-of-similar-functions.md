@@ -3,12 +3,14 @@ id: TASK-99
 title: >-
   Study the six new groma findings: merge or accept each group of similar
   functions
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-20T17:12:00Z'
+updated_date: '2026-12-20T18:51:47Z'
 labels:
   - backend
   - frontend
+milestone: m-10
 dependencies: []
 type: refactor
 ordinal: 107000
@@ -46,3 +48,11 @@ Open question, to ask when the task is launched: which release (milestone) it go
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | Release 1.7 | user |
+<!-- SECTION:NOTES:END -->
