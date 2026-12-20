@@ -200,7 +200,7 @@ backend/
       src/item_move/          item move and move buffer
       src/export/             inventory export
       src/favourites/         favourite lists
-      src/collection/         collection of the items found, per game mode, the port of its copies and their restore, the dated collection
+      src/collection/         collection of the items found, per game mode, the port of its copies and their restore, the dated collection, its trophies and their port
       src/data/               export and import of the data of the data folder
       src/settings/           settings
       src/logs/               format of the log lines, reading of the logs
@@ -832,6 +832,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
+| `DatedCollectionStore` | `collection::dated_store` | the dated collection of a game mode: `load_dated` (absent, kept, or unreadable with its reason), `save_dated`, `delete_dated`; its trophies: `trophies`, `add_trophy` | `JsonCollectionStore` |
 | `CollectionCopyStore` | `collection::copy_store` | the copies of a collection in the backups: `load_copy`, `save_copy`, `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
@@ -906,6 +907,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - collection_store: `FakeCollectionStore`.
   - As the fake of `CollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes.
   - As the fake of `CollectionCopyStore`: copies by file in memory, an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes.
+- dated_collection_store: `FakeDatedCollectionStore`, the fake of `DatedCollectionStore`: a dated collection and trophies per mode in memory, unreadable on demand, writes or deletions that fail on demand.
 - data_folder: `FakeDataFolder`.
   - The files of the data folder in memory, one unreadable on demand.
   - A zip written as text: the manifest and the paths of its files.
@@ -1307,6 +1309,7 @@ flowchart TD
 The collection of the items found, one per game mode (Backlog task TASK-25). It does no I/O:
 
 - the collections go through the port `CollectionStore`, whose adapter is `d2r-infra` `json_collection_store`;
+- the dated collections and the trophies go through the port `DatedCollectionStore`, with the same adapter;
 - the scan comes as a `Snapshot`.
 
 | Module | What it does |
@@ -1321,6 +1324,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `item_identity` | `ItemIdentity`, the identity of a complete item (below) |
 | `start_snapshot` | `StartSnapshot`, what the saves of a mode held when a dated collection started (below) |
 | `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
+| `trophy` | `Trophy`, a dated collection complete at 100 %, read-only (below) |
+| `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection`, and `keep_as_trophy` (below) |
 
 `RuneGain::MadeInCube` is a rune made in the Horadric Cube from the runes lost just below, runes upgraded in a row included.
 
@@ -1381,13 +1386,14 @@ The rules: [Collection](rules-implementation.md#collection).
 - A compact item, such as a rune, has no identity.
 - As text, an identity is `id:` and 8 hexadecimal digits, or `content:` and 16 hexadecimal digits (`Display`, `FromStr`).
 
-`StartSnapshot` holds the identity of every item of the mode at the start, catalogue entry or not, socketed items included. It also holds the number of each rune (`RuneCounts`). `holds(identity)` says whether an item was there at the start.
+`StartSnapshot` holds the identity of every item of the mode at the start, catalogue entry or not, socketed items included. It also holds the number of each rune (`RuneCounts`). `holds(identity)` says whether an item was there at the start. `identities()` gives them back sorted, for the store.
 
 `DatedCollection` wraps a `Collection` and its `StartSnapshot`:
 
 - `start(at, snapshot)` starts it with nothing found. The runes of the snapshot are the numbers of its last recorded scan.
 - `record(seen, catalogue)` records what a scan saw (`SeenInMode`: its date, the finds of the Chronicles, the `SeenItem`s, the numbers of runes). Every new find is a novelty. It returns `DatedRecorded`: new finds, finds updated by the Chronicle, numbers of runes replaced, collection completed.
 - `ended_at()` is the date of the scan that found the last entry of the catalogue. A complete collection records nothing more: it is a trophy.
+- `restore(collection, snapshot, ended_at)` gives back the dated collection a store kept. `snapshot()` gives its `StartSnapshot`.
 
 `record` takes, in order:
 
@@ -1396,6 +1402,18 @@ The rules: [Collection](rules-implementation.md#collection).
 3. the runes picked up, by `RuneCounts::gains` against the numbers of the last recorded scan. A rune made in the Horadric Cube does not count.
 
 When a save of the mode could not be read, `SeenInMode.runes` is none. No rune is recorded then, and the numbers kept stay.
+
+`Trophy` is a dated collection complete at 100 %:
+
+- `Trophy::of(dated)` gives the trophy of a complete `DatedCollection`, none while it is in progress.
+- It keeps the start date, the end date and the finds. It drops the snapshot and the numbers of runes.
+- `restore(started_at, ended_at, finds)` gives back the trophy a store kept.
+
+`dated_store`:
+
+- The port `DatedCollectionStore` is apart from `CollectionStore`. The global collection keeps its port as it is. The dated collections have a life of their own: deleted by the user, turned into trophies.
+- `add_trophy` replaces a trophy of the same start date. It refuses trophies that cannot be read: they are never overwritten.
+- `keep_as_trophy(store, mode, dated)` turns a complete dated collection into a trophy. It adds the trophy, then deletes the dated collection. A stop between the two loses nothing, and doing it again adds no second trophy. A failure is logged as an `ERROR`. Order of the writes: [storage.md](storage.md#dated-collections-and-trophies).
 
 #### favourites/
 
@@ -1518,7 +1536,7 @@ The outbound adapters.
 | `json_history_store` | `JsonHistoryStore` | the history files |
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode, and the files of older versions (below) |
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one sub-folder per game mode, one file per list; moves the lists found at the root to `favourites/rotw/` (below) |
-| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode, and the copies of the collections (below) |
+| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode, and the copies of the collections; its submodule `dated`, the files `<mode>-dated.json` and `<mode>-trophies.json` (below) |
 | `data_folder` | `FsDataFolder` | the data folder as a whole, for the export and the import of the data (below) |
 | `json_file` | — | the read and the write of a JSON file of the data folder, whatever its format (below) |
 | `versioned_json` | — | the files that start with `"version": 1` (below) |
@@ -1544,6 +1562,7 @@ The outbound adapters.
   - A file of `collection/` that cannot be read is logged and left untouched.
   - It also stores the copies of the collections in the backups (`CollectionCopyStore`), in the same format. It reads them without a log.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
+  - Its submodule `dated` serves the port `DatedCollectionStore`: the dated collection and the trophies of each mode. The finds are written as in the file of the global collection. Being a submodule, it logs in the category `collection`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
   - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;
   - it writes the zip in memory, deflated, its `manifest.json` first.

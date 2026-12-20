@@ -5,7 +5,8 @@
 //! (`chronicle`, `scan` or `foundBefore`), the source of a Chronicle find when there is one,
 //! and whether it is a novelty; then, once a scan was recorded with them, `runeCounts`: the
 //! number of each rune that scan saw, by code. A file that cannot be read is logged and left
-//! untouched.
+//! untouched. The submodule `dated` keeps the dated collections and the trophies in the same
+//! folder.
 
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
@@ -20,9 +21,12 @@ use d2r_app::collection::mode_collection::{Collection, Find, Origin};
 use d2r_app::collection::rune_counts::RuneCounts;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::versioned_json;
+
+mod dated;
 
 /// Folder of the collections, in the data folder.
 const FOLDER: &str = "collection";
@@ -43,22 +47,21 @@ impl JsonCollectionStore {
 
     /// The file of the collection of `mode`.
     fn file(&self, mode: GameMode) -> PathBuf {
+        self.mode_file(mode, "")
+    }
+
+    /// The file of `mode` in the folder of the collections: the name of its kind of game,
+    /// `-hardcore` for hardcore, then `suffix` and `.json`.
+    fn mode_file(&self, mode: GameMode, suffix: &str) -> PathBuf {
         let hardcore = if mode.hardcore { "-hardcore" } else { "" };
         self.folder
-            .join(format!("{}{hardcore}.json", mode.game_kind.key()))
+            .join(format!("{}{hardcore}{suffix}.json", mode.game_kind.key()))
     }
 
     /// The collection kept in `file`, none when there is no file; why it cannot be read
     /// otherwise.
     fn read(file: &Path) -> Result<Option<Collection>, String> {
-        match versioned_json::load::<StoredCollection>(file)? {
-            Some(stored) => stored
-                .into_collection()
-                .map(Some)
-                .map_err(|reason| format!("{}: {reason}", file.display())),
-            None if file.exists() => Err(format!("{}: not a file", file.display())),
-            None => Ok(None),
-        }
+        read_versioned(file, StoredCollection::into_collection)
     }
 
     /// The collection kept in `file`, as the store holds it.
@@ -73,6 +76,21 @@ impl JsonCollectionStore {
     /// Writes `collection` into `file`; the size of the file written, in bytes.
     fn save_file(file: &Path, collection: &Collection) -> io::Result<u64> {
         versioned_json::save(file, &StoredCollection::of(collection))
+    }
+}
+
+/// The content of the versioned file `file`, as `stored` reads it, none when there is no
+/// file; why it cannot be read otherwise, after the path of the file.
+fn read_versioned<S: DeserializeOwned, T>(
+    file: &Path,
+    stored: impl FnOnce(S) -> Result<T, String>,
+) -> Result<Option<T>, String> {
+    match versioned_json::load::<S>(file)? {
+        Some(content) => stored(content)
+            .map(Some)
+            .map_err(|reason| format!("{}: {reason}", file.display())),
+        None if file.exists() => Err(format!("{}: not a file", file.display())),
+        None => Ok(None),
     }
 }
 
@@ -166,56 +184,69 @@ impl StoredCollection {
     fn of(collection: &Collection) -> Self {
         StoredCollection {
             started_at: collection.started_at(),
-            finds: collection
-                .finds()
-                .map(|(key, find)| StoredFind {
-                    key: key.to_owned(),
-                    found_at: find.found_at,
-                    origin: match find.origin {
-                        Origin::Chronicle { source } => StoredOrigin::Chronicle { source },
-                        Origin::Scan => StoredOrigin::Scan,
-                        Origin::FoundBefore => StoredOrigin::FoundBefore,
-                    },
-                    novelty: find.novelty,
-                })
-                .collect(),
-            rune_counts: collection.rune_counts().map(|counts| {
-                counts
-                    .counts()
-                    .map(|(code, count)| (code.to_owned(), count))
-                    .collect()
-            }),
+            finds: stored_finds(collection),
+            rune_counts: collection.rune_counts().map(stored_runes),
         }
     }
 
     /// The collection of the file; why it cannot be one otherwise (a key written twice).
     fn into_collection(self) -> Result<Collection, String> {
-        let mut finds = BTreeMap::new();
-        for stored in self.finds {
-            let find = Find {
-                found_at: stored.found_at,
-                origin: match stored.origin {
-                    StoredOrigin::Chronicle { source } => Origin::Chronicle { source },
-                    StoredOrigin::Scan => Origin::Scan,
-                    StoredOrigin::FoundBefore => Origin::FoundBefore,
-                },
-                novelty: stored.novelty,
-            };
-            match finds.entry(stored.key) {
-                Entry::Vacant(entry) => {
-                    entry.insert(find);
-                }
-                Entry::Occupied(entry) => {
-                    return Err(format!("the find {} is written twice", entry.key()));
-                }
-            }
-        }
         Ok(Collection::restore(
             self.started_at,
-            finds,
+            finds_of(self.finds)?,
             self.rune_counts.map(RuneCounts::restore),
         ))
     }
+}
+
+/// The finds of `collection` as its file holds them, sorted by key.
+fn stored_finds(collection: &Collection) -> Vec<StoredFind> {
+    collection
+        .finds()
+        .map(|(key, find)| StoredFind {
+            key: key.to_owned(),
+            found_at: find.found_at,
+            origin: match find.origin {
+                Origin::Chronicle { source } => StoredOrigin::Chronicle { source },
+                Origin::Scan => StoredOrigin::Scan,
+                Origin::FoundBefore => StoredOrigin::FoundBefore,
+            },
+            novelty: find.novelty,
+        })
+        .collect()
+}
+
+/// The number of each rune of `counts`, by code, as a file holds them.
+fn stored_runes(counts: &RuneCounts) -> BTreeMap<String, u64> {
+    counts
+        .counts()
+        .map(|(code, count)| (code.to_owned(), count))
+        .collect()
+}
+
+/// The finds of a file, by key; why they cannot be read otherwise (a key written twice).
+fn finds_of(stored: Vec<StoredFind>) -> Result<BTreeMap<String, Find>, String> {
+    let mut finds = BTreeMap::new();
+    for stored in stored {
+        let find = Find {
+            found_at: stored.found_at,
+            origin: match stored.origin {
+                StoredOrigin::Chronicle { source } => Origin::Chronicle { source },
+                StoredOrigin::Scan => Origin::Scan,
+                StoredOrigin::FoundBefore => Origin::FoundBefore,
+            },
+            novelty: stored.novelty,
+        };
+        match finds.entry(stored.key) {
+            Entry::Vacant(entry) => {
+                entry.insert(find);
+            }
+            Entry::Occupied(entry) => {
+                return Err(format!("the find {} is written twice", entry.key()));
+            }
+        }
+    }
+    Ok(finds)
 }
 
 #[cfg(test)]

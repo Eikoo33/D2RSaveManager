@@ -66,9 +66,28 @@ impl DatedCollection {
         }
     }
 
+    /// The dated collection holding the finds and rune numbers of `collection`, started with
+    /// `snapshot`, complete at `ended_at` (none while in progress), as a store kept it.
+    pub fn restore(
+        collection: Collection,
+        snapshot: StartSnapshot,
+        ended_at: Option<Timestamp>,
+    ) -> Self {
+        Self {
+            collection,
+            snapshot,
+            ended_at,
+        }
+    }
+
     /// When the collection was started.
     pub fn started_at(&self) -> Timestamp {
         self.collection.started_at()
+    }
+
+    /// What the saves of the mode held at the start.
+    pub fn snapshot(&self) -> &StartSnapshot {
+        &self.snapshot
     }
 
     /// When the collection was complete; none while it is in progress.
@@ -449,6 +468,36 @@ mod tests {
             }
         );
         assert_eq!(dated.ended_at(), Some(at(9)));
+    }
+
+    #[test]
+    fn a_dated_collection_kept_by_a_store_is_restored_as_it_was() {
+        let mut dated = DatedCollection::start(at(0), StartSnapshot::new([id(1)], runes()));
+        dated.record(&items_seen(at(5), &[item("unique:3", id(2))]), catalogue());
+        let restored = DatedCollection::restore(
+            dated.collection().clone(),
+            dated.snapshot().clone(),
+            dated.ended_at(),
+        );
+        assert_eq!(restored, dated);
+        assert_eq!(dated.snapshot(), &StartSnapshot::new([id(1)], runes()));
+        // the snapshot restored keeps the items of the start out
+        let mut restored = restored;
+        restored.record(&items_seen(at(7), &[item("unique:4", id(1))]), catalogue());
+        assert_eq!(restored.collection().find("unique:4"), None);
+    }
+
+    #[test]
+    fn a_complete_collection_kept_by_a_store_is_restored_complete() {
+        let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
+        dated.record(&items_seen(at(5), &every_entry()), catalogue());
+        let restored = DatedCollection::restore(
+            dated.collection().clone(),
+            dated.snapshot().clone(),
+            Some(at(5)),
+        );
+        assert_eq!(restored, dated);
+        assert_eq!(restored.ended_at(), Some(at(5)));
     }
 
     #[test]
