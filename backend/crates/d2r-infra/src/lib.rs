@@ -12,6 +12,7 @@ pub mod game_probe;
 pub mod git_process;
 pub mod json_collection_store;
 pub mod json_favourites_store;
+mod json_file;
 pub mod json_history_store;
 pub mod json_move_buffer_store;
 pub mod json_settings_store;

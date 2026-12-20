@@ -5,12 +5,15 @@ import { api, ApiError, type CollectionView, type Status } from './api'
 import {
   collection,
   collectionPercent,
+  collectionSummary,
+  currentCollectionSummary,
   followCollection,
   loadCollection,
   markCollectionSeen,
   restoreCollection,
   startCollection,
 } from './collection'
+import { formatDate } from './i18n'
 import { store } from './store'
 
 /** collection commencée du mode affiché, avec `novelties` nouveautés */
@@ -248,5 +251,30 @@ describe('pourcentage trouvé', () => {
     [0, 0, 0],
   ])('%i sur %i : %i %%', (found, total, percent) => {
     expect(collectionPercent(found, total)).toBe(percent)
+  })
+})
+
+describe('résumé d’une collection', () => {
+  const started = Date.UTC(2026, 11, 1)
+
+  it('dit le début et les trouvailles', () => {
+    expect(collectionSummary(started, 1234)).toBe(`started on ${formatDate(started)}, 1,234 found`)
+  })
+
+  it('dit la collection actuelle commencée par son début et ses trouvailles', () => {
+    expect(currentCollectionSummary({ state: 'started', startedAt: started, found: 12 })).toBe(
+      `started on ${formatDate(started)}, 12 found`,
+    )
+  })
+
+  it.each([
+    ['notStarted', 'not started'],
+    ['unreadable', 'cannot be read'],
+  ] as const)('dit la collection actuelle %s', (state, text) => {
+    expect(currentCollectionSummary({ state, startedAt: null, found: null })).toBe(text)
+  })
+
+  it('accepte la vue de l’onglet Collection', () => {
+    expect(currentCollectionSummary(view(0, 7))).toBe(`started on ${formatDate(view().startedAt!)}, 7 found`)
   })
 })

@@ -565,7 +565,7 @@ Then:
 
 1. It reads the zip (`zip` crate) within `IMPORT_BOUNDS`: 10,000 entries and 256 MiB inflated. It checks the declared sizes first, then reads each entry through a bounded reader.
 2. It checks each file with the parser of its store: `json_settings_store::parse`, `json_collection_store::collection_of`, `versioned_json::parse`.
-3. It writes each file through a temporary file renamed over it (`versioned_json::replace`).
+3. It writes each file through a temporary file renamed over it (`json_file::replace`).
 
 | Refusal | Error | API code |
 |---|---|---|

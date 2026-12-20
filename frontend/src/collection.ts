@@ -5,7 +5,9 @@ import {
   type CollectionStart,
   type CollectionStartChoice,
   type CollectionView,
+  type CurrentCollection,
 } from './api'
+import { formatDate, formatNumber, t } from './i18n'
 import { store } from './store'
 
 /**
@@ -100,4 +102,15 @@ export function followCollection(): void {
 /** pourcentage trouvé, arrondi à l'entier inférieur (100 % seulement quand tout est trouvé) ; 0 si rien à trouver */
 export function collectionPercent(found: number, total: number): number {
   return total === 0 ? 0 : Math.floor((found * 100) / total)
+}
+
+/** début et trouvailles d'une collection commencée */
+export function collectionSummary(startedAt: number, found: number): string {
+  return t('collection.restore.summary', { started: formatDate(startedAt), found: formatNumber(found) })
+}
+
+/** une collection actuelle : commencée, pas commencée ou illisible (une `CollectionView` convient aussi) */
+export function currentCollectionSummary(c: CurrentCollection): string {
+  if (c.state === 'started') return collectionSummary(c.startedAt!, c.found!)
+  return t(c.state === 'notStarted' ? 'collection.restore.notStarted' : 'collection.restore.unreadable')
 }

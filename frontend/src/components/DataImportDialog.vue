@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import type { CurrentCollection, DataImportInspection, ImportedCollection } from '../api'
+import type { DataImportInspection, ImportedCollection } from '../api'
+import { collectionSummary, currentCollectionSummary } from '../collection'
 import { importData } from '../dataImport'
 import { modeName } from '../gameMode'
 import { formatDate, formatNumber, t } from '../i18n'
@@ -18,17 +19,6 @@ const cancelButton = ref<HTMLButtonElement | null>(null)
 const importing = ref(false)
 /** import refusé : le message de l'API, effacé à l'essai suivant */
 const importError = ref('')
-
-/** début et trouvailles d'une collection commencée */
-function summary(startedAt: number, found: number): string {
-  return t('collection.restore.summary', { started: formatDate(startedAt), found: formatNumber(found) })
-}
-
-/** la collection actuelle du mode : commencée, pas commencée ou illisible */
-function currentSummary(c: CurrentCollection): string {
-  if (c.state === 'started') return summary(c.startedAt!, c.found!)
-  return t(c.state === 'notStarted' ? 'collection.restore.notStarted' : 'collection.restore.unreadable')
-}
 
 /** la collection importée perd des trouvailles par rapport à l'actuelle, commencée */
 const fewer = (c: ImportedCollection) => c.current.state === 'started' && c.found < c.current.found!
@@ -74,8 +64,12 @@ onMounted(() => cancelButton.value!.focus())
         <ul>
           <li v-for="c in inspection.collections" :key="`${c.mode.gameKind}-${c.mode.hardcore}`">
             <span class="mode">{{ modeName(c.mode) }}</span>
-            <span class="imported">{{ t('data.import.imported', { summary: summary(c.startedAt, c.found) }) }}</span>
-            <span class="current muted">{{ t('data.import.current', { summary: currentSummary(c.current) }) }}</span>
+            <span class="imported">{{
+              t('data.import.imported', { summary: collectionSummary(c.startedAt, c.found) })
+            }}</span>
+            <span class="current muted">{{
+              t('data.import.current', { summary: currentCollectionSummary(c.current) })
+            }}</span>
             <span v-if="fewer(c)" class="fewer">
               {{ t('data.import.fewer', { imported: formatNumber(c.found), current: formatNumber(c.current.found!) }) }}
             </span>
