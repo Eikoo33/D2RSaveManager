@@ -3,11 +3,11 @@ id: TASK-95
 title: >-
   Game tables: the Expansion and Reign of the Warlock no longer share the same
   tables
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:21:21Z'
-updated_date: '2026-12-20T17:30:23Z'
+updated_date: '2026-12-20T18:11:47Z'
 labels:
   - backend
   - game-data
@@ -55,19 +55,19 @@ Open questions for the user, to ask when the task is launched:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 For each difference between the two sets of tables, the task says whether the application reads the column and which items of the Expansion are read or described wrongly, with one example each
-- [ ] #2 The claims of business-rules.md and game-data-update.md about the differences with d2data are corrected
-- [ ] #3 The user decided whether the tables of the Expansion are embedded, and a task holds that work if so
-- [ ] #4 game-data-update.md says where the tables of each kind of game come from
+- [x] #1 For each difference between the two sets of tables, the task says whether the application reads the column and which items of the Expansion are read or described wrongly, with one example each
+- [x] #2 The claims of business-rules.md and game-data-update.md about the differences with d2data are corrected
+- [x] #3 The user decided whether the tables of the Expansion are embedded, and a task holds that work if so
+- [x] #4 game-data-update.md says where the tables of each kind of game come from
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -75,11 +75,13 @@ Open questions for the user, to ask when the task is launched:
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
 |---|---|---|---|---|---|---|
-| 0 | S | general-purpose (Opus) | Study: columns read, gaps with patches 3.3 and 3.4, gaps Expansion / RotW, where the tables are loaded, sources | no commit (report in the notes) | - | done |
-| 1 | 1 | rust-developer | Tables: the Reign of the Warlock tables brought to patch 3.4 (rows of d2data applied on the embedded .txt, separators kept), the Expansion tables added beside them, every table in double | | | to do |
-| 2 | 2 | rust-developer | d2r-core: every table set is read for a kind of game (GameKind); ItemDescriber, placement, statistics and the collection catalogue take the kind; the Expansion catalogue keeps its exclusions | | | to do |
-| 3 | 3 | rust-developer | d2r-app: the scan, the backups, the item move, the buffer, the export and the collection describe each save with the tables of its kind | | | to do |
-| 4 | 4 | orchestrator, doc agents | Golden files reviewed, business-rules.md, rules-implementation.md, architecture.md, game-data-update.md (sources per kind, conversion from d2data) and the procedures; the claims on d2data corrected | | | to do |
+| 0 | S | general-purpose (Opus) | Study: columns read, gaps with patches 3.3 and 3.4, gaps Expansion / Reign of the Warlock, where the tables are loaded, sources | no commit (report in the notes) | - | done |
+| 1 | 1 | rust-developer | Tables: Reign of the Warlock brought to patch 3.4, Expansion tables added, tests that keep both sets consistent, procedure | 37707acc | GATES OK, 3019 passed | done |
+| 2 | 2 | rust-developer | Every table set read for a kind of game (PerKind, ::game(kind)); scan, backups, move, buffer, export, statistics, collection take the kind of the save | a6dd4345 | GATES OK, 3040 passed | done |
+| 3 | 3 | rust-developer | Item of a base unknown to its kind ignored, cells kept taken, WARN line; tables kept once listed with their reason | 6d55843e | GATES OK, 3047 passed | done |
+| 4 | 4 | rust-developer | Ignored item never cited in the detail of a character; rows of skills without identifier skipped; points of the reviewers; sentence of the user guide | 10e2c6a4, db5cd77d | GATES OK, 3054 passed | done |
+| 4 | R | doc-reviewer (7 runs) | Wording of the passages written by the task, one document at a time | fe51d03d, 2b3da10a | - | done |
+| 4 | D | orchestrator | testing.md figures, user guide PDF, merge of main, merge into main | 04e2be30, d16851c0 / 7ad0088f | merged code equals the verified branch | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -163,4 +165,25 @@ Increment 3 validated (2026-12-20): commit 6d55843e, runner: GATES OK, 3047 pass
 | 2026-12-20 | The user guide gets one sentence on the rules per kind of game, nothing on the ignored item | user |
 | 2026-12-20 | An ignored item worn by a character is removed from unusableItems | user |
 | 2026-12-20 | The tables kept once (game texts, collection catalogue, equipment types, codec of reading) are listed with their reason in rules-implementation.md | developer, accepted by the orchestrator |
+
+Increment 4 validated (2026-12-20): commits 10e2c6a4 and db5cd77d, runner: GATES OK, 3054 passed, 2 ignored, ledgers and golden unchanged, openapi copies identical. Mutations on the diff (developer): 33 listed, 22 caught, 11 unviable, none missed. The front end sources are unchanged by the task (only public/user-guide.pdf), its last runner stays valid (1788 tests, 100 % lines and branches, build OK). groma after the merge: one component created (per-kind, joined to Game tables), lint 34 findings, 28 accepted, 6 new (TASK-99), 0 stale line.
+
+| Bug found on the branch (never released) | Fix |
+|---|---|
+| The scan of an Expansion character wearing an item with a socketed item of an unknown base panicked | such an item is ignored at the root of the calculation (placement/attributes.rs, known) |
+| The 54 rows of skills.txt of the Expansion without identifier were read as skill 0 and replaced Attack | SkillsAndClasses::parse skips a row without identifier |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | An ignored item does not count for the one-per-inventory limit | user |
+| 2026-12-20 | A skill unknown to the Expansion keeps the existing display (+2 to #376 on the item, ? in the Skills tab) | user |
+| 2026-12-20 | Merged into main without a push | user |
+
+Not proved: that an item found before a patch shows the new required level in the game (assumed, the season columns only bound the drop window).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Each save is now described with the game tables of its kind of game. The Expansion tables are embedded beside those of Reign of the Warlock, and the latter are at patch 3.4 (checked cell by cell against the raw game files of build 3.4.95032). Visible effects: The Atlantean requires level 35 and The Battlebranch 17 in Reign of the Warlock, 42 and 25 in the Expansion; the whole-set bonuses of Angelical Raiment and Isenhart's Armory follow the kind; Summon Tainted and Sigil Death are fire skills; the lines of an Expansion item follow the Expansion order. An item whose base its kind does not know is ignored and logged. Reading a save is unchanged. Checks: Rust runner GATES OK on each increment, 3054 passed on the last, the merged code equals the verified branch. Merge commit 7ad0088f on main, not pushed yet on the user's choice. Ships in release 1.7. Follow-ups: none.
+<!-- SECTION:FINAL_SUMMARY:END -->
