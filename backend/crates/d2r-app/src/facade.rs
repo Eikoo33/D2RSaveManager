@@ -15,7 +15,8 @@ use d2r_core::move_buffer::ItemReference;
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
 use crate::backup::copies::{
-    BackupSnapshots, day_dir, delete_copy, deletion_refused_while_running, list_copies,
+    BackupSnapshots, dated_folders, day_dir, delete_copy, deletion_refused_while_running,
+    list_copies,
 };
 use crate::backup::explorer::open_in_explorer;
 use crate::backup::game_process::{GameProbe, GameProcess};
@@ -25,10 +26,15 @@ use crate::backup::restore::{RestoreRequest, RestoreService};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
+use crate::collection::backup_copies::{
+    CollectionCopyError, CopyRestore, list_copies as list_collection_copies,
+    restore_refused_while_running,
+};
 use crate::collection::collection_service::{
-    CollectionError, CollectionService, CollectionStart, KnownCollections, StartChoice,
+    CollectionError, CollectionService, CollectionStart, SharedCollections, StartChoice,
 };
 use crate::collection::collection_store::CollectionStore;
+use crate::collection::copy_store::CollectionCopyStore;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
@@ -56,7 +62,7 @@ use crate::logs::logs_folder;
 use crate::logs::recent_logs::{LogQuery, recent_logs};
 use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
-use crate::models::collection::CollectionView;
+use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -107,7 +113,7 @@ pub trait Ports: 'static {
     /// The files of the favourite lists.
     type Favourites: FavouritesStore + Send + Sync + 'static;
     /// The files of the collections.
-    type Collections: CollectionStore + Send + Sync + 'static;
+    type Collections: CollectionStore + CollectionCopyStore + Send + Sync + 'static;
     /// The switch of the level of the logs.
     type LogLevels: LogLevelSwitch + Send + Sync + 'static;
     /// The log files, read back.
@@ -222,11 +228,10 @@ pub struct AppFacade<P: Ports> {
     favourite_lists: Arc<P::Favourites>,
     /// The lock of the changes of the favourite lists, shared with the refresh after a scan.
     favourites_writing: Arc<Mutex<()>>,
-    /// The files of the collections, shared with the record after a scan.
-    collections: Arc<P::Collections>,
-    /// The collections known in memory, shared with the record after a scan: the routes and
-    /// the scans see the same collections, read once from their files.
-    known_collections: Arc<Mutex<KnownCollections>>,
+    /// The files of the collections and the collections known in memory, shared with the
+    /// record after a scan and with the copies: the routes, the scans and the copies see the
+    /// same collections, read once from their files.
+    collections: SharedCollections,
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
     log_files: P::LogFiles,
@@ -234,6 +239,8 @@ pub struct AppFacade<P: Ports> {
     trash: P::Trash,
     /// The folder of the logs of the data folder.
     logs_folder: PathBuf,
+    /// The data folder, where a restore of a collection sets the one it replaces aside.
+    data_dir: PathBuf,
 }
 
 impl<P: Ports> AppFacade<P> {
@@ -278,12 +285,8 @@ impl<P: Ports> AppFacade<P> {
         // time; neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
         let collections = Arc::new(collections);
-        let known_collections = Arc::new(Mutex::new(KnownCollections::default()));
-        let recorded_collections = (
-            collections.clone(),
-            known_collections.clone(),
-            clock.clone(),
-        );
+        let collections = SharedCollections::new(collections.clone(), collections);
+        let recorded_collections = (collections.clone(), clock.clone());
         let scans = Arc::new(
             RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
                 move |snapshot| {
@@ -294,13 +297,8 @@ impl<P: Ports> AppFacade<P> {
                         writing,
                     }
                     .refresh(&|lists| refreshed(lists, snapshot));
-                    let (store, known, clock) = &recorded_collections;
-                    CollectionService {
-                        store: &**store,
-                        clock,
-                        known,
-                    }
-                    .record_scan(snapshot);
+                    let (collections, clock) = &recorded_collections;
+                    collections.service(clock).record_scan(snapshot);
                 },
             ),
         );
@@ -333,6 +331,7 @@ impl<P: Ports> AppFacade<P> {
                 git.clone(),
                 clock.clone(),
                 writes.clone(),
+                collections.clone(),
             ),
             histories,
         ));
@@ -374,12 +373,12 @@ impl<P: Ports> AppFacade<P> {
             favourite_lists,
             favourites_writing,
             collections,
-            known_collections,
             writes,
             log_files,
             folders,
             trash,
             logs_folder: logs_folder(&setup.data_dir),
+            data_dir: setup.data_dir.clone(),
         }
     }
 
@@ -439,11 +438,7 @@ impl<P: Ports> AppFacade<P> {
     /// The use cases of the collections, over their files and the collections known in
     /// memory.
     fn collection_service(&self) -> CollectionService<'_> {
-        CollectionService {
-            store: &*self.collections,
-            clock: &self.clock,
-            known: &self.known_collections,
-        }
+        self.collections.service(&self.clock)
     }
 
     /// The favourite lists of the mode shown by the snapshot of the settings, once `change`
@@ -752,6 +747,42 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
 
     fn collection_novelties(&self, mode: GameMode) -> usize {
         self.collection_service().novelties(mode)
+    }
+
+    fn collection_copies(&self) -> Result<Vec<CollectionBackup>, CollectionCopyError> {
+        let settings = self.settings.current();
+        let Ok(copies_dir) = copies_dir(&settings) else {
+            return Ok(Vec::new());
+        };
+        let mode = self.snapshot_of(&settings).game_mode;
+        let folders = dated_folders(&self.saves, &copies_dir, mode)?;
+        Ok(list_collection_copies(
+            &*self.collections.copies,
+            folders,
+            mode,
+        ))
+    }
+
+    /// Refused while a copy runs; a copy asked during the restore waits for its end.
+    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+        let settings = self.settings.current();
+        let mode = self.snapshot_of(&settings).game_mode;
+        self.copies
+            .unless_running(|| {
+                let folder = copies_dir(&settings)
+                    .ok()
+                    .and_then(|dir| day_dir(&self.saves, &dir, day, mode).ok());
+                self.collections.restore_copy(
+                    &self.clock,
+                    CopyRestore {
+                        mode,
+                        day,
+                        folder: folder.as_deref(),
+                        data_dir: &self.data_dir,
+                    },
+                )
+            })
+            .unwrap_or_else(|| restore_refused_while_running(mode, day))
     }
 }
 

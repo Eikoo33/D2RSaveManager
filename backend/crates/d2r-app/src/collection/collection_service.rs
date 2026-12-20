@@ -7,7 +7,7 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::collection_catalogue::{Catalogue, EntryKind};
 use d2r_core::describe::described_item::DescribedItem;
@@ -19,6 +19,7 @@ use thiserror::Error;
 
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::collection_view::collection_view;
+use crate::collection::copy_store::CollectionCopyStore;
 use crate::collection::mode_collection::{Collection, Recorded, Recording, Sighting};
 use crate::collection::rune_counts::{RuneCounts, RuneGain};
 use crate::models::collection::CollectionView;
@@ -77,11 +78,46 @@ pub struct CollectionStart {
 pub struct KnownCollections(HashMap<GameMode, Known>);
 
 /// The collection of a mode, as known in memory.
-struct Known {
+pub(super) struct Known {
     /// The collection, as read or as changed since.
-    collection: LoadedCollection,
+    pub(super) collection: LoadedCollection,
     /// Changed since its last write, which failed: written again at the next scan.
-    unsaved: bool,
+    pub(super) unsaved: bool,
+}
+
+/// The collections of the data folder, their copies, and the collections known in memory,
+/// shared by every service that reads or changes them.
+#[derive(Clone)]
+pub struct SharedCollections {
+    /// The collections of the data folder.
+    pub store: Arc<dyn CollectionStore + Send + Sync>,
+    /// The copies of the collections made by the backups.
+    pub copies: Arc<dyn CollectionCopyStore + Send + Sync>,
+    /// The collections known in memory.
+    pub known: Arc<Mutex<KnownCollections>>,
+}
+
+impl SharedCollections {
+    /// The collections of `store` and their copies `copies`, none known in memory yet.
+    pub fn new(
+        store: Arc<dyn CollectionStore + Send + Sync>,
+        copies: Arc<dyn CollectionCopyStore + Send + Sync>,
+    ) -> Self {
+        SharedCollections {
+            store,
+            copies,
+            known: Arc::default(),
+        }
+    }
+
+    /// The use cases of these collections, dated by `clock`.
+    pub fn service<'a>(&'a self, clock: &'a dyn Clock) -> CollectionService<'a> {
+        CollectionService {
+            store: &*self.store,
+            clock,
+            known: &self.known,
+        }
+    }
 }
 
 /// The use cases of the collections, kept through `store`.
@@ -200,6 +236,11 @@ impl CollectionService<'_> {
         }
     }
 
+    /// The collection of `mode` as it is known now, read from the store the first time.
+    pub fn current(&self, mode: GameMode) -> LoadedCollection {
+        self.known().of(self.store, mode).collection.clone()
+    }
+
     /// Number of novelties of the collection of `mode`: 0 when it is not started.
     pub fn novelties(&self, mode: GameMode) -> usize {
         match &self.known().of(self.store, mode).collection {
@@ -270,7 +311,7 @@ impl CollectionService<'_> {
 
 impl KnownCollections {
     /// The collection of `mode`, read from `store` the first time.
-    fn of(&mut self, store: &dyn CollectionStore, mode: GameMode) -> &mut Known {
+    pub(super) fn of(&mut self, store: &dyn CollectionStore, mode: GameMode) -> &mut Known {
         self.0.entry(mode).or_insert_with(|| Known {
             collection: store.load(mode),
             unsaved: false,

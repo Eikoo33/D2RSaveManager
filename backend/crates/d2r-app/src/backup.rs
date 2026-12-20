@@ -1,17 +1,19 @@
 //! Copy of the saves, mode by mode: the files of each game mode ([`mode_files`]: its
 //! characters, at the root and in the archive folders, and its shared stashes) are copied into
 //! `<folder of the copies>/YYYYMMDD-<suffix of the mode>` ([`GameMode::backup_suffix`]), at the
-//! local date of the day; a mode without files gets no folder, and the files of no supported
+//! local date of the day; a mode without files nor started collection gets no folder, and the files of no supported
 //! mode are not copied. Only the new or modified files are copied, and each file is written
 //! whole or not at all (temporary file, then rename). A character has one copy in the folder of
 //! the day of its mode: the newest one of its name in the saves ([`mode_files`]), whose files
 //! left in another folder of that folder by an earlier copy of the day are deleted once it is
-//! copied (`older_copies`). After a copy without error, the oldest dated folders of each mode
+//! copied (`older_copies`). The started collection of each mode is copied into its dated folder
+//! too ([`collection_copies`]), which gives a mode without files a folder of its own. After a copy without error, the oldest dated folders of each mode
 //! are deleted, beyond the number of backups kept of the settings (`kept_copies`). The saves and
 //! the copies are read through the `SaveStore` port, the copies written and deleted through the
 //! `BackupTarget` port, whose adapters live in `d2r-infra`.
 
 pub mod backup_scheduler;
+pub mod collection_copies;
 pub mod copies;
 pub mod explorer;
 pub mod game_process;
@@ -36,10 +38,12 @@ use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 
 use crate::backup::backup_scheduler::Backups;
+use crate::backup::collection_copies::{CollectionCopy, copy_collection};
 use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::backup::kept_copies::remove_old_copies;
 use crate::backup::mode_files::files_by_mode;
 use crate::backup::older_copies::remove_older_copies;
+use crate::collection::collection_service::SharedCollections;
 use crate::save_store::{FileMetadata, SaveStore};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
@@ -220,12 +224,15 @@ pub struct BackupService<T, G, C, S, D> {
     exclusive: Mutex<()>,
     /// The lock of the writes of the saves, shared with the services that write them.
     writes: SavesWriteLock,
+    /// The collections, whose copies go into the dated folders of their modes.
+    collections: SharedCollections,
 }
 
 impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
     BackupService<T, G, C, S, D>
 {
-    /// The copies of the saves of `settings`, read from `saves` under the shared lock `writes`.
+    /// The copies of the saves of `settings`, read from `saves` under the shared lock `writes`,
+    /// with the copies of the `collections`.
     pub fn new(
         settings: Arc<AppSettings<S>>,
         saves: D,
@@ -233,6 +240,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
         git: G,
         clock: C,
         writes: SavesWriteLock,
+        collections: SharedCollections,
     ) -> Self {
         BackupService {
             saves,
@@ -242,6 +250,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             settings,
             exclusive: Mutex::new(()),
             writes,
+            collections,
         }
     }
 
@@ -286,24 +295,49 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             failures
                 .into_iter()
                 .for_each(|failure| report.add_failed(failure));
-            for files in modes {
-                let folder = dated_folder(&day, files.mode);
+            let mut collections_copied = Vec::new();
+            for mode in GameMode::ALL {
+                let folder = dated_folder(&day, mode);
                 let target = copies.join(&folder);
-                created_folder |= !self.target.is_directory(&target);
-                let not_copied =
-                    self.target
-                        .copy_files(&source, &files.files, &target, &mut report);
-                if all_read {
-                    remove_older_copies(
-                        &self.saves,
-                        &self.target,
-                        &target,
-                        &files.characters,
-                        &not_copied,
-                    );
+                let existed = self.target.is_directory(&target);
+                let files = modes.iter().find(|files| files.mode == mode);
+                if let Some(files) = files {
+                    let not_copied =
+                        self.target
+                            .copy_files(&source, &files.files, &target, &mut report);
+                    if all_read {
+                        remove_older_copies(
+                            &self.saves,
+                            &self.target,
+                            &target,
+                            &files.characters,
+                            &not_copied,
+                        );
+                    }
                 }
-                filled.push(target.display().to_string());
-                written.push(folder);
+                let collection = copy_collection(
+                    &self.collections,
+                    &self.clock,
+                    mode,
+                    &target,
+                    &folder,
+                    &mut report,
+                );
+                if collection == CollectionCopy::Copied {
+                    collections_copied.push(mode.to_string());
+                }
+                if files.is_some() || collection.fills_folder() {
+                    created_folder |= !existed;
+                    filled.push(target.display().to_string());
+                    written.push(folder);
+                }
+            }
+            if !collections_copied.is_empty() {
+                tracing::info!(
+                    "Collections copied by the backup ({}): {}",
+                    trigger.name(),
+                    collections_copied.join("; ")
+                );
             }
             report.aborted.clone().or_else(|| {
                 report
@@ -515,12 +549,15 @@ mod tests {
     };
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
+    use crate::collection::collection_service::SharedCollections;
+    use crate::collection::mode_collection::{Collection, Recording, Sighting};
     use crate::save_store::FileMetadata;
     use crate::saves_write_lock::SavesWriteLock;
     use crate::settings::settings_store::StoredSettings;
     use crate::settings::{AppSettings, ConfiguredSettings};
     use crate::testing::backup_target::FakeBackupTarget;
     use crate::testing::clock::FakeClock;
+    use crate::testing::collection_store::{COPY_SIZE, FakeCollectionStore};
     use crate::testing::disk::FakeDisk;
     use crate::testing::log_capture::captured;
     use crate::testing::settings_store::FakeSettingsStore;
@@ -650,6 +687,36 @@ mod tests {
             git.clone(),
             FakeClock::new(T0, 250).in_zone(|_| 3600),
             writes.clone(),
+            no_collections(),
+        )
+    }
+
+    /// Collections of no mode started.
+    fn no_collections() -> SharedCollections {
+        collections_of(&FakeCollectionStore::default())
+    }
+
+    /// The collections of `store`.
+    fn collections_of(store: &FakeCollectionStore) -> SharedCollections {
+        SharedCollections::new(Arc::new(store.clone()), Arc::new(store.clone()))
+    }
+
+    /// Like [`backups`] without git, with the collections of `store`.
+    fn backups_with(
+        disk: &FakeDisk,
+        target: &FakeBackupTarget,
+        store: &FakeCollectionStore,
+    ) -> Service {
+        let configured = configured(COPIES, false);
+        let settings = AppSettings::new(&configured, FakeSettingsStore::empty(), PathBuf::new);
+        BackupService::new(
+            Arc::new(settings),
+            disk.clone(),
+            target.clone(),
+            no_git(),
+            FakeClock::new(T0, 250).in_zone(|_| 3600),
+            SavesWriteLock::default(),
+            collections_of(store),
         )
     }
 
@@ -867,6 +934,16 @@ mod tests {
 
     /// The copies of [`backups`], keeping `kept` backups of each mode.
     fn keeping(kept: i32, disk: &FakeDisk, target: &FakeBackupTarget) -> Service {
+        keeping_with(kept, disk, target, &FakeCollectionStore::default())
+    }
+
+    /// Like [`keeping`], with the collections of `collections`.
+    fn keeping_with(
+        kept: i32,
+        disk: &FakeDisk,
+        target: &FakeBackupTarget,
+        collections: &FakeCollectionStore,
+    ) -> Service {
         let store = FakeSettingsStore::holding(StoredSettings {
             backup_kept_copies: Some(kept),
             ..StoredSettings::default()
@@ -879,6 +956,7 @@ mod tests {
             no_git(),
             FakeClock::new(T0, 250).in_zone(|_| 3600),
             SavesWriteLock::default(),
+            collections_of(collections),
         )
     }
 
@@ -1384,6 +1462,7 @@ mod tests {
             no_git(),
             FakeClock::new(T0, -250),
             SavesWriteLock::default(),
+            no_collections(),
         );
         let run = service.run(BackupTrigger::Manual).expect("copied");
         assert_eq!(run.duration, Duration::ZERO);
@@ -1434,6 +1513,211 @@ mod tests {
         // neither a folder nor a list of folders
         let wrong = json.replace(r#""C:\\copies\\20261210""#, "7");
         assert!(serde_json::from_str::<BackupRun>(&wrong).is_err());
+    }
+
+    /// The dated folder of the Expansion, hardcore, of the day of [`T0`].
+    const EXPANSION_HC_DAY: &str = "C:\\copies\\20261210-EXPANSION-HC";
+    /// The copy of the collection of Reign of the Warlock, softcore, of the day of [`T0`].
+    const WARLOCK_COPY: &str = "C:\\copies\\20261210-ROTW\\collection.json";
+
+    /// Reign of the Warlock, softcore.
+    const WARLOCK: GameMode = GameMode::new(Warlock, false);
+
+    /// A collection started at `millis`, with the set item 7 found.
+    fn a_collection(millis: i64) -> Collection {
+        let mut collection = Collection::start(Timestamp::from_millis(millis));
+        collection.record(
+            Sighting::scan("set:7", Timestamp::from_millis(millis)),
+            Recording::AfterStart,
+        );
+        collection
+    }
+
+    #[test]
+    fn the_collection_of_each_started_mode_is_copied_into_its_folder_of_the_day() {
+        let store = FakeCollectionStore::default().with_collection(WARLOCK, a_collection(1));
+        let target = FakeBackupTarget::default();
+        let service = backups_with(&two_modes(), &target, &store);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        assert_eq!(
+            run,
+            Ok(BackupRun {
+                target_dirs: vec![WARLOCK_DAY.to_owned(), EXPANSION_DAY.to_owned()],
+                created_folder: true,
+                copied_files: 3,
+                copied_bytes: 4 + COPY_SIZE,
+                copied_names: Some(
+                    "Lydia.d2s\n20261210-ROTW/collection.json\nMules/Old.d2s".to_owned()
+                ),
+                ..empty_run(BackupTrigger::Manual)
+            })
+        );
+        assert_eq!(store.copy_files(), [PathBuf::from(WARLOCK_COPY)]);
+        assert_eq!(store.copy(WARLOCK_COPY), Some(a_collection(1)));
+        // the collection itself is neither written nor changed
+        assert_eq!(store.writes(), 0);
+        assert_eq!(
+            logs[0],
+            (
+                Level::INFO,
+                "Collections copied by the backup (MANUAL): Reign of the Warlock, softcore"
+                    .to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn a_mode_with_a_started_collection_and_no_save_gets_a_folder_with_its_copy_alone() {
+        let hardcore = GameMode::new(Expansion, true);
+        let store = FakeCollectionStore::default()
+            .with_collection(hardcore, a_collection(2))
+            .with_collection(WARLOCK, a_collection(1));
+        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let service = backups_with(&saves(), &target, &store);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Daily));
+        let run = run.expect("run");
+        assert_eq!(
+            run.target_dirs,
+            [WARLOCK_DAY.to_owned(), EXPANSION_HC_DAY.to_owned()]
+        );
+        assert!(run.created_folder);
+        assert_eq!(run.copied_files, 3);
+        assert_eq!(
+            store.copy("C:\\copies\\20261210-EXPANSION-HC\\collection.json"),
+            Some(a_collection(2))
+        );
+        // no save of that mode is copied
+        assert_eq!(target.targets(), [PathBuf::from(WARLOCK_DAY)]);
+        assert_eq!(
+            logs[0],
+            (
+                Level::INFO,
+                "Collections copied by the backup (DAILY): Reign of the Warlock, softcore; \
+                 Expansion, hardcore"
+                    .to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn the_copy_of_the_day_is_replaced_only_when_the_collection_changed() {
+        let unchanged = FakeCollectionStore::default()
+            .with_collection(WARLOCK, a_collection(1))
+            .with_copy(WARLOCK_COPY, a_collection(1));
+        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let service = backups_with(&saves(), &target, &unchanged);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Game));
+        let run = run.expect("run");
+        assert_eq!((run.copied_files, run.unchanged_files), (1, 1));
+        assert_eq!(run.copied_names.as_deref(), Some("Lydia.d2s"));
+        assert!(!run.created_folder);
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        // changed since the copy of the day
+        let changed = FakeCollectionStore::default()
+            .with_collection(WARLOCK, a_collection(2))
+            .with_copy(WARLOCK_COPY, a_collection(1));
+        let run = backups_with(&saves(), &target, &changed)
+            .run(BackupTrigger::Game)
+            .expect("run");
+        assert_eq!((run.copied_files, run.unchanged_files), (2, 0));
+        assert_eq!(changed.copy(WARLOCK_COPY), Some(a_collection(2)));
+        // a copy of the day that cannot be read is replaced
+        let unreadable_copy = FakeCollectionStore::default()
+            .with_collection(WARLOCK, a_collection(1))
+            .unreadable_copy(WARLOCK_COPY, "bad json");
+        let run = backups_with(&saves(), &target, &unreadable_copy)
+            .run(BackupTrigger::Game)
+            .expect("run");
+        assert_eq!(run.copied_files, 2);
+        assert_eq!(unreadable_copy.copy(WARLOCK_COPY), Some(a_collection(1)));
+    }
+
+    #[test]
+    fn an_unreadable_collection_is_not_copied_and_keeps_the_copy_of_the_day() {
+        let hardcore = GameMode::new(Expansion, true);
+        let store = FakeCollectionStore::default()
+            .unreadable(WARLOCK, "bad json")
+            .unreadable(hardcore, "locked")
+            .with_copy(WARLOCK_COPY, a_collection(1));
+        let target = FakeBackupTarget::default();
+        let service = backups_with(&saves(), &target, &store);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        let run = run.expect("run");
+        // the Expansion, hardcore, has no save: no folder
+        assert_eq!(run.target_dirs, [WARLOCK_DAY.to_owned()]);
+        assert_eq!((run.copied_files, run.failed_files), (1, 0));
+        assert_eq!(run.error, None);
+        assert_eq!(store.copy(WARLOCK_COPY), Some(a_collection(1)));
+        assert_eq!(store.copy_files(), [PathBuf::from(WARLOCK_COPY)]);
+        assert_eq!(
+            logs[..2],
+            [
+                (
+                    Level::WARN,
+                    format!(
+                        "The collection of Reign of the Warlock, softcore cannot be read, not \
+                         copied to the backup {WARLOCK_DAY}: bad json"
+                    )
+                ),
+                (
+                    Level::WARN,
+                    format!(
+                        "The collection of Expansion, hardcore cannot be read, not copied to \
+                         the backup {EXPANSION_HC_DAY}: locked"
+                    )
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_copy_of_a_collection_that_fails_is_a_failure_of_the_backup() {
+        let store = FakeCollectionStore::default()
+            .with_collection(WARLOCK, a_collection(1))
+            .unwritable_copies();
+        let target = FakeBackupTarget::default();
+        let service = keeping_with(1, &with_older_backups(), &target, &store);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        let run = run.expect("run");
+        assert_eq!((run.copied_files, run.failed_files), (2, 1));
+        assert_eq!(
+            run.error.as_deref(),
+            Some("20261210-ROTW/collection.json: backup disk full")
+        );
+        // a backup with an error deletes no older backup
+        assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+        assert_eq!(
+            logs[0],
+            (
+                Level::WARN,
+                format!(
+                    "The collection of Reign of the Warlock, softcore could not be copied to \
+                     the backup {WARLOCK_DAY}: backup disk full"
+                )
+            )
+        );
+    }
+
+    #[test]
+    fn no_collection_is_copied_when_the_saves_are_not_copied() {
+        let store = FakeCollectionStore::default().with_collection(WARLOCK, a_collection(1));
+        let target = FakeBackupTarget::default();
+        let inside = ConfiguredSettings {
+            backup_dir: "C:\\D2R\\saves\\copies".to_owned(),
+            ..configured(COPIES, false)
+        };
+        let settings = AppSettings::new(&inside, FakeSettingsStore::empty(), PathBuf::new);
+        let service = BackupService::new(
+            Arc::new(settings),
+            saves(),
+            target,
+            no_git(),
+            FakeClock::new(T0, 250),
+            SavesWriteLock::default(),
+            collections_of(&store),
+        );
+        service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!(store.copy_files(), Vec::<PathBuf>::new());
     }
 
     fn failure(file: &str) -> CopyFailure {

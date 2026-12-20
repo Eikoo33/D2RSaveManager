@@ -9,11 +9,13 @@
 
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
+use std::fs::{self, File, OpenOptions};
 use std::io;
 use std::num::NonZeroU16;
 use std::path::{Path, PathBuf};
 
 use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
+use d2r_app::collection::copy_store::CollectionCopyStore;
 use d2r_app::collection::mode_collection::{Collection, Find, Origin};
 use d2r_app::collection::rune_counts::RuneCounts;
 use d2r_app::time::timestamp::Timestamp;
@@ -58,22 +60,61 @@ impl JsonCollectionStore {
             None => Ok(None),
         }
     }
+
+    /// The collection kept in `file`, as the store holds it.
+    fn load_file(file: &Path) -> LoadedCollection {
+        match Self::read(file) {
+            Ok(Some(collection)) => LoadedCollection::Started(collection),
+            Ok(None) => LoadedCollection::NotStarted,
+            Err(reason) => LoadedCollection::Unreadable { reason },
+        }
+    }
+
+    /// Writes `collection` into `file`; the size of the file written, in bytes.
+    fn save_file(file: &Path, collection: &Collection) -> io::Result<u64> {
+        versioned_json::save(file, &StoredCollection::of(collection))
+    }
 }
 
 impl CollectionStore for JsonCollectionStore {
     fn load(&self, mode: GameMode) -> LoadedCollection {
-        match Self::read(&self.file(mode)) {
-            Ok(Some(collection)) => LoadedCollection::Started(collection),
-            Ok(None) => LoadedCollection::NotStarted,
-            Err(reason) => {
-                tracing::warn!("The collection of {mode} cannot be read: {reason}");
-                LoadedCollection::Unreadable { reason }
-            }
+        let loaded = Self::load_file(&self.file(mode));
+        if let LoadedCollection::Unreadable { reason } = &loaded {
+            tracing::warn!("The collection of {mode} cannot be read: {reason}");
         }
+        loaded
     }
 
     fn save(&self, mode: GameMode, collection: &Collection) -> io::Result<()> {
-        versioned_json::save(&self.file(mode), &StoredCollection::of(collection))
+        Self::save_file(&self.file(mode), collection).map(drop)
+    }
+}
+
+/// A copy is a file in the format of the collections, wherever it is.
+impl CollectionCopyStore for JsonCollectionStore {
+    fn load_copy(&self, file: &Path) -> LoadedCollection {
+        Self::load_file(file)
+    }
+
+    fn save_copy(&self, file: &Path, collection: &Collection) -> io::Result<u64> {
+        Self::save_file(file, collection)
+    }
+
+    /// A partial file set aside is removed after a failure.
+    fn set_aside(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        let file = self.file(mode);
+        if !file.exists() {
+            return Ok(false);
+        }
+        fs::create_dir_all(to.parent().unwrap_or(Path::new("")))?;
+        let mut target = OpenOptions::new().write(true).create_new(true).open(to)?;
+        File::open(&file)
+            .and_then(|mut source| io::copy(&mut source, &mut target))
+            .inspect_err(|_| {
+                drop(target);
+                let _ = fs::remove_file(to);
+            })?;
+        Ok(true)
     }
 }
 
@@ -179,6 +220,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
+    use d2r_app::collection::copy_store::CollectionCopyStore;
     use d2r_app::collection::mode_collection::{Collection, Recording, Sighting};
     use d2r_app::collection::rune_counts::RuneCounts;
     use d2r_app::testing::log_capture::captured;
@@ -472,6 +514,108 @@ mod tests {
         assert_eq!(
             fs::read_to_string(warlock_file(&dir)).expect("kept"),
             WRITTEN
+        );
+    }
+
+    #[test]
+    fn a_copy_is_written_in_the_format_of_the_collections_and_read_back() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let copy = dir
+            .path()
+            .join("copies")
+            .join("20261210-ROTW")
+            .join("collection.json");
+        assert_eq!(store.load_copy(&copy), LoadedCollection::NotStarted);
+        let size = store.save_copy(&copy, &collection()).expect("written");
+        assert_eq!(fs::read_to_string(&copy).expect("read"), WRITTEN);
+        assert_eq!(size, u64::try_from(WRITTEN.len()).expect("a size"));
+        let (loaded, logs) = captured(|| store.load_copy(&copy));
+        assert_eq!(loaded, LoadedCollection::Started(collection()));
+        assert_eq!(logs, []);
+        // a copy is no collection of a mode
+        assert!(!folder(&dir).exists());
+        // and the collection of a mode is read back as a copy
+        store.save(WARLOCK, &collection()).expect("written");
+        assert_eq!(
+            store.load_copy(&warlock_file(&dir)),
+            LoadedCollection::Started(collection())
+        );
+    }
+
+    #[test]
+    fn a_copy_that_cannot_be_read_is_reported_without_a_log() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(warlock_file(&dir), "{").expect("written");
+        let store = JsonCollectionStore::new(dir.path());
+        let (loaded, logs) = captured(|| store.load_copy(&warlock_file(&dir)));
+        assert_eq!(logs, []);
+        // the reason the collection of the mode, in the same file, gives
+        let (expected, logged) = captured(|| store.load(WARLOCK));
+        assert_eq!(logged.len(), 1);
+        assert!(matches!(expected, LoadedCollection::Unreadable { .. }));
+        assert_eq!(loaded, expected);
+        // a folder in place of the copy
+        assert_eq!(
+            store.load_copy(dir.path()),
+            LoadedCollection::Unreadable {
+                reason: format!("{}: not a file", dir.path().display())
+            }
+        );
+    }
+
+    #[test]
+    fn a_copy_that_cannot_be_written_is_refused() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::write(dir.path().join("blocked"), "a file in the way").expect("written");
+        let copy = dir.path().join("blocked").join("collection.json");
+        assert!(
+            JsonCollectionStore::new(dir.path())
+                .save_copy(&copy, &collection())
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn the_file_of_a_collection_is_set_aside_as_it_is() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let to = dir.path().join("set-aside").join("20261210").join("a.json");
+        // no file: nothing set aside
+        assert!(!store.set_aside(WARLOCK, &to).expect("nothing"));
+        assert!(!to.exists());
+        // an unreadable file is set aside as it is
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(warlock_file(&dir), "{").expect("written");
+        assert!(store.set_aside(WARLOCK, &to).expect("set aside"));
+        assert_eq!(fs::read_to_string(&to).expect("read"), "{");
+        assert_eq!(fs::read_to_string(warlock_file(&dir)).expect("kept"), "{");
+        // a file already there is never replaced
+        assert!(store.set_aside(WARLOCK, &to).is_err());
+        assert_eq!(fs::read_to_string(&to).expect("read"), "{");
+    }
+
+    #[test]
+    fn a_collection_that_cannot_be_read_leaves_no_file_set_aside() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        store.save(WARLOCK, &collection()).expect("written");
+        let held = OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(warlock_file(&dir))
+            .expect("held");
+        let to = dir.path().join("set-aside").join("a.json");
+        assert!(store.set_aside(WARLOCK, &to).is_err());
+        drop(held);
+        assert!(!to.exists());
+        // a set-aside folder that cannot be created
+        fs::write(dir.path().join("blocked"), "a file in the way").expect("written");
+        assert!(
+            store
+                .set_aside(WARLOCK, &dir.path().join("blocked").join("a.json"))
+                .is_err()
         );
     }
 }

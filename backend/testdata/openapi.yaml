@@ -1153,7 +1153,7 @@ paths:
       summary: The collection of the game mode shown, its wall of entries, where each entry owned lies, and its statistics
       description: |
         Built from the catalogue of the kind of game of the mode shown, the collection kept in memory (read once from
-        `collections/<mode>.json` of the data folder) and the items of the last scan. Records nothing; served while the
+        `collection/<mode>.json` of the data folder) and the items of the last scan. Records nothing; served while the
         game runs.
       responses:
         '200':
@@ -1169,7 +1169,7 @@ paths:
       description: |
         `takeOver`: the finds of the Chronicle of the shared stashes of the mode (Reign of the Warlock), with their date
         and source, then every entry held by the items of the last scan (socketed items included), found before the
-        start. Written to `collections/<mode>.json` of the data folder; no save is written, so it is served while the
+        start. Written to `collection/<mode>.json` of the data folder; no save is written, so it is served while the
         game runs.
       requestBody:
         required: true
@@ -1215,6 +1215,73 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CollectionSeen' }
         '500': { $ref: '#/components/responses/IoError' }
+  /collection/copies:
+    get:
+      operationId: listCollectionCopies
+      tags: [collection]
+      summary: The copies of the collection of the game mode shown kept by the backups, newest first
+      description: |
+        Each dated folder of the game mode shown in the copies folder (`<copies folder>/YYYYMMDD-<suffix>`) that holds
+        a `collection.json`, written there by a backup. A copy that cannot be read is listed, marked unreadable. `[]`
+        when no copies folder is set, when it does not exist or when it holds no copy.
+      responses:
+        '200':
+          description: The copies of the collection
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CollectionBackup' }
+        '500': { $ref: '#/components/responses/IoError' }
+  /collection/restore:
+    post:
+      operationId: restoreCollection
+      tags: [collection]
+      summary: Replaces the collection of the game mode shown by its copy in a dated backup
+      description: |
+        The current file `collection/<mode>.json` of the data folder, readable or not, is first copied aside to
+        `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` of the data folder; when that fails, nothing is changed
+        (500 `IO_ERROR`). The collection restored is served at once by `GET /collection` and the novelties; the next
+        scans record their finds into it. No save is written, so it is served while the game runs. Refused (409
+        `BACKUP_RUNNING`) while a backup of the saves runs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CollectionRestoreRequest' }
+      responses:
+        '200':
+          description: The collection restored
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionRestored' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404':
+          description: No copy of the collection in this dated folder of the game mode shown (or no such folder, or no copies folder set)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: COLLECTION_COPY_NOT_FOUND } }
+        '409':
+          description: The copy cannot be read (it is never restored), or a backup of the saves is running
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [COLLECTION_COPY_UNREADABLE, BACKUP_RUNNING] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500':
+          description: The current collection cannot be set aside, the collection cannot be written, or the copies folder cannot be read
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: IO_ERROR } }
 
   # ---------------------------------------------------------------- logs
   /logs:
@@ -1426,7 +1493,9 @@ components:
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
         - COLLECTION_ALREADY_STARTED # 409: the collection of the game mode shown is already started
-        - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted meanwhile
+        - COLLECTION_COPY_NOT_FOUND # 404: no copy of the collection of the game mode shown in this dated backup
+        - COLLECTION_COPY_UNREADABLE # 409: the copy of the collection in this dated backup cannot be read, it is never restored
+        - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted nor a collection restored meanwhile
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
@@ -2958,6 +3027,32 @@ components:
       required: [seen]
       properties:
         seen: { type: integer, format: int32, minimum: 0, description: 'novelties cleared; 0 when there was none or the collection is not started' }
+    CollectionBackup:
+      description: A copy of the collection of the game mode shown, written by a backup into its dated folder (`<copies folder>/YYYYMMDD-<suffix>/collection.json`)
+      type: object
+      additionalProperties: false
+      required: [day, date, readable, startedAt, found]
+      properties:
+        day: { type: string, pattern: '^[0-9]{8}-(ROTW|ROTW-HC|EXPANSION|EXPANSION-HC)$', description: 'name of the dated folder (`BackupCopy.day`): the key of `POST /collection/restore`' }
+        date: { type: string, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', description: 'the same day, `YYYY-MM-DD`' }
+        readable: { type: boolean, description: 'false when the copy cannot be read: it is never restored' }
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when the collection of the copy was started (ms since 1970); null when it cannot be read' }
+        found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'entries of the catalogue the copy holds as found; null when it cannot be read' }
+    CollectionRestoreRequest:
+      type: object
+      additionalProperties: false
+      required: [day]
+      properties:
+        day: { type: string, description: 'dated folder of the copy (`CollectionBackup.day`); absent or null is refused (400 `MISSING_PARAMETER`), another type too (400 `MALFORMED_BODY`)' }
+    CollectionRestored:
+      type: object
+      additionalProperties: false
+      required: [day, startedAt, found, setAside]
+      properties:
+        day: { type: string, description: 'dated folder of the copy restored' }
+        startedAt: { type: integer, format: int64, description: 'when the collection restored was started (ms since 1970)' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue it holds as found' }
+        setAside: { type: [string, 'null'], description: 'full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file' }
     CollectionView:
       description: the collection of the game mode shown
       type: object

@@ -12,7 +12,7 @@ use d2r_core::save_files::{extension, may_be_archive_folder};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::models::restore::BackupCopy;
-use crate::save_store::{EntryKind, ListedEntry, SaveStore};
+use crate::save_store::{EntryKind, ListedEntry, SaveStore, SaveStoreError};
 use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::SaveCache;
 use crate::scan::save_files::file_name;
@@ -75,35 +75,62 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
     }
 }
 
-/// The dated folders of the mode `mode` of `copies_dir`, newest first, each with its number of
-/// characters; none if `copies_dir` does not exist. A folder is a dated folder of the mode when
-/// its name is a date written `YYYYMMDD` followed by `-` and the suffix of the mode
-/// ([`GameMode::backup_suffix`]); its characters are its `.d2s` files and those of its archive folders, counted
-/// without being read (a dated or archive folder that cannot be listed counts none). Only a
+/// A dated folder of a game mode in the folder of the copies.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DatedFolder {
+    /// Its name, `YYYYMMDD-<suffix of the mode>`.
+    pub day: String,
+    /// Its date, `YYYY-MM-DD`.
+    pub date: String,
+    /// Its path.
+    pub path: PathBuf,
+}
+
+/// The dated folders of the mode `mode` of `copies_dir`, newest first; none if `copies_dir`
+/// does not exist. A folder is a dated folder of the mode when its name is a date written
+/// `YYYYMMDD` followed by `-` and the suffix of the mode ([`GameMode::backup_suffix`]). Only a
 /// folder of the copies that cannot be listed is an error.
-pub fn list_copies(
+pub fn dated_folders(
     store: &dyn SaveStore,
     copies_dir: &Path,
     mode: GameMode,
-) -> Result<Vec<BackupCopy>, RestoreError> {
+) -> Result<Vec<DatedFolder>, SaveStoreError> {
     if !store.is_directory(copies_dir) {
         return Ok(Vec::new());
     }
-    let mut copies = Vec::new();
+    let mut folders = Vec::new();
     for entry in store.list_with_kinds(copies_dir)? {
         let day = file_name(&entry.path);
         if entry.kind == EntryKind::Folder
             && let Some(date) = backup_date(&day, mode)
         {
-            copies.push(BackupCopy {
-                character_count: character_count(store, &entry.path),
+            folders.push(DatedFolder {
                 day,
                 date,
+                path: entry.path,
             });
         }
     }
-    copies.sort_by(|a, b| b.day.cmp(&a.day));
-    Ok(copies)
+    folders.sort_by(|a, b| b.day.cmp(&a.day));
+    Ok(folders)
+}
+
+/// The dated folders of the mode `mode` of `copies_dir` ([`dated_folders`]), newest first, each
+/// with its number of characters: its `.d2s` files and those of its archive folders, counted
+/// without being read (a dated or archive folder that cannot be listed counts none).
+pub fn list_copies(
+    store: &dyn SaveStore,
+    copies_dir: &Path,
+    mode: GameMode,
+) -> Result<Vec<BackupCopy>, RestoreError> {
+    Ok(dated_folders(store, copies_dir, mode)?
+        .into_iter()
+        .map(|folder| BackupCopy {
+            character_count: character_count(store, &folder.path),
+            day: folder.day,
+            date: folder.date,
+        })
+        .collect())
 }
 
 /// Number of `.d2s` regular files in `dir` and in its archive folders, with one listing per
@@ -552,9 +579,9 @@ mod tests {
             [
                 ("is_directory", PathBuf::from("copies")),
                 listing("copies"),
+                listing("copies/20261216-ROTW"),
                 listing("copies/20261215-ROTW"),
                 listing("copies/20261215-ROTW/Mules"),
-                listing("copies/20261216-ROTW"),
             ]
         );
     }

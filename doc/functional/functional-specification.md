@@ -633,7 +633,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the saves, archives included and hidden folders excluded, into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>` (local date of the day; folders and what goes into each: `RG-MOD-10`).
+- **EF-COP-01** The system copies the saves, archives included and hidden folders excluded, into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>` (local date of the day; folders and what goes into each: `RG-MOD-10`). It also copies there the collection of each game mode whose collection is started (EF-COL-10).
 
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
@@ -1515,6 +1515,11 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
   | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
+  | the collections a backup copied, by game mode (EF-COL-10) | information |
+  | a collection a backup cannot read and does not copy; a copy of a collection that fails (EF-COL-10) | warning |
+  | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
+  | a restore of a collection refused: no copy in the backup, a copy that cannot be read, a backup running (EF-COL-11) | information |
+  | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1600,8 +1605,8 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
   | Expansion, softcore | `YYYYMMDD-EXPANSION` |
   | Expansion, hardcore | `YYYYMMDD-EXPANSION-HC` |
 
-  - Every backup, whatever triggers it, fills the folders of all the modes that have files.
-  - The files of a readable character go to the folder of its mode, at the same place as in the saves; a shared stash of the saves folder goes to the folder of its mode.
+  - Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection.
+  - The files of a readable character go to the folder of its mode, at the same place as in the saves; a shared stash of the saves folder goes to the folder of its mode; the collection of a mode goes to the top of the folder of its mode, as `collection.json` (EF-COL-10).
   - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
   - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.
   - A dated folder without a mode in its name (`YYYYMMDD`) is neither listed, nor completed, nor renamed. Only the removal of the oldest copies can delete it (RG-COP-08).
@@ -1837,6 +1842,35 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - When a save cannot be read at a scan (or the saves folder is missing), no rune is recorded at that scan in the collection of its mode; the next scan that reads every save decides, compared with the last one that read them all. A rune is found late rather than wrongly. A character whose save cannot be read at all has no known mode: it holds back the runes of every mode.
   - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
   - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
+
+- **EF-COL-10** Copy of the collection at each backup. Each backup of the saves (EF-COP-01, whatever triggers it) copies the collection of each game mode whose collection is started into the dated folder of the day of that mode, as `collection.json`:
+
+  | Case | What happens |
+  |---|---|
+  | the collection is not started | nothing |
+  | the collection is started | it is copied; the copy of the day is replaced when the collection changed since |
+  | the collection cannot be read | it is not copied, so that it never replaces the good copy of the day; the log says so |
+  | the mode has no character nor shared stash | its dated folder is still created, holding only the copy |
+
+  - One copy per day and per mode, deleted with its dated folder by the removal of the oldest copies (RG-COP-08).
+  - The history of the copies counts it like a file: copied, up to date or failed (EF-COP-03). A copy that fails makes the backup end with an error.
+  - Nothing is written in the saves folder.
+
+- **EF-COL-11** Restore of a copy of the collection. The system lists the copies of the collection of the game mode shown kept by the backups (EF-COL-10), newest first: for each, its day, when the collection was started and the number of entries found, or the fact that it cannot be read. The user can put one of them back as the collection of the mode shown; the interface asks a confirmation first.
+
+  | Case | What happens |
+  |---|---|
+  | the backup holds no copy of the collection of the mode shown | refused |
+  | the copy cannot be read | refused: an unreadable copy is never restored |
+  | a backup of the saves is running | refused: the user waits for its end |
+  | the current collection cannot be set aside | refused, nothing is changed |
+  | the copy can be read | the current collection, readable or not, is set aside in the data folder, then replaced by the copy |
+
+  - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
+  - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore; the application never reads it back.
+  - A mode without a collection gets the copy, nothing is set aside.
+  - No save is written: the restore is allowed while the game runs.
+  - Each restore, done or refused, is written to the log (EF-JRN-01).
 
 ## 5. Interface: screens
 

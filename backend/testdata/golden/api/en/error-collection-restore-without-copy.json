@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/collection/restore",
+    "params": {},
+    "body": "{\"day\":\"20260101-ROTW\"}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "COLLECTION_COPY_NOT_FOUND",
+      "message": "The backup 20260101-ROTW holds no copy of the collection.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

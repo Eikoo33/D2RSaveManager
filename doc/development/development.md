@@ -115,7 +115,7 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 213 of the index (112 GET and 101 writes), in the order of the index, but ten of them, refusals included:
+1. **The golden requests**: the 216 of the index (113 GET and 103 writes), in the order of the index, but ten of them, refusals included:
    - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`), which would open a window on the machine;
    - the four deletions of a backup (`DELETE /api/backup/copies/{day}`), which would send a folder of the copies of a server to the real Recycle Bin.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server, or by an empty string when there is no backup folder.
@@ -126,7 +126,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 93 GET again**. Their gaps are prefixed `after the writes: `.
+3. **The 94 GET again**. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 

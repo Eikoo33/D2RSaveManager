@@ -26,7 +26,7 @@ The JSON DTOs returned by the API.
 | `models/archive.rs` | `MoveResult` |
 | `models/restore.rs` | `BackupCopy`, `RestoreResult` |
 | `models/export.rs` | `ExportSheet` |
-| `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint` |
+| `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored` |
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
 | `backend/crates/d2r-http/src/router/collection.rs` | the answers of the start of a collection and of its novelties cleared: `CollectionStarted`, `CollectionSeen` |
@@ -866,6 +866,9 @@ RecentFind      { key, name, foundAt, origin, source }
 ProgressPoint   { date, found }
 CollectionStarted { fromChronicle, foundBefore }
 CollectionSeen  { seen }
+CollectionBackup   { day, date, readable, startedAt, found }
+CollectionRestoreRequest { day }
+CollectionRestored { day, startedAt, found, setAside }
 ```
 
 **`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25; rules in [business-rules.md](../functional/business-rules.md#collection)). It is built from the catalogue of the kind of game of the mode, the collection kept in memory and the items of the last scan.
@@ -971,6 +974,31 @@ An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a 
 | Field | Type | Meaning |
 |---|---|---|
 | `seen` | integer | the novelties cleared; 0 when there was none or when the collection is not started |
+
+**`CollectionBackup`**: a copy of the collection of the mode shown, written by a backup at the top of its dated folder (`collection.json`); an element of the answer of `GET /api/collection/copies`, newest first.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `day` | string | the name of the dated folder, `YYYYMMDD-<suffix of the mode>` (`20261216-ROTW`), as `BackupCopy.day`: the key of the restore |
+| `date` | string | the same day, `YYYY-MM-DD` |
+| `readable` | boolean | false when the copy cannot be read: it is never restored |
+| `startedAt` | integer or null | when the collection of the copy was started, in milliseconds since 1970; null when it cannot be read |
+| `found` | integer or null | the entries of the catalogue the copy holds as found, counted as `found` of the view; null when it cannot be read |
+
+**`CollectionRestoreRequest`**: the body of `POST /api/collection/restore`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `day` | string | the dated folder of the copy to restore (`CollectionBackup.day`); absent or null is refused with `MISSING_PARAMETER` |
+
+**`CollectionRestored`**: the answer of `POST /api/collection/restore`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `day` | string | the dated folder of the copy restored |
+| `startedAt` | integer | when the collection restored was started, in milliseconds since 1970 |
+| `found` | integer | the entries of the catalogue it holds as found |
+| `setAside` | string or null | the full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file |
 
 ### Error
 

@@ -196,6 +196,14 @@ impl Collection {
             .count()
     }
 
+    /// Number of finds among the entries of `catalogue`: a find whose key it no longer holds
+    /// is not counted, as on the wall.
+    pub fn found(&self, catalogue: &Catalogue) -> usize {
+        self.finds()
+            .filter(|(key, _)| catalogue.entry(key).is_some())
+            .count()
+    }
+
     /// The user has seen the collection: no find is a novelty any more.
     pub fn clear_novelties(&mut self) {
         for find in self.finds.values_mut() {
@@ -511,5 +519,19 @@ mod tests {
                 novelty: false,
             })
         );
+    }
+
+    #[test]
+    fn only_the_finds_of_entries_of_the_catalogue_are_counted_found() {
+        let mut collection = Collection::start(at(0));
+        assert_eq!(collection.found(catalogue()), 0);
+        collection.record(
+            Sighting::found_before("rune:r01", at(0)),
+            Recording::TakeOver,
+        );
+        collection.record(Sighting::scan("rune:r02", at(1)), Recording::AfterStart);
+        collection.record(Sighting::scan("unique:99999", at(2)), Recording::AfterStart);
+        assert_eq!(collection.finds().count(), 3);
+        assert_eq!(collection.found(catalogue()), 2);
     }
 }

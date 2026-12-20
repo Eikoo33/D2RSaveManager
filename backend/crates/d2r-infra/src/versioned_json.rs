@@ -38,19 +38,19 @@ pub(crate) fn load<T: DeserializeOwned>(file: &Path) -> Result<Option<T>, String
 }
 
 /// Writes `content` with its version first into a temporary file of the folder of `file`,
-/// then renames it over `file`.
-pub(crate) fn save<T: Serialize>(file: &Path, content: &T) -> io::Result<()> {
+/// then renames it over `file`; the size of the file written, in bytes.
+pub(crate) fn save<T: Serialize>(file: &Path, content: &T) -> io::Result<u64> {
     // a file of the data folder always has a parent folder
     fs::create_dir_all(file.parent().unwrap_or(Path::new("")))?;
     // the content is a non-empty object: the version goes before its first field
     let json = serde_json::to_string(content)?;
     let mut temporary = file.as_os_str().to_owned();
     temporary.push(".tmp");
-    fs::write(
-        &temporary,
-        format!("{{\"version\":{VERSION},{}", &json[1..]),
-    )?;
-    fs::rename(&temporary, file).inspect_err(|_| {
-        let _ = fs::remove_file(&temporary);
-    })
+    let written = format!("{{\"version\":{VERSION},{}", &json[1..]);
+    fs::write(&temporary, &written)?;
+    fs::rename(&temporary, file)
+        .inspect_err(|_| {
+            let _ = fs::remove_file(&temporary);
+        })
+        .map(|()| written.len() as u64)
 }

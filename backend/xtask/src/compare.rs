@@ -991,13 +991,13 @@ mod tests {
             &of(&candidate),
             Mode::Reads,
         );
-        assert_eq!((count, gaps), (112, Vec::<String>::new()));
+        assert_eq!((count, gaps), (113, Vec::<String>::new()));
         let first = format!(
             "GET /api/status HTTP/1.0\r\nHost: {}\r\n",
             candidate.authority
         );
         assert!(candidate.requests()[2].starts_with(&first));
-        assert_eq!(candidate.requests().len(), 114);
+        assert_eq!(candidate.requests().len(), 115);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -1182,13 +1182,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (318, Vec::<String>::new()));
+        assert_eq!((count, gaps), (322, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[100].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[204].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[205].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[209].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 321);
+        assert!(requests[207].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[208].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[212].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 325);
         assert!(
             !requests
                 .iter()
@@ -1238,7 +1238,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (203 requests)\n".to_owned())
+            (0, "SAME RESPONSES (206 requests)\n".to_owned())
         );
     }
 
@@ -1259,7 +1259,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (409 requests)\n"
+                 SAME RESPONSES (415 requests)\n"
                     .to_owned()
             )
         );
@@ -1400,7 +1400,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (227 requests)\n";
+        expected += "SAME RESPONSES (230 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1448,12 +1448,8 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[215].starts_with("POST /api/folders: "), "{text}");
-        assert!(
-            lines[218].starts_with("after the writes: GET /api/backup: "),
-            "{text}"
-        );
-        assert_eq!(lines[219..], ["219 more gaps not shown", "419 gap(s)"]);
+        assert!(lines[218].starts_with("POST /api/folders: "), "{text}");
+        assert_eq!(lines[219..], ["225 more gaps not shown", "425 gap(s)"]);
     }
 
     #[test]

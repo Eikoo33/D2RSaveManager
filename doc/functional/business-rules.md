@@ -612,9 +612,10 @@ What a backup copies:
 |---|---|
 | the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
 | a shared stash of the saves folder | the folder of its mode |
+| the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Copies of a collection](#copies-of-a-collection)) |
 | a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
 
-- Every backup, whatever triggers it, fills the folders of all the modes that have files. A mode without any file gets no folder.
+- Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection. A mode without any file nor started collection gets no folder.
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
 - A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept), `RG-COP-08`).
 
@@ -684,7 +685,8 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 ### What is copied
 
-- The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD`, today's local date (`EF-COP-01`).
+- The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD-<mode>`, today's local date, one folder per game mode (`EF-COP-01`, [Backups per mode](#backups-per-mode)).
+- The collection of each mode whose collection is started is copied into the folder of its mode ([Copies of a collection](#copies-of-a-collection), `EF-COL-10`).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
 - The copy keeps the original date of the file (`RG-COP-01`).
 - A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`), and the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept), `RG-COP-08`).
@@ -3077,3 +3079,69 @@ The number of entries found by the end of each day, from the first day of a find
 - Only the days holding at least one find have a point.
 - The finds found before the start count on the day of the take-over: their date is the take-over.
 - The finds of the Chronicle count on the day the Chronicle gives.
+
+### Copies of a collection
+
+Each backup of the saves, whatever triggers it, also copies the collection of each game mode into the dated folder of that mode in the backup folder (`EF-COL-10`). A choice of the application.
+
+```mermaid
+flowchart TD
+    A[Backup of the saves] --> B{Collection of the mode}
+    B -- not started --> N[Nothing]
+    B -- unreadable --> W[Not copied, a warning in the log]
+    B -- started --> C{Copy of the day<br/>holds the same collection?}
+    C -- yes --> U[Left as it is: counted unchanged]
+    C -- no --> D[collection.json written<br/>in the dated folder of the mode]
+    D -- written --> K[Counted copied]
+    D -- refused --> F[Counted failed:<br/>the backup ends with an error]
+```
+
+| Case | What the backup does |
+|---|---|
+| the collection of the mode is not started | nothing, no log |
+| the collection is started | it is written as `collection.json` at the top of the dated folder of the day of its mode |
+| the copy of the day already holds the same collection | it is left as it is |
+| the collection cannot be read | it is not copied, so that it never replaces the good copy of the day; the log says so |
+| the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
+
+- The collection copied is the one the application holds: the file of the data folder with what was recorded since.
+- One copy per day and per mode. It is deleted with its dated folder by the removal of the oldest backups ([Backups kept](#backups-kept)).
+- The copy counts in the history of the backups like a file: copied, unchanged or failed. A copy that fails is a failure of the backup, like a file that cannot be copied: that backup removes no older backup.
+- Nothing is written in the saves folder: the backup folder is never inside it (`RG-COP-04`).
+- A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
+- `collection.json` is never taken for a character, a shared stash nor an archive folder.
+
+#### Restore of a copy
+
+The user can put a copy of the collection of the mode shown back as its collection (`EF-COL-11`). A choice of the application.
+
+```mermaid
+flowchart TD
+    A[Restore of the copy of a dated backup] --> R{A backup of the saves runs?}
+    R -- yes --> X1[Refused: wait for its end]
+    R -- no --> B{collection.json in the dated folder<br/>of the mode shown?}
+    B -- no --> X2[Refused: no copy]
+    B -- yes --> C{The copy can be read?}
+    C -- no --> X3[Refused: never restored]
+    C -- yes --> S{The mode has a collection file?}
+    S -- no --> W[The copy written as the collection]
+    S -- yes --> T[The file copied as it is<br/>to the versions set aside]
+    T -- refused --> X4[Refused: nothing changed]
+    T -- copied --> W
+    W -- written --> D[Shown at once;<br/>the next scans record into it]
+    W -- refused --> X5[Failed: the error is shown]
+```
+
+| Case | What the restore does |
+|---|---|
+| a backup of the saves is running | refused, as the deletion of a backup |
+| the dated folder of the mode shown holds no `collection.json`, or does not exist | refused |
+| the copy cannot be read | refused: an unreadable copy is never restored |
+| the current collection is readable or not | it is set aside first, as it is, with the date and time of the restore |
+| the mode has no collection file | nothing is set aside |
+| the current collection cannot be set aside | refused, nothing changed |
+
+- The restore replaces the whole collection: its start date, its finds, their dates and sources, and the numbers of runes of the copy. The finds recorded since the copy are lost from it, and kept in the version set aside.
+- The novelties are those the copy held, not yet seen when the backup copied it.
+- The next scan records as usual what the saves hold and the copy does not, as novelties (`EF-COL-03`).
+- Only a copy of the mode shown is restored: the dated folders of the other modes are never read by it.

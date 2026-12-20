@@ -1,11 +1,12 @@
 //! The commands of the collections (`CollectionService`), on the collection of the mode shown
 //! by the last scan of the saves folder of the settings: the collection read, started, its
-//! novelties counted and cleared once seen.
+//! novelties counted and cleared once seen, its copies in the backups listed and restored.
 
 use d2r_core::game_mode::GameMode;
 
+use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_service::{CollectionError, CollectionStart, StartChoice};
-use crate::models::collection::CollectionView;
+use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
 
 /// The collections, as their inbound adapters command them.
 pub trait CollectionCommands {
@@ -25,4 +26,14 @@ pub trait CollectionCommands {
     /// Number of novelties of the collection of `mode`, 0 when it is not started: read from
     /// memory once the collection was read.
     fn collection_novelties(&self, mode: GameMode) -> usize;
+
+    /// The copies of the collection of the mode shown that the backups of the folder of the
+    /// copies of the settings hold, newest first; none when no folder of the copies is set or
+    /// found.
+    fn collection_copies(&self) -> Result<Vec<CollectionBackup>, CollectionCopyError>;
+
+    /// Replaces the collection of the mode shown by its copy in the backup `day`, the current
+    /// one set aside in the data folder first; refused while a backup runs, for a copy unknown
+    /// or unreadable, and when the current one cannot be set aside or the copy written.
+    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError>;
 }

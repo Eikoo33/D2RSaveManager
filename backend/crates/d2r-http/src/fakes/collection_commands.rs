@@ -3,9 +3,13 @@
 
 use std::sync::Mutex;
 
+use d2r_app::collection::backup_copies::CollectionCopyError;
 use d2r_app::collection::collection_service::{CollectionError, CollectionStart, StartChoice};
 use d2r_app::inbound::CollectionCommands;
-use d2r_app::models::collection::{CollectionState, CollectionView, OriginLabels};
+use d2r_app::models::collection::{
+    CollectionBackup, CollectionRestored, CollectionState, CollectionView, OriginLabels,
+};
+use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
 
 use super::FakeApp;
@@ -17,6 +21,8 @@ pub(crate) enum CollectionCommand {
     Start(StartChoice),
     MarkSeen,
     Novelties(GameMode),
+    Copies,
+    Restore(String),
 }
 
 /// The answers of the collections, and the commands they received.
@@ -31,6 +37,10 @@ pub(crate) struct FakeCollections {
     pub seen: usize,
     /// The novelties of each mode, none for the others.
     pub novelties: Vec<(GameMode, usize)>,
+    /// Refusal of the next listing or restore of the copies, none for a success.
+    pub copy_refusal: Mutex<Option<CollectionCopyError>>,
+    /// The copies listed.
+    pub copies: Vec<CollectionBackup>,
     /// Each command received.
     pub received: Mutex<Vec<CollectionCommand>>,
 }
@@ -47,6 +57,8 @@ impl Default for FakeCollections {
             },
             seen: 0,
             novelties: Vec::new(),
+            copy_refusal: Mutex::default(),
+            copies: Vec::new(),
             received: Mutex::default(),
         }
     }
@@ -77,6 +89,20 @@ impl FakeCollections {
     fn command<T>(&self, command: CollectionCommand, answer: T) -> Result<T, CollectionError> {
         self.received.lock().unwrap().push(command);
         self.refusal.lock().unwrap().take().map_or(Ok(answer), Err)
+    }
+
+    /// Records `command`, then answers `answer` unless a refusal of the copies was set.
+    fn copy_command<T>(
+        &self,
+        command: CollectionCommand,
+        answer: T,
+    ) -> Result<T, CollectionCopyError> {
+        self.received.lock().unwrap().push(command);
+        self.copy_refusal
+            .lock()
+            .unwrap()
+            .take()
+            .map_or(Ok(answer), Err)
     }
 }
 
@@ -113,5 +139,22 @@ impl CollectionCommands for FakeApp {
             .iter()
             .find(|(of, _)| *of == mode)
             .map_or(0, |(_, novelties)| *novelties)
+    }
+
+    fn collection_copies(&self) -> Result<Vec<CollectionBackup>, CollectionCopyError> {
+        let collections = &self.collections;
+        collections.copy_command(CollectionCommand::Copies, collections.copies.clone())
+    }
+
+    /// The copy restored started at 5 with 12 finds, the collection replaced set aside.
+    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+        let restored = CollectionRestored {
+            day: day.to_owned(),
+            started_at: Timestamp::from_millis(5),
+            found: 12,
+            set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
+        };
+        self.collections
+            .copy_command(CollectionCommand::Restore(day.to_owned()), restored)
     }
 }

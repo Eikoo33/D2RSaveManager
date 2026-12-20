@@ -137,10 +137,11 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::collection::collection_service::StartChoice;
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
-        Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
-        LogCommands, RestoreCommands, TrayFacade,
+        Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
+        FavouritesCommands, LogCommands, RestoreCommands, TrayFacade,
     };
     use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::logs::recent_logs::LogQuery;
@@ -351,6 +352,28 @@ mod tests {
                 .total,
             1
         );
+    }
+
+    #[test]
+    fn the_collection_is_copied_on_the_disk_into_the_dated_folder_of_its_mode() {
+        let fixture = Fixture::new().with_copies();
+        fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
+        let services = fixture.services();
+        services.start_collection(StartChoice::New).unwrap();
+
+        services.run_backup(BackupTrigger::Manual).unwrap();
+
+        let target = PathBuf::from(&services.last_backup().unwrap().run.target_dirs[0]);
+        assert_eq!(
+            fs::read_to_string(target.join("collection.json")).unwrap(),
+            fs::read_to_string(fixture.path("data/collection/rotw.json")).unwrap()
+        );
+        // nothing written in the saves folder but the character
+        let saves: Vec<_> = fs::read_dir(fixture.path("saves"))
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        assert_eq!(saves, ["Lydia.d2s"]);
     }
 
     #[test]
