@@ -76,6 +76,12 @@ impl JsonCollectionStore {
     }
 }
 
+/// The collection of the file text `text`; why it cannot be read otherwise (not JSON, another
+/// version, other fields, a find written twice).
+pub(crate) fn collection_of(text: &str) -> Result<Collection, String> {
+    versioned_json::parse::<StoredCollection>(text)?.into_collection()
+}
+
 impl CollectionStore for JsonCollectionStore {
     fn load(&self, mode: GameMode) -> LoadedCollection {
         let loaded = Self::load_file(&self.file(mode));

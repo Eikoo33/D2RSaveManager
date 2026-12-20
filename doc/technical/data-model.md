@@ -28,6 +28,7 @@ The JSON DTOs returned by the API.
 | `models/export.rs` | `ExportSheet` |
 | `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored` |
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
+| `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `HistoryKind`, `DataImportResult` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
 | `backend/crates/d2r-http/src/router/collection.rs` | the answers of the start of a collection and of its novelties cleared: `CollectionStarted`, `CollectionSeen` |
 | `backend/crates/d2r-http/src/views.rs` | the DTOs of the state routes and of the histories: `Status`, `Settings` (`SettingsView`), `BackupOverview`, `ScanRun`, `BackupRun` (`BackupRunRow`), built from the records of the use cases. It declares its modules in `views/` (`state.rs`, `history.rs`) |
@@ -999,6 +1000,72 @@ An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a 
 | `startedAt` | integer | when the collection restored was started, in milliseconds since 1970 |
 | `found` | integer | the entries of the catalogue it holds as found |
 | `setAside` | string or null | the full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file |
+
+### Import of the data
+
+```ts
+DataImportInspection  { exportedAt, applicationVersion, settings,
+                        collections: ImportedCollection[],
+                        favouriteLists: ImportedFavouriteList[],
+                        histories: ImportedHistory[] }
+ImportedCollection    { mode: GameMode, startedAt, found, current: CurrentCollection }
+CurrentCollection     { state, startedAt, found }
+ImportedFavouriteList { mode: GameMode, name, exists }
+ImportedHistory       { history, exists }
+DataImportResult      { settings, collections, favouriteLists, histories }
+```
+
+**`DataImportInspection`**: the answer of `POST /api/data/import/inspect`, what the zip of an export holds compared with the data folder (`EF-DON-02`, see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `exportedAt` | integer | when the export was written, in milliseconds since 1970 (UTC), from its manifest |
+| `applicationVersion` | string | the version of the application that wrote it, from its manifest (`1.7.0`) |
+| `settings` | boolean | the zip holds the settings |
+| `collections` | `ImportedCollection[]` | the collections of the zip |
+| `favouriteLists` | `ImportedFavouriteList[]` | the favourite lists of the zip |
+| `histories` | `ImportedHistory[]` | the histories of the zip |
+
+**`ImportedCollection`**: a collection of the zip, and the one of its mode in the data folder that the import replaces.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode (`{ gameKind, hardcore }`) |
+| `startedAt` | integer | when it was started, in milliseconds since 1970 (UTC) |
+| `found` | integer | its finds among the entries of the catalogue of its mode, counted as `found` of `CollectionView` |
+| `current` | `CurrentCollection` | the collection of that mode in the data folder |
+
+**`CurrentCollection`**: the collection of a mode in the data folder, read from its file.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `state` | string | `notStarted`, `started` or `unreadable` |
+| `startedAt` | integer or null | when it was started; null unless `started` |
+| `found` | integer or null | its finds, counted as `found` of `ImportedCollection`; null unless `started` |
+
+**`ImportedFavouriteList`**: a favourite list of the zip.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode |
+| `name` | string | its name: the name of its file without the extension |
+| `exists` | boolean | the data folder holds a list of that file, which the import replaces |
+
+**`ImportedHistory`**: a history of the zip.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `history` | string | `scans` (the history of the scans) or `backups` (the history of the backups) |
+| `exists` | boolean | the data folder holds that history, which the import replaces |
+
+**`DataImportResult`**: the answer of `POST /api/data/import`, what the import replaced.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `settings` | boolean | the settings were replaced |
+| `collections` | integer | the collections replaced |
+| `favouriteLists` | integer | the favourite lists written |
+| `histories` | integer | the histories replaced |
 
 ### Error
 

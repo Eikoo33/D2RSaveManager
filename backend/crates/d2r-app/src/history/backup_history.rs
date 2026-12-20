@@ -56,6 +56,12 @@ impl<H: HistoryStore> BackupHistory<H> {
         }
     }
 
+    /// Reads the history from the store again, replacing the one in memory (after an import
+    /// of the data); an unreadable history is logged and starts empty.
+    pub fn reload(&self) {
+        self.data.reload(self.store.load_backups(), "copies");
+    }
+
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
     pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<BackupRecord> {
         page_of(&self.data.lock().runs, page, size)
@@ -158,6 +164,21 @@ mod tests {
                 .total,
             3
         );
+    }
+
+    #[test]
+    fn the_history_read_again_replaces_the_one_in_memory() {
+        let store = FakeHistoryStore::default().with_backups(BackupHistoryData {
+            runs: vec![record(6), record(7)],
+        });
+        let history = history_of(store.clone());
+        let _ = store.with_backups(BackupHistoryData {
+            runs: vec![record(2)],
+        });
+        history.reload();
+        assert_eq!(history.last(), Some(record(2)));
+        history.record(&run(99));
+        assert_eq!(history.last().map(|r| r.id), Some(3));
     }
 
     #[test]

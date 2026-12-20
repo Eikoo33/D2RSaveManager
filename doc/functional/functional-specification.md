@@ -1515,6 +1515,12 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
   | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
+  | an export of the data, with its number of files and its size (EF-DON-01) | information |
+  | an export of the data that fails on a file that cannot be read | error |
+  | an import of the data inspected, with its number of files and the version that exported it (EF-DON-02) | information |
+  | an import of the data done, with the number of files of each kind, and the finds of each collection before and after | information |
+  | an import of the data refused: not an export, a file that cannot be read, a backup or another import running | information |
+  | an import of the data stopped by a file that cannot be written, with the files written before it | error |
   | the collections a backup copied, by game mode (EF-COL-10) | information |
   | a collection a backup cannot read and does not copy; a copy of a collection that fails (EF-COL-10) | warning |
   | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
@@ -1872,6 +1878,41 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - No save is written: the restore is allowed while the game runs.
   - Each restore, done or refused, is written to the log (EF-JRN-01).
 
+### 4.21 Export and import of the data
+
+The data of the application live in its data folder ([storage.md](../technical/storage.md#data-folder)), outside the saves: a lost data folder loses the collections, the favourite lists, the settings and the histories. They can be exported as a zip, kept anywhere by the user, and imported back (Backlog task TASK-88; rules: [business-rules.md](business-rules.md#export-and-import-of-the-data)).
+
+- **EF-DON-01** Export of the data, from the Settings. The application gives a zip to download, named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` after the local date and time of the export. It holds:
+
+  | Held | Left out |
+  |---|---|
+  | the settings | the buffers of the items to move |
+  | the collection of each game mode | the versions of characters set aside by a restore |
+  | the favourite lists of each game mode | the logs |
+  | the history of the scans and the history of the backups | the technical files of the data folder |
+
+  - Each file is exported as it is, only when it exists; the export changes nothing.
+  - When a file cannot be read, nothing is exported, and the error names the file.
+  - Each export, done or failed, is written to the log (EF-JRN-01).
+
+- **EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export.
+  1. **Inspection**: the application checks the whole zip and shows what it holds, without writing anything:
+
+     | Shown | Detail |
+     |---|---|
+     | the export | its date and the version of the application that made it |
+     | the settings | whether the zip holds them |
+     | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable) |
+     | each favourite list | its game mode, its name, and whether a list of that name already exists |
+     | each history | the scans or the backups, and whether it already exists |
+
+  2. **Confirmation**: the user confirms the replacement.
+  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The settings, the histories and the collections are taken into account at once, without a restart; the folder of the saves configured at the start of the application stays.
+  4. **Scan**: the saves are scanned at once, whatever the zip holds, even after a failed write: the collections imported take what the saves hold.
+  - **Refused, nothing written**: a file that is not an export of the application, a zip too large once inflated (more than 10,000 files or 256 MiB), a file of the zip that cannot be read (the message names it), a save backup running, another import running.
+  - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
+  - Each inspection, import and refusal is written to the log (EF-JRN-01).
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -1881,7 +1922,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
-| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log | 4.10, 4.11, 4.17 |
+| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log; export and import of the data | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 
 The histories of the Backups and Scans tabs:

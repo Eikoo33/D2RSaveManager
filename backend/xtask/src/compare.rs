@@ -325,8 +325,9 @@ fn json(response: &Response) -> Value {
 /// window on the machine of the compared servers, or to delete a backup
 /// (`DELETE /api/backup/copies/{day}`), which would send a folder of their copies to the real
 /// Recycle Bin; a refusal of the golden files too, since a server whose backup folder or game
-/// mode differs could accept it.
-const NOT_REPLAYED: [&str; 10] = [
+/// mode differs could accept it. The import of the data (`POST /api/data/import`) is not sent
+/// either: it would replace the files of the data folders of the compared servers.
+const NOT_REPLAYED: [&str; 11] = [
     "backup-open-folder",
     "backup-copies-open-folder",
     "error-backup-copies-open-folder-other-mode",
@@ -337,6 +338,7 @@ const NOT_REPLAYED: [&str; 10] = [
     "error-backup-delete-other-mode",
     "error-backup-delete-without-mode",
     "backup-delete",
+    "error-data-import-missing-zip",
 ];
 
 /// Route of the settings, which give the saves folder of a server.
@@ -1182,13 +1184,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (322, Vec::<String>::new()));
+        assert_eq!((count, gaps), (323, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[100].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[207].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[208].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[212].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 325);
+        assert!(requests[208].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[209].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[213].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 326);
         assert!(
             !requests
                 .iter()
@@ -1199,6 +1201,18 @@ mod tests {
             !requests
                 .iter()
                 .any(|request| request.starts_with("DELETE /api/backup/copies/")),
+            "{requests:?}"
+        );
+        assert!(
+            !requests
+                .iter()
+                .any(|request| request.starts_with("POST /api/data/import ")),
+            "{requests:?}"
+        );
+        assert!(
+            requests
+                .iter()
+                .any(|request| request.starts_with("POST /api/data/import/inspect ")),
             "{requests:?}"
         );
     }
@@ -1238,7 +1252,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (206 requests)\n".to_owned())
+            (0, "SAME RESPONSES (207 requests)\n".to_owned())
         );
     }
 
@@ -1259,7 +1273,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (415 requests)\n"
+                 SAME RESPONSES (417 requests)\n"
                     .to_owned()
             )
         );
@@ -1400,7 +1414,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (230 requests)\n";
+        expected += "SAME RESPONSES (231 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1448,8 +1462,9 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[218].starts_with("POST /api/folders: "), "{text}");
-        assert_eq!(lines[219..], ["225 more gaps not shown", "425 gap(s)"]);
+        // the 200 gaps shown end with the last golden request, sent before the real sequence
+        assert!(lines[218].starts_with("GET /api/rescan: "), "{text}");
+        assert_eq!(lines[219..], ["227 more gaps not shown", "427 gap(s)"]);
     }
 
     #[test]

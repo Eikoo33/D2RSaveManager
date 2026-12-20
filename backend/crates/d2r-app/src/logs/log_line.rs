@@ -19,7 +19,7 @@ use crate::time::local_time::DateTime;
 /// target of the event, or one of its parents, gives it; [`OTHER_CATEGORY`] for any other
 /// target. An adapter of `d2r_infra` takes the category of the module of `d2r_app` whose port
 /// it serves.
-pub const CATEGORIES: [(&str, &str); 19] = [
+pub const CATEGORIES: [(&str, &str); 21] = [
     ("d2r_app::scan", "scan"),
     ("d2r_app::backup::git_sync", "git"),
     ("d2r_infra::git_process", "git"),
@@ -37,6 +37,8 @@ pub const CATEGORIES: [(&str, &str); 19] = [
     ("d2r_infra::json_history_store", "history"),
     ("d2r_app::collection", "collection"),
     ("d2r_infra::json_collection_store", "collection"),
+    ("d2r_app::data", "data"),
+    ("d2r_infra::data_folder", "data"),
     ("d2r_http", "http"),
     ("d2r_server", "server"),
 ];
@@ -207,6 +209,8 @@ mod tests {
             ("d2r_infra::json_settings_store", "settings"),
             ("d2r_infra::json_history_store", "history"),
             ("d2r_infra::json_collection_store", "collection"),
+            ("d2r_app::data::data_export", "data"),
+            ("d2r_infra::data_folder", "data"),
             ("d2r_infra::json_move_buffer_store", "move"),
             ("d2r_infra::fs_backup_target", "backup"),
             ("d2r_infra::game_probe", "backup"),
@@ -230,6 +234,7 @@ mod tests {
                 "archive",
                 "backup",
                 "collection",
+                "data",
                 "favourites",
                 "git",
                 "history",

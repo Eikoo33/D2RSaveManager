@@ -8,6 +8,7 @@
 pub mod archive;
 pub mod backup;
 pub mod collection;
+pub mod data;
 pub mod error_chain;
 pub mod error_messages;
 pub mod export;

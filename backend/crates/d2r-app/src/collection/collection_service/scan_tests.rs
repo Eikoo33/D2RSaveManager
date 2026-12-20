@@ -304,6 +304,16 @@ fn the_items_of_the_mode_shown_are_recorded_in_its_collection_only() {
 }
 
 #[test]
+fn a_collection_forgotten_is_read_again_from_its_store_the_others_are_not() {
+    let fixture = Fixture::started(EXPANSION);
+    let service = fixture.service();
+    let _ = (service.novelties(EXPANSION), service.novelties(WARLOCK));
+    fixture.known.lock().expect("known").forget(EXPANSION);
+    let _ = (service.novelties(EXPANSION), service.novelties(WARLOCK));
+    assert_eq!(fixture.store.loads(), 3);
+}
+
+#[test]
 fn a_collection_not_started_records_nothing() {
     let fixture = Fixture::new(FakeCollectionStore::default());
     let logged = fixture.scan(&expansion_runes(FIRST_SCAN, &["r01"]));

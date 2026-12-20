@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, export and import of the data, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
 ## Archiving
 
@@ -938,6 +938,85 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 - The restore holds the lock of the writes of the saves from its first check to its last write.
 - The library of the saves is invalidated once a write was attempted, success or failure. It is never invalidated after a refusal.
 - One information line is logged per restore (its text: [Implementation, Restore from a backup](../technical/rules-implementation.md#restore-from-a-backup)).
+
+## Export and import of the data
+
+(Backlog task TASK-88; `EF-DON-01`, `EF-DON-02`)
+
+Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data); what an import writes: [storage.md](../technical/storage.md#import-of-the-data).
+
+### What is exported
+
+| Held by the zip | Left out |
+|---|---|
+| the settings | the move buffers: they only hold references to items of the saves |
+| the collection of each game mode | the versions of characters set aside by a restore |
+| the favourite lists of each game mode | the logs |
+| the history of the scans and the history of the backups | the lock of the running instance, the fingerprints of the git servers, the temporary files of the writes, the files of older versions |
+
+- Each file is exported as it is on the disk, only when it exists.
+- The export writes nothing, in the data folder nor in the saves.
+- A file that cannot be read fails the whole export: no partial zip is sent.
+
+### What is imported
+
+The import reads a zip made by the export. It runs in two steps: the inspection shows what the zip holds and what it would replace, without writing anything; the import, confirmed by the user, writes it.
+
+**What is checked first**, the whole zip, before any file is written:
+
+| Check | Refused when |
+|---|---|
+| the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated: what the files declare is checked first, then what they really inflate to while they are read, since a declared size may lie |
+| the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
+| the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip; a folder, an absolute path, `..` or `\` is no such file |
+| each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
+
+A zip refused by these checks writes nothing.
+
+**What the import writes:**
+
+- each file of the zip replaces the file at the same path, as it is in the zip;
+- the files replaced are not copied first;
+- the files of the data folder that the zip does not hold are kept: nothing is deleted;
+- the settings of the zip are taken as a whole, except the folder of the saves when one is configured at the start of the application (command line or environment variable): the configured folder stays;
+- a file that cannot be written stops the import: the files written before it stay written, and the message names them.
+
+**What the application does afterwards**, at once, without a restart, even after a failed write:
+
+- it reads the settings again: the scan, the live view, the daily backup and the level of the logs follow the new ones (see [configuration.md](../technical/configuration.md#settings-of-an-import));
+- it reads the histories again, and the collections of the modes the zip holds;
+- it scans the saves, whatever the zip holds: the collections imported take at once what the saves hold (the import answers once the scan is over).
+
+**When it is refused:**
+
+| Situation | Refusal |
+|---|---|
+| a save backup is running | the import waits for no backup: it is refused |
+| another import is running | refused |
+
+While an import writes, the scans, the changes of the settings, the backups and the writes of the favourite lists wait for its end.
+
+```mermaid
+flowchart TD
+    Zip[zip of an export] --> Size{10,000 files and 256 MiB inflated at most?}
+    Size -- no --> Refused
+    Size -- yes --> Manifest{manifest of version 1, first?}
+    Manifest -- no --> Refused[refused: not an export, nothing written]
+    Manifest -- yes --> Paths{each path a file of an export, once?}
+    Paths -- no --> Refused
+    Paths -- yes --> Read{each file read by its reader?}
+    Read -- no --> Unreadable[refused: the file cannot be read, nothing written]
+    Read -- yes --> Inspect[inspection: what would be replaced]
+    Inspect --> Confirm{confirmed by the user?}
+    Confirm -- no --> Kept[nothing written]
+    Confirm -- yes --> Busy{a backup or another import running?}
+    Busy -- yes --> BusyRefused[refused, nothing written]
+    Busy -- no --> Write[each file written in the order of the zip]
+    Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
+    Write -- all written --> Reload[settings, histories and collections read again]
+    Stopped --> Reload
+    Reload --> Scan[saves scanned]
+```
 
 ## Settings priority order
 

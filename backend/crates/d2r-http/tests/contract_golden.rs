@@ -41,8 +41,8 @@ fn golden_exchanges() -> Vec<(String, Value)> {
 fn golden_exchanges_respect_the_contract() {
     let contract = contract();
     let exchanges = golden_exchanges();
-    // 216 exchanges in each language
-    assert_eq!(exchanges.len(), 216 * Language::ALL.len());
+    // 218 exchanges in each language
+    assert_eq!(exchanges.len(), 218 * Language::ALL.len());
     let failures: Vec<String> = exchanges
         .iter()
         .filter_map(|(name, exchange)| {
@@ -64,6 +64,18 @@ fn every_operation_is_exercised_by_a_golden_file() {
         .iter()
         .filter_map(|(_, exchange)| contract.operation_of(exchange))
         .collect();
-    assert_eq!(contract.operations().len(), 51);
-    assert_eq!(exercised, contract.operations());
+    assert_eq!(contract.operations().len(), 54);
+    let recorded: BTreeSet<String> = contract
+        .operations()
+        .into_iter()
+        .filter(|operation| !FILE_ONLY.contains(&operation.as_str()))
+        .collect();
+    assert_eq!(exercised, recorded);
 }
+
+/// The operations whose only answer to a request of the replay is a file to download, which a
+/// golden file (JSON) does not record: the export of the data, a zip, which fails only on a
+/// file of the data folder that cannot be read. Their answers are checked against the contract
+/// by the tests of their routes (`router/data/tests.rs`) and by
+/// `d2r-server/tests/data_zip.rs`.
+const FILE_ONLY: [&str; 1] = ["GET /api/data/export"];

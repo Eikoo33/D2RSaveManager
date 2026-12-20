@@ -310,6 +310,12 @@ impl CollectionService<'_> {
 }
 
 impl KnownCollections {
+    /// Forgets the collection of `mode`, which an import of the data replaced in the store:
+    /// it is read again from the store the next time.
+    pub fn forget(&mut self, mode: GameMode) {
+        self.0.remove(&mode);
+    }
+
     /// The collection of `mode`, read from `store` the first time.
     pub(super) fn of(&mut self, store: &dyn CollectionStore, mode: GameMode) -> &mut Known {
         self.0.entry(mode).or_insert_with(|| Known {

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/data/import",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "MALFORMED_BODY",
+      "message": "Missing zip body",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

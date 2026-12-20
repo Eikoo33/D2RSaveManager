@@ -43,6 +43,11 @@ impl FakeSettingsStore {
         Self::with_file(Err(reason.to_owned()))
     }
 
+    /// Its file now holds `stored`, as when another program replaced it.
+    pub fn replace(&self, stored: StoredSettings) {
+        self.state().file = Ok(Some(stored));
+    }
+
     /// The same store, whose writes fail.
     pub fn read_only(self) -> Self {
         self.state().writable = false;

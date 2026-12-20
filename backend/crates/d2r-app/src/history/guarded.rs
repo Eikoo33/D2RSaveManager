@@ -10,11 +10,13 @@ impl<D: Default> Guarded<D> {
     /// The content `loaded` from the store of the history of the `name` ("scans", "copies"):
     /// an absent history starts empty, an unreadable one is logged and starts empty.
     pub(crate) fn loaded(loaded: Result<Option<D>, String>, name: &str) -> Self {
-        let data = loaded.unwrap_or_else(|reason| {
-            tracing::warn!("The history of the {name} cannot be read, it starts empty: {reason}");
-            None
-        });
-        Guarded(Mutex::new(data.unwrap_or_default()))
+        Guarded(Mutex::new(content(loaded, name)))
+    }
+
+    /// Replaces the content by the one `loaded` from the store again, as
+    /// [`Guarded::loaded`] reads it.
+    pub(crate) fn reload(&self, loaded: Result<Option<D>, String>, name: &str) {
+        *self.lock() = content(loaded, name);
     }
 
     /// The content, locked; a thread that panicked while holding it left it whole, as a
@@ -22,6 +24,16 @@ impl<D: Default> Guarded<D> {
     pub(crate) fn lock(&self) -> MutexGuard<'_, D> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+/// The content `loaded` from the store of the history of the `name`: empty when absent, or
+/// when unreadable, which is logged.
+fn content<D: Default>(loaded: Result<Option<D>, String>, name: &str) -> D {
+    let data = loaded.unwrap_or_else(|reason| {
+        tracing::warn!("The history of the {name} cannot be read, it starts empty: {reason}");
+        None
+    });
+    data.unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -59,6 +71,24 @@ mod tests {
             )]
         );
         assert_eq!(*history.lock(), Vec::<u32>::new());
+    }
+
+    #[test]
+    fn a_content_read_again_replaces_the_one_in_memory() {
+        let history = Guarded::loaded(Ok(Some(vec![1_u32])), "scans");
+        history.reload(Ok(Some(vec![7, 8])), "scans");
+        assert_eq!(*history.lock(), [7, 8]);
+        history.reload(Ok(None), "scans");
+        assert_eq!(*history.lock(), Vec::<u32>::new());
+        let (_, logs) = captured(|| history.reload(Err("invalid JSON".to_owned()), "copies"));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The history of the copies cannot be read, it starts empty: invalid JSON"
+                    .to_owned()
+            )]
+        );
     }
 
     #[test]

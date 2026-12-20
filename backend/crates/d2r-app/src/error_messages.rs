@@ -96,6 +96,16 @@ pub enum ErrorCode {
     SettingsChanged,
     /// The collection of the game mode is already started.
     CollectionAlreadyStarted,
+    /// A file of the data folder could not be read: the data could not be exported.
+    DataExportFailed,
+    /// The file to import is not an export of the data.
+    DataImportNotAnExport,
+    /// A file of the export to import is refused by the reader of its kind.
+    DataImportUnreadableFile,
+    /// A file of the import could not be written.
+    DataImportWriteFailed,
+    /// Another import of the data is running.
+    DataImportRunning,
     /// The backups hold no copy of the collection of the game mode on that day.
     CollectionCopyNotFound,
     /// The copy of the collection cannot be read: it is never restored.
@@ -419,6 +429,7 @@ fn owned(language: Language, key: &str) -> String {
 
 mod buffer;
 mod collection;
+mod data;
 mod favourites;
 mod item_move;
 mod restore;
