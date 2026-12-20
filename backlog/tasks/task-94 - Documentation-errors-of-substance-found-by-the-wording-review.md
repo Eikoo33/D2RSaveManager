@@ -1,9 +1,11 @@
 ---
 id: TASK-94
 title: 'Documentation: errors of substance found by the wording review'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-20T12:08:49Z'
+updated_date: '2026-12-20T12:09:14Z'
 labels:
   - docs
 milestone: m-10
@@ -57,3 +59,18 @@ The points of the documents reviewed later are added to this table.
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commit | Check | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | general-purpose (Opus) | ui-design-character-sheet.md: three points | | | in progress |
+| 1 | 2 | general-purpose (Opus) | new-item-type.md: four points | | | in progress |
+| 1 | 3 | general-purpose (Opus) | game-data-update.md: two points | | | in progress |
+| 1 | 4 | general-purpose (Opus) | frontend-item-move.md: four points | | | in progress |
+| 1 | 5 | general-purpose (Opus) | frontend-character-sheet.md: unclear sentences | | | in progress |
+| 1 | 6 | general-purpose (Opus) | new-item-location.md, new-item-quality-or-field.md, new-class-or-skills.md | | | in progress |
+| 1 | 7 | general-purpose (Opus) | release.md, windows-installer.md | | | in progress |
+| 2 | 8 | orchestrator | points of the later waves of the wording review | | | to do |
+<!-- SECTION:PLAN:END -->
