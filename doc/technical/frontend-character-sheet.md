@@ -87,7 +87,16 @@ From left to right, then top to bottom:
    - a hardcore character has no pill: it carries the `HardcoreBanner` (26 × 37 px) hanging from the top edge of the header, just before ✕ (`EF-MOD-04`, see [frontend.md](frontend.md#hardcore-banner));
 5. on a separate line below (`.badges.gold`, 6 px under the status badges), two gold pills, numbers through `formatNumber`:
    - "Gold on character" (`detail.goldCharacter`);
-   - "Gold in personal stash" (`detail.goldStash`).
+   - "Gold in personal stash" (`detail.goldStash`);
+6. for an archived character, outside the read-only mode of a backup ([Backup mode](#backup-mode)), the button that puts it back in play (`button.primary.restore`, EF-ARC-02), right of the title block, before the hardcore banner and ✕, shown on every tab:
+   - its label depends on `mule` (`isMule(name)` of `store.ts`):
+
+     | Character | Key | English / French |
+     |---|---|---|
+     | mule | `detail.backToActiveMules` | "Back to active mules" / "Remettre dans les mules actives" |
+     | other | `detail.backToActiveCharacters` | "Back to active characters" / "Remettre dans les personnages actifs" |
+
+   - a click calls `restore()`: `moveCharacters` of `dialogs.ts` (move to the active folder `''`, its message, the offer to force while the game runs, or the refusal), then emits `close` once the move is done.
 
 Under the header come, in order:
 
@@ -446,8 +455,7 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 The Items tab (`.tab-panel.items`) holds, from top to bottom:
 
 1. the action bar (`.actions`):
-   - "Restore to the game", for an archived character;
-   - `MoveMenu`;
+   - `MoveMenu` ("Archive to…" for an active character, "Move to…" for an archived one);
    - the filter `input.filter`;
 2. the list (`.list`).
 
@@ -502,7 +510,7 @@ The sheet is then read-only, decided once at set-up (`readOnly`).
 
 | Stays | Goes |
 |---|---|
-| every tab | the "Restore to the game" button and `MoveMenu` (the filter stays) |
+| every tab | the header button that puts an archived character back in play, and `MoveMenu` (the filter stays) |
 | selecting an item: list, dolls, grids (Ctrl+click only selects it) | the selection checkbox, and its empty `.pick` cell |
 | the item card, size, and the Skills / mercenary details | `MoveSelectionBar` |
 | | `BufferToggle` and `BufferMark` |

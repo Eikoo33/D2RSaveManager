@@ -371,6 +371,10 @@ async function restore() {
           <span class="badge">{{ t('detail.goldStash', { gold: formatNumber(character.stashGold) }) }}</span>
         </div>
       </div>
+      <!-- personnage archivé : le remettre dans les personnages ou les mules actifs, depuis chaque onglet -->
+      <button v-if="character.archived && !readOnly" class="primary restore" @click="restore">
+        {{ t(mule ? 'detail.backToActiveMules' : 'detail.backToActiveCharacters') }}
+      </button>
       <!-- hardcore : le bandeau rouge du jeu, suspendu au bord haut de la fiche, à gauche de ✕ -->
       <HardcoreBanner v-if="character.hardcore" />
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
@@ -401,11 +405,10 @@ async function restore() {
         </div>
         <!-- barre de la sélection d'objets à déplacer : sous les onglets, quel que soit l'onglet -->
         <MoveSelectionBar v-if="!readOnly" />
-        <!-- Objets : barre d'actions (restaurer, déplacer, filtre) puis la liste par groupe -->
+        <!-- Objets : barre d'actions (déplacer, filtre) puis la liste par groupe -->
         <div v-if="shownTab === 'items'" class="tab-panel items" role="tabpanel" @keydown="onKey">
           <div class="actions">
             <template v-if="!readOnly">
-              <button v-if="character.archived" class="primary" @click="restore">{{ t('detail.restore') }}</button>
               <MoveMenu
                 :refs="refs"
                 :folders="folders"
@@ -706,6 +709,12 @@ header {
 .title {
   flex: 1;
   min-width: 0;
+}
+/* bouton d'un archivé, à droite du titre : dans un en-tête étroit, son libellé passe sur deux lignes plutôt que de
+   réduire le nom et les pastilles à moins de la moitié de la largeur */
+.restore {
+  flex: 0 1 auto;
+  max-width: 40%;
 }
 /* collé au bord haut de la fiche (son padding haut est de 16 px) */
 .hc-banner {
