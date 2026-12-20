@@ -197,8 +197,9 @@ It draws:
 
 Dragging in the layout preview:
 
-- only an arriving item can be dragged. `.preview-layout.dragging` makes the tiles transparent to the pointer. `dragend` cancels the drag;
-- when the item is dropped on a cell or slot, the window keeps its `cell` / `slot` and asks the series preview again;
+- every item drawn can be dragged: an arriving item, or an item already at the place (see "Rearrangements");
+- while an item is dragged, `.preview-layout.dragging` makes the tiles transparent to the pointer. `dragend` cancels the drag;
+- when an arriving item is dropped on a cell or slot, the window keeps its `cell` / `slot` and asks the series preview again;
 - when the item is dropped on the cell or slot it already has in the preview, nothing is asked again (`isOwnSpot` against its `MovePreview`);
 - the chosen places are forgotten when the owner or the place changes.
 
@@ -265,6 +266,7 @@ Only the arriving items leave the selection and count in the toast.
 Every item drawn in the preview is draggable: arriving or already at the place, hidden items included. The hidden cells left hatched are not.
 
 - When an item already at the place is dropped elsewhere, it becomes a rearrangement. The rearrangements are a map item → cell/slot, in the order of the drops. An item dropped again goes last.
+- When an item is dropped back on its original place, its rearrangement is cancelled.
 - Rearrangements are sent before the series in `previewSeries`, and moved first by `move()`.
 - The answers are mapped back in the order sent: rearrangements, then the series.
 - A refused or warned rearrangement is removed. The preview is asked again until none is refused. Its message (`itemMove.refused`) shows in `p.rearrange-error.error-text`, above the preview.
@@ -381,7 +383,7 @@ Native HTML5 drag and drop. With `movable`:
 
 - the hovered cell is its top left cell;
 - it is cut to the grid;
-- `.footprint.bad` (red, `var(--red)`) when it would go out of the grid, or cover another item or a hidden cell. The dragged item leaves its own cells;
+- `.footprint.bad` (red, `var(--red)`) when it would go out of the grid, or cover another item or a hidden cell. The cells of the dragged item itself do not count as taken;
 - otherwise white (`var(--footprint)`, `#f4f1ea`, `style.css`);
 - `pointer-events: none`, so that the drop reaches the cells.
 
@@ -506,7 +508,7 @@ Where it is shown:
 | `OwnerPanel`, for a character | under the owner lists and above the grids. Emptied with the grids when the owner changes |
 | `OwnerPanel`, for a shared stash, no owner or a read failure | none |
 
-It is text only: no outline of the tiles (style: [ui-design.md, Carry-limit warnings](ui-design-character-sheet.md#carry-limit-warnings)).
+It is text only: no outline of the tiles (style: [ui-design-character-sheet.md, Carry-limit warnings](ui-design-character-sheet.md#carry-limit-warnings)).
 
 ## Tooltips of the item move buttons
 
@@ -966,10 +968,15 @@ An entry (`li.entry`) holds:
 The column is `aside.item-card.panel`, with `position: sticky; top: 0` and `align-self: start`. It shows the `ItemTooltip` and `ItemFavouriteLists` of the first of these that applies:
 
 1. the search result hovered or focused (`hover` of the picker);
-2. otherwise, the first copy of the last hovered entry of the chosen list that has a copy;
+2. otherwise, the first copy of the last hovered entry;
 3. otherwise, `moveView.hoverHint`.
 
 Leaving the result gives back what was shown before.
+
+Point 2 counts only the entries of the chosen list that have a copy:
+
+- hovering an entry without a copy keeps the card shown;
+- when the last hovered entry is not in the chosen list, or has no copy any more, point 3 applies.
 
 ### Search of items to add
 
@@ -992,7 +999,8 @@ Leaving the result gives back what was shown before.
 - The items of every group of the page are flattened: one copy per row `li.result`.
 - `items.none` after a search without result. In a mode shown without any save, `noSaveInMode` of `gameMode.ts` shows instead.
 - The error of the search shows in `.error-text`.
-- It keeps nothing.
+- The picker writes nothing to `localStorage`.
+- It keeps no list of the picked items: a pick only emits `pick`.
 
 #### A result row
 
