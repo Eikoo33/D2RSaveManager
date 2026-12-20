@@ -187,13 +187,23 @@ flowchart TD
     N --> Q{Silent installation?}
     Q -- no --> C[ConfirmPrevious:<br/>OK / Cancel]
     C -- Cancel --> X[Setup ends,<br/>nothing touched]
-    C -- OK --> G
-    Q -- yes --> G[OldDirDeletable checked<br/>if another folder]
-    G --> U[PrepareToInstall:<br/>silent uninstallation]
+    C -- OK --> O
+    Q -- yes --> G
+    O[Option pages: saves and port,<br/>data folder, languages] --> M{ModeKeyHeld:<br/>settings.json holds<br/>gameKind and hardcore?}
+    M -- no --> P[Game mode page]
+    M -- yes --> R[Page skipped<br/>by ShouldSkipPage]
+    P --> G
+    R --> G
+    G[Scans and mules, Git, Ready:<br/>OldDirDeletable checked<br/>if another folder] --> U[PrepareToInstall:<br/>silent uninstallation]
     U -- fails --> F[Setup stops with a message]
     U -- succeeds --> D[Another folder: DeleteOldDir,<br/>if the guard allowed it]
-    D --> I[Install, settings written again]
+    D --> I[Install, then WriteSettings:<br/>the setup keys written again,<br/>the other lines kept]
+    I --> W{Key of the game mode<br/>missing from settings.json?}
+    W -- yes --> A[Key added with the value of the page,<br/>or of /GAMEKIND, /HARDCORE]
+    W -- no --> K[Line kept as it is]
 ```
+
+The option pages and the writing of the settings are the same without a previous installation: only the confirmation, the uninstallation and the old folder are skipped.
 
 1. **Settings read**: the settings of the previous installation (`GetPreviousData`) are read when the wizard starts, before the uninstallation removes the key. They are written again afterwards. The game mode is not one of them (see [Game mode page](#game-mode-page)).
 2. **Warning before any action**: on Next of the folder page, a confirmation (`ConfirmPrevious`):
@@ -270,6 +280,25 @@ Each of the two keys is judged on its own, on the `settings.json` the installati
 | holds neither key: a file written before the game modes | shown | both keys, with the values of the lists |
 | holds one of the two keys | shown, with both lists | the missing key only; the list of the key held is ignored |
 | holds both keys | not shown | nothing: both lines are kept as they are |
+
+```mermaid
+flowchart TD
+    D[Data folder page:<br/>folder chosen, data move accepted or not] --> L[Languages page, Next]
+    L --> H{For each of gameKind and hardcore:<br/>held by the settings.json of the chosen folder,<br/>or of the folder in use when its data are moved?}
+    H -- both held --> S[Game mode page skipped]
+    H -- one or none held --> P[Game mode page shown:<br/>lists start from /GAMEKIND and /HARDCORE,<br/>else Reign of the Warlock, Softcore]
+    S --> N[Scans and mules page]
+    P --> N
+    N --> W[WriteSettings, after the data move:<br/>settings.json read again]
+    W --> K1{gameKind held?}
+    K1 -- no --> A1[gameKind written<br/>from the first list]
+    K1 -- yes --> B1[line kept]
+    W --> K2{hardcore held?}
+    K2 -- no --> A2[hardcore written<br/>from the second list]
+    K2 -- yes --> B2[line kept]
+```
+
+In a silent installation no page is shown: the lists keep the values of `/GAMEKIND` and `/HARDCORE`, and the writing follows the same two tests.
 
 - A key the file holds is never changed, whatever its value. The old value `"warlock"` of `gameKind`, which the application reads as Reign of the Warlock, is kept too.
 - The lists never start from the previous installation (`GetPreviousData`) nor from the file: the mode is switched in the application.
