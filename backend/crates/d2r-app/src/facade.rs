@@ -29,6 +29,8 @@ use crate::collection::collection_service::{
     CollectionError, CollectionService, CollectionStart, KnownCollections, StartChoice,
 };
 use crate::collection::collection_store::CollectionStore;
+use crate::data::data_export::{DataExportFile, export_data};
+use crate::data::data_folder::{DataFolder, UnreadableDataFile};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
@@ -40,7 +42,7 @@ use crate::history::backup_history::BackupRecord;
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands, DataCommands,
     FavouritesCommands, Job, Jobs, LastCopy, LogCommands, MoveCommands, RestoreCommands,
     SettingsCommands, TrayFacade,
 };
@@ -108,6 +110,8 @@ pub trait Ports: 'static {
     type Favourites: FavouritesStore + Send + Sync + 'static;
     /// The files of the collections.
     type Collections: CollectionStore + Send + Sync + 'static;
+    /// The data folder as a whole, for the export of the data.
+    type Data: DataFolder + Send + Sync + 'static;
     /// The switch of the level of the logs.
     type LogLevels: LogLevelSwitch + Send + Sync + 'static;
     /// The log files, read back.
@@ -144,6 +148,8 @@ pub struct Adapters<P: Ports> {
     pub favourites: P::Favourites,
     /// The files of the collections.
     pub collections: P::Collections,
+    /// The data folder as a whole.
+    pub data: P::Data,
     /// The switch of the level of the logs.
     pub log_levels: P::LogLevels,
     /// The log files.
@@ -227,6 +233,8 @@ pub struct AppFacade<P: Ports> {
     /// The collections known in memory, shared with the record after a scan: the routes and
     /// the scans see the same collections, read once from their files.
     known_collections: Arc<Mutex<KnownCollections>>,
+    /// The data folder as a whole, for the export of the data.
+    data: P::Data,
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
     log_files: P::LogFiles,
@@ -254,6 +262,7 @@ impl<P: Ports> AppFacade<P> {
             move_buffer,
             favourites,
             collections,
+            data,
             log_levels,
             log_files,
             folders,
@@ -375,6 +384,7 @@ impl<P: Ports> AppFacade<P> {
             favourites_writing,
             collections,
             known_collections,
+            data,
             writes,
             log_files,
             folders,
@@ -752,6 +762,12 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
 
     fn collection_novelties(&self, mode: GameMode) -> usize {
         self.collection_service().novelties(mode)
+    }
+}
+
+impl<P: Ports> DataCommands for AppFacade<P> {
+    fn export_data(&self) -> Result<DataExportFile, UnreadableDataFile> {
+        export_data(&self.data, &self.clock)
     }
 }
 

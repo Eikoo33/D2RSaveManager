@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, export and import of the data, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
 ## Archiving
 
@@ -936,6 +936,25 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 - The restore holds the lock of the writes of the saves from its first check to its last write.
 - The library of the saves is invalidated once a write was attempted, success or failure. It is never invalidated after a refusal.
 - One information line is logged per restore (its text: [Implementation, Restore from a backup](../technical/rules-implementation.md#restore-from-a-backup)).
+
+## Export and import of the data
+
+(Backlog task TASK-88; `EF-DON-01`)
+
+Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data).
+
+### What is exported
+
+| Held by the zip | Left out |
+|---|---|
+| the settings | the move buffers: they only hold references to items of the saves |
+| the collection of each game mode | the versions of characters set aside by a restore |
+| the favourite lists of each game mode | the logs |
+| the history of the scans and the history of the backups | the lock of the running instance, the fingerprints of the git servers, the temporary files of the writes, the files of older versions |
+
+- Each file is exported as it is on the disk, only when it exists.
+- The export writes nothing, in the data folder nor in the saves.
+- A file that cannot be read fails the whole export: no partial zip is sent.
 
 ## Settings priority order
 

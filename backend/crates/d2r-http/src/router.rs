@@ -246,6 +246,7 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/collection/seen",
             without_body(collection::seen),
         ),
+        route(Method::GET, "/api/data/export", download(data::export_data)),
         read("/api/logs", logs::recent_logs),
         route(
             Method::POST,
@@ -805,6 +806,7 @@ mod backup_writes;
 mod body;
 mod buffer;
 mod collection;
+mod data;
 mod export;
 mod favourites;
 mod item_move;

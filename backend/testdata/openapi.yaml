@@ -33,6 +33,7 @@ tags:
   - name: items
   - name: favourites
   - name: collection
+  - name: data
   - name: logs
 
 paths:
@@ -1216,6 +1217,38 @@ paths:
               schema: { $ref: '#/components/schemas/CollectionSeen' }
         '500': { $ref: '#/components/responses/IoError' }
 
+  # ---------------------------------------------------------------- data
+  /data/export:
+    get:
+      operationId: exportData
+      tags: [data]
+      summary: Export of the data of the data folder (settings, collections, favourite lists, histories) as a zip to download
+      description: |
+        The zip holds a `manifest.json` at its root (`format` `d2r-save-manager-data`, `version` 1, `applicationVersion`,
+        `exportedAt` in milliseconds since 1970), then, at their path of the data folder and as they are on the disk,
+        `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json`, `history/scans.json` and
+        `history/backups.json`, each only when it exists. The move buffers, the versions set aside, the logs, the lock,
+        `known_hosts` and the temporary files are left out. Nothing is written.
+      responses:
+        '200':
+          description: The zip, sent as an attachment
+          headers:
+            Content-Disposition:
+              description: '`attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`, dated by the local time of the export'
+              required: true
+              schema: { type: string }
+          content:
+            application/zip:
+              schema: { type: string, description: 'bytes of the zip, its entries deflated' }
+        '500':
+          description: A file of the data folder could not be read (`DATA_EXPORT_FAILED`, the message naming its path); nothing is sent
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: DATA_EXPORT_FAILED } }
+
   # ---------------------------------------------------------------- logs
   /logs:
     get:
@@ -1429,6 +1462,7 @@ components:
         - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted meanwhile
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
+        - DATA_EXPORT_FAILED # 500: a file of the data folder could not be read, the data are not exported
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type

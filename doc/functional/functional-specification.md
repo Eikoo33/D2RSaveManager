@@ -1515,6 +1515,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
   | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
+  | an export of the data, with its number of files and its size (EF-DON-01) | information |
+  | an export of the data that fails on a file that cannot be read | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1838,6 +1840,23 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
   - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
 
+### 4.21 Export and import of the data
+
+The data of the application live in its data folder ([storage.md](../technical/storage.md#data-folder)), outside the saves: a lost data folder loses the collections, the favourite lists, the settings and the histories. They can be exported as a zip, kept anywhere by the user (Backlog task TASK-88; rules: [business-rules.md](business-rules.md#export-and-import-of-the-data)).
+
+- **EF-DON-01** Export of the data, from the Settings. The application gives a zip to download, named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` after the local date and time of the export. It holds:
+
+  | Held | Left out |
+  |---|---|
+  | the settings | the buffers of the items to move |
+  | the collection of each game mode | the versions of characters set aside by a restore |
+  | the favourite lists of each game mode | the logs |
+  | the history of the scans and the history of the backups | the technical files of the data folder |
+
+  - Each file is exported as it is, only when it exists; the export changes nothing.
+  - When a file cannot be read, nothing is exported, and the error names the file.
+  - Each export, done or failed, is written to the log (EF-JRN-01).
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -1847,7 +1866,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
-| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log | 4.10, 4.11, 4.17 |
+| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log; export of the data | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 
 The histories of the Backups and Scans tabs:

@@ -49,6 +49,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
 | `COLLECTION_ALREADY_STARTED` | 409 | the collection of the game mode shown is already started: see [Collection](#collection) | `EF-COL-01` |
+| `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
 
 The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)); the addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
@@ -160,6 +161,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
 | POST | `/collection/start` | `{ choice }` → `{ fromChronicle, foundBefore }`: starts the collection of the mode shown, new or taken over |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown |
+| GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
@@ -181,6 +183,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
+| Data of the data folder | `GET /api/data/export` | `EF-DON-01` |
 
 ### Settings
 
@@ -694,6 +697,28 @@ Tests:
 - the golden files record the JSON export and the two refusals of `format`, in English and in French;
 - the zip and the workbook are binary and named after the day: they are checked by the router tests (`d2r-http` `router/export`, with fake writers: exact bytes and headers);
 - `d2r-server` `tests/inventory_export.rs` runs the real writers on the reference saves: the zip and the workbook are read back, their files and tabs named after the sheets of the JSON export.
+
+### Export of the data
+
+`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists and the histories (`EF-DON-01`). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+
+- Nothing is written: the files are read as they are on the disk.
+- The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`, dated by the local time of the export, the same name in every language.
+
+Errors, in the single format:
+
+| Case | Status | Code | Message (en / fr) |
+|---|---|---|---|
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read (held by another program, refused) | 500 | `DATA_EXPORT_FAILED` | `The data could not be exported: the file {path} could not be read.` / `Les données n'ont pas pu être exportées : le fichier {path} n'a pas pu être lu.`, `{path}` being its path in the data folder (`history/scans.json`) |
+| another method than GET | 405 | `METHOD_NOT_ALLOWED` | header `Allow: GET,HEAD` |
+
+The reason of the failed read is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)), not in the message.
+
+Tests:
+
+- the zip is binary and dated by the time of the export: no golden file records it, and `contract_golden.rs` leaves this operation out of the operations to exercise (`FILE_ONLY`);
+- the router tests (`d2r-http` `router/data`) check the headers, the bytes and the refusal against the contract, with a fake application;
+- `d2r-infra` `data_folder` checks the files read and the zip written on a temporary data folder, and `d2r-server` `tests/data_export.rs` reads back the zip of the assembled application.
 
 ### Item move
 

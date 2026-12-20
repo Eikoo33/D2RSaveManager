@@ -177,6 +177,7 @@ The messages are short English sentences.
 | `archive` | the archive folders |
 | `favourites` | the favourite lists |
 | `collection` | the collections of the items found, one per game mode |
+| `data` | the export of the data of the data folder |
 | `history` | the histories of the scans and of the backups |
 | `http` | the requests received by the API |
 | `server` | the start, the stop, the timers, the notification-area icon |
@@ -248,6 +249,8 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A rune a scan takes as made in the Horadric Cube from the runes just below, and does not record, when it is not found yet (`EF-COL-09`) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
 | A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
 | The novelties of a collection cleared once seen (`EF-COL-04`) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
+| An export of the data (`EF-DON-01`) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`): the files of the data folder in the zip, the manifest not counted, and the size of the zip |
+| An export of the data that fails on a file or a folder of the data folder that cannot be read | `ERROR` | `The data cannot be exported: <path>: <reason>` (category `data`), `<path>` in the data folder (`history/scans.json`); the route that answers the refusal (500 `DATA_EXPORT_FAILED`) logs nothing more |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.

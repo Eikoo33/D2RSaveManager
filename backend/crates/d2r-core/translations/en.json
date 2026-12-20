@@ -60,6 +60,7 @@
   "error.collection.alreadyStarted": "The collection of this game mode is already started.",
   "error.collection.unreadable": "The collection of this game mode could not be read: it is kept as it is.",
   "error.collection.unwritable": "The collection could not be written.",
+  "error.data.exportFailed": "The data could not be exported: the file {path} could not be read.",
   "error.export.writeFailed": "Cannot write the export file: {reason}",
   "error.favourites.compactItem": "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).",
   "error.favourites.entryNotFound": "This item is not in the list.",

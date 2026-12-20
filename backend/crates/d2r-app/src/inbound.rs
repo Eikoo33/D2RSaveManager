@@ -3,7 +3,8 @@
 //! [`SettingsCommands`], [`BackupCommands`], [`MoveCommands`] for the item move,
 //! [`BufferCommands`] for its buffer, [`RestoreCommands`] for the dated backups and the restore
 //! of their characters, [`FavouritesCommands`] for the favourite lists,
-//! [`CollectionCommands`] for the collections, [`LogCommands`] for the logs) for the routes of
+//! [`CollectionCommands`] for the collections, [`DataCommands`] for the export of the data,
+//! [`LogCommands`] for the logs) for the routes of
 //! `d2r-http`, [`Jobs`] for the timers and [`TrayFacade`] for the icon of the notification
 //! area. The adapters depend on these traits only, so that they are tested with hand-written
 //! fakes. They are implemented by the application facade ([`crate::facade::AppFacade`]).
@@ -27,6 +28,7 @@ mod archive_commands;
 mod backup_commands;
 mod buffer_commands;
 mod collection_commands;
+mod data_commands;
 mod favourites_commands;
 mod jobs;
 mod log_commands;
@@ -38,6 +40,7 @@ pub use archive_commands::ArchiveCommands;
 pub use backup_commands::BackupCommands;
 pub use buffer_commands::BufferCommands;
 pub use collection_commands::CollectionCommands;
+pub use data_commands::DataCommands;
 pub use favourites_commands::FavouritesCommands;
 pub use jobs::{Job, Jobs};
 pub use log_commands::LogCommands;
@@ -57,6 +60,7 @@ pub trait Application:
     + RestoreCommands
     + FavouritesCommands
     + CollectionCommands
+    + DataCommands
     + LogCommands
     + Send
     + Sync

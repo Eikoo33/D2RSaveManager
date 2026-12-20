@@ -373,6 +373,21 @@ The result gives the path of the set-aside folder in the field `setAside`.
 
 The information line logged per restore: `<Name> restored from the backup <day> into <folder or (active)>[, the current one set aside in <path>]`.
 
+## Export and import of the data
+
+| Crate | Module or type | What it does |
+|---|---|---|
+| `d2r-app` | `data::data_export` (`export_data`) | the use case of the export: the files of the data folder, a manifest dated by the clock, the zip named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` in local time |
+| `d2r-app` | `data::data_folder` (`DataFolder`, `DataFile`) | the port to the data folder as a whole, and the files an export holds, each with its path |
+| `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the files from the disk as they are, a missing one skipped, and writes the zip, its `manifest.json` first |
+| `d2r-http` | `router/data.rs` | `GET /api/data/export`, the zip as a download |
+
+| Refusal | Error | API code |
+|---|---|---|
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read | `UnreadableDataFile` | `DATA_EXPORT_FAILED` (500) |
+
+The lines logged: `Data exported: <n> files, <n> bytes` (`INFO`), `The data cannot be exported: <path>: <reason>` (`ERROR`), category `data`.
+
 ## Settings priority order
 
 | Source of the business rules | Name |

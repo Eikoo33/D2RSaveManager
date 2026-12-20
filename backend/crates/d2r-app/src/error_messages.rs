@@ -96,6 +96,8 @@ pub enum ErrorCode {
     SettingsChanged,
     /// The collection of the game mode is already started.
     CollectionAlreadyStarted,
+    /// A file of the data folder could not be read: the data could not be exported.
+    DataExportFailed,
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.
@@ -415,6 +417,7 @@ fn owned(language: Language, key: &str) -> String {
 
 mod buffer;
 mod collection;
+mod data;
 mod favourites;
 mod item_move;
 mod restore;

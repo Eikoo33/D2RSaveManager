@@ -26,13 +26,14 @@ use crate::backup::{BackupError, BackupTrigger};
 use crate::collection::collection_service::{CollectionError, StartChoice};
 use crate::collection::mode_collection::{Collection, Origin};
 use crate::collection::rune_counts::RuneCounts;
+use crate::data::data_folder::DataFile;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
 use crate::favourites::favourites_service::FavouritesError;
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands, DataCommands,
     FavouritesCommands, Job, Jobs, LastCopy, LogCommands, MoveCommands, RestoreCommands,
     SettingsCommands, TrayFacade,
 };
@@ -57,6 +58,7 @@ use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsU
 use crate::testing::backup_target::FakeBackupTarget;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::folder_opener::FakeFolderOpener;
@@ -152,6 +154,7 @@ impl Ports for FakePorts {
     type MoveBuffer = FakeMoveBufferStore;
     type Favourites = FakeFavouritesStore;
     type Collections = FakeCollectionStore;
+    type Data = FakeDataFolder;
     type LogLevels = FakeLogLevels;
     type LogFiles = FakeLogFiles;
     type Folders = Arc<FakeFolderOpener>;
@@ -173,6 +176,7 @@ struct Fixture {
     buffer: FakeMoveBufferStore,
     favourites: FakeFavouritesStore,
     collections: FakeCollectionStore,
+    data: FakeDataFolder,
     git: FakeGit,
     log_levels: FakeLogLevels,
     log_files: FakeLogFiles,
@@ -198,6 +202,7 @@ impl Fixture {
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             collections: FakeCollectionStore::default(),
+            data: FakeDataFolder::default(),
             git: FakeGit::default(),
             log_levels: FakeLogLevels::default(),
             log_files: FakeLogFiles::default(),
@@ -229,6 +234,7 @@ impl Fixture {
                 move_buffer: self.buffer.clone(),
                 favourites: self.favourites.clone(),
                 collections: self.collections.clone(),
+                data: self.data.clone(),
                 log_levels: self.log_levels.clone(),
                 log_files: self.log_files.clone(),
                 folders: self.folders.clone(),
@@ -303,6 +309,20 @@ fn the_folder_of_the_logs_of_the_data_folder_is_opened_from_the_routes_and_from_
     TrayFacade::open_logs_folder(&facade);
     let logs = PathBuf::from("C:\\data\\logs");
     assert_eq!(fixture.folders.opened(), [logs.clone(), logs]);
+}
+
+#[test]
+fn the_data_are_exported_from_the_data_folder_dated_by_the_clock() {
+    let mut fixture = Fixture::new();
+    fixture.data = FakeDataFolder::default().with_file(DataFile::Settings, b"{}");
+
+    let exported = fixture.facade().export_data().expect("exported");
+
+    assert_eq!(exported.name, "d2r-save-manager-data-20260615-100000.zip");
+    assert_eq!(
+        String::from_utf8(exported.bytes).expect("text"),
+        format!("manifest {} {T0}\nsettings.json", env!("CARGO_PKG_VERSION"))
+    );
 }
 
 #[test]
