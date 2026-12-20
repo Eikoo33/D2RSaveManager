@@ -71,9 +71,9 @@ Decisions to ask the user:
 | | `src/placement.rs` | `Grid::PERSONAL_STASH` | the size of the personal stash, the same for every kind |
 | | `src/scan_labels.rs` | `game_version_label`, `stash_name` | the label of a game version, the name of a shared stash |
 | | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count, minus the list kept by hand for the other kind (`expansion-only.txt` for Reign of the Warlock, `reign-of-the-warlock-only.txt` for the Expansion) |
-| | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts |
+| | `translations/en.json`, `fr.json` | `gameMode.kind.<variant>`, `gameVersion.*` | the texts. `<variant>` is the Rust variant in lower case (`gameMode.kind.warlock`), not the API key |
 | `d2r-app` | `src/error_messages/item_move.rs` | `mode_label` | the name of a mode in a refusal |
-| | `src/settings/` | `game_kind_update` | checks the kind of a change of settings |
+| | `src/settings.rs` | `game_kind_update` | checks the kind of a change of settings |
 | `d2r-infra` | `src/json_move_buffer_store.rs` | `JsonMoveBufferStore::file` | the buffer file of a mode, named from `GameKind::key` |
 | | `src/json_favourites_store.rs` | `JsonFavouritesStore::folder_of` | the folder of the favourite lists of a mode, named from `GameKind::key` |
 | contract | `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` | schema `GameKind`, `gameKind` of the settings change and of `CharacterInfo` | the enum of the kinds |
@@ -98,7 +98,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
 
 | Change | Test to extend |
 |---|---|
-| a variant `<Kind>` of `GameKind`, added to `ALL`, with its key in `key` | `the_key_of_a_kind_is_its_lower_case_name_and_reads_back` |
+| a variant `<Kind>` of `GameKind`, added to `ALL`, with its key in `key` | `the_key_of_a_kind_is_its_short_lower_case_name_and_reads_back` |
 | its game version in `of_game_version` | `the_kind_of_a_character_is_its_game_version`, `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag` |
 | its two modes in `GameMode::ALL`, at the place decided | `the_modes_are_listed_warlock_first_and_softcore_before_hardcore`, `the_modes_found_are_listed_once_in_the_order_of_all_the_modes` |
 | the name of its shared stash files in `of_shared_stash` | `the_mode_of_a_shared_stash_is_read_from_its_file_name` |
@@ -111,7 +111,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
 
 ### 3. `d2r-core`: texts and sizes
 
-1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<kind>`, in its alphabetical place.
+1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<variant>`, in its alphabetical place. `<variant>` is `<Kind>` in lower case, the name that `mode_label` uses.
 2. `scan_labels.rs` `game_version_label`: the label of the new game version, with its key `gameVersion.*` (detailed in [new-save-format.md](new-save-format.md)).
 3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind need other names than "hardcore" / "softcore".
 4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. The user decides which entries the new kind holds, because the tables do not tell it (see [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)). Ask, then pin its counts in `collection_catalogue/tests.rs`.
@@ -191,13 +191,18 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 | **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version. No item moves from it to a save of a known mode |
 | **The shared stash is recognised by its file name only** | nothing in a `.d2i` names its kind of game. An unknown name falls into the Expansion |
 
-The key of Reign of the Warlock went from `warlock` to `rotw` with three take-overs. Copy them for another renaming:
+The key of Reign of the Warlock is `rotw`. The code still reads its old key, `warlock`, in three places:
 
-| Take-over | What it takes over |
-|---|---|
-| `OLD_WARLOCK_KEY`, read by `apply` of `d2r-app` `settings.rs` | the old value of `settings.json` |
-| `JsonMoveBufferStore::old_files` and `remove_replaced` | the old buffer files, read then deleted after the first write |
-| `moved`, called by `JsonFavouritesStore::folder_of` | the old folder of lists, renamed at its first use |
+| Take-over | Old data read | What the code does |
+|---|---|---|
+| `OLD_WARLOCK_KEY`, read by `apply` of `d2r-app` `settings.rs` | the value `warlock` of `gameKind` in `settings.json` | reads it as Reign of the Warlock and logs it at `INFO` (see [What the logs record](../technical/configuration.md#what-the-logs-record)). The next save of the settings writes `rotw` |
+| `JsonMoveBufferStore::old_files`, and `remove_replaced` of `d2r-infra` `json_move_buffer_store.rs` | `move-buffer-warlock.json`, `move-buffer-warlock-hardcore.json` | reads the old file while the mode has no file of its own. Deletes it after the first write of the new file |
+| `moved` of `d2r-infra` `json_favourites_store.rs`, called by `JsonFavouritesStore::folder_of` | the folder `favourites/warlock-hardcore/` | renames it to `favourites/rotw-hardcore/` at its first use, when that folder does not exist yet |
+
+What this means for a new kind:
+
+- Its key is never `warlock`. A `settings.json`, a buffer file or a folder of lists that still holds this old key would then belong to the new kind instead of Reign of the Warlock.
+- To rename the key of a kind, write the same three take-overs for its old key.
 
 The folder `favourites/rotw/` is named from the key too.
 
@@ -211,7 +216,7 @@ The files without a suffix are handled by:
 - [ ] Game version, stash file names and personal stash size collected; decisions asked.
 - [ ] Reference saves versioned with the user's approval.
 - [ ] `GameKind` (variant, `ALL`, `key`, `of_game_version`), `GameMode::ALL`, `of_shared_stash`, `Display`.
-- [ ] Texts: `gameMode.kind.<kind>` and `gameVersion.*` in `en.json` and `fr.json`; `mode_label`.
+- [ ] Texts: `gameMode.kind.<variant>` and `gameVersion.*` in `en.json` and `fr.json`; `mode_label`.
 - [ ] Personal stash, if the size differs.
 - [ ] Contract: the three enums of `openapi.yaml`, its copy identical; golden files reviewed.
 - [ ] Front end: `GAME_KINDS`, locales.

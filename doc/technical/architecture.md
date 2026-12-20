@@ -6,7 +6,7 @@ How the code is organised, what each crate and module is responsible for, and th
 
 ## Hexagonal architecture
 
-The Rust backend (`backend/`, Cargo workspace) separates three zones. Dependencies always point inwards.
+The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencies always point inwards.
 
 | Zone | Crates | What it holds |
 |---|---|---|
@@ -690,7 +690,12 @@ Values of a wearer:
 `StatValues` holds:
 
 - the attributes;
-- the maximum life / mana / stamina: `charstats.txt` rates in quarters, percent of the base only, rounded down once;
+- the maximum life, mana and stamina (function `maximum`):
+  - the base value: the one of the save for a character, the one of its type at its level for a mercenary;
+  - plus the flat bonus of the items;
+  - plus the vitality (life, stamina) or the energy (mana) of the items, times the rate of the class. `charstats.txt` gives this rate in quarters of a point (`LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`). A mercenary has no rate: this part is 0;
+  - plus the percent bonus of the items (life and mana only), taken of the base value alone;
+  - the sum is rounded down once, at the end;
 - the resistances by difficulty (`Elements<[i32; 3]>`, penalty and cap) and the maximum resistances;
 - the speeds, the magic and gold find, the damage reductions.
 
@@ -904,7 +909,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - It implements every inbound port.
 - It owns one `BackupSnapshots`: the snapshot of the last backup read, with its own describer, apart from the library.
 - It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
-- The folder of the copies is the one of the current settings, `absolute(local_path(dir))` as for the copies. It is refused (`NoBackupFolder`) when blank.
+- `copies_dir` gives the folder of the copies: the backup folder of the current settings, trimmed by `local_path` and made absolute by `absolute`. `BackupService::run` builds the folder where it writes the copies the same way. A blank folder is refused (`NoBackupFolder`).
 - `existing_copies_dir` also refuses a folder of the copies that the `SaveStore` does not find (`BackupDirNotFound`). It answers `Application::backup_dir_exists` (`dirExists` of `GET /api/backup`) and `open_backup_folder`.
 
 **Inbound ports** (`inbound.rs` + `inbound/`):
@@ -1909,7 +1914,7 @@ flowchart LR
 
   So the browser revalidates the entry page at each opening, with `last-modified`. It never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
 
-  A missing file (the 404 of the API) and the answers of the API carry no `Cache-Control`.
+  A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 `ROUTE_NOT_FOUND`. That answer and every other answer of the API carry no `Cache-Control`.
 - **Facade.** The router only depends on the `Application` facade (plus the command traits). Two types implement it:
   - `d2r_app::facade::AppFacade`, built by `d2r-server` `services` over the real outbound adapters;
   - a hand-written fake, `FakeApp`, in the router tests.
