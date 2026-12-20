@@ -241,7 +241,7 @@ Start with the application installed on `D:\D2RData`, as in case 2.4. Prepare `D
 
 - a `settings.json` holding one key the old folder does not have, and one key the old folder has with another value;
 - a file `history\scans.json`;
-- a file `favourites\<list>.json` named like a list of the old folder.
+- a file `favourites\rotw\<list>.json` named like a list of the old folder (the lists of Reign of the Warlock softcore).
 
 Run the case twice, from the same start.
 
@@ -253,7 +253,7 @@ Run the case twice, from the same start.
 
 **Expected, both runs**
 
-1. The second question lists `history\scans.json` and `favourites\<list>.json`, and not `settings.json`.
+1. The second question lists `history\scans.json` and `favourites\rotw\<list>.json`, and not `settings.json`.
 2. In `settings.json` of `D:\Other`, the key both folders had keeps the value of the old folder, and the key only the new folder had is still there.
 3. `settings.json` is valid JSON: a comma after each line but the last, and the closing `}`.
 4. The files without a file of the same name are copied.
