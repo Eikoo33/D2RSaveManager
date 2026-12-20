@@ -253,7 +253,13 @@ code {
 .invalid {
   border-color: var(--red);
 }
+/* boutons collés en bas du panneau qui défile ; fond opaque et 16 px au-dessus (le gap repris en padding) */
 .actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: -16px;
+  padding-top: 16px;
+  background: var(--panel-2);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
