@@ -16,14 +16,17 @@ The JSON DTOs returned by the API.
 | File | DTOs |
 |---|---|
 | `backend/crates/d2r-core/src/describe/described_item.rs` | `DescribedItem` |
-| `backend/crates/d2r-app/src/models.rs` | the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…). It declares one module per domain in `models/`, below |
-| `models/saves.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo` |
+| `backend/crates/d2r-app/src/models.rs` | none of its own. It declares one module per domain in `models/`, below. Each module holds the DTOs of its domain, without logic |
+| `models/saves.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `models/quests.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
-| `models/skills.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
+| `models/skills.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
 | `models/statistics.rs` | `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage` |
 | `models/items.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `models/sets_and_uniques.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `models/archive.rs` | `MoveResult` |
+| `models/item_move.rs` | `MovePreview` (`MoveAnswer`), `MoveSeriesPreview` (`SeriesAnswer`, one `SeriesItemAnswer` per item), `MoveWarning` |
+| `models/buffer.rs` | `BufferView`, `BufferedItem`, `RemovedBufferItem` (`RemovedItem`), `UnverifiedBufferItem` (`UnverifiedItem`) |
+| `models/logs.rs` | `RecentLogs`, `LogEntry` |
 | `models/restore.rs` | `BackupCopy`, `RestoreResult` |
 | `models/export.rs` | `ExportSheet` |
 | `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored` |
@@ -31,10 +34,20 @@ The JSON DTOs returned by the API.
 | `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `HistoryKind`, `DataImportResult` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
 | `backend/crates/d2r-http/src/router/collection.rs` | the answers of the start of a collection and of its novelties cleared: `CollectionStarted`, `CollectionSeen` |
-| `backend/crates/d2r-http/src/views.rs` | the DTOs of the state routes and of the histories: `Status`, `Settings` (`SettingsView`), `BackupOverview`, `ScanRun`, `BackupRun` (`BackupRunRow`). Built from the records of the use cases. It declares its modules in `views/` (`state.rs`, `history.rs`) |
+| `backend/crates/d2r-http/src/views.rs` | none of its own. It declares five modules in `views/`, below. They hold the answers that the API does not serve as `d2r-app` models them |
+| `views/state.rs` | `Status`, `Settings` (`SettingsView`), `BackupOverview` |
+| `views/history.rs` | `ScanRun`, `BackupRun` (`BackupRunRow`) |
+| `views/saves.rs` | the served form of `CharacterInfo` (`CharacterView`), `CharacterDetail` (`CharacterDetailView`) and `StashInfo` (`StashView`). It writes their read error as a message in the interface language |
+| `views/of_snapshot.rs` | the bodies read from a snapshot of the saves: folders, characters, character detail, shared stashes, stash detail, characters of a backup. Each body keeps the snapshot. It builds the answer only when it is serialized, without copying the snapshot |
+| `views/archive.rs` | the answer `{ moved: MoveResult[] }` of the character move |
+| `backend/crates/d2r-http/src/router/item_move.rs` | the request bodies of the item move: `MoveDestination` (`DestinationBody`, `SeriesDestinationBody`), `MoveSeriesItem` (`SeriesItemBody`) |
+| `backend/crates/d2r-http/src/router/restore.rs` | the body of a restore, `RestoreRequest` (`RestoreBody`). It becomes the `RestoreRequest` of `d2r_app::backup::restore` |
+| `backend/crates/d2r-core/src/game_mode.rs` | `GameMode` |
 | `backend/crates/d2r-app/src/history/history_store.rs` | `RunPage` |
 | `backend/crates/d2r-app/src/backup/git_sync.rs` | `GitRepo` |
 | `backend/crates/d2r-http/src/api_error.rs` | the error body |
+
+A name in parentheses is the name of the Rust type, when it differs from the name of the DTO.
 
 A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 
@@ -220,7 +233,7 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group (`RG-DEP-02`). Otherwise one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
 | `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read. Also null when its level is outside 1 to 99, in a save the game does not write |
 | `stats` | the statistics of the character (`EF-PERS-08`). When its save could not be read: every value is 0, except vitality, energy, mana and stamina, which are null. Resistances are `[0, 0, 0]`, maxResistances 0, and every list of `equippedSources` is empty |
-| `mercenaryStats` | the statistics of its mercenary (`EF-PERS-09`). Null without a mercenary of known type (`hireling.txt`) and experience |
+| `mercenaryStats` | the statistics of its mercenary (`EF-PERS-09`). Null without a mercenary, or when its type is not in the column `Id` of `hireling.txt` (the mercenary table of the game) |
 | `mercenary` | the identity of its mercenary (mercenary information, `EF-PERS-10`). Null without a mercenary, or with a type unknown to `hireling.txt` |
 | `quests` | its quests and waypoints, for the five acts in order (`RG-QUE-01`). Names are in the interface language. `[]` when its save could not be read. The quests and waypoints sections come before the items, so a save read far enough to give a character always gives them |
 | `skills` | its skill trees and the skills its items give outside its class. `{ trees: [], itemSkills: [], bonuses: [[], []] }` when its save could not be read, because a file cut in the skills section is unreadable as a whole. For a class unknown to the game, three trees named "?" without skills |
@@ -637,7 +650,7 @@ LogEntry        { time, level, category, message, details }
 |---|---|---|
 | `Status` | `liveScan` | the continuous scan is active (game running) |
 | `Status` | `lastScanTrigger` | `STARTUP`, `SCHEDULED`, `MANUAL`, `CHANGE` or `LIVE` |
-| `Status` | `version` | the version of the application (1.2.0, the version of the Cargo workspace) |
+| `Status` | `version` | the version of the application: the version of the Cargo workspace (`1.7.0`, or `1.8.0-beta` between two releases) |
 | `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
@@ -670,7 +683,7 @@ ScanRun         { id, startedAt, durationMs, triggerType, savesDir, language, it
 | `startedAt` | RFC 3339 UTC, 3 fraction digits: `2026-01-01T10:15:30.120Z` |
 | `reparsedFiles`, `cachedFiles` | the saves re-read from disk / taken from the in-memory cache |
 | `fullRewrite` | every save counted as rewritten: folder, language or build changed, or no history file |
-| `details` | null if no line. Otherwise one line per file, `STATUS\tidentifier[\tmessage]`, errors first. Truncated to ~3,900 characters ("…"). `STATUS` is `NEW`, `MODIFIED`, `REWRITTEN`, `REMOVED` or `ERROR` |
+| `details` | null if no line. Otherwise one line per file, `STATUS\tidentifier[\tmessage]`, errors first. Whole lines are kept while they fit in 3,900 UTF-16 units (the length JavaScript counts). The first line that does not fit is replaced by a last line `…`, and the lines after it are dropped. `STATUS` is `NEW`, `MODIFIED`, `REWRITTEN`, `REMOVED` or `ERROR` |
 
 ```ts
 BackupOverview  { enabled, dir, dirExists, onStartup, gameIntervalMinutes, dailyTime,
@@ -747,7 +760,7 @@ RestoreRequest  { folder?, name }
 | `RestoreResult` | `replaced` | a current character of that name was set aside, into `setAside` |
 | `RestoreResult` | `setAside` | full path, in the data folder: `"C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012"`. Null when there was none |
 | `RestoreResult` | `files` | the names of the restored files |
-| `RestoreRequest` | `folder` | in the body of `POST /api/backup/copies/{day}/restore`: the folder of the character in the backup. `""` or absent: its top |
+| `RestoreRequest` | `folder` | in the body of `POST /api/backup/copies/{day}/restore`: the archive folder of the character in the dated folder. Absent, empty or only spaces: the character is at the top of the dated folder, where the active characters are |
 | `RestoreRequest` | `name` | required. `MISSING_PARAMETER` without it |
 
 ### Character move

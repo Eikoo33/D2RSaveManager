@@ -188,17 +188,24 @@ The golden tests:
 
 There is no mocking library. The ports of `d2r-app` have fakes in its `testing` module:
 
-| Fake (`testing::…`) | What it fakes |
-|---|---|
-| `clock` | a clock whose each reading advances the time by a fixed step |
-| `disk` | a disk held in memory, with the refusals of a real disk on demand |
-| `save_store` | the saves folder held in memory |
-| `settings_store` | the settings file, a value in memory; every write is kept |
-| `history_store` | the histories, unreadable or unwritable on demand |
-| `favourites_store` | the favourite lists, held in memory |
-| `move_buffer_store` | the move buffer, unreadable or unwritable on demand, with the number of writes |
-| `save_rewriter` | the rewrite of the saves, files held in memory, with the refusal of a given operation on demand |
-| `table_writer` | a writer of an export format, answering configured bytes or a failure |
+| Fake (`testing::…`) | Port it replaces | What it fakes | What it lets a test check |
+|---|---|---|---|
+| `backup_target` | `BackupTarget`, the files of the save backup | a backup folder where nothing is written: every copy and deletion is noted, with refusals on demand | the backup, the copies kept and the deletion of older copies |
+| `clock` | `Clock`, the time and the time zone | a clock whose each reading advances the time by a fixed step | dates, durations and timers |
+| `collection_store` | `CollectionStore` and `CollectionCopyStore`, the collections and their copies | the collection of each game mode and its copies, held in memory, unreadable or unwritable on demand, with the number of reads and writes | the collection, its backup copies and the import of the data |
+| `data_folder` | `DataFolder`, the data folder read by the export and written by the import | the files of the folder held in memory, with a zip written as text | what the export zips, and what the import checks and writes |
+| `disk` | `SaveStore`, `SaveWriter` and `SaveRewriter`, the save files | a disk held in memory, with the refusals of a real disk on demand | the archive, the restore, the backup copies and the writes of the item move |
+| `save_store` | `SaveStore`, the reading of the save files | the saves folder held in memory; `GatedStore` stops a scan until the test releases it | the scan, its cache and its concurrency |
+| `settings_store` | `SettingsStore`, the settings file | the settings file, a value in memory; every write is kept | the use cases that read or save the settings |
+| `history_store` | `HistoryStore`, the files of the histories | the histories, unreadable or unwritable on demand | the histories of the scans and of the backups |
+| `favourites_store` | `FavouritesStore`, the favourite lists | the favourite lists, held in memory | the favourite lists of each game mode |
+| `folder_opener` | `FolderOpener`, the opening of a folder for the user | an opener that opens no window and notes every folder | the requests that open a folder |
+| `log_files` | `LogFiles`, the log files | the current and the rolled log files, their lines held in memory | the reading of the recent logs |
+| `log_levels` | `LogLevelSwitch`, the level of the logs | a switch that only notes the levels applied | the change of the log level |
+| `move_buffer_store` | `MoveBufferStore`, the move buffer | the move buffer, unreadable or unwritable on demand, with the number of writes | the move buffer of each game mode |
+| `save_rewriter` | `SaveRewriter`, the rewrite of the save files | the rewrite of the saves, files held in memory, with the refusal of a given operation on demand | the rewrite of a save by the item move |
+| `table_writer` | `TableWriter`, the writer of an export format | a writer of an export format, answering configured bytes or a failure | the export of the inventory |
+| `trash` | `Trash`, the Windows Recycle Bin | a Recycle Bin where nothing is moved: every path sent is noted, with refusals on demand | the deletion of a backup |
 
 - The `testing` module is compiled for the tests of `d2r-app`. The `testing` feature also compiles it for the tests of `d2r-infra`, `d2r-http` and `d2r-server`. It is never in the delivered binary.
 - It is excluded from mutations in `backend/.cargo/mutants.toml`.
@@ -237,7 +244,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | MuleItemV | 97 | |
 | `ModernSharedStashSoftCoreV2.d2i` | | the shared stash |
 
-- Together they cover everything that the 91 real saves cover.
+- They were chosen file by file, each adding the most parser lines and branches not yet covered.
+- Together they cover every line and branch of the parser that the user's 91 real save files covered when they were chosen.
 - They are never modified.
 - A case that no save reaches is tested in one of two ways:
   - with bytes built by the test, through `BitWriter` of `d2r-save`, the bit writer of the save format;
@@ -328,8 +336,9 @@ Decisions taken:
 - A gap goes into a ledger (an exact set) rather than lowering a gate below 100%. The tests on real saves are excluded from the gates.
 - Rust: 100% of lines and branches, mutations, exact ledgers, plus `clippy -D warnings`, `rustfmt` and `cargo deny`.
 - The mutation scope is the whole workspace, the gate tool (`xtask`) included.
-- Per increment, the mutations of the diff only. The full mutation run in four CI shards, for a release only.
-- The full mutation run is disabled for releases for now (`release.yml` passes `mutations: false`). The mutations of each increment's diff remain the mutation check.
+- Per increment, the mutations of the diff only.
+- The full mutation run is split into four CI shards. It runs only when `ci.yml` is called with `mutations: true`.
+- `release.yml` is the only caller of `ci.yml`, and it passes `mutations: false` for now. So no full mutation run happens, and the mutations of each increment's diff remain the mutation check.
 - The gates run in the GitHub Actions CI (`.github/workflows/ci.yml`: `npm run test:coverage` and `npm run build`, `cargo xtask verify --without-mutants` on Windows).
 
 Open decisions, to be asked of the user when the time comes:

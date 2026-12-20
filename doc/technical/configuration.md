@@ -129,7 +129,7 @@ Details of some keys:
 | `logLevel` | applied at once, without a restart (see [Logs](#logs)) |
 | `showMiscItems` | an input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
 | `gameModeLocked` | while `true`, a change of `gameKind` or `hardcore` is refused, and the header hides its selectors |
-| `gameKind` | with `hardcore`, an input of the scan: changing it scans the saves again |
+| `gameKind` | `gameKind` and `hardcore` together form the game mode, an input of the scan. A change of either key alone scans the saves again |
 | `gameKind`, `hardcore` | the Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
 | `backupDailyTime` | a valid time of the file is normalized to `HH:mm`; an invalid one is ignored |
 | `backupKeptCopies` | the folders without a mode form a group of their own; a negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |

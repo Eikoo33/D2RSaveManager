@@ -264,7 +264,7 @@ API codes of the refusals:
 | item of a save of another mode put into the buffer | `NOT_FOUND` | 404 |
 | deletion of a folder holding saves of other modes only | `FOLDER_HOLDS_OTHER_MODES` | 409 |
 | unknown kind of game (`classic` included), change of a locked mode | `BAD_REQUEST` | 400 |
-| Classic character named by a move or an addition to the buffer | `CHARACTER_NOT_FOUND` | 404 |
+| Classic character named by a move or an addition to the buffer | `NOT_FOUND` | 404 |
 
 Order of the checks of a move:
 
@@ -684,6 +684,18 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 ## Active items
 
 ### Which items are active
+
+`d2r-core` `placement/attributes.rs` picks the active items of a wearer.
+
+| Function or type | What it does |
+|---|---|
+| `worn_in_use` | true for an item worn (`Item.mode` `Equipped`) on slots 1 to 3 or 6 to 10, or on the two hands of the weapon set asked |
+| `WeaponSet` | the weapon set: `First` (set I, hands on slots 4 and 5) or `Second` (set II, hands on slots 11 and 12) |
+| `charm_of_the_inventory` | true for an item stored (`Item.mode` `Stored`) on page 0, the inventory, whose base has the category `Charm` |
+| `character_counted` | the active items of a character: those of `Character.items` that are worn in use or charms of the inventory |
+| `mercenary_counted` | the active items of a mercenary: every item of `Character.merc_items` |
+
+The statistics of a character are computed once per weapon set. `statistics::character_statistics` and `statistics::character_breakdown` return two values, set I then set II.
 
 ### An item counts only if its wearer can use it
 

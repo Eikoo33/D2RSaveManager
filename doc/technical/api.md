@@ -524,7 +524,7 @@ The bonuses are sorted by kind, value descending, source name, then target.
 
 The application shows one game mode at a time (`EF-MOD-01`). A game mode is the kind of game (`expansion`, `rotw`) and softcore or hardcore.
 
-- A Classic character save is ignored (`RG-MOD-09`). It is never served. A move or an addition to the buffer that names it answers `CHARACTER_NOT_FOUND`.
+- A Classic character save is ignored (`RG-MOD-09`). It is never served. A move or an addition to the buffer that names it answers 404 `NOT_FOUND`, as for an unknown character: `Character not found: {name}` / `Personnage introuvable : {name}`.
 - No route takes the mode as a parameter. Every route that lists, searches, counts or changes something works on the mode shown.
 
 | Where | Field | What it gives |
@@ -960,7 +960,19 @@ Messages and order of some refusals:
 | `SAVE_UNREADABLE`, `IO_ERROR` | the destination save is unreadable |
 | `MISSING_PARAMETER` | a missing field, named by its JSON path (`destination.place`, `items[1].itemId`). A slot is never required: see the first free slot above |
 | `BAD_REQUEST` | an empty `items`: `The series names no item: items must name at least one item.` |
-| `BAD_REQUEST` | a `slot` or a `cell` where it does not apply, naming the real field (`items[1].slot is only for…`; `destination.cell` for the single preview) |
+| `BAD_REQUEST` | a `slot` or a `cell` where it does not apply. The message names the field by its JSON path: see below |
+
+The message of a `slot` or a `cell` that does not apply names the field that holds it:
+
+| Request | Field sent | Field named in the message |
+|---|---|---|
+| single preview or move | `destination.slot` for a grid or a tab | `destination.slot` |
+| single preview or move | `destination.cell` for an equipment slot | `destination.cell` |
+| series | an item's own `slot` for a grid or a tab | `items[<i>].slot` |
+| series | no slot of its own, `destination.slot` for a grid or a tab | `destination.slot` |
+| series | an item's own `cell` for an equipment slot | `items[<i>].cell` |
+
+Example: `A grid or a tab has no slot: items[1].slot is only for equipped and mercenary.`
 
 **Packing.** When an item gets `NO_ROOM` in a grid, the cells returned may come from a bounded search (`business-rules.md`, "packing of a series"). This search moves only the items that come from another save and have no chosen cell. The series thus stays valid in any order. The interface executes the moves in the order of the request, each to its returned cell.
 
@@ -1131,7 +1143,13 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 
 Details of the routes:
 
-- **Start.** `new` starts with nothing found. `takeOver` starts with the finds of the Chronicle, then every entry the items of the last scan hold, found before. `fromChronicle` and `foundBefore` count the new finds of each origin. Both are 0 for `new`.
+- **Start.** What the collection starts with depends on `choice`:
+
+  | `choice` | The collection starts with | `fromChronicle` | `foundBefore` |
+  |---|---|---|---|
+  | `new` | nothing found | 0 | 0 |
+  | `takeOver` | the finds of the Chronicle, then every other entry the items of the last scan hold, marked "found before" | the new finds of the Chronicle | the new finds of the items |
+
 - **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
 - **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read.
 - **List of the copies.** A copy that cannot be read is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when it holds no copy.

@@ -94,15 +94,30 @@ A character card carries:
 
 - the class portrait;
 - the name in the class colour (`classColor` / `CLASS_COLOR` of `classIcons.ts`: one colour per class id);
-- the HC, Ladder, RotW and **Mule** badges;
-- the item count.
+- the class and the level;
+- a line of `.badge` pills, in this order:
+
+  | Badge | Shown when |
+  |---|---|
+  | **Mule** (`mule.badge`) | the name matches the mule pattern (`isMule`) |
+  | the default slot | the parent fills it (free space of a mule) |
+  | Dead (`dead`, class `dead`) | the character is hardcore and dead |
+  | Ladder (`ladder`) | the character is a ladder character |
+  | RotW (`rotw`, `title` "Reign of the Warlock") | `gameVersion` is 3 |
+  | "⚠ partial read" (`partial`, class `warn`, `title` the error) | the save was read with an error (`error`) |
+  | `HomonymBadge` | the character is also in other folders (`homonymFolders`), see [Character present in several folders](#character-present-in-several-folders) |
+  | the item count (`chars.items`) | always |
+
+- the date of the save.
+
+A hardcore character has no HC badge: its `HardcoreBanner` shows it, see [Character card](#character-card-charactercard).
 
 The title of `CharacterDetail` uses the same class colour. A name that is too long is cut with "…".
 
 The Shared stash view differs:
 
-- it stacks its cards in a single column, all as wide as the widest (at least 230 px), with the stash name in full on one line;
-- with a stash sheet open, that column is 300 px wide, as for the characters, and a long stash name wraps (`.layout.has-drawer .card.stash .name`);
+- with no sheet open, it stacks its cards in a single column, all as wide as the widest (at least 230 px), with the stash name in full on one line (`.stash-view .grid`: `stash-view` class of `.layout`);
+- with a stash sheet open, the rule of `.layout.has-drawer .grid` wins: the column is 300 px wide, as for the characters, and a long stash name wraps (`.layout.has-drawer .card.stash .name`);
 - under "N tabs · N items", a stash card carries `.badge` pills, which wrap (`stashBadges`). Their keys are `stash.card.*`, their values are fields of `StashInfo`, and their numbers go through `formatNumber`. A pill shows only when its value is non-zero:
 
   | Pill | Value | Colour class |
@@ -114,8 +129,6 @@ The Shared stash view differs:
   | Sets | count | `q-set` |
   | Runewords | count | `q-runeword` |
   | Gold | amount | |
-
-- once a sheet is open, this column takes the width of its content instead of 300 px (`stash-view` class of `.layout`).
 
 ### Multiple selection
 
@@ -892,8 +905,6 @@ The line of the detected repository shows one of three texts:
 | "not in a git repository" | grey |
 | "git not found" / detection error | red (`error-text`) |
 
-Known limit: the help text `backup.gitSshKeyHint` says the SSH key is required for the Windows service, but the application has no Windows service.
-
 Default commit message:
 
 - it is `defaultGitMessage` of `BackupOverview`, served by the backend in the interface language. There is no constant on the front end;
@@ -1068,7 +1079,7 @@ The window has three tabs:
 | Data / Données | `settings.tab.data` | `DataPanel` (below) and a framed "Close" button |
 
 - The tab chosen is not remembered: the window always opens on Settings.
-- What was typed in the form and not saved is kept while the Log tab is shown.
+- What was typed in the form and not saved is kept while the Log or Data tab is shown.
 - `LogPanel` is mounted only while its tab is shown (`v-if`): the log is read again each time the tab opens.
 
 ### Fields
@@ -1096,6 +1107,8 @@ For the miscellaneous items, the backend filters the item lists through the scan
 - Cancel, Escape and a click on the backdrop close without saving.
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
 - Save and Cancel belong to the form of the Settings tab. The Log and Data tabs have only their Close button.
+- The buttons of each tab are in an `.actions` line at the end of the tab panel (`.tab-panel`). This line sticks to the bottom of the panel (`position: sticky`), on an opaque background.
+- The window is aligned to the top of the screen, not centred vertically. Its height is limited. When the content of a tab is taller, the tab panel scrolls inside and its buttons stay visible. Figures: [ui-design.md, Dialogs](ui-design.md#76-dialogs-settingsdialog-aboutdialog-dialoghost-itemmovedialog).
 
 ### Log tab
 
@@ -1365,7 +1378,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 |---|---|
 | `select.kind` | one option per entry of `GAME_KINDS` of `api.ts` (`expansion`, `rotw`), named by `gameMode.kind.<kind>` |
 | `select.hardcore` | "Softcore" / "Hardcore" (`gameMode.hardcore.false` / `.true`), the same words in both languages |
-| button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `api.saveSettings`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
+| button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `saveSettings` of `config.ts`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
 
 - The status is the reference: after a switch, the selectors take the mode of `status.gameMode`, even when it is not the mode asked.
 - When the status shows another mode than the one asked, an info toast (7 s) names both: `gameMode.notShown`, "Expansion, Hardcore could not be shown: Reign of the Warlock, Softcore is shown instead." / « Expansion, Hardcore n'a pas pu être affiché : Reign of the Warlock, Softcore est affiché à la place. ». A mode asked and shown, even without any save, gives no message.

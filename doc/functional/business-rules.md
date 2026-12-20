@@ -494,7 +494,7 @@ Each list is kept as one file named after it ([storage.md](../technical/storage.
 - no leading or trailing dot;
 - not a device name: `CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`, `LPT0`–`LPT9`.
 
-Unlike an archive folder, `backup` is accepted (it reserves nothing here).
+As for an archive folder, no name is reserved: `backup` is an ordinary name.
 
 Names and case:
 
@@ -580,7 +580,8 @@ The mode shown is always the mode chosen.
 
 - The mode is never replaced by another one that has saves.
 - The mode chosen is kept from one start to the next.
-- While it is locked, it cannot be changed, and it is shown even without any save.
+- The user can lock the mode shown in the settings. Only the user locks or unlocks it.
+- While the mode is locked, no change of mode is accepted. The mode stays shown even when it has no save.
 
 ### No exchange between modes
 
@@ -871,7 +872,7 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 
 (`EF-RST-01`)
 
-- One character of a dated backup (`<backup folder>/YYYYMMDD`), with all its files (`RG-ARC-01`). Its files are the regular files of its name with a character extension, `.d2s` among them.
+- One character of a dated backup of the mode shown (`<backup folder>/YYYYMMDD-<mode>`, see [Backups per mode](#backups-per-mode)), with all its files (`RG-ARC-01`). Its files are the regular files of its name with a character extension, `.d2s` among them.
 - The character is taken at the top of the backup or in one of its archive folders.
 - The shared stash is not restored.
 - The backup is only read (`RG-RST-06`, `RG-COP-02`).
@@ -883,9 +884,9 @@ Nothing is written before every check has passed.
 | # | Check | Refused when |
 |---|---|---|
 | 1 | the game | `D2R.exe` runs. Never forced (`RG-RST-01`) |
-| 2 | the day | it is not eight ASCII digits forming a valid date, or its folder does not exist |
+| 2 | the dated folder | its name is not a valid date written `YYYYMMDD` in ASCII digits, then `-` and the suffix of the mode shown. Or its folder does not exist. So a folder `YYYYMMDD` without a suffix, or of another mode, is refused |
 | 3 | the folder name | it breaks the rules of an archive folder name (`RG-ARC-05`) |
-| 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup |
+| 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup. Or that save is not of the mode shown |
 | 5 | the saves folder | it is not found |
 | 6 | the characters of that name in the saves | there is more than one (see [Where the character is restored](#where-the-character-is-restored)) |
 | 7 | the set-aside folder | it already exists (see [The current character is set aside](#the-current-character-is-set-aside)) |
@@ -1470,7 +1471,7 @@ An item whose type is restricted to a class (column `Class` of `itemtypes.txt`),
 **What the wearer has.** As the game does (D2R behaviour), the move compares the requirements with the **effective** strength and dexterity of the wearer:
 
 - its base values. For a character, the points given: statistics 0 and 2 of the `.d2s`. For a mercenary, see [Mercenaries](#mercenaries);
-- plus the statistics of its active items that it can use (see [Active items](#active-items)). An item whose requirements it does not meet, its own included, does not count;
+- plus the statistics of its active items that it can use (see [Active items](#active-items)). An active item whose level, class, strength or dexterity the wearer does not meet gives nothing. An item's own bonus never helps it meet its own strength or dexterity (see [An item counts only if its wearer can use it](#an-item-counts-only-if-its-wearer-can-use-it));
 - never below 0.
 
 A warning gives both the effective value and the base value.
@@ -3142,7 +3143,8 @@ The tier of a base (see [Item bases](#item-bases)):
 - Categories come in this order: uniques, set items, runes, runewords.
 - The families and the types come in the order of their first entry in the catalogue.
 - The body armour type takes the label of the body armour category of the application: "Body armor" / "Armures de corps". The game names its `UICategory` "Armor" / "Armures", like the family that holds it.
-- A weapon or armour base whose type has no `UICategory` lies in the type of its category instead (helms, shields… for the armour, weapons for a weapon), labelled as the category facet. No base of the game is in that case: a test fails when a patch breaks it.
+- The type of a weapon or armour base might have an empty `UICategory`. Then the unique is grouped by the category of its base instead: helms, shields… for an armour, weapons for a weapon. That group takes the label the application gives to the category (see [Item types](#item-types)).
+- No base of the game is in that case: a test fails when a patch breaks it.
 - The tiers come in the order normal, exceptional, elite. A tier without entry has no group.
 - An entry whose base has no tier lies in its type directly, outside any tier: all the jewellery and charms. Every weapon and armour base of a unique has a tier.
 - The entries come in the order of the catalogue, in each group.
