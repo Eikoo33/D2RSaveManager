@@ -17,7 +17,7 @@ use d2r_save::error::ReadError;
 use d2r_save::item::Item;
 use tracing::Level;
 
-use super::{CollectionError, CollectionService, CollectionStart, StartChoice};
+use super::CollectionService;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::mode_collection::{Collection, Find, Origin, chronicle_date};
 use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
@@ -51,18 +51,26 @@ pub(super) fn clock() -> FakeClock {
     FakeClock::new(NOW, 0)
 }
 
-/// Starts the collection of `snapshot` in `store`, as `choice` says.
-fn start(
-    store: &FakeCollectionStore,
-    snapshot: &Snapshot,
-    choice: StartChoice,
-) -> Result<CollectionStart, CollectionError> {
-    CollectionService {
+/// Records the scan of `snapshot` in `store`, where the collections it starts are taken
+/// over; what it logged.
+fn take_over(store: &dyn CollectionStore, snapshot: &Snapshot) -> Vec<(Level, String)> {
+    let service = CollectionService {
         store,
         clock: &clock(),
         known: &Mutex::default(),
-    }
-    .start(snapshot, choice)
+    };
+    captured(|| service.record_scan(snapshot)).1
+}
+
+/// The log of the take-over of the global collection of `mode`, with its counts.
+fn started_with(mode: GameMode, from_chronicle: usize, found_before: usize) -> (Level, String) {
+    (
+        Level::INFO,
+        format!(
+            "Global collection of {mode} started by take-over: {from_chronicle} finds from the \
+             Chronicle, {found_before} found before"
+        ),
+    )
 }
 
 /// The item of code `code`, described in English.
@@ -271,30 +279,11 @@ pub(super) fn pair(key: &str, find: Find) -> (String, Find) {
 }
 
 #[test]
-fn a_new_collection_is_empty_and_dated_now_whatever_exists() {
-    let store = FakeCollectionStore::default();
-    assert_eq!(
-        start(&store, &warlock_snapshot(), StartChoice::New),
-        Ok(CollectionStart {
-            from_chronicle: 0,
-            found_before: 0,
-        })
-    );
-    assert_eq!(
-        store.collection(WARLOCK),
-        Some(Collection::start(Timestamp::from_millis(NOW)))
-    );
-}
-
-#[test]
 fn the_take_over_records_the_chronicle_with_its_dates_and_sources_then_what_the_scan_sees() {
     let store = FakeCollectionStore::default();
     assert_eq!(
-        start(&store, &warlock_snapshot(), StartChoice::TakeOver),
-        Ok(CollectionStart {
-            from_chronicle: 3,
-            found_before: 1,
-        })
+        take_over(&store, &warlock_snapshot()),
+        [started_with(WARLOCK, 3, 1)]
     );
     let collection = store.collection(WARLOCK).expect("started");
     assert_eq!(collection.started_at(), Timestamp::from_millis(NOW));
@@ -346,15 +335,8 @@ fn every_item_of_the_scan_counts_wherever_it_lies_socketed_ones_included() {
         held("/Lydia", 6, Location::Inventory, described("r30")),
     ];
     assert_eq!(
-        start(
-            &store,
-            &snapshot(WARLOCK, items, Vec::new()),
-            StartChoice::TakeOver
-        ),
-        Ok(CollectionStart {
-            from_chronicle: 0,
-            found_before: 8,
-        })
+        take_over(&store, &snapshot(WARLOCK, items, Vec::new())),
+        [started_with(WARLOCK, 0, 8)]
     );
     let keys: Vec<String> = finds(&store.collection(WARLOCK).expect("started"))
         .into_iter()
@@ -388,15 +370,8 @@ fn what_the_catalogue_of_the_mode_does_not_hold_is_ignored() {
         held("/Azula", 2, Location::Inventory, described("r01")),
     ];
     assert_eq!(
-        start(
-            &store,
-            &snapshot(EXPANSION, items, Vec::new()),
-            StartChoice::TakeOver
-        ),
-        Ok(CollectionStart {
-            from_chronicle: 0,
-            found_before: 1,
-        })
+        take_over(&store, &snapshot(EXPANSION, items, Vec::new())),
+        [started_with(EXPANSION, 0, 1)]
     );
     let keys: Vec<String> = finds(&store.collection(EXPANSION).expect("started"))
         .into_iter()
@@ -419,30 +394,19 @@ fn a_find_of_the_chronicle_outside_the_catalogue_is_ignored_and_counted_in_the_l
         Vec::new(),
         vec![chronicle_of("/ModernShared.d2i", Ok(chronicle))],
     );
-    let (started, logged) = captured(|| start(&store, &snapshot, StartChoice::TakeOver));
     assert_eq!(
-        started,
-        Ok(CollectionStart {
-            from_chronicle: 1,
-            found_before: 0,
-        })
+        take_over(&store, &snapshot),
+        [
+            (
+                Level::DEBUG,
+                "3 finds of the Chronicle of /ModernShared.d2i are not in the catalogue of \
+                 Reign of the Warlock, softcore, ignored"
+                    .to_owned()
+            ),
+            started_with(WARLOCK, 1, 0),
+        ]
     );
-    assert_eq!(
-        logged[0],
-        (
-            Level::DEBUG,
-            "3 finds of the Chronicle of /ModernShared.d2i are not in the catalogue of Reign of \
-             the Warlock, softcore, ignored"
-                .to_owned()
-        )
-    );
-    let (_, logged) = captured(|| {
-        start(
-            &FakeCollectionStore::default(),
-            &warlock_snapshot(),
-            StartChoice::TakeOver,
-        )
-    });
+    let logged = take_over(&FakeCollectionStore::default(), &warlock_snapshot());
     assert!(
         logged.iter().all(|(level, _)| *level != Level::DEBUG),
         "{logged:?}"
@@ -460,13 +424,7 @@ fn a_chronicle_found_twice_counts_each_entry_once() {
             chronicle_of("/ModernSharedCopy.d2i", Ok(chronicle())),
         ],
     );
-    assert_eq!(
-        start(&store, &snapshot, StartChoice::TakeOver),
-        Ok(CollectionStart {
-            from_chronicle: 3,
-            found_before: 0,
-        })
-    );
+    assert_eq!(take_over(&store, &snapshot), [started_with(WARLOCK, 3, 0)]);
 }
 
 #[test]
@@ -478,117 +436,34 @@ fn an_unreadable_chronicle_is_logged_and_the_take_over_goes_on_with_the_scan() {
         vec![held("/Azula", 0, Location::Inventory, unique(3, "mpi"))],
         vec![chronicle_of("/ModernShared.d2i", Err(error.clone()))],
     );
-    let (started, logged) = captured(|| start(&store, &snapshot, StartChoice::TakeOver));
     assert_eq!(
-        started,
-        Ok(CollectionStart {
-            from_chronicle: 0,
-            found_before: 1,
-        })
-    );
-    assert_eq!(
-        logged[0],
-        (
-            Level::WARN,
-            format!(
-                "The Chronicle of /ModernShared.d2i cannot be read, the take-over goes on with \
-                 the scan alone: {error}"
-            )
-        )
+        take_over(&store, &snapshot),
+        [
+            (
+                Level::WARN,
+                format!(
+                    "The Chronicle of /ModernShared.d2i cannot be read, the take-over goes on \
+                     with the scan alone: {error}"
+                )
+            ),
+            started_with(WARLOCK, 0, 1),
+        ]
     );
 }
 
 #[test]
-fn the_start_is_logged_with_the_mode_the_choice_and_the_counts() {
-    let logged = |choice| {
-        let store = FakeCollectionStore::default();
-        let (_, logged) = captured(|| start(&store, &warlock_snapshot(), choice));
-        logged
-    };
-    assert_eq!(
-        logged(StartChoice::TakeOver),
-        [(
-            Level::INFO,
-            "Collection started for Reign of the Warlock, softcore (take-over): 3 finds from the \
-             Chronicle, 1 found before"
-                .to_owned()
-        )]
-    );
-    assert_eq!(
-        logged(StartChoice::New),
-        [(
-            Level::INFO,
-            "Collection started for Reign of the Warlock, softcore (new): 0 finds from the \
-             Chronicle, 0 found before"
-                .to_owned()
-        )]
-    );
-}
-
-#[test]
-fn a_collection_already_started_is_refused_and_left_as_it_is() {
-    let kept = Collection::start(Timestamp::from_millis(5));
-    let store = FakeCollectionStore::default().with_collection(WARLOCK, kept.clone());
-    for choice in [StartChoice::New, StartChoice::TakeOver] {
-        let (started, logged) = captured(|| start(&store, &warlock_snapshot(), choice));
-        assert_eq!(started, Err(CollectionError::AlreadyStarted));
-        assert_eq!(
-            logged,
-            [(
-                Level::INFO,
-                "Collection start refused for Reign of the Warlock, softcore: it is already \
-                 started"
-                    .to_owned()
-            )]
-        );
-    }
-    assert_eq!(store.collection(WARLOCK), Some(kept));
-    assert_eq!(store.writes(), 0);
-}
-
-#[test]
-fn an_unreadable_collection_is_refused_and_never_overwritten() {
+fn an_unreadable_collection_is_never_taken_over_nor_overwritten() {
     let store = FakeCollectionStore::default().unreadable(WARLOCK, "bad json");
-    let (started, logged) = captured(|| start(&store, &warlock_snapshot(), StartChoice::TakeOver));
-    assert_eq!(
-        started,
-        Err(CollectionError::Unreadable("bad json".to_owned()))
-    );
-    assert_eq!(
-        logged,
-        [(
-            Level::WARN,
-            "Collection start refused for Reign of the Warlock, softcore: the collection cannot \
-             be read, it is kept as it is: bad json"
-                .to_owned()
-        )]
-    );
+    assert_eq!(take_over(&store, &warlock_snapshot()), []);
+    assert_eq!(store.collection(WARLOCK), None);
     assert_eq!(store.writes(), 0);
 }
 
 #[test]
-fn a_collection_that_cannot_be_written_is_an_error() {
-    let store = FakeCollectionStore::default().unwritable();
-    let (started, logged) = captured(|| start(&store, &warlock_snapshot(), StartChoice::New));
-    assert_eq!(
-        started,
-        Err(CollectionError::Unwritable("disk full".to_owned()))
-    );
-    assert_eq!(
-        logged,
-        [(
-            Level::ERROR,
-            "The collection of Reign of the Warlock, softcore cannot be written: disk full"
-                .to_owned()
-        )]
-    );
-}
-
-#[test]
-fn each_mode_starts_its_own_collection_only() {
+fn each_mode_takes_over_its_own_collection_only() {
     let hardcore = Collection::start(Timestamp::from_millis(5));
     let store = FakeCollectionStore::default().with_collection(WARLOCK_HC, hardcore.clone());
-    assert!(start(&store, &warlock_snapshot(), StartChoice::TakeOver).is_ok());
+    take_over(&store, &warlock_snapshot());
     assert_eq!(store.collection(WARLOCK_HC), Some(hardcore));
     assert_eq!(store.collection(EXPANSION_HC), None);
     assert_eq!(
@@ -621,7 +496,7 @@ impl CollectionStore for GatedStore {
 }
 
 #[test]
-fn two_starts_of_the_same_collection_never_cross() {
+fn two_scans_never_take_over_the_same_collection_twice() {
     let (inside, saving) = mpsc::channel();
     let (release, released) = mpsc::channel();
     let store = GatedStore {
@@ -631,28 +506,27 @@ fn two_starts_of_the_same_collection_never_cross() {
     let known = Mutex::default();
     let clock = clock();
     let snapshot = warlock_snapshot();
-    let start = || {
+    let scan = || {
         CollectionService {
             store: &store,
             clock: &clock,
             known: &known,
         }
-        .start(&snapshot, StartChoice::New)
+        .record_scan(&snapshot);
     };
     thread::scope(|scope| {
-        let first = scope.spawn(start);
+        let first = scope.spawn(scan);
         saving.recv_timeout(WAIT).expect("saving");
-        let second = scope.spawn(start);
-        // the second start cannot read the collection while the first may still write it
+        let second = scope.spawn(scan);
+        // the second scan cannot read the collection while the first may still write it
         thread::sleep(Duration::from_millis(200));
         assert!(!second.is_finished());
         release.send(()).expect("release");
-        assert!(first.join().expect("first").is_ok());
-        assert_eq!(
-            second.join().expect("second"),
-            Err(CollectionError::AlreadyStarted)
-        );
+        first.join().expect("first");
+        second.join().expect("second");
     });
+    // taken over once; the second scan saw nothing new
+    assert_eq!(store.store.writes(), 1);
 }
 
 /// The reference saves, all in the saves folder.
@@ -697,29 +571,31 @@ pub(super) fn reference_snapshot(
     )
 }
 
-/// The take-over of the reference saves in the mode `mode`, their miscellaneous items
-/// `misc_items`: what it counts and the collection it writes.
-fn reference_take_over(mode: GameMode, misc_items: MiscItems) -> (CollectionStart, Collection) {
+/// The take-over of the reference saves shown in the mode `mode`, their miscellaneous items
+/// `misc_items`: what it logged and the collection of each mode it wrote.
+fn reference_take_over(
+    mode: GameMode,
+    misc_items: MiscItems,
+) -> (Vec<(Level, String)>, Vec<Option<Collection>>) {
     let saves = reference_saves();
     let snapshot = reference_snapshot(&saves, mode, misc_items);
     assert_eq!(snapshot.game_mode, mode);
     let store = FakeCollectionStore::default();
-    let start = start(&store, &snapshot, StartChoice::TakeOver).expect("started");
-    (start, store.collection(mode).expect("started"))
+    let logged = take_over(&store, &snapshot);
+    let collections = GameMode::ALL.map(|mode| store.collection(mode)).to_vec();
+    (logged, collections)
 }
 
 #[test]
 fn the_take_over_of_the_reference_saves_gives_their_chronicle_then_what_their_characters_hold() {
-    let (start, collection) = reference_take_over(WARLOCK, MiscItems::Hidden);
+    let (logged, collections) = reference_take_over(WARLOCK, MiscItems::Hidden);
     // the 126 set items, 363 uniques and 20 runewords of the Chronicle all are in the
     // catalogue; the scan sees 219 entries of it, 170 of them already in the Chronicle
-    assert_eq!(
-        start,
-        CollectionStart {
-            from_chronicle: 509,
-            found_before: 49,
-        }
+    assert!(
+        logged.contains(&started_with(WARLOCK, 509, 49)),
+        "{logged:?}"
     );
+    let collection = store_of(&collections, WARLOCK);
     assert_eq!(collection.finds().count(), 558);
     // found before: every rune (the Chronicle holds none), 6 runewords, 2 set items and
     // 8 uniques
@@ -741,8 +617,17 @@ fn the_take_over_of_the_reference_saves_gives_their_chronicle_then_what_their_ch
     // the miscellaneous items shown change nothing
     assert_eq!(
         reference_take_over(WARLOCK, MiscItems::Listed),
-        (start, collection)
+        (logged, collections)
     );
+}
+
+/// The collection of `mode` among `collections`, in the order of [`GameMode::ALL`].
+fn store_of(collections: &[Option<Collection>], mode: GameMode) -> &Collection {
+    let index = GameMode::ALL
+        .iter()
+        .position(|each| *each == mode)
+        .expect("a mode");
+    collections[index].as_ref().expect("started")
 }
 
 #[test]
@@ -759,16 +644,12 @@ fn the_other_reference_modes_have_neither_a_chronicle_find_nor_an_entry_held() {
         )]
     );
     assert_eq!(chronicles(EXPANSION_HC), []);
-    for mode in [WARLOCK_HC, EXPANSION, EXPANSION_HC] {
-        let (start, collection) = reference_take_over(mode, MiscItems::Hidden);
-        assert_eq!(
-            start,
-            CollectionStart {
-                from_chronicle: 0,
-                found_before: 0,
-            },
-            "{mode}"
-        );
-        assert_eq!(collection.finds().count(), 0, "{mode}");
+    // shown or not, each mode of the saves is taken over with nothing
+    for shown in [WARLOCK, WARLOCK_HC, EXPANSION, EXPANSION_HC] {
+        let (logged, collections) = reference_take_over(shown, MiscItems::Hidden);
+        for mode in [WARLOCK_HC, EXPANSION, EXPANSION_HC] {
+            assert!(logged.contains(&started_with(mode, 0, 0)), "{shown} {mode}");
+            assert_eq!(store_of(&collections, mode).finds().count(), 0, "{mode}");
+        }
     }
 }

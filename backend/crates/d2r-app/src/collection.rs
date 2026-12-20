@@ -4,8 +4,8 @@
 //! - `mode_collection`: the finds of a mode and the rules that record them;
 //! - `rune_counts`: the number of each rune the saves hold, and what its rise means (picked up,
 //!   or made in the Horadric Cube);
-//! - `collection_service`: the use cases. They start the collection of a mode, new or taken
-//!   over from what exists, record the finds of each scan, and count and clear the novelties;
+//! - `collection_service`: the use cases. They start the global collection of a mode by the
+//!   take-over of what exists, record the finds of each scan, and count and clear the novelties;
 //! - `collection_view`: the view of a collection for the Collection tab;
 //! - `copy_store`: the port to the copies of the collections that the backups make;
 //! - `dated_collection` (Backlog task TASK-86): a collection that counts only what is found

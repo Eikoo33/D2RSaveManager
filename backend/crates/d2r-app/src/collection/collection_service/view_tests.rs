@@ -13,7 +13,7 @@ use super::tests::{
     EXPANSION, NOW, WARLOCK, clock, described, held, reference_saves, reference_snapshot, runeword,
     set_item, snapshot, socketed,
 };
-use super::{CollectionService, KnownCollections, StartChoice};
+use super::{CollectionService, KnownCollections};
 use crate::collection::mode_collection::{Collection, Find, Origin};
 use crate::models::collection::{
     CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView, EntryFind,
@@ -963,9 +963,7 @@ fn the_view_reads_the_collection_kept_in_memory_and_records_nothing() {
         Vec::new(),
     );
     assert_eq!(service.view(&held_rune).state, CollectionState::NotStarted);
-    service
-        .start(&held_rune, StartChoice::TakeOver)
-        .expect("started");
+    service.record_scan(&held_rune);
     let shown = service.view(&held_rune);
     assert_eq!((shown.state, shown.found), (CollectionState::Started, 1));
     assert_eq!(entry(&shown, "rune:r01").state, EntryState::Owned);
@@ -991,9 +989,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
         clock: &clock,
         known: &known,
     };
-    service
-        .start(&reference, StartChoice::TakeOver)
-        .expect("started");
+    service.record_scan(&reference);
     let shown = service.view(&reference);
     assert_eq!((shown.found, shown.total, shown.novelties), (558, 676, 0));
     let found: Vec<(&str, usize, usize)> = shown

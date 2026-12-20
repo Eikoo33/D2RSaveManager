@@ -177,7 +177,7 @@ The folder `collection/` holds the collection of each game mode, one file per mo
 | Expansion, hardcore | `collection/expansion-hardcore.json` |
 
 - The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
-- No file means that the collection of the mode is not started.
+- No file means that the collection of the mode is not started: no scan has found a save of the mode yet. The first scan that finds one writes the file.
 - A write to one file never touches another.
 - `d2r-infra` `JsonCollectionStore` writes the files. It is the adapter of the port `CollectionStore` of `d2r-app`: the trait through which the use cases read and write a collection.
 
@@ -234,8 +234,8 @@ Example:
 
 | Moment | File |
 |---|---|
-| the first need of a mode (its start, the first scan, which records every mode, shown or not) | read |
-| the start of a collection | written |
+| the first need of a mode (the first scan, which records every mode, shown or not) | read |
+| the start of the collection by the first scan that finds saves of the mode | written, with `runeCounts` when every save of the mode was read; a failed write is tried again at the next scan |
 | a scan that records a new find in the collection of the mode, or a find that takes the date of the Chronicle | written; a failed write is tried again at the next scan |
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |

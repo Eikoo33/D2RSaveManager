@@ -1600,12 +1600,11 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
   | the collection of a game mode that cannot be read, its file left untouched | warning |
-  | a collection started, with what the take-over found | information |
-  | a start refused because the collection is already started | information |
-  | a collection or a Chronicle that cannot be read when a collection starts | warning |
+  | a global collection started by a scan, with what the take-over found | information |
+  | a Chronicle that cannot be read when a collection starts | warning |
   | the new finds a scan records in a collection, and those that take the date of the Chronicle (EF-COL-03) | information |
   | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
-  | a collection that cannot be written, when a collection starts or when its novelties are cleared | error |
+  | a collection that cannot be written, when its novelties are cleared | error |
   | a collection that a scan cannot write, the first time | error |
   | a collection that the following scans still cannot write, until a write succeeds again | debug |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
@@ -1849,16 +1848,18 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
 - **Rules and their sources**: [business-rules.md](business-rules.md) ("Collection").
 
-- **EF-COL-01** Start of a collection. The collection of the game mode shown is started by the user, with one of two choices:
+- **EF-COL-01** Start of the global collection. Each game mode has one global collection. It is permanent. The user never starts it:
 
-  | Choice | The collection starts with |
+  | Case | What happens |
   |---|---|
-  | new collection | nothing found |
-  | take-over of what exists | the finds of the game's Chronicle, with their date and what dropped them, then everything the saves of the mode hold, found before the start |
+  | a scan finds saves of a mode without a collection | the collection of the mode starts by the take-over of what exists (EF-COL-02) |
+  | no save of the mode was found yet | the collection stays not started |
+  | the collection of the mode is already started | it keeps its finds and their dates |
+  | the collection of the mode cannot be read | it is never overwritten |
 
-  - Each game mode has its own collection; starting one never touches the others.
-  - A collection already started is never started again: the start is refused and the collection stays as it is.
-  - A collection that cannot be read is never overwritten: the start is refused.
+  - The scan starts the collection of each mode whose saves it finds, shown or not.
+  - Starting the collection of a mode never touches the others.
+  - When the new collection cannot be written, it is kept and written at the next scan.
 
 - **EF-COL-02** Take-over of what exists.
   1. It reads the Chronicle of the shared stash of the mode (Reign of the Warlock only).
@@ -1874,7 +1875,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   | Case | What happens |
   |---|---|
-  | the collection of the mode is not started | nothing is recorded |
+  | the collection of the mode is not started | the scan starts it when it found saves of the mode (EF-COL-01) |
   | an item found disappears (sold, lost, destroyed) | it stays found |
   | the collection cannot be written | its new finds are kept and written at the next scan |
   | the collection cannot be read | nothing is recorded until the application restarts |
@@ -1888,7 +1889,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   | The collection of the mode | The tab shows |
   |---|---|
-  | not started | how many uniques, set items, runes and runewords there are to find, and the offer to start it (EF-COL-01) |
+  | not started: no save of the mode found yet (EF-COL-01) | how many uniques, set items, runes and runewords there are to find |
   | started | the wall of everything there is to find, found or not |
   | cannot be read | that it cannot be read |
 
@@ -1966,7 +1967,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | runes upgraded several times in a row (9 El into 3 Eld into a Tir) | nothing: each step counts |
 
   - A rune in a socket counts, and so does each rune of a stack of the shared stash.
-  - The first scan after the start has nothing to compare with: it records every rune held, as before.
+  - The take-over keeps the number of each rune when it read every save. Otherwise, the first scan after it has nothing to compare with: it records every rune held, as before.
   - When a save cannot be read at a scan (or the saves folder is missing), no rune is recorded at that scan in the collection of its mode. The next scan that reads every save decides, compared with the last scan that read them all. A rune is found late rather than wrongly. A character whose save cannot be read at all has no known mode: it holds back the runes of every mode.
   - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
   - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
