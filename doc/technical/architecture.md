@@ -1402,6 +1402,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Collection tab | `CollectionWall` | wall of a started collection: filter, groups at any depth, detail column |
 | Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
 | Collection tab | `CollectionEntryDetail` | a found entry: its find and where its copies are, each opening its owner on the item |
+| Collection tab | `CollectionRestoreDialog` | window "Restore a copy…": the copies of the collection kept by the backups, newest first, and the restore of one of them after a confirmation |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |

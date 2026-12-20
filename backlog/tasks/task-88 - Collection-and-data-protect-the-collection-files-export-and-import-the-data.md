@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-19T19:03:04Z'
-updated_date: '2026-12-20T10:30:36Z'
+updated_date: '2026-12-20T11:50:27Z'
 labels:
   - backend
   - frontend
@@ -83,4 +83,8 @@ Decisions:
 | 2026-12-20 | One task and one branch for both parts | user |
 | 2026-12-20 | An unreadable collection is not copied by a backup, so that it never replaces the good copy of the day; an unreadable copy cannot be restored | orchestrator |
 | 2026-12-20 | A zip is checked whole before the first write and refused whole when one of its files cannot be read | orchestrator |
+
+| 2026-12-20 | A dated folder that only holds collection.json (mode with a collection and no character) stays listed in the Restore tab, with no character | user |
+| 2026-12-20 | Every import starts a scan, whatever the zip holds | user |
+| 2026-12-20 | The restore of a copy is not a danger confirmation (like the restore of a character); after it the novelties of the restored collection are cleared, the tab being shown | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

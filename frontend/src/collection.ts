@@ -1,5 +1,11 @@
 import { onActivated, onDeactivated, onMounted, onUnmounted, reactive, watch } from 'vue'
-import { api, type CollectionStart, type CollectionStartChoice, type CollectionView } from './api'
+import {
+  api,
+  type CollectionRestored,
+  type CollectionStart,
+  type CollectionStartChoice,
+  type CollectionView,
+} from './api'
 import { store } from './store'
 
 /**
@@ -8,7 +14,8 @@ import { store } from './store'
  *   changement des sauvegardes (`store.revision`) ou du mode affiché tant qu'il est affiché ; chaque lecture qui
  *   apporte des nouveautés les efface (`markCollectionSeen`) ;
  * - `collection.view`, `collection.loading`, `collection.error` (réactifs) : ce que la vue montre ;
- * - `startCollection(choix)`, `markCollectionSeen()` : ce que change l'utilisateur ; chaque refus est levé.
+ * - `startCollection(choix)`, `restoreCollection(jour)`, `markCollectionSeen()` : ce que change l'utilisateur ; chaque
+ *   refus est levé.
  */
 export const collection = reactive({
   /** dernière vue lue ; null tant qu'aucune lecture n'a réussi */
@@ -37,6 +44,16 @@ export async function startCollection(choice: CollectionStartChoice): Promise<Co
   const start = await api.startCollection(choice)
   await loadCollection()
   return start
+}
+
+/**
+ * remplace la collection du mode affiché par sa copie du dossier daté `day`, puis la consulte (l'onglet la montre : ses
+ * nouveautés sont vues) ; renvoie la restauration. Un refus est levé, sans relecture.
+ */
+export async function restoreCollection(day: string): Promise<CollectionRestored> {
+  const restored = await api.restoreCollection(day)
+  await consult()
+  return restored
 }
 
 /**
