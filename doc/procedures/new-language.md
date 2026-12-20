@@ -52,7 +52,7 @@ The game texts of the interface language, and the function that reads each one:
 |---|---|
 | class names | `skills_and_classes::class_name` |
 | mercenary identity | `Mercenaries::identity` |
-| quest titles and waypoint areas | `quest_names` |
+| quest titles and waypoint areas | `quest_names::quest_name`, `quest_names::waypoint_name` |
 
 The game texts of the item language:
 
@@ -221,7 +221,7 @@ flowchart LR
    // in key():
    Language::De => "de",
    ```
-   - **Add the variant at the end.** The scan fingerprint uses the discriminant: `languages.ui as i64` in `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_its_languages_and_its_misc_items`. Inserting a variant before `Fr` changes the fingerprint and the revision of the existing languages. It also breaks that test.
+   - **Add the variant at the end.** The scan fingerprint uses the discriminant: `languages.ui as i64` in `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_languages_misc_items_and_mode`. Inserting a variant before `Fr` changes the fingerprint and the revision of the existing languages. It also breaks that test.
    - The serde name comes from `rename_all = "lowercase"` (`De` → `"de"`). `key()` must return the same string: the JSON round-trip test checks it.
    - The compiler then points at every place to complete: `key`, `translations::file` (step B2), `string_table::Entry::text` (step B3).
 3. **What `Language::ALL` drives**, with no other change:
@@ -326,7 +326,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
    - The golden describe files of step C2 make it visible.
 6. **Binary size**: each column adds the size of its texts to the embedded tables. Today the twelve files weigh about 840 KB with two columns. Mention the growth to the user.
-7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_service.rs`, `item_move/save_items.rs`): leave it.
+7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_log.rs`, `item_move/save_items.rs`): leave it.
 
 ### B4. Settings, storage, HTTP, server: nothing to write
 
