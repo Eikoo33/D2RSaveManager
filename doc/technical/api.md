@@ -132,7 +132,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 
 | Method | Route | Role |
 |---|---|---|
-| GET | `/status` | `Status`, including `version`, the version of the application (`1.2.0`, the version of the Cargo workspace), and `collectionNovelties`, the novelties of the collection of the mode shown (see [Collection](#collection)) |
+| GET | `/status` | `Status`, including `version`, the version of the application (`1.2.0`, the version of the Cargo workspace), and `collectionNovelties`, the novelties of the collection of the mode shown, or of its dated collection (see [Collection](#collection)) |
 | GET / PUT | `/settings` | the settings, see [Settings](#settings) |
 | POST | `/rescan` | manual scan |
 | GET | `/scans?page=&size=` | page of the scan history, most recent first: `RunPage<ScanRun>`, see [Histories](#histories) |
@@ -169,7 +169,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
 | GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
-| POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown |
+| POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
 | GET | `/collection/copies` | `CollectionBackup[]`: the copies of the collection of the mode shown kept by the backups, newest first |
 | POST | `/collection/restore` | `{ day }` → `CollectionRestored`: replaces the collection of the mode shown by its copy in a backup |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
@@ -1140,15 +1140,15 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | Route | Body | Answer | What it does |
 |---|---|---|---|
 | `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing |
-| `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more (`EF-COL-04`) |
-| `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory |
+| `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more, in the collection and in the dated collection in progress (`EF-COL-04`). `seen` is the sum of the two |
+| `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory. See below for the dated collection |
 | `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding a copy of the collection, newest first (`EF-COL-11`) |
 | `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | the collection of the mode shown replaced by the copy of that dated folder, after the current file is set aside (`EF-COL-11`) |
 
 Details of the routes:
 
 - **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
-- **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read.
+- **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead (`EF-COL-16`).
 - **List of the copies.** A copy that cannot be read is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when it holds no copy.
 
 **The restore of a copy**, in this order:

@@ -5,9 +5,9 @@
 The application has **no database**.
 
 - **In memory.** The API serves an in-memory snapshot of the last scan, rebuilt from the saves.
-- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too.
+- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too, and the dated collections deleted by the user.
 - **Kept between two launches**, in the **data folder**: the settings, the histories of the scans and of the backups, the logs and a few technical files.
-- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections).
+- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections) and the dated collections deleted.
 
 ## Data folder
 
@@ -41,6 +41,7 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
       collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its copies (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
+      dated-collection-<suffix>-HHMMSS.json   the dated collection of a game mode deleted by the user
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
 ```
@@ -337,7 +338,8 @@ Example:
 - Each reason is preceded by the path of the file.
 - The reading logs it as a warning. It never rewrites the file.
 - A trophy is never added to trophies that cannot be read.
-- The user can delete the dated collection, readable or not. A trophy is never deleted.
+- The user can delete the dated collection, readable or not (`EF-COL-15`). Its file is first copied as it is to `set-aside/` (see [Versions set aside](#versions-set-aside-by-a-restore)), then deleted. A trophy is never deleted.
+- While the setting `datedCollections` is `false`, nothing writes these files.
 
 **From a dated collection to a trophy.** A dated collection complete at 100 % becomes a trophy. The writes come in this order (`collection::dated_store::keep_as_trophy` of `d2r-app`):
 
@@ -361,17 +363,18 @@ flowchart TD
 
 ## Versions set aside by a restore
 
-`set-aside/YYYYMMDD/` holds what a restore replaced, at the local date and time of the restore:
+`set-aside/YYYYMMDD/` holds what a restore replaced, at the local date and time of the restore, and the dated collections deleted, at the local date and time of the deletion:
 
 | Entry | What it holds | Written by |
 |---|---|---|
 | `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
 | `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its copies, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+| `dated-collection-<suffix>-HHMMSS.json` (`EF-COL-15`) | the file of the dated collection of a game mode deleted by the user, as it was, readable or not | `d2r-app` `collection::dated_service`, through `JsonCollectionStore` of `d2r-infra` |
 
 - `<suffix>` is the suffix of the dated folders of the mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`.
 - A mode without a collection file sets nothing aside.
-- A file of that name already there is never overwritten: the restore is refused.
-- The folder is created at the first restore that replaces a character or a collection.
+- A file of that name already there is never overwritten: the restore, or the deletion, is refused.
+- The folder is created at the first restore that replaces a character or a collection, or at the first deletion of a dated collection.
 - The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand.
 - The uninstaller deletes it with the rest of the data folder only when the user accepts.
 

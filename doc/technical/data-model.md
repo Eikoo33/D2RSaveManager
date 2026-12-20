@@ -657,7 +657,7 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
-| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. Read from memory, so that the interface can poll it cheaply |
+| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings. 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings. In a change request: the number the client read them at (optional) |
 | `Settings` | `gameKind`, `hardcore` | the game mode chosen. `rotw` and false by default |
 | `Settings` | `gameModeLocked` | the game mode cannot be changed while true. False by default |
@@ -1026,7 +1026,7 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `seen` | integer | the novelties cleared. 0 when there was none or when the collection is not started |
+| `seen` | integer | the novelties cleared, those of the collection plus those of the dated collection in progress. 0 when there was none or when the collection is not started |
 
 **`CollectionBackup`**: a copy of the collection of the mode shown. A backup writes it at the top of its dated folder (`collection.json`). It is an element of the answer of `GET /api/collection/copies`, newest first.
 

@@ -157,7 +157,8 @@ An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-da
 
 | Settings | Taken into account |
 |---|---|
-| `language`, `itemLanguage`, `muleRegex`, `showMiscItems`, `datedCollections`, `gameKind`, `hardcore`, `gameModeLocked` | at once: the version of the settings goes up by 1, and the scan follows its inputs |
+| `language`, `itemLanguage`, `muleRegex`, `showMiscItems`, `gameKind`, `hardcore`, `gameModeLocked` | at once: the version of the settings goes up by 1, and the scan follows its inputs |
+| `datedCollections` | at once: the version of the settings goes up by 1, and the next scan follows it. It is not an input of the scan |
 | `logLevel` | at once |
 | `scanIntervalMinutes`, `liveScanSeconds` | at once: the next scheduled scan is planned again |
 | `backupDailyTime` | at once: the next daily backup is planned again |
@@ -244,7 +245,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
-| The dated collections turned off or on (`datedCollections`) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`); nothing when the value does not change |
+| The dated collections turned off or on (`datedCollections`, `EF-COL-16`) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`); nothing when the value does not change |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
 | The old value `warlock` of `gameKind` found in `settings.json` at start-up | `INFO` | `The old game kind warlock of the settings is read as rotw` (category `settings`); the file is rewritten with `rotw` at the next save of the settings |
 | A move buffer of an older version replaced at the first write of its mode | `INFO` | `The old move buffer <old file> is replaced by <new file>` (category `move`) |
@@ -258,7 +259,19 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | The collection of a game mode that cannot be read (not JSON, another version, unknown origin, a key written twice, not a file, cannot be opened) | `WARN` | `The collection of <mode> cannot be read: <file>: <reason>`, the mode as `Reign of the Warlock, softcore` (category `collection`); the file is left untouched |
 | The dated collection of a game mode that cannot be read (the same cases, an item of the snapshot that is not an identity) | `WARN` | `The dated collection of <mode> cannot be read: <file>: <reason>` (category `collection`); the file is left untouched |
 | The trophies of a game mode that cannot be read (the same cases, a start date written twice) | `WARN` | `The trophies of <mode> cannot be read: <file>: <reason>` (category `collection`); the file is left untouched |
-| A complete dated collection that cannot be kept as a trophy: its trophies cannot be read, or a write fails | `ERROR` | `The dated collection of <mode> cannot be kept as a trophy, it is kept as it is: <error>` (category `collection`) |
+| A complete dated collection that cannot be kept as a trophy: its trophies cannot be read, or a write fails (`EF-COL-14`) | `ERROR` | `The dated collection of <mode> cannot be kept as a trophy, it is kept as it is: <error>` (category `collection`); each scan tries again |
+| The same, failing again at the next scans, until it succeeds | `DEBUG` | `The dated collection of <mode> still cannot be kept as a trophy: <error>` (category `collection`) |
+| A dated collection kept as a trophy (`EF-COL-14`) | `INFO` | `Dated collection of <mode> complete: kept as a trophy with <n> finds` (category `collection`) |
+| A dated collection started by the user (`EF-COL-12`) | `INFO` | `Dated collection of <mode> started: <n> items in its snapshot` (category `collection`) |
+| A start of a dated collection refused (`EF-COL-12`) | `INFO` | `Start of a dated collection of <mode> refused: ` then `the dated collections are turned off`, `a dated collection is in progress`, `the save <save> cannot be read` or `the game mode has no save` (category `collection`); `<save>` is a character (`Lydia`, `Archive/Lydia`) or the file of a shared stash |
+| A dated collection that cannot be written: at its start, after a scan, when its novelties are cleared | `ERROR` | `The dated collection of <mode> cannot be written: <error>` (category `collection`) |
+| The same write after a scan, failing again: each scan writes it again until a write succeeds | `DEBUG` | `The dated collection of <mode> still cannot be written: <error>` (category `collection`) |
+| A scan that records at least one new find, or a find that takes the date of the Chronicle, in the dated collection of a game mode, shown or not (`EF-COL-13`) | `INFO` | `Dated collection of <mode>: <n> new finds, <n> updated from the Chronicle` (category `collection`) |
+| A rune not found yet in the dated collection that a scan takes as made in the Horadric Cube (`EF-COL-13`) | `INFO` | `Dated collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`) |
+| The novelties of a dated collection cleared once seen | `DEBUG` | `Dated collection of <mode>: <n> novelties seen` (category `collection`) |
+| A dated collection deleted by the user (`EF-COL-15`) | `INFO` | `Dated collection of <mode> deleted: <n> finds lost; set aside in <file>`; `unreadable` in place of the finds when it could not be read; `nothing set aside` when it had no file (category `collection`) |
+| A deletion of a dated collection refused (`EF-COL-15`) | `INFO` | `Deletion of the dated collection of <mode> refused: ` then `the dated collections are turned off` or `there is no dated collection` (category `collection`) |
+| A deletion of a dated collection that fails, nothing deleted (`EF-COL-15`) | `ERROR` | `Deletion of the dated collection of <mode> failed: ` then `it cannot be set aside in <file>: <error>` or `it cannot be deleted: <error>` (category `collection`) |
 | An unknown kind of game in `settings.json` at start-up (`classic` included) | `WARN` | `Unknown game kind ignored: <value>` |
 | A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | An item of a base unknown to the kind of game of its save, ignored (`RG-OBJ-07`): the Crafted Sunder Charm `cs2` in a save of the Expansion | `WARN` | `<save>: item <number> (<code>) ignored, its base is unknown to the <kind> tables`, `<save>` as `Character <name>` or `Shared stash <file>`, `<kind>` as `expansion` (category `scan`). Written when the save is read: at start-up, then each time its file changes |
