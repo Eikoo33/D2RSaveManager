@@ -441,7 +441,8 @@ mod tests {
 
         let added = services.add_favourite("Gloves", &venom_grip).unwrap();
 
-        assert!(fixture.path("data/favourites/Gloves.json").is_file());
+        // the lists of the mode of Lydia, Reign of the Warlock softcore
+        assert!(fixture.path("data/favourites/rotw/Gloves.json").is_file());
         // read back by the next services
         assert_eq!(fixture.services().favourites(), Ok(added));
     }
