@@ -33,7 +33,7 @@ What the game adds, what it breaks today, and what each layer needs. The three l
 | Front / back interface | what crosses the REST API: the DTOs of `d2r-app` `models/` (the objects the API returns), `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` (the API contract), the golden files of `backend/testdata/golden/` (the expected outputs of the reference saves) |
 | Front internal | `frontend/src/`: types of `api.ts`, components, lists, CSS, i18n of `locales/`, assets |
 
-The eight kinds of game change:
+The nine kinds of game change:
 
 | # | The game adds | Procedure |
 |---|---|---|
@@ -162,6 +162,20 @@ What it is: a layout change of `.d2s` / `.d2i`.
   - a column of every string table (`strings/*.json` hold only `enUS` / `frFR`).
 - **Front / back interface**: `language` / `itemLanguage` values of the settings, `openapi.yaml` ×2.
 - **Front internal**: `locales/<code>.ts`, `LANGUAGES` of `i18n.ts`.
+
+### 9. New kind of game
+
+What it is: a group of characters that never meets the others, like Reign of the Warlock after the Expansion. It adds two game modes: its softcore and its hardcore.
+
+How to recognise it: the new characters carry a game version of 4 or more. `GameKind::of_game_version` (`d2r-core` `game_mode.rs`) gives the kind of a character from its game version, and it knows only 2 (Expansion) and 3 (Reign of the Warlock). So these characters are listed in every mode, without a kind of game. The other symptoms are in [new-game-mode.md](new-game-mode.md).
+
+- **Backend internal**:
+  - `d2r-core` `game_mode.rs`: `GameKind` (the kinds of game) and `GameMode` (the modes: their order, their shared stash files, their backup suffix);
+  - `d2r-core` texts, `scan_labels.rs` and the catalogue of the collection of the new kind;
+  - `d2r-app` `mode_label` (the name of a mode in a refusal).
+- **Front / back interface**: the enum `GameKind` of `openapi.yaml` ×2, golden files.
+- **Front internal**: `GAME_KINDS` of `api.ts` (the kinds the selector of the header offers), i18n of the kind.
+- **Installer**: the page "Game mode" of the setup.
 
 ### Which case you are in
 
@@ -678,10 +692,14 @@ There are three kinds of source data.
    - a column the file does not have stops the script, with the list of those it has.
 4. For a table keyed by row position, every old row must still be at the same position. A row inserted in the middle shows as a `changed` line for every row after it, and shifts every saved id.
 
-The comparison of 2026-12-12:
+d2data also holds `hireling`, `uniqueitems`, `setitems` and `sets`. A comparison with the embedded tables, checked on 2026-12-12, gave:
 
-- found d2data identical for `hireling`;
-- found it different on `uniqueitems` / `setitems` / `sets` only for the rows of ladder seasons 15 and 16, none touching strength or dexterity (see `business-rules.md`, "Active items").
+| d2data table | Result |
+|---|---|
+| `hireling` | identical |
+| `uniqueitems`, `setitems`, `sets` | different only on the rows of the ladder seasons 15 and 16 |
+
+None of these differences touches strength or dexterity (see `business-rules.md`, "Active items").
 
 ## Case 1: content in existing categories
 
