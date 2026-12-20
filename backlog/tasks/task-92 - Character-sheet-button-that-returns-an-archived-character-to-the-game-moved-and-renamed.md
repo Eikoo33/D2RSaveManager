@@ -3,10 +3,10 @@ id: TASK-92
 title: >-
   Character sheet: button that returns an archived character to the game, moved
   and renamed
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-19T22:59:43Z'
-updated_date: '2026-12-20T06:22:54Z'
+updated_date: '2026-12-20T06:45:21Z'
 labels:
   - frontend
   - docs
@@ -41,7 +41,7 @@ Open points, asked to the user when the task is started:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open points of the description and the milestone are asked to the user through the question dialog and recorded in the notes before any development
+- [x] #1 The open points of the description and the milestone are asked to the user through the question dialog and recorded in the notes before any development
 - [ ] #2 On the sheet of an archived character, the button that returns it to the game is visible and usable from every sub-tab of the sheet, at the place chosen by the user
 - [ ] #3 Its label says where the character goes: one wording for a mule (name matching the mule setting), another for a character, in French and in English
 - [ ] #4 The button is not shown on the sheet of an active character nor on the read-only sheet of a dated backup, as today
@@ -57,3 +57,27 @@ Open points, asked to the user when the task is started:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/restore-button`, created from `main` (worktree `restore-feature`, TASK-91 being developed in parallel on its own branch).
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | frontend-developer | The button that returns an archived character to the game moves to the header of the sheet, on the right, visible from every sub-tab; label by kind (mule or character) in French and English; the menu "Move to…" stays in the Items sub-tab; tests; front-end and design documents, functional specification | | | In progress |
+| 2 | 2 | orchestrator | User guide text, screenshots that show the button, PDF, testing.md, final checks, groma | | | To do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | Milestone 1.7 (set by the user in the board) | user |
+| 2026-12-20 | Place: the header of the sheet, on the right of the name and badges, visible whatever the sub-tab | user |
+| 2026-12-20 | The menu "Déplacer vers…" stays in the Items sub-tab: only the button moves | user |
+| 2026-12-20 | French labels: "Remettre dans les mules actives" for a mule, "Remettre dans les personnages actifs" for a character | user |
+| 2026-12-20 | English labels: "Back to active mules" / "Back to active characters" | user |
+| 2026-12-20 | Look (primary button), confirmation and behaviour of the action unchanged | orchestrator |
+<!-- SECTION:NOTES:END -->
