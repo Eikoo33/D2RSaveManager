@@ -3,13 +3,16 @@ id: TASK-95
 title: >-
   Game tables: the Expansion and Reign of the Warlock no longer share the same
   tables
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-20T12:21:21Z'
+updated_date: '2026-12-20T14:57:11Z'
 labels:
   - backend
   - game-data
   - docs
+milestone: m-10
 dependencies: []
 type: spike
 ordinal: 103000
@@ -66,3 +69,27 @@ Open questions for the user, to ask when the task is launched:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | The item changes of the two last ladder seasons (patches 3.3 and 3.4) must be taken into account | user |
+| 2026-12-20 | Milestone 1.7 | user |
+| 2026-12-20 | Two sets of tables are embedded: the Expansion and Reign of the Warlock, chosen by the game mode of the save | user |
+| 2026-12-20 | No check in the game: the public tables and the official notes are enough | user |
+
+Official notes read on 2026-12-20 (Blizzard, Ladder Season 16 with the notes of patch 3.4; the notes of patch 3.3 through a copy):
+
+| Patch | Items changed | Scope written in the notes |
+|---|---|---|
+| 3.3 (season 15) | 9 uniques (Bloodletter, The Battlebranch, Rogue's Bow, Pluckeye, Bane Ash, Gravenspine, Blinkbat's Form, The Ward, Manald Heal) and the set Angelic Raiment | Reign of the Warlock only, Ladder; moved to Online Non-Ladder by 3.4 |
+| 3.4 (season 16) | 18 uniques, the set Isenhart's Armory, the runeword Eternity | Reign of the Warlock only, Online Ladder and Offline; never Classic nor the Expansion |
+
+Only two required levels change: The Battlebranch 25 to 17 (item level 34 to 30) and The Atlantean 42 to 35.
+
+State of the sources: d2data (85b25c06) holds these rows, marked firstLadderSeason 15 or 16; the embedded tables and the top level of D2ItemToolkit (83a585e6) hold the values of before the two patches. The backend reads 'lvl req' of uniqueitems.txt and setitems.txt (uniques_and_sets.rs); the properties of an item come from its save.
+<!-- SECTION:NOTES:END -->
