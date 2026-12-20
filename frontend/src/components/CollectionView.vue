@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { collection, followCollection } from '../collection'
 import { t } from '../i18n'
+import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
 import CollectionStart from './CollectionStart.vue'
 import CollectionStats from './CollectionStats.vue'
 import CollectionWall from './CollectionWall.vue'
 
 // Onglet Collection : les uniques, les objets de set, les runes et les mots runiques trouvés et manquants. La
 // collection est lue à chaque affichage, puis à chaque changement des sauvegardes ou du mode affiché ; la consulter
-// efface ses nouveautés (collection.ts).
+// efface ses nouveautés (collection.ts). « Restaurer une copie… » ouvre la fenêtre des copies de la collection gardées
+// par les copies des sauvegardes, quel que soit l'état de la collection lue (la restauration répare une perte).
 followCollection()
+
+/** la fenêtre des copies de la collection est ouverte */
+const restoring = ref(false)
 </script>
 
 <template>
@@ -16,8 +22,18 @@ followCollection()
     <div class="page">
       <section class="card">
         <header class="card-head">
-          <h2>{{ t('tab.collection') }}</h2>
-          <p class="intro muted">{{ t('collection.intro') }}</p>
+          <div>
+            <h2>{{ t('tab.collection') }}</h2>
+            <p class="intro muted">{{ t('collection.intro') }}</p>
+          </div>
+          <button
+            v-if="collection.view && !collection.error"
+            type="button"
+            class="restore-copy small"
+            @click="restoring = true"
+          >
+            {{ t('collection.restore.open') }}
+          </button>
         </header>
         <!-- un échec de lecture passe devant la collection lue avant (peut-être d'un autre mode) -->
         <p v-if="collection.error" class="error-text">{{ collection.error }}</p>
@@ -32,6 +48,8 @@ followCollection()
         </template>
       </section>
     </div>
+    <!-- ouverte par le bouton, qui n'est montré qu'une collection lue -->
+    <CollectionRestoreDialog v-if="restoring" :current="collection.view!" @close="restoring = false" />
   </div>
 </template>
 
@@ -49,6 +67,16 @@ followCollection()
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 18px 20px;
+}
+/* en-tête : le titre et sa phrase à gauche, « Restaurer une copie… » à droite */
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+.card-head button {
+  flex: none;
 }
 .card-head h2 {
   font-size: 18px;

@@ -8,6 +8,7 @@ import {
   followCollection,
   loadCollection,
   markCollectionSeen,
+  restoreCollection,
   startCollection,
 } from './collection'
 import { store } from './store'
@@ -94,6 +95,30 @@ describe('démarrage', () => {
     vi.spyOn(api, 'startCollection').mockRejectedValue(refusal)
     const read = vi.spyOn(api, 'collection')
     await expect(startCollection('new')).rejects.toBe(refusal)
+    expect(read).not.toHaveBeenCalled()
+  })
+})
+
+describe("restauration d'une copie", () => {
+  const restored = { day: '20261219-ROTW', startedAt: Date.UTC(2026, 10, 1), found: 12, setAside: null }
+
+  it("restaure la copie du jour donné, puis consulte la collection restaurée : ses nouveautés sont vues", async () => {
+    const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue(restored)
+    vi.spyOn(api, 'collection').mockResolvedValue(view(4))
+    const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 4 })
+    store.status!.collectionNovelties = 4
+    await expect(restoreCollection('20261219-ROTW')).resolves.toEqual(restored)
+    expect(restore).toHaveBeenCalledWith('20261219-ROTW')
+    expect(collection.view).toEqual(view(4))
+    expect(seen).toHaveBeenCalledOnce()
+    expect(store.status!.collectionNovelties).toBe(0)
+  })
+
+  it('transmet un refus sans relire la vue', async () => {
+    const refusal = new ApiError(409, 'BACKUP_RUNNING', 'Une copie est en cours')
+    vi.spyOn(api, 'restoreCollection').mockRejectedValue(refusal)
+    const read = vi.spyOn(api, 'collection')
+    await expect(restoreCollection('20261219-ROTW')).rejects.toBe(refusal)
     expect(read).not.toHaveBeenCalled()
   })
 })
