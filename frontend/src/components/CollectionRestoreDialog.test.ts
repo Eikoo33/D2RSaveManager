@@ -65,10 +65,10 @@ beforeEach(() => {
 describe('CollectionRestoreDialog', () => {
   it('liste les copies lues, la plus récente d’abord : leur date, le début et les trouvailles', async () => {
     const w = await open([copy('2026-12-19', 52), copy('2026-12-18', 1)])
-    expect(w.get('[role="dialog"] h3').text()).toBe('Restore a copy of the collection')
+    expect(w.get('[role="dialog"] h3').text()).toBe('Restore a backup of the collection')
     expect(w.get('.intro').text()).toBe(
-      'Each save backup keeps a copy of the collection of this game mode, as it was that day. ' +
-        'Choose the copy to put back.',
+      'Each save backup keeps the collection of this game mode, as it was that day. ' +
+        'Choose the backup to put back.',
     )
     expect(w.findAll('.copy').map((c) => [c.get('.date').text(), c.get('.summary').text()])).toEqual([
       [formatDay('2026-12-19'), `started on ${formatDate(STARTED)}, 52 found`],
@@ -90,7 +90,7 @@ describe('CollectionRestoreDialog', () => {
     const w = await open([])
     expect(w.find('.copy').exists()).toBe(false)
     expect(w.get('.empty').text()).toBe(
-      'No backup holds a copy of the collection yet: a copy is made at each save backup.',
+      'No backup holds the collection yet: it is copied at each save backup.',
     )
   })
 
@@ -168,7 +168,7 @@ describe('restauration d’une copie', () => {
 
   it('avertit quand la copie a moins de trouvailles que la collection actuelle', async () => {
     const d = await confirmation(copy('2026-12-19', 12), current())
-    expect(d.message).toMatch(/\. Warning: the copy holds fewer finds \(12\) than the current collection \(40\)\.$/)
+    expect(d.message).toMatch(/\. Warning: the backup holds fewer finds \(12\) than the current collection \(40\)\.$/)
   })
 
   it.each([

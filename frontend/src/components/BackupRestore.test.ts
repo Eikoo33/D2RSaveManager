@@ -121,7 +121,7 @@ describe('liste des copies', () => {
   it('aucune copie encore : un message', async () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue([])
     const w = await view()
-    expect(w.find('.empty').text()).toBe('No backup yet: the dated copies appear here after the first backup.')
+    expect(w.find('.empty').text()).toBe('No backup yet: the dated backups appear here after the first backup.')
     expect(w.find('.error-text').exists()).toBe(false)
   })
 
@@ -481,7 +481,7 @@ describe('restauration', () => {
     const w = await sheetOpen()
     await restoreButton(w).trigger('click')
     expect(dialog.current?.message).toBe(
-      'La version de Lydia de la copie du mercredi 16 décembre 2026 remplace le personnage du même nom dans les ' +
+      'La version de Lydia du backup du mercredi 16 décembre 2026 remplace le personnage du même nom dans les ' +
         "sauvegardes. Le personnage actuel n'est pas supprimé : ses fichiers sont déplacés dans le dossier set-aside " +
         "du dossier de données de l'application, d'où vous pouvez le remettre en place à la main.",
     )
@@ -736,12 +736,12 @@ describe('suppression d’une copie', () => {
     store.status = { ...store.status!, language: 'fr' }
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
-    expect(deleteButtons(w)[1].attributes('title')).toBe('Supprimer la copie du mardi 1 décembre 2026')
+    expect(deleteButtons(w)[1].attributes('title')).toBe('Supprimer le backup du mardi 1 décembre 2026')
     await deleteButtons(w)[1].trigger('click')
     expect(dialog.current).toMatchObject({
-      title: 'Supprimer la copie du mardi 1 décembre 2026 ?',
+      title: 'Supprimer le backup du mardi 1 décembre 2026 ?',
       message:
-        'La copie du mardi 1 décembre 2026 est envoyée à la corbeille de Windows, d’où vous pouvez la remettre à la ' +
+        'Le backup du mardi 1 décembre 2026 est envoyé à la corbeille de Windows, d’où vous pouvez le remettre à la ' +
         'main. Ses personnages ne peuvent plus être restaurés depuis cette liste.',
       okLabel: 'Supprimer',
     })
