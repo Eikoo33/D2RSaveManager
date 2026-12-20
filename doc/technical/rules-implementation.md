@@ -1690,7 +1690,7 @@ Logs (category `collection`):
 | Level | Line |
 |---|---|
 | `INFO` | `Collection of <mode> restored from the backup <day>: <before> before, <n> finds after; the collection replaced set aside in <path>` (or `; no collection replaced`); `<before>` is `<n> finds`, `not started` or `unreadable` |
-| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: no copy of the collection in it` / `refused: the copy cannot be read: <reason>` / `refused: a backup is running` / `refused: a backup deletion is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
+| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: it does not hold the collection` / `refused: the collection kept in it cannot be read: <reason>` / `refused: a backup is running` / `refused: a backup deletion is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
 | `ERROR` | `Restore of the collection of <mode> from the backup <day> failed: the current collection cannot be set aside in <path>: <error>` / `failed: the collection cannot be written: <error>` |
 
 Tests:

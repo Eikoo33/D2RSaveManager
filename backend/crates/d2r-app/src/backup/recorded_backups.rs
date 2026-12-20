@@ -286,7 +286,7 @@ mod tests {
             logs,
             [(
                 Level::WARN,
-                "Cannot write the history of the copies: disk full".to_owned()
+                "Cannot write the history of the backups: disk full".to_owned()
             )]
         );
         assert_eq!(
