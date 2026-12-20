@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T21:18:00Z'
+updated_date: '2026-12-20T21:25:56Z'
 labels:
   - backend
   - frontend
@@ -79,6 +79,22 @@ Open questions for the user:
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | Domain, pure: identity of an item (identifier, or content when the identifier is zero), start snapshot (identities, number of each rune), dated collection (finds counted only for an identity outside the snapshot, runes by the rise of their number, Chronicle finds dated after the start, complete at 100 %) | | | to do |
+| 1 | 2 | rust-developer | Global collection: started without a choice by the take-over at the first scan that finds saves of the mode, without novelties; the start route and its choice removed; logs; contract and golden files | | | to do |
+| 2 | 3 | rust-developer | The scan carries the identity of every item of each mode (mode shown and modes not shown, socketed items and move buffer included) | | | to do |
+| 2 | 4 | rust-developer | Storage: port and JSON files of the dated collection in progress and of the trophies, one set per game mode | | | to do |
+| 3 | 5 | rust-developer | Use cases: start a dated collection (refused while one is in progress or a save cannot be read), record at each scan, completion into a trophy, deletion; logs | | | to do |
+| 3 | 6 | rust-developer | The backup copy, the data zip and the restore cover the global collection, the dated one and the trophies of a mode | | | to do |
+| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion, novelties of the dated collection; error codes, contract, golden files | | | to do |
+| 5 | 8 | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, the choice screen removed, texts en / fr | | | to do |
+| 6 | 9 | developers, doc-reviewer | Documents: business rules, specification, API, storage, front end, user guide with its screenshots and PDF; wording review | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -106,4 +122,13 @@ Open questions for the user:
 | 2026-12-20 | The collection already started of a mode becomes its global collection, with its finds and dates; a mode without one gets its global collection automatically at the first scan that finds saves of it, by take-over, without novelties | user |
 | 2026-12-20 | The copy at each backup and the data zip of TASK-88 cover the global collection, the dated one in progress and the trophies; the restore of a copy puts back the whole of the mode | user |
 | 2026-12-20 | Development starts after TASK-88 is merged into main | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | An item whose identifier is in the start snapshot never counts, whatever it became: a runeword made after the start in a base that existed at the start does not count | user |
+| 2026-12-20 | A find of the Chronicle dated after the start enters the dated collection, even when the item is no longer in the saves; a find dated before the start never counts | user |
+| 2026-12-20 | The start of a dated collection is refused while a save of the mode cannot be read; the message names the save | user |
+| 2026-12-20 | A trophy is read-only and can never be deleted | user |
+| 2026-12-20 | Consequence of the two rules above: a runeword made in an old base enters the dated collection only through the Chronicle, when the Chronicle dates its first find after the start | orchestrator |
+| 2026-12-20 | The start snapshot keeps the identifier of every item of the mode, catalogue entry or not, socketed items included, so that a base cannot count once it becomes a runeword | orchestrator |
 <!-- SECTION:NOTES:END -->
