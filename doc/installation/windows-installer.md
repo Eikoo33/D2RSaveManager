@@ -11,7 +11,7 @@ The application is delivered for Windows only.
 
 ## Executables
 
-The crate `d2r-server` builds two executables with the same code, `startup::launch`, which runs the backend until it stops:
+The crate `d2r-server` builds two executables. Both run the same code, `startup::launch`, which runs the backend until it stops:
 
 | Executable | Subsystem | Use |
 |---|---|---|
@@ -45,16 +45,17 @@ The backend is launched at logon, not as a Windows service.
 
 | Event | What happens |
 |---|---|
-| Ctrl+C, Ctrl+Break, the console closing, Quit in the icon menu | the server waits for the requests in progress, a scan or a backup in progress ends, then the lock is released |
+| Ctrl+C, Ctrl+Break, the console closing, Quit in the icon menu | the server waits for the requests, the scan or the backup in progress to end, then releases the lock |
 | the console closes | Windows kills the process about 5 s after |
 | the session closes | Windows kills the backend without notice |
 
 - The session end is not captured, to keep `unsafe_code` forbidden.
-- Then each file stays consistent (temporary file then rename), but a backup in progress may stay partial and a git `index.lock` may remain.
+- When the session closes, each file stays consistent: the backend writes a temporary file, then renames it.
+- A backup in progress may stay partial, and a git `index.lock` may remain.
 
 ### `--quit`
 
-Accepted by either executable. It asks the instance running on the same data folder to stop cleanly.
+Both executables accept it. It asks the instance running on the same data folder to stop cleanly.
 
 1. It sends the request through a Windows named pipe, `\\.\pipe\d2r-save-manager-<FNV-1a hash of the canonical data folder>`. The instance creates this pipe once it holds the lock.
 2. The instance logs `Stopping: asked by --quit`.
@@ -69,20 +70,20 @@ Accepted by either executable. It asks the instance running on the same data fol
 - `--quit` starts no server, scan or backup, and writes its logs to the console only.
 - A second `--quit` sent at the same time waits for the stop already asked.
 - If the pipe cannot be created, the instance logs it and keeps serving.
-- The installer uses it before an update or an uninstallation, with `--d2r.settings-file` naming the settings file of the data folder (see [Data folder](#data-folder)).
+- The installer uses it before an update or an uninstallation. It passes `--d2r.settings-file` with the settings file of the data folder (see [Data folder](#data-folder)).
 
 ### Icon of the executables
 
-Both executables carry the project icon, shown by the Explorer and the Task Manager. It is `crates/d2r-server/icons/d2r-save-manager.ico`, embedded by `build.rs` and `resources.rc` through `embed-resource`.
+Both executables carry the project icon, shown by the Explorer and the Task Manager. The icon file is `crates/d2r-server/icons/d2r-save-manager.ico`. `build.rs` and `resources.rc` embed it through `embed-resource`.
 
 ### `--open`
 
-Accepted by either executable.
+Both executables accept it.
 
-- Once the server listens, the interface is opened in the default browser.
+- Once the server listens, the executable opens the interface in the default browser.
 - Without it (launch at logon), nothing is opened.
 - If an instance already runs on the data folder, the second launch opens its interface once, with or without `--open`.
-- Used by the Start menu shortcut and at the end of the installation.
+- The Start menu shortcut and the launch at the end of the installation use it.
 
 ### Notification-area icon
 
@@ -92,9 +93,12 @@ Accepted by either executable.
 
 ## Commit / push of the saves (git)
 
-The backend runs git with the user's account: the user's identity, configuration and SSH keys apply.
+The backend runs git with the user's account. The user's identity, configuration and SSH keys apply.
 
-What git does, its options, the author of the commit and the SSH key: [business-rules.md](../functional/business-rules.md#git-of-the-saves) (the rules) and [rules-implementation.md](../technical/rules-implementation.md#git-of-the-saves) (the commands and options).
+What git does, its options, the author of the commit and the SSH key are described in:
+
+- [business-rules.md](../functional/business-rules.md#git-of-the-saves): the rules;
+- [rules-implementation.md](../technical/rules-implementation.md#git-of-the-saves): the commands and options.
 
 ### Which git
 
@@ -104,7 +108,7 @@ What git does, its options, the author of the commit and the SSH key: [business-
 
 ## Installer
 
-The Inno Setup script `installer/windows/D2RSaveManager.iss` is built by `installer/windows/build.sh` into `installer/dist/D2RSaveManager-setup-<version>.exe`. The version is the `version` of `[workspace.package]` in `backend/Cargo.toml`.
+`installer/windows/build.sh` builds the Inno Setup script `installer/windows/D2RSaveManager.iss` into `installer/dist/D2RSaveManager-setup-<version>.exe`. The version is the `version` of `[workspace.package]` in `backend/Cargo.toml`.
 
 The script has no automated test. After every change of it, follow the manual procedure [installer-manual-test.md](../procedures/installer-manual-test.md) on a Windows test account.
 
@@ -122,7 +126,7 @@ The script has no automated test. After every change of it, follow the manual pr
 - the licences:
   - `LICENSE` of the project;
   - the `LICENSE-*.txt` of the game data;
-  - `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates, generated at build time by `cargo about` from `backend/about.toml` and `backend/about.hbs` (not versioned).
+  - `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates. `cargo about` generates it at build time from `backend/about.toml` and `backend/about.hbs`. It is not versioned.
 
 ### Launch at logon and shortcut
 
@@ -133,22 +137,22 @@ The script has no automated test. After every change of it, follow the manual pr
   - no `--d2r.settings-file`: the application finds its data folder through the user variable `D2R_SETTINGS_FILE` (see [Data folder](#data-folder));
   - no `--open`: it is silent.
 - **Start menu shortcut**: the same command with `--open`. If the application already runs, its interface opens.
-- **"Launch D2R Save Manager now" box** at the end of the installation: the command of the shortcut, plus `--d2r.settings-file` (function `LaunchArgs` of the script). The setup started before the variable was written, and a process it starts inherits its environment.
+- **"Launch D2R Save Manager now" box** at the end of the installation: the command of the shortcut, plus `--d2r.settings-file` (function `LaunchArgs` of the script). The setup started before it wrote the variable. A process that the setup starts inherits the setup's environment.
 - The icons of the shortcut and of the uninstallation are those of the exe. `installer/windows/d2r-save-manager.ico` is only the icon of the setup itself.
 
 ### Update and uninstallation
 
 The procedure `StopRunning` of the script stops the running application:
 
-1. `"{app}\d2r-save-manager.exe" --quit "--d2r.settings-file=<data folder>\settings.json"` first: clean stop of the instance of that data folder, at most 10 s. The data folder is the one in use before the setup or the uninstaller changes anything.
-2. Then a forced stop of the `d2r-save-manager` / `d2r-server` processes whose path starts with `{app}\` only, never a development build.
+1. First `"{app}\d2r-save-manager.exe" --quit "--d2r.settings-file=<data folder>\settings.json"`. It stops the instance of that data folder cleanly, in at most 10 s. The data folder is the one in use before the setup or the uninstaller changes anything.
+2. Then it forces the stop of the `d2r-save-manager` / `d2r-server` processes whose path starts with `{app}\`. It never stops a development build.
 
-This also covers a version without `--quit`.
+The forced stop also covers a version without `--quit`.
 
 ### No embedded git
 
 - The setup installs no git.
-- The setups up to 1.2 installed MinGit in `{app}\git`: the setup deletes that folder when it updates such an installation (`[InstallDelete]`).
+- The setups up to 1.2 installed MinGit in `{app}\git`. When the setup updates such an installation, it deletes that folder (`[InstallDelete]`).
 
 ### Installation folder page
 
@@ -179,7 +183,7 @@ The functions and messages of the script involved:
 | `OldDirDeletable` | the guard that allows the deletion of the old folder |
 | `DeleteOldDir` | deletes the old folder |
 
-Whenever a previous installation exists, in the chosen folder or in another one, it goes as follows:
+When a previous installation exists, in the chosen folder or in another one, the setup runs as follows:
 
 ```mermaid
 flowchart TD
@@ -203,11 +207,11 @@ flowchart TD
     W -- no --> K[Line kept as it is]
 ```
 
-The option pages and the writing of the settings are the same without a previous installation: only the confirmation, the uninstallation and the old folder are skipped.
+Without a previous installation, the option pages and the writing of the settings are the same. The setup only skips the confirmation, the uninstallation and the old folder.
 
-1. **Settings read**: the settings of the previous installation (`GetPreviousData`) are read when the wizard starts, before the uninstallation removes the key. They are written again afterwards. The game mode is not one of them (see [Game mode page](#game-mode-page)).
+1. **Settings read**: `GetPreviousData` reads the settings of the previous installation when the wizard starts, before the uninstallation removes the key. The setup writes them again afterwards. The game mode is not one of them (see [Game mode page](#game-mode-page)).
 2. **Warning before any action**: on Next of the folder page, a confirmation (`ConfirmPrevious`):
-   - names the installed version, its folder and the new version: `PreviousSame`, or `PreviousElsewhere` with the new folder and the deletion of the old one;
+   - names the installed version, its folder and the new version, with the message `PreviousSame` or `PreviousElsewhere`. `PreviousElsewhere` also names the new folder and says that the old one will be deleted;
    - uses a message without the version when `DisplayVersion` is missing;
    - says that the user's data and preferences (settings, histories, logs) are kept;
    - has the buttons OK and Cancel. OK goes on. Cancel ends the setup at once without touching anything (`WizardForm.Close`). The flag `CancelledByUser` then makes `CancelButtonClick` skip Inno's "Exit Setup?" confirmation;
@@ -217,20 +221,20 @@ The option pages and the writing of the settings are the same without a previous
    - the previous backend is stopped;
    - its files, Run value and shortcuts are removed, then written again by the setup;
    - the data folder is kept. The uninstaller only asks about it when not silent;
-   - the user variable `D2R_SETTINGS_FILE` is kept with the data folder, as this uninstallation is silent, then written again by the setup with the chosen folder. The setup has read it before, when the wizard started (see [Data folder](#data-folder)).
+   - this uninstallation is silent, so it keeps the user variable `D2R_SETTINGS_FILE` with the data folder. The setup then writes the variable again with the chosen folder. The setup read it before, when the wizard started (see [Data folder](#data-folder)).
 
    If that uninstallation fails, the setup stops with a message asking to uninstall the previous version from the Windows settings.
-4. **Old folder** (another folder only): it is then deleted by `DeleteOldDir`.
-   - `DelTree`, up to 10 attempts half a second apart, as the uninstaller removes its own executable after it ends.
+4. **Old folder** (another folder only): `DeleteOldDir` then deletes it.
+   - It uses `DelTree`, with up to 10 attempts half a second apart. The uninstaller removes its own executable after it ends.
    - A failure is not an error.
-   - Only if the guard `OldDirDeletable`, checked before the uninstallation, allows it:
+   - It deletes the folder only if the guard `OldDirDeletable` allows it. The guard is checked before the uninstallation and requires that:
      - the folder holds `d2r-save-manager.exe`;
      - it is not a drive root, nor `\\server\share`;
      - it contains neither the user profile, nor the data folder in use, nor the data folder chosen, nor the chosen installation folder.
 
    A wrong `InstallLocation` therefore never deletes anything.
 
-Without uninstall key, a folder still holding files gets the usual update (`StopRunning`).
+When there is no uninstall key, a folder that still holds files gets the usual update (`StopRunning`).
 
 ### Option pages
 
@@ -240,9 +244,9 @@ Without uninstall key, a folder still holding files gets the usual update (`Stop
 4. Game mode, only while `settings.json` does not hold the mode (see [Game mode page](#game-mode-page)).
 5. Scans and mules.
 6. An information page **Git**:
-   - the commit / push of the saves after a backup needs Git for Windows installed (`git` on the `PATH`, download page `https://git-scm.com/download/win`);
+   - the commit / push of the saves after a backup needs Git for Windows installed, with `git` on the `PATH`. Its download page is `https://git-scm.com/download/win`;
    - every other feature works without it;
-   - shown on every interactive installation, without detecting git. The application says so in its Backups tab when git is missing.
+   - the page is shown on every interactive installation. The setup does not detect git. The application says so in its Backups tab when git is missing.
 
 Silent parameters:
 
@@ -263,7 +267,7 @@ Silent parameters:
 
 The application always shows the game mode of its settings. The setup asks which mode a new user starts on, and writes it once (`EF-INS-05`).
 
-The page "Game mode" has two lists, with the labels of the selectors of the application's header:
+The page "Game mode" has two lists. Their labels are those of the selectors in the application's header:
 
 | List | Choices, the first being the default | Key of `settings.json` | Values written |
 |---|---|---|---|
@@ -272,13 +276,13 @@ The page "Game mode" has two lists, with the labels of the selectors of the appl
 
 #### When the mode is asked and written
 
-Each of the two keys is judged on its own, on the `settings.json` the installation ends with.
+The setup judges each of the two keys on its own. It looks at the `settings.json` that the installation ends with.
 
 | `settings.json` | Page | What the setup writes |
 |---|---|---|
 | missing: a first installation, or a new data folder without a move | shown | both keys, with the values of the lists |
 | holds neither key: a file written before the game modes | shown | both keys, with the values of the lists |
-| holds one of the two keys | shown, with both lists | the missing key only; the list of the key held is ignored |
+| holds one of the two keys | shown, with both lists | the missing key only. The list of the key held is ignored |
 | holds both keys | not shown | nothing: both lines are kept as they are |
 
 ```mermaid
@@ -298,18 +302,18 @@ flowchart TD
     K2 -- yes --> B2[line kept]
 ```
 
-In a silent installation no page is shown: the lists keep the values of `/GAMEKIND` and `/HARDCORE`, and the writing follows the same two tests.
+A silent installation shows no page. The lists keep the values of `/GAMEKIND` and `/HARDCORE`. The writing follows the same two tests.
 
-- A key the file holds is never changed, whatever its value. The old value `"warlock"` of `gameKind`, which the application reads as Reign of the Warlock, is kept too.
-- The lists never start from the previous installation (`GetPreviousData`) nor from the file: the mode is switched in the application.
+- A key the file holds is never changed, whatever its value. The old value `"warlock"` of `gameKind` is kept too. The application reads it as Reign of the Warlock.
+- The lists never start from the previous installation (`GetPreviousData`) nor from the file. The user switches the mode in the application.
 - `gameModeLocked`, the lock of the mode, is neither read nor written by the setup.
 
 #### Which file is read
 
 | When | File read |
 |---|---|
-| the wizard reaches the page (`ShouldSkipPage`) | the `settings.json` of the folder typed on the data folder page, and, when a data move was accepted, the one of the folder in use too: its keys win in the merge |
-| the settings are written (`WriteSettings`) | the `settings.json` of the data folder of the installation, after the data move: a key that appeared meanwhile is not written |
+| the wizard reaches the page (`ShouldSkipPage`) | the `settings.json` of the folder typed on the data folder page. After an accepted data move, also the one of the folder in use, whose keys win in the merge |
+| the settings are written (`WriteSettings`) | the `settings.json` of the data folder of the installation, after the data move. A key that appeared meanwhile is not written |
 
 #### Parameters of the game mode
 
@@ -331,12 +335,12 @@ The functions and constants of the script involved:
 
 ### Data folder
 
-The user chooses the data folder (settings, histories, logs: see [storage.md](../technical/storage.md#data-folder)) on a page of the setup, shown on every installation, updates included (`EF-INS-01`).
+The user chooses the data folder on a page of the setup (`EF-INS-01`). The data folder holds the settings, the histories and the logs (see [storage.md](../technical/storage.md#data-folder)). The page is shown on every installation, updates included.
 
 The page proposes the first of:
 
 1. the folder given by `/DATADIR`;
-2. the data folder in use: the folder of the file named by the user variable `D2R_SETTINGS_FILE`, read from `HKCU\Environment`. A value that is not the absolute path of a file is ignored;
+2. the data folder in use. It is the folder of the file named by the user variable `D2R_SETTINGS_FILE`, read from `HKCU\Environment`. A value that is not the absolute path of a file is ignored;
 3. the backend's default, `%USERPROFILE%\.d2r-save-manager`.
 
 The functions and variables of the script involved:
@@ -355,14 +359,14 @@ The functions and variables of the script involved:
 #### Variable `D2R_SETTINGS_FILE`
 
 - The setup writes the user variable `D2R_SETTINGS_FILE` = `<data folder>\settings.json` (value of `HKCU\Environment`, section `[Registry]`). The application reads it as its settings file (see [configuration.md](../technical/configuration.md#properties)).
-- It is always written, for the default folder too: the next setup and the uninstaller find the data folder in a single place.
-- The uninstaller keeps it when the data folder is kept, and removes it otherwise (see [Uninstallation and the data folder](#uninstallation-and-the-data-folder)). The entry of `[Registry]` therefore has no `uninsdeletevalue` flag.
+- The setup always writes it, for the default folder too. So the next setup and the uninstaller find the data folder in a single place.
+- The uninstaller keeps it when the data folder is kept. Otherwise it removes it (see [Uninstallation and the data folder](#uninstallation-and-the-data-folder)). The entry of `[Registry]` therefore has no `uninsdeletevalue` flag.
 - `ChangesEnvironment=yes`: the setup and the uninstaller tell the running programs that the environment changed. The Explorer, which starts the shortcut, then reads the variable again. A program that ignores this message only sees the variable once the session is opened again.
-- A process started before the change keeps its old environment, the setup included. So the setup never relies on the variable for what it runs itself: the launch at the end of the installation and every `--quit` name the settings file with `--d2r.settings-file`.
+- A process started before the change keeps its old environment, the setup included. So the setup never relies on the variable for what it runs itself. The launch at the end of the installation and every `--quit` name the settings file with `--d2r.settings-file`.
 
 #### Refused folders
 
-`DataDirError` is checked on Next of the page, in this order. A refusal shows a message and stays on the page (`RG-INS-01`).
+On Next of the page, the setup checks `DataDirError`, in the order of the table below. A refusal shows a message and stays on the page (`RG-INS-01`).
 
 | Refused folder | Why |
 |---|---|
@@ -377,29 +381,32 @@ The folder already in use is never refused for what it holds. It is refused for 
 
 #### Data move
 
-When the chosen folder is not the one in use and the one in use holds files, `AskMove` asks, on Next of the page (`EF-INS-02`):
+`AskMove` asks two questions on Next of the page (`EF-INS-02`). It asks them when the chosen folder is not the one in use and the one in use holds files.
 
 1. **Move the data?** Yes, No or Cancel. Cancel stays on the page.
-2. **Which files to keep?** Only after Yes, and only when the chosen folder already holds files of the same names (`settings.json` excepted). The question lists them (15 at most, the others counted) and is asked once for all: Yes replaces them with those of the old folder, No keeps those of the new folder, Cancel stays on the page.
+2. **Which files to keep?** Asked only after Yes, and only when the chosen folder already holds files of the same names, `settings.json` excepted. The question lists these files: 15 at most, then the count of the others. It is asked once for all the files:
+   - Yes replaces them with those of the old folder;
+   - No keeps those of the new folder;
+   - Cancel stays on the page.
 
 | Answer | What happens |
 |---|---|
-| Yes | the data are moved by `PrepareToInstall`, once the previous installation is uninstalled and the application stopped |
+| Yes | `PrepareToInstall` moves the data, once the previous installation is uninstalled and the application stopped |
 | No | the old folder is left as it is, and the application starts in the new folder |
 
 What is moved (`RG-INS-02`):
 
 | Content of the old folder | What the move does |
 |---|---|
-| `settings.json`, when the new folder has one too | merged (`MergedSettings`): every key of the old folder keeps its value, and the keys only the new folder has are added |
+| `settings.json`, when the new folder has one too | merged (`MergedSettings`). Every key of the old folder keeps its value. The keys that only the new folder has are added |
 | `settings.json`, otherwise | copied |
 | `d2r-save-manager.lock` | not copied, deleted with the old folder |
 | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
-| every other file, sub-folders included | copied; a file the new folder already holds follows the answer to the second question |
+| every other file, sub-folders included | copied. A file that the new folder already holds follows the answer to the second question |
 
 The steps of the move (`CopyData`, then `DeleteOldData`):
 
-1. **Staging**: each file is written in the new folder under a temporary name (suffix `.d2r-move`) and compared with its source (SHA-1). Nothing of the new folder is replaced yet.
+1. **Staging**: the setup writes each file in the new folder under a temporary name, with the suffix `.d2r-move`. It compares each copy with its source (SHA-1). Nothing of the new folder is replaced yet.
 2. **Commit**: once every file is staged, each temporary file takes its final name.
 3. **Deletion**: the old folder is deleted. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
 
@@ -407,8 +414,8 @@ When step 1 or 2 fails (`RG-INS-03`):
 
 - a message names the file involved;
 - the temporary files are deleted;
-- the old folder is as it was: the move only reads it before step 3;
-- the installation goes on **with the old folder**: the settings are written there, the variable names it, and the application starts on it;
+- the old folder is as it was. The move only reads it before step 3;
+- the installation goes on **with the old folder**. The settings are written there, the variable names it, and the application starts on it;
 - after a failure of step 1, the new folder holds the files it held, and possibly empty sub-folders. After a failure of step 2, the files already replaced stay replaced.
 
 #### Silent installation
@@ -417,16 +424,16 @@ What a silent installation does with the data folder (`EF-INS-03`):
 
 - With `/DATADIR=<folder>`: that folder is used, after the same checks. A refused folder stops the setup.
 - Without it: the folder in use, else the default one.
-- No question is asked and nothing is moved, even when `/DATADIR` names another folder than the one in use: the application starts in the folder given, and the old one is left as it is.
+- No question is asked and nothing is moved, even when `/DATADIR` names another folder than the one in use. The application then starts in the folder given. The old one is left as it is.
 - No parameter asks for a data move: a silent installation never moves the data.
 
 #### Uninstallation and the data folder
 
-The uninstaller (`InitializeUninstall`, `CurUninstallStepChanged`), in this order (`EF-INS-04`):
+The uninstaller works in this order (`EF-INS-04`). The functions of the script involved are `InitializeUninstall` and `CurUninstallStepChanged`.
 
 1. reads the data folder from the user variable when it starts;
 2. stops the instance of that folder (see [Update and uninstallation](#update-and-uninstallation));
-3. asks whether to delete that folder, "No" by default, before it removes the files of the application. The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore (`RG-RST-04`);
+3. asks whether to delete that folder, before it removes the files of the application. The default answer is "No". The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore (`RG-RST-04`);
 4. removes the files of the application, then the data folder if the user asked for it.
 
 | Case | Data folder | Variable `D2R_SETTINGS_FILE` |
@@ -436,7 +443,7 @@ The uninstaller (`InitializeUninstall`, `CurUninstallStepChanged`), in this orde
 | silent uninstallation (no question), the update by a new setup included | kept | kept |
 | the data folder does not exist | nothing to keep, no question | removed |
 
-The variable is removed by the script at step 3, before the uninstaller tells the running programs that the environment changed.
+The script removes the variable at step 3, before the uninstaller tells the running programs that the environment changed.
 
 ### Former backend
 
@@ -455,7 +462,7 @@ An installation of the Java backend (`legacy` branch, a Windows service) is igno
 
 `.github/workflows/release.yml` runs on the push of a tag `X.Y`.
 
-1. The tag must match `X.Y.0` of `backend/Cargo.toml`, and its commit must be on `main`: a release is always made from `main`.
+1. The tag must match `X.Y.0` of `backend/Cargo.toml`. Its commit must be on `main`, because a release is always made from `main`.
 2. It reruns the CI, without the full mutation run for now (`mutations: false`).
 3. It builds the setup on `windows-latest`: toolchain of `rust-toolchain.toml`, `cargo-about` 0.9.3, Node 22, Inno Setup.
 4. It publishes the release.
@@ -470,7 +477,7 @@ The procedure is in [release.md](../development/release.md).
 
 ### `settings.json`
 
-The installer rewrites the keys of `settings.json` it sets and keeps the others, in the data folder of the installation (after the data move, when there is one). It re-reads the file line by line, which relies on the format written by the backend: one key per line, non-ASCII escaped (see [configuration.md](../technical/configuration.md)). The merge of a data move reads both files the same way.
+The installer works on the `settings.json` of the data folder of the installation, after the data move when there is one. It rewrites the keys it sets and keeps the others. It re-reads the file line by line. This relies on the format that the backend writes: one key per line, non-ASCII escaped (see [configuration.md](../technical/configuration.md)). The merge of a data move reads both files the same way.
 
 | Function in the `.iss` | What it does |
 |---|---|
@@ -487,7 +494,7 @@ What `WriteSettings` writes, in this order:
 2. Every other line of the existing file, as it is. The keys of the game mode are among them when the file holds them.
 3. Each key of the game mode the existing file does not hold, `gameKind` then `hardcore`, with the values of the [Game mode page](#game-mode-page).
 
-The keys of the game mode are not in `IsSetupKey`: a key of that list is dropped from the kept lines and written again at every installation.
+The keys of the game mode are not in `IsSetupKey`. A key of that list is dropped from the kept lines and written again at every installation.
 
 ## Signing and updates
 
