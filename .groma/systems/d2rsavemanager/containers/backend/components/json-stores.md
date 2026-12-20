@@ -20,6 +20,8 @@ groma:
       file: backend/crates/d2r-infra/src/json_collection_store.rs
     - scanner: rust
       file: backend/crates/d2r-infra/src/data_folder.rs
+    - scanner: rust
+      file: backend/crates/d2r-infra/src/json_file.rs
   technology: Rust, crate d2r-infra, serde_json
 description: Settings, histories, move buffer, favourite lists and collections as JSON files
 ---
