@@ -16,8 +16,11 @@ use crate::string_table::StringTable;
 use crate::translations::text;
 
 /// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Mercenaries> =
-    LazyLock::new(|| Mercenaries::parse(include_str!("../donnees/excel/hireling.txt")));
+static GAME_TABLE: LazyLock<Mercenaries> = LazyLock::new(|| {
+    Mercenaries::parse(include_str!(
+        "../donnees/excel/reign-of-the-warlock/hireling.txt"
+    ))
+});
 
 /// Kind of a mercenary, from its monster class (`Class`).
 #[derive(Clone, Copy, Debug, PartialEq)]

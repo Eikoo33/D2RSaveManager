@@ -8,12 +8,12 @@ use d2r_save::txt_table::TxtTable;
 /// Affixes of the game, parsed on first use.
 static GAME_AFFIXES: LazyLock<Affixes> = LazyLock::new(|| {
     Affixes::parse(&AffixSources {
-        magic_prefix: include_str!("../donnees/excel/magicprefix.txt"),
-        magic_suffix: include_str!("../donnees/excel/magicsuffix.txt"),
-        rare_prefix: include_str!("../donnees/excel/rareprefix.txt"),
-        rare_suffix: include_str!("../donnees/excel/raresuffix.txt"),
-        low_quality: include_str!("../donnees/excel/lowqualityitems.txt"),
-        automagic: include_str!("../donnees/excel/automagic.txt"),
+        magic_prefix: include_str!("../donnees/excel/reign-of-the-warlock/magicprefix.txt"),
+        magic_suffix: include_str!("../donnees/excel/reign-of-the-warlock/magicsuffix.txt"),
+        rare_prefix: include_str!("../donnees/excel/reign-of-the-warlock/rareprefix.txt"),
+        rare_suffix: include_str!("../donnees/excel/reign-of-the-warlock/raresuffix.txt"),
+        low_quality: include_str!("../donnees/excel/reign-of-the-warlock/lowqualityitems.txt"),
+        automagic: include_str!("../donnees/excel/reign-of-the-warlock/automagic.txt"),
     })
 });
 

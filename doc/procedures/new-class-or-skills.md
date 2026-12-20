@@ -98,13 +98,13 @@ The item statistics of a class:
 | Class codes (`ama` … `war`) | hard-coded, in the order of the identifiers | `backend/crates/d2r-core/src/skills_and_classes.rs`, `CLASS_CODES` |
 | Class name | `ui.json` of the strings (`Amazon` … `Warlock`) | `skills_and_classes.rs`, `CLASS_KEYS`, `class_name` |
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
-| Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills` |
-| Place of a skill in its tree, its name key | `donnees/excel/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
-| Class rates and modifier keys | `donnees/excel/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`) | `parse_classes` → `ClassDef`; the `Expansion` separator row is skipped |
-| Class skill properties of items (`ama` … `war` codes) | `donnees/excel/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
+| Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills` |
+| Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
+| Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`) | `parse_classes` → `ClassDef`; the `Expansion` separator row is skipped |
+| Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
 | Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (table above) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |
-| Mercenary types | `donnees/excel/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
+| Mercenary types | `donnees/excel/reign-of-the-warlock/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
 | Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
 | Class name in the Skills summary | `frontend/src/components/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
@@ -134,7 +134,7 @@ A new class is always appended at the end.
 | `d2r-save` | nothing for a class: the identifier is a byte, any value is kept | — |
 | `d2r-save` | a class with **more than 30 skills**: `CLASS_SKILL_COUNT` | `src/character.rs` |
 | `d2r-save` | the codec tables, when the patch widens the class parameter of stat 83 or adds stats | `donnees/codec/105/itemstatcost.txt`, `itemtypes.txt` |
-| `d2r-core` | class arrays, game tables, tree mapping, description of class modifiers, class-specific hand rules, mercenary kinds | `src/skills_and_classes.rs`, `donnees/excel/*.txt`, `donnees/strings/*.json`, `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenaries.rs`, `src/statistics/skills.rs` |
+| `d2r-core` | class arrays, game tables, tree mapping, description of class modifiers, class-specific hand rules, mercenary kinds | `src/skills_and_classes.rs`, `donnees/excel/<kind of game>/*.txt`, `donnees/strings/*.json`, `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenaries.rs`, `src/statistics/skills.rs` |
 | `d2r-app` | nothing for a new class or new skills of a 3-tree class: the DTOs carry the identifier, names and lists built by `d2r-core` | — |
 | `d2r-app` | a **fourth tree** needs `SkillTrees::new` (`(1..=3)`) | `src/models/skills.rs` |
 | `d2r-app` | a new mercenary kind may need a text | `d2r-core/translations/en.json` / `fr.json` |
@@ -307,7 +307,7 @@ Files to replace:
 
 | Folder | Files | Note |
 |---|---|---|
-| `backend/crates/d2r-core/donnees/excel/` | `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`) |
+| `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`, and `excel/expansion/` when the class also comes to the Expansion | `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`). Both folders keep the same rows: [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game) |
 | `backend/crates/d2r-core/donnees/strings/` | `skills.json`, `ui.json`, `item-modifiers.json` | the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there (see below) |
 | `backend/crates/d2r-save/donnees/codec/105/` | `itemtypes.txt`, `itemstatcost.txt` | class-only types, wider parameters |
 

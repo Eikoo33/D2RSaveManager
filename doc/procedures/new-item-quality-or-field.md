@@ -443,7 +443,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    | name words, like rare and tempered | join the `QualityData::Rare(..) \| Crafted(..) \| Tempered(name)` arm |
    | the base name | join the `Normal { charm_affix: None } \| Unknown(_) => None` arm |
 
-   Load a new table like `uniques_and_sets.rs`: embedded with `include_str!` from `donnees/excel/`, with only the columns it reads.
+   Load a new table like `uniques_and_sets.rs`: embedded with `include_str!` from `donnees/excel/reign-of-the-warlock/` (and its copy of `donnees/excel/expansion/`, see [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)), with only the columns it reads.
 
    Write the tests in `name.rs`'s `mod tests`, with names checked against the game. Its helpers are `item(code, quality)` and `names(&item)`, which returns `(en, fr)`.
 4. **Required level**: `describe/required_level.rs`.

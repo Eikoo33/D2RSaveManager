@@ -7,8 +7,11 @@ use std::sync::LazyLock;
 use d2r_save::txt_table::TxtTable;
 
 /// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Experience> =
-    LazyLock::new(|| Experience::parse(include_str!("../donnees/excel/experience.txt")));
+static GAME_TABLE: LazyLock<Experience> = LazyLock::new(|| {
+    Experience::parse(include_str!(
+        "../donnees/excel/reign-of-the-warlock/experience.txt"
+    ))
+});
 
 /// The experience that reaches each level of a character.
 pub struct Experience {
@@ -125,7 +128,7 @@ mod tests {
     #[test]
     fn every_class_needs_the_same_experience() {
         // only the column `Amazon` is read: the other classes have the same values
-        let text = include_str!("../donnees/excel/experience.txt");
+        let text = include_str!("../donnees/excel/reign-of-the-warlock/experience.txt");
         for line in text.lines().skip(1) {
             let cells: Vec<&str> = line.split('\t').collect();
             assert!(cells[2..9].iter().all(|cell| *cell == cells[1]), "{line}");

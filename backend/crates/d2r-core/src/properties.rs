@@ -10,8 +10,11 @@ use d2r_save::txt_table::TxtTable;
 use crate::codec_tables::CodecTables;
 
 /// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Properties> =
-    LazyLock::new(|| Properties::parse(include_str!("../donnees/excel/properties.txt")));
+static GAME_TABLE: LazyLock<Properties> = LazyLock::new(|| {
+    Properties::parse(include_str!(
+        "../donnees/excel/reign-of-the-warlock/properties.txt"
+    ))
+});
 
 /// Function of a property whose stat is a value per character level, valued by the
 /// parameter of the property (`str/lvl`, `dex/lvl`…).

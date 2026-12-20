@@ -12,9 +12,9 @@ use crate::string_table::StringTable;
 /// Tables of the game, parsed on first use.
 static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
     SkillsAndClasses::parse(
-        include_str!("../donnees/excel/skills.txt"),
-        include_str!("../donnees/excel/skilldesc.txt"),
-        include_str!("../donnees/excel/charstats.txt"),
+        include_str!("../donnees/excel/reign-of-the-warlock/skills.txt"),
+        include_str!("../donnees/excel/reign-of-the-warlock/skilldesc.txt"),
+        include_str!("../donnees/excel/reign-of-the-warlock/charstats.txt"),
     )
 });
 

@@ -180,13 +180,15 @@ backend/
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
     d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
-      donnees/codec/          embedded tables
+      donnees/codec/          embedded tables: <97|99|105>/ read the saves (105/ is Reign of the Warlock),
+                              105-expansion/ the same five tables of the Expansion
     d2r-core/     pure domain: game tables, item description, search, labels,
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, defense, damage)
-      donnees/excel/, donnees/strings/   embedded tables
+      donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
+      donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
@@ -301,7 +303,7 @@ The save format, without input / output: bytes in, model out.
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
 | `error` | `ReadError` |
 | `bit_writer` | bit writer that only serves the tests |
-| `donnees/codec/` | embedded tables |
+| `donnees/codec/` | embedded tables: `97/`, `99/` and `105/` read the saves by version (`105/` is Reign of the Warlock); `105-expansion/` holds the same five tables of the Expansion, which no code reads yet ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
 
 A full writer (re-encoding items) is designed, not implemented. The item move only grafts bytes (`item_position`, `graft`, `stash_graft`).
 
@@ -419,7 +421,8 @@ The pure domain.
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
-| `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
+| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below); the code reads the tables of Reign of the Warlock only for now |
+| `donnees/strings/` | embedded texts of the game (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
@@ -429,7 +432,9 @@ Embedded tables of `donnees/`:
 - `mercenaries.json`: the mercenary names.
 - `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
 - `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Read by `chronicle_sources` only.
-- `gems.txt`, `properties.txt` and `experience.txt`: converted from blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`).
+- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files; `gems.txt`, `properties.txt` and `experience.txt` are converted from it.
+- `excel/expansion/`: the tables of the Expansion, from D2ItemToolkit `data/d2r/excel/base/`, or from d2data `json/base/` for the six tables D2ItemToolkit does not have.
+- Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### skills_and_classes
 

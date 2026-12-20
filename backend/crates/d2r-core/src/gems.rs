@@ -9,8 +9,11 @@ use d2r_save::txt_table::TxtTable;
 use crate::properties::Property;
 
 /// Table of the game, parsed on first use.
-static GAME_TABLE: LazyLock<Gems> =
-    LazyLock::new(|| Gems::parse(include_str!("../donnees/excel/gems.txt")));
+static GAME_TABLE: LazyLock<Gems> = LazyLock::new(|| {
+    Gems::parse(include_str!(
+        "../donnees/excel/reign-of-the-warlock/gems.txt"
+    ))
+});
 
 /// The kind of item whose socket a rune or a gem fills, which picks its columns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

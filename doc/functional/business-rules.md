@@ -1205,10 +1205,17 @@ Where the tables and the reference saves are in the repository: [Implementation,
 
 Where the tables come from:
 
+- The Expansion and Reign of the Warlock each have their own tables. The application embeds both sets. Today it reads the tables of Reign of the Warlock for both kinds of game (Backlog task TASK-95).
+- The tables of Reign of the Warlock are at patch 3.4. The patches 3.3 and 3.4 changed some values in Reign of the Warlock only, never in the Expansion.
+
 | Tables | Taken from |
 |---|---|
-| `hireling.txt`, `automagic.txt` | extracted from a copy of the archives of D2R 3.4.95032 |
-| `gems.txt`, `properties.txt`, `experience.txt` | converted from blizzhackers/d2data, MIT, commit `85b25c06` (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
+| most tables of Reign of the Warlock | the game files of ResurrectedTrader/D2ItemToolkit (MIT), with the values of blizzhackers/d2data (MIT, commit `85b25c06`) applied on them |
+| `hireling.txt`, `automagic.txt` of Reign of the Warlock | extracted from a copy of the archives of D2R 3.4.95032 |
+| `gems.txt`, `properties.txt`, `experience.txt` of Reign of the Warlock | converted from blizzhackers/d2data (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
+| the tables of the Expansion | the game files of D2ItemToolkit `base/`; for the six tables it does not have, the file of Reign of the Warlock with the values of d2data `base/` applied |
+
+The detail of each table, and what differs between the two kinds of game: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 Each rule gives its source, one of:
 
@@ -1643,12 +1650,12 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 
 #### Source of `gems.txt` and `properties.txt`
 
-- **Where they come from**: converted from `json/gems.json` and `json/properties.json` of [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), at commit `85b25c06` (2026-11-14, "Updated for new patch"). Only the columns read are kept. Unlike the other tables, they do not come from the game archives of 3.4.95032.
-- **Compared with our tables extracted from the game**:
-  - `hireling`: identical;
-  - `uniqueitems`, `setitems` and `sets`: identical on the identifiers, codes, `carry1`, `add func` and `set`. They differ only on the rows that d2data marks for the ladder seasons 15 and 16: 27 uniques, 8 set items and 2 sets. These rows have other properties or values, none of strength or dexterity;
-  - so d2data holds a later state or the ladder variant.
-- **Known limit**: `gems.txt` and `properties.txt` could not be compared with the game version 3.4.95032 (no copy extracted from it).
+- **Where they come from**: converted from `json/gems.json` and `json/properties.json` of [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), at commit `85b25c06` (2026-11-14, "Updated for new patch"). Only the columns read are kept.
+- **Checked against the game**: they are equal, on every cell, to the raw tables of build 3.4.95032, except the `Expansion` separator row they do not have.
+- **The other tables of Reign of the Warlock** carry the values of the same commit of d2data: the patches 3.3 and 3.4.
+  - The changes on the columns the application reads are the required level of two uniques, the full bonuses of two sets and the element of two skills.
+  - The full bonuses of Angelical Raiment and Isenhart's Armory reach the statistics of the wearer: all skills, run and walk speed, hit recovery. None changes strength or dexterity.
+  - The list of these changes: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### An item counts only if its wearer can use it
 

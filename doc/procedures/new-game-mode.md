@@ -27,6 +27,7 @@ In this procedure, the new kind has two names:
 - spot the problem in the Scans tab and the log;
 - work on a copy;
 - get the new tables;
+- the tables of each kind of game: the Expansion and Reign of the Warlock each have their own folder, with the same rows ([Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game));
 - golden files;
 - running the tests.
 

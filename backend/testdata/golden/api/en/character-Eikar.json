@@ -5554,11 +5554,11 @@
                 "requires": [
                   373
                 ],
-                "element": null,
+                "element": "fire",
                 "base": 1,
                 "levels": [
-                  8,
-                  6
+                  9,
+                  7
                 ],
                 "sources": [
                   [
@@ -5596,6 +5596,13 @@
                       "itemId": "2d51edbf",
                       "pieces": null,
                       "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Magefist",
+                      "itemId": "117b8379",
+                      "pieces": null,
+                      "value": 1
                     }
                   ],
                   [
@@ -5624,6 +5631,13 @@
                       "kind": "item",
                       "name": "Arachnid Mesh",
                       "itemId": "2d51edbf",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Magefist",
+                      "itemId": "117b8379",
                       "pieces": null,
                       "value": 1
                     }
@@ -6803,11 +6817,11 @@
                 "requires": [
                   396
                 ],
-                "element": null,
+                "element": "fire",
                 "base": 1,
                 "levels": [
-                  7,
-                  6
+                  8,
+                  7
                 ],
                 "sources": [
                   [
@@ -6845,6 +6859,13 @@
                       "itemId": "2d51edbf",
                       "pieces": null,
                       "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Magefist",
+                      "itemId": "117b8379",
+                      "pieces": null,
+                      "value": 1
                     }
                   ],
                   [
@@ -6873,6 +6894,13 @@
                       "kind": "item",
                       "name": "Arachnid Mesh",
                       "itemId": "2d51edbf",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Magefist",
+                      "itemId": "117b8379",
                       "pieces": null,
                       "value": 1
                     }

@@ -10,7 +10,7 @@ use crate::string_table::StringTable;
 /// Runewords of the game, parsed on first use.
 static GAME_RUNEWORDS: LazyLock<Runewords> = LazyLock::new(|| {
     Runewords::parse(
-        include_str!("../donnees/excel/runes.txt"),
+        include_str!("../donnees/excel/reign-of-the-warlock/runes.txt"),
         StringTable::game(),
     )
 });

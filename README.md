@@ -187,15 +187,18 @@ The last three versions. The full history is in [version-history.md](doc/version
 
 D2R Save Manager is distributed under the [Apache-2.0](LICENSE) licence (full text in `LICENSE`, at the root and in the installation folder). Third-party components keep their own licence, listed below.
 
-The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`) come from:
+The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`) come from the sources below. The Expansion and Reign of the Warlock each have their own set (`excel/expansion/` and `excel/reign-of-the-warlock/`; detail in [game-data-update.md](doc/procedures/game-data-update.md#tables-of-each-kind-of-game)).
 
 - [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT):
-  - the Excel tables, copied whole except `lowqualityitems.txt` (its `Name` column only);
+  - the Excel tables of Reign of the Warlock (`data/d2r/excel/`), copied whole except `lowqualityitems.txt` (its `Name` column only), then brought to patch 3.4 with d2data;
+  - the Excel tables of the Expansion (`data/d2r/excel/base/`, commit `83a585e6`), copied whole;
   - the RotW strings, mercenary names, quest titles, area names and the names of monsters, characters and objects included. Each string keeps only its `id`, `Key`, `enUS` and `frFR`.
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions.
-- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables.
-- The game's own archives (D2R 3.4.95032), extracted whole with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT): `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/`.
-- [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, "Diablo 2 Resurrected JSON Data"), at commit `85b25c06` (2026-11-14), converted into `backend/crates/d2r-core/donnees/excel/` (licence: `LICENSE-d2data.txt`):
+- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables, used as a check only (it has no licence: nothing embedded comes from it).
+- The game's own archives (D2R 3.4.95032), extracted whole with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT): `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`.
+- [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, "Diablo 2 Resurrected JSON Data"), at commit `85b25c06` (2026-11-14), licence `LICENSE-d2data.txt`:
+  - its values (patch 3.4) applied on the tables of Reign of the Warlock, and its `base/` values on `charstats.txt` of the Expansion;
+  - three tables converted into `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`:
 
   | File | Content | Source | Columns kept |
   |---|---|---|---|
