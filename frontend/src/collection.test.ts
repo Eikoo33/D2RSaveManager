@@ -11,7 +11,6 @@ import {
   loadCollection,
   markCollectionSeen,
   restoreCollection,
-  startCollection,
 } from './collection'
 import { formatDate } from './i18n'
 import { store } from './store'
@@ -81,24 +80,6 @@ describe('lecture de la collection', () => {
     await loadCollection()
     expect(collection.error).toBeNull()
     expect(collection.view).toEqual(view())
-  })
-})
-
-describe('démarrage', () => {
-  it('démarre la collection avec le choix donné, relit la vue et renvoie ce qui a été repris', async () => {
-    const start = vi.spyOn(api, 'startCollection').mockResolvedValue({ fromChronicle: 40, foundBefore: 7 })
-    vi.spyOn(api, 'collection').mockResolvedValue(view())
-    await expect(startCollection('takeOver')).resolves.toEqual({ fromChronicle: 40, foundBefore: 7 })
-    expect(start).toHaveBeenCalledWith('takeOver')
-    expect(collection.view).toEqual(view())
-  })
-
-  it('transmet un refus sans relire la vue', async () => {
-    const refusal = new ApiError(409, 'COLLECTION_ALREADY_STARTED', 'Déjà commencée')
-    vi.spyOn(api, 'startCollection').mockRejectedValue(refusal)
-    const read = vi.spyOn(api, 'collection')
-    await expect(startCollection('new')).rejects.toBe(refusal)
-    expect(read).not.toHaveBeenCalled()
   })
 })
 

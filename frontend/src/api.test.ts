@@ -292,20 +292,6 @@ describe('routes', () => {
       undefined,
     ],
     ['collection', () => api.collection(), 'GET', '/api/collection', undefined],
-    [
-      'startCollection (nouvelle)',
-      () => api.startCollection('new'),
-      'POST',
-      '/api/collection/start',
-      { choice: 'new' },
-    ],
-    [
-      'startCollection (reprise)',
-      () => api.startCollection('takeOver'),
-      'POST',
-      '/api/collection/start',
-      { choice: 'takeOver' },
-    ],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
     ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
     [

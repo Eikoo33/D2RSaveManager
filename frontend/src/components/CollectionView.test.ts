@@ -83,9 +83,12 @@ describe('CollectionView', () => {
     expect(w.find('.state').exists()).toBe(false)
   })
 
-  it('collection pas commencée : le dit, puis ce qu’il y a à trouver par catégorie', async () => {
+  it('collection pas commencée : dit qu’elle démarrera seule, puis ce qu’il y a à trouver, sans bouton de départ', async () => {
     const w = await open(view())
-    expect(w.get('.state').text()).toBe('The collection of this game mode is not started.')
+    expect(w.get('.state').text()).toBe(
+      'No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.',
+    )
+    expect(w.findAll('button').map((b) => b.text())).toEqual(['Restore a copy…'])
     expect(w.findAll('.to-find li').map((li) => li.text())).toEqual([
       'Uniques: 421 to find',
       'Set items: 159 to find',
@@ -99,7 +102,9 @@ describe('CollectionView', () => {
   it('en français, les nombres dans le format de la langue', async () => {
     store.status!.language = 'fr'
     const w = await open(view({ categories: [category('uniques', 'Uniques', 1421)] }))
-    expect(w.get('.state').text()).toBe("La collection de ce mode de jeu n'est pas commencée.")
+    expect(w.get('.state').text()).toBe(
+      "Aucune sauvegarde de ce mode de jeu n'a encore été trouvée. La collection démarrera toute seule au premier scan qui en trouve une.",
+    )
     expect(w.get('.to-find li').text()).toBe('Uniques : 1\u202f421 à trouver')
   })
 

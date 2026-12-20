@@ -154,29 +154,11 @@ const messages: Record<Key, string> = {
   'tab.collection': 'Collection',
   'collection.intro': 'La collection montre les uniques, les objets de set, les runes et les mots runiques trouvés et manquants.',
   'collection.novelties': '{n} nouvelle(s) trouvaille(s)',
-  'collection.notStarted': "La collection de ce mode de jeu n'est pas commencée.",
+  'collection.notStarted':
+    "Aucune sauvegarde de ce mode de jeu n'a encore été trouvée. La collection démarrera toute seule au premier scan qui en trouve une.",
   'collection.toFind': '{label} : {n} à trouver',
   'collection.found': '{found} / {total} trouvés ({percent} %)',
   'collection.unreadable': 'La collection de ce mode de jeu ne peut pas être lue.',
-  'collection.start.question': 'Comment voulez-vous la commencer ?',
-  'collection.start.new': 'Nouvelle collection',
-  'collection.start.takeOver': "Reprendre l'existant",
-  'collection.start.hint.new': 'Commence sans rien de trouvé : seul ce que les scans verront désormais est enregistré.',
-  'collection.start.hint.takeOver.rotw':
-    "Lit la Chronique du jeu (la date et la source des uniques, objets de set et mots runiques qu'elle a notés), puis vos personnages, vos archives et le coffre partagé : ce qu'eux seuls contiennent est marqué trouvé avant, daté d'aujourd'hui.",
-  'collection.start.hint.takeOver.expansion':
-    "Lit vos personnages, vos archives et le coffre partagé : tout ce qu'ils contiennent est marqué trouvé avant, daté d'aujourd'hui. L'Expansion n'a pas de Chronique.",
-  'collection.start.confirmTitle': 'Commencer la collection',
-  'collection.start.mode': '{kind}, {hardcore}',
-  'collection.start.confirm.new':
-    'La collection de ce mode de jeu ({mode}) commencera sans rien de trouvé. Une collection commencée ne peut pas être remise à zéro.',
-  'collection.start.confirm.takeOver':
-    'La collection de ce mode de jeu ({mode}) commencera avec ce que vos sauvegardes contiennent déjà. Une collection commencée ne peut pas être remise à zéro.',
-  'collection.start.running.new': 'Démarrage de la collection…',
-  'collection.start.running.takeOver': "Reprise de l'existant… Cela peut prendre un moment.",
-  'collection.start.done.new': "Collection commencée : rien de trouvé pour l'instant.",
-  'collection.start.done.takeOver.rotw': 'Collection reprise : {chronicle} trouvaille(s) de la Chronique, {before} trouvé(s) avant.',
-  'collection.start.done.takeOver.expansion': 'Collection reprise : {before} trouvé(s) avant.',
   'collection.restore.title': 'Restaurer une copie de la collection',
   'collection.restore.summary': 'commencée le {started}, {found} trouvé(s)',
   'collection.restore.unreadable': 'illisible',

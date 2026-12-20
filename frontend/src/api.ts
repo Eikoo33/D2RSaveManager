@@ -1026,8 +1026,6 @@ export type CollectionState = 'notStarted' | 'started' | 'unreadable'
 export type FindOrigin = 'chronicle' | 'scan' | 'foundBefore'
 /** état d'une entrée : jamais trouvée, trouvée et vue par le dernier scan, trouvée mais plus vue */
 export type EntryState = 'missing' | 'owned' | 'notOwned'
-/** choix du démarrage d'une collection : vide, ou reprise de la Chronique et des sauvegardes */
-export type CollectionStartChoice = 'new' | 'takeOver'
 
 /** collection du mode affiché, pour l'onglet Collection (`GET /api/collection`) ; dates en millisecondes */
 export interface CollectionView {
@@ -1108,12 +1106,6 @@ export interface ProgressPoint {
   date: string
   /** entrées trouvées à la fin de ce jour */
   found: number
-}
-
-/** réponse du démarrage d'une collection : trouvailles reprises de la Chronique, puis des sauvegardes */
-export interface CollectionStart {
-  fromChronicle: number
-  foundBefore: number
 }
 
 /**
@@ -1252,7 +1244,6 @@ export const API_ERROR_CODES = [
   'SETTINGS_CHANGED',
   'BACKUP_RUNNING',
   'BACKUP_DELETION_RUNNING',
-  'COLLECTION_ALREADY_STARTED',
   'DATA_EXPORT_FAILED',
   'DATA_IMPORT_NOT_AN_EXPORT',
   'DATA_IMPORT_UNREADABLE_FILE',
@@ -1436,9 +1427,6 @@ export const api = {
 
   /** collection du mode affiché */
   collection: () => request<CollectionView>('GET', '/api/collection'),
-  /** démarre la collection du mode affiché ; refusé (COLLECTION_ALREADY_STARTED…) si elle l'est déjà */
-  startCollection: (choice: CollectionStartChoice) =>
-    request<CollectionStart>('POST', '/api/collection/start', { choice }),
   /** efface les nouveautés de la collection du mode affiché ; renvoie leur nombre */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
   /** copies de la collection du mode affiché gardées par les copies quotidiennes, la plus récente d'abord */
