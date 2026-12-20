@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T23:35:42Z'
+updated_date: '2026-12-20T23:39:48Z'
 labels:
   - backend
   - frontend
@@ -166,4 +166,10 @@ Open questions for the user:
 | 2026-12-21 | To do when the work resumes: finish and verify increment 5, merge it then 6a into the feature branch (conflict expected in facade/tests/data_import.rs and on CollectionCopy::NotStarted renamed Nothing), runner on the result; then 6b (restore of a backup with the question to the user, same-start trophy never overwritten, wiring of the backups, a facade test that a backup writes the three files, the double WARN of an unreadable file removed, in-memory dated collection forgotten after an import or a restore), 7, 8b, 9 | orchestrator |
 | 2026-12-21 | Still to ask the user: the inspection of a zip before an import does not say that the dated collection in progress will be replaced | orchestrator |
 | 2026-12-21 | For increment 9: collection-start.png, its section of the guide and its cell of the README gallery go; architecture.md still describes the removed start screen (near its line 1709); collection-entry.png shows the old button text; the list of what increment 2 removed is to be shown to the user | orchestrator |
+
+| Date | State when the work stopped (replaces the lines above on increment 5) | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 5 finished and verified alone on worktree-t86-service at 8e4499c9 (commits 3219b497, 69dfa133, fb8633d7, 0ddb8e07, 8e4499c9): GATES OK, 3172 passed, 2 ignored; golden: settings.json gains datedCollections only; pushed; not merged into the feature branch yet | orchestrator |
+| 2026-12-21 | The pause starts at the first scan made with the setting off; a change of the setting runs a scan at once (trigger CHANGE), added by the developer: to validate with the user | developer |
+| 2026-12-21 | Open points of increment 5 for the next increments: the Chronicle dates to the minute (a find in the minute of a pause edge may fall on the wrong side); the start is refused while a complete collection is not a trophy yet; the trophies are read whatever the setting (increment 7 hides them); the start and the deletion do not go through copies.unless_running (increment 6b); the label of the setting in configuration.md is provisional; facade methods for increment 7: start_dated_collection, delete_dated_collection, dated_collections, dated_collection, trophy; errors DatedCollectionError | developer |
 <!-- SECTION:NOTES:END -->
