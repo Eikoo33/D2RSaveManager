@@ -474,6 +474,7 @@ fn settings_view(VersionedSettings { settings, version }: VersionedSettings) -> 
         mule_regex: settings.mule_regex,
         live_scan_seconds: settings.live_scan_seconds,
         show_misc_items: settings.show_misc_items,
+        dated_collections: settings.dated_collections,
         log_level: settings.log_level.key(),
         game_kind: settings.game_mode.game_kind,
         hardcore: settings.game_mode.hardcore,

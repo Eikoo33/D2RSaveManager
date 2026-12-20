@@ -213,6 +213,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `liveScanSeconds` | 0–3600 | the interval of the live scan, rescheduled live |
 | `muleRegex` | a pattern | the names of the mules |
 | `showMiscItems` | boolean, `false` by default | whether the miscellaneous items are listed |
+| `datedCollections` | boolean, `true` by default | whether the dated collections are used. When false, the dated collection in progress and the trophies are kept as they are, and the scans record nothing in them |
 | `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once (`EF-JRN-02`) |
 | `gameKind` | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
 | `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |

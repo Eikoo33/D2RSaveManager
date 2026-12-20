@@ -643,7 +643,7 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan, version, gameMode, gameModes: GameMode[], settingsVersion, collectionNovelties }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                  showMiscItems, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
+                  showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
 GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
@@ -662,6 +662,7 @@ LogEntry        { time, level, category, message, details }
 | `Settings` | `gameKind`, `hardcore` | the game mode chosen. `rotw` and false by default |
 | `Settings` | `gameModeLocked` | the game mode cannot be changed while true. False by default |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
+| `Settings` | `datedCollections` | the dated collections are used. True by default. When false, the dated collection in progress and the trophies are kept as they are, and the scans record nothing in them |
 | `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |

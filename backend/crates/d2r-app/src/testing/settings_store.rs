@@ -91,6 +91,7 @@ fn stored(settings: &Settings) -> StoredSettings {
         live_scan_seconds: Some(settings.live_scan_seconds),
         mule_regex: Some(settings.mule_regex.clone()),
         show_misc_items: Some(settings.show_misc_items),
+        dated_collections: Some(settings.dated_collections),
         log_level: Some(settings.log_level.key().to_owned()),
         game_kind: Some(settings.game_mode.game_kind.key().to_owned()),
         hardcore: Some(settings.game_mode.hardcore),

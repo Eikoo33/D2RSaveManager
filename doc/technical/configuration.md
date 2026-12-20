@@ -107,6 +107,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 | ⚙ Settings | "Mule pattern" | `muleRegex` | the pattern of the names of the mules |
 | ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property |
 | ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property |
+| ⚙ Settings | its box comes with the Collection tab of Backlog task TASK-86 | `datedCollections` | whether the dated collections are used; `true` by default, no property |
 | ⚙ Settings | "Lock the game mode" | `gameModeLocked` | while `true`, the game mode shown cannot be changed; `false` by default, no property |
 | header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property |
 | header | the selector "Softcore" / "Hardcore" | `hardcore` | whether the mode chosen is hardcore; `false` by default, no property |
@@ -128,6 +129,7 @@ Details of some keys:
 |---|---|
 | `logLevel` | applied at once, without a restart (see [Logs](#logs)) |
 | `showMiscItems` | an input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
+| `datedCollections` | when `false`, the dated collection in progress and the trophies are kept as they are. The scans record nothing in the dated collection until the key is `true` again. Turning it off or on is logged at `INFO` (see [business-rules.md](../functional/business-rules.md#the-setting-of-the-dated-collections)) |
 | `gameModeLocked` | while `true`, a change of `gameKind` or `hardcore` is refused, and the header hides its selectors |
 | `gameKind` | `gameKind` and `hardcore` together form the game mode, an input of the scan. A change of either key alone scans the saves again |
 | `gameKind`, `hardcore` | the Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
@@ -155,7 +157,7 @@ An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-da
 
 | Settings | Taken into account |
 |---|---|
-| `language`, `itemLanguage`, `muleRegex`, `showMiscItems`, `gameKind`, `hardcore`, `gameModeLocked` | at once: the version of the settings goes up by 1, and the scan follows its inputs |
+| `language`, `itemLanguage`, `muleRegex`, `showMiscItems`, `datedCollections`, `gameKind`, `hardcore`, `gameModeLocked` | at once: the version of the settings goes up by 1, and the scan follows its inputs |
 | `logLevel` | at once |
 | `scanIntervalMinutes`, `liveScanSeconds` | at once: the next scheduled scan is planned again |
 | `backupDailyTime` | at once: the next daily backup is planned again |
@@ -242,6 +244,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
+| The dated collections turned off or on (`datedCollections`) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`); nothing when the value does not change |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
 | The old value `warlock` of `gameKind` found in `settings.json` at start-up | `INFO` | `The old game kind warlock of the settings is read as rotw` (category `settings`); the file is rewritten with `rotw` at the next save of the settings |
 | A move buffer of an older version replaced at the first write of its mode | `INFO` | `The old move buffer <old file> is replaced by <new file>` (category `move`) |

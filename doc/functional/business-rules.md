@@ -3352,6 +3352,20 @@ The number of entries found by the end of each day, from the first day of a find
 - The finds found before the start count on the day of the take-over: their date is the take-over.
 - The finds of the Chronicle count on the day the Chronicle gives.
 
+### The setting of the dated collections
+
+A setting turns the dated collections off. It is on by default. A choice of the user.
+
+| The setting | What happens |
+|---|---|
+| on | the dated collections work as the sections above say |
+| off | the interface shows nothing about the dated collections. The dated collection in progress and the trophies are kept as they are. The scans record nothing in the dated collection. Nothing is deleted |
+| turned on again | the next scan records into the dated collection in progress again |
+
+- The global collection does not depend on this setting.
+- The user is warned when turning the setting off.
+- Turning the setting off or on is logged.
+
 ### Copies of a collection
 
 Each backup of the saves, whatever triggers it, also copies the collection of each game mode into the dated folder of that mode in the backup folder (`EF-COL-10`). A choice of the application.

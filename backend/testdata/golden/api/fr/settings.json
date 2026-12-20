@@ -16,6 +16,7 @@
       "muleRegex": "^(Mule|Toto)",
       "liveScanSeconds": 0,
       "showMiscItems": false,
+      "datedCollections": true,
       "logLevel": "info",
       "gameKind": "rotw",
       "hardcore": false,
