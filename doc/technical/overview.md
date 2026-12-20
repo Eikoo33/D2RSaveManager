@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-The detail of what the application does, from the user's point of view, is in the [functional specification](../functional/functional-specification.md).
+The [functional specification](../functional/functional-specification.md) details what the application does, from the user's point of view.
 
 > Local save manager for **Diablo II: Resurrected**, on Windows.
 >
@@ -11,7 +11,7 @@ The detail of what the application does, from the user's point of view, is in th
 > - It also puts characters away in archive folders, invisible to the game.
 > - It moves items between saves, grafting their bytes unchanged.
 > - It backs up the saves.
-> - A Vue web application, served by the backend, shows the characters, their statistics, their items and their layout, and the shared stashes. It lets you search for items and move them.
+> - The backend serves a Vue web application. It shows the characters, their statistics, their items and their layout, and the shared stashes. It lets you search for items and move them.
 
 | Element | Value |
 |---|---|
@@ -19,9 +19,9 @@ The detail of what the application does, from the user's point of view, is in th
 | Rust toolchain | stable toolchain pinned in `backend/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden |
 | HTTP | axum and tokio |
 | Platform | Windows only (target `x86_64-pc-windows-msvc`) |
-| Front | Vue 3.5 (Composition API, `<script setup>`), TypeScript, Vite 8; a single runtime dependency: `vue` |
-| Listening | backend on `127.0.0.1:8080` only, serving the API and, when configured, the compiled front end. In development, the Vite server on `:5173` relays `/api` to the backend |
-| Storage | no database (see [storage.md](storage.md)): settings in `settings.json`, scan and backup histories in `history/*.json`, logs in `logs/` of the data folder. Parsed saves are cached in memory only |
+| Front | Vue 3.5 (Composition API, `<script setup>`), TypeScript, Vite 8. A single runtime dependency: `vue` |
+| Listening | backend on `127.0.0.1:8080` only. It serves the API and, when configured, the compiled front end. In development, the Vite server on `:5173` relays `/api` to the backend |
+| Storage | no database (see [storage.md](storage.md)). Settings in `settings.json`, scan and backup histories in `history/*.json`, logs in `logs/` of the data folder. Parsed saves are cached in memory only |
 | Game data | D2R `.txt` tables and `.json` strings in `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`, embedded in the executable |
 | Formats read | `.d2s` v97 to v105 (D2R 1.0 to Reign of the Warlock), `.d2i` (shared stash, normal tabs, the modern materials tab and the Chronicle tab) |
 | Language of the code | English in `backend/` (identifiers, comments, rustdoc, log messages). The front end (`frontend/`) keeps French comments for now |
