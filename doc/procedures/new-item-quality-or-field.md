@@ -370,14 +370,16 @@ File `backend/crates/d2r-save/src/item.rs`.
 
    | Test | Change |
    |---|---|
-   | `reads_the_quality_of_an_item` (table `(bits, data_bits, quality)`) | add `(10, 12, Quality::Mythic)`, and move the `Unknown` example (see below) |
+   | `reads_the_quality_of_an_item` (table `(bits, data_bits, quality)`) | add `(10, 12, Quality::Mythic)`, and check the `Unknown` lines (see below) |
    | a new test like `reads_the_name_of_a_tempered_item` | build a mythic item and check its data (steps below) |
    | `quality_belong_to_their_quality` | add the pair |
    | `a_quality_gives_back_its_saved_value` | nothing: it already loops over 0..16 |
 
    In `reads_the_quality_of_an_item`:
 
-   - move the `Unknown` example to a value still unknown. `(12, 0, Quality::Unknown(12))` stays valid for value 10;
+   - the table has two `Unknown` lines: `(0, 0, Quality::Unknown(0))` and `(12, 0, Quality::Unknown(12))`;
+   - for the new value 10, both lines stay as they are: 0 and 12 are still unknown;
+   - a line changes only if the new quality takes its value. For a new quality 12, `(12, 0, Quality::Unknown(12))` becomes a value still unknown, such as `(13, 0, Quality::Unknown(13))`. Do the same in `quality_belong_to_their_quality`, whose line is `(QualityData::Unknown(12), Quality::Unknown(12))`;
    - the test checks that the next item, a rune, starts at the right byte. This proves the width.
 
    The new test:
@@ -427,6 +429,7 @@ File `backend/crates/d2r-save/src/item.rs`.
 
 1. **Key and label**, in `backend/crates/d2r-core/src/describe/described_item.rs`, function `quality()`:
    - test first: extend `the_quality_has_a_key_and_a_label_and_is_unknown_outside_the_game_values` with `(QualityData::Mythic { row: 0 }, "mythic", "<en label>", "<fr label>")`;
+   - in the same test, `(QualityData::Unknown(10), "unknown", "Unknown", "Inconnu")` uses the value of the new quality: change 10 to a value still unknown (11 to 15);
    - then add `Quality::Mythic => ("mythic", "quality.mythic")`.
 2. **Texts**: `backend/crates/d2r-core/translations/en.json` and `fr.json`, key `quality.mythic`:
    - in its alphabetical place (keys sorted), same key in both files;
@@ -549,7 +552,10 @@ File `backend/crates/d2r-save/src/item.rs`.
    - a method of `ItemFlags`: `pub fn is_<name>(self) -> bool`;
    - a test: one line `assert_flag(FLAG_<NAME>, ItemFlags::is_<name>)`, like `the_ethereal_flag`.
 
-   A flag that must not be kept goes into `REMOVED_FLAGS` (written with `+`, see its comment).
+   A flag that must not be kept goes into `REMOVED_FLAGS` (`item.rs`). `read_item` clears these bits from the flags it keeps. To add one:
+
+   1. add `+ FLAG_<NAME>` to the constant: `FLAG_LOW_QUALITY + FLAG_0X80000 + FLAG_<NAME>`;
+   2. join the flags with `+`, never with `|`. Each flag is a different bit, so `+` gives the same value as `|`. With `|`, cargo-mutants would replace it with `^`, which also gives the same value: a mutant that no test can catch.
 4. **Width**: read with one of these:
 
    | Reader | Use |
@@ -611,7 +617,24 @@ For **B2 and beyond**, keep the value:
 2. a parameter of `ItemParams` and `items()` in `backend/crates/d2r-http/src/router.rs`. Typed parameters use `deserialize_with = "boolean"` / `"number"`, giving the existing 400 errors;
 3. tests in `router/tests.rs` (query parsing) and `item_search.rs` / `search_index.rs`;
 4. the parameter in `openapi.yaml` and `api.md`;
-5. an exchange in the golden files: `API_REQUESTS` of `backend/crates/d2r-replay/src/index.rs` (the list of the golden exchanges replayed), a file with only its `request`.
+5. an exchange in the golden files, which records the filter's request and its response:
+   1. choose a name, such as `items-<parameter>`;
+   2. add it to `API_REQUESTS` in `backend/crates/d2r-replay/src/index.rs`. This array lists the golden exchanges in the order the replay sends them. Put the name with the other `items-*` searches, for example after `items-combined`. Raise the size of the array by one (`[&str; N]`);
+   3. create `backend/testdata/golden/api/en/<name>.json` and `backend/testdata/golden/api/fr/<name>.json`. The test `the_index_names_each_golden_file_of_each_language_once` (`index.rs`) requires one file per language for each name. Each file holds only the request:
+
+      ```json
+      {
+        "request": {
+          "method": "GET",
+          "path": "/api/items",
+          "params": { "<parameter>": "<value>" },
+          "body": null
+        }
+      }
+      ```
+
+   4. run the update mode of the golden files ([Golden files](game-data-update.md#golden-files)). It sends the request and writes the `response` into both files;
+   5. from `backend/`, review the written response with `git diff testdata/golden`.
 
 **Export**: a column is a key of `HEADERS` and a cell of `row()` in `export/rows.rs`. Its header text is `export.column.<name>` in `translations/*.json`. Write the tests in `rows.rs`, and update RG-EXP in `functional-specification.md`.
 

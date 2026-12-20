@@ -578,7 +578,8 @@ First ask the user:
    | `dollSlots.ts` | an entry in `SLOTS`: `key`, `locations: [13]`, `x`, `y`, `w`, `h` on the 8 × 7 doll. Enlarge `DOLL_COLS` / `DOLL_ROWS` if there is no room. An entry in `MERC_SLOTS` too, if the mercenary uses it |
    | `locales/en.ts` / `fr.ts` | `layout.slot.<key>` |
    | `ownerLabel.ts` | nothing: it finds the name through `SLOTS` |
-   | `CharacterLayout.vue` `hasSwap`, `CharacterDetail.vue` (the label after "—") | follow |
+   | `CharacterLayout.vue` `hasSwap` | its code tests slots 11 and 12 to show the weapon-set buttons I / II. A new slot of weapon set II: add its number there. Any other slot: nothing |
+   | `CharacterDetail.vue` (the label after "—") | nothing: it shows the end of `locationLabel`, which the backend builds with `slot_name` (step 3) |
 
    Tests first:
    - `EquipmentDoll.test.ts`: the item drawn on its slot, and a drop on it that emits its number;

@@ -119,7 +119,9 @@ The order of the classes is the same everywhere. The identifier in the save is a
 - the index in `CLASS_KEYS` / `TREE_KEYS`;
 - the row of `charstats.txt` without `Expansion`;
 - the `val1` of the class property of `properties.txt`;
-- the index in `CLASS_COLOR`, `CLASS_FILES` (front) and `CLASSES` (`SkillsSummary.vue`).
+- the index in the three front-end arrays: `CLASS_COLOR` and `CLASS_FILES` of `frontend/src/classIcons.ts`, and `CLASSES` of `frontend/src/components/SkillsSummary.vue`.
+
+`CLASS_IMAGE` (`classIcons.ts`) is built from `CLASS_FILES`: it follows by itself.
 
 A new class is always appended at the end.
 
@@ -553,7 +555,7 @@ Languages of the names:
 
 ## Pitfalls
 
-- **One order everywhere**: the class identifier indexes `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS`, `charstats.txt` (without `Expansion`), `properties.txt` `val1`, and five front-end arrays. Appending everywhere at the end keeps them aligned. Inserting does not.
+- **One order everywhere**: the class identifier indexes `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS`, `charstats.txt` (without `Expansion`), `properties.txt` `val1`, and three front-end arrays (`CLASS_COLOR`, `CLASS_FILES`, `CLASSES`: see [One order everywhere](#one-order-everywhere)). Appending everywhere at the end keeps them aligned. Inserting does not.
 - **Tree order differs by class** (`TREE_KEYS`): never assume `SkillCategory<Xx><p>`.
 - **The "unknown class" value of the tests** becomes a real class: `8` in `classIcons.test.ts`, in the `skills_and_classes.rs` tests and in `classes_of_the_game`. Move these assertions to the next free id.
 - **A missing string is shown as its key** (`StringTable::get`): check that every new key exists in `enUS` and `frFR`.
