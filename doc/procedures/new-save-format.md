@@ -4,7 +4,7 @@
 
 Manual procedure for a **new save format version** of Diablo II: Resurrected.
 
-**What it is**: the 32-bit version number goes above 105, and Blizzard changed the **layout** of the file (header fields, sections, their markers, or the fields of an item). The version number lies:
+**What it is**: the 32-bit version number goes above 105. Blizzard changed the **layout** of the file: header fields, sections, their markers, or the fields of an item. The version number lies:
 
 - at offset 4 of a `.d2s` (a character);
 - at offset 8 of each tab header of a `.d2i` (a shared stash).
@@ -44,7 +44,7 @@ Where the version is read:
 | `.d2s` | `read_d2s` (`backend/crates/d2r-save/src/character.rs`), which reads a `.d2s` with the codec tables of its version | bytes 4 to 7, little-endian |
 | `.d2i` | `read_d2i` (`backend/crates/d2r-save/src/stash.rs`), which reads the tabs of a `.d2i` | bytes 8 to 11 of **each** tab header |
 
-Bytes 4 to 7 of a `.d2i` tab hold a "format", 2 in the reference stash, never read.
+Bytes 4 to 7 of a `.d2i` tab hold a "format". It is 2 in the reference stash. The reader never reads it.
 
 To look at a file by hand (on a copy):
 
@@ -59,8 +59,8 @@ Every place, found by reading `backend/crates/d2r-save/src/` (search `version` i
 
 | Version | What changes | Where in the code |
 |---|---|---|
-| below 97 | `.d2s` refused: `ReadError::UnsupportedVersion` ("Unsupported save version: 96"); a `.d2i` tab is **not** checked | `character.rs` (`FIRST_VERSION`, `read_d2s`) |
-| 97 | character name taken from the 16-byte legacy name of the header; names of personalized items and ears on 7-bit characters | `character.rs`, `read_character_section`, `item.rs` (`read_name`) |
+| below 97 | `.d2s` refused: `ReadError::UnsupportedVersion` ("Unsupported save version: 96"). A `.d2i` tab is **not** checked | `character.rs` (`FIRST_VERSION`, `read_d2s`) |
+| 97 | character name taken from the 16-byte legacy name of the header. Names of personalized items and ears on 7-bit characters | `character.rs`, `read_character_section`, `item.rs` (`read_name`) |
 | up to 98 | codec tables of `donnees/codec/97/` | `codec_tables.rs` (`for_version`) |
 | 99 to 103 | codec tables of `donnees/codec/99/` | same |
 | up to 99 | no item chronicle, no stack size | `item.rs` (`read_chronicle`, `read_stack_size`) |
@@ -108,7 +108,7 @@ flowchart LR
 
 ### Tabs of a `.d2i`
 
-A `.d2i` is a sequence of tabs. Each tab has a 64-byte header (`stash.rs`, `HEADER_SIZE`), then the `JM` item list (none in a chronicle tab).
+A `.d2i` is a sequence of tabs. Each tab has a 64-byte header (`stash.rs`, `HEADER_SIZE`). The `JM` item list follows it. A chronicle tab has no item list.
 
 | Offset | Field |
 |---|---|
@@ -124,29 +124,31 @@ A `.d2i` has no file size and no checksum.
 
 ### Items
 
-An item is a bit stream whose field widths are not in the file (see [game-data-update.md, "How an item is stored in a save"](game-data-update.md#how-an-item-is-stored-in-a-save)). In order:
+An item is a bit stream. The file does not hold the widths of its fields (see [game-data-update.md, "How an item is stored in a save"](game-data-update.md#how-an-item-is-stored-in-a-save)). Its parts, in order:
 
 1. 32 bits of flags.
-2. 3 bits of format (`read_format_and_position`, `item.rs`: the item format version, read to move forward, then the position).
+2. 3 bits of format: the item format version. `read_format_and_position` (`item.rs`) reads them only to move forward, then reads the position.
 3. The position, from bit 35 to bit 52 (`item_position.rs`, `POSITION_START`).
-4. The Huffman code of the base: 4 characters of 2 to 9 bits each (`huffman.rs`, table `CODES`: each character with its bits and its length).
-5. The fields of `read_compact` / `read_complete` (`item.rs`: the rest of a compact item, the rest of a complete item).
-6. Each item ends on a byte boundary, and is followed by its socketed items.
+4. The Huffman code of the base: 4 characters of 2 to 9 bits each. The table `CODES` (`huffman.rs`) gives each character with its bits and its length.
+5. The fields of `read_compact` / `read_complete` (`item.rs`). `read_compact` reads the rest of a compact item, `read_complete` the rest of a complete item.
+6. Each item ends on a byte boundary. Its socketed items follow it.
 
 ## What happens today with a version above 105
 
 Found by reading the code. Nothing refuses a version above 105:
 
 1. `read_d2s` checks only the lower bound (`character.rs`): version 106 goes on.
-2. `CodecTables::for_version` (`codec_tables.rs`) sends every version from 104 on to the `_` arm: the tables of `donnees/codec/105/`. The test `picks_the_tables_by_version` (`codec_tables.rs`) pins this down: `for_version(u32::MAX)` is the 105 tables.
-3. The header is read with the `version >= 104` layout (`character.rs`, `read_character_section`). Then each section is found by checking its marker at the position reached (`expect_marker`, `character.rs`, which reads the marker of the section: another value means the section is missing).
+2. `CodecTables::for_version` (`codec_tables.rs`) sends every version from 104 on to the `_` arm. This arm gives the tables of `donnees/codec/105/`. The test `picks_the_tables_by_version` (`codec_tables.rs`) pins this down: `for_version(u32::MAX)` is the 105 tables.
+3. `read_character_section` (`character.rs`) reads the header with the `version >= 104` layout. Then the reader checks the marker of each section at the position reached. `expect_marker` (`character.rs`) reads this marker. Another value means the section is missing.
 
    | What changed | What happens |
    |---|---|
-   | the header grew or shrank | the `Woo!` marker is not where expected: `ReadError::MissingSection { section: Quests }`, the file is unreadable ("Quests section not found") |
-   | a field **moved inside the header without changing its total size** | nothing fails: the name, the class, the level, the flags or the mercenary are read from the wrong bytes. This is the dangerous case: only a comparison with the game finds it |
+   | the header grew or shrank | the `Woo!` marker is not where expected. `ReadError::MissingSection { section: Quests }`: the file is unreadable ("Quests section not found") |
+   | a field **moved inside the header without changing its total size** | nothing fails. The name, the class, the level, the flags or the mercenary are read from the wrong bytes |
    | the quests, waypoints or NPC sections changed size | the next marker is missing (`Waypoints`, `Npcs`, `Stats`) |
-   | an unknown stat in the `gf` section | fatal for the whole file: `UnknownStat` returned by `read_stats` (`character.rs`, which reads that section), before the items |
+   | an unknown stat in the `gf` section | `read_stats` (`character.rs`) reads that section and returns `UnknownStat`, before the items. Fatal for the whole file |
+
+   The moved field is the dangerous case: only a comparison with the game finds it.
 
    Every error up to and including the skills section is fatal:
    - `read_d2s` returns `Err`;
@@ -158,7 +160,7 @@ Found by reading the code. Nothing refuses a version above 105:
    - the failing list and the lists after it are lost (`read_items`, which reads every item list of a character);
    - the scan reports it as the error of the character (`character_scan.rs`).
 
-   If an item field was added or widened, the first item usually fails: `UnreadableItem` with its code and bit, or `UnknownItem` / `UnknownStat` / `InvalidHuffmanCode` (no Huffman code matches the bits read) on misaligned bits. A field that changed meaning without changing width is read silently wrong.
+   If an item field was added or widened, the first item usually fails. The error is `UnreadableItem`, with its code and bit. On misaligned bits, it can also be `UnknownItem` / `UnknownStat` / `InvalidHuffmanCode` (no Huffman code matches the bits read). A field that changed meaning without changing width is read wrong, silently.
 5. In a `.d2i`, `read_d2i` (`stash.rs`) never fails:
    - it stops at the first data that does not start with the signature, or whose size is 0;
    - it reads each tab's item list with `CodecTables::for_version(version)` of that tab (`stash.rs`);
@@ -166,22 +168,22 @@ Found by reading the code. Nothing refuses a version above 105:
    - a header longer than 64 bytes gives `ItemListExpected` ("Item section expected (JM), found 0x…").
 6. The item move refuses:
    - any file whose items are not all read (`d2r-app/src/item_move/move_service.rs`, `SAVE_UNREADABLE`);
-   - any move between two files (or tabs) of different versions: `VERSION_MISMATCH`, from `check_target` (`move_service.rs`, which checks the list that receives the item). The same rule is checked again in `graft.rs` and `stash_graft.rs`.
+   - any move between two files (or tabs) of different versions: `VERSION_MISMATCH`. `check_target` (`move_service.rs`) returns it: it checks the list that receives the item. `graft.rs` and `stash_graft.rs` check the same rule again.
 
    Consequences:
    - a version-106 save that reads cleanly with the 105 rules can receive items from other 106 saves only;
-   - the game rewrites a save in its current version when it loads it, so saves of 105 and 106 coexist (until each character is played once), and they cannot exchange items.
-7. The graft writes the file size at byte 8 and the checksum at byte 12 of the `.d2s`, whatever the version (`graft.rs`: `SIZE_OFFSET`, `CHECKSUM_OFFSET`, and `sealed`, which computes them again).
+   - the game rewrites a save in its current version when it loads it. Saves of 105 and 106 therefore coexist until each character is played once. They cannot exchange items.
+7. The graft writes the file size at byte 8 and the checksum at byte 12 of the `.d2s`, whatever the version. `graft.rs` holds `SIZE_OFFSET`, `CHECKSUM_OFFSET`, and `sealed`, which computes them again.
    - If the new version moved them, a move would write a file the game rejects.
-   - The move re-reads its result before writing (`move_service.rs`, `execute`), but that check uses the same reader and would not see it.
+   - The move re-reads its result before writing (`move_service.rs`, `execute`). That check uses the same reader, so it would not see the problem.
 8. Nothing to invalidate after a format change: a new binary reads everything again.
    - The parse cache (`d2r-app/src/scan/parse_cache.rs`) is in memory only, keyed by path, date and size.
    - The scan fingerprint (`scan/snapshot.rs`, `add_to_fingerprint`) uses paths, dates, sizes, languages and the `showMiscItems` setting (whether hidden items are listed), not the version.
-9. The description (`d2r-core`) always uses the tables of version 105, whatever the version of the save: `SOURCES_105`, `GAME_TABLES` of `d2r-core/src/codec_tables.rs`, `TYPES` of `d2r-core/src/placement/equipment.rs`.
+9. The description (`d2r-core`) always uses the tables of version 105, whatever the version of the save. See `SOURCES_105`, `GAME_TABLES` of `d2r-core/src/codec_tables.rs`, `TYPES` of `d2r-core/src/placement/equipment.rs`.
 
 For a version **below** 97:
 
-- `.d2s` refused with "Unsupported save version: N" (`d2r-app/src/error_messages.rs`, `read_error_message`, key `error.read.unsupportedVersion` of `backend/crates/d2r-core/translations/en.json` / `fr.json`);
+- `.d2s` refused with "Unsupported save version: N". `read_error_message` (`d2r-app/src/error_messages.rs`) writes this message from the key `error.read.unsupportedVersion` of `backend/crates/d2r-core/translations/en.json` / `fr.json`;
 - a `.d2i` tab is read with the 97 tables, without check.
 
 ## Impact by layer
@@ -191,7 +193,7 @@ For a version **below** 97:
 | `d2r-save` | Always (see below) |
 | `d2r-core` | Only when the description must use the new tables (see below) |
 | `d2r-app` | A new `ReadError` variant or `Section`, or a decision to let items move between two versions (see below); otherwise none |
-| `d2r-infra`, `d2r-http`, `d2r-server` | None: the version is data; no route nor setting depends on it |
+| `d2r-infra`, `d2r-http`, `d2r-server` | None. The version is data: no route nor setting depends on it |
 | Front/back interface | None for the format itself; golden files change (see below) |
 | Front internal | None for the format; only for a new `gameVersion` (see below) |
 
@@ -210,7 +212,7 @@ For a version **below** 97:
 **`d2r-core`**, only when the description must use the new tables:
 
 - `SOURCES_105` → the new constant, in `src/codec_tables.rs` and `src/placement/equipment.rs`;
-- a new `game_version` value (new expansion) → `scan_labels::game_version_label` (`scan_labels.rs`: the name of the game version of a character, `_ => ""` today) and the `gameVersion.*` keys of `translations/en.json` and `fr.json`;
+- a new `game_version` value (new expansion) → `scan_labels::game_version_label` and the `gameVersion.*` keys of `translations/en.json` and `fr.json`. `game_version_label` (`scan_labels.rs`) gives the name of the game version of a character. Its last arm is `_ => ""` today;
 - a new `ReadError` variant or `Section` → its translation keys.
 
 **`d2r-app`**:
@@ -226,7 +228,7 @@ For a version **below** 97:
 - none for the format itself: `CharacterInfo.saveVersion` is an integer (`doc/technical/openapi.yaml`, `saveVersion: { type: integer, format: int32, minimum: 0 }`);
 - golden files:
   - `parse/` and `describe/` get files for each new reference save;
-  - **every** `api/` golden file that lists characters, counts items or searches changes, because the replay copies every save of `backend/testdata/saves/` (`d2r-server/tests/golden_replay.rs`, `d2r-app/tests/golden_api.rs`, `reference_saves`).
+  - **every** `api/` golden file that lists characters, counts items or searches changes. The replay copies every save of `backend/testdata/saves/` (`d2r-server/tests/golden_replay.rs`, `d2r-app/tests/golden_api.rs`, `reference_saves`).
 
 **Front internal**:
 
@@ -237,7 +239,7 @@ For a version **below** 97:
 
 ## Procedure
 
-Before starting, a format version is a feature (code, TDD):
+A format version is a feature (code, TDD). Before starting:
 
 1. Ask the user.
 2. Create a Backlog task with the `backlog` CLI:
@@ -267,7 +269,7 @@ flowchart TD
 ### 1. Get saves of the new version (with the user's approval)
 
 1. Never open nor modify the real saves (`C:\Users\*\Saved Games\Diablo II Resurrected`). Ask the user for **copies**:
-   - ideally a **pair**: the same character saved by the previous game version (version 105), and the same character after one game in the new version, without changing anything in between (same items, same position);
+   - ideally a **pair**: the same character saved by the previous game version (version 105), then after one game in the new version. Nothing changes in between (same items, same position);
    - also a mule with many item kinds;
    - a character with a mercenary (expansion);
    - a dead or hardcore one;
@@ -286,7 +288,7 @@ flowchart TD
       git check-attr -a backend/testdata/saves/<file>
       ```
 
-   2. They are never modified afterwards. A case that no save reaches is tested with bytes built by the test (`BitWriter`, `backend/crates/d2r-save/src/bit_writer.rs`, which writes bits the way the reader reads them), or an in-memory altered copy.
+   2. They are never modified afterwards. A case that no save reaches is tested with bytes built by the test, or with an in-memory altered copy. The test builds these bytes with `BitWriter` (`backend/crates/d2r-save/src/bit_writer.rs`), which writes bits the way the reader reads them.
    3. Record the addition and its approval date in `doc/development/testing.md` ("Reference saves", section "Test levels").
 
 ### 2. Find the layout differences
@@ -331,11 +333,11 @@ Work in a temporary folder outside the repository, on copies.
 
    3. Check each field against the value the game shows.
 4. **Items**: from the `JM` of each file, compare the first item of the pair bit by bit.
-   1. An item is read least-significant bit first (`BitReader`, `bit_reader.rs`, the bit reader of the saves).
-   2. A temporary failing test that reads the new file and prints `item_error` (code and bit of `UnreadableItem`) tells where the reading stops.
+   1. An item is read least-significant bit first. `BitReader` (`bit_reader.rs`) is the bit reader of the saves.
+   2. Write a temporary failing test that reads the new file and prints `item_error` (code and bit of `UnreadableItem`). It tells where the reading stops.
    3. Compare the bits from the start of that item with the same item in the old file.
    4. Look for a new flag bit, a field announced by a new bit, a field that widened.
-5. **Codec tables**: get `itemstatcost.txt`, `itemtypes.txt`, `weapons.txt`, `armor.txt`, `misc.txt` of the new game version (sources in [game-data-update.md](game-data-update.md#sources-of-the-game-tables)), and compare them with `backend/crates/d2r-save/donnees/codec/105/`. The columns the reader uses (`codec_tables.rs`, `parse_items`):
+5. **Codec tables**: get `itemstatcost.txt`, `itemtypes.txt`, `weapons.txt`, `armor.txt`, `misc.txt` of the new game version (sources in [game-data-update.md](game-data-update.md#sources-of-the-game-tables)). Compare them with `backend/crates/d2r-save/donnees/codec/105/`. The reader uses these columns (`codec_tables.rs`, `parse_items`):
 
    | Table | Columns | What they are |
    |---|---|---|
@@ -343,7 +345,7 @@ Work in a temporary folder outside the repository, on copies.
    | item tables (`weapons.txt`, `armor.txt`, `misc.txt`) | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code, its type, non-zero when stackable, a quest item, saved with its quest difficulty |
    | `itemtypes.txt` | `Code`, `Equiv1`, `Equiv2` | type code and its parent types |
 
-6. **Other readers**: the open-source parsers the code already cites document their layouts by version, and are worth checking for the new one:
+6. **Other readers**: the code already cites open-source parsers. They document their layouts by version: check them for the new one.
 
    | Parser | What it gives |
    |---|---|
@@ -359,7 +361,7 @@ Only if the tables of the new game version differ from `donnees/codec/105/` in a
 
 1. **Test first** (`backend/crates/d2r-save/src/codec_tables.rs`, module `tests`):
    - extend `picks_the_tables_by_version` so that `for_version(105)` and `for_version(104)` are still the 105 tables, and `for_version(106)` and `for_version(u32::MAX)` are a different object (`ptr::eq`);
-   - extend `reads_the_stat_definitions_of_the_game_tables` and `reads_the_item_bases_of_the_game_tables` (they loop over versions) with 106, and a value that only the new tables have (a stat width that changed, a new base).
+   - extend `reads_the_stat_definitions_of_the_game_tables` and `reads_the_item_bases_of_the_game_tables` with 106. Both loop over versions. Add a value that only the new tables have (a stat width that changed, a new base).
 2. Add the folder `backend/crates/d2r-save/donnees/codec/106/` with the five files, in the same format as `105/`:
    - tab-separated, same columns kept;
    - check the line endings with `file` and `git check-attr`: `crates/*/donnees/**` are `-text`.
@@ -383,17 +385,17 @@ Only if the tables of the new game version differ from `donnees/codec/105/` in a
    1. add `pub const SOURCES_106`, or rename to a version-neutral name such as `SOURCES_CURRENT` (a choice to record in `architecture.md`);
    2. switch `GAME_TABLES` of `d2r-core/src/codec_tables.rs` and `TYPES` of `d2r-core/src/placement/equipment.rs` (the tables of the description and of the body slots);
    3. keep `TABLES_105` built from its own folder;
-   4. the tests of `d2r-core` that read the game tables then show what changed: the `codec_tables.rs` tests, and `golden_describe_stats.rs`, which covers stats 0 to 519. Regenerate their golden files and review the diff (see step 9).
+   4. the tests of `d2r-core` that read the game tables then show what changed. They are the `codec_tables.rs` tests and `golden_describe_stats.rs`, which covers stats 0 to 519. Regenerate their golden files and review the diff (see step 9).
 
 ### 4. Header and sections of the `.d2s` (`character.rs`)
 
 For each difference of step 2 in the header or the sections:
 
 1. **Test first** in `backend/crates/d2r-save/src/character.rs`, module `tests`.
-   1. The fixture `D2s` (`character.rs`) writes a minimal `.d2s` field by field (by default: version 105, Reign of the Warlock, one rune). Its `bytes()` (`character.rs`) already branches on `self.version < 104` / `>= 104`.
+   1. The fixture `D2s` (`character.rs`) writes a minimal `.d2s` field by field. By default, it is version 105, Reign of the Warlock, with one rune. Its `bytes()` (`character.rs`) already branches on `self.version < 104` / `>= 104`.
    2. Add the new layout behind `self.version >= 106` (new field, other size), with a field in `D2s` for any new value.
    3. Then write tests such as:
-      - `reads_the_character_of_a_version_106_file`: `D2s { version: 106, .. }` read by `read_d2s` gives `expected_for(&d2s)` (the expected character of the fixture) with `version: 106`;
+      - `reads_the_character_of_a_version_106_file`: `read_d2s` reads `D2s { version: 106, .. }` and gives `expected_for(&d2s)` (the expected character of the fixture) with `version: 106`;
       - one test per changed field, on both sides of the boundary (105 and 106), so that the mutants of `version >= 106` (`>` / `<` / `==`) are caught;
       - `refuses_a_missing_section_before_the_items`, extended to a new section if one was added.
 2. Change `read_character_section` (`character.rs`):
@@ -404,7 +406,7 @@ For each difference of step 2 in the header or the sections:
    1. a function `read_…` / `skip_…`, called at its place in `read_d2s` (`character.rs`), after `expect_marker(reader, bits, MARKER, Section::…)`;
    2. add the variant to `Section` (`error.rs`, with its `Display` English name);
    3. see step 7 for its message;
-   4. what the section holds and how it is shown belong to [new-item-location.md](new-item-location.md), if it holds items.
+   4. if the section holds items, what it holds and how it is shown belong to [new-item-location.md](new-item-location.md).
 4. Bit widths: read with the existing helpers of the bit reader:
 
    | Helper | What it reads |
@@ -425,11 +427,11 @@ For each difference of step 2 in the header or the sections:
       |---|---|
       | `stored(...)` | the start of a stored item: flags, format version, mode, body location, column, row, page + 1 |
       | `complete_item(...)` | the start of a complete item: flags, format, position, code, identifier, level, quality |
-      | `rune(version, x)` | the compact Ral rune (`r08`) in column x, "in the version's format"; its arms already follow the stack-size rule |
+      | `rune(version, x)` | the compact Ral rune (`r08`) in column x, "in the version's format". Its arms already follow the stack-size rule |
       | `RUNE_SIZE` | size of a compact rune, in bytes, in every version but 100 and 101 |
       | `rune_list_span` | where a list of runes lies |
 
-   2. Extend `rune` with the new version's encoding if compact items changed, and `RUNE_SIZE` / `rune_list_span` if their size changes. They are used by the tests of `character.rs` and `stash.rs` too.
+   2. If compact items changed, extend `rune` with the new version's encoding. If their size changes, extend `RUNE_SIZE` / `rune_list_span` as well. The tests of `character.rs` and `stash.rs` use them too.
    3. Then write one test per new or changed field, on both sides of the boundary, after the model of:
       - `quantity_has_a_presence_bit_since_version_105` (`item.rs`);
       - `stack_size_depends_on_the_version` (`item.rs`);
@@ -443,11 +445,11 @@ For each difference of step 2 in the header or the sections:
    - and into `item_value` of `d2r-save/tests/golden_parse.rs`, which serialises every field (the `parse/` golden files then change);
    - exposing it in the interface is [new-item-quality-or-field.md](new-item-quality-or-field.md);
    - a field only skipped needs no new `Item` field.
-3. **Position**: the move rewrites bits 35 to 52 of an item (`item_position.rs`, `place_item`, which changes only the position bits of an item), in every version.
+3. **Position**: in every version, the move rewrites bits 35 to 52 of an item. `place_item` (`item_position.rs`) does it: it changes only the position bits of an item.
    - If the new version puts anything between the flags and the position (a wider format field, a new flag word), `POSITION_START` must depend on the version.
-   - Pass `version` to `position_fields` (the values and widths of the position fields) / `place_item`: it already receives it.
+   - Pass `version` to `position_fields` (the values and widths of the position fields). `place_item` already receives it.
    - Test with `moves_a_compact_item_of_every_version` (in the `item_position.rs` tests), extended to the new version.
-   - The integration test `every_reference_item_moves_by_its_position_bits_alone` (`d2r-save/tests/reference_saves.rs`) checks it on every item of the reference saves: add the new saves to its list.
+   - The integration test `every_reference_item_moves_by_its_position_bits_alone` (`d2r-save/tests/reference_saves.rs`) checks it on every item of the reference saves. Add the new saves to its list.
 4. Update the doc comment of `read_item` (`item.rs`, "version 97 to 105") and of the module `item_position.rs`.
 
 ### 6. Shared stash tabs (`stash.rs`)
@@ -484,7 +486,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
    1. If the new version moved them, `SIZE_OFFSET` / `CHECKSUM_OFFSET` (`graft.rs`) and `d2s_checksum` (the checksum of a `.d2s`) / `sealed` must take the version.
    2. The integration test `the_checksum_of_every_reference_character_is_recomputed` (`d2r-save/tests/graft.rs`) recomputes the checksum of every reference save. With the new saves added, it fails if the rule changed.
    3. Check also by hand that a file written by the graft opens in the game (step 11).
-2. **Grafts**: the other tests of `d2r-save/tests/graft.rs` and `tests/stash_graft.rs` (remove, insert, move and back gives the same file) take a list of saves.
+2. **Grafts**: the other tests of `d2r-save/tests/graft.rs` and `tests/stash_graft.rs` take a list of saves. They remove, insert, and check that a move and back gives the same file.
    - Add the new ones.
    - An insertion needs two files of the **same** version.
 3. **Same-version rule**: unchanged by default (`VERSION_MISMATCH`, `RG-DEP-09`).
@@ -524,7 +526,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
    - expect **no** change in the values of the existing characters;
    - any other difference is a bug.
 
-   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). Its "Content" and "Server conditions" sections count the reference saves ("9 `.d2s` and 1 `.d2i`", "the 10 reference saves"): update these counts.
+   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). The "Content" and "Server conditions" sections of that README count the reference saves ("9 `.d2s` and 1 `.d2i`", "the 10 reference saves"): update these counts.
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical. Check with:
 
    ```bash
@@ -561,7 +563,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
    - the shared stash shows every tab.
 4. A move on the copy:
    1. move an item inside a new-version save, and between two new-version saves;
-   2. then, with the user's agreement, open the copy in the game, to check that the game accepts the files (size, checksum, item position). Copy it back into a **test** profile chosen by the user, never over the real saves.
+   2. then, with the user's agreement, open the copy in the game. This checks that the game accepts the files (size, checksum, item position). Copy it back into a **test** profile chosen by the user, never over the real saves.
 
 ### 12. Documents to update
 
@@ -577,7 +579,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
 | `CLAUDE.md` | "Architecture (landmarks)": `read_d2s` v97–v<new> |
 | [game-data-update.md](game-data-update.md) | the "New save format version" row and the version range quoted in "How an item is stored in a save" |
 | this file | the "versions read today" tables |
-| `.groma/` | the save reader component says "versions 97 to 105": do not edit it by hand; run `groma agent-instructions` and the curation guide it names, with the user |
+| `.groma/` | the save reader component says "versions 97 to 105". Do not edit it by hand. Run `groma agent-instructions` and the curation guide it names, with the user |
 | Code doc comments | `d2r-save/src/lib.rs`, `character.rs`, `item.rs`, `item_position.rs`, `codec_tables.rs`, `d2r-core/src/codec_tables.rs` |
 
 In `doc/functional/business-rules.md`:
@@ -589,7 +591,7 @@ In `doc/functional/business-rules.md`:
 
 ### 13. Optional: refuse versions above the last known one
 
-Today a newer version is read with the latest rules. That is right when Blizzard only bumps the number, and dangerous when a header field moved silently (see [What happens today](#what-happens-today-with-a-version-above-105), 3).
+Today the reader reads a newer version with the latest rules. That is right when Blizzard only bumps the number. It is dangerous when a header field moved silently (see [What happens today](#what-happens-today-with-a-version-above-105), 3).
 
 Adding an upper bound is a **user decision**:
 
@@ -599,7 +601,7 @@ Adding an upper bound is a **user decision**:
 If chosen:
 
 1. `LAST_VERSION` next to `FIRST_VERSION` (`character.rs`);
-2. the check in `read_d2s`, and in `read_d2i` (which has no version check today: a tab error);
+2. the check in `read_d2s`, and in `read_d2i` as a tab error (`read_d2i` has no version check today);
 3. tests on both sides;
 4. `EF-SCAN-02`, `business-rules.md`, user guide.
 
