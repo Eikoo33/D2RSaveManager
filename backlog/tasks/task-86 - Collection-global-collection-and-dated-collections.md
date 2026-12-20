@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T22:37:11Z'
+updated_date: '2026-12-20T22:39:07Z'
 labels:
   - backend
   - frontend
@@ -85,15 +85,17 @@ Open questions for the user:
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | Domain, pure: identity of an item (identifier, or content when the identifier is zero), start snapshot (identities, number of each rune), dated collection (finds counted only for an identity outside the snapshot, runes by the rise of their number, Chronicle finds dated after the start, complete at 100 %) | | | to do |
-| 1 | 2 | rust-developer | Global collection: started without a choice by the take-over at the first scan that finds saves of the mode, without novelties; the start route and its choice removed; logs; contract and golden files | | | to do |
-| 2 | 3 | rust-developer | The scan carries the identity of every item of each mode (mode shown and modes not shown, socketed items and move buffer included) | | | to do |
-| 2 | 4 | rust-developer | Storage: port and JSON files of the dated collection in progress and of the trophies, one set per game mode | | | to do |
-| 3 | 5 | rust-developer | Use cases: start a dated collection (refused while one is in progress or a save cannot be read), record at each scan, completion into a trophy, deletion; logs | | | to do |
-| 3 | 6 | rust-developer | The backup copy, the data zip and the restore cover the global collection, the dated one and the trophies of a mode | | | to do |
-| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion, novelties of the dated collection; error codes, contract, golden files | | | to do |
-| 5 | 8 | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, the choice screen removed, texts en / fr | | | to do |
-| 6 | 9 | developers, doc-reviewer | Documents: business rules, specification, API, storage, front end, user guide with its screenshots and PDF; wording review | | | to do |
+| 1 | 1 | rust-developer | Domain, pure: identity of an item, start snapshot, dated collection (items outside the snapshot, runes picked up, Chronicle finds dated after the start, complete at 100 %) | 76094564 | GATES OK, 3089 passed | done |
+| 1 | 2 | rust-developer | Global collection started without a choice by the take-over at the first scan that finds saves of the mode; start route and choice removed | 1999d52b / c30cf401 | GATES OK, 3059 passed | done |
+| 2 | 3 | rust-developer | The scan carries the identity of every item of each mode (ItemIdentities, mode shown and modes not shown) | 4072ae38 / 87910771 | GATES OK, 3095 passed | done |
+| 2 | 4 | rust-developer | Storage: port DatedCollectionStore, files <mode>-dated.json and <mode>-trophies.json, Trophy, keep_as_trophy | 2327ad16 / aa14db12 | on the merged branch aa14db12: GATES OK, 3119 passed | done |
+| 2 | 8a | frontend-developer | Collection tab without the start screen; message of a mode without saves | 2883ea19 / c4231bc5 | 104 files, 1778 tests, 100 %, build OK (also on aa14db12) | done |
+| 3 | 5 | rust-developer | Setting that turns the dated collections off; use cases: start, record at each scan, completion into a trophy, deletion with the file set aside, novelties, readings for the routes; logs; business rules | | | in progress |
+| 3 | 6a | rust-developer | Each backup copies the dated collection and the trophies; the data zip exports and imports them (trophies merged) | | | in progress |
+| 4 | 6b | rust-developer | Restore of a backup: dated collection replaced only when the backup holds one, trophies added; the service forgets what it holds in memory after a restore or an import | | | to do |
+| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | | | to do |
+| 5 | 8b | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection; setting in the Settings window with its warning; texts en / fr | | | to do |
+| 6 | 9 | developers, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
