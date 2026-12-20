@@ -4,7 +4,7 @@ title: 'Settings window: same top position on every tab'
 status: In Progress
 assignee: []
 created_date: '2026-12-20T14:16:34Z'
-updated_date: '2026-12-20T14:23:30Z'
+updated_date: '2026-12-20T14:37:42Z'
 labels:
   - frontend
 milestone: m-10
@@ -22,8 +22,8 @@ The Settings window is centred on the screen, so it moves up or down when the ta
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 At opening, the Settings window is centred with its first tab, as today
-- [ ] #2 Changing tab keeps the top edge of the window where the first tab put it: the window is not centred again
-- [ ] #3 ui-design.md and frontend.md describe the rule
+- [x] #2 Changing tab keeps the top edge of the window where the first tab put it: the window is not centred again
+- [x] #3 ui-design.md and frontend.md describe the rule
 <!-- AC:END -->
 
 ## Definition of Done
@@ -40,8 +40,10 @@ The Settings window is centred on the screen, so it moves up or down when the ta
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | Settings window aligned at the top of the backdrop, 56 px from the top, CSS only; ui-design.md 7.6 | a3638af0 | 105 files, 1788 tests, 100 % lines and branches, build OK | done |
-| 2 | 2 | orchestrator | Guide screenshots that show the window (settings, log, data-tab, data-import) and PDF, once the value is validated by the user | | | to do |
+| 1 | 1 | frontend-developer | Settings window aligned at the top of the backdrop, at a fixed distance from the top, CSS only; ui-design.md 7.6 | a3638af0, 9a86314d | | done |
+| 1 | 2 | frontend-developer | Same distance kept under the window (max-height), the panel of the tab scrolls inside | 7b0c0ef0 | | done |
+| 1 | 3 | frontend-developer | Bottom buttons kept visible under the scrolling panel (sticky) | 0efa0c0c | 105 files, 1788 tests, 100 % lines and branches, build OK, on 0efa0c0c | done |
+| 2 | 4 | orchestrator | Guide screenshots settings, log, data-tab, data-import retaken on a copy of the reference saves; PDF | 561fca67 | no code change | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -52,4 +54,9 @@ The Settings window is centred on the screen, so it moves up or down when the ta
 | 2026-12-20 | The window is not centred vertically: a fixed distance separates its top from the top of the application, the same on the three tabs (replaces the first idea: the measured position of the first tab) | user |
 | 2026-12-20 | 56 px, close to the position of the first tab centred on a 900 px screen; to be validated on a screenshot | orchestrator, awaiting the user |
 | 2026-12-20 | No new test: CSS only, happy-dom does no layout | developer |
+
+| 2026-12-20 | 112 px instead of 56 px, after the first screenshot | user |
+| 2026-12-20 | The same distance is kept under the window at most, and the content scrolls when it would go past it | user |
+| 2026-12-20 | The scroll is on the panel of the tab: the title and the tab bar stay in place | orchestrator |
+| 2026-12-20 | The bottom buttons stay fixed under the scrolling panel | user |
 <!-- SECTION:NOTES:END -->
