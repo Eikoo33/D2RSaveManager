@@ -171,11 +171,17 @@ async function save() {
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
   display: grid;
-  place-items: center;
+  /* en haut, pas au centre : la fenêtre ne bouge pas quand l'onglet change de hauteur */
+  justify-items: center;
+  align-items: start;
   z-index: 90;
 }
 /* même largeur sur les deux onglets : le tableau du Journal la demande, la fenêtre ne change pas d'un onglet à l'autre */
 .dialog {
+  /* même écart en haut et, au plus, en bas ; au-delà, le panneau de l'onglet défile */
+  --edge: 112px;
+  margin-top: var(--edge);
+  max-height: calc(100vh - 2 * var(--edge));
   width: min(1000px, calc(100vw - 32px));
   background: var(--panel-2);
   border: 1px solid var(--border-strong);
@@ -185,6 +191,10 @@ async function save() {
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--shadow);
+}
+.tab-panel {
+  min-height: 0;
+  overflow-y: auto;
 }
 .pane {
   display: flex;
@@ -243,7 +253,13 @@ code {
 .invalid {
   border-color: var(--red);
 }
+/* boutons collés en bas du panneau qui défile ; fond opaque et 16 px au-dessus (le gap repris en padding) */
 .actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: -16px;
+  padding-top: 16px;
+  background: var(--panel-2);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
