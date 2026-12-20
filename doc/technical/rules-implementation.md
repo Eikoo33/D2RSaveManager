@@ -294,7 +294,7 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user (`EF-RST-04`, below) |
 | `d2r-app` | `RecordedBackups::unless_running` | runs a work of an `ExclusiveWork` kind while no backup and no other work runs (below) |
 | `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup (`RG-RST-08`), logged with what runs: see the table below |
-| `d2r-app` | `backup::collection_copies::copy_collection` | the backup of the collection of each started mode into its dated folder ([Copies of a collection](#copies-of-a-collection)) |
+| `d2r-app` | `backup::collection_copies::copy_collection` | the backup of the collection of each started mode into its dated folder ([Backups of a collection](#backups-of-a-collection)) |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
 | `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
@@ -1575,7 +1575,7 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | `start_collection(StartChoice)` | `POST /api/collection/start` | `CollectionService::start` |
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
-| `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `collection::backup_copies::list_copies` (see [Copies of a collection](#copies-of-a-collection)) |
+| `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `collection::backup_copies::list_copies` (see [Backups of a collection](#backups-of-a-collection)) |
 | `restore_collection(day)` | `POST /api/collection/restore` | `SharedCollections::restore_copy` inside `RecordedBackups::unless_running`, or `restore_refused_while_running` |
 
 The facade holds the collections as a `collection::collection_service::SharedCollections`. It holds, behind an `Arc`:
@@ -1612,7 +1612,7 @@ Tests:
 | `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices and the restores without `day` refused before any command; each `CollectionError` and each refusal of a restore with its status, code and French message, logged by no route; a list of the backups of the collection that fails, logged by the route; `collectionNovelties` of the mode of the snapshot |
 | golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |
 
-### Copies of a collection
+### Backups of a collection
 
 | Crate | Module or type | What it does |
 |---|---|---|
@@ -1648,7 +1648,7 @@ Tests:
 | `d2r-infra` `json_collection_store.rs` | a backup of a collection written in the format of the collections, its size, read back without a log; an unreadable one; one that cannot be written |
 | `d2r-server` `services.rs` | the backup of the collection on the disk equals the collection file of the data folder. Nothing else is written in the saves folder |
 
-#### Restore of a copy
+#### Restore of a backup
 
 | Crate | Module or type | What it does |
 |---|---|---|

@@ -629,7 +629,7 @@ What a backup copies:
 |---|---|
 | the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
 | a shared stash of the saves folder | the folder of its mode |
-| the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Copies of a collection](#copies-of-a-collection)) |
+| the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Backups of a collection](#backups-of-a-collection)) |
 | a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
 
 - Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection. A mode without any file nor started collection gets no folder.
@@ -715,7 +715,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 ### What is copied
 
 - The backup copies the whole saves folder, archive subfolders included, to `<backup folder>/YYYYMMDD-<mode>`. `YYYYMMDD` is today's local date. There is one folder per game mode (`EF-COP-01`, [Backups per mode](#backups-per-mode)).
-- The collection of each mode whose collection is started is copied into the folder of its mode ([Copies of a collection](#copies-of-a-collection), `EF-COL-10`).
+- The collection of each mode whose collection is started is copied into the folder of its mode ([Backups of a collection](#backups-of-a-collection), `EF-COL-10`).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
 - The copy keeps the original date of the file (`RG-COP-01`).
 - A file that has disappeared from the saves stays in the day's backup (`RG-COP-02`). A backup removes only:
@@ -3340,7 +3340,7 @@ The number of entries found by the end of each day, from the first day of a find
 - The finds found before the start count on the day of the take-over: their date is the take-over.
 - The finds of the Chronicle count on the day the Chronicle gives.
 
-### Copies of a collection
+### Backups of a collection
 
 Each backup of the saves, whatever triggers it, also copies the collection of each game mode into the dated folder of that mode in the backup folder (`EF-COL-10`). A choice of the application.
 
@@ -3371,7 +3371,7 @@ flowchart TD
 - A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
 - `collection.json` is never taken for a character, a shared stash nor an archive folder.
 
-#### Restore of a copy
+#### Restore of a backup
 
 The user can put a backup of the collection of the mode shown back as its collection (`EF-COL-11`). A choice of the application.
 

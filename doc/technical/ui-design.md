@@ -65,7 +65,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.10 Collection tab: start of a collection (`CollectionStart`)](#710-collection-tab-start-of-a-collection-collectionstart)
   - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
   - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
-  - [7.13 Collection tab: restore of a copy (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-copy-collectionrestoredialog)
+  - [7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-backup-collectionrestoredialog)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -1837,7 +1837,7 @@ A missing tile opens nothing: its only information, its name, is already on the 
   4. or "No copy left in the saves." in `--muted`.
 - The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
 
-### 7.13 Collection tab: restore of a copy (`CollectionRestoreDialog`)
+### 7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)
 
 The way back after a loss of the collection (`EF-COL-11`).
 
@@ -1847,7 +1847,7 @@ The way back after a loss of the collection (`EF-COL-11`).
 - Shown in every state of the collection read: started, not started, unreadable. An unreadable or lost collection is exactly the case where a backup of it helps.
 - Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
 
-#### Window of the copies
+#### Window of the backups
 
 It shares the common frame of the dialogs (section 7.6). Top → bottom:
 

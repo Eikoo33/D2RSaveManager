@@ -359,7 +359,7 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 |---|---|---|
 | title `h2` | "Collection", in both languages | `tab.collection` |
 | `.intro` | one sentence: what the collection shows | `collection.intro` |
-| `button.restore-copy` (`small`), right of the title | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a copy of the collection](#restore-of-a-copy-of-the-collection) | `collection.restore.open` |
+| `button.restore-copy` (`small`), right of the title | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a backup of the collection](#restore-of-a-backup-of-the-collection) | `collection.restore.open` |
 
 The "Restore a backup…" button shows as soon as a collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read and when the last read failed.
 
@@ -468,7 +468,7 @@ A click on a button runs these steps:
 | refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in an error toast (`toastError` of `store.ts`), then `loadCollection()` reads the view again and shows the started collection. The toast outlives the start screen that the started collection replaces |
 | any other refusal | the message in `.error-text`. The buttons are enabled again and nothing is read again |
 
-### Restore of a copy of the collection
+### Restore of a backup of the collection
 
 (`CollectionRestoreDialog`, `EF-COL-11`)
 
@@ -914,7 +914,8 @@ Default commit message:
 - it is `defaultGitMessage` of `BackupOverview`, served by the backend in the interface language. There is no constant on the front end;
 - the front end takes it again from each `GET` / `PUT /api/backup` and `POST /api/backup/run` response;
 - it is used as the placeholder, by the "Default message" button (disabled when the field already holds it), and by the `gitMessageExample` preview of an empty field;
-- the preview is computed like the backend message (`git_sync` of `d2r-app`), with today's date and the "Manual" trigger.
+- the preview is computed like the backend message (`git_sync` of `d2r-app`), with today's date and the "Manual" trigger;
+- the word of this trigger comes from the key `backup.gitMessageExampleTrigger`. It is the word the backend writes in the message: "Manuelle" in French. The history of the backups shows the trigger in the masculine ("Manuel", key `backup.trigger.MANUAL`). The preview keeps the backend word on purpose.
 
 The message field itself follows the `gitMessage` of three answers: the periodic re-read, the return to the tab and the **Back up now** response. It follows them only as long as it still holds the last value received (`receivedGitMessage`, `followGitMessage`). So a message being typed is never overwritten.
 

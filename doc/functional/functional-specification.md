@@ -1971,7 +1971,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
   - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
 
-- **EF-COL-10** Backup of the collection at each backup of the saves. Each backup of the saves (EF-COP-01, whatever triggers it) copies the collection of each game mode whose collection is started into the dated folder of the day of that mode, as `collection.json`:
+- **EF-COL-10** Collection kept in each backup of the saves. Each backup of the saves (EF-COP-01, whatever triggers it) copies the collection of each game mode whose collection is started into the dated folder of the day of that mode, as `collection.json`:
 
   | Case | What happens |
   |---|---|

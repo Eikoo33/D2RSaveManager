@@ -407,7 +407,7 @@ Escape or ✕ closes the detail. A missing entry has no detail.
 
 *Harlequin Crest clicked on the wall: found on the date the Chronicle gives, dropped by a casket, and its four copies in the saves, each line opening the sheet of its owner.*
 
-#### Restoring a copy of the collection
+#### Restoring a backup of the collection
 
 Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection of each game mode. If a collection is lost or damaged, you can put a backup of it back.
 
@@ -446,7 +446,7 @@ Each backup also copies the collection of each game mode whose collection is sta
 - **One backup of the collection per day:** a backup of the same day replaces it when the collection has changed.
 - **A mode without a character:** when a mode has a collection but no save, its dated folder is still created. It then holds only `collection.json`, and the Restore sub-tab lists it with no character.
 - **An unreadable collection is not copied:** the good backup of the collection of the day is kept.
-- **To put a backup of the collection back:** see [Restoring a copy of the collection](#restoring-a-copy-of-the-collection).
+- **To put a backup of the collection back:** see [Restoring a backup of the collection](#restoring-a-backup-of-the-collection).
 
 ![The Backups tab](images/user-guide/backups.png)
 
