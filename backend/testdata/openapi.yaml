@@ -975,7 +975,7 @@ paths:
       tags: [favourites]
       summary: The favourite lists, sorted by name regardless of case, each entry with its copies in the last scan
       description: |
-        Each list is a file `favourites/<name>.json` of the data folder; a file that cannot be read is logged and
+        Each list is a file `favourites/<mode>/<name>.json` of the data folder; a file that cannot be read is logged and
         skipped. Served while the game runs (no save is written by the favourite routes).
       responses:
         '200':

@@ -28,9 +28,8 @@ The data folder is the folder of `settings.json`:
   collection/
     <mode>.json              the collection of a game mode: its start date, the entries of the catalogue found and the number of each rune of the last scan
   favourites/
-    <list name>.json         one favourite list per file (game identifiers, a snapshot of each item, where it was last seen): the lists of Reign of the Warlock softcore
     <mode>/
-      <list name>.json       the lists of another game mode
+      <list name>.json       one favourite list per file (game identifiers, a snapshot of each item, where it was last seen), in the folder of its game mode
   history/
     scans.json               history of the scans
     backups.json             history of the backups
@@ -247,12 +246,12 @@ The folder `favourites/` holds one file per favourite list (Backlog task TASK-26
 
 | Game mode | Folder of its lists |
 |---|---|
-| Reign of the Warlock, softcore | `favourites/` itself |
+| Reign of the Warlock, softcore | `favourites/rotw/` |
 | Reign of the Warlock, hardcore | `favourites/rotw-hardcore/` |
 | Expansion, softcore | `favourites/expansion/` |
 | Expansion, hardcore | `favourites/expansion-hardcore/` |
 
-- The lists that existed before the modes are those of Reign of the Warlock softcore: they stay where they are, no file is moved.
+- The lists that existed before the modes are those of Reign of the Warlock softcore. They were written at the root of `favourites/`, and are moved to `favourites/rotw/` (see [Lists found at the root](#lists-found-at-the-root)). Nothing is written at the root any more.
 - **The folder of an older version.** The lists of Reign of the Warlock hardcore were in `favourites/warlock-hardcore/`:
 
   | Folders found at the first use of the mode | What happens |
@@ -260,7 +259,7 @@ The folder `favourites/` holds one file per favourite list (Backlog task TASK-26
   | `warlock-hardcore/` only | it is renamed `rotw-hardcore/`, and the log says so |
   | `warlock-hardcore/` only, and the renaming fails | a warning is logged, and the old folder stays the folder of the mode, read and written |
   | both | only `rotw-hardcore/` is used; `warlock-hardcore/` is left untouched on the disk, and its lists are not shown |
-- The folder of another mode is created at the first write to that mode. It has no `.json` extension, so the reading of `favourites/` skips it.
+- The folder of a mode is created at the first write to that mode.
 - The same list name can exist in two modes.
 - Everything below describes the folder of one mode.
 
@@ -268,6 +267,26 @@ The folder `favourites/` holds one file per favourite list (Backlog task TASK-26
 - It is created by the server in its data folder at the first write, and served by the `/api/favourites` routes.
 - Each file is named after the list: `<list name>.json`, the name as typed (trimmed).
 - Like the buffer, a list never holds the content of an item, only what is needed to find it again and to show it when it is gone.
+
+### Lists found at the root
+
+The `.json` files found at the root of `favourites/` are lists of Reign of the Warlock softcore, written there by an older version. At each use of the lists of that mode (reading, creating, renaming, saving or deleting a list), they are moved to `favourites/rotw/` before the use itself. The move is made under the lock of the changes of the lists, like every reading:
+
+1. A file `<list name>.json.renamed` of the root, left by an interrupted rename, is first taken back at the root, as in the folder of a mode (see **Interrupted rename** in [Rename](#rename)).
+2. Each `.json` file of the root is read, then handled according to the table below.
+3. When at least one list was moved, the log gives their number.
+
+| `.json` file of the root | What happens |
+|---|---|
+| a list whose name no file of `favourites/rotw/` has, regardless of case | it is moved to `favourites/rotw/<list name>.json`: its content is unchanged, the file takes the name of the list |
+| a list whose name a file of `favourites/rotw/` already has, regardless of case (a list that cannot be read included) | it is renamed `<list name> (2)`, or `(3)`, `(4)`… the first free name: it is written to `favourites/rotw/` under that name, with its entries in the same order, then its file at the root is deleted; the log names the old and the new name. Both lists are shown |
+| a file that cannot be read, or is not a list | it stays at the root, untouched, and is not shown among the lists of the mode; a warning is logged |
+| a list that cannot be moved (file locked, rights, folder `rotw/` that cannot be created) | it stays at the root, untouched; a warning is logged, and the other lists are moved |
+
+- A file left at the root is tried again at each use, so a file repaired or unlocked by hand is moved at the next use.
+- Its warning is logged once per file while the application runs, again after the next start.
+- The subfolders of the other modes, and the `.json.tmp` files of an interrupted write, are never touched.
+- The lists are shown sorted by name: no order is stored, so the moved lists keep their place.
 
 ### Format of a list
 
