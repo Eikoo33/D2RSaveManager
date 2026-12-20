@@ -8,6 +8,7 @@ use std::collections::HashSet;
 
 use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::GameMode;
+use d2r_core::save_files::base_name;
 use thiserror::Error;
 
 use crate::backup::recorded_backups::ExclusiveWork;
@@ -174,7 +175,7 @@ impl DataImport<'_> {
             .filter_map(|checked| match &checked.file {
                 DataFile::FavouriteList { mode, file } => Some(ImportedFavouriteList {
                     mode: *mode,
-                    name: list_name(file).to_owned(),
+                    name: base_name(file).to_owned(),
                     exists: self.folder.exists(&checked.file),
                 }),
                 _ => None,
@@ -302,11 +303,6 @@ fn finds_before(before: &CurrentCollection) -> String {
         (CollectionState::Unreadable, _) => "unreadable".to_owned(),
         _ => "not started".to_owned(),
     }
-}
-
-/// The name of the favourite list of the file `file`: its name without the extension.
-fn list_name(file: &str) -> &str {
-    file.rsplit_once('.').map_or(file, |(name, _)| name)
 }
 
 /// `error`, logged as a refusal of the import.
