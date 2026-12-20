@@ -54,7 +54,7 @@ What it is: a unique, a set item, a set, a runeword, a magic / rare affix, chang
 - **Backend internal**: data only.
   - The tables of `backend/crates/d2r-core/donnees/excel/` and `strings/`.
   - The tests that pin game values (`*_of_the_game` tests) are extended.
-  - A new unique, set item or runeword: decide with the user whether it only exists in Reign of the Warlock, and whether it replaces there a row that then only exists in the Expansion ([collection-kind-only-lists.md](collection-kind-only-lists.md)).
+  - A new unique, set item or runeword: decide with the user whether it only exists in Reign of the Warlock. Also decide whether, in Reign of the Warlock, it replaces a row that then only exists in the Expansion ([collection-kind-only-lists.md](collection-kind-only-lists.md)).
 - **Front / back interface**: no DTO change.
   - Golden files change only where the reference saves or the tables show the new data: `describe/`, `describe/stats/`, `api/*/set-*.json`, `api/*/items-*.json`.
 - **Front internal**: optional.
@@ -196,14 +196,20 @@ The game tables are embedded in the binary: `backend/crates/d2r-save/donnees/` a
 
   The `set` columns of `properties.txt`:
 
-  - there is one `set` column next to each of the 7 stats of a property;
-  - `set` is a yes / no value read by the functions 1 and 3 of the `func` column: 1 means the value replaces the current value of the stat, 0 or empty means the value is added to it;
-  - only one cell of the table is filled: `set1` is 1 on the `color` row, whose stat `item_lightcolor` is the colour of the light of the item;
-  - the application does not read these columns: it shows the stats an item carries, it does not compute them.
+  - There is one `set` column next to each of the 7 stats of a property.
+  - `set` is a yes / no value. The functions 1 and 3 of the `func` column read it:
 
-  Source of the meaning: the description of `set1` in the community [D2R Data Guide](https://locbones.github.io/D2R_DataGuide), which says it may hold errors. The guide does not describe `set2…7`: the same meaning for them is a hypothesis.
+    | `set` | Effect |
+    |---|---|
+    | 1 | the value replaces the current value of the stat |
+    | 0 or empty | the value is added to the current value |
 
-- **Format**: tab-separated, CRLF, in `lineNumber` order (the row number d2data gives each row), so the `MaxLvl` row of `experience.txt` comes first.
+  - Only one cell of the table is filled: `set1` is 1 on the `color` row. The stat of that row, `item_lightcolor`, is the colour of the light of the item.
+  - The application does not read these columns. It shows the stats an item carries, it does not compute them.
+
+  Source of the meaning: the description of `set1` in the community [D2R Data Guide](https://locbones.github.io/D2R_DataGuide). The guide says it may hold errors. It does not describe `set2…7`: the same meaning for them is a hypothesis.
+
+- **Format**: tab-separated, CRLF, in `lineNumber` order (the row number d2data gives each row). So the `MaxLvl` row of `experience.txt` comes first.
 - **Current commit**: `85b25c06` (2026-11-14).
 - **Other tables**: the repository also holds `uniqueitems`, `setitems`, `sets`, `hireling`, `itemstatcost`…, useful to check a patch.
 - **Read it without cloning**:
@@ -243,7 +249,7 @@ The game's own archives are only read: never touch the game installation. Runnin
 
 Every embedded file, the code that reads it, the columns it reads and how rows are matched.
 
-- A column that is not listed is not read: a patch that only changes such a column changes nothing in the application.
+- The application does not read a column that is not listed. A patch that only changes such a column changes nothing in the application.
 - "Key" is what an item of a save points to.
 - When the key is a **row position**, the order of the rows matters, and a row must never be removed or moved.
 
@@ -252,7 +258,7 @@ Every embedded file, the code that reads it, the columns it reads and how rows a
 The codec tables tell the reader how many bits each field of an item takes.
 
 - **Folders**: `97/` (versions up to 98), `99/` (99 to 103) and `105/` (104 and later).
-- **Choice**: by `CodecTables::for_version` (`backend/crates/d2r-save/src/codec_tables.rs`), which returns the tables of a save version.
+- **Choice**: `CodecTables::for_version` (`backend/crates/d2r-save/src/codec_tables.rs`) chooses the folder. It returns the tables of a save version.
 - **Format**: the five files are **whole game files** (every column, tab-separated, CRLF), embedded by the `sources!` macro.
 - **Shared with the description**: the files of `105/` are also the **description tables** of `d2r-core` (`SOURCES_105`, read again by `backend/crates/d2r-core/src/codec_tables.rs`). One copy serves both the reading and the description.
 
@@ -298,14 +304,14 @@ What the columns are:
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
 | `BodyLoc1`, `BodyLoc2` | `itemtypes.txt` | body slots the type can be worn on |
 | `Class` | `itemtypes.txt` | class the type is restricted to, empty for all classes |
-| `UICategory` | `itemtypes.txt` | category the game sorts the type under in its interface, also the key of its label in `item-names.json`: the type of a unique weapon or armour on the wall of the collection |
+| `UICategory` | `itemtypes.txt` | category of the type in the game's interface. It is also the key of its label in `item-names.json`. The wall of the collection shows it as the type of a unique weapon or armour |
 | `code`, `type` | item tables | base code, code of its item type |
 | `stackable` | item tables | non-zero for a stackable base |
-| `quest`, `questdiffcheck` | item tables | non-zero for a quest item (a unique or a set item on such a base is left out of the collection), and for one saved with its quest difficulty |
+| `quest`, `questdiffcheck` | item tables | `quest`: non-zero for a quest item (the collection leaves out a unique or a set item on such a base). `questdiffcheck`: non-zero for a quest item saved with its quest difficulty |
 | `namestr` | item tables | key of the name in the strings |
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
-| `2handed`, `1or2handed` | item tables | held in both hands; a two-handed weapon a barbarian holds in one hand |
+| `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed weapon a barbarian holds in one hand |
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
 | `invwidth`, `invheight` | item tables | size in the inventory |
@@ -358,14 +364,14 @@ What the columns are:
 | `code` (`uniqueitems.txt`), `item` (`setitems.txt`) | | code of the base item |
 | `lvl req` | `uniqueitems.txt`, `setitems.txt` | required level |
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
-| `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle; the collection then leaves it out, unless its base is a charm |
+| `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle. The collection then leaves it out too, unless its base is a charm |
 | `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 never |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
 | `FCode1` … `FCode8` | `sets.txt` | full set bonuses, when every item of the set is worn |
 | `Param`, `Min`, `Max` | `sets.txt` | parameter and values of each bonus |
 | `Name` | `runes.txt` | key of the name of the runeword |
-| `complete` | `runes.txt` | 1 when the game makes the runeword; the collection counts only those |
+| `complete` | `runes.txt` | 1 when the game makes the runeword. The collection counts only those |
 | `name` | affix tables | key of the name of the affix |
 | `levelreq` | `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` | required level |
 | `Name` | `lowqualityitems.txt` | key of the name ("Crude", "Cracked"…) |
@@ -382,16 +388,19 @@ What the columns are:
   - header case-insensitive;
   - **blank lines ignored**;
   - cells trimmed.
-- The `donnees/` folders are `-text` in `backend/.gitattributes`: git keeps their bytes as they are, so the line endings of a file you write are what gets committed.
+- The `donnees/` folders are `-text` in `backend/.gitattributes`. So git keeps their bytes as they are: it commits the line endings of a file exactly as you write them.
 
 ## How an item is stored in a save
 
 Why some game additions break the reading and others do not.
 
-An item of a `.d2s` / `.d2i` is a run of bits whose field widths are not written in the file. The reader must already know what it reads to find where a field ends (`read_item` in `backend/crates/d2r-save/src/item.rs`, which reads one item). In order:
+An item of a `.d2s` / `.d2i` is a run of bits. The file does not write the widths of its fields. So the reader must already know what it reads to find where a field ends. `read_item` (`backend/crates/d2r-save/src/item.rs`) reads one item, in this order:
 
 1. 32 bits of flags (ethereal, socketed, runeword, personalized, compact…).
-2. The format and the position, then the **code of the base** (`cap` Cap, `amu` Amulet…), Huffman-coded: its 4 characters (a space completes a 3-letter code) are written with 2 to 9 bits each, from a fixed table of the game (`CODES` in `backend/crates/d2r-save/src/huffman.rs`).
+2. The format and the position, then the **code of the base** (`cap` Cap, `amu` Amulet…).
+   - The code is Huffman-coded.
+   - Its 4 characters take 2 to 9 bits each, from a fixed table of the game (`CODES` in `backend/crates/d2r-save/src/huffman.rs`).
+   - A space completes a 3-letter code.
 3. For a complete item: the number of socketed items, the game identifier (32 bits), the item level, the **quality**.
 4. Depending on the quality, a **number**:
    - superior or inferior row (3 bits);
@@ -440,16 +449,16 @@ When a codec table is missing a base or a stat:
 - in a shared stash, only that tab's list is lost: `read_d2i` reads each tab on its own;
 - updating `donnees/codec/` is enough, with no code change, unless the new stat is saved with paired stats (see [Case 2](#case-2-new-base-or-new-stat-of-a-known-kind)).
 
-The format (version 97 to 105 at offset 4 of the file) changes only when Blizzard changes the layout, with major patches rather than content additions. That needs code (`CodecTables::for_version`, `character.rs` / `stash.rs`).
+The format is the version at offset 4 of the file (97 to 105). It changes only when Blizzard changes the layout. That comes with major patches rather than content additions. Such a change needs code (`CodecTables::for_version`, `character.rs` / `stash.rs`).
 
-The width of a stat in an **item** is `Save Bits` (with `Save Add` and `Save Param Bits`). `CSvBits` is its width in the **character's statistics** section of a `.d2s` (`read_stats` of `character.rs`, which reads that section), a different place.
+The width of a stat in an **item** is `Save Bits` (with `Save Add` and `Save Param Bits`). `CSvBits` is its width in a different place: the **character's statistics** section of a `.d2s`. `read_stats` of `character.rs` reads that section.
 
 ## What a patch changes and how it shows today
 
 What the application reads from a save, and what it takes from the embedded tables:
 
 - **The rolled values of each item come from the save.** Each property is saved as a stat identifier and its value. So are the rolled defense, the runeword stats, the own set bonuses, the sockets, ethereal… So two copies of an item from before and after a patch each show their own values.
-- **The tables give what every item of a kind shares**: names, property texts, requirements, base damage of weapons, whole-set bonuses, mercenary statistics. They are those of the embedded game version, the way the game recomputes them from its current tables.
+- **The tables give what every item of a kind shares**: names, property texts, requirements, base damage of weapons, whole-set bonuses, mercenary statistics. They come from the embedded game version. The game does the same: it recomputes them from its current tables.
 - A patch only needs work when it adds something the embedded tables do not know.
 
 How each case shows today (read from the code):
@@ -482,16 +491,18 @@ How each case shows today (read from the code):
 
 **New item base**:
 
-- `CodecTables::item` (the base of a code) returns `UnknownItem` (`d2r-save/src/codec_tables.rs`, called from `item.rs`, `read_compact`, which reads the rest of an item after its flags).
-- The bits of the following items cannot be aligned either, so the item list that holds it fails, with the lists after it. These lists are read by `read_item_list` (one list) and `read_items` (every list of a character) of `character.rs`: inventory, then corpses, mercenary, golem.
+- `CodecTables::item` (`d2r-save/src/codec_tables.rs`) gives the base of a code. It returns `UnknownItem`.
+- `read_compact` of `item.rs` calls it. `read_compact` reads the rest of an item after its flags.
+- The reader cannot align the bits of the following items either. So the item list that holds it fails, with the lists after it.
+- `character.rs` reads these lists with `read_item_list` (one list) and `read_items` (every list of a character). The order is: inventory, then corpses, mercenary, golem.
 - The lists read before are kept. In a shared stash, only that tab's list is lost.
 - The message is `error.read.unknownItem` wrapped in `error.read.unreadableItem` (keys of the backend translations).
 
-**New stat**: `UnknownStat` is returned by `codec_tables.rs`, called from `item.rs`, `read_stats` (the stat list of an item).
+**New stat**: `codec_tables.rs` returns `UnknownStat`. The caller is `read_stats` of `item.rs`, which reads the stat list of an item.
 
 **New unique, set item, set or runeword**:
 
-- `own_name` (the name given by the runeword or the quality, `describe/name.rs`) finds no row, and the item keeps the name of its base.
+- `own_name` (`describe/name.rs`) gives the name that comes from the runeword or the quality. It finds no row, so the item keeps the name of its base.
 - Its properties are shown from the save.
 - `uniqueId` / `setItemId` of its `DescribedItem` are `null`.
 
@@ -510,7 +521,7 @@ How each case shows today (read from the code):
 
 - **The identifier of an item** is the game's own identifier, saved with the item (Backlog task TASK-49). So an item keeps its id across a patch.
 - Its favourite lists (`favourites/`) and its place in the move buffer (`move-buffer-<mode>.json`) reference it by that id: they stay valid.
-- A favourite entry also keeps the snapshot of its name and image taken when it was added or last refreshed (refreshed after each scan). So an item made unreadable by a patch still shows in its lists as "Not found", with its last known place.
+- A favourite entry also keeps a snapshot of the item's name and image. The snapshot is taken when the entry is added, then refreshed after each scan. So an item made unreadable by a patch still shows in its lists as "Not found", with its last known place.
 
 ## General procedure after a patch
 
@@ -571,7 +582,7 @@ There are three kinds of source data.
 - To convert:
   1. Write the header with the columns the embedded file has (its first line).
   2. Write one line per row, in `lineNumber` order. Each cell is the value of that column (`0` stays `0`, an absent key gives an empty cell). Cells are joined by tabs, and the line ends with CRLF.
-  3. Diff the result with the embedded file: the rows the patch did not touch must come out identical before you trust it.
+  3. Diff the result with the embedded file. The rows the patch did not touch must come out identical. Only then trust the result.
 - A sketch (Python, on files in a temporary folder):
 
   ```python
@@ -764,9 +775,12 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
      | `MATERIALS` | the lists of material codes, one per sub-group |
 
    - A rune `r34` fits `/^r\d\d$/` (the runes are `r01` El to `r33` Zod).
-   - A rune `r34` also needs its Horadric Cube recipe checked: `cube_upgrade` (`d2r-core/src/rune_upgrades.rs`) takes 3 runes of the rank just below up to Pul (`r21`), 2 above, so `r34` would be made from 2 Zod. Compare with the rune upgrade rows of `cubemain.txt` of the patch, and change `cube_upgrade` and its tests when they differ (the collection relies on it to tell a rune made in the cube from one picked up).
+   - A rune `r34` also needs its Horadric Cube recipe checked:
+     1. `cube_upgrade` (`d2r-core/src/rune_upgrades.rs`) takes runes of the rank just below: 3 up to Pul (`r21`), 2 above. So `r34` would be made from 2 Zod.
+     2. Compare with the rune upgrade rows of `cubemain.txt` of the patch.
+     3. When they differ, change `cube_upgrade` and its tests. The collection relies on it to tell a rune made in the cube from one picked up.
    - A gem follows `g[cfslp][vybgrw]`: `g`, then the grade (c chipped, f flawed, s plain, l flawless, p perfect), then the colour (v amethyst, y topaz, b sapphire, g emerald, r ruby, w diamond).
-   - A new material code falls into the `other` sub-group, sorted last, until it is added to a list of `MATERIALS` (or to a new list, with its `stash.sub.<key>` key in every `locales/<code>.ts`). Add a test in `StashDetail.test.ts`.
+   - A new material code falls into the `other` sub-group, sorted last. It stays there until it is added to a list of `MATERIALS`, or to a new list. A new list needs its `stash.sub.<key>` key in every `locales/<code>.ts`. Add a test in `StashDetail.test.ts`.
    - Its icon goes into `frontend/src/assets/items/<code>.png` (named by the code, see `assets/items/README.md`).
 6. **Image** of the base ([Item images](#item-images-front-end)).
 7. Golden files: unchanged, unless a reference save holds the base.
@@ -776,7 +790,9 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
 A stat read like the existing ones (an identifier, a layer, a value), and described by a description function the describer already handles: 5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23, 24, 27, 28, 29 (`describe/stat.rs`, `describe`).
 
 1. **Test first**:
-   - reading: in `backend/crates/d2r-save/src/codec_tables.rs`, extend `reads_the_stat_definitions_of_the_game_tables` (which already checks that 367 `heraldtier` exists in 105) with the new identifier and its `StatDefinition` (what reading must know about a stat: `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits`);
+   - reading: in `backend/crates/d2r-save/src/codec_tables.rs`, extend `reads_the_stat_definitions_of_the_game_tables` with the new identifier and its `StatDefinition`.
+     - This test already checks that 367 `heraldtier` exists in 105.
+     - `StatDefinition` is what reading must know about a stat: `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits`;
    - description: in `backend/crates/d2r-core/src/describe/stat.rs` `mod tests`:
      1. add the identifier as a constant, in the `// itemstatcost.txt` block;
      2. add a test `texts(<ID>, <value>) == pair("<English text>", "<French text>")`, with the texts read in the game.
@@ -785,14 +801,14 @@ A stat read like the existing ones (an identifier, a layer, a value), and descri
 
    | The stat | What to do | Where |
    |---|---|---|
-   | is **saved with followers** (values without identifier after it, like the elemental damages) | add its arm to `paired_stats`, with a test built with the bit writer (see `subtracts_save_add_from_the_paired_stat`); without it, the reading misaligns | `backend/crates/d2r-save/src/item.rs` and its tests |
+   | is **saved with followers** (values without identifier after it, like the elemental damages) | add its arm to `paired_stats`, with a test built with the bit writer (see `subtracts_save_add_from_the_paired_stat`). Without it, the reading misaligns | `backend/crates/d2r-save/src/item.rs` and its tests |
    | is a pair **described on one line** (minimum and maximum) | add it to `ELEMENTAL_DAMAGES` (or a new `Pair`), with a test in that file's `mod tests` | `describe/stats.rs` |
    | is **per character level** but not named so | change the condition (on `op`, for example), with a test (see below) | `describe/stat.rs` |
    | is in a **description group** (`dgrp`) | check the group's function (see below) | `describe/stats.rs` |
    | changes the **character's statistics** (strength, dexterity, defense, resistances…) | check `d2r-core` `placement::attributes` and `statistics`, which read stats by identifier; see `business-rules.md` ("Active items", "Statistics of a wearer") | `d2r-core` `placement` |
 
    - **Per level**: a stat per character level is recognised by its **name**. `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs`), with `op param` as the shift.
-   - **Description group**: `groups` (`describe/stats.rs`, which builds the lines of the description groups) assumes the group's function always gives a text (`.expect("text of a group")`). A group whose function can return `None` (13, 14) would panic.
+   - **Description group**: `groups` (`describe/stats.rs`) builds the lines of the description groups. It assumes that the group's function always gives a text (`.expect("text of a group")`). A group whose function can return `None` (13, 14) would panic.
 4. **Golden files**:
    - `describe/stats/en.json` and `fr.json` hold every identifier from 0 to 519 (`STAT_COUNT`, `backend/crates/d2r-core/tests/golden_describe_stats.rs`).
    - Identifiers 368 to 519 are unknown to the current tables and give `lines: []`.
@@ -816,7 +832,12 @@ flowchart LR
 
 1. `describe_stats` (`stats.rs`):
    1. merges the stats of identical identifier and layer;
-   2. builds the special lines first: enhanced damage when minimum and maximum are equal, primary / secondary damage ranges, the four elemental pairs, poison spread over its length, description groups such as "all resistances";
+   2. builds the special lines first:
+      - enhanced damage when minimum and maximum are equal;
+      - primary / secondary damage ranges;
+      - the four elemental pairs;
+      - poison spread over its length;
+      - description groups such as "all resistances";
    3. calls `stat_text` for every stat not yet consumed;
    4. sorts the lines by decreasing `descpriority` (stable sort).
 2. `stat_text` (`stat.rs`):
@@ -828,7 +849,7 @@ flowchart LR
    1. looks up the text of the key in the item language (`self.text`);
    2. formats it with `text_format::format`, which handles the game's printf-like formats (`%d`, `%+d`, `%0`, `%1`, `%%`) and the French gender variants.
 
-**`descval` is not read**: in D2R the strings carry the place of the value themselves (`%+d to Strength`). Function 12 is the only one that appends the value itself.
+**`descval` is not read**. In D2R, the strings themselves carry the place of the value (`%+d to Strength`). Function 12 is the only one that appends the value itself.
 
 Functions handled (`stat.rs`, `describe`):
 
@@ -882,12 +903,12 @@ The functions used by the 105 tables are 5, 11, 12, 13, 14, 15, 16, 17, 18, 19, 
    }
    ```
 
-   Cover every branch (negative value, zero, unknown layer): the gate requires 100% lines and branches, and `cargo-mutants` checks that each condition is tested.
+   Cover every branch (negative value, zero, unknown layer). The gate requires 100% lines and branches. `cargo-mutants` checks that each condition is tested.
 3. **Green**: add the arm to the `match func` of `describe`, before the default arm.
-   - A function that needs a helper gets a private method next to `skill_tab_text` / `class_skill_text` (plain `fn`, not `pub`: the workspace denies `unreachable_pub`).
+   - A function that needs a helper gets a private method next to `skill_tab_text` / `class_skill_text`. Write a plain `fn`, not `pub`: the workspace denies `unreachable_pub`.
    - A function that has nothing to show returns `None` (`return None`, like 13 with a value of 0).
    - No truncating `as` (`clippy::cast_possible_truncation`): use `i64::from` and `try_from`.
-   - A text the application writes itself (not a game string) goes into `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (like `monster.returned`), never as an English / French pair in the code.
+   - A text the application writes itself (not a game string) goes into `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (like `monster.returned`). It never goes into the code as an English / French pair.
 4. **Refactor**. Then update the comment of the default arm ("function 19, the only other one of the tables") if it stops being true.
 5. **Golden files**: regenerate `describe/stats/*.json`, after adding the cases of the stats that use the function (see above). Check that only these stats' lines changed.
 6. **Documents**:
@@ -937,7 +958,7 @@ In `assets/bases/index.json`:
 Rules:
 
 - PNG.
-- The source and its rules are recorded in the `README.md` of the folder. The images come from diablo2.io, `<name>_graphic.png`, renamed without the suffix.
+- The source and its rules are recorded in the `README.md` of the folder. The images come from diablo2.io. Each file `<name>_graphic.png` is renamed without the suffix.
 - The READMEs of `frontend/src/assets/` stay in French, like the rest of the front end.
 - The README "Sources and licences" lists the image sources.
 - Tests: `frontend/src/itemIcons.test.ts` and `itemTypeIcons.test.ts`.
@@ -973,7 +994,7 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 
 ## Checks
 
-These steps are common to every procedure of this folder; the others link to them.
+These steps are common to every procedure of this folder. The other procedures link to them.
 
 ### Running the tests
 
@@ -1046,19 +1067,19 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 
 - **Row position is a key** for `magicprefix.txt`, `magicsuffix.txt`, `rareprefix.txt`, `raresuffix.txt`, `lowqualityitems.txt` and `automagic.txt`: the saved number is the row.
   - Never sort, filter or delete a row.
-  - A blank line is ignored by `TxtTable`, so it would shift the following rows compared with the game.
+  - `TxtTable` ignores blank lines. So a blank line would shift the following rows compared with the game.
 - **A runeword is found by its string id** (`item-runes.json` `id`).
   - `Runewords::parse` **panics** if a `Name` of `runes.txt` is missing from the strings (`runewords.rs`).
   - Replace `runes.txt` and `item-runes.json` together.
 - **The collection follows the tables** (`collection_catalogue.rs`): every new unique, set item, rune or complete runeword joins its catalogue.
-  - A new row with `disableChronicle` set is left out, unless its base is a charm: which rows the collection counts is a user decision, ask before changing the rule.
-  - The tables do not tell what only exists in one kind of game: a new row joins the catalogues of both kinds until it is added to a list kept by hand ([collection-kind-only-lists.md](collection-kind-only-lists.md)).
-  - A row of a list that moved or was renamed makes `the_embedded_lists_are_valid` (`collection_catalogue/kind_only_list.rs`) fail, and the application would stop at its first use of the catalogue of a kind of game: never ship with this test red.
+  - The collection leaves out a new row with `disableChronicle` set, unless its base is a charm. The user decides which rows the collection counts: ask before changing the rule.
+  - The tables do not tell what only exists in one kind of game. So a new row joins the catalogues of both kinds until it is added to a list kept by hand ([collection-kind-only-lists.md](collection-kind-only-lists.md)).
+  - If a row of such a list moved or was renamed, `the_embedded_lists_are_valid` (`collection_catalogue/kind_only_list.rs`) fails. The application would then stop at its first use of the catalogue of a kind of game. Never ship with this test red.
   - The tests `the_catalogue_of_…_counts_…` and `the_catalogue_of_the_tables_leaves_out_…` of `collection_catalogue/tests.rs` fail on any such change: report the new counts and rows to the user.
 - **A read item or a set item whose base is unknown to the codec panics** in the description.
   - Where: `describe/described_item.rs` (`describe_item` and `set_members`) and `name.rs`, with `expect("base of a read item")` and `expect("base of a set item")`.
   - Update the codec tables before or with `setitems.txt`.
-- **One codec folder serves several versions**: replacing `codec/105/` also changes how saves of 104 and 105 are read. If a width changed, keep the old files for the old versions ([new-save-format.md](new-save-format.md)).
+- **One codec folder serves several versions**: replacing `codec/105/` also changes how the application reads saves of 104 and 105. If a width changed, keep the old files for the old versions ([new-save-format.md](new-save-format.md)).
 - **`descval` is not read**: the strings carry the value. A new string without `%` shows no value through the default arm.
 - **Per-level stats are found by their name** (`perlevel` in `Stat`).
 - **A missing string shows its key**, not an error: look for raw keys (`Mod…`, `str…`) in the golden diff and on the screen.
