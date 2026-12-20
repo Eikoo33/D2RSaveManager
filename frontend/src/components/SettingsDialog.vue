@@ -178,7 +178,10 @@ async function save() {
 }
 /* même largeur sur les deux onglets : le tableau du Journal la demande, la fenêtre ne change pas d'un onglet à l'autre */
 .dialog {
-  margin-top: 112px;
+  /* même écart en haut et, au plus, en bas ; au-delà, le panneau de l'onglet défile */
+  --edge: 112px;
+  margin-top: var(--edge);
+  max-height: calc(100vh - 2 * var(--edge));
   width: min(1000px, calc(100vw - 32px));
   background: var(--panel-2);
   border: 1px solid var(--border-strong);
@@ -188,6 +191,10 @@ async function save() {
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--shadow);
+}
+.tab-panel {
+  min-height: 0;
+  overflow-y: auto;
 }
 .pane {
   display: flex;
