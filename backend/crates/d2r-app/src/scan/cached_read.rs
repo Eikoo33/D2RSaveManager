@@ -3,13 +3,17 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::stash::{StashTab, read_d2i};
 
 use crate::error_chain::ErrorChain;
+use crate::item_move::save_items::{NumberedItem, character_items, stash_items};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use crate::scan::is_ignored;
 use crate::scan::parse_cache::{ParseCache, ReadFile};
+use crate::scan::save_files::file_name;
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;
 use crate::time::millis;
@@ -22,6 +26,22 @@ pub(crate) trait Analysis {
 
     /// Why the file is not a readable save, none if it is one.
     fn failure(&self) -> Option<String>;
+
+    /// The items of the save `file` its scan ignores ([`is_ignored`]): their numbers, as the
+    /// scan numbers them, their codes, and the kind of game whose tables do not know them.
+    fn ignored_items(&self, file: &Path) -> Vec<IgnoredItem<'_>>;
+}
+
+/// An item a scan ignores: its number in its save, its code, and the kind of game of its save.
+pub(crate) type IgnoredItem<'a> = (usize, &'a str, GameKind);
+
+/// Among `items`, of a save of the kind of game `kind`, those the scan ignores.
+fn ignored(kind: GameKind, items: Vec<NumberedItem<'_>>) -> Vec<IgnoredItem<'_>> {
+    items
+        .into_iter()
+        .filter(|numbered| is_ignored(kind, numbered.item))
+        .map(|numbered| (numbered.number, numbered.item.code.as_str(), kind))
+        .collect()
 }
 
 /// A character, or why its file is not a readable `.d2s`.
@@ -36,6 +56,19 @@ impl Analysis for Result<Character, ReadError> {
             .err()
             .map(|error| ErrorChain(error).to_string())
     }
+
+    /// Those of a character, read in the tables of its game version.
+    fn ignored_items(&self, _file: &Path) -> Vec<IgnoredItem<'_>> {
+        self.as_ref().map_or_else(
+            |_| Vec::new(),
+            |character| {
+                ignored(
+                    GameKind::describing(character.game_version),
+                    character_items(character),
+                )
+            },
+        )
+    }
 }
 
 /// The tabs of a shared stash: a `.d2i` is never unreadable, the errors stay in its tabs.
@@ -46,6 +79,12 @@ impl Analysis for Vec<StashTab> {
 
     fn failure(&self) -> Option<String> {
         None
+    }
+
+    /// Those of a shared stash, read in the tables of the kind of game of its file name.
+    fn ignored_items(&self, file: &Path) -> Vec<IgnoredItem<'_>> {
+        let kind = GameMode::of_shared_stash(&file_name(file)).game_kind;
+        ignored(kind, stash_items(self))
     }
 }
 
@@ -95,6 +134,12 @@ impl Reader<'_> {
             }
             None => tracing::info!("{what} read again ({why}) in {millis} ms"),
         }
+        for (number, code, kind) in read.analysis.ignored_items(file) {
+            tracing::warn!(
+                "{what}: item {number} ({code}) ignored, its base is unknown to the {} tables",
+                kind.key()
+            );
+        }
         Ok(read)
     }
 
@@ -132,6 +177,7 @@ mod tests {
     use crate::time::timestamp::Timestamp;
 
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    const VALHARA: &[u8] = include_bytes!("../../../../testdata/saves/Valhara.d2s");
     const MODERN: &[u8] =
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
@@ -332,6 +378,45 @@ mod tests {
         let (read, logged) = read(&store, &mut cache, "Shared.d2i", false);
         assert!(!read.expect("read").analysis.is_empty());
         assert_eq!(logged[0].0, Level::INFO);
+    }
+
+    /// Offset of the game version in a save of version 104 or later.
+    const GAME_VERSION_OFFSET: usize = 248;
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_kind_of_game_is_logged_when_its_save_is_read() {
+        // the reference stash holds a Crafted Sunder Charm (47, `cs2`), of a base of Reign of
+        // the Warlock only; Valhara too (26), a character of Reign of the Warlock
+        let warning = |number| {
+            (
+                Level::WARN,
+                format!(
+                    "Character Eikar: item {number} (cs2) ignored, its base is unknown to the \
+                     expansion tables"
+                ),
+            )
+        };
+        let mut expansion = VALHARA.to_vec();
+        expansion[GAME_VERSION_OFFSET] = 2;
+        for cold in [false, true] {
+            let stashes = |name: &str| {
+                let store = store(name, Ok(MODERN.to_vec()));
+                let mut cache = ParseCache::<ReadFile<Vec<StashTab>>>::default();
+                let (_, logged) = read(&store, &mut cache, name, cold);
+                let (_, again) = read(&store, &mut cache, name, cold);
+                assert_eq!(again, []);
+                logged.into_iter().skip(1).collect::<Vec<_>>()
+            };
+            assert_eq!(stashes("SharedStashSoftCoreV2.d2i"), [warning(47)]);
+            assert_eq!(stashes("ModernSharedStashSoftCoreV2.d2i"), []);
+            let characters = |content: &[u8]| {
+                let store = store("Valhara.d2s", Ok(content.to_vec()));
+                let (_, logged) = read(&store, &mut Characters::default(), "Valhara.d2s", cold);
+                logged.into_iter().skip(1).collect::<Vec<_>>()
+            };
+            assert_eq!(characters(&expansion), [warning(26)]);
+            assert_eq!(characters(VALHARA), []);
+        }
     }
 
     #[test]

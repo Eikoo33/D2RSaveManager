@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use d2r_save::codec_tables::{
     CodecSources, ItemTypes, SOURCES_105, SOURCES_105_EXPANSION, STAT_COUNT, stat_id,
 };
+use d2r_save::item::Item;
 use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
@@ -18,13 +19,10 @@ use crate::per_kind::PerKind;
 use crate::translations;
 
 /// Tables of the game files of version 105 of each kind of game, shared with `d2r-save`.
-/// The Expansion keeps the bases of Reign of the Warlock it lacks: the codec that reads both
-/// kinds knows them, so a read item always has a base.
+/// The bases of Reign of the Warlock only (`cs2`) are unknown to the Expansion: the scan
+/// ignores such an item in a save of the Expansion.
 static GAME_TABLES: PerKind<CodecTables> = PerKind::new(
-    || {
-        CodecTables::parse(&SOURCES_105_EXPANSION)
-            .with_bases_of(CodecTables::game(GameKind::Warlock))
-    },
+    || CodecTables::parse(&SOURCES_105_EXPANSION),
     || CodecTables::parse(&SOURCES_105),
 );
 
@@ -182,7 +180,7 @@ pub enum Tier {
 }
 
 /// A base item of `weapons.txt`, `armor.txt` or `misc.txt`.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub struct ItemBase {
     /// Code (`code`).
     pub code: String,
@@ -262,14 +260,9 @@ impl CodecTables {
         }
     }
 
-    /// These tables completed with the bases of `other` they lack.
-    fn with_bases_of(mut self, other: &CodecTables) -> CodecTables {
-        for (code, base) in &other.items {
-            self.items
-                .entry(code.clone())
-                .or_insert_with(|| base.clone());
-        }
-        self
+    /// Whether these tables know the base of `item` and those of the items socketed in it.
+    pub fn knows(&self, item: &Item) -> bool {
+        self.items.contains_key(&item.code) && item.socketed.iter().all(|child| self.knows(child))
     }
 
     /// Stat `id`, `None` if no row defines it.
@@ -448,7 +441,8 @@ mod tests {
     use super::{Category, CodecTables, ItemBase, StatDef, Tier};
     use crate::game_mode::GameKind;
     use crate::language::Language;
-    use d2r_save::codec_tables::{CodecSources, SOURCES_105_EXPANSION};
+    use d2r_save::codec_tables::CodecSources;
+    use d2r_save::item::Item;
     use std::ptr;
 
     #[test]
@@ -1136,17 +1130,22 @@ mod tests {
     }
 
     #[test]
-    fn a_base_of_reign_of_the_warlock_only_keeps_its_row_in_the_expansion() {
-        // the Crafted Sunder Charm is not in the tables of the Expansion, but the codec that
-        // reads every save knows it
+    fn a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion() {
+        // the Crafted Sunder Charm is only in the tables of Reign of the Warlock
         let expansion = CodecTables::game(GameKind::Expansion);
         let warlock = CodecTables::game(GameKind::Warlock);
-        assert!(
-            CodecTables::parse(&SOURCES_105_EXPANSION)
-                .item("cs2")
-                .is_none()
-        );
-        assert_eq!(expansion.item("cs2"), warlock.item("cs2"));
-        assert!(expansion.item("cs2").is_some());
+        let item = |code: &str, socketed: Vec<Item>| Item {
+            code: code.to_owned(),
+            socketed,
+            ..Item::new(0)
+        };
+        let charm = item("cs2", Vec::new());
+        let sword_with = |child: &Item| item("lsd", vec![item("r01", Vec::new()), child.clone()]);
+        assert!(!expansion.knows(&charm));
+        assert!(warlock.knows(&charm));
+        // an item socketed with it is unknown too
+        assert!(!expansion.knows(&sword_with(&charm)));
+        assert!(warlock.knows(&sword_with(&charm)));
+        assert!(expansion.knows(&sword_with(&item("r02", Vec::new()))));
     }
 }

@@ -1242,8 +1242,8 @@ What changes for an item of the Expansion:
 Content of Reign of the Warlock only:
 
 - A unique or a skill of Reign of the Warlock only is unknown to the tables of the Expansion. In a save of the Expansion, such a unique is described as an item of its quality, without its unique name. Source: a choice of the application.
-- A base of Reign of the Warlock only keeps its row of Reign of the Warlock in a save of the Expansion. The reading knows it, so every read item has a base. Source: a choice of the application.
-- The game never puts this content in a save of the Expansion.
+- A base of Reign of the Warlock only is unknown too. Such an item is ignored (see [Item of a base unknown to its kind of game](#item-of-a-base-unknown-to-its-kind-of-game)).
+- The game never puts this content in a save of the Expansion. It only comes from a renamed or damaged file. Source: deduced from the game.
 
 The collection of the Expansion is the exception. Its catalogue comes from the tables of Reign of the Warlock (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)).
 
@@ -1257,6 +1257,33 @@ Each rule gives its source, one of:
 A rule that is a choice of the application, not of the game, says so.
 
 Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#game-rules-about-items).
+
+### Item of a base unknown to its kind of game
+
+One base exists only in Reign of the Warlock: the Crafted Sunder Charm (code `cs2`, 1 × 3 cells). The reading still reads such an item in a save of the Expansion. Otherwise the items after it would be read at the wrong place.
+
+The application then ignores the item. The same holds for an item with such a base in a socket.
+
+| What | For an ignored item | Source |
+|---|---|---|
+| list, search, counters, collection, export | the item is left out | deduced from the game |
+| move and buffer | the item is not found | deduced from the game |
+| its statistics | they do not count for the character | deduced from the game |
+| its cells in a grid | they stay taken: no item is placed on them | deduced from the game |
+| size of its cells | the size of its base in the tables of Reign of the Warlock | `misc.txt` `invwidth`, `invheight` |
+| the save file | unchanged: the item stays in it | a choice of the application |
+
+The game never writes this base in a save of the Expansion. So the item has no place in the data of that kind of game.
+
+The log names each ignored item when its save is read (see [Logs](../technical/configuration.md#what-the-logs-record)).
+
+```mermaid
+flowchart TD
+    read[Item read from a save] --> known{Do the tables of the kind of the save know its base<br/>and the bases of its socketed items?}
+    known -->|yes| described[Described with the tables of its kind:<br/>listed, searched, counted, movable]
+    known -->|no| ignored[Ignored: not listed, searched, counted, exported nor moved]
+    ignored --> cells[Its grid cells stay taken,<br/>at its size in Reign of the Warlock]
+```
 
 ### Item bases
 

@@ -116,7 +116,7 @@ pub struct StashInfo {
 /// Detail of a character. `hidden_items`: its hidden items (miscellaneous items, while the
 /// setting hides them) of its inventory, personal stash, cube and equipment, served for the
 /// layouts only (never listed nor counted). `hidden_cells`: the cells of the grids they take,
-/// so that the free space stays right. `inventory_carry_conflicts`: the
+/// and those of the items the scan ignores, so that the free space stays right. `inventory_carry_conflicts`: the
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
 /// `experience`: its experience and the experience of its level and of the next one.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
@@ -129,7 +129,7 @@ pub struct CharacterDetail {
     pub character: CharacterInfo,
     /// Its listed items.
     pub items: Vec<ItemRecord>,
-    /// Cells of its grids taken by its hidden items.
+    /// Cells of its grids taken by its hidden items and by the items the scan ignores.
     pub hidden_cells: Vec<OccupiedCells>,
     /// The hidden items of its inventory, personal stash, cube and equipment, for the layouts.
     pub hidden_items: Vec<ItemRecord>,
@@ -308,7 +308,7 @@ pub struct OccupiedCells {
 pub struct StashDetail<'a> {
     /// Its listed items.
     pub items: Vec<&'a ItemRecord>,
-    /// Cells of its normal tabs taken by its hidden items.
+    /// Cells of its normal tabs taken by its hidden items and by the items the scan ignores.
     pub hidden_cells: &'a [OccupiedCells],
     /// The hidden items of its normal tabs, for the layouts.
     pub hidden_items: &'a [ItemRecord],

@@ -517,6 +517,11 @@ The interface is a web application, served on the user's machine by the backend,
     - the whole set Isenhart's Armory gives 20% run and walk speed and no faster hit recovery;
     - "x% chance to cast…" can come before "Indestructible" on the card.
   - **Content of Reign of the Warlock only**, found in a save of the Expansion: a unique of Reign of the Warlock only shows as an item of its quality, without its unique name. The game never puts such an item there.
+  - **Base of Reign of the Warlock only**, found in a save of the Expansion (the Crafted Sunder Charm): the item is ignored. The same holds for an item with such a base in a socket.
+    - It is not listed, searched, counted, exported nor moved. It does not go into the buffer, and its statistics do not count.
+    - Its cells stay taken in its grid. They show as hatched cells, and no item is placed on them.
+    - The save file keeps the item: the application does not remove it.
+    - The log names the item each time its save is read.
   - **Collection**: the catalogue of the Expansion still leaves out the items the game does not drop (`EF-COL-05`).
   - **Business rule**: [Tables of each kind of game](business-rules.md#tables-of-each-kind-of-game). **Technical**: [Tables of each kind of game](../technical/rules-implementation.md#tables-of-each-kind-of-game).
 
@@ -1574,6 +1579,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the backup folder or a dated backup opened in the Explorer, and an opening refused with its reason (EF-RST-03) | information |
   | the Explorer that cannot be started on a folder | warning |
   | a shared stash file ignored in an archive folder, a Classic character ignored | warning |
+  | an item ignored because its base is unknown to the kind of game of its save (RG-OBJ-07) | warning |
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git | warning |
   | git that cannot be started | warning |

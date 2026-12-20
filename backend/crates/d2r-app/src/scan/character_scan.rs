@@ -35,7 +35,8 @@ use crate::models::statistics::{
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{
-    Languages, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells, position,
+    Languages, Owner, SaveError, ScanView, describer_of, is_hidden, is_ignored, item_hash,
+    occupied_cells, position,
 };
 use crate::time::timestamp::Timestamp;
 
@@ -140,7 +141,8 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
 }
 
 /// Detail of a character read from its save `bytes`: its information and its listed items,
-/// described with the tables of its kind of game.
+/// described with the tables of its kind of game. An item the scan ignores ([`is_ignored`])
+/// only keeps its cells in a grid.
 fn readable(
     source: Source,
     character: &Character,
@@ -173,21 +175,39 @@ fn readable(
         .chain(fixed(&character.merc_items, Location::Mercenary))
         .chain(fixed(&character.corpse_items, Location::Corpse))
         .chain(fixed(&character.golem_items, Location::Golem));
-    let mut items: Vec<ItemRecord> = located
+    // every item has its record, the ignored ones included: the statistics name their sources
+    // by their index among all the items
+    let (items, ignored): (Vec<ItemRecord>, Vec<bool>) = located
         .enumerate()
         .map(|(number, (item, location))| {
-            let described = describer.describe_item(item, level, languages.items);
-            owner.record(
+            let described = describer_of(kind, item).describe_item(item, level, languages.items);
+            let record = owner.record(
                 (number, item.identifier),
                 described,
                 location,
                 position(item),
                 item_hash(bytes, item),
-            )
+            );
+            (record, is_ignored(kind, item))
         })
-        .collect();
+        .unzip();
     let (stats, mercenary_stats, mercenary) = wearers(kind, character, &items, languages);
     let skills = skill_trees(kind, character, &items, languages);
+    // the items of the character are numbered first: their indexes are their numbers
+    let inventory_carry_conflicts = inventory_conflicts(kind, character)
+        .into_iter()
+        .map(|indexes| CarryConflict {
+            item_ids: indexes
+                .into_iter()
+                .map(|index| items[index].id.clone())
+                .collect(),
+        })
+        .collect();
+    let (ignored_items, items): (Vec<_>, Vec<_>) = items
+        .into_iter()
+        .zip(ignored)
+        .partition(|(_, ignored)| *ignored);
+    let mut items: Vec<ItemRecord> = items.into_iter().map(|(record, _)| record).collect();
     // the hidden items of the grids and of the equipment are served for the layouts, never
     // listed nor counted
     let hidden_items: Vec<ItemRecord> = items
@@ -198,20 +218,12 @@ fn readable(
         })
         .cloned()
         .collect();
+    // an ignored item only keeps its cells
     let hidden_cells = hidden_items
         .iter()
+        .chain(ignored_items.iter().map(|(record, _)| record))
         .filter(|record| is_grid(record.location))
         .map(occupied_cells)
-        .collect();
-    // the items of the character are numbered first: their indexes are their numbers
-    let inventory_carry_conflicts = inventory_conflicts(kind, character)
-        .into_iter()
-        .map(|indexes| CarryConflict {
-            item_ids: indexes
-                .into_iter()
-                .map(|index| items[index].id.clone())
-                .collect(),
-        })
         .collect();
     items.retain(|record| !is_hidden(kind, record, misc_items));
     let info = CharacterInfo {
@@ -1894,6 +1906,56 @@ mod tests {
         assert_eq!(level_req(2), Some(25));
         assert_eq!(level_req(3), Some(17));
         assert_eq!(level_req(4), Some(17));
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken() {
+        // the Crafted Sunder Charm (`cs2`, 1 × 3 in Reign of the Warlock) is unknown to the
+        // tables of the Expansion; this one gives 10 strength (stat 0)
+        let charm = Item {
+            stats: vec![ItemStat {
+                id: 0,
+                layer: 0,
+                value: 10,
+            }],
+            ..item("cs2", Mode::Stored, 0, 1, 0, Some(0))
+        };
+        let rune = item("r08", Mode::Stored, 0, 4, 0, Some(3));
+        let expansion = |items| Character {
+            game_version: 2,
+            items,
+            ..Character::default()
+        };
+        let detail = azula(expansion(vec![charm, rune.clone()]), ENGLISH);
+        assert_eq!(
+            places(&detail.items),
+            [(
+                "/Azula#1",
+                Location::Cube,
+                "Horadric Cube",
+                4,
+                0,
+                "Ral Rune"
+            )]
+        );
+        assert_eq!(detail.character.item_count, 1);
+        assert!(detail.hidden_items.is_empty());
+        assert_eq!(
+            detail.hidden_cells,
+            [OccupiedCells {
+                code: "cs2".to_owned(),
+                location: Location::Inventory,
+                x: 1,
+                y: 0,
+                width: 1,
+                height: 3,
+            }]
+        );
+        // its strength does not count
+        assert_eq!(
+            detail.stats.equipped,
+            azula(expansion(vec![rune]), ENGLISH).stats.equipped
+        );
     }
 
     #[test]

@@ -538,7 +538,7 @@ Only when a response changes: case C, or a reference item changes category, size
   - `type2` of a base is ignored (`the_second_type_does_not_change_the_category`).
   - Adding a category before another one can move existing items: review the golden diff.
 - **Hidden items** stay in the grids, even those of a new hidden kind. Their cells are occupied (`hiddenCells`). Potions and throwing potions are never exported, whatever the setting.
-- **Item positions**: the size of a new base comes from `invwidth` × `invheight`. A size of 0 or an unknown base takes one cell and cannot be moved (`UNKNOWN_SIZE`).
+- **Item positions**: the size of a new base comes from `invwidth` × `invheight`. A base unknown to the tables of the kind of the save takes its size in the tables of Reign of the Warlock. A size of 0 or a base unknown to both takes one cell and cannot be moved (`UNKNOWN_SIZE`).
 - **Contract enum.**
   - The `Category` enum of `openapi.yaml` must list every `Category` code (`poti` included).
   - Only `contract_golden.rs` fails on a response with a value outside the enum. So no test checks a category that no reference save holds.

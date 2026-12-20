@@ -31,11 +31,11 @@ use crate::item_move::save_items::{
     NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
 use crate::save_store::{SaveStore, SaveStoreError};
-use crate::scan::MiscItems;
 use crate::scan::character_scan::description_level;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::stash_scan::STASH_LEVEL;
+use crate::scan::{MiscItems, is_ignored};
 
 /// Why an action on the buffer failed. Its `Display` is an English text for the logs.
 #[derive(Debug, PartialEq, Error)]
@@ -46,7 +46,7 @@ pub enum BufferError {
     /// The save file is not a readable save.
     #[error("the save cannot be read")]
     Format(#[source] ReadError),
-    /// The save has no item of this number.
+    /// The save has no item of this number, or the scan ignores it.
     #[error("no such item in the save")]
     NoSuchItem,
     /// The item of this number does not have the game identifier the last scan saw on it:
@@ -286,7 +286,8 @@ impl BufferService<'_> {
     /// the item of its number no longer has the game identifier the scan saw on it (checked
     /// first, as the other refusals would be about another item), if the move would not take
     /// it from where it lies, if it is compact, or if the settings hide it; a save of another
-    /// game mode holds no item for this buffer, and a Classic character is not found.
+    /// game mode holds no item for this buffer, nor an item the scan ignores, and a Classic
+    /// character is not found.
     fn reference(
         &self,
         scanned: &ScannedItem,
@@ -329,11 +330,15 @@ impl BufferService<'_> {
         {
             return Err(BufferError::ItemChanged);
         }
+        // the scan does not list an item it ignores
+        let kind = save.kind(&file.name);
+        if is_ignored(kind, found.item) {
+            return Err(BufferError::NoSuchItem);
+        }
         found.movable().map_err(BufferError::SourceNotAllowed)?;
         if found.item.identifier.is_none() {
             return Err(BufferError::CompactItemNotBufferable);
         }
-        let kind = save.kind(&file.name);
         if self.misc_items.hides(kind, &found.item.code) {
             return Err(BufferError::HiddenItemNotBufferable);
         }
@@ -1118,6 +1123,27 @@ mod tests {
             );
         }
         assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_kind_of_game_is_not_found() {
+        // the reference stash under the name of the Expansion: its Crafted Sunder Charm (47,
+        // `cs2`) is of a base of Reign of the Warlock only, ignored by the scan
+        let saves = store(&[], &[("SharedStashSoftCoreV2.d2i", STASH)]);
+        let buffer = FakeMoveBufferStore::default();
+        let expansion = BufferService {
+            mode: GameMode::new(GameKind::Expansion, false),
+            ..service(&saves, &buffer)
+        };
+        assert_eq!(
+            expansion.add_item(&unchecked("/SharedStashSoftCoreV2.d2i#47"), Language::En),
+            Err(BufferError::NoSuchItem)
+        );
+        assert!(
+            expansion
+                .add_item(&unchecked("/SharedStashSoftCoreV2.d2i#46"), Language::En)
+                .is_ok()
+        );
     }
 
     /// Classic, hardcore (not supported): a short staff with a game identifier (6), after the

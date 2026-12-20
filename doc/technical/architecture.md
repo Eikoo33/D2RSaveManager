@@ -1781,6 +1781,7 @@ flowchart LR
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
 
      With the setting true, nothing is hidden.
+   - **Ignored items.** An item whose base the tables of the kind of its save do not know is ignored (`scan::is_ignored`): the Crafted Sunder Charm in a save of the Expansion. It is described with the tables of Reign of the Warlock (`scan::describer_of`), then left out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`) ([rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
    - A stack of the materials tab takes its size as quantity.
    - **Item keys** (TASK-49). Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save:
      - the game identifiers held by several items;

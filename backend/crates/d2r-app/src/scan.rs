@@ -19,6 +19,7 @@ pub mod stash_scan;
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
@@ -113,6 +114,25 @@ impl Serialize for SaveError {
 /// nor in the search, nor in the counters.
 pub(crate) fn is_hidden(kind: GameKind, record: &ItemRecord, misc_items: MiscItems) -> bool {
     misc_items.hides(kind, &record.item.code)
+}
+
+/// Whether the scan of a save of the kind of game `kind` ignores `item`: the tables of its kind
+/// do not know its base, or that of an item socketed in it (a base of Reign of the Warlock only
+/// in a save of the Expansion). An ignored item is neither listed, nor searched, nor counted,
+/// nor moved; only its cells stay taken.
+pub(crate) fn is_ignored(kind: GameKind, item: &Item) -> bool {
+    !CodecTables::game(kind).knows(item)
+}
+
+/// The describer of `item`, of a save of the kind of game `kind`: the tables of its kind, or
+/// those of Reign of the Warlock for an ignored item ([`is_ignored`]). They hold every base the
+/// reading knows, and give the size of the cells it takes.
+pub(crate) fn describer_of(kind: GameKind, item: &Item) -> ItemDescriber<'static> {
+    if is_ignored(kind, item) {
+        ItemDescriber::game(GameKind::Warlock)
+    } else {
+        ItemDescriber::game(kind)
+    }
 }
 
 /// The cells of its grid taken by the item `record`.

@@ -2109,7 +2109,7 @@ components:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
         hiddenCells:
-          description: cells of the inventory, personal stash and cube taken by the hidden items
+          description: cells of the inventory, personal stash and cube taken by the hidden items, and by the items ignored because their base is unknown to the kind of game of the save (RG-OBJ-07)
           type: array
           items: { $ref: '#/components/schemas/OccupiedCells' }
         hiddenItems:
@@ -2640,7 +2640,7 @@ components:
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
         hiddenCells:
-          description: cells of the normal tabs taken by the hidden items
+          description: cells of the normal tabs taken by the hidden items, and by the items ignored because their base is unknown to the kind of game of the stash (RG-OBJ-07)
           type: array
           items: { $ref: '#/components/schemas/OccupiedCells' }
         hiddenItems:

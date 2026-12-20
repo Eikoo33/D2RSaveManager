@@ -247,6 +247,8 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 - empty while `showMiscItems` is true;
 - a potion moves by its id like any item, never to a shared stash nor into the buffer (`RG-DEP-18`).
 
+`hiddenCells` also holds the cells of the items the scan ignores, whatever `showMiscItems`. Such an item has a base unknown to the kind of game of its save (`RG-OBJ-07`). It is neither in `items` nor in `hiddenItems`.
+
 ```ts
 CharacterExperience { experience, levelExperience, nextLevelExperience: number | null }
 ```
@@ -592,6 +594,7 @@ For `runes`, `gems` and `materials`: a stack of the materials tab counts its qua
 
 - `items`: the listed items;
 - `hiddenItems` / `hiddenCells`: the hidden items of the normal tabs with their cells (`stash-tab-<n>`), for the layouts only;
+- `hiddenCells` also holds the cells of the items the scan ignores (`RG-OBJ-07`);
 - those of the materials tab are neither listed nor served;
 - empty lists for an unknown stash.
 

@@ -213,13 +213,13 @@ What the code reads:
 | Reading a save (`d2r-save`) | the codec of its version: `codec/105/` for both kinds |
 | Describing an item, its required level, the set bonuses, the statistics, the skills, the placement, the export, the messages | the tables of the kind of the save |
 | The collection catalogue | the tables of Reign of the Warlock, for both kinds (below) |
-| The equipment slots of an item type (`EquipmentTypes` of `placement/equipment.rs`) | `itemtypes.txt` of Reign of the Warlock, for both kinds: the Expansion only lacks types of Reign of the Warlock (`warl`, `grim`, `cjwl`) |
+| The equipment slots of an item type (`EquipmentTypes` of `placement/equipment.rs`) | `itemtypes.txt` of Reign of the Warlock, for both kinds. The Expansion lacks `csch`, and leaves the column `Class` of `warl` and `grim` empty. No base of the Expansion has these types |
 
 - The kind of a character comes from its game version. A version that is no kind of game is described with Reign of the Warlock, the latest kind.
 - The kind of a shared stash comes from its file name (`Modern…` for Reign of the Warlock).
 - Each table module loads its two sets on first use. `<Table>::game(kind)` gives the set of a kind (`CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `SkillsAndClasses`). `ItemDescriber::game(kind)` gathers them. The loader is `PerKind` of `d2r-core` `per_kind.rs`.
 - A row of Reign of the Warlock only is an unknown row in the Expansion: a unique of `*ID` 426 to 437 is described as an item of its quality without its unique name. Nothing panics.
-- A base of Reign of the Warlock only (`cs2`) keeps its row of Reign of the Warlock in the Expansion. The codec that reads the save knows it, so every read item has a base.
+- A base of Reign of the Warlock only (`cs2`) is unknown to the Expansion. The codec still reads such an item, so the items after it stay in place. The scan then ignores it (`scan::is_ignored`, from `CodecTables::knows`): it only keeps its cells, at its size in Reign of the Warlock ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)). A new base of Reign of the Warlock only needs no code: check it with `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion`.
 - The collection of the Expansion leaves out what the Chronicle of Reign of the Warlock leaves out. The Expansion tables have no `disableChronicle` column. So both catalogues are built from the tables of Reign of the Warlock. The catalogue of the Expansion then leaves out the content of Reign of the Warlock only ([Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)).
 
 **One set of tables reads both kinds of game.** A save is read with the codec tables of its version, never of its kind. The Expansion gives every field of a save the same width as Reign of the Warlock. The test `codec_tables_per_kind.rs` (`backend/crates/d2r-save/tests/`) checks it:

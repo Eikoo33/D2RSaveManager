@@ -1167,7 +1167,8 @@ fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() 
         .disk
         .clone()
         .with_file("C:\\D2R\\saves\\TestExpensionHC.d2s", EXPANSION_HC)
-        // the reference stash, of the Expansion hardcore by its name
+        // the reference stash, of the Expansion hardcore by its name: its Crafted Sunder Charm
+        // (`cs2`), of a base of Reign of the Warlock only, is ignored
         .with_file("C:\\D2R\\saves\\SharedStashHardCoreV2.d2i", STASH);
     let facade = fixture.facade();
     let grip = facade.add_to_buffer(&venom_grip()).unwrap();
@@ -1185,8 +1186,14 @@ fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() 
         facade.add_to_buffer(&venom_grip()),
         Err(BufferError::NoSuchItem)
     );
-    let item = facade
-        .snapshot(&scan_settings(&facade))
+    let snapshot = facade.snapshot(&scan_settings(&facade));
+    assert!(
+        snapshot
+            .items
+            .iter()
+            .all(|indexed| indexed.record.item.code != "cs2")
+    );
+    let item = snapshot
         .items
         .iter()
         .find_map(|indexed| {

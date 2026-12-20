@@ -9,8 +9,8 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
-use crate::scan::MiscItems;
 use crate::scan::stash_scan::StashChronicle;
+use crate::scan::{MiscItems, is_ignored};
 
 /// The entries of the collection catalogue a scan saw in a game mode it does not show.
 #[derive(Clone, Debug, PartialEq)]
@@ -103,10 +103,11 @@ impl ModeEntries {
     }
 
     /// Adds the entries `item` and the items socketed in it hold, `units` of the item itself
-    /// and one of each socketed item; nothing for a hidden item (`misc_items`).
+    /// and one of each socketed item; nothing for a hidden item (`misc_items`) nor for an item
+    /// the scan ignores ([`is_ignored`]).
     fn add_item(&mut self, item: &Item, units: u64, misc_items: MiscItems) {
         let kind = self.game_mode.game_kind;
-        if misc_items.hides(kind, &item.code) {
+        if misc_items.hides(kind, &item.code) || is_ignored(kind, item) {
             return;
         }
         let describer = ItemDescriber::game(kind);
@@ -228,6 +229,26 @@ mod tests {
                 chronicles: Vec::new(),
                 every_save_read: true,
             }
+        );
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_kind_of_game_holds_no_entry() {
+        // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: an item
+        // of this base, or socketed with one, is ignored with what it holds
+        let character = Character {
+            items: vec![
+                socketed(item("cs2"), vec![item("r24")]),
+                socketed(item("lsd"), vec![item("r08"), item("cs2")]),
+                item("r01"),
+            ],
+            ..Character::default()
+        };
+        let held = |mode| character_of(mode, &character, MiscItems::Hidden).held;
+        assert_eq!(held(EXPANSION), [("rune:r01", 1)]);
+        assert_eq!(
+            held(WARLOCK_HC),
+            [("rune:r24", 1), ("rune:r08", 1), ("rune:r01", 1)]
         );
     }
 

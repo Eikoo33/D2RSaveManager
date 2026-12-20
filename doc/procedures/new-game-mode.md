@@ -123,6 +123,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
    2. Each table module passes its loader to `PerKind::new`: `codec_tables.rs`, `uniques_and_sets.rs`, `runewords.rs`, `affixes.rs`, `properties.rs`, `gems.rs`, `experience.rs`, `mercenaries.rs`, `skills_and_classes.rs`.
    3. Extend the test `each_kind_of_game_has_its_own_…` of each of these modules with a value of the new kind.
    4. `game_mode.rs` `GameKind::describing`: the new game version gives the new kind by `of_game_version`. Change the fallback only if the new kind becomes the latest.
+   5. A base the tables of the new kind lack is ignored in its saves, with no code to add (`scan::is_ignored`). Its cells take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
 6. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. Today the size is one constant, `Grid::PERSONAL_STASH`, written again in the front end. It must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
 
 ### 4. `d2r-app`

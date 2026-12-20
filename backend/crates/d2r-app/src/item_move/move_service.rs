@@ -42,8 +42,8 @@ use crate::item_move::save_items::{
 };
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
-use crate::scan::MiscItems;
 use crate::scan::save_files::file_name;
+use crate::scan::{MiscItems, is_ignored};
 
 /// Where the item goes in its destination character.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -162,7 +162,7 @@ pub enum ItemMoveError {
         #[source]
         error: ReadError,
     },
-    /// The character has no item of this number.
+    /// The character has no item of this number, or the scan ignores it.
     #[error("no item {} for the character", .0.number)]
     ItemNotFound(ItemId),
     /// The key names no item of the saves scanned.
@@ -312,6 +312,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             version,
             ..
         } = source.item(&series_move.item)?;
+        check_listed(kind, &moved, &series_move.item)?;
         let same_save = source_file == destination_file;
         check_cube(&moved, same_save, series_move.target)?;
         check_compact(&moved, same_save)?;
@@ -367,6 +368,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             version,
             origin,
         } = source.item(item)?;
+        check_listed(kind, &moved, item)?;
         check_cube(&moved, same_save, destination.target)?;
         check_compact(&moved, same_save)?;
         check_hidden(kind, &moved, misc_items, &destination_file)?;
@@ -903,6 +905,16 @@ fn check_alive(owner: &OwnerId, save: &Save) -> Result<(), ItemMoveError> {
             Err(ItemMoveError::DeadHardcoreCharacter(owner.clone()))
         }
         _ => Ok(()),
+    }
+}
+
+/// Refuses to move `moved`, the item `item` of a save of the kind of game `kind`, if the scan
+/// ignores it ([`is_ignored`]): it does not list it, so it is not found.
+fn check_listed(kind: GameKind, moved: &Item, item: &ItemId) -> Result<(), ItemMoveError> {
+    if is_ignored(kind, moved) {
+        Err(ItemMoveError::ItemNotFound(item.clone()))
+    } else {
+        Ok(())
     }
 }
 
