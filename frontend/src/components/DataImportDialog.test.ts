@@ -1,0 +1,238 @@
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  api,
+  ApiError,
+  type DataImportInspection,
+  type DataImportResult,
+  type ImportedCollection,
+  type Settings,
+  type Status,
+  type BackupOverview,
+} from '../api'
+import { formatDate } from '../i18n'
+import { store } from '../store'
+import DataImportDialog from './DataImportDialog.vue'
+
+const EXPORTED = Date.UTC(2026, 11, 20, 14, 5)
+const STARTED = Date.UTC(2026, 10, 2, 9, 30)
+const CURRENT_START = Date.UTC(2026, 11, 1, 18, 0)
+const ZIP = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'application/zip' })
+
+const ROTW = { gameKind: 'rotw', hardcore: false } as const
+const EXP_HC = { gameKind: 'expansion', hardcore: true } as const
+
+/** collection importée de `found` trouvailles, la collection actuelle du mode étant commencée avec `current` */
+const started = (found: number, current: number): ImportedCollection => ({
+  mode: ROTW,
+  startedAt: STARTED,
+  found,
+  current: { state: 'started', startedAt: CURRENT_START, found: current },
+})
+
+function inspection(over: Partial<DataImportInspection> = {}): DataImportInspection {
+  return {
+    exportedAt: EXPORTED,
+    applicationVersion: '1.4.0',
+    settings: true,
+    collections: [],
+    favouriteLists: [],
+    histories: [],
+    ...over,
+  }
+}
+
+function open(i: DataImportInspection = inspection()) {
+  return mount(DataImportDialog, { props: { file: ZIP, inspection: i }, attachTo: document.body })
+}
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+  store.toasts.splice(0)
+  // relectures qui suivent un import qui a écrit
+  vi.spyOn(api, 'settings').mockResolvedValue({ language: 'en', settingsVersion: 1 } as Settings)
+  vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 1 } as BackupOverview)
+  vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
+})
+
+describe('contenu du fichier', () => {
+  it('donne la date et la version de l’export, puis les deux règles de l’import', () => {
+    const w = open()
+    expect(w.get('[role="dialog"] h3').text()).toBe('Import data')
+    expect(w.get('.origin').text()).toBe(`Export of ${formatDate(EXPORTED)}, made by D2R Save Manager 1.4.0.`)
+    expect(w.get('.rules').text()).toBe(
+      'The files listed replace those of the application, without a copy of what they replace. ' +
+        'What the file does not hold is kept.',
+    )
+  })
+
+  it('dit si les réglages sont remplacés, chemins compris, ou gardés', async () => {
+    const w = open()
+    expect(w.get('.settings').text()).toBe(
+      'Settings: replace the current settings; the paths of another computer are imported as they are',
+    )
+    await w.setProps({ inspection: inspection({ settings: false }) })
+    expect(w.get('.settings').text()).toBe('Settings: not in the file, the current settings are kept')
+  })
+
+  it('compare chaque collection à celle du mode, commencée, pas commencée ou illisible', () => {
+    const w = open(
+      inspection({
+        collections: [
+          started(52, 40),
+          {
+            mode: EXP_HC,
+            startedAt: STARTED,
+            found: 3,
+            current: { state: 'notStarted', startedAt: null, found: null },
+          },
+          {
+            mode: { gameKind: 'rotw', hardcore: true },
+            startedAt: STARTED,
+            found: 3,
+            current: { state: 'unreadable', startedAt: null, found: null },
+          },
+        ],
+      }),
+    )
+    expect(w.get('.collections h4').text()).toBe('Collections')
+    const rows = w.findAll('.collections li')
+    expect(rows.map((r) => [r.get('.mode').text(), r.get('.imported').text(), r.get('.current').text()])).toEqual([
+      [
+        'Reign of the Warlock, Softcore',
+        `imported: started on ${formatDate(STARTED)}, 52 found`,
+        `current: started on ${formatDate(CURRENT_START)}, 40 found`,
+      ],
+      ['Expansion, Hardcore', `imported: started on ${formatDate(STARTED)}, 3 found`, 'current: not started'],
+      [
+        'Reign of the Warlock, Hardcore',
+        `imported: started on ${formatDate(STARTED)}, 3 found`,
+        'current: cannot be read',
+      ],
+    ])
+    expect(w.find('.fewer').exists()).toBe(false)
+  })
+
+  it('avertit quand une collection importée a moins de trouvailles que l’actuelle', () => {
+    const w = open(inspection({ collections: [started(12, 40)] }))
+    expect(w.get('.collections li .fewer').text()).toBe(
+      'Warning: the imported collection holds fewer finds (12) than the current one (40).',
+    )
+  })
+
+  it('marque chaque liste de favoris et chaque historique remplacés ou nouveaux', () => {
+    const w = open(
+      inspection({
+        favouriteLists: [
+          { mode: ROTW, name: 'Runes', exists: true },
+          { mode: EXP_HC, name: 'Build', exists: false },
+        ],
+        histories: [
+          { history: 'scans', exists: true },
+          { history: 'backups', exists: false },
+        ],
+      }),
+    )
+    expect(w.get('.lists h4').text()).toBe('Favourite lists')
+    expect(w.findAll('.lists li').map((r) => [r.get('.mode').text(), r.get('.name').text(), r.get('.fate').text()]))
+      .toEqual([
+        ['Reign of the Warlock, Softcore', 'Runes', 'replaces the existing list'],
+        ['Expansion, Hardcore', 'Build', 'new'],
+      ])
+    expect(w.get('.histories h4').text()).toBe('Histories')
+    expect(w.findAll('.histories li').map((r) => [r.get('.name').text(), r.get('.fate').text()])).toEqual([
+      ['Scan history', 'replaces the current history'],
+      ['Backup history', 'new'],
+    ])
+  })
+
+  it('sans collection, liste ni historique, ne montre pas leurs parties', () => {
+    const w = open()
+    expect(w.find('.collections').exists()).toBe(false)
+    expect(w.find('.lists').exists()).toBe(false)
+    expect(w.find('.histories').exists()).toBe(false)
+  })
+})
+
+describe('fermeture sans import', () => {
+  it('prend le focus sur Annuler ; Annuler, Échap et un clic dehors ferment sans rien envoyer', async () => {
+    const send = vi.spyOn(api, 'importData')
+    const w = open()
+    const cancel = w.get<HTMLButtonElement>('.actions .cancel')
+    expect(cancel.text()).toBe('Cancel')
+    expect(document.activeElement).toBe(cancel.element)
+    await cancel.trigger('click')
+    await w.get('.dialog').trigger('mousedown')
+    expect(w.emitted('close')).toHaveLength(1)
+    await w.get('.dialog').trigger('keydown', { key: 'Escape' })
+    await w.get('.backdrop').trigger('mousedown')
+    expect(w.emitted('close')).toHaveLength(3)
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('Échap ne remonte pas à la fenêtre qui la contient', async () => {
+    const outer = vi.fn()
+    const w = open()
+    w.element.parentElement!.addEventListener('keydown', outer)
+    await w.get('.dialog').trigger('keydown', { key: 'Escape' })
+    expect(outer).not.toHaveBeenCalled()
+  })
+})
+
+describe('import', () => {
+  const RESULT: DataImportResult = { settings: true, collections: 2, favouriteLists: 1, histories: 0 }
+
+  it('Importer (danger) envoie le même fichier ; réussi, un toast donne les nombres, la fenêtre se ferme', async () => {
+    const run = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
+    const w = open()
+    const ok = w.get('.actions .danger')
+    expect(ok.text()).toBe('Import')
+    await ok.trigger('click')
+    await flushPromises()
+    expect(run).toHaveBeenCalledWith(ZIP)
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
+      ['ok', 'Data imported: settings replaced; collections: 2; favourite lists: 1; histories: 0.'],
+    ])
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('dit les réglages gardés quand le fichier n’en avait pas', async () => {
+    vi.spyOn(api, 'importData').mockResolvedValue({ ...RESULT, settings: false })
+    const w = open()
+    await w.get('.actions .danger').trigger('click')
+    await flushPromises()
+    expect(store.toasts[0].text).toBe('Data imported: settings kept; collections: 2; favourite lists: 1; histories: 0.')
+  })
+
+  it('pendant l’import, les boutons sont désactivés et la fenêtre le dit', async () => {
+    let done!: (r: DataImportResult) => void
+    vi.spyOn(api, 'importData').mockReturnValue(new Promise((r) => (done = r)))
+    const w = open()
+    await w.get('.actions .danger').trigger('click')
+    expect(w.get('.progress').text()).toBe('Importing the data…')
+    expect(w.findAll<HTMLButtonElement>('.actions button').map((b) => b.element.disabled)).toEqual([true, true])
+    done(RESULT)
+    await flushPromises()
+    expect(w.find('.progress').exists()).toBe(false)
+  })
+
+  it('refusé, le message reste dans la fenêtre, ouverte ; un nouvel essai l’efface', async () => {
+    const run = vi
+      .spyOn(api, 'importData')
+      .mockRejectedValueOnce(new ApiError(500, 'DATA_IMPORT_WRITE_FAILED', 'Écriture impossible'))
+    const w = open()
+    await w.get('.actions .danger').trigger('click')
+    await flushPromises()
+    expect(w.get('.import-error.error-text').text()).toBe('Écriture impossible')
+    expect(w.emitted('close')).toBeUndefined()
+    expect(store.toasts).toEqual([])
+    let done!: (r: DataImportResult) => void
+    run.mockReturnValue(new Promise((r) => (done = r)))
+    await w.get('.actions .danger').trigger('click')
+    expect(w.find('.import-error').exists()).toBe(false)
+    done(RESULT)
+    await flushPromises()
+  })
+})
