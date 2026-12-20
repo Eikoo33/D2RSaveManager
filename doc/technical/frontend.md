@@ -1619,7 +1619,7 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 
 ### Errors
 
-Every error of the backend, application and HTTP layer alike, has the body `ApiErrorBody` `{ code, message, timestamp }`. `code` is an `ApiErrorCode`, one of the values of [api.md](api.md).
+Every error of the backend, application and HTTP layer alike, has the body `ApiErrorBody` `{ code, message, timestamp }`. `code` is an `ApiErrorCode`, one of the values of [api.md](api.md). The constant `API_ERROR_CODES` of `api.ts` lists the codes once. The type `ApiErrorCode` is taken from this list. A test checks that this list holds exactly the codes of the contract `openapi.yaml`.
 
 | Case | `ApiError` built by `request` |
 |---|---|

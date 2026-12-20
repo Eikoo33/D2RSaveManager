@@ -881,7 +881,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`, the number of rows of a page (below) |
-| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
+| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. `ErrorCode` lists every code (`listed_codes!`). Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
 | `testing.rs` + `testing/` | tests and `testing` feature only: the hand-written fakes of the ports, and `log_capture` (below) |
@@ -1550,7 +1550,7 @@ The inbound HTTP adapter (axum `Router`).
 | `views.rs` + `views/` | typed `Serialize` DTOs, fields in the served order (below) |
 | `api_error` | the HTTP status of each code, the error bodies (below) |
 | `json_time` | `rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z` |
-| `contract` | the OpenAPI validator, test-only feature |
+| `contract` | the OpenAPI validator, test-only feature. `error_codes` reads the codes of the `ErrorCode` schema. `cited_error_codes` reads the codes that a response cites |
 | `fakes` | `FakeApp` and fakes of the command traits, tests only |
 
 The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `params`):
@@ -1617,6 +1617,7 @@ Every handler returns its typed struct, serialised once by the router.
 - The error bodies are `{ code, message, timestamp }`, the time added when answering (`ApiError::body`).
 - `ApiError::logging_failure`: the single refusal of the routes of the buffer, the favourite lists and the item move. A failure of the server is logged once: the context of its route, followed by the technical detail of its error (`ErrorChain`).
 - `HttpErrorCode`: the codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`.
+- `ErrorCode` of `d2r-app` and `HttpErrorCode` are declared through the macro `listed_codes!`. It adds `ALL` for the tests only. `ALL` is the list of their variants. It cannot forget a variant.
 
 ### d2r-server modules
 
