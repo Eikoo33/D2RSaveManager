@@ -1258,12 +1258,12 @@ paths:
     get:
       operationId: exportData
       tags: [data]
-      summary: Export of the data of the data folder (settings, collections, favourite lists, histories) as a zip to download
+      summary: Export of the data of the data folder (settings, collections, dated collections, trophies, favourite lists, histories) as a zip to download
       description: |
         The zip holds a `manifest.json` at its root (`format` `d2r-save-manager-data`, `version` 1, `applicationVersion`,
         `exportedAt` in milliseconds since 1970), then, at their path of the data folder and as they are on the disk,
-        `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json`, `history/scans.json` and
-        `history/backups.json`, each only when it exists. The move buffers, the versions set aside, the logs, the lock,
+        `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`,
+        `favourites/<mode>/<list>.json`, `history/scans.json` and `history/backups.json`, each only when it exists. The move buffers, the versions set aside, the logs, the lock,
         `known_hosts` and the temporary files are left out. Nothing is written.
       responses:
         '200':
@@ -1343,10 +1343,12 @@ paths:
     post:
       operationId: importData
       tags: [data]
-      summary: Imports the zip of an export, each of its files replacing the one of the data folder
+      summary: Imports the zip of an export, each of its files replacing the one of the data folder, the trophies added
       description: |
         The zip is checked whole first (as by `POST /data/import/inspect`); then each file is written over the one of the
-        data folder, through a temporary file renamed over it, in the order of the zip. The files of the data folder that
+        data folder, through a temporary file renamed over it, in the order of the zip. The trophies of a mode are not
+        replaced: those of the zip are added to those of the mode, one per start date, and trophies of the data folder
+        that cannot be read stop the import before its first write. The files of the data folder that
         the zip does not hold are kept; nothing is deleted, and the files replaced are not copied. The settings, the
         histories and the collections of the zip are then read again by the application, even after a write that failed,
         and the saves are scanned (trigger `CHANGE`) before the answer.
@@ -1411,7 +1413,7 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: UNSUPPORTED_MEDIA_TYPE } }
         '500':
-          description: A file could not be written (`DATA_IMPORT_WRITE_FAILED`), the message naming it, the reason and the files written before it; the import stops there
+          description: A file could not be written, or the trophies of the data folder could not be read (`DATA_IMPORT_WRITE_FAILED`), the message naming the file, the reason and the files written before it; the import stops there
           content:
             application/json:
               schema:

@@ -295,6 +295,7 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `RecordedBackups::unless_running` | runs a work of an `ExclusiveWork` kind while no backup and no other work runs (below) |
 | `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup (`RG-RST-08`), logged with what runs: see the table below |
 | `d2r-app` | `backup::collection_copies::copy_collection` | the copy of the collection of each started mode into its dated folder ([Copies of a collection](#copies-of-a-collection)) |
+| `d2r-app` | `backup::collection_copies::copy_dated_collections` | the copy of the dated collection and of the trophies of each mode into its dated folder ([Copies of a collection](#copies-of-a-collection)) |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
 | `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
@@ -531,6 +532,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the files from the disk as they are, a missing one skipped, and writes the zip, its `manifest.json` first |
 | `d2r-app` | `data::data_import` (`DataImport`, `CheckedImport`) | the use case of the import: `check`, `inspect` and `write` (below) |
 | `d2r-app` | `data::data_folder` (`DataFolder::unzip`, `read_manifest`, `check`, `exists`, `write`) | the port reads the entries of a zip, its manifest and each file by the reader of its kind. It also writes a file |
+| `d2r-app` | `data::data_folder` (`DataFolder::trophies`, `write_trophies`) | the port reads the trophies of a mode, and replaces them with the list the import merged |
 | `d2r-app` | `data::data_folder` (`DataFile::parse`) | turns a path of the zip into a file of an export, or refuses it |
 | `d2r-app` | `facade.rs` (`DataCommands::import_data`) | runs the import under its locks (below) |
 | `d2r-app` | `settings::AppSettings::reloaded_after` | runs the write under the lock of the settings, then reads the file again (below) |
@@ -544,6 +546,25 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 - `check` reads the manifest, the path and the content of each file of the zip, before any write;
 - `inspect` compares them with the data folder;
 - `write` writes them in the order of the zip, and counts the finds of each collection before and after.
+
+The files of a game mode in the zip:
+
+| File | `DataFile` | Checked by | Written |
+|---|---|---|---|
+| `collection/<mode>.json` | `Collection(mode)` | `json_collection_store::collection_of` | replaces the file |
+| `collection/<mode>-dated.json` | `DatedCollection(mode)` | `json_collection_store::dated_of` | replaces the file |
+| `collection/<mode>-trophies.json` | `Trophies(mode)` | `json_collection_store::trophies_of`, into `CheckedContent::Trophies` | merged (below) |
+
+The merge of the trophies, in `write`:
+
+1. Before any write, it reads the trophies of each mode of the zip with `DataFolder::trophies`. When they cannot be read, the import stops with `DataImportError::WriteFailed`: reason `the trophies in place cannot be read: <reason>`, nothing written.
+2. `added_trophies` adds each trophy of the zip whose start date no trophy of the mode has. It sorts the list by start date.
+3. At the place of the file in the zip, `DataFolder::write_trophies` writes the merged list (`DatedCollectionStore::save_trophies` of `JsonCollectionStore`).
+
+Logged at `INFO`, after the writes:
+
+- `Dated collection of <mode> replaced by the import`;
+- `Trophies of <mode> merged by the import: <n> before, <m> after`.
 
 **`DataCommands::import_data`** takes the locks in this order:
 
@@ -1637,12 +1658,17 @@ Tests:
 | `d2r-infra` | `json_collection_store::JsonCollectionStore` | the adapter of both ports. A copy is a file in the format of the collections ([storage.md](storage.md#collections)). `versioned_json::save` writes it (temporary file then rename), and the same reader reads it back |
 | `d2r-app` | `collection::collection_service::CollectionService::current` | the collection of a mode as `KnownCollections` holds it. It is read from the store the first time |
 | `d2r-app` | `backup::collection_copies::copy_collection` | copies the collection of a mode (below) |
-| `d2r-app` | `backup::collection_copies::CollectionCopy::fills_folder` | puts a mode without files in `BackupRun.target_dirs` when its collection was copied, unchanged or failed. The folder is then protected from the removal of the oldest backups |
+| `d2r-app` | `backup::collection_copies::copy_dated_collections` | copies the dated collection and the trophies of a mode, read through `DatedCollectionStore` (below) |
+| `d2r-app` | `BackupService::with_dated_collections` | gives the backups the `DatedCollectionStore` they copy from |
+| `d2r-app` | `backup::collection_copies::CollectionCopy::fills_folder` | puts a mode without files in `BackupRun.target_dirs` when one of its three copies was copied, unchanged or failed. The folder is then protected from the removal of the oldest backups |
 
 The port `CollectionCopyStore`:
 
 - `load_copy(file)` reads a copy as a `LoadedCollection`. Without a file, it gives `NotStarted` and logs nothing.
 - `save_copy(file, collection)` writes a copy, creates its folders, and gives its size in bytes.
+- `load_dated_copy(file)` reads a copy of a dated collection as a `LoadedDatedCollection`. Without a file, it gives `Absent` and logs nothing.
+- `load_trophies_copy(file)` reads a copy of trophies, sorted by start date. Without a file, it gives an empty list and logs nothing.
+- `save_dated_copy` and `save_trophies_copy` write those copies, like `save_copy`.
 
 `BackupService::run` calls `copy_collection` for each `GameMode`, after the files of the mode:
 
@@ -1654,15 +1680,27 @@ The port `CollectionCopyStore`:
 | otherwise, written | `save_copy` writes `<dated folder>/collection.json` (`COPY_FILE`), counted `add_copied` with the name `<dated folder name>/collection.json` and its size |
 | otherwise, the write failed | counted `add_failed` (a `CopyFailure`, the error of the run), with a `WARN` |
 
-- `BackupService::run` logs `Collections copied by the backup (<trigger>): <modes>` (`INFO`) when at least one collection was written.
+Then it calls `copy_dated_collections`, which follows the same table for two more files:
+
+| File | What is copied | Nothing to copy |
+|---|---|---|
+| `collection-dated.json` (`DATED_COPY_FILE`) | `DatedCollectionStore::load_dated`, compared with `load_dated_copy` | `Absent` |
+| `collection-trophies.json` (`TROPHIES_COPY_FILE`) | `DatedCollectionStore::trophies`, compared with `load_trophies_copy` | an empty list |
+
+- The three copies share `copy_one`: read what is kept, compare with the copy of the day, write, count.
+- A `BackupService` built without `with_dated_collections` copies only `collection.json`.
+- `BackupService::run` logs `Collections copied by the backup (<trigger>): <modes>` (`INFO`) when at least one collection was written. It logs `Dated collections copied by the backup (<trigger>): <modes>` and `Trophies copied by the backup (<trigger>): <modes>` the same way.
+- The `WARN` lines name what is copied: `The <collection | dated collection | trophies> of <mode> cannot be read, not copied to the backup <folder>: <reason>`, and `… could not be copied to the backup <folder>: <error>`.
 - The copies are made only in the branch that copies the saves. So there is no copy when the saves folder is missing, or when the backup folder is inside it.
 
 Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-app` `backup.rs` | the copy of each started mode and its counts, a mode with a collection and no save, the copy of the day kept or replaced, an unreadable collection not copied, a copy that fails, no copy when the saves are not copied |
+| `d2r-app` `backup.rs` | the copy of each started mode and its counts, a mode with a collection and no save, the copy of the day kept or replaced, an unreadable collection not copied, a copy that fails, no copy when the saves are not copied; the dated collection and the trophies copied, a mode with only trophies, their logs |
+| `d2r-app` `backup/collection_copies.rs` | the dated collection and the trophies copied, unchanged, not copied when absent or unreadable, a copy that fails, and their logs |
 | `d2r-infra` `json_collection_store.rs` | a copy written in the format of the collections, its size, read back without a log; an unreadable copy; a copy that cannot be written |
+| `d2r-infra` `json_collection_store/dated.rs` | a copy of a dated collection and of trophies written in their format, their size, read back without a log; unreadable copies; copies that cannot be written |
 | `d2r-server` `services.rs` | the copy on the disk equals the collection file of the data folder. Nothing else is written in the saves folder |
 
 #### Restore of a copy

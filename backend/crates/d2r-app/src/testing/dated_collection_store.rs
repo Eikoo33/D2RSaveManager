@@ -126,6 +126,19 @@ impl DatedCollectionStore for FakeDatedCollectionStore {
         }
     }
 
+    /// Replaces the trophies of `mode`, readable or not.
+    fn save_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()> {
+        let mut state = self.state();
+        if state.unwritable {
+            return Err(io::Error::other("disk full"));
+        }
+        state.unreadable_trophies.remove(&mode);
+        let mut kept = trophies.to_vec();
+        kept.sort_by_key(Trophy::started_at);
+        state.trophies.insert(mode, kept);
+        Ok(())
+    }
+
     fn add_trophy(&self, mode: GameMode, trophy: &Trophy) -> io::Result<()> {
         let mut state = self.state();
         if let Some(reason) = state.unreadable_trophies.get(&mode) {
@@ -225,6 +238,10 @@ mod tests {
         assert_eq!(error.to_string(), "disk full");
         let error = store.add_trophy(HARDCORE, &trophy(1)).expect_err("refused");
         assert_eq!(error.to_string(), "disk full");
+        let error = store
+            .save_trophies(HARDCORE, &[trophy(1)])
+            .expect_err("refused");
+        assert_eq!(error.to_string(), "disk full");
         assert_eq!(store.load_dated(HARDCORE), LoadedDatedCollection::Absent);
         assert_eq!(store.trophies(HARDCORE), Ok(vec![]));
     }
@@ -247,6 +264,21 @@ mod tests {
         store.add_trophy(HARDCORE, &trophy(5)).expect("added again");
         assert_eq!(store.trophies(HARDCORE), Ok(vec![trophy(1), trophy(5)]));
         assert_eq!(store.trophies(GameMode::default()), Ok(vec![]));
+    }
+
+    #[test]
+    fn trophies_saved_replace_those_kept_even_unreadable_ones() {
+        let store = FakeDatedCollectionStore::default()
+            .with_trophy(HARDCORE, trophy(5))
+            .unreadable_trophies(GameMode::default(), "bad");
+        store
+            .save_trophies(HARDCORE, &[trophy(9), trophy(1)])
+            .expect("saved");
+        assert_eq!(store.trophies(HARDCORE), Ok(vec![trophy(1), trophy(9)]));
+        store
+            .save_trophies(GameMode::default(), &[trophy(2)])
+            .expect("saved");
+        assert_eq!(store.trophies(GameMode::default()), Ok(vec![trophy(2)]));
     }
 
     #[test]

@@ -12,6 +12,8 @@ use std::fs;
 use std::io::{self, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 
+use d2r_app::collection::dated_store::DatedCollectionStore;
+use d2r_app::collection::trophy::Trophy;
 use d2r_app::data::data_folder::{
     CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
 };
@@ -25,6 +27,7 @@ use serde_json::Value;
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
+use crate::json_collection_store::JsonCollectionStore;
 use crate::{json_collection_store, json_file, json_settings_store, versioned_json};
 
 /// Name of the manifest at the root of the zip.
@@ -112,7 +115,13 @@ fn unreadable(path: String, error: &io::Error) -> UnreadableDataFile {
 impl DataFolder for FsDataFolder {
     fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile> {
         let mut candidates = vec![DataFile::Settings];
-        candidates.extend(GameMode::ALL.map(DataFile::Collection));
+        for mode in GameMode::ALL {
+            candidates.extend([
+                DataFile::Collection(mode),
+                DataFile::DatedCollection(mode),
+                DataFile::Trophies(mode),
+            ]);
+        }
         for mode in GameMode::ALL {
             candidates.extend(self.favourite_lists(mode)?);
         }
@@ -163,6 +172,12 @@ impl DataFolder for FsDataFolder {
             DataFile::Collection(_) => {
                 json_collection_store::collection_of(text).map(CheckedContent::Collection)
             }
+            DataFile::DatedCollection(_) => {
+                json_collection_store::dated_of(text).map(|_| CheckedContent::Other)
+            }
+            DataFile::Trophies(_) => {
+                json_collection_store::trophies_of(text).map(CheckedContent::Trophies)
+            }
             DataFile::FavouriteList { .. } => {
                 versioned_json::parse::<FavouriteList>(text).map(|_| CheckedContent::Other)
             }
@@ -181,6 +196,15 @@ impl DataFolder for FsDataFolder {
 
     fn write(&self, file: &DataFile, bytes: &[u8]) -> io::Result<()> {
         json_file::replace(&self.dir.join(file.path()), bytes)
+    }
+
+    /// Read and written by the store of the dated collections and the trophies.
+    fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String> {
+        JsonCollectionStore::new(&self.dir).trophies(mode)
+    }
+
+    fn write_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()> {
+        JsonCollectionStore::new(&self.dir).save_trophies(mode, trophies)
     }
 }
 
@@ -260,12 +284,14 @@ fn unzip_within(zip: &[u8], bounds: Bounds) -> Result<Vec<ZipEntry>, String> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
     use std::fs::{self, OpenOptions};
     use std::io::{Cursor, Read, Write};
     use std::os::windows::fs::OpenOptionsExt;
     use std::path::Path;
 
     use d2r_app::collection::mode_collection::{Collection, Recording, Sighting};
+    use d2r_app::collection::trophy::Trophy;
     use d2r_app::data::data_folder::{
         CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
     };
@@ -309,6 +335,9 @@ mod tests {
             "favourites/rotw/Runes.json",
             "favourites/rotw/Gloves.JSON",
             "collection/expansion.json",
+            "collection/expansion-trophies.json",
+            "collection/rotw-hardcore-dated.json",
+            "collection/rotw-dated.json",
             "collection/rotw.json",
             "settings.json",
         ] {
@@ -332,7 +361,10 @@ mod tests {
             [
                 file(DataFile::Settings),
                 file(DataFile::Collection(GameMode::new(Warlock, false))),
+                file(DataFile::DatedCollection(GameMode::new(Warlock, false))),
+                file(DataFile::DatedCollection(GameMode::new(Warlock, true))),
                 file(DataFile::Collection(GameMode::new(Expansion, false))),
+                file(DataFile::Trophies(GameMode::new(Expansion, false))),
                 file(list(GameMode::new(Warlock, false), "Gloves.JSON")),
                 file(list(GameMode::new(Warlock, false), "Runes.json")),
                 file(list(GameMode::new(Expansion, true), "Rings.json")),
@@ -353,6 +385,8 @@ mod tests {
             "known_hosts",
             "settings.json.tmp",
             "collection/rotw.json.tmp",
+            "collection/rotw-dated.json.tmp",
+            "collection/rotw-trophies.json.renamed",
             "collection/notes.json",
             "favourites/Old.json",
             "favourites/warlock-hardcore/Old.json",
@@ -626,6 +660,15 @@ mod tests {
             folder.check(&DataFile::Collection(WARLOCK), collection),
             Ok(CheckedContent::Collection(expected))
         );
+        let trophies = br#"{"version":1,"trophies":[{"startedAt":1767225600000,"endedAt":1767225660000,"finds":[]}]}"#;
+        assert_eq!(
+            folder.check(&DataFile::Trophies(WARLOCK), trophies),
+            Ok(CheckedContent::Trophies(vec![Trophy::restore(
+                started,
+                Timestamp::from_millis(1_767_225_660_000),
+                BTreeMap::new()
+            )]))
+        );
         let list = DataFile::FavouriteList {
             mode: WARLOCK,
             file: "Runes.json".to_owned(),
@@ -640,6 +683,10 @@ mod tests {
             (
                 list,
                 br#"{"version":1,"name":"Runes","entries":[]}"#.to_vec(),
+            ),
+            (
+                DataFile::DatedCollection(WARLOCK),
+                br#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":["id:00000012"],"runeCounts":{}}}"#.to_vec(),
             ),
             (
                 DataFile::ScanHistory,
@@ -666,11 +713,17 @@ mod tests {
             file: "Runes.json".to_owned(),
         };
         let collection = DataFile::Collection(WARLOCK);
+        let dated = DataFile::DatedCollection(WARLOCK);
+        let trophies = DataFile::Trophies(WARLOCK);
         for (file, bytes, reason) in [
             (&DataFile::Settings, "[]".as_bytes(), "not a JSON object"),
             (&DataFile::Settings, b"\xff{}", "invalid utf-8 sequence of 1 bytes from index 0"),
             (&collection, br#"{"version":2,"startedAt":1,"finds":[]}"#, "unsupported version 2"),
             (&collection, br#"{"version":1,"startedAt":1,"finds":[{"key":"r01","foundAt":1,"origin":"scan","novelty":true},{"key":"r01","foundAt":1,"origin":"scan","novelty":true}]}"#, "the find r01 is written twice"),
+            (&dated, br#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":["x"],"runeCounts":{}}}"#, "not an item identity: x"),
+            (&dated, br#"{"version":2}"#, "unsupported version 2"),
+            (&trophies, br#"{"version":1,"trophies":[{"startedAt":1,"endedAt":2,"finds":[]},{"startedAt":1,"endedAt":3,"finds":[]}]}"#, "the trophy started at 1 is written twice"),
+            (&trophies, br#"{"version":1}"#, "missing field `trophies`"),
             (&list, br#"{"version":1,"name":"Runes"}"#, "missing field `entries`"),
             (&DataFile::ScanHistory, b"{}", "unsupported version null"),
             (&DataFile::BackupHistory, br#"{"version":1,"runs":3}"#, "invalid type: integer `3`, expected a sequence"),
@@ -703,6 +756,34 @@ mod tests {
     }
 
     #[test]
+    fn the_trophies_are_read_and_replaced_in_the_folder_of_the_collections() {
+        let (dir, folder) = folder();
+        assert_eq!(folder.trophies(WARLOCK), Ok(vec![]));
+        let trophy = |start: i64| {
+            Trophy::restore(
+                Timestamp::from_millis(start),
+                Timestamp::from_millis(start + 1),
+                BTreeMap::new(),
+            )
+        };
+        folder
+            .write_trophies(WARLOCK, &[trophy(5), trophy(1)])
+            .expect("written");
+        assert_eq!(
+            fs::read_to_string(dir.path().join("collection/rotw-trophies.json")).expect("read"),
+            concat!(
+                r#"{"version":1,"trophies":[{"startedAt":1,"endedAt":2,"finds":[]},"#,
+                r#"{"startedAt":5,"endedAt":6,"finds":[]}]}"#
+            )
+        );
+        assert_eq!(folder.trophies(WARLOCK), Ok(vec![trophy(1), trophy(5)]));
+        write(dir.path(), "collection/rotw-hardcore-trophies.json", b"{");
+        let hardcore = GameMode::new(Warlock, true);
+        let reason = folder.trophies(hardcore).expect_err("unreadable");
+        assert!(reason.contains("rotw-hardcore-trophies.json"), "{reason}");
+    }
+
+    #[test]
     fn a_write_that_fails_leaves_no_temporary_file() {
         let (dir, folder) = folder();
         // a folder in place of the file
@@ -716,6 +797,7 @@ mod tests {
         // a folder that cannot be created: a file in its place
         write(dir.path(), "collection", b"not a folder");
         assert!(folder.write(&DataFile::Collection(WARLOCK), b"{}").is_err());
+        assert!(folder.write_trophies(WARLOCK, &[]).is_err());
     }
 
     /// `zip`, a zip of one entry, whose size once inflated is declared to be `size`, in its

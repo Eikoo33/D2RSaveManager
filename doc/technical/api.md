@@ -783,13 +783,15 @@ The two routes check the zip whole first, the same way, before anything is writt
    - makes 256 MiB at most once inflated (268,435,456 bytes). The sizes the entries declare are checked first. Then each entry is read through a reader bounded by what is left, since a declared size may lie or be missing;
    - has `manifest.json` as its first entry;
 2. the manifest is the one of an export (`format` `d2r-save-manager-data`) of version 1;
-3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json` with a list name Windows accepts, `history/scans.json`, `history/backups.json`. A folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
+3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, `favourites/<mode>/<list>.json` with a list name Windows accepts, `history/scans.json`, `history/backups.json`. A folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
 4. each file is read by the reader of its kind, the one the application reads it with. A newer version of its format is refused.
 
 `inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. `import` writes the files and answers `DataImportResult`:
 
 1. The import is refused at once while another import runs. It is then refused while a backup of the saves, the deletion of a backup or a restore of a copy of the collection runs.
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
+   - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
+   - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
 3. The application reads again the settings, the histories and the collections the zip held, even after a failure.
 4. The saves are scanned (trigger `CHANGE`), even after a failure. The scan completes the imported collections at once with what the saves hold. The answer comes after the scan.
 
@@ -806,7 +808,7 @@ Errors, in the single format:
 | `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Une copie est en cours : attendez sa fin avant d'importer les données.` |
 | `import` while a backup is deleted | 409 | `BACKUP_DELETION_RUNNING` | `A backup deletion is running: wait for its end before importing the data.` / `Une suppression de copie est en cours : attendez sa fin avant d'importer les données.` |
 | `import` while a copy of the collection is restored | 409 | `COLLECTION_RESTORE_RUNNING` | `A restore of the collection is running: wait for its end before importing the data.` / `Une restauration de la collection est en cours : attendez sa fin avant d'importer les données.` |
-| `import`: a file that cannot be written | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
+| `import`: a file that cannot be written, or trophies of the data folder that cannot be read (`{reason}`: `the trophies in place cannot be read: …`) | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
 
 `{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`, `the zip holds more than 10000 entries`, `the zip inflates to more than 268435456 bytes`). `{path}` is the path of the file in the zip and in the data folder.
 

@@ -17,8 +17,11 @@ use std::path::{Path, PathBuf};
 
 use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
 use d2r_app::collection::copy_store::CollectionCopyStore;
+use d2r_app::collection::dated_collection::DatedCollection;
+use d2r_app::collection::dated_store::LoadedDatedCollection;
 use d2r_app::collection::mode_collection::{Collection, Find, Origin};
 use d2r_app::collection::rune_counts::RuneCounts;
+use d2r_app::collection::trophy::Trophy;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
 use serde::de::DeserializeOwned;
@@ -27,6 +30,8 @@ use serde::{Deserialize, Serialize};
 use crate::versioned_json;
 
 mod dated;
+
+pub(crate) use dated::{dated_of, trophies_of};
 
 /// Folder of the collections, in the data folder.
 const FOLDER: &str = "collection";
@@ -122,6 +127,22 @@ impl CollectionCopyStore for JsonCollectionStore {
 
     fn save_copy(&self, file: &Path, collection: &Collection) -> io::Result<u64> {
         Self::save_file(file, collection)
+    }
+
+    fn load_dated_copy(&self, file: &Path) -> LoadedDatedCollection {
+        dated::load_dated_file(file)
+    }
+
+    fn save_dated_copy(&self, file: &Path, dated: &DatedCollection) -> io::Result<u64> {
+        dated::save_dated_file(file, dated)
+    }
+
+    fn load_trophies_copy(&self, file: &Path) -> Result<Vec<Trophy>, String> {
+        dated::read_trophies(file).map(|trophies| trophies.into_values().collect())
+    }
+
+    fn save_trophies_copy(&self, file: &Path, trophies: &[Trophy]) -> io::Result<u64> {
+        dated::save_trophies_file(file, trophies)
     }
 
     /// A partial file set aside is removed after a failure.

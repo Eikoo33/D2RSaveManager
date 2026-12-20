@@ -247,18 +247,22 @@ Example:
 
 - A file repaired by hand while the application runs is read at the next start of the application.
 
-**Copies in the backups.** Each backup of the saves copies the collection of each started mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+**Copies in the backups.** Each backup of the saves copies the collections of each mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
 
 ```
 <backup folder>/
   YYYYMMDD-<suffix of the mode>/
-    collection.json          the collection of the mode, as the application held it at the last backup of the day
+    collection.json            the collection of the mode, as the application held it at the last backup of the day
+    collection-dated.json      the dated collection of the mode, when there is one
+    collection-trophies.json   the trophies of the mode, when there is at least one
 ```
 
-- The file has the format of `collection/<mode>.json` above, so that the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
-- It is written through a temporary file `collection.json.tmp` of the dated folder, then renamed.
-- It is rewritten only when the collection differs from it.
-- An unreadable collection never replaces it.
+- Each file has the format of the file it copies: `collection/<mode>.json`, `collection/<mode>-dated.json` or `collection/<mode>-trophies.json` (see [Dated collections and trophies](#dated-collections-and-trophies)). So the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
+- Each file is written through a temporary file of the dated folder (`.tmp`), then renamed.
+- Each file is rewritten only when what it copies differs from it.
+- What cannot be read never replaces its copy. The copy of the day stays as it is.
+- Each file counts as one file of the backup: copied, unchanged or failed. A failed copy makes the backup fail.
+- A mode with nothing but a dated collection or trophies gets its dated folder too.
 
 **Restore of a copy.** The user can put a copy back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
 
@@ -358,6 +362,10 @@ flowchart TD
 
 - A stop between two writes loses nothing: the complete dated collection is still on the disk.
 - Doing it again adds no second trophy, since the trophy of the same start date is replaced.
+
+**Copies in the backups.** Each backup copies the dated collection and the trophies of each mode into its dated folder, next to the copy of the global collection: see "Copies in the backups" in [Collections](#collections) above.
+
+**Import of a zip.** An import replaces the dated collection of a mode only when the zip holds one. It adds the trophies of the zip to those of the mode: see [Import of the data](#import-of-the-data).
 
 ## Versions set aside by a restore
 
@@ -557,6 +565,8 @@ The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /a
 | `manifest.json` | the manifest of the export, below |
 | `settings.json` | the settings |
 | `collection/<mode>.json` | the collection of each game mode, `<mode>` its suffix (`rotw`, `expansion-hardcore`…) |
+| `collection/<mode>-dated.json` | the dated collection of each game mode |
+| `collection/<mode>-trophies.json` | the trophies of each game mode |
 | `favourites/<mode>/<list name>.json` | each favourite list of each game mode: the `.json` files of the folder of the mode, extension regardless of case |
 | `history/scans.json` | the history of the scans |
 | `history/backups.json` | the history of the backups |
@@ -601,7 +611,7 @@ The inflated size is counted twice. It is first counted from the sizes the entri
 The parsers check each file as follows:
 
 - the settings are read as `settings.json` is read;
-- the collections, the favourite lists and the histories are read with their `version` 1 and their fields;
+- the collections, the dated collections, the trophies, the favourite lists and the histories are read with their `version` 1 and their fields;
 - a newer version is refused.
 
 **What the import writes:**
@@ -609,7 +619,12 @@ The parsers check each file as follows:
 | The zip holds | The data folder |
 |---|---|
 | a file | the file at the same path is replaced by the bytes of the zip, as they are |
+| the trophies of a mode | the trophies of the zip are added to those of the mode (below) |
 | no file at a path | the file at that path, if any, is kept |
+
+- A zip without a dated collection keeps the dated collection of the mode. A zip with one replaces it.
+- A trophy of the zip is added only when the mode has no trophy of the same start date. So no trophy is doubled, and no trophy of the mode is lost.
+- The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
 
 - Each file is written to a temporary file of its folder (`.tmp`), then renamed over it. Its folders are created. A failed rename removes the temporary file.
 - The files replaced are not copied first, and nothing is deleted.

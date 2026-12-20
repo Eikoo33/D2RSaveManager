@@ -1,7 +1,8 @@
 //! The import of a zip of an export of the data: its check, whole, before anything is written;
 //! its inspection, compared with the data folder; then the write of its files, each replacing
-//! the one of the data folder. The import never deletes a file, and makes no copy of the files
-//! it replaces. The locks and the reload of what the application keeps in memory are the
+//! the one of the data folder, except the trophies of a game mode, added to those in place.
+//! The import never deletes a file, and makes no copy of the files it replaces: a file the
+//! zip does not hold is kept, the dated collection of a mode included. The locks and the reload of what the application keeps in memory are the
 //! facade's (see [`crate::facade`]).
 
 use std::collections::HashSet;
@@ -14,6 +15,7 @@ use thiserror::Error;
 use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::mode_collection::Collection;
+use crate::collection::trophy::Trophy;
 use crate::data::data_folder::{CheckedContent, DataFile, DataFolder, Manifest};
 use crate::models::collection::CollectionState;
 use crate::models::data::{
@@ -237,29 +239,54 @@ impl DataImport<'_> {
         }
     }
 
-    /// Writes the files of `import`, in its order, each replacing the one of the data folder;
-    /// stops at the first that cannot be written. Logged, with each collection replaced and
-    /// its finds before and after.
+    /// Writes the files of `import`, in its order, each replacing the one of the data folder,
+    /// except the trophies: those of the zip are added to those in place (see
+    /// `added_trophies`). Stops at the first file that cannot be written, and before any
+    /// write when trophies in place cannot be read. Logged, with each collection replaced and
+    /// its finds before and after, each dated collection replaced and each mode whose
+    /// trophies are merged.
     pub fn write(&self, import: &CheckedImport) -> Result<DataImportResult, DataImportError> {
+        let stopped = |path: String, reason: String, written: Vec<String>| {
+            tracing::error!(
+                "The data import stopped: the file {path} cannot be written: {reason}; files \
+                 written before: {}",
+                written.join(", ")
+            );
+            DataImportError::WriteFailed {
+                path,
+                reason,
+                written,
+            }
+        };
         // read before anything is written
         let replaced: Vec<_> = import
             .collections()
             .map(|(mode, after)| (mode, self.current(mode), found(after, mode)))
             .collect();
+        let mut merged = Vec::new();
+        for checked in &import.files {
+            if let (DataFile::Trophies(mode), CheckedContent::Trophies(imported)) =
+                (&checked.file, &checked.content)
+            {
+                let kept = self.folder.trophies(*mode).map_err(|reason| {
+                    let reason = format!("the trophies in place cannot be read: {reason}");
+                    stopped(checked.file.path(), reason, Vec::new())
+                })?;
+                merged.push((*mode, kept.len(), added_trophies(kept, imported)));
+            }
+        }
         let mut written = Vec::new();
         for checked in &import.files {
             let path = checked.file.path();
-            if let Err(error) = self.folder.write(&checked.file, &checked.bytes) {
-                tracing::error!(
-                    "The data import stopped: the file {path} cannot be written: {error}; files \
-                     written before: {}",
-                    written.join(", ")
-                );
-                return Err(DataImportError::WriteFailed {
-                    path,
-                    reason: error.to_string(),
-                    written,
-                });
+            let trophies = merged
+                .iter()
+                .find(|(mode, ..)| checked.file == DataFile::Trophies(*mode));
+            let done = match trophies {
+                Some((mode, _, trophies)) => self.folder.write_trophies(*mode, trophies),
+                None => self.folder.write(&checked.file, &checked.bytes),
+            };
+            if let Err(error) = done {
+                return Err(stopped(path, error.to_string(), written));
             }
             written.push(path);
         }
@@ -267,6 +294,17 @@ impl DataImport<'_> {
             tracing::info!(
                 "Collection of {mode} replaced by the import: {} before, {after} finds after",
                 finds_before(before)
+            );
+        }
+        for checked in &import.files {
+            if let DataFile::DatedCollection(mode) = checked.file {
+                tracing::info!("Dated collection of {mode} replaced by the import");
+            }
+        }
+        for (mode, before, after) in &merged {
+            tracing::info!(
+                "Trophies of {mode} merged by the import: {before} before, {} after",
+                after.len()
             );
         }
         let result = DataImportResult {
@@ -287,6 +325,22 @@ impl DataImport<'_> {
         );
         Ok(result)
     }
+}
+
+/// The trophies `kept` in place, with those of `imported` added, sorted by start date: a
+/// trophy of `imported` whose start date is that of a trophy kept is not added, so that none
+/// is doubled and none kept is lost.
+fn added_trophies(mut kept: Vec<Trophy>, imported: &[Trophy]) -> Vec<Trophy> {
+    for trophy in imported {
+        if !kept
+            .iter()
+            .any(|held| held.started_at() == trophy.started_at())
+        {
+            kept.push(trophy.clone());
+        }
+    }
+    kept.sort_by_key(Trophy::started_at);
+    kept
 }
 
 /// Number of finds of `collection` among the entries of the catalogue of `mode`, as the
@@ -334,7 +388,9 @@ mod tests {
         CheckedFile, CheckedImport, DataImport, DataImportError, refused, refused_while_running,
     };
     use crate::backup::recorded_backups::ExclusiveWork;
+    use crate::collection::dated_store::DatedCollectionStore;
     use crate::collection::mode_collection::{Collection, Recording, Sighting};
+    use crate::collection::trophy::Trophy;
     use crate::data::data_folder::{CheckedContent, DataFile, Manifest};
     use crate::models::collection::CollectionState;
     use crate::models::data::{
@@ -343,6 +399,7 @@ mod tests {
     };
     use crate::testing::collection_store::FakeCollectionStore;
     use crate::testing::data_folder::FakeDataFolder;
+    use crate::testing::dated_collection_store::FakeDatedCollectionStore;
     use crate::testing::log_capture::captured;
     use crate::time::timestamp::Timestamp;
 
@@ -825,6 +882,162 @@ mod tests {
             )]
         );
         assert_eq!(folder.written().len(), 2);
+    }
+
+    /// A trophy started at `start`, holding the entries `keys`.
+    fn trophy(start: i64, keys: &[&str]) -> Trophy {
+        let finds = collection(start, keys)
+            .finds()
+            .map(|(key, find)| (key.to_owned(), *find))
+            .collect();
+        Trophy::restore(at(start), at(start + 1), finds)
+    }
+
+    #[test]
+    fn the_trophies_of_a_zip_are_added_to_those_in_place_and_none_is_lost() {
+        let dated = FakeDatedCollectionStore::default()
+            .with_trophy(WARLOCK, trophy(0, &["set:7"]))
+            .with_trophy(WARLOCK, trophy(5, &[]));
+        let folder = FakeDataFolder::default().with_dated_store(&dated);
+        let collections = FakeCollectionStore::default();
+        let import = DataImport {
+            folder: &folder,
+            collections: &collections,
+        };
+        let checked = checked(vec![
+            (
+                DataFile::DatedCollection(WARLOCK),
+                "dated",
+                CheckedContent::Other,
+            ),
+            (
+                DataFile::Trophies(WARLOCK),
+                "trophies",
+                // the trophy started at 0 is the one in place, with other finds
+                CheckedContent::Trophies(vec![trophy(0, &[]), trophy(9, &["set:8"])]),
+            ),
+            (
+                DataFile::Trophies(EXPANSION),
+                "trophies",
+                CheckedContent::Trophies(vec![trophy(2, &[])]),
+            ),
+        ]);
+
+        let (result, logs) = captured(|| import.write(&checked));
+
+        assert_eq!(
+            result,
+            Ok(DataImportResult {
+                settings: false,
+                collections: 0,
+                favourite_lists: 0,
+                histories: 0,
+            })
+        );
+        // the dated collection replaces the one in place, as it is
+        assert_eq!(
+            folder.written(),
+            [("collection/rotw-dated.json".to_owned(), b"dated".to_vec())]
+        );
+        assert_eq!(
+            dated.trophies(WARLOCK),
+            Ok(vec![
+                trophy(0, &["set:7"]),
+                trophy(5, &[]),
+                trophy(9, &["set:8"])
+            ])
+        );
+        assert_eq!(dated.trophies(EXPANSION), Ok(vec![trophy(2, &[])]));
+        let info = |text: &str| (Level::INFO, text.to_owned());
+        assert_eq!(
+            logs,
+            [
+                info("Dated collection of Reign of the Warlock, softcore replaced by the import"),
+                info(
+                    "Trophies of Reign of the Warlock, softcore merged by the import: 2 before, \
+                     3 after"
+                ),
+                info("Trophies of Expansion, softcore merged by the import: 0 before, 1 after"),
+                info(
+                    "Data imported: 3 files (settings: no, collections: 0, favourite lists: 0, \
+                     histories: 0)"
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn trophies_in_place_that_cannot_be_read_stop_the_import_before_any_write() {
+        let dated = FakeDatedCollectionStore::default().unreadable_trophies(WARLOCK, "bad json");
+        let folder = FakeDataFolder::default().with_dated_store(&dated);
+        let collections = FakeCollectionStore::default();
+        let import = DataImport {
+            folder: &folder,
+            collections: &collections,
+        };
+        let checked = checked(vec![
+            (DataFile::Settings, "settings", CheckedContent::Other),
+            (
+                DataFile::Trophies(WARLOCK),
+                "trophies",
+                CheckedContent::Trophies(vec![trophy(0, &[])]),
+            ),
+        ]);
+
+        let (result, logs) = captured(|| import.write(&checked));
+
+        assert_eq!(
+            result,
+            Err(DataImportError::WriteFailed {
+                path: "collection/rotw-trophies.json".to_owned(),
+                reason: "the trophies in place cannot be read: bad json".to_owned(),
+                written: vec![],
+            })
+        );
+        assert_eq!(
+            logs,
+            [(
+                Level::ERROR,
+                "The data import stopped: the file collection/rotw-trophies.json cannot be \
+                 written: the trophies in place cannot be read: bad json; files written before: "
+                    .to_owned()
+            )]
+        );
+        assert_eq!(folder.written(), []);
+        assert_eq!(dated.trophies(WARLOCK), Err("bad json".to_owned()));
+    }
+
+    #[test]
+    fn trophies_that_cannot_be_written_stop_the_import() {
+        let dated = FakeDatedCollectionStore::default().unwritable();
+        let folder = FakeDataFolder::default().with_dated_store(&dated);
+        let collections = FakeCollectionStore::default();
+        let import = DataImport {
+            folder: &folder,
+            collections: &collections,
+        };
+        let checked = checked(vec![
+            (DataFile::Settings, "settings", CheckedContent::Other),
+            (
+                DataFile::Trophies(WARLOCK),
+                "trophies",
+                CheckedContent::Trophies(vec![trophy(0, &[])]),
+            ),
+            (DataFile::ScanHistory, "scans", CheckedContent::Other),
+        ]);
+
+        let (result, logs) = captured(|| import.write(&checked));
+
+        assert_eq!(
+            result,
+            Err(DataImportError::WriteFailed {
+                path: "collection/rotw-trophies.json".to_owned(),
+                reason: "disk full".to_owned(),
+                written: vec!["settings.json".to_owned()],
+            })
+        );
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        assert_eq!(folder.written().len(), 1);
     }
 
     #[test]
