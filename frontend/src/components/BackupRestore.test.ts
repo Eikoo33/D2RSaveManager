@@ -790,4 +790,17 @@ describe('suppression d’une copie', () => {
     expect(remove).toHaveBeenCalledTimes(2)
     expect(w.find('.action-error').exists()).toBe(false)
   })
+
+  it('refusée pendant une autre suppression : le message du backend, comme les refus voisins', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    vi.spyOn(api, 'deleteBackupCopy').mockRejectedValue(
+      new ApiError(409, 'BACKUP_DELETION_RUNNING', 'A backup is being deleted.'),
+    )
+    const w = await view()
+    await deleteButtons(w)[0].trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(w.get('.action-error.error-text').text()).toBe('A backup is being deleted.')
+    expect(w.findAll('.copy')).toHaveLength(2)
+  })
 })

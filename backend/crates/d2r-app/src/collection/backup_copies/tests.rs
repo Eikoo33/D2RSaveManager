@@ -305,8 +305,8 @@ fn a_restore_asked_while_a_backup_runs_is_refused_with_what_runs_and_logged() {
         ),
         (
             Some(ExclusiveWork::BackupDeletion),
-            CollectionCopyError::BackupRunning,
-            "a backup is running",
+            CollectionCopyError::BackupDeletionRunning,
+            "a backup deletion is running",
         ),
         (
             Some(ExclusiveWork::DataImport),

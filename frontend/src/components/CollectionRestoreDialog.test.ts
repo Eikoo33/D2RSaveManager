@@ -248,4 +248,15 @@ describe('restauration d’une copie', () => {
     dialog.current!.resolve('')
     await vi.waitFor(() => expect(w.find('.restore-error').exists()).toBe(false))
   })
+
+  it('refusée pendant la suppression d’un backup : le message du backend dans la fenêtre, qui reste ouverte', async () => {
+    vi.spyOn(api, 'restoreCollection').mockRejectedValue(
+      new ApiError(409, 'BACKUP_DELETION_RUNNING', 'A backup is being deleted.'),
+    )
+    const w = await open([copy('2026-12-19', 52)])
+    await w.get('.copy').trigger('click')
+    await answer(true)
+    expect(w.get('.restore-error.error-text').text()).toBe('A backup is being deleted.')
+    expect(w.emitted('close')).toBeUndefined()
+  })
 })

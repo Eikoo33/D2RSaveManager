@@ -282,6 +282,11 @@ async fn each_refusal_of_an_import_is_answered_with_its_code() {
         (DataImportError::ImportRunning, 409, "DATA_IMPORT_RUNNING"),
         (DataImportError::BackupRunning, 409, "BACKUP_RUNNING"),
         (
+            DataImportError::BackupDeletionRunning,
+            409,
+            "BACKUP_DELETION_RUNNING",
+        ),
+        (
             DataImportError::CollectionRestoreRunning,
             409,
             "COLLECTION_RESTORE_RUNNING",
@@ -386,6 +391,7 @@ async fn the_answers_of_the_import_respect_the_contract() {
     for error in [
         DataImportError::ImportRunning,
         DataImportError::BackupRunning,
+        DataImportError::BackupDeletionRunning,
         DataImportError::CollectionRestoreRunning,
     ] {
         let answer = post(

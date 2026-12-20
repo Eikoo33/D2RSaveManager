@@ -41,6 +41,9 @@ pub enum CollectionCopyError {
     /// A backup of the saves is running.
     #[error("a backup is running")]
     BackupRunning,
+    /// A backup is being deleted.
+    #[error("a backup deletion is running")]
+    BackupDeletionRunning,
     /// An import of the data is writing.
     #[error("an import of the data is running")]
     DataImportRunning,
@@ -111,7 +114,8 @@ pub fn restore_refused_while_running(
     let error = match running {
         Some(ExclusiveWork::DataImport) => CollectionCopyError::DataImportRunning,
         Some(ExclusiveWork::CollectionRestore) => CollectionCopyError::CollectionRestoreRunning,
-        Some(ExclusiveWork::BackupDeletion) | None => CollectionCopyError::BackupRunning,
+        Some(ExclusiveWork::BackupDeletion) => CollectionCopyError::BackupDeletionRunning,
+        None => CollectionCopyError::BackupRunning,
     };
     tracing::info!("Restore of the collection of {mode} from the backup {day} refused: {error}");
     Err(error)

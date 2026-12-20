@@ -391,7 +391,7 @@ Its exports:
   2. **consults** the collection, as `followCollection()` does: the tab shows it, so its novelties are cleared;
   3. returns the `CollectionRestored`.
 
-  A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) is thrown, without a new read.
+  A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) is thrown, without a new read.
 - `markCollectionSeen()`:
   1. sends `POST /api/collection/seen` (`api.markCollectionSeen()`);
   2. sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status.
@@ -800,7 +800,7 @@ The 🗑 of a dated backup opens a `confirmDialog`:
 |---|---|
 | refused | nothing: no call, the list is not read again |
 | accepted | `api.deleteBackupCopy(day)`, then the list of backups is read again (`loadCopies`) |
-| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`, and the list is not read again |
+| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`, and the list is not read again |
 
 ### Characters of a backup
 
@@ -1210,7 +1210,7 @@ Escape and a mousedown on the backdrop close the window too, without writing.
 |---|---|
 | success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. The window closes |
 | refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
-| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
+| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
 
 **What is read again after an import that wrote** (`importData` of `dataImport.ts`), without reloading the page, in this order:
 

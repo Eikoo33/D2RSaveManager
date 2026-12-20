@@ -54,6 +54,8 @@ pub enum ErrorCode {
     GameRunning,
     /// A copy of the saves is running.
     BackupRunning,
+    /// A backup is being deleted.
+    BackupDeletionRunning,
     /// The character is already in the target folder.
     SameFolder,
     /// A file of the target folder, or an active character, has the same name.

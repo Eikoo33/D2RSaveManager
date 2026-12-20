@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BackupOverview, type DataImportResult, type Settings, type Status } from './api'
+import {
+  api,
+  ApiError,
+  type ApiErrorCode,
+  type BackupOverview,
+  type DataImportResult,
+  type Settings,
+  type Status,
+} from './api'
 import { config } from './config'
 import { importData } from './dataImport'
 import { lang } from './i18n'
@@ -48,13 +56,16 @@ describe('import des données', () => {
     expect(store.revision).toBe(1)
   })
 
-  it('refus sans écriture (fichier refusé, import ou sauvegarde en cours) : rien n’est relu', async () => {
-    const error = new ApiError(409, 'BACKUP_RUNNING', 'Une sauvegarde est en cours')
-    vi.spyOn(api, 'importData').mockRejectedValue(error)
-    const reads = stubReads()
-    await expect(importData(ZIP)).rejects.toBe(error)
-    expect(reads.settings).not.toHaveBeenCalled()
-    expect(reads.status).not.toHaveBeenCalled()
-    expect(store.revision).toBe(0)
-  })
+  it.each(['BACKUP_RUNNING', 'BACKUP_DELETION_RUNNING'] satisfies ApiErrorCode[])(
+    'refus sans écriture (%s, comme un fichier refusé ou un import en cours) : rien n’est relu',
+    async (code) => {
+      const error = new ApiError(409, code, 'Un travail est en cours')
+      vi.spyOn(api, 'importData').mockRejectedValue(error)
+      const reads = stubReads()
+      await expect(importData(ZIP)).rejects.toBe(error)
+      expect(reads.settings).not.toHaveBeenCalled()
+      expect(reads.status).not.toHaveBeenCalled()
+      expect(store.revision).toBe(0)
+    },
+  )
 })
