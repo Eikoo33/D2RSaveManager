@@ -305,6 +305,14 @@ describe('routes', () => {
       { choice: 'takeOver' },
     ],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
+    ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
+    [
+      'restoreCollection',
+      () => api.restoreCollection('20261220-ROTW'),
+      'POST',
+      '/api/collection/restore',
+      { day: '20261220-ROTW' },
+    ],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()

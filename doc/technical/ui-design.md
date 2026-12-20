@@ -65,6 +65,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.10 Collection tab: start of a collection (`CollectionStart`)](#710-collection-tab-start-of-a-collection-collectionstart)
   - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
   - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
+  - [7.13 Collection tab: restore of a copy (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-copy-collectionrestoredialog)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -542,6 +543,7 @@ All are files of `frontend/src/components/`.
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionStart` | the Collection tab while the collection of the mode is not started: what there is to find, the two ways to start it |
 | `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
+| `CollectionRestoreDialog` | the window "Restore a copy…" of the Collection tab: the copies of the collection kept by the backups |
 
 The recurring blocks are described in section 7.9.
 
@@ -906,7 +908,7 @@ Before a choice, the invitation.
 
 #### Common frame of the dialogs
 
-All four dialogs share:
+All the dialogs share:
 
 - a fixed backdrop over the whole window (60 % black);
 - the dialog centred (`place-items: center`);
@@ -921,6 +923,7 @@ All four dialogs share:
 | About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 |
 | *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 |
+| Restore of a copy of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | `min(520px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 |
 
 #### Settings
 
@@ -1694,6 +1697,53 @@ A missing tile opens nothing: its only information, its name, is already on the 
   4. or "No copy left in the saves." in `--muted`.
 - The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
 
+### 7.13 Collection tab: restore of a copy (`CollectionRestoreDialog`)
+
+The way back after a loss of the collection (`EF-COL-11`).
+
+#### Button of the tab
+
+- "Restore a copy…": a framed text button, `small`, on the right of the header of the card, at the height of the title; the title and the introduction keep the rest of the width (gap 14).
+- Shown in every state of the collection read: started, not started, unreadable. An unreadable or lost collection is exactly the case where a copy helps.
+- Hidden while nothing is read, and when the last read failed: the window compares the copy with the collection read.
+
+#### Window of the copies
+
+It shares the common frame of the dialogs (section 7.6). Top → bottom:
+
+1. the title "Restore a copy of the collection";
+2. the introduction, `--muted`: what a copy is;
+3. one of:
+   - "Loading…", `--muted`;
+   - the message of a refused read, `.error-text`;
+   - when there is no copy, one `--muted` sentence: no backup holds a copy yet, one is made at each save backup;
+   - the list of the copies;
+4. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
+5. the message of a refused restore, `.error-text`; the window stays open;
+6. "Close", framed, on the right; it has the focus at opening.
+
+The list of the copies takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7): a framed block (`--border`, `--radius`, `--panel` background), one row per copy, rows separated by a `--border` line.
+
+| Row | Look |
+|---|---|
+| readable copy | a button over the whole row, without frame, padding 9 × 14: the date on the left, "started on …, N found" in `--muted` on the right; hover gives `--panel-3` and turns the date gold |
+| unreadable copy | the date, then "cannot be read" in `.error-text`; the button is disabled (dimmed by the global disabled opacity) and has no hover: it cannot be chosen |
+| while a restore runs | every row disabled, so that a second restore cannot be sent |
+
+#### Confirmation
+
+Choosing a copy opens the confirmation dialog (`DialogHost`, section 9), above the window:
+
+- the title names the date of the backup;
+- the text compares both collections: the copy (start, finds), then the current one (start and finds, or "not started", or "cannot be read"), and says the current one is set aside in the data folder, not deleted;
+- when the copy holds fewer finds than the current collection, one more sentence starting with "Warning:" says so, with both numbers;
+- the confirm button is "Restore", `primary`, not `danger`: like the restore of a character, nothing is destroyed, the collection replaced is set aside.
+
+#### Outcome
+
+- **Success**: a success toast (section 9) says the backup restored and its number of finds, then the full path where the collection replaced was set aside, when there was one. The window closes; the tab shows the collection restored.
+- **Refusal**: the message stays in the window, under the list; the copies can be chosen again.
+
 ## 8. Images and icons
 
 ### Item images
@@ -1732,6 +1782,7 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 | `DialogHost`: confirmation, alert | 100 | over a backdrop; the "Cancel" button is framed |
 | Settings | 90 | under them |
 | *(item move)* "Move to…" | 90 | under them, so that the alert of a running game shows above it; a click on its backdrop closes it |
+| Restore of a copy of the collection | 90 | under them, so that its confirmation shows above it; a click on its backdrop closes it |
 
 ### Toasts
 

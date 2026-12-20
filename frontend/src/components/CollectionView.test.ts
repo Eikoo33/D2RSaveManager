@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type CollectionGroup, type CollectionView as View, type Status } from '../api'
 import { collection } from '../collection'
 import { store } from '../store'
+import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
 import CollectionView from './CollectionView.vue'
 import CollectionWall from './CollectionWall.vue'
 
@@ -147,6 +148,47 @@ describe('CollectionView', () => {
     await flushPromises()
     expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
     expect(w.find('.found').exists()).toBe(false)
+  })
+})
+
+describe('CollectionView : restauration d’une copie', () => {
+  const restoreButton = (w: Awaited<ReturnType<typeof open>>) => w.find('button.restore-copy')
+
+  it.each([
+    ['pas commencée', view()],
+    ['commencée', view({ state: 'started', startedAt: Date.UTC(2026, 11, 1), found: 3 })],
+    ['illisible', view({ state: 'unreadable', total: 0, categories: [] })],
+  ])('collection %s : le bouton ouvre la fenêtre des copies, sur la collection lue', async (_name, v) => {
+    vi.spyOn(api, 'collectionCopies').mockResolvedValue([])
+    const w = await open(v)
+    const button = restoreButton(w)
+    expect(button.text()).toBe('Restore a copy…')
+    expect(button.classes()).toContain('small')
+    expect(w.findComponent(CollectionRestoreDialog).exists()).toBe(false)
+    await button.trigger('click')
+    expect(w.getComponent(CollectionRestoreDialog).props('current')).toEqual(v)
+    w.getComponent(CollectionRestoreDialog).vm.$emit('close')
+    await flushPromises()
+    expect(w.findComponent(CollectionRestoreDialog).exists()).toBe(false)
+  })
+
+  it('pas de bouton tant que la collection n’est pas lue, ni quand sa lecture échoue', async () => {
+    vi.spyOn(api, 'collection')
+      .mockReturnValueOnce(new Promise(() => {}))
+      .mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'Backend unreachable: is it running?'))
+    const w = mount(CollectionView)
+    await flushPromises()
+    expect(restoreButton(w).exists()).toBe(false)
+    collection.view = view()
+    collection.error = 'Backend unreachable: is it running?'
+    await flushPromises()
+    expect(restoreButton(w).exists()).toBe(false)
+  })
+
+  it('en français', async () => {
+    store.status!.language = 'fr'
+    const w = await open(view())
+    expect(restoreButton(w).text()).toBe('Restaurer une copie…')
   })
 })
 

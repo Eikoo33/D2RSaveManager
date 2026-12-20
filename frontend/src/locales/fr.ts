@@ -145,6 +145,23 @@ const messages: Record<Key, string> = {
   'collection.start.done.new': "Collection commencée : rien de trouvé pour l'instant.",
   'collection.start.done.takeOver.rotw': 'Collection reprise : {chronicle} trouvaille(s) de la Chronique, {before} trouvé(s) avant.',
   'collection.start.done.takeOver.expansion': 'Collection reprise : {before} trouvé(s) avant.',
+  'collection.restore.title': 'Restaurer une copie de la collection',
+  'collection.restore.summary': 'commencée le {started}, {found} trouvé(s)',
+  'collection.restore.unreadable': 'illisible',
+  'collection.restore.none':
+    'Aucune copie ne contient encore la collection : elle est copiée à chaque copie des sauvegardes.',
+  'collection.restore.open': 'Restaurer une copie…',
+  'collection.restore.intro':
+    'Chaque copie des sauvegardes garde la collection de ce mode de jeu, telle qu’elle était ce jour-là. Choisissez la copie à remettre en place.',
+  'collection.restore.notStarted': 'pas commencée',
+  'collection.restore.confirmTitle': 'Restaurer la collection de la copie du {date} ?',
+  'collection.restore.confirmText':
+    "La collection de la copie du {date} ({copy}) remplace la collection actuelle ({current}). La collection actuelle n'est pas supprimée : elle est mise de côté dans le dossier set-aside du dossier de données de l'application.",
+  'collection.restore.fewer':
+    'Attention : la copie contient moins de trouvailles ({copy}) que la collection actuelle ({current}).',
+  'collection.restore.running': 'Restauration de la collection…',
+  'collection.restore.done': 'Collection de la copie du {date} restaurée : {found} trouvé(s).',
+  'collection.restore.setAside': 'La collection remplacée a été mise de côté dans {path}.',
   'collection.stats.count': '{found} / {total}',
   'collection.stats.lastFinds': 'Dernières trouvailles',
   'collection.stats.noFinds': "Aucune trouvaille pour l'instant.",

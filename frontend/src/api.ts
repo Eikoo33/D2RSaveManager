@@ -1116,6 +1116,31 @@ export interface CollectionStart {
   foundBefore: number
 }
 
+/**
+ * copie de la collection du mode affiché gardée par une copie quotidienne (`GET /api/collection/copies`, la plus
+ * récente d'abord) ; une copie illisible n'a ni date de début ni trouvailles, et ne se restaure pas
+ */
+export interface CollectionBackup {
+  /** nom du dossier de la copie (`20261216-ROTW`) : la clé de la restauration, jamais affiché */
+  day: string
+  /** même jour, au format ISO (`2026-12-16`) */
+  date: string
+  readable: boolean
+  /** début de la collection copiée, en millisecondes ; null si la copie est illisible */
+  startedAt: number | null
+  /** entrées trouvées de la collection copiée ; null si la copie est illisible */
+  found: number | null
+}
+
+/** collection restaurée depuis une copie (`POST /api/collection/restore`) */
+export interface CollectionRestored {
+  day: string
+  startedAt: number
+  found: number
+  /** chemin complet du fichier de la collection remplacée, mis de côté ; null si le mode n'en avait pas */
+  setAside: string | null
+}
+
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
 export interface BackupCopy {
   /** nom du dossier de la copie (`20261216-ROTW`) : la clé des autres routes de la copie, jamais affichée */
@@ -1340,6 +1365,10 @@ export const api = {
     request<CollectionStart>('POST', '/api/collection/start', { choice }),
   /** efface les nouveautés de la collection du mode affiché ; renvoie leur nombre */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
+  /** copies de la collection du mode affiché gardées par les copies quotidiennes, la plus récente d'abord */
+  collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
+  /** remplace la collection du mode affiché par sa copie du dossier daté `day` ; l'actuelle est mise de côté */
+  restoreCollection: (day: string) => request<CollectionRestored>('POST', '/api/collection/restore', { day }),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)

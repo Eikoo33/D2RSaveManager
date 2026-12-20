@@ -333,6 +333,7 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 |---|---|---|
 | title `h2` | "Collection", in both languages | `tab.collection` |
 | `.intro` | one sentence: what the collection shows | `collection.intro` |
+| `button.restore-copy` (`small`), right of the title | "Restore a copy…": opens the window of the copies, see [Restore of a copy of the collection](#restore-of-a-copy-of-the-collection). Shown as soon as a collection is read, whatever its state (started, not started, unreadable); hidden while nothing is read and when the last read failed | `collection.restore.open` |
 
 ### State of the collection
 
@@ -345,6 +346,7 @@ The view never calls the API itself: it goes through `collection.ts`, in the sty
 | `collection` | reactive state: `view` (the last `CollectionView` read, null until a read succeeds), `loading` (a read is running), `error` (the message of the last failed read, in the interface language; null after a read that succeeds) |
 | `loadCollection()` | reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place |
 | `startCollection(choice)` | `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`), then reads the view again; returns `{ fromChronicle, foundBefore }` (`CollectionStart`). A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read |
+| `restoreCollection(day)` | `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`), then **consults** the collection, as `followCollection()` does (the tab shows it: its novelties are cleared); returns the `CollectionRestored`. A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `BACKUP_RUNNING`, `IO_ERROR`) is thrown, without a new read |
 | `markCollectionSeen()` | `POST /api/collection/seen` (`api.markCollectionSeen()`), then sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status. The view read keeps the novelties it shows. A refusal is thrown and the count stays |
 | `followCollection()` | called in the `setup` of `CollectionView`, see below |
 | `collectionPercent(found, total)` | the percentage found, **rounded down** to a whole number, so that 100 % only means everything is found (675 / 676 gives 99); 0 when there is nothing to find |
@@ -403,6 +405,46 @@ A click on a button runs these steps:
 | success, take-over in the Expansion | a success toast, `collection.start.done.takeOver.expansion`: `{before}` found before |
 | refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in an error toast (`toastError` of `store.ts`), then the view is read again (`loadCollection()`), which shows the started collection; the toast outlives the start screen that the started collection replaces |
 | any other refusal | the message in `.error-text`; the buttons are enabled again, nothing is read again |
+
+### Restore of a copy of the collection
+
+(`CollectionRestoreDialog`, `EF-COL-11`)
+
+`CollectionView` mounts the window while it is open. Its prop `current` is the `CollectionView` read by the tab (`collection.view`): the collection the copy would replace. It emits `close`.
+
+| Element | Content | Keys |
+|---|---|---|
+| `h3` | "Restore a copy of the collection" | `collection.restore.title` |
+| `.intro` | what the copies are: each save backup keeps the collection of the mode as it was that day | `collection.restore.intro` |
+| `.loading` | while `api.collectionCopies()` is read | `loading` |
+| `.error-text` | the message of a refused read | none: the message of `ApiError` |
+| `.empty` | no copy: no backup holds a copy of the collection yet, a copy is made at each save backup | `collection.restore.none` |
+| `.copies`, one `button.copy` per copy, in the order received (newest first) | `.date`: the date of the backup (`formatDay` of `i18n.ts`); `.summary`: "started on {started}, {found} found" (`formatDate` of `startedAt`, `formatNumber` of `found`) | `collection.restore.summary` |
+| `button.copy` of an unreadable copy (`readable: false`) | the date, then "cannot be read" in `.error-text`; the button is disabled: the copy cannot be chosen | `collection.restore.unreadable` |
+| `.progress` (`role="status"`) | while a restore runs; every `button.copy` is disabled meanwhile | `collection.restore.running` |
+| `.restore-error.error-text` | the message of the last refused restore | none: the message of `ApiError` |
+| "Close" button | closes the window; it takes the focus at opening, so that Escape closes it at once | `close` |
+
+Escape and a mousedown on the backdrop close the window too.
+
+A click on a readable copy runs these steps:
+
+1. **Confirmation** (`confirmDialog` of `dialogs.ts`, above the window):
+   - title `collection.restore.confirmTitle`, naming the date of the backup;
+   - text `collection.restore.confirmText`: the copy (`{copy}`, `collection.restore.summary`) replaces the current collection (`{current}`), which is set aside in the `set-aside` folder of the data folder;
+   - `{current}` is `collection.restore.summary` for a started collection, `collection.restore.notStarted` or `collection.restore.unreadable` otherwise;
+   - when the current collection is started and the copy holds fewer finds (`found`), the warning `collection.restore.fewer` is added after the text;
+   - confirm button "Restore" (`restore.restore`), not `danger`, like the restore of a character.
+
+   Refused, nothing is sent.
+2. **Restore**: `restoreCollection(day)` of `collection.ts`. A previous `.restore-error` is cleared.
+3. **Outcome**:
+
+| Outcome | What the user sees |
+|---|---|
+| success, a collection set aside (`setAside`) | a success toast: `collection.restore.done` (date of the backup, finds of the collection restored), then `collection.restore.setAside` with the full path; the window closes, the tab shows the collection read again |
+| success, no collection set aside (`setAside` null) | the same toast, `collection.restore.done` alone |
+| refusal | the message in `.restore-error`; the window stays open and the copies can be chosen again |
 
 ### Statistics of the collection
 
@@ -1250,6 +1292,16 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `deleteBackupCopy(day)` | DELETE `/api/backup/copies/{day}`, 204: sends that copy to the Windows Recycle Bin |
 
 `day`, `folder` and `name` are encoded with `encodeURIComponent`.
+
+### Routes of the collection
+
+| Function | Route and answer |
+|---|---|
+| `collection()` | GET `/api/collection`; `CollectionView` |
+| `startCollection(choice)` | POST `/api/collection/start` `{ choice }`; `CollectionStart` `{ fromChronicle, foundBefore }` |
+| `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
+| `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found }`, newest first (`startedAt` and `found` null for an unreadable copy) |
+| `restoreCollection(day)` | POST `/api/collection/restore` `{ day }`; `CollectionRestored` `{ day, startedAt, found, setAside }` (`setAside` null when the mode had no collection file) |
 
 ### Routes of the favourite lists
 
