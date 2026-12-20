@@ -124,16 +124,14 @@ pub(crate) fn character_detailed_totals(
 
 /// The items active on `character` with the weapon set `weapon_set` (worn in use, charms of
 /// the inventory), then those of them that count for it, with their index in
-/// `Character.items`.
+/// `Character.items`. An item whose base, or that of an item in its sockets, the tables of
+/// `kind` do not know is never active.
 fn character_counted(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
 ) -> (Vec<usize>, Vec<(usize, &Item)>) {
-    let active: Vec<(usize, &Item)> = character
-        .items
-        .iter()
-        .enumerate()
+    let active: Vec<(usize, &Item)> = known(kind, &character.items)
         .filter(|(_, item)| worn_in_use(item, weapon_set) || charm_of_the_inventory(kind, item))
         .collect();
     let wearer = WearerProfile {
@@ -226,8 +224,18 @@ pub(crate) fn mercenary_counted(
     counted(
         kind,
         WearerProfile::mercenary(kind, mercenary),
-        character.merc_items.iter().enumerate(),
+        known(kind, &character.merc_items),
     )
+}
+
+/// The items of `items` whose base, and that of the items in their sockets, the tables of
+/// `kind` know, with their index in `items`.
+fn known(kind: GameKind, items: &[Item]) -> impl Iterator<Item = (usize, &Item)> {
+    let tables = CodecTables::game(kind);
+    items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| tables.knows(item))
 }
 
 /// The indexes in `Character.items` of the items active on `character` with the weapon set
@@ -242,14 +250,15 @@ pub fn character_unusable(
 }
 
 /// The indexes in `Character.merc_items` of the items the mercenary of `character` wears that
-/// do not count for it; none without a mercenary, or when its type or its experience is
-/// unknown.
+/// do not count for it, their base known to the tables of `kind`; none without a mercenary,
+/// or when its type or its experience is unknown.
 pub fn mercenary_unusable(kind: GameKind, character: &Character) -> Vec<usize> {
     let Some(mercenary) = mercenary_level(kind, character) else {
         return Vec::new();
     };
     let counted = mercenary_counted(kind, character, mercenary);
-    not_counted(0..character.merc_items.len(), &counted)
+    let worn = known(kind, &character.merc_items).map(|(index, _)| index);
+    not_counted(worn, &counted)
 }
 
 /// What decides whether a wearer can use an item: its level, its class and its base strength
@@ -284,12 +293,13 @@ impl WearerProfile {
     }
 
     /// Whether the wearer has the complete level `item` requires and the class it is
-    /// restricted to, its base and its rows read in `describer`; never for an item of an
-    /// unknown base (the reading refuses such an item), whose requirements are unknown.
+    /// restricted to, its base and its rows read in `describer`, which knows the base of an
+    /// active item.
     fn has_level_and_class(&self, describer: &ItemDescriber<'_>, item: &Item) -> bool {
-        let Some(base) = describer.codec.item(&item.code) else {
-            return false;
-        };
+        let base = describer
+            .codec
+            .item(&item.code)
+            .expect("the base of an active item");
         describer
             .item_required_level(item)
             .is_none_or(|required| required <= i32::from(self.level))
@@ -1305,6 +1315,38 @@ mod tests {
         );
         let no_mercenary = character(vec![worn("cap", 1, &[(LEVEL_REQUIREMENT, 51)])]);
         assert!(mercenary_unusable(GameKind::Warlock, &no_mercenary).is_empty());
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_tables_is_never_active() {
+        // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: worn, or
+        // in the socket of a Hand Axe, it neither counts nor is unusable
+        let axe = || Item {
+            socketed: vec![item("cs2", &[])],
+            ..worn("hax", 4, &[(STRENGTH, 10)])
+        };
+        let items = vec![worn("cs2", 1, &[(STRENGTH, 5)]), axe()];
+        let character = hiring(items.clone(), items);
+        let expansion = GameKind::Expansion;
+        assert!(character_unusable(expansion, &character, WeaponSet::First).is_empty());
+        assert!(mercenary_unusable(expansion, &character).is_empty());
+        assert_eq!(
+            character_attributes(expansion, &character),
+            attributes((82, 82), (40, 40))
+        );
+        assert_eq!(
+            mercenary_totals(expansion, &character),
+            mercenary_totals(expansion, &hiring(vec![], vec![]))
+        );
+        // the tables of Reign of the Warlock know it: it counts for a character of level 99
+        let level_99 = Character {
+            level: 99,
+            ..character
+        };
+        assert_eq!(
+            character_attributes(GameKind::Warlock, &level_99),
+            attributes((82, 97), (40, 40))
+        );
     }
 
     /// Bonus totals of `character` with the weapon set `weapon_set`.

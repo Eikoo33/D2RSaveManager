@@ -268,8 +268,14 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         .map(|row| (descriptions.get(row, "skilldesc"), row))
         .collect();
     let table = TxtTable::parse(skills);
-    let ids_by_name: HashMap<String, i32> = (0..table.size())
-        .map(|row| {
+    // a row without `*Id` is a skill these tables do not have (the Warlock's skills in the
+    // Expansion)
+    let rows_with_id: Vec<usize> = (0..table.size())
+        .filter(|&row| !table.get(row, "*Id").is_empty())
+        .collect();
+    let ids_by_name: HashMap<String, i32> = rows_with_id
+        .iter()
+        .map(|&row| {
             (
                 table.get(row, "skill").to_owned(),
                 table.get_int(row, "*Id"),
@@ -278,7 +284,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         .collect();
     let mut definitions = HashMap::new();
     let mut cells = HashMap::new();
-    for row in 0..table.size() {
+    for &row in &rows_with_id {
         let id = table.get_int(row, "*Id");
         let description = rows.get(table.get(row, "skilldesc")).copied();
         let described = |column| description.map_or("", |line| descriptions.get(line, column));
@@ -823,5 +829,23 @@ mod tests {
         assert!(warlock.skill(428).is_some());
         // the classes of both have the same rates
         assert_eq!(expansion.class_def(0), warlock.class_def(0));
+    }
+
+    #[test]
+    fn a_row_without_an_identifier_is_an_unknown_skill() {
+        // the Expansion keeps the rows of the Warlock's skills (373 to 426) without their
+        // `*Id`: Summon Tainted (376) is unknown there, and Attack (0) stays Attack
+        let expansion = SkillsAndClasses::game(GameKind::Expansion);
+        assert!(expansion.skill(376).is_none());
+        assert!(expansion.skill_named("Summon Tainted").is_none());
+        assert_eq!(
+            expansion.skill(0).map(|skill| skill.skill.as_str()),
+            Some("Attack")
+        );
+        assert_eq!(
+            expansion.skill_named("Attack").map(|skill| skill.id),
+            Some(0)
+        );
+        assert!(expansion.class_skill_tree(7).is_empty());
     }
 }

@@ -1959,6 +1959,149 @@ mod tests {
     }
 
     #[test]
+    fn an_ignored_item_worn_by_the_character_or_its_mercenary_is_not_listed_as_unusable() {
+        // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion: worn on
+        // the head of the character and of its mercenary, it is ignored
+        let worn_charm = || item("cs2", Mode::Equipped, 1, 0, 0, None);
+        let character = Character {
+            game_version: 2,
+            level: 50,
+            items: vec![worn_charm()],
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            merc_items: vec![worn_charm()],
+            ..Character::default()
+        };
+        let detail = azula(character, ENGLISH);
+        assert_eq!(
+            detail.stats.unusable_items,
+            [Vec::<String>::new(), Vec::new()]
+        );
+        assert_eq!(
+            detail
+                .mercenary_stats
+                .expect("a known mercenary")
+                .unusable_items,
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_socket() {
+        // a Hand Axe in the right hand of the character and of its mercenary, with +10
+        // strength (stat 0) and +1 to all skills (stat 127), holds in a socket a Crafted Sunder
+        // Charm (`cs2`), unknown to the tables of the Expansion: both axes are ignored
+        let axe = || Item {
+            stats: vec![
+                ItemStat {
+                    id: 0,
+                    layer: 0,
+                    value: 10,
+                },
+                ItemStat {
+                    id: 127,
+                    layer: 0,
+                    value: 1,
+                },
+            ],
+            socketed: vec![item("cs2", Mode::Other(6), 0, 0, 0, None)],
+            ..item("hax", Mode::Equipped, 4, 0, 0, None)
+        };
+        let character = |items: Vec<Item>, merc_items: Vec<Item>| Character {
+            game_version: 2,
+            level: 50,
+            items,
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            merc_items,
+            ..Character::default()
+        };
+        let detail = azula(character(vec![axe()], vec![axe()]), ENGLISH);
+        let response = serde_json::to_string(&detail).expect("a detail serializes");
+        assert!(!response.contains("/Azula#"), "{response}");
+        // their strength and their skills do not count
+        let without = azula(character(Vec::new(), Vec::new()), ENGLISH);
+        assert_eq!(detail.stats, without.stats);
+        assert_eq!(detail.mercenary_stats, without.mercenary_stats);
+        assert_eq!(detail.skills, without.skills);
+    }
+
+    #[test]
+    fn an_ignored_limited_unique_of_the_inventory_makes_no_carry_conflict() {
+        // two Annihilus (unique row 381) in the inventory, one of them on a Crafted Sunder
+        // Charm (`cs2`), unknown to the tables of the Expansion
+        let annihilus = |code, x| Item {
+            quality: QualityData::Unique { row: 381 },
+            ..item(code, Mode::Stored, 0, x, 0, Some(0))
+        };
+        let character = Character {
+            game_version: 2,
+            items: vec![annihilus("cs2", 0), annihilus("cm1", 2)],
+            ..Character::default()
+        };
+        let detail = azula(character, ENGLISH);
+        assert!(detail.inventory_carry_conflicts.is_empty());
+    }
+
+    #[test]
+    fn a_skill_of_reign_of_the_warlock_only_is_unknown_to_a_character_of_the_expansion() {
+        // +2 to Summon Tainted (376), a skill of the Warlock (`item_nonclassskill`, stat 97),
+        // and +1 to it (Warlock Only) (`item_singleskill`, stat 107)
+        let ring = Item {
+            stats: vec![
+                ItemStat {
+                    id: 97,
+                    layer: 376,
+                    value: 2,
+                },
+                ItemStat {
+                    id: 107,
+                    layer: 376,
+                    value: 1,
+                },
+            ],
+            ..item("rin", Mode::Equipped, 6, 0, 0, None)
+        };
+        let skills = |game_version| {
+            let character = Character {
+                game_version,
+                level: 50,
+                items: vec![ring.clone()],
+                ..Character::default()
+            };
+            let detail = azula(character, ENGLISH);
+            let skills = &detail.skills.item_skills;
+            (
+                detail.items[0].item.properties.clone(),
+                skills
+                    .iter()
+                    .map(|skill| (skill.id, skill.name.clone(), skill.icon.clone()))
+                    .collect::<Vec<_>>(),
+            )
+        };
+        assert_eq!(
+            skills(3),
+            (
+                vec![
+                    "+2 to Summon Tainted".to_owned(),
+                    "+1 to Summon Tainted (Warlock Only)".to_owned()
+                ],
+                vec![(376, "Summon Tainted".to_owned(), "summontainted".to_owned())]
+            )
+        );
+        // the Expansion names it by its identifier on the card, and by `?` in the skills
+        assert_eq!(
+            skills(2),
+            (
+                vec!["+2 to #376".to_owned(), "+1 to #376".to_owned()],
+                vec![(376, "?".to_owned(), String::new())]
+            )
+        );
+    }
+
+    #[test]
     fn an_unknown_class_is_a_question_mark_and_the_game_version_is_named_in_the_interface_language()
     {
         let french = Languages {

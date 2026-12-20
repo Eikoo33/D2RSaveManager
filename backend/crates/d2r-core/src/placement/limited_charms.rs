@@ -6,6 +6,7 @@
 use d2r_save::character::Character;
 use d2r_save::item::{Item, QualityData};
 
+use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::scan_labels::{Location, character_location};
 use crate::uniques_and_sets::UniquesAndSets;
@@ -22,7 +23,8 @@ fn limited_unique(kind: GameKind, item: &Item) -> Option<(u16, u16)> {
 }
 
 /// The limited uniques of the inventory of `character`: their index in `character.items`,
-/// their unique row and their `carry1` group, in the tables of the kind of game `kind`.
+/// their unique row and their `carry1` group, in the tables of the kind of game `kind`. An item
+/// whose base, or that of an item in its sockets, these tables do not know is left out.
 fn inventory_limited(
     kind: GameKind,
     character: &Character,
@@ -31,7 +33,9 @@ fn inventory_limited(
         .items
         .iter()
         .enumerate()
-        .filter(|(_, held)| character_location(held) == Location::Inventory)
+        .filter(move |(_, held)| {
+            character_location(held) == Location::Inventory && CodecTables::game(kind).knows(held)
+        })
         .filter_map(move |(index, held)| Some((index, limited_unique(kind, held)?)))
 }
 
@@ -104,6 +108,18 @@ mod tests {
             items,
             ..Character::default()
         }
+    }
+
+    #[test]
+    fn an_item_of_a_base_unknown_to_the_tables_holds_no_limited_unique() {
+        // the Crafted Sunder Charm (`cs2`) is unknown to the tables of the Expansion
+        let annihilus = Item {
+            code: "cs2".to_owned(),
+            ..unique(ANNIHILUS)
+        };
+        let character = holding(vec![annihilus, unique(ANNIHILUS)]);
+        assert!(inventory_conflicts(GameKind::Expansion, &character).is_empty());
+        assert_eq!(inventory_conflicts(GameKind::Warlock, &character), [[0, 1]]);
     }
 
     #[test]
