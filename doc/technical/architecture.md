@@ -881,7 +881,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`, the number of rows of a page (below) |
-| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
+| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. `ErrorCode` lists every code (`listed_codes!`). Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
 | `testing.rs` + `testing/` | tests and `testing` feature only: the hand-written fakes of the ports, and `log_capture` (below) |
@@ -902,7 +902,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store;
 - settings_store, history_store, table_writer, log_levels, log_files, folder_opener;
 - backup_target: `FakeBackupTarget`, the fake of the port `BackupTarget`;
-- trash: `FakeTrash`, the fake of the port `Trash`;
+- trash: `FakeTrash`, the fake of the port `Trash`. `during_next_send` runs a test action while the next path is sent to the Recycle Bin;
 - collection_store: `FakeCollectionStore`.
   - As the fake of `CollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes.
   - As the fake of `CollectionCopyStore`: copies by file in memory, an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes.
@@ -946,6 +946,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - `delete_backup(day)`: `copies::delete_copy` of the mode shown, through `RecordedBackups::unless_running`.
   - It is refused while one of these runs:
     - a backup (`RestoreError::BackupRunning`);
+    - another deletion of a backup (`BackupDeletionRunning`);
     - the writes of an import (`DataImportRunning`);
     - a restore of the collection (`CollectionRestoreRunning`).
   - A backup asked meanwhile waits for the end of the deletion.
@@ -1121,7 +1122,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - It runs under the `SavesWriteLock`. The library is invalidated once a write was attempted.
 - Ports: `SaveWriter` + `SaveRewriter` (deletion of a copied file on rollback), `GameProbe`, `Clock`, `Invalidate`.
 
-**`RestoreError`**: `GameRunning`, `SavesDirNotFound`, `NoBackupFolder`, `BackupNotFound`, `FolderName`, `CharacterNotFound`, `SeveralCharacters`, `SetAsideExists`, `FileExists`, `SetAsideCopyDiffers`, `Interrupted`, `InterruptedSetAsideKept`, `Store`.
+**`RestoreError`**: `GameRunning`, `BackupRunning`, `BackupDeletionRunning`, `DataImportRunning`, `CollectionRestoreRunning`, `NotTrashed`, `BackupDirNotFound`, `DifferentGameMode`, `SavesDirNotFound`, `NoBackupFolder`, `BackupNotFound`, `FolderName`, `CharacterNotFound`, `SeveralCharacters`, `SetAsideExists`, `FileExists`, `SetAsideCopyDiffers`, `Interrupted`, `InterruptedSetAsideKept`, `Store`.
 
 #### history/
 
@@ -1290,7 +1291,8 @@ flowchart TD
     Check -- checked --> Flag{another import running?}
     Flag -- yes --> Running[DATA_IMPORT_RUNNING]
     Flag -- no --> Backups{a backup, a deletion of a backup<br/>or a restore of the collection running?}
-    Backups -- a backup or a deletion of a backup --> BackupRunning[BACKUP_RUNNING]
+    Backups -- a backup --> BackupRunning[BACKUP_RUNNING]
+    Backups -- a deletion of a backup --> DeletionRunning[BACKUP_DELETION_RUNNING]
     Backups -- a restore of the collection --> RestoreRunning[COLLECTION_RESTORE_RUNNING]
     Backups -- no --> Locks[locks: scans, favourite lists, collections forgotten, settings]
     Locks --> Write[DataImport::write: each file through a temporary file]
@@ -1554,7 +1556,7 @@ The inbound HTTP adapter (axum `Router`).
 | `views.rs` + `views/` | typed `Serialize` DTOs, fields in the served order (below) |
 | `api_error` | the HTTP status of each code, the error bodies (below) |
 | `json_time` | `rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z` |
-| `contract` | the OpenAPI validator, test-only feature |
+| `contract` | the OpenAPI validator, test-only feature. `error_codes` reads the codes of the `ErrorCode` schema. `cited_error_codes` reads the codes that a response cites |
 | `fakes` | `FakeApp` and fakes of the command traits, tests only |
 
 The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `params`):
@@ -1621,6 +1623,7 @@ Every handler returns its typed struct, serialised once by the router.
 - The error bodies are `{ code, message, timestamp }`, the time added when answering (`ApiError::body`).
 - `ApiError::logging_failure`: the single refusal of the routes of the buffer, the favourite lists and the item move. A failure of the server is logged once: the context of its route, followed by the technical detail of its error (`ErrorChain`).
 - `HttpErrorCode`: the codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`.
+- `ErrorCode` of `d2r-app` and `HttpErrorCode` are declared through the macro `listed_codes!`. It adds `ALL` for the tests only. `ALL` is the list of their variants. It cannot forget a variant.
 
 ### d2r-server modules
 

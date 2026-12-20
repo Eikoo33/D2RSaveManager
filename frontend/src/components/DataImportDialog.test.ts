@@ -235,4 +235,15 @@ describe('import', () => {
     done(RESULT)
     await flushPromises()
   })
+
+  it('refusé pendant la suppression d’un backup : le message du backend dans la fenêtre, qui reste ouverte', async () => {
+    vi.spyOn(api, 'importData').mockRejectedValue(
+      new ApiError(409, 'BACKUP_DELETION_RUNNING', 'A backup is being deleted.'),
+    )
+    const w = open()
+    await w.get('.actions .danger').trigger('click')
+    await flushPromises()
+    expect(w.get('.import-error.error-text').text()).toBe('A backup is being deleted.')
+    expect(w.emitted('close')).toBeUndefined()
+  })
 })

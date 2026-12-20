@@ -17,6 +17,9 @@ pub enum RestoreError {
     /// A copy of the saves is running: a backup is not deleted meanwhile.
     #[error("a backup is running")]
     BackupRunning,
+    /// Another backup is being deleted: a backup is not deleted meanwhile.
+    #[error("a backup deletion is running")]
+    BackupDeletionRunning,
     /// An import of the data is writing: a backup is not deleted meanwhile.
     #[error("an import of the data is running")]
     DataImportRunning,
@@ -155,6 +158,10 @@ mod tests {
             ),
             (RestoreError::GameRunning, "the game is running"),
             (RestoreError::BackupRunning, "a backup is running"),
+            (
+                RestoreError::BackupDeletionRunning,
+                "a backup deletion is running",
+            ),
             (
                 RestoreError::NotTrashed {
                     day: "20261216-ROTW".to_owned(),

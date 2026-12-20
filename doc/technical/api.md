@@ -15,10 +15,12 @@ What each route does for the user: [Routes by function of the interface](#routes
 | `d2r-http` | `HttpErrorCode` (in `api_error`) | the codes of the HTTP layer |
 | `d2r-http` | `json_time::rfc3339_millis` | writes a date as text (see [Dates](#dates)) |
 | `d2r-http` | `tests/contract_golden.rs` | checks the contract against the golden files, on its copy `backend/testdata/openapi.yaml` |
+| `d2r-http` | tests of `api_error` | check that the backend answers exactly the error codes of the contract |
 | `d2r-server` | `tests/golden_replay.rs` | replays the golden files against the assembled application |
 
 - **Golden files.** All the responses of this page are recorded in [`backend/testdata/golden/api/`](../../backend/testdata/golden/README.md).
 - **Contract.** The full contract (routes, parameters, schemas, HTTP codes) is [openapi.yaml](openapi.yaml). A test of the router checks that its routes are exactly the operations of the contract.
+- **Error codes.** The contract is the reference of the error codes. Its list is the `enum` of the `ErrorCode` schema. Two tests check that the backend and the front end hold exactly these codes (see [testing.md](../development/testing.md#error-codes-of-the-contract)).
 
 ## Error format
 
@@ -42,6 +44,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
 | `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
 | `BACKUP_RUNNING` | 409 | a backup to delete, a collection to restore, or the data to import, while a backup runs | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
+| `BACKUP_DELETION_RUNNING` | 409 | another backup to delete, a collection to restore, or the data to import, while a backup is deleted | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
 | `COLLECTION_RESTORE_RUNNING` | 409 | a backup to delete, another collection to restore, or the data to import, while a copy of the collection is restored | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
 | `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
 | `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
@@ -661,11 +664,12 @@ The response is `RestoreResult { name, folder, replaced, setAside, files }`. `se
 | Status | Code | When | Message |
 |---|---|---|---|
 | 409 | `BACKUP_RUNNING` | a backup runs: wait for its end | `A backup is running: wait for its end before deleting a backup.` |
+| 409 | `BACKUP_DELETION_RUNNING` | another backup is being deleted: wait for its end | `A backup deletion is running: wait for its end before deleting a backup.` |
 | 409 | `DATA_IMPORT_RUNNING` | an import of the data writes: wait for its end | `An import of the data is running: wait for its end before deleting a backup.` |
 | 409 | `COLLECTION_RESTORE_RUNNING` | a copy of the collection is restored: wait for its end | `A restore of the collection is running: wait for its end before deleting a backup.` |
 | 500 | `IO_ERROR` | the Recycle Bin refused the folder | `The backup {day} could not be sent to the Recycle Bin: {reason}` |
 
-Errors of these routes. They have no code of their own, except the three refusals of the deletion while something else runs:
+Errors of these routes. They have no code of their own, except the four refusals of the deletion while something else runs:
 
 | Status | Code | When | Message | Requirement |
 |---|---|---|---|---|
@@ -786,7 +790,7 @@ The two routes check the zip whole first, the same way, before anything is writt
 
 `inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. `import` writes the files and answers `DataImportResult`:
 
-1. The import is refused at once while another import runs, then while a backup of the saves or a restore of a copy of the collection runs.
+1. The import is refused at once while another import runs. It is then refused while a backup of the saves, the deletion of a backup or a restore of a copy of the collection runs.
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
 3. The application reads again the settings, the histories and the collections the zip held, even after a failure.
 4. The saves are scanned (trigger `CHANGE`), even after a failure. The scan completes the imported collections at once with what the saves hold. The answer comes after the scan.
@@ -802,6 +806,7 @@ Errors, in the single format:
 | a file refused by its reader (step 4) | 400 | `DATA_IMPORT_UNREADABLE_FILE` | `The data were not imported: the file {path} of the export cannot be read ({reason}). Nothing was written.` / `Les données n'ont pas été importées : le fichier {path} de l'export ne peut pas être lu ({reason}). Rien n'a été écrit.` |
 | `import` while another import runs | 409 | `DATA_IMPORT_RUNNING` | `An import of the data is already running.` / `Un import des données est déjà en cours.` |
 | `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Une copie est en cours : attendez sa fin avant d'importer les données.` |
+| `import` while a backup is deleted | 409 | `BACKUP_DELETION_RUNNING` | `A backup deletion is running: wait for its end before importing the data.` / `Une suppression de copie est en cours : attendez sa fin avant d'importer les données.` |
 | `import` while a copy of the collection is restored | 409 | `COLLECTION_RESTORE_RUNNING` | `A restore of the collection is running: wait for its end before importing the data.` / `Une restauration de la collection est en cours : attendez sa fin avant d'importer les données.` |
 | `import`: a file that cannot be written | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
 
@@ -1158,6 +1163,7 @@ Details of the routes:
 
 1. Refused while something else runs, the code naming it:
    - a backup of the saves (`BACKUP_RUNNING`);
+   - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
    - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
    - another restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
 2. Refused when the dated folder of the mode shown has no copy, or does not exist, or no backup folder is set (`COLLECTION_COPY_NOT_FOUND`).
@@ -1181,6 +1187,7 @@ The API asks no confirmation. The interface asks it before the request.
 | 404 | `COLLECTION_COPY_NOT_FOUND` | restore: no copy of the collection in that dated folder of the mode shown | `The backup 20260101-ROTW holds no copy of the collection.` / `La copie 20260101-ROTW ne contient pas la collection.` |
 | 409 | `COLLECTION_COPY_UNREADABLE` | restore: the copy cannot be read | `The collection kept in the backup 20260101-ROTW cannot be read: it is not restored.` / `La collection gardée dans la copie 20260101-ROTW est illisible : elle n'est pas restaurée.` |
 | 409 | `BACKUP_RUNNING` | restore: a backup of the saves runs | `A backup is running: wait for its end before restoring the collection.` / `Une copie est en cours : attendez sa fin avant de restaurer la collection.` |
+| 409 | `BACKUP_DELETION_RUNNING` | restore: a backup is being deleted | `A backup deletion is running: wait for its end before restoring the collection.` / `Une suppression de copie est en cours : attendez sa fin avant de restaurer la collection.` |
 | 409 | `DATA_IMPORT_RUNNING` | restore: an import of the data writes | `An import of the data is running: wait for its end before restoring the collection.` / `Un import des données est en cours : attendez sa fin avant de restaurer la collection.` |
 | 409 | `COLLECTION_RESTORE_RUNNING` | restore: another copy of the collection is being restored | `A restore of the collection is already running.` / `Une restauration de la collection est déjà en cours.` |
 | 500 | `IO_ERROR` | restore: the current collection cannot be set aside, nothing changed | `The current collection could not be set aside: nothing was changed.` / `La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.` |

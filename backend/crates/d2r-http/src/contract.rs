@@ -99,6 +99,19 @@ impl Contract {
             .collect()
     }
 
+    /// Error codes of the contract: the `enum` of `components/schemas/ErrorCode`.
+    pub fn error_codes(&self) -> BTreeSet<String> {
+        strings(self.at("/components/schemas/ErrorCode/enum"))
+    }
+
+    /// Error codes that the contract cites anywhere: the `const` or the `enum` of a `code`
+    /// property (`properties: { code: { const: NOT_FOUND } }` of a response).
+    pub fn cited_error_codes(&self) -> BTreeSet<String> {
+        let mut codes = BTreeSet::new();
+        cited_codes(&self.root, &mut codes);
+        codes
+    }
+
     /// Operation of the contract exercised by an exchange, or `None` (path or method absent
     /// from the contract).
     pub fn operation_of(&self, exchange: &Value) -> Option<String> {
@@ -327,6 +340,35 @@ impl Contract {
     }
 }
 
+/// The strings of `values`, an array (none if it is not one).
+fn strings(values: &Value) -> BTreeSet<String> {
+    values
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Adds to `codes` the `const` and the `enum` of each `code` property inside `value`.
+fn cited_codes(value: &Value, codes: &mut BTreeSet<String>) {
+    match value {
+        Value::Object(object) => {
+            if let Some(code) = object
+                .get("properties")
+                .and_then(|properties| properties.get("code"))
+            {
+                codes.extend(strings(&code["enum"]));
+                codes.extend(code["const"].as_str().map(str::to_owned));
+            }
+            object.values().for_each(|value| cited_codes(value, codes));
+        }
+        Value::Array(values) => values.iter().for_each(|value| cited_codes(value, codes)),
+        _ => {}
+    }
+}
+
 fn expect_status(errors: &mut Vec<String>, status: u64, expected: u64, why: &str) {
     if status != expected {
         errors.push(format!(
@@ -540,6 +582,64 @@ components:
             contract.operations().into_iter().collect::<Vec<_>>(),
             ["GET /status"]
         );
+    }
+
+    /// A contract whose error codes are `NOT_FOUND` and `IO_ERROR`, its responses citing
+    /// `NOT_FOUND`, `IO_ERROR` and `GONE`.
+    const ERRORS_YAML: &str = r#"
+paths:
+  /status:
+    get:
+      responses:
+        '404':
+          description: unknown
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: NOT_FOUND } }
+        '500':
+          description: failure
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [IO_ERROR, GONE] } }
+components:
+  schemas:
+    ApiError:
+      properties:
+        code: { $ref: '#/components/schemas/ErrorCode' }
+    ErrorCode:
+      type: string
+      enum:
+        - NOT_FOUND # 404
+        - IO_ERROR  # 500
+"#;
+
+    #[test]
+    fn the_error_codes_are_the_enum_of_the_error_code_schema() {
+        let contract = Contract::parse(ERRORS_YAML).unwrap();
+        assert_eq!(
+            contract.error_codes().into_iter().collect::<Vec<_>>(),
+            ["IO_ERROR", "NOT_FOUND"]
+        );
+    }
+
+    #[test]
+    fn the_cited_error_codes_are_the_const_and_the_enum_of_each_code_property() {
+        let contract = Contract::parse(ERRORS_YAML).unwrap();
+        assert_eq!(
+            contract.cited_error_codes().into_iter().collect::<Vec<_>>(),
+            ["GONE", "IO_ERROR", "NOT_FOUND"]
+        );
+    }
+
+    #[test]
+    fn a_contract_without_error_code_schema_has_no_error_code() {
+        assert_eq!(contract().error_codes(), BTreeSet::new());
     }
 
     #[test]

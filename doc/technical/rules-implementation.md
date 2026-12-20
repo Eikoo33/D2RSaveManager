@@ -343,11 +343,31 @@ The refusals of the works of `RecordedBackups::unless_running`, by what runs:
 | What runs | Deletion of a backup | Restore of a copy of the collection | Import of the data |
 |---|---|---|---|
 | a backup of the saves | `RestoreError::BackupRunning`, `BACKUP_RUNNING` | `CollectionCopyError::BackupRunning`, `BACKUP_RUNNING` | `DataImportError::BackupRunning`, `BACKUP_RUNNING` |
-| a deletion of a backup | `RestoreError::BackupRunning`, `BACKUP_RUNNING` | `CollectionCopyError::BackupRunning`, `BACKUP_RUNNING` | `DataImportError::BackupRunning`, `BACKUP_RUNNING` |
+| a deletion of a backup | `RestoreError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` | `CollectionCopyError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` | `DataImportError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` |
 | the writes of an import | `RestoreError::DataImportRunning`, `DATA_IMPORT_RUNNING` | `CollectionCopyError::DataImportRunning`, `DATA_IMPORT_RUNNING` | refused before, by the flag of the import: `DataImportError::ImportRunning`, `DATA_IMPORT_RUNNING` |
 | a restore of a copy of the collection | `RestoreError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `CollectionCopyError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `DataImportError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` |
 
 All these codes answer 409. A backup asked while a work runs is never refused: it waits for the end of the work.
+
+The messages of a refusal during a deletion of a backup, by the action refused:
+
+| Action refused | Key of the message (`translations/<language>.json` of `d2r-core`) | Function that logs it |
+|---|---|---|
+| another deletion of a backup | `error.backup.deletionRunning` | `backup::copies::deletion_refused_while_running` |
+| a restore of a copy of the collection | `error.collection.backupDeletionRunning` | `collection::backup_copies::restore_refused_while_running` |
+| an import of the data | `error.data.importBackupDeletionRunning` | `data::data_import::refused_while_running` |
+
+A restore of a character (`RestoreService::restore`) does not go through `unless_running`. A deletion of a backup does not refuse it.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `d2r-app` `backup/copies.rs`, `collection/backup_copies/tests.rs`, `data/data_import.rs` | each refusal by what runs, with its log line |
+| `d2r-app` `error_messages/restore.rs`, `collection.rs`, `data.rs` | the code and the message of each refusal, in English and in French |
+| `d2r-app` `facade/tests.rs` | during a deletion of a backup: another deletion and a restore of the collection refused and logged, a restore of a character done, through the hook `FakeTrash::during_next_send` |
+| `d2r-app` `facade/tests/data_import.rs` | an import refused and logged during a deletion of a backup |
+| `d2r-http` `router/restore/tests.rs`, `router/collection/tests.rs`, `router/data/tests.rs` | the status, the code and the message of each refusal, each answer checked against the contract |
 
 ### Codes of the triggers
 
@@ -555,6 +575,7 @@ Then:
 | an import: a file that cannot be written | `DataImportError::WriteFailed` | `DATA_IMPORT_WRITE_FAILED` (500) |
 | an import while another runs | `DataImportError::ImportRunning` | `DATA_IMPORT_RUNNING` (409) |
 | an import while a save backup runs | `DataImportError::BackupRunning` | `BACKUP_RUNNING` (409) |
+| an import while a backup is deleted | `DataImportError::BackupDeletionRunning` | `BACKUP_DELETION_RUNNING` (409) |
 | an import while a copy of the collection is restored | `DataImportError::CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
 | a body of an import that is missing, not `application/zip`, or larger than 64 MiB | `BodyError` | `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413) |
 
@@ -1634,7 +1655,7 @@ Tests:
 | `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
 | `d2r-app` | `collection::backup_copies::list_copies` | reads the `collection.json` of each dated folder (below) |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | restores a copy (below) |
-| `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |
+| `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), a deletion of a backup (`BackupDeletionRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |
 | `d2r-app` | `collection::copy_store::CollectionCopyStore::set_aside` | copies the file of the collection of a mode as it is to a new file, never over an existing one. It creates the folders. `false` when the mode has no file |
 | `d2r-app` | `error_messages/collection.rs` | the API codes of `CollectionCopyError` (below) |
 
@@ -1659,6 +1680,7 @@ The API codes of `CollectionCopyError`:
 | `NotFound` | `COLLECTION_COPY_NOT_FOUND` (404) |
 | `Unreadable` | `COLLECTION_COPY_UNREADABLE` (409) |
 | `BackupRunning` | `BACKUP_RUNNING` (409) |
+| `BackupDeletionRunning` | `BACKUP_DELETION_RUNNING` (409) |
 | `DataImportRunning` | `DATA_IMPORT_RUNNING` (409) |
 | `CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
 | `NotSetAside`, `Unwritable` and `Store` | `IO_ERROR` (500) |
@@ -1668,7 +1690,7 @@ Logs (category `collection`):
 | Level | Line |
 |---|---|
 | `INFO` | `Collection of <mode> restored from the backup <day>: <before> before, <n> finds after; the collection replaced set aside in <path>` (or `; no collection replaced`); `<before>` is `<n> finds`, `not started` or `unreadable` |
-| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: no copy of the collection in it` / `refused: the copy cannot be read: <reason>` / `refused: a backup is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
+| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: no copy of the collection in it` / `refused: the copy cannot be read: <reason>` / `refused: a backup is running` / `refused: a backup deletion is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
 | `ERROR` | `Restore of the collection of <mode> from the backup <day> failed: the current collection cannot be set aside in <path>: <error>` / `failed: the collection cannot be written: <error>` |
 
 Tests:
@@ -1677,7 +1699,7 @@ Tests:
 |---|---|
 | `d2r-app` `collection/backup_copies/tests.rs` | the list of the copies (readable, unreadable, a folder without a copy), each refusal and failure of the restore with its log, the restore with the file set aside or without a file, the collection in memory replaced |
 | `d2r-app` `backup/copies.rs` | the dated folders of a mode, newest first |
-| `d2r-app` `facade/tests.rs` | the copies of the mode shown listed; a copy restored, shown at once and recorded into by the next scan; only a readable copy of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a copy is restored |
-| `d2r-app` `facade/tests/data_import.rs` | no restore of a copy and no deletion of a backup while an import writes; no import while a copy is restored |
+| `d2r-app` `facade/tests.rs` | the copies of the mode shown listed; a copy restored, shown at once and recorded into by the next scan; only a readable copy of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a copy is restored; no restore while a backup is deleted |
+| `d2r-app` `facade/tests/data_import.rs` | no restore of a copy and no deletion of a backup while an import writes; no import while a copy is restored or a backup is deleted |
 | `d2r-infra` `json_collection_store.rs` | the file of a collection set aside as it is, readable or not, never over an existing file; a file that cannot be read or a folder that cannot be created leave nothing set aside |
 | golden files `collection-copies-none`, `error-collection-restore-*` | the list and two refusals through the assembled application |

@@ -2580,6 +2580,54 @@ fn a_backup_is_not_deleted_nor_another_copy_restored_while_a_collection_is_resto
 }
 
 #[test]
+fn a_deletion_of_a_backup_is_named_by_the_refusals_it_causes_and_a_restore_of_a_character_runs() {
+    let fixture = with_collection_copies();
+    let facade = Arc::new(fixture.facade());
+    let (answers, answers_rx) = mpsc::channel();
+    let during = facade.clone();
+    fixture.trash.during_next_send(move || {
+        let answer = captured(|| {
+            (
+                during.delete_backup("20261215-ROTW"),
+                during.restore_collection("20261216-ROTW"),
+                during.restore_character(lydia_of_the_15th()).map(|_| ()),
+            )
+        });
+        answers.send(answer).expect("test waiting");
+    });
+
+    assert_eq!(facade.delete_backup("20261216-ROTW"), Ok(()));
+
+    let ((deleted, restored, character), logs) =
+        answers_rx.try_recv().expect("asked during the deletion");
+    assert_eq!(deleted, Err(RestoreError::BackupDeletionRunning));
+    assert_eq!(restored, Err(CollectionCopyError::BackupDeletionRunning));
+    // a restore of a character does not touch the backups: it is not refused
+    assert_eq!(character, Ok(()));
+    assert_eq!(
+        logs[..2],
+        [
+            (
+                Level::INFO,
+                "Deletion of the backup 20261215-ROTW refused: a backup deletion is running"
+                    .to_owned()
+            ),
+            (
+                Level::INFO,
+                "Restore of the collection of Reign of the Warlock, softcore from the backup \
+                 20261216-ROTW refused: a backup deletion is running"
+                    .to_owned()
+            )
+        ]
+    );
+    assert_eq!(
+        fixture.trash.trashed(),
+        [PathBuf::from("C:\\D2R\\copies\\20261216-ROTW")]
+    );
+    assert_eq!(fixture.collections.set_aside_files(), []);
+}
+
+#[test]
 fn the_characters_of_a_backup_are_read_with_their_folders() {
     let facade = with_backups().facade();
     let characters = facade.backup_characters("20261216-ROTW").unwrap();

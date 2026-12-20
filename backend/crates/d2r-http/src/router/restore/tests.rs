@@ -405,6 +405,12 @@ async fn a_refused_deletion_is_answered_with_the_code_and_status_of_its_error() 
             "A backup is running: wait for its end before deleting a backup.",
         ),
         (
+            RestoreError::BackupDeletionRunning,
+            409,
+            "BACKUP_DELETION_RUNNING",
+            "A backup deletion is running: wait for its end before deleting a backup.",
+        ),
+        (
             RestoreError::DataImportRunning,
             409,
             "DATA_IMPORT_RUNNING",
@@ -454,6 +460,7 @@ async fn the_answers_of_a_deletion_respect_the_contract() {
             day: day("20260101"),
         },
         RestoreError::BackupRunning,
+        RestoreError::BackupDeletionRunning,
         RestoreError::DataImportRunning,
         RestoreError::CollectionRestoreRunning,
         RestoreError::NoBackupFolder,

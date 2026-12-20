@@ -58,6 +58,9 @@ pub enum DataImportError {
     /// A backup of the saves is running.
     #[error("a backup is running")]
     BackupRunning,
+    /// A backup is being deleted.
+    #[error("a backup deletion is running")]
+    BackupDeletionRunning,
     /// A copy of a collection is being restored.
     #[error("a restore of the collection is running")]
     CollectionRestoreRunning,
@@ -316,6 +319,7 @@ pub fn refused(error: DataImportError) -> DataImportError {
 pub fn refused_while_running(running: Option<ExclusiveWork>) -> DataImportError {
     refused(match running {
         Some(ExclusiveWork::CollectionRestore) => DataImportError::CollectionRestoreRunning,
+        Some(ExclusiveWork::BackupDeletion) => DataImportError::BackupDeletionRunning,
         _ => DataImportError::BackupRunning,
     })
 }
@@ -846,8 +850,8 @@ mod tests {
             (None, DataImportError::BackupRunning, "a backup is running"),
             (
                 Some(ExclusiveWork::BackupDeletion),
-                DataImportError::BackupRunning,
-                "a backup is running",
+                DataImportError::BackupDeletionRunning,
+                "a backup deletion is running",
             ),
             (
                 Some(ExclusiveWork::CollectionRestore),
