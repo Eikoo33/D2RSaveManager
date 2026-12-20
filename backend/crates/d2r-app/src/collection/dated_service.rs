@@ -1,7 +1,8 @@
 //! The use cases of the dated collections (Backlog task TASK-86), kept through the
 //! `DatedCollectionStore` port: start the dated collection of the mode shown, record in the
 //! dated collection of every mode what each scan saw, keep it as a trophy once complete, and
-//! delete it. Nothing is recorded while the setting of the dated collections is off.
+//! delete it. While the setting of the dated collections is off, the collection is paused and
+//! records nothing; the first scan that reads every save after it is on again resumes it.
 
 use std::path::Path;
 
@@ -264,34 +265,43 @@ impl CollectionService<'_> {
     }
 
     /// Records in the dated collection of `mode` what a scan ended at `at` saw of it (`seen`,
-    /// only taken then), when the dated collections are on and the collection is in progress:
-    /// as [`DatedCollection::record`] says, then written when it changed or when its last
-    /// write failed. A rune taken as made in the Horadric Cube is logged. Once written
-    /// complete, the collection is kept as a trophy ([`keep_as_trophy`]), and forgotten.
+    /// only taken then), then writes it when it changed or when its last write failed:
+    ///
+    /// - the dated collections off, a collection in progress is paused from this scan;
+    /// - on, a paused collection is resumed when the scan read every save of the mode;
+    /// - on, a collection in progress records the scan as [`DatedCollection::record`] says.
+    ///   A rune taken as made in the Horadric Cube is logged.
+    ///
+    /// Once written complete, and the dated collections on, the collection is kept as a trophy
+    /// ([`keep_as_trophy`]), and forgotten.
     pub(super) fn record_dated<'a>(
         &self,
         mode: GameMode,
         at: Timestamp,
         seen: &dyn Fn() -> Seen<'a>,
     ) {
-        if !self.dated_collections {
-            return;
-        }
         let mut known = self.known();
         let kept = known.dated_of(self.dated, mode);
         let KnownDated {
             dated: LoadedDatedCollection::Kept(dated),
             unsaved,
             trophy_failing,
+            resume_postponed,
         } = kept
         else {
             return;
         };
-        let changed = dated.ended_at().is_none() && record_seen_in(dated, mode, at, &seen());
+        let changed = if !self.dated_collections {
+            pause(dated, mode, at)
+        } else if dated.paused() {
+            resume(dated, mode, at, &seen(), resume_postponed)
+        } else {
+            dated.ended_at().is_none() && record_seen_in(dated, mode, at, &seen())
+        };
         if changed || *unsaved {
             *unsaved = self.write_dated(mode, dated, *unsaved).is_err();
         }
-        if *unsaved || dated.ended_at().is_none() {
+        if !self.dated_collections || *unsaved || dated.ended_at().is_none() {
             return;
         }
         let catalogue = Catalogue::game(mode.game_kind);
@@ -368,6 +378,54 @@ impl CollectionService<'_> {
             error.to_string()
         })
     }
+}
+
+/// Pauses the dated collection `dated` of `mode` from the scan ended at `at`, unless it is
+/// complete or paused already. Whether it was paused now.
+fn pause(dated: &mut DatedCollection, mode: GameMode, at: Timestamp) -> bool {
+    let paused = dated.pause(at);
+    if paused {
+        tracing::info!(
+            "Dated collection of {mode} paused: nothing found counts until the dated \
+             collections are turned on again"
+        );
+    }
+    paused
+}
+
+/// Resumes the paused dated collection `dated` of `mode` at the scan ended at `at`, when it
+/// read every save of the mode (`seen`): every item the saves hold joins the snapshot, and
+/// the runes held become the numbers kept. Otherwise the resume waits, logged as information
+/// once, then as a debug line while it keeps waiting (`postponed`). Whether it was resumed.
+fn resume(
+    dated: &mut DatedCollection,
+    mode: GameMode,
+    at: Timestamp,
+    seen: &Seen<'_>,
+    postponed: &mut bool,
+) -> bool {
+    if !seen.every_save_read {
+        if *postponed {
+            tracing::debug!(
+                "Resume of the dated collection of {mode} still postponed: a save of the mode \
+                 cannot be read"
+            );
+        } else {
+            tracing::info!(
+                "Resume of the dated collection of {mode} postponed: a save of the mode cannot \
+                 be read"
+            );
+        }
+        *postponed = true;
+        return false;
+    }
+    *postponed = false;
+    let identities = seen.identities.all.iter().copied();
+    let added = dated
+        .resume(at, identities, held_runes(&seen.held))
+        .unwrap_or_default();
+    tracing::info!("Dated collection of {mode} resumed: {added} items added to its snapshot");
+    true
 }
 
 /// Records in the dated collection `dated` of `mode` what a scan ended at `at` saw (`seen`):

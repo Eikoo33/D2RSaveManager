@@ -21,7 +21,7 @@ use super::tests::{
     EXPANSION, NOW, WARLOCK, chronicle_of, clock, described, find, held, snapshot, unique,
 };
 use super::{CollectionError, CollectionService, KnownCollections};
-use crate::collection::dated_collection::{DatedCollection, SeenInMode, SeenItem};
+use crate::collection::dated_collection::{DatedCollection, Pause, SeenInMode, SeenItem};
 use crate::collection::dated_service::{
     DatedCollectionError, DatedDeleted, DatedOverview, DatedState, TrophySummary,
 };
@@ -347,18 +347,142 @@ fn a_scan_that_sees_nothing_new_writes_nothing() {
     assert_eq!(fixture.kept(EXPANSION), started());
 }
 
+/// The pause of the dated collection of Expansion, softcore, as logged.
+fn paused_line() -> Vec<(Level, String)> {
+    info(
+        "Dated collection of Expansion, softcore paused: nothing found counts until the dated \
+         collections are turned on again",
+    )
+}
+
 #[test]
-fn nothing_is_recorded_in_the_dated_collection_while_the_setting_is_off() {
+fn the_first_scan_with_the_setting_off_pauses_the_dated_collection() {
     let fixture =
         Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, started()));
     let scan = expansion_holding(FIRST_SCAN, vec![seen("unique:122", 5)]);
-    assert_eq!(fixture.scan(&scan, false), []);
-    assert_eq!(fixture.dated.writes(), 0);
-    assert_eq!(fixture.kept(EXPANSION), started());
+    assert_eq!(fixture.scan(&scan, false), paused_line());
+    let mut paused = started();
+    paused.pause(Timestamp::from_millis(FIRST_SCAN));
+    assert_eq!(fixture.kept(EXPANSION), paused);
+    assert_eq!(fixture.dated.writes(), 1);
     // the global collection still records: it was taken over by this scan
     assert!(fixture.store.collection(EXPANSION).is_some());
-    // turned on again, the next scan records what is still there
-    assert_eq!(fixture.scan(&scan, true), new_finds(1));
+    // the next scans with the setting off change nothing more
+    let again = expansion_holding(SECOND_SCAN, vec![seen("unique:122", 5)]);
+    assert_eq!(fixture.scan(&again, false), []);
+    assert_eq!(fixture.dated.writes(), 1);
+    assert_eq!(fixture.kept(EXPANSION), paused);
+}
+
+/// [`started`], paused by the scan ended at [`FIRST_SCAN`].
+fn paused() -> DatedCollection {
+    let mut paused = started();
+    paused.pause(Timestamp::from_millis(FIRST_SCAN));
+    paused
+}
+
+/// [`expansion`], its scan ended at `millis`, holding the Stone of Jordan (5) found while the
+/// dated collection was paused.
+fn found_in_the_pause(millis: i64) -> Snapshot {
+    Snapshot {
+        identities: ItemIdentities {
+            all: vec![id(1), id(2), id(5)],
+            held: vec![seen("unique:3", 1), seen("unique:122", 5)],
+        },
+        ..scanned_at(millis, expansion())
+    }
+}
+
+#[test]
+fn the_first_scan_with_the_setting_on_resumes_with_what_the_saves_hold() {
+    let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused()));
+    assert_eq!(
+        fixture.scan(&found_in_the_pause(SECOND_SCAN), true),
+        info("Dated collection of Expansion, softcore resumed: 1 items added to its snapshot")
+    );
+    let kept = fixture.kept(EXPANSION);
+    assert!(!kept.paused());
+    assert_eq!(
+        kept.pauses(),
+        [Pause {
+            from: Timestamp::from_millis(FIRST_SCAN),
+            to: Some(Timestamp::from_millis(SECOND_SCAN)),
+        }]
+    );
+    assert!(kept.snapshot().holds(id(5)));
+    assert_eq!(finds(&kept), []);
+    assert_eq!(fixture.dated.writes(), 1);
+    // found during the pause: never a find, though still held
+    assert_eq!(
+        fixture.scan(&found_in_the_pause(SECOND_SCAN + 60_000), true),
+        []
+    );
+    assert_eq!(finds(&fixture.kept(EXPANSION)), []);
+}
+
+#[test]
+fn the_runes_held_at_the_resume_are_the_numbers_kept() {
+    let mut paused = two_ist();
+    paused.pause(Timestamp::from_millis(FIRST_SCAN));
+    let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused));
+    // a Zod picked up during the pause
+    let scan = runes_held(SECOND_SCAN, &["r24", "r24", "r33"]);
+    fixture.scan(&scan, true);
+    assert_eq!(
+        fixture.kept(EXPANSION).collection().rune_counts(),
+        Some(&counts(&[("r24", 2), ("r33", 1)]))
+    );
+    assert_eq!(
+        fixture.scan(&scanned_at(SECOND_SCAN + 60_000, scan), true),
+        []
+    );
+    assert_eq!(finds(&fixture.kept(EXPANSION)), []);
+}
+
+#[test]
+fn the_resume_waits_for_a_scan_that_reads_every_save() {
+    let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused()));
+    let missed = Snapshot {
+        stashes: vec![shared_stash(unreadable())],
+        ..found_in_the_pause(SECOND_SCAN)
+    };
+    assert_eq!(
+        fixture.scan(&missed, true),
+        info(
+            "Resume of the dated collection of Expansion, softcore postponed: a save of the \
+             mode cannot be read"
+        )
+    );
+    assert_eq!(fixture.kept(EXPANSION), paused());
+    assert_eq!(fixture.dated.writes(), 0);
+    // still missed: a debug line
+    assert_eq!(
+        fixture.scan(&missed, true),
+        [(
+            Level::DEBUG,
+            "Resume of the dated collection of Expansion, softcore still postponed: a save of \
+             the mode cannot be read"
+                .to_owned()
+        )]
+    );
+    // every save read: resumed, the Stone of Jordan joins the snapshot
+    assert_eq!(
+        fixture.scan(&found_in_the_pause(SECOND_SCAN + 60_000), true),
+        info("Dated collection of Expansion, softcore resumed: 1 items added to its snapshot")
+    );
+    assert!(fixture.kept(EXPANSION).snapshot().holds(id(5)));
+    // paused and missed again: postponed is logged as information again
+    let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused()));
+    fixture.scan(&missed, true);
+    fixture.scan(&found_in_the_pause(SECOND_SCAN + 60_000), true);
+    fixture.scan(&scanned_at(SECOND_SCAN + 120_000, expansion()), false);
+    assert_eq!(
+        fixture.scan(&scanned_at(SECOND_SCAN + 180_000, missed), true),
+        info(
+            "Resume of the dated collection of Expansion, softcore postponed: a save of the \
+             mode cannot be read"
+        )
+    );
 }
 
 #[test]
@@ -442,6 +566,47 @@ fn the_chronicle_finds_dated_from_the_start_enter_the_dated_collection() {
         logged,
         info(
             "Dated collection of Reign of the Warlock, softcore: 1 new finds, 0 updated from \
+             the Chronicle"
+        )
+    );
+}
+
+#[test]
+fn a_chronicle_find_that_dates_a_find_of_a_scan_is_logged_as_updated() {
+    let mut warlock = DatedCollection::start(
+        Timestamp::from_millis(NOW),
+        StartSnapshot::new([], RuneCounts::default()),
+    );
+    warlock.record(
+        &SeenInMode {
+            at: Timestamp::from_millis(SECOND_SCAN),
+            chronicle: &[],
+            items: &[seen("unique:3", 7)],
+            runes: None,
+        },
+        Catalogue::game(GameKind::Warlock),
+    );
+    let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(WARLOCK, warlock));
+    let chronicle = Chronicle {
+        set_items: Vec::new(),
+        uniques: vec![find(3, 517, START_MINUTES + 1)],
+        runewords: Vec::new(),
+    };
+    let scan = scanned_at(
+        SECOND_SCAN + 60_000,
+        snapshot(
+            WARLOCK,
+            Vec::new(),
+            vec![chronicle_of(
+                "/ModernSharedStashSoftCoreV2.d2i",
+                Ok(chronicle),
+            )],
+        ),
+    );
+    assert_eq!(
+        fixture.scan(&scan, true),
+        info(
+            "Dated collection of Reign of the Warlock, softcore: 0 new finds, 1 updated from \
              the Chronicle"
         )
     );
@@ -600,6 +765,33 @@ fn a_dated_collection_complete_at_100_percent_becomes_a_trophy() {
         fixture.scan(&expansion_holding(SECOND_SCAN, every_entry()), true),
         []
     );
+}
+
+#[test]
+fn a_complete_dated_collection_not_written_becomes_a_trophy_only_once_written() {
+    let fixture = Fixture::new(
+        FakeDatedCollectionStore::default()
+            .with_dated(EXPANSION, started())
+            .unwritable(),
+    );
+    let total = every_entry().len();
+    let mut expected = new_finds(total);
+    expected.push((
+        Level::ERROR,
+        "The dated collection of Expansion, softcore cannot be written: disk full".to_owned(),
+    ));
+    assert_eq!(
+        fixture.scan(&expansion_holding(FIRST_SCAN, every_entry()), true),
+        expected
+    );
+    assert_eq!(fixture.dated.trophies(EXPANSION), Ok(Vec::new()));
+    fixture.dated.make_writable();
+    assert_eq!(
+        fixture.scan(&expansion_holding(SECOND_SCAN, every_entry()), true),
+        kept_as_trophy(total)
+    );
+    let trophy = Trophy::of(&complete(FIRST_SCAN)).expect("complete");
+    assert_eq!(fixture.dated.trophies(EXPANSION), Ok(vec![trophy]));
 }
 
 #[test]

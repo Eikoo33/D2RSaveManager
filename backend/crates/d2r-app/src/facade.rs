@@ -553,8 +553,16 @@ impl<P: Ports> Jobs for AppFacade<P> {
 }
 
 impl<P: Ports> SettingsCommands for AppFacade<P> {
+    /// A change of the setting of the dated collections scans at once: the pause of the dated
+    /// collections starts, or their resume comes, at the change.
     fn update_settings(&self, update: &SettingsUpdate) -> Result<VersionedSettings, SettingsError> {
-        update_settings(&self.settings, &self.scan_schedule, update)
+        let was_on = self.settings.current().dated_collections;
+        let versioned = update_settings(&self.settings, &self.scan_schedule, update)?;
+        if versioned.settings.dated_collections != was_on {
+            self.scans
+                .refresh(&ScanSettings::of(&versioned.settings), ScanTrigger::Change);
+        }
+        Ok(versioned)
     }
 
     fn rescan(&self, settings: &ScanSettings) {

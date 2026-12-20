@@ -3,9 +3,11 @@
 //!
 //! - `<mode>-dated.json`: the dated collection in progress (or complete, until it becomes a
 //!   trophy): `{"version":1,"startedAt":…,"endedAt":…,"finds":[…],"runeCounts":{…},
-//!   "snapshot":{"items":[…],"runeCounts":{…}}}`, `endedAt` only once complete; the finds and
-//!   the numbers of runes as in the file of the global collection; the items of the snapshot
-//!   each written as its identity (`id:0000cafe`, `content:…`), sorted, each once;
+//!   "snapshot":{"items":[…],"runeCounts":{…}},"pauses":[{"from":…,"to":…}]}`, `endedAt` only
+//!   once complete; the finds and the numbers of runes as in the file of the global
+//!   collection; the items of the snapshot each written as its identity (`id:0000cafe`,
+//!   `content:…`), sorted, each once; `pauses` only once paused, in order, `to` only once
+//!   resumed;
 //! - `<mode>-trophies.json`: the trophies, `{"version":1,"trophies":[…]}`, sorted by start
 //!   date, each `{"startedAt":…,"endedAt":…,"finds":[…]}`.
 //!
@@ -18,7 +20,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use d2r_app::collection::dated_collection::DatedCollection;
+use d2r_app::collection::dated_collection::{DatedCollection, Pause};
 use d2r_app::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use d2r_app::collection::item_identity::ItemIdentity;
 use d2r_app::collection::mode_collection::Collection;
@@ -116,6 +118,18 @@ struct StoredDated {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rune_counts: Option<BTreeMap<String, u64>>,
     snapshot: StoredSnapshot,
+    /// In order; only when the collection was paused.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pauses: Vec<StoredPause>,
+}
+
+/// A pause of a dated collection as its file holds it.
+#[derive(Serialize, Deserialize)]
+struct StoredPause {
+    from: Timestamp,
+    /// Only once the collection was resumed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    to: Option<Timestamp>,
 }
 
 /// The start snapshot of a dated collection as its file holds it.
@@ -145,6 +159,14 @@ impl StoredDated {
                     .collect(),
                 rune_counts: stored_runes(snapshot.runes()),
             },
+            pauses: dated
+                .pauses()
+                .iter()
+                .map(|pause| StoredPause {
+                    from: pause.from,
+                    to: pause.to,
+                })
+                .collect(),
         }
     }
 
@@ -168,6 +190,13 @@ impl StoredDated {
             ),
             StartSnapshot::new(identities, RuneCounts::restore(self.snapshot.rune_counts)),
             self.ended_at,
+            self.pauses
+                .into_iter()
+                .map(|pause| Pause {
+                    from: pause.from,
+                    to: pause.to,
+                })
+                .collect(),
         ))
     }
 }
@@ -233,7 +262,9 @@ mod tests {
 
     use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
     use d2r_app::collection::dated_collection::DatedCollection;
-    use d2r_app::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
+    use d2r_app::collection::dated_store::{
+        DatedCollectionStore, LoadedDatedCollection, keep_as_trophy,
+    };
     use d2r_app::collection::item_identity::ItemIdentity;
     use d2r_app::collection::mode_collection::{Collection, Find, Origin};
     use d2r_app::collection::rune_counts::RuneCounts;
@@ -289,6 +320,7 @@ mod tests {
                 runes(&[("r24", 2)]),
             ),
             ended_at,
+            Vec::new(),
         )
     }
 
@@ -363,6 +395,28 @@ mod tests {
     }
 
     #[test]
+    fn a_paused_dated_collection_keeps_its_pauses_in_order() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let mut paused = dated(None);
+        paused.pause(at(5));
+        paused.resume(at(6), [], runes(&[("r24", 3)]));
+        paused.pause(at(9));
+        store.save_dated(WARLOCK, &paused).expect("written");
+        assert_eq!(
+            fs::read_to_string(dated_file(&dir)).expect("read"),
+            WRITTEN.replace(
+                r#""runeCounts":{"r24":2}}}"#,
+                r#""runeCounts":{"r24":2}},"pauses":[{"from":1767225900000,"to":1767225960000},{"from":1767226140000}]}"#
+            )
+        );
+        assert_eq!(
+            store.load_dated(WARLOCK),
+            LoadedDatedCollection::Kept(paused)
+        );
+    }
+
+    #[test]
     fn a_dated_collection_without_rune_counts_is_read_back_without_them() {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonCollectionStore::new(dir.path());
@@ -370,6 +424,7 @@ mod tests {
             Collection::restore(at(0), BTreeMap::new(), None),
             StartSnapshot::new([], RuneCounts::default()),
             None,
+            Vec::new(),
         );
         store.save_dated(WARLOCK, &uncounted).expect("written");
         assert_eq!(
@@ -498,6 +553,37 @@ mod tests {
         let store = JsonCollectionStore::new(dir.path());
         assert!(store.delete_dated(WARLOCK).is_err());
         assert!(dated_file(&dir).is_dir());
+    }
+
+    #[test]
+    fn a_complete_dated_collection_waits_for_its_trophies_to_be_repaired() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let complete = dated(Some(at(9)));
+        store.save_dated(WARLOCK, &complete).expect("written");
+        fs::write(trophies_file(&dir), "not json").expect("written");
+        // the trophies cannot be read: nothing is lost, nothing is replaced
+        let (kept, _) = captured(|| keep_as_trophy(&store, WARLOCK, &complete, false));
+        assert!(kept.is_err());
+        assert_eq!(
+            store.load_dated(WARLOCK),
+            LoadedDatedCollection::Kept(complete.clone())
+        );
+        assert_eq!(
+            fs::read_to_string(trophies_file(&dir)).expect("read"),
+            "not json"
+        );
+        // repaired: it becomes a trophy
+        fs::write(trophies_file(&dir), r#"{"version":1,"trophies":[]}"#).expect("written");
+        assert_eq!(
+            keep_as_trophy(&store, WARLOCK, &complete, true).ok(),
+            Some(true)
+        );
+        assert_eq!(store.load_dated(WARLOCK), LoadedDatedCollection::Absent);
+        assert_eq!(
+            store.trophies(WARLOCK),
+            Ok(vec![Trophy::of(&complete).expect("complete")])
+        );
     }
 
     #[test]

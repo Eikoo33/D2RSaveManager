@@ -66,6 +66,8 @@ pub(super) struct KnownDated {
     pub(super) unsaved: bool,
     /// Complete, and the last try to keep it as a trophy failed.
     pub(super) trophy_failing: bool,
+    /// Paused, and the last scan with the dated collections on could not resume it.
+    pub(super) resume_postponed: bool,
 }
 
 /// The collections of the data folder, their copies, and the collections known in memory,
@@ -371,6 +373,7 @@ impl KnownCollections {
             dated: store.load_dated(mode),
             unsaved: false,
             trophy_failing: false,
+            resume_postponed: false,
         })
     }
 }

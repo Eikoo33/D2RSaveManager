@@ -1579,19 +1579,25 @@ fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_followin
     assert!(found > 0);
     assert_eq!(facade.collection_novelties(mode), found);
 
-    // turned off: the scans record nothing in it, and the badge counts the global collection
+    // turned off: the scan made at once pauses it, the next ones record nothing in it, and
+    // the badge counts the global collection
     facade
         .update_settings(&SettingsUpdate {
             dated_collections: Some(false),
             ..SettingsUpdate::default()
         })
         .unwrap();
+    assert_eq!(dated.writes(), 3);
+    let LoadedDatedCollection::Kept(paused) = dated.load_dated(mode) else {
+        panic!("no dated collection");
+    };
+    assert!(paused.paused());
     let _stash = fixture
         .disk
         .clone()
         .with_file("C:\\D2R\\saves\\ModernSharedStashSoftCoreV2.d2i", STASH);
     facade.rescan_now();
-    assert_eq!(dated.writes(), 2);
+    assert_eq!(dated.writes(), 3);
     assert_eq!(
         facade.collection_novelties(mode),
         facade.collection().novelties
@@ -1601,15 +1607,33 @@ fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_followin
         Err(DatedCollectionError::TurnedOff)
     );
 
-    // turned on again: deleted, after it is set aside in the data folder
+    // turned on again: the scan made at once resumes it, the stash found in the pause counts
+    // for nothing
     facade
         .update_settings(&SettingsUpdate {
             dated_collections: Some(true),
             ..SettingsUpdate::default()
         })
         .unwrap();
+    assert_eq!(dated.writes(), 4);
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_eq!(facade.dated_collection().map(|view| view.found), Ok(found));
+    // the next scan records the finds of the Chronicle of the stash dated after the pause
+    // (the clock of the test stays at the start); an unchanged setting scans nothing more
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 5);
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
+    assert_eq!(dated.writes(), 5);
+
+    // deleted, after it is set aside in the data folder
     let deleted = facade.delete_dated_collection().expect("deleted");
-    assert_eq!(deleted.found, Some(found));
+    assert!(deleted.found.is_some_and(|lost| lost > found));
     assert!(
         deleted
             .set_aside

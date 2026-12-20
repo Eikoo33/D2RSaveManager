@@ -1,6 +1,7 @@
 //! The dated collection of a game mode: only what is found after its start. A snapshot taken
 //! at the start keeps out every item the saves held then. Complete at 100 %, it keeps its end
-//! date and records nothing more: it becomes a trophy.
+//! date and records nothing more: it becomes a trophy. While the dated collections are off, it
+//! is paused: nothing found then ever counts.
 
 use d2r_core::collection_catalogue::Catalogue;
 
@@ -45,12 +46,22 @@ pub struct DatedRecorded {
     pub completed: bool,
 }
 
+/// A time while the dated collections were turned off: nothing found then counts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pause {
+    /// The first scan made while the dated collections were off.
+    pub from: Timestamp,
+    /// The scan that resumed the collection; none while the pause lasts.
+    pub to: Option<Timestamp>,
+}
+
 /// A dated collection, in progress or complete.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DatedCollection {
     collection: Collection,
     snapshot: StartSnapshot,
     ended_at: Option<Timestamp>,
+    pauses: Vec<Pause>,
 }
 
 impl DatedCollection {
@@ -63,21 +74,68 @@ impl DatedCollection {
             collection,
             snapshot,
             ended_at: None,
+            pauses: Vec::new(),
         }
     }
 
     /// The dated collection holding the finds and rune numbers of `collection`, started with
-    /// `snapshot`, complete at `ended_at` (none while in progress), as a store kept it.
+    /// `snapshot`, complete at `ended_at` (none while in progress), paused during `pauses` (the
+    /// last one may last still), as a store kept it.
     pub fn restore(
         collection: Collection,
         snapshot: StartSnapshot,
         ended_at: Option<Timestamp>,
+        pauses: Vec<Pause>,
     ) -> Self {
         Self {
             collection,
             snapshot,
             ended_at,
+            pauses,
         }
+    }
+
+    /// The pauses of the collection, in order; the last one may last still.
+    pub fn pauses(&self) -> &[Pause] {
+        &self.pauses
+    }
+
+    /// Whether the collection is paused.
+    pub fn paused(&self) -> bool {
+        self.pauses.last().is_some_and(|pause| pause.to.is_none())
+    }
+
+    /// Pauses the collection from the scan ended at `at`: it records nothing until it is
+    /// resumed. Whether it was paused now: a complete or paused collection stays as it is.
+    pub fn pause(&mut self, at: Timestamp) -> bool {
+        if self.ended_at.is_some() || self.paused() {
+            return false;
+        }
+        self.pauses.push(Pause { from: at, to: None });
+        true
+    }
+
+    /// Resumes the paused collection at the scan ended at `at`, which read every save of the
+    /// mode: the items of identities `identities` the saves hold join the snapshot, and the
+    /// numbers of runes kept become `runes`. Nothing of this scan is a find. The number of
+    /// identities added to the snapshot; none when the collection was not paused.
+    pub fn resume(
+        &mut self,
+        at: Timestamp,
+        identities: impl IntoIterator<Item = ItemIdentity>,
+        runes: RuneCounts,
+    ) -> Option<usize> {
+        let pause = self.pauses.last_mut().filter(|pause| pause.to.is_none())?;
+        pause.to = Some(at);
+        self.collection.keep_rune_counts(runes);
+        Some(self.snapshot.add(identities))
+    }
+
+    /// Whether `at` falls in a pause of the collection, its ends included.
+    fn in_pause(&self, at: Timestamp) -> bool {
+        self.pauses
+            .iter()
+            .any(|pause| pause.from <= at && pause.to.is_none_or(|to| at <= to))
     }
 
     /// When the collection was started.
@@ -106,19 +164,19 @@ impl DatedCollection {
     }
 
     /// Records what a scan saw (`seen`), as novelties; `catalogue` is the catalogue of the
-    /// mode. In order: the finds of the Chronicle dated from the start, the entries of the
-    /// items the snapshot does not hold, then the runes picked up. A scan that finds the last
-    /// entry of the catalogue ends the collection at its date. A complete collection records
-    /// nothing.
+    /// mode. In order: the finds of the Chronicle dated from the start and out of every pause,
+    /// the entries of the items the snapshot does not hold, then the runes picked up. A scan
+    /// that finds the last entry of the catalogue ends the collection at its date. A complete
+    /// or paused collection records nothing.
     pub fn record(&mut self, seen: &SeenInMode<'_>, catalogue: &Catalogue) -> DatedRecorded {
-        if self.ended_at.is_some() {
+        if self.ended_at.is_some() || self.paused() {
             return DatedRecorded::default();
         }
         let started_at = self.started_at();
         let chronicle = seen
             .chronicle
             .iter()
-            .filter(|sighting| sighting.at() >= started_at)
+            .filter(|sighting| sighting.at() >= started_at && !self.in_pause(sighting.at()))
             .cloned();
         let items = seen
             .items
@@ -175,7 +233,7 @@ mod tests {
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::game_mode::GameKind;
 
-    use super::{DatedCollection, DatedRecorded, SeenInMode, SeenItem};
+    use super::{DatedCollection, DatedRecorded, Pause, SeenInMode, SeenItem};
     use crate::collection::item_identity::ItemIdentity;
     use crate::collection::mode_collection::{Find, Origin, Sighting};
     use crate::collection::rune_counts::RuneCounts;
@@ -499,6 +557,7 @@ mod tests {
             dated.collection().clone(),
             dated.snapshot().clone(),
             dated.ended_at(),
+            Vec::new(),
         );
         assert_eq!(restored, dated);
         assert_eq!(dated.snapshot(), &StartSnapshot::new([id(1)], runes()));
@@ -516,6 +575,7 @@ mod tests {
             dated.collection().clone(),
             dated.snapshot().clone(),
             Some(at(5)),
+            Vec::new(),
         );
         assert_eq!(restored, dated);
         assert_eq!(restored.ended_at(), Some(at(5)));
@@ -535,5 +595,133 @@ mod tests {
         assert_eq!(dated.record(&seen, catalogue()), DatedRecorded::default());
         assert_eq!(dated, trophy);
         assert_eq!(dated.ended_at(), Some(at(5)));
+    }
+
+    /// The collection started at `at(0)` holding `runes()`, paused at `at(10)`.
+    fn paused() -> DatedCollection {
+        let mut dated = DatedCollection::start(at(0), StartSnapshot::new([id(1)], runes()));
+        assert!(dated.pause(at(10)));
+        dated
+    }
+
+    #[test]
+    fn a_paused_collection_records_nothing() {
+        let mut dated = paused();
+        assert!(dated.paused());
+        assert_eq!(
+            dated.pauses(),
+            [Pause {
+                from: at(10),
+                to: None
+            }]
+        );
+        let before = dated.clone();
+        let chronicle = [Sighting::chronicle("unique:3", 0, START_MINUTES + 12)];
+        let items = [item("set:7", id(2))];
+        let held = counts(&[("r24", 2), ("r25", 1), ("r30", 1)]);
+        let seen = SeenInMode {
+            at: at(15),
+            chronicle: &chronicle,
+            items: &items,
+            runes: Some(&held),
+        };
+        assert_eq!(dated.record(&seen, catalogue()), DatedRecorded::default());
+        assert_eq!(dated, before);
+    }
+
+    #[test]
+    fn a_paused_or_complete_collection_is_not_paused_again() {
+        let mut dated = paused();
+        assert!(!dated.pause(at(20)));
+        assert_eq!(dated.pauses().len(), 1);
+        let mut complete = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
+        complete.record(&items_seen(at(5), &every_entry()), catalogue());
+        assert!(!complete.pause(at(9)));
+        assert!(!complete.paused());
+        assert!(complete.pauses().is_empty());
+    }
+
+    #[test]
+    fn the_resume_adds_the_items_held_to_the_snapshot_and_keeps_the_runes_held() {
+        let mut dated = paused();
+        let held = counts(&[("r24", 2), ("r25", 1), ("r30", 1)]);
+        assert_eq!(
+            dated.resume(at(30), [id(1), id(2), id(3)], held.clone()),
+            Some(2)
+        );
+        assert!(!dated.paused());
+        assert_eq!(
+            dated.pauses(),
+            [Pause {
+                from: at(10),
+                to: Some(at(30))
+            }]
+        );
+        assert!(dated.snapshot().holds(id(2)));
+        assert_eq!(dated.collection().rune_counts(), Some(&held));
+        assert_eq!(dated.collection().finds().count(), 0);
+        // found during the pause: never a find; the Zod picked up during the pause neither
+        let later = counts(&[("r24", 2), ("r25", 1), ("r30", 1), ("r33", 1)]);
+        let items = [item("set:7", id(2)), item("unique:3", id(4))];
+        let recorded = dated.record(
+            &SeenInMode {
+                runes: Some(&later),
+                ..items_seen(at(40), &items)
+            },
+            catalogue(),
+        );
+        assert_eq!(recorded.new_finds, 2);
+        assert_eq!(dated.collection().find("set:7"), None);
+        assert_eq!(
+            dated.collection().find("unique:3"),
+            Some(&scan_find(at(40)))
+        );
+        assert_eq!(dated.collection().find("rune:r30"), None);
+        assert_eq!(
+            dated.collection().find("rune:r33"),
+            Some(&scan_find(at(40)))
+        );
+    }
+
+    #[test]
+    fn a_collection_not_paused_is_not_resumed() {
+        let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
+        let before = dated.clone();
+        assert_eq!(dated.resume(at(30), [id(2)], counts(&[])), None);
+        assert_eq!(dated, before);
+    }
+
+    #[test]
+    fn a_chronicle_find_dated_in_a_pause_never_counts() {
+        let mut dated = paused();
+        dated.resume(at(30), [], runes());
+        assert!(dated.pause(at(50)));
+        dated.resume(at(60), [], runes());
+        let chronicle = [
+            Sighting::chronicle("unique:3", 0, START_MINUTES + 5),
+            Sighting::chronicle("set:7", 0, START_MINUTES + 10),
+            Sighting::chronicle("set:8", 0, START_MINUTES + 20),
+            Sighting::chronicle("set:9", 0, START_MINUTES + 30),
+            Sighting::chronicle("set:10", 0, START_MINUTES + 31),
+            Sighting::chronicle("set:11", 0, START_MINUTES + 55),
+            Sighting::chronicle("set:12", 0, START_MINUTES + 61),
+        ];
+        let recorded = dated.record(&chronicle_seen(at(70), &chronicle), catalogue());
+        assert_eq!(recorded.new_finds, 3);
+        let found: Vec<&str> = dated.collection().finds().map(|(key, _)| key).collect();
+        assert_eq!(found, ["set:10", "set:12", "unique:3"]);
+    }
+
+    #[test]
+    fn a_collection_kept_paused_by_a_store_stays_paused() {
+        let dated = paused();
+        let restored = DatedCollection::restore(
+            dated.collection().clone(),
+            dated.snapshot().clone(),
+            None,
+            dated.pauses().to_vec(),
+        );
+        assert_eq!(restored, dated);
+        assert!(restored.paused());
     }
 }
