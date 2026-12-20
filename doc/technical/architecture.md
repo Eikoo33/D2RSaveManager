@@ -840,7 +840,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 |---|---|
 | `copy_files` | copies the files given, missing or changed, into a dated folder. Returns those whose copy is not up to date |
 | `delete_file` | removes one file of a backup |
-| `delete_folder` | deletes a whole folder of the copies for good, without the Recycle Bin |
+| `delete_folder` | deletes a whole dated backup for good, without the Recycle Bin |
 
 **`CollectionCopyStore`:**
 
@@ -909,8 +909,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - It implements every inbound port.
 - It owns one `BackupSnapshots`: the snapshot of the last backup read, with its own describer, apart from the library.
 - It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
-- `copies_dir` gives the folder of the copies: the backup folder of the current settings, trimmed by `local_path` and made absolute by `absolute`. `BackupService::run` builds the folder where it writes the copies the same way. A blank folder is refused (`NoBackupFolder`).
-- `existing_copies_dir` also refuses a folder of the copies that the `SaveStore` does not find (`BackupDirNotFound`). It answers `Application::backup_dir_exists` (`dirExists` of `GET /api/backup`) and `open_backup_folder`.
+- `copies_dir` gives the backup folder of the current settings, trimmed by `local_path` and made absolute by `absolute`. `BackupService::run` builds the folder where it writes the backups the same way. A blank folder is refused (`NoBackupFolder`).
+- `existing_copies_dir` also refuses a backup folder that the `SaveStore` does not find (`BackupDirNotFound`). It answers `Application::backup_dir_exists` (`dirExists` of `GET /api/backup`) and `open_backup_folder`.
 
 **Inbound ports** (`inbound.rs` + `inbound/`):
 
@@ -930,7 +930,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 `RestoreCommands`:
 
-- `backup_copies`: the dated backups of the folder of the copies.
+- `backup_copies`: the dated backups of the backup folder.
 - `backup_characters(day)` and `backup_character(day, folder, name)`: the `CharacterInfo` list and the `CharacterDetail` of a backup.
   - They are read through `BackupSnapshots`, in the languages and with the miscellaneous items of the settings, never through the `SaveLibrary`.
   - An unknown character is `RestoreError::CharacterNotFound`.
@@ -941,9 +941,9 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
     - the writes of an import (`DataImportRunning`);
     - a restore of the collection (`CollectionRestoreRunning`).
   - A backup asked meanwhile waits for the end of the deletion.
-- `open_backup_folder` and `open_backup_copy_folder(day)`: `backup::explorer::open_in_explorer` opens the folder of the copies, or the folder of the backup `day` in the mode shown, checked by `day_dir`.
+- `open_backup_folder` and `open_backup_copy_folder(day)`: `backup::explorer::open_in_explorer` opens the backup folder, or the folder of the backup `day` in the mode shown, checked by `day_dir`.
   - A folder is never created.
-  - The folder of the copies must exist (`BackupDirNotFound`).
+  - The backup folder must exist (`BackupDirNotFound`).
   - `day_dir` refuses a day it does not find (`BackupNotFound`).
 
 `FavouritesCommands`:
@@ -1017,7 +1017,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 - One in-memory lock. The facade creates it and shares it, by clones, with every service that writes the saves.
 - So two writes never cross: a second write waits.
-- The copy of the saves (`BackupService`, around the selection of the files and `copy_files`) holds it while it reads the saves.
+- The backup of the saves (`BackupService`, around the selection of the files and `copy_files`) holds it while it reads the saves.
 - The git commit (`GitSync`, from `git add` to the commit read back, the push and the detection of the repository without it) holds it too.
 
 #### scan/
@@ -1084,14 +1084,14 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 **`copies`.**
 
-- `dated_folders`: the dated folders of the folder of the copies, newest first, as `DatedFolder { day, date, path }`.
+- `dated_folders`: the dated folders of the backup folder, newest first, as `DatedFolder { day, date, path }`.
   - Their name is `YYYYMMDD-<suffix>`: a valid date, then the suffix of the mode given (`GameMode::backup_suffix`).
   - The list of the copies of a collection reads them too.
 - `list_copies`: the `dated_folders`, each with its number of characters.
   - Their `.d2s` are counted at the root and in the archive folders, without being read.
-  - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder.
+  - One listing per folder, with the kind of each entry (`list_with_kinds`): the backup folder, each dated folder, each archive folder.
   - No query per file: the number of disk queries follows the number of folders, not the number of files. This keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
-  - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
+  - A dated or archive folder that cannot be listed counts none. Only an unlistable backup folder is an error.
 - `day_dir`: checks a day and gives its folder. A day is eight ASCII digits forming a date, then the suffix of the mode given. This check also rules out any other path.
 - `backup_group`: the group of a dated folder for the removal of the oldest backups: its game mode, none for a valid `YYYYMMDD`, or not a backup.
 - `delete_copy`: a day checked by `day_dir`, then its folder sent to the Recycle Bin through the `Trash` port, logged.
@@ -1475,7 +1475,7 @@ The outbound adapters.
 | Module | Adapter | What it does |
 |---|---|---|
 | `fs_save_store` | `FsSaveStore` | read, safe move, folders; the `SaveRewriter` of the item move; the listing of a folder (below) |
-| `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves, and the deletion of the oldest backups |
+| `fs_backup_target` | `FsBackupTarget` | the files of the backup of the saves, and the deletion of the oldest backups |
 | `recycle_bin` | `RecycleBin` | the Windows Recycle Bin, through the crate `trash`, on a thread of its own (its COM apartment is set up on that thread) |
 | `json_settings_store` | `JsonSettingsStore` | `settings.json` |
 | `json_history_store` | `JsonHistoryStore` | the history files |
@@ -1857,7 +1857,7 @@ flowchart LR
    | `MANUAL` | button, icon menu: runs even when disabled, but needs a folder |
 
    Nothing automatic runs while the backup is not active (enabled and a folder set).
-2. **Copy.** `BackupService` runs one backup at a time.
+2. **Backup.** `BackupService` runs one backup at a time.
    1. `backup::mode_files::files_by_mode` lists the saves folder and its archive folders through the `SaveStore` port. It gives the files of each game mode:
       - the files of each readable character. `d2r_save::read_d2s_without_items` reads its mode and stops before the items;
       - the shared stashes of the root. Their mode comes from their name.

@@ -139,7 +139,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | PUT | `/backup` | changes the backup settings, see [Backup](#backup) |
 | POST | `/backup/run` | immediate backup, see [Backup](#backup) |
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
-| GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the copies folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
+| GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
 | GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
@@ -194,7 +194,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
 | Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` |
-| Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
+| Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
 | Data of the data folder | `GET /api/data/export`, `POST /api/data/import/inspect`, `POST /api/data/import` | `EF-DON-01`, `EF-DON-02` |
@@ -342,7 +342,7 @@ It reschedules the daily backup and answers `BackupOverview`.
 
 #### Backups kept
 
-After each backup that ends without error, the oldest dated folders of the copies folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group (`EF-COP-04`, `RG-COP-08`):
+After each backup that ends without error, the oldest dated folders of the backup folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group (`EF-COP-04`, `RG-COP-08`):
 
 | Group | Folders |
 |---|---|
@@ -542,7 +542,7 @@ What follows the mode shown:
 - the characters, the shared stashes, the items, the search and its counts, the hidden cells and items;
 - `characterCount` of a folder (`GET /folders`), and the counts of `GET /status`;
 - the move buffer and the favourite lists, kept per mode (see [storage.md](storage.md));
-- the view of a dated backup copy (the restore routes list the characters of the mode shown).
+- the view of a dated backup (the restore routes list the characters of the mode shown).
 
 What covers every mode: the backups and the restores of files, the moves of files between folders, the homonym warning (`homonymFolders`), the fingerprint of the saves.
 
@@ -639,7 +639,7 @@ The dated backups are the folders `<copies folder>/YYYYMMDD-<mode>` of the game 
 
 **`GET /backup/copies`** gives `BackupCopy { day, date, characterCount }`, newest first. `day` is the name of the folder (`20261216-ROTW`), passed as it is to the other routes. `date` is its date.
 
-- It is `[]` when the copies folder does not exist.
+- It is `[]` when the backup folder does not exist.
 - A dated folder that cannot be read counts 0 characters.
 
 **`POST /backup/copies/{day}/restore`** takes `{ folder?, name }`. An empty or absent `folder` is the top of the backup. It copies all the files of the character from the backup. The backup is never modified:
@@ -669,7 +669,7 @@ Errors of these routes. They have no code of their own, except the three refusal
 
 | Status | Code | When | Message | Requirement |
 |---|---|---|---|---|
-| 400 | `BAD_REQUEST` | no copies folder set | `No backup folder configured` | |
+| 400 | `BAD_REQUEST` | no backup folder set | `No backup folder configured` | |
 | 400 | `BAD_REQUEST` | an invalid folder name | | `RG-RST-07` |
 | 400 | `MISSING_PARAMETER` | without `name` (query of `/character`, body of `/restore`) | | |
 | 400 | `MALFORMED_BODY` | a refused body | | |

@@ -140,7 +140,7 @@ The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
 | the move | the execution |
 | the archiving | each of its operations |
 | the restore | from its first check to its last write |
-| the backup copy | around the copy of the files |
+| the backup | around the copy of the files |
 | the git commit (`d2r-app` `backup::git_sync`) | from `git add` to `git rev-parse --short HEAD`, which reads the commit created |
 
 ### Series
@@ -318,7 +318,7 @@ A `.bak` or a `.tmp` of the item move is never one of them. A name can be found 
 
 **`remove_old_copies`** runs after a backup without error:
 
-1. It lists the copies folder.
+1. It lists the backup folder.
 2. It sorts its dated folders into groups with `backup::copies::backup_group`: one group per game mode, plus the folders without a mode.
 3. In each group, it deletes for good the folders beyond the `keptCopies` newest, through `BackupTarget::delete_folder`. It never deletes a folder the backup just wrote.
 
@@ -465,19 +465,38 @@ In the command used when the key is set, a path is written:
 
 ### Refusals and their API codes
 
-| Refusal | Error | API code |
+The day asked is the name of a dated backup: `YYYYMMDD-<suffix of the mode shown>`.
+
+- `backup::copies::day_dir` gives its folder in the backup folder.
+- It calls `backup_date`, which strips `-` and the suffix of the mode shown (`GameMode::backup_suffix`), then checks that `YYYYMMDD` is a valid date in ASCII digits.
+- A day without a suffix (`YYYYMMDD`), with the suffix of another mode, or with any other name is refused as `BackupNotFound`. So is a day whose folder does not exist.
+
+The checks run in this order. The first refusal stops the restore, before any write.
+
+| # | Refusal | Where | Error | API code |
+|---|---|---|---|---|
+| 1 | no backup folder in the settings | `AppFacade::restore_character` | `NoBackupFolder` | `BAD_REQUEST` (400) |
+| 2 | `D2R.exe` runs | `RestoreService::restore`, the lock of the writes held | `GameRunning` | `GAME_RUNNING` (409) |
+| 3 | the day is not `YYYYMMDD-<suffix of the mode shown>` with a valid date, or its folder does not exist | `day_dir` | `BackupNotFound` | `NOT_FOUND` (404) |
+| 4 | the folder name in the backup breaks the rules | `scan::save_files::resolve_folder` | `FolderName` | `BAD_REQUEST` (400) |
+| 5 | no `.d2s` of the name at that place of the backup | `RestoreService::sources` | `CharacterNotFound` | `NOT_FOUND` (404) |
+| 6 | that save cannot be read from the disk | `RestoreService::sources` | `Store` | `IO_ERROR` (500) |
+| 7 | that save is not of the mode shown, or cannot be decoded (`mode_files::character_mode`) | `RestoreService::sources` | `DifferentGameMode` | `DIFFERENT_GAME_MODE` (409) |
+| 8 | the saves folder is not found | `RestoreService::plan` | `SavesDirNotFound` | `NOT_FOUND` (404) |
+| 9 | more than one character of that name in the saves | `RestoreService::plan` | `SeveralCharacters` | `FILE_EXISTS` (409, the code of a name conflict) |
+| 10 | no character of that name in the saves, and the folder name breaks the rules for the target folder | `resolve_folder` | `FolderName` | `BAD_REQUEST` (400) |
+| 11 | the set-aside folder is already there | `RestoreService::set_aside` | `SetAsideExists` | `FILE_EXISTS` (409) |
+| 12 | a file would be overwritten | `RestoreService::plan` | `FileExists` | `FILE_EXISTS` (409) |
+
+The refusal 7 is logged (`INFO`): `Restore of <name> from the backup <day> refused: its save is not of the game mode shown (<mode>)`.
+
+The failures of the writes, after every check:
+
+| Failure | Error | API code |
 |---|---|---|
-| `D2R.exe` runs | | `GAME_RUNNING` |
-| the day is not a valid date, or its folder does not exist | `BackupNotFound` | `NOT_FOUND` |
-| the folder name breaks the rules | | `BAD_REQUEST` |
-| the character is not at that place of the backup | | `NOT_FOUND` |
-| the saves folder is not found | | `NOT_FOUND` |
-| more than one character of that name in the saves | | `FILE_EXISTS` (the code of a name conflict) |
-| the set-aside folder is already there | | `FILE_EXISTS` |
-| a file would be overwritten | | `FILE_EXISTS` |
-| a set-aside copy differs from its original | `SetAsideCopyDiffers` | `IO_ERROR` |
-| a write failed, the writes undone | | `IO_ERROR` |
-| a write failed, a set-aside copy kept | `InterruptedSetAsideKept` | `IO_ERROR` |
+| a set-aside copy differs from its original | `SetAsideCopyDiffers` | `IO_ERROR` (500) |
+| a write failed, the writes undone | `Interrupted` | `IO_ERROR` (500) |
+| a write failed, a set-aside copy kept | `InterruptedSetAsideKept` | `IO_ERROR` (500) |
 
 The result gives the path of the set-aside folder in the field `setAside`.
 
@@ -1464,7 +1483,7 @@ How the errors are answered:
 |---|---|---|
 | a `CollectionError`: its code and message as in [Starting a collection](#starting-a-collection) | `ApiError::unlogged` | no: the use case logged it |
 | a `CollectionCopyError` of the restore | `ApiError::unlogged` | no |
-| an error of the list: `CollectionCopyError::Store`, a folder of the copies that cannot be listed | `ApiError::of` | yes |
+| an error of the list: `CollectionCopyError::Store`, a backup folder that cannot be listed | `ApiError::of` | yes |
 
 Tests:
 

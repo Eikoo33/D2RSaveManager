@@ -275,7 +275,7 @@ A single lock covers the writes of the saves. These take it:
 
 - the move;
 - the archiving;
-- the backup copy, around the copy of the files;
+- the backup, around the copy of the files;
 - the git commit of the saves, from the staging of the files to the reading of the commit created.
 
 So a backup never sees an item twice, or not at all, between the two renames of a move. A second write waits.
@@ -558,7 +558,7 @@ The application shows the saves of one mode, the mode shown.
 | the items, their search and their counts of copies | the moves of files between folders |
 | the count of characters of a folder | the warning of a character of the same name in another folder |
 | the move buffer and the favourite lists | the detection of a change of the saves |
-| the dated backup copies offered for a restore, and their characters | |
+| the dated backups offered for a restore, and their characters | |
 
 - A character without a known mode is listed in every mode, with its error.
 - The move buffer and the favourite lists are kept per mode. Those that existed before the modes belong to Reign of the Warlock softcore.
@@ -614,7 +614,7 @@ Source: deduced from the game, which only keeps its shared stashes in the saves 
 
 ### Backups per mode
 
-A backup never mixes two modes: each mode has its own dated folder in the folder of the copies.
+A backup never mixes two modes: each mode has its own dated folder in the backup folder.
 
 | Mode | Dated folder |
 |---|---|
@@ -675,7 +675,7 @@ After each backup that ends without error, only the most recent dated folders ar
 - The other folders are deleted for good, without going through the Recycle Bin.
 - A setting of 0 keeps every backup.
 - A folder the backup just wrote is never deleted.
-- Only a folder whose name is exactly a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file of the copies folder is left alone.
+- Only a folder whose name is exactly a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file of the backup folder is left alone.
 - A backup that ended with an error deletes nothing.
 - A folder that cannot be deleted is logged. The backup does not fail for it.
 
@@ -886,7 +886,7 @@ Nothing is written before every check has passed.
 | 1 | the game | `D2R.exe` runs. Never forced (`RG-RST-01`) |
 | 2 | the dated folder | its name is not a valid date written `YYYYMMDD` in ASCII digits, then `-` and the suffix of the mode shown. Or its folder does not exist. So a folder `YYYYMMDD` without a suffix, or of another mode, is refused |
 | 3 | the folder name | it breaks the rules of an archive folder name (`RG-ARC-05`) |
-| 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup. Or that save is not of the mode shown |
+| 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup. Or that save cannot be read, or is not of the mode shown |
 | 5 | the saves folder | it is not found |
 | 6 | the characters of that name in the saves | there is more than one (see [Where the character is restored](#where-the-character-is-restored)) |
 | 7 | the set-aside folder | it already exists (see [The current character is set aside](#the-current-character-is-set-aside)) |
@@ -1502,7 +1502,7 @@ Sources: save format and `itemstatcost.txt`; D2R behaviour.
 
 ```mermaid
 flowchart TD
-    A[Items of the wearer] --> B[Active items:<br/>worn items, and inventory charms for a character]
+    A[Items of the wearer] --> B[Active items:<br/>worn items, with the hands of one weapon set,<br/>and inventory charms for a character]
     B --> C{Can the wearer use it?<br/>level, class, strength, dexterity}
     C -- no --> D[Dropped: gives nothing]
     C -- yes --> E[Counted item]
@@ -1516,12 +1516,18 @@ flowchart TD
 
 #### Which items are active
 
+A character has two weapon sets, I and II. Its active items are worked out once for each set. For each set, only the two hands of that set count.
+
 | Wearer | Active | Not active |
 | --- | --- | --- |
-| Character | the items worn on slots 1 to 10, and the charms (category `char`) stored in its inventory (page 0) | the other weapon set (slots 11 and 12), the charms of its personal stash or its cube, the items of its mercenary |
+| Character, weapon set I | the items worn on slots 1 to 3 and 6 to 10, the two hands of set I (slots 4 and 5), and the charms (category `char`) stored in its inventory (page 0) | the hands of set II (slots 11 and 12), the charms of its personal stash or its cube, the items of its mercenary |
+| Character, weapon set II | the same items, with the two hands of set II (slots 11 and 12) instead of slots 4 and 5 | the hands of set I (slots 4 and 5), the charms of its personal stash or its cube, the items of its mercenary |
 | Mercenary | the items it wears | |
 
 This follows the game.
+
+- The statistics, the skill levels and the items the character cannot use are given for each weapon set ([Weapon sets](#weapon-sets)).
+- The warnings shown when an item is put on a character use weapon set I only.
 
 **Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5. When the sets are switched, the game exchanges them. The active-set field of the `.d2s` header (offset 16) is not read: it would only tell which tab, I or II, is shown.
 
