@@ -9,6 +9,7 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
+use crate::scan::item_identities::ItemIdentities;
 use crate::scan::stash_scan::StashChronicle;
 use crate::scan::{MiscItems, is_ignored};
 
@@ -27,6 +28,8 @@ pub struct ModeEntries {
     /// shared stashes has an error (a save that cannot be read, or one of its items), nor any
     /// character whose mode is unknown.
     pub every_save_read: bool,
+    /// The identities of its complete items, for its dated collection.
+    pub identities: ItemIdentities,
 }
 
 impl ModeEntries {
@@ -37,13 +40,22 @@ impl ModeEntries {
             held: Vec::new(),
             chronicles: Vec::new(),
             every_save_read: true,
+            identities: ItemIdentities::default(),
         }
     }
 
     /// Adds the entries `character` holds: its items, those of its mercenary, its corpse and
     /// its golem, without the hidden ones (`misc_items`), looked up with the tables of the kind
-    /// of game of the mode.
-    pub(crate) fn add_character(&mut self, character: &Character, misc_items: MiscItems) {
+    /// of game of the mode; and the identities of its items, read from the save `bytes`.
+    pub(crate) fn add_character(
+        &mut self,
+        character: &Character,
+        bytes: &[u8],
+        misc_items: MiscItems,
+    ) {
+        let kind = self.game_mode.game_kind;
+        self.identities
+            .add_character(character, bytes, kind, misc_items);
         let items = character
             .items
             .iter()
@@ -56,19 +68,22 @@ impl ModeEntries {
         self.every_save_read &= character.item_error.is_none();
     }
 
-    /// Adds the entries and the Chronicle of the shared stash `stash_id`, read as `tabs` (none
-    /// when its file could not be read), without its hidden items (`misc_items`), looked up with
-    /// the tables of the kind of game of the mode.
+    /// Adds the entries and the Chronicle of the shared stash `stash_id`, read as `tabs` from
+    /// the save bytes (none when its file could not be read), without its hidden items
+    /// (`misc_items`), looked up with the tables of the kind of game of the mode; and the
+    /// identities of its items.
     pub(crate) fn add_stash(
         &mut self,
         stash_id: &str,
-        tabs: Option<&[StashTab]>,
+        read: Option<(&[StashTab], &[u8])>,
         misc_items: MiscItems,
     ) {
-        let Some(tabs) = tabs else {
+        let Some((tabs, bytes)) = read else {
             self.every_save_read = false;
             return;
         };
+        let kind = self.game_mode.game_kind;
+        self.identities.add_stash(tabs, bytes, kind, misc_items);
         for tab in tabs {
             match tab.kind {
                 TabKind::Materials => {
@@ -132,7 +147,7 @@ fn stack_quantity(item: &Item) -> u16 {
 }
 
 /// `item` then the items socketed in it, at every depth.
-fn with_socketed(item: &Item) -> Vec<&Item> {
+pub(crate) fn with_socketed(item: &Item) -> Vec<&Item> {
     let mut items = vec![item];
     for socketed in &item.socketed {
         items.extend(with_socketed(socketed));
@@ -151,7 +166,10 @@ mod tests {
     use d2r_save::stash::{StashTab, TabKind};
 
     use super::ModeEntries;
+    use crate::collection::dated_collection::SeenItem;
+    use crate::collection::item_identity::ItemIdentity;
     use crate::scan::MiscItems;
+    use crate::scan::item_identities::ItemIdentities;
     use crate::scan::stash_scan::StashChronicle;
 
     const WARLOCK_HC: GameMode = GameMode::new(GameKind::Warlock, true);
@@ -209,13 +227,14 @@ mod tests {
 
     fn character_of(mode: GameMode, character: &Character, misc_items: MiscItems) -> ModeEntries {
         let mut entries = ModeEntries::new(mode);
-        entries.add_character(character, misc_items);
+        entries.add_character(character, &[], misc_items);
         entries
     }
 
     fn stash_of(mode: GameMode, tabs: Option<&[StashTab]>) -> ModeEntries {
         let mut entries = ModeEntries::new(mode);
-        entries.add_stash("/SharedStash.d2i", tabs, MiscItems::Hidden);
+        let read = tabs.map(|tabs| (tabs, [].as_slice()));
+        entries.add_stash("/SharedStash.d2i", read, MiscItems::Hidden);
         entries
     }
 
@@ -228,6 +247,7 @@ mod tests {
                 held: Vec::new(),
                 chronicles: Vec::new(),
                 every_save_read: true,
+                identities: ItemIdentities::default(),
             }
         );
     }
@@ -402,6 +422,39 @@ mod tests {
         assert_eq!(
             chronicle(broken(tab(TabKind::Chronicle, Vec::new()))),
             of_stash(Err(ReadError::EndOfFile { bit: 8 }))
+        );
+    }
+
+    #[test]
+    fn a_mode_keeps_the_identities_of_the_items_of_its_characters_and_stashes() {
+        let identified = |identifier| Item {
+            identifier: Some(identifier),
+            ..unique(122, "rin")
+        };
+        let mut entries = ModeEntries::new(EXPANSION);
+        let character = Character {
+            items: vec![identified(1)],
+            ..Character::default()
+        };
+        entries.add_character(&character, &[], MiscItems::Hidden);
+        let tabs = [tab(TabKind::Normal, vec![identified(2)])];
+        entries.add_stash("/SharedStash.d2i", Some((&tabs, &[])), MiscItems::Hidden);
+        let identity = |identifier| ItemIdentity::of(Some(identifier), || 0).expect("complete");
+        assert_eq!(
+            entries.identities,
+            ItemIdentities {
+                all: vec![identity(1), identity(2)],
+                held: vec![
+                    SeenItem {
+                        key: "unique:122",
+                        identity: identity(1)
+                    },
+                    SeenItem {
+                        key: "unique:122",
+                        identity: identity(2)
+                    },
+                ],
+            }
         );
     }
 }
