@@ -489,6 +489,7 @@ mod tests {
             skills: HashMap::from([("/Azula".to_owned(), skills())]),
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
+            other_modes: Vec::new(),
         }
     }
 

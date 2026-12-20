@@ -274,8 +274,8 @@ impl<P: Ports> AppFacade<P> {
         let favourites_writing = Arc::new(Mutex::new(()));
         let backups = BackupSnapshots::new(saves.clone(), clock.clone(), ItemDescriber::game());
         // after each scan, the favourite lists take their items as found ("where is it now"),
-        // then the collection of the mode shown records what the scan saw for the first time;
-        // neither step stops the other
+        // then the collection of every mode records what the scan saw of it for the first
+        // time; neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
         let collections = Arc::new(collections);
         let known_collections = Arc::new(Mutex::new(KnownCollections::default()));

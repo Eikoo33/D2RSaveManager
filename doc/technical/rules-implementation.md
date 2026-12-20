@@ -212,7 +212,7 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 | the mode chosen, which is the mode shown | settings `gameKind` and `hardcore` (`Settings.game_mode` of `d2r-app`), checked by `settings::game_kind_update`; `GameMode::default` (Reign of the Warlock softcore) when the file of the settings names none |
 | the lock | setting `gameModeLocked`; `AppSettings::update` refuses with `SettingsError::GameModeLocked` |
 | the mode as an input of the scan | `ScanSettings.game_mode` of `d2r-app` `scan/library.rs`, part of the fingerprint; `Snapshot.game_mode` (shown: the one of the settings, even without saves) and `Snapshot.game_modes` (found) |
-| what the scan keeps | `scan/snapshot.rs`: every file is read, only the saves of the mode shown and the characters without a known mode are scanned; the item keys and the signatures cover every mode |
+| what the scan keeps | `scan/snapshot.rs`: every file is read, only the saves of the mode shown and the characters without a known mode are scanned; the item keys and the signatures cover every mode; the saves of the other modes give their `ModeEntries` for the collection ([The modes not shown](#the-modes-not-shown)) |
 | homonyms on every mode | `scan/homonyms.rs` `mark_homonyms`, fed by `scan_saves_and_characters` |
 | count of a folder | `FolderInfo.characterCount` and `holdsOtherModes`, built by `ReadFolder::info`; `Snapshot::holds_only_other_modes` |
 | shared stash of an archive folder | ignored by `Walk::read_folder`; logged once through `SaveCache::newly_ignored`; `save_items::owner_file` only finds a stash in the saves folder |
@@ -569,6 +569,7 @@ The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, b
 | `Catalogue::entries()` | every entry: uniques, set items, runes, runewords |
 | `Catalogue::entry(key)` | the entry of a key, none if the catalogue has none |
 | `Catalogue::key_of(&DescribedItem, Language)` | the key of the entry of a described item, none for an item the catalogue does not hold |
+| `Catalogue::key_of_saved(&Item, &UniquesAndSets, &Runewords)` | the same key for an item as a save holds it (`d2r_save::item::Item`), without describing it: used for the modes the scan does not show |
 | `CatalogueEntry` | `key`, `name_key` (key of the name in the strings), `name` (`Localized`, the name in every language), `code` (the base, for the picture; none for a runeword), `kind` |
 | `EntryKind` | the category with its identifiers and sub-group: `Unique { id, family, item_type }`, `SetItem { id, set_key, set_name }`, `Rune`, `Runeword { name_id, runes }` (`runes`: the codes of its runes, `r01` to `r33`, in the order they go into the item) |
 | `KindOnlyList::parse(text, &Catalogue)` | reads a list of what only exists in one kind of game, each line checked against the catalogue given; `ListError` otherwise |
@@ -652,11 +653,23 @@ A find recorded under a key the catalogue of its mode no longer holds, such as `
 | runeword | its `name`, normalized, among the names of the runewords in the language of the description: `DescribedItem` holds no runeword identifier |
 | any other item | the entry `rune:<code>`, which only runes have |
 
+`Catalogue::key_of_saved` gives the same key from the saved item, in the same order:
+
+| Saved item (`Item`) | Lookup |
+|---|---|
+| `quality` `QualityData::Unique { row }`, a row `UniquesAndSets::unique` knows | the entry `unique:<row>`: the row of a unique is its identifier (`*ID`) |
+| `quality` `QualityData::Set { row }`, a row `UniquesAndSets::set_item` knows | the entry `set:<row>` |
+| `flags.is_runeword()` | the runeword `Runewords::runeword(runeword_id)`, then the entry whose `EntryKind::Runeword.name_id` is its `name_id`; none without `runeword_id` or for an unknown one |
+| any other item, a unique or set row the tables do not know included | the entry `rune:<code>` |
+
+A unique or set row the tables do not know falls through, as the describer then gives no `unique_id` nor `set_item_id`.
+
 Tests:
 
 | File | What it checks |
 |---|---|
-| `collection_catalogue/tests.rs` | small tables for each rule; the game tables for the counts of each kind of game, the rows left out, the entries each kind of game leaves out, the runes of a runeword and the unique names of the runewords |
+| `collection_catalogue/tests.rs` | small tables for each rule; the game tables for the counts of each kind of game, the rows left out, the entries each kind of game leaves out, the runes of a runeword and the unique names of the runewords; `key_of_saved` gives the key of `key_of` for each kind of item, in both kinds of game and every language |
+| `d2r-core` `tests/collection_keys_reference_saves.rs` | every item of the reference saves (`backend/testdata/saves/`), socketed items included: `key_of_saved` gives the key of `key_of` on its description, in both kinds of game and every language, and the four categories occur |
 | `collection_catalogue/kind_only_list.rs` | the format of a list and each `ListError`; both embedded lists are valid |
 
 ### A collection is started by the user
@@ -773,6 +786,7 @@ What the snapshot carries for it:
 | Field | Filled by | Content |
 |---|---|---|
 | `Snapshot.chronicles` | `Walk::stash` of `scan/snapshot.rs` | one `StashChronicle { stash_id, chronicle }` per shared stash of the mode shown that has a Chronicle tab, in the order of `Snapshot.stashes` |
+| `Snapshot.other_modes` | `scan_saves_and_characters` of `scan/snapshot.rs` | one `ModeEntries` per mode not shown, for the scans after the start (see [The modes not shown](#the-modes-not-shown)); the take-over does not read it |
 | `ScannedStash.chronicle` | `scan_stash` of `scan/stash_scan.rs` | the Chronicle tab (`TabKind::Chronicle`) of the stash: `Ok(StashTab.chronicle)`, or `Err(StashTab.error)`; none without a Chronicle tab. Its error is not that of the stash (`StashInfo.error`) |
 
 The Chronicle comes from the tabs the parse cache keeps (`ReadFile<Vec<StashTab>>`): no file is read again. `Snapshot.items` holds the listed items only: the hidden miscellaneous items are none of the catalogue, so the setting `showMiscItems` does not change the take-over.
@@ -799,14 +813,28 @@ The collections are kept in memory by `KnownCollections`, shared by every servic
 - The store is read once per mode for the whole run of the application; `start`, `record_scan`, `novelties` and `mark_seen` work on the copy in memory and write each change.
 - An unreadable collection stays unreadable until the application restarts: the adapter logs its `WARN` once per run.
 
-`record_scan` takes the lock, then, for `Snapshot.game_mode` only:
+`record_scan` records every mode, one after the other, each through `record_seen(mode, at, seen)`, `at` being `Snapshot.scanned_at`:
 
-| `KnownCollections` holds | What happens |
+1. the mode shown, `Snapshot.game_mode`;
+2. each mode not shown, `ModeEntries.game_mode` of `Snapshot.other_modes`, in the order of `GameMode::ALL`.
+
+`record_seen` takes the lock, then:
+
+| `KnownCollections` holds for the mode | What happens |
 |---|---|
-| `NotStarted` or `Unreadable` | nothing |
-| `Started(collection)` | `record_snapshot` with `Recording::AfterStart`: each `Snapshot.chronicles`, then each `Snapshot.items` with its socketed items, the same mapping as the take-over; the items are recorded with `Sighting::scan(key, Snapshot.scanned_at)`, the runes only when `recorded_runes` lets them (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+| `NotStarted` or `Unreadable` | nothing: what the scan saw of the mode is not even gathered (`seen` is not called) |
+| `Started(collection)` | `record_finds` with `Recording::AfterStart`: each Chronicle of the mode, then each key held, the same mapping as the take-over; the items are recorded with `Sighting::scan(key, at)`, the runes only when `recorded_runes` lets them (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 
-`record_snapshot` is shared with `take_over`. It walks the keys `held_entries` gives, and records each one its `held` argument turns into a `Sighting` (the take-over: all of them). It returns `SnapshotFinds`:
+What the scan saw of a mode is a `Seen`:
+
+| Field | Mode shown: `Seen::shown(&Snapshot)` | Mode not shown: `Seen::not_shown(&ModeEntries)` |
+|---|---|---|
+| `mode` | `Snapshot.game_mode` | `ModeEntries.game_mode` |
+| `held` | `held_entries(snapshot, catalogue)`: the keys of `Snapshot.items` with their socketed items, by `Catalogue::key_of` on their descriptions | `ModeEntries.held`: the keys of the saved items, by `Catalogue::key_of_saved` |
+| `chronicles` | `Snapshot.chronicles` | `ModeEntries.chronicles` |
+| `every_save_read` | `every_save_read(snapshot)` | `ModeEntries.every_save_read` |
+
+`record_finds` is shared with `take_over`. It walks the keys of `Seen.held`, and records each one its `held` argument turns into a `Sighting` (the take-over: all of them). It returns `RecordedFinds`:
 
 | Field | Counts |
 |---|---|
@@ -827,7 +855,40 @@ A failed write after a scan is logged at `ERROR` the first time, then at `DEBUG`
 
 An unreadable `StashChronicle` is logged at `DEBUG` after a scan (at `WARN` by the take-over).
 
-The date of a find of the scan is `Snapshot.scanned_at`, the end of the scan, not the clock.
+The date of a find of the scan is `Snapshot.scanned_at`, the end of the scan, not the clock, in every mode.
+
+#### The modes not shown
+
+The scan describes only the saves of the mode shown. For each other mode, `scan_saves_and_characters` of `scan/snapshot.rs` fills a `ModeEntries` of `scan/mode_entries.rs` from the saves it has already read (the parse cache: no file is read twice), without describing their items:
+
+| Field of `ModeEntries` | Content |
+|---|---|
+| `game_mode` | the mode |
+| `held` | each key of `Catalogue::game(game_kind)` a listed item holds, with how many of it |
+| `chronicles` | one `StashChronicle` per shared stash of the mode with a Chronicle tab, as `scan_stash` gives it |
+| `every_save_read` | what `every_save_read` gives for the mode shown, below |
+
+What `Walk::see` adds for each save whose mode is known and not shown:
+
+| Save | `ModeEntries` function | What it adds |
+|---|---|---|
+| a character | `add_character(&Character, MiscItems, &ItemDescriber)` | its items, those of its mercenary, its corpse and its golem (`Character.items`, `merc_items`, `corpse_items`, `golem_items`), one each; `every_save_read` false when `Character.item_error` is set |
+| a shared stash of the saves folder | `add_stash(stash_id, Option<&[StashTab]>, MiscItems, &ItemDescriber)` | the items of its normal tabs, one each; the stacks of its materials tab, their quantity (`stack_size`, otherwise `quantity`, otherwise 1; an empty stack nothing); its Chronicle tab (`Ok`, or `Err` with the error of the tab, which is not that of the stash); `every_save_read` false when the file could not be read or a normal or materials tab has an error |
+
+- Each item adds its key (`Catalogue::key_of_saved` with the tables of the `ItemDescriber`), then the key of each item socketed in it, at every depth, one each (`with_socketed`).
+- A hidden item is skipped, socketed items included, as `MiscItems::hides` hides it from `Snapshot.items`.
+- An unknown tab adds nothing.
+- A character whose mode is unknown (its save cannot be read) is scanned in the mode shown and sets `every_save_read` false in every `ModeEntries`: it may be of any mode.
+- When the saves folder is missing, each `ModeEntries` is empty with `every_save_read` false.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `scan/mode_entries.rs` | built characters and stashes: the four lists of a character, socketed items, the catalogue of the mode, a hidden item, the stacks, an unknown tab, the errors of the saves and of the tabs, the Chronicle read, empty or with its error |
+| `scan/snapshot.rs` | the reference saves of three modes: each mode not shown holds the keys and the Chronicles its own scan gives when shown; a character of unknown mode, a shared stash that cannot be read, a missing saves folder |
+| `collection/collection_service/other_mode_tests.rs` | a started collection of a mode not shown records its entries dated the scan and logs them; one not started records nothing; the mode shown and two others each record their own; the Chronicle of a mode not shown comes first; its runes follow the Horadric Cube and wait for a scan that reads every save |
+| `facade/tests.rs` | Lydia and the softcore shared stash, the Expansion hardcore shown: the collection of Reign of the Warlock softcore gets the same 509 finds from the Chronicle and 40 from the items as when it is shown |
 
 ### A rune made in the Horadric Cube is not a find
 
@@ -844,8 +905,8 @@ The numbers and the deduction are `RuneCounts` of `d2r-app` `collection/rune_cou
 
 What `CollectionService::record_scan` does with them, in `collection/collection_service.rs`:
 
-1. `held_runes(snapshot, catalogue)` counts the runes of `Snapshot.items`, from the same `held_entries` the recording walks: each catalogue key held, with its socketed items, and how many of it (`units` of `scan/stash_scan.rs`: the `quantity` of a stack of the materials tab, `StashRunes`, `StashGems` or `StashMaterials`; 1 otherwise, and 1 for a socketed item). A key `rune:<code>` counts for its code.
-2. `every_save_read(snapshot)`: `Snapshot.root_exists`, and no `CharacterInfo.error` nor `StashInfo.error` (a save that cannot be read, or one of its items).
+1. `held_runes(&Seen.held)` counts the runes among the keys the recording walks: each catalogue key held, with its socketed items, and how many of it (for the mode shown, `units` of `scan/stash_scan.rs`: the `quantity` of a stack of the materials tab, `StashRunes`, `StashGems` or `StashMaterials`; 1 otherwise, and 1 for a socketed item; a mode not shown counts the same from the saved stacks, see [The modes not shown](#the-modes-not-shown)). A key `rune:<code>` counts for its code.
+2. `Seen.every_save_read`: for the mode shown, `every_save_read(snapshot)`: `Snapshot.root_exists`, and no `CharacterInfo.error` nor `StashInfo.error` (a save that cannot be read, or one of its items); for a mode not shown, `ModeEntries.every_save_read`.
 3. `recorded_runes(collection, held, every_save_read, catalogue, mode)` gives the codes of the runes recorded:
 
 | `Collection::rune_counts()` | `every_save_read` | Runes recorded |
@@ -879,8 +940,8 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the mode of the snapshot only, not started, unreadable (read once), a failed write then its retry, one `ERROR` per streak of failed writes, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
-| `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 41 from the items, all novelties; a collection that cannot be written does not stop the refresh of the favourite lists; the commands of the routes and the scans share the collection kept in memory |
+| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the items of the mode shown in its collection only, not started, unreadable (read once), a failed write then its retry, one `ERROR` per streak of failed writes, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
+| `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 40 from the items, all novelties, and the started collection of a mode without saves keeps that it holds no rune; the same finds when the mode is not shown; a collection that cannot be written does not stop the refresh of the favourite lists; the commands of the routes and the scans share the collection kept in memory |
 | `testing/collection_store.rs` | the fake counts its reads and can be made writable again |
 
 ### The wall of the collection

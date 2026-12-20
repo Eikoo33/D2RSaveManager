@@ -9,6 +9,8 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
+use d2r_save::item::{Item, QualityData};
+
 use crate::codec_tables::{Category, CodecTables, ItemBase};
 use crate::describe::described_item::DescribedItem;
 use crate::describe::text_format::plain;
@@ -158,6 +160,8 @@ pub struct Catalogue {
     by_key: HashMap<String, usize>,
     /// Index in `entries` of each runeword, by language and normalized name.
     runewords_by_name: HashMap<(Language, String), usize>,
+    /// Index in `entries` of each runeword, by the identifier of its name in the strings.
+    runewords_by_name_id: HashMap<i64, usize>,
 }
 
 impl Catalogue {
@@ -257,10 +261,19 @@ impl Catalogue {
                     .map(|language| ((language, normalize(entry.name.text(language))), index))
             })
             .collect();
+        let runewords_by_name_id = entries
+            .iter()
+            .enumerate()
+            .filter_map(|(index, entry)| match entry.kind {
+                EntryKind::Runeword { name_id, .. } => Some((name_id, index)),
+                _ => None,
+            })
+            .collect();
         Catalogue {
             entries,
             by_key,
             runewords_by_name,
+            runewords_by_name_id,
         }
     }
 
@@ -289,6 +302,32 @@ impl Catalogue {
                 .map(|&index| &self.entries[index])
         } else {
             self.entry(&format!("rune:{}", item.code))
+        };
+        entry.map(|entry| entry.key.as_str())
+    }
+
+    /// Key of the entry of `item` as a save holds it, without describing it: the same as
+    /// [`Catalogue::key_of`] on its description, its unique and set item rows and its runeword
+    /// looked up in `uniques_and_sets` and `runewords`.
+    pub fn key_of_saved(
+        &self,
+        item: &Item,
+        uniques_and_sets: &UniquesAndSets,
+        runewords: &Runewords,
+    ) -> Option<&str> {
+        let entry = match item.quality {
+            QualityData::Unique { row } if uniques_and_sets.unique(row).is_some() => {
+                self.entry(&format!("unique:{row}"))
+            }
+            QualityData::Set { row } if uniques_and_sets.set_item(row).is_some() => {
+                self.entry(&format!("set:{row}"))
+            }
+            _ if item.flags.is_runeword() => item
+                .runeword_id
+                .and_then(|id| runewords.runeword(id))
+                .and_then(|runeword| self.runewords_by_name_id.get(&runeword.name_id))
+                .map(|&index| &self.entries[index]),
+            _ => self.entry(&format!("rune:{}", item.code)),
         };
         entry.map(|entry| entry.key.as_str())
     }

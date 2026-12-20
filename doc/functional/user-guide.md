@@ -362,7 +362,7 @@ A window asks you to confirm. The choice is made once: a collection that is star
 - **A find is never removed:** an item you sold, lost or destroyed stays found.
 - **A rune must be picked up:** a rune made in the Horadric Cube from lower runes is not a find. The application compares the runes of two scans: a rune that appears while the runes just below it are gone, in the number the cube needs (3 El for an Eld, 2 Ist for a Gul), was made in the cube. It stays missing on the wall until you pick one up. The runes you hold when you take over what exists all count.
 - **While a save cannot be read,** no rune is recorded: the next scan that reads every save decides.
-- **Only the game mode shown is followed:** the finds of another game mode are recorded once you switch to it.
+- **Every game mode is followed:** each scan records the finds of every game mode whose collection is started, whichever mode is shown. A find made in another mode is dated the scan that saw it, and shows as new when you switch to that mode.
 - **No save is written:** the collection only reads your saves.
 
 #### The wall

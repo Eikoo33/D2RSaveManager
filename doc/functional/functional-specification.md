@@ -1741,7 +1741,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
 - **EF-COL-02** Take-over of what exists. It reads the Chronicle of the shared stash of the mode (Reign of the Warlock only), then every item of the mode: the active and archived characters, their mercenaries, the shared stash with its materials tab, and the items in sockets. Mules and dead hardcore characters count like the others. A Chronicle that cannot be read is skipped and the take-over goes on with the saves alone. Nothing it records is shown as new.
 
-- **EF-COL-03** Finds after each scan. Once its collection is started, each scan of the game mode shown records what it sees for the first time:
+- **EF-COL-03** Finds after each scan. Once the collection of a game mode is started, each scan records what it sees of that mode for the first time, whether the mode is shown or not:
   - in Reign of the Warlock, the game's Chronicle first, at every scan: each entry it holds is found at the date it gives, with what dropped it, even when a scan saw the item first;
   - then every item of the mode, as for the take-over (EF-COL-02): each entry not found yet is found at the time of the scan, without who carries it. This covers the Expansion, the runes and what the Chronicle leaves out. A rune made in the Horadric Cube is not a find (EF-COL-09).
 
@@ -1752,7 +1752,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | the collection cannot be written | its new finds are kept and written at the next scan |
   | the collection cannot be read | nothing is recorded until the application restarts |
 
-  - Only the collection of the mode shown is recorded; the finds of another mode are recorded when it is shown.
+  - The collections of every mode are recorded at each scan, not only the one of the mode shown: a find made in another mode is dated the scan that saw it, and is new for the user when they show that mode.
   - Each new find is new for the user (EF-COL-04).
 
 - **EF-COL-04** Novelties. A find recorded after the start is new until the user consults the collection. The number of new finds is counted for each mode; consulting the collection clears them, and the finds stay. When the clearing cannot be written, the finds stay new.
@@ -1834,7 +1834,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - A rune in a socket counts, and so does each rune of a stack of the shared stash.
   - The first scan after the start has nothing to compare with: it records every rune held, as before.
-  - When a save cannot be read at a scan (or the saves folder is missing), no rune is recorded at that scan; the next scan that reads every save decides, compared with the last one that read them all. A rune is found late rather than wrongly.
+  - When a save cannot be read at a scan (or the saves folder is missing), no rune is recorded at that scan in the collection of its mode; the next scan that reads every save decides, compared with the last one that read them all. A rune is found late rather than wrongly. A character whose save cannot be read at all has no known mode: it holds back the runes of every mode.
   - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
   - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
 

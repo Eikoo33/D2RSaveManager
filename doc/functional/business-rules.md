@@ -2852,7 +2852,7 @@ Sources: the Chronicle and the items read from the saves (save format); the orde
 
 ### Finds after a scan
 
-After each scan, the collection of the game mode shown records what the scan saw for the first time. A choice of the application.
+After each scan, the collection of each game mode, shown or not, records what the scan saw of that mode for the first time. A choice of the application.
 
 | The collection of the mode | What a scan does |
 |---|---|
@@ -2879,7 +2879,9 @@ What counts in step 2 is what counts for the take-over (see [Taking over what ex
 | a Chronicle cannot be read | the scan records the items of the saves alone |
 
 - Each new find is a novelty (see [Novelties](#novelties)).
-- Only the collection of the mode shown is recorded: the scan only holds the items and the Chronicle of that mode. The finds of the other modes are recorded when the user shows their mode.
+- The collections of every mode are recorded at each scan, not only the one of the mode shown: a scan reads the saves of every mode. A find of a mode not shown follows the same rules, in the same order, as a find of the mode shown:
+  - it is dated the end of the scan that saw it, or takes the date of the Chronicle;
+  - it is a novelty until the user consults the collection of its mode, once that mode is shown.
 
 Sources: the Chronicle and the items read from the saves (save format); the order, the dates and the modes recorded are choices of the application.
 
@@ -2938,6 +2940,11 @@ A save holds neither an identifier nor an origin for a rune: a rune is a compact
 | yes | records no rune, and keeps the numbers of the last scan that read every save |
 
 The next scan that reads every save compares its numbers with those kept: a rune picked up meanwhile is recorded then, a rune made in the cube meanwhile is not.
+
+| The save that cannot be read | The modes whose scan missed a save |
+|---|---|
+| a shared stash, or a character whose mode is known (one of its items cannot be read) | its mode |
+| a character whose file cannot be read: its mode is unknown | every mode |
 
 Sources: the rune upgrade recipes are deduced from the game (`cubemain.txt`); the rule that a rune made in the cube is not a find, and the deduction between two scans, are choices of the user; what a scan that missed a save does is a choice of the application.
 
