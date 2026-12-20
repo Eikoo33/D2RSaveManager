@@ -551,11 +551,11 @@ mod tests {
             Some(
                 [
                     "Ouvrir D2R Save Manager",
-                    "Sauvegarder maintenant",
+                    "Faire un backup maintenant",
                     "Rescanner",
                     "-",
                     "Jeu lancé",
-                    "Aucune copie",
+                    "Aucun backup",
                     "-",
                     "Ouvrir le dossier des journaux",
                     "Quitter",

@@ -7,7 +7,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 pub(crate) struct Guarded<D>(Mutex<D>);
 
 impl<D: Default> Guarded<D> {
-    /// The content `loaded` from the store of the history of the `name` ("scans", "copies"):
+    /// The content `loaded` from the store of the history of the `name` ("scans", "backups"):
     /// an absent history starts empty, an unreadable one is logged and starts empty.
     pub(crate) fn loaded(loaded: Result<Option<D>, String>, name: &str) -> Self {
         Guarded(Mutex::new(content(loaded, name)))
@@ -61,12 +61,12 @@ mod tests {
     #[test]
     fn an_unreadable_content_is_logged_under_its_name_and_starts_empty() {
         let (history, logs) =
-            captured(|| Guarded::<Vec<u32>>::loaded(Err("invalid JSON".to_owned()), "copies"));
+            captured(|| Guarded::<Vec<u32>>::loaded(Err("invalid JSON".to_owned()), "backups"));
         assert_eq!(
             logs,
             [(
                 Level::WARN,
-                "The history of the copies cannot be read, it starts empty: invalid JSON"
+                "The history of the backups cannot be read, it starts empty: invalid JSON"
                     .to_owned()
             )]
         );
@@ -80,12 +80,12 @@ mod tests {
         assert_eq!(*history.lock(), [7, 8]);
         history.reload(Ok(None), "scans");
         assert_eq!(*history.lock(), Vec::<u32>::new());
-        let (_, logs) = captured(|| history.reload(Err("invalid JSON".to_owned()), "copies"));
+        let (_, logs) = captured(|| history.reload(Err("invalid JSON".to_owned()), "backups"));
         assert_eq!(
             logs,
             [(
                 Level::WARN,
-                "The history of the copies cannot be read, it starts empty: invalid JSON"
+                "The history of the backups cannot be read, it starts empty: invalid JSON"
                     .to_owned()
             )]
         );

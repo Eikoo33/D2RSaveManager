@@ -2209,7 +2209,7 @@ fn a_folder_of_the_copies_unset_or_missing_is_neither_opened_nor_created() {
         [
             (
                 Level::INFO,
-                "Backup folder not opened in the Explorer: no folder of the copies is set"
+                "Backup folder not opened in the Explorer: no backup folder is set"
                     .to_owned()
             ),
             (

@@ -24,14 +24,15 @@ use crate::time::clock::Clock;
 /// English text for the logs.
 #[derive(Debug, PartialEq, Error)]
 pub enum CollectionCopyError {
-    /// The backups hold no copy of the collection of the mode on that day.
-    #[error("no copy of the collection in the backup {day}")]
+    /// The backup of the mode on that day does not hold the collection.
+    #[error("the backup {day} does not hold the collection")]
     NotFound {
         /// The dated folder asked.
         day: String,
     },
-    /// The copy cannot be read, for the reason given: it is never restored.
-    #[error("the copy of the collection in the backup {day} cannot be read: {reason}")]
+    /// The collection kept in the backup cannot be read, for the reason given: it is never
+    /// restored.
+    #[error("the collection kept in the backup {day} cannot be read: {reason}")]
     Unreadable {
         /// The dated folder of the copy.
         day: String,
@@ -139,8 +140,8 @@ impl SharedCollections {
             Some(LoadedCollection::Started(copy)) => copy,
             None | Some(LoadedCollection::NotStarted) => {
                 tracing::info!(
-                    "Restore of the collection of {mode} from the backup {day} refused: no copy \
-                     of the collection in it"
+                    "Restore of the collection of {mode} from the backup {day} refused: it does \
+                     not hold the collection"
                 );
                 return Err(CollectionCopyError::NotFound {
                     day: day.to_owned(),
@@ -148,8 +149,8 @@ impl SharedCollections {
             }
             Some(LoadedCollection::Unreadable { reason }) => {
                 tracing::info!(
-                    "Restore of the collection of {mode} from the backup {day} refused: the copy \
-                     cannot be read: {reason}"
+                    "Restore of the collection of {mode} from the backup {day} refused: the \
+                     collection kept in it cannot be read: {reason}"
                 );
                 return Err(CollectionCopyError::Unreadable {
                     day: day.to_owned(),

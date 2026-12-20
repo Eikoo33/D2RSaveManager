@@ -40,8 +40,8 @@ pub enum RestoreError {
         /// Folder of the saves.
         dir: PathBuf,
     },
-    /// No folder of the copies is set.
-    #[error("no folder of the copies is set")]
+    /// No backup folder is set.
+    #[error("no backup folder is set")]
     NoBackupFolder,
     /// The folder of the copies set does not exist.
     #[error("backup folder not found: {}", dir.display())]
@@ -140,10 +140,7 @@ mod tests {
             reason: "access denied".to_owned(),
         };
         let texts = [
-            (
-                RestoreError::NoBackupFolder,
-                "no folder of the copies is set",
-            ),
+            (RestoreError::NoBackupFolder, "no backup folder is set"),
             (
                 RestoreError::BackupDirNotFound {
                     dir: PathBuf::from("copies"),

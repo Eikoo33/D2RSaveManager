@@ -158,7 +158,7 @@ mod tests {
             expected(
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before deleting a backup.",
-                "Une copie est en cours : attendez sa fin avant de supprimer une copie.",
+                "Un backup est en cours : attendez sa fin avant de supprimer un backup.",
             )
         );
     }
@@ -170,8 +170,8 @@ mod tests {
             expected(
                 ErrorCode::BackupDeletionRunning,
                 "A backup deletion is running: wait for its end before deleting a backup.",
-                "Une suppression de copie est en cours : attendez sa fin avant de supprimer une \
-                 copie.",
+                "Une suppression de backup est en cours : attendez sa fin avant de supprimer un \
+                 backup.",
             )
         );
     }
@@ -183,8 +183,8 @@ mod tests {
             expected(
                 ErrorCode::DataImportRunning,
                 "An import of the data is running: wait for its end before deleting a backup.",
-                "Un import des données est en cours : attendez sa fin avant de supprimer une \
-                 copie.",
+                "Un import des données est en cours : attendez sa fin avant de supprimer un \
+                 backup.",
             )
         );
         assert_eq!(
@@ -194,7 +194,7 @@ mod tests {
                 "A restore of the collection is running: wait for its end before deleting a \
                  backup.",
                 "Une restauration de la collection est en cours : attendez sa fin avant de \
-                 supprimer une copie.",
+                 supprimer un backup.",
             )
         );
     }
@@ -209,7 +209,7 @@ mod tests {
             expected(
                 ErrorCode::IoError,
                 "The backup 20261216-ROTW could not be sent to the Recycle Bin: access denied",
-                "La copie 20261216-ROTW n'a pas pu être envoyée à la corbeille : access denied",
+                "Le backup 20261216-ROTW n'a pas pu être envoyé à la corbeille : access denied",
             )
         );
     }
@@ -229,14 +229,14 @@ mod tests {
                     dir: PathBuf::from(r"C:\copies"),
                 },
                 r"Backup folder not found: C:\copies",
-                r"Dossier de copie introuvable : C:\copies",
+                r"Dossier de backup introuvable : C:\copies",
             ),
             (
                 RestoreError::BackupNotFound {
                     day: named("20261316"),
                 },
                 "No backup of the day 20261316",
-                "Aucune copie du jour 20261316",
+                "Aucun backup du jour 20261316",
             ),
             (
                 RestoreError::CharacterNotFound {
@@ -244,7 +244,7 @@ mod tests {
                     day: named("20261216"),
                 },
                 "No save of Lydia at this place of the backup of the day 20261216",
-                "Aucune sauvegarde de Lydia à cet endroit de la copie du jour 20261216",
+                "Aucune sauvegarde de Lydia à cet endroit du backup du jour 20261216",
             ),
         ];
         for (error, english, french) in errors {
@@ -258,7 +258,7 @@ mod tests {
             (
                 RestoreError::NoBackupFolder,
                 "No backup folder configured",
-                "Aucun dossier de copie n'est configuré",
+                "Aucun dossier de backup n'est configuré",
             ),
             (
                 RestoreError::FolderName(FolderNameError::Empty),
@@ -322,7 +322,7 @@ mod tests {
                 ErrorCode::DifferentGameMode,
                 "Lydia, in the backup 20261216-ROTW, is not a character of the game mode shown: \
                  restore refused.",
-                "Lydia, dans la copie 20261216-ROTW, n'est pas un personnage du mode de jeu \
+                "Lydia, dans le backup 20261216-ROTW, n'est pas un personnage du mode de jeu \
                  affiché : restauration refusée.",
             )
         );

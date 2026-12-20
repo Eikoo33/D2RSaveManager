@@ -294,7 +294,7 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user (`EF-RST-04`, below) |
 | `d2r-app` | `RecordedBackups::unless_running` | runs a work of an `ExclusiveWork` kind while no backup and no other work runs (below) |
 | `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup (`RG-RST-08`), logged with what runs: see the table below |
-| `d2r-app` | `backup::collection_copies::copy_collection` | the copy of the collection of each started mode into its dated folder ([Copies of a collection](#copies-of-a-collection)) |
+| `d2r-app` | `backup::collection_copies::copy_collection` | the backup of the collection of each started mode into its dated folder ([Backups of a collection](#backups-of-a-collection)) |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
 | `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
@@ -340,12 +340,12 @@ A refusal of the Recycle Bin is `RestoreError::NotTrashed` (`IO_ERROR`, 500).
 
 The refusals of the works of `RecordedBackups::unless_running`, by what runs:
 
-| What runs | Deletion of a backup | Restore of a copy of the collection | Import of the data |
+| What runs | Deletion of a backup | Restore of a backup of the collection | Import of the data |
 |---|---|---|---|
 | a backup of the saves | `RestoreError::BackupRunning`, `BACKUP_RUNNING` | `CollectionCopyError::BackupRunning`, `BACKUP_RUNNING` | `DataImportError::BackupRunning`, `BACKUP_RUNNING` |
 | a deletion of a backup | `RestoreError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` | `CollectionCopyError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` | `DataImportError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` |
 | the writes of an import | `RestoreError::DataImportRunning`, `DATA_IMPORT_RUNNING` | `CollectionCopyError::DataImportRunning`, `DATA_IMPORT_RUNNING` | refused before, by the flag of the import: `DataImportError::ImportRunning`, `DATA_IMPORT_RUNNING` |
-| a restore of a copy of the collection | `RestoreError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `CollectionCopyError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `DataImportError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` |
+| a restore of a backup of the collection | `RestoreError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `CollectionCopyError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `DataImportError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` |
 
 All these codes answer 409. A backup asked while a work runs is never refused: it waits for the end of the work.
 
@@ -354,7 +354,7 @@ The messages of a refusal during a deletion of a backup, by the action refused:
 | Action refused | Key of the message (`translations/<language>.json` of `d2r-core`) | Function that logs it |
 |---|---|---|
 | another deletion of a backup | `error.backup.deletionRunning` | `backup::copies::deletion_refused_while_running` |
-| a restore of a copy of the collection | `error.collection.backupDeletionRunning` | `collection::backup_copies::restore_refused_while_running` |
+| a restore of a backup of the collection | `error.collection.backupDeletionRunning` | `collection::backup_copies::restore_refused_while_running` |
 | an import of the data | `error.data.importBackupDeletionRunning` | `data::data_import::refused_while_running` |
 
 A restore of a character (`RestoreService::restore`) does not go through `unless_running`. A deletion of a backup does not refuse it.
@@ -576,7 +576,7 @@ Then:
 | an import while another runs | `DataImportError::ImportRunning` | `DATA_IMPORT_RUNNING` (409) |
 | an import while a save backup runs | `DataImportError::BackupRunning` | `BACKUP_RUNNING` (409) |
 | an import while a backup is deleted | `DataImportError::BackupDeletionRunning` | `BACKUP_DELETION_RUNNING` (409) |
-| an import while a copy of the collection is restored | `DataImportError::CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
+| an import while a backup of the collection is restored | `DataImportError::CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
 | a body of an import that is missing, not `application/zip`, or larger than 64 MiB | `BodyError` | `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413) |
 
 An import is not an export when it has:
@@ -1575,13 +1575,13 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | `start_collection(StartChoice)` | `POST /api/collection/start` | `CollectionService::start` |
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
-| `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `collection::backup_copies::list_copies` (see [Copies of a collection](#copies-of-a-collection)) |
+| `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `collection::backup_copies::list_copies` (see [Backups of a collection](#backups-of-a-collection)) |
 | `restore_collection(day)` | `POST /api/collection/restore` | `SharedCollections::restore_copy` inside `RecordedBackups::unless_running`, or `restore_refused_while_running` |
 
 The facade holds the collections as a `collection::collection_service::SharedCollections`. It holds, behind an `Arc`:
 
 - the store (port `CollectionStore`);
-- the store of the copies (port `CollectionCopyStore`);
+- the store of the backups of the collections (port `CollectionCopyStore`);
 - `KnownCollections`.
 
 The step after each scan and `BackupService` share it. So the routes, the scans and the backups see the same collections, read once per mode.
@@ -1609,23 +1609,23 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices and the restores without `day` refused before any command; each `CollectionError` and each refusal of a restore with its status, code and French message, logged by no route; a list of the copies that fails, logged by the route; `collectionNovelties` of the mode of the snapshot |
+| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices and the restores without `day` refused before any command; each `CollectionError` and each refusal of a restore with its status, code and French message, logged by no route; a failed list of the backups of the collection, logged by the route; `collectionNovelties` of the mode of the snapshot |
 | golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |
 
-### Copies of a collection
+### Backups of a collection
 
 | Crate | Module or type | What it does |
 |---|---|---|
-| `d2r-app` | `collection::copy_store::CollectionCopyStore` | the port of the copies (below) |
-| `d2r-infra` | `json_collection_store::JsonCollectionStore` | the adapter of both ports. A copy is a file in the format of the collections ([storage.md](storage.md#collections)). `versioned_json::save` writes it (temporary file then rename), and the same reader reads it back |
+| `d2r-app` | `collection::copy_store::CollectionCopyStore` | the port of the backups of the collections (below) |
+| `d2r-infra` | `json_collection_store::JsonCollectionStore` | the adapter of both ports. A backup of a collection is a file in the format of the collections ([storage.md](storage.md#collections)). `versioned_json::save` writes it (temporary file then rename), and the same reader reads it back |
 | `d2r-app` | `collection::collection_service::CollectionService::current` | the collection of a mode as `KnownCollections` holds it. It is read from the store the first time |
 | `d2r-app` | `backup::collection_copies::copy_collection` | copies the collection of a mode (below) |
 | `d2r-app` | `backup::collection_copies::CollectionCopy::fills_folder` | puts a mode without files in `BackupRun.target_dirs` when its collection was copied, unchanged or failed. The folder is then protected from the removal of the oldest backups |
 
 The port `CollectionCopyStore`:
 
-- `load_copy(file)` reads a copy as a `LoadedCollection`. Without a file, it gives `NotStarted` and logs nothing.
-- `save_copy(file, collection)` writes a copy, creates its folders, and gives its size in bytes.
+- `load_copy(file)` reads a backup of a collection as a `LoadedCollection`. Without a file, it gives `NotStarted` and logs nothing.
+- `save_copy(file, collection)` writes a backup of a collection, creates its folders, and gives its size in bytes.
 
 `BackupService::run` calls `copy_collection` for each `GameMode`, after the files of the mode:
 
@@ -1633,45 +1633,45 @@ The port `CollectionCopyStore`:
 |---|---|
 | `NotStarted` | nothing |
 | `Unreadable` | a `WARN`, nothing copied |
-| equal to the copy that `load_copy` reads | counted `CopyReport::add_unchanged` |
+| equal to the backup of the collection that `load_copy` reads | counted `CopyReport::add_unchanged` |
 | otherwise, written | `save_copy` writes `<dated folder>/collection.json` (`COPY_FILE`), counted `add_copied` with the name `<dated folder name>/collection.json` and its size |
 | otherwise, the write failed | counted `add_failed` (a `CopyFailure`, the error of the run), with a `WARN` |
 
 - `BackupService::run` logs `Collections copied by the backup (<trigger>): <modes>` (`INFO`) when at least one collection was written.
-- The copies are made only in the branch that copies the saves. So there is no copy when the saves folder is missing, or when the backup folder is inside it.
+- Only the branch that copies the saves backs up the collections. So no collection is backed up when the saves folder is missing, or when the backup folder is inside it.
 
 Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-app` `backup.rs` | the copy of each started mode and its counts, a mode with a collection and no save, the copy of the day kept or replaced, an unreadable collection not copied, a copy that fails, no copy when the saves are not copied |
-| `d2r-infra` `json_collection_store.rs` | a copy written in the format of the collections, its size, read back without a log; an unreadable copy; a copy that cannot be written |
-| `d2r-server` `services.rs` | the copy on the disk equals the collection file of the data folder. Nothing else is written in the saves folder |
+| `d2r-app` `backup.rs` | each started mode backed up, with its counts; a mode with a collection and no save; the backup of the day kept or replaced; an unreadable collection not copied; a write that fails; no backup of the collections when the saves are not copied |
+| `d2r-infra` `json_collection_store.rs` | a backup of a collection written in the format of the collections, its size, read back without a log; an unreadable one; one that cannot be written |
+| `d2r-server` `services.rs` | the backup of the collection on the disk equals the collection file of the data folder. Nothing else is written in the saves folder |
 
-#### Restore of a copy
+#### Restore of a backup
 
 | Crate | Module or type | What it does |
 |---|---|---|
 | `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
 | `d2r-app` | `collection::backup_copies::list_copies` | reads the `collection.json` of each dated folder (below) |
-| `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | restores a copy (below) |
+| `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | restores a backup of the collection (below) |
 | `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), a deletion of a backup (`BackupDeletionRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |
 | `d2r-app` | `collection::copy_store::CollectionCopyStore::set_aside` | copies the file of the collection of a mode as it is to a new file, never over an existing one. It creates the folders. `false` when the mode has no file |
 | `d2r-app` | `error_messages/collection.rs` | the API codes of `CollectionCopyError` (below) |
 
 `list_copies` runs `CollectionCopyStore::load_copy` on the `collection.json` of each dated folder:
 
-- a readable copy gives a `CollectionBackup` with `startedAt` and `found`. `found` is `Collection::found` on the catalogue of the kind of game of the mode, as on the wall;
-- an unreadable copy gives `readable: false`;
-- a folder without a copy is left out.
+- a readable backup of the collection gives a `CollectionBackup` with `startedAt` and `found`. `found` is `Collection::found` on the catalogue of the kind of game of the mode, as on the wall;
+- an unreadable backup of the collection gives `readable: false`;
+- a folder without the collection is left out.
 
 `restore_copy`:
 
-1. It refuses a missing folder or copy (`CollectionCopyError::NotFound`), and an unreadable copy (`Unreadable`).
+1. It refuses a missing folder or a folder without the collection (`CollectionCopyError::NotFound`). It refuses an unreadable backup (`Unreadable`).
 2. It locks `KnownCollections`.
 3. It sets the current file aside with `CollectionCopyStore::set_aside(mode, file)`, to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json`, in the local time of the `Clock`. A failure is `NotSetAside`.
-4. It writes the copy with `CollectionStore::save`. A failure is `Unwritable`.
-5. It keeps the copy in memory as the `Started` collection of the mode, nothing left unsaved.
+4. It writes the collection of the backup with `CollectionStore::save`. A failure is `Unwritable`.
+5. It keeps this collection in memory as the `Started` collection of the mode. Nothing is left unsaved.
 
 The API codes of `CollectionCopyError`:
 
@@ -1690,16 +1690,16 @@ Logs (category `collection`):
 | Level | Line |
 |---|---|
 | `INFO` | `Collection of <mode> restored from the backup <day>: <before> before, <n> finds after; the collection replaced set aside in <path>` (or `; no collection replaced`); `<before>` is `<n> finds`, `not started` or `unreadable` |
-| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: no copy of the collection in it` / `refused: the copy cannot be read: <reason>` / `refused: a backup is running` / `refused: a backup deletion is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
+| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: it does not hold the collection` / `refused: the collection kept in it cannot be read: <reason>` / `refused: a backup is running` / `refused: a backup deletion is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
 | `ERROR` | `Restore of the collection of <mode> from the backup <day> failed: the current collection cannot be set aside in <path>: <error>` / `failed: the collection cannot be written: <error>` |
 
 Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-app` `collection/backup_copies/tests.rs` | the list of the copies (readable, unreadable, a folder without a copy), each refusal and failure of the restore with its log, the restore with the file set aside or without a file, the collection in memory replaced |
+| `d2r-app` `collection/backup_copies/tests.rs` | the list of the backups of the collection (readable, unreadable, a folder without the collection), each refusal and failure of the restore with its log, the restore with the file set aside or without a file, the collection in memory replaced |
 | `d2r-app` `backup/copies.rs` | the dated folders of a mode, newest first |
-| `d2r-app` `facade/tests.rs` | the copies of the mode shown listed; a copy restored, shown at once and recorded into by the next scan; only a readable copy of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a copy is restored; no restore while a backup is deleted |
-| `d2r-app` `facade/tests/data_import.rs` | no restore of a copy and no deletion of a backup while an import writes; no import while a copy is restored or a backup is deleted |
+| `d2r-app` `facade/tests.rs` | the backups of the collection of the mode shown, listed; a restored collection, shown at once and recorded into by the next scan; only a readable backup of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a collection is restored; no restore while a backup is deleted |
+| `d2r-app` `facade/tests/data_import.rs` | no restore of the collection and no deletion of a backup while an import writes; no import while the collection is restored or a backup is deleted |
 | `d2r-infra` `json_collection_store.rs` | the file of a collection set aside as it is, readable or not, never over an existing file; a file that cannot be read or a folder that cannot be created leave nothing set aside |
 | golden files `collection-copies-none`, `error-collection-restore-*` | the list and two refusals through the assembled application |

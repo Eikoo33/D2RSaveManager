@@ -36,7 +36,7 @@ pub struct BackupHistory<H> {
 impl<H: HistoryStore> BackupHistory<H> {
     /// The history read from `store`; an unreadable history is logged and starts empty.
     pub fn new(store: H) -> Self {
-        let data = Guarded::loaded(store.load_backups(), "copies");
+        let data = Guarded::loaded(store.load_backups(), "backups");
         BackupHistory { store, data }
     }
 
@@ -52,14 +52,14 @@ impl<H: HistoryStore> BackupHistory<H> {
         // the 500 most recent: ids above `id - HISTORY`, without going below 0
         data.runs.retain(|record| record.id + HISTORY > id);
         if let Err(error) = self.store.save_backups(&data) {
-            tracing::warn!("Cannot write the history of the copies: {error}");
+            tracing::warn!("Cannot write the history of the backups: {error}");
         }
     }
 
     /// Reads the history from the store again, replacing the one in memory (after an import
     /// of the data); an unreadable history is logged and starts empty.
     pub fn reload(&self) {
-        self.data.reload(self.store.load_backups(), "copies");
+        self.data.reload(self.store.load_backups(), "backups");
     }
 
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
@@ -221,7 +221,7 @@ mod tests {
             logs,
             [(
                 Level::WARN,
-                "The history of the copies cannot be read, it starts empty: invalid JSON"
+                "The history of the backups cannot be read, it starts empty: invalid JSON"
                     .to_owned()
             )]
         );
@@ -236,7 +236,7 @@ mod tests {
             logs,
             [(
                 Level::WARN,
-                "Cannot write the history of the copies: disk full".to_owned()
+                "Cannot write the history of the backups: disk full".to_owned()
             )]
         );
         assert_eq!(history.last().map(|r| r.id), Some(1));
