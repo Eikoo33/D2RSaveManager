@@ -56,7 +56,7 @@ cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledg
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://127.0.0.1:18192
-                                      # the 91 GET of the golden files sent to two servers, first gap per request
+                                      # the 113 GET of the golden files sent to two servers, first gap per request
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
@@ -65,7 +65,7 @@ cd frontend && npm run test:coverage  # + coverage and gate (coverage-ledger.txt
 cd frontend && npm run build          # vue-tsc --noEmit then vite build (frontend/dist/)
 ```
 
-Validation reference: 89 real characters and 3,412 real items, read without error.
+Validation reference (`ENF-08`): in the real saves, 89 characters and 3,412 items are read without error. This measurement is not the one of the reference figures in [Measuring a real scan](#measuring-a-real-scan).
 
 **Golden files**: after an intended change of the API or of a description, this command regenerates `backend/testdata/golden/`:
 
@@ -122,6 +122,7 @@ The run has three parts:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a folder of the copies of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
+   - None of these eleven is a GET. So 207 requests are sent: the 113 GET and 94 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
    - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
    - Among the requests sent, the restore of `Eikar` from the backup `20260101` really restores it on a server whose backup folder holds that day. Otherwise it is a refusal.
@@ -130,7 +131,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 94 GET again**. Their gaps are prefixed `after the writes: `.
+3. **The 113 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 
@@ -195,7 +196,7 @@ D2R_SAVES_DIR='C:\path\to\copy' WSLENV="D2R_SAVES_DIR:$WSLENV" \
   cargo.exe test --release -p d2r-infra --test measure_store_queries -- --ignored --nocapture
 ```
 
-Reference figures, on a copy of real saves (99 saves, 2,868 items, `--release`):
+Reference figures, on a copy of real saves (99 save files, characters and shared stashes together, 2,868 items, `--release`):
 
 | Measure | Value |
 |---|---|
