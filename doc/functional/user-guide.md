@@ -420,7 +420,7 @@ Each [backup of the saves](#backing-up-the-saves-with-git) also keeps a copy of 
 - **Nothing is lost:** the collection that was replaced is not deleted. It is set aside in the `set-aside` folder of the data folder, and the message of the restore gives its path.
 - **An unreadable copy** is listed as such and cannot be chosen.
 - **No copy listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first.
-- **Refused while a backup or an import of the data is running:** wait for its end, then restore again.
+- **Refused while a backup, a backup deletion or an import of the data is running:** the message names what is running. Wait for its end, then restore again.
 - **After the restore:** the next scan adds what your saves hold and the copy did not have.
 
 ![The copies of a collection](images/user-guide/collection-restore.png)
@@ -487,7 +487,7 @@ Above the list and on the row of each backup, three buttons act on the folders o
 
 - **Open the backup folder is greyed out** when no backup folder is set, or when the folder does not exist on the disk yet (before the first backup, for instance). Hover the button to read why.
 - **Deleting a backup:** the confirmation names the day of the backup. Once you click **Delete**, the whole folder of that backup goes to the Windows Recycle Bin, from where you can put it back by hand; its characters can no longer be restored from the list.
-- **Refused while a backup is running:** wait for its end, then delete again.
+- **Refused while a backup, another backup deletion, an import of the data or a restore of the collection is running:** the message names what is running. Wait for its end, then delete again.
 - **Only the backups of the list:** the application opens and deletes only these folders, those of the game mode shown.
 
 ![The dated backups of the Restore sub-tab](images/user-guide/restore-copies.png)
@@ -587,7 +587,7 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 - **No restart:** the application reads the imported data at once, then scans the saves.
 - **Settings of another computer:** its folders are imported as they are. Check the saves folder and the backup folder after the import.
 - **A file that is not such an export, or a damaged one, is refused whole.** Nothing is written.
-- **Refused while a backup is running:** wait for its end, then import again.
+- **Refused while a backup, a backup deletion or a restore of the collection is running:** the message names what is running. Wait for its end, then import again.
 
 ![The Data tab of the Settings window](images/user-guide/data-tab.png)
 
@@ -622,6 +622,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **"… is a dead hardcore character."** No item leaves nor enters the save of a hardcore character that died.
 - **An old backup has disappeared.** Each game mode keeps only its most recent dated backups, 10 by default: the older ones are deleted for good after each backup. Raise **Dated copies kept per game mode** in the **Backups** tab, or set it to 0 to keep them all (see [How many backups are kept](#how-many-backups-are-kept)). A backup you deleted yourself with 🗑 is in the Windows Recycle Bin.
 - **"A backup is running: wait for its end before deleting a backup."** A backup cannot be deleted while the saves are being backed up: try again a few seconds later.
+- **"A backup deletion is running: wait for its end before deleting a backup."** Only one backup is deleted at a time. Try again once the first deletion is done. The same wait applies to a restore of the collection and to an import of the data: their message also names the deletion in progress.
 - **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed.
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
