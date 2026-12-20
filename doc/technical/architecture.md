@@ -303,7 +303,7 @@ The save format, without input / output: bytes in, model out.
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
 | `error` | `ReadError` |
 | `bit_writer` | bit writer that only serves the tests |
-| `donnees/codec/` | embedded tables: `97/`, `99/` and `105/` read the saves by version (`105/` is Reign of the Warlock); `105-expansion/` holds the same five tables of the Expansion, which describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
+| `donnees/codec/` | embedded tables. `97/`, `99/` and `105/` read the saves, one folder per save version. `105/` is Reign of the Warlock. `105-expansion/` holds the same five tables for the Expansion. They describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
 
 A full writer (re-encoding items) is designed, not implemented. The item move only grafts bytes (`item_position`, `graft`, `stash_graft`).
 
@@ -394,7 +394,7 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `per_kind` | `PerKind`: a game table of each kind of game, parsed on first use; `excel!`, the path of a table in `donnees/excel/<kind>/`. Each table module below gives the set of a kind with `::game(kind)` |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. Each table module below gives the set of a kind with `::game(kind)` |
 | `codec_tables` | the codec tables on the description side, one set per kind of game; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
@@ -422,7 +422,7 @@ The pure domain.
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
-| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below); each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
+| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
 | `donnees/strings/` | embedded texts of the game (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
@@ -433,8 +433,8 @@ Embedded tables of `donnees/`:
 - `mercenaries.json`: the mercenary names.
 - `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
 - `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Read by `chronicle_sources` only.
-- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files; `gems.txt`, `properties.txt` and `experience.txt` are converted from it.
-- `excel/expansion/`: the tables of the Expansion, from D2ItemToolkit `data/d2r/excel/base/`, or from d2data `json/base/` for the six tables D2ItemToolkit does not have.
+- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
+- `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
 - Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### skills_and_classes
@@ -1774,14 +1774,14 @@ flowchart LR
    - Each re-read save gives a log line: INFO, DEBUG during a cold scan, WARN if unreadable.
    - Each scan ends with a summary: files re-read, taken from the cache.
 3. **Describe.** `character_scan` and `stash_scan` describe each item with `d2r_core::describe`, in the **item language**. Locations, tabs and class names are in the **interface language**.
-   - **Tables of each kind.** Each save is described with the tables of its kind of game (`ItemDescriber::game(kind)`). A character takes the kind of its game version (`GameKind::describing`), a shared stash the kind of its file name. The kind comes from the save itself: the parse cache and the fingerprint do not depend on it ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)).
+   - **Tables of each kind.** Each save is described with the tables of its kind of game (`ItemDescriber::game(kind)`). A character takes the kind of its game version (`GameKind::describing`). A shared stash takes the kind of its file name. The kind comes from the save itself, so the parse cache and the fingerprint do not depend on it ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)).
    - **Hidden items.** While the `showMiscItems` setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
      - the miscellaneous items (`scan::is_hidden`) are removed from the lists, the search index and the counts;
      - the hidden items of a character (inventory, personal stash, cube, equipment) and of the normal tabs of a shared stash stay as records, for the layouts only. They go into `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner);
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
 
      With the setting true, nothing is hidden.
-   - **Ignored items.** An item whose base the tables of the kind of its save do not know is ignored (`scan::is_ignored`): the Crafted Sunder Charm in a save of the Expansion. It is described with the tables of Reign of the Warlock (`scan::describer_of`), then left out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`) ([rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
+   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
    - A stack of the materials tab takes its size as quantity.
    - **Item keys** (TASK-49). Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save:
      - the game identifiers held by several items;

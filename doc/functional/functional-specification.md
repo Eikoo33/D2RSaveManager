@@ -508,16 +508,17 @@ The interface is a web application, served on the user's machine by the backend,
   - The kind is that of the base, given by the game data, never deduced from a name.
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
-- **RG-OBJ-07** Each item is described with the game data of its kind of game. The Expansion and Reign of the Warlock have their own data.
+- **RG-OBJ-07** The application describes each item with the game data of its kind of game. The Expansion and Reign of the Warlock have their own data.
   - **Kind of a save**: a character has the kind of its game version. A shared stash has the kind of its file name. A character of an unknown game version is described as one of Reign of the Warlock.
   - **Where it applies**: the card, the required level, the set bonuses, the statistics and the skills of a character, the move checks, the export and the messages.
   - **What differs today**, for an item of the Expansion:
-    - The Battlebranch requires level 25, The Atlantean level 42 (17 and 35 in Reign of the Warlock);
-    - the whole set Angelical Raiment gives no skill bonus;
-    - the whole set Isenhart's Armory gives 20% run and walk speed and no faster hit recovery;
+    - The Battlebranch requires level 25 (17 in Reign of the Warlock).
+    - The Atlantean requires level 42 (35 in Reign of the Warlock).
+    - The whole set Angelical Raiment gives no skill bonus.
+    - The whole set Isenhart's Armory gives 20% run and walk speed and no faster hit recovery.
     - "x% chance to cast…" can come before "Indestructible" on the card.
-  - **Content of Reign of the Warlock only**, found in a save of the Expansion: a unique of Reign of the Warlock only shows as an item of its quality, without its unique name. The game never puts such an item there.
-  - **Base of Reign of the Warlock only**, found in a save of the Expansion (the Crafted Sunder Charm): the item is ignored. The same holds for an item with such a base in a socket.
+  - **Content of Reign of the Warlock only**, found in a save of the Expansion: a unique that exists only in Reign of the Warlock shows as an item of its quality, without its unique name. The game never puts such an item there.
+  - **Base of Reign of the Warlock only**, found in a save of the Expansion (the Crafted Sunder Charm): the item is ignored. The same holds for an item that holds such an item in a socket.
     - It is not listed, searched, counted, exported nor moved. It does not go into the buffer, and its statistics do not count.
     - Its cells stay taken in its grid. They show as hatched cells, and no item is placed on them.
     - The save file keeps the item: the application does not remove it.

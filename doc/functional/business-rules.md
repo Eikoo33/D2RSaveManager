@@ -1213,15 +1213,26 @@ Where the tables come from:
 | most tables of Reign of the Warlock | the game files of ResurrectedTrader/D2ItemToolkit (MIT), with the values of blizzhackers/d2data (MIT, commit `85b25c06`) applied on them |
 | `hireling.txt`, `automagic.txt` of Reign of the Warlock | extracted from a copy of the archives of D2R 3.4.95032 |
 | `gems.txt`, `properties.txt`, `experience.txt` of Reign of the Warlock | converted from blizzhackers/d2data (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
-| the tables of the Expansion | the game files of D2ItemToolkit `base/`; for the six tables it does not have, the file of Reign of the Warlock with the values of d2data `base/` applied |
+| the tables of the Expansion | the game files of D2ItemToolkit `base/` |
+| the six tables of the Expansion that D2ItemToolkit does not have | the file of Reign of the Warlock, with the values of d2data `base/` applied |
 
 The detail of each table, and what differs between the two kinds of game: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 ### Tables of each kind of game
 
-The application reads every save with the same tables: the reading tables of its save version. The Expansion and Reign of the Warlock write their items with the same fields and widths. Source: the tables of both kinds compared.
+The application reads every save with the reading tables of its save version. These tables are the same for both kinds of game. The Expansion and Reign of the Warlock write their items with the same fields and widths. Source: the tables of both kinds compared.
 
-The application then describes each save with the tables of its kind of game. This covers the name of an item, its properties and their order, its requirements, the bonuses of its set, the statistics of the wearer, the skills, the placement, the export and the messages.
+The application then describes each save with the tables of its kind of game. These tables give:
+
+- the name of an item;
+- its properties and their order;
+- its requirements;
+- the bonuses of its set;
+- the statistics of the wearer;
+- the skills;
+- the placement;
+- the export;
+- the messages.
 
 | Save | Its kind of game | Source |
 |---|---|---|
@@ -1260,9 +1271,9 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 ### Item of a base unknown to its kind of game
 
-One base exists only in Reign of the Warlock: the Crafted Sunder Charm (code `cs2`, 1 × 3 cells). The reading still reads such an item in a save of the Expansion. Otherwise the items after it would be read at the wrong place.
+One base exists only in Reign of the Warlock: the Crafted Sunder Charm (code `cs2`, 1 × 3 cells). The application still reads such an item in a save of the Expansion. Otherwise it would read the items after it at the wrong place.
 
-The application then ignores the item. The same holds for an item with such a base in a socket.
+The application then ignores the item. An item that holds such an item in a socket is ignored too.
 
 | What | For an ignored item | Source |
 |---|---|---|
@@ -1275,11 +1286,11 @@ The application then ignores the item. The same holds for an item with such a ba
 
 The game never writes this base in a save of the Expansion. So the item has no place in the data of that kind of game.
 
-The log names each ignored item when its save is read (see [Logs](../technical/configuration.md#what-the-logs-record)).
+When the application reads the save, the log names each ignored item (see [Logs](../technical/configuration.md#what-the-logs-record)).
 
 ```mermaid
 flowchart TD
-    read[Item read from a save] --> known{Do the tables of the kind of the save know its base<br/>and the bases of its socketed items?}
+    read[Item read from a save] --> known{Do the tables of its kind of game know its base<br/>and the bases of its socketed items?}
     known -->|yes| described[Described with the tables of its kind:<br/>listed, searched, counted, movable]
     known -->|no| ignored[Ignored: not listed, searched, counted, exported nor moved]
     ignored --> cells[Its grid cells stay taken,<br/>at its size in Reign of the Warlock]
@@ -1708,9 +1719,12 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 #### Source of `gems.txt` and `properties.txt`
 
 - **Where they come from**: converted from `json/gems.json` and `json/properties.json` of [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), at commit `85b25c06` (2026-11-14, "Updated for new patch"). Only the columns read are kept.
-- **Checked against the game**: they are equal, on every cell, to the raw tables of build 3.4.95032, except the `Expansion` separator row they do not have.
-- **The other tables of Reign of the Warlock** carry the values of the same commit of d2data: the patches 3.3 and 3.4.
-  - The changes on the columns the application reads are the required level of two uniques, the full bonuses of two sets and the element of two skills.
+- **Checked against the game**: they equal the raw tables of build 3.4.95032 on every cell. The only difference: they do not have the `Expansion` separator row.
+- **The other tables of Reign of the Warlock** carry the values of the same commit of d2data. These values hold the patches 3.3 and 3.4.
+  - On the columns that the application reads, these patches change:
+    - the required level of two uniques;
+    - the full bonuses of two sets;
+    - the element of two skills.
   - The full bonuses of Angelical Raiment and Isenhart's Armory reach the statistics of the wearer: all skills, run and walk speed, hit recovery. None changes strength or dexterity.
   - The list of these changes: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
@@ -2918,7 +2932,7 @@ What the list of the Expansion holds, and why:
 
 The runes exist in both kinds of game: the lists name none.
 
-Both catalogues are built from the tables of Reign of the Warlock. Only they have the column `disableChronicle`. So the catalogue of the Expansion leaves out the same rows the Chronicle leaves out: Azurewrath, Constricting Ring, Darkfear… and the five items of Warlord's Glory. The game does not drop them. Source: a choice of the application.
+Both catalogues are built from the tables of Reign of the Warlock. Only these tables have the column `disableChronicle`. So the catalogue of the Expansion leaves out the same rows the Chronicle leaves out: Azurewrath, Constricting Ring, Darkfear… and the five items of Warlord's Glory. The game does not drop them. Source: a choice of the application.
 
 Each list is checked against the catalogue of everything the rules above count. Each line gives the key of an entry and its English name. These are refused:
 

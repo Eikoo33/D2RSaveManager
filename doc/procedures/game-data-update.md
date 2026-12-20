@@ -52,7 +52,7 @@ The nine kinds of game change:
 What it is: a unique, a set item, a set, a runeword, a magic / rare affix, changed values (requirements, set bonuses, gem bonuses, mercenaries), changed strings.
 
 - **Backend internal**: data only.
-  - The tables of `backend/crates/d2r-core/donnees/excel/` (one folder per kind of game, see [Tables of each kind of game](#tables-of-each-kind-of-game)) and `strings/`.
+  - The tables of `backend/crates/d2r-core/donnees/excel/` and `strings/`. `excel/` has one folder per kind of game ([Tables of each kind of game](#tables-of-each-kind-of-game)).
   - The tests that pin game values (`*_of_the_game` tests) are extended.
   - A new unique, set item or runeword: decide with the user whether it only exists in Reign of the Warlock. Also decide whether, in Reign of the Warlock, it replaces a row that then only exists in the Expansion ([collection-kind-only-lists.md](collection-kind-only-lists.md)).
 - **Front / back interface**: no DTO change.
@@ -197,13 +197,13 @@ The game tables are embedded in the binary: `backend/crates/d2r-save/donnees/` a
 
 ### Tables of each kind of game
 
-The Expansion and Reign of the Warlock each have their own game tables. In the game files, the tables of Reign of the Warlock are in `data/global/excel/`, those of the Expansion in `data/global/excel/base/`. The application embeds both sets.
+The Expansion and Reign of the Warlock each have their own game tables. In the game files, the tables of Reign of the Warlock are in `data/global/excel/`. Those of the Expansion are in `data/global/excel/base/`. The application embeds both sets.
 
 | Folder | Kind of game | What it holds |
 |---|---|---|
 | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/` | Reign of the Warlock | the 17 description tables |
 | `backend/crates/d2r-core/donnees/excel/expansion/` | Expansion | the same 17 tables |
-| `backend/crates/d2r-save/donnees/codec/105/` | Reign of the Warlock | `itemstatcost`, `itemtypes`, `weapons`, `armor`, `misc`: they read every save of version 104 and later, of both kinds, and describe the items |
+| `backend/crates/d2r-save/donnees/codec/105/` | Reign of the Warlock | `itemstatcost`, `itemtypes`, `weapons`, `armor`, `misc`. They read every save of version 104 and later, of both kinds. They also describe the items |
 | `backend/crates/d2r-save/donnees/codec/105-expansion/` | Expansion | the same five tables, for the description only |
 
 What the code reads:
@@ -213,16 +213,17 @@ What the code reads:
 | Reading a save (`d2r-save`) | the codec of its version: `codec/105/` for both kinds |
 | Describing an item, its required level, the set bonuses, the statistics, the skills, the placement, the export, the messages | the tables of the kind of the save |
 | The collection catalogue | the tables of Reign of the Warlock, for both kinds (below) |
-| The equipment slots of an item type (`EquipmentTypes` of `placement/equipment.rs`) | `itemtypes.txt` of Reign of the Warlock, for both kinds. The Expansion lacks `csch`, and leaves the column `Class` of `warl` and `grim` empty. No base of the Expansion has these types |
+| The equipment slots of an item type (`EquipmentTypes` of `placement/equipment.rs`) | `itemtypes.txt` of Reign of the Warlock, for both kinds (below) |
 
-- The kind of a character comes from its game version. A version that is no kind of game is described with Reign of the Warlock, the latest kind.
+- `itemtypes.txt` of the Expansion lacks `csch`. It leaves the column `Class` of `warl` and `grim` empty. No base of the Expansion has these types.
+- The kind of a character comes from its game version. The application describes a version that is no kind of game with Reign of the Warlock, the latest kind.
 - The kind of a shared stash comes from its file name (`Modern…` for Reign of the Warlock).
-- Each table module loads its two sets on first use. `<Table>::game(kind)` gives the set of a kind (`CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `SkillsAndClasses`). `ItemDescriber::game(kind)` gathers them. The loader is `PerKind` of `d2r-core` `per_kind.rs`.
-- A row of Reign of the Warlock only is an unknown row in the Expansion: a unique of `*ID` 426 to 437 is described as an item of its quality without its unique name. Nothing panics.
-- A base of Reign of the Warlock only (`cs2`) is unknown to the Expansion. The codec still reads such an item, so the items after it stay in place. The scan then ignores it (`scan::is_ignored`, from `CodecTables::knows`): it only keeps its cells, at its size in Reign of the Warlock ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)). A new base of Reign of the Warlock only needs no code: check it with `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion`.
+- The table modules are `CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries` and `SkillsAndClasses`. Each one loads its two sets on first use. `<Table>::game(kind)` gives the set of a kind. `ItemDescriber::game(kind)` gathers them. The loader is `PerKind` of `d2r-core` `per_kind.rs`.
+- A row of Reign of the Warlock only is an unknown row in the Expansion. For example, the Expansion describes a unique of `*ID` 426 to 437 as an item of its quality, without its unique name. Nothing panics.
+- A base of Reign of the Warlock only (`cs2`) is unknown to the Expansion. The codec still reads such an item, so the items after it stay in place. The scan then ignores it (`scan::is_ignored`, from `CodecTables::knows`). The scan only keeps the cells of the item, at its size in Reign of the Warlock ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)). A new base of Reign of the Warlock only needs no code. Check it with `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion`.
 - The collection of the Expansion leaves out what the Chronicle of Reign of the Warlock leaves out. The Expansion tables have no `disableChronicle` column. So both catalogues are built from the tables of Reign of the Warlock. The catalogue of the Expansion then leaves out the content of Reign of the Warlock only ([Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)).
 
-**One set of tables reads both kinds of game.** A save is read with the codec tables of its version, never of its kind. The Expansion gives every field of a save the same width as Reign of the Warlock. The test `codec_tables_per_kind.rs` (`backend/crates/d2r-save/tests/`) checks it:
+**One set of tables reads both kinds of game.** The codec reads a save with the tables of its version, never of its kind. The Expansion gives every field of a save the same width as Reign of the Warlock. The test `codec_tables_per_kind.rs` (`backend/crates/d2r-save/tests/`) checks it:
 
 | Test | What it checks |
 |---|---|
@@ -236,20 +237,25 @@ What the code reads:
 
 | Test | What it checks |
 |---|---|
-| `a_row_of_the_expansion_names_the_same_thing_in_reign_of_the_warlock` | each row of the Expansion has the same key at the same position in Reign of the Warlock (`*ID`, `index`, `code`, `Name`, `skill`, `Level`, `Id`). Its other naming cells are equal, or empty in the Expansion (content of Reign of the Warlock only). `properties.txt` and `skilldesc.txt` are matched by their key: their rows are not in the same order |
+| `a_row_of_the_expansion_names_the_same_thing_in_reign_of_the_warlock` | each row of the Expansion has the same key at the same position in Reign of the Warlock (below) |
 | `the_tables_read_by_row_position_have_as_many_rows_in_both_kinds_of_game` | `magicprefix`, `magicsuffix`, `automagic`, `rareprefix`, `raresuffix`, `lowqualityitems` |
 | `every_table_has_the_columns_read_in_both_kinds_of_game` | the columns of [Where each table is read](#where-each-table-is-read) |
 | `the_patches_3_3_and_3_4_change_…`, `summon_tainted_and_sigil_death_are_fire_skills_…` | the values the patches 3.3 and 3.4 changed in Reign of the Warlock only (below) |
+
+- The keys are `*ID`, `index`, `code`, `Name`, `skill`, `Level` and `Id`.
+- The other naming cells of a row are equal, or empty in the Expansion (content of Reign of the Warlock only).
+- `properties.txt` and `skilldesc.txt` are matched by their key, because their rows are not in the same order.
 
 What the rows of the two sets do not share:
 
 | Table | Rows of Reign of the Warlock only, missing from the Expansion |
 |---|---|
 | `uniqueitems.txt` | the last 12 rows (`*ID` 426 to 437): the charms of the ruptures, "Latent" and "Renewed" |
-| `skills.txt` | the last 2 rows (`*Id` 427, 428). The Expansion keeps the rows 373 to 426 (the Warlock's skills and monster skills of Reign of the Warlock) with their name but no `*Id` |
+| `skills.txt` | the last 2 rows: `*Id` 427, 428 (below) |
 | `skilldesc.txt` | 31 rows: the skills of the Warlock and `otownportal` |
 | `itemtypes.txt`, `misc.txt` | `csch`, `cs2` |
 
+- In `skills.txt`, the Expansion keeps the rows 373 to 426 with their name but no `*Id`. These rows are the Warlock's skills and monster skills of Reign of the Warlock.
 - The prefix at row 707 is named `Tainted` in the Expansion and `TaintedAffix` in Reign of the Warlock. It is an affix of Reign of the Warlock only.
 - `uniqueitems.txt` and `setitems.txt` of the Expansion have no `disableChronicle` column. The Chronicle came with Reign of the Warlock.
 - `properties.txt` of the Expansion is the whole game file, with its `Expansion` separator row. The one of Reign of the Warlock is converted from d2data, without it.
@@ -277,21 +283,22 @@ What differs between the two sets on the columns read:
 | Tables | Reign of the Warlock (patch 3.4) | Expansion |
 |---|---|---|
 | `uniqueitems`, `setitems`, `sets`, `runes`, `magicprefix`, `magicsuffix`, `skills`, `skilldesc`, `itemstatcost`, `itemtypes`, `weapons`, `armor`, `misc` | the game file of D2ItemToolkit `data/d2r/excel/` (commit `925dfbd5`, before patch 3.3), with the values of d2data `json/` (commit `85b25c06`) applied on it ([how](#applying-d2data-on-a-game-file)) | the game file of D2ItemToolkit `data/d2r/excel/base/` (commit `83a585e6`), copied whole |
-| `automagic`, `experience`, `properties` | `automagic`: the game's archives (3.4.95032). `experience`, `properties`: converted from d2data `json/` | the game file of D2ItemToolkit `data/d2r/excel/base/`, copied whole |
+| `automagic` | the game's archives (3.4.95032) | the game file of D2ItemToolkit `data/d2r/excel/base/`, copied whole |
+| `experience`, `properties` | converted from d2data `json/` | the game file of D2ItemToolkit `data/d2r/excel/base/`, copied whole |
 | `hireling` | the game's archives (3.4.95032) | a copy of the file of Reign of the Warlock |
 | `rareprefix`, `raresuffix`, `lowqualityitems` | D2ItemToolkit `data/d2r/excel/` | a copy of the file of Reign of the Warlock |
 | `gems` | converted from d2data `json/` | a copy of the file of Reign of the Warlock |
-| `charstats` | D2ItemToolkit `data/d2r/excel/`, with d2data `json/` applied | the file of Reign of the Warlock with d2data `json/base/` applied: one cell differs, `HealthPotionPercent` of the Warlock (100 instead of 150) |
+| `charstats` | D2ItemToolkit `data/d2r/excel/`, with d2data `json/` applied | the file of Reign of the Warlock with d2data `json/base/` applied (below) |
 
 - D2ItemToolkit `base/` has no `gems`, `hireling`, `charstats`, `rareprefix`, `raresuffix`, `lowqualityitems`.
-- For these six tables, d2data `json/base/` (the Expansion) was applied on the file of Reign of the Warlock. It changes no cell, except the one of `charstats`. So the five copies are the tables of the Expansion too.
+- For these six tables, d2data `json/base/` (the Expansion) was applied on the file of Reign of the Warlock. It changes no cell, except one cell of `charstats`: `HealthPotionPercent` of the Warlock (100 instead of 150). So the five copies are the tables of the Expansion too.
 - Both sets were checked against the raw game tables of build 3.4.95032: see [Comparing with d2data](#comparing-with-d2data).
 
 **After a patch**:
 
-1. Read the patch notes: a change may be in Reign of the Warlock only (the patches 3.3 and 3.4 are), or in both kinds of game.
+1. Read the patch notes. A change may be in Reign of the Warlock only, or in both kinds of game. The changes of the patches 3.3 and 3.4 are in Reign of the Warlock only.
 2. Update the folder of each kind of game the patch changed, from its source above.
-3. Keep the rows of the two sets matched: a new row of Reign of the Warlock goes at the same place in the Expansion, empty, when the Expansion source has it.
+3. Keep the rows of the two sets matched. A new row of Reign of the Warlock goes at the same place in the Expansion, empty, when the Expansion source has it.
 4. Run the two tests above. A new difference between the two sets must be explained by the patch notes.
 
 ### blizzhackers/d2data
@@ -299,7 +306,7 @@ What differs between the two sets on the columns read:
 **[blizzhackers/d2data](https://github.com/blizzhackers/d2data)** (MIT, "Diablo 2 Resurrected 3.0 JSON Data", folder `json/`).
 
 - **What is taken from it**:
-  - the values of every table of Reign of the Warlock (`json/<table>.json`), applied on the game files ([how](#applying-d2data-on-a-game-file)): this brings them to patch 3.4;
+  - the values of every table of Reign of the Warlock (`json/<table>.json`), applied on the game files ([how](#applying-d2data-on-a-game-file)). They bring these files to patch 3.4;
   - `gems.txt`, `properties.txt` and `experience.txt` of `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`, converted from `json/gems.json`, `json/properties.json` and `json/experience.json`;
   - the values of the Expansion (`json/base/<table>.json`), applied on `charstats.txt`, and checked on the five copies of the Expansion ([Tables of each kind of game](#tables-of-each-kind-of-game)).
 - **Columns kept** (the embedded header):
@@ -346,7 +353,7 @@ What differs between the two sets on the columns read:
 |---|---|---|
 | [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) | MIT | a GitHub repository that holds the game's Excel tables and strings (`data/d2r/strings/`): the source of most embedded tables. `data/d2r/excel/` holds Reign of the Warlock, `data/d2r/excel/base/` the Expansion |
 | [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) | MIT | decoding tables of older save versions |
-| [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) | none | the raw game tables of a build (`7871977d`: build 3.4.95032; the root is Reign of the Warlock, `base/` the Expansion). It has no licence: a check only, nothing embedded comes from it |
+| [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) | none | the raw game tables of build 3.4.95032, at `7871977d`. The root holds Reign of the Warlock, `base/` the Expansion. It has no licence: it serves as a check only, and nothing embedded comes from it |
 | The game's own archives, extracted with [CascLib](https://github.com/ladislav-zezula/CascLib) | | `hireling.txt`, `automagic.txt` of Reign of the Warlock |
 
 What is taken from D2ItemToolkit:
@@ -670,7 +677,7 @@ flowchart LR
    1. Take them for the game version of the patch, into a temporary folder outside the repository.
    2. Note the commit of each source.
 4. **Compare** the new tables with the embedded ones ([how](#comparing-a-new-table-with-the-embedded-one)), on the columns the application reads ([Where each table is read](#where-each-table-is-read)).
-   1. For d2data, the script that applies it on a game file prints every cell it changes: its output is the comparison ([Applying d2data on a game file](#applying-d2data-on-a-game-file)).
+   1. For d2data, the script that applies it on a game file prints every cell it changes. Its output is the comparison ([Applying d2data on a game file](#applying-d2data-on-a-game-file)).
    2. Compare each kind of game with its own source ([Tables of each kind of game](#tables-of-each-kind-of-game)).
    3. Report every difference to the user before replacing anything: rows added, changed, removed or moved, widths changed.
 5. **Branch and test first**.
@@ -756,7 +763,10 @@ The pitfalls of d2data the script handles:
 | Dictionary keys | `runes` by `*Rune Name`, `sets` and `setitems` by `index`, `itemstatcost` by `Stat` | matches by `lineNumber`, never by key |
 | A list of names | `lowqualityitems.json` maps the position to the name | reads the value as `Name` |
 
-The script stops when a d2data row lands beyond the end of the file, or when a line matches less than half of its d2data row (a shifted match).
+The script stops in two cases:
+
+- a d2data row lands beyond the end of the file;
+- a line matches less than half of its d2data row (a shifted match).
 
 1. Save the script as `apply_d2data.py` in a temporary folder outside the repository:
 
@@ -893,9 +903,12 @@ The script stops when a d2data row lands beyond the end of the file, or when a l
    python3 -I apply_d2data.py backend/crates/d2r-save/donnees/codec/105/weapons.txt json/weapons.json new/weapons.txt
    ```
 
-4. Read the output: each `changed` or `emptied` line is a cell the patch changed, each `kept` line a value d2data loses. Every change must be explained by the patch notes or be on a column the application does not read.
-5. Copy the new files over the embedded ones, and check with `git diff --stat` that only the changed lines moved (a whole file changed means wrong line endings).
-6. For the Expansion, run the same script with `json/base/<table>.json` on a copy of the file of Reign of the Warlock, for the tables D2ItemToolkit `base/` does not have.
+4. Read the output.
+   - Each `changed` or `emptied` line is a cell the patch changed.
+   - Each `kept` line is a value d2data loses.
+   - Every change must be explained by the patch notes, or be on a column the application does not read.
+5. Copy the new files over the embedded ones. Check with `git diff --stat` that only the changed lines moved. A whole file changed means wrong line endings.
+6. For the Expansion tables that D2ItemToolkit `base/` does not have, run the same script with `json/base/<table>.json` on a copy of the file of Reign of the Warlock.
 
 ### Comparing a new table with the embedded one
 
@@ -970,17 +983,33 @@ The script stops when a d2data row lands beyond the end of the file, or when a l
 
 ### Comparing with d2data
 
-A comparison of the embedded tables with d2data (commit `85b25c06`) and with the raw game tables of build 3.4.95032 (pinkufairy/D2R-Excel, a check only), checked on 2026-12-20:
+The embedded tables were compared with two references, checked on 2026-12-20:
+
+- d2data, commit `85b25c06`;
+- the raw game tables of build 3.4.95032 (pinkufairy/D2R-Excel, a check only).
 
 | Tables | Result |
 |---|---|
-| the 22 tables of Reign of the Warlock | equal to d2data `json/` on every cell d2data gives, except the values it loses (above). Equal to the raw tables of 3.4.95032 on every cell, except the separator row that `gems.txt` and `properties.txt` do not have |
+| the 22 tables of Reign of the Warlock, against d2data `json/` | equal on every cell d2data gives, except the values it loses (above) |
+| the 22 tables of Reign of the Warlock, against the raw tables of 3.4.95032 | equal on every cell, except the separator row that `gems.txt` and `properties.txt` do not have |
 | the tables of the Expansion from D2ItemToolkit `base/` | equal to the raw tables of `base/` on every cell |
 | the six tables of the Expansion made from Reign of the Warlock | equal to d2data `json/base/` on every cell it gives |
 
-The patches 3.3 and 3.4 changed, on the columns the application reads, the required level of two uniques, the full bonuses of two sets and the element of two skills: see [Tables of each kind of game](#tables-of-each-kind-of-game). The bonuses of the sets reach the statistics of the wearer (all skills, run and walk speed, hit recovery), not its strength nor its dexterity (see `business-rules.md`, "Active items").
+On the columns the application reads, the patches 3.3 and 3.4 changed:
 
-The other changes of these patches are on columns the application does not read: the properties of 25 uniques and of 6 set items (an item gets them from the save), the runeword Eternity, the texts of the Warlock's skills, what the merchants sell of 4 weapons, and the ladder seasons (`firstLadderSeason`, `lastLadderSeason`: the window in which an item drops, empty for no limit).
+- the required level of two uniques;
+- the full bonuses of two sets;
+- the element of two skills.
+
+The details are in [Tables of each kind of game](#tables-of-each-kind-of-game). The bonuses of the sets reach the statistics of the wearer (all skills, run and walk speed, hit recovery), not its strength nor its dexterity (see `business-rules.md`, "Active items").
+
+The other changes of these patches are on columns the application does not read:
+
+- the properties of 25 uniques and of 6 set items (an item gets them from the save);
+- the runeword Eternity;
+- the texts of the Warlock's skills;
+- what the merchants sell of 4 weapons;
+- the ladder seasons (`firstLadderSeason`, `lastLadderSeason`). They give the window in which an item drops, empty for no limit.
 
 ## Case 1: content in existing categories
 
@@ -1003,7 +1032,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
 
-2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)), and the strings of `donnees/strings/`, together:
+2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)). Replace the strings of `donnees/strings/` together with them:
    - a new unique or set item needs its **name string** (`index` → `item-names.json`);
    - a new set needs its `name` string;
    - a new runeword needs its `Name` key in `item-runes.json`, **with the game's `id`** (D2R saves the runeword as that string id);
