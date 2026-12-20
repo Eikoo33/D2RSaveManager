@@ -687,7 +687,7 @@ The user can delete a dated backup of the mode shown, one at a time (`EF-RST-04`
 - only a backup the restore lists can be deleted. A folder of another mode, a folder without a mode or a folder that is not a date is refused as unknown;
 - if the Recycle Bin refuses the folder, the deletion fails and the folder stays.
 
-**What runs at the same time.** A deletion never runs at the same time as a backup, another deletion, an import of the data or a restore of the collection. The action asked second is refused, and its message names what runs:
+**What runs at the same time.** A deletion never runs at the same time as a backup, another deletion, an import of the data or a restore of the collection. The action asked second is refused, and its message names what runs. One action is not refused: a backup asked during a deletion waits for the end of the deletion. The table gives each case:
 
 | Running | Asked meanwhile | What happens |
 |---|---|---|

@@ -357,7 +357,7 @@ The messages of a refusal during a deletion of a backup, by the action refused:
 | a restore of a copy of the collection | `error.collection.backupDeletionRunning` | `collection::backup_copies::restore_refused_while_running` |
 | an import of the data | `error.data.importBackupDeletionRunning` | `data::data_import::refused_while_running` |
 
-A restore of a character (`RestoreService::restore`) does not go through `unless_running`: a deletion of a backup does not refuse it.
+A restore of a character (`RestoreService::restore`) does not go through `unless_running`. A deletion of a backup does not refuse it.
 
 Tests:
 
@@ -365,9 +365,9 @@ Tests:
 |---|---|
 | `d2r-app` `backup/copies.rs`, `collection/backup_copies/tests.rs`, `data/data_import.rs` | each refusal by what runs, with its log line |
 | `d2r-app` `error_messages/restore.rs`, `collection.rs`, `data.rs` | the code and the message of each refusal, in English and in French |
-| `d2r-app` `facade/tests.rs` | during a deletion of a backup: another deletion and a restore of the collection refused and logged, a restore of a character done (the hook `FakeTrash::during_next_send`) |
+| `d2r-app` `facade/tests.rs` | during a deletion of a backup: another deletion and a restore of the collection refused and logged, a restore of a character done, through the hook `FakeTrash::during_next_send` |
 | `d2r-app` `facade/tests/data_import.rs` | an import refused and logged during a deletion of a backup |
-| `d2r-http` `router/restore/tests.rs`, `router/collection/tests.rs`, `router/data/tests.rs` | the status, the code and the message of each refusal; the answers checked against the contract |
+| `d2r-http` `router/restore/tests.rs`, `router/collection/tests.rs`, `router/data/tests.rs` | the status, the code and the message of each refusal, each answer checked against the contract |
 
 ### Codes of the triggers
 
