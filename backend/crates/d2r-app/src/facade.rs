@@ -22,7 +22,7 @@ use crate::backup::copies::{
 use crate::backup::explorer::open_in_explorer;
 use crate::backup::game_process::{GameProbe, GameProcess};
 use crate::backup::git_sync::{GitClient, GitRepo, GitSync};
-use crate::backup::recorded_backups::RecordedBackups;
+use crate::backup::recorded_backups::{ExclusiveWork, RecordedBackups};
 use crate::backup::restore::{RestoreRequest, RestoreService};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
@@ -39,7 +39,9 @@ use crate::collection::copy_store::CollectionCopyStore;
 use crate::data::data_export::{DataExportFile, export_data};
 use crate::data::data_folder::DataFile;
 use crate::data::data_folder::{DataFolder, UnreadableDataFile};
-use crate::data::data_import::{CheckedImport, DataImport, DataImportError, refused};
+use crate::data::data_import::{
+    CheckedImport, DataImport, DataImportError, refused, refused_while_running,
+};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
@@ -638,16 +640,17 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
             .restore(&settings.saves_dir, &copies_dir, mode, request)
     }
 
-    /// Refused while a copy runs; a copy asked during the deletion waits for its end.
+    /// Refused while a copy, an import or a restore of the collection runs, the refusal naming
+    /// it. A copy asked during the deletion waits for its end.
     fn delete_backup(&self, day: &str) -> Result<(), RestoreError> {
         self.copies
-            .unless_running(|| {
+            .unless_running(ExclusiveWork::BackupDeletion, || {
                 let settings = self.settings.current();
                 let copies_dir = copies_dir(&settings)?;
                 let mode = self.snapshot_of(&settings).game_mode;
                 delete_copy(&self.saves, &self.trash, &copies_dir, day, mode)
             })
-            .unwrap_or_else(|| deletion_refused_while_running(day))
+            .unwrap_or_else(|running| deletion_refused_while_running(day, running))
     }
 
     fn open_backup_folder(&self) -> Result<(), RestoreError> {
@@ -807,12 +810,13 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
         ))
     }
 
-    /// Refused while a copy runs; a copy asked during the restore waits for its end.
+    /// Refused while a copy, an import or another restore runs, the refusal naming it. A copy
+    /// asked during the restore waits for its end.
     fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
         let settings = self.settings.current();
         let mode = self.snapshot_of(&settings).game_mode;
         self.copies
-            .unless_running(|| {
+            .unless_running(ExclusiveWork::CollectionRestore, || {
                 let folder = copies_dir(&settings)
                     .ok()
                     .and_then(|dir| day_dir(&self.saves, &dir, day, mode).ok());
@@ -826,7 +830,7 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
                     },
                 )
             })
-            .unwrap_or_else(|| restore_refused_while_running(mode, day))
+            .unwrap_or_else(|running| restore_refused_while_running(mode, day, running))
     }
 }
 
@@ -839,8 +843,9 @@ impl<P: Ports> DataCommands for AppFacade<P> {
         self.data_import().inspect(zip)
     }
 
-    /// One import at a time, checked before any other lock; then, while no copy runs (a copy
-    /// asked meanwhile waits), under the locks of the writers of what the zip holds: the
+    /// One import at a time, checked before any other lock; then, while no copy, deletion of a
+    /// backup nor restore of the collection runs (refused, naming what runs; a copy asked
+    /// meanwhile waits), under the locks of the writers of what the zip holds: the
     /// recording of the scans for their history, the lock of the favourite lists, the
     /// collections known in memory, the lock of the settings. What the zip held is read again
     /// under those locks, even after a write that failed: the memory follows the disk. The
@@ -856,7 +861,7 @@ impl<P: Ports> DataCommands for AppFacade<P> {
         let previous = self.settings.current();
         let written = self
             .copies
-            .unless_running(|| {
+            .unless_running(ExclusiveWork::DataImport, || {
                 let written = self.replacing_scan_history(&import, || {
                     let _favourites = self
                         .favourites_writing
@@ -882,7 +887,7 @@ impl<P: Ports> DataCommands for AppFacade<P> {
                 }
                 written
             })
-            .ok_or_else(|| refused(DataImportError::BackupRunning))?;
+            .map_err(refused_while_running)?;
         let current = self.settings.current();
         if import.holds(&DataFile::Settings) {
             follow_settings(&self.scan_schedule, &previous, &current);

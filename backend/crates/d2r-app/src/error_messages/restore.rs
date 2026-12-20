@@ -23,6 +23,14 @@ impl ToErrorReport for RestoreError {
                 ErrorCode::BackupRunning,
                 owned(language, "error.backup.running"),
             ),
+            RestoreError::DataImportRunning => error(
+                ErrorCode::DataImportRunning,
+                owned(language, "error.backup.importRunning"),
+            ),
+            RestoreError::CollectionRestoreRunning => error(
+                ErrorCode::CollectionRestoreRunning,
+                owned(language, "error.backup.collectionRestoreRunning"),
+            ),
             RestoreError::NotTrashed { day, reason } => io_error(with(
                 "error.backup.notTrashed",
                 &[("day", day), ("reason", reason)],
@@ -147,6 +155,29 @@ mod tests {
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before deleting a backup.",
                 "Une copie est en cours : attendez sa fin avant de supprimer une copie.",
+            )
+        );
+    }
+
+    #[test]
+    fn a_running_import_or_restore_of_the_collection_refuses_the_deletion_with_its_own_code() {
+        assert_eq!(
+            both(&RestoreError::DataImportRunning),
+            expected(
+                ErrorCode::DataImportRunning,
+                "An import of the data is running: wait for its end before deleting a backup.",
+                "Un import des données est en cours : attendez sa fin avant de supprimer une \
+                 copie.",
+            )
+        );
+        assert_eq!(
+            both(&RestoreError::CollectionRestoreRunning),
+            expected(
+                ErrorCode::CollectionRestoreRunning,
+                "A restore of the collection is running: wait for its end before deleting a \
+                 backup.",
+                "Une restauration de la collection est en cours : attendez sa fin avant de \
+                 supprimer une copie.",
             )
         );
     }

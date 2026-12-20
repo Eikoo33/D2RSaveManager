@@ -2531,6 +2531,48 @@ fn a_collection_is_not_restored_while_a_copy_runs() {
 }
 
 #[test]
+fn a_backup_is_not_deleted_nor_another_copy_restored_while_a_collection_is_restored() {
+    let fixture = with_collection_copies();
+    let facade = Arc::new(fixture.facade());
+    let (answers, answers_rx) = mpsc::channel();
+    let during = facade.clone();
+    fixture.collections.during_next_set_aside(move || {
+        let answer = captured(|| {
+            (
+                during.delete_backup("20261215-ROTW"),
+                during.restore_collection("20261216-ROTW"),
+            )
+        });
+        answers.send(answer).expect("test waiting");
+    });
+
+    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+
+    let ((deleted, restored), logs) = answers_rx.recv().expect("asked during the restore");
+    assert_eq!(deleted, Err(RestoreError::CollectionRestoreRunning));
+    assert_eq!(restored, Err(CollectionCopyError::CollectionRestoreRunning));
+    assert_eq!(
+        logs,
+        [
+            (
+                Level::INFO,
+                "Deletion of the backup 20261215-ROTW refused: a restore of the collection is \
+                 running"
+                    .to_owned()
+            ),
+            (
+                Level::INFO,
+                "Restore of the collection of Reign of the Warlock, softcore from the backup \
+                 20261216-ROTW refused: a restore of the collection is running"
+                    .to_owned()
+            )
+        ]
+    );
+    assert_eq!(fixture.trash.trashed(), Vec::<PathBuf>::new());
+    assert_eq!(fixture.collections.set_aside_files().len(), 1);
+}
+
+#[test]
 fn the_characters_of_a_backup_are_read_with_their_folders() {
     let facade = with_backups().facade();
     let characters = facade.backup_characters("20261216-ROTW").unwrap();

@@ -33,7 +33,8 @@ pub trait CollectionCommands {
     fn collection_copies(&self) -> Result<Vec<CollectionBackup>, CollectionCopyError>;
 
     /// Replaces the collection of the mode shown by its copy in the backup `day`, the current
-    /// one set aside in the data folder first; refused while a backup runs, for a copy unknown
-    /// or unreadable, and when the current one cannot be set aside or the copy written.
+    /// one set aside in the data folder first. Refused while a backup, the writes of an import
+    /// or another restore run, for a copy unknown or unreadable, and when the current one
+    /// cannot be set aside or the copy written.
     fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError>;
 }

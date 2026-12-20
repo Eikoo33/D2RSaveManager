@@ -281,6 +281,11 @@ async fn each_refusal_of_an_import_is_answered_with_its_code() {
         ),
         (DataImportError::ImportRunning, 409, "DATA_IMPORT_RUNNING"),
         (DataImportError::BackupRunning, 409, "BACKUP_RUNNING"),
+        (
+            DataImportError::CollectionRestoreRunning,
+            409,
+            "COLLECTION_RESTORE_RUNNING",
+        ),
     ] {
         let app = refusing(&error);
         for path in [INSPECT, IMPORT] {
@@ -376,5 +381,34 @@ async fn the_answers_of_the_import_respect_the_contract() {
                 .collect();
             assert!(errors.is_empty(), "{path} {}: {errors:?}", answer.status);
         }
+    }
+    // the refusals of the import while something else runs
+    for error in [
+        DataImportError::ImportRunning,
+        DataImportError::BackupRunning,
+        DataImportError::CollectionRestoreRunning,
+    ] {
+        let answer = post(
+            &refusing(&error),
+            IMPORT,
+            Some("application/zip"),
+            zip_of(4),
+        )
+        .await;
+        let exchange = json!({
+            "request": { "method": "POST", "path": IMPORT, "params": {}, "body": null },
+            "response": {
+                "status": answer.status,
+                "contentType": answer.content_type,
+                "body": answer.body,
+            },
+        });
+        let errors: Vec<_> = contract
+            .check(&exchange)
+            .unwrap()
+            .into_iter()
+            .filter(|error| !error.contains("required request body missing"))
+            .collect();
+        assert!(errors.is_empty(), "{error:?}: {errors:?}");
     }
 }

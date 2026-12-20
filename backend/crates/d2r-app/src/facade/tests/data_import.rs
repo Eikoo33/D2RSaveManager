@@ -1,11 +1,15 @@
 //! The import of the data through the facade: its inspection, the reload of what the
-//! application keeps in memory, and its refusals while a backup or another import runs.
+//! application keeps in memory, its refusals while a backup, another import or a restore of a
+//! copy of the collection runs, and what is refused while it writes.
 
 use std::sync::{Arc, Mutex, mpsc};
 
 use tracing::Level;
 
 use super::{Fixture, LYDIA, MINUTE, SAVES, T0};
+use std::path::PathBuf;
+
+use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupRun, BackupTrigger};
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::mode_collection::Collection;
@@ -14,7 +18,9 @@ use crate::data::data_import::DataImportError;
 use crate::history::backup_history::{BackupHistoryData, BackupRecord};
 use crate::history::history_store::HistoryPageSize;
 use crate::history::scan_history::ScanHistoryData;
-use crate::inbound::{Application, BackupCommands, CollectionCommands, DataCommands, Job, Jobs};
+use crate::inbound::{
+    Application, BackupCommands, CollectionCommands, DataCommands, Job, Jobs, RestoreCommands,
+};
 use crate::models::collection::CollectionState;
 use crate::models::data::DataImportResult;
 use crate::scan::library::ScanTrigger;
@@ -334,7 +340,7 @@ fn a_restore_of_a_copy_of_the_collection_is_refused_while_an_import_writes() {
         if let Some(facade) = facade {
             seen.lock()
                 .expect("answers")
-                .push(facade.restore_collection("20260101-ROTW"));
+                .push(captured(|| facade.restore_collection("20260101-ROTW")));
         }
     });
     let mut fixture = fixture;
@@ -350,6 +356,76 @@ fn a_restore_of_a_copy_of_the_collection_is_refused_while_an_import_writes() {
     assert!(imported.is_ok(), "{imported:?}");
     assert_eq!(
         *answers.lock().expect("answers"),
-        [Err(CollectionCopyError::BackupRunning)]
+        [(
+            Err(CollectionCopyError::DataImportRunning),
+            vec![(
+                Level::INFO,
+                "Restore of the collection of Reign of the Warlock, softcore from the backup \
+                 20260101-ROTW refused: an import of the data is running"
+                    .to_owned()
+            )]
+        )]
     );
+}
+
+#[test]
+fn an_import_is_refused_while_a_copy_of_the_collection_is_restored() {
+    let fixture = importing(super::with_collection_copies());
+    let facade = Arc::new(fixture.facade());
+    let (refused, refused_rx) = mpsc::channel();
+    let during = facade.clone();
+    fixture.collections.during_next_set_aside(move || {
+        let answer = captured(|| during.import_data(&every_file()));
+        refused.send(answer).expect("test waiting");
+    });
+
+    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+
+    let (answer, logs) = refused_rx.recv().expect("asked during the restore");
+    assert_eq!(answer, Err(DataImportError::CollectionRestoreRunning));
+    assert_eq!(
+        logs,
+        [(
+            Level::INFO,
+            "The data import is refused: a restore of the collection is running".to_owned()
+        )]
+    );
+    assert_eq!(fixture.data.written(), []);
+}
+
+#[test]
+fn a_backup_is_not_deleted_while_an_import_writes() {
+    let fixture = importing(super::with_backups());
+    let facade: Arc<Mutex<Option<Arc<super::Facade>>>> = Arc::default();
+    let answers = Arc::new(Mutex::new(Vec::new()));
+    let (during, seen) = (facade.clone(), answers.clone());
+    let data = fixture.data.clone().after_write(move |_, _| {
+        let facade = during.lock().expect("facade").clone();
+        if let Some(facade) = facade {
+            seen.lock()
+                .expect("answers")
+                .push(captured(|| facade.delete_backup("20261215-ROTW")));
+        }
+    });
+    let mut fixture = fixture;
+    fixture.data = data;
+    let built = Arc::new(fixture.facade());
+    *facade.lock().expect("facade") = Some(built.clone());
+
+    let imported = built.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]));
+
+    *facade.lock().expect("facade") = None;
+    assert!(imported.is_ok(), "{imported:?}");
+    assert_eq!(
+        *answers.lock().expect("answers"),
+        [(
+            Err(RestoreError::DataImportRunning),
+            vec![(
+                Level::INFO,
+                "Deletion of the backup 20261215-ROTW refused: an import of the data is running"
+                    .to_owned()
+            )]
+        )]
+    );
+    assert_eq!(fixture.trash.trashed(), Vec::<PathBuf>::new());
 }

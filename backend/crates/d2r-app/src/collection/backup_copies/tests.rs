@@ -9,6 +9,7 @@ use tracing::Level;
 
 use super::{CollectionCopyError, CopyRestore, list_copies, restore_refused_while_running};
 use crate::backup::copies::DatedFolder;
+use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_service::SharedCollections;
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::mode_collection::{Collection, Recording, Sighting};
@@ -295,18 +296,44 @@ fn a_collection_that_cannot_be_written_keeps_the_one_held() {
 }
 
 #[test]
-fn a_restore_asked_while_a_backup_runs_is_refused_and_logged() {
-    let (refused, logs) = captured(|| restore_refused_while_running(WARLOCK, "20261208-ROTW"));
-    assert_eq!(refused, Err(CollectionCopyError::BackupRunning));
-    assert_eq!(
-        logs,
-        [(
-            Level::INFO,
-            "Restore of the collection of Reign of the Warlock, softcore from the backup \
-             20261208-ROTW refused: a backup is running"
-                .to_owned()
-        )]
-    );
+fn a_restore_asked_while_a_backup_runs_is_refused_with_what_runs_and_logged() {
+    let cases = [
+        (
+            None,
+            CollectionCopyError::BackupRunning,
+            "a backup is running",
+        ),
+        (
+            Some(ExclusiveWork::BackupDeletion),
+            CollectionCopyError::BackupRunning,
+            "a backup is running",
+        ),
+        (
+            Some(ExclusiveWork::DataImport),
+            CollectionCopyError::DataImportRunning,
+            "an import of the data is running",
+        ),
+        (
+            Some(ExclusiveWork::CollectionRestore),
+            CollectionCopyError::CollectionRestoreRunning,
+            "a restore of the collection is running",
+        ),
+    ];
+    for (running, expected, why) in cases {
+        let (refused, logs) =
+            captured(|| restore_refused_while_running(WARLOCK, "20261208-ROTW", running));
+        assert_eq!(refused, Err(expected));
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                format!(
+                    "Restore of the collection of Reign of the Warlock, softcore from the backup \
+                     20261208-ROTW refused: {why}"
+                )
+            )]
+        );
+    }
 }
 
 #[test]
@@ -319,6 +346,8 @@ fn the_refusals_have_an_english_text_for_the_logs() {
             reason: "bad".to_owned(),
         },
         CollectionCopyError::BackupRunning,
+        CollectionCopyError::DataImportRunning,
+        CollectionCopyError::CollectionRestoreRunning,
         CollectionCopyError::NotSetAside("full".to_owned()),
         CollectionCopyError::Unwritable("full".to_owned()),
     ]
@@ -329,6 +358,8 @@ fn the_refusals_have_an_english_text_for_the_logs() {
             "no copy of the collection in the backup 20261208-ROTW",
             "the copy of the collection in the backup 20261208-ROTW cannot be read: bad",
             "a backup is running",
+            "an import of the data is running",
+            "a restore of the collection is running",
             "the current collection cannot be set aside: full",
             "the collection cannot be written: full",
         ]

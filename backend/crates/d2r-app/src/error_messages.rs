@@ -104,8 +104,10 @@ pub enum ErrorCode {
     DataImportUnreadableFile,
     /// A file of the import could not be written.
     DataImportWriteFailed,
-    /// Another import of the data is running.
+    /// An import of the data is running.
     DataImportRunning,
+    /// A copy of the collection of a game mode is being restored.
+    CollectionRestoreRunning,
     /// The backups hold no copy of the collection of the game mode on that day.
     CollectionCopyNotFound,
     /// The copy of the collection cannot be read: it is never restored.

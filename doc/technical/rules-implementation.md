@@ -248,12 +248,24 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup::older_copies::remove_older_copies` | after the copy of a mode, lists the dated folder of the day and its sub-folders and removes, through `BackupTarget::delete_file`, the files of each character kept that lie in another folder; a character whose copy is not up to date (a file returned by `BackupTarget::copy_files`) is skipped. `BackupService` does not call it when the reading of the saves had failures |
 | `d2r-app` | `backup::kept_copies::remove_old_copies` | the backups kept (`RG-COP-08`): after a backup without error, lists the copies folder, sorts its dated folders into groups by `backup::copies::backup_group` (one per game mode, plus the folders without a mode) and deletes for good, through `BackupTarget::delete_folder`, the folders of each group beyond the `keptCopies` newest, never a folder the backup just wrote; `0` deletes nothing |
 | `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user (`EF-RST-04`): checks `day` like `day_dir` (`NOT_FOUND`, 404), then sends the folder to the Recycle Bin through the port `backup::trash::Trash` (adapter `d2r-infra` `recycle_bin::RecycleBin`, crate `trash`); a refusal of the Recycle Bin is `RestoreError::NotTrashed` (`IO_ERROR`, 500) |
-| `d2r-app` | `RecordedBackups::unless_running` | the deletion of a backup is refused while a backup runs (`RG-RST-08`; `RestoreError::BackupRunning`, `BACKUP_RUNNING`, 409); a backup asked during a deletion waits for its end |
+| `d2r-app` | `RecordedBackups::unless_running` | runs a work of an `ExclusiveWork` kind (`BackupDeletion`, `CollectionRestore`, `DataImport`) while no backup and no other work runs. A backup asked meanwhile waits for its end. A work refused gets what runs: `None` for a backup, the kind of the other work otherwise. The kind of the work that holds the lock is kept in `working`, read and written under its own mutex, so a refusal never names a work that already ended |
+| `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup (`RG-RST-08`), logged with what runs: see the table below |
 | `d2r-app` | `backup::collection_copies::copy_collection` | the copy of the collection of each started mode into its dated folder ([Copies of a collection](#copies-of-a-collection)) |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
 | `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
 | `d2r-app` | `BackupService` | runs a backup; it holds a lock during a backup, so backups do not overlap |
+
+The refusals of the works of `RecordedBackups::unless_running`, by what runs:
+
+| What runs | Deletion of a backup | Restore of a copy of the collection | Import of the data |
+|---|---|---|---|
+| a backup of the saves | `RestoreError::BackupRunning`, `BACKUP_RUNNING` | `CollectionCopyError::BackupRunning`, `BACKUP_RUNNING` | `DataImportError::BackupRunning`, `BACKUP_RUNNING` |
+| a deletion of a backup | `RestoreError::BackupRunning`, `BACKUP_RUNNING` | `CollectionCopyError::BackupRunning`, `BACKUP_RUNNING` | `DataImportError::BackupRunning`, `BACKUP_RUNNING` |
+| the writes of an import | `RestoreError::DataImportRunning`, `DATA_IMPORT_RUNNING` | `CollectionCopyError::DataImportRunning`, `DATA_IMPORT_RUNNING` | refused before, by the flag of the import: `DataImportError::ImportRunning`, `DATA_IMPORT_RUNNING` |
+| a restore of a copy of the collection | `RestoreError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `CollectionCopyError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `DataImportError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` |
+
+All these codes answer 409. A backup asked while a work runs is never refused: it waits for the end of the work.
 | `d2r-app` | `backup::BackupTrigger` | the trigger of a backup; `name` gives its code, `label` its text in a language |
 
 ### Codes of the triggers
@@ -398,6 +410,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | an import: a file that cannot be written | `DataImportError::WriteFailed` | `DATA_IMPORT_WRITE_FAILED` (500) |
 | an import while another runs | `DataImportError::ImportRunning` | `DATA_IMPORT_RUNNING` (409) |
 | an import while a save backup runs | `DataImportError::BackupRunning` | `BACKUP_RUNNING` (409) |
+| an import while a copy of the collection is restored | `DataImportError::CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
 | a body of an import that is missing, not `application/zip`, or larger than 64 MiB | `BodyError` | `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413) |
 
 The lines logged, category `data`:
@@ -1122,16 +1135,16 @@ Tests:
 | `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first, empty when the folder does not exist; shared with `backup::copies::list_copies` of the restore of characters |
 | `d2r-app` | `collection::backup_copies::list_copies` | for each dated folder, `CollectionCopyStore::load_copy` of its `collection.json`: a `CollectionBackup` with `startedAt` and `found` (`Collection::found` on the catalogue of the kind of game of the mode, as on the wall), or `readable: false`; a folder without a copy is left out |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | refuses a missing folder or copy (`CollectionCopyError::NotFound`) and an unreadable copy (`Unreadable`), then, `KnownCollections` locked: `CollectionCopyStore::set_aside(mode, file)` to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json` (local time of the `Clock`; `NotSetAside` on failure), `CollectionStore::save` of the copy (`Unwritable` on failure), and the copy kept in memory as the `Started` collection of the mode, nothing left unsaved |
-| `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while a backup runs (`BackupRunning`), logged |
+| `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |
 | `d2r-app` | `collection::copy_store::CollectionCopyStore::set_aside` | copies the file of the collection of a mode as it is to a new file (never over an existing one), its folders created; `false` when the mode has no file |
-| `d2r-app` | `error_messages/collection.rs` | `CollectionCopyError`: `NotFound` → `COLLECTION_COPY_NOT_FOUND` (404), `Unreadable` → `COLLECTION_COPY_UNREADABLE` (409), `BackupRunning` → `BACKUP_RUNNING` (409), `NotSetAside`, `Unwritable` and `Store` → `IO_ERROR` (500) |
+| `d2r-app` | `error_messages/collection.rs` | `CollectionCopyError`: `NotFound` → `COLLECTION_COPY_NOT_FOUND` (404), `Unreadable` → `COLLECTION_COPY_UNREADABLE` (409), `BackupRunning` → `BACKUP_RUNNING` (409), `DataImportRunning` → `DATA_IMPORT_RUNNING` (409), `CollectionRestoreRunning` → `COLLECTION_RESTORE_RUNNING` (409), `NotSetAside`, `Unwritable` and `Store` → `IO_ERROR` (500) |
 
 Logs (category `collection`):
 
 | Level | Line |
 |---|---|
 | `INFO` | `Collection of <mode> restored from the backup <day>: <before> before, <n> finds after; the collection replaced set aside in <path>` (or `; no collection replaced`); `<before>` is `<n> finds`, `not started` or `unreadable` |
-| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: no copy of the collection in it` / `refused: the copy cannot be read: <reason>` / `refused: a backup is running` |
+| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: no copy of the collection in it` / `refused: the copy cannot be read: <reason>` / `refused: a backup is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
 | `ERROR` | `Restore of the collection of <mode> from the backup <day> failed: the current collection cannot be set aside in <path>: <error>` / `failed: the collection cannot be written: <error>` |
 
 Tests:
@@ -1140,6 +1153,7 @@ Tests:
 |---|---|
 | `d2r-app` `collection/backup_copies/tests.rs` | the list of the copies (readable, unreadable, a folder without a copy), each refusal and failure of the restore with its log, the restore with the file set aside or without a file, the collection in memory replaced |
 | `d2r-app` `backup/copies.rs` | the dated folders of a mode, newest first |
-| `d2r-app` `facade/tests.rs` | the copies of the mode shown listed; a copy restored, shown at once and recorded into by the next scan; only a readable copy of the mode shown restored; no restore while a backup runs |
+| `d2r-app` `facade/tests.rs` | the copies of the mode shown listed; a copy restored, shown at once and recorded into by the next scan; only a readable copy of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a copy is restored |
+| `d2r-app` `facade/tests/data_import.rs` | no restore of a copy and no deletion of a backup while an import writes; no import while a copy is restored |
 | `d2r-infra` `json_collection_store.rs` | the file of a collection set aside as it is, readable or not, never over an existing file; a file that cannot be read or a folder that cannot be created leave nothing set aside |
 | golden files `collection-copies-none`, `error-collection-restore-*` | the list and two refusals through the assembled application |

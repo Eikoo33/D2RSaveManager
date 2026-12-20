@@ -307,7 +307,7 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
         .build()
         .unwrap();
     let day = || "20261216-ROTW".to_owned();
-    let cases: [(MakeCopyRefusal, u16, &str, &str); 5] = [
+    let cases: [(MakeCopyRefusal, u16, &str, &str); 7] = [
         (
             || CollectionCopyError::NotFound {
                 day: "20261216-ROTW".to_owned(),
@@ -331,6 +331,19 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
             409,
             "BACKUP_RUNNING",
             "Une copie est en cours : attendez sa fin avant de restaurer la collection.",
+        ),
+        (
+            || CollectionCopyError::DataImportRunning,
+            409,
+            "DATA_IMPORT_RUNNING",
+            "Un import des données est en cours : attendez sa fin avant de restaurer la \
+             collection.",
+        ),
+        (
+            || CollectionCopyError::CollectionRestoreRunning,
+            409,
+            "COLLECTION_RESTORE_RUNNING",
+            "Une restauration de la collection est déjà en cours.",
         ),
         (
             || CollectionCopyError::NotSetAside("disk full".to_owned()),

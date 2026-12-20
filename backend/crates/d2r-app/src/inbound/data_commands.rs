@@ -19,6 +19,7 @@ pub trait DataCommands {
 
     /// Imports the zip of an export `zip`: checked whole, then each of its files written over
     /// the one of the data folder, then the settings, the histories and the collections it
-    /// held read again. Refused while a backup or another import runs.
+    /// held read again. Refused while a backup, another import or a restore of the collection
+    /// runs.
     fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError>;
 }

@@ -42,6 +42,14 @@ impl ToErrorReport for CollectionCopyError {
                 ErrorCode::BackupRunning,
                 owned(language, "error.collection.backupRunning"),
             ),
+            CollectionCopyError::DataImportRunning => error(
+                ErrorCode::DataImportRunning,
+                owned(language, "error.collection.importRunning"),
+            ),
+            CollectionCopyError::CollectionRestoreRunning => error(
+                ErrorCode::CollectionRestoreRunning,
+                owned(language, "error.collection.restoreRunning"),
+            ),
             CollectionCopyError::NotSetAside(_) => {
                 io_error(owned(language, "error.collection.notSetAside"))
             }
@@ -140,6 +148,24 @@ mod tests {
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before restoring the collection.",
                 "Une copie est en cours : attendez sa fin avant de restaurer la collection.",
+            )
+        );
+        assert_eq!(
+            both(&CollectionCopyError::DataImportRunning),
+            expected(
+                ErrorCode::DataImportRunning,
+                "An import of the data is running: wait for its end before restoring the \
+                 collection.",
+                "Un import des données est en cours : attendez sa fin avant de restaurer la \
+                 collection.",
+            )
+        );
+        assert_eq!(
+            both(&CollectionCopyError::CollectionRestoreRunning),
+            expected(
+                ErrorCode::CollectionRestoreRunning,
+                "A restore of the collection is already running.",
+                "Une restauration de la collection est déjà en cours.",
             )
         );
     }

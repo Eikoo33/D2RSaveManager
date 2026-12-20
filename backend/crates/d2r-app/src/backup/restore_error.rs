@@ -17,6 +17,12 @@ pub enum RestoreError {
     /// A copy of the saves is running: a backup is not deleted meanwhile.
     #[error("a backup is running")]
     BackupRunning,
+    /// An import of the data is writing: a backup is not deleted meanwhile.
+    #[error("an import of the data is running")]
+    DataImportRunning,
+    /// A copy of the collection is being restored: a backup is not deleted meanwhile.
+    #[error("a restore of the collection is running")]
+    CollectionRestoreRunning,
     /// The dated folder of the backup could not be sent to the Recycle Bin.
     #[error("the backup {day} could not be sent to the Recycle Bin: {reason}")]
     NotTrashed {
