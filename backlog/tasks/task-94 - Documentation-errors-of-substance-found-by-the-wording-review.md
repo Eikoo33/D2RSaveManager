@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:08:49Z'
-updated_date: '2026-12-20T12:09:14Z'
+updated_date: '2026-12-20T12:13:39Z'
 labels:
   - docs
 milestone: m-10
@@ -46,7 +46,7 @@ The points of the documents reviewed later are added to this table.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each point of the table is checked in the code and its result written in the notes of the task
+- [x] #1 Each point of the table is checked in the code and its result written in the notes of the task
 - [ ] #2 Each document is corrected where the check shows an error, without a date nor history, following documentation.md
 - [ ] #3 The points found by the later waves of the wording review are added to the table and handled the same way
 <!-- AC:END -->
@@ -74,3 +74,31 @@ The points of the documents reviewed later are added to this table.
 | 1 | 7 | general-purpose (Opus) | release.md, windows-installer.md | | | in progress |
 | 2 | 8 | orchestrator | points of the later waves of the wording review | | | to do |
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Checks:
+
+| Document | Point | Result of the check in the code | Commit |
+|---|---|---|---|
+| release.md | toolchain file | backend/rust-toolchain.toml, its channel read by ci.yml and release.yml: corrected | 51fea8aa |
+| windows-installer.md | MinGit, AppId, environment | [InstallDelete] deletes {app}\git, AppId separate from the Java setup, ChangesEnvironment: reworded without history | 51fea8aa |
+| frontend-character-sheet.md | three unclear sentences | values shared with .merc-card, the unusable list in the grids, the damage row not drawn: made explicit | 0f0a946c |
+| ui-design-character-sheet.md | skills from items, cells per row, level size, alignment | four errors confirmed in SkillTreesPanel.vue and MercenaryCard.vue, a fifth found (level of the skills from items in the dashed square): corrected | 3a85a3a9 |
+| new-item-type.md | category char, ItemTypes readers, Sheet::of, compiler | corrected; UniqueFamily::of added to the matches with a wildcard | 54b953de |
+| new-item-type.md | date 'Found by reading the code (2026-12-17)' | kept: documentation.md keeps the date of a check on purpose | - |
+| frontend-item-move.md | drag in the preview, cancelled rearrangement, link label, unclear sentences | two errors confirmed in ItemMoveDialog.vue and its tests, the rest made explicit | 630bcdd5 |
+| game-data-update.md | eight kinds | nine: count corrected, sub-section 9 added | 846c73b6 |
+| game-data-update.md | comparison of 2026-12-12 | kept (date of a check), laid out as a table | 846c73b6 |
+| new-class-or-skills.md | five front-end arrays | three (CLASS_COLOR, CLASS_FILES, CLASSES): corrected | see log |
+| new-item-location.md | 'follow' | hasSwap tests slots 11 and 12 by hand, the label comes from the backend: made explicit | see log |
+| new-item-quality-or-field.md | Unknown example, REMOVED_FLAGS, golden exchange | corrected and detailed in steps | see log |
+
+Open points:
+
+| Point | Detail | For |
+|---|---|---|
+| Comparison with d2data | A new comparison at d2data commit 85b25c06 (2026-12-20) contradicts 'none touching strength or dexterity': Dimoak's Hew (*ID 48) has dex 15 embedded and str 20 in d2data; lvl req of The Battlebranch and The Atlantian differ; 13 unmarked rows (*ID 359, 426 to 437) differ on columns the application does not read; sets has no season mark in d2data. The same claim is in business-rules.md, 'Source of gems.txt and properties.txt' | user decision |
+| Points of the later waves of the wording review | new-game-mode.md: the pitfall on the renamed key tells that the key went from warlock to rotw (history kept as a fact) | to check |
+<!-- SECTION:NOTES:END -->
