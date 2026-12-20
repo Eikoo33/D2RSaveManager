@@ -20,6 +20,8 @@ Since step 9 of the migration (increment 7), these files belong to the Rust back
 
 The API contract stays in two identical copies: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` (check with `cmp`); any change to the contract is made to both, in the same increment as the golden files it explains.
 
+The golden files only check the error codes that an exchange answers. The full list of the codes is the `enum` of the schema `ErrorCode` in the contract. The tests of `d2r-http` `api_error.rs` check that the backend answers exactly these codes (see `doc/development/testing.md`, "Error codes of the contract").
+
 ## Content
 
 One `<save>.json` file per reference save (`Lydia.d2s.json`, `ModernSharedStashSoftCoreV2.d2i.json`…) in each folder:

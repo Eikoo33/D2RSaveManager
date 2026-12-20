@@ -15,10 +15,12 @@ What each route does for the user: [Routes by function of the interface](#routes
 | `d2r-http` | `HttpErrorCode` (in `api_error`) | the codes of the HTTP layer |
 | `d2r-http` | `json_time::rfc3339_millis` | writes a date as text (see [Dates](#dates)) |
 | `d2r-http` | `tests/contract_golden.rs` | checks the contract against the golden files, on its copy `backend/testdata/openapi.yaml` |
+| `d2r-http` | tests of `api_error` | check that the backend answers exactly the error codes of the contract |
 | `d2r-server` | `tests/golden_replay.rs` | replays the golden files against the assembled application |
 
 - **Golden files.** All the responses of this page are recorded in [`backend/testdata/golden/api/`](../../backend/testdata/golden/README.md).
 - **Contract.** The full contract (routes, parameters, schemas, HTTP codes) is [openapi.yaml](openapi.yaml). A test of the router checks that its routes are exactly the operations of the contract.
+- **Error codes.** The contract is the reference of the error codes: the `enum` of its `ErrorCode` schema. Two tests keep the backend and the front end equal to it (see [testing.md](../development/testing.md#error-codes-of-the-contract)).
 
 ## Error format
 

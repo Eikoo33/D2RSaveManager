@@ -182,6 +182,24 @@ The golden tests:
 | `d2r-http` | `contract_golden` | OpenAPI contract, validated by the API golden files |
 | `d2r-server` | `golden_replay` | API responses in en / fr, replayed against the assembled application |
 
+### Error codes of the contract
+
+The contract is the reference of the error codes. Its list is the `enum` of the schema `ErrorCode` in `openapi.yaml`. The golden files do not check this list: they only check the codes that an exchange answers. Two tests check it instead.
+
+| Side | Test | What it checks |
+|---|---|---|
+| backend | `d2r-http` `api_error.rs`, `the_backend_answers_exactly_the_error_codes_of_the_contract` | the codes the backend can answer are exactly the codes of the contract, and every code that a response cites is in the `ErrorCode` schema |
+| front end | `api.test.ts` | `ApiErrorCode` holds exactly the codes of the contract |
+
+The backend test reads the copy `backend/testdata/openapi.yaml`. It takes the backend codes from `ErrorCode::ALL` of `d2r-app` and `HttpErrorCode::ALL` of `d2r-http`. The macro `listed_codes!` writes these lists from the variants of each enum, so a new variant is always in its list. Three more tests edit a copy of the contract in memory: a code removed from the schema, a code never answered, and a code cited outside the schema. Each one must be reported.
+
+A new error code therefore goes in four places, in the same change:
+
+1. a variant of `ErrorCode` (`d2r-app` `error_messages.rs`) or of `HttpErrorCode` (`d2r-http` `api_error.rs`);
+2. the `enum` of the schema `ErrorCode` in both copies of `openapi.yaml`, and the responses that answer it;
+3. the code and its status in [api.md](../technical/api.md);
+4. `ApiErrorCode` in `frontend/src/api.ts`.
+
 ### Rust test conventions
 
 #### Hand-written fakes
