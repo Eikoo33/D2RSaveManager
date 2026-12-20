@@ -1,10 +1,11 @@
 //! The use cases of the collections, kept through the `CollectionStore` port: start the
 //! collection of a game mode, new or taken over from what exists (the Chronicle of its shared
-//! stash, then every item its scan sees); after each scan, record in it what the scan saw for
-//! the first time; count its novelties and clear them once the user has seen them. The
-//! collections are read once from the store and kept in memory; their changes are made one at
-//! a time.
+//! stash, then every item its scan sees); after each scan, record in the collection of every
+//! mode, shown or not, what the scan saw of it for the first time; count its novelties and
+//! clear them once the user has seen them. The collections are read once from the store and
+//! kept in memory; their changes are made one at a time.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -21,8 +22,9 @@ use crate::collection::collection_view::collection_view;
 use crate::collection::mode_collection::{Collection, Recorded, Recording, Sighting};
 use crate::collection::rune_counts::{RuneCounts, RuneGain};
 use crate::models::collection::CollectionView;
+use crate::scan::mode_entries::ModeEntries;
 use crate::scan::snapshot::Snapshot;
-use crate::scan::stash_scan::units;
+use crate::scan::stash_scan::{StashChronicle, units};
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
@@ -140,14 +142,24 @@ impl CollectionService<'_> {
         Ok(start)
     }
 
-    /// Records in the collection of the mode of `snapshot`, if it is started, what the scan
-    /// saw for the first time, as novelties: the finds of its Chronicles, then the entries its
-    /// items hold, dated the end of the scan. A rune is recorded only when it was picked up,
-    /// not made in the Horadric Cube ([`recorded_runes`]); when every save of the scan was
-    /// read, the number of each rune it holds is kept for the next scan.
+    /// Records in the collection of each mode, if it is started, what the scan of `snapshot`
+    /// saw for the first time, as novelties: the mode shown, then the modes not shown
+    /// ([`Snapshot::other_modes`]), each as `record_seen` says.
     pub fn record_scan(&self, snapshot: &Snapshot) {
+        let at = snapshot.scanned_at;
+        self.record_seen(snapshot.game_mode, at, &|| Seen::shown(snapshot));
+        for other in &snapshot.other_modes {
+            self.record_seen(other.game_mode, at, &|| Seen::not_shown(other));
+        }
+    }
+
+    /// Records in the collection of `mode`, if it is started, what a scan ended at `at` saw of
+    /// it for the first time (`seen`, only taken then), as novelties: the finds of its
+    /// Chronicles, then the entries its items hold, dated `at`. A rune is recorded only when it
+    /// was picked up, not made in the Horadric Cube ([`recorded_runes`]); when every save of the
+    /// mode was read, the number of each rune it holds is kept for the next scan.
+    fn record_seen<'a>(&self, mode: GameMode, at: Timestamp, seen: &dyn Fn() -> Seen<'a>) {
         let mut known = self.known();
-        let mode = snapshot.game_mode;
         let Known {
             collection: LoadedCollection::Started(collection),
             unsaved,
@@ -155,14 +167,13 @@ impl CollectionService<'_> {
         else {
             return;
         };
-        let at = snapshot.scanned_at;
+        let seen = seen();
         let catalogue = Catalogue::game(mode.game_kind);
-        let held = held_runes(snapshot, catalogue);
-        let every_save_read = every_save_read(snapshot);
-        let runes = recorded_runes(collection, &held, every_save_read, catalogue, mode);
-        let recorded = record_snapshot(
+        let held = held_runes(&seen.held);
+        let runes = recorded_runes(collection, &held, seen.every_save_read, catalogue, mode);
+        let recorded = record_finds(
             collection,
-            snapshot,
+            &seen,
             Recording::AfterStart,
             &|key| records(runes.as_ref(), key).then(|| Sighting::scan(key, at)),
             &|stash, error| {
@@ -180,7 +191,7 @@ impl CollectionService<'_> {
                 recorded.updated
             );
         }
-        let counted = every_save_read && collection.rune_counts() != Some(&held);
+        let counted = seen.every_save_read && collection.rune_counts() != Some(&held);
         if counted {
             collection.keep_rune_counts(held);
         }
@@ -271,9 +282,9 @@ impl KnownCollections {
 /// then every entry of the catalogue of its mode that its items hold (socketed items
 /// included), as found before.
 fn take_over(collection: &mut Collection, snapshot: &Snapshot, now: Timestamp) -> CollectionStart {
-    let recorded = record_snapshot(
+    let recorded = record_finds(
         collection,
-        snapshot,
+        &Seen::shown(snapshot),
         Recording::TakeOver,
         &|key| Some(Sighting::found_before(key, now)),
         &|stash, error| {
@@ -289,9 +300,9 @@ fn take_over(collection: &mut Collection, snapshot: &Snapshot, now: Timestamp) -
     }
 }
 
-/// What recording a snapshot changed in a collection.
+/// What recording what a scan saw changed in a collection.
 #[derive(Default)]
-struct SnapshotFinds {
+struct RecordedFinds {
     /// New finds of the Chronicles.
     from_chronicle: usize,
     /// Finds of a scan or of the take-over that took the date and source of the Chronicle.
@@ -300,28 +311,64 @@ struct SnapshotFinds {
     from_items: usize,
 }
 
-impl SnapshotFinds {
+impl RecordedFinds {
     /// Number of new finds.
     fn new_finds(&self) -> usize {
         self.from_chronicle + self.from_items
     }
 }
 
-/// Records in `collection`, as `recording` says, the finds of the Chronicles of `snapshot`
-/// (each unreadable Chronicle given to `unreadable`, with its stash), then every entry of the
-/// catalogue of its mode that its items hold (socketed items included), seen as `held` says,
-/// none for an entry not to record.
-fn record_snapshot(
+/// What a scan saw of a mode, for its collection.
+struct Seen<'a> {
+    /// The mode.
+    mode: GameMode,
+    /// The key of each entry of the catalogue of the mode its items hold (socketed items
+    /// included), with how many of it.
+    held: Cow<'a, [(&'static str, u64)]>,
+    /// The Chronicles of its shared stashes.
+    chronicles: &'a [StashChronicle],
+    /// Every save of the mode was read.
+    every_save_read: bool,
+}
+
+impl<'a> Seen<'a> {
+    /// What the scan of `snapshot` saw of the mode shown, from the descriptions of its items.
+    fn shown(snapshot: &'a Snapshot) -> Self {
+        let catalogue = Catalogue::game(snapshot.game_mode.game_kind);
+        Seen {
+            mode: snapshot.game_mode,
+            held: Cow::Owned(held_entries(snapshot, catalogue)),
+            chronicles: &snapshot.chronicles,
+            every_save_read: every_save_read(snapshot),
+        }
+    }
+
+    /// What a scan saw of a mode it does not show, as `entries` hold it.
+    fn not_shown(entries: &'a ModeEntries) -> Self {
+        Seen {
+            mode: entries.game_mode,
+            held: Cow::Borrowed(&entries.held),
+            chronicles: &entries.chronicles,
+            every_save_read: entries.every_save_read,
+        }
+    }
+}
+
+/// Records in `collection`, as `recording` says, the finds of the Chronicles of `seen` (each
+/// unreadable Chronicle given to `unreadable`, with its stash), then every entry of the
+/// catalogue of its mode that its items hold, seen as `held` says, none for an entry not to
+/// record.
+fn record_finds(
     collection: &mut Collection,
-    snapshot: &Snapshot,
+    seen: &Seen<'_>,
     recording: Recording,
     held: &dyn Fn(&str) -> Option<Sighting>,
     unreadable: &dyn Fn(&str, &ReadError),
-) -> SnapshotFinds {
-    let mode = snapshot.game_mode;
+) -> RecordedFinds {
+    let mode = seen.mode;
     let catalogue = Catalogue::game(mode.game_kind);
-    let mut recorded = SnapshotFinds::default();
-    for stash in &snapshot.chronicles {
+    let mut recorded = RecordedFinds::default();
+    for stash in seen.chronicles {
         let chronicle = match &stash.chronicle {
             Ok(chronicle) => chronicle,
             Err(error) => {
@@ -350,7 +397,7 @@ fn record_snapshot(
             );
         }
     }
-    for (key, _) in held_entries(snapshot, catalogue) {
+    for &(key, _) in seen.held.iter() {
         let Some(sighting) = held(key) else {
             continue;
         };
@@ -377,11 +424,11 @@ fn held_entries(snapshot: &Snapshot, catalogue: &'static Catalogue) -> Vec<(&'st
     entries
 }
 
-/// The number of each rune the items of `snapshot` hold, counted as [`held_entries`] counts
-/// them: every rune, socketed ones included.
-fn held_runes(snapshot: &Snapshot, catalogue: &'static Catalogue) -> RuneCounts {
+/// The number of each rune among the entries `held`, with how many of each: every rune,
+/// socketed ones included.
+fn held_runes(held: &[(&str, u64)]) -> RuneCounts {
     let mut counts: BTreeMap<String, u64> = BTreeMap::new();
-    for (key, units) in held_entries(snapshot, catalogue) {
+    for &(key, units) in held {
         if let Some(code) = key.strip_prefix("rune:") {
             *counts.entry(code.to_owned()).or_default() += units;
         }
@@ -493,6 +540,8 @@ pub(super) fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
     items
 }
 
+#[cfg(test)]
+mod other_mode_tests;
 #[cfg(test)]
 mod rune_tests;
 #[cfg(test)]

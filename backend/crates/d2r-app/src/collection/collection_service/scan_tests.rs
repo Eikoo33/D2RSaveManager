@@ -34,7 +34,7 @@ pub(super) struct Fixture {
 
 impl Fixture {
     /// The collections of `store`.
-    fn new(store: FakeCollectionStore) -> Self {
+    pub(super) fn new(store: FakeCollectionStore) -> Self {
         Fixture {
             store,
             clock: clock(),
@@ -67,7 +67,7 @@ impl Fixture {
 }
 
 /// An empty collection started at [`NOW`].
-fn started_now() -> Collection {
+pub(super) fn started_now() -> Collection {
     Collection::start(Timestamp::from_millis(NOW))
 }
 
@@ -99,7 +99,7 @@ pub(super) fn seen_by_a_scan(millis: i64) -> Find {
 }
 
 /// A find of the Chronicle, dated `minutes`, from `source`, not seen yet.
-fn new_from_chronicle(minutes: u32, source: u16) -> Find {
+pub(super) fn new_from_chronicle(minutes: u32, source: u16) -> Find {
     Find {
         found_at: chronicle_date(minutes),
         origin: Origin::Chronicle {
@@ -290,7 +290,7 @@ fn an_unreadable_chronicle_leaves_the_items_of_the_scan_recorded() {
 }
 
 #[test]
-fn a_scan_records_in_the_collection_of_its_mode_only() {
+fn the_items_of_the_mode_shown_are_recorded_in_its_collection_only() {
     let hardcore = Collection::start(Timestamp::from_millis(5));
     let fixture = Fixture::new(
         FakeCollectionStore::default()

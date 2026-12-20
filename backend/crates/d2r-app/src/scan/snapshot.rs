@@ -28,6 +28,7 @@ use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::{listed_files, scan_character};
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::library::ScanSettings;
+use crate::scan::mode_entries::ModeEntries;
 use crate::scan::parse_cache::{ReadFile, SaveCache};
 use crate::scan::save_files::{eq_ignore_case, file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
@@ -98,6 +99,10 @@ pub struct Snapshot {
     pub signatures: Vec<Signature>,
     /// The keys of the items of the scan, and the item each one names.
     pub item_keys: ItemKeys,
+    /// What the scan saw of each mode not shown, for its collection, in the order of
+    /// [`GameMode::ALL`]: the entries of the catalogue its saves hold and the Chronicles of its
+    /// shared stashes, taken from the saves without describing their items.
+    pub other_modes: Vec<ModeEntries>,
 }
 
 impl Snapshot {
@@ -127,8 +132,10 @@ pub struct Signature {
 /// stashes) regular files, sorted by path, in the languages and with the miscellaneous items of
 /// `settings`. Every save is read; the Classic characters and the shared stashes of the
 /// archive folders are ignored (logged once while they lie there), and only the saves of the
-/// mode shown (and the characters of unknown mode) are scanned. Only the saves missing from `cache`, or changed since, are read; the
-/// files not seen are forgotten from it.
+/// mode shown (and the characters of unknown mode) are scanned; the saves of the other modes
+/// only give the entries of the collection catalogue they hold and their Chronicles
+/// ([`Snapshot::other_modes`]), their items not described. Only the saves missing from
+/// `cache`, or changed since, are read; the files not seen are forgotten from it.
 pub fn scan_saves(
     store: &dyn SaveStore,
     describer: &ItemDescriber<'_>,
@@ -192,9 +199,19 @@ pub(crate) fn scan_saves_and_characters(
             skills: HashMap::new(),
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
+            other_modes: Vec::new(),
         },
     };
+    let mut other_modes: Vec<ModeEntries> = GameMode::ALL
+        .into_iter()
+        .filter(|mode| *mode != game_mode)
+        .map(ModeEntries::new)
+        .collect();
     if !store.is_directory(root) {
+        for other in &mut other_modes {
+            other.every_save_read = false;
+        }
+        walk.snapshot.other_modes = other_modes;
         return (walk.snapshot, Vec::new());
     }
     walk.snapshot.root_exists = true;
@@ -228,13 +245,29 @@ pub(crate) fn scan_saves_and_characters(
     for folder in &read {
         for save in &folder.saves {
             walk.snapshot.signatures.push(save.signature(folder));
-            if save.mode().is_none_or(|mode| mode == game_mode) {
-                walk.scan(save, folder, &keys);
+            match save.mode() {
+                Some(mode) if mode != game_mode => {
+                    let entries = other_modes
+                        .iter_mut()
+                        .find(|other| other.game_mode == mode)
+                        .expect("every mode not shown has its entries");
+                    walk.see(save, entries);
+                }
+                mode => {
+                    // a character of unknown mode may be of any mode: none is read whole
+                    if mode.is_none() {
+                        for other in &mut other_modes {
+                            other.every_save_read = false;
+                        }
+                    }
+                    walk.scan(save, folder, &keys);
+                }
             }
         }
     }
     let mut snapshot = walk.snapshot;
     snapshot.item_keys = keys;
+    snapshot.other_modes = other_modes;
     snapshot.scanned_at = clock.now();
     tracing::debug!(
         "Analysis of {} in {} ms: {} characters, {} items",
@@ -478,6 +511,28 @@ impl Walk<'_> {
                 self.character(save, analysis, folder, view);
             }
             SaveContent::Stash(analysis) => self.stash(save, analysis, view),
+        }
+    }
+
+    /// Adds to `entries` what the collection of their mode, not shown, takes from `save`: the
+    /// entries of the catalogue its items hold and, for a shared stash, its Chronicle, without
+    /// describing the items.
+    fn see(&self, save: &ReadSave, entries: &mut ModeEntries) {
+        match &save.content {
+            SaveContent::Character(read) => {
+                let character = read
+                    .as_ref()
+                    .ok()
+                    .and_then(|read| read.analysis.as_ref().ok())
+                    .expect("a character of a known mode was read");
+                entries.add_character(character, self.misc_items, self.describer);
+            }
+            SaveContent::Stash(read) => entries.add_stash(
+                &format!("/{}", file_name(&save.file)),
+                read.as_deref().ok().map(|read| read.analysis.as_slice()),
+                self.misc_items,
+                self.describer,
+            ),
         }
     }
 
@@ -735,6 +790,8 @@ mod tests {
     use std::collections::HashMap;
     use std::path::Path;
 
+    use d2r_core::collection_catalogue::Catalogue;
+    use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
@@ -754,9 +811,10 @@ mod tests {
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
     use crate::scan::library::ScanSettings;
+    use crate::scan::mode_entries::ModeEntries;
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::search_index::search_text;
-    use crate::scan::stash_scan::scan_stash;
+    use crate::scan::stash_scan::{scan_stash, units};
     use crate::scan::{Languages, MiscItems, SaveError, ScanView};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
@@ -855,6 +913,17 @@ mod tests {
                 skills: HashMap::new(),
                 signatures: Vec::new(),
                 item_keys: ItemKeys::default(),
+                // no mode not shown is read whole
+                other_modes: [
+                    GameMode::new(GameKind::Warlock, true),
+                    GameMode::new(GameKind::Expansion, false),
+                    GameMode::new(GameKind::Expansion, true),
+                ]
+                .map(|game_mode| ModeEntries {
+                    every_save_read: false,
+                    ..ModeEntries::new(game_mode)
+                })
+                .to_vec(),
             }
         );
     }
@@ -1030,6 +1099,11 @@ mod tests {
     /// hardcore), `TestExpensionHC` and `SharedStashHardCoreV2.d2i` (Expansion, hardcore),
     /// `Broken` (unreadable).
     fn modes() -> FakeStore {
+        readable_modes().with_file("Broken.d2s", Ok(vec![1, 2, 3]), 6)
+    }
+
+    /// The saves of [`modes`] without `Broken`: every one can be read.
+    fn readable_modes() -> FakeStore {
         FakeStore::new(&[], &["Archive"])
             .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1)
             .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 2)
@@ -1048,7 +1122,6 @@ mod tests {
                 Ok(include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i").to_vec()),
                 5,
             )
-            .with_file("Broken.d2s", Ok(vec![1, 2, 3]), 6)
     }
 
     /// Scans `store` in English, the mode `game_mode` chosen.
@@ -1250,6 +1323,102 @@ mod tests {
                     .expect("metadata")
                     .size
             )
+        );
+    }
+
+    /// The key of each entry of the catalogue of the mode of `snapshot` its listed items hold,
+    /// socketed items included, with how many of it, as the collection counts them from the
+    /// descriptions; sorted.
+    fn described_entries(snapshot: &Snapshot) -> Vec<(&'static str, u64)> {
+        fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
+            let mut items = vec![item];
+            for socketed in &item.socketed {
+                items.extend(with_socketed(socketed));
+            }
+            items
+        }
+        let catalogue = Catalogue::game(snapshot.game_mode.game_kind);
+        let mut entries: Vec<(&'static str, u64)> = snapshot
+            .items
+            .iter()
+            .flat_map(|indexed| {
+                let record = &indexed.record;
+                with_socketed(&record.item)
+                    .into_iter()
+                    .enumerate()
+                    .filter_map(move |(depth, item)| {
+                        let units = if depth == 0 { units(record) } else { 1 };
+                        catalogue
+                            .key_of(item, snapshot.languages.items)
+                            .map(|key| (key, units))
+                    })
+            })
+            .collect();
+        entries.sort_unstable();
+        entries
+    }
+
+    #[test]
+    fn each_mode_not_shown_holds_the_entries_and_chronicles_its_own_scan_sees() {
+        let store = readable_modes();
+        for shown in GameMode::ALL {
+            let snapshot = scan_in(&store, shown);
+            let others: Vec<GameMode> = snapshot.other_modes.iter().map(|o| o.game_mode).collect();
+            let expected: Vec<GameMode> = GameMode::ALL
+                .into_iter()
+                .filter(|mode| *mode != shown)
+                .collect();
+            assert_eq!(others, expected, "{shown}");
+            for other in &snapshot.other_modes {
+                let own = scan_in(&store, other.game_mode);
+                let mut held = other.held.clone();
+                held.sort_unstable();
+                assert_eq!(held, described_entries(&own), "{shown} {}", other.game_mode);
+                assert_eq!(
+                    other.chronicles, own.chronicles,
+                    "{shown} {}",
+                    other.game_mode
+                );
+                assert!(other.every_save_read, "{shown} {}", other.game_mode);
+            }
+        }
+        // Reign of the Warlock, softcore, holds entries and a Chronicle, seen from the Expansion
+        let expansion = scan_in(&store, GameMode::new(GameKind::Expansion, true));
+        let warlock = &expansion.other_modes[0];
+        assert_eq!(warlock.game_mode, GameMode::default());
+        assert!(!warlock.held.is_empty());
+        assert_eq!(warlock.chronicles.len(), 1);
+    }
+
+    #[test]
+    fn a_character_of_unknown_mode_leaves_no_mode_every_save_read() {
+        let snapshot = scan_in(&modes(), GameMode::default());
+        assert_eq!(snapshot.other_modes.len(), 3);
+        assert!(
+            snapshot
+                .other_modes
+                .iter()
+                .all(|other| !other.every_save_read)
+        );
+    }
+
+    #[test]
+    fn a_shared_stash_of_a_mode_not_shown_that_cannot_be_read_leaves_only_its_mode_not_every_save_read()
+     {
+        let store = readable_modes().with_file("SharedStashSoftCoreV2.d2i", Err("locked"), 7);
+        let snapshot = scan_in(&store, GameMode::default());
+        let read: Vec<(GameMode, bool)> = snapshot
+            .other_modes
+            .iter()
+            .map(|other| (other.game_mode, other.every_save_read))
+            .collect();
+        assert_eq!(
+            read,
+            [
+                (GameMode::new(GameKind::Warlock, true), true),
+                (GameMode::new(GameKind::Expansion, false), false),
+                (GameMode::new(GameKind::Expansion, true), true),
+            ]
         );
     }
 

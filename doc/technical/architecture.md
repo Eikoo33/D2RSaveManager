@@ -349,7 +349,7 @@ What happens to a Chronicle that cannot be read:
 
 In every case, the error goes into `StashTab.error`, `StashTab.chronicle` stays empty, and `read_d2i` goes on with the next tab. The body stops at the declared end of the tab, so the finds are never read from the next tab.
 
-The scan of a shared stash (`d2r-app` `scan/stash_scan.rs`) carries the Chronicle tab, read or its error, in `ScannedStash.chronicle`; the snapshot keeps it in `Snapshot.chronicles` for the collection. Its error is not the error of the stash (`StashInfo.error`).
+The scan of a shared stash (`d2r-app` `scan/stash_scan.rs`) carries the Chronicle tab, read or its error, in `ScannedStash.chronicle`; the snapshot keeps it in `Snapshot.chronicles` for the collection, or, for a stash of a mode not shown, in the `ModeEntries` of its mode (`Snapshot.other_modes`). Its error is not the error of the stash (`StashInfo.error`).
 
 Where the last four lie in the save:
 
@@ -378,7 +378,7 @@ The pure domain.
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `runewords` | the runewords of the game (`runes.txt`), in the order of the table, with whether the game makes them (`complete`) and their runes in order (`Rune1` to `Rune6`) |
 | `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`) |
-| `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item ([rules-implementation.md](rules-implementation.md#collection)) |
+| `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
 | `language` | the languages of the game texts |
@@ -898,6 +898,7 @@ The facade keeps the store of the collections and `KnownCollections` behind an `
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
 | `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
+| `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described) and the Chronicles of its shared stashes |
 | `cached_read` | reading of a save through the cache of the parsed files |
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
@@ -1077,7 +1078,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). Wit
 | `mode_collection` | `Collection` (start date, finds of one mode and the numbers of runes of its last recorded scan), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `rune_counts` | `RuneCounts`, the number of each rune held, by code, and `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (made in the Horadric Cube from the runes lost just below, runes upgraded in a row included) |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan, a rune only when it was picked up, not made in the Horadric Cube, and keeps the numbers of runes of a scan that read every save; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands` |
+| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the started collection of every mode (the mode shown from the described items, the others from `Snapshot.other_modes`), run after each scan, a rune only when it was picked up, not made in the Horadric Cube, and keeps the numbers of runes of a scan that read every save; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands` |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view`: the catalogue of the mode, its collection and the items of the snapshot give a `CollectionView` (`models/collection.rs`): the wall in four categories and their sub-groups, the state and the copies of each entry, the last finds and the progress day by day |
 
 `Collection`:
@@ -1396,10 +1397,12 @@ flowchart LR
   trigger["trigger: STARTUP, SCHEDULED, MANUAL, CHANGE, LIVE"] --> recorded["RecordedScans"]
   recorded --> library["SaveLibrary: scan_saves"]
   library --> read["cached_read: ParseCache or read_d2s / read_d2i"]
-  read --> describe["character_scan / stash_scan: describe"]
+  read --> describe["mode shown: character_scan / stash_scan: describe"]
+  read --> others["modes not shown: mode_entries: catalogue keys and Chronicles"]
   describe --> snapshot["immutable Snapshot"]
+  others --> snapshot
   snapshot --> history["ScanHistory::record: history/scans.json"]
-  history --> after["step after the scans: refresh of the favourite lists, then finds of the collection of the mode shown"]
+  history --> after["step after the scans: refresh of the favourite lists, then finds of the collection of every mode"]
   snapshot --> front["front end: polls /api/status, reloads on a new revision"]
 ```
 
@@ -1427,10 +1430,17 @@ flowchart LR
 
      `ItemKeys::key` names each record (`ItemRecord.id`, `compact`, `duplicateId`). The facade resolves an `ItemKey` received by the move and the buffer through `ItemKeys::item`.
    - **Homonyms** (`RG-ARC-06`). Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`) before publishing the snapshot.
+   - **Modes not shown.** Only the saves of the mode shown, and the characters whose mode is unknown, are described. The saves of each other mode, already read, give a `scan::mode_entries::ModeEntries`, for the collection of that mode, without describing their items:
+     - the keys of the collection catalogue their items hold (`Catalogue::key_of_saved`), with how many of each;
+     - the Chronicles of their shared stashes;
+     - whether every save of the mode was read.
+
+     Details: [rules-implementation.md](rules-implementation.md#the-modes-not-shown).
 4. **Snapshot.** The scan produces an immutable `Snapshot`, shared behind an `Arc` by `SaveLibrary`.
    - It holds:
      - the item keys, folders, characters, stashes, indexed items, signatures of the saves;
      - the Chronicle of each shared stash of the mode shown that has one (`chronicles`), read from the parse cache, for the collection;
+     - for each mode not shown, its `ModeEntries` (`other_modes`), for the collection of that mode;
      - by owner, the hidden items and cells;
      - by character, the carry conflicts, the statistics, the quests and the skill trees.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
@@ -1470,7 +1480,7 @@ flowchart LR
    - Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`).
    - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
      1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
-     2. the finds of the collection of the mode shown (TASK-25): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. Only a changed collection is written; nothing for a collection not started or unreadable. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
+     2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates: the mode shown from the described items, each other mode from its `ModeEntries`. Only a changed collection is written; nothing for a collection not started or unreadable. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
 
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.

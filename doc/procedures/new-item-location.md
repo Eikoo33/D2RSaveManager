@@ -143,6 +143,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `scan/character_scan.rs` | — | the hidden items of the grids and of the equipment |
 | `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`; materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`; chronicle tab kept apart in `ScannedStash.chronicle` (for the collection); unknown tabs skipped |
 | `scan/stash_scan.rs` | `StashInfo.normal_tabs`, `materials_tab`, `tab_count` | the tabs a stash has |
+| `scan/mode_entries.rs` | `ModeEntries::add_character`, `ModeEntries::add_stash` | for the collection of a mode not shown, the catalogue keys of the items of a character (its four lists) and of a shared stash (normal tabs one each, the stacks of the materials tab their quantity, the chronicle tab kept, unknown tabs skipped), without describing them |
 | `scan.rs` | `position` | the `x` / `y` of a record: `(body_location, 0)` when equipped, else `(x, y)` |
 | `scan.rs` | `occupied_cells` | the cells of its grid taken by an item |
 | `scan.rs` | `Owner::record` | builds the record of an item of an owner |
@@ -428,6 +429,8 @@ First ask the user, and record the answers in `business-rules.md`:
       - whether its items are stacks that count their quantity: `units` (`stash_scan.rs`) gives the quantity for `StashRunes`, `StashGems` and `StashMaterials`, 1 otherwise. The stash counters and the numbers of runes of the collection share it (`held_entries` of `collection/collection_service.rs`): a stack of runes counted 1 would make a rune taken from it look like a rune picked up;
       - whether its hidden items are served (`hidden_items` keeps only `Location::StashTab(_)`).
 
+      Give `scan/mode_entries.rs` `ModeEntries::add_stash` the same arm of `match tab.kind`: it counts the items of the modes not shown for their collection, and must count them as `readable` does (a stack its quantity, through `stack_quantity`), with a test in its `tests` module (helpers `tab(kind, items)`, `stash_of(mode, tabs)`).
+
       Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Test first in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).
    2. `item_move/save_items.rs` `stash_items`: the **same** arm, so that the numbers match the scan. Add:
       - a new `Origin` variant and its `list()`;
@@ -650,13 +653,14 @@ This changes the layout of the file. First read [new-save-format.md](new-save-fo
    | File | Name | Change |
    |---|---|---|
    | `scan/character_scan.rs` | `readable` | chain the new list in `located` (`fixed(&character.<list>, Location::<New>)`) **at the end**, after the golem: inserting it earlier renumbers every compact item after it |
+   | `scan/mode_entries.rs` | `ModeEntries::add_character` | chain the new list too, so that the collection of a mode not shown counts its items as the mode shown does |
    | `item_move/save_items.rs` | `character_items` | the same list in the same place: an `Origin` variant, `list`, `movable`, `listed` |
    | `item_move/move_service.rs` | `lists_of` | the read-back after a move compares every list: the new list must be in it |
    | `item_move/move_service.rs` | `ItemList::index`, `Receiving` | the place of the list in its file, the list that receives |
    | `item_move/move_service.rs` | `worn_list` / `check_target` | if it is a destination |
    | `item_move/reference_key.rs` | — | the list name in a reference key (`character`, `mercenary`, `tab<index>`), with its parsing test |
 
-   Tests: `character_scan.rs`, `save_items.rs`, `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
+   Tests: `character_scan.rs`, `mode_entries.rs`, `save_items.rs`, `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
 4. **`d2r-infra`** (`json_move_buffer_store.rs`): the `list` value in `move-buffer-<mode>.json` (today `character`, `mercenary`, `stashTab`). An unknown list makes the whole buffer file unreadable: it starts empty (`storage.md`). Add the value and its round-trip test.
 5. **Contract, front end, documents**:
    - as in case E for the location;

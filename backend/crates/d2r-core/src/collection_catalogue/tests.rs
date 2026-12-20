@@ -256,6 +256,70 @@ fn an_item_the_catalogue_does_not_hold_has_no_key() {
     assert_eq!(game_key(&unknown, En), None);
 }
 
+/// Key of the catalogue of the kind of game `kind` for `item`, as saved, without describing it.
+fn saved_key(kind: GameKind, item: &Item) -> Option<&'static str> {
+    let describer = ItemDescriber::game();
+    Catalogue::game(kind).key_of_saved(item, describer.uniques_and_sets, describer.runewords)
+}
+
+/// A runeword item saved with the runeword `runeword_id`, on the base `code`.
+fn saved_runeword(code: &str, runeword_id: Option<u16>) -> Item {
+    Item {
+        flags: ItemFlags::new(FLAG_RUNEWORD),
+        runeword_id,
+        ..item(code, NORMAL)
+    }
+}
+
+#[test]
+fn the_key_of_a_saved_item_is_the_key_of_its_description() {
+    let items = [
+        // Harlequin Crest, Azurewrath (left out), a unique row the tables do not know
+        (
+            item("uap", QualityData::Unique { row: 248 }),
+            Some("unique:248"),
+        ),
+        (item("crs", QualityData::Unique { row: 29 }), None),
+        (
+            item("r05", QualityData::Unique { row: 4000 }),
+            Some("rune:r05"),
+        ),
+        // M'avina's Icy Clutch, Warlord's Conquest (left out), a set row the tables do not know
+        (item("xtg", QualityData::Set { row: 92 }), Some("set:92")),
+        (item("hgl", QualityData::Set { row: 127 }), None),
+        (
+            item("r06", QualityData::Set { row: 4000 }),
+            Some("rune:r06"),
+        ),
+        // Spirit, Coven, an unknown runeword, a runeword item without its identifier
+        (saved_runeword("lsd", Some(20635)), Some("runeword:spirit")),
+        (saved_runeword("cap", Some(27650)), Some("runeword:coven")),
+        (saved_runeword("lsd", Some(181)), None),
+        (saved_runeword("r01", None), None),
+        // a rune, a gem, a plain helm
+        (item("r33", NORMAL), Some("rune:r33")),
+        (item("gpy", NORMAL), None),
+        (item("cap", NORMAL), None),
+    ];
+    for (item, expected) in &items {
+        assert_eq!(saved_key(Warlock, item), *expected, "{item:?}");
+        for kind in [Expansion, Warlock] {
+            for language in Language::ALL {
+                assert_eq!(
+                    saved_key(kind, item),
+                    kind_key(kind, item, language),
+                    "{kind:?} {language:?} {item:?}"
+                );
+            }
+        }
+    }
+    // Coven only exists in Reign of the Warlock
+    assert_eq!(
+        saved_key(Expansion, &saved_runeword("cap", Some(27650))),
+        None
+    );
+}
+
 /// Identifiers of the entries of the catalogue of the game tables whose kind `id` gives one.
 fn tables_ids(id: impl Fn(&EntryKind) -> Option<i32>) -> BTreeSet<i32> {
     TABLES_CATALOGUE

@@ -7,6 +7,7 @@ mod homonyms;
 pub mod item_keys;
 pub mod item_search;
 pub mod library;
+pub mod mode_entries;
 pub mod parse_cache;
 pub mod read_queries;
 pub mod recorded_scans;

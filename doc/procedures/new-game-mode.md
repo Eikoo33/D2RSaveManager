@@ -107,7 +107,7 @@ In `backend/crates/d2r-core/src/game_mode.rs`, tests of the same file first:
 ### 4. `d2r-app`
 
 1. `error_messages/item_move.rs` `mode_label`: the key of the new kind. The compiler points at this `match` as soon as the variant exists.
-2. Nothing else: `game_kind_update` accepts every key of `GameKind::ALL`, and the scan, the move, the buffer and the favourite lists take the mode as a value.
+2. Nothing else: `game_kind_update` accepts every key of `GameKind::ALL`, and the scan, the move, the buffer and the favourite lists take the mode as a value. The scan gathers, for the collection, a `ModeEntries` for each mode of `GameMode::ALL` it does not show (`scan_saves_and_characters` of `scan/snapshot.rs`): the new modes get theirs by themselves.
 3. Add a test of a move between the new kind and another one in `item_move/move_service/tests/game_modes.rs`, on the new reference saves: it must be refused with `DIFFERENT_GAME_MODE` (the API code of a move between two modes).
 
 ### 5. `d2r-infra`: nothing to write

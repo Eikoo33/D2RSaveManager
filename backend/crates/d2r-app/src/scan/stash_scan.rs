@@ -38,8 +38,7 @@ pub struct ScannedStash {
     pub chronicle: Option<Result<Chronicle, ReadError>>,
 }
 
-/// The Chronicle of a shared stash of the mode shown, carried by the snapshot for the
-/// collection.
+/// The Chronicle of a shared stash, carried by the snapshot for the collection of its mode.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StashChronicle {
     /// Identifier of the stash (`/<file>`).
