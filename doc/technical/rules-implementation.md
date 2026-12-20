@@ -629,12 +629,20 @@ Where the rules come from, in the repository:
 
 The rule: [Tables of each kind of game](../functional/business-rules.md#tables-of-each-kind-of-game).
 
+Two types are named `CodecTables`:
+
+| Type | Crate | Use | How it is reached |
+|---|---|---|---|
+| `d2r_save::codec_tables::CodecTables` | `d2r-save` | reading a save | `CodecTables::for_version(version)`: the tables of a save version, the same for both kinds |
+| `d2r_core::codec_tables::CodecTables` | `d2r-core` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `CodecTables::knows` tells whether they know the base of an item |
+
 | Part | Crate | Module, function or type | What it does |
 |---|---|---|---|
-| Reading | `d2r-save` | `CodecTables::for_version` | the codec of the save version reads both kinds. `SOURCES_105_EXPANSION` (`codec/105-expansion/`) only serves the description |
+| Reading | `d2r-save` | `CodecTables::for_version` of `d2r-save` | the codec of the save version reads both kinds |
+| Codec tables of the Expansion | `d2r-save`, `d2r-core` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. `d2r-save` defines the constant, but no code of `d2r-save` reads it. Only `CodecTables::game(GameKind::Expansion)` of `d2r-core` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-save` reads the files on its own |
 | Loader | `d2r-core` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
 | Loader | `d2r-core` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
-| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `SkillsAndClasses` |
+| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `d2r-core`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `SkillsAndClasses` |
 | Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
 | Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
 | Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
@@ -652,7 +660,7 @@ Tables kept once, for both kinds:
 | reading tables of version 105 | `d2r-save` `codec_tables` (`TABLES_105`) | both kinds write their items with the same fields and widths | no |
 | game texts (`donnees/strings/`) | `d2r-core` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
 | item types of the equipment | `d2r-core` `EquipmentTypes` of `placement::equipment` | the two kinds differ only for `csch` (the type of `cs2`, Reign of the Warlock only) and the column `Class` of `warl` and `grim` (empty in the Expansion) | no: no base of the Expansion has these types |
-| collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So the Expansion leaves out the same items | not applicable: each kind leaves out its own list |
+| collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So one base catalogue is built, from the tables of Reign of the Warlock, and the Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference: each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |
 | names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock | no |
 | quest and level names | `d2r-core` `quest_names` | game texts | no |
 
@@ -671,6 +679,11 @@ Tests:
 | `a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock` | `game_mode.rs` | an unknown game version is described with the tables of Reign of the Warlock |
 | `an_occupant_of_a_base_unknown_to_its_tables_takes_its_size_in_reign_of_the_warlock` | `placement/occupancy.rs` | `cs2` takes 1 × 3 cells in a grid of the Expansion |
 | `an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken` | `d2r-app` `scan/character_scan.rs`, `scan/stash_scan.rs` | not listed nor counted, no statistics, its cells in `hiddenCells` |
+| `an_ignored_item_worn_by_the_character_or_its_mercenary_is_not_listed_as_unusable`, `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_socket`, `an_ignored_limited_unique_of_the_inventory_makes_no_carry_conflict` | `d2r-app` `scan/character_scan.rs` | no part of the detail cites an ignored item |
+| `an_item_of_a_base_unknown_to_the_tables_is_never_active` | `placement/attributes.rs` | an unknown item, worn or in a socket, neither counts nor is unusable |
+| `an_item_of_a_base_unknown_to_the_tables_holds_no_limited_unique` | `placement/limited_charms.rs` | no `carry1` conflict |
+| `a_row_without_an_identifier_is_an_unknown_skill` | `skills_and_classes.rs` | a Warlock's skill is unknown to the Expansion, and Attack (0) stays Attack |
+| `a_skill_of_reign_of_the_warlock_only_is_unknown_to_a_character_of_the_expansion` | `d2r-app` `scan/character_scan.rs` | an item bonus to Summon Tainted: `#376` on the card, `?` in the skills |
 | `an_item_of_a_base_unknown_to_the_kind_of_game_holds_no_entry` | `d2r-app` `scan/mode_entries.rs` | the collection of a mode not shown |
 | `an_item_of_a_base_unknown_to_the_kind_of_game_is_not_found` | `d2r-app` `item_move/buffer.rs`, `item_move/move_service/tests/game_modes.rs` | the buffer and the move refuse it |
 | `an_item_of_a_base_unknown_to_the_kind_of_game_is_logged_when_its_save_is_read` | `d2r-app` `scan/cached_read.rs` | the log line, once per reading of the save |
@@ -684,7 +697,7 @@ The rule: [Item of a base unknown to its kind of game](../functional/business-ru
 
 | Part | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Known item | `d2r-core` | `CodecTables::knows` | whether the tables know the base of an item and those of its socketed items |
+| Known item | `d2r-core` | `CodecTables::knows` of `d2r-core` | whether the tables know the base of an item and those of its socketed items |
 | Ignored item | `d2r-app` | `scan::is_ignored` | true for an item that the tables of its kind of game do not know |
 | Description of an ignored item | `d2r-app` | `scan::describer_of` | describes an ignored item with the tables of Reign of the Warlock |
 | Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | the ignored items leave `items`. Their cells in a grid or a normal tab go to `hiddenCells`. They never go to `hiddenItems` |
@@ -693,10 +706,23 @@ The rule: [Item of a base unknown to its kind of game](../functional/business-ru
 | Buffer | `d2r-app` | `BufferService::add_item` | an ignored item is `BufferError::NoSuchItem` (`NOT_FOUND`, 404) |
 | Cells of a grid | `d2r-core` | `occupancy` of `placement::occupancy` | an occupant takes the size of its base in the tables of its kind, else in those of Reign of the Warlock, else one cell |
 | Log | `d2r-app` | `Analysis::ignored_items` of `scan::cached_read` | each ignored item, when its save is read (`WARN`) |
+| Active items | `d2r-core` | `known` of `placement::attributes` | only an item the tables of the kind know can be active. So an ignored item gives no statistics and no skills, raises no other requirement, and is never in `CharacterStats.unusableItems` nor `MercenaryStats.unusableItems` |
+| Limited uniques | `d2r-core` | `inventory_already_holds`, `inventory_conflicts` of `placement::limited_charms` | an ignored item holds no `carry1` group: it makes no `inventoryCarryConflicts` and refuses no move |
 
 The scan keeps the record of an ignored item until it reads the statistics. The statistics name their sources by their index among all the items.
 
-Its statistics need no code of their own. The statistics of `d2r-core` already skip an item when the tables of its kind do not know its base.
+No part of the detail of a character cites an ignored item:
+
+| Part of the detail | Why |
+|---|---|
+| `items`, `hiddenItems` | the scan leaves the item out |
+| `stats`, `mercenaryStats` and their sources, `unusableItems` | the item is never active (`known` of `placement::attributes`) |
+| `skills` and their sources, `mercenary` and its auras | the same: they are read from the active items |
+| `inventoryCarryConflicts` | `placement::limited_charms` leaves the item out |
+
+The same holds outside the detail. The search, the collection and the favourite lists read the listed items of the snapshot. The move buffer refuses an ignored item, so it never holds one.
+
+The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_socket` of `scan/character_scan.rs` serializes a whole detail and checks it.
 
 ### Experience, mercenaries and the other game rules
 

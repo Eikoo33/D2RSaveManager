@@ -263,7 +263,7 @@ CharacterExperience { experience, levelExperience, nextLevelExperience: number |
 CarryConflict   { itemIds: string[] }
 ```
 
-`itemIds` are the `ItemRecord.id` of the inventory items that share a `carry1` group. There are 2 or more, in their order in the save. The groups come in the order of their first item. Computed by `d2r-core` `placement::limited_charms::inventory_conflicts`, which finds the groups held more than once.
+`itemIds` are the `ItemRecord.id` of the inventory items that share a `carry1` group. There are 2 or more, in their order in the save. The groups come in the order of their first item. Computed by `d2r-core` `placement::limited_charms::inventory_conflicts`, which finds the groups held more than once. An item the scan ignores (`RG-OBJ-07`) is never there.
 
 ```ts
 OccupiedCells   { code, location: "inventory"|"stash"|"cube"|"stash-tab-<n>", x, y, width, height }
@@ -396,7 +396,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `base` | the values of the save, without the items |
 | `equipped` | two values with the active items (`RG-PERS-01`): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
 | `equippedSources` | the detail by source of each, parallel to `equipped` |
-| `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements (`RG-PERS-01`). `[]` when everything counts. Computed by `d2r-core` `placement::attributes::character_unusable` |
+| `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements (`RG-PERS-01`). `[]` when everything counts. An item the scan ignores (`RG-OBJ-07`) is never there. Computed by `d2r-core` `placement::attributes::character_unusable` |
 
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
@@ -411,7 +411,7 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
 | `equippedSources` | its detail by source |
 | `defense` | see `MercenaryDefense` |
 | `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
-| `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
+| `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores (`RG-OBJ-07`) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
 
 ```ts
 MercenaryDefense { base, withItems, sources: SourceLine[] }

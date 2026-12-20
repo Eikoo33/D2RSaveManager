@@ -255,7 +255,7 @@ What the rows of the two sets do not share:
 | `skilldesc.txt` | 31 rows: the skills of the Warlock and `otownportal` |
 | `itemtypes.txt`, `misc.txt` | `csch`, `cs2` |
 
-- In `skills.txt`, the Expansion keeps the rows 373 to 426 with their name but no `*Id`. These rows are the Warlock's skills and monster skills of Reign of the Warlock.
+- In `skills.txt`, the Expansion keeps the rows 373 to 426 with their name but no `*Id`. These rows are the Warlock's skills and monster skills of Reign of the Warlock. `SkillsAndClasses::parse` leaves out a row without `*Id`, so these skills are unknown in the Expansion (test `a_row_without_an_identifier_is_an_unknown_skill`).
 - The prefix at row 707 is named `Tainted` in the Expansion and `TaintedAffix` in Reign of the Warlock. It is an affix of Reign of the Warlock only.
 - `uniqueitems.txt` and `setitems.txt` of the Expansion have no `disableChronicle` column. The Chronicle came with Reign of the Warlock.
 - `properties.txt` of the Expansion is the whole game file, with its `Expansion` separator row. The one of Reign of the Warlock is converted from d2data, without it.
@@ -291,23 +291,55 @@ What differs between the two sets on the columns read:
 | `charstats` | D2ItemToolkit `data/d2r/excel/`, with d2data `json/` applied | the file of Reign of the Warlock with d2data `json/base/` applied (below) |
 
 - D2ItemToolkit `base/` has no `gems`, `hireling`, `charstats`, `rareprefix`, `raresuffix`, `lowqualityitems`.
-- For these six tables, d2data `json/base/` (the Expansion) was applied on the file of Reign of the Warlock. It changes no cell, except one cell of `charstats`: `HealthPotionPercent` of the Warlock (100 instead of 150). So the five copies are the tables of the Expansion too.
+- For these six tables, d2data `json/base/` (the Expansion) was applied on the file of Reign of the Warlock. It changes no cell of five of them. So the five copies are the tables of the Expansion too.
+- It changes one cell of `charstats`: `HealthPotionPercent` of the Warlock row.
+
+  | Set of tables | `HealthPotionPercent` of the Warlock |
+  |---|---|
+  | `expansion/charstats.txt` | 100, the value of d2data `json/base/charstats.json` |
+  | `reign-of-the-warlock/charstats.txt` | 150 |
+
+- The Warlock row exists in the file of the Expansion for two reasons. The file is a copy of the one of Reign of the Warlock. And d2data `json/base/charstats.json` has a Warlock row too. The row also keeps the rows of both files at the same positions. The application does not read `HealthPotionPercent`.
 - Both sets were checked against the raw game tables of build 3.4.95032: see [Comparing with d2data](#comparing-with-d2data).
 
 **After a patch**:
 
 1. Read the patch notes. A change may be in Reign of the Warlock only, or in both kinds of game. The changes of the patches 3.3 and 3.4 are in Reign of the Warlock only.
 2. Update the folder of each kind of game the patch changed, from its source above.
-3. Keep the rows of the two sets matched. A new row of Reign of the Warlock goes at the same place in the Expansion, empty, when the Expansion source has it.
-4. Run the two tests above. A new difference between the two sets must be explained by the patch notes.
+3. Keep the rows of the two sets matched. A save records the position of a row, so a row must keep its position in both sets:
+   1. Never add, remove nor move a row by hand. Copy each file whole from its source.
+   2. A table of the Expansion that is a copy of the one of Reign of the Warlock (`gems`, `hireling`, `rareprefix`, `raresuffix`, `lowqualityitems`, `charstats`): copy the new file of Reign of the Warlock again. For `charstats`, apply d2data `json/base/` on it ([how](#applying-d2data-on-a-game-file)).
+   3. Run `a_row_of_the_expansion_names_the_same_thing_in_reign_of_the_warlock`. For each row of the Expansion, Reign of the Warlock must have the same key at the same position. `properties` and `skilldesc` are matched by their key instead. The other naming cells must be equal, or empty in the Expansion.
+   4. A new row of Reign of the Warlock that the source of the Expansion also has: the source of the Expansion leaves its naming cells empty (like the rows 373 to 426 of `skills.txt`). The test accepts it.
+   5. A new row of Reign of the Warlock that the source of the Expansion does not have: the test accepts it only after the last row of the Expansion (like the uniques 426 to 437). Placed before, it shifts the rows of the Expansion and the test fails. Then report it to the user before going on.
+   6. Run `the_tables_read_by_row_position_have_as_many_rows_in_both_kinds_of_game`. The six tables read by position must have as many rows in both sets. Update the counts of the test only when the patch notes explain the new rows.
+4. Run the tests of `game_tables_per_kind.rs` and `codec_tables_per_kind.rs`. A new difference between the two sets must be explained by the patch notes.
+
+```mermaid
+flowchart TD
+    row[New row in Reign of the Warlock] --> has{Does the source of the Expansion have it?}
+    has -->|yes| empty[It stays at the same position,<br/>its naming cells empty in the Expansion]
+    has -->|no| last{Is it after the last row of the Expansion?}
+    last -->|yes| ok[Accepted: unknown in the Expansion]
+    last -->|no| stop[The test fails: report it to the user]
+```
 
 ### blizzhackers/d2data
 
 **[blizzhackers/d2data](https://github.com/blizzhackers/d2data)** (MIT, "Diablo 2 Resurrected 3.0 JSON Data", folder `json/`).
 
 - **What is taken from it**:
-  - the values of every table of Reign of the Warlock (`json/<table>.json`), applied on the game files ([how](#applying-d2data-on-a-game-file)). They bring these files to patch 3.4;
-  - `gems.txt`, `properties.txt` and `experience.txt` of `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`, converted from `json/gems.json`, `json/properties.json` and `json/experience.json`;
+  - for the tables of Reign of the Warlock, what d2data `json/<table>.json` does to each of the 22 tables. Applied values bring a game file to patch 3.4 ([how](#applying-d2data-on-a-game-file)):
+
+    | Tables of Reign of the Warlock | d2data `json/` |
+    |---|---|
+    | `uniqueitems`, `setitems`, `sets`, `runes`, `skills`, `skilldesc`, `charstats`, `weapons` | applied on the game file; it changes cells |
+    | `magicprefix`, `magicsuffix`, `itemstatcost`, `itemtypes`, `armor`, `misc` | applied on the game file; it changes no cell |
+    | `gems`, `properties`, `experience` | the whole table converted from `json/gems.json`, `json/properties.json`, `json/experience.json` |
+    | `automagic`, `hireling` | not applied: taken from the game's archives |
+    | `rareprefix`, `raresuffix`, `lowqualityitems` | not applied: taken from D2ItemToolkit |
+
+    The comparison finds all 22 tables equal to d2data on every cell it gives, except the values d2data loses ([Comparing with d2data](#comparing-with-d2data));
   - the values of the Expansion (`json/base/<table>.json`), applied on `charstats.txt`, and checked on the five copies of the Expansion ([Tables of each kind of game](#tables-of-each-kind-of-game)).
 - **Columns kept** (the embedded header):
 
@@ -353,7 +385,7 @@ What differs between the two sets on the columns read:
 |---|---|---|
 | [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) | MIT | a GitHub repository that holds the game's Excel tables and strings (`data/d2r/strings/`): the source of most embedded tables. `data/d2r/excel/` holds Reign of the Warlock, `data/d2r/excel/base/` the Expansion |
 | [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) | MIT | decoding tables of older save versions |
-| [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) | none | the raw game tables of build 3.4.95032, at `7871977d`. The root holds Reign of the Warlock, `base/` the Expansion. It has no licence: it serves as a check only, and nothing embedded comes from it |
+| [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) | none | the raw game tables of build 3.4.95032, at commit `7871977d`. The root holds Reign of the Warlock, `base/` the Expansion. The repository has no licence. It serves to compare only: nothing embedded comes from it |
 | The game's own archives, extracted with [CascLib](https://github.com/ladislav-zezula/CascLib) | | `hireling.txt`, `automagic.txt` of Reign of the Warlock |
 
 What is taken from D2ItemToolkit:
@@ -986,7 +1018,7 @@ The script stops in two cases:
 The embedded tables were compared with two references, checked on 2026-12-20:
 
 - d2data, commit `85b25c06`;
-- the raw game tables of build 3.4.95032 (pinkufairy/D2R-Excel, a check only).
+- the raw game tables of build 3.4.95032 (pinkufairy/D2R-Excel, commit `7871977d`). The repository has no licence: it serves to compare only, nothing embedded comes from it.
 
 | Tables | Result |
 |---|---|
@@ -1008,7 +1040,7 @@ The other changes of these patches are on columns the application does not read:
 - the properties of 25 uniques and of 6 set items (an item gets them from the save);
 - the runeword Eternity;
 - the texts of the Warlock's skills;
-- what the merchants sell of 4 weapons;
+- the columns of the merchants in `weapons.txt` for the Dagger, the Dirk, the Kriss and the Blade. Each merchant (Akara, Drognan, Cain, Ormus, Jamella, Malah) has the columns `<merchant>Min`, `<merchant>Max` (how many of the weapon he offers), `<merchant>MagicMin`, `<merchant>MagicMax` (how many magic ones) and `<merchant>MagicLvl`;
 - the ladder seasons (`firstLadderSeason`, `lastLadderSeason`). They give the window in which an item drops, empty for no limit.
 
 ## Case 1: content in existing categories

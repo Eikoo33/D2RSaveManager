@@ -517,9 +517,12 @@ The interface is a web application, served on the user's machine by the backend,
     - The whole set Angelical Raiment gives no skill bonus.
     - The whole set Isenhart's Armory gives 20% run and walk speed and no faster hit recovery.
     - "x% chance to cast…" can come before "Indestructible" on the card.
-  - **Content of Reign of the Warlock only**, found in a save of the Expansion: a unique that exists only in Reign of the Warlock shows as an item of its quality, without its unique name. The game never puts such an item there.
+  - **Content of Reign of the Warlock only**, found in a save of the Expansion. The game never puts such content there.
+    - A unique that exists only in Reign of the Warlock shows as an item of its quality, without its unique name.
+    - A skill that exists only in Reign of the Warlock, such as a skill of the Warlock, is unknown. An item that gives it names it by its number ("+2 to #376"). The skills of the character show it as "?".
   - **Base of Reign of the Warlock only**, found in a save of the Expansion (the Crafted Sunder Charm): the item is ignored. The same holds for an item that holds such an item in a socket.
-    - It is not listed, searched, counted, exported nor moved. It does not go into the buffer, and its statistics do not count.
+    - It is not listed, searched, counted, exported nor moved. It does not go into the buffer.
+    - Its statistics and its skills do not count. It never shows as an item its wearer cannot use. It does not count in the limit of one per inventory (Annihilus, Gheed's Fortune, Hellfire Torch, sunder charms).
     - Its cells stay taken in its grid. They show as hatched cells, and no item is placed on them.
     - The save file keeps the item: the application does not remove it.
     - The log names the item each time its save is read.

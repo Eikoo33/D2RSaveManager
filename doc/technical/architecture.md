@@ -394,7 +394,7 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. Each table module below gives the set of a kind with `::game(kind)` |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties` and `mercenaries` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
 | `codec_tables` | the codec tables on the description side, one set per kind of game; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
@@ -442,6 +442,7 @@ Embedded tables of `donnees/`:
 | Function or type | What it does |
 |---|---|
 | `class_name` | the name of a class in a language, read by the describer and by `d2r-app` |
+| `SkillsAndClasses::parse` | reads the skills. A row of `skills.txt` without `*Id` (the skill identifier) is left out: the Expansion keeps the rows of the Warlock's skills without it |
 | `class_skill_ids` | the 30 skills of a class in save order |
 | `class_skill_tree` | the layout of its skill trees, `SkillTreeCell` |
 | `tree_name`, `skill_name` | names of a tree and of a skill in a language |
@@ -486,7 +487,7 @@ The free space, the equipment and the attributes of the item move.
 | `occupancy` | `is_cube` | the item is a Horadric Cube (`box`, its base code) |
 | `occupancy` | `has_cube` | a Horadric Cube in the inventory or the personal stash: the single rule of the `hasCube` field of the scan and of the `NO_CUBE` refusal of the move |
 | `limited_charms` | `inventory_already_holds` | the unique of the same `carry1` group already held, the rule of the `UNIQUE_CHARM_ALREADY_IN_INVENTORY` refusal (below) |
-| `limited_charms` | `inventory_conflicts` | the `carry1` groups an inventory already holds more than once (below) |
+| `limited_charms` | `inventory_conflicts` | the `carry1` groups an inventory already holds more than once (below). Both functions leave out an item whose base, or that of a socketed item, the tables of the kind do not know |
 | `equipment` | `first_free_slot`, `required_class_id`, `check_equip` | the equipment checks (below) |
 | `attributes` | totals, attributes, unusable items | the stats of the active items (below) |
 
@@ -569,6 +570,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
 | `character_unusable(tables, character, WeaponSet)`, `mercenary_unusable(tables, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
+| `known` | private | the items whose base, and those of their socketed items, the tables of the kind know (`CodecTables::knows`). Only these items can be active. So an item the scan ignores never counts and is never unusable |
 
 `op` is the column of `itemstatcost.txt` giving the operation by which a stat changes another one: 2 is a value per character level. `op_stat1` (`op stat1`) is the first stat it changes.
 
@@ -1781,7 +1783,7 @@ flowchart LR
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
 
      With the setting true, nothing is hidden.
-   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
+   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. It is also the case of an item that holds such an item in a socket (`CodecTables::knows` checks the socketed items too). The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
    - A stack of the materials tab takes its size as quantity.
    - **Item keys** (TASK-49). Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save:
      - the game identifiers held by several items;
