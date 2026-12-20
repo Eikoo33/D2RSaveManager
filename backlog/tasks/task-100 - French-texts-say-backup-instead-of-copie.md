@@ -1,9 +1,10 @@
 ---
 id: TASK-100
 title: French texts say backup instead of copie
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-20T21:17:35Z'
+updated_date: '2026-12-20T21:19:18Z'
 labels:
   - frontend
   - backend
@@ -48,3 +49,14 @@ Open questions, to ask when the task is launched:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | French: "un backup", "des backups" (masculine, plural in s) | user |
+| 2026-12-20 | English follows: the texts that say "copy" for a backup of the saves say "backup" ("Dated backups kept per game mode"); the guide and its screenshot follow | user |
+| 2026-12-20 | English follows for the collection too: "backup of the collection" instead of "copy of the collection"; the documentation and the guide follow | user |
+| 2026-12-20 | The messages quoted in doc/ are corrected and the golden files regenerated, their diff reviewed line by line | user |
+<!-- SECTION:NOTES:END -->
