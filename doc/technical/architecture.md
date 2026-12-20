@@ -200,7 +200,7 @@ backend/
       src/item_move/          item move and move buffer
       src/export/             inventory export
       src/favourites/         favourite lists
-      src/collection/         collection of the items found, per game mode, the port of its copies and their restore
+      src/collection/         collection of the items found, per game mode, the port of its backups and their restore
       src/data/               export and import of the data of the data folder
       src/settings/           settings
       src/logs/               format of the log lines, reading of the logs
@@ -832,7 +832,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
-| `CollectionCopyStore` | `collection::copy_store` | the backups of a collection in the dated backups: `load_copy`, `save_copy`, `set_aside` (below) | `JsonCollectionStore` |
+| `CollectionCopyStore` | `collection::copy_store` | the backups of a collection, in the dated folders: `load_copy`, `save_copy`, `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
@@ -854,7 +854,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 | Method | What it does |
 |---|---|
-| `load_copy` | reads the backup of a collection from a file of a dated backup, without a log |
+| `load_copy` | reads the backup of a collection from a file of a dated folder, without a log |
 | `save_copy` | writes the backup of a collection, creates its folders, and gives its size |
 | `set_aside` | copies the file of the collection of a mode, as it is, to a new file of the data folder, before a restore |
 
@@ -964,7 +964,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 - `collection`, `start_collection(StartChoice)` and `mark_collection_seen`: `CollectionService::view`, `start` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
-- `collection_copies`: the backups of the collection of the mode shown in the dated backups (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`);
+- `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`);
 - `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder.
 
 `DataCommands`:
@@ -992,7 +992,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `buffer` | `BufferView` and its entries |
 | `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
 | `data` | `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
-| `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, the backup of the collection in a dated backup, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
+| `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, the backup of the collection in a dated folder, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
 
 `models/statistics`:
 
@@ -1314,8 +1314,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `mode_collection` | `Collection` (start date, finds of one mode and the numbers of runes of its last recorded scan), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `rune_counts` | `RuneCounts`, the number of each rune held, by code. `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (below) |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `copy_store` | the port `CollectionCopyStore`: the backups of the collections that the backups of the saves make, and the collection set aside before a restore |
-| `backup_copies` | the backups of the collection of a mode in the dated backups, and the restore of one of them (below) |
+| `copy_store` | the port `CollectionCopyStore`: the backups of the collections, made with each backup of the saves, and the collection set aside before a restore |
+| `backup_copies` | the backups of the collection of a mode, in the dated folders, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
 
@@ -1323,7 +1323,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 
 `backup_copies`:
 
-- `list_copies` lists the backups of the collection of a mode in the dated backups, a `CollectionBackup` each.
+- `list_copies` lists the backups of the collection of a mode, in the dated folders. Each one is a `CollectionBackup`.
 - `SharedCollections::restore_copy` restores one of them (`CopyRestore`, `restore_refused_while_running`):
   1. the current file is set aside in `set-aside/` of the data folder;
   2. then the backup of the collection is written and kept in memory.
@@ -1338,7 +1338,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `record_scan` | records the finds of a scan in the started collection of every mode (below) |
 | `novelties` | counts the novelties of a mode |
 | `mark_seen` | clears them |
-| `current` | gives the collection of a mode as it is held, for its backup at each backup of the saves |
+| `current` | gives the collection of a mode as it is held, to back it up with the saves |
 | `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
 | `StartChoice` | how the user starts a collection |
 | `CollectionStart` | what the start recorded: the number of finds of each origin |
@@ -1515,7 +1515,7 @@ The outbound adapters.
   - A file left at the root is logged once while the application runs (`left_at_root`).
 - **`JsonCollectionStore`.**
   - A file of `collection/` that cannot be read is logged and left untouched.
-  - It also stores the backups of the collections in the dated backups (`CollectionCopyStore`), in the same format. It reads them without a log.
+  - It also stores the backups of the collections in the dated folders (`CollectionCopyStore`), in the same format. It reads them without a log.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
   - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;

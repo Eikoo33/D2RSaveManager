@@ -1609,7 +1609,7 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices and the restores without `day` refused before any command; each `CollectionError` and each refusal of a restore with its status, code and French message, logged by no route; a list of the backups of the collection that fails, logged by the route; `collectionNovelties` of the mode of the snapshot |
+| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices and the restores without `day` refused before any command; each `CollectionError` and each refusal of a restore with its status, code and French message, logged by no route; a failed list of the backups of the collection, logged by the route; `collectionNovelties` of the mode of the snapshot |
 | golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |
 
 ### Backups of a collection
@@ -1638,13 +1638,13 @@ The port `CollectionCopyStore`:
 | otherwise, the write failed | counted `add_failed` (a `CopyFailure`, the error of the run), with a `WARN` |
 
 - `BackupService::run` logs `Collections copied by the backup (<trigger>): <modes>` (`INFO`) when at least one collection was written.
-- The backups of the collections are made only in the branch that copies the saves. So there is no backup of a collection when the saves folder is missing, or when the backup folder is inside it.
+- Only the branch that copies the saves backs up the collections. So no collection is backed up when the saves folder is missing, or when the backup folder is inside it.
 
 Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-app` `backup.rs` | the backup of the collection of each started mode and its counts, a mode with a collection and no save, the backup of the collection of the day kept or replaced, an unreadable collection not copied, a backup of the collection that fails, no backup of the collection when the saves are not copied |
+| `d2r-app` `backup.rs` | each started mode backed up, with its counts; a mode with a collection and no save; the backup of the day kept or replaced; an unreadable collection not copied; a write that fails; no backup of the collections when the saves are not copied |
 | `d2r-infra` `json_collection_store.rs` | a backup of a collection written in the format of the collections, its size, read back without a log; an unreadable one; one that cannot be written |
 | `d2r-server` `services.rs` | the backup of the collection on the disk equals the collection file of the data folder. Nothing else is written in the saves folder |
 
@@ -1667,11 +1667,11 @@ Tests:
 
 `restore_copy`:
 
-1. It refuses a missing folder or backup of the collection (`CollectionCopyError::NotFound`), and an unreadable backup of the collection (`Unreadable`).
+1. It refuses a missing folder or a folder without the collection (`CollectionCopyError::NotFound`). It refuses an unreadable backup (`Unreadable`).
 2. It locks `KnownCollections`.
 3. It sets the current file aside with `CollectionCopyStore::set_aside(mode, file)`, to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json`, in the local time of the `Clock`. A failure is `NotSetAside`.
-4. It writes the backup of the collection with `CollectionStore::save`. A failure is `Unwritable`.
-5. It keeps the backup of the collection in memory as the `Started` collection of the mode, nothing left unsaved.
+4. It writes the collection of the backup with `CollectionStore::save`. A failure is `Unwritable`.
+5. It keeps this collection in memory as the `Started` collection of the mode. Nothing is left unsaved.
 
 The API codes of `CollectionCopyError`:
 
@@ -1699,7 +1699,7 @@ Tests:
 |---|---|
 | `d2r-app` `collection/backup_copies/tests.rs` | the list of the backups of the collection (readable, unreadable, a folder without the collection), each refusal and failure of the restore with its log, the restore with the file set aside or without a file, the collection in memory replaced |
 | `d2r-app` `backup/copies.rs` | the dated folders of a mode, newest first |
-| `d2r-app` `facade/tests.rs` | the backups of the collection of the mode shown listed; a backup of the collection restored, shown at once and recorded into by the next scan; only a readable backup of the collection of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a backup of the collection is restored; no restore while a backup is deleted |
-| `d2r-app` `facade/tests/data_import.rs` | no restore of a backup of the collection and no deletion of a backup while an import writes; no import while a backup of the collection is restored or a backup is deleted |
+| `d2r-app` `facade/tests.rs` | the backups of the collection of the mode shown, listed; a restored collection, shown at once and recorded into by the next scan; only a readable backup of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a collection is restored; no restore while a backup is deleted |
+| `d2r-app` `facade/tests/data_import.rs` | no restore of the collection and no deletion of a backup while an import writes; no import while the collection is restored or a backup is deleted |
 | `d2r-infra` `json_collection_store.rs` | the file of a collection set aside as it is, readable or not, never over an existing file; a file that cannot be read or a folder that cannot be created leave nothing set aside |
 | golden files `collection-copies-none`, `error-collection-restore-*` | the list and two refusals through the assembled application |

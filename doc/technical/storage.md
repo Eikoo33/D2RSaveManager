@@ -240,8 +240,8 @@ Example:
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
-| the restore of one of its backups (below) | copied as it is to `set-aside/`, then written with the backup |
-| a backup of the saves | read (the first time), never written; its backup written into the backup folder (below) |
+| the restore of a backup of the collection (below) | copied as it is to `set-aside/`, then replaced by the backup |
+| a backup of the saves | read (the first time) and copied into the backup folder (below), never written |
 
 - A file repaired by hand while the application runs is read at the next start of the application.
 
@@ -258,7 +258,7 @@ Example:
 - It is rewritten only when the collection differs from it.
 - An unreadable collection never replaces it.
 
-**Restore of a backup.** The user can put a backup of the collection back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
+**Restore of a backup.** The user can restore a backup of the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
 
 1. A backup of the collection that cannot be read is never restored.
 2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.

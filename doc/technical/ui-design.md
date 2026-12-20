@@ -1844,7 +1844,7 @@ The way back after a loss of the collection (`EF-COL-11`).
 #### Button of the tab
 
 - "Restore a backup…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
-- Shown in every state of the collection read: started, not started, unreadable. An unreadable or lost collection is exactly the case where a backup of it helps.
+- Shown in every state of the collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
 - Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
 
 #### Window of the backups
@@ -1856,7 +1856,7 @@ It shares the common frame of the dialogs (section 7.6). Top → bottom:
 3. one of:
    - "Loading…", `--muted`;
    - the message of a refused read, `.error-text`;
-   - when no backup holds the collection, one `--muted` sentence: no backup holds it yet, and each save backup copies it;
+   - when no backup holds the collection, one `--muted` sentence. It says that no backup holds the collection yet, and that each save backup copies it;
    - the list of the backups of the collection;
 4. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
 5. the message of a refused restore, `.error-text`. The window stays open;

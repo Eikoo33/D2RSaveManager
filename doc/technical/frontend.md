@@ -482,7 +482,7 @@ A click on a button runs these steps:
 | `.error-text` | the message of a refused read | none: the message of `ApiError` |
 | `.empty` | no backup holds the collection yet: it is copied at each save backup | `collection.restore.none` |
 | `.copies`, one `button.copy` per backup of the collection, in the order received (newest first) | `.date`: the date of the backup (`formatDay` of `i18n.ts`); `.summary`: "started on {started}, {found} found" (`collectionSummary` of `collection.ts`) | `collection.restore.summary` |
-| `button.copy` of an unreadable backup of the collection (`readable: false`) | the date, then "cannot be read" in `.error-text`; the button is disabled: this backup cannot be chosen | `collection.restore.unreadable` |
+| `button.copy` of an unreadable backup of the collection (`readable: false`) | the date, then "cannot be read" in `.error-text`. The button is disabled, so this backup cannot be chosen | `collection.restore.unreadable` |
 | `.progress` (`role="status"`) | while a restore runs; every `button.copy` is disabled meanwhile | `collection.restore.running` |
 | `.restore-error.error-text` | the message of the last refused restore | none: the message of `ApiError` |
 | "Close" button | closes the window; it takes the focus at opening, so that Escape closes it at once | `close` |
@@ -493,7 +493,7 @@ A click on a readable backup of the collection runs these steps:
 
 1. **Confirmation** (`confirmDialog` of `dialogs.ts`, above the window):
    - title `collection.restore.confirmTitle`, naming the date of the backup;
-   - text `collection.restore.confirmText`: the backup of the collection (`{copy}`, `collection.restore.summary`) replaces the current collection (`{current}`), which is set aside in the `set-aside` folder of the data folder;
+   - text `collection.restore.confirmText`: the backup (`{copy}`, `collection.restore.summary`) replaces the current collection (`{current}`). The current collection is set aside in the `set-aside` folder of the data folder;
    - `{current}` is `currentCollectionSummary` of `collection.ts`: `collection.restore.summary` for a started collection, `collection.restore.notStarted` or `collection.restore.unreadable` otherwise;
    - when the current collection is started and the backup holds fewer finds (`found`), the warning `collection.restore.fewer` is added after the text;
    - confirm button "Restore" (`restore.restore`), not `danger`, like the restore of a character.

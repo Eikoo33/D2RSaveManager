@@ -1341,7 +1341,7 @@ Moving items between saves, and inside one save.
     | Case | Reason |
     |---|---|
     | no backup folder is set | "No backup folder configured" / "Aucun dossier de backup n'est configuré" |
-    | the backup folder is not on the disk | "Backup folder not found: {folder}" / "Dossier de backup introuvable : {folder}" |
+    | the backup folder is not on the disk | "Backup folder not found: {dir}" / "Dossier de backup introuvable : {dir}" |
     | the dated backup is no longer there | "No backup of the day {day}" / "Aucun backup du jour {day}" |
 
   - Each opening, done or refused, is written to the log (EF-JRN-01).
@@ -1619,7 +1619,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a collection a backup cannot read and does not copy (EF-COL-10) | warning |
   | a backup of a collection that fails (EF-COL-10) | warning |
   | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
-  | a restore of a collection refused: no collection in the backup, a backup of the collection that cannot be read, a backup, a deletion of a backup, an import or another restore running (EF-COL-11) | information |
+  | a restore of a collection refused (EF-COL-11): the backup holds no collection, its collection cannot be read, or a backup of the saves, a deletion of a backup, an import or another restore is running | information |
   | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
@@ -1976,15 +1976,15 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | Case | What happens |
   |---|---|
   | the collection is not started | nothing |
-  | the collection is started | it is copied. The backup of the collection of the day is replaced when the collection changed since |
-  | the collection cannot be read | it is not copied, so that it never replaces the good backup of the collection of the day. The log says so |
+  | the collection is started | it is copied. When the collection changed since, it replaces the backup of the collection of the day |
+  | the collection cannot be read | it is not copied, so the good backup of the collection of the day stays. The log says so |
   | the mode has no character nor shared stash | its dated folder is still created, holding only the collection |
 
-  - One backup of the collection per day and per mode, deleted with its dated folder by the removal of the oldest dated backups (RG-COP-08).
-  - The history of the backups counts it like a file: copied, up to date or failed (EF-COP-03). A backup of the collection that fails makes the backup end with an error.
+  - Each mode has one backup of the collection per day. It is deleted with its dated folder when the oldest dated backups are removed (RG-COP-08).
+  - The history of the backups counts it like a file: copied, up to date or failed (EF-COP-03). When the backup of the collection fails, the backup of the saves ends with an error.
   - Nothing is written in the saves folder.
 
-- **EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown (EF-COL-10), newest first. Each backup of the collection shows its day, when the collection was started and the number of entries found, or that it cannot be read. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
+- **EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown (EF-COL-10), newest first. Each one shows its day, when the collection was started and the number of entries found. When it cannot be read, it says so. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
 
   | Case | What happens |
   |---|---|
@@ -1995,11 +1995,11 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | an import of the data is writing | refused: the user waits for its end |
   | another backup of the collection is being restored | refused |
   | the current collection cannot be set aside | refused, nothing is changed |
-  | the backup of the collection can be read | the current collection, readable or not, is set aside in the data folder, then replaced by the backup of the collection |
+  | the backup of the collection can be read | the current collection, readable or not, is set aside in the data folder. The backup of the collection then replaces it |
 
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
-  - A mode without a collection gets the backup of the collection, nothing is set aside.
+  - A mode without a collection gets the backup of the collection. Nothing is set aside.
   - No save is written: the restore is allowed while the game runs.
   - Each restore, done or refused, is written to the log (EF-JRN-01).
 

@@ -3361,19 +3361,20 @@ flowchart TD
 | the collection of the mode is not started | nothing, no log |
 | the collection is started | it is written as `collection.json` at the top of the dated folder of the day of its mode |
 | the backup of the day already holds the same collection | it is left as it is |
-| the collection cannot be read | it is not copied, so that it never replaces the good backup of the collection of the day. The log says so |
+| the collection cannot be read | it is not copied. The good collection of the backup of the day stays. The log says so |
 | the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
 
 - The collection copied is the one the application holds: the file of the data folder with what was recorded since.
-- One backup of the collection per day and per mode. It is deleted with its dated folder by the removal of the oldest backups ([Backups kept](#backups-kept)).
-- The backup of the collection counts in the history of the backups like a file: copied, unchanged or failed. A backup of the collection that fails is a failure of the backup, like a file that cannot be copied: that backup removes no older backup.
+- A mode has one backup of its collection per day. It is deleted with its dated folder when the oldest backups are removed ([Backups kept](#backups-kept)).
+- In the history of the backups, the collection counts like a file: copied, unchanged or failed.
+- A collection that fails to be copied makes the backup fail, like a file that cannot be copied. That backup then removes no older backup.
 - Nothing is written in the saves folder: the backup folder is never inside it (`RG-COP-04`).
 - A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
 - `collection.json` is never taken for a character, a shared stash nor an archive folder.
 
 #### Restore of a backup
 
-The user can put a backup of the collection of the mode shown back as its collection (`EF-COL-11`). A choice of the application.
+The user can restore the collection of the mode shown from a backup (`EF-COL-11`). A choice of the application.
 
 ```mermaid
 flowchart TD
@@ -3399,12 +3400,13 @@ flowchart TD
 | an import of the data is writing | refused, as the deletion of a backup |
 | another backup of the collection is being restored | refused |
 | the dated folder of the mode shown holds no `collection.json`, or does not exist | refused |
-| the backup of the collection cannot be read | refused: an unreadable backup of the collection is never restored |
+| the backup of the collection cannot be read | refused: it is never restored |
 | the current collection is readable or not | it is set aside first, as it is, with the date and time of the restore |
 | the mode has no collection file | nothing is set aside |
 | the current collection cannot be set aside | refused, nothing changed |
 
-- The restore replaces the whole collection: its start date, its finds, their dates and sources, and the numbers of runes of the backup. The finds recorded since the backup are lost from it, and kept in the version set aside.
-- The novelties are those the backup of the collection held, not yet seen when the backup copied it.
-- The next scan records as usual what the saves hold and the backup of the collection does not, as novelties (`EF-COL-03`).
-- Only a backup of the collection of the mode shown is restored: the dated folders of the other modes are never read by it.
+- The restore replaces the whole collection with the one of the backup: its start date, its finds, their dates and sources, and the numbers of runes.
+- The finds recorded since the backup are lost from the collection. The version set aside keeps them.
+- The novelties are those of the backup: the finds not yet seen when the backup copied the collection.
+- The next scan records as novelties, as usual, what the saves hold and the backup does not (`EF-COL-03`).
+- The restore only takes the backup of the mode shown. It never reads the dated folders of the other modes.
