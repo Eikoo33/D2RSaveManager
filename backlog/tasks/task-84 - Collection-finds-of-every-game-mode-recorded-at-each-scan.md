@@ -1,10 +1,10 @@
 ---
 id: TASK-84
 title: 'Collection: finds of every game mode recorded at each scan'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-19T13:48:37Z'
-updated_date: '2026-12-19T15:35:37Z'
+updated_date: '2026-12-20T06:47:29Z'
 labels:
   - backend
 milestone: m-10
@@ -37,3 +37,22 @@ After a scan, the collection (TASK-25) only records the finds of the game mode s
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/collection-all-modes`, created from `main` (worktree `coll-feature`; TASK-91 and TASK-92 developed in parallel on their own branches).
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | Mapping of a raw item of a save to its catalogue key, same key as for a described item on every item of the reference saves; the scan extracts, for each mode not shown, the keys seen and the Chronicle of the shared stash, without describing; the snapshot carries them; every started collection is updated after a scan; logs; measure of the live scan; documents | | | In progress |
+| 2 | 2 | orchestrator | testing.md, final checks, measure reported, groma | | | To do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | Started on the user's request, in parallel with TASK-91 and TASK-92; milestone 1.7 as set in the board; no open point recorded at creation | user |
+<!-- SECTION:NOTES:END -->
