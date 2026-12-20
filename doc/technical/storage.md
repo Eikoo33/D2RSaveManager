@@ -471,6 +471,7 @@ The zip of an export can be imported into the data folder (`EF-DON-02`, routes `
 
 **What is checked first**, the whole zip, before anything is written:
 
+- its size: 10,000 entries at most, and 256 MiB at most once inflated, counted from the sizes the entries declare, then while each entry is read, through a reader bounded by what is left (a declared size may lie or be missing);
 - its manifest: the `format` and the `version` 1 of the table above;
 - the path of each entry: one of the entries of the table above, nothing else;
 - each file, by the parser of its store (the one the application reads that file with): the settings as `settings.json` is read, the collections, the favourite lists and the histories with their `version` 1 and their fields; a newer version is refused.
@@ -487,7 +488,7 @@ The zip of an export can be imported into the data folder (`EF-DON-02`, routes `
 - The files are written in the order of the zip; the first that cannot be written stops the import, the files before it staying written.
 - `settings.json` is written as it is in the zip: its format (`JsonSettingsStore`, one key per line, `\r\n`) is the one of the exporting application.
 
-**What the application reads again**, at once, even after a failed write: the settings, the history of the scans, the history of the backups and the collections of the modes of the zip (see [configuration.md](configuration.md#settings-of-an-import)). The favourite lists are read from their files at each use.
+**What the application reads again**, at once, even after a failed write: the settings, the history of the scans, the history of the backups and the collections of the modes of the zip (see [configuration.md](configuration.md#settings-of-an-import)). The favourite lists are read from their files at each use. The saves are then scanned, even after a failed write: the collections imported take at once what the saves hold.
 
 ## What is not stored
 

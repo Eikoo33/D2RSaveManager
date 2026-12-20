@@ -17,6 +17,7 @@ use crate::history::scan_history::ScanHistoryData;
 use crate::inbound::{Application, BackupCommands, CollectionCommands, DataCommands, Job, Jobs};
 use crate::models::collection::CollectionState;
 use crate::models::data::DataImportResult;
+use crate::scan::library::ScanTrigger;
 use crate::settings::settings_store::StoredSettings;
 use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::log_capture::captured;
@@ -156,9 +157,9 @@ fn an_import_replaces_the_files_then_the_settings_the_histories_and_the_collecti
         Some(Timestamp::from_millis(T0 + 30 * MINUTE))
     );
     assert_ne!(facade.next_at(Job::DailyBackup), next_daily);
-    // the histories
+    // the histories: the one of the scans imported empty, then the scan after the import
     let size = HistoryPageSize::new(20).expect("a page size");
-    assert_eq!(facade.scan_page(0, size).total, 0);
+    assert_eq!(facade.scan_page(0, size).total, 1);
     assert_eq!(facade.last_backup().map(|record| record.id), Some(41));
     // the collection of the mode shown
     let collection = facade.collection();
@@ -179,6 +180,21 @@ fn an_import_without_settings_leaves_them_and_their_version() {
     let imported = facade.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]));
     assert_eq!(imported.map(|result| result.favourite_lists), Ok(1));
     assert_eq!(facade.versioned_settings().version, version);
+}
+
+#[test]
+fn every_import_scans_the_saves_once_the_files_are_read_again() {
+    let fixture = importing(Fixture::new());
+    let facade = fixture.facade();
+    let size = HistoryPageSize::new(20).expect("a page size");
+    let before = facade.scan_page(0, size).total;
+
+    let imported = facade.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]));
+
+    assert!(imported.is_ok(), "{imported:?}");
+    let scans = facade.scan_page(0, size);
+    assert_eq!(scans.total, before + 1);
+    assert_eq!(scans.items[0].trigger, ScanTrigger::Change);
 }
 
 #[test]
@@ -213,8 +229,11 @@ fn a_write_that_fails_midway_reloads_what_was_written() {
         "{logs:?}"
     );
     assert_eq!(facade.versioned_settings().version, version + 1);
+    // the scans imported, then the scan after the import, started even so
     let size = HistoryPageSize::new(20).expect("a page size");
-    assert_eq!(facade.scan_page(0, size).total, 0);
+    let scans = facade.scan_page(0, size);
+    assert_eq!(scans.total, 1);
+    assert_eq!(scans.items[0].trigger, ScanTrigger::Change);
     assert_eq!(facade.collection().state, CollectionState::Started);
 }
 

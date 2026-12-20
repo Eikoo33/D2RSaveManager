@@ -36,6 +36,20 @@ const FORMAT: &str = "d2r-save-manager-data";
 /// Version of the format of the export.
 const VERSION: u32 = 1;
 
+/// What the zip of an import may hold at most: its number of entries, and the bytes of all
+/// its entries once inflated.
+#[derive(Clone, Copy, Debug)]
+struct Bounds {
+    entries: usize,
+    bytes: u64,
+}
+
+/// The bounds of the zip of an import: 10 000 entries, 256 MiB once inflated.
+const IMPORT_BOUNDS: Bounds = Bounds {
+    entries: 10_000,
+    bytes: 256 * 1024 * 1024,
+};
+
 /// The data folder `dir` (`JsonSettingsStore::data_dir`).
 #[derive(Clone, Debug)]
 pub struct FsDataFolder {
@@ -121,18 +135,7 @@ impl DataFolder for FsDataFolder {
     }
 
     fn unzip(&self, zip: &[u8]) -> Result<Vec<ZipEntry>, String> {
-        let mut archive = ZipArchive::new(Cursor::new(zip)).map_err(|e| e.to_string())?;
-        (0..archive.len())
-            .map(|index| {
-                let mut entry = archive.by_index(index).map_err(|e| e.to_string())?;
-                let name = String::from_utf8_lossy(entry.name_raw()).into_owned();
-                let mut bytes = Vec::new();
-                entry
-                    .read_to_end(&mut bytes)
-                    .map_err(|error| format!("{name}: {error}"))?;
-                Ok(ZipEntry { name, bytes })
-            })
-            .collect()
+        unzip_within(zip, IMPORT_BOUNDS)
     }
 
     /// The format and the version are checked before the other fields, which another version
@@ -218,6 +221,43 @@ impl<'a> StoredManifest<'a> {
     }
 }
 
+/// The entries of `zip`, within `bounds`: refused when it holds more entries, or when they
+/// declare more bytes once inflated; each entry is read through a reader bounded by what is
+/// left, since a declared size may lie or be missing (an entry written with a data
+/// descriptor).
+fn unzip_within(zip: &[u8], bounds: Bounds) -> Result<Vec<ZipEntry>, String> {
+    let mut archive = ZipArchive::new(Cursor::new(zip)).map_err(|e| e.to_string())?;
+    if archive.len() > bounds.entries {
+        return Err(format!(
+            "the zip holds more than {} entries",
+            bounds.entries
+        ));
+    }
+    let too_large = format!("the zip inflates to more than {} bytes", bounds.bytes);
+    if archive
+        .decompressed_size()
+        .is_some_and(|size| size > u128::from(bounds.bytes))
+    {
+        return Err(too_large);
+    }
+    let mut left = bounds.bytes;
+    let mut entries = Vec::with_capacity(archive.len());
+    for index in 0..archive.len() {
+        let entry = archive.by_index(index).map_err(|e| e.to_string())?;
+        let name = String::from_utf8_lossy(entry.name_raw()).into_owned();
+        let mut bytes = Vec::new();
+        entry
+            .take(left + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|error| format!("{name}: {error}"))?;
+        left = left
+            .checked_sub(bytes.len() as u64)
+            .ok_or_else(|| too_large.clone())?;
+        entries.push(ZipEntry { name, bytes });
+    }
+    Ok(entries)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs::{self, OpenOptions};
@@ -238,7 +278,7 @@ mod tests {
     use zip::write::SimpleFileOptions;
     use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-    use super::FsDataFolder;
+    use super::{Bounds, FsDataFolder, IMPORT_BOUNDS, unzip_within};
 
     /// Writes `content` at `path` of the data folder `dir`, its folders created.
     fn write(dir: &Path, path: &str, content: &[u8]) {
@@ -676,5 +716,114 @@ mod tests {
         // a folder that cannot be created: a file in its place
         write(dir.path(), "collection", b"not a folder");
         assert!(folder.write(&DataFile::Collection(WARLOCK), b"{}").is_err());
+    }
+
+    /// `zip`, a zip of one entry, whose size once inflated is declared to be `size`, in its
+    /// local header and in its central directory.
+    fn declaring(mut zip: Vec<u8>, size: u32) -> Vec<u8> {
+        let central = zip
+            .windows(4)
+            .rposition(|window| window == b"PK\x01\x02")
+            .expect("the central directory");
+        zip[22..26].copy_from_slice(&size.to_le_bytes());
+        zip[central + 24..central + 28].copy_from_slice(&size.to_le_bytes());
+        zip
+    }
+
+    #[test]
+    fn a_zip_of_more_entries_than_its_bound_is_refused() {
+        let bounds = Bounds {
+            entries: 2,
+            bytes: 100,
+        };
+        let two = zip_of(&[("a", b"1"), ("b", b"2")]);
+        assert_eq!(
+            unzip_within(&two, bounds).map(|entries| entries.len()),
+            Ok(2)
+        );
+
+        let three = zip_of(&[("a", b"1"), ("b", b"2"), ("c", b"3")]);
+
+        assert_eq!(
+            unzip_within(&three, bounds).err(),
+            Some("the zip holds more than 2 entries".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_zip_whose_entries_inflate_beyond_their_bound_is_refused() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        let ten = zip_of(&[("a", &[0; 6]), ("b", &[0; 4])]);
+        assert!(unzip_within(&ten, bounds).is_ok());
+
+        let eleven = zip_of(&[("a", &[0; 6]), ("b", &[0; 5])]);
+
+        assert_eq!(
+            unzip_within(&eleven, bounds).err(),
+            Some("the zip inflates to more than 10 bytes".to_owned())
+        );
+    }
+
+    #[test]
+    fn entries_without_a_declared_size_are_bounded_while_they_are_read() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        // a zip written as a stream: the sizes of its entries follow their data
+        let streamed = |sizes: &[usize]| {
+            let mut zip = ZipWriter::new_stream(Vec::new());
+            for (index, size) in sizes.iter().enumerate() {
+                zip.start_file(format!("{index}"), SimpleFileOptions::default())
+                    .expect("a file");
+                zip.write_all(&vec![0; *size]).expect("written");
+            }
+            zip.finish().expect("a zip").into_inner()
+        };
+        assert_eq!(
+            unzip_within(&streamed(&[6, 4]), bounds).map(|entries| entries.len()),
+            Ok(2)
+        );
+
+        assert_eq!(
+            unzip_within(&streamed(&[6, 5]), bounds).err(),
+            Some("the zip inflates to more than 10 bytes".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_zip_that_declares_more_than_its_bound_is_refused_before_inflating() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        let declared = declaring(zip_of(&[("a", b"small")]), 11);
+
+        assert_eq!(
+            unzip_within(&declared, bounds).err(),
+            Some("the zip inflates to more than 10 bytes".to_owned())
+        );
+    }
+
+    #[test]
+    fn an_entry_that_inflates_beyond_its_declared_size_is_bounded_all_the_same() {
+        let bounds = Bounds {
+            entries: 10,
+            bytes: 10,
+        };
+        let lying = declaring(zip_of(&[("a", &[0; 1000])]), 1);
+
+        assert!(unzip_within(&lying, bounds).is_err());
+    }
+
+    #[test]
+    fn the_zip_of_an_import_holds_10000_entries_and_256_mib_inflated_at_most() {
+        assert_eq!(
+            (IMPORT_BOUNDS.entries, IMPORT_BOUNDS.bytes),
+            (10_000, 268_435_456)
+        );
     }
 }

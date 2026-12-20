@@ -1097,13 +1097,14 @@ The facade (`facade.rs`, `DataCommands::import_data`) holds the import together 
 5. the known collections: those of the modes of the zip are forgotten (`KnownCollections::forget`), read again from their files at the next use;
 6. the settings (`AppSettings::reloaded_after`), when the zip holds them: read again from the file after the write;
 7. the history of the backups (`RecordedBackups::reload_history`), when the zip holds it;
-8. after the locks: the scheduled scan (`scan_scheduler::follow_settings`) and the daily backup planned again.
+8. after the locks: the scheduled scan (`scan_scheduler::follow_settings`) and the daily backup planned again, when the zip held the settings;
+9. a scan of the saves (`RecordedScans::refresh`, trigger `Change`), after every import that wrote, even after a failed write.
 
 The memory is read again even when a file cannot be written midway.
 
 ```mermaid
 flowchart TD
-    Route[POST /api/data/import] --> Check[DataImport::check: manifest, paths, each file]
+    Route[POST /api/data/import] --> Check[DataImport::check: size bounds, manifest, paths, each file]
     Check -- refused --> NotWritten[error, nothing written]
     Check -- checked --> Flag{another import running?}
     Flag -- yes --> Running[DATA_IMPORT_RUNNING]
@@ -1113,7 +1114,8 @@ flowchart TD
     Locks --> Write[DataImport::write: each file through a temporary file]
     Write --> Reload[settings, histories read again]
     Reload --> Schedule[scan and daily backup planned again]
-    Schedule --> Answer[DataImportResult, or DATA_IMPORT_WRITE_FAILED]
+    Schedule --> Scan[saves scanned, trigger CHANGE]
+    Scan --> Answer[DataImportResult, or DATA_IMPORT_WRITE_FAILED]
 ```
 
 #### collection/
@@ -1229,7 +1231,7 @@ The outbound adapters.
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one sub-folder per game mode, one file per list; moves the lists found at the root to `favourites/rotw/` (below) |
 | `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched. Also the copies of the collections in the backups (`CollectionCopyStore`), in the same format, read without a log, and the file of a mode copied as it is to `set-aside/` before a restore |
-| `data_folder` | `FsDataFolder` | the data folder as a whole, for the export of the data: reads the files an export holds as they are on the disk (`settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories), a missing one skipped, and writes the zip in memory, deflated, its `manifest.json` first ([storage.md](storage.md#export-of-the-data)); for the import, reads the entries of a zip, checks its manifest and each file with the parser of its store, and writes a file through `versioned_json::replace` ([storage.md](storage.md#import-of-the-data)) |
+| `data_folder` | `FsDataFolder` | the data folder as a whole, for the export of the data: reads the files an export holds as they are on the disk (`settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories), a missing one skipped, and writes the zip in memory, deflated, its `manifest.json` first ([storage.md](storage.md#export-of-the-data)); for the import, reads the entries of a zip within `IMPORT_BOUNDS` (10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left), checks its manifest and each file with the parser of its store, and writes a file through `versioned_json::replace` ([storage.md](storage.md#import-of-the-data)) |
 | `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed (`replace`, also used by the import of the data), read by `parse` (also used by the check of an import); shared by the histories, the move buffer, the favourite lists and the collections |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |

@@ -236,10 +236,29 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
         imported,
         json!({ "settings": true, "collections": 1, "favouriteLists": 1, "histories": 1 })
     );
+    // the files as they are, but those the scan after the import writes again
+    let rescanned = ["collection/rotw.json", "history/scans.json"];
     for (name, content) in &entries(zip)[1..] {
-        let written = fs::read(target.path().join("data").join(name)).unwrap();
-        assert_eq!(&written, content, "{name}");
+        if !rescanned.contains(&name.as_str()) {
+            let written = fs::read(target.path().join("data").join(name)).unwrap();
+            assert_eq!(&written, content, "{name}");
+        }
     }
+    // the collection imported, then completed by the scan after the import
+    let collection = read(&importing, "/api/collection").await;
+    assert_eq!(collection["state"], "started");
+    assert_eq!(
+        collection["startedAt"],
+        read(&exporting, "/api/collection").await["startedAt"]
+    );
+    // the history of the scans imported, then the scan after the import
+    let exported_scans = read(&exporting, "/api/scans").await;
+    let scans = read(&importing, "/api/scans").await;
+    assert_eq!(
+        scans["total"].as_u64(),
+        exported_scans["total"].as_u64().map(|total| total + 1)
+    );
+    assert_eq!(scans["items"][0]["triggerType"], "CHANGE");
     let after = read(&importing, "/api/settings").await;
     assert_eq!(after["muleRegex"], "^Ane");
     assert_eq!(after["language"], "fr");
@@ -250,10 +269,6 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
         before["settingsVersion"]
             .as_u64()
             .map(|version| version + 1)
-    );
-    assert_eq!(
-        read(&importing, "/api/collection").await["state"],
-        "started"
     );
     assert_eq!(
         read(&importing, "/api/favourites").await["lists"][0]["name"],

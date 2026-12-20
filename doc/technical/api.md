@@ -742,7 +742,7 @@ The body:
 
 The two routes check the zip whole first, the same way, before anything is written:
 
-1. the zip can be read, and its first entry is `manifest.json`;
+1. the zip can be read, holds 10,000 entries at most, and its entries make 256 MiB at most once inflated (268,435,456 bytes: the sizes they declare first, then each entry read through a reader bounded by what is left, since a declared size may lie or be missing), and its first entry is `manifest.json`;
 2. the manifest is the one of an export (`format` `d2r-save-manager-data`) of version 1;
 3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json` (a list name Windows accepts), `history/scans.json`, `history/backups.json`; a folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
 4. each file is read by the reader of its kind, the one the application reads it with; a newer version of its format is refused.
@@ -751,7 +751,8 @@ The two routes check the zip whole first, the same way, before anything is writt
 
 1. refused at once while another import runs, then while a backup of the saves runs;
 2. each file written over the one of the data folder, in the order of the zip, through a temporary file renamed over it; the first failure stops the import;
-3. the settings, the histories and the collections the zip held read again by the application, even after a failure.
+3. the settings, the histories and the collections the zip held read again by the application, even after a failure;
+4. the saves scanned (trigger `CHANGE`), even after a failure, so that the collections imported are completed at once by what the saves hold; the answer comes after the scan.
 
 Errors, in the single format:
 
@@ -766,14 +767,14 @@ Errors, in the single format:
 | `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Une copie est en cours : attendez sa fin avant d'importer les données.` |
 | `import`: a file that cannot be written | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
 
-`{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`). `{path}` is the path of the file in the zip and in the data folder.
+`{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`, `the zip holds more than 10000 entries`, `the zip inflates to more than 268435456 bytes`). `{path}` is the path of the file in the zip and in the data folder.
 
 Tests:
 
 - the golden files `error-data-import-inspect-missing-zip` and `error-data-import-missing-zip` send each route without a body (`MALFORMED_BODY`): a golden exchange sends JSON only;
 - the router tests (`d2r-http` `router/data`) check the zip passed on, its own limit, the refusals of the body and of the application, against the contract, with a fake application;
 - `d2r-app` `data::data_import` checks the use case with a fake data folder, and the facade tests (`facade/tests/data_import.rs`) the locks and what is read again;
-- `d2r-infra` `data_folder` checks the zip read, the manifest, the check of each kind and the write on a temporary data folder, and `d2r-server` `tests/data_zip.rs` imports the export of one data folder into another.
+- `d2r-infra` `data_folder` checks the zip read and its bounds (with small bounds, a zip written as a stream included), the manifest, the check of each kind and the write on a temporary data folder, and `d2r-server` `tests/data_zip.rs` imports the export of one data folder into another.
 
 ### Item move
 

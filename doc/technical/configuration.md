@@ -145,7 +145,7 @@ An import of the data (`EF-DON-02`, see [storage.md](storage.md#import-of-the-da
 | `backupOnStartup` | at the next start, by nature |
 | `savesDir` | at once, unless a folder of the saves is configured at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`): the configured folder stays |
 
-The port and the address are not in `settings.json`: an import never changes them.
+The port and the address are not in `settings.json`: an import never changes them. After every import, with or without settings, the saves are scanned once (trigger `CHANGE`).
 
 ### Reading the file
 

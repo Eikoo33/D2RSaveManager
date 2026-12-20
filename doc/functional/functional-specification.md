@@ -1895,7 +1895,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
   - When a file cannot be read, nothing is exported, and the error names the file.
   - Each export, done or failed, is written to the log (EF-JRN-01).
 
-- **EF-DON-02** Import of the data, from the Settings and from the Collection tab. The user chooses the zip of an export.
+- **EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export.
   1. **Inspection**: the application checks the whole zip and shows what it holds, without writing anything:
 
      | Shown | Detail |
@@ -1908,7 +1908,8 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
   2. **Confirmation**: the user confirms the replacement.
   3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The settings, the histories and the collections are taken into account at once, without a restart; the folder of the saves configured at the start of the application stays.
-  - **Refused, nothing written**: a file that is not an export of the application, a file of the zip that cannot be read (the message names it), a save backup running, another import running.
+  4. **Scan**: the saves are scanned at once, whatever the zip holds, even after a failed write: the collections imported take what the saves hold.
+  - **Refused, nothing written**: a file that is not an export of the application, a zip too large once inflated (more than 10,000 files or 256 MiB), a file of the zip that cannot be read (the message names it), a save backup running, another import running.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
   - Each inspection, import and refusal is written to the log (EF-JRN-01).
 

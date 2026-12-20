@@ -1339,7 +1339,7 @@ paths:
         '400':
           description: |
             Zip missing (`MALFORMED_BODY`, `Missing zip body`); not an export of the data (`DATA_IMPORT_NOT_AN_EXPORT`: not a
-            zip, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
+            zip, more than 10,000 entries or 256 MiB once inflated, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
             that is no file of the data folder, a folder entry, an entry twice), the message giving the reason; or a file of
             the zip refused by the reader of its kind (`DATA_IMPORT_UNREADABLE_FILE`, a newer version of its format
             included), the message naming its path and the reason. Nothing is written.
@@ -1379,7 +1379,8 @@ paths:
         The zip is checked whole first (as by `POST /data/import/inspect`); then each file is written over the one of the
         data folder, through a temporary file renamed over it, in the order of the zip. The files of the data folder that
         the zip does not hold are kept; nothing is deleted, and the files replaced are not copied. The settings, the
-        histories and the collections of the zip are then read again by the application, even after a write that failed.
+        histories and the collections of the zip are then read again by the application, even after a write that failed,
+        and the saves are scanned (trigger `CHANGE`) before the answer.
         Refused while a backup of the saves or another import runs.
       requestBody:
         required: true
@@ -1396,7 +1397,7 @@ paths:
         '400':
           description: |
             Zip missing (`MALFORMED_BODY`, `Missing zip body`); not an export of the data (`DATA_IMPORT_NOT_AN_EXPORT`: not a
-            zip, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
+            zip, more than 10,000 entries or 256 MiB once inflated, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
             that is no file of the data folder, a folder entry, an entry twice), the message giving the reason; or a file of
             the zip refused by the reader of its kind (`DATA_IMPORT_UNREADABLE_FILE`, a newer version of its format
             included), the message naming its path and the reason. Nothing is written.

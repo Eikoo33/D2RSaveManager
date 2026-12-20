@@ -843,7 +843,9 @@ impl<P: Ports> DataCommands for AppFacade<P> {
     /// asked meanwhile waits), under the locks of the writers of what the zip holds: the
     /// recording of the scans for their history, the lock of the favourite lists, the
     /// collections known in memory, the lock of the settings. What the zip held is read again
-    /// under those locks, even after a write that failed: the memory follows the disk.
+    /// under those locks, even after a write that failed: the memory follows the disk. The
+    /// saves are then scanned (`Change`), so that the collections imported are completed at
+    /// once by what the saves hold.
     fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError> {
         if self.importing.swap(true, Ordering::SeqCst) {
             return Err(refused(DataImportError::ImportRunning));
@@ -881,10 +883,14 @@ impl<P: Ports> DataCommands for AppFacade<P> {
                 written
             })
             .ok_or_else(|| refused(DataImportError::BackupRunning))?;
+        let current = self.settings.current();
         if import.holds(&DataFile::Settings) {
-            follow_settings(&self.scan_schedule, &previous, &self.settings.current());
+            follow_settings(&self.scan_schedule, &previous, &current);
             self.copy_schedule.reschedule_daily();
         }
+        // even after a write that failed: what was written is completed by the saves
+        self.scans
+            .refresh(&ScanSettings::of(&current), ScanTrigger::Change);
         written
     }
 }

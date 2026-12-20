@@ -966,6 +966,7 @@ The import reads a zip made by the export. It runs in two steps: the inspection 
 
 | Check | Refused when |
 |---|---|
+| the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated: what the files declare is checked first, then what they really inflate to while they are read, since a declared size may lie |
 | the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
 | the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip; a folder, an absolute path, `..` or `\` is no such file |
 | each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
@@ -983,7 +984,8 @@ A zip refused by these checks writes nothing.
 **What the application does afterwards**, at once, without a restart, even after a failed write:
 
 - it reads the settings again: the scan, the live view, the daily backup and the level of the logs follow the new ones (see [configuration.md](../technical/configuration.md#settings-of-an-import));
-- it reads the histories again, and the collections of the modes the zip holds.
+- it reads the histories again, and the collections of the modes the zip holds;
+- it scans the saves, whatever the zip holds: the collections imported take at once what the saves hold (the import answers once the scan is over).
 
 **When it is refused:**
 
@@ -996,7 +998,9 @@ While an import writes, the scans, the changes of the settings, the backups and 
 
 ```mermaid
 flowchart TD
-    Zip[zip of an export] --> Manifest{manifest of version 1, first?}
+    Zip[zip of an export] --> Size{10,000 files and 256 MiB inflated at most?}
+    Size -- no --> Refused
+    Size -- yes --> Manifest{manifest of version 1, first?}
     Manifest -- no --> Refused[refused: not an export, nothing written]
     Manifest -- yes --> Paths{each path a file of an export, once?}
     Paths -- no --> Refused
@@ -1011,6 +1015,7 @@ flowchart TD
     Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
     Write -- all written --> Reload[settings, histories and collections read again]
     Stopped --> Reload
+    Reload --> Scan[saves scanned]
 ```
 
 ## Settings priority order
