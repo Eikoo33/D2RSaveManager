@@ -184,14 +184,20 @@ The golden tests:
 
 ### Error codes of the contract
 
-The contract is the reference of the error codes. Its list is the `enum` of the schema `ErrorCode` in `openapi.yaml`. The golden files do not check this list: they only check the codes that an exchange answers. Two tests check it instead.
+The contract is the reference of the error codes. Its list is the `enum` of the schema `ErrorCode` in `openapi.yaml`. The golden files do not check this list. They only check the codes that an exchange answers. Two tests check the list instead.
 
 | Side | Test | What it checks |
 |---|---|---|
 | backend | `d2r-http` `api_error.rs`, `the_backend_answers_exactly_the_error_codes_of_the_contract` | the codes the backend can answer are exactly the codes of the contract, and every code that a response cites is in the `ErrorCode` schema |
-| front end | `frontend/src/api.test.ts`, `le front connaît exactement les codes du contrat openapi.yaml` | `API_ERROR_CODES`, the list behind `ApiErrorCode`, holds exactly the codes of the contract |
+| front end | `frontend/src/api.test.ts`, `le front connaît exactement les codes du contrat openapi.yaml` | `API_ERROR_CODES` holds exactly the codes of the contract (`ApiErrorCode` is taken from this list) |
 
-The backend test reads the copy `backend/testdata/openapi.yaml`. It takes the backend codes from `ErrorCode::ALL` of `d2r-app` and `HttpErrorCode::ALL` of `d2r-http`. The macro `listed_codes!` writes these lists from the variants of each enum, so a new variant is always in its list. Three more tests edit a copy of the contract in memory: a code removed from the schema, a code never answered, and a code cited outside the schema. Each one must be reported.
+The backend test reads the copy `backend/testdata/openapi.yaml`. It takes the backend codes from `ErrorCode::ALL` of `d2r-app` and `HttpErrorCode::ALL` of `d2r-http`. The macro `listed_codes!` writes these lists from the variants of each enum. A new variant is therefore always in its list.
+
+Three more tests edit a copy of the contract in memory. Each one creates a difference that the check must report:
+
+- a code removed from the schema;
+- a code never answered;
+- a code cited outside the schema.
 
 The front-end test reads `doc/technical/openapi.yaml` as text, through a Vite `?raw` import. It needs no YAML reader. It reads the lines of the `enum` of `ErrorCode`, one code per line. It fails when the schema is missing or lists no code. It compares the two lists sorted, so the order does not matter.
 

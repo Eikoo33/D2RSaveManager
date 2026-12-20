@@ -20,7 +20,7 @@ What each route does for the user: [Routes by function of the interface](#routes
 
 - **Golden files.** All the responses of this page are recorded in [`backend/testdata/golden/api/`](../../backend/testdata/golden/README.md).
 - **Contract.** The full contract (routes, parameters, schemas, HTTP codes) is [openapi.yaml](openapi.yaml). A test of the router checks that its routes are exactly the operations of the contract.
-- **Error codes.** The contract is the reference of the error codes: the `enum` of its `ErrorCode` schema. Two tests keep the backend and the front end equal to it (see [testing.md](../development/testing.md#error-codes-of-the-contract)).
+- **Error codes.** The contract is the reference of the error codes. Its list is the `enum` of the `ErrorCode` schema. Two tests check that the backend and the front end hold exactly these codes (see [testing.md](../development/testing.md#error-codes-of-the-contract)).
 
 ## Error format
 

@@ -1550,7 +1550,7 @@ The inbound HTTP adapter (axum `Router`).
 | `views.rs` + `views/` | typed `Serialize` DTOs, fields in the served order (below) |
 | `api_error` | the HTTP status of each code, the error bodies (below) |
 | `json_time` | `rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z` |
-| `contract` | the OpenAPI validator, test-only feature. `error_codes` reads the codes of the `ErrorCode` schema, `cited_error_codes` the codes that a response cites |
+| `contract` | the OpenAPI validator, test-only feature. `error_codes` reads the codes of the `ErrorCode` schema. `cited_error_codes` reads the codes that a response cites |
 | `fakes` | `FakeApp` and fakes of the command traits, tests only |
 
 The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `params`):
@@ -1617,7 +1617,7 @@ Every handler returns its typed struct, serialised once by the router.
 - The error bodies are `{ code, message, timestamp }`, the time added when answering (`ApiError::body`).
 - `ApiError::logging_failure`: the single refusal of the routes of the buffer, the favourite lists and the item move. A failure of the server is logged once: the context of its route, followed by the technical detail of its error (`ErrorChain`).
 - `HttpErrorCode`: the codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`.
-- `ErrorCode` of `d2r-app` and `HttpErrorCode` are declared through the macro `listed_codes!`. It adds `ALL`, the list of their variants, for the tests only. The list cannot forget a variant.
+- `ErrorCode` of `d2r-app` and `HttpErrorCode` are declared through the macro `listed_codes!`. It adds `ALL` for the tests only. `ALL` is the list of their variants. It cannot forget a variant.
 
 ### d2r-server modules
 
