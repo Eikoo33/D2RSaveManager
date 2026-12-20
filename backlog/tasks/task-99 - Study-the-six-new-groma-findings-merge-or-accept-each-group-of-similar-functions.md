@@ -3,10 +3,10 @@ id: TASK-99
 title: >-
   Study the six new groma findings: merge or accept each group of similar
   functions
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-20T17:12:00Z'
-updated_date: '2026-12-20T19:00:08Z'
+updated_date: '2026-12-20T20:09:20Z'
 labels:
   - backend
   - frontend
@@ -35,18 +35,18 @@ Open question, to ask when the task is launched: which release (milestone) it go
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Each of the six groups is shown to the user with what a merge would change
-- [ ] #2 Each group is merged, or accepted in tools/groma-accepted.txt with the reason the user approved
-- [ ] #3 python3 tools/groma_lint.py reports no new finding and no stale line
+- [x] #1 Each of the six groups is shown to the user with what a merge would change
+- [x] #2 Each group is merged, or accepted in tools/groma-accepted.txt with the reason the user approved
+- [x] #3 python3 tools/groma_lint.py reports no new finding and no stale line
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -66,4 +66,13 @@ Study of 2026-12-20 (read-only, on main), then the user's decisions:
 | 4 | load of the settings store, load of versioned_json | the same body, only the parser differs | merge | user |
 | 5 | save of the settings store, replace of versioned_json | the same body; the data import already writes settings.json through replace; the format of settings.json is made before the write | merge | user |
 | 6 | summary of CollectionRestoreDialog and of DataImportDialog | the same text; the neighbour currentSummary is nearly the same | merge both into collection.ts | user |
+
+| 2026-12-20 | Group 1 (deletion_refused_while_running, restore_refused_while_running): finding accepted, reason: two refusals of two use cases, each with its own error type and log | user |
+| 2026-12-20 | groma: json_file.rs joins the component json-stores | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by bba71ce9, ships in release 1.7. Groups 2, 4, 5 and 6 merged: json_file (load, replace) in d2r-infra, list_name replaced by save_files::base_name, collectionSummary and currentCollectionSummary in the front end. Groups 1 and 3 accepted in tools/groma-accepted.txt. Documents: architecture.md, rules-implementation.md, frontend.md, testing.md (figures). No change visible to the user: guide unchanged. Runners on the merged code (branch tip 1a34c6a4, identical code on main): Rust GATES OK, 3065 passed, 2 ignored; front end 105 files, 1798 tests, 100% lines and branches, build OK. groma after the merges: 30 findings, 30 accepted, 0 new, 0 stale line.
+<!-- SECTION:FINAL_SUMMARY:END -->

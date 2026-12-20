@@ -1,10 +1,10 @@
 ---
 id: TASK-98
 title: A refusal message of its own while a backup deletion is running
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-20T17:00:04Z'
-updated_date: '2026-12-20T19:00:09Z'
+updated_date: '2026-12-20T20:09:20Z'
 labels:
   - backend
   - frontend
@@ -27,19 +27,19 @@ Open questions, to ask when the task is launched:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Deleting a backup while another deletion runs shows a message that names the deletion in progress, in English and in French
-- [ ] #2 A deletion refused while a backup really runs keeps the message of the running backup
-- [ ] #3 The refusal is logged and listed in the table What the logs record
-- [ ] #4 api.md, openapi.yaml, business-rules.md and functional-specification.md describe the refusal
+- [x] #1 Deleting a backup while another deletion runs shows a message that names the deletion in progress, in English and in French
+- [x] #2 A deletion refused while a backup really runs keeps the message of the running backup
+- [x] #3 The refusal is logged and listed in the table What the logs record
+- [x] #4 api.md, openapi.yaml, business-rules.md and functional-specification.md describe the refusal
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -52,4 +52,12 @@ Open questions, to ask when the task is launched:
 | 2026-12-20 | Every action really refused during a backup deletion names the deletion in progress | user |
 
 Finding of the backend increment (2026-12-20): only three actions are refused while a backup deletion runs (another deletion, the restore of the collection, the data import). A backup asked meanwhile waits, the restore of a character is not concerned. No new refusal is created.
+
+| 2026-12-20 | The user guide does not list the actions refused during a backup deletion: it only keeps the troubleshooting entry of the message | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by 426dc538, ships in release 1.7. A backup deletion in progress refuses another deletion, a restore of the collection and an import of the data with the code BACKUP_DELETION_RUNNING (409) and a message that names the deletion, in English and in French. A backup asked during a deletion waits. Documents: api.md, openapi.yaml, business-rules.md, rules-implementation.md, functional-specification.md, configuration.md (log table), user-guide.md and its PDF. No screenshot changed. Runners on the merged code (branch tip 1a34c6a4, identical code on main): Rust GATES OK, 3065 passed, 2 ignored; front end 105 files, 1798 tests, 100% lines and branches, build OK. groma after the merges: 30 findings, 30 accepted, 0 new, 0 stale line.
+<!-- SECTION:FINAL_SUMMARY:END -->
