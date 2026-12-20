@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T23:13:31Z'
+updated_date: '2026-12-20T23:35:42Z'
 labels:
   - backend
   - frontend
@@ -157,4 +157,13 @@ Open questions for the user:
 | 2026-12-21 | A dated collection brought back by a restore or an import whose start date is that of a trophy already won is not put back; the message says so | user |
 | 2026-12-21 | Unreadable trophies file: an import with trophies is refused before any write; a complete dated collection stays as it is and becomes a trophy once the file is repaired or removed by hand; the Collection tab says the trophies cannot be read | user |
 | 2026-12-21 | Increment 6a verified alone: GATES OK, 3138 passed; not wired yet into the real backups (increment 6b) | orchestrator |
+
+| Date | State when the work stopped | By |
+| --- | --- | --- |
+| 2026-12-21 | Branch feature/dated-collections at aa14db12: increments 1, 2, 3, 4 and 8a merged and verified (Rust GATES OK, 3119 passed; front end 1778 tests, 100 %) | orchestrator |
+| 2026-12-21 | Branch worktree-t86-files at d90138c4: increment 6a, verified alone (GATES OK, 3138 passed), not merged, not wired into the real backups (BackupService::with_dated_collections is not called by the facade) | orchestrator |
+| 2026-12-21 | Branch worktree-t86-service: increment 5, commits 3219b497 (setting), 69dfa133 (use cases), fb8633d7 (documents), not verified by the runner; the pause rule (what is found while the setting is off is lost) was being written by the developer, uncommitted in the worktree /mnt/c/dev/D2RSaveManager-wt/t86a when the work stopped | orchestrator |
+| 2026-12-21 | To do when the work resumes: finish and verify increment 5, merge it then 6a into the feature branch (conflict expected in facade/tests/data_import.rs and on CollectionCopy::NotStarted renamed Nothing), runner on the result; then 6b (restore of a backup with the question to the user, same-start trophy never overwritten, wiring of the backups, a facade test that a backup writes the three files, the double WARN of an unreadable file removed, in-memory dated collection forgotten after an import or a restore), 7, 8b, 9 | orchestrator |
+| 2026-12-21 | Still to ask the user: the inspection of a zip before an import does not say that the dated collection in progress will be replaced | orchestrator |
+| 2026-12-21 | For increment 9: collection-start.png, its section of the guide and its cell of the README gallery go; architecture.md still describes the removed start screen (near its line 1709); collection-entry.png shows the old button text; the list of what increment 2 removed is to be shown to the user | orchestrator |
 <!-- SECTION:NOTES:END -->
