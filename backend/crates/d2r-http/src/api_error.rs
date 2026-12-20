@@ -124,7 +124,7 @@ fn status(code: ErrorCode) -> StatusCode {
         ErrorCode::BadRequest
         | ErrorCode::DataImportNotAnExport
         | ErrorCode::DataImportUnreadableFile => StatusCode::BAD_REQUEST,
-        ErrorCode::NotFound => StatusCode::NOT_FOUND,
+        ErrorCode::NotFound | ErrorCode::CollectionCopyNotFound => StatusCode::NOT_FOUND,
         ErrorCode::IoError
         | ErrorCode::MoveFailed
         | ErrorCode::DataExportFailed
@@ -160,7 +160,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::SettingsChanged
         | ErrorCode::BackupRunning
         | ErrorCode::CollectionAlreadyStarted
-        | ErrorCode::DataImportRunning => StatusCode::CONFLICT,
+        | ErrorCode::DataImportRunning
+        | ErrorCode::CollectionCopyUnreadable => StatusCode::CONFLICT,
     }
 }
 
@@ -183,7 +184,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 40] = [
+    const STATUSES: [(ErrorCode, u16); 42] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -224,6 +225,8 @@ mod tests {
         (ErrorCode::DataImportUnreadableFile, 400),
         (ErrorCode::DataImportWriteFailed, 500),
         (ErrorCode::DataImportRunning, 409),
+        (ErrorCode::CollectionCopyNotFound, 404),
+        (ErrorCode::CollectionCopyUnreadable, 409),
     ];
 
     #[test]

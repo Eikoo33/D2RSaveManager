@@ -195,7 +195,7 @@ backend/
       src/item_move/          item move and move buffer
       src/export/             inventory export
       src/favourites/         favourite lists
-      src/collection/         collection of the items found, per game mode
+      src/collection/         collection of the items found, per game mode, the port of its copies and their restore
       src/data/               export and import of the data of the data folder
       src/settings/           settings
       src/logs/               format of the log lines, reading of the logs
@@ -772,6 +772,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
+| `CollectionCopyStore` | `collection::copy_store` | `load_copy` a copy of a collection from a file of a backup, without a log; `save_copy` writes one, its folders created, and gives its size; `set_aside` copies the file of the collection of a mode as it is to a new file of the data folder, before a restore | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data: `exported_files` reads the files an export holds as they are on the disk, `zip` writes them with the manifest; `unzip` reads the entries of a zip, `read_manifest` its manifest, `check` a file by the reader of its kind, `exists` whether a file is on the disk, `write` replaces a file | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
@@ -793,7 +794,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes), data_folder (`FakeDataFolder`: the files of the data folder in memory, one unreadable on demand, a zip written as text: the manifest and the paths of its files; for the import, a zip of text read back, a check result per content, a write that fails on demand or runs a hook), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes; also the fake of `CollectionCopyStore`: copies by file in memory, an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes), data_folder (`FakeDataFolder`: the files of the data folder in memory, one unreadable on demand, a zip written as text: the manifest and the paths of its files; for the import, a zip of text read back, a check result per content, a write that fails on demand or runs a hook), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
@@ -838,9 +839,10 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 `CollectionCommands` (`inbound/collection_commands.rs`):
 
 - `collection`, `start_collection(StartChoice)` and `mark_collection_seen`: `CollectionService::view`, `start` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
-- `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status.
+- `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
+- `collection_copies` and `restore_collection(day)`: the copies of the collection of the mode shown in the dated backups (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`), and the restore of one of them (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`, the replaced file set aside in the data folder).
 
-The facade keeps the store of the collections and `KnownCollections` behind an `Arc`, shared with the step after each scan (`record_scan`): the routes and the scans work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
+The facade keeps the collections as a `SharedCollections` (the store of the collections, that of their copies and `KnownCollections`, behind an `Arc`), shared with the step after each scan (`record_scan`) and with `BackupService`: the routes, the scans and the backups work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
 
 **API DTOs** (`models.rs` + `models/`):
 
@@ -859,7 +861,7 @@ The facade keeps the store of the collections and `KnownCollections` behind an `
 | `buffer` | `BufferView` and its entries |
 | `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
 | `data` | `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
-| `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s ([data-model.md](data-model.md#collection)) |
+| `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, a copy of the collection in a dated backup, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
 
 `models/statistics`:
 
@@ -925,7 +927,8 @@ The facade keeps the store of the collections and `KnownCollections` behind an `
 
 | Module | What it does |
 |---|---|
-| `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode; the ports `BackupTarget`, `CommitSaves` |
+| `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode, with the copy of the collection of the mode (`SharedCollections`); the ports `BackupTarget`, `CommitSaves` |
+| `collection_copies` | `copy_collection`: the copy of the collection of a game mode, as the application holds it, into `collection.json` of its dated folder through the port `CollectionCopyStore`, unless the copy of the day is already that collection; an unreadable collection is not copied; `CollectionCopy` tells what it did, `COPY_FILE` names the file |
 | `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded. `unless_running` does a work under the same lock, or nothing while a backup runs |
 | `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
 | `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
@@ -941,7 +944,8 @@ The facade keeps the store of the collections and `KnownCollections` behind an `
 
 **`copies`.**
 
-- `list_copies`: the folders `YYYYMMDD-<suffix>` (a valid date, the suffix of the mode given: `GameMode::backup_suffix`) of the folder of the copies, newest first.
+- `dated_folders`: the folders `YYYYMMDD-<suffix>` (a valid date, the suffix of the mode given: `GameMode::backup_suffix`) of the folder of the copies, newest first, as `DatedFolder { day, date, path }`; also read by the list of the copies of a collection.
+- `list_copies`: the `dated_folders`, each with its number of characters.
   - Their `.d2s` are counted at the root and in the archive folders, without being read.
   - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder. No query per file: the number of disk queries follows the number of folders, not the number of files, which keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
   - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
@@ -1121,7 +1125,9 @@ The collection of the items found, one per game mode (Backlog task TASK-25). Wit
 | `mode_collection` | `Collection` (start date, finds of one mode and the numbers of runes of its last recorded scan), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `rune_counts` | `RuneCounts`, the number of each rune held, by code, and `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (made in the Horadric Cube from the runes lost just below, runes upgraded in a row included) |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the started collection of every mode (the mode shown from the described items, the others from `Snapshot.other_modes`), run after each scan, a rune only when it was picked up, not made in the Horadric Cube, and keeps the numbers of runes of a scan that read every save; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands` |
+| `copy_store` | the port `CollectionCopyStore`: the copies of the collections that the backups make, and the collection set aside before a restore |
+| `backup_copies` | the copies of the collection of a mode in the dated backups (`list_copies`, a `CollectionBackup` each) and the restore of one of them (`SharedCollections::restore_copy`, `CopyRestore`, `restore_refused_while_running`): the current file set aside in `set-aside/` of the data folder, then the copy written and kept in memory; `CollectionCopyError` ([rules-implementation.md](rules-implementation.md#restore-of-a-copy)) |
+| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the started collection of every mode (the mode shown from the described items, the others from `Snapshot.other_modes`), run after each scan, a rune only when it was picked up, not made in the Horadric Cube, and keeps the numbers of runes of a scan that read every save; `novelties` counts the novelties of a mode, `mark_seen` clears them; `current` gives the collection of a mode as it is held (for the copy at each backup); `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands`. `SharedCollections` holds the two stores and `KnownCollections`, shared by the facade, the step after each scan and `BackupService`; `service(clock)` gives a `CollectionService` over them |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view`: the catalogue of the mode, its collection and the items of the snapshot give a `CollectionView` (`models/collection.rs`): the wall in four categories and their sub-groups, the state and the copies of each entry, the last finds and the progress day by day |
 
 `Collection`:
@@ -1222,7 +1228,7 @@ The outbound adapters.
 | `json_history_store` | `JsonHistoryStore` | the history files |
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one sub-folder per game mode, one file per list; moves the lists found at the root to `favourites/rotw/` (below) |
-| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched |
+| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched. Also the copies of the collections in the backups (`CollectionCopyStore`), in the same format, read without a log, and the file of a mode copied as it is to `set-aside/` before a restore |
 | `data_folder` | `FsDataFolder` | the data folder as a whole, for the export of the data: reads the files an export holds as they are on the disk (`settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories), a missing one skipped, and writes the zip in memory, deflated, its `manifest.json` first ([storage.md](storage.md#export-of-the-data)); for the import, reads the entries of a zip, checks its manifest and each file with the parser of its store, and writes a file through `versioned_json::replace` ([storage.md](storage.md#import-of-the-data)) |
 | `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed (`replace`, also used by the import of the data), read by `parse` (also used by the check of an import); shared by the histories, the move buffer, the favourite lists and the collections |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
@@ -1251,7 +1257,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
-| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/start` and `POST /api/collection/seen`, through `CollectionCommands`; the answers `CollectionStarted` and `CollectionSeen` ([api.md](api.md#collection)) |
+| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, `GET /api/collection/copies` and `POST /api/collection/restore`, through `CollectionCommands`; the answers `CollectionStarted` and `CollectionSeen` ([api.md](api.md#collection)) |
 | `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`, whose command may also be refused: the refusal is answered like those of the other routes) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
@@ -1549,8 +1555,9 @@ flowchart LR
    2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
    4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied, when the saves were all read (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).
-   5. When the backup ended without error, `backup::kept_copies::remove_old_copies` deletes, through `BackupTarget::delete_folder`, the dated folders beyond the number of backups kept in each group, never one just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
-   6. It returns a `BackupRun`.
+   5. For each game mode, `backup::collection_copies::copy_collection` writes its started collection, as the application holds it, into `collection.json` of the dated folder of the mode through the port `CollectionCopyStore` (`JsonCollectionStore`), unless that copy is already the collection; a mode without files gets its dated folder this way (see [business-rules.md](../functional/business-rules.md#copies-of-a-collection)).
+   6. When the backup ended without error, `backup::kept_copies::remove_old_copies` deletes, through `BackupTarget::delete_folder`, the dated folders beyond the number of backups kept in each group, never one just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
+   7. It returns a `BackupRun`.
 
    **Recording.** The use case `RecordedBackups` (`backup/recorded_backups.rs`) wraps a `Backups`.
    - It records each run in `BackupHistory` (500 kept) before its call returns, under its `recording` lock.

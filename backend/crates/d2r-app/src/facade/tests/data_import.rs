@@ -7,6 +7,7 @@ use tracing::Level;
 
 use super::{Fixture, LYDIA, MINUTE, SAVES, T0};
 use crate::backup::{BackupRun, BackupTrigger};
+use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::mode_collection::Collection;
 use crate::data::data_folder::{CheckedContent, DataFile};
 use crate::data::data_import::DataImportError;
@@ -298,5 +299,38 @@ fn a_refused_zip_is_refused_before_any_lock() {
         Err(DataImportError::NotAnExport {
             reason: "invalid Zip archive".to_owned()
         })
+    );
+}
+
+#[test]
+fn a_restore_of_a_copy_of_the_collection_is_refused_while_an_import_writes() {
+    // the import and the restore both run while no backup runs, under the same lock: neither
+    // crosses the other
+    let fixture = importing(Fixture::new());
+    let facade: Arc<Mutex<Option<Arc<super::Facade>>>> = Arc::default();
+    let answers = Arc::new(Mutex::new(Vec::new()));
+    let (during, seen) = (facade.clone(), answers.clone());
+    let data = fixture.data.clone().after_write(move |_, _| {
+        let facade = during.lock().expect("facade").clone();
+        if let Some(facade) = facade {
+            seen.lock()
+                .expect("answers")
+                .push(facade.restore_collection("20260101-ROTW"));
+        }
+    });
+    let mut fixture = fixture;
+    fixture.data = data;
+    let built = Arc::new(fixture.facade());
+    // the snapshot of the mode shown taken before, as a running application has it
+    assert!(built.restore_collection("20260101-ROTW").is_err());
+    *facade.lock().expect("facade") = Some(built.clone());
+
+    let imported = built.import_data(&zip(&[("collection/rotw.json", "collection")]));
+
+    *facade.lock().expect("facade") = None;
+    assert!(imported.is_ok(), "{imported:?}");
+    assert_eq!(
+        *answers.lock().expect("answers"),
+        [Err(CollectionCopyError::BackupRunning)]
     );
 }

@@ -253,6 +253,12 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/collection/seen",
             without_body(collection::seen),
         ),
+        read("/api/collection/copies", collection::copies),
+        route(
+            Method::POST,
+            "/api/collection/restore",
+            with_body(collection::restore),
+        ),
         route(Method::GET, "/api/data/export", download(data::export_data)),
         route(
             Method::POST,

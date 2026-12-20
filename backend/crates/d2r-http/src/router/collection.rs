@@ -1,13 +1,14 @@
 //! The routes of the collection of the mode shown: the collection read, started, its novelties
-//! cleared once seen. They write no save: they are served while the game runs. A failure is
+//! cleared once seen, its copies in the backups listed and one of them restored. They write no save: they are served while the game runs. A failure is
 //! logged by the use case, with its technical detail, which its message does not give.
 
-use d2r_app::collection::collection_service::{CollectionError, CollectionStart, StartChoice};
-use d2r_app::models::collection::CollectionView;
+use d2r_app::collection::collection_service::{CollectionStart, StartChoice};
+use d2r_app::error_messages::ToErrorReport;
+use d2r_app::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
 use serde::{Deserialize, Serialize};
 
-use super::Failure;
 use super::body::{RequestBody, json_body};
+use super::{Failure, app_error};
 use crate::api_error::ApiError;
 use crate::ports::ApiState;
 
@@ -16,6 +17,13 @@ use crate::ports::ApiState;
 struct CollectionStartBody {
     /// How the collection starts.
     choice: Option<Choice>,
+}
+
+/// Body of `POST /api/collection/restore`.
+#[derive(Deserialize)]
+struct CollectionRestoreBody {
+    /// The dated folder of the copy, `YYYYMMDD-<suffix of the mode>`.
+    day: Option<String>,
 }
 
 /// How the collection starts, as the API names it.
@@ -80,9 +88,29 @@ pub(super) fn seen(state: &ApiState, (): ()) -> Result<CollectionSeen, Failure> 
     Ok(CollectionSeen { seen })
 }
 
+/// `GET /api/collection/copies`: the copies of the collection of the mode shown in the backups,
+/// newest first. A folder of the copies that cannot be listed is logged here: the use case
+/// does not log it.
+pub(super) fn copies(state: &ApiState, (): ()) -> Result<Vec<CollectionBackup>, Failure> {
+    let copies = state.app.collection_copies();
+    copies.map_err(|error| app_error(&error, &state.app.settings()))
+}
+
+/// `POST /api/collection/restore`: the collection of the mode shown replaced by its copy in
+/// the backup the body names.
+pub(super) fn restore(
+    state: &ApiState,
+    (): (),
+    body: &RequestBody,
+) -> Result<CollectionRestored, Failure> {
+    let request: CollectionRestoreBody = json_body(body)?;
+    let day = request.day.ok_or(Failure::Missing("day".to_owned()))?;
+    refused(state, state.app.restore_collection(&day))
+}
+
 /// The answer of a command that ended with `outcome`, its refusal in the interface language;
 /// the use case already logged it.
-fn refused<T>(state: &ApiState, outcome: Result<T, CollectionError>) -> Result<T, Failure> {
+fn refused<T, E: ToErrorReport>(state: &ApiState, outcome: Result<T, E>) -> Result<T, Failure> {
     outcome.map_err(|error| Failure::App(ApiError::unlogged(&error, state.app.settings().language)))
 }
 

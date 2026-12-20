@@ -42,14 +42,12 @@ pub(crate) fn parse<T: DeserializeOwned>(text: &str) -> Result<T, String> {
 }
 
 /// Writes `content` with its version first into a temporary file of the folder of `file`,
-/// then renames it over `file`.
-pub(crate) fn save<T: Serialize>(file: &Path, content: &T) -> io::Result<()> {
+/// then renames it over `file`; the size of the file written, in bytes.
+pub(crate) fn save<T: Serialize>(file: &Path, content: &T) -> io::Result<u64> {
     // the content is a non-empty object: the version goes before its first field
     let json = serde_json::to_string(content)?;
-    replace(
-        file,
-        format!("{{\"version\":{VERSION},{}", &json[1..]).as_bytes(),
-    )
+    let written = format!("{{\"version\":{VERSION},{}", &json[1..]);
+    replace(file, written.as_bytes()).map(|()| written.len() as u64)
 }
 
 /// Writes `bytes` into a temporary file of the folder of `file`, its folders created, then

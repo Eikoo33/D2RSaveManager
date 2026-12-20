@@ -186,6 +186,39 @@ pub struct ProgressPoint {
     pub found: usize,
 }
 
+/// A copy of the collection of the mode shown, made by a backup into its dated folder.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionBackup {
+    /// Name of the dated folder, `YYYYMMDD-<suffix of the mode>`.
+    pub day: String,
+    /// Its date, `YYYY-MM-DD`.
+    pub date: String,
+    /// Whether the copy can be read: an unreadable copy is never restored.
+    pub readable: bool,
+    /// When the collection of the copy was started; none when the copy cannot be read.
+    pub started_at: Option<Timestamp>,
+    /// Entries of the catalogue the copy holds as found, counted as on the wall; none when the
+    /// copy cannot be read.
+    pub found: Option<usize>,
+}
+
+/// The collection of the mode shown, restored from one of its copies.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionRestored {
+    /// Name of the dated folder of the copy restored.
+    pub day: String,
+    /// When the collection restored was started.
+    pub started_at: Timestamp,
+    /// Entries of the catalogue it holds as found.
+    pub found: usize,
+    /// The file the collection replaced was set aside in, its full path as Windows writes it
+    /// (`<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`); none when the
+    /// mode had no collection file.
+    pub set_aside: Option<String>,
+}
+
 #[cfg(test)]
 mod tests {
     use d2r_core::codec_tables::Category;
@@ -193,8 +226,9 @@ mod tests {
     use d2r_core::scan_labels::Location;
 
     use super::{
-        CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView,
-        EntryFind, EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
+        CollectionBackup, CollectionCopy, CollectionEntry, CollectionGroup, CollectionRestored,
+        CollectionState, CollectionView, EntryFind, EntryState, FindOrigin, OriginLabels,
+        ProgressPoint, RecentFind,
     };
     use crate::models::items::OwnerKind;
     use crate::models::sets_and_uniques::SetOwner;
@@ -332,6 +366,41 @@ mod tests {
         assert_eq!(
             json(&view),
             r#"{"gameMode":{"gameKind":"rotw","hardcore":false},"state":"started","startedAt":5,"found":1,"total":2,"novelties":1,"originLabels":{"chronicle":"Chronicle","scan":"Scan","foundBefore":"Found before"},"categories":[{"key":"runes","label":"Runes","found":1,"total":2,"groups":[],"entries":[]}],"lastFinds":[{"key":"rune:r01","name":"El Rune","foundAt":7,"origin":"foundBefore","source":null}],"progress":[{"date":"2026-12-19","found":1}]}"#
+        );
+    }
+
+    #[test]
+    fn the_copies_of_a_collection_and_a_restore_are_written_with_the_names_of_the_api() {
+        let readable = CollectionBackup {
+            day: "20261210-ROTW".to_owned(),
+            date: "2026-12-10".to_owned(),
+            readable: true,
+            started_at: Some(Timestamp::from_millis(5)),
+            found: Some(12),
+        };
+        assert_eq!(
+            json(&readable),
+            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":true,"startedAt":5,"found":12}"#
+        );
+        let unreadable = CollectionBackup {
+            readable: false,
+            started_at: None,
+            found: None,
+            ..readable
+        };
+        assert_eq!(
+            json(&unreadable),
+            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":false,"startedAt":null,"found":null}"#
+        );
+        let restored = CollectionRestored {
+            day: "20261210-ROTW".to_owned(),
+            started_at: Timestamp::from_millis(5),
+            found: 12,
+            set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
+        };
+        assert_eq!(
+            json(&restored),
+            r#"{"day":"20261210-ROTW","startedAt":5,"found":12,"setAside":"C:\\data\\set-aside\\20261216\\collection-ROTW-143012.json"}"#
         );
     }
 }
