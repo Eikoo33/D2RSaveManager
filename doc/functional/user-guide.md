@@ -405,7 +405,7 @@ Escape or ✕ closes the detail. A missing entry has no detail.
 
 ### Archiving a character
 
-Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted. A character exists in one folder only: a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
+Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters", or open its sheet and press the button on the right of its header, whatever the tab of the sheet: **Back to active characters**, or **Back to active mules** for a mule. Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted. A character exists in one folder only: a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
 
 ![An archive folder](images/user-guide/archive.png)
 
@@ -500,7 +500,7 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer-<mode>.json` | the move buffer of a game mode (references to the items, never their content), one file per mode |
 | `collection/<mode>.json` | the collection of a game mode: when it was started and each entry found, with its date and origin; one file per mode, none while the collection of the mode is not started |
-| `favourites/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content); the lists of the other game modes are in one sub-folder per mode |
+| `favourites/<mode>/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content), in one sub-folder per game mode: `rotw`, `rotw-hardcore`, `expansion`, `expansion-hardcore`. A list found directly in `favourites/`, where earlier versions wrote those of Reign of the Warlock softcore, is moved to `rotw` the next time these lists are used; when its name is already taken there, it becomes "<name> (2)" |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
 
 There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
@@ -561,7 +561,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
 - **★ and + are greyed on a row.** Runes, gems, potions and the other compact items have no identifier of their own in the game, so they cannot be favourites.
 - **A favourite is greyed "Not found".** The item is no longer in the saves: traded, destroyed, or a miscellaneous item hidden by ⚙ Settings. "Last seen" tells where it was at the last scan that found it. If it was moved outside the application, ⟳ rereads the saves and finds it again. Otherwise ✕ removes it from the list.
-- **A list does not show.** Its file in `favourites/` (data folder) could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand.
+- **A list does not show.** Its file in the folder of its game mode, `favourites/<mode>/` (data folder), could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand. A file left directly in `favourites/` could not be read or moved to `rotw`: it is noted in the log once per start of the application, and moved as soon as it can be.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the facets left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
 - **A card says "⚠ partial read".** The save could not be read entirely: an item that cannot be read hides the rest of its list (for a character, also the lists after it: corpse, mercenary, golem; for a shared stash, only that tab). The items read are still shown, and the error is on the sheet and in the scan history.

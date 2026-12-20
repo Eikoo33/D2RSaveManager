@@ -4,11 +4,12 @@ title: 'Collection: global collection and dated collections'
 status: To Do
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-19T22:26:24Z'
+updated_date: '2026-12-20T06:24:53Z'
 labels:
   - backend
   - frontend
   - docs
+milestone: m-10
 dependencies:
   - TASK-25
 type: feature

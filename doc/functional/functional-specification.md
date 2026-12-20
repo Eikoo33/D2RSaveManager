@@ -129,7 +129,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Shift+click** on a card extends the range like its checkbox.
 
 - **EF-PERS-05** Character sheet.
-  - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash.
+  - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. For an archived character, a button on the right puts it back in play (EF-ARC-02), whatever the tab shown.
   - **Tabs**: the sheet always opens on **Overview**.
 
     | Tab | Content | Requirement |
@@ -597,6 +597,14 @@ The interface is a web application, served on the user's machine by the backend,
 - **EF-ARC-01** Create, rename and delete archive folders from the interface. Deletion is only possible for an empty folder; a folder holding saves of other game modes is not empty (`RG-MOD-06`).
 
 - **EF-ARC-02** Move one or more characters to an archive folder, by drag and drop or through the "Move to…" menu, optionally creating the target folder. Put them back in play the same way, to *Active characters*.
+  - **From the sheet of an archived character**: a button in its header, on the right of the name and the badges, puts it back in play from every tab. It moves the character like a move to *Active characters*, with the same message and the same offer to force while the game runs (RG-ARC-04), then closes the sheet. A refusal leaves the sheet open, with its message.
+
+    | Character | English | French |
+    |---|---|---|
+    | a mule (name matching the mule pattern) | "Back to active mules" | "Remettre dans les mules actives" |
+    | any other | "Back to active characters" | "Remettre dans les personnages actifs" |
+
+  - The button is not shown on the sheet of an active character, nor on the read-only sheet of a character of a dated backup (EF-RST-02).
 
 - **RG-ARC-01** A character `Name` is all its files: `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together. The `.fltr` loot filters stay in place.
 
@@ -1576,7 +1584,10 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - **RG-MOD-07** Shared stash of an archive folder. A shared stash file lying in an archive folder is ignored: not listed, not searched, never the origin nor the destination of a move. The log says so once (`EF-JRN-01`).
 
-- **RG-MOD-08** Buffer and favourite lists. Each mode has its own move buffer and its own favourite lists; a switch loses nothing. The buffer and the lists that existed before the modes belong to Reign of the Warlock softcore.
+- **RG-MOD-08** Buffer and favourite lists. Each mode has its own move buffer and its own favourite lists; a switch loses nothing. The buffer and the lists that existed before the modes belong to Reign of the Warlock softcore:
+  - those lists are moved to the folder of the lists of Reign of the Warlock softcore the first time its lists are shown or changed, with their names and their items in the same order;
+  - a list whose name a list of that mode already has, regardless of case, is renamed with the first free number, "Runes (2)" then "Runes (3)", so that both lists are shown;
+  - a list that cannot be read or moved stays where it is, out of the lists shown, and is tried again each time the lists are used. The log says so once while the application runs (`EF-JRN-01`).
 
 - **RG-MOD-09** Classic is not supported. The application exists to pass items between characters, and the game gives Classic no way to do it (no shared stash); its other rules differ too (four acts, a smaller personal stash, other statistics). A Classic character save is ignored wherever it lies: not listed, not searched, not counted, never the origin nor the destination of a move. The log says so once per file (`EF-JRN-01`). The moves of files between folders still treat it as a file; the backup does not copy it.
 

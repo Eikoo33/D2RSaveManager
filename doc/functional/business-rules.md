@@ -550,6 +550,7 @@ The application shows the saves of one mode, the mode shown.
 
 - A character without a known mode is listed in every mode, with its error.
 - The move buffer and the favourite lists are kept per mode. Those that existed before the modes belong to Reign of the Warlock softcore.
+- The favourite lists that existed before the modes are moved to the folder of the lists of Reign of the Warlock softcore at their first use, each with its name and its items in the same order. A list whose name a list of that mode already has, regardless of case, is renamed `<name> (2)`, or the first free number after it, so that both are shown. A file that cannot be read or moved is left where it is, and tried again at the next use. Details: [storage.md](../technical/storage.md#lists-found-at-the-root).
 
 ### Which mode is shown
 

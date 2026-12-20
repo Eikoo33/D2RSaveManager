@@ -1178,7 +1178,7 @@ The outbound adapters.
 | `json_settings_store` | `JsonSettingsStore` | `settings.json` |
 | `json_history_store` | `JsonHistoryStore` | the history files |
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
-| `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list, one sub-folder per game mode other than Reign of the Warlock softcore (below) |
+| `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one sub-folder per game mode, one file per list; moves the lists found at the root to `favourites/rotw/` (below) |
 | `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched |
 | `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer, the favourite lists and the collections |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
@@ -1190,7 +1190,7 @@ The outbound adapters.
 | `xlsx_writer` | `XlsxWriter<C: Clock>` | the other adapter of `TableWriter`: an `.xlsx` built in memory, the workbook dated with the instant of the clock |
 
 - **`SaveRewriter` of `FsSaveStore`.** Copy and write overwrite, then `sync_all`, so that a file is on the disk before the rename that follows. Replace is a single rename, which Windows refuses onto a read-only file.
-- **`JsonFavouritesStore`.** The rename goes through `<name>.json.renamed`. An orphan `.renamed` is taken back at load.
+- **`JsonFavouritesStore`.** The rename goes through `<name>.json.renamed`. An orphan `.renamed` is taken back at load (`files_taken_back`). `root_lists_moved`, called by `folder_of` for Reign of the Warlock softcore, moves the lists found at the root of `favourites/` to `favourites/rotw/` (`moved_list` renames a list whose name is taken); a file left at the root is logged once while the application runs (`left_at_root`).
 
 ### d2r-http modules
 

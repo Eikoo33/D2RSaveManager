@@ -185,7 +185,7 @@ Requirement: `RG-DEP-02`.
 |---|---|---|
 | `d2r-app` | `favourites::favourites_service` | the use cases: list the lists, create, rename and delete a list, add an item and remove it, write the lists a scan refreshed |
 | `d2r-app` | `favourites::favourite_items` | the lists seen through a snapshot of the saves: the copies of each entry, its refresh, and a list put in the move buffer |
-| `d2r-infra` | `json_favourites_store` | the files of the lists: folder `favourites/` of the data folder, one file `<list name>.json` per list |
+| `d2r-infra` | `json_favourites_store` | the files of the lists: folder `favourites/<mode>/` of the data folder, one file `<list name>.json` per list |
 
 | Rule | In the code and the API |
 |---|---|
@@ -219,6 +219,7 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 | refusals of the move | `item_move::move_service`: `check_modes`, `save_mode`, `check_alive`; `ItemMoveError::DifferentGameMode`, `ItemMoveError::DeadHardcoreCharacter` |
 | refusals of the buffer | `item_move::buffer`: `ReadSave::is_of_mode`, `BufferError::DeadHardcoreCharacter` |
 | buffer and favourite lists per mode | ports `MoveBufferStore` and `FavouritesStore`, whose functions take the `GameMode`; `BufferService.mode`, `FavouritesService.mode`, set by the facade from `Snapshot.game_mode` |
+| favourite lists of before the modes | `d2r-infra` `JsonFavouritesStore::root_lists_moved`, called by `folder_of` for Reign of the Warlock softcore: moves the lists of the root of `favourites/` to `favourites/rotw/`; `moved_list` renames a list whose name is taken |
 
 API codes of the refusals:
 
