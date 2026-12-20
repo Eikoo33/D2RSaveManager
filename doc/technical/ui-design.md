@@ -954,6 +954,7 @@ Position of the Settings window:
 - It keeps the same position on its three tabs.
 - It is at most `100vh − 224px` high: the same 112 px are kept under it.
 - When the panel of the tab is taller, the panel scrolls inside. The buttons stay visible at the bottom while it scrolls.
+- The buttons stick to the bottom of the panel (`position: sticky`). Their line has the opaque `--panel-2` background and 16 px of padding above, so the scrolled content does not show through.
 
 #### Settings
 
@@ -1115,7 +1116,7 @@ Top → bottom:
 
 *(restore from a backup)* The lists use the page frame of the Settings sub-tab, without the card: 1180 px at most, centred, padding 20 22 40. The frame scrolls on its own.
 
-**Header.** One line above the list, 14 px below, aligned right. It holds the framed text button "Open the backup folder" (`EF-RST-03`), like "Open the logs folder" of the Logs tab.
+**Header.** One line above the list, 14 px below, aligned right. It holds the framed text button "Open the backup folder" (`EF-RST-03`), like "Open the logs folder" of the Log tab of the Settings window.
 
 - The button is disabled when the folder cannot be opened: none is set, or it is missing on the disk.
 - Its `title` then says why.
@@ -1432,7 +1433,12 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 5. the refusal line (error text, 8 px above);
 6. the new-list form (below).
 
-**A list line** (4 px between lines, padding 5 × 8, radius 6, transparent border, pointer cursor, hover `--panel-3`):
+**A list line** (padding 5 × 8, radius 6, transparent border, pointer cursor, hover `--panel-3`):
+
+- 4 px between two lines;
+- 8 px between the parts of a line, below.
+
+The parts of a line, left → right:
 
 - the name (ellipsis);
 - its number of items (12 px, `--faint`);
@@ -1620,7 +1626,11 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 | `MoveMenu` (moves characters to another folder) | a native list | — | — |
 | `FavouriteListMenu` *(favourite lists)* | + of a row, or "Add to a list…" | 4 px under its button | **its right edge** |
 
-**`ExportMenu`**: its list is at least as wide as the button, `z-index: 30`, `--panel` background, radius 6, padding 4. Entries are padded 5 × 8.
+**`ExportMenu`**:
+
+- its list is at least as wide as the button;
+- the frame: `z-index: 30`, `--panel` background, `--border-strong` border, radius 6, padding 4, shadow `0 8px 24px rgba(0, 0, 0, 0.5)`;
+- entries padded 5 × 8, radius 4, on one line, hover and focus `--panel-3`.
 
 **`SizeSelect`**:
 
@@ -1631,9 +1641,9 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 
 **`FavouriteListMenu`**:
 
-- the look of `ExportMenu`: `z-index: 30`, `--panel` background, `--border-strong` border, radius 6, padding 4, shadow `0 8px 24px rgba(0, 0, 0, 0.5)`;
+- the frame and the entries of `ExportMenu`;
 - 180 px wide at least;
-- entries padded 5 × 8, radius 4, on one line, hover and focus `--panel-3`, gap 2;
+- 2 px between two entries, 6 px between the checkbox and the name inside an entry;
 - under + of a row: one checkbox per list, ticked when the item is in it;
 - under "Add to a list…": one plain entry per list;
 - last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
