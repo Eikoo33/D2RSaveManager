@@ -1,10 +1,10 @@
 ---
 id: TASK-86
 title: 'Collection: global collection and dated collections'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T11:50:27Z'
+updated_date: '2026-12-20T21:18:00Z'
 labels:
   - backend
   - frontend
