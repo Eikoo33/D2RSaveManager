@@ -300,6 +300,7 @@ describe('onglets', () => {
     expect(tabs(w).map((b) => [b.text(), b.attributes('aria-selected')])).toEqual([
       ['Settings', 'true'],
       ['Log', 'false'],
+      ['Data', 'false'],
     ])
     expect(w.get('[role="tabpanel"]').find('form').exists()).toBe(true)
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
@@ -308,7 +309,7 @@ describe('onglets', () => {
   it('les nomme en français', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
-    expect(tabs(w).map((b) => b.text())).toEqual(['Paramètres', 'Journal'])
+    expect(tabs(w).map((b) => b.text())).toEqual(['Paramètres', 'Journal', 'Données'])
   })
 
   it("passe au Journal sans le formulaire, avec un seul bouton Fermer, puis revient à la saisie en cours", async () => {
@@ -323,7 +324,7 @@ describe('onglets', () => {
     expect(w.get('[role="tabpanel"]').findComponent({ name: 'LogPanel' }).exists()).toBe(true)
     expect(logs).toHaveBeenCalledOnce()
     expect(w.get('.dialog').classes()).toEqual(classes)
-    expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true'])
+    expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true', 'false'])
     expect(w.find('form').exists()).toBe(false)
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Close'])
     await w.get('.actions button').trigger('click')
@@ -344,5 +345,36 @@ describe('onglets', () => {
     await flushPromises()
     expect(logs).toHaveBeenCalledTimes(2)
     expect(w.get('p.written').text()).toBe('Level written at present: Error')
+  })
+
+  it('passe aux Données : le panneau de l’export et de l’import, avec un seul bouton Fermer', async () => {
+    const w = await open()
+    await tabs(w)[2].trigger('click')
+    expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'false', 'true'])
+    expect(w.get('[role="tabpanel"]').findComponent({ name: 'DataPanel' }).exists()).toBe(true)
+    expect(w.find('form').exists()).toBe(false)
+    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Close'])
+    await w.get('.actions button').trigger('click')
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('Échap dans la fenêtre d’import ne ferme qu’elle, pas les réglages', async () => {
+    vi.spyOn(api, 'inspectDataImport').mockResolvedValue({
+      exportedAt: 0,
+      applicationVersion: '1.4.0',
+      settings: true,
+      collections: [],
+      favouriteLists: [],
+      histories: [],
+    })
+    const w = await open()
+    await tabs(w)[2].trigger('click')
+    const input = w.get<HTMLInputElement>('input[type="file"]')
+    Object.defineProperty(input.element, 'files', { value: [new File(['PK'], 'export.zip')] })
+    await input.trigger('change')
+    await flushPromises()
+    await w.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="dialog"]').exists()).toBe(false)
+    expect(w.emitted('close')).toBeUndefined()
   })
 })

@@ -890,6 +890,8 @@ The front end reads the settings once and keeps them in `config`, a reactive sta
 | the reading fails (backend stopped) | keeps what it had and tries again at the next status |
 | the two readings answer two different versions | keeps nothing and tries again at the next status |
 
+`reloadConfig()` reads both again whatever the version kept: after an import of the data, whose answer does not carry the settings (see [Data tab](#data-tab)). A failure keeps what it had, like `ensureConfig`.
+
 No other code calls `api.settings()`: showing a screen, switching the game mode, a change of `store.revision` and the periodic refresh send no request for the settings.
 
 **Saves.** Every save goes through `config.ts`, which sends the version kept in `settingsVersion`:
@@ -912,12 +914,13 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 
 ### Tabs
 
-The window has two tabs (`role="tablist"`, each a `role="tab"` button with `aria-selected`, the content in a `role="tabpanel"`; keyboard: Tab, then Enter or Space):
+The window has three tabs (`role="tablist"`, each a `role="tab"` button with `aria-selected`, the content in a `role="tabpanel"`; keyboard: Tab, then Enter or Space):
 
 | Tab | Key | Content |
 |---|---|---|
 | Settings / Paramètres | `settings.tab.settings` | the form of the settings (below); open first |
 | Log / Journal | `settings.tab.log` | `LogPanel` (below) and a framed "Close" button |
+| Data / Données | `settings.tab.data` | `DataPanel` (below) and a framed "Close" button |
 
 - The tab chosen is not remembered: the window always opens on Settings.
 - What was typed in the form and not saved is kept while the Log tab is shown.
@@ -942,7 +945,7 @@ The lists are filtered by the backend through the scan; the front end only sends
 - **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with `SETTINGS_CHANGED` leaves the window open, filled with the settings read again.
 - Cancel, Escape and a click on the backdrop close without saving.
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
-- Save and Cancel belong to the form of the Settings tab; the Log tab has only its Close button.
+- Save and Cancel belong to the form of the Settings tab; the Log and Data tabs have only their Close button.
 
 ### Log tab
 
@@ -964,6 +967,81 @@ The lists are filtered by the backend through the scan; the front end only sends
 - **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious: an entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
 - **States.** `loading` before the first answer; `log.empty` ("No lines" / "Aucune ligne") for an empty answer; `log.loadError` in `.error-text` when the reading fails, cleared by the next successful reading.
 - **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { level?, category? }`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
+
+### Data tab
+
+(`DataPanel`, `DataImportDialog`, `dataImport.ts`)
+
+The export and the import of the data of the application: the settings, the collections, the favourite lists and the histories of the scans and of the backups. The move buffer, the versions set aside and the logs are not part of it.
+
+| Element | Content | Key |
+|---|---|---|
+| `.intro` | what the export holds and what it does not hold | `data.intro` |
+| `a.button.export` | "Export the data…": a download link `<a :href="api.dataExportUrl()" download>` to `GET /api/data/export`, without `fetch`, like the inventory export: the backend names the file (`Content-Disposition`) | `data.export` |
+| `button.import` | "Import data…": clicks the hidden `input[type=file]` (`accept=".zip,application/zip"`) | `data.import` |
+| `.progress` (`role="status"`) | "Reading the file…", while the zip is inspected | `data.inspecting` |
+| `.inspect-error.error-text` | the message of a refused inspection; no window is opened | none: the message of `ApiError` |
+
+While an inspection runs, `button.import` is disabled and the export link carries `aria-disabled="true"`, its click being cancelled.
+
+A file chosen runs these steps:
+
+1. **Reset of the field**: the `input` is emptied at once, so that the same file can be chosen again (otherwise no `change` comes).
+2. **Inspection**: `api.inspectDataImport(file)` (`POST /api/data/import/inspect`); nothing is written. A previous `.inspect-error` is cleared.
+3. **Window**: `DataImportDialog` opens with the file and the `DataImportInspection` answered.
+4. **Import**, on "Import" only: `importData(file)` of `dataImport.ts`, the same file.
+
+```mermaid
+flowchart TD
+  choose["file chosen, field emptied"] --> inspect["api.inspectDataImport: nothing written"]
+  inspect -->|refused| inspectError[".inspect-error in the tab, no window"]
+  inspect -->|answered| dialog["DataImportDialog: content and what it replaces"]
+  dialog -->|Cancel, Escape, backdrop| closed["window closed, nothing written"]
+  dialog -->|Import| run["importData of dataImport.ts"]
+  run -->|success| reread1["settings, status and views read again"]
+  reread1 --> toast["success toast with the counts, window closed"]
+  run -->|DATA_IMPORT_WRITE_FAILED| reread2["settings, status and views read again"]
+  reread2 --> importError[".import-error in the window, kept open"]
+  run -->|other refusal| importError
+```
+
+**Window `DataImportDialog`.** Props `file` (the zip) and `inspection`; it emits `close`. It is mounted inside the Settings window: its Escape handler stops the event, so that only the import window closes.
+
+| Element | Content | Keys |
+|---|---|---|
+| `h3` | "Import data" | `data.import.title` |
+| `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
+| `.rules` | the two rules: the files listed replace those of the application without a copy of what they replace; what the file does not hold is kept | `data.import.rules` |
+| `.settings` | the settings replace the current ones, the paths of another computer imported as they are; or they are not in the file and the current ones are kept | `data.import.settings.true`, `data.import.settings.false` |
+| `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (start and finds of the file), `.current` (start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.notStarted`, `collection.restore.unreadable` |
+| `.fewer` in a collection row | when the current collection is started and the imported one holds fewer finds: a warning with both numbers | `data.import.fewer` |
+| `.lists` (only when the file holds one) | one row per favourite list: `.mode`, `.name`, `.fate`: "replaces the existing list" (`exists`) or "new" | `data.import.lists`, `data.import.list.true`, `data.import.list.false` |
+| `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
+| `.progress` (`role="status"`) | "Importing the data…", while the import runs; both buttons are disabled meanwhile | `data.import.running` |
+| `.import-error.error-text` | the message of the last refused import, cleared by the next try | none: the message of `ApiError` |
+| `button.cancel` | "Cancel": closes without writing; it takes the focus at opening, so that Enter does not start the import and Escape closes at once | `cancel` |
+| `button.danger` | "Import": the import, `danger` since nothing is kept of what is replaced | `data.import.confirm` |
+
+Escape and a mousedown on the backdrop close the window too, without writing.
+
+| Outcome of the import | What the user sees |
+|---|---|
+| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written; the window closes |
+| refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`; the window stays open; the front end reads everything again, as after a success |
+| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`; the window stays open; nothing is read again |
+
+**What is read again after an import that wrote** (`importData` of `dataImport.ts`), without reloading the page, in this order:
+
+1. the settings and the backup settings: `reloadConfig()` of `config.ts`; the forms that follow `config` fill themselves again (the Settings tab among them);
+2. the status: `refreshStatus()` of `store.ts`; its language becomes the interface language, as after a save of the settings, so the toast is already in that language;
+3. every view that follows `store.revision`: `changed()`:
+
+   | Store or view | What happens |
+   |---|---|
+   | `collection.ts` | the Collection tab, when shown, consults the collection again; otherwise at its next showing |
+   | `favourites.ts` | the favourite lists are read again while a view follows them; otherwise when the first one mounts |
+   | histories of the Scans and Backups tabs | refreshed when their tab is shown again (`usePolling`) |
+   | sheets and lists | read again, like after any change |
 
 ## About
 
@@ -1302,6 +1380,18 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found }`, newest first (`startedAt` and `found` null for an unreadable copy) |
 | `restoreCollection(day)` | POST `/api/collection/restore` `{ day }`; `CollectionRestored` `{ day, startedAt, found, setAside }` (`setAside` null when the mode had no collection file) |
+
+### Routes of the data
+
+| Function | Route and answer |
+|---|---|
+| `dataExportUrl()` | `/api/data/export`: the URL of the download link, never fetched by the client |
+| `inspectDataImport(zip)` | POST `/api/data/import/inspect`; `DataImportInspection` `{ exportedAt, applicationVersion, settings, collections, favouriteLists, histories }` |
+| `importData(zip)` | POST `/api/data/import`; `DataImportResult` `{ settings, collections, favouriteLists, histories }` (counts) |
+
+- A `Blob` body (the zip) is sent as is by `request`, with the header `Content-Type: application/zip` forced: a browser may label a `File` `application/x-zip-compressed`, which the backend refuses (415). No `FormData`.
+- `ImportedCollection` `{ mode, startedAt, found, current }`, `current` being a `CurrentCollection` `{ state, startedAt, found }` (`state`: `notStarted`, `started` or `unreadable`; `startedAt` and `found` null outside `started`).
+- `ImportedFavouriteList` `{ mode, name, exists }`, `ImportedHistory` `{ history, exists }` (`history`: `scans` or `backups`); `exists` says the file replaces one of the application.
 
 ### Routes of the favourite lists
 

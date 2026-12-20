@@ -253,6 +253,9 @@ frontend/src/
                     each showing of the tab, then at each store.revision or change of the mode shown while it is
                     shown; a read that brings novelties clears them), startCollection(), markCollectionSeen(),
                     collectionPercent()
+  dataImport.ts     importData(): import of a zip of the data (POST /api/data/import), then, after an import that
+                    wrote (success, or DATA_IMPORT_WRITE_FAILED), a new read of the settings (reloadConfig of
+                    config.ts), of the status and of every view that follows store.revision (changed())
   collectionChart.ts  scales and paths of the progress chart of the collection (CollectionProgressChart): chartPoints()
                     (real time scale on x, 0 to the total on y), stepLine(), stepArea()
   collectionWall.ts the wall of the Collection tab (TASK-25): filterGroups() (the tree reduced to the entries a filter
@@ -1391,8 +1394,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `BackupSettings` and `BackupRestore` | Settings and Restore sub-tabs of BackupView |
 | Backups and Scans tabs | `ScansView` | Scans tab |
 | Backups and Scans tabs | `HistoryPager` | pagination of a history |
-| Windows and banners | `SettingsDialog` | ⚙ settings, in two tabs: Settings and Log |
+| Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: Settings, Log and Data |
 | Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs |
+| Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application (a download link) and the choice of a zip to import, inspected by the backend before anything is written |
+| Windows and banners | `DataImportDialog` | window "Import data": what the zip chosen holds and what it replaces, and the import after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About |
 | Windows and banners | `DialogHost` | the confirm / alert / prompt dialogs of dialogs.ts |
 | Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |

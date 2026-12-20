@@ -375,6 +375,29 @@ describe("export de l'inventaire", () => {
   })
 })
 
+describe('export et import des données', () => {
+  it("donne l'URL de téléchargement de l'export, sans appeler le backend", () => {
+    const spy = stubFetch()
+    expect(api.dataExportUrl()).toBe('/api/data/export')
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['inspectDataImport', (f: Blob) => api.inspectDataImport(f), '/api/data/import/inspect'],
+    ['importData', (f: Blob) => api.importData(f), '/api/data/import'],
+  ] as const)('%s envoie le zip tel quel, en application/zip quel que soit son type', async (_n, call, url) => {
+    const spy = stubFetch({})
+    // un navigateur peut nommer ainsi le type d'un zip : le backend le refuserait (415)
+    const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'application/x-zip-compressed' })
+    await call(file)
+    expect(spy).toHaveBeenCalledWith(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/zip' },
+      body: file,
+    })
+  })
+})
+
 describe('dates du backend', () => {
   it('lit un instant RFC 3339 UTC à millisecondes', () => {
     expectTypeOf<ApiInstant>().toEqualTypeOf<string>()

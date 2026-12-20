@@ -1141,6 +1141,55 @@ export interface CollectionRestored {
   setAside: string | null
 }
 
+/** collection actuelle d'un mode, comparée à celle d'un zip d'import ; début et trouvailles null hors `started` */
+export interface CurrentCollection {
+  state: 'notStarted' | 'started' | 'unreadable'
+  startedAt: number | null
+  found: number | null
+}
+
+/** collection d'un mode contenue dans un zip d'import */
+export interface ImportedCollection {
+  mode: GameMode
+  /** début, en millisecondes */
+  startedAt: number
+  found: number
+  current: CurrentCollection
+}
+
+/** liste de favoris d'un mode contenue dans un zip d'import ; `exists` : elle remplace une liste du même nom */
+export interface ImportedFavouriteList {
+  mode: GameMode
+  name: string
+  exists: boolean
+}
+
+/** historique contenu dans un zip d'import ; `exists` : il remplace celui de l'application */
+export interface ImportedHistory {
+  history: 'scans' | 'backups'
+  exists: boolean
+}
+
+/** contenu d'un zip d'export (`POST /api/data/import/inspect`), rien n'est écrit */
+export interface DataImportInspection {
+  /** moment de l'export, en millisecondes UTC */
+  exportedAt: number
+  applicationVersion: string
+  /** le zip contient les réglages */
+  settings: boolean
+  collections: ImportedCollection[]
+  favouriteLists: ImportedFavouriteList[]
+  histories: ImportedHistory[]
+}
+
+/** ce qu'un import a écrit (`POST /api/data/import`) */
+export interface DataImportResult {
+  settings: boolean
+  collections: number
+  favouriteLists: number
+  histories: number
+}
+
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
 export interface BackupCopy {
   /** nom du dossier de la copie (`20261216-ROTW`) : la clé des autres routes de la copie, jamais affichée */
@@ -1197,6 +1246,12 @@ export type ApiErrorCode =
   | 'COMPACT_ITEM_NOT_FAVOURITE'
   | 'HIDDEN_ITEM_NOT_FAVOURITE'
   | 'COLLECTION_ALREADY_STARTED'
+  | 'BACKUP_RUNNING'
+  | 'DATA_EXPORT_FAILED'
+  | 'DATA_IMPORT_NOT_AN_EXPORT'
+  | 'DATA_IMPORT_UNREADABLE_FILE'
+  | 'DATA_IMPORT_WRITE_FAILED'
+  | 'DATA_IMPORT_RUNNING'
 
 /** corps de toute réponse d'erreur du backend, application comme couche HTTP */
 export interface ApiErrorBody {
@@ -1224,14 +1279,18 @@ function isApiErrorBody(data: unknown): data is ApiErrorBody {
   return typeof body?.code === 'string' && typeof body.message === 'string'
 }
 
+/** en-têtes et corps d'une requête : rien, un zip (`Blob`) envoyé tel quel, ou des données en JSON */
+function payload(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
+  if (body === undefined) return { headers: undefined, body: undefined }
+  // type forcé : un navigateur peut nommer un zip application/x-zip-compressed, que le backend refuse
+  if (body instanceof Blob) return { headers: { 'Content-Type': 'application/zip' }, body }
+  return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+}
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
   let res: Response
   try {
-    res = await fetch(url, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
+    res = await fetch(url, { method, ...payload(body) })
   } catch {
     throw new ApiError(0, 'OFFLINE', t('offline'))
   }
@@ -1382,4 +1441,11 @@ export const api = {
    * et le backend nomme le fichier (Content-Disposition)
    */
   exportUrl: (format: ExportFormat) => `/api/items/export?format=${format}`,
+
+  /** URL de téléchargement du zip des données de l'application : on y navigue, le backend nomme le fichier */
+  dataExportUrl: () => '/api/data/export',
+  /** ce que contient un zip d'export et ce qu'il remplacerait ; rien n'est écrit */
+  inspectDataImport: (zip: Blob) => request<DataImportInspection>('POST', '/api/data/import/inspect', zip),
+  /** importe un zip d'export : ses fichiers remplacent ceux de l'application, sans copie de ce qu'ils remplacent */
+  importData: (zip: Blob) => request<DataImportResult>('POST', '/api/data/import', zip),
 }

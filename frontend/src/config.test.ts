@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type BackupOverview, type Settings } from './api'
-import { config, ensureConfig, saveBackup, saveSettings, settingsChanged } from './config'
+import { config, ensureConfig, reloadConfig, saveBackup, saveSettings, settingsChanged } from './config'
 
 const SETTINGS = { language: 'en', logLevel: 'info', gameModeLocked: false, settingsVersion: 3 } as Settings
 const BACKUP = { dir: 'D:/copies', gitMessage: 'Backup {trigger}', settingsVersion: 3 } as BackupOverview
@@ -36,6 +36,20 @@ describe('chargement de la configuration', () => {
     expect(config.settings).toEqual(SETTINGS)
     expect(config.backup).toEqual(BACKUP)
     expect(settings).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('relecture forcée', () => {
+  it('relit réglages et sauvegardes même à la version gardée (fichiers remplacés par un import)', async () => {
+    const settings = vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
+    const backup = vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
+    await ensureConfig(3)
+    const imported = { ...SETTINGS, language: 'fr' } as Settings
+    settings.mockResolvedValue(imported)
+    await reloadConfig()
+    expect(config.settings).toEqual(imported)
+    expect(settings).toHaveBeenCalledTimes(2)
+    expect(backup).toHaveBeenCalledTimes(2)
   })
 })
 

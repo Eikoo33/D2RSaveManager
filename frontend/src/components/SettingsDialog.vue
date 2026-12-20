@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { LOG_LEVELS, type LogLevel, type Settings } from '../api'
+import DataPanel from './DataPanel.vue'
 import LogPanel from './LogPanel.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { config, saveSettings } from '../config'
@@ -26,8 +27,8 @@ const muleError = computed(() => {
 })
 const saving = ref(false)
 /** onglet affiché : Paramètres à l'ouverture */
-type Tab = 'settings' | 'log'
-const TABS: Tab[] = ['settings', 'log']
+type Tab = 'settings' | 'log' | 'data'
+const TABS: Tab[] = ['settings', 'log', 'data']
 const tab = ref<Tab>('settings')
 
 /** formulaire rempli depuis la configuration gardée ; tant qu'elle n'est pas lue, il part des valeurs par défaut */
@@ -153,7 +154,8 @@ async function save() {
           </div>
         </form>
         <div v-else class="pane">
-          <LogPanel />
+          <LogPanel v-if="tab === 'log'" />
+          <DataPanel v-else />
           <div class="actions">
             <button type="button" @click="emit('close')">{{ t('close') }}</button>
           </div>

@@ -87,6 +87,38 @@ const messages: Record<Key, string> = {
   'settings.saved': 'Réglages enregistrés',
   'settings.tab.settings': 'Paramètres',
   'settings.tab.log': 'Journal',
+  'settings.tab.data': 'Données',
+  'data.intro':
+    "L'export contient les réglages, les collections, les listes de favoris et les historiques des scans et des sauvegardes. Il ne contient ni le tampon de déplacement, ni les versions mises de côté, ni les journaux.",
+  'data.export': 'Exporter les données…',
+  'data.import': 'Importer des données…',
+  'data.inspecting': 'Lecture du fichier…',
+  'data.import.title': 'Importer des données',
+  'data.import.origin': 'Export du {date}, fait par D2R Save Manager {version}.',
+  'data.import.rules':
+    "Les fichiers listés remplacent ceux de l'application, sans copie de ce qu'ils remplacent. Ce que le fichier ne contient pas est gardé.",
+  'data.import.settings.true':
+    "Réglages : remplacent les réglages actuels ; les chemins d'un autre ordinateur sont importés tels quels",
+  'data.import.settings.false': 'Réglages : absents du fichier, les réglages actuels sont gardés',
+  'data.import.collections': 'Collections',
+  'data.import.imported': 'importée : {summary}',
+  'data.import.current': 'actuelle : {summary}',
+  'data.import.fewer':
+    "Attention : la collection importée contient moins de trouvailles ({imported}) que l'actuelle ({current}).",
+  'data.import.lists': 'Listes de favoris',
+  'data.import.list.true': 'remplace la liste existante',
+  'data.import.list.false': 'nouvelle',
+  'data.import.histories': 'Historiques',
+  'data.import.history.scans': 'Historique des scans',
+  'data.import.history.backups': 'Historique des sauvegardes',
+  'data.import.historyFate.true': "remplace l'historique actuel",
+  'data.import.historyFate.false': 'nouveau',
+  'data.import.confirm': 'Importer',
+  'data.import.running': 'Import des données…',
+  'data.import.done':
+    'Données importées : réglages {settings} ; collections : {collections} ; listes de favoris : {favouriteLists} ; historiques : {histories}.',
+  'data.import.doneSettings.true': 'remplacés',
+  'data.import.doneSettings.false': 'gardés',
   'settings.gameModeLocked': 'Verrouiller le mode de jeu',
   'settings.gameModeLockedHint':
     "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
