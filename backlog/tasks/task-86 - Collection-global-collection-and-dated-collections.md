@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T22:39:07Z'
+updated_date: '2026-12-20T23:13:31Z'
 labels:
   - backend
   - frontend
@@ -149,4 +149,12 @@ Open questions for the user:
 | 2026-12-20 | The end date of a dated collection is the date of the scan that finds its last entry | developer, accepted by the orchestrator |
 | 2026-12-20 | Storage: collection/<mode>-dated.json and collection/<mode>-trophies.json next to the file of the global collection, which is unchanged; a port of its own (DatedCollectionStore); a complete collection becomes a trophy by: written complete, trophy added, dated file deleted | developer, accepted by the orchestrator |
 | 2026-12-20 | The move buffer only keeps references: its items stay in their save and are in the start snapshot like the others | developer (finding) |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | What is found while the setting is off is lost for the dated collection: at the reactivation, everything the saves hold joins the start snapshot, and nothing of the pause counts (items, runes, Chronicle finds dated in the pause) | user |
+| 2026-12-21 | Restore of a backup that holds a dated collection while another one is in progress: the application asks the user which one to keep | user |
+| 2026-12-21 | A dated collection brought back by a restore or an import whose start date is that of a trophy already won is not put back; the message says so | user |
+| 2026-12-21 | Unreadable trophies file: an import with trophies is refused before any write; a complete dated collection stays as it is and becomes a trophy once the file is repaired or removed by hand; the Collection tab says the trophies cannot be read | user |
+| 2026-12-21 | Increment 6a verified alone: GATES OK, 3138 passed; not wired yet into the real backups (increment 6b) | orchestrator |
 <!-- SECTION:NOTES:END -->
