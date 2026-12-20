@@ -32,6 +32,11 @@ impl StartSnapshot {
     pub fn runes(&self) -> &RuneCounts {
         &self.runes
     }
+
+    /// The identity of each item held at the start, sorted, each once.
+    pub fn identities(&self) -> impl Iterator<Item = ItemIdentity> + '_ {
+        self.identities.iter().copied()
+    }
 }
 
 #[cfg(test)]
@@ -63,6 +68,23 @@ mod tests {
         let snapshot = StartSnapshot::new([ItemIdentity::Content(0xAB)], RuneCounts::default());
         assert!(!snapshot.holds(ItemIdentity::Content(0xAC)));
         assert!(!snapshot.holds(id(0xAB)));
+    }
+
+    #[test]
+    fn the_snapshot_gives_back_its_identities_sorted_each_once() {
+        let snapshot = StartSnapshot::new(
+            [
+                ItemIdentity::Content(0xAB),
+                id(0xCAFE),
+                id(0x12),
+                id(0xCAFE),
+            ],
+            RuneCounts::default(),
+        );
+        assert_eq!(
+            snapshot.identities().collect::<Vec<_>>(),
+            [id(0x12), id(0xCAFE), ItemIdentity::Content(0xAB)]
+        );
     }
 
     #[test]

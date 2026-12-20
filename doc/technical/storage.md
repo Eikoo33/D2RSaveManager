@@ -29,6 +29,8 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
   move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)
   collection/
     <mode>.json              the collection of a game mode: its start date, the entries of the catalogue found and the number of each rune of the last scan
+    <mode>-dated.json        the dated collection in progress of a game mode: its start date, its snapshot, its finds and the number of each rune of the last scan
+    <mode>-trophies.json     the trophies of a game mode: the dated collections complete at 100 %
   favourites/
     <mode>/
       <list name>.json       one favourite list per file (game identifiers, a snapshot of each item, where it was last seen), in the folder of its game mode
@@ -263,6 +265,99 @@ Example:
 1. A copy that cannot be read is never restored.
 2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.
 3. The copy is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
+
+## Dated collections and trophies
+
+Next to the global collection, the folder `collection/` holds two more files per game mode (Backlog task TASK-86):
+
+| File | What it holds |
+|---|---|
+| `collection/<mode>-dated.json` | the dated collection of the mode: at most one |
+| `collection/<mode>-trophies.json` | the trophies of the mode: the dated collections complete at 100 % |
+
+- `<mode>` is the name of the file of the global collection: `rotw`, `rotw-hardcore`, `expansion`, `expansion-hardcore`.
+- No file means no dated collection, or no trophy.
+- A write to one file never touches another. The global collection keeps its file, unchanged.
+- `d2r-infra` `JsonCollectionStore` writes these files too. It is the adapter of the port `DatedCollectionStore` of `d2r-app`.
+- The files are written like the global collection: compact, through a temporary file, then renamed.
+
+**Format of the dated collection.** A JSON object:
+
+| Field | Meaning |
+|---|---|
+| `version` | the version of the format, `1` |
+| `startedAt` | when the dated collection was started, in milliseconds since 1970 (UTC) |
+| `endedAt` | when it was complete; absent while it is in progress |
+| `finds` | the entries of the catalogue found since the start, as in the global collection |
+| `runeCounts` | the number of each rune the last recorded scan saw, as in the global collection |
+| `snapshot` | what the saves of the mode held at the start (below) |
+
+`snapshot`:
+
+| Field | Meaning |
+|---|---|
+| `items` | the identity of every item of the mode at the start, sorted, each once |
+| `runeCounts` | the number of each rune at the start, by rune code |
+
+- An identity is `id:` and the 8 hexadecimal digits of the game identifier of the item.
+- An item whose game identifier is 0 is `content:` and the 16 hexadecimal digits of the hash of its content.
+- The digits are lower case. The `id:` identities come first, then the `content:` ones, each in increasing order.
+- The snapshot can hold thousands of identities. Writing the same collection again gives the same file.
+
+Example:
+
+```json
+{"version":1,"startedAt":1767225600000,"finds":[{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true}],"runeCounts":{"r24":3},"snapshot":{"items":["id:00000012","id:0000cafe","content:00000000000000ab"],"runeCounts":{"r24":2}}}
+```
+
+**Format of the trophies.** A JSON object, `{"version":1,"trophies":[…]}`. The trophies are sorted by start date. Each trophy:
+
+| Field | Meaning |
+|---|---|
+| `startedAt` | when its dated collection was started |
+| `endedAt` | when it was complete |
+| `finds` | its finds, as in the global collection |
+
+- A trophy keeps neither the snapshot nor the numbers of runes.
+- Two trophies never have the same start date.
+
+Example:
+
+```json
+{"version":1,"trophies":[{"startedAt":1767225600000,"endedAt":1767226140000,"finds":[{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true}]}]}
+```
+
+**Unreadable file.** The cases of the global collection apply to both files, with these more:
+
+| File | Case | Reason |
+|---|---|---|
+| dated collection | an item of the snapshot that is not an identity | `not an item identity: <text>` |
+| trophies | two trophies of the same start date | `the trophy started at <milliseconds> is written twice` |
+
+- Each reason is preceded by the path of the file.
+- The reading logs it as a warning. It never rewrites the file.
+- A trophy is never added to trophies that cannot be read.
+- The user can delete the dated collection, readable or not. A trophy is never deleted.
+
+**From a dated collection to a trophy.** A dated collection complete at 100 % becomes a trophy. The writes come in this order (`collection::dated_store::keep_as_trophy` of `d2r-app`):
+
+1. The complete dated collection is written, with its `endedAt`.
+2. The trophy is added to `<mode>-trophies.json`. A trophy of the same start date is replaced.
+3. The file `<mode>-dated.json` is deleted.
+
+```mermaid
+flowchart TD
+    Complete[1. complete dated collection written] --> Add{2. trophy added?}
+    Add -- no --> KeptDated[dated collection kept as it is, ERROR logged]
+    Add -- yes --> Delete{3. dated collection deleted?}
+    Delete -- no --> Both[trophy and complete dated collection both kept, ERROR logged]
+    Delete -- yes --> Done[trophy only]
+    KeptDated -. done again later .-> Add
+    Both -. done again later .-> Add
+```
+
+- A stop between two writes loses nothing: the complete dated collection is still on the disk.
+- Doing it again adds no second trophy, since the trophy of the same start date is replaced.
 
 ## Versions set aside by a restore
 

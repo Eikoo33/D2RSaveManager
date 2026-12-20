@@ -10,6 +10,8 @@
 //! - `copy_store`: the port to the copies of the collections that the backups make;
 //! - `dated_collection` (Backlog task TASK-86): a collection that counts only what is found
 //!   after its start, and becomes a trophy once complete;
+//! - `trophy`: a dated collection complete at 100 %, kept read-only;
+//! - `dated_store`: the port to the dated collections and the trophies of the data folder;
 //! - `start_snapshot`: what the saves of a mode held when a dated collection started;
 //! - `item_identity`: the identity of an item, to tell an item of the snapshot from a new one.
 
@@ -19,7 +21,9 @@ pub mod collection_store;
 pub(crate) mod collection_view;
 pub mod copy_store;
 pub mod dated_collection;
+pub mod dated_store;
 pub mod item_identity;
 pub mod mode_collection;
 pub mod rune_counts;
 pub mod start_snapshot;
+pub mod trophy;
