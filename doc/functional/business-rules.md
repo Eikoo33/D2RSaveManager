@@ -3396,6 +3396,7 @@ The user starts the dated collection of the game mode shown (`EF-COL-12`). A cho
 | the setting of the dated collections is off | refused |
 | a backup of the saves, a deletion of a backup, a restore of a backup of the collection or an import of the data runs | refused. The message names what runs |
 | a dated collection of the mode is in progress, readable or not | refused |
+| the dated collection of the mode is complete, but not a trophy yet | refused. The next scan made with the setting on keeps it as a trophy |
 | a save of the mode cannot be read: a character or a shared stash, whole or one of its items | refused. The refusal names the first such save |
 | the scan found no save of the mode | refused |
 | the dated collection cannot be written | refused: nothing is started |

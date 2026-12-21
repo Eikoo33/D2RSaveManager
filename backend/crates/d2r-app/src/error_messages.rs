@@ -134,6 +134,22 @@ pub enum ErrorCode {
     /// The backup or the zip holds another dated collection than the one in progress, and the
     /// user did not choose which one is kept.
     DatedCollectionChoiceRequired,
+    /// The setting of the dated collections is off.
+    DatedCollectionsTurnedOff,
+    /// A dated collection of the game mode is in progress, readable or not.
+    DatedCollectionInProgress,
+    /// The dated collection of the game mode is complete, but not a trophy yet.
+    DatedCollectionNotTrophyYet,
+    /// A save of the game mode cannot be read: no dated collection starts.
+    DatedCollectionUnreadableSave,
+    /// The game mode has no save: no dated collection starts.
+    DatedCollectionNoSaves,
+    /// The game mode has no dated collection.
+    DatedCollectionNotFound,
+    /// The game mode has no trophy started at the date asked.
+    TrophyNotFound,
+    /// The trophies of the game mode cannot be read.
+    TrophiesUnreadable,
 }
 }
 

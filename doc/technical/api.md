@@ -55,6 +55,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `COLLECTION_COPY_NOT_FOUND` | 404 | the backup named does not hold the collection of the game mode shown: see [Collection](#collection) | `EF-COL-11` |
 | `COLLECTION_COPY_UNREADABLE` | 409 | the collection kept in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
 | `DATED_COLLECTION_CHOICE_REQUIRED` | 409 | the backup to restore, or the zip to import, holds another dated collection than the one in progress, and no choice was sent: see [Collection](#collection) and [Import of the data](#import-of-the-data) | `EF-COL-11`, `EF-DON-02` |
+| codes of the dated collections | 404, 409 | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`, `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`, `DATED_COLLECTION_NOT_FOUND`, `TROPHY_NOT_FOUND`, `TROPHIES_UNREADABLE`: see [Collection](#collection) | `EF-COL-12` to `EF-COL-16` |
 | `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
 | `DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | `EF-DON-02` |
 | `DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | `EF-DON-02` |
@@ -127,7 +128,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | Dates | Format | Example |
 |---|---|---|
 | written as text: `timestamp` of the errors, `startedAt` of the scan and backup histories | RFC 3339 in UTC, exactly three fraction digits | `2026-01-01T10:15:30.120Z`, `2026-01-01T00:00:00.000Z` |
-| the others: `scannedAt`, `nextScanAt`, `nextDailyAt`, `nextGameAt`, `lastModified`, and `startedAt`, `foundAt` of the collection | a number of milliseconds since 1970 | |
+| the others: `scannedAt`, `nextScanAt`, `nextDailyAt`, `nextGameAt`, `lastModified`, `startedAt`, `foundAt` of the collection, `startedAt`, `endedAt` of the dated collections and of the trophies, and the parameter `started` of `GET /collection` | a number of milliseconds since 1970 | |
 
 ## Routes
 
@@ -169,7 +170,8 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/favourites/{name}/items` | `{ itemId }` → `FavouritesView`: adds an item of the last scan at the end of the list |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
-| GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
+| GET | `/collection?which=&started=` | `CollectionView`: the collection of the game mode shown, its dated collection or one of its trophies (see [Collection](#collection)) |
+| GET / POST / DELETE | `/collection/dated` | `DatedCollections`: the dated collection of the mode shown and its trophies. POST starts the dated collection → **201** + `DatedCollectionStarted`. DELETE deletes it → `DatedCollectionDeleted` |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
 | GET | `/collection/copies` | `CollectionBackup[]`: the backups of the collection of the mode shown, newest first |
 | POST | `/collection/restore` | `{ day, dated? }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup, and brings back its dated collection and its trophies |
@@ -195,7 +197,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-OBJ-06`, `RG-OBJ-06`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
-| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` |
+| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` to `EF-COL-16` |
 | Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
@@ -1146,11 +1148,14 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 
 | Route | Body | Answer | What it does |
 |---|---|---|---|
-| `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing |
+| `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing. `which` chooses the collection shown (below) |
 | `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more, in the collection and in the dated collection in progress (`EF-COL-04`). `seen` is the sum of the two |
 | `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory. See below for the dated collection |
 | `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding the collection, newest first (`EF-COL-11`) |
 | `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>", "dated": "keep" \| "replace" \| null }` | `CollectionRestored` | sets the current file aside, then replaces the collection of the mode shown by the one kept in that dated folder, and brings back its dated collection and its trophies (`EF-COL-11`) |
+| `GET /collection/dated` | none | `DatedCollections` | the dated collection of the mode shown and its trophies, for the selector of the Collection tab; records nothing |
+| `POST /collection/dated` | none (ignored) | **201** + `DatedCollectionStarted` | starts the dated collection of the mode shown, now (`EF-COL-12`) |
+| `DELETE /collection/dated` | none | `DatedCollectionDeleted` | sets the dated collection of the mode shown aside, then deletes it (`EF-COL-15`) |
 
 Details of the routes:
 
@@ -1194,6 +1199,40 @@ The dated collection and the trophies of the backup are decided between steps 3 
 
 The API asks no confirmation. The interface asks it before the request.
 
+**The collection shown.** `GET /collection` serves three collections with the same view. The parameter `which` chooses it:
+
+| `which` | `started` | Collection shown | Refused |
+|---|---|---|---|
+| absent, empty or `global` | ignored | the global collection | never |
+| `dated` | ignored | the dated collection of the mode shown, readable or not (`state` `unreadable`) | none in progress (`DATED_COLLECTION_NOT_FOUND`) |
+| `trophy` | required: the start date of the trophy, in milliseconds (`TrophyEntry.startedAt`) | the trophy started at that date | `started` absent or empty (`MISSING_PARAMETER`), not an integer (`BAD_REQUEST`), no trophy started then (`TROPHY_NOT_FOUND`), trophies unreadable (`TROPHIES_UNREADABLE`) |
+| any other value | | | `BAD_REQUEST` |
+
+The dated collection and the trophies are refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`).
+
+**The dated collections** (Backlog task TASK-86, `EF-COL-12` to `EF-COL-16`). Each mode has at most one dated collection in progress, and its trophies.
+
+- `GET /collection/dated` gives everything the selector of the Collection tab needs. `dated.state` is `none`, `inProgress`, `paused`, `complete` or `unreadable`. `trophiesReadable` is false when the trophies cannot be read.
+- While the setting `datedCollections` is off, `enabled` is false. Nothing else is served: `dated.state` is `none` and `trophies` is empty. The files are kept.
+- A trophy is read-only. No route deletes it.
+
+The start of a dated collection (`POST /collection/dated`), in this order:
+
+1. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`).
+2. Refused while a dated collection of the mode is in progress, readable or not (`DATED_COLLECTION_IN_PROGRESS`).
+3. Refused while it is complete but not a trophy yet (`DATED_COLLECTION_NOT_TROPHY_YET`). The next scan keeps it as a trophy.
+4. Refused while a save of the mode cannot be read (`DATED_COLLECTION_UNREADABLE_SAVE`). The message names the first one.
+5. Refused when the mode has no save (`DATED_COLLECTION_NO_SAVES`).
+6. The dated collection is written to `collection/<mode>-dated.json` of the data folder, with its start snapshot. When that fails, nothing is started (`IO_ERROR`). `startedAt` is the time of the request.
+
+The deletion of a dated collection (`DELETE /collection/dated`), in this order:
+
+1. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`), even for an unreadable one.
+2. Refused when the mode has no dated collection (`DATED_COLLECTION_NOT_FOUND`).
+3. Its file, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing changes (`IO_ERROR`).
+4. Its file is deleted. When that fails, it stays (`IO_ERROR`).
+5. `found` gives its finds, lost; `null` when it could not be read. `setAside` gives the file set aside.
+
 **Errors** (single format; messages in the interface language):
 
 | Status | Code | When | Message (en / fr) |
@@ -1211,10 +1250,32 @@ The API asks no confirmation. The interface asks it before the request.
 | 409 | `DATED_COLLECTION_CHOICE_REQUIRED` | restore: the backup holds another dated collection than the one in progress, and no choice was sent | `The backup holds another dated collection than the one in progress: choose which one to keep.` / `Le backup contient une autre collection datée que celle en cours : choisissez celle à garder.` |
 | 500 | `IO_ERROR` | restore: the trophies of the mode cannot be read, nothing changed | `The trophies of this game mode cannot be read: the collection was not restored.` / `Les trophées de ce mode de jeu sont illisibles : la collection n'a pas été restaurée.` |
 | 500 | `IO_ERROR` | list of the backups of the collection: the backup folder cannot be read | the error of the disk, as for the backups |
+| 400 | `BAD_REQUEST` | `which` unknown | `Invalid value of which: 'mine' (global, dated or trophy expected)` / `Valeur invalide pour which : « mine » (global, dated ou trophy attendu)` |
+| 400 | `MISSING_PARAMETER` | `which=trophy` without `started` | `Missing parameter: started` / `Paramètre manquant : started` |
+| 400 | `BAD_REQUEST` | `started` not an integer | `Invalid value of started: 'soon' (integer expected)` / `Valeur invalide pour started : « soon » (nombre entier attendu)` |
+| 409 | `DATED_COLLECTIONS_TURNED_OFF` | dated collection or trophy shown, start, deletion: the setting `datedCollections` is off | `The dated collections are turned off.` / `Les collections datées sont désactivées.` |
+| 404 | `DATED_COLLECTION_NOT_FOUND` | dated collection shown, deletion: the mode has none | `There is no dated collection.` / `Il n'y a pas de collection datée.` |
+| 404 | `TROPHY_NOT_FOUND` | trophy shown: none started at that date | `No trophy started at that date.` / `Aucun trophée n'a commencé à cette date.` |
+| 409 | `TROPHIES_UNREADABLE` | trophy shown: the trophies cannot be read | `The trophies cannot be read.` / `Les trophées sont illisibles.` |
+| 409 | `DATED_COLLECTION_IN_PROGRESS` | start: one is in progress, readable or not | `A dated collection is already in progress. Delete it to start a new one.` / `Une collection datée est déjà en cours. Supprimez-la pour en commencer une nouvelle.` |
+| 409 | `DATED_COLLECTION_NOT_TROPHY_YET` | start: it is complete but not a trophy yet | `The dated collection is complete. It becomes a trophy at the next scan.` / `La collection datée est complète. Elle devient un trophée au prochain scan.` |
+| 409 | `DATED_COLLECTION_UNREADABLE_SAVE` | start: a save of the mode cannot be read | `The save Archive/Lydia cannot be read. The dated collection is not started.` / `La sauvegarde Archive/Lydia est illisible. La collection datée n'est pas commencée.` |
+| 409 | `DATED_COLLECTION_NO_SAVES` | start: the mode has no save | `The game mode shown has no save. The dated collection is not started.` / `Le mode de jeu affiché n'a aucune sauvegarde. La collection datée n'est pas commencée.` |
+| 500 | `IO_ERROR` | start: the dated collection cannot be written | `The dated collection could not be written. It is not started.` / `La collection datée n'a pas pu être écrite. Elle n'est pas commencée.` |
+| 500 | `IO_ERROR` | deletion: it cannot be set aside, nothing changed | `The dated collection could not be set aside. Nothing was changed.` / `La collection datée n'a pas pu être mise de côté. Rien n'a été modifié.` |
+| 500 | `IO_ERROR` | deletion: it cannot be deleted, it stays | `The dated collection could not be deleted.` / `La collection datée n'a pas pu être supprimée.` |
 
-The use case logs the reason of a failed read or write, and every restore done or refused (see [configuration.md](configuration.md#what-the-logs-record)). The route logs nothing more, except a backup folder that cannot be listed: the route of the list logs it.
+The use case logs the reason of a failed read or write, every restore done or refused, and every start or deletion of a dated collection, done or refused (see [configuration.md](configuration.md#what-the-logs-record)). The route logs nothing more, except a backup folder that cannot be listed: the route of the list logs it.
 
-The golden files record 5 exchanges of the collection, between `favourites-buffer-cleared` and `logs` (see `backend/testdata/golden/README.md`):
+The golden files record 11 exchanges of the dated collections, between `favourites-buffer-cleared` and `collection-taken-over` (see `backend/testdata/golden/README.md`):
+
+- the overview without a dated collection, then the refusals that follow: the dated collection shown, its deletion, an unknown `which`, a trophy without `started`, a trophy unknown;
+- the start, a second start refused, the overview and the dated collection in progress (nothing found yet);
+- the deletion, which leaves the mode without a dated collection.
+
+No golden file holds a trophy: the reference saves cannot complete a dated collection. The tests of the router check a trophy against the contract.
+
+The golden files record 5 exchanges of the global collection, between `collection-dated-delete` and `logs`:
 
 - the collection taken over by the first scan of the reference saves (558 found of 676);
 - its novelties cleared;

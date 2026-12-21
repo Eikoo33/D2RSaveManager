@@ -1161,12 +1161,45 @@ paths:
         `collection/<mode>.json` of the data folder) and the items of the last scan. Records nothing; served while the
         game runs. Each mode has one global collection: the first scan that finds saves of the mode starts it by the
         take-over of what exists. It is not started while no save of the mode was found.
+
+        `which` chooses the collection shown, with the same view: the global collection (default), the dated
+        collection of the mode shown (`collection/<mode>-dated.json`), or one of its trophies
+        (`collection/<mode>-trophies.json`), named by its start date. The dated collection and the trophies are refused
+        while the setting `datedCollections` is off (409 `DATED_COLLECTIONS_TURNED_OFF`).
+      parameters:
+        - name: which
+          in: query
+          required: false
+          description: '`global` (absent or empty: the same), `dated` or `trophy`; any other value is refused (400 `BAD_REQUEST`)'
+          schema: { type: string, enum: [global, dated, trophy, ''] }
+        - name: started
+          in: query
+          required: false
+          description: 'start date of the trophy shown, in ms since 1970 (`TrophyEntry.startedAt`); required by `which=trophy` (absent or empty: 400 `MISSING_PARAMETER`), ignored otherwise; not an integer: 400 `BAD_REQUEST`'
+          schema: { type: integer, format: int64 }
       responses:
         '200':
           description: The collection, started, not started or unreadable (`state`)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CollectionView' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+        '404':
+          description: The game mode shown has no dated collection, or no trophy started at that date
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [DATED_COLLECTION_NOT_FOUND, TROPHY_NOT_FOUND] } }
+        '409':
+          description: The dated collections are turned off, or the trophies cannot be read
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [DATED_COLLECTIONS_TURNED_OFF, TROPHIES_UNREADABLE] } }
   /collection/seen:
     post:
       operationId: markCollectionSeen
@@ -1181,6 +1214,92 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CollectionSeen' }
         '500': { $ref: '#/components/responses/IoError' }
+  /collection/dated:
+    get:
+      operationId: getDatedCollections
+      tags: [collection]
+      summary: The dated collection of the game mode shown and its trophies, for the selector of the Collection tab
+      description: |
+        Read from memory (the dated collection) and from `collection/<mode>-trophies.json` of the data folder. Records
+        nothing. While the setting `datedCollections` is off, `enabled` is false and nothing else is served: no dated
+        collection (`state` `none`) and no trophy.
+      responses:
+        '200':
+          description: The dated collection and the trophies
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatedCollections' }
+    post:
+      operationId: startDatedCollection
+      tags: [collection]
+      summary: Starts the dated collection of the game mode shown, now
+      description: |
+        Its start snapshot holds what the saves of the mode hold now: nothing they hold ever counts. Written to
+        `collection/<mode>-dated.json` of the data folder. No save is written, so it is served while the game runs. The
+        body, if any, is ignored. Refused (409) while the dated collections are turned off, while a dated collection of
+        the mode is in progress (readable or not) or complete but not a trophy yet, while a save of the mode cannot be
+        read (the message names it), and when the mode has no save.
+      responses:
+        '201':
+          description: The dated collection started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatedCollectionStarted' }
+        '409':
+          description: The dated collection is not started, the code saying why
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [DATED_COLLECTIONS_TURNED_OFF, DATED_COLLECTION_IN_PROGRESS, DATED_COLLECTION_NOT_TROPHY_YET, DATED_COLLECTION_UNREADABLE_SAVE, DATED_COLLECTION_NO_SAVES] } }
+        '500':
+          description: The dated collection cannot be written, nothing is started
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: IO_ERROR } }
+    delete:
+      operationId: deleteDatedCollection
+      tags: [collection]
+      summary: Deletes the dated collection of the game mode shown, readable or not
+      description: |
+        Its file is first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data
+        folder, then deleted; when either fails, it stays (500 `IO_ERROR`). Its finds are lost. The global collection,
+        the trophies and the other modes do not change. A trophy is never deleted. The API asks no confirmation. Refused
+        while the dated collections are turned off (409), and when the mode has none (404).
+      responses:
+        '200':
+          description: The dated collection deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatedCollectionDeleted' }
+        '404':
+          description: The game mode shown has no dated collection
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: DATED_COLLECTION_NOT_FOUND } }
+        '409':
+          description: The dated collections are turned off
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: DATED_COLLECTIONS_TURNED_OFF } }
+        '500':
+          description: The dated collection cannot be set aside or deleted, it stays
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: IO_ERROR } }
   /collection/copies:
     get:
       operationId: listCollectionCopies
@@ -1663,6 +1782,14 @@ components:
         - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
         - DATA_IMPORT_RUNNING # 409: an import of the data is running, so another import, a deletion of a backup and a restore of the collection are refused
         - COLLECTION_RESTORE_RUNNING # 409: a restore of a backup of the collection is running, so an import, a deletion of a backup and another restore are refused
+        - DATED_COLLECTIONS_TURNED_OFF # 409: the setting datedCollections is off, so no dated collection nor trophy is shown, started or deleted
+        - DATED_COLLECTION_IN_PROGRESS # 409: a dated collection of the game mode shown is in progress, readable or not, so none starts
+        - DATED_COLLECTION_NOT_TROPHY_YET # 409: the dated collection of the game mode shown is complete but not a trophy yet, so none starts
+        - DATED_COLLECTION_UNREADABLE_SAVE # 409: a save of the game mode shown cannot be read, so no dated collection starts
+        - DATED_COLLECTION_NO_SAVES # 409: the game mode shown has no save, so no dated collection starts
+        - DATED_COLLECTION_NOT_FOUND # 404: the game mode shown has no dated collection
+        - TROPHY_NOT_FOUND   # 404: the game mode shown has no trophy started at that date
+        - TROPHIES_UNREADABLE # 409: the trophies of the game mode shown cannot be read
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
@@ -3306,6 +3433,52 @@ components:
         dated: { $ref: '#/components/schemas/DatedOutcome' }
         datedSetAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when none was replaced' }
         trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'trophies of the backup added to those of the mode, those with a start date already there left out' }
+    DatedCollections:
+      description: the dated collection of the game mode shown and its trophies; nothing while the dated collections are turned off
+      type: object
+      additionalProperties: false
+      required: [enabled, total, dated, trophies, trophiesReadable]
+      properties:
+        enabled: { type: boolean, description: 'the setting datedCollections; false: `dated.state` is `none` and `trophies` is empty' }
+        total: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue of the mode: the 100 % of a dated collection and of a trophy' }
+        dated: { $ref: '#/components/schemas/DatedCollectionSummary' }
+        trophies: { type: array, items: { $ref: '#/components/schemas/TrophyEntry' }, description: 'sorted by start date; empty when they cannot be read' }
+        trophiesReadable: { type: boolean, description: 'false when the trophies of the mode cannot be read' }
+    DatedCollectionSummary:
+      description: the dated collection of the game mode shown
+      type: object
+      additionalProperties: false
+      required: [state, startedAt, endedAt, found]
+      properties:
+        state:
+          type: string
+          enum: [none, inProgress, paused, complete, unreadable]
+          description: 'none: one can start; inProgress: each scan records its finds; paused: the setting was off, the first scan that reads every save resumes it; complete: the next scan keeps it as a trophy; unreadable: it can only be deleted'
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when it started (ms since 1970); null for none or unreadable' }
+        endedAt: { type: [integer, 'null'], format: int64, description: 'when it was complete (ms since 1970); null unless complete' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries found; 0 for none or unreadable' }
+    TrophyEntry:
+      description: a trophy, a dated collection complete; read-only, never deleted
+      type: object
+      additionalProperties: false
+      required: [startedAt, endedAt, found]
+      properties:
+        startedAt: { type: integer, format: int64, description: 'when its dated collection started (ms since 1970): the `started` of `GET /collection?which=trophy`' }
+        endedAt: { type: integer, format: int64, description: 'when it was complete (ms since 1970)' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries found' }
+    DatedCollectionStarted:
+      type: object
+      additionalProperties: false
+      required: [startedAt]
+      properties:
+        startedAt: { type: integer, format: int64, description: 'when the dated collection started (ms since 1970)' }
+    DatedCollectionDeleted:
+      type: object
+      additionalProperties: false
+      required: [found, setAside]
+      properties:
+        found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'entries found, lost with it; null when it could not be read' }
+        setAside: { type: [string, 'null'], description: 'full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when it had no file' }
     CollectionView:
       description: the collection of the game mode shown
       type: object

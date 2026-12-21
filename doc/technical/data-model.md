@@ -30,6 +30,7 @@ The JSON DTOs returned by the API.
 | `models/restore.rs` | `BackupCopy`, `RestoreResult` |
 | `models/export.rs` | `ExportSheet` |
 | `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
+| `models/dated_collections.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
 | `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `HistoryKind`, `DataImportResult`, `DatedImported` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
@@ -907,9 +908,15 @@ CollectionBackup   { day, date, readable, startedAt, found, datedStartedAt, date
 CollectionRestoreRequest { day, dated? }
 CollectionRestored { day, startedAt, found, setAside, dated: DatedOutcome, datedSetAside, trophiesAdded }
 DatedOutcome       'none' | 'restored' | 'kept' | 'replaced' | 'alreadyTrophy' | 'unreadable'
+DatedCollections   { enabled, total, dated: DatedCollectionSummary, trophies: TrophyEntry[],
+                     trophiesReadable }
+DatedCollectionSummary { state, startedAt, endedAt, found }
+TrophyEntry        { startedAt, endedAt, found }
+DatedCollectionStarted { startedAt }
+DatedCollectionDeleted { found, setAside }
 ```
 
-**`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). It is built from:
+**`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). The same view shows the dated collection of the mode and its trophies (`which` of `GET /api/collection`, see [api.md](api.md#collection)). It is built from:
 
 - the catalogue of the kind of game of the mode;
 - the collection kept in memory;
@@ -1071,6 +1078,56 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `replaced` | it replaced the one in progress, set aside first |
 | `alreadyTrophy` | not put back: a trophy has its start date |
 | `unreadable` | not put back: it cannot be read |
+
+**`DatedCollections`**: the answer of `GET /api/collection/dated`. It holds the dated collection of the game mode shown and its trophies (Backlog task TASK-86, `EF-COL-12` to `EF-COL-16`). The selector of the Collection tab needs nothing more. Rules in [business-rules.md](../functional/business-rules.md#dated-collections).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `enabled` | boolean | the setting `datedCollections`. When false, `dated.state` is `none` and `trophies` is empty |
+| `total` | integer | entries of the catalogue of the mode: the 100 % of a dated collection and of a trophy |
+| `dated` | `DatedCollectionSummary` | the dated collection of the mode |
+| `trophies` | `TrophyEntry[]` | the trophies, sorted by start date. Empty when they cannot be read |
+| `trophiesReadable` | boolean | false when the trophies of the mode cannot be read |
+
+**`DatedCollectionSummary`**: the dated collection of the mode shown.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `state` | string | `none`, `inProgress`, `paused`, `complete` or `unreadable` (below) |
+| `startedAt` | integer or null | when it started, in milliseconds since 1970. Null for `none` and `unreadable` |
+| `endedAt` | integer or null | when it was complete, in milliseconds since 1970. Null unless `complete` |
+| `found` | integer | entries of the catalogue found. 0 for `none` and `unreadable` |
+
+| `state` | Meaning |
+|---|---|
+| `none` | the mode has no dated collection. One can start |
+| `inProgress` | each scan records its finds |
+| `paused` | the setting was off. The first scan with the setting on that reads every save resumes it |
+| `complete` | every entry is found. The next scan keeps it as a trophy |
+| `unreadable` | its file cannot be read. It can only be deleted |
+
+**`TrophyEntry`**: a trophy, a dated collection complete. It is read-only.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `startedAt` | integer | when its dated collection started, in milliseconds since 1970. It names the trophy: `GET /api/collection?which=trophy&started=<startedAt>` |
+| `endedAt` | integer | when it was complete, in milliseconds since 1970 |
+| `found` | integer | entries of the catalogue found |
+
+The interface computes the duration of a trophy from `startedAt` and `endedAt`.
+
+**`DatedCollectionStarted`**: the answer of `POST /api/collection/dated` (status 201).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `startedAt` | integer | when the dated collection started, in milliseconds since 1970 |
+
+**`DatedCollectionDeleted`**: the answer of `DELETE /api/collection/dated`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `found` | integer or null | entries of the catalogue it had found, now lost. Null when it could not be read |
+| `setAside` | string or null | the full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. Null when it had no file |
 
 ### Import of the data
 

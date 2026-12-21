@@ -34,6 +34,10 @@ use crate::collection::rune_counts::RuneCounts;
 use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
 use crate::models::collection::CollectionState;
+use crate::models::dated_collections::{
+    DatedCollectionDeleted, DatedCollectionState, DatedCollectionSummary, DatedCollections,
+    TrophyEntry,
+};
 use crate::scan::item_identities::ItemIdentities;
 use crate::scan::mode_entries::ModeEntries;
 use crate::scan::snapshot::Snapshot;
@@ -179,6 +183,21 @@ fn no_dated_collection_starts_while_one_is_in_progress_readable_or_not() {
         assert_eq!(logged, start_refused("a dated collection is in progress"));
         assert_eq!(fixture.dated.load_dated(EXPANSION), kept);
     }
+}
+
+#[test]
+fn no_dated_collection_starts_while_a_complete_one_is_not_a_trophy_yet() {
+    let fixture = Fixture::new(
+        FakeDatedCollectionStore::default().with_dated(EXPANSION, complete(SECOND_SCAN)),
+    );
+    let kept = fixture.dated.load_dated(EXPANSION);
+    let (refused, logged) = captured(|| fixture.service(true).start_dated(&expansion()));
+    assert_eq!(refused, Err(DatedCollectionError::NotTrophyYet));
+    assert_eq!(
+        logged,
+        start_refused("the dated collection is complete but not a trophy yet")
+    );
+    assert_eq!(fixture.dated.load_dated(EXPANSION), kept);
 }
 
 #[test]
@@ -1162,9 +1181,13 @@ fn the_overview_gives_the_dated_collection_in_progress_and_the_trophies_of_a_mod
     assert_eq!(
         fixture.service(true).dated_overview(EXPANSION),
         DatedOverview {
+            enabled: true,
+            total: catalogue().entries().len(),
             dated: DatedState::InProgress {
                 started_at: Timestamp::from_millis(NOW),
                 found: 1,
+                paused: false,
+                ended_at: None,
             },
             trophies: Ok(vec![
                 TrophySummary {
@@ -1192,16 +1215,76 @@ fn the_overview_tells_a_mode_without_a_dated_collection_or_with_unreadable_files
     assert_eq!(
         fixture.service(true).dated_overview(EXPANSION),
         DatedOverview {
+            enabled: true,
+            total: catalogue().entries().len(),
             dated: DatedState::Unreadable,
             trophies: Err("bad trophies".to_owned()),
         }
     );
     assert_eq!(
-        fixture.service(false).dated_overview(WARLOCK),
+        fixture.service(true).dated_overview(WARLOCK),
         DatedOverview {
+            enabled: true,
+            total: Catalogue::game(GameKind::Warlock).entries().len(),
             dated: DatedState::Absent,
             trophies: Ok(Vec::new()),
         }
+    );
+}
+
+#[test]
+fn the_overview_tells_a_dated_collection_paused_or_complete() {
+    let fixture = Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, paused()));
+    assert_eq!(
+        fixture.service(true).dated_overview(EXPANSION).dated,
+        DatedState::InProgress {
+            started_at: Timestamp::from_millis(NOW),
+            found: 0,
+            paused: true,
+            ended_at: None,
+        }
+    );
+    let fixture = Fixture::new(
+        FakeDatedCollectionStore::default().with_dated(EXPANSION, complete(SECOND_SCAN)),
+    );
+    assert_eq!(
+        fixture.service(true).dated_overview(EXPANSION).dated,
+        DatedState::InProgress {
+            started_at: Timestamp::from_millis(NOW),
+            found: catalogue().entries().len(),
+            paused: false,
+            ended_at: Some(Timestamp::from_millis(SECOND_SCAN)),
+        }
+    );
+}
+
+#[test]
+fn the_dated_collections_turned_off_show_nothing() {
+    let fixture = Fixture::new(
+        FakeDatedCollectionStore::default()
+            .with_dated(EXPANSION, one_find())
+            .unreadable_trophies(EXPANSION, "bad trophies"),
+    );
+    assert_eq!(
+        fixture.service(false).dated_overview(EXPANSION),
+        DatedOverview {
+            enabled: false,
+            total: catalogue().entries().len(),
+            dated: DatedState::Absent,
+            trophies: Ok(Vec::new()),
+        }
+    );
+    assert_eq!(
+        fixture.service(false).dated_view(&expansion()),
+        Err(DatedCollectionError::TurnedOff)
+    );
+    let fixture =
+        Fixture::new(FakeDatedCollectionStore::default().with_trophy(EXPANSION, trophy(NOW - 10)));
+    assert_eq!(
+        fixture
+            .service(false)
+            .trophy_view(&expansion(), Timestamp::from_millis(NOW - 10)),
+        Err(DatedCollectionError::TurnedOff)
     );
 }
 
@@ -1268,6 +1351,8 @@ fn a_dated_collection_forgotten_is_read_again_from_the_store() {
     let in_progress = DatedState::InProgress {
         started_at: Timestamp::from_millis(NOW),
         found: 0,
+        paused: false,
+        ended_at: None,
     };
     assert_eq!(
         fixture.service(true).dated_overview(EXPANSION).dated,
@@ -1285,6 +1370,116 @@ fn a_dated_collection_forgotten_is_read_again_from_the_store() {
         DatedState::InProgress {
             started_at: Timestamp::from_millis(NOW),
             found: 1,
+            paused: false,
+            ended_at: None,
+        }
+    );
+}
+
+/// An overview of 676 entries holding `dated`, without trophy.
+fn overview(dated: DatedState) -> DatedOverview {
+    DatedOverview {
+        enabled: true,
+        total: 676,
+        dated,
+        trophies: Ok(Vec::new()),
+    }
+}
+
+/// A dated collection listed as `state`, started at 5 and ended at `ended_at`, with 3 finds.
+fn summary(state: DatedCollectionState, ended_at: Option<i64>) -> DatedCollectionSummary {
+    DatedCollectionSummary {
+        state,
+        started_at: Some(Timestamp::from_millis(5)),
+        ended_at: ended_at.map(Timestamp::from_millis),
+        found: 3,
+    }
+}
+
+#[test]
+fn the_overview_is_listed_for_the_selector_of_the_collection_tab() {
+    let in_progress = |paused, ended_at: Option<i64>| DatedState::InProgress {
+        started_at: Timestamp::from_millis(5),
+        found: 3,
+        paused,
+        ended_at: ended_at.map(Timestamp::from_millis),
+    };
+    let none = DatedCollectionSummary {
+        state: DatedCollectionState::None,
+        started_at: None,
+        ended_at: None,
+        found: 0,
+    };
+    for (dated, expected) in [
+        (DatedState::Absent, none),
+        (
+            in_progress(false, None),
+            summary(DatedCollectionState::InProgress, None),
+        ),
+        (
+            in_progress(true, None),
+            summary(DatedCollectionState::Paused, None),
+        ),
+        (
+            in_progress(false, Some(9)),
+            summary(DatedCollectionState::Complete, Some(9)),
+        ),
+        (
+            DatedState::Unreadable,
+            DatedCollectionSummary {
+                state: DatedCollectionState::Unreadable,
+                started_at: None,
+                ended_at: None,
+                found: 0,
+            },
+        ),
+    ] {
+        assert_eq!(overview(dated).listing().dated, expected);
+    }
+    let trophies = DatedOverview {
+        trophies: Ok(vec![TrophySummary {
+            started_at: Timestamp::from_millis(1),
+            ended_at: Timestamp::from_millis(2),
+            found: 676,
+        }]),
+        ..overview(DatedState::Absent)
+    };
+    let listed = trophies.listing();
+    assert_eq!(
+        (listed.enabled, listed.total, listed.trophies_readable),
+        (true, 676, true)
+    );
+    assert_eq!(
+        listed.trophies,
+        [TrophyEntry {
+            started_at: Timestamp::from_millis(1),
+            ended_at: Timestamp::from_millis(2),
+            found: 676,
+        }]
+    );
+    let unreadable = DatedOverview {
+        enabled: false,
+        trophies: Err("bad trophies".to_owned()),
+        ..overview(DatedState::Absent)
+    };
+    let listed: DatedCollections = unreadable.listing();
+    assert_eq!(
+        (listed.enabled, listed.trophies, listed.trophies_readable),
+        (false, Vec::new(), false)
+    );
+}
+
+#[test]
+fn a_deletion_is_listed_with_its_finds_lost_and_where_it_was_set_aside() {
+    let deleted = DatedDeleted {
+        found: Some(3),
+        set_aside: Some(r"C:\data\set-aside\x.json".to_owned()),
+    };
+    assert_eq!(
+        DatedCollectionDeleted::from(deleted),
+        DatedCollectionDeleted {
+            found: Some(3),
+            set_aside: Some(r"C:\data\set-aside\x.json".to_owned()),
         }
     );
 }

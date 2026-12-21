@@ -4,6 +4,7 @@ pub mod archive;
 pub mod buffer;
 pub mod collection;
 pub mod data;
+pub mod dated_collections;
 pub mod export;
 pub mod favourites;
 pub mod item_move;

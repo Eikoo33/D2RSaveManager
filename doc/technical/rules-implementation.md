@@ -1650,14 +1650,51 @@ The facade gives the use cases of the mode shown as functions of `AppFacade`:
 | `dated_collection()` | `CollectionService::dated_view` |
 | `trophy(started_at)` | `CollectionService::trophy_view` |
 
-No route calls them yet (Backlog task TASK-86).
+The inbound port `CollectionCommands` of `d2r-app` `inbound/collection_commands.rs` gives them to the routes. `AppFacade` implements each method with the function above:
+
+| Method of `CollectionCommands` | Function of `AppFacade` | Answer |
+|---|---|---|
+| `dated_overview()` | `dated_collections()` | `DatedOverview::listing()`, a `DatedCollections` |
+| `dated_view()` | `dated_collection()` | `CollectionView` |
+| `trophy_view(started_at)` | `trophy(started_at)` | `CollectionView` |
+| `start_dated()` | `start_dated_collection()` | `DatedCollectionStarted { started_at }` |
+| `delete_dated()` | `delete_dated_collection()` | `DatedCollectionDeleted`, from `DatedDeleted` |
+
+The routes of `d2r-http` `router/collection.rs` call them (see [api.md](api.md#collection)):
+
+| Route | Method | Error codes |
+|---|---|---|
+| `GET /api/collection?which=dated` | `dated_view()` | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND` |
+| `GET /api/collection?which=trophy&started=` | `trophy_view(started_at)` | `DATED_COLLECTIONS_TURNED_OFF`, `TROPHY_NOT_FOUND`, `TROPHIES_UNREADABLE` |
+| `GET /api/collection/dated` | `dated_overview()` | none |
+| `POST /api/collection/dated` | `start_dated()` | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`, `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`, `IO_ERROR` |
+| `DELETE /api/collection/dated` | `delete_dated()` | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND`, `IO_ERROR` |
+
+`error_messages/collection.rs` maps each `DatedCollectionError` to its code and message:
+
+| `DatedCollectionError` | Code |
+|---|---|
+| `TurnedOff` | `DATED_COLLECTIONS_TURNED_OFF` |
+| `InProgress` | `DATED_COLLECTION_IN_PROGRESS` |
+| `NotTrophyYet` | `DATED_COLLECTION_NOT_TROPHY_YET` |
+| `UnreadableSave { save }` | `DATED_COLLECTION_UNREADABLE_SAVE`, the message naming `save` |
+| `NoSaves` | `DATED_COLLECTION_NO_SAVES` |
+| `NotFound` | `DATED_COLLECTION_NOT_FOUND` |
+| `TrophyNotFound` | `TROPHY_NOT_FOUND` |
+| `TrophiesUnreadable(reason)` | `TROPHIES_UNREADABLE`, without the reason |
+| `NotSetAside(reason)`, `NotDeleted(reason)`, `Unwritable(reason)` | `IO_ERROR`, without the reason |
+| `Blocked(blocked)` | the code of what runs, given by the report of `DatedBlocked` (`error_messages/dated_blocked.rs`) |
+
+The use cases log the refusals and the failures of a start or a deletion. The routes answer them without logging them again (`ApiError::unlogged`).
 
 Tests:
 
 | File | What it checks |
 |---|---|
 | `collection/collection_service/dated_tests.rs` | built snapshots for each use case below: the start and its refusals, the scans of the mode shown and of a mode not shown, the Chronicle, the runes, the failed writes, the trophy, the novelties, the deletion and its refusals, the overview and the views, `forget_dated` |
-| `facade/tests.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done |
+| `facade/tests.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done; the same use cases through `CollectionCommands`, with a trophy |
+| `error_messages/collection.rs` | the code and the en / fr message of each `DatedCollectionError` |
+| `d2r-http` `router/collection/tests.rs` | the collection shown by `which` and `started`, their refusals, the overview, the start and the deletion, each refusal answered with its code and not logged again, the answers against the contract (a trophy included) |
 | `collection/dated_collection.rs` | the pause, the resume, the Chronicle dated in a pause |
 | `d2r-infra` `json_collection_store/dated.rs` | the pauses written and read back; a complete dated collection kept while the trophies cannot be read, then a trophy once they are repaired |
 
@@ -1668,7 +1705,8 @@ Tests:
 | Check | Error |
 |---|---|
 | `dated_collections` is false | `TurnedOff` |
-| `KnownDated.dated` is not `Absent` | `InProgress` |
+| `KnownDated.dated` is `Kept` and complete (`DatedCollection::ended_at` is set) | `NotTrophyYet` |
+| `KnownDated.dated` is `Kept`, or `Unreadable` | `InProgress` |
 | a character, then a shared stash, of the snapshot has an `error` | `UnreadableSave { save }`: the `id` of the save without its leading `/` (`Lydia`, `Archive/Lydia`, `ModernSharedStashSoftCoreV2.d2i`) |
 | `Snapshot.game_modes` does not hold the mode | `NoSaves` |
 | `DatedCollectionStore::save_dated` fails | `Unwritable(reason)` |
@@ -1780,9 +1818,10 @@ The file name comes from `backup_copies::set_aside_file(data_dir, clock, name)`,
 
 | Function | What it gives |
 |---|---|
-| `CollectionService::dated_overview(mode) -> DatedOverview` | `dated`: `DatedState::Absent`, `InProgress { started_at, found }` or `Unreadable`; `trophies`: a `TrophySummary { started_at, ended_at, found }` per trophy, or why they cannot be read |
-| `CollectionService::dated_view(snapshot)` | the `CollectionView` of the dated collection, built by `collection_view` as for the global one; `NotFound` when there is none |
-| `CollectionService::trophy_view(snapshot, started_at)` | the `CollectionView` of the trophy of that start date; `TrophyNotFound`, or `TrophiesUnreadable(reason)` |
+| `CollectionService::dated_overview(mode) -> DatedOverview` | `enabled`: the setting; `total`: the size of the catalogue of the mode; `dated`: `DatedState::Absent`, `InProgress { started_at, found, paused, ended_at }` or `Unreadable`; `trophies`: a `TrophySummary { started_at, ended_at, found }` per trophy, or why they cannot be read. While the setting is false: `Absent` and no trophy, the trophies not read |
+| `DatedOverview::listing() -> DatedCollections` | the overview as the API serves it: `DatedState` becomes `DatedCollectionState` (`InProgress` with `ended_at` is `complete`, else `paused` is `paused`); unreadable trophies become an empty list with `trophies_readable` false |
+| `CollectionService::dated_view(snapshot)` | the `CollectionView` of the dated collection, built by `collection_view` as for the global one; `NotFound` when there is none; `TurnedOff` while the setting is false |
+| `CollectionService::trophy_view(snapshot, started_at)` | the `CollectionView` of the trophy of that start date; `TrophyNotFound`, or `TrophiesUnreadable(reason)`; `TurnedOff` while the setting is false |
 | `KnownCollections::forget_dated(mode)` | forgets the dated collection known in memory: it is read again from the store the next time |
 
 ### The setting of the dated collections
@@ -1794,7 +1833,8 @@ The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`, the key
 | `record_dated` | pauses the dated collection in progress, then records nothing |
 | `start_dated`, `delete_dated` | `TurnedOff` |
 | `novelties`, `mark_seen` | the global collection only |
-| `dated_overview`, `dated_view`, `trophy_view` | unchanged |
+| `dated_overview` | `enabled` false, nothing else |
+| `dated_view`, `trophy_view` | `TurnedOff` |
 
 ### The pause of a dated collection
 

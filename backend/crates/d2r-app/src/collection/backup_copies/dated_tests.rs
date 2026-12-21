@@ -123,6 +123,8 @@ fn in_progress(millis: i64) -> DatedState {
     DatedState::InProgress {
         started_at: Timestamp::from_millis(millis),
         found: 0,
+        paused: false,
+        ended_at: None,
     }
 }
 

@@ -23,6 +23,10 @@ use crate::collection::dated_store::{LoadedDatedCollection, keep_as_trophy};
 use crate::collection::mode_collection::Sighting;
 use crate::collection::start_snapshot::StartSnapshot;
 use crate::models::collection::CollectionView;
+use crate::models::dated_collections::{
+    DatedCollectionDeleted, DatedCollectionState, DatedCollectionSummary, DatedCollections,
+    TrophyEntry,
+};
 use crate::scan::snapshot::Snapshot;
 use crate::time::timestamp::Timestamp;
 
@@ -36,6 +40,9 @@ pub enum DatedCollectionError {
     /// A dated collection of the mode is in progress, readable or not.
     #[error("a dated collection is in progress")]
     InProgress,
+    /// The dated collection of the mode is complete, but not kept as a trophy yet.
+    #[error("the dated collection is complete but not a trophy yet")]
+    NotTrophyYet,
     /// A save of the mode cannot be read: its items would be missing from the snapshot.
     #[error("the save {save} cannot be read")]
     UnreadableSave {
@@ -138,6 +145,11 @@ pub enum DatedState {
         started_at: Timestamp,
         /// Its finds of the catalogue.
         found: usize,
+        /// Paused while the setting of the dated collections is off.
+        paused: bool,
+        /// When it was complete; none until then. A complete one waits for a scan made with
+        /// the setting on to become a trophy.
+        ended_at: Option<Timestamp>,
     },
     /// The dated collection is kept but cannot be read.
     Unreadable,
@@ -157,21 +169,95 @@ pub struct TrophySummary {
 /// The dated collections of a mode: the one in progress and the trophies.
 #[derive(Debug, PartialEq, Eq)]
 pub struct DatedOverview {
+    /// Whether the setting of the dated collections is on. Off, the overview holds nothing.
+    pub enabled: bool,
+    /// The entries of the catalogue of the mode.
+    pub total: usize,
     /// The dated collection in progress.
     pub dated: DatedState,
     /// The trophies, sorted by start date; why they cannot be read otherwise.
     pub trophies: Result<Vec<TrophySummary>, String>,
 }
 
+impl DatedOverview {
+    /// The overview as the selector of the Collection tab lists it.
+    pub fn listing(self) -> DatedCollections {
+        let dated = match self.dated {
+            DatedState::Absent => absent_or_unreadable(DatedCollectionState::None),
+            DatedState::InProgress {
+                started_at,
+                found,
+                paused,
+                ended_at,
+            } => DatedCollectionSummary {
+                state: if ended_at.is_some() {
+                    DatedCollectionState::Complete
+                } else if paused {
+                    DatedCollectionState::Paused
+                } else {
+                    DatedCollectionState::InProgress
+                },
+                started_at: Some(started_at),
+                ended_at,
+                found,
+            },
+            DatedState::Unreadable => absent_or_unreadable(DatedCollectionState::Unreadable),
+        };
+        let trophies_readable = self.trophies.is_ok();
+        let trophies = self.trophies.unwrap_or_default().into_iter();
+        DatedCollections {
+            enabled: self.enabled,
+            total: self.total,
+            dated,
+            trophies: trophies
+                .map(|trophy| TrophyEntry {
+                    started_at: trophy.started_at,
+                    ended_at: trophy.ended_at,
+                    found: trophy.found,
+                })
+                .collect(),
+            trophies_readable,
+        }
+    }
+}
+
+/// A dated collection listed as `state`, without a date nor a find: none, or unreadable.
+fn absent_or_unreadable(state: DatedCollectionState) -> DatedCollectionSummary {
+    DatedCollectionSummary {
+        state,
+        started_at: None,
+        ended_at: None,
+        found: 0,
+    }
+}
+
+impl From<DatedDeleted> for DatedCollectionDeleted {
+    fn from(DatedDeleted { found, set_aside }: DatedDeleted) -> Self {
+        DatedCollectionDeleted { found, set_aside }
+    }
+}
+
 impl CollectionService<'_> {
-    /// The dated collection of `mode` and its trophies, as they are now.
+    /// The dated collection of `mode` and its trophies, as they are now; nothing while the
+    /// dated collections are off (the trophies are not even read).
     pub fn dated_overview(&self, mode: GameMode) -> DatedOverview {
         let catalogue = Catalogue::game(mode.game_kind);
+        let total = catalogue.entries().len();
+        if !self.dated_collections {
+            return DatedOverview {
+                enabled: false,
+                total,
+                dated: DatedState::Absent,
+                trophies: Ok(Vec::new()),
+            };
+        }
         let dated = match &self.known().dated_of(self.dated, mode).dated {
             LoadedDatedCollection::Absent => DatedState::Absent,
             LoadedDatedCollection::Kept(dated) => DatedState::InProgress {
                 started_at: dated.started_at(),
                 found: dated.collection().found(catalogue),
+                paused: dated.paused(),
+                ended_at: dated.ended_at(),
             },
             LoadedDatedCollection::Unreadable { .. } => DatedState::Unreadable,
         };
@@ -185,12 +271,21 @@ impl CollectionService<'_> {
                 })
                 .collect()
         });
-        DatedOverview { dated, trophies }
+        DatedOverview {
+            enabled: true,
+            total,
+            dated,
+            trophies,
+        }
     }
 
     /// The dated collection of the mode of `snapshot` (the mode shown), as the Collection tab
-    /// shows it with the items of `snapshot`. Records nothing.
+    /// shows it with the items of `snapshot`. Records nothing. Refused while the dated
+    /// collections are off.
     pub fn dated_view(&self, snapshot: &Snapshot) -> Result<CollectionView, DatedCollectionError> {
+        if !self.dated_collections {
+            return Err(DatedCollectionError::TurnedOff);
+        }
         let loaded = match &self.known().dated_of(self.dated, snapshot.game_mode).dated {
             LoadedDatedCollection::Absent => return Err(DatedCollectionError::NotFound),
             LoadedDatedCollection::Kept(dated) => {
@@ -204,12 +299,15 @@ impl CollectionService<'_> {
     }
 
     /// The trophy of the mode of `snapshot` started at `started_at`, as the Collection tab
-    /// shows it with the items of `snapshot`.
+    /// shows it with the items of `snapshot`. Refused while the dated collections are off.
     pub fn trophy_view(
         &self,
         snapshot: &Snapshot,
         started_at: Timestamp,
     ) -> Result<CollectionView, DatedCollectionError> {
+        if !self.dated_collections {
+            return Err(DatedCollectionError::TurnedOff);
+        }
         let trophy = self
             .dated
             .trophies(snapshot.game_mode)
@@ -292,8 +390,14 @@ impl CollectionService<'_> {
         }
         let mut known = self.known();
         let kept = known.dated_of(self.dated, mode);
-        if kept.dated != LoadedDatedCollection::Absent {
-            return refused(DatedCollectionError::InProgress);
+        match &kept.dated {
+            LoadedDatedCollection::Absent => {}
+            LoadedDatedCollection::Kept(dated) if dated.ended_at().is_some() => {
+                return refused(DatedCollectionError::NotTrophyYet);
+            }
+            LoadedDatedCollection::Kept(_) | LoadedDatedCollection::Unreadable { .. } => {
+                return refused(DatedCollectionError::InProgress);
+            }
         }
         if let Some(save) = first_unreadable_save(snapshot) {
             return refused(DatedCollectionError::UnreadableSave { save });

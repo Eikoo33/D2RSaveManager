@@ -248,6 +248,18 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/collection/seen",
             without_body(collection::seen),
         ),
+        read("/api/collection/dated", collection::dated),
+        route(
+            Method::POST,
+            "/api/collection/dated",
+            without_body(collection::start_dated),
+        )
+        .answering(StatusCode::CREATED),
+        route(
+            Method::DELETE,
+            "/api/collection/dated",
+            without_body(collection::delete_dated),
+        ),
         read("/api/collection/copies", collection::copies),
         route(
             Method::POST,

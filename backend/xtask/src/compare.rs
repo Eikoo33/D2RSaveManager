@@ -7,8 +7,8 @@
 //! `--exhaustive`, an exhaustive pass follows (`compare/exhaustive.rs`): every datum the reference
 //! serves, in the four combinations of languages. The responses are normalised like the replay of
 //! the golden files before being compared, and so are the time of the next scan, the backup
-//! folder and the start of a collection (with its finds taken over then), which depend on each
-//! server.
+//! folder and the start of a collection (with its finds taken over then) or of a dated
+//! collection, which depend on each server.
 
 use std::path::Path;
 
@@ -464,14 +464,25 @@ const STARTED_AT: &str = "startedAt";
 /// Field of the date of a find of a collection.
 const FOUND_AT: &str = "foundAt";
 
+/// Pointer of the start of the dated collection in progress (`GET /api/collection/dated`).
+const DATED_STARTED_AT: &str = "/dated/startedAt";
+
 /// `value` made independent of the time each server started its collection: when it holds a
-/// numeric [`STARTED_AT`] at its root (`GET /api/collection`), that start and every date of a
-/// find equal to it (the finds taken over at the start) replaced by `<TIMESTAMP>`.
-fn collection_start(value: Value) -> Value {
-    match value.get(STARTED_AT).and_then(Value::as_i64) {
-        Some(start) => dated_at_start(None, value, start),
-        None => value,
+/// numeric [`STARTED_AT`] at its root (`GET /api/collection`, the start of a dated
+/// collection), that start and every date of a find equal to it (the finds taken over at the
+/// start) replaced by `<TIMESTAMP>`; otherwise a numeric [`DATED_STARTED_AT`], the start of the
+/// dated collection in progress, replaced alike.
+fn collection_start(mut value: Value) -> Value {
+    if let Some(start) = value.get(STARTED_AT).and_then(Value::as_i64) {
+        return dated_at_start(None, value, start);
     }
+    if let Some(start) = value
+        .pointer_mut(DATED_STARTED_AT)
+        .filter(|start| start.is_i64())
+    {
+        *start = Value::from("<TIMESTAMP>");
+    }
+    value
 }
 
 /// `value`, held by the field `key` (`None` at the top or in an array), its [`STARTED_AT`] and
@@ -764,6 +775,42 @@ mod tests {
         );
     }
 
+    /// The dated collections of a server, the one in progress started at `started_at`.
+    fn dated(started_at: Value) -> Vec<u8> {
+        let dated = json!({ "state": "inProgress", "startedAt": started_at });
+        json_response(200, &json!({ "enabled": true, "dated": dated }))
+    }
+
+    #[test]
+    fn the_start_of_a_dated_collection_in_progress_is_normalised() {
+        let dir = goldens(&[("dated", "GET", "/api/collection/dated", json!({}))]);
+        let reference = server(r"C:\reference", |_| dated(json!(1_796_083_200_000_i64)));
+        let compare = |candidate: &FakeServer| {
+            compared(
+                dir.path(),
+                &["dated"],
+                &of(&reference),
+                &of(candidate),
+                Mode::Reads,
+            )
+        };
+        let candidate = server(r"C:\candidate", |_| dated(json!(1_796_083_201_234_i64)));
+        assert_eq!(compare(&candidate), (1, Vec::<String>::new()));
+        // none in progress on one server: its start is no date
+        let none = server(r"C:\candidate", |_| dated(Value::Null));
+        assert_eq!(
+            compare(&none),
+            (
+                1,
+                vec![
+                    "GET /api/collection/dated: body at /dated/startedAt: reference \
+                     \"<TIMESTAMP>\", candidate null"
+                        .to_owned()
+                ]
+            )
+        );
+    }
+
     /// A server whose saves folder is `saves_dir` and backup folder `backup_dir`; it answers
     /// the other requests with their target and a run of a copy into `backup_dir`.
     fn with_backup(saves_dir: &'static str, backup_dir: &'static str) -> FakeServer {
@@ -993,13 +1040,13 @@ mod tests {
             &of(&candidate),
             Mode::Reads,
         );
-        assert_eq!((count, gaps), (112, Vec::<String>::new()));
+        assert_eq!((count, gaps), (119, Vec::<String>::new()));
         let first = format!(
             "GET /api/status HTTP/1.0\r\nHost: {}\r\n",
             candidate.authority
         );
         assert!(candidate.requests()[2].starts_with(&first));
-        assert_eq!(candidate.requests().len(), 114);
+        assert_eq!(candidate.requests().len(), 121);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -1184,13 +1231,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (316, Vec::<String>::new()));
+        assert_eq!((count, gaps), (334, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[100].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[202].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[203].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[207].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 319);
+        assert!(requests[213].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[214].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[218].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 337);
         assert!(
             !requests
                 .iter()
@@ -1252,7 +1299,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (201 requests)\n".to_owned())
+            (0, "SAME RESPONSES (212 requests)\n".to_owned())
         );
     }
 
@@ -1273,7 +1320,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (405 requests)\n"
+                 SAME RESPONSES (427 requests)\n"
                     .to_owned()
             )
         );
@@ -1414,7 +1461,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (225 requests)\n";
+        expected += "SAME RESPONSES (236 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1430,10 +1477,18 @@ mod tests {
 
     #[test]
     fn the_command_sends_the_writes_before_the_exhaustive_pass_and_shows_200_gaps_at_most() {
-        // the runeword reads are answered alike, so that the gaps of the writes stay among the
-        // 200 shown
+        // the runeword reads and those of the dated collections are answered alike, so that the
+        // gaps of the writes stay among the 200 shown
         fn candidate(_: &str, target: &str) -> Vec<u8> {
-            if target.starts_with("/api/runeword-") || target.starts_with("/api/error-runeword-") {
+            let alike = [
+                "/api/runeword-",
+                "/api/error-runeword-",
+                "/api/collection-dated",
+                "/api/error-collection-dated",
+                "/api/error-collection-trophy",
+                "/api/error-collection-which",
+            ];
+            if alike.iter().any(|prefix| target.starts_with(prefix)) {
                 return echo(target);
             }
             json_response(200, &json!({ "target": format!("candidate {target}") }))

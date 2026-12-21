@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, mpsc};
@@ -28,6 +29,7 @@ use crate::collection::dated_service::{DatedCollectionError, DatedOverview, Date
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::mode_collection::{Collection, Origin, Recording, Sighting};
 use crate::collection::rune_counts::RuneCounts;
+use crate::collection::trophy::Trophy;
 use crate::data::data_folder::DataFile;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
@@ -48,6 +50,7 @@ use crate::models::buffer::BufferView;
 use crate::models::collection::{
     CollectionBackup, CollectionRestored, CollectionState, DatedOutcome,
 };
+use crate::models::dated_collections::{DatedCollectionStarted, DatedCollectionState, TrophyEntry};
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -1557,9 +1560,13 @@ fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_followin
     assert_eq!(
         facade.dated_collections(),
         DatedOverview {
+            enabled: true,
+            total: 676,
             dated: DatedState::InProgress {
                 started_at: Timestamp::from_millis(T0),
                 found: 0,
+                paused: false,
+                ended_at: None,
             },
             trophies: Ok(Vec::new()),
         }
@@ -1643,6 +1650,91 @@ fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_followin
             .is_some_and(|path| path.starts_with("C:\\data\\set-aside\\")),
     );
     assert_eq!(dated.load_dated(mode), LoadedDatedCollection::Absent);
+}
+
+#[test]
+fn the_inbound_port_serves_the_dated_collections_of_the_mode_shown() {
+    let mut fixture = with_lydia("en");
+    let mode = GameMode::default();
+    let trophy = Trophy::restore(
+        Timestamp::from_millis(T0 - 10),
+        Timestamp::from_millis(T0 - 5),
+        BTreeMap::new(),
+    );
+    fixture.dated_collections = FakeDatedCollectionStore::default().with_trophy(mode, trophy);
+    let facade = fixture.facade();
+    let commands: &dyn CollectionCommands = &facade;
+    // the first scan, made before, logs its own lines
+    commands.collection();
+    let (started, logged) = captured(|| commands.start_dated());
+    assert_eq!(
+        started,
+        Ok(DatedCollectionStarted {
+            started_at: Timestamp::from_millis(T0)
+        })
+    );
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Dated collection of Reign of the Warlock, softcore started: 40 items in its snapshot"
+                .to_owned()
+        )]
+    );
+    let (refused, logged) = captured(|| commands.start_dated());
+    assert_eq!(refused, Err(DatedCollectionError::InProgress));
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Start of a dated collection of Reign of the Warlock, softcore refused: a dated \
+             collection is in progress"
+                .to_owned()
+        )]
+    );
+    let overview = commands.dated_overview();
+    assert_eq!(
+        (overview.enabled, overview.total, overview.dated.state),
+        (true, 676, DatedCollectionState::InProgress)
+    );
+    assert_eq!(
+        overview.trophies,
+        [TrophyEntry {
+            started_at: Timestamp::from_millis(T0 - 10),
+            ended_at: Timestamp::from_millis(T0 - 5),
+            found: 0,
+        }]
+    );
+    assert_eq!(
+        commands.dated_view().map(|view| view.started_at),
+        Ok(Some(Timestamp::from_millis(T0)))
+    );
+    assert_eq!(
+        commands
+            .trophy_view(Timestamp::from_millis(T0 - 10))
+            .map(|view| view.started_at),
+        Ok(Some(Timestamp::from_millis(T0 - 10)))
+    );
+    let (deleted, logged) = captured(|| commands.delete_dated());
+    let deleted = deleted.expect("deleted");
+    assert_eq!(deleted.found, Some(0));
+    assert_eq!(logged.len(), 1, "{logged:?}");
+    assert!(
+        logged[0].1.starts_with(
+            "Dated collection of Reign of the Warlock, softcore deleted: 0 finds lost; set aside \
+             in C:\\data\\set-aside\\"
+        ),
+        "{logged:?}"
+    );
+    assert!(
+        deleted
+            .set_aside
+            .is_some_and(|path| path.starts_with("C:\\data\\set-aside\\")),
+    );
+    assert_eq!(
+        commands.dated_overview().dated.state,
+        DatedCollectionState::None
+    );
 }
 
 #[test]
