@@ -56,7 +56,7 @@ cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledg
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://127.0.0.1:18192
-                                      # the 112 GET of the golden files sent to two servers, first gap per request
+                                      # the 119 GET of the golden files sent to two servers, first gap per request
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
@@ -104,12 +104,13 @@ Before the comparison, the body is normalised like the golden replay:
 | `<TIMESTAMP>` | a `timestamp` or `startedAt`, only in the date format of the API (`2026-01-01T10:15:30.120Z`). A server that writes its dates in another format shows them as gaps |
 | `<TIMESTAMP>` | `nextScanAt` other than 0. The value 0 means no scan planned, and stays |
 | `<TIMESTAMP>` | a numeric `startedAt` at the root of a body, and every `foundAt` equal to it (see below the table) |
+| `<TIMESTAMP>` | otherwise, a numeric `dated.startedAt`: the start of the dated collection in progress (`GET /api/collection/dated`) |
 | `<DURATION>` | the `durationMs` of a scan |
 | `<REVISION>` | the `revision` of the status, the `fingerprint` of a scan |
 | `<BACKUP_DIR>` | the backup folder of each server, wherever it appears in a string. It is replaced before the saves folder. An empty backup folder replaces nothing |
 | `<SAVES_DIR>` | the saves folder of each server |
 
-A numeric `startedAt` at the root of a body is the start of a collection (`GET /api/collection` of a started collection). The finds taken over at that start have a `foundAt` equal to it. Each server dates them at its own time. The other dates of the finds (Chronicle, scans) are compared.
+A numeric `startedAt` at the root of a body is the start of a collection (`GET /api/collection` of a started collection, of a dated collection, the answer of `POST /api/collection/dated`). The finds taken over at that start have a `foundAt` equal to it. Each server dates them at its own time. The other dates of the finds (Chronicle, scans) are compared.
 
 Not normalised: the `version` of the status and the `build` of the scans. Two servers of different versions show them as gaps.
 
@@ -117,21 +118,22 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 212 of the index (112 GET and 100 writes), in the order of the index.
+1. **The golden requests**: the 223 of the index (119 GET and 104 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
-   - None of these eleven is a GET. So 201 requests are sent: the 112 GET and 89 writes.
+   - None of these eleven is a GET. So 212 requests are sent: the 119 GET and 93 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
    - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
+   - Among the requests sent, the start and the deletion of a dated collection write in the data folder of each server. The deletion sets the file aside there.
    - Among the requests sent, the restore of `Eikar` from the backup `20260101` really restores it on a server whose backup folder holds that day. Otherwise it is a refusal.
 2. **A real sequence**:
    - create, rename then delete the folder `xtask-compare`;
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 112 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
+3. **The 119 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 

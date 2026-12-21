@@ -974,7 +974,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - `collection` and `mark_collection_seen`: `CollectionService::view` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
 - `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`);
-- `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder.
+- `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder;
+- `dated_overview`, `dated_view`, `trophy_view(started_at)`, `start_dated` and `delete_dated`: the dated collection of the mode shown and its trophies, through the functions of the facade `dated_collections`, `dated_collection`, `trophy`, `start_dated_collection` and `delete_dated_collection` ([rules-implementation.md](rules-implementation.md#dated-collections)).
 
 `DataCommands`:
 
@@ -1002,6 +1003,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
 | `data` | `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
 | `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, the backup of the collection in a dated folder, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
+| `dated_collections` | `DatedCollections`, the dated collection of the mode shown (`DatedCollectionSummary`, its `DatedCollectionState`) and its trophies (`TrophyEntry`); `DatedCollectionStarted` and `DatedCollectionDeleted`, the answers of a start and of a deletion ([data-model.md](data-model.md#collection)) |
 
 `models/statistics`:
 
@@ -1437,11 +1439,11 @@ When a save of the mode could not be read, `SeenInMode.runes` is none. No rune i
 | `start_dated` | starts the dated collection of the mode of a snapshot |
 | `record_dated` | records what a scan saw in the dated collection of a mode, writes it, and keeps it as a trophy once complete; pauses it while the setting is off, and resumes it at the first scan that reads every save once it is on; called by `record_scan` |
 | `delete_dated` | sets the dated collection of a mode aside in the data folder, then deletes it |
-| `dated_overview` | the dated collection of a mode (`DatedState`) and its trophies (`TrophySummary`) |
+| `dated_overview` | the dated collection of a mode (`DatedState`) and its trophies (`TrophySummary`), nothing while the setting is off; `DatedOverview::listing` makes it the DTO `DatedCollections` |
 | `dated_view`, `trophy_view` | the `CollectionView` of the dated collection or of a trophy, built by `collection_view` |
 | `DatedCollectionError` | why a dated collection could not be started, deleted or shown |
 
-The facade gives them for the mode shown: `start_dated_collection`, `delete_dated_collection`, `dated_collections`, `dated_collection`, `trophy`. The rules: [Dated collections](rules-implementation.md#dated-collections).
+The facade gives them for the mode shown: `start_dated_collection`, `delete_dated_collection`, `dated_collections`, `dated_collection`, `trophy`. The inbound port `CollectionCommands` gives them to the routes. The rules: [Dated collections](rules-implementation.md#dated-collections).
 
 #### favourites/
 
@@ -1621,7 +1623,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
-| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies` and `POST /api/collection/restore`, through `CollectionCommands`; the answer `CollectionSeen` ([api.md](api.md#collection)) |
+| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection` (the global collection, the dated collection or a trophy, chosen by `which` and `started`), `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore` and `GET/POST/DELETE /api/collection/dated`, through `CollectionCommands`; the answer `CollectionSeen` ([api.md](api.md#collection)) |
 | `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`. The second is a command answered 204 without a body (`without_answer`, below) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
