@@ -8,8 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/CollectionView.vue
-    - scanner: vue
-      file: frontend/src/components/CollectionStart.vue
     - scanner: typescript
       file: frontend/src/collection.ts
     - scanner: vue
