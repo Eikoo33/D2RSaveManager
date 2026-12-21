@@ -1,6 +1,6 @@
 # Mockup of the Favourites sub-tab
 
-This folder holds the mockup of the Favourites sub-tab of the Transfer tab in the graphic base of mockup E. The review of the sub-tab made it (Backlog task TASK-126). It is the model of its new layout (Backlog task TASK-129).
+This folder holds the mockup of the Favourites sub-tab of the Transfer tab in the graphic base of mockup E. The review of the sub-tab produced it (Backlog task TASK-126). It is the model of its new layout (Backlog task TASK-129).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 
@@ -20,9 +20,9 @@ Open `t126.html` in a browser to see the mockup. It loads nothing from the netwo
 
 ## Rebuild and screenshots
 
-1. Run `python3 -B src/build.py`. It writes `t126.html` and `t126-star.html`. It also copies again into `img/` the item images it uses, from `frontend/src/assets/` of the repository.
+1. Run `python3 -B src/build.py`. It writes `t126.html` and `t126-star.html`. It also copies the item images it uses into `img/` again. It takes them from `frontend/src/assets/` of the repository.
 2. Run `./shot.sh <page> <png> <width> <height> [scale]` from WSL to retake a screenshot. For example `./shot.sh t126.html t126.png 1440 900`.
-3. The close-up is a screenshot of `t126.html` at scale 2, cut with `python3 -B src/crop.py <in.png> <out.png> <x0> <y0> <x1> <y1>`. The rectangle used was not recorded.
+3. The close-up is a screenshot of `t126.html` at scale 2. Cut it with `python3 -B src/crop.py <in.png> <out.png> <x0> <y0> <x1> <y1>`. The rectangle used was not recorded.
 
 The script keeps the Edge profile in the Windows temporary folder, outside the repository.
 
@@ -34,7 +34,7 @@ The rows are illustrative. The lists, their items, the owners and the messages a
 
 The decisions on this mockup are in the notes of Backlog task TASK-126. Backlog task TASK-129 applies them.
 
-Nothing kept differs from the mockup. The mockup does not draw two things that were decided:
+No decision kept differs from the mockup. The mockup does not draw two things that were decided:
 
 - The confirmation for removing an entry that is not found.
 - The creation of a list under the filter of an item.

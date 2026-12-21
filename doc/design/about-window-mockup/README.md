@@ -1,6 +1,6 @@
 # Mockup of the About window and of the new version notice
 
-This folder holds the mockup of the About window and of the new version notice in the graphic base of mockup E. The review of these screens made it (Backlog task TASK-125). It is the model of their new layout (Backlog task TASK-128).
+This folder holds the mockup of the About window and of the new version notice in the graphic base of mockup E. The review of these screens produced it (Backlog task TASK-125). It is the model of their new layout (Backlog task TASK-128).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 

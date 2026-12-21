@@ -1,6 +1,6 @@
 # Mockup of the Collection tab
 
-This folder holds the mockup of the Collection tab in the graphic base of mockup E. The review of the tab made it (Backlog task TASK-107). It is the model of the new layout of the Collection tab (Backlog task TASK-118).
+This folder holds the mockup of the Collection tab in the graphic base of mockup E. The review of the tab produced it (Backlog task TASK-107). It is the model of the new layout of the Collection tab (Backlog task TASK-118).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 

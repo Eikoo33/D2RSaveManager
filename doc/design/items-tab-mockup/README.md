@@ -1,6 +1,6 @@
 # Mockup of the Items tab
 
-This folder holds the mockup of the Items tab in the graphic base of mockup E. The review of the tab made it (Backlog task TASK-106). It is the model of the new layout of the Items tab (Backlog task TASK-117).
+This folder holds the mockup of the Items tab in the graphic base of mockup E. The review of the tab produced it (Backlog task TASK-106). It is the model of the new layout of the Items tab (Backlog task TASK-117).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 
@@ -21,7 +21,7 @@ Open `items.html` in a browser to see the mockup. It loads nothing from the netw
 
 ## Rebuild and screenshots
 
-1. Run `python3 -B src/build_items.py`. It writes `items.html` and `items-all.html`. `detail.html` is written by hand: it shows `items.html` in a moved frame.
+1. Run `python3 -B src/build_items.py`. It writes `items.html` and `items-all.html`. `detail.html` is a hand-written page. It shows `items.html` in a moved frame.
 2. Run `./shot.sh <page> <png> <width> <height> [scale]` from WSL to retake a screenshot. For example `./shot.sh items.html items-1440.png 1440 900`.
 3. The close-up is `./shot.sh detail.html items-detail.png 1150 250 2`.
 

@@ -1,6 +1,6 @@
 # Mockup of the Settings window
 
-This folder holds the mockup of the Settings window in the graphic base of mockup E. The review of the window made it (Backlog task TASK-124). It is the model of the new layout of the Settings window (Backlog task TASK-130).
+This folder holds the mockup of the Settings window in the graphic base of mockup E. The review of the window produced it (Backlog task TASK-124). It is the model of the new layout of the Settings window (Backlog task TASK-130).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 
@@ -21,7 +21,7 @@ Open `settings-general.html` in a browser to see the mockup. It loads nothing fr
 
 ## Rebuild and screenshots
 
-1. Run `python3 -B src/build.py`. It writes the four `settings-*.html` pages. `settings-general-detail.html` is written by hand: it shows `settings-general.html` in a moved frame.
+1. Run `python3 -B src/build.py`. It writes the four `settings-*.html` pages. `settings-general-detail.html` is a hand-written page. It shows `settings-general.html` in a moved frame.
 2. Run `src/shot.sh <page> <png> [width] [height] [scale]` from WSL to retake a screenshot. For example `src/shot.sh settings-general.html settings-general.png 1440 900`.
 3. The close-up is `src/shot.sh settings-general-detail.html settings-general-detail.png 1000 830 2`.
 

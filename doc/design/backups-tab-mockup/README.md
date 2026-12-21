@@ -1,6 +1,6 @@
 # Mockup of the Backups tab
 
-This folder holds the mockup of the Backups tab in the graphic base of mockup E. The review of the tab made it (Backlog task TASK-109). It is the model of the new layout of the Backups tab (Backlog task TASK-121).
+This folder holds the mockup of the Backups tab in the graphic base of mockup E. The review of the tab produced it (Backlog task TASK-109). It is the model of the new layout of the Backups tab (Backlog task TASK-121).
 
 The mockup is a static page. It is not part of the application, and nothing builds it with the front end.
 

@@ -1,6 +1,6 @@
 # Mockup of the character sheet and of the shared stash sheet
 
-This folder holds the mockup of the character sheet and of the shared stash sheet in the graphic base of mockup E. The review of the sheets made it (Backlog task TASK-127). It is the model of their new layout (Backlog task TASK-131).
+This folder holds the mockup of the character sheet and of the shared stash sheet in the graphic base of mockup E. The review of the sheets produced it (Backlog task TASK-127). It is the model of their new layout (Backlog task TASK-131).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 
@@ -30,7 +30,7 @@ Open `overview.html` in a browser to see the mockup. It loads nothing from the n
 ## Rebuild and screenshots
 
 1. Run `python3 -B src/build.py`. It writes the eight pages.
-2. `skills-detail.html` is not built. It is a copy of `skills.html` with a changed style: one rule moves the page, and the narrow layout is turned off. Copy `skills.html` again and redo these changes after a rebuild.
+2. `skills-detail.html` is not built. It is a copy of `skills.html` with a changed style. One rule moves the page. The narrow layout is turned off. After a rebuild, copy `skills.html` again and redo these changes.
 3. Run `./shot.sh <page> <png> [width] [height] [scale]` from WSL to retake a screenshot. For example `./shot.sh skills.html skills.png 1440 900`.
 4. The close-up is `./shot.sh skills-detail.html skills-detail.png 904 630 2`.
 

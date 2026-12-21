@@ -1,6 +1,6 @@
 # Mockup of the Transfer tab
 
-This folder holds the mockup of the Transfer tab in the graphic base of mockup E. The review of the tab made it (Backlog task TASK-108). It is the model of the new layout of the Transfer tab (Backlog task TASK-119).
+This folder holds the mockup of the Transfer tab in the graphic base of mockup E. The review of the tab produced it (Backlog task TASK-108). It is the model of the new layout of the Transfer tab (Backlog task TASK-119).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 
@@ -20,15 +20,15 @@ Open `t108.html` in a browser to see the mockup. It loads nothing from the netwo
 
 ## Rebuild and screenshots
 
-1. Run `python3 -B src/build.py`. It writes `t108.html` and `t108-card.html`. It also copies again into `img/` the item images it uses, from `frontend/src/assets/` of the repository.
+1. Run `python3 -B src/build.py`. It writes `t108.html` and `t108-card.html`. It also copies the item images it uses into `img/` again. It takes them from `frontend/src/assets/` of the repository.
 2. Run `./shot.sh <page> <png> <width> <height> [scale]` from WSL to retake a screenshot. For example `./shot.sh t108.html t108.png 1440 900`.
-3. The close-up is a screenshot of `t108.html` at scale 2, cut with `python3 -B src/crop.py <in.png> <out.png> <x0> <y0> <x1> <y1>`. The rectangle used was not recorded.
+3. The close-up is a screenshot of `t108.html` at scale 2. Cut it with `python3 -B src/crop.py <in.png> <out.png> <x0> <y0> <x1> <y1>`. The rectangle used was not recorded.
 
 The script keeps the Edge profile in the Windows temporary folder, outside the repository.
 
 ## What is invented
 
-The characters and the layout of their grids follow the screenshot `transfer.png` of the user guide where it shows them. The rest is illustrative: the buffer, the favourites, the refused drop and the message of the last move are examples. No page reads a save.
+The characters and the layout of their grids follow the screenshot `transfer.png` of the user guide where it shows them. The rest is illustrative. The buffer, the favourites, the refused drop and the message of the last move are examples. No page reads a save.
 
 ## Decisions
 

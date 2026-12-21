@@ -1,6 +1,6 @@
 # Mockup of the Scans tab
 
-This folder holds the mockup of the Scans tab in the graphic base of mockup E. The review of the tab made it (Backlog task TASK-110). It is the model of the new layout of the Scans tab (Backlog task TASK-122).
+This folder holds the mockup of the Scans tab in the graphic base of mockup E. The review of the tab produced it (Backlog task TASK-110). It is the model of the new layout of the Scans tab (Backlog task TASK-122).
 
 The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
 
@@ -20,7 +20,7 @@ Open `scans.html` in a browser to see the mockup. It loads nothing from the netw
 ## Rebuild and screenshots
 
 1. Run `python3 -B src/build.py`. It writes `scans.html`.
-2. `scans-detail.html` is not built. It is a copy of `scans.html` with one more style rule, which enlarges and moves the page. Copy `scans.html` again and add this rule after a change.
+2. `scans-detail.html` is not built. It is a copy of `scans.html` with one more style rule. This rule enlarges and moves the page. After a change, copy `scans.html` again and add this rule.
 3. Run `./shot.sh <page> <png> [width] [height] [scale]` from WSL to retake a screenshot. For example `./shot.sh scans.html scans.png 1440 900`.
 4. The close-up is `./shot.sh scans-detail.html scans-detail.png 2248 926`.
 
