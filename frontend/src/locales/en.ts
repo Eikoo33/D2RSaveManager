@@ -181,7 +181,6 @@ const messages = {
   'collection.found': '{found} / {total} found ({percent})',
   'collection.unreadable': 'The collection of this game mode cannot be read.',
   'collection.restore.title': 'Restore a backup of the collection',
-  'collection.percentBelowOne': '<1%',
   'collection.restore.summary': 'started on {started}, {found} found',
   'collection.restore.summaryOne': 'started on {started}, 1 found',
   'collection.restore.unreadable': 'cannot be read',

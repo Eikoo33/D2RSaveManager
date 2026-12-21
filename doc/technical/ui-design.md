@@ -1718,7 +1718,7 @@ Three panels (`.panel`, gap 12, 14 under the intro), left → right:
 The success green marks a complete collection or category.
 
 - The percentage is rounded down, so 100 % only means everything is found.
-- A percentage that rounds down to 0 while something is found shows "<1%" ("< 1 %" in French). Only 0 found shows "0%".
+- A percentage that rounds down to 0 while something is found shows "< 1%" ("< 1 %" in French). Only 0 found shows "0%".
 - There is no new colour: completion is a success. The green of sets stays for set items.
 
 #### List of the last finds
@@ -1794,7 +1794,7 @@ The icon has the same 2.5 stroke with round caps as the chevron of the group hea
   | Missing | the missing entries |
   | No longer owned | the entries no longer owned |
 
-- The percentage is that of the count shown. It shows "<1%" when the count is above 0 and rounds down to 0.
+- The percentage is that of the count shown. It shows "< 1%" when the count is above 0 and its percentage rounds down to 0.
 - The text keeps the same short form under every filter: the pressed filter button says what is shown.
 - The `title` of the heading names what is counted ("3 / 10 missing (30%)"), on hover and for a screen reader.
 - Hovering the heading turns its label gold.
@@ -1876,7 +1876,7 @@ The list of the backups takes the look of the list of the Restore sub-tab of the
 | unreadable backup of the collection | the date, then "cannot be read" in `.error-text`. The button is disabled, dimmed by the global disabled opacity. It has no hover: it cannot be chosen |
 | while a restore runs, or while the choice is asked | every row disabled, so that a second restore cannot be sent |
 
-Under the date, a second line tells what else the backup holds. It is `--muted`, 0.92 em. A "·" separates its two parts, with 8 px on each side, as elsewhere in the application:
+Under the date, a second line tells what else the backup holds. It is `--muted`, 0.92 em. A "·" separates its two parts, as between two facts elsewhere in the application. The parts and the dot are 8 px apart:
 
 | Part | Text |
 |---|---|

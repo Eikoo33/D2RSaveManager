@@ -186,13 +186,13 @@ export function collectionPercent(found: number, total: number): number {
 }
 
 /**
- * pourcentage trouvé écrit dans le format de la langue (« 82% », « 82 % ») : « <1% » quand il y a des trouvailles mais
- * que l'arrondi donne 0. L'autre bout n'a pas besoin de cas : l'arrondi inférieur ne donne 100 que si tout est trouvé
+ * pourcentage trouvé écrit dans le format de la langue (« 82% », « 82 % ») : « < 1% » quand il y a des trouvailles
+ * mais que l'arrondi donne 0. L'autre bout n'a pas besoin de cas : l'arrondi inférieur ne donne 100 que si tout est
+ * trouvé
  */
 export function collectionPercentText(found: number, total: number): string {
   const percent = collectionPercent(found, total)
-  if (found > 0 && percent === 0) return t('collection.percentBelowOne')
-  return t('stats.percent', { n: formatNumber(percent) })
+  return t('stats.percent', { n: found > 0 && percent === 0 ? '< 1' : formatNumber(percent) })
 }
 
 /** début et trouvailles d'une collection commencée, au singulier pour une trouvaille */

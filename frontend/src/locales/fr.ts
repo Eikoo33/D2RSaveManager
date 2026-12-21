@@ -181,7 +181,6 @@ const messages: Record<Key, string> = {
   'collection.found': '{found} / {total} trouvés ({percent})',
   'collection.unreadable': 'La collection de ce mode de jeu ne peut pas être lue.',
   'collection.restore.title': 'Restaurer un backup de la collection',
-  'collection.percentBelowOne': '< 1 %',
   'collection.restore.summary': 'commencée le {started}, {found} trouvés',
   'collection.restore.summaryOne': 'commencée le {started}, 1 trouvé',
   'collection.restore.unreadable': 'illisible',

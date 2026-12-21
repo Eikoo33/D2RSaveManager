@@ -264,7 +264,7 @@ describe('CollectionView : collection datée et trophées', () => {
     await w.get('select').setValue('dated')
     await flushPromises()
     expect(w.getComponent(CollectionWall).props('view')).toEqual(dated)
-    expect(w.get('.found').text()).toBe('1 / 688 found (<1%)')
+    expect(w.get('.found').text()).toBe('1 / 688 found (< 1%)')
     expect(w.find('button.restore-copy').exists()).toBe(false)
     await w.get('select').setValue(`trophy:${TROPHY.startedAt}`)
     await flushPromises()

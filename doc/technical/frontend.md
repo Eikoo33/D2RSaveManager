@@ -417,7 +417,7 @@ Its exports:
   The view read keeps the novelties it shows. A refusal is thrown and the count stays.
 - `followCollection()` is called in the `setup` of `CollectionView`, see below.
 - `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
-- `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "<1%" / "< 1 %" (`collection.percentBelowOne`). Every percentage of a collection shown as text goes through it. The other end needs no special case: rounded down, 675 / 676 already gives 99 %.
+- `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "< 1%" / "< 1 %". Every percentage of a collection shown as text goes through it. The other end needs no special case: rounded down, 675 / 676 already gives 99 %.
 - `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. One find takes the singular text `collection.restore.summaryOne` ("1 trouvé" in French).
 - `currentCollectionSummary(collection)` writes the current collection of a mode. It takes a `CurrentCollection`. A `CollectionView` fits too. A started collection gives `collectionSummary`. Otherwise it gives "not started" (`collection.restore.notStarted`) or "cannot be read" (`collection.restore.unreadable`).
 
@@ -644,7 +644,7 @@ flowchart TD
 
 | Panel | Content | Keys |
 |---|---|---|
-| `.summary` | the count found and the bars, see below | `collection.found`, `collection.stats.count`, `stats.percent`, `collection.percentBelowOne` |
+| `.summary` | the count found and the bars, see below | `collection.found`, `collection.stats.count`, `stats.percent` |
 | `.recent` | title "Last finds", then the last finds, see below | `collection.stats.lastFinds`, `collection.stats.noFinds` |
 | `.progress` | title "Progress", then the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
 
@@ -657,7 +657,7 @@ The `.summary` panel shows, from top to bottom:
 The `.recent` panel shows `.last-finds`: the `lastFinds` in the order received, most recent first. The backend leaves out the finds found before. When the list is empty, the panel shows `.no-finds` "No find yet.", as right after a take-over. The rows are described in [Last finds](#last-finds).
 
 - Every bar takes `collectionPercent` (rounded down, 0 when the total is 0).
-- Every percentage shown as text is `collectionPercentText`: "<1%" when something is found but the rounded percentage is 0.
+- Every percentage shown as text is `collectionPercentText`: "< 1%" when something is found but the rounded percentage is 0.
 - Numbers go through `formatNumber`.
 - A category whose percentage is 100 gets the class `complete` on its row: its bar and its percentage turn to the success green.
 
@@ -732,7 +732,7 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 
 - each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` and `h6` below (`h6` at most). The uniques use all four: category, family (weapons), type (axes), tier (elite);
 - each group carries the class of its depth, `depth-0` to `depth-3`: a category, a family, a type, a tier. Each depth is one step further in, its tiles with it. A deeper group keeps `depth-3`. Look and indent of each: [ui-design.md, 7.12 Collection tab: the wall](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail);
-- the heading is a button that folds the group (`aria-expanded`). It shows its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercentText` on the count shown, so "<1%" for a small count above 0). What the count is follows the filter (see the table of the filter below);
+- the heading is a button that folds the group (`aria-expanded`). It shows its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercentText` on the count shown, so "< 1%" for a small count above 0). What the count is follows the filter (see the table of the filter below);
 - a group's own entries follow its heading, as tiles, then its sub-groups.
 
 The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/axes/elite`), so no tile has a watcher of its own.

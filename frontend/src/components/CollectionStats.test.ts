@@ -86,10 +86,10 @@ describe('CollectionStats : résumé', () => {
     expect(w.find('.complete').exists()).toBe(false)
   })
 
-  it('des trouvailles sous 1 % : « <1% », jamais 0 %', () => {
+  it('des trouvailles sous 1 % : « < 1% », jamais 0 %', () => {
     const w = stats(view({ found: 3, total: 688, categories: [category('setItems', 'Set items', 135, 1)] }))
-    expect(w.get('.found').text()).toBe('3 / 688 found (<1%)')
-    expect(w.get('.categories .percent').text()).toBe('<1%')
+    expect(w.get('.found').text()).toBe('3 / 688 found (< 1%)')
+    expect(w.get('.categories .percent').text()).toBe('< 1%')
     store.status!.language = 'fr'
     const fr = stats(view({ found: 3, total: 688, categories: [category('setItems', 'Set items', 135, 1)] }))
     expect(fr.get('.found').text()).toBe('3 / 688 trouvés (< 1 %)')

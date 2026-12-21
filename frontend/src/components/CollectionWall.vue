@@ -48,7 +48,8 @@ const allPaths = computed(() => {
  */
 const count = (g: CollectionGroup) => {
   const { kind, count } = groupCount(g, filter.value)
-  const params = { count: formatNumber(count), total: formatNumber(g.total), percent: collectionPercentText(count, g.total) }
+  const percent = collectionPercentText(count, g.total)
+  const params = { count: formatNumber(count), total: formatNumber(g.total), percent }
   return { text: t('collection.wall.count', params), title: t(`collection.wall.countTitle.${kind}`, params) }
 }
 
