@@ -13,6 +13,7 @@
 //! the copies are read through the `SaveStore` port, the copies written and deleted through the
 //! `BackupTarget` port, whose adapters live in `d2r-infra`.
 
+pub mod backup_history;
 pub mod backup_scheduler;
 pub mod collection_copies;
 pub mod copies;

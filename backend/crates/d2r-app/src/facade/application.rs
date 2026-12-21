@@ -4,16 +4,16 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use crate::backup::backup_history::BackupRecord;
 use crate::backup::game_process::GameProbe;
 use crate::backup::git_sync::GitRepo;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportFile;
 use crate::export::table::ExportWriteError;
-use crate::history::backup_history::BackupRecord;
 use crate::history::history_store::{HistoryPageSize, RunPage};
-use crate::history::scan_history::ScanRecord;
 use crate::inbound::Application;
 use crate::scan::library::{ScanSettings, ScanTrigger};
+use crate::scan::scan_history::ScanRecord;
 use crate::scan::snapshot::Snapshot;
 use crate::settings::{Settings, VersionedSettings};
 use crate::time::clock::Clock;

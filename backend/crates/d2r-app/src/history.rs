@@ -1,6 +1,5 @@
-//! Histories of the scans and of the copies: the port to their files, and what each one keeps.
+//! What the histories share: the generic port to their files, the page of a history and their
+//! content kept in memory. Each history lives in the module of its domain.
 
-pub mod backup_history;
-mod guarded;
+pub(crate) mod guarded;
 pub mod history_store;
-pub mod scan_history;

@@ -4,9 +4,9 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use d2r_app::history::backup_history::BackupHistoryData;
+use d2r_app::backup::backup_history::BackupHistoryData;
 use d2r_app::history::history_store::HistoryStore;
-use d2r_app::history::scan_history::ScanHistoryData;
+use d2r_app::scan::scan_history::ScanHistoryData;
 
 use crate::versioned_json::{load, save};
 
@@ -64,10 +64,10 @@ mod tests {
     use std::path::PathBuf;
     use std::time::Duration;
 
+    use d2r_app::backup::backup_history::{BackupHistoryData, BackupRecord};
     use d2r_app::backup::{BackupRun, BackupTrigger};
-    use d2r_app::history::backup_history::{BackupHistoryData, BackupRecord};
     use d2r_app::history::history_store::HistoryStore;
-    use d2r_app::history::scan_history::{ScanBase, ScanHistoryData};
+    use d2r_app::scan::scan_history::{ScanBase, ScanHistoryData};
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
 

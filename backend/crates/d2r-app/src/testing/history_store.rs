@@ -4,9 +4,9 @@
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::history::backup_history::BackupHistoryData;
+use crate::backup::backup_history::BackupHistoryData;
 use crate::history::history_store::HistoryStore;
-use crate::history::scan_history::ScanHistoryData;
+use crate::scan::scan_history::ScanHistoryData;
 
 /// What runs once, at the next write of the history of the copies.
 type SaveHook = Box<dyn FnOnce() + Send>;

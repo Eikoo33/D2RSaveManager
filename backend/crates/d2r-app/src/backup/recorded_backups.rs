@@ -4,9 +4,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
+use crate::backup::backup_history::{BackupHistory, BackupHistoryData, BackupRecord};
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
-use crate::history::backup_history::{BackupHistory, BackupHistoryData, BackupRecord};
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 
 /// A work done while no copy runs: no copy nor other such work runs meanwhile.
@@ -153,9 +153,9 @@ mod tests {
     use tracing::Level;
 
     use super::{ExclusiveWork, RecordedBackups};
+    use crate::backup::backup_history::{BackupHistoryData, BackupRecord};
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
-    use crate::history::backup_history::{BackupHistoryData, BackupRecord};
     use crate::history::history_store::HistoryPageSize;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;

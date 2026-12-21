@@ -1,5 +1,5 @@
-//! Port to the files of the histories of the scans and of the copies (one file each, in the
-//! data folder; the adapter lives in `d2r-infra`), and the page of a history read by the API.
+//! Port to the file of a history (one file per history, in the data folder; the adapter lives
+//! in `d2r-infra`), and the page of a history read by the API.
 
 use std::io;
 

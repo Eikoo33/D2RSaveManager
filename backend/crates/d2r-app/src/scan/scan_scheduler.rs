@@ -13,10 +13,10 @@ use std::time::Duration;
 
 use crate::backup::game_process::GameProbe;
 use crate::history::history_store::HistoryStore;
-use crate::history::scan_history::ScanHistoryData;
 use crate::save_store::SaveStore;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
+use crate::scan::scan_history::ScanHistoryData;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, Settings, SettingsError, SettingsUpdate, VersionedSettings};
 use crate::time::clock::Clock;
