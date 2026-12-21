@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T07:00:52Z'
+updated_date: '2026-12-21T09:21:59Z'
 labels:
   - backend
   - frontend
@@ -90,11 +90,12 @@ Open questions for the user:
 | 2 | 3 | rust-developer | The scan carries the identity of every item of each mode (ItemIdentities, mode shown and modes not shown) | 4072ae38 / 87910771 | GATES OK, 3095 passed | done |
 | 2 | 4 | rust-developer | Storage: port DatedCollectionStore, files <mode>-dated.json and <mode>-trophies.json, Trophy, keep_as_trophy | 2327ad16 / aa14db12 | on the merged branch aa14db12: GATES OK, 3119 passed | done |
 | 2 | 8a | frontend-developer | Collection tab without the start screen; message of a mode without saves | 2883ea19 / c4231bc5 | 104 files, 1778 tests, 100 %, build OK (also on aa14db12) | done |
-| 3 | 5 | rust-developer | Setting that turns the dated collections off; use cases: start, record at each scan, completion into a trophy, deletion with the file set aside, novelties, readings for the routes; logs; business rules | | | in progress |
-| 3 | 6a | rust-developer | Each backup copies the dated collection and the trophies; the data zip exports and imports them (trophies merged) | | | in progress |
-| 4 | 6b | rust-developer | Restore of a backup: dated collection replaced only when the backup holds one, trophies added; the service forgets what it holds in memory after a restore or an import | | | to do |
-| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | | | to do |
-| 5 | 8b | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection; setting in the Settings window with its warning; texts en / fr | | | to do |
+| 3 | 5 | rust-developer | Setting that turns the dated collections off; use cases: start, record at each scan, completion into a trophy, deletion with the file set aside, novelties, readings for the routes; pause while the setting is off; logs; business rules | 3219b497, 69dfa133, fb8633d7, 0ddb8e07, 8e4499c9 / merged before 8a4cb066 | alone: GATES OK, 3172 passed; merged with 6a at 8a4cb066: GATES OK, 3191 passed | done |
+| 3 | 6a | rust-developer | Each backup copies the dated collection and the trophies; the data zip exports and imports them (trophies merged) | d90138c4 / 8a4cb066 | alone: GATES OK, 3138 passed; merged at 8a4cb066: GATES OK, 3191 passed | done |
+| 3 | main | rust-developer, frontend-developer | main merged into the feature branch (TASK-100, backup wording); texts and documents of TASK-86 aligned with it | d129d888 | GATES OK, 3191 passed; front end 104 files, 1779 tests, 100 %, build OK | done |
+| 4 | 6b | rust-developer | Wiring of the backups; restore of a backup: whole of the mode, trophies added, dated collection with the choice of the user (DatedChoice, DATED_COLLECTION_CHOICE_REQUIRED); same for the import of a zip; in-memory dated collection forgotten after a restore or an import; start and deletion refused while a backup, a deletion, a restore or an import runs | | | in progress |
+| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | | | in progress |
+| 5 | 8b | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection and trophies; choice of the dated collection to keep at a restore and at an import; setting "Collections datées" in the Settings window with its warning; texts en / fr | | | to do |
 | 6 | 9 | developers, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -183,4 +184,41 @@ Open questions for the user:
 | 2026-12-21 | Finding of the merge, for increment 6b: after an import that replaces the dated collection, the service still holds the old one in memory (forget_dated is called by no use case) and the next scan may write it over the imported one | developer |
 | 2026-12-21 | Finding of the merge, for increment 6b: storage.md says nothing else than the start of a pause writes the dated files while the setting is off, but the import writes them whatever the setting | developer |
 | 2026-12-21 | Finding of the merge: a backup copies the dated collection and the trophies from the files, the global collection from what the service holds in memory | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | main merged into the feature branch at d129d888: runners green (Rust GATES OK, 3191 passed; front end 1779 tests, 100 %, build OK) | orchestrator |
+| 2026-12-21 | Contract of the choice at a restore or an import, shared by increments 6b, 7 and 8b: the use case takes an optional choice (keep the one in progress, or replace it); without a choice while two different dated collections meet, the request is refused before any write with the code DATED_COLLECTION_CHOICE_REQUIRED (409); the list of the backups and the inspection of a zip say enough for the interface to ask before the request; one choice for all the modes of a zip | orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 7 delivered on worktree-t86-service at c3a9f43b (cb5df7b5, 6d843e97, c3a9f43b); developer run: GATES OK, 3208 passed; runner check in progress | orchestrator |
+| 2026-12-21 | Contract of increment 7: GET /collection?which=global, dated or trophy (with started); GET /collection/dated (overview for the selector); POST /collection/dated (201); DELETE /collection/dated; codes DATED_COLLECTIONS_TURNED_OFF, DATED_COLLECTION_IN_PROGRESS, DATED_COLLECTION_NOT_TROPHY_YET, DATED_COLLECTION_UNREADABLE_SAVE, DATED_COLLECTION_NO_SAVES, DATED_COLLECTION_NOT_FOUND, TROPHY_NOT_FOUND, TROPHIES_UNREADABLE | developer |
+| 2026-12-21 | To validate with the user: the deletion of an unreadable dated collection is refused while the setting is off; xtask compare replays the start and the deletion of a dated collection with --writes | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 7 verified by the runner at c3a9f43b (GATES OK, 3208 passed) and merged into the feature branch at 2cc42869 (same tree) | orchestrator |
+| 2026-12-21 | Increment 8b split: 8b1 (selector, start, deletion, trophies, setting) started from 2cc42869; 8b2 (choice at a restore and at an import) after 6b | orchestrator |
+| 2026-12-21 | Increment 6b delivered on worktree-t86-files at e7723e7c (09859649, ff095b9f, 3d56e417, 9bdcc77b, a6861ce5, 762be5a8, e7723e7c); developer run: GATES OK, 3231 passed; mutants of the diff: 50 caught, 0 missed | orchestrator |
+| 2026-12-21 | Contract of 6b: restore body gains dated (keep or replace); CollectionRestored gains dated (none, restored, kept, replaced, alreadyTrophy, unreadable), datedSetAside, trophiesAdded; CollectionBackup gains datedStartedAt, datedUnreadable, trophies; DataImportInspection and DataImportResult gain datedCollections per mode | developer |
+| 2026-12-21 | Transitional after 6b: the import route sends no choice yet, so a zip in conflict is refused; increment 7b adds the parameter dated=keep or replace, with the merge of 6b and 7 | orchestrator |
+| 2026-12-21 | Choices of 6b accepted: a dated collection in progress that cannot be read counts as a conflict (the choice is asked); same start date on both sides: replaced without a question, set aside first; order of the writes: set-asides, trophies, dated collection, global collection | developer, accepted by the orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Restore of a backup whose dated collection cannot be read: the global collection and the trophies are restored, the dated collection in progress is not touched, and the message says the one of the backup cannot be read | user |
+| 2026-12-21 | A backup or a zip brings a trophy whose start date is that of the dated collection in progress: the trophy is added, and the dated collection in progress, already won, is set aside then removed, so that a new one can start | user |
+| 2026-12-21 | While the setting is off, the deletion of an unreadable dated collection stays accepted by the API; the interface does not offer it | user |
+| 2026-12-21 | Increment 8b1 delivered on worktree-t86-front at a51bbc59 (4512fbc4, c3728eca, 2913daa9, 7fe3742c, a51bbc59); developer run: 105 files, 1855 tests, 100 %, build OK; runner check in progress | orchestrator |
+| 2026-12-21 | Choices of 8b1 to show to the user: the warning of the Settings window is shown at every untick, whatever the mode shown holds; a consultation of the tab clears the novelties the status counts, never on a trophy; an unreadable dated collection is not in the list; the texts en / fr of the selector and of the setting | developer |
+| 2026-12-21 | For increment 9: user-guide.md still says a started collection cannot be started again (section "Starting a collection"); screenshots to retake: collection-start.png (to remove), collection.png, settings.png, probably collection-restore.png and collection-entry.png | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 8b1 verified by the runner at a51bbc59 (105 files, 1855 tests, 100 %, build OK; first run not conclusive: worker start timeouts, machine loaded) and merged into the feature branch at cb5631cb | orchestrator |
+| 2026-12-21 | Merge of 6b with 7 and increment 7b on worktree-t86-files (1f539f26, 74a7eedf, 7db8a0b4, ba980e9d, d9b315ac, 858874b3): POST /data/import?dated=keep or replace; the four codes of a running work declared on the start and the deletion; own message when the dated collection in progress cannot be set aside; developer run: GATES OK, 3254 passed | developer |
+| 2026-12-21 | Increment 7c on worktree-t86-files (38b9224c, edf08934, 49eda845, 82525952): the three decisions of the user built; new fields datedWonAsTrophy, wonAsTrophy, currentWonAsTrophy; developer run: GATES OK, 3272 passed | developer |
+| 2026-12-21 | Choices of 7c accepted: two booleans instead of a new outcome value; only a brought trophy ends the dated collection in progress, never one the mode already holds; an unreadable dated collection in progress is never ended; when the brought dated collection cannot be read and a brought trophy has the start date of the one in progress, the one in progress is set aside and removed | developer, accepted by the orchestrator |
+| 2026-12-21 | Increment 7d started with the merge of the backend into the feature branch: the inspection of a zip announces, per mode, that the dated collection in progress will end, even when the zip brings only trophies; the service forgets every mode ended by an import, even when a later deletion fails | orchestrator |
 <!-- SECTION:NOTES:END -->

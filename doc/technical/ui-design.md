@@ -240,7 +240,7 @@ The name of a character is in the colour of its class, on the cards and in the t
 | `#ffcc66` | text of a notice or of a `warn` badge | a warning (warnings stay yellow) |
 | `#ffd98a` | text on the yellow banner | a warning |
 | `#ffcc66` | ★ mark of a quest reward still to collect (*quests and waypoints*) | something to do in the game, never the gold of what is chosen |
-| `#2f7a3a` dashed border, `rgba(24, 92, 38, 0.45)` background | free spots of a mule (dark green, dotted) | free room, distinct from the bright green of sets |
+| `#2f7a3a` 2 px dashed border, `rgba(24, 92, 38, 0.45)` background | free spots of a mule (dark green, dotted) | free room, distinct from the bright green of sets |
 | `#ffb3ab`, `#ffd5d0` | text on a red background: banner "backend unreachable", error toast | the text stays light |
 | `#9fd49a` | the detected git repository of the Backups settings, the outcome of a restore, the bar and the percentage of a complete collection or category | a success: a soft green, paler than the green of sets |
 
@@ -324,7 +324,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 | Ethereal item | tile at 70 % opacity | layouts |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
 | Cells taken by a hidden item that is not served (no record) | hatched cells, dashed border (`.hidden-cell`), tooltip "Miscellaneous item (not listed)" | layouts |
-| Free spots of a size (mule room) | dark green dotted cells (`.spot`), shown while a size is hovered | character sheet of a mule |
+| Free spots of a size (mule room) | dark green cells with a 2 px dotted border (`.spot`), shown while a size is hovered. The border is drawn inside the spot, so the spot keeps the size of its cells | character sheet of a mule |
 | *(item move)* Item picked for a move | **gold** inset outline (`.picked`); gold border of its row | lists, layouts |
 | *(TASK-49)* Duplicated identifier (`duplicateId`) | **orange** ⧉ mark (details below) | lists, layouts, buffer, Items tab |
 | *(TASK-50)* Character present in several folders (`homonymFolders`) | **orange** badge "⧉ n copies" (details below) | character cards, character sheet |
@@ -1947,6 +1947,10 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 ### Other icons
 
+- **Application icon**: a dark rounded square, a thin gold frame, flames, a wooden chest with gold edges and a red gem.
+  - The **detailed** drawing (`favicon.svg`) serves the logo of the header (32 px), the About window (64 px) and the `.ico` from 48 px.
+  - A **simplified** drawing serves the small sizes: the browser tab, the notification area and the `.ico` at 16, 24 and 32 px.
+  - The simplified drawing has flat-colour flames and one tracing per size, aligned on the pixels. The detailed one would blur at these sizes.
 - **Status icons** of an item (ethereal, sockets, skill tab, resistances with their %, the main stats of a charm…): small coloured pictograms with a value. The backend says which statistics (`DescribedItem.badges`). `itemBadges.ts` holds one drawing per statistic.
 - **Class portraits** on the cards and the sheets, with the class abbreviation when there is no image.
 - **Quest icons** *(quests and waypoints)*: the game's quest-log icons (`assets/quests/<id>.png`, from diablo2.io).

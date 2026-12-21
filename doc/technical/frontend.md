@@ -39,6 +39,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Header](#header)
 - [Buttons](#buttons)
 - [Error messages](#error-messages)
+- [Application icon](#application-icon)
 - [User guide as a PDF](#user-guide-as-a-pdf)
 - [Skill icons](#skill-icons)
 - [Shared helpers](#shared-helpers)
@@ -1498,6 +1499,27 @@ It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
 - The text of an error takes the global class `.error-text`, which applies the variable `--error` of `style.css`.
 - Do not redefine a local red for an error message.
 - The colours (`--error`, `--red`, the light text on a red background, the yellow of warnings) and where each is used: [ui-design.md, Colours with a meaning](ui-design.md#colours-with-a-meaning) and [Text of the messages](ui-design.md#text-of-the-messages).
+
+## Application icon
+
+(`public/favicon*.svg`, `public/favicon-*.png`, `index.html`)
+
+The icon has two drawings:
+
+| Drawing | Files | Used by |
+|---|---|---|
+| detailed | `favicon.svg` | the logo of the header, the About window, the `.ico` from 48 px |
+| simplified | `favicon-16.svg`, `favicon-24.svg`, `favicon-32.svg` | the browser tab, the notification area, the `.ico` at 16, 24 and 32 px |
+
+- Each simplified SVG is drawn pixel by pixel for its own size.
+- The browser tab shows two PNG files: `favicon-16.png` and `favicon-32.png`.
+- The script `installer/windows/make_icon.py` renders them from these SVGs.
+- A tab is 16 px wide. A HiDPI screen draws it with 32 pixels.
+- `index.html` declares only these two PNG files, as `<link rel="icon">` with their `sizes`.
+- It declares no SVG icon. A browser prefers an SVG icon to PNG files, so it would show the detailed drawing.
+- The test `indexHtml.test.ts` checks these declarations and that each file exists in `public/`.
+
+The backend serves these files like any file of `public/`, with `no-cache` (see [architecture.md](architecture.md#http)).
 
 ## User guide as a PDF
 
