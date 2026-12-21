@@ -729,7 +729,7 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 **To import:**
 
 1. Click **Import data…** and choose a zip made by the export.
-2. A window lists what the file holds and what it replaces. It opens at its top. When the list is long, it scrolls, and the buttons stay at the bottom. The window lists the settings, each collection, each dated collection, each favourite list and each history. For a collection, it gives the finds of the file and those of the current collection. It warns you when the file has fewer. For a dated collection, it gives its start and what will become of it.
+2. A window lists what the file holds and what it replaces. It opens at its top. When the list is long, it scrolls, and the buttons stay at the bottom. The window lists the settings, each collection, each dated collection, each favourite list and each history. For a collection, it gives the finds of the file and those of the current collection. It warns you when the file has fewer. For a dated collection, it gives its start and what will become of it. For the trophies of each game mode, it gives how many the file holds and how many are new. A trophy is new when you have none with the same start date.
 3. When a dated collection of the file is in conflict with the one in progress, the window asks which ones you keep: those in progress, or those of the file. One answer covers the whole file. **Import** stays disabled until you pick one.
 4. Click **Import**. Nothing is written before this click.
 
@@ -739,11 +739,11 @@ The dated collections and the trophies of the file follow the rules of a [restor
 - a trophy of the file with the start date of the dated collection in progress ends it, even when the file holds no dated collection of that mode;
 - a dated collection of the file with the same start date as the one in progress replaces it, without a question.
 
-The message of the result gives what was written. It then gives, for each game mode, what became of its dated collections. It stays on screen until you close it with ✕.
+The message of the result gives what was written. It then gives, for each game mode, what became of its dated collections, and how many trophies were added. It stays on screen until you close it with ✕.
 
 - **No copy of what is replaced:** the files of the zip replace yours for good. Export your current data first if you may want them back. One exception: a dated collection in progress that the import replaces or ends is set aside in the `set-aside` folder of the data folder.
 - **What the zip does not hold is kept:** a list or a collection that is not in the file stays as it is.
-- **The setting Dated collections off:** the window and the message say nothing of the dated collections. The window still asks which ones you keep when needed.
+- **The setting Dated collections off:** the window and the message say nothing of the dated collections, nor of the trophies. The window still asks which ones you keep when needed.
 - **No restart:** the application reads the imported data at once, then scans the saves.
 - **Settings of another computer:** its folders are imported as they are. Check the saves folder and the backup folder after the import.
 - **A file that is not such an export, or a damaged one, is refused whole.** Nothing is written.

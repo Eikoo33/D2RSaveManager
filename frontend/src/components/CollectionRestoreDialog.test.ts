@@ -597,6 +597,17 @@ describe('ce que dit la restauration de la collection datée et des trophées', 
     ])
   })
 
+  it.each([
+    [1, 'en', 'Collection of the backup of {date} restored: 1 found.'],
+    [52, 'fr', 'Collection du backup du {date} restaurée : 52 trouvés.'],
+    [1, 'fr', 'Collection du backup du {date} restaurée : 1 trouvé.'],
+  ] as const)('%i trouvailles en %s : singulier ou pluriel', async (found, language, said) => {
+    store.status = { ...store.status!, language }
+    collection.dated = overview(null, { enabled: false })
+    // la date suit la langue de l'interface
+    expect(await toastOf(restored({ found }))).toEqual([said.replace('{date}', formatDay('2026-12-19'))])
+  })
+
   it('réglage coupé : ne dit rien des collections datées ni des trophées', async () => {
     collection.dated = overview(null, { enabled: false })
     expect(await toastOf(restored({ dated: 'restored', trophiesAdded: 1 }))).toEqual([DONE])

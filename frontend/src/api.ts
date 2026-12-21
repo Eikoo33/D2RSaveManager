@@ -1255,6 +1255,18 @@ export interface DataImportInspection {
   favouriteLists: ImportedFavouriteList[]
   histories: ImportedHistory[]
   datedCollections: ImportedDatedCollection[]
+  /** un élément par fichier de trophées du zip, dans l'ordre du zip */
+  trophies: ImportedTrophies[]
+}
+
+/**
+ * trophées d'un mode contenus dans un zip d'import : `trophies` ceux du zip, `trophiesAdded` ceux que l'import ajoute
+ * (le mode n'a pas de trophée de même date de début ; tous si les trophées du mode sont illisibles)
+ */
+export interface ImportedTrophies {
+  mode: GameMode
+  trophies: number
+  trophiesAdded: number
 }
 
 /**
@@ -1293,6 +1305,14 @@ export interface DataImportResult {
   favouriteLists: number
   histories: number
   datedCollections: DatedImported[]
+  /** un élément par fichier de trophées du zip, dans l'ordre du zip */
+  trophies: TrophiesImported[]
+}
+
+/** trophées du zip ajoutés à ceux d'un mode par un import ; 0 quand aucun n'était nouveau */
+export interface TrophiesImported {
+  mode: GameMode
+  trophiesAdded: number
 }
 
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */

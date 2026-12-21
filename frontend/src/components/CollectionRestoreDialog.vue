@@ -91,7 +91,8 @@ async function restore(c: CollectionBackup, dated?: DatedChoice) {
   restoreError.value = ''
   try {
     const r = await restoreCollection(c.day, dated)
-    const said = [t('collection.restore.done', { date, found: formatNumber(r.found) })]
+    const done = r.found === 1 ? 'collection.restore.doneOne' : 'collection.restore.done'
+    const said = [t(done, { date, found: formatNumber(r.found) })]
     if (r.setAside) said.push(t('collection.restore.setAside', { path: r.setAside }))
     if (tellDated) {
       said.push(...datedOutcomeSentences(r.dated, r.datedSetAside, r.datedWonAsTrophy))

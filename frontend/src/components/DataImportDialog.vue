@@ -4,13 +4,15 @@ import {
   ApiError,
   type DataImportInspection,
   type DatedChoice,
+  type GameMode,
   type ImportedCollection,
   type ImportedDatedCollection,
+  type ImportedTrophies,
 } from '../api'
 import { collectionSummary, currentCollectionSummary, datedOutcomeSentences } from '../collection'
 import { config } from '../config'
 import { importData } from '../dataImport'
-import { modeName } from '../gameMode'
+import { modeName, sameMode } from '../gameMode'
 import { formatDate, formatNumber, t } from '../i18n'
 import { toast } from '../store'
 
@@ -48,6 +50,22 @@ const choiceNeeded = computed(
 /** collections datées gardées, choisies par l'utilisateur ; null tant qu'il n'a pas choisi */
 const datedChoice = ref<DatedChoice | null>(null)
 
+/** trophées du fichier montrés, avec les collections datées : les modes dont le fichier a au moins un trophée */
+const trophies = computed(() => (datedShown ? props.inspection.trophies.filter((tr) => tr.trophies > 0) : []))
+
+/** nombre de trophées du fichier pour un mode, au singulier pour un seul */
+function trophiesInFile(tr: ImportedTrophies): string {
+  if (tr.trophies === 1) return t('data.import.trophiesInFileOne')
+  return t('data.import.trophiesInFile', { count: formatNumber(tr.trophies) })
+}
+
+/** trophées du fichier que l'import ajoute au mode : aucun (déjà là), un seul, ou plusieurs */
+function trophiesNew(tr: ImportedTrophies): string {
+  if (tr.trophiesAdded === 0) return t('data.import.trophiesNoneNew')
+  if (tr.trophiesAdded === 1) return t('data.import.trophiesNewOne')
+  return t('data.import.trophiesNew', { count: formatNumber(tr.trophiesAdded) })
+}
+
 /** ce que devient la collection datée apportée par le fichier pour son mode (`startedAt` non nul) */
 function datedFate(d: ImportedDatedCollection): string {
   if (d.alreadyTrophy) return t('data.import.datedFate.alreadyTrophy')
@@ -73,11 +91,23 @@ async function confirm() {
         histories: formatNumber(r.histories),
       }),
     ]
-    // chaque ligne a au moins une phrase : une collection datée apportée, ou celle en cours finie par un trophée
+    // par mode : ce qu'est devenue sa collection datée, puis ses trophées ajoutés. Les modes dont le zip n'apporte que
+    // des trophées viennent après. Chaque ligne datée a au moins une phrase (collection datée apportée, ou celle en
+    // cours finie par un trophée) ; un mode sans trophée ajouté n'a pas de phrase de trophées
     if (tellDated) {
-      for (const d of r.datedCollections) {
-        const outcome = datedOutcomeSentences(d.dated, d.setAside, d.wonAsTrophy).join(' ')
-        said.push(t('data.import.doneDated', { mode: modeName(d.mode), outcome }))
+      const added = (mode: GameMode) => {
+        const count = r.trophies.find((tr) => sameMode(tr.mode, mode))?.trophiesAdded ?? 0
+        return count > 0 ? [t('collection.restore.trophiesAdded', { count: formatNumber(count) })] : []
+      }
+      const lines = r.datedCollections.map((d) => ({
+        mode: d.mode,
+        sentences: [...datedOutcomeSentences(d.dated, d.setAside, d.wonAsTrophy), ...added(d.mode)],
+      }))
+      for (const tr of r.trophies) {
+        if (!lines.some((l) => sameMode(l.mode, tr.mode))) lines.push({ mode: tr.mode, sentences: added(tr.mode) })
+      }
+      for (const l of lines.filter((l) => l.sentences.length > 0)) {
+        said.push(t('data.import.doneDated', { mode: modeName(l.mode), outcome: l.sentences.join(' ') }))
       }
     }
     // long : il reste jusqu'à ce que l'utilisateur le ferme
@@ -145,6 +175,16 @@ onMounted(() => cancelButton.value!.focus({ preventScroll: true }))
                 <span class="fate muted">{{ datedFate(d) }}</span>
               </template>
               <span v-if="d.currentWonAsTrophy" class="won">{{ t('data.import.datedWon') }}</span>
+            </li>
+          </ul>
+        </section>
+        <section v-if="trophies.length" class="trophies">
+          <h4>{{ t('data.import.trophies') }}</h4>
+          <ul>
+            <li v-for="tr in trophies" :key="`${tr.mode.gameKind}-${tr.mode.hardcore}`">
+              <span class="mode">{{ modeName(tr.mode) }}</span>
+              <span class="count">{{ trophiesInFile(tr) }}</span>
+              <span class="fate muted">{{ trophiesNew(tr) }}</span>
             </li>
           </ul>
         </section>

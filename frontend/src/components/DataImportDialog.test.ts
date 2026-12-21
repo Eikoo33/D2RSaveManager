@@ -41,6 +41,7 @@ function inspection(over: Partial<DataImportInspection> = {}): DataImportInspect
     favouriteLists: [],
     histories: [],
     datedCollections: [],
+    trophies: [],
     ...over,
   }
 }
@@ -287,6 +288,74 @@ describe('collections datées du fichier', () => {
   })
 })
 
+describe('trophées du fichier', () => {
+  /** lignes de la partie des trophées : mode, nombre du fichier, nouveaux */
+  const rows = (w: ReturnType<typeof open>) =>
+    w.findAll('.trophies li').map((r) => [r.get('.mode').text(), r.get('.count').text(), r.get('.fate').text()])
+
+  it('dit, par mode, les trophées du fichier et combien sont nouveaux, même sans collection datée du mode', () => {
+    const w = open(
+      inspection({
+        datedCollections: [dated()],
+        trophies: [
+          { mode: ROTW, trophies: 3, trophiesAdded: 2 },
+          { mode: EXP_HC, trophies: 1, trophiesAdded: 1 },
+          { mode: { gameKind: 'rotw', hardcore: true }, trophies: 2, trophiesAdded: 0 },
+        ],
+      }),
+    )
+    expect(w.get('.trophies h4').text()).toBe('Trophies')
+    expect(rows(w)).toEqual([
+      ['Reign of the Warlock, Softcore', '3 trophies in the file', '2 new'],
+      ['Expansion, Hardcore', '1 trophy in the file', '1 new'],
+      ['Reign of the Warlock, Hardcore', '2 trophies in the file', 'already there'],
+    ])
+  })
+
+  it('en français, au singulier et au pluriel', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = open(
+      inspection({
+        trophies: [
+          { mode: ROTW, trophies: 3, trophiesAdded: 2 },
+          { mode: EXP_HC, trophies: 1, trophiesAdded: 1 },
+          { mode: { gameKind: 'rotw', hardcore: true }, trophies: 2, trophiesAdded: 0 },
+        ],
+      }),
+    )
+    expect(w.get('.trophies h4').text()).toBe('Trophées')
+    expect(rows(w).map(([, count, fate]) => [count, fate])).toEqual([
+      ['3 trophées dans le fichier', '2 nouveaux'],
+      ['1 trophée dans le fichier', '1 nouveau'],
+      ['2 trophées dans le fichier', 'déjà là'],
+    ])
+  })
+
+  it('ne montre pas un mode sans trophée dans le fichier, ni la partie quand aucun n’en a', () => {
+    const w = open(
+      inspection({
+        trophies: [
+          { mode: ROTW, trophies: 0, trophiesAdded: 0 },
+          { mode: EXP_HC, trophies: 1, trophiesAdded: 0 },
+        ],
+      }),
+    )
+    expect(rows(w)).toEqual([['Expansion, Hardcore', '1 trophy in the file', 'already there']])
+    expect(open(inspection({ trophies: [{ mode: ROTW, trophies: 0, trophiesAdded: 0 }] })).find('.trophies').exists())
+      .toBe(false)
+    expect(open().find('.trophies').exists()).toBe(false)
+  })
+
+  it.each([
+    ['réglage coupé', () => (config.settings = { language: 'en', datedCollections: false } as Settings)],
+    ['réglages pas encore lus', () => (config.settings = null)],
+  ])('%s : ne dit rien des trophées', (_name, set) => {
+    set()
+    const w = open(inspection({ trophies: [{ mode: ROTW, trophies: 3, trophiesAdded: 2 }] }))
+    expect(w.find('.trophies').exists()).toBe(false)
+  })
+})
+
 describe('choix entre les collections datées du fichier et celles en cours', () => {
   const RESULT: DataImportResult = {
     settings: false,
@@ -294,6 +363,7 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     favouriteLists: 0,
     histories: 0,
     datedCollections: [],
+    trophies: [],
   }
   const CONFLICT = inspection({
     datedCollections: [dated({ currentStartedAt: OTHER_START, choiceRequired: true }), dated({ mode: EXP_HC })],
@@ -376,18 +446,25 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
 
 describe('ce que dit l’import des collections datées', () => {
   const DONE = 'Data imported: settings kept; collections: 1; favourite lists: 0; histories: 0.'
-  const result = (datedCollections: DataImportResult['datedCollections']): DataImportResult => ({
+  const result = (
+    datedCollections: DataImportResult['datedCollections'],
+    trophies: DataImportResult['trophies'] = [],
+  ): DataImportResult => ({
     settings: false,
     collections: 1,
     favouriteLists: 0,
     histories: 0,
     datedCollections,
+    trophies,
   })
-  const OUTCOMES = result([
-    { mode: ROTW, dated: 'replaced', setAside: 'C:\\s\\a.json', wonAsTrophy: false },
-    { mode: EXP_HC, dated: 'none', setAside: 'C:\\s\\b.json', wonAsTrophy: true },
-    { mode: { gameKind: 'rotw', hardcore: true }, dated: 'restored', setAside: null, wonAsTrophy: false },
-  ])
+  const OUTCOMES = result(
+    [
+      { mode: ROTW, dated: 'replaced', setAside: 'C:\\s\\a.json', wonAsTrophy: false },
+      { mode: EXP_HC, dated: 'none', setAside: 'C:\\s\\b.json', wonAsTrophy: true },
+      { mode: { gameKind: 'rotw', hardcore: true }, dated: 'restored', setAside: null, wonAsTrophy: false },
+    ],
+    [{ mode: ROTW, trophiesAdded: 2 }],
+  )
 
   /** importe le fichier de l'inspection `i`, l'import répondant `r` ; renvoie le texte du toast */
   async function toastOf(r: DataImportResult, i = inspection()) {
@@ -401,11 +478,38 @@ describe('ce que dit l’import des collections datées', () => {
   it('dit, par mode, ce qu’est devenue la collection datée', async () => {
     expect(await toastOf(OUTCOMES)).toEqual([
       `${DONE} Game mode Reign of the Warlock, Softcore. The dated collection in progress is replaced. ` +
-        'It was set aside in C:\\s\\a.json. ' +
+        'It was set aside in C:\\s\\a.json. Trophies added: 2. ' +
         'Game mode Expansion, Hardcore. The dated collection in progress was already won: a trophy has its start ' +
         'date. It is ended. It was set aside in C:\\s\\b.json. ' +
         'Game mode Reign of the Warlock, Hardcore. The dated collection is put back.',
     ])
+  })
+
+  it('dit les trophées ajoutés avec les phrases de leur mode, ou seuls sans collection datée', async () => {
+    const r = result(
+      [
+        { mode: ROTW, dated: 'replaced', setAside: 'C:\\s\\a.json', wonAsTrophy: false },
+        { mode: { gameKind: 'rotw', hardcore: true }, dated: 'restored', setAside: null, wonAsTrophy: false },
+      ],
+      [
+        { mode: EXP_HC, trophiesAdded: 1 },
+        { mode: ROTW, trophiesAdded: 2 },
+        { mode: { gameKind: 'rotw', hardcore: true }, trophiesAdded: 0 },
+        { mode: { gameKind: 'expansion', hardcore: false }, trophiesAdded: 0 },
+      ],
+    )
+    expect(await toastOf(r)).toEqual([
+      `${DONE} Game mode Reign of the Warlock, Softcore. The dated collection in progress is replaced. ` +
+        'It was set aside in C:\\s\\a.json. Trophies added: 2. ' +
+        'Game mode Reign of the Warlock, Hardcore. The dated collection is put back. ' +
+        'Game mode Expansion, Hardcore. Trophies added: 1.',
+    ])
+  })
+
+  it('en français, les trophées ajoutés', async () => {
+    vi.mocked(api.status).mockResolvedValue({ language: 'fr' } as Status)
+    const [said] = await toastOf(result([], [{ mode: ROTW, trophiesAdded: 1 }]))
+    expect(said).toMatch(/ Mode de jeu Reign of the Warlock, Softcore\. Trophées ajoutés : 1\.$/)
   })
 
   it('en français', async () => {
@@ -422,14 +526,15 @@ describe('ce que dit l’import des collections datées', () => {
   it('réglage coupé, choix demandé : dit ce qu’elles sont devenues', async () => {
     config.settings = { language: 'en', datedCollections: false } as Settings
     vi.spyOn(api, 'importData').mockResolvedValue(
-      result([{ mode: ROTW, dated: 'kept', setAside: null, wonAsTrophy: false }]),
+      result([{ mode: ROTW, dated: 'kept', setAside: null, wonAsTrophy: false }], [{ mode: EXP_HC, trophiesAdded: 1 }]),
     )
     const w = open(inspection({ datedCollections: [dated({ currentStartedAt: OTHER_START, choiceRequired: true })] }))
     await w.get('.dated-choice input[value="keep"]').setValue()
     await w.get('.actions .danger').trigger('click')
     await flushPromises()
     expect(store.toasts.map((t) => t.text)).toEqual([
-      `${DONE} Game mode Reign of the Warlock, Softcore. The dated collection in progress is kept.`,
+      `${DONE} Game mode Reign of the Warlock, Softcore. The dated collection in progress is kept. ` +
+        'Game mode Expansion, Hardcore. Trophies added: 1.',
     ])
   })
 })
@@ -441,6 +546,7 @@ describe('import', () => {
     favouriteLists: 1,
     histories: 0,
     datedCollections: [],
+    trophies: [],
   }
 
   it('Importer (danger) envoie le même fichier ; réussi, un toast donne les nombres, la fenêtre se ferme', async () => {
