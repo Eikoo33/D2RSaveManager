@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CollectionCopy, CollectionEntry, CollectionGroup, EntryState } from './api'
-import { entryTone, filterGroups, findFound, groupCopies, groupCount } from './collectionWall'
+import { entryTone, filterGroups, findFound, groupCopies, groupCount, nameFit } from './collectionWall'
 
 /** entrée du mur dans l'état donné */
 const entry = (key: string, state: EntryState): CollectionEntry => ({
@@ -167,5 +167,37 @@ describe('nombre du titre d’un groupe, selon le filtre', () => {
     const deep = group('all', [entry('set:1', 'notOwned'), entry('set:2', 'owned')], [uniques])
     expect(groupCount(deep, 'notOwned')).toEqual({ kind: 'notOwned', count: 2 })
     expect(groupCount(tree[1], 'notOwned')).toEqual({ kind: 'notOwned', count: 0 })
+  })
+})
+
+describe('taille du nom d’une tuile, d’après son mot le plus large', () => {
+  it('garde la taille normale quand chaque mot tient dans la tuile', () => {
+    expect(nameFit('The Gnasher')).toBe('')
+    expect(nameFit('Stormshield')).toBe('')
+  })
+
+  it('réduit d’un cran le nom dont un mot dépasse de peu', () => {
+    expect(nameFit('Executioner’s Justice')).toBe('smaller')
+    expect(nameFit('Kaléidoscope de Mara')).toBe('smaller')
+  })
+
+  it('réduit de deux crans le nom dont un mot dépasse davantage', () => {
+    expect(nameFit('La Désapointeuse')).toBe('smallest')
+    expect(nameFit('Ars Dul’Mephistos')).toBe('smallest')
+  })
+
+  it('réduit de trois crans le nom dont un mot ne tient pas même au deuxième cran', () => {
+    expect(nameFit('Thunderstroke')).toBe('tightest')
+    expect(nameFit('Écorcheur de Messerschmidt')).toBe('tightest')
+    expect(nameFit('Messerschmidt’s Reaver')).toBe('tightest')
+  })
+
+  it('coupe un mot après son trait d’union, comme le navigateur', () => {
+    expect(nameFit('Toute-puissance d’Ondal')).toBe('')
+  })
+
+  it('compte un caractère hors de la table comme une lettre moyenne', () => {
+    expect(nameFit('Ж'.repeat(10))).toBe('')
+    expect(nameFit('Ж'.repeat(11))).not.toBe('')
   })
 })

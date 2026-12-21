@@ -110,6 +110,19 @@ describe('tuile du mur de la collection', () => {
     expect(w.emitted('open')).toEqual([[w.get('button').element]])
   })
 
+  it('écrit plus petit un nom dont un mot sortirait de la tuile, et garde la taille des autres', () => {
+    const long = mount(CollectionTile, { props: { entry: entry({ name: 'Messerschmidt’s Reaver' }) } })
+    expect(long.get('.name').classes()).toContain('tightest')
+    const short = mount(CollectionTile, { props: { entry: entry() } })
+    expect(short.get('.name').classes()).toEqual(['name', 'q-unique'])
+  })
+
+  it('garde la taille du nom d’un mot runique, dont la tuile s’élargit', () => {
+    const runeword = entry({ key: 'runeword:x', name: 'Messerschmidt’s Reaver', runes: ['r07'] })
+    const w = mount(CollectionTile, { props: { entry: runeword } })
+    expect(w.get('.name').classes()).toEqual(['name', 'q-runeword'])
+  })
+
   it('suit la langue de l’interface pour son état', () => {
     store.status!.language = 'fr'
     const w = mount(CollectionTile, { props: { entry: entry({ state: 'notOwned' }) } })

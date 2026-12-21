@@ -27,6 +27,44 @@ export function filterGroups(groups: CollectionGroup[], filter: WallFilter): Col
 const TONES: Record<string, string> = { unique: 'q-unique', set: 'q-set', rune: 'q-rune', runeword: 'q-runeword' }
 export const entryTone = (key: string): string => TONES[key.slice(0, key.indexOf(':'))]
 
+/**
+ * Largeur des caractères dans le nom d'une tuile (Georgia demi-gras), en em, mesurée dans le navigateur. Les lettres
+ * accentuées prennent la largeur de leur lettre de base.
+ */
+const GLYPHS: Record<string, number> = {
+  a: 0.596, b: 0.646, c: 0.531, d: 0.663, e: 0.572, f: 0.393, g: 0.577, h: 0.68, i: 0.354, j: 0.346, k: 0.632,
+  l: 0.344, m: 1.016, n: 0.69, o: 0.636, p: 0.658, q: 0.648, r: 0.52, s: 0.513, t: 0.397, u: 0.677, v: 0.567,
+  w: 0.863, x: 0.588, y: 0.562, z: 0.525, A: 0.758, B: 0.757, C: 0.715, D: 0.834, E: 0.721, F: 0.671, G: 0.807,
+  H: 0.913, I: 0.446, J: 0.595, K: 0.817, L: 0.686, M: 1.023, N: 0.839, O: 0.82, P: 0.701, Q: 0.82, R: 0.797,
+  S: 0.649, T: 0.684, U: 0.834, V: 0.762, W: 1.126, X: 0.809, Y: 0.732, Z: 0.689, "'": 0.269, '’': 0.269, '-': 0.379,
+  'œ': 0.938, 'Œ': 1.101,
+}
+/** largeur d'un caractère hors de la table : une lettre moyenne */
+const OTHER_GLYPH = 0.65
+/** place du nom dans une tuile de 86 px : sans ses marges (2 × 4 px) ni sa bordure (2 × 1 px) */
+const NAME_ROOM = 76
+
+/** largeur en em d'un mot du nom */
+const emWidth = (word: string): number => [...word].reduce((sum, c) => sum + (GLYPHS[c] ?? OTHER_GLYPH), 0)
+
+/** crans du nom d'une tuile, du plus grand au plus petit : sa taille en px et sa classe */
+const NAME_STEPS = [
+  [11.5, ''],
+  [10.5, 'smaller'],
+  [10, 'smallest'],
+] as const
+
+/**
+ * Taille du nom d'une tuile, d'après son mot le plus large (le navigateur passe à la ligne aux espaces et après un
+ * trait d'union) : le premier cran où ce mot tient dans la tuile ; '' garde 11,5 px, 'smaller' 10,5 px, 'smallest'
+ * 10 px, et 'tightest' (9,5 px) quand il ne tient pas même à 10 px.
+ */
+export function nameFit(name: string): '' | 'smaller' | 'smallest' | 'tightest' {
+  const words = name.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+|(?<=-)/)
+  const em = Math.max(...words.map(emWidth))
+  return NAME_STEPS.find(([size]) => em * size <= NAME_ROOM)?.[1] ?? 'tightest'
+}
+
 /** entrée trouvée (possédée ou non) de clé `key`, à toute profondeur ; null si elle manque ou n'est pas au mur */
 export function findFound(groups: CollectionGroup[], key: string): CollectionEntry | null {
   for (const g of groups) {

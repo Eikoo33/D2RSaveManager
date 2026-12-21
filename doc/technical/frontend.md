@@ -801,6 +801,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
+| `nameFit(name)` | the size of the name of a tile: `''` (11.5 px), `'smaller'` (10.5 px), `'smallest'` (10 px) or `'tightest'` (9.5 px). It estimates the widest word of the name from a table of the widths of the letters in Georgia semi-bold (in em, measured in the browser). An accented letter takes the width of its base letter. A character outside the table counts 0.65 em. Words end at spaces and after a hyphen, where the browser breaks the line. The first size whose widest word fits in 76 px wins, else 9.5 px. The table is for the semi-bold of a found entry. The normal weight of a missing entry is narrower, so the same size fits |
 | `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received. The copies socketed in the same item share the line of the first one. A copy that is not socketed always has its own line |
 
 ### Tile of an entry
@@ -818,6 +819,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 - The picture is `itemTypeIcon(code, category, entry)` of `itemTypeIcons.ts`: the own picture of the unique or set item (`uniqueId`, `setItemId`), else the picture of its base, else the pictogram of its category. An entry has no picture variant: a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
 - A runeword (`runes` not empty) shows the pictures of its runes side by side, in the order of `runes` (`itemTypeIcon(code, 'rune')`), and gets the class `.runeword`.
 - The name is under the picture, in the class of `entryTone`, clamped to two lines.
+- The name also gets the class of `nameFit(name)` of `collectionWall.ts`. A runeword keeps its size: its tile widens for its name.
 
 ### Detail of a found entry
 

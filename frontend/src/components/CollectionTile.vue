@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { CollectionEntry } from '../api'
-import { entryTone } from '../collectionWall'
+import { entryTone, nameFit } from '../collectionWall'
 import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
  * Tuile d'une entrée du mur de la collection : son image (un mot runique : ses runes côte à côte, dans l'ordre), son
- * nom dessous, dans la couleur de sa qualité.
+ * nom dessous, dans la couleur de sa qualité, un peu plus petit quand un de ses mots sortirait de la tuile.
  * - manquante : grisée, simple image (rien à ouvrir) ;
  * - trouvée : un bouton qui émet `open` avec lui-même (le mur y rend le focus) ; plus possédée, une marque discrète ;
  * - nouveauté (`find.novelty`) : bordure dorée et « Nouveau ».
@@ -26,9 +26,13 @@ const label = computed(() =>
   }),
 )
 
+const runeword = computed(() => props.entry.runes.length > 0)
+/** taille du nom : réduite quand un mot sortirait de la tuile ; un mot runique élargit sa tuile et la garde */
+const fit = computed(() => (runeword.value ? '' : nameFit(props.entry.name)))
+
 /** images de la tuile : les runes d'un mot runique, sinon l'image (ou le pictogramme) de l'entrée */
 const pictures = computed(() =>
-  props.entry.runes.length > 0
+  runeword.value
     ? props.entry.runes.map((code) => itemTypeIcon(code, 'rune'))
     : [itemTypeIcon(props.entry.code!, props.entry.category!, props.entry)],
 )
@@ -38,7 +42,7 @@ const pictures = computed(() =>
   <component
     :is="found ? 'button' : 'div'"
     class="tile"
-    :class="[entry.state, { runeword: entry.runes.length > 0, novelty, shown }]"
+    :class="[entry.state, { runeword, novelty, shown }]"
     :type="found ? 'button' : undefined"
     :role="found ? undefined : 'img'"
     :title="label"
@@ -53,7 +57,7 @@ const pictures = computed(() =>
         </svg>
       </template>
     </span>
-    <span class="name" :class="entryTone(entry.key)">{{ entry.name }}</span>
+    <span class="name" :class="[entryTone(entry.key), fit]">{{ entry.name }}</span>
     <span v-if="novelty" class="new" aria-hidden="true">{{ t('collection.wall.new') }}</span>
     <svg v-if="entry.state === 'notOwned'" class="gone" viewBox="0 0 12 12" aria-hidden="true">
       <circle cx="6" cy="6" r="4.5" />
@@ -123,6 +127,16 @@ button.tile:hover {
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.2;
+}
+/* nom dont un mot sortirait de la tuile (nameFit) : un, deux ou trois crans plus petit */
+.name.smaller {
+  font-size: 10.5px;
+}
+.name.smallest {
+  font-size: 10px;
+}
+.name.tightest {
+  font-size: 9.5px;
 }
 /* manquante : image grise et effacée, nom en texte secondaire (contraste 6,7:1 sur le fond de la tuile) */
 .missing .pic {
