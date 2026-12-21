@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
-import { formatDate, formatNumber, locale, t } from '../i18n'
+import { formatDate, formatNumber, locale, t, tCount } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -382,7 +382,7 @@ function onMoved() {
       </div>
 
       <div class="selection-bar" :class="{ show: selection.size > 0 }">
-        <span>{{ t('chars.selected', { n: selection.size }) }}</span>
+        <span>{{ tCount('chars.selected', selection.size, { n: selection.size }) }}</span>
         <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
       </div>
 

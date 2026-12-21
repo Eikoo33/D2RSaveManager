@@ -240,7 +240,7 @@ describe('recherche', () => {
     it("affiche « … » et « searching… » tant que la réponse n'est pas arrivée", async () => {
       items.mockReturnValue(new Promise(() => {}))
       const w = await view()
-      expect(text(w.get('.toolbar > div').text())).toBe('… item(s) · searching…')
+      expect(text(w.get('.toolbar > div').text())).toBe('… items · searching…')
       expect(w.find('.list .empty').exists()).toBe(false)
       expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Location', 'Options'])
       expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All'])
@@ -248,13 +248,32 @@ describe('recherche', () => {
 
     it('affiche le nombre d\'objets, ou « No item matches the search. » sans résultat', async () => {
       const w = await view()
-      expect(text(w.get('.toolbar > div').text())).toBe('0 item(s)')
+      expect(text(w.get('.toolbar > div').text())).toBe('0 items')
       expect(w.get('.list .empty').text()).toBe('No item matches the search.')
       expect(w.find('.more').exists()).toBe(false)
       expect(w.get('.preview .empty').text()).toBe(
         'Select an item to see its full description.Arrow keys ↑ ↓ to navigate.',
       )
     })
+    it.each([
+      ['en', ['0 items', '1 item', '2 items']],
+      ['fr', ['0 objet', '1 objet', '2 objets']],
+    ] as const)('accorde le nombre d’objets trouvés en %s', async (language, texts) => {
+      store.status = { ...store.status!, language }
+      const shown = []
+      for (const total of [0, 1, 2]) {
+        items.mockResolvedValue({ ...EMPTY, total })
+        shown.push(text((await view()).get('.toolbar > div').text()))
+      }
+      expect(shown).toEqual(texts)
+    })
+
+    it('en français, « … objets » tant que la réponse n’est pas arrivée', async () => {
+      store.status = { ...store.status!, language: 'fr' }
+      items.mockReturnValue(new Promise(() => {}))
+      expect(text((await view()).get('.toolbar > div').text())).toBe('… objets · recherche…')
+    })
+
     it('mode affiché sans aucune sauvegarde : le dit au lieu de « No item matches the search. »', async () => {
       store.status = { ...store.status!, gameMode: { gameKind: 'expansion', hardcore: false }, gameModes: [ROTW] }
       const w = await view()
@@ -485,7 +504,7 @@ describe('recherche', () => {
       expect(r[3].getComponent(FolderBadge).text()).toBe('old')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
-      expect(text(w.get('.toolbar > div').text())).toBe('5 item(s)')
+      expect(text(w.get('.toolbar > div').text())).toBe('5 items')
     })
 
     it('le nom du propriétaire ouvre sa fiche, sur l\'objet', async () => {

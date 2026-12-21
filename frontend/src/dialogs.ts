@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import { api, ApiError, type CharacterRef } from './api'
 import { changed, toast, toastError } from './store'
-import { t } from './i18n'
+import { t, tCount } from './i18n'
 
 export interface DialogState {
   kind: 'confirm' | 'prompt' | 'alert'
@@ -61,7 +61,8 @@ export async function moveCharacters(refs: CharacterRef[], target: string, creat
   const run = async (force: boolean) => {
     const res = await api.move(movable, target, { createTarget, force })
     const names = res.moved.map((m) => m.name).join(', ')
-    toast(t(target === '' ? 'move.restored' : 'move.archived', { names, folder: folderLabel(target) }))
+    const key = target === '' ? 'move.restored' : 'move.archived'
+    toast(tCount(key, res.moved.length, { names, folder: folderLabel(target) }))
     changed()
     return true
   }

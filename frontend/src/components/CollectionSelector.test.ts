@@ -360,13 +360,13 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(store.revision).toBe(1)
     // il donne un chemin complet : il reste jusqu'à ce que l'utilisateur le ferme
     expect(store.toasts.map((t) => [t.kind, t.text, t.closable])).toEqual([
-      ['ok', `Dated collection deleted: 4 find(s) lost. Its file was set aside in ${SET_ASIDE}.`, true],
+      ['ok', `Dated collection deleted: 4 finds lost. Its file was set aside in ${SET_ASIDE}.`, true],
     ])
   })
 
   it.each([
     [{ found: null, setAside: SET_ASIDE }, `Dated collection deleted. Its file was set aside in ${SET_ASIDE}.`],
-    [{ found: 1234, setAside: null }, 'Dated collection deleted: 1,234 find(s) lost.'],
+    [{ found: 1234, setAside: null }, 'Dated collection deleted: 1,234 finds lost.'],
   ])('sans trouvailles connues ou sans fichier (%#)', async (deleted, text) => {
     vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue(deleted)
     const w = await open(dated('inProgress'))
@@ -375,6 +375,22 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     await flushPromises()
     // sans chemin aussi, le message reste jusqu'à ce que l'utilisateur le ferme
     expect(store.toasts.map((t) => [t.text, t.closable])).toEqual([[text, true]])
+  })
+
+  it.each([
+    ['en', 0, 'Dated collection deleted: 0 finds lost.'],
+    ['en', 1, 'Dated collection deleted: 1 find lost.'],
+    ['fr', 0, 'Collection datée supprimée : 0 trouvaille perdue.'],
+    ['fr', 1, 'Collection datée supprimée : 1 trouvaille perdue.'],
+    ['fr', 1234, 'Collection datée supprimée : 1\u202f234 trouvailles perdues.'],
+  ] as const)('accorde le nombre de trouvailles perdues en %s : %i', async (language, found, text) => {
+    store.status!.language = language
+    vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue({ found, setAside: null })
+    const w = await open(dated('inProgress'))
+    await w.get('button.delete').trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(store.toasts.map((t) => t.text)).toEqual([text])
   })
 
   it('un refus montre le message du backend', async () => {
@@ -404,7 +420,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     d.resolve('ok')
     await flushPromises()
     expect(store.toasts.map((t) => t.text)).toEqual([
-      `Collection datée supprimée : 4 trouvaille(s) perdue(s). Son fichier a été mis de côté dans ${SET_ASIDE}.`,
+      `Collection datée supprimée : 4 trouvailles perdues. Son fichier a été mis de côté dans ${SET_ASIDE}.`,
     ])
   })
 

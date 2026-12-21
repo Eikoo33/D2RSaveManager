@@ -55,6 +55,18 @@ export function t(key: Key, params?: Record<string, string | number | null>): st
   return translate(lang.value, key, params)
 }
 
+/** clé d'un texte compté qui a sa forme au singulier, la même clé suivie de `One` */
+export type CountKey = { [K in Key]: `${K}One` extends Key ? K : never }[Key]
+
+/**
+ * Texte compté de l'interface : la forme au singulier (`<clé>One`) quand la langue met ce nombre au singulier,
+ * la forme au pluriel sinon. Le français met 0 et 1 au singulier, l'anglais 1 seulement (règles de `Intl`).
+ */
+export function tCount(key: CountKey, n: number, params?: Record<string, string | number | null>): string {
+  const one = new Intl.PluralRules(locale.value).select(n) === 'one'
+  return t(one ? (`${key}One` as Key) : key, params)
+}
+
 /** texte qui décrit un objet (fiche : palier, durabilité, serti…), dans la langue des objets */
 export function tItem(key: Key, params?: Record<string, string | number | null>): string {
   return translate(itemLang.value, key, params)

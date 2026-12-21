@@ -381,16 +381,20 @@ describe("pastille des nouveautés de l'onglet Collection", () => {
     const badge = collectionTab(w).get('.badge.novelties')
     expect(badge.text()).toBe('3')
     expect(badge.attributes('role')).toBe('img')
-    expect(badge.attributes('aria-label')).toBe('3 new find(s)')
-    expect(badge.attributes('title')).toBe('3 new find(s)')
+    expect(badge.attributes('aria-label')).toBe('3 new finds')
+    expect(badge.attributes('title')).toBe('3 new finds')
     expect(collectionTab(w).text()).toBe('Collection 3')
     expect(w.findAll('.badge.novelties')).toHaveLength(1)
   })
 
-  it('en français', async () => {
-    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', collectionNovelties: 1 }))
-    const w = await open()
-    expect(collectionTab(w).get('.badge.novelties').attributes('aria-label')).toBe('1 nouvelle(s) trouvaille(s)')
+  it.each([
+    ['en', 1, '1 new find'],
+    ['fr', 1, '1 nouvelle trouvaille'],
+    ['fr', 2, '2 nouvelles trouvailles'],
+  ] as const)('accorde le nombre en %s : %i', async (language, n, text) => {
+    vi.mocked(api.status).mockResolvedValue(status({ language, collectionNovelties: n }))
+    const badge = collectionTab(await open()).get('.badge.novelties')
+    expect([badge.attributes('aria-label'), badge.attributes('title')]).toEqual([text, text])
   })
 
   it("n'apparaît pas sans nouveauté", async () => {

@@ -87,13 +87,22 @@ describe('détail d’une entrée trouvée de la collection', () => {
       locationLabel: 'Personal stash',
     })
     const w = mountDetail(entry({ copies: [copy(), archived] }))
-    expect(w.get('.copies-title').text()).toBe('2 copy(ies) in the saves')
+    expect(w.get('.copies-title').text()).toBe('2 copies in the saves')
     const lines = w.findAll('.copies li')
     expect(lines.map((l) => l.getComponent(OwnerLink).text())).toEqual(['Azula · Inventory', 'Toto · Personal stash'])
     expect(lines[0].get('.class').text()).toBe('(Sorceress)')
     expect(lines[0].findComponent(FolderBadge).exists()).toBe(false)
     expect(lines[1].find('.class').exists()).toBe(false)
     expect(lines[1].getComponent(FolderBadge).text()).toBe('Mules')
+  })
+
+  it.each([
+    ['en', 1, '1 copy in the saves'],
+    ['fr', 2, '2 exemplaires dans les sauvegardes'],
+  ] as const)('accorde le nombre d’exemplaires en %s : %i', (language, n, text) => {
+    store.status!.language = language
+    const copies = Array.from({ length: n }, (_, i) => copy({ itemId: `i${i}` }))
+    expect(mountDetail(entry({ copies })).get('.copies-title').text()).toBe(text)
   })
 
   it('dit dans quel objet est serti un exemplaire dans une châsse', () => {
@@ -105,7 +114,7 @@ describe('détail d’une entrée trouvée de la collection', () => {
     const ber = (itemId: string) =>
       copy({ itemId, ownerName: 'Eikrud', ownerClass: null, locationLabel: 'Mercenary', socketedIn: 'Infinity' })
     const w = mountDetail(entry({ copies: [ber('m1'), copy({ itemId: 'i5' }), ber('m1')] }))
-    expect(w.get('.copies-title').text()).toBe('3 copy(ies) in the saves')
+    expect(w.get('.copies-title').text()).toBe('3 copies in the saves')
     const lines = w.findAll('.copies li')
     expect(lines.map((l) => l.text())).toEqual([
       'Eikrud · Mercenary · socketed in Infinity ×2',
@@ -138,7 +147,7 @@ describe('détail d’une entrée trouvée de la collection', () => {
     store.status!.language = 'fr'
     const w = mountDetail(entry({ copies: [copy({ socketedIn: 'Esprit' })] }))
     expect(row(w, 'Trouvé le')).toBe(formatDate(FOUND_AT))
-    expect(w.get('.copies-title').text()).toBe('1 exemplaire(s) dans les sauvegardes')
+    expect(w.get('.copies-title').text()).toBe('1 exemplaire dans les sauvegardes')
     expect(w.getComponent(OwnerLink).text()).toBe('Azula · Inventory · serti dans Esprit')
   })
 })

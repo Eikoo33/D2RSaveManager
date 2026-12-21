@@ -96,6 +96,20 @@ describe('sélection des personnages', () => {
     expect(button(w, 'Unselect all').attributes('disabled')).toBeUndefined()
   })
 
+  it.each([
+    ['en', ['0 selected', '1 selected', '2 selected']],
+    ['fr', ['0 sélectionné', '1 sélectionné', '2 sélectionnés']],
+  ] as const)('accorde le nombre de personnages cochés en %s', async (language, texts) => {
+    store.status = { ...store.status!, language }
+    const w = await view()
+    const shown = [w.get('.selection-bar > span').text()]
+    for (const box of w.findAll('article.card input[type="checkbox"]').slice(0, 2)) {
+      await box.trigger('click')
+      shown.push(w.get('.selection-bar > span').text())
+    }
+    expect(shown).toEqual(texts)
+  })
+
   it('les deux boutons de sélection restent ensemble dans le conteneur .select-actions de la barre', async () => {
     const w = await view()
     const actions = w.findAll('.toolbar .select-actions')

@@ -6,7 +6,7 @@ import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
 import { changed, refreshStatus, store, toast, toastError } from '../store'
 import { config, saveSettings, settingsChanged } from '../config'
-import { formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
+import { formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
 
 // Onglet Scans : réglages du scan automatique et du scan en continu, historique des scans.
 // historique paginé : 20 lignes par défaut, taille mémorisée
@@ -181,20 +181,21 @@ function triggerLabel(trigger: string): string {
                   }}
                 </span>
                 <span class="result">
-                  <span v-if="s.changed" class="ok">{{
-                    t('scans.written', {
-                      written: s.writtenFiles,
-                      removed: s.removedFiles,
-                    })
-                  }}</span>
+                  <span v-if="s.changed" class="ok"
+                    >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},
+                    {{ tCount('scans.removed', s.removedFiles, { removed: s.removedFiles }) }}</span
+                  >
                   <span v-else class="faint">{{ t('scans.unchanged') }}</span>
-                  <span v-if="s.errorCount" class="error-text"> · {{ t('scans.errors', { n: s.errorCount }) }}</span>
+                  <span v-if="s.errorCount" class="error-text">
+                    · {{ tCount('scans.errors', s.errorCount, { n: s.errorCount }) }}</span
+                  >
                 </span>
                 <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
               </summary>
               <div class="files">
                 <div class="files-title faint">
-                  {{ t('scans.reparsed', { reparsed: s.reparsedFiles, cached: s.cachedFiles }) }}
+                  {{ tCount('scans.reparsed', s.reparsedFiles, { reparsed: s.reparsedFiles }) }},
+                  {{ tCount('scans.cached', s.cachedFiles, { cached: s.cachedFiles }) }}
                   <template v-if="s.fullRewrite"> · {{ t('scans.fullRewrite') }}</template>
                   · <code>{{ s.savesDir }}</code>
                 </div>

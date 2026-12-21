@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
-import { itemLang, LANGUAGES, t } from '../i18n'
+import { itemLang, LANGUAGES, t, tCount } from '../i18n'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import SetPanel from './SetPanel.vue'
@@ -265,7 +265,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
     <main class="results">
       <div class="toolbar">
         <div>
-          <b>{{ result?.total ?? '…' }}</b> {{ t('items.count') }}
+          <b>{{ result?.total ?? '…' }}</b> {{ result ? tCount('items.count', result.total) : t('items.count') }}
           <span v-if="loading" class="faint"> · {{ t('items.searching') }}</span>
         </div>
         <div class="spacer" />
