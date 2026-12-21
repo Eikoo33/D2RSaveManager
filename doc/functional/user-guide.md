@@ -468,14 +468,15 @@ A dated collection complete at 100 % becomes a trophy. This happens at the scan 
 
 #### Deleting a dated collection
 
-1. Click **Delete the dated collection**, next to the list at the top of the tab.
-2. A confirmation names the game mode. It says that the finds and their dates will be lost, and that the global collection and the trophies do not change.
-3. Click **Delete**.
+1. Choose the dated collection in the list **Collection shown**.
+2. Click **Delete the dated collection**, next to the list.
+3. A confirmation names the game mode. It says that the finds and their dates will be lost, and that the global collection and the trophies do not change.
+4. Click **Delete**.
 
-- **Which collection it deletes:** the button deletes the dated collection in progress, whichever collection the list shows. It never deletes a trophy.
+- **Which collection it deletes:** the button shows only while the list shows the dated collection. It deletes that collection. It never deletes a trophy.
 - **After the deletion,** the tab says how many finds were lost and where the file was set aside. It shows the global collection again.
 - **The file is kept:** it goes to the `set-aside` folder of the data folder. The application never reads it back.
-- **A dated collection that cannot be read** can only be deleted. Its confirmation says so.
+- **A dated collection that cannot be read** is not in the list. It can only be deleted: the button shows whatever the list shows. Its confirmation says so.
 - **A new dated collection** can then start.
 - **Refused while a backup, a deletion of a backup, a restore of the collection or an import of the data runs:** wait for its end, then delete again.
 
@@ -550,7 +551,7 @@ The restore brings back the whole game mode:
 | a dated collection that a trophy already has the start date of | it is not put back: it is already complete |
 | a dated collection that cannot be read | it is not put back; the rest is restored |
 
-The message of the result gives the day of the backup and the finds restored. It then says what became of the dated collections, where each replaced file was set aside, and how many trophies were added.
+The message of the result gives the day of the backup and the finds restored. It then says what became of the dated collections, where each replaced file was set aside, and how many trophies were added. It stays on screen until you close it with ✕.
 
 - **Nothing is lost:** the collection replaced is set aside in the `set-aside` folder of the data folder. So is a dated collection in progress that the restore replaces or ends. The message gives their paths.
 - **An unreadable backup of the collection** is listed as such and cannot be chosen.
@@ -728,7 +729,7 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 **To import:**
 
 1. Click **Import data…** and choose a zip made by the export.
-2. A window lists what the file holds and what it replaces: the settings, each collection, each dated collection, each favourite list and each history. For a collection, it gives the finds of the file and those of the current collection. It warns you when the file has fewer. For a dated collection, it gives its start and what will become of it.
+2. A window lists what the file holds and what it replaces. It opens at its top. When the list is long, it scrolls, and the buttons stay at the bottom. The window lists the settings, each collection, each dated collection, each favourite list and each history. For a collection, it gives the finds of the file and those of the current collection. It warns you when the file has fewer. For a dated collection, it gives its start and what will become of it.
 3. When a dated collection of the file is in conflict with the one in progress, the window asks which ones you keep: those in progress, or those of the file. One answer covers the whole file. **Import** stays disabled until you pick one.
 4. Click **Import**. Nothing is written before this click.
 
@@ -738,7 +739,7 @@ The dated collections and the trophies of the file follow the rules of a [restor
 - a trophy of the file with the start date of the dated collection in progress ends it, even when the file holds no dated collection of that mode;
 - a dated collection of the file with the same start date as the one in progress replaces it, without a question.
 
-The message of the result gives what was written. It then gives, for each game mode, what became of its dated collections.
+The message of the result gives what was written. It then gives, for each game mode, what became of its dated collections. It stays on screen until you close it with ✕.
 
 - **No copy of what is replaced:** the files of the zip replace yours for good. Export your current data first if you may want them back. One exception: a dated collection in progress that the import replaces or ends is set aside in the `set-aside` folder of the data folder.
 - **What the zip does not hold is kept:** a list or a collection that is not in the file stays as it is.

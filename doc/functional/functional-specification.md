@@ -2053,6 +2053,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | a trophy of the backup ended the one in progress | it was already won and is ended, and where it was set aside |
     | trophies were added | their number |
 
+    The message stays on screen until the user closes it.
   - **The setting "Dated collections" off.** The list and the message say nothing of the dated collections and of the trophies. The restore still writes them. The choice is still asked when the application needs it, so nothing is lost without the user knowing. The message then says what became of the dated collections.
   - The tab offers the restore while it shows the global collection, not the dated collection nor a trophy.
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
@@ -2219,7 +2220,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
     The message names what runs.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
-  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It says nothing of them when the setting "Dated collections" is off, unless the user made a choice.
+  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It says nothing of them when the setting "Dated collections" is off, unless the user made a choice. It stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log (EF-JRN-01).
 
 ## 5. Interface: screens

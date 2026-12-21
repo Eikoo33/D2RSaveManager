@@ -52,8 +52,15 @@ const selected = computed({
   set: (value: string) => void chooseCollection(options.value.find((o) => o.value === value)!.choice),
 })
 
-/** la collection datée existe : elle se supprime (illisible comprise) */
-const deletable = computed(() => ['inProgress', 'paused', 'unreadable'].includes(dated.value!.dated.state))
+/**
+ * la suppression se propose sur la collection datée montrée, en cours ou en pause ; illisible, elle ne se montre pas
+ * dans la liste : la suppression se propose alors quelle que soit la collection montrée
+ */
+const deletable = computed(() => {
+  const state = dated.value!.dated.state
+  if (state === 'unreadable') return true
+  return collection.choice.which === 'dated' && (state === 'inProgress' || state === 'paused')
+})
 
 /** un début ou une suppression attend sa réponse */
 const busy = ref(false)

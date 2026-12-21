@@ -98,7 +98,8 @@ async function restore(c: CollectionBackup, dated?: DatedChoice) {
       const count = r.trophiesAdded
       if (count > 0) said.push(t('collection.restore.trophiesAdded', { count: formatNumber(count) }))
     }
-    toast(said.join(' '))
+    // long : il reste jusqu'à ce que l'utilisateur le ferme
+    toast(said.join(' '), 'ok', null)
     emit('close')
   } catch (e) {
     // le backend demande le choix (réglage coupé, ou collection datée changée depuis sa lecture) : la question vient,

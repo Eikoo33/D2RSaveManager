@@ -287,11 +287,13 @@ describe('restauration d’une copie', () => {
     await answer(true)
     expect(restore).toHaveBeenCalledWith('20261219-ROTW', undefined)
     expect(collection.view).toEqual(current({ found: 52 }))
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
+    // long, le message reste jusqu'à ce que l'utilisateur le ferme
+    expect(store.toasts.map((t) => [t.kind, t.text, t.closable])).toEqual([
       [
         'ok',
         `Collection of the backup of ${formatDay('2026-12-19')} restored: 52 found. ` +
           'The collection it replaced was set aside in C:\\data\\set-aside\\c.json.',
+        true,
       ],
     ])
     expect(w.emitted('close')).toHaveLength(1)

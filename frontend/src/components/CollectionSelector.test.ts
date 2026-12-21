@@ -137,18 +137,21 @@ describe('CollectionSelector : états', () => {
   })
 
   it('en cours : ni message ni bouton de début', async () => {
+    collection.choice = { which: 'dated' }
     const w = await open(dated('inProgress'))
     expect(w.findAll('p')).toHaveLength(0)
     expect(buttons(w)).toEqual(['Delete the dated collection'])
   })
 
   it('complète : dit qu’elle devient un trophée au prochain scan, sans bouton', async () => {
+    collection.choice = { which: 'dated' }
     const w = await open(dated('complete'))
     expect(w.get('p.state').text()).toBe('The dated collection is complete. It becomes a trophy at the next scan.')
     expect(buttons(w)).toEqual([])
   })
 
   it('en pause : dit qu’elle reprend au prochain scan qui lit toutes les sauvegardes', async () => {
+    collection.choice = { which: 'dated' }
     const w = await open(dated('paused'))
     expect(w.get('p.state').text()).toBe(
       'The dated collection is paused. It resumes at the next scan that reads every save. ' +
@@ -163,6 +166,17 @@ describe('CollectionSelector : états', () => {
     expect(buttons(w)).toEqual(['Delete the dated collection'])
   })
 
+  it('la liste montre la collection globale ou un trophée : pas de bouton de suppression', async () => {
+    for (const state of ['inProgress', 'paused'] as const) {
+      for (const choice of [{ which: 'global' }, { which: 'trophy', started: TROPHY.startedAt }] as const) {
+        collection.choice = choice
+        const w = await open(dated(state))
+        expect(buttons(w)).toEqual([])
+        w.unmount()
+      }
+    }
+  })
+
   it('trophées illisibles : le dit comme une erreur', async () => {
     const w = await open(overview({ trophiesReadable: false }))
     expect(w.get('p.error-text').text()).toBe('The trophies cannot be read.')
@@ -175,6 +189,7 @@ describe('CollectionSelector : états', () => {
       'La collection datée est complète. Elle devient un trophée au prochain scan.',
     )
     w.unmount()
+    collection.choice = { which: 'dated' }
     w = await open(dated('paused', []))
     expect(w.get('p.state').text()).toBe(
       'La collection datée est en pause. Elle reprend au prochain scan qui lit toutes les sauvegardes. ' +
@@ -296,6 +311,9 @@ describe('CollectionSelector : nouvelle collection datée', () => {
 describe('CollectionSelector : suppression de la collection datée', () => {
   const SET_ASIDE = 'C:\\data\\set-aside\\20261221\\dated-collection-ROTW-101500.json'
 
+  // le bouton ne se propose que sur la collection datée montrée
+  beforeEach(() => (collection.choice = { which: 'dated' }))
+
   it('un bouton danger, encadré', async () => {
     const w = await open(dated('inProgress'))
     expect(w.get('button.delete').classes()).toEqual(['delete', 'danger', 'small'])
@@ -333,7 +351,6 @@ describe('CollectionSelector : suppression de la collection datée', () => {
 
   it('confirmée, la supprime, dit les trouvailles perdues et où le fichier est mis de côté', async () => {
     const remove = vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue({ found: 4, setAside: SET_ASIDE })
-    collection.choice = { which: 'dated' }
     const w = await open(dated('inProgress'))
     await w.get('button.delete').trigger('click')
     dialog.current!.resolve('ok')

@@ -5,6 +5,8 @@ export interface Toast {
   id: number
   kind: 'ok' | 'error' | 'info'
   text: string
+  /** la notification reste jusqu'à ce que l'utilisateur la ferme : elle a un bouton de fermeture */
+  closable: boolean
 }
 
 export const store = reactive({
@@ -58,13 +60,17 @@ export function isMule(name: string): boolean {
 
 let toastId = 0
 
-export function toast(text: string, kind: Toast['kind'] = 'ok', ms = 4500) {
+/** montre une notification, retirée après `ms` millisecondes ; `ms` null la garde jusqu'à sa fermeture */
+export function toast(text: string, kind: Toast['kind'] = 'ok', ms: number | null = 4500) {
   const id = ++toastId
-  store.toasts.push({ id, kind, text })
-  setTimeout(() => {
-    const i = store.toasts.findIndex((t) => t.id === id)
-    if (i >= 0) store.toasts.splice(i, 1)
-  }, ms)
+  store.toasts.push({ id, kind, text, closable: ms === null })
+  if (ms !== null) setTimeout(() => closeToast(id), ms)
+}
+
+/** retire la notification `id`, si elle est encore là */
+export function closeToast(id: number) {
+  const i = store.toasts.findIndex((t) => t.id === id)
+  if (i >= 0) store.toasts.splice(i, 1)
 }
 
 export function toastError(e: unknown) {

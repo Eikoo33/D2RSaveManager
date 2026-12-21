@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type Status } from './api'
 import {
   changed,
+  closeToast,
   isMule,
   muleRegex,
   openFavourites,
@@ -104,6 +105,15 @@ describe('notifications', () => {
     toast('a')
     store.toasts.splice(0)
     vi.advanceTimersByTime(4500)
+    expect(store.toasts).toEqual([])
+  })
+
+  it('sans délai, la notification reste jusqu’à sa fermeture', () => {
+    toast('long', 'ok', null)
+    toast('court')
+    vi.advanceTimersByTime(3_600_000)
+    expect(store.toasts.map((t) => [t.text, t.closable])).toEqual([['long', true]])
+    closeToast(store.toasts[0].id)
     expect(store.toasts).toEqual([])
   })
 

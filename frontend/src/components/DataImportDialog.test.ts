@@ -176,6 +176,21 @@ describe('fermeture sans import', () => {
     expect(send).not.toHaveBeenCalled()
   })
 
+  it('s’ouvre en haut : Annuler prend le focus sans défiler ; les boutons restent sous le contenu', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    const w = open()
+    expect(focus).toHaveBeenCalledOnce()
+    expect(focus.mock.contexts[0]).toBe(w.get('.actions .cancel').element)
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+    // le contenu défile seul ; le pied (boutons, avancement, refus) est hors de lui
+    const body = w.get('.dialog > .body')
+    expect(body.find('h3').exists()).toBe(true)
+    expect(body.find('.origin').exists()).toBe(true)
+    expect(body.find('.rules').exists()).toBe(true)
+    expect(body.find('.actions').exists()).toBe(false)
+    expect(w.find('.dialog > .footer > .actions').exists()).toBe(true)
+  })
+
   it('Échap ne remonte pas à la fenêtre qui la contient', async () => {
     const outer = vi.fn()
     const w = open()
@@ -339,6 +354,8 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     await w.get('.actions .danger').trigger('click')
     await flushPromises()
     expect(document.activeElement).toBe(w.get('.dated-choice input[value="keep"]').element)
+    // la question vient dans le contenu qui défile, et s'y montre en prenant le focus
+    expect(w.find('.body .dated-choice').exists()).toBe(true)
   })
 
   it('choix envoyé, mais encore refusé : le message du backend', async () => {
@@ -383,12 +400,18 @@ describe('ce que dit l’import des collections datées', () => {
 
   it('dit, par mode, ce qu’est devenue la collection datée', async () => {
     expect(await toastOf(OUTCOMES)).toEqual([
-      `${DONE} Reign of the Warlock, Softcore: The dated collection in progress is replaced. ` +
+      `${DONE} Game mode Reign of the Warlock, Softcore. The dated collection in progress is replaced. ` +
         'It was set aside in C:\\s\\a.json. ' +
-        'Expansion, Hardcore: The dated collection in progress was already won: a trophy has its start date. ' +
-        'It is ended. It was set aside in C:\\s\\b.json. ' +
-        'Reign of the Warlock, Hardcore: The dated collection is put back.',
+        'Game mode Expansion, Hardcore. The dated collection in progress was already won: a trophy has its start ' +
+        'date. It is ended. It was set aside in C:\\s\\b.json. ' +
+        'Game mode Reign of the Warlock, Hardcore. The dated collection is put back.',
     ])
+  })
+
+  it('en français', async () => {
+    vi.mocked(api.status).mockResolvedValue({ language: 'fr' } as Status)
+    const [said] = await toastOf(result([{ mode: ROTW, dated: 'kept', setAside: null, wonAsTrophy: false }]))
+    expect(said).toMatch(/ Mode de jeu Reign of the Warlock, Softcore\. La collection datée en cours est gardée\.$/)
   })
 
   it('réglage coupé : n’en dit rien', async () => {
@@ -406,7 +429,7 @@ describe('ce que dit l’import des collections datées', () => {
     await w.get('.actions .danger').trigger('click')
     await flushPromises()
     expect(store.toasts.map((t) => t.text)).toEqual([
-      `${DONE} Reign of the Warlock, Softcore: The dated collection in progress is kept.`,
+      `${DONE} Game mode Reign of the Warlock, Softcore. The dated collection in progress is kept.`,
     ])
   })
 })
@@ -428,8 +451,9 @@ describe('import', () => {
     await ok.trigger('click')
     await flushPromises()
     expect(run).toHaveBeenCalledWith(ZIP, undefined)
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
-      ['ok', 'Data imported: settings replaced; collections: 2; favourite lists: 1; histories: 0.'],
+    // long, le message reste jusqu'à ce que l'utilisateur le ferme
+    expect(store.toasts.map((t) => [t.kind, t.text, t.closable])).toEqual([
+      ['ok', 'Data imported: settings replaced; collections: 2; favourite lists: 1; histories: 0.', true],
     ])
     expect(w.emitted('close')).toHaveLength(1)
   })
