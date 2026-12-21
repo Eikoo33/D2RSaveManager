@@ -176,8 +176,8 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `item_move/move_service.rs` | `RefusedSource` | a place an item cannot be moved from |
 | `item_move/reference_key.rs`, `buffer.rs` | — | the buffer reference key: `…|character|…`, `mercenary`, `tab<index>` |
 | `error_messages.rs`, `item_move/move_error_reports.rs` | — | the texts of `Section`, of `RefusedSource`, of `InvalidMoveRequest::Place` / `Slot` |
-| `models/items.rs` | `ItemRecord.location`, `location_label`, `x`, `y`; `OccupiedCells` | the location fields served by the API |
-| `models/saves.rs` | `StashInfo`, `CharacterDetail.hidden_cells`, `hidden_items` | the tabs of a stash, and the hidden cells and items of a character |
+| `scan/items_dto.rs` | `ItemRecord.location`, `location_label`, `x`, `y` | the location fields served by the API |
+| `scan/saves_dto.rs` | `StashInfo`, `CharacterDetail.hidden_cells`, `hidden_items`; `OccupiedCells` | the tabs of a stash, and the hidden cells and items of a character |
 
 ### `d2r-infra` and the contract
 
@@ -465,7 +465,7 @@ First ask the user, and record the answers in `business-rules.md`:
       | `move_service.rs` | `Receiving` | the list that receives the item |
 
       Tests in `item_move/move_service/tests/stash.rs` and `series.rs`, and the parsing tests of `move_request.rs`.
-   4. `models/saves.rs` (`StashInfo`): any new field, with its serialization test.
+   4. `scan/saves_dto.rs` (`StashInfo`): any new field, with its serialization test.
 4. **Contract and golden files**, in `doc/technical/openapi.yaml`:
    - `ItemLocation` (enum or pattern);
    - `OccupiedCells.location`, if hidden cells are served;
