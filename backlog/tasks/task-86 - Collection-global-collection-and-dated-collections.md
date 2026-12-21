@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T23:39:48Z'
+updated_date: '2026-12-21T07:00:52Z'
 labels:
   - backend
   - frontend
@@ -172,4 +172,15 @@ Open questions for the user:
 | 2026-12-21 | Increment 5 finished and verified alone on worktree-t86-service at 8e4499c9 (commits 3219b497, 69dfa133, fb8633d7, 0ddb8e07, 8e4499c9): GATES OK, 3172 passed, 2 ignored; golden: settings.json gains datedCollections only; pushed; not merged into the feature branch yet | orchestrator |
 | 2026-12-21 | The pause starts at the first scan made with the setting off; a change of the setting runs a scan at once (trigger CHANGE), added by the developer: to validate with the user | developer |
 | 2026-12-21 | Open points of increment 5 for the next increments: the Chronicle dates to the minute (a find in the minute of a pause edge may fall on the wrong side); the start is refused while a complete collection is not a trophy yet; the trophies are read whatever the setting (increment 7 hides them); the start and the deletion do not go through copies.unless_running (increment 6b); the label of the setting in configuration.md is provisional; facade methods for increment 7: start_dated_collection, delete_dated_collection, dated_collections, dated_collection, trophy; errors DatedCollectionError | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | main (TASK-100 included) is merged into the feature branch before increments 6b, 7, 8b and 9, as a merge of its own with its own runner pass | user |
+| 2026-12-21 | A change of the setting of the dated collections runs a scan at once: validated | user |
+| 2026-12-21 | Import of a zip that holds a dated collection while another one is in progress: the application asks the user which one to keep, as for the restore of a backup | user |
+| 2026-12-21 | Label of the setting in the Settings window: "Collections datées" / "Dated collections", a checkbox, checked by default | user |
+| 2026-12-21 | Increments 5 and 6a merged into feature/dated-collections at 8a4cb066 (conflicts in collection_copies.rs, json_collection_store.rs and architecture.md resolved by the developer; his run: 3191 passed, 2 ignored) | orchestrator |
+| 2026-12-21 | Finding of the merge, for increment 6b: after an import that replaces the dated collection, the service still holds the old one in memory (forget_dated is called by no use case) and the next scan may write it over the imported one | developer |
+| 2026-12-21 | Finding of the merge, for increment 6b: storage.md says nothing else than the start of a pause writes the dated files while the setting is off, but the import writes them whatever the setting | developer |
+| 2026-12-21 | Finding of the merge: a backup copies the dated collection and the trophies from the files, the global collection from what the service holds in memory | developer |
 <!-- SECTION:NOTES:END -->
