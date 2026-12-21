@@ -14,7 +14,7 @@ use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::backup_copies::set_aside_in_free_file;
 use crate::collection::collection_service::{
     CollectionError, CollectionService, KnownDated, Seen, chronicle_keys, held_entries, held_runes,
-    recorded_runes,
+    log_unwritable, recorded_runes,
 };
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::collection_view::collection_view;
@@ -525,7 +525,7 @@ impl CollectionService<'_> {
     }
 
     /// Writes `dated` as the dated collection of `mode`; why it cannot be otherwise. A failure
-    /// is logged as an error, unless the last write of a scan failed too (`failing`).
+    /// is logged by [`log_unwritable`].
     fn write_dated(
         &self,
         mode: GameMode,
@@ -533,11 +533,7 @@ impl CollectionService<'_> {
         failing: bool,
     ) -> Result<(), String> {
         self.dated.save_dated(mode, dated).map_err(|error| {
-            if failing {
-                tracing::debug!("The dated collection of {mode} still cannot be written: {error}");
-            } else {
-                tracing::error!("The dated collection of {mode} cannot be written: {error}");
-            }
+            log_unwritable("dated collection", mode, &error, failing);
             error.to_string()
         })
     }
