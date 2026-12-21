@@ -128,7 +128,7 @@ graph TD
 - **Errors are typed** in the domain and the application (`enum`s carrying their data).
   - Their own `Display` is an English text for the logs. It does not repeat the cause that `source()` gives.
   - A log writes an error through `d2r_app::error_chain::ErrorChain`, which follows the chain of sources.
-  - `d2r-app` gives each one its error code and its text in the interface language (`ToErrorReport`, in a file `<topic>_error_reports.rs` of the domain of the error). So every inbound adapter reports it the same way.
+  - `d2r-app` gives each one its error code and its text in the interface language. The trait is `ToErrorReport`. Its implementation is in a file `<topic>_error_reports.rs` of the domain of the error. So every inbound adapter reports it the same way.
   - The inbound adapters only choose the transport form: for HTTP, the HTTP status and `{ code, message, timestamp }`.
   - The only errors an inbound adapter defines are those of its own transport. For HTTP, a wrongly typed query parameter (`d2r-http` `params`).
   - No error of `d2r-app` or `d2r-core` names an HTTP parameter.
@@ -831,7 +831,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 #### Layers of the modules
 
-A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r-app/src`. Each one has a layer. A module may only cite a module of a strictly lower layer, through a `crate::` path outside test code. A link between two modules of the same layer is refused too.
+A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r-app/src`. Each one has a layer. A module may only cite a module of a strictly lower layer. A citation is a `crate::` path. Test code does not count. A link between two modules of the same layer is refused too.
 
 | Layer | Modules |
 |---|---|
@@ -849,7 +849,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 
 - The source of truth is `backend/quality/app-layers.txt`. This table copies it.
 - The sub-sections below say what each module does.
-- The layers gate of `cargo xtask verify` checks the rule. It is described in [testing.md](../development/testing.md#step-1-layers-of-the-modules-of-d2r-app).
+- The layers gate of `cargo xtask verify` checks the rule. [testing.md](../development/testing.md#step-1-layers-of-the-modules-of-d2r-app) describes it.
 - A new top-level module gets its line in that file and its place in this table.
 
 #### Ports of d2r-app
@@ -926,13 +926,13 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | `facade.rs` + `facade/` | `AppFacade`, the application facade, split into one file per inbound port (below) |
 | `inbound.rs` + `inbound/` | the inbound ports (below) |
 | `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
-| `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)); `SaveError`, why a save could not be read: its file (`Store`) or its content (`Format`) |
-| `archive` + `archive/archive_dto.rs`, `archive/archive_error_reports.rs` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted. `archive_dto`: the API DTO `MoveResult`, a character moved by the archiving. `archive_error_reports`: the code and the en / fr text of each `ArchiveError` |
+| `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)). `SaveError` tells why a save could not be read: its file (`Store`) or its content (`Format`) |
+| `archive` + `archive/archive_dto.rs`, `archive/archive_error_reports.rs` | `ArchiveService` moves the files of a character together between the root of the saves and the archive folders. It also creates, renames and deletes the archive folders. `archive_dto`: the API DTO `MoveResult`, a character moved by the archiving. `archive_error_reports`: the code and the en / fr text of each `ArchiveError` |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`, the number of rows of a page (below) |
 | `exclusive_work` | `ExclusiveWork`, the kinds of work done while no backup runs: `BackupDeletion`, `CollectionRestore`, `DataImport` (see `recorded_backups` of [backup/](#backup)) |
-| `storage_layout` | the places shared by the backups and the domains that read them: `DatedFolder { day, date, path }`, a dated folder of the backup folder, and `SET_ASIDE_DIR`, the folder `set-aside` of the data folder |
-| `error_messages` | `ErrorCode`, `ErrorReport` and the trait `ToErrorReport`. `ErrorCode` lists every code (`listed_codes!`). It also gives the texts of the save reading errors (`read_error_message`, `save_error_message`) and the helpers that build a report. It cites no domain: each domain reports its own errors in a file `<topic>_error_reports.rs` of its folder |
+| `storage_layout` | the places shared by the backups and the domains that read them. `DatedFolder { day, date, path }` is a dated folder of the backup folder. `SET_ASIDE_DIR` is the folder `set-aside` of the data folder |
+| `error_messages` | `ErrorCode`, `ErrorReport` and the trait `ToErrorReport`. `ErrorCode` lists every code (`listed_codes!`). The module also gives the texts of the save reading errors (`read_error_message`, `save_error_message`) and the helpers that build a report. The module cites no domain. Each domain reports its own errors in a file `<topic>_error_reports.rs` of its folder |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
 | `game_process` | `GameProcess`; the port `GameProbe` |
@@ -1124,7 +1124,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `cached_read` | reading of a save through the cache of the parsed files |
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
-| `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller. `Invalidate`: the port through which a service that changed the saves makes the library forget its snapshot |
+| `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller. `Invalidate`: a port. A service that changed the saves calls it, and the library forgets its snapshot |
 | `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists, then the record of the collections)", under its own `recording` lock |
 | `scan_scheduler` | the schedule of the scans |
 | `scan_history` | the history of the scans |
@@ -1283,7 +1283,7 @@ The item move.
 | `move_answer` | the API DTO of a move: `MovePreview` and its warnings in the interface language; `reserved_for_class` |
 | `buffer_view` | the API DTO of the buffer: `BufferView` and its entries |
 | `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes [`IO_ERROR`](api.md#io-error) and [`MOVE_FAILED`](api.md#move-failed)), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
-| `move_error_reports` | the code and the en / fr text of each `ItemMoveError` and `InvalidMoveRequest`. They give the reason only, never the name of the item, which the interface gives |
+| `move_error_reports` | the code and the en / fr text of each `ItemMoveError` and `InvalidMoveRequest`. They give the reason only, never the name of the item. The interface gives that name |
 | `buffer_error_reports` | the code and the en / fr text of each `BufferError` |
 | `move_service` + `move_service/series.rs`, `move_service/tests.rs`, `move_service/tests/stash.rs`, `move_service/tests/series.rs`, `move_service/tests/limited_charms.rs`, `move_service/tests/potions.rs` | `MoveService` (below); `ItemMoveError` |
 
@@ -1372,7 +1372,7 @@ The data of the data folder as a whole: the settings, the collections, the dated
 | `data_folder` | the port `DataFolder` and the types of the files (below) |
 | `data_export` | `export_data(folder, clock)`: the files of the data folder zipped with a manifest dated by the clock (below) |
 | `data_import` | `DataImport`, over the ports `DataFolder` and `CollectionStore` (below) |
-| `data_dto` | the API DTOs of the import: `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
+| `data_dto` | the API DTOs of the import. `DataImportInspection`: the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`). `DataImportResult`: its result ([data-model.md](data-model.md#import-of-the-data)) |
 | `data_error_reports` | the code and the en / fr text of `UnreadableDataFile` and of each `DataImportError` |
 
 Types of `data_folder`:
@@ -1461,16 +1461,16 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `backup_copies` | the backups of the collection of a mode, in the dated folders, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
-| `collection_dto` | the API DTOs of the Collection tab. `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, the backup of the collection in a dated folder, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
+| `collection_dto` | the API DTOs of the Collection tab. `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s. `CollectionBackup`: the backup of the collection in a dated folder. `CollectionRestored`: the answer of its restore ([data-model.md](data-model.md#collection)) |
 | `start_snapshot` | `StartSnapshot`, what the saves of a mode held when a dated collection started (below) |
 | `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
 | `trophy` | `Trophy`, a dated collection complete at 100 %, read-only (below) |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection`, and `keep_as_trophy` (below) |
 | `dated_service` | the use cases of the dated collections, as methods of `CollectionService`, and `DatedCollectionError` (below) |
-| `dated_collections_dto` | the API DTOs of the dated collections. `DatedCollections`, the dated collection of the mode shown (`DatedCollectionSummary`, its `DatedCollectionState`) and its trophies (`TrophyEntry`); `DatedCollectionStarted` and `DatedCollectionDeleted`, the answers of a start and of a deletion ([data-model.md](data-model.md#collection)) |
+| `dated_collections_dto` | the API DTOs of the dated collections. `DatedCollections`: the dated collection of the mode shown (`DatedCollectionSummary`, its `DatedCollectionState`) and its trophies (`TrophyEntry`). `DatedCollectionStarted` and `DatedCollectionDeleted`: the answers of a start and of a deletion ([data-model.md](data-model.md#collection)) |
 | `dated_restore` | what becomes of a dated collection and of trophies brought back by a restore or an import: `DatedChoice`, `decide`, `merged_trophies`, `log_dated_outcome` (below) |
 | `collection_error_reports` | the code and the en / fr text of each `CollectionError`, `DatedCollectionError` and `CollectionCopyError` |
-| `dated_blocked_error_reports` | the code and the en / fr text of a `DatedBlocked`: the code of what runs |
+| `dated_blocked_error_reports` | the code and the en / fr text of a `DatedBlocked`. The code tells what runs |
 
 `RuneGain::MadeInCube` is a rune made in the Horadric Cube from the runes lost just below, runes upgraded in a row included.
 
@@ -1713,7 +1713,7 @@ A module of `d2r-infra` takes the category of the module of `d2r-app` whose port
 | `git_process` | `git` |
 | `data_folder` | `data` |
 
-Two modules of `d2r-app` keep the category `history` outside the folder `history`: `scan::scan_history` and `backup::backup_history`. Their rows come before those of `scan` and `backup`, because the first module that matches gives the category.
+Two modules of `d2r-app` keep the category `history` outside the folder `history`: `scan::scan_history` and `backup::backup_history`. In `CATEGORIES`, the first module that matches gives the category. So the row of each one comes before the row of its folder, `scan` or `backup`.
 
 A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
 
@@ -1944,7 +1944,7 @@ Assembly and life cycle.
 | `d2r-replay` | (crate) | test bench of the API golden files: replay against a `Router`, normalisations; also used by `cargo xtask compare` |
 | `d2r-replay` | `index` | the golden requests, in their order |
 | `xtask` | `verify` | the gates: layers of the modules of `d2r-app`, fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
-| `xtask` | `layers` | the reading of the layers gate: the layers file (`Layers`), the `crate::` paths of the sources of `d2r-app`, the links that do not go to a strictly lower layer (`judge`) |
+| `xtask` | `layers` | reads the layers file (`Layers`) and the `crate::` paths of the sources of `d2r-app`. `judge` finds the links that do not go to a strictly lower layer |
 | `xtask` | `mutants` / `mutants-check` | the CI shards of the mutation run |
 | `xtask` | `measure` | start-up, scans, memory |
 | `xtask` | `compare` | two servers compared; `--writes`, `--exhaustive` |

@@ -203,7 +203,10 @@ flowchart LR
 1. **Tests first**, in the `tests` module of `language.rs`:
    - extend `the_key_of_a_language_is_its_lower_case_name` (`De.key() == "de"`);
    - extend `the_accepted_keys_are_those_of_every_language_in_order` (`"en, fr, de"`);
-   - replace the example `de` of the unknown codes by one that stays unknown: here, and in the tests of `d2r-app` `settings.rs` and `settings/settings_error_reports.rs`, and of `d2r-http` `settings_update.rs`;
+   - replace the example `de` of the unknown codes by one that stays unknown. Do it in the tests of these files:
+     - `language.rs`;
+     - `settings.rs` and `settings/settings_error_reports.rs` of `d2r-app`;
+     - `settings_update.rs` of `d2r-http`;
    - the other tests loop over `Language::ALL`.
 2. **Code**: the variant, `ALL` and `key`:
    ```rust
@@ -373,7 +376,7 @@ The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates
 
 The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
 
-One thing to extend by hand: the `golden!` macro and `assert_golden` of the tests of `d2r-app`. Each of these files has its own copy:
+Extend the `golden!` macro and the `assert_golden` function by hand. They belong to the tests of `d2r-app`. Each of these files has its own copy of both:
 
 - `backend/crates/d2r-app/src/error_messages.rs`;
 - `backend/crates/d2r-app/src/scan/scan_error_reports.rs`;
@@ -381,7 +384,7 @@ One thing to extend by hand: the `golden!` macro and `assert_golden` of the test
 - `backend/crates/d2r-app/src/backup/backup_error_reports.rs`;
 - `backend/crates/d2r-app/src/archive/archive_error_reports.rs`.
 
-They take `[(Language, &str); 2]`: make it 3, with the `api/de/` file.
+In each copy, `assert_golden` takes `[(Language, &str); 2]`: change the 2 to 3. Then add the `api/de/` file to `golden!`.
 
 Then:
 

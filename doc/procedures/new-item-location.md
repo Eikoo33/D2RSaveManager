@@ -450,7 +450,7 @@ First ask the user, and record the answers in `business-rules.md`:
       Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Write the test first, in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).
    2. `scan/numbered_items.rs` `stash_items`: the **same** arm, so that the numbers match the scan. Add:
       - a new `Origin` variant and its `list()`;
-      - `movable` (`item_move/save_items.rs`): a new `RefusedSource` variant if it cannot leave, with its text in `item_move/move_error_reports.rs` `source_key` and both translation files;
+      - `movable` (`item_move/save_items.rs`): a new `RefusedSource` variant, if the item cannot leave. Its text goes into `source_key` (`item_move/move_error_reports.rs`) and both translation files;
       - `listed(kind)`.
 
       Test in the `tests` module of `numbered_items.rs`. It compares `stash_items` with the scan of the reference stash.
@@ -608,7 +608,7 @@ First ask the user:
    - `placement.rs`: a `Grid` constant.
    - `placement/occupancy.rs` `character_occupancy`:
      - an arm;
-     - a rule like `has_cube` if the game opens the page only under a condition, then a refusal like [`NO_CUBE`](../technical/api.md#no-cube) ("The character has no Horadric Cube."). Its code is a variant of `ErrorCode` (`d2r-app/src/error_messages.rs`). Its text is in `item_move/move_error_reports.rs`.
+     - a rule like `has_cube`, if the game opens the page only under a condition. This rule needs a refusal like [`NO_CUBE`](../technical/api.md#no-cube) ("The character has no Horadric Cube."). The code of the new refusal is a variant of `ErrorCode` (`d2r-app/src/error_messages.rs`). Its message is in `item_move/move_error_reports.rs`.
    - `placement/attributes.rs`: decide whether charms on that page are active. `charm_of_the_inventory` tests `page == Some(0)` only.
    - `placement/limited_charms.rs`: the "one unique per inventory" rule looks at `Location::Inventory` only. Decide with the user.
 3. **`d2r-app`**:
