@@ -54,6 +54,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
 | `COLLECTION_COPY_NOT_FOUND` | 404 | the backup named does not hold the collection of the game mode shown: see [Collection](#collection) | `EF-COL-11` |
 | `COLLECTION_COPY_UNREADABLE` | 409 | the collection kept in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
+| `DATED_COLLECTION_CHOICE_REQUIRED` | 409 | the backup to restore, or the zip to import, holds another dated collection than the one in progress, and no choice was sent: see [Collection](#collection) and [Import of the data](#import-of-the-data) | `EF-COL-11`, `EF-DON-02` |
 | `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
 | `DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | `EF-DON-02` |
 | `DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | `EF-DON-02` |
@@ -171,7 +172,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
 | GET | `/collection/copies` | `CollectionBackup[]`: the backups of the collection of the mode shown, newest first |
-| POST | `/collection/restore` | `{ day }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup |
+| POST | `/collection/restore` | `{ day, dated? }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup, and brings back its dated collection and its trophies |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
 | POST | `/data/import` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again |
@@ -793,7 +794,10 @@ The two routes check the zip whole first, the same way, before anything is writt
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
    - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
-3. The application reads again the settings, the histories and the collections the zip held, even after a failure.
+   - Each dated collection of the zip follows the rules of the restore of a backup of the collection (see [Collection](#collection)). Without a choice, another dated collection in progress refuses the import before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). The route sends no choice yet. A dated collection put back is written; one kept or already a trophy is not.
+   - A dated collection in progress that is replaced is first copied to `set-aside/`, before the first write. When that fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`).
+   - `datedCollections` of the answer gives, for each dated collection of the zip, its mode, its outcome (`dated`) and the path where the one it replaced was set aside (`setAside`).
+3. The application reads again the settings, the histories, the collections the zip held and the dated collections it wrote, even after a failure.
 4. The saves are scanned (trigger `CHANGE`), even after a failure. The scan completes the imported collections at once with what the saves hold. The answer comes after the scan.
 
 Errors, in the single format:
@@ -809,7 +813,8 @@ Errors, in the single format:
 | `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Un backup est en cours : attendez sa fin avant d'importer les données.` |
 | `import` while a backup is deleted | 409 | `BACKUP_DELETION_RUNNING` | `A backup deletion is running: wait for its end before importing the data.` / `Une suppression de backup est en cours : attendez sa fin avant d'importer les données.` |
 | `import` while a collection is restored | 409 | `COLLECTION_RESTORE_RUNNING` | `A restore of the collection is running: wait for its end before importing the data.` / `Une restauration de la collection est en cours : attendez sa fin avant d'importer les données.` |
-| `import`: a file that cannot be written, or trophies of the data folder that cannot be read (`{reason}`: `the trophies in place cannot be read: …`) | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
+| `import`: the zip holds another dated collection than the one in progress | 409 | `DATED_COLLECTION_CHOICE_REQUIRED` | `The zip holds another dated collection than the one in progress: choose which one to keep. Nothing was written.` / `Le zip contient une autre collection datée que celle en cours : choisissez celle à garder. Rien n'a été écrit.` |
+| `import`: a file that cannot be written, trophies of the data folder that cannot be read (`{reason}`: `the trophies in place cannot be read: …`), or a dated collection that cannot be set aside (`{reason}`: `the dated collection in progress cannot be set aside in …`) | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
 
 `{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`, `the zip holds more than 10000 entries`, `the zip inflates to more than 268435456 bytes`). `{path}` is the path of the file in the zip and in the data folder.
 
@@ -1145,13 +1150,16 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more, in the collection and in the dated collection in progress (`EF-COL-04`). `seen` is the sum of the two |
 | `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory. See below for the dated collection |
 | `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding the collection, newest first (`EF-COL-11`) |
-| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | sets the current file aside, then replaces the collection of the mode shown by the one kept in that dated folder (`EF-COL-11`) |
+| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>", "dated": "keep" \| "replace" \| null }` | `CollectionRestored` | sets the current file aside, then replaces the collection of the mode shown by the one kept in that dated folder, and brings back its dated collection and its trophies (`EF-COL-11`) |
 
 Details of the routes:
 
 - **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
 - **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead (`EF-COL-16`).
-- **List of the backups of the collection.** An unreadable backup is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when no backup holds the collection.
+- **List of the backups of the collection.** An unreadable backup is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when no backup holds the collection. Each backup also gives its dated collection and its trophies:
+  - `datedStartedAt`: the start of the dated collection it keeps; `null` when it keeps none or cannot read it;
+  - `datedUnreadable`: `true` when its dated collection cannot be read;
+  - `trophies`: the number of its trophies; `0` when it keeps none; `null` when they cannot be read.
 
 **The restore of a backup of the collection**, in this order:
 
@@ -1164,6 +1172,25 @@ Details of the routes:
 3. Refused when the backup of the collection cannot be read (`COLLECTION_COPY_UNREADABLE`). An unreadable backup is never restored.
 4. The current file of the collection, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing is changed (`IO_ERROR`). A mode without a collection file sets nothing aside: `setAside` is `null`.
 5. The backup of the collection is written as the collection of the mode, then kept in memory. `GET /collection` and `collectionNovelties` show it at once. The next scans record their finds into it.
+
+The dated collection and the trophies of the backup are decided between steps 3 and 4, before any write (rules: [business-rules.md](../functional/business-rules.md#dated-collection-and-trophies-of-a-backup)):
+
+| Case | Answer |
+|---|---|
+| the backup brings trophies or a dated collection, and the trophies of the mode cannot be read | 500 `IO_ERROR`, nothing changed |
+| the backup holds no dated collection | `dated: "none"` |
+| its dated collection cannot be read | `dated: "unreadable"`; the rest is restored |
+| a trophy has its start date | `dated: "alreadyTrophy"` |
+| no dated collection in progress | `dated: "restored"` |
+| the one in progress has the same start date | `dated: "replaced"` |
+| another one in progress, readable or not, and `dated` absent or `null` | 409 `DATED_COLLECTION_CHOICE_REQUIRED`, nothing changed |
+| the same, with `dated: "keep"` | `dated: "kept"` |
+| the same, with `dated: "replace"` | `dated: "replaced"` |
+
+- `dated` of the body is read only in that conflict. Any other value than `keep`, `replace` or `null` is refused (400 `MALFORMED_BODY`).
+- A dated collection replaced is first copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`: `datedSetAside` gives its path. When that fails, nothing is changed (500 `IO_ERROR`).
+- `trophiesAdded` counts the trophies of the backup added. A trophy whose start date the mode has already is left out.
+- The writes come in this order: the trophies, the dated collection, then the collection. Each is kept in memory once written.
 
 The API asks no confirmation. The interface asks it before the request.
 
@@ -1180,7 +1207,9 @@ The API asks no confirmation. The interface asks it before the request.
 | 409 | `BACKUP_DELETION_RUNNING` | restore: a backup is being deleted | `A backup deletion is running: wait for its end before restoring the collection.` / `Une suppression de backup est en cours : attendez sa fin avant de restaurer la collection.` |
 | 409 | `DATA_IMPORT_RUNNING` | restore: an import of the data writes | `An import of the data is running: wait for its end before restoring the collection.` / `Un import des données est en cours : attendez sa fin avant de restaurer la collection.` |
 | 409 | `COLLECTION_RESTORE_RUNNING` | restore: another restore of the collection runs | `A restore of the collection is already running.` / `Une restauration de la collection est déjà en cours.` |
-| 500 | `IO_ERROR` | restore: the current collection cannot be set aside, nothing changed | `The current collection could not be set aside: nothing was changed.` / `La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.` |
+| 500 | `IO_ERROR` | restore: the current collection, or the dated collection in progress, cannot be set aside, nothing changed | `The current collection could not be set aside: nothing was changed.` / `La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.` |
+| 409 | `DATED_COLLECTION_CHOICE_REQUIRED` | restore: the backup holds another dated collection than the one in progress, and no choice was sent | `The backup holds another dated collection than the one in progress: choose which one to keep.` / `Le backup contient une autre collection datée que celle en cours : choisissez celle à garder.` |
+| 500 | `IO_ERROR` | restore: the trophies of the mode cannot be read, nothing changed | `The trophies of this game mode cannot be read: the collection was not restored.` / `Les trophées de ce mode de jeu sont illisibles : la collection n'a pas été restaurée.` |
 | 500 | `IO_ERROR` | list of the backups of the collection: the backup folder cannot be read | the error of the disk, as for the backups |
 
 The use case logs the reason of a failed read or write, and every restore done or refused (see [configuration.md](configuration.md#what-the-logs-record)). The route logs nothing more, except a backup folder that cannot be listed: the route of the list logs it.

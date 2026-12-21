@@ -1632,6 +1632,12 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
   | a restore of a collection refused (EF-COL-11): the backup holds no collection, its collection cannot be read, or a backup of the saves, a deletion of a backup, an import or another restore is running | information |
   | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
+  | the trophies a restore added, and what became of the dated collection of the backup: put back, replaced with where the one in progress was set aside, kept, or already a trophy (EF-COL-11) | information |
+  | a dated collection or trophies of a backup that cannot be read, so not brought back (EF-COL-11) | warning |
+  | a restore of a collection refused: the backup holds another dated collection and no choice was made, or the trophies of the mode cannot be read (EF-COL-11) | information |
+  | a restore of a collection that fails: the dated collection in progress cannot be set aside, or the trophies or the dated collection cannot be written (EF-COL-11) | error |
+  | what an import did with a dated collection of the zip: put back, replaced, kept, or already a trophy (EF-DON-02) | information |
+  | a start or a deletion of a dated collection refused while a backup, a deletion of a backup, a restore or an import runs (EF-COL-12, EF-COL-15) | information |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1992,12 +1998,14 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | the collection is started | it is copied. When the collection changed since, it replaces the backup of the collection of the day |
   | the collection cannot be read | it is not copied, so the good backup of the collection of the day stays. The log says so |
   | the mode has no character nor shared stash | its dated folder is still created, holding only the collection |
+  | the mode has a dated collection, or trophies | they are copied too, next to the collection, with the same rules |
 
+  - A dated collection or trophies that cannot be read are written to the log once per backup.
   - Each mode has one backup of the collection per day. It is deleted with its dated folder when the oldest dated backups are removed (RG-COP-08).
   - The history of the backups counts it like a file: copied, up to date or failed (EF-COP-03). When the backup of the collection fails, the backup of the saves ends with an error.
   - Nothing is written in the saves folder.
 
-- **EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown (EF-COL-10), newest first. Each one shows its day, when the collection was started and the number of entries found. When it cannot be read, it says so. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
+- **EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown (EF-COL-10), newest first. Each one shows its day, when the collection was started and the number of entries found. When it cannot be read, it says so. It also shows when its dated collection was started, whether it cannot be read, and the number of its trophies. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
 
   | Case | What happens |
   |---|---|
@@ -2008,7 +2016,23 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | an import of the data is writing | refused: the user waits for its end |
   | another backup of the collection is being restored | refused |
   | the current collection cannot be set aside | refused, nothing is changed |
+  | the backup holds another dated collection than the one in progress, and the user made no choice | refused, nothing is changed: the user chooses which one to keep |
+  | the backup brings trophies or a dated collection, and the trophies of the mode cannot be read | refused, nothing is changed |
   | the backup of the collection can be read | the current collection, readable or not, is set aside in the data folder. The backup of the collection then replaces it |
+
+  The restore also brings back the dated collection and the trophies of the backup (rules: [business-rules.md](business-rules.md#dated-collection-and-trophies-of-a-backup)):
+
+  | Case | What happens |
+  |---|---|
+  | the trophies of the backup | each one is added, unless the mode has a trophy of the same start date |
+  | no dated collection in progress | the one of the backup is put back |
+  | a trophy has the start date of the dated collection of the backup | it is not put back |
+  | the dated collection in progress has the same start date | the one of the backup replaces it |
+  | another dated collection in progress | the user keeps it, or takes the one of the backup |
+  | the dated collection of the backup cannot be read | it is not put back; the rest is restored |
+
+  - A dated collection in progress that is replaced is first set aside in the data folder. When that fails, nothing is changed.
+  - The dated collection put back is shown at once.
 
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
@@ -2021,6 +2045,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | Case | What happens |
   |---|---|
   | the dated collections are turned off (EF-COL-16) | refused |
+  | a backup of the saves, a deletion of a backup, a restore of a backup of the collection or an import of the data runs | refused: the message names what runs |
   | a dated collection of the mode is in progress, readable or not | refused: it must be complete or deleted first |
   | a save of the mode cannot be read | refused: the refusal names the save |
   | no save of the mode is found | refused |
@@ -2050,6 +2075,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | Case | What happens |
   |---|---|
   | the dated collections are turned off (EF-COL-16) | refused |
+  | a backup of the saves, a deletion of a backup, a restore of a backup of the collection or an import of the data runs | refused: the message names what runs |
   | the mode has no dated collection | refused |
   | the dated collection cannot be set aside | refused, nothing is changed |
   | otherwise | its file is set aside in the data folder, then deleted. Its finds and their dates are lost |
@@ -2100,9 +2126,10 @@ The data of the application live in its data folder ([storage.md](../technical/s
      | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable) |
      | each favourite list | its game mode, its name, and whether a list of that name already exists |
      | each history | the scans or the backups, and whether it already exists |
+     | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable); whether a trophy has its start date; whether the user must choose which one to keep |
 
   2. **Confirmation**: the user confirms the replacement.
-  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The settings, the histories and the collections are taken into account at once, without a restart. The folder of the saves configured at the start of the application stays.
+  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The trophies of the zip are added to those of the mode. Each dated collection of the zip follows the rules of a restore (EF-COL-11): one choice of the user covers the whole zip. The settings, the histories and the collections are taken into account at once, without a restart. The folder of the saves configured at the start of the application stays.
   4. **Scan**: the saves are scanned at once, whatever the zip holds, even after a failed write: the collections imported take what the saves hold.
   - **Refused, nothing written**:
     - a file that is not an export of the application;
@@ -2111,7 +2138,9 @@ The data of the application live in its data folder ([storage.md](../technical/s
     - a save backup running;
     - a deletion of a dated backup running (RG-RST-08);
     - another import running;
-    - a restore of a backup of the collection running.
+    - a restore of a backup of the collection running;
+    - another dated collection in progress, without a choice of the user;
+    - a dated collection in progress that cannot be set aside.
 
     The message names what runs.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
