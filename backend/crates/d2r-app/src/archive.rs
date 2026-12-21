@@ -4,7 +4,6 @@
 //! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
 
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
 use thiserror::Error;
@@ -12,11 +11,10 @@ use thiserror::Error;
 use crate::backup::game_process::GameProbe;
 use crate::error_chain::ErrorChain;
 use crate::models::archive::MoveResult;
-use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
+use crate::save_store::{SaveStoreError, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
-use crate::scan::library::SaveLibrary;
+use crate::scan::library::Invalidate;
 use crate::scan::save_files::{character_files, eq_ignore_case, exists, file_name, resolve_folder};
-use crate::time::clock::Clock;
 
 /// A character to move: its folder (none or blank for the active characters) and its name.
 #[derive(Clone, Debug, PartialEq)]
@@ -109,31 +107,6 @@ pub enum ArchiveError {
     /// The store could not list, create, move or delete an entry.
     #[error("the saves folder could not be read or changed")]
     Store(#[from] SaveStoreError),
-}
-
-/// What must forget its snapshot once the saves changed on the disk.
-pub trait Invalidate {
-    /// Forgets the snapshot: the next access scans again.
-    fn invalidate(&self);
-}
-
-impl<T: Invalidate + ?Sized> Invalidate for &T {
-    fn invalidate(&self) {
-        (**self).invalidate();
-    }
-}
-
-/// A library shared between several services is invalidated through the share.
-impl<T: Invalidate + ?Sized> Invalidate for Arc<T> {
-    fn invalidate(&self) {
-        (**self).invalidate();
-    }
-}
-
-impl<S: SaveStore, C: Clock> Invalidate for SaveLibrary<S, C> {
-    fn invalidate(&self) {
-        SaveLibrary::invalidate(self);
-    }
 }
 
 /// Archiving through the store `store`, refused while the game seen by `game` runs, and
@@ -434,12 +407,12 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::save_files::FolderNameError;
 
-    use super::{ArchiveError, ArchiveService, CharacterRef, Invalidate};
+    use super::{ArchiveError, ArchiveService, CharacterRef};
     use crate::backup::game_process::GameProbe;
     use crate::models::archive::MoveResult;
     use crate::save_store::SaveStoreError;
     use crate::saves_write_lock::SavesWriteLock;
-    use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::scan::library::{Invalidate, SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::disk::FakeDisk;

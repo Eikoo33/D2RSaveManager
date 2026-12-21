@@ -22,12 +22,12 @@ use super::{
     Destination, ItemMoveError, MovePreview, MoveService, RefusedSource, Save, Target,
     verify_rewrite,
 };
-use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::save_rewrite::{RewriteError, RewriteStep};
 use crate::save_store::SaveStoreError;
 use crate::scan::MiscItems;
+use crate::scan::library::Invalidate;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 use d2r_core::game_mode::GameKind;

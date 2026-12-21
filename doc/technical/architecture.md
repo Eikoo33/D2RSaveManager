@@ -1133,7 +1133,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `cached_read` | reading of a save through the cache of the parsed files |
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
-| `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller |
+| `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller. `Invalidate`: the port through which a service that changed the saves makes the library forget its snapshot |
 | `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists, then the record of the collections)", under its own `recording` lock |
 | `scan_scheduler` | the schedule of the scans |
 | `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
