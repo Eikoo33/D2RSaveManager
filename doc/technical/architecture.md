@@ -1129,7 +1129,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
-| `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below) |
+| `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
+| `item_identity` | `ItemIdentity`, the identity of a complete item (see [collection/](#collection)) |
 | `cached_read` | reading of a save through the cache of the parsed files |
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
@@ -1427,7 +1428,6 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `backup_copies` | the backups of the collection of a mode, in the dated folders, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
-| `item_identity` | `ItemIdentity`, the identity of a complete item (below) |
 | `start_snapshot` | `StartSnapshot`, what the saves of a mode held when a dated collection started (below) |
 | `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
 | `trophy` | `Trophy`, a dated collection complete at 100 %, read-only (below) |
@@ -1489,7 +1489,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 
 The rules: [Collection](rules-implementation.md#collection).
 
-`ItemIdentity` tells an item held at the start of a dated collection from a new one:
+`ItemIdentity` (`scan/item_identity.rs`) tells an item held at the start of a dated collection from a new one:
 
 - `ItemIdentity::of(identifier, content_hash)` gives the identity of an item. `content_hash` is a function, called only for the identifier 0.
 - `Id` is the game identifier of the item, when it is not 0.

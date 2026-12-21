@@ -829,7 +829,6 @@ mod tests {
     use super::{
         ItemKeys, Snapshot, path_hash, quick_fingerprint, scan_saves, scan_saves_and_characters,
     };
-    use crate::collection::item_identity::ItemIdentity;
     use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::item_key::ItemKey;
     use crate::item_move::save_items::{character_items, stash_items};
@@ -839,6 +838,7 @@ mod tests {
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
     use crate::scan::item_identities::ItemIdentities;
+    use crate::scan::item_identity::ItemIdentity;
     use crate::scan::library::ScanSettings;
     use crate::scan::mode_entries::ModeEntries;
     use crate::scan::parse_cache::{CacheStats, SaveCache};

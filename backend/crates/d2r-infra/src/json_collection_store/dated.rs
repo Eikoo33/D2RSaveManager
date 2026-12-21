@@ -22,11 +22,11 @@ use std::path::{Path, PathBuf};
 
 use d2r_app::collection::dated_collection::{DatedCollection, Pause};
 use d2r_app::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
-use d2r_app::collection::item_identity::ItemIdentity;
 use d2r_app::collection::mode_collection::Collection;
 use d2r_app::collection::rune_counts::RuneCounts;
 use d2r_app::collection::start_snapshot::StartSnapshot;
 use d2r_app::collection::trophy::Trophy;
+use d2r_app::scan::item_identity::ItemIdentity;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
 use serde::{Deserialize, Serialize};
@@ -303,11 +303,11 @@ mod tests {
     use d2r_app::collection::dated_store::{
         DatedCollectionStore, LoadedDatedCollection, keep_as_trophy,
     };
-    use d2r_app::collection::item_identity::ItemIdentity;
     use d2r_app::collection::mode_collection::{Collection, Find, Origin};
     use d2r_app::collection::rune_counts::RuneCounts;
     use d2r_app::collection::start_snapshot::StartSnapshot;
     use d2r_app::collection::trophy::Trophy;
+    use d2r_app::scan::item_identity::ItemIdentity;
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind::Warlock;

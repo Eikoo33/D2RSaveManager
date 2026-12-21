@@ -104,11 +104,12 @@ mod tests {
     use tracing::Level;
 
     use super::{DatedCollectionStore, LoadedDatedCollection, keep_as_trophy};
-    use crate::collection::dated_collection::{DatedCollection, SeenInMode, SeenItem};
-    use crate::collection::item_identity::ItemIdentity;
+    use crate::collection::dated_collection::{DatedCollection, SeenInMode};
     use crate::collection::rune_counts::RuneCounts;
     use crate::collection::start_snapshot::StartSnapshot;
     use crate::collection::trophy::Trophy;
+    use crate::scan::item_identities::SeenItem;
+    use crate::scan::item_identity::ItemIdentity;
     use crate::testing::dated_collection_store::FakeDatedCollectionStore;
     use crate::testing::log_capture::captured;
     use crate::time::timestamp::Timestamp;
