@@ -5,20 +5,12 @@
 
 use d2r_core::collection_catalogue::Catalogue;
 
-use crate::collection::item_identity::ItemIdentity;
 use crate::collection::mode_collection::{Collection, Recorded, Recording, Sighting};
 use crate::collection::rune_counts::{RuneCounts, RuneGain};
 use crate::collection::start_snapshot::StartSnapshot;
+use crate::scan::item_identities::SeenItem;
+use crate::scan::item_identity::ItemIdentity;
 use crate::time::timestamp::Timestamp;
-
-/// An entry of the catalogue held by a complete item a scan saw.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SeenItem<'a> {
-    /// Key of the entry of the catalogue.
-    pub key: &'a str,
-    /// Identity of the item that holds it.
-    pub identity: ItemIdentity,
-}
 
 /// What a scan saw of a game mode, for its dated collection.
 #[derive(Clone, Copy, Debug)]
@@ -233,11 +225,12 @@ mod tests {
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::game_mode::GameKind;
 
-    use super::{DatedCollection, DatedRecorded, Pause, SeenInMode, SeenItem};
-    use crate::collection::item_identity::ItemIdentity;
+    use super::{DatedCollection, DatedRecorded, Pause, SeenInMode};
     use crate::collection::mode_collection::{Find, Origin, Sighting};
     use crate::collection::rune_counts::RuneCounts;
     use crate::collection::start_snapshot::StartSnapshot;
+    use crate::scan::item_identities::SeenItem;
+    use crate::scan::item_identity::ItemIdentity;
     use crate::time::timestamp::Timestamp;
 
     /// 2026-01-01T00:00:00Z.

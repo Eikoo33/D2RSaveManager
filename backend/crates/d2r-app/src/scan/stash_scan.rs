@@ -15,11 +15,11 @@ use d2r_save::stash::{StashTab, TabKind};
 
 use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{OccupiedCells, StashInfo};
-use crate::save_store::{FileMetadata, SaveStoreError};
-use crate::scan::save_files::file_name;
+use crate::save_files::file_name;
+use crate::save_store::{FileMetadata, SaveError, SaveStoreError};
 use crate::scan::{
-    Languages, Owner, SaveError, ScanView, describer_of, is_hidden, is_ignored, item_hash,
-    occupied_cells, position,
+    Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
+    position,
 };
 use crate::time::timestamp::Timestamp;
 
@@ -315,12 +315,12 @@ mod tests {
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
-    use crate::item_move::save_items::stash_items;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{OccupiedCells, StashInfo};
-    use crate::save_store::{SaveStore, SaveStoreError};
+    use crate::save_store::{SaveError, SaveStore, SaveStoreError};
     use crate::scan::item_keys::{ItemKeys, number_of};
-    use crate::scan::{Languages, MiscItems, SaveError, ScanView};
+    use crate::scan::numbered_items::stash_items;
+    use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;
 

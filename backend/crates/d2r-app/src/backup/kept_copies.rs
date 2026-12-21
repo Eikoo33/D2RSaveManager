@@ -11,8 +11,8 @@ use d2r_core::game_mode::GameMode;
 use crate::backup::BackupTarget;
 use crate::backup::copies::backup_group;
 use crate::error_chain::ErrorChain;
+use crate::save_files::file_name;
 use crate::save_store::{EntryKind, SaveStore};
-use crate::scan::save_files::file_name;
 
 /// Deletes, through `target`, the dated folders of `copies_dir` (listed through `store`) beyond
 /// the `kept` newest of their group; 0 keeps them all. The folders named in `written`, those

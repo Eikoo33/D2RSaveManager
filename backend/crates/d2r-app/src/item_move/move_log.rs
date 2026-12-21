@@ -16,9 +16,9 @@ use d2r_save::item_position::Placement;
 use crate::error_chain::ErrorChain;
 use crate::error_messages::{ErrorCode, ToErrorReport};
 use crate::item_move::buffer::BufferError;
-use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{Destination, ItemMoveError, Target, grid_location};
-use crate::item_move::save_items::Origin;
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::numbered_items::Origin;
 
 /// Logs that `item`, which lay at `origin` in the save of `from`, of the kind of game `kind`,
 /// went to `destination`, at `placement`.

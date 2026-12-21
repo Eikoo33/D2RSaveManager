@@ -1,18 +1,22 @@
 //! What the scans of the characters and of the shared stashes share: their languages and
-//! miscellaneous items, the error of a save, and the records of the items of an owner.
+//! miscellaneous items, and the records of the items of an owner.
 
 pub(crate) mod cached_read;
 pub mod character_scan;
 mod homonyms;
+pub mod item_id;
 pub mod item_identities;
+pub mod item_identity;
+pub mod item_key;
 pub mod item_keys;
 pub mod item_search;
 pub mod library;
 pub mod mode_entries;
+pub(crate) mod numbered_items;
 pub mod parse_cache;
 pub mod read_queries;
 pub mod recorded_scans;
-pub mod save_files;
+pub mod scan_history;
 pub mod scan_scheduler;
 pub mod search_index;
 pub mod snapshot;
@@ -25,15 +29,12 @@ use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::scan_labels::Location;
-use d2r_save::error::ReadError;
 use d2r_save::item::{Item, Mode};
-use serde::{Serialize, Serializer};
 
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
 use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 use crate::models::saves::OccupiedCells;
-use crate::save_store::SaveStoreError;
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
 use crate::settings::Settings;
 
@@ -87,27 +88,6 @@ pub struct ScanView<'a> {
     pub misc_items: MiscItems,
     /// The keys of the items of the scan.
     pub keys: &'a ItemKeys,
-}
-
-/// Why a save (character or shared stash), or its items, could not be read.
-#[derive(Clone, Debug, PartialEq)]
-pub enum SaveError {
-    /// The file could not be read.
-    Store(SaveStoreError),
-    /// The content is not a readable save, or one of its items is not readable.
-    Format(ReadError),
-}
-
-/// An error is written as its variant (`store`, `format`), without text: the message is
-/// written by the inbound adapters, in their language.
-impl Serialize for SaveError {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let (index, variant) = match self {
-            SaveError::Store(_) => (0, "store"),
-            SaveError::Format(_) => (1, "format"),
-        };
-        serializer.serialize_unit_variant("SaveError", index, variant)
-    }
 }
 
 /// Whether an item of a save of the kind of game `kind` is hidden by a scan whose
@@ -238,8 +218,8 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{MiscItems, Owner, is_hidden};
-    use crate::item_move::item_id::OwnerId;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_id::OwnerId;
     use crate::scan::item_keys::ItemKeys;
 
     /// Record of an item of base `code`, in the inventory of a character.

@@ -5,7 +5,7 @@
 use serde::Serialize;
 
 use crate::favourites::favourite_list::StoredFavourite;
-use crate::models::buffer::BufferView;
+use crate::item_move::buffer_view::BufferView;
 use crate::models::items::ItemRecord;
 
 /// The favourite lists, as the API answers them.
@@ -73,7 +73,7 @@ mod tests {
         FavouritesView,
     };
     use crate::favourites::favourite_list::{LastSeen, StoredFavourite};
-    use crate::models::buffer::BufferView;
+    use crate::item_move::buffer_view::BufferView;
     use crate::models::items::OwnerKind;
 
     #[test]

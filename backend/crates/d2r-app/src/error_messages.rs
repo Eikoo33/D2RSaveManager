@@ -15,8 +15,7 @@ use serde::Serialize;
 use crate::archive::ArchiveError;
 use crate::backup::BackupError;
 use crate::export::table::ExportWriteError;
-use crate::save_store::SaveStoreError;
-use crate::scan::SaveError;
+use crate::save_store::{SaveError, SaveStoreError};
 use crate::scan::read_queries::NotFound;
 use crate::settings::SettingsError;
 use crate::settings::log_level::LogLevel;
@@ -493,8 +492,7 @@ mod tests {
     use crate::archive::ArchiveError;
     use crate::backup::BackupError;
     use crate::export::table::ExportWriteError;
-    use crate::save_store::SaveStoreError;
-    use crate::scan::SaveError;
+    use crate::save_store::{SaveError, SaveStoreError};
     use crate::scan::read_queries::NotFound;
     use crate::settings::{MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, SettingsError};
 

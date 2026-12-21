@@ -8,15 +8,16 @@ use std::sync::{Arc, Mutex, PoisonError};
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{extension, may_be_archive_folder};
 
-use crate::backup::recorded_backups::ExclusiveWork;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
+use crate::exclusive_work::ExclusiveWork;
 use crate::models::restore::BackupCopy;
+use crate::save_files::file_name;
 use crate::save_store::{EntryKind, ListedEntry, SaveStore, SaveStoreError};
 use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::SaveCache;
-use crate::scan::save_files::file_name;
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::storage_layout::DatedFolder;
 use crate::time::clock::Clock;
 
 /// The snapshot of the last backup read, kept while its files do not change. A backup is
@@ -70,17 +71,6 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
         slot.snapshot = Some(Arc::clone(&snapshot));
         snapshot
     }
-}
-
-/// A dated folder of a game mode in the folder of the copies.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DatedFolder {
-    /// Its name, `YYYYMMDD-<suffix of the mode>`.
-    pub day: String,
-    /// Its date, `YYYY-MM-DD`.
-    pub date: String,
-    /// Its path.
-    pub path: PathBuf,
 }
 
 /// The dated folders of the mode `mode` of `copies_dir`, newest first; none if `copies_dir`
@@ -290,8 +280,8 @@ mod tests {
         BackupSnapshots, backup_group, day_dir, delete_copy, deletion_refused_while_running,
         list_copies,
     };
-    use crate::backup::recorded_backups::ExclusiveWork;
     use crate::backup::restore_error::RestoreError;
+    use crate::exclusive_work::ExclusiveWork;
     use crate::models::restore::BackupCopy;
     use crate::save_store::SaveStoreError;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};

@@ -9,12 +9,12 @@ use d2r_save::stash::read_d2i;
 
 use super::{Adapters, AppFacade, Ports, Setup};
 use crate::backup::BackupTrigger;
-use crate::backup::game_process::GameProbe;
 use crate::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
 use crate::collection::mode_collection::{Collection, Recording, Sighting};
+use crate::game_process::GameProbe;
 use crate::inbound::{Application, SettingsCommands};
-use crate::item_move::item_key::ItemKey;
 use crate::save_store::SaveStore;
+use crate::scan::item_key::ItemKey;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::settings::{ConfiguredSettings, SettingsUpdate};
 use crate::testing::backup_target::FakeBackupTarget;

@@ -13,12 +13,12 @@ use super::{
     EIKAR, Game, LYDIA, TOTO, equip, hash, item, item_range, owner, preview, store, stored,
     with_page,
 };
-use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{
     ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview, Target,
 };
 use crate::save_store::SaveStoreError;
 use crate::scan::MiscItems;
+use crate::scan::item_id::{ItemId, OwnerId};
 use crate::testing::save_rewriter::FakeRewriter;
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 use d2r_core::game_mode::GameKind;

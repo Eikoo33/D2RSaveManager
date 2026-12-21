@@ -30,7 +30,7 @@ What the game adds, what it breaks today, and what each layer needs. The three l
 | Layer | What it covers |
 |---|---|
 | Backend internal | the Rust inside `backend/`, crate by crate |
-| Front / back interface | what crosses the REST API: the DTOs of `d2r-app` `models/` (the objects the API returns), `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` (the API contract), the golden files of `backend/testdata/golden/` (the expected outputs of the reference saves) |
+| Front / back interface | what crosses the REST API: the DTOs of `d2r-app` `models/`, `item_move/` and `favourites/` (the objects the API returns), `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` (the API contract), the golden files of `backend/testdata/golden/` (the expected outputs of the reference saves) |
 | Front internal | `frontend/src/`: types of `api.ts`, components, lists, CSS, i18n of `locales/`, assets |
 
 The nine kinds of game change:

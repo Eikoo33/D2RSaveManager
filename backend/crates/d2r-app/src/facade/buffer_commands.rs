@@ -5,7 +5,7 @@ use d2r_core::move_buffer::ItemReference;
 
 use crate::inbound::BufferCommands;
 use crate::item_move::buffer::{BufferError, BufferListing, ScannedItem};
-use crate::item_move::item_key::ItemKey;
+use crate::scan::item_key::ItemKey;
 
 use super::{AppFacade, Ports};
 

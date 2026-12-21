@@ -15,7 +15,6 @@
 //!   trophy, deletion, and what the Collection tab reads of them;
 //! - `dated_store`: the port to the dated collections and the trophies of the data folder;
 //! - `start_snapshot`: what the saves of a mode held when a dated collection started;
-//! - `item_identity`: the identity of an item, to tell an item of the snapshot from a new one.
 
 pub mod backup_copies;
 pub mod collection_service;
@@ -26,7 +25,6 @@ pub mod dated_collection;
 pub mod dated_restore;
 pub mod dated_service;
 pub mod dated_store;
-pub mod item_identity;
 pub mod mode_collection;
 pub mod rune_counts;
 pub mod start_snapshot;

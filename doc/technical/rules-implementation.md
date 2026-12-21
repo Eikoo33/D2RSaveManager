@@ -68,7 +68,7 @@ The code of the item move lies in three crates, from the use case down to the by
 Backlog task TASK-49.
 
 - `d2r-save` `Item::identifier` reads the 32 bits.
-- `d2r-app` `item_move::item_key::ItemKey` is the item id of the API.
+- `d2r-app` `scan::item_key::ItemKey` is the item id of the API.
 - `scan::item_keys::ItemKeys` gives the ids of a scan.
 - The facade resolves an id through the snapshot of the last scan.
 
@@ -244,7 +244,7 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
   - the saves of the other modes give their `ModeEntries` for the collection ([The modes not shown](#the-modes-not-shown)).
 - **Homonyms on every mode**: `scan/homonyms.rs` `mark_homonyms`, fed by `scan_saves_and_characters`.
 - **Count of a folder**: `ReadFolder::info` builds `FolderInfo.characterCount` and `holdsOtherModes`. See also `Snapshot::holds_only_other_modes`.
-- **Shared stash of an archive folder**: `Walk::read_folder` ignores it and logs it once through `SaveCache::newly_ignored`. `save_items::owner_file` only finds a stash in the saves folder.
+- **Shared stash of an archive folder**: `Walk::read_folder` ignores it and logs it once through `SaveCache::newly_ignored`. `item_move::save_items::owner_file` only finds a stash in the saves folder.
 - **Refusals of the move**: `item_move::move_service` checks them in `check_modes`, `save_mode` and `check_alive`. The errors are `ItemMoveError::DifferentGameMode` and `ItemMoveError::DeadHardcoreCharacter`.
 - **Refusals of the buffer**: `item_move::buffer` checks them with `ReadSave::is_of_mode`. The error is `BufferError::DeadHardcoreCharacter`.
 - **Buffer and favourite lists per mode**:
@@ -334,7 +334,7 @@ A refusal of the Recycle Bin is `RestoreError::NotTrashed` ([`IO_ERROR`](api.md#
 
 **`unless_running`**:
 
-- The `ExclusiveWork` kinds are `BackupDeletion`, `CollectionRestore` and `DataImport`.
+- The `ExclusiveWork` kinds (`exclusive_work`) are `BackupDeletion`, `CollectionRestore` and `DataImport`.
 - A backup asked meanwhile waits for the end of the work.
 - A work refused gets what runs: `None` for a backup, the kind of the other work otherwise.
 - `working` keeps the kind of the work that holds the lock. It is read and written under its own mutex, so a refusal never names a work that already ended.
@@ -499,7 +499,7 @@ The checks run in this order. The first refusal stops the restore, before any wr
 | 1 | no backup folder in the settings | `AppFacade::restore_character` | `NoBackupFolder` | [`BAD_REQUEST`](api.md#bad-request) (400) |
 | 2 | `D2R.exe` runs | `RestoreService::restore`, the lock of the writes held | `GameRunning` | [`GAME_RUNNING`](api.md#game-running) (409) |
 | 3 | the day is not `YYYYMMDD-<suffix of the mode shown>` with a valid date, or its folder does not exist | `day_dir` | `BackupNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
-| 4 | the folder name in the backup breaks the rules | `scan::save_files::resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
+| 4 | the folder name in the backup breaks the rules | `save_files::resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
 | 5 | no `.d2s` of the name at that place of the backup | `RestoreService::sources` | `CharacterNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
 | 6 | that save cannot be read from the disk | `RestoreService::sources` | `Store` | [`IO_ERROR`](api.md#io-error) (500) |
 | 7 | that save is not of the mode shown, or cannot be decoded (`mode_files::character_mode`) | `RestoreService::sources` | `DifferentGameMode` | [`DIFFERENT_GAME_MODE`](api.md#different-game-mode) (409) |
@@ -1420,8 +1420,8 @@ Tests:
 | `all` | the `ItemIdentity` of every complete item, socketed items included at every depth. Hidden and ignored items count. A compact item has no identity |
 | `held` | one `SeenItem` per catalogue entry held by a complete item: its key (`Catalogue::key_of_saved`) and the identity of the item. A hidden or ignored item holds no entry, socketed items included |
 
-- A character gives the items of `character_items`: its own, those of its mercenary, its corpses and its golem.
-- A shared stash gives the items of `stash_items`: those of its normal tabs and of its materials tab.
+- A character gives the items of `numbered_items::character_items`: its own, those of its mercenary, its corpses and its golem.
+- A shared stash gives the items of `numbered_items::stash_items`: those of its normal tabs and of its materials tab.
 - The move buffer holds references to items that stay in their saves. Its items are therefore already in `all`.
 - A rune is compact. It enters the dated collection only through the numbers of runes.
 
@@ -1644,13 +1644,13 @@ Tests:
 
 ### Dated collections
 
-The dated collections live in `d2r-app` `collection/`:
+The dated collections live in `d2r-app` `collection/`. The identity of an item lives in `scan/`:
 
 | Module | What it holds |
 |---|---|
 | `dated_collection` | `DatedCollection`: the finds, the start snapshot, the end date and the pauses (`Pause`). Its methods `record`, `pause` and `resume`. `record` records what a scan saw (`SeenInMode`) |
 | `start_snapshot` | `StartSnapshot`: the identities and the numbers of runes of the start. `add` adds the identities of a resume |
-| `item_identity` | `ItemIdentity`: the identity of an item |
+| `scan/item_identity` | `ItemIdentity`: the identity of an item |
 | `trophy` | `Trophy`: a complete dated collection, read-only |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection` and `keep_as_trophy` |
 | `dated_service` | the use cases, as methods of `CollectionService`, and their error `DatedCollectionError` |
@@ -2061,7 +2061,7 @@ Tests:
 
 | Crate | Module or type | What it does |
 |---|---|---|
-| `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
+| `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`storage_layout::DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::list_copies` | reads the `collection.json` of each dated folder (below) |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | restores a backup of the collection (below) |
 | `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), a deletion of a backup (`BackupDeletionRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |

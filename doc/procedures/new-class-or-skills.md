@@ -191,7 +191,7 @@ The backend cases come first, by topic, then the front end.
 Where the `"?"` class name appears:
 
 - in `CharacterInfo.className`;
-- in the "Reserved for the ? class." texts of the move (`d2r-app/src/models/item_move.rs`, `reserved_for_class`);
+- in the "Reserved for the ? class." texts of the move (`d2r-app/src/item_move/move_answer.rs`, `reserved_for_class`);
 - in the searched text of its items (`owner_class`, `d2r-app/src/scan/search_index.rs`, `search_text`).
 
 What the empty skill list gives:

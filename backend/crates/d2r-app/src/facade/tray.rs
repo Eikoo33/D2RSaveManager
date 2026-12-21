@@ -3,8 +3,8 @@
 
 use d2r_core::language::Language;
 
-use crate::backup::game_process::GameProbe;
 use crate::backup::{BackupError, BackupTrigger};
+use crate::game_process::GameProbe;
 use crate::inbound::{BackupCommands, LastCopy, LogCommands, SettingsCommands, TrayFacade};
 use crate::scan::library::ScanSettings;
 use crate::time::clock::Clock;

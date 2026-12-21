@@ -12,7 +12,7 @@ use super::scan_tests::{FIRST_SCAN, Fixture, SECOND_SCAN, scanned_at, seen_by_a_
 use super::tests::{EXPANSION, described, held, pair, snapshot, socketed};
 use crate::collection::rune_counts::RuneCounts;
 use crate::models::saves::{CharacterInfo, StashInfo};
-use crate::scan::SaveError;
+use crate::save_store::SaveError;
 use crate::scan::search_index::IndexedItem;
 use crate::scan::snapshot::Snapshot;
 use crate::time::timestamp::Timestamp;

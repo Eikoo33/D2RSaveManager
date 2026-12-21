@@ -13,8 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::history::guarded::Guarded;
 use crate::history::history_store::HistoryStore;
 use crate::history::history_store::{HistoryPageSize, RunPage, page_of};
-use crate::save_store::SaveStoreError;
-use crate::scan::SaveError;
+use crate::save_store::{SaveError, SaveStoreError};
 use crate::scan::library::{ScanRun, ScanTrigger};
 use crate::time::timestamp::Timestamp;
 
@@ -140,10 +139,10 @@ pub struct ScanHistory<H> {
     data: Guarded<ScanHistoryData>,
 }
 
-impl<H: HistoryStore> ScanHistory<H> {
+impl<H: HistoryStore<ScanHistoryData>> ScanHistory<H> {
     /// The history read from `store`; an unreadable history is logged and starts empty.
     pub fn new(store: H) -> Self {
-        let data = Guarded::loaded(store.load_scans(), "scans");
+        let data = Guarded::loaded(store.load(), "scans");
         ScanHistory { store, data }
     }
 
@@ -221,7 +220,7 @@ impl<H: HistoryStore> ScanHistory<H> {
         // without change, only the scans of ids above `id - HISTORY` (RG-BD-02), without going
         // below 0
         data.runs.retain(|run| run.changed || run.id + HISTORY > id);
-        if let Err(error) = self.store.save_scans(&data) {
+        if let Err(error) = self.store.save(&data) {
             tracing::warn!("Cannot write the history of the scans: {error}");
         }
     }
@@ -229,7 +228,7 @@ impl<H: HistoryStore> ScanHistory<H> {
     /// Reads the history from the store again, replacing the one in memory (after an import
     /// of the data); an unreadable history is logged and starts empty.
     pub fn reload(&self) {
-        self.data.reload(self.store.load_scans(), "scans");
+        self.data.reload(self.store.load(), "scans");
     }
 
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
@@ -262,14 +261,15 @@ mod tests {
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
     use crate::history::history_store::HistoryPageSize;
-    use crate::save_store::SaveStoreError;
+    use crate::logs::log_line::category;
+    use crate::save_store::{SaveError, SaveStoreError};
     use crate::scan::library::{ScanRun, ScanSettings, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::snapshot::{Snapshot, scan_saves};
-    use crate::scan::{Languages, MiscItems, SaveError};
+    use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::history_store::FakeHistoryStore;
-    use crate::testing::log_capture::captured;
+    use crate::testing::log_capture::{captured, captured_with_targets};
     use crate::testing::save_store::{FakeStore, SAVES, saves};
     use crate::time::timestamp::Timestamp;
 
@@ -706,6 +706,15 @@ mod tests {
             )]
         );
         assert_eq!(record.id, 1);
+    }
+
+    #[test]
+    fn a_history_that_cannot_be_written_is_logged_in_the_category_of_the_histories() {
+        let history = history_of(FakeHistoryStore::default().unwritable());
+        let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
+        let (_, logs) = captured_with_targets(|| record(&history, &snapshot));
+        let categories: Vec<_> = logs.iter().map(|(_, target, _)| category(target)).collect();
+        assert_eq!(categories, ["history"]);
     }
 
     #[test]

@@ -10,13 +10,13 @@ use tracing::Level;
 use crate::collection::mode_collection::Collection;
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
 use crate::favourites::favourites_service::FavouritesError;
+use crate::favourites::favourites_view::{BufferedFavourites, FavouritesView};
 use crate::inbound::{
     Application, BufferCommands, FavouritesCommands, SettingsCommands, TrayFacade,
 };
-use crate::item_move::item_key::ItemKey;
-use crate::models::buffer::BufferView;
-use crate::models::favourites::{BufferedFavourites, FavouritesView};
+use crate::item_move::buffer_view::BufferView;
 use crate::models::items::OwnerKind;
+use crate::scan::item_key::ItemKey;
 use crate::settings::SettingsUpdate;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::favourites_store::FakeFavouritesStore;

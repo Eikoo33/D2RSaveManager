@@ -21,12 +21,12 @@ use super::{
     EIKAR, Game, STASH, assert_files, equip, execute, grid, hash, item, item_range, owner, preview,
     preview_with, store, stored, untouched,
 };
-use crate::item_move::item_id::ItemId;
 use crate::item_move::move_service::{
     Destination, ItemMoveError, MoveService, SeriesMove, SeriesPreview, Target,
 };
 use crate::save_store::FileMetadata;
 use crate::scan::character_scan::scan_character;
+use crate::scan::item_id::ItemId;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::{Languages, MiscItems, ScanView};
 use crate::testing::save_rewriter::FakeRewriter;

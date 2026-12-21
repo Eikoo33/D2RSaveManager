@@ -1,11 +1,11 @@
 //! The commands of the item move (`MoveService`), over the saves folder of the settings: a
 //! move previewed, a move executed.
 
-use crate::item_move::item_id::OwnerId;
-use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, SeriesMove, SeriesPreview,
 };
+use crate::scan::item_id::OwnerId;
+use crate::scan::item_key::ItemKey;
 
 /// The item move, as its inbound adapters command it; each item is named by its key, an item
 /// the key names in no save scanned being refused (`ItemMoveError::UnknownItem`).

@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use d2r_app::backup::game_process::GameProbe;
+use d2r_app::game_process::GameProbe;
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::testing::trash::FakeTrash;

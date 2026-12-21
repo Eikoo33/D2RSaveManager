@@ -10,11 +10,19 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 use d2r_save::stash::StashTab;
 
-use crate::collection::dated_collection::SeenItem;
-use crate::collection::item_identity::ItemIdentity;
-use crate::item_move::save_items::{character_items, stash_items};
+use crate::scan::item_identity::ItemIdentity;
 use crate::scan::mode_entries::with_socketed;
+use crate::scan::numbered_items::{character_items, stash_items};
 use crate::scan::{MiscItems, is_ignored};
+
+/// An entry of the catalogue held by a complete item a scan saw.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SeenItem<'a> {
+    /// Key of the entry of the catalogue.
+    pub key: &'a str,
+    /// Identity of the item that holds it.
+    pub identity: ItemIdentity,
+}
 
 /// The identities of the complete items a scan saw in a game mode.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -91,10 +99,9 @@ mod tests {
     use d2r_save::item::{Item, QualityData};
     use d2r_save::stash::{StashTab, TabKind};
 
-    use super::ItemIdentities;
-    use crate::collection::dated_collection::SeenItem;
-    use crate::collection::item_identity::ItemIdentity;
+    use super::{ItemIdentities, SeenItem};
     use crate::scan::MiscItems;
+    use crate::scan::item_identity::ItemIdentity;
 
     /// The bytes of a save holding an item of identifier 0 at `ZERO_RANGE`.
     const BYTES: [u8; 16] = [

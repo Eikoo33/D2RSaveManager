@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use d2r_app::inbound::BufferCommands;
 use d2r_app::item_move::buffer::{BufferError, BufferListing};
-use d2r_app::item_move::item_key::ItemKey;
+use d2r_app::scan::item_key::ItemKey;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 
 use super::FakeApp;

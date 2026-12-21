@@ -7,12 +7,12 @@ use std::collections::{HashMap, HashSet};
 
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite, same_name};
 use crate::favourites::favourites_service::FavouritesError;
-use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
-use crate::item_move::item_key::ItemKey;
-use crate::models::favourites::{
+use crate::favourites::favourites_view::{
     BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
 };
+use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
 use crate::models::items::ItemRecord;
+use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::snapshot::Snapshot;
 
@@ -228,15 +228,15 @@ mod tests {
     use super::{entry, put_in_buffer, refreshed, view};
     use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
     use crate::favourites::favourites_service::FavouritesError;
-    use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
-    use crate::item_move::item_id::{ItemId, OwnerId};
-    use crate::item_move::item_key::ItemKey;
-    use crate::item_move::move_service::RefusedSource;
-    use crate::models::favourites::{
+    use crate::favourites::favourites_view::{
         BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
     };
+    use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
+    use crate::item_move::move_service::RefusedSource;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_id::{ItemId, OwnerId};
     use crate::scan::item_identities::ItemIdentities;
+    use crate::scan::item_key::ItemKey;
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;

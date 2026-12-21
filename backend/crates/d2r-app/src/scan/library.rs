@@ -244,6 +244,31 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
     }
 }
 
+/// What must forget its snapshot once the saves changed on the disk.
+pub trait Invalidate {
+    /// Forgets the snapshot: the next access scans again.
+    fn invalidate(&self);
+}
+
+impl<T: Invalidate + ?Sized> Invalidate for &T {
+    fn invalidate(&self) {
+        (**self).invalidate();
+    }
+}
+
+/// A library shared between several services is invalidated through the share.
+impl<T: Invalidate + ?Sized> Invalidate for Arc<T> {
+    fn invalidate(&self) {
+        (**self).invalidate();
+    }
+}
+
+impl<S: SaveStore, C: Clock> Invalidate for SaveLibrary<S, C> {
+    fn invalidate(&self) {
+        SaveLibrary::invalidate(self);
+    }
+}
+
 /// Whether `snapshot` was taken with `settings`.
 fn is_fresh(snapshot: &Snapshot, settings: &ScanSettings) -> bool {
     snapshot.root == settings.saves_dir

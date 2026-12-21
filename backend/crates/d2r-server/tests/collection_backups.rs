@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use d2r_app::backup::BackupTrigger;
-use d2r_app::backup::game_process::GameProbe;
+use d2r_app::game_process::GameProbe;
 use d2r_app::inbound::BackupCommands;
 use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::testing::log_capture::captured;

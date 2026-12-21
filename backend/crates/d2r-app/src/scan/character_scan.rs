@@ -32,11 +32,11 @@ use crate::models::skills::{SkillNames, SkillTrees};
 use crate::models::statistics::{
     CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
 };
-use crate::save_store::FileMetadata;
-use crate::scan::save_files::{eq_ignore_case, file_name};
+use crate::save_files::{eq_ignore_case, file_name};
+use crate::save_store::{FileMetadata, SaveError};
 use crate::scan::{
-    Languages, Owner, SaveError, ScanView, describer_of, is_hidden, is_ignored, item_hash,
-    occupied_cells, position,
+    Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
+    position,
 };
 use crate::time::timestamp::Timestamp;
 
@@ -447,9 +447,9 @@ mod tests {
         CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense, MercenaryStats, SourceKind,
         SourceLine,
     };
-    use crate::save_store::{SaveStore, SaveStoreError};
+    use crate::save_store::{SaveError, SaveStore, SaveStoreError};
     use crate::scan::item_keys::{ItemKeys, number_of};
-    use crate::scan::{Languages, MiscItems, SaveError, ScanView};
+    use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;
 

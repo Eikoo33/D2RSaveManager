@@ -64,11 +64,12 @@ mod tests {
     use d2r_core::game_mode::GameKind;
 
     use super::Trophy;
-    use crate::collection::dated_collection::{DatedCollection, SeenInMode, SeenItem};
-    use crate::collection::item_identity::ItemIdentity;
+    use crate::collection::dated_collection::{DatedCollection, SeenInMode};
     use crate::collection::mode_collection::Collection;
     use crate::collection::rune_counts::RuneCounts;
     use crate::collection::start_snapshot::StartSnapshot;
+    use crate::scan::item_identities::SeenItem;
+    use crate::scan::item_identity::ItemIdentity;
     use crate::time::timestamp::Timestamp;
 
     /// 2026-01-01T00:00:00Z.

@@ -12,8 +12,6 @@ use d2r_save::character::Character;
 use d2r_save::error::ReadError;
 use d2r_save::stash::StashTab;
 
-use crate::item_move::item_id::OwnerId;
-use crate::item_move::save_items::{NumberedItem, character_items, stash_items};
 use crate::models::items::ItemRecord;
 use crate::models::quests::QuestAct;
 use crate::models::saves::{
@@ -22,18 +20,20 @@ use crate::models::saves::{
 };
 use crate::models::skills::SkillTrees;
 use crate::models::statistics::{CharacterStats, MercenaryStats};
-use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use crate::save_files::{eq_ignore_case, file_name, is_archive_folder};
+use crate::save_store::{FileMetadata, SaveError, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::{listed_files, scan_character};
+use crate::scan::item_id::OwnerId;
 use crate::scan::item_identities::ItemIdentities;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::library::ScanSettings;
 use crate::scan::mode_entries::ModeEntries;
+use crate::scan::numbered_items::{NumberedItem, character_items, stash_items};
 use crate::scan::parse_cache::{ReadFile, SaveCache};
-use crate::scan::save_files::{eq_ignore_case, file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
 use crate::scan::stash_scan::{StashChronicle, scan_stash};
-use crate::scan::{Languages, MiscItems, SaveError, ScanView};
+use crate::scan::{Languages, MiscItems, ScanView};
 use crate::time::clock::Clock;
 use crate::time::millis;
 use crate::time::timestamp::Timestamp;
@@ -829,22 +829,22 @@ mod tests {
     use super::{
         ItemKeys, Snapshot, path_hash, quick_fingerprint, scan_saves, scan_saves_and_characters,
     };
-    use crate::collection::item_identity::ItemIdentity;
-    use crate::item_move::item_id::{ItemId, OwnerId};
-    use crate::item_move::item_key::ItemKey;
-    use crate::item_move::save_items::{character_items, stash_items};
     use crate::models::items::{ItemRecord, OwnerKind};
     use crate::models::saves::FolderInfo;
     use crate::models::skills::SkillTrees;
-    use crate::save_store::SaveStore;
+    use crate::save_store::{SaveError, SaveStore};
     use crate::scan::character_scan::scan_character;
+    use crate::scan::item_id::{ItemId, OwnerId};
     use crate::scan::item_identities::ItemIdentities;
+    use crate::scan::item_identity::ItemIdentity;
+    use crate::scan::item_key::ItemKey;
     use crate::scan::library::ScanSettings;
     use crate::scan::mode_entries::ModeEntries;
+    use crate::scan::numbered_items::{character_items, stash_items};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::search_index::search_text;
     use crate::scan::stash_scan::{scan_stash, units};
-    use crate::scan::{Languages, MiscItems, SaveError, ScanView};
+    use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::{FakeStore, SAVES, saves};

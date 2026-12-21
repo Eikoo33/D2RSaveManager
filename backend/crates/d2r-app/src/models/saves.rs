@@ -12,7 +12,7 @@ use crate::models::items::ItemRecord;
 use crate::models::quests::QuestAct;
 use crate::models::skills::{SkillNames, SkillTrees};
 use crate::models::statistics::{CharacterStats, MercenaryStats, SourceLine};
-use crate::scan::SaveError;
+use crate::save_store::SaveError;
 use crate::time::timestamp::Timestamp;
 
 /// A character, as listed.
@@ -353,8 +353,7 @@ mod tests {
     use crate::models::items::tests::rune;
     use crate::models::skills::{SkillNames, SkillTrees};
     use crate::models::statistics::{CharacterStats, SourceKind, SourceLine, SourceNames};
-    use crate::save_store::SaveStoreError;
-    use crate::scan::SaveError;
+    use crate::save_store::{SaveError, SaveStoreError};
     use crate::time::timestamp::Timestamp;
 
     fn info(error: Option<SaveError>) -> CharacterInfo {

@@ -23,17 +23,16 @@ use d2r_save::stash::{StashTab, read_d2i};
 use thiserror::Error;
 
 use crate::item_move::buffer_store::MoveBufferStore;
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_log;
 use crate::item_move::move_service::RefusedSource;
-use crate::item_move::save_items::{
-    NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
-};
+use crate::item_move::save_items::{OwnerFileError, is_stash, movable, owner_file};
+use crate::save_files::{file_name, is_archive_folder};
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::character_scan::description_level;
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
-use crate::scan::save_files::{file_name, is_archive_folder};
+use crate::scan::numbered_items::{NumberedItem, character_items, stash_items};
 use crate::scan::stash_scan::STASH_LEVEL;
 use crate::scan::{MiscItems, is_ignored};
 
@@ -335,7 +334,7 @@ impl BufferService<'_> {
         if is_ignored(kind, found.item) {
             return Err(BufferError::NoSuchItem);
         }
-        found.movable().map_err(BufferError::SourceNotAllowed)?;
+        movable(found).map_err(BufferError::SourceNotAllowed)?;
         if found.item.identifier.is_none() {
             return Err(BufferError::CompactItemNotBufferable);
         }
@@ -660,13 +659,13 @@ mod tests {
         RemovalReason, RemovedReference, ScannedItem, UnverifiedReference,
     };
     use crate::error_chain::ErrorChain;
-    use crate::item_move::item_id::{ItemId, OwnerId};
-    use crate::item_move::item_key::ItemKey;
     use crate::item_move::move_service::RefusedSource;
-    use crate::item_move::save_items::{character_items, stash_items};
     use crate::save_store::{FileMetadata, SaveStoreError};
     use crate::scan::character_scan::scan_character;
+    use crate::scan::item_id::{ItemId, OwnerId};
+    use crate::scan::item_key::ItemKey;
     use crate::scan::item_keys::{ItemKeys, number_of};
+    use crate::scan::numbered_items::{character_items, stash_items};
     use crate::scan::stash_scan::scan_stash;
     use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::log_capture::captured;

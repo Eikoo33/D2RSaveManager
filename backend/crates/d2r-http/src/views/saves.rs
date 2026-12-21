@@ -11,7 +11,7 @@ use d2r_app::models::saves::{
 };
 use d2r_app::models::skills::SkillTrees;
 use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
-use d2r_app::scan::SaveError;
+use d2r_app::save_store::SaveError;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use serde::Serialize;
@@ -237,8 +237,7 @@ mod tests {
     use d2r_app::models::statistics::{
         CharacterStats, MercenaryDefense, MercenaryStats, StatBreakdown, StatValues,
     };
-    use d2r_app::save_store::SaveStoreError;
-    use d2r_app::scan::SaveError;
+    use d2r_app::save_store::{SaveError, SaveStoreError};
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;

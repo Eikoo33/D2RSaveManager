@@ -2,11 +2,11 @@
 //! dates written as ISO instants and the detail of a scan as a text.
 
 use d2r_app::backup::BackupTrigger;
+use d2r_app::backup::backup_history::BackupRecord;
 use d2r_app::backup::git_sync::GitStatus;
 use d2r_app::error_messages::save_error_message;
-use d2r_app::history::backup_history::BackupRecord;
-use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
 use d2r_app::scan::library::ScanTrigger;
+use d2r_app::scan::scan_history::{FileChange, ScanDetail, ScanRecord};
 use d2r_app::time::millis;
 use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
@@ -203,13 +203,12 @@ mod tests {
     use std::path::PathBuf;
     use std::time::Duration;
 
+    use d2r_app::backup::backup_history::BackupRecord;
     use d2r_app::backup::git_sync::{GitResult, GitStatus};
     use d2r_app::backup::{BackupRun, BackupTrigger};
-    use d2r_app::history::backup_history::BackupRecord;
-    use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
-    use d2r_app::save_store::SaveStoreError;
-    use d2r_app::scan::SaveError;
+    use d2r_app::save_store::{SaveError, SaveStoreError};
     use d2r_app::scan::library::ScanTrigger;
+    use d2r_app::scan::scan_history::{FileChange, ScanDetail, ScanRecord};
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;
     use d2r_core::text::utf16_len;

@@ -5,7 +5,7 @@
 
 use axum::extract::Path as PathParam;
 use d2r_app::favourites::favourites_service::FavouritesError;
-use d2r_app::models::favourites::{FavouritesBufferResult, FavouritesView};
+use d2r_app::favourites::favourites_view::{FavouritesBufferResult, FavouritesView};
 use serde::Deserialize;
 
 use super::Failure;

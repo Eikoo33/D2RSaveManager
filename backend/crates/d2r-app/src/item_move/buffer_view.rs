@@ -183,8 +183,8 @@ mod tests {
         BufferEntry, BufferListing, ListedItem, RemovalReason, RemovedReference,
         UnverifiedReference,
     };
-    use crate::item_move::item_id::{ItemId, OwnerId};
-    use crate::item_move::item_key::ItemKey;
+    use crate::scan::item_id::{ItemId, OwnerId};
+    use crate::scan::item_key::ItemKey;
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
 
