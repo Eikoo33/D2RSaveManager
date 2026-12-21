@@ -1812,7 +1812,17 @@ A compact tile: 86 px wide, at least 86 px high, padding 6 × 4, radius 6, 1 px 
 - **Name under the picture**, always visible: Georgia 11.5 px semi-bold, two lines at most, centred, in the colour of its quality (unique gold `q-unique`, set green `q-set`, rune orange `q-rune`, runeword `q-runeword`).
   - Most uniques have no picture of their own and show the picture of their base. The picture alone would not tell two uniques of the same base apart. So the name is under the picture rather than on hover.
   - The full name and the state are also its `title` and its accessible name.
-- **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them, six runes at most. Its name is below.
+  - A long word can be wider than the tile. The browser does not break a word, so it would leave the tile on both sides. Such a name is written smaller:
+
+    | Widest word of the name, at 11.5 px | Size of the name |
+    |---|---|
+    | 76 px or less (the room inside the padding) | 11.5 px |
+    | wider, but 76 px or less at 10.5 px | 10.5 px |
+    | wider still | 10 px, the smallest size kept readable |
+
+  - The widest word counts the width of each letter in Georgia semi-bold. The name breaks at spaces and after a hyphen, so a hyphen ends a word.
+  - A few names stay wider than the tile at 10 px. "Messerschmidt's" goes past the border by a quarter of a pixel. "Thunderstroke" and "Messerschmidt" stay inside the padding.
+- **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them, six runes at most. Its name is below. The tile also widens for a long name, so its name keeps 11.5 px.
 - A found tile is a button: hover gives a `--panel-2` background and a gold-dim border, focus the gold outline of every button.
 
 #### The three states, the novelty and the entry shown
