@@ -72,17 +72,23 @@ const SET_ASIDE: &str = "setAside";
 /// Folder of the data folder holding the set-aside versions, between its separators.
 const SET_ASIDE_DIR: &str = "\\set-aside\\";
 
-/// `text`, a set-aside folder (`C:\data\set-aside\20261216\Eikar-143012`), its data folder,
-/// day and time replaced by `<DATA_DIR>`, `<DAY>` and `<TIME>`; none if it does not have this
-/// format.
+/// `text`, a set-aside folder (`C:\data\set-aside\20261216\Eikar-143012`) or file
+/// (`C:\data\set-aside\20261216\dated-collection-ROTW-143012.json`), its data folder, day and
+/// time replaced by `<DATA_DIR>`, `<DAY>` and `<TIME>`, the extension of a file kept; none if it
+/// does not have this format.
 fn set_aside_marked(text: &str) -> Option<String> {
     let (_, rest) = text.rsplit_once(SET_ASIDE_DIR)?;
     let (day, folder) = rest.split_once('\\')?;
     let (name, time) = folder.rsplit_once('-')?;
+    let (time, extension) = match time.split_once('.') {
+        Some((time, extension)) => (time, format!(".{extension}")),
+        None => (time, String::new()),
+    };
     let digits =
         |text: &str, count| text.len() == count && text.bytes().all(|b| b.is_ascii_digit());
-    (digits(day, 8) && digits(time, 6) && !name.contains('\\'))
-        .then(|| format!("<DATA_DIR>{SET_ASIDE_DIR}<DAY>\\{name}-<TIME>"))
+    let alphanumeric = extension.bytes().skip(1).all(|b| b.is_ascii_alphanumeric());
+    (digits(day, 8) && digits(time, 6) && !name.contains('\\') && extension != "." && alphanumeric)
+        .then(|| format!("<DATA_DIR>{SET_ASIDE_DIR}<DAY>\\{name}-<TIME>{extension}"))
 }
 
 /// `version` of the application in the golden files, as recorded by a development build.

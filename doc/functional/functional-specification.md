@@ -2022,6 +2022,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   |---|---|
   | the dated collections are turned off (EF-COL-16) | refused |
   | a dated collection of the mode is in progress, readable or not | refused: it must be complete or deleted first |
+  | the dated collection of the mode is complete, but not a trophy yet | refused: the next scan makes it a trophy |
   | a save of the mode cannot be read | refused: the refusal names the save |
   | no save of the mode is found | refused |
   | otherwise | started now, with nothing found |

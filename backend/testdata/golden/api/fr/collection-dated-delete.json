@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/collection/dated",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "found": 0,
+      "setAside": "<DATA_DIR>\\set-aside\\<DAY>\\dated-collection-ROTW-<TIME>.json"
+    }
+  }
+}

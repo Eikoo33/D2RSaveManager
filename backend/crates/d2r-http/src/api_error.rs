@@ -144,7 +144,10 @@ fn status(code: ErrorCode) -> StatusCode {
         ErrorCode::BadRequest
         | ErrorCode::DataImportNotAnExport
         | ErrorCode::DataImportUnreadableFile => StatusCode::BAD_REQUEST,
-        ErrorCode::NotFound | ErrorCode::CollectionCopyNotFound => StatusCode::NOT_FOUND,
+        ErrorCode::NotFound
+        | ErrorCode::CollectionCopyNotFound
+        | ErrorCode::DatedCollectionNotFound
+        | ErrorCode::TrophyNotFound => StatusCode::NOT_FOUND,
         ErrorCode::IoError
         | ErrorCode::MoveFailed
         | ErrorCode::DataExportFailed
@@ -182,7 +185,13 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::BackupDeletionRunning
         | ErrorCode::DataImportRunning
         | ErrorCode::CollectionRestoreRunning
-        | ErrorCode::CollectionCopyUnreadable => StatusCode::CONFLICT,
+        | ErrorCode::CollectionCopyUnreadable
+        | ErrorCode::DatedCollectionsTurnedOff
+        | ErrorCode::DatedCollectionInProgress
+        | ErrorCode::DatedCollectionNotTrophyYet
+        | ErrorCode::DatedCollectionUnreadableSave
+        | ErrorCode::DatedCollectionNoSaves
+        | ErrorCode::TrophiesUnreadable => StatusCode::CONFLICT,
     }
 }
 
@@ -206,7 +215,7 @@ mod tests {
     use crate::contract::Contract;
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 43] = [
+    const STATUSES: [(ErrorCode, u16); 51] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -250,6 +259,14 @@ mod tests {
         (ErrorCode::CollectionRestoreRunning, 409),
         (ErrorCode::CollectionCopyNotFound, 404),
         (ErrorCode::CollectionCopyUnreadable, 409),
+        (ErrorCode::DatedCollectionsTurnedOff, 409),
+        (ErrorCode::DatedCollectionInProgress, 409),
+        (ErrorCode::DatedCollectionNotTrophyYet, 409),
+        (ErrorCode::DatedCollectionUnreadableSave, 409),
+        (ErrorCode::DatedCollectionNoSaves, 409),
+        (ErrorCode::DatedCollectionNotFound, 404),
+        (ErrorCode::TrophyNotFound, 404),
+        (ErrorCode::TrophiesUnreadable, 409),
     ];
 
     #[test]

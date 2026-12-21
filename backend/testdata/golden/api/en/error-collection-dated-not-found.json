@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/collection",
+    "params": {
+      "which": "dated"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "DATED_COLLECTION_NOT_FOUND",
+      "message": "There is no dated collection.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

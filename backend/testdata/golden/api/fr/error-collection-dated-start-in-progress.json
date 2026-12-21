@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/collection/dated",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "DATED_COLLECTION_IN_PROGRESS",
+      "message": "Une collection datée est déjà en cours. Supprimez-la pour en commencer une nouvelle.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

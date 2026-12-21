@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 212] = [
+pub const API_REQUESTS: [&str; 223] = [
     "status",
     "settings",
     "backup",
@@ -184,6 +184,17 @@ pub const API_REQUESTS: [&str; 212] = [
     "favourites-delete",
     "error-favourites-delete-unknown",
     "favourites-buffer-cleared",
+    "collection-dated-none",
+    "error-collection-dated-not-found",
+    "error-collection-dated-delete-not-found",
+    "error-collection-which-unknown",
+    "error-collection-trophy-missing-started",
+    "error-collection-trophy-not-found",
+    "collection-dated-start",
+    "error-collection-dated-start-in-progress",
+    "collection-dated-in-progress",
+    "collection-dated",
+    "collection-dated-delete",
     "collection-taken-over",
     "collection-seen",
     "collection-copies-none",

@@ -101,6 +101,8 @@ pub(crate) enum ParameterType {
     ExportFormat,
     /// A level of the logs: `error`, `warn`, `info` or `debug`.
     LogLevel,
+    /// A collection shown: `global`, `dated` or `trophy`.
+    CollectionShown,
 }
 
 /// The integers allowed for a number parameter: from `min`, up to `max` if bounded.
@@ -140,6 +142,9 @@ impl ToErrorReport for InvalidParameter {
             }
             ParameterType::LogLevel => {
                 text(language, "error.parameter.logLevelExpected").to_owned()
+            }
+            ParameterType::CollectionShown => {
+                text(language, "error.parameter.collectionExpected").to_owned()
             }
         };
         ErrorReport {
