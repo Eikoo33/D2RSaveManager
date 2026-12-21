@@ -56,6 +56,16 @@ impl DataFile {
         }
     }
 
+    /// The game mode of a collection, a dated collection or trophies; none for another file.
+    pub(crate) fn collection_mode(&self) -> Option<GameMode> {
+        match self {
+            DataFile::Collection(mode)
+            | DataFile::DatedCollection(mode)
+            | DataFile::Trophies(mode) => Some(*mode),
+            _ => None,
+        }
+    }
+
     /// The file of the data folder at `path` in the zip of an export, its folders separated by
     /// `/`; none for any other path (another file or folder, a folder entry, an absolute path,
     /// `..`, a backslash, a favourite list whose file name Windows refuses).
@@ -175,6 +185,32 @@ pub enum CheckedContent {
     Trophies(Vec<Trophy>),
     /// The settings, a favourite list or a history.
     Other,
+}
+
+impl CheckedContent {
+    /// The collection it holds, if it holds one.
+    pub(crate) fn collection(&self) -> Option<&Collection> {
+        match self {
+            CheckedContent::Collection(collection) => Some(collection),
+            _ => None,
+        }
+    }
+
+    /// The dated collection it holds, if it holds one.
+    pub(crate) fn dated_collection(&self) -> Option<&DatedCollection> {
+        match self {
+            CheckedContent::DatedCollection(dated) => Some(dated),
+            _ => None,
+        }
+    }
+
+    /// The trophies it holds, if it holds some.
+    pub(crate) fn trophies(&self) -> Option<&[Trophy]> {
+        match self {
+            CheckedContent::Trophies(trophies) => Some(trophies),
+            _ => None,
+        }
+    }
 }
 
 /// The data folder, as the export and the import of the data read and write it.
