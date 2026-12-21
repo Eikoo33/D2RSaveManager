@@ -5,6 +5,7 @@ import DataPanel from './DataPanel.vue'
 import LogPanel from './LogPanel.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { config, saveSettings } from '../config'
+import { confirmDialog } from '../dialogs'
 import { itemLang, LANGUAGES, lang, t, type Lang } from '../i18n'
 
 const emit = defineEmits<{ close: [] }>()
@@ -13,6 +14,7 @@ const language = ref<Lang>(lang.value)
 const itemLanguage = ref<Lang>(itemLang.value)
 const muleRegex = ref('^(Mule|Toto)')
 const showMiscItems = ref(false)
+const datedCollections = ref(true)
 const logLevel = ref<LogLevel>('info')
 const gameModeLocked = ref(false)
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
@@ -39,6 +41,7 @@ function fill(s: Settings | null) {
   itemLanguage.value = s.itemLanguage
   muleRegex.value = s.muleRegex
   showMiscItems.value = s.showMiscItems
+  datedCollections.value = s.datedCollections
   logLevel.value = s.logLevel
   gameModeLocked.value = s.gameModeLocked
 }
@@ -49,6 +52,15 @@ async function save() {
     toastError(new Error(t('settings.muleInvalid', { error: muleError.value })))
     return
   }
+  // les couper met en pause la collection datée en cours : ce qui est trouvé pendant ce temps ne comptera jamais
+  if (config.settings?.datedCollections && !datedCollections.value) {
+    const ok = await confirmDialog(
+      t('settings.datedCollectionsOffTitle'),
+      t('settings.datedCollectionsOffText'),
+      t('settings.datedCollectionsOff'),
+    )
+    if (!ok) return
+  }
   saving.value = true
   try {
     await saveSettings({
@@ -57,6 +69,7 @@ async function save() {
       itemLanguage: itemLanguage.value,
       muleRegex: muleRegex.value.trim(),
       showMiscItems: showMiscItems.value,
+      datedCollections: datedCollections.value,
       logLevel: logLevel.value,
       // le mode lui-même (gameKind, hardcore) se choisit dans l'en-tête : jamais envoyé d'ici
       gameModeLocked: gameModeLocked.value,
@@ -140,6 +153,13 @@ async function save() {
               <span>{{ t('settings.gameModeLocked') }}</span>
             </label>
             <small class="faint">{{ t('settings.gameModeLockedHint') }}</small>
+          </div>
+          <div class="field">
+            <label class="check">
+              <input v-model="datedCollections" class="dated" type="checkbox" />
+              <span>{{ t('settings.datedCollections') }}</span>
+            </label>
+            <small class="faint">{{ t('settings.datedCollectionsHint') }}</small>
           </div>
           <label>
             <span>{{ t('settings.logLevel') }}</span>

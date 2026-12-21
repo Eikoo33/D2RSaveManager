@@ -122,6 +122,13 @@ const messages = {
   'data.import.doneSettings.false': 'kept',
   'settings.gameModeLocked': 'Lock the game mode',
   'settings.gameModeLockedHint': 'While locked, the mode shown cannot be changed: its selectors are hidden from the header.',
+  'settings.datedCollections': 'Dated collections',
+  'settings.datedCollectionsHint':
+    'A dated collection counts only what is found after its start. When this setting is off, nothing is recorded in it.',
+  'settings.datedCollectionsOffTitle': 'Turn the dated collections off?',
+  'settings.datedCollectionsOffText':
+    'The dated collection in progress and the trophies are kept. Nothing is recorded in them while the setting is off. What you find meanwhile will never count, even after you turn it on again.',
+  'settings.datedCollectionsOff': 'Turn off',
   'settings.logLevel': 'Log level',
   'settings.logLevelHint':
     'Events at this level and more serious ones are written (Error > Warning > Information > Debug); ' +

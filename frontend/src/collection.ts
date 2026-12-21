@@ -83,8 +83,8 @@ export async function startDatedCollection(): Promise<void> {
 }
 
 /**
- * supprime la collection datée du mode affiché, puis revient à la collection globale ; renvoie les trouvailles perdues et
- * le fichier mis de côté. Un refus est levé, rien ne change.
+ * supprime la collection datée du mode affiché, puis revient à la collection globale ; renvoie les trouvailles
+ * perdues et le fichier mis de côté. Un refus est levé, rien ne change.
  */
 export async function deleteDatedCollection(): Promise<DatedCollectionDeleted> {
   const deleted = await api.deleteDatedCollection()

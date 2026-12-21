@@ -122,6 +122,13 @@ const messages: Record<Key, string> = {
   'settings.gameModeLocked': 'Verrouiller le mode de jeu',
   'settings.gameModeLockedHint':
     "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
+  'settings.datedCollections': 'Collections datées',
+  'settings.datedCollectionsHint':
+    "Une collection datée compte seulement ce qui est trouvé après son début. Quand ce réglage est désactivé, rien n'y est enregistré.",
+  'settings.datedCollectionsOffTitle': 'Désactiver les collections datées ?',
+  'settings.datedCollectionsOffText':
+    "La collection datée en cours et les trophées sont gardés. Rien n'y est enregistré tant que le réglage est désactivé. Ce que vous trouvez pendant ce temps ne comptera jamais, même après les avoir réactivées.",
+  'settings.datedCollectionsOff': 'Désactiver',
   'settings.logLevel': 'Niveau des journaux',
   'settings.logLevelHint':
     'Les événements de ce niveau et des niveaux plus graves sont écrits ' +

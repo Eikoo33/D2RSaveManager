@@ -63,6 +63,11 @@ export interface Settings {
   liveScanSeconds: number
   /** objets divers (potions, tomes, parchemins, clés, munitions, oreilles, objets de quête) listés, cherchés et comptés */
   showMiscItems: boolean
+  /**
+   * collections datées utilisées (vrai par défaut) ; coupées, la collection datée en cours est en pause et rien n'y est
+   * enregistré
+   */
+  datedCollections: boolean
   /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
   logLevel: LogLevel
   /** mode choisi (type de partie), celui que le statut affiche (`Status.gameMode`) */
