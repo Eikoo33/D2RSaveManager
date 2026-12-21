@@ -71,7 +71,7 @@ The checks are step 3: `cargo xtask verify --without-mutants`, `npm run test:cov
 
 ### `publish`
 
-1. It checks the version of every file and the milestone again. The milestone is never archived. An archived milestone disappears from `backlog browser`.
+1. It checks the version of every file and the milestone again. The release does not archive the milestone. An archived milestone disappears from `backlog browser`. The milestones of older releases are archived by hand, with `backlog milestone archive X.Y`.
 2. It commits `release: D2R Save Manager vX.Y`: version files, `Cargo.lock`, PDF, the documents modified and `backlog/`.
 3. It tags `X.Y`.
 4. It shows the number of commits since the previous tag.
