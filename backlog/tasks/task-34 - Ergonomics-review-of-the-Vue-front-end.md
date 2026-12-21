@@ -4,7 +4,7 @@ title: Ergonomics review of the Vue front end
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:02Z'
-updated_date: '2026-12-21T10:28:38Z'
+updated_date: '2026-12-21T11:08:25Z'
 labels:
   - frontend
 dependencies: []
@@ -23,9 +23,11 @@ User's idea (2026-12-08), before a possible Tauri desktop client: journeys, read
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | Three static mockups of the Characters tab in a look inspired by D2R (carved, gold line, quiet), outside git; the user chooses the graphic direction | none | | in progress |
-| 2 | 2 | orchestrator, frontend-developer | Review of the readability and of the journeys of the Characters tab: numbered findings with screenshots, sorted by the user | | | to do |
-| 3 | 3 | to define | The findings and the direction kept become Backlog tasks | | | to do |
+| 1 | 1 | frontend-developer | Three static mockups of the Characters tab in a look inspired by D2R (A carved, B gold line, C quiet), outside git; the user chooses the graphic direction | none | | done |
+| 1 | 1b | frontend-developer | Mockups D and D2: the header of A on the windows of B, without the carved outer frame; D2 has the main action as a slab with gems | none | | done |
+| 2 | 2 | orchestrator, frontend-developer | Review of the readability and of the journeys of the Characters tab: 14 numbered findings, each decided by the user | none | | done |
+| 2 | 2b | frontend-developer | Mockup E: D2 with the decisions of the review | none | | in progress |
+| 3 | 3 | to define | The direction and the decisions kept become Backlog tasks | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -43,4 +45,22 @@ User's idea (2026-12-08), before a possible Tauri desktop client: journeys, read
 | 2026-12-21 | The task starts with mockups of the graphic direction on the Characters tab, before the review of the readability and of the journeys | user |
 | 2026-12-21 | References looked at on the web: the main menu and a dialog of D2R (blizzplanet, settings UI article) and a comparison board of Blizzard (technical alpha news): near-black panels, gold double-line frames with corner flourishes, title strips in letter-spaced display capitals, stone slab buttons with gem studs, carved outer frames | orchestrator |
 | 2026-12-21 | Limits given to the mockups: original drawings only, no texture, frame nor font of the game; free fonts (OFL or Apache) shipped with the application; body text readable for long sessions | orchestrator |
+
+| Date | Decision on the mockups and on the 14 findings of the Characters tab | By |
+| --- | --- | --- |
+| 2026-12-21 | Graphic direction: a mix of A and B. The top menu of A is kept (slab tabs). The carved frame around the work area under the menu is refused. The windows are those of B | user |
+| 2026-12-21 | Buttons: mockup D2. The main action of a screen is a slab with gems, the other buttons keep the gold hairline | user |
+| 2026-12-21 | Finding 1, the game mode written twice in the header: nothing changes | user |
+| 2026-12-21 | Finding 2, the counters in the header: nothing changes | user |
+| 2026-12-21 | Finding 3, the right column mostly empty: the item card floats next to the clicked item, without a column | user |
+| 2026-12-21 | Finding 4, tall list cards: one line per character | user |
+| 2026-12-21 | Findings 5 and 13, the date and the "Files:" line: the date leaves the list card and stays in the sheet alone | user |
+| 2026-12-21 | Finding 6, the filters of the list: a label above each list, with short values | user |
+| 2026-12-21 | Finding 7, "Select all / Unselect all": nothing changes | user |
+| 2026-12-21 | Finding 8, the "Room left for" strip: a short help line stays visible under it | user |
+| 2026-12-21 | Finding 9, the hover of the free spots: the outline alone, with a very light fill | user |
+| 2026-12-21 | Findings 10 and 12, the grids side by side and the wrapped property lines: settled by the floating card, which gives its column back to the sheet | orchestrator |
+| 2026-12-21 | Finding 11, the reds under the contrast goal: the red of the game is used | user |
+| 2026-12-21 | Finding 14, the "Locations" sidebar: a fixed width that never shrinks | user |
+| 2026-12-21 | Fonts of the mockups: Cinzel for the titles, Source Sans 3 for the text and the numbers, both under the OFL | developer, to be accepted by the user |
 <!-- SECTION:NOTES:END -->
