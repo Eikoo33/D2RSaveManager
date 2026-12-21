@@ -533,7 +533,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-app` | `data::data_import` (`DataImport`, `CheckedImport`) | the use case of the import: `check`, `inspect` and `write` (below) |
 | `d2r-app` | `data::data_folder` (`DataFolder::unzip`, `read_manifest`, `check`, `exists`, `write`) | the port reads the entries of a zip, its manifest and each file by the reader of its kind. It also writes a file |
 | `d2r-app` | `data::data_folder` (`DataFolder::trophies`, `write_trophies`) | the port reads the trophies of a mode, and replaces them with the list the import merged |
-| `d2r-app` | `data::data_folder` (`DataFolder::dated`, `set_aside_dated`, `delete_dated`) | the port reads the dated collection in progress of a mode, copies its file aside before it is replaced or ended, and deletes the file of one ended |
+| `d2r-app` | `data::data_folder` (`DataFolder::dated`, `set_aside_dated`, `delete_dated`) | the port reads the dated collection in progress of a mode. It copies its file aside before it is replaced or ended. It deletes the file of an ended one |
 | `d2r-app` | `collection::dated_restore` (`decide`, `merged_trophies`, `log_dated_outcome`, `DatedChoice`) | the rules shared with the restore of a backup of the collection: what becomes of a dated collection brought back, the merge of the trophies, and the log of the outcome |
 | `d2r-app` | `data::data_folder` (`DataFile::parse`) | turns a path of the zip into a file of an export, or refuses it |
 | `d2r-app` | `facade.rs` (`DataCommands::import_data`) | runs the import under its locks (below) |
@@ -541,7 +541,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-app` | `RecordedScans::replacing_history`, `RecordedBackups::reload_history` | read the history of the scans and that of the backups again from their files |
 | `d2r-infra` | `data_folder` (`FsDataFolder`) | reads and checks the zip of an import, then writes its files (below) |
 | `d2r-http` | `router/data.rs` | `GET /api/data/export`, the zip as a download; `POST /api/data/import/inspect` and `POST /api/data/import`, the zip as the body, limited to 64 MiB |
-| `d2r-http` | `router/data.rs` (`ImportParams`, `dated_choice`) | reads the query parameter `dated` of the import into a `DatedChoice`, after the body is checked: `keep`, `replace`, or none when absent or empty |
+| `d2r-http` | `router/data.rs` (`ImportParams`, `dated_choice`) | reads the query parameter `dated` of the import into a `DatedChoice`: `keep`, `replace`, or none when absent or empty. It reads it after the body is checked |
 | `d2r-http` | `router/body.rs` (`zip_body`) | reads the body of an import: declared `application/zip`, not empty |
 
 **`DataImport`**:
@@ -560,21 +560,27 @@ The files of a game mode in the zip:
 
 The merge of the trophies, in `write`:
 
-1. Before any write, it reads the trophies of each mode of the zip with `DataFolder::trophies`. When they cannot be read, the import stops with `DataImportError::WriteFailed`: reason `the trophies in place cannot be read: <reason>`, nothing written.
-2. `merged_trophies` adds each trophy of the zip whose start date no trophy of the mode has. It sorts the list by start date.
-3. At the place of the file in the zip, `DataFolder::write_trophies` writes the merged list (`DatedCollectionStore::save_trophies` of `JsonCollectionStore`).
+1. Before any write, it reads the trophies of each mode of the zip with `DataFolder::trophies`. When they cannot be read, the import stops with `DataImportError::WriteFailed` and writes nothing. The reason is `the trophies in place cannot be read: <reason>`.
+2. `merged_trophies` adds each trophy of the zip when no trophy of the mode has its start date. It sorts the list by start date.
+3. `DataFolder::write_trophies` writes the merged list at the place of the file in the zip. It calls `DatedCollectionStore::save_trophies` of `JsonCollectionStore`.
 
-The dated collections, in `write(import, choice)`, through `plan` before any write:
+The dated collections, in `write(import, choice)`. `plan` runs the first steps before any write:
 
-1. The modes (`CheckedImport::dated_modes`): those of the dated collections of the zip, in its order, then those of its trophies alone.
-2. For each mode, its trophies: the merged list of step 2, or `DataFolder::trophies` when the zip holds no trophies of that mode. When they cannot be read, the import stops with `WriteFailed`, the path being the dated file.
-3. `decide(brought, DataFolder::dated(mode), trophies, trophies of the zip, choice)` gives its `DatedDecision`. `brought` is `Absent` when the zip holds no dated collection of that mode. A mode that needs a choice it did not get is gathered. A mode whose decision is `None` without `won_as_trophy` is left out.
-4. When at least one mode needs a choice, the import is refused with `DataImportError::DatedChoiceRequired { modes }`, nothing written.
-5. Each mode whose decision `sets_aside` (`Replaced`, or won as a trophy) has its file copied with `DataFolder::set_aside_dated` to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` (`set_aside_file`). A failure is `WriteFailed` with `written` empty.
+1. `CheckedImport::dated_modes` gives the modes. First come the modes of the dated collections of the zip, in its order. Then come the modes that only have trophies in the zip.
+2. For each mode, its trophies: the merged list of step 2, or `DataFolder::trophies` when the zip holds no trophies of that mode. When they cannot be read, the import stops with `WriteFailed`. Its path is the dated file.
+3. `decide(brought, DataFolder::dated(mode), trophies, trophies of the zip, choice)` gives its `DatedDecision`. `brought` is `Absent` when the zip holds no dated collection of that mode. The modes that need a choice and did not get one are gathered. A mode is left out when its decision is `None` without `won_as_trophy`.
+4. When at least one mode needs a choice, the import is refused with `DataImportError::DatedChoiceRequired { modes }`. Nothing is written.
+5. When the decision of a mode `sets_aside` (`Replaced`, or won as a trophy), `DataFolder::set_aside_dated` copies its file to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`. The name comes from `set_aside_file`. A failure is `WriteFailed`, with `written` empty.
 6. The write loop skips a dated file whose decision does not `puts_back` (`Restored` or `Replaced`).
-7. After the loop, each mode whose decision `removes` has its dated collection deleted with `DataFolder::delete_dated`. A failure is `WriteFailed`: path the dated file, reason `the dated collection in progress cannot be deleted: <error>`, every file of the zip written. Its field `deleted_dated` lists the modes whose dated collection was deleted before the failure.
+7. After the loop, `DataFolder::delete_dated` deletes the dated collection of each mode whose decision `removes`. A failure is `WriteFailed`. Its path is the dated file. Its reason is `the dated collection in progress cannot be deleted: <error>`. By then, every file of the zip is written. Its field `deleted_dated` lists the modes whose dated collection was deleted before the failure.
 
-`DataImportResult.dated_collections` gives each mode of step 3 with its outcome, its file set aside and `wonAsTrophy`. `inspect` goes through the same modes (`CheckedImport::dated_modes`) and the same `decide` without a choice. The trophies of the data folder that cannot be read count as none. `currentWonAsTrophy` is `won_as_trophy` of that decision. Each mode gives an `ImportedDatedCollection` when the zip holds its dated collection, or when the decision is `won_as_trophy`. In the second case, `startedAt` is null.
+`DataImportResult.dated_collections` gives each mode of step 3 with its outcome, its file set aside and `wonAsTrophy`.
+
+`inspect` goes through the same modes (`CheckedImport::dated_modes`) and the same `decide`, without a choice:
+
+- The trophies of the data folder that cannot be read count as none.
+- `currentWonAsTrophy` is `won_as_trophy` of that decision.
+- Each mode gives an `ImportedDatedCollection` when the zip holds its dated collection, or when the decision is `won_as_trophy`. In the second case, `startedAt` is null.
 
 Logged at `INFO`, after the writes:
 
@@ -587,10 +593,10 @@ Logged at `INFO`, after the writes:
 2. the backups (`RecordedBackups::unless_running`);
 3. the recording of the scans (`RecordedScans::replacing_history`);
 4. the writes of the favourite lists;
-5. the known collections (`KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written or deleted: `facade::dated_written`). After a `WriteFailed`, it reads `written` and `deleted_dated`. So a dated collection deleted before a later deletion failed is forgotten too, and no scan writes it back;
+5. the known collections: `KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written or deleted. `facade::dated_written` finds these modes. After a `WriteFailed`, it reads `written` and `deleted_dated`. So a dated collection deleted before a later deletion failed is forgotten too. No scan writes it back;
 6. the settings (`AppSettings::reloaded_after`).
 
-`DatedChoiceRequired` returns at once, after the locks: nothing is read again and the saves are not scanned.
+`DatedChoiceRequired` returns at once, after the locks. Nothing is read again, and the saves are not scanned.
 
 Then:
 
@@ -1213,14 +1219,14 @@ Every service over the store shares the collections known in memory. Their lock 
 
 | The collection in memory (`CollectionStore::load` the first time) | The mode has saves | Result | Written |
 |---|---|---|---|
-| `NotStarted` | yes | `take_over`, then `Started` in memory | yes; on failure, kept in memory and marked unsaved |
+| `NotStarted` | yes | `take_over`, then `Started` in memory | yes. On failure, kept in memory and marked unsaved |
 | `NotStarted` | no | nothing | no |
 | `Started(_)` | yes or no | the finds of the scan recorded | when something changed |
 | `Unreadable { reason }` | yes or no | nothing: never overwritten | no |
 
 The log of the start: `INFO` `Global collection of <mode> started by take-over: <n> finds from the Chronicle, <n> found before` (category `collection`).
 
-The only refusal of `CollectionService` the API answers is that of `mark_seen` (`error_messages/collection.rs`, `ToErrorReport`):
+The API answers only one refusal of `CollectionService`: that of `mark_seen` (`error_messages/collection.rs`, `ToErrorReport`):
 
 | `CollectionError` | Code | Message (en / fr) |
 |---|---|---|
@@ -1280,13 +1286,13 @@ The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collec
 | Type or field | What it holds |
 |---|---|
 | `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`) and the `datedCollections` setting. Its lock makes the changes one at a time |
-| `KnownCollections` | by `GameMode`: the collection (`LoadedCollection`) and whether its last write failed. The collection is first as `CollectionStore::load` gave it the first time it was asked, then as changed since. Also by `GameMode`: the dated collection (`KnownDated`: the `LoadedDatedCollection`, whether its last write failed, whether its last keep as a trophy failed) |
+| `KnownCollections` | by `GameMode`: the collection (`LoadedCollection`) and whether its last write failed. The collection is first as `CollectionStore::load` gave it the first time it was asked, then as changed since. Also by `GameMode`, the dated collection as a `KnownDated`: the `LoadedDatedCollection`, whether its last write failed and whether its last keep as a trophy failed |
 
 - The store is read once per mode for the whole run of the application.
 - `record_scan`, `novelties` and `mark_seen` work on the copy in memory and write each change.
 - An unreadable collection stays unreadable until the application restarts. The adapter logs its `WARN` once per run.
 
-`record_scan` records every mode, one after the other. It records each mode through `record_seen(mode, at, has_saves, seen)`, where `at` is `Snapshot.scanned_at` and `has_saves` tells that `Snapshot.game_modes` holds the mode:
+`record_scan` records every mode, one after the other. It records each mode through `record_seen(mode, at, has_saves, seen)`. `at` is `Snapshot.scanned_at`. `has_saves` tells that `Snapshot.game_modes` holds the mode. The modes, in this order:
 
 1. the mode shown, `Snapshot.game_mode`;
 2. each mode not shown, `ModeEntries.game_mode` of `Snapshot.other_modes`, in the order of `GameMode::ALL`.
@@ -1399,7 +1405,7 @@ Tests:
 
 #### Identities of the items
 
-`ItemIdentities` of `scan/item_identities.rs` keeps the identities of the items of one mode, for its dated collection (TASK-86). The mode shown has its own in `Snapshot.identities`, filled by `Walk::scan`. Each other mode has its own in `ModeEntries.identities`, filled by `Walk::see`. `Snapshot::identities_of(mode)` gives those of any mode, none for a mode the snapshot does not hold.
+`ItemIdentities` of `scan/item_identities.rs` keeps the identities of the items of one mode, for its dated collection (TASK-86). The mode shown has its own in `Snapshot.identities`, filled by `Walk::scan`. Each other mode has its own in `ModeEntries.identities`, filled by `Walk::see`. `Snapshot::identities_of(mode)` gives those of any mode. It gives none for a mode the snapshot does not hold.
 
 | Field | Content |
 |---|---|
@@ -1442,7 +1448,7 @@ What `CollectionService::record_scan` does with them, in `collection/collection_
 
 1. `held_runes(&Seen.held)` counts the runes among the keys the recording walks: each catalogue key held, with its socketed items, and how many of it (below). A key `rune:<code>` counts for its code.
 2. `Seen.every_save_read` says whether every save was read (below).
-3. `recorded_runes(name, collection, held, every_save_read, catalogue, mode)` gives the codes of the runes recorded. `name` starts its log line: `Collection` or `Dated collection`:
+3. `recorded_runes(name, collection, held, every_save_read, catalogue, mode)` gives the codes of the runes recorded. `name` starts its log line: `Collection` or `Dated collection`. The runes recorded, by case:
 
 | `Collection::rune_counts()` | `every_save_read` | Runes recorded |
 |---|---|---|
@@ -1633,16 +1639,21 @@ The dated collections live in `d2r-app` `collection/`:
 
 | Module | What it holds |
 |---|---|
-| `dated_collection` | `DatedCollection`: the finds, the start snapshot, the end date and the pauses (`Pause`); `record` records what a scan saw (`SeenInMode`); `pause` and `resume` |
-| `start_snapshot` | `StartSnapshot`: the identities and the numbers of runes of the start; `add` adds the identities of a resume |
+| `dated_collection` | `DatedCollection`: the finds, the start snapshot, the end date and the pauses (`Pause`). Its methods `record`, `pause` and `resume`. `record` records what a scan saw (`SeenInMode`) |
+| `start_snapshot` | `StartSnapshot`: the identities and the numbers of runes of the start. `add` adds the identities of a resume |
 | `item_identity` | `ItemIdentity`: the identity of an item |
 | `trophy` | `Trophy`: a complete dated collection, read-only |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection` and `keep_as_trophy` |
 | `dated_service` | the use cases, as methods of `CollectionService`, and their error `DatedCollectionError` |
 
-`collection_service::KnownCollections` keeps the dated collection of each mode in memory, next to its global collection. Its `KnownDated` holds the `LoadedDatedCollection`, whether its last write failed (`unsaved`), whether its last try to become a trophy failed (`trophy_failing`), and whether the last scan could not resume it (`resume_postponed`).
+`collection_service::KnownCollections` keeps the dated collection of each mode in memory, next to its global collection. Its `KnownDated` holds:
 
-`CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting `datedCollections`. `SharedCollections::service(clock, dated_collections)` builds it: the facade passes `Settings::dated_collections` each time, and the step after each scan too.
+- the `LoadedDatedCollection`;
+- whether its last write failed (`unsaved`);
+- whether its last try to become a trophy failed (`trophy_failing`);
+- whether the last scan could not resume it (`resume_postponed`).
+
+`CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting `datedCollections`. `SharedCollections::service(clock, dated_collections)` builds it. The facade and the step after each scan pass `Settings::dated_collections` each time.
 
 The facade gives the use cases of the mode shown as functions of `AppFacade`:
 
@@ -1717,13 +1728,25 @@ Tests:
 
 Before these checks, `AppFacade::start_dated_collection` refuses the start while a backup, a deletion of a backup, a restore of a backup of the collection or an import runs (below).
 
-Each refusal is logged at `INFO`. Otherwise the snapshot is `StartSnapshot::new(Snapshot.identities.all, held_runes(held_entries(snapshot)))`, the date is `Clock::now()`, and the start is logged at `INFO` with the number of identities.
+Each refusal is logged at `INFO`. Otherwise:
+
+- the snapshot is `StartSnapshot::new(Snapshot.identities.all, held_runes(held_entries(snapshot)))`;
+- the date is `Clock::now()`;
+- the start is logged at `INFO` with the number of identities.
 
 ### The start snapshot
 
 `StartSnapshot` holds a `BTreeSet<ItemIdentity>` and a `RuneCounts`. `holds(identity)` tells whether an identity was held at the start.
 
-`ItemIdentity::of(identifier, content_hash)` gives the identity of an item: `Id` for an identifier other than 0, `Content` for the identifier 0, none for a compact item. The content hash is `d2r_core::move_buffer::content_hash` of the bytes of the item.
+`ItemIdentity::of(identifier, content_hash)` gives the identity of an item:
+
+| Item | Identity |
+|---|---|
+| an identifier other than 0 | `Id` |
+| the identifier 0 | `Content` |
+| a compact item | none |
+
+The content hash is `d2r_core::move_buffer::content_hash` of the bytes of the item.
 
 The identities of a scan come from `ItemIdentities` (see [Identities of the items](#identities-of-the-items)).
 
@@ -1731,9 +1754,9 @@ The identities of a scan come from `ItemIdentities` (see [Identities of the item
 
 `DatedCollection::record(seen, catalogue) -> DatedRecorded` records nothing when the collection is complete or paused. Otherwise it records, in this order:
 
-1. the `Sighting`s of `seen.chronicle` whose date is not before `started_at` and falls in no `Pause` (`in_pause`: from `from` to `to`, both included, or with no end while the pause lasts);
-2. each `SeenItem` of `seen.items` whose identity `StartSnapshot::holds` refuses, as `Sighting::scan` at `seen.at`;
-3. each rune `RuneCounts::gains` gives as `RuneGain::PickedUp`.
+1. the `Sighting`s of `seen.chronicle` dated not before `started_at` and outside every `Pause`. `in_pause` tells whether a date falls in a pause: from `from` to `to`, both included, or with no end while the pause lasts;
+2. each `SeenItem` of `seen.items` not held at the start (`StartSnapshot::holds` is false for its identity), as `Sighting::scan` at `seen.at`;
+3. each rune that `RuneCounts::gains` marks `RuneGain::PickedUp`.
 
 Each one goes through `Collection::record(…, Recording::AfterStart)`, as for the global collection.
 
@@ -1749,7 +1772,7 @@ Each one goes through `Collection::record(…, Recording::AfterStart)`, as for t
 
 `DatedCollection::picked_up` compares the runes held with `Collection::rune_counts`, the numbers of the last recorded scan. `DatedCollection::start` sets them to those of the snapshot.
 
-Before `record`, `record_seen_in` calls `collection_service::recorded_runes("Dated collection", …)` only to log each rune not found yet taken as made in the Horadric Cube.
+Before `record`, `record_seen_in` calls `collection_service::recorded_runes("Dated collection", …)` only for its log. The log names each rune not found yet that is taken as made in the Horadric Cube.
 
 ### Finds of a dated collection after a scan
 
@@ -1767,7 +1790,7 @@ Before `record`, `record_seen_in` calls `collection_service::recorded_runes("Dat
    | otherwise | `record_seen_in`, when the collection is not complete | `DatedRecorded` is not empty |
 
 3. writes it when it changed, or when `unsaved`. A failed write is an `ERROR`, then a `DEBUG` while `unsaved` stays true;
-4. once written and complete, and `dated_collections` true, calls `keep_as_trophy` (see below).
+4. calls `keep_as_trophy` (see below) once the collection is written and complete, and `dated_collections` is true.
 
 `Seen` carries `identities`: `Snapshot.identities` for the mode shown, `ModeEntries.identities` for a mode not shown.
 
@@ -1781,14 +1804,14 @@ Before `record`, `record_seen_in` calls `collection_service::recorded_runes("Dat
 2. `add_trophy`, then `delete_dated`;
 3. on a failure, logs an `ERROR`, or a `DEBUG` when `failing`.
 
-`record_dated` passes `KnownDated.trophy_failing`, and sets it after each try. Once kept, the dated collection becomes `Absent` in memory, and the trophy is logged at `INFO` with its number of finds.
+`record_dated` passes `KnownDated.trophy_failing`, and sets it after each try. Once the trophy is kept, the dated collection becomes `Absent` in memory. The trophy is logged at `INFO` with its number of finds.
 
 ### Novelties of a dated collection
 
 | Function | What it does |
 |---|---|
 | `CollectionService::novelties(mode)` | `dated_novelties(mode)` first: the novelties of a `Kept` dated collection while `dated_collections`. Otherwise those of the global collection |
-| `CollectionService::mark_seen(mode)` | `mark_global_seen`, then `mark_dated_seen` while `dated_collections`: `DatedCollection::clear_novelties`, written only when there were some. Returns the sum |
+| `CollectionService::mark_seen(mode)` | `mark_global_seen`, then `mark_dated_seen` while `dated_collections`. `mark_dated_seen` calls `DatedCollection::clear_novelties`, and writes only when there were some. Returns the sum |
 
 A failed write of `mark_dated_seen` returns `CollectionError::Unwritable`. Its `ERROR` line is the one of `write_dated`.
 
@@ -1816,21 +1839,49 @@ Before these steps, `AppFacade::delete_dated_collection` refuses the deletion wh
 - `dated_service::refused_while_running` logs the refusal at `INFO`, as the other refusals of the start or of the deletion.
 - `idle` only checks: it registers no work. A restore or an import that starts just after waits for the lock of `KnownCollections`, held by the start and the deletion. A backup that starts just after copies the dated collection from its file, before or after the change.
 
-The file name comes from `backup_copies::set_aside_file(data_dir, clock, name)`, shared with the restore of a backup of the collection. `<suffix>` is `GameMode::backup_suffix`. `DatedDeleted` gives the finds lost (none when the collection could not be read) and the file set aside (none when the collection had no file). The deletion is logged at `INFO`.
+The file name comes from `backup_copies::set_aside_file(data_dir, clock, name)`, shared with the restore of a backup of the collection. `<suffix>` is `GameMode::backup_suffix`. `DatedDeleted` gives:
+
+- the finds lost, none when the collection could not be read;
+- the file set aside, none when the collection had no file.
+
+The deletion is logged at `INFO`.
 
 ### Reading the dated collections
 
 | Function | What it gives |
 |---|---|
-| `CollectionService::dated_overview(mode) -> DatedOverview` | `enabled`: the setting; `total`: the size of the catalogue of the mode; `dated`: `DatedState::Absent`, `InProgress { started_at, found, paused, ended_at }` or `Unreadable`; `trophies`: a `TrophySummary { started_at, ended_at, found }` per trophy, or why they cannot be read. While the setting is false: `Absent` and no trophy, the trophies not read |
-| `DatedOverview::listing() -> DatedCollections` | the overview as the API serves it: `DatedState` becomes `DatedCollectionState` (`InProgress` with `ended_at` is `complete`, else `paused` is `paused`); unreadable trophies become an empty list with `trophies_readable` false |
-| `CollectionService::dated_view(snapshot)` | the `CollectionView` of the dated collection, built by `collection_view` as for the global one; `NotFound` when there is none; `TurnedOff` while the setting is false |
-| `CollectionService::trophy_view(snapshot, started_at)` | the `CollectionView` of the trophy of that start date; `TrophyNotFound`, or `TrophiesUnreadable(reason)`; `TurnedOff` while the setting is false |
+| `CollectionService::dated_overview(mode) -> DatedOverview` | the overview of the mode (below) |
+| `DatedOverview::listing() -> DatedCollections` | the overview as the API serves it (below) |
+| `CollectionService::dated_view(snapshot)` | the `CollectionView` of the dated collection, built by `collection_view` as for the global one. `NotFound` when there is none. `TurnedOff` while the setting is false |
+| `CollectionService::trophy_view(snapshot, started_at)` | the `CollectionView` of the trophy of that start date. `TrophyNotFound`, or `TrophiesUnreadable(reason)`. `TurnedOff` while the setting is false |
 | `KnownCollections::forget_dated(mode)` | forgets the dated collection known in memory: it is read again from the store the next time |
+
+The fields of `DatedOverview`:
+
+| Field | Content |
+|---|---|
+| `enabled` | the setting |
+| `total` | the size of the catalogue of the mode |
+| `dated` | `DatedState::Absent`, `InProgress { started_at, found, paused, ended_at }` or `Unreadable` |
+| `trophies` | a `TrophySummary { started_at, ended_at, found }` per trophy, or why they cannot be read |
+
+While the setting is false, `dated` is `Absent` and there is no trophy: the trophies are not read.
+
+`DatedOverview::listing()` turns `DatedState` into `DatedCollectionState`:
+
+- `InProgress` with `ended_at` is `complete`;
+- else, `paused` is `paused`.
+
+Unreadable trophies become an empty list, with `trophies_readable` false.
 
 ### The setting of the dated collections
 
-The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`, the key `datedCollections` of `settings.json` (`true` by default). `AppSettings::update` logs at `INFO` when it changes. `SettingsCommands::update_settings` of `AppFacade` scans at once (`ScanTrigger::Change`) when the value changes, so that the pause starts and the resume comes at the change. Its effect goes through `CollectionService.dated_collections`:
+The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`. Its key in `settings.json` is `datedCollections`, `true` by default.
+
+- `AppSettings::update` logs at `INFO` when it changes.
+- When the value changes, `SettingsCommands::update_settings` of `AppFacade` scans at once (`ScanTrigger::Change`). So the pause starts, and the resume comes, at the change.
+
+The setting acts through `CollectionService.dated_collections`:
 
 | Use case | While the setting is false |
 |---|---|
@@ -1847,8 +1898,8 @@ The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`, the key
 | Function | What it does |
 |---|---|
 | `DatedCollection::paused()` | whether the last pause has no `to` |
-| `DatedCollection::pause(at)` | adds `Pause { from: at, to: None }`; false, and nothing changed, when the collection is complete or paused already |
-| `DatedCollection::resume(at, identities, runes)` | sets `to` of the last pause to `at`, keeps `runes` as `Collection::rune_counts`, and adds `identities` to the snapshot (`StartSnapshot::add`). The number of identities added; none when the collection is not paused |
+| `DatedCollection::pause(at)` | adds `Pause { from: at, to: None }`. Returns false and changes nothing when the collection is complete or paused already |
+| `DatedCollection::resume(at, identities, runes)` | sets `to` of the last pause to `at`. Keeps `runes` as `Collection::rune_counts`. Adds `identities` to the snapshot (`StartSnapshot::add`). Returns the number of identities added, none when the collection is not paused |
 | `DatedCollection::pauses()` | the pauses, for the store |
 
 The pause starts at the date of the first scan made with the setting off: `Snapshot.scanned_at`. The scan made at once by a change of the setting keeps that date close to the change.
@@ -1857,9 +1908,9 @@ The pause starts at the date of the first scan made with the setting off: `Snaps
 
 | `Seen.every_save_read` | What it does | Log |
 |---|---|---|
-| false, `resume_postponed` false | nothing; sets `resume_postponed` | `INFO` |
+| false, `resume_postponed` false | nothing. Sets `resume_postponed` | `INFO` |
 | false, `resume_postponed` true | nothing | `DEBUG` |
-| true | `DatedCollection::resume(at, Seen.identities.all, held_runes(Seen.held))`; clears `resume_postponed` | `INFO` with the number of identities added |
+| true | `DatedCollection::resume(at, Seen.identities.all, held_runes(Seen.held))`. Clears `resume_postponed` | `INFO` with the number of identities added |
 
 The store writes the pauses in the file of the dated collection (see [storage.md](storage.md#dated-collections-and-trophies)). `Trophy::of` does not keep them.
 
@@ -1935,7 +1986,7 @@ The port `CollectionCopyStore`:
 | otherwise, written | `save_copy` writes `<dated folder>/collection.json` (`COPY_FILE`), counted `add_copied` with the name `<dated folder name>/collection.json` and its size |
 | otherwise, the write failed | counted `add_failed` (a `CopyFailure`, the error of the run), with a `WARN` |
 
-Then it calls `copy_dated_collections`, which follows the same table for two more files:
+Then it calls `copy_dated_collections`. It follows the same table for two more files:
 
 | File | What is copied | Nothing to copy |
 |---|---|---|
@@ -1944,7 +1995,7 @@ Then it calls `copy_dated_collections`, which follows the same table for two mor
 
 - The three files share `copy_one`: read what is kept, compare with the file in the backup of the day, write, count.
 - `BackupService` copies from `SharedCollections.dated`, the same `DatedCollectionStore` as the scans.
-- A dated collection or trophies that cannot be read are logged by the store when it reads them (`WARN`). `copy_one` adds no line for them (`Kept.unreadable_logged`). The global collection is read from memory, so `copy_one` logs it.
+- The store logs a dated collection or trophies that cannot be read, when it reads them (`WARN`). `copy_one` adds no line for them (`Kept.unreadable_logged`). The global collection is read from memory, so `copy_one` logs it.
 - `BackupService::run` logs `Collections copied by the backup (<trigger>): <modes>` (`INFO`) when at least one collection was written. It logs `Dated collections copied by the backup (<trigger>): <modes>` and `Trophies copied by the backup (<trigger>): <modes>` the same way.
 - The `WARN` lines name what is copied: `The collection of <mode> cannot be read, not copied to the backup <folder>: <reason>`, and `The <collection | dated collection | trophies> of <mode> could not be copied to the backup <folder>: <error>`.
 - Only the branch that copies the saves backs up the collections and the trophies. So nothing of them is backed up when the saves folder is missing, or when the backup folder is inside it.
@@ -1979,7 +2030,7 @@ Tests:
 - an unreadable backup of the collection gives `readable: false`;
 - a folder without the collection is left out;
 - `load_dated_copy` and `load_trophies_copy` give `datedStartedAt`, `datedUnreadable` and `trophies` (null when they cannot be read);
-- `currentWonAsTrophy` compares the trophies of the backup with the start of the dated collection in progress (`dated_restore::has_trophy_of`, the rule of `decide`). That start is read once from `KnownCollections`, before the folders. The lock is released before the folders are read. A backup whose collection or trophies cannot be read gives `false`.
+- `currentWonAsTrophy` compares the trophies of the backup with the start of the dated collection in progress. It uses `dated_restore::has_trophy_of`, the rule of `decide`. That start is read once from `KnownCollections`, before the folders. The lock is released before the folders are read. A backup whose collection or trophies cannot be read gives `false`.
 
 `restore_copy`:
 
@@ -1987,7 +2038,7 @@ Tests:
 2. It reads the dated collection and the trophies of the backup (`load_dated_copy`, `load_trophies_copy`). One that cannot be read brings nothing, with a `WARN`.
 3. It locks `KnownCollections`.
 4. When the backup brings trophies or a dated collection, it reads the trophies of the mode with `DatedCollectionStore::trophies`, under the lock. When they cannot be read, it refuses with `TrophiesUnreadable`. It merges them with `merged_trophies`.
-5. `decide(brought, dated in memory, merged trophies, trophies of the backup, request.dated)` gives the `DatedDecision`. The dated collection in memory is read only when the backup brings trophies or a dated collection. Without the choice it needs, it refuses with `DatedChoiceRequired`.
+5. `decide(brought, dated in memory, merged trophies, trophies of the backup, request.dated)` gives the `DatedDecision`. The dated collection in memory is read only when the backup brings trophies or a dated collection. When the decision needs a choice and the request has none, it refuses with `DatedChoiceRequired`.
 6. It sets the current file aside with `CollectionCopyStore::set_aside(mode, file)`, to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json`, in the local time of the `Clock`. A failure is `NotSetAside`.
 7. When the decision `sets_aside` (`Replaced`, or won as a trophy), it sets the dated collection aside with `DatedCollectionStore::set_aside_dated` to `dated-collection-<suffix>-HHMMSS.json`. A failure is `DatedNotSetAside`.
 8. It writes the trophies when at least one was added (`save_trophies`). Then:
@@ -2041,7 +2092,7 @@ Tests:
 
 `collection::dated_restore` holds the rules shared by the restore of a backup of the collection (`restore_copy`, steps 2 to 8 above) and the import of the data (`DataImport::plan`, see [Export and import of the data](#export-and-import-of-the-data)).
 
-`merged_trophies(kept, brought)` adds each trophy brought whose start date no trophy kept has, and sorts the list by start date.
+`merged_trophies(kept, brought)` adds each trophy brought when no trophy kept has its start date. Then it sorts the list by start date.
 
 `decide(brought, in progress, trophies, brought trophies, choice)` returns a `DatedDecision` or `ChoiceRequired`. `brought` and `in progress` are `LoadedDatedCollection`s. `trophies` are those of the mode merged with those brought. `brought trophies` are those of the backup or the zip alone.
 
