@@ -167,24 +167,16 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 /* bonuses of the set, as in the card of the application: a title, then the lines in the colour of the sets */
 .fcard .set-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
 .fcard .set { color: var(--q-set); }
-/* pieces of the set: a window of its own on the left of the card of a set item, as the set panel of the application.
-   Each piece lists the places of its copies; the piece of the card has a green bar, the copy of the card is gold. */
-.setp {
-  position: absolute;
-  z-index: 5;
-  right: 352px;
-  width: 300px;
-  padding: 10px 14px 12px;
-  font-size: 13px;
-  background: rgba(6, 5, 5, 0.97);
-  border: 1px solid var(--gold-deep);
-  outline: 1px solid #000;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
-}
-.has-set .irow { margin-right: 668px; }
-.has-set .irow > .props { display: none; }
-.has-set .irow.child > .props { display: flex; grid-column: 2 / 4; grid-row: 2; }
-.has-set .irow.child > .props .bdg { display: none; }
+/* under the description of a set item or of a unique, as in the application: the favourite lists of the item, then
+   the pieces of the set or the copies of the unique, with their places. The piece of the card has a green bar and
+   the copy of the card is gold. Such a card goes down to the bottom of the window and scrolls as a whole. */
+.fcard.tall { bottom: 8px; overflow: auto; }
+.favbox { margin: 0 14px 10px; padding: 6px 8px 7px; border: 1px solid var(--rule); text-align: center; font-size: 13px; }
+.favbox-t { font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+.setp { margin: 0 14px 12px; padding: 9px 10px 10px; border: 1px solid var(--rule); font-size: 13px; }
+.copies-of { display: flex; align-items: center; gap: 7px; }
+.setp-head .n-unique { font-family: var(--display); letter-spacing: 0.05em; font-size: 15px; }
+.m-owners.copies { padding-left: 8px; border-left: 2px solid var(--gold-deep); }
 .setp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .setp-head .n-set { font-family: var(--display); letter-spacing: 0.05em; font-size: 15px; }
 .setp-n { color: var(--ash); font-size: 12px; white-space: nowrap; }
@@ -198,7 +190,7 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 .m-base { color: var(--ash); font-size: 12px; }
 .m-owners { list-style: none; margin: 2px 0 0; padding: 0; color: var(--ash); line-height: 1.45; }
 .m-owners .owner { font-size: 13px; color: var(--text); }
-.m-owners .self, .m-owners .self .owner { color: var(--gold-pale); font-weight: 600; }
+.fcard .m-owners .self, .fcard .m-owners .self .owner { color: var(--gold); font-weight: 600; }
 .m-none { margin-top: 2px; color: var(--ash); font-size: 12px; font-style: italic; }
 .cfoot { padding: 7px 14px 9px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ash); }
 .cfoot b { color: var(--text); font-weight: 600; }

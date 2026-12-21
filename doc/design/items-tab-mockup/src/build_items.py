@@ -304,11 +304,11 @@ FOOT = ("<div class='rfoot'><span><b>150</b> of <b>420</b> rows shown</span><spa
         "<button class='small'>Show more (270 remaining)</button></div>")
 build('items-all.html', 'Items, no search', page('', 495, 420, ALL_ROWS, '', None, None, FOOT))
 
-# the same search with a set item chosen: its card shows the bonuses of the set, then where each piece of the set is
+# the same search with a set item chosen: under the description, the card lists the pieces of the set and where they are
 SET_ROWS = [row('lightplateboots', "Aldur's Advance", 'set', 'Battle Boots · Set', ('MuleItemV', 'Personal stash'),
                 marks=STAR, star='on', kind='sel')] + [r.replace("irow child sel'", "irow child'") for r in SEARCH_ROWS[1:]]
 CARD_SET = """
-<aside class="fcard" style="top:84px" role="dialog" aria-label="Aldur's Advance">
+<aside class="fcard tall" style="top:84px" role="dialog" aria-label="Aldur's Advance">
   <button class="ghost cclose" title="Close">✕</button>
   <div class="cwhere">
     <div><span class="k">Owner:</span> <span class="owner">MuleItemV</span></div>
@@ -339,9 +339,8 @@ CARD_SET = """
       <div>+15 to Dexterity (4 items)</div>
     </div>
   </div>
-  <div class="cfoot"><b>1 copy</b>. In the favourite list “Magic find”.</div>
-</aside>
-<aside class="setp" style="top:84px" aria-label="Aldur's Watchtower">
+  <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
+  <section class="setp">
     <div class="setp-head"><span class="n-set">Aldur's Watchtower</span><span class="setp-n">3 of 4 owned</span></div>
     <ul class="setp-members">
       <li><div class="m-head"><span class="m-icon"><img src="img/antlers.png" alt=""></span><span class="n-set m-name">Aldur's Stony Gaze</span><span class="m-base">Hunter's Guise</span></div>
@@ -353,8 +352,63 @@ CARD_SET = """
       <li class="current"><div class="m-head"><span class="m-icon"><img src="img/lightplateboots.png" alt=""></span><span class="n-set m-name">Aldur's Advance</span><span class="m-base">Battle Boots</span></div>
         <ul class="m-owners"><li class="self"><span class="owner">MuleItemV</span> · Personal stash</li></ul></li>
     </ul>
+  </section>
 </aside>
 """
 build('items-set.html', 'Items, a search and the card of a set item',
       page(QUERY, 12, 7, SET_ROWS, CARD_SET,
-           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, '', with_set=True))
+           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))
+
+# the same search with a copy of a unique chosen: under the description, the card lists every copy of the unique
+HQ = dict(img='cap', name='Shako', tone='base', sub='Harlequin Crest · Unique', kind='child')
+UNIQUE_ROWS = SEARCH_ROWS[:5] + [
+    row('cap', 'Harlequin Crest', 'unique', 'Shako · Unique', kind='banner open', count=4, marks=STAR2,
+        owners=link('Eikar') + ', ' + link('Shared stash SC') + ', ' + link('Valhara')),
+    row(where=('Eikar', 'Equipped — Head'), marks=STAR, star='on', props=diff('Defense: 141'), **HQ),
+    row(where=('Shared stash SC', 'Tab 1'), props=diff('Defense: 98'), **HQ),
+    row(where=('Shared stash SC', 'Tab 5'), marks=STAR, star='on', props=diff('Defense: 112'),
+        **dict(HQ, kind='child sel')),
+    row(where=('Valhara', 'Equipped — Head'), props=diff('Defense: 127'), **HQ),
+    row('voulge', 'Insight', 'runeword', 'Runeword', kind='banner', count=2,
+        owners=link('Ilda') + ', ' + link('Shared stash SC')),
+]
+CARD_UNIQUE = """
+<aside class="fcard tall" style="top:84px" role="dialog" aria-label="Harlequin Crest">
+  <button class="ghost cclose" title="Close">✕</button>
+  <div class="cwhere">
+    <div><span class="k">Owner:</span> <span class="owner">Shared stash SC</span></div>
+    <div><span class="k">Location:</span> Tab 5 <span class="k">· Inventory size:</span> 2 × 2 cells</div>
+  </div>
+  <div class="tooltip">
+    <div class="picture"><img src="img/cap.png" alt=""></div>
+    <div class="tname n-unique">Harlequin Crest</div>
+    <div class="base n-base">Shako</div>
+    <div class="meta">Unique · Helms · Elite · iLvl 69</div>
+    <div class="line">Defense: 112</div>
+    <div class="line">Durability: 11 of 12</div>
+    <div class="line">Required Strength: 50</div>
+    <div class="line">Required Level: 62</div>
+    <div class="props-t">
+      <div>+2 to All Skills</div>
+      <div>+2 to all Attributes</div>
+      <div>+148 to Life (Based on Character Level)</div>
+      <div>+148 to Mana (Based on Character Level)</div>
+      <div>Physical Damage Received Reduced by 10%</div>
+      <div>50% Better Chance of Getting Magic Items</div>
+    </div>
+  </div>
+  <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
+  <section class="setp">
+    <div class="setp-head"><span class="copies-of"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="setp-n">4 copies</span></div>
+    <ul class="m-owners copies">
+      <li><span class="owner">Eikar</span> · Equipped — Head</li>
+      <li><span class="owner">Shared stash SC</span> · Tab 1</li>
+      <li class="self"><span class="owner">Shared stash SC</span> · Tab 5</li>
+      <li><span class="owner">Valhara</span> · Equipped — Head</li>
+    </ul>
+  </section>
+</aside>
+"""
+build('items-unique.html', 'Items, a search and the card of a copy of a unique',
+      page(QUERY, 12, 7, UNIQUE_ROWS, CARD_UNIQUE,
+           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))

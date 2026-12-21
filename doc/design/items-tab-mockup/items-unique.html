@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TASK-106 mockup Items, a search and the card of a copy of a unique</title>
+<style>
+/* ---------- base: direction C "Quiet" (B and A are layered on top) ---------- */
+@font-face { font-family: 'Marcellus SC'; src: url(../characters-tab-mockup/fonts/marcellussc-MarcellusSC-Regular.ttf); }
+@font-face { font-family: 'Cinzel'; src: url(../characters-tab-mockup/fonts/cinzel-var.ttf); font-weight: 400 900; }
+@font-face { font-family: 'Source Sans 3'; src: url(../characters-tab-mockup/fonts/sourcesans3-var.ttf); font-weight: 200 900; }
+
+:root {
+  --abyss: #0b0a09;
+  --slab: #141210;
+  --stone: #1d1a17;
+  --stone-2: #26221d;
+  --text: #e9dcc0;
+  --ash: #bcb09a;
+  --gold: #c9a45c;
+  --gold-pale: #e3c98a;
+  --gold-deep: #6e5630;
+  --rule: #3a3127;
+  --sapphire: #3f6fc6;
+  --selected: #4d8dff;
+  --q-unique: #c8b07a;
+  --q-magic: #8484ff;
+  --spot-line: #2f7a3a;
+  --spot-bg: rgba(24, 92, 38, 0.45);
+  --cell: 28px;
+  --display: 'Marcellus SC', 'Cinzel', Georgia, serif;
+  --body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --track: 0.12em;
+  color-scheme: dark;
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--abyss);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; overflow: hidden; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+button, input, select { font: inherit; color: inherit; }
+img { display: block; }
+
+/* ---------- controls ---------- */
+button {
+  cursor: pointer;
+  background: var(--stone);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 5px 12px;
+  color: var(--text);
+}
+button:hover { border-color: var(--gold-deep); }
+button.small { padding: 3px 10px; font-size: 13px; }
+button:disabled { color: #8c826f; cursor: default; }
+button.ghost {
+  background: none;
+  border: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--ash);
+}
+button.ghost:hover { color: var(--gold-pale); }
+button.wide { width: 100%; }
+input[type='text'], select {
+  background: var(--abyss);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 5px 8px;
+  height: 31px;
+  min-width: 0;
+}
+input::placeholder { color: #9a8f7d; }
+input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; margin: 0; }
+
+/* ---------- display voice: window titles and tabs only ---------- */
+.brand h1, .tabs button, .subtabs button, .win-title, .group, .grid-title {
+  font-family: var(--display);
+  letter-spacing: var(--track);
+}
+.count { font-family: var(--body); letter-spacing: 0; color: var(--ash); }
+
+/* ---------- app frame ---------- */
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+.top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  height: 76px;
+  background: var(--slab);
+  border-bottom: 1px solid var(--gold);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .logo { width: 30px; height: 30px; }
+.brand h1 { font-size: 19px; color: var(--gold-pale); letter-spacing: 0.06em; white-space: nowrap; }
+.tabs { display: flex; gap: 2px; align-self: stretch; }
+.tabs button {
+  background: none;
+  border: 0;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--ash);
+  position: relative;
+}
+.tabs button.on { color: var(--gold-pale); }
+.tabs button.on::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 3px;
+  background: var(--gold);
+}
+.spacer { flex: 1; }
+.mode { display: grid; grid-template-columns: auto; justify-items: end; gap: 2px; font-size: 12.5px; }
+.mode-shown { color: var(--gold-pale); display: flex; gap: 8px; }
+.mode-shown span + span::before, .stats span + span::before, .subline span + span::before,
+.facts span + span::before, .parts span + span::before, .file span::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 0.8em;
+  margin-right: 8px;
+  background: currentColor;
+  opacity: 0.45;
+  vertical-align: -0.05em;
+}
+.mode-pick { display: flex; gap: 4px; }
+.mode-pick select { height: 26px; padding: 2px 6px; font-size: 13px; }
+.mode-pick button { font-size: 12.5px; }
+.stats { color: var(--ash); display: flex; gap: 8px; }
+.icons { display: flex; gap: 2px; }
+
+.content {
+  display: grid;
+  grid-template-columns: 216px 280px minmax(0, 1fr) 280px;
+  min-height: 0;
+}
+.win { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--rule); }
+.win:last-child { border-right: 0; }
+.win-body { overflow: auto; flex: 1; min-height: 0; padding: 12px 14px; position: relative; }
+.win-title { font-size: 15px; color: var(--gold-pale); padding: 14px 14px 0; }
+
+/* ---------- sidebar ---------- */
+.sidebar .win-title { font-size: 13px; color: var(--gold); }
+.folders { list-style: none; margin: 0 0 14px; padding: 0; }
+.folders li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+.folders li.sub { padding-left: 18px; }
+.folders li.on { background: var(--stone); color: var(--gold-pale); box-shadow: inset 2px 0 0 var(--gold); }
+.folders svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; }
+.folders .label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folders .caret { color: var(--ash); font-size: 10px; }
+.folders .n { color: var(--ash); min-width: 1.5em; text-align: right; }
+.hint { color: var(--ash); font-size: 13px; margin: 14px 2px 0; }
+.hint strong { color: var(--text); font-weight: 600; }
+
+/* ---------- list ---------- */
+.list .win-title { font-size: 18px; }
+.filters { display: grid; grid-template-columns: 1fr 92px; gap: 6px; margin-bottom: 8px; }
+.filters input, .filters select:first-of-type { grid-column: 1 / -1; }
+.bulk { display: flex; gap: 6px; margin-bottom: 6px; }
+.group {
+  font-size: 13px;
+  color: var(--gold);
+  margin: 14px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.card {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px;
+  border-bottom: 1px solid #221e19;
+}
+.card.on { background: var(--stone); box-shadow: inset 2px 0 0 var(--gold); }
+.portrait { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--class); }
+.portrait.big { width: 76px; height: 76px; border-width: 2px; }
+.who { min-width: 0; }
+.card .name { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subline { display: flex; gap: 8px; color: var(--text); font-size: 13.5px; }
+.facts { display: flex; gap: 8px; color: var(--ash); font-size: 12.5px; }
+.date { color: var(--ash); font-size: 12.5px; white-space: nowrap; }
+
+/* ---------- sheet ---------- */
+.sheet .win-body { padding: 14px 14px; }
+.close { position: absolute; top: 10px; right: 10px; }
+.head { display: flex; gap: 14px; align-items: flex-start; padding-right: 30px; }
+.cname { font-size: 24px; font-weight: 600; line-height: 1.15; }
+.dir-a .cname, .dir-b .cname { font-family: var(--display); font-weight: 400; letter-spacing: 0.04em; }
+.id .subline { margin: 2px 0 6px; font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ash); }
+.gold-line { padding: 1px 8px; border: 1px solid var(--rule); background: var(--stone); color: var(--ash); }
+.gold-line b { color: var(--gold-pale); font-weight: 600; }
+.badge.mule {
+  font-size: 12px;
+  padding: 1px 8px;
+  color: #9cc0ff;
+  border: 1px solid #3c5f9c;
+  background: rgba(63, 111, 198, 0.12);
+}
+.file { color: var(--ash); font-size: 12.5px; margin: 10px 0 12px; display: flex; gap: 8px; }
+.subtabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+.subtabs button {
+  background: none;
+  border: 0;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  color: var(--ash);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+}
+.subtabs button.on { color: var(--gold-pale); border-bottom-color: var(--gold); }
+
+.free-space { font-size: 13px; margin-bottom: 14px; display: grid; gap: 6px; }
+.free-space .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.free-space strong { font-weight: 600; color: var(--text); }
+.parts { color: var(--ash); display: flex; gap: 8px; }
+.fits .lead { color: var(--ash); }
+.fit { display: inline-flex; align-items: center; gap: 4px; color: var(--ash); padding: 1px 4px; }
+.fit strong { color: var(--text); }
+.fit.hover { background: var(--spot-bg); outline: 1px dashed var(--spot-line); color: var(--text); }
+.shape {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--w), 5px);
+  grid-template-rows: repeat(var(--h), 5px);
+  gap: 1px;
+  width: calc(var(--w) * 6px - 1px);
+  height: calc(var(--h) * 6px - 1px);
+  background:
+    linear-gradient(to right, transparent 5px, var(--slab) 5px) 0 0 / 6px 6px,
+    linear-gradient(to bottom, transparent 5px, var(--slab) 5px) 0 0 / 6px 6px,
+    var(--ash);
+  opacity: 0.8;
+}
+
+.grids { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.grid-title { font-size: 12.5px; color: var(--gold); margin-bottom: 6px; }
+.grid {
+  position: relative;
+  width: calc(var(--cols) * var(--cell) + 2px);
+  height: calc(var(--rows) * var(--cell) + 2px);
+  border: 1px solid #000;
+  background:
+    linear-gradient(to right, #2a251f 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    linear-gradient(to bottom, #2a251f 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    radial-gradient(circle at 50% 40%, #12100e 0 45%, #080706 100%) 0 0 / var(--cell) var(--cell),
+    #080706;
+  box-shadow: inset 0 2px 6px #000, 0 0 0 1px var(--rule);
+}
+.item, .spot {
+  position: absolute;
+  left: calc(var(--x) * var(--cell) + 1px);
+  top: calc(var(--y) * var(--cell) + 1px);
+  width: calc(var(--w, 2) * var(--cell) - 1px);
+  height: calc(var(--h, 2) * var(--cell) - 1px);
+}
+/* as in the app (ItemGrid .tile): 1 px border in the colour of the quality, dark plate; the shown item has the blue
+   outline and a blue plate. Radius 0 instead of 3 px. */
+.item { border: 1px solid color-mix(in srgb, currentColor 75%, transparent); background: rgba(30, 25, 19, 0.85); padding: 1px; }
+.item.q-normal { color: #e6e6e6; }
+.item.q-magic { color: var(--q-magic); }
+.item.q-rare { color: #f2e35a; }
+.item img { width: 100%; height: 100%; object-fit: contain; }
+.item.selected { outline: 2px solid var(--selected); outline-offset: -1px; background: rgba(24, 40, 78, 0.9); }
+.spot { background: var(--spot-bg); border: 2px dashed var(--spot-line); }
+
+/* ---------- item card ---------- */
+.card-col .win-body { padding: 16px 14px; }
+.tooltip {
+  background: rgba(6, 5, 5, 0.96);
+  padding: 14px 14px 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.picture { display: flex; justify-content: center; margin-bottom: 8px; }
+.picture img { width: 56px; height: 84px; object-fit: contain; }
+.tname { font-size: 17px; font-weight: 600; }
+.base { font-size: 15px; }
+.q-unique { color: var(--q-unique); }
+.meta { color: var(--ash); font-size: 13px; margin: 2px 0 8px; }
+.line { color: var(--text); }
+.line.unmet { color: #e8665c; }
+.props { color: var(--q-magic); margin-top: 8px; }
+.props div { color: #9a9aff; }
+
+/* ---------- narrow window (1100 to 1300 px) ---------- */
+@media (max-width: 1300px) {
+  body[class] .content { grid-template-columns: 200px 236px minmax(300px, 1fr) 224px; }
+  .top { gap: 10px; }
+  body[class] .tabs button { padding: 0 8px; font-size: 12.5px; }
+  .brand h1 { display: none; }
+  .folders li { font-size: 13px; gap: 7px; padding-left: 6px; padding-right: 6px; }
+  .folders li.sub { padding-left: 12px; }
+  .filters { grid-template-columns: 1fr; }
+}
+
+/* ---------- layer B "Gold line": flat near-black panels, gold double hairline, corner flourishes, title strips ---------- */
+.dir-b, .dir-a { --frame-gap: 8px; }
+.dir-b .content, .dir-a .content {
+  grid-template-columns: 224px 264px minmax(0, 1fr) 264px;
+  gap: var(--frame-gap);
+  padding: var(--frame-gap);
+  background: var(--abyss);
+}
+.dir-b .win, .dir-a .win {
+  position: relative;
+  border: 1px solid var(--gold);
+  background: var(--slab);
+  /* the second hairline, 3 px inside the first */
+  box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep);
+}
+.dir-b .win::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(0 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(90 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(270 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(180 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left top, right top, left bottom, right bottom;
+}
+.dir-b .win-body, .dir-a .win-body { margin: 4px; }
+
+/* title strip: the "Stay Awhile and Listen" band */
+.dir-b .win-title, .dir-a .win-title {
+  margin: 4px 4px 0;
+  padding: 9px 10px 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gold-pale);
+  background: linear-gradient(#0f0d0b, #080706);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 -2px var(--gold-deep);
+}
+.dir-b .sidebar .win-title { font-size: 13px; }
+
+/* header: flat, one gold hairline pair */
+.dir-b .top { background: #0d0b0a; border-bottom: 1px solid var(--gold); }
+
+/* buttons: dark plates with one gold hairline */
+.dir-b button:not(.ghost):not([role='tab']) { background: #100e0c; border-color: var(--gold-deep); }
+.dir-b button:not(.ghost):not([role='tab']):hover { border-color: var(--gold); }
+.dir-b input[type='text'], .dir-b select { border-color: #4a3d2c; }
+
+/* the item card: a framed tooltip slab */
+.dir-b .tooltip { border: 1px solid var(--gold-deep); }
+.dir-b .card.on, .dir-b .folders li.on { background: #1c1813; }
+
+.dir-b .card-col .win-body, .dir-a .card-col .win-body { padding: 12px 10px; }
+.dir-b .sidebar .win-body, .dir-a .sidebar .win-body { padding: 12px 10px; }
+
+/* ---------- layer D: header of A over the windows of B (body classes "dir-b dir-d") ---------- */
+/* one display voice for the whole page: A's Cinzel 600, header and windows alike */
+.dir-d { --display: 'Cinzel', 'Marcellus SC', Georgia, serif; --track: 0.1em; }
+.dir-d .brand h1, .dir-d .tabs button, .dir-d .subtabs button, .dir-d .win-title, .dir-d .group, .dir-d .grid-title,
+.dir-d .cname { font-weight: 600; }
+
+/* header of A: flat dark stone plate (no grain behind text). Its lower edge is the same double line as the windows
+   of B: 1 px gold, 2 px of dark, 1 px deep gold (A had a grey stone bevel there) */
+.dir-d .top {
+  background: linear-gradient(#211d1a, #161412);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: inset 0 -2px 0 #0c0b0a, inset 0 -3px 0 var(--gold-deep);
+  height: 80px;
+  padding-bottom: 3px;
+}
+
+/* top tabs of A: stone slabs, the open one lit by a 1 px gold line, the weight of the window hairlines */
+.dir-d .tabs { gap: 4px; align-items: center; }
+.dir-d .tabs button {
+  height: 38px;
+  padding: 0 14px;
+  background: linear-gradient(#1f1c18, #141210);
+  border: 1px solid #000;
+  box-shadow: inset 0 1px 0 #3d3832, inset 0 0 0 2px #191612;
+}
+.dir-d .tabs button.on {
+  color: var(--gold-pale);
+  background: linear-gradient(#3a342d, #231f1b);
+  box-shadow: inset 0 1px 0 #6a6157, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold);
+}
+.dir-d .tabs button.on::after { display: none; }
+
+/* controls of A's header: slab "Switch", recessed selects */
+.dir-d .top button:not(.ghost) {
+  background: linear-gradient(#3a352f, #24201c 55%, #1b1815);
+  border: 1px solid #0b0a09;
+  box-shadow: inset 0 1px 0 #5c554d, inset 0 0 0 2px #1a1714, inset 0 0 0 3px #5a4a30;
+}
+.dir-d .top button:not(.ghost):disabled { color: #9a907e; }
+.dir-d .top select { background: #0a0908; border-color: #000; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #3a342e; }
+
+/* deep recessed wells of A */
+.dir-d .grid { box-shadow: inset 0 3px 8px #000, 0 0 0 1px #000, 0 0 0 2px #3f3933, 0 0 0 3px #000; }
+
+/* windows: those of B; the frame gap is the page background, no stone gutter */
+.dir-d .content { background: var(--abyss); }
+
+/* ---------- layer D2: D, with the main action ("+ New folder") as A's slab with two gem studs ---------- */
+.dir-d2 button.primary {
+  position: relative;
+  padding: 7px 24px;
+  background: linear-gradient(#3a352f, #24201c 55%, #1b1815);
+  border: 1px solid #0b0a09;
+  box-shadow: inset 0 1px 0 #5c554d, inset 0 0 0 2px #1a1714, inset 0 0 0 3px #5a4a30;
+  color: #efe2c6;
+}
+.dir-d2 button.primary:hover { box-shadow: inset 0 1px 0 #6c645b, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold); }
+.dir-d2 button.primary::before, .dir-d2 button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfe0ff 0 12%, #5f8fe0 30%, #1d3a7a 70%, #0b1630);
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px #6b5a3a;
+}
+.dir-d2 button.primary::before { left: 6px; }
+.dir-d2 button.primary::after { right: 6px; }
+
+/* ---------- layer E: D2 with the layout decisions of the review ---------- */
+/* game red (colour code of red text, ÿc1): unmet requirements and the Warlock class colour */
+.dir-e { --game-red: #ff4d4d; }
+
+/* three columns: Locations at a fixed width that never shrinks, the list, the sheet (the card column is gone) */
+body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0, 1fr); }
+.dir-e .sidebar { width: 232px; min-width: 232px; }
+
+/* list: one line per character */
+.dir-e .card {
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.dir-e .card .portrait { width: 24px; height: 24px; }
+.dir-e .card .name { font-size: 14.5px; }
+.dir-e .card .lvl { color: var(--ash); font-size: 13px; }
+
+/* filters: a small label above each list */
+.dir-e .filters { align-items: end; grid-template-columns: 1fr 1fr; }
+.dir-e .field { display: grid; gap: 2px; }
+.dir-e .field span { font-size: 12px; color: var(--ash); }
+.dir-e .field select { width: 100%; }
+
+/* sheet: short "modified" line, the file name in its tooltip */
+.dir-e .file { margin: 8px 0 12px; }
+
+/* "Room left for": one visible help line */
+.dir-e .fits-help { margin: 0; font-size: 12.5px; color: var(--ash); }
+
+/* free spots of a hovered size: the thick dashed outline stays, the fill is very light */
+.dir-e .spot { background: rgba(60, 170, 80, 0.06); border: 2px dashed #3f9a4d; }
+
+/* grids stay side by side; the stash box anchors the floating card */
+.dir-e .gridbox { position: relative; }
+
+/* floating card: next to the item, as in the game. Rule: on the right of the grid that holds the item (on its left
+   when the right side has no room), top aligned with the top of that grid; when it would pass the bottom of the
+   window it moves up, never higher than the top of the sheet's tabs. It takes the width of its longest line. */
+.dir-e .tooltip.float {
+  position: absolute;
+  z-index: 5;
+  left: calc(100% + 12px);
+  top: 0;
+  width: max-content;
+  white-space: nowrap;
+  padding: 12px 18px 14px;
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.dir-e .line.unmet { color: var(--game-red); }
+
+@media (max-width: 1300px) {
+  body.dir-e .content { grid-template-columns: 232px 236px minmax(0, 1fr); }
+  .dir-e .tooltip.float { font-size: 13px; padding: 10px 12px 12px; left: calc(100% + 10px); }
+  .dir-e .tooltip.float .tname { font-size: 16px; }
+  .dir-e .folders li { font-size: 14px; padding-left: 8px; }
+  .dir-e .folders li.sub { padding-left: 18px; }
+  .dir-e .filters { grid-template-columns: 1fr 1fr; }
+  /* narrower sheet: the stash goes under the inventory, the card stays on the right of the stash */
+  .dir-e .grids { flex-direction: column; }
+}
+
+/* ---------- layer Items: the Items tab in the base of mockup E (body classes "dir-b dir-d dir-d2 dir-e tab-items") ---------- */
+.tab-items {
+  --q-set: #56c95a;
+  --q-runeword: #d8b56a;
+  --q-rare: #f2e35a;
+  --q-rune: #f0a03c;
+  --q-normal: #e9dcc0;
+  --buffer: #58c7d8;
+}
+
+/* two windows: Search at a fixed width that never shrinks, then the results; no card column */
+body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
+@media (max-width: 1300px) {
+  body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
+}
+
+/* ---------- Search window ---------- */
+.tab-items .search-win { width: 264px; min-width: 264px; }
+.tab-items .search-win .win-body { padding: 10px 10px 8px; display: flex; flex-direction: column; gap: 11px; overflow: hidden; }
+.sfield { position: relative; }
+.sfield input { width: 100%; height: 34px; font-size: 15px; padding-right: 30px; border-color: var(--gold-deep); }
+.sfield .clear { position: absolute; right: 1px; top: 1px; }
+.shelp { font-size: 12.5px; color: var(--ash); margin-top: 5px; line-height: 1.5; }
+.shelp kbd {
+  font: 12px/1 var(--body);
+  padding: 1px 4px;
+  border: 1px solid var(--rule);
+  background: var(--abyss);
+  color: var(--text);
+}
+.examples { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tab-items .examples button { padding: 1px 7px; font-size: 12.5px; color: var(--ash); }
+.fblock { display: grid; gap: 4px; }
+.flabel { font-size: 12px; color: var(--ash); }
+.seg { display: flex; }
+.tab-items .seg button { flex: 1; padding: 3px 4px; font-size: 13.5px; margin-left: -1px; }
+.tab-items .seg button:first-child { margin-left: 0; }
+/* chosen value: a gold outline only, no fill */
+.tab-items .seg button.on, .tab-items .chip.on { outline: 1px solid var(--gold); outline-offset: -1px; border-color: var(--gold); color: var(--gold-pale); position: relative; z-index: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tab-items .chip { padding: 1px 7px; font-size: 13px; }
+.chip .n { color: var(--ash); font-size: 12px; margin-left: 2px; }
+/* a value without result stays in its place, dimmed: the blocks never move while typing */
+.tab-items .chip.zero { color: #6f675a; border-color: #2a241d; }
+.tab-items .chip.zero .n { color: #5d564b; }
+.chip.c-unique { color: var(--q-unique); }
+.chip.c-set { color: var(--q-set); }
+.chip.c-runeword { color: var(--q-runeword); }
+.chip.c-rare { color: var(--q-rare); }
+.chip.c-crafted { color: var(--q-rune); }
+.chip.c-magic { color: var(--q-magic); }
+.checks { display: grid; gap: 5px; }
+.checks label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.pair { display: grid; grid-template-columns: 84px 1fr; gap: 6px; }
+.pair select { width: 100%; }
+.export { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
+.export p { margin: 0; font-size: 12.5px; color: var(--ash); }
+
+/* ---------- Results window ---------- */
+.tab-items .results-win { border-right: 1px solid var(--gold); }
+.rbody { position: relative; flex: 1; min-height: 0; margin: 4px; display: flex; flex-direction: column; }
+.rbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px 6px; }
+.rbar .total b { font-size: 15px; color: var(--gold-pale); }
+.rbar .total .rows { color: var(--ash); }
+.rbar .field { display: flex; align-items: center; gap: 6px; }
+.rbar .field span { font-size: 12.5px; color: var(--ash); white-space: nowrap; }
+.strip { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 12px 7px; font-size: 13px; color: var(--ash); border-bottom: 1px solid var(--rule); }
+.strip .lead { color: var(--ash); }
+.fchip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 4px 1px 8px; border: 1px solid var(--gold-deep); color: var(--text); background: #100e0c; }
+.fchip b { font-weight: 400; color: var(--ash); }
+.fchip .x { color: var(--ash); font-size: 12px; padding: 0 3px; }
+.strip .help { margin-left: auto; font-size: 12.5px; }
+.strip .help svg { width: 13px; height: 13px; vertical-align: -2px; fill: none; stroke: var(--buffer); stroke-width: 2; }
+.strip .help .st { color: var(--gold); }
+
+.rlist { flex: 1; min-height: 0; overflow: hidden; }
+.irow {
+  display: grid;
+  grid-template-columns: 36px minmax(190px, 1.15fr) minmax(0, 1.35fr) minmax(150px, 0.9fr) 68px;
+  gap: 12px;
+  align-items: center;
+  min-height: 46px;
+  padding: 4px 10px;
+  border-bottom: 1px solid #221e19;
+}
+/* a card is open: the rows leave it its place, so the card never covers a row */
+.has-card .irow { margin-right: 352px; }
+.icon { width: 36px; height: 36px; background: #0a0908; border: 1px solid #2c2620; display: grid; place-items: center; }
+.icon img { max-width: 32px; max-height: 32px; object-fit: contain; }
+.iname { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.iname .qty { color: var(--ash); font-weight: 400; }
+.isub { font-size: 12.5px; color: var(--ash); }
+.n-unique { color: var(--q-unique); }
+.n-set { color: var(--q-set); }
+.n-runeword { color: var(--q-runeword); }
+.n-magic { color: var(--q-magic); }
+.n-rune { color: var(--q-rune); }
+.n-normal { color: var(--q-normal); }
+.n-base { color: #b8b1a4; }
+.mark-star { color: var(--gold); font-size: 13px; margin-left: 3px; }
+.mark-buf svg { width: 13px; height: 13px; vertical-align: -1px; fill: none; stroke: var(--buffer); stroke-width: 2; margin-left: 3px; }
+.cnt { font-size: 12px; font-weight: 400; color: var(--gold-pale); border: 1px solid var(--gold-deep); padding: 0 6px; white-space: nowrap; }
+
+.props { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
+.bdg { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text); border: 1px solid var(--rule); padding: 0 6px; white-space: nowrap; }
+.bdg svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.bdg.light { color: #f0d860; border-color: #5c5226; }
+.bdg.cold { color: #8fb8ff; border-color: #2f456e; }
+.bdg.eth { color: #9fd0c8; border-color: #2f5a55; }
+.diff { flex-basis: 100%; font-size: 12.5px; line-height: 1.35; color: #9a9aff; }
+.diff .sep { color: #5b5b8c; }
+
+.where { min-width: 0; }
+.owner { font-size: 14px; color: var(--text); text-decoration: underline; text-decoration-color: #6e5630; text-underline-offset: 3px; white-space: nowrap; }
+.place { font-size: 12.5px; color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.owners { font-size: 13px; color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.acts { display: flex; justify-content: flex-end; gap: 4px; }
+.tab-items .act { width: 30px; height: 28px; padding: 0; display: grid; place-items: center; font-size: 15px; color: var(--ash); }
+.act svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.tab-items .act.on-buf { color: var(--buffer); border-color: #2f6d78; }
+.tab-items .act.on-star { color: var(--gold); border-color: var(--gold); }
+.act.none { visibility: hidden; }
+
+/* group banner: a small slab, the header of its copies */
+.irow.banner { background: linear-gradient(#1b1815, #141210); border-bottom-color: #2c2620; }
+.chev { display: inline-block; width: 12px; height: 12px; margin-right: 5px; fill: none; stroke: var(--gold); stroke-width: 2.5; vertical-align: -1px; transform: rotate(-90deg); }
+.banner.open .chev { transform: none; }
+/* copies of an open group: indented behind a gold-deep line */
+.irow.child { padding-left: 30px; box-shadow: inset 20px 0 0 var(--slab), inset 21px 0 0 var(--gold-deep); background: #100e0c; }
+.irow.child .iname { font-size: 14.5px; }
+/* selection: outline only */
+.irow.sel { outline: 2px solid var(--selected); outline-offset: -2px; }
+
+.rfoot { display: flex; align-items: center; gap: 12px; padding: 7px 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ash); background: #0f0d0b; }
+.rfoot b { color: var(--text); font-weight: 600; }
+.meter { flex: 0 0 160px; height: 4px; background: #241f19; position: relative; }
+.meter i { position: absolute; inset: 0 auto 0 0; background: var(--gold-deep); }
+
+/* ---------- floating card: on the right of the rows, its top on the line of the chosen row; when it would pass the
+   bottom of the window it moves up, never higher than the first row ---------- */
+.fcard {
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  width: 336px;
+  background: rgba(6, 5, 5, 0.97);
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.fcard .cclose { position: absolute; top: 2px; right: 2px; }
+.cwhere { padding: 9px 40px 8px 14px; border-bottom: 1px solid var(--rule); font-size: 13.5px; display: grid; gap: 1px; background: #100e0c; }
+.cwhere .k { color: var(--ash); }
+.cwhere .owner { font-size: 13.5px; font-weight: 600; }
+.fcard .tooltip { background: none; border: 0; padding: 10px 14px 12px; font-size: 13.5px; line-height: 1.42; }
+.fcard .picture img { width: 56px; height: 76px; }
+.fcard .picture { margin-bottom: 4px; }
+.fcard .tname { font-size: 17px; }
+.runes { display: flex; justify-content: center; gap: 3px; margin: 3px 0; }
+.runes img { width: 22px; height: 22px; }
+.fcard .base { font-size: 14.5px; }
+.fcard .meta { margin: 1px 0 6px; font-size: 12.5px; }
+.fcard .props-t { color: #9a9aff; margin-top: 6px; }
+.fcard .sock-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
+.fcard .sock { color: var(--q-rune); }
+/* bonuses of the set, as in the card of the application: a title, then the lines in the colour of the sets */
+.fcard .set-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
+.fcard .set { color: var(--q-set); }
+/* under the description of a set item or of a unique, as in the application: the favourite lists of the item, then
+   the pieces of the set or the copies of the unique, with their places. The piece of the card has a green bar and
+   the copy of the card is gold. Such a card goes down to the bottom of the window and scrolls as a whole. */
+.fcard.tall { bottom: 8px; overflow: auto; }
+.favbox { margin: 0 14px 10px; padding: 6px 8px 7px; border: 1px solid var(--rule); text-align: center; font-size: 13px; }
+.favbox-t { font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+.setp { margin: 0 14px 12px; padding: 9px 10px 10px; border: 1px solid var(--rule); font-size: 13px; }
+.copies-of { display: flex; align-items: center; gap: 7px; }
+.setp-head .n-unique { font-family: var(--display); letter-spacing: 0.05em; font-size: 15px; }
+.m-owners.copies { padding-left: 8px; border-left: 2px solid var(--gold-deep); }
+.setp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.setp-head .n-set { font-family: var(--display); letter-spacing: 0.05em; font-size: 15px; }
+.setp-n { color: var(--ash); font-size: 12px; white-space: nowrap; }
+.setp-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.setp-members > li { padding-left: 8px; border-left: 2px solid var(--rule); }
+.setp-members > li.current { border-left-color: var(--q-set); }
+.m-head { display: flex; align-items: center; gap: 7px; }
+.m-icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; background: #080706; border: 1px solid #2c2620; }
+.m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
+.m-name { font-weight: 600; }
+.m-base { color: var(--ash); font-size: 12px; }
+.m-owners { list-style: none; margin: 2px 0 0; padding: 0; color: var(--ash); line-height: 1.45; }
+.m-owners .owner { font-size: 13px; color: var(--text); }
+.fcard .m-owners .self, .fcard .m-owners .self .owner { color: var(--gold); font-weight: 600; }
+.m-none { margin-top: 2px; color: var(--ash); font-size: 12px; font-style: italic; }
+.cfoot { padding: 7px 14px 9px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ash); }
+.cfoot b { color: var(--text); font-weight: 600; }
+
+@media (max-width: 1300px) {
+  /* narrow window with a card open: the status column gives its place to the card; it comes back when the card closes */
+  .has-card .irow { grid-template-columns: 36px minmax(0, 1.3fr) minmax(0, 1fr) 68px; margin-right: 318px; gap: 9px; }
+  .has-card .irow > .props { display: none; }
+  /* the copies of an open group keep the lines that differ, on a second line under the name */
+  .has-card .irow.child > .props { display: flex; grid-column: 2 / 4; grid-row: 2; }
+  .has-card .irow.child > .props .bdg { display: none; }
+  .fcard { width: 306px; }
+  .fcard .tooltip { font-size: 13px; padding: 8px 10px 10px; }
+  .irow { grid-template-columns: 36px minmax(170px, 1.15fr) minmax(0, 1.1fr) minmax(140px, 0.9fr) 68px; }
+  .strip .help { margin-left: 0; flex-basis: 100%; }
+}
+
+/* ---------- screen layer: the page grows with the window ----------
+   Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
+   The application keeps the height of the window, so its height is divided by the same factor. */
+body { --z: 1; }
+@media (min-width: 1800px) and (min-height: 1000px) { body { --z: 1.15; } }
+@media (min-width: 2200px) and (min-height: 1200px) { body { --z: 1.3; } }
+@media (min-width: 2500px) and (min-height: 1400px) { body { --z: 1.45; } }
+@media (min-width: 3000px) and (min-height: 1700px) { body { --z: 1.7; } }
+@media (min-width: 3600px) and (min-height: 2000px) { body { --z: 2; } }
+body > * { zoom: var(--z); }
+body > .app { height: calc(100vh / var(--z)); }
+
+</style></head>
+<body class="dir-b dir-d dir-d2 dir-e tab-items">
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/favicon.svg" alt="">
+      <h1>D2R Save Manager</h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab">Characters</button>
+      <button role="tab" class="on">Items</button>
+      <button role="tab">Collection</button>
+      <button role="tab">Transfer</button>
+      <button role="tab">Backups</button>
+      <button role="tab">Scans</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="mode">
+      <div class="mode-shown"><span>Reign of the Warlock</span><span>Softcore</span></div>
+      <div class="mode-pick">
+        <select><option>Reign of the Warlock</option></select>
+        <select><option>Softcore</option></select>
+        <button class="small" disabled>Switch</button>
+      </div>
+      <div class="stats"><span>9 active</span><span>1 archived</span><span>495 items</span></div>
+    </div>
+    <div class="icons">
+      <button class="ghost" title="Rescan">⟳</button>
+      <button class="ghost" title="User guide">?</button>
+      <button class="ghost" title="Settings">⚙</button>
+      <button class="ghost" title="About">ⓘ</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="search-win win">
+      <h2 class="win-title">Search</h2>
+      <div class="win-body">
+        <div>
+          <div class="sfield"><input type="text" placeholder="Search an item, a property…" value="aldur | harlequin | insight | bulwark | &quot;amn rune&quot;"><button class="ghost clear" title="Clear">✕</button></div>
+          <div class="shelp">Words = AND · <kbd>|</kbd> = OR · <kbd>-word</kbd> excludes · <kbd>"…"</kbd> exact phrase. Accents ignored.</div>
+          <div class="examples"><button class='small'>harlequin</button><button class='small'>ber|jah</button><button class='small'>&quot;all resistances&quot;</button><button class='small'>grand charm life</button><button class='small'>ethereal socketed</button><button class='small'>-normal rune</button></div>
+        </div>
+        <div class="fblock">
+          <span class="flabel">Location</span>
+          <div class="seg"><button class="on">All</button><button>Active</button><button>Archived</button></div>
+        </div>
+        <div class="fblock"><span class="flabel">Quality</span><div class="chips"><button class='chip c-unique'>Unique <span class='n'>4</span></button><button class='chip c-set'>Set <span class='n'>4</span></button><button class='chip c-runeword'>Runeword <span class='n'>3</span></button><button class='chip zero'>Rare <span class='n'>0</span></button><button class='chip zero'>Crafted <span class='n'>0</span></button><button class='chip zero'>Magic <span class='n'>0</span></button><button class='chip zero'>Superior <span class='n'>0</span></button><button class='chip'>Normal <span class='n'>1</span></button></div></div>
+        <div class="fblock"><span class="flabel">Type</span><div class="chips"><button class='chip'>Runes <span class='n'>1</span></button><button class='chip zero'>Gems <span class='n'>0</span></button><button class='chip zero'>Jewels <span class='n'>0</span></button><button class='chip zero'>Charms <span class='n'>0</span></button><button class='chip zero'>Rings <span class='n'>0</span></button><button class='chip zero'>Amulets <span class='n'>0</span></button><button class='chip'>Helms <span class='n'>6</span></button><button class='chip zero'>Body armor <span class='n'>0</span></button><button class='chip zero'>Shields <span class='n'>0</span></button><button class='chip zero'>Gloves <span class='n'>0</span></button><button class='chip'>Boots <span class='n'>1</span></button><button class='chip zero'>Belts <span class='n'>0</span></button><button class='chip'>Weapons <span class='n'>4</span></button><button class='chip zero'>Misc <span class='n'>0</span></button></div></div>
+        <div class="fblock">
+          <span class="flabel">Options</span>
+          <div class="checks">
+            <label><input type="checkbox"> Ethereal only</label>
+            <label><input type="checkbox"> In the buffer only</label>
+          </div>
+        </div>
+        <div class="pair">
+          <label class="fblock"><span class="flabel">Min. sockets</span><select><option>—</option></select></label>
+          <label class="fblock"><span class="flabel">Owner</span><select><option>All</option></select></label>
+        </div>
+        <div class="export">
+          <button class="wide">Full export</button>
+          <p>Export the whole inventory, whatever the search</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="results-win win">
+      <h2 class="win-title">Items</h2>
+      <div class="rbody has-card">
+        <div class="rbar">
+          <div class="total"><b>12</b> item(s) <span class="rows">· 7 rows</span></div>
+          <div class="spacer"></div>
+          <label class="field"><span>Sort by</span><select><option>Name</option></select></label>
+        </div>
+        <div class="strip"><span class='lead'>Filters:</span><span class='fchip'><b>Search</b> aldur | harlequin | insight | bulwark | &quot;amn rune&quot;<span class='x'>✕</span></span><button class='small'>Reset filters</button><span class='help'>Click a row to see the item. ↑ ↓ to navigate. <svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg> puts it in the buffer, <span class='st'>★</span> in a favourite list.</span></div>
+        <div class="rlist">
+<div class='irow '><div class='icon'><img src='img/lightplateboots.png' alt=''></div><div><div class='iname n-set'>Aldur&#x27;s Advance<span class='mark-star' title='In: Magic find'>★</span></div><div class='isub'>Battle Boots · Set</div></div><div class='props'></div><div class='where'><div class='owner'>MuleItemV</div><div class='place'>Personal stash</div></div><div class='acts'><button class='act' title='Put in the buffer'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg></button><button class='act on-star' title='Add to a favourite list'>★</button></div></div>
+<div class='irow banner'><div class='icon'><img src='img/morningstar.png' alt=''></div><div><div class='iname n-set'><svg class='chev' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 9l6 6 6-6'/></svg>Aldur&#x27;s Rhythm</div><div class='isub'>Jagged Star · Set</div></div><div class='props'></div><div class='where'><div><span class='cnt'>×2 copies</span></div><div class='owners'><span class='owner' style='font-size:13px'>MuleItemVI</span>, <span class='owner' style='font-size:13px'>TotoI</span></div></div><div class='acts'></div></div>
+<div class='irow '><div class='icon'><img src='img/antlers.png' alt=''></div><div><div class='iname n-set'>Aldur&#x27;s Stony Gaze</div><div class='isub'>Hunter&#x27;s Guise · Set</div></div><div class='props'><span class='bdg'><svg viewBox='0 0 16 16' aria-hidden='true'><circle cx='8' cy='8' r='5.5'/><circle cx='8' cy='8' r='2'/></svg>2 sockets</span></div><div class='where'><div class='owner'>TotoI</div><div class='place'>Personal stash</div></div><div class='acts'><button class='act' title='Put in the buffer'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg></button><button class='act' title='Add to a favourite list'>☆</button></div></div>
+<div class='irow '><div class='icon'><img src='img/r11.png' alt=''></div><div><div class='iname n-rune'>Amn Rune <span class='qty'>×98</span></div><div class='isub'>Normal</div></div><div class='props'></div><div class='where'><div class='owner'>Shared stash SC</div><div class='place'>Runes</div></div><div class='acts'><span class='act none'></span><span class='act none'></span></div></div>
+<div class='irow '><div class='icon'><img src='img/bonehelm.png' alt=''></div><div><div class='iname n-runeword'>Bulwark</div><div class='isub'>Bone Visage · Runeword</div></div><div class='props'><span class='bdg eth'><svg viewBox='0 0 16 16' aria-hidden='true'><path d='M8 1.5 13.5 8 8 14.5 2.5 8z' stroke-dasharray='2 1.6'/></svg>Ethereal</span><span class='bdg'><svg viewBox='0 0 16 16' aria-hidden='true'><circle cx='8' cy='8' r='5.5'/><circle cx='8' cy='8' r='2'/></svg>3 sockets</span></div><div class='where'><div class='owner'>Valhara</div><div class='place'>Mercenary</div></div><div class='acts'><button class='act' title='Put in the buffer'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg></button><button class='act' title='Add to a favourite list'>☆</button></div></div>
+<div class='irow banner open'><div class='icon'><img src='img/cap.png' alt=''></div><div><div class='iname n-unique'><svg class='chev' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 9l6 6 6-6'/></svg>Harlequin Crest<span class='mark-star'>★×2</span></div><div class='isub'>Shako · Unique</div></div><div class='props'></div><div class='where'><div><span class='cnt'>×4 copies</span></div><div class='owners'><span class='owner' style='font-size:13px'>Eikar</span>, <span class='owner' style='font-size:13px'>Shared stash SC</span>, <span class='owner' style='font-size:13px'>Valhara</span></div></div><div class='acts'></div></div>
+<div class='irow child'><div class='icon'><img src='img/cap.png' alt=''></div><div><div class='iname n-base'>Shako<span class='mark-star' title='In: Magic find'>★</span></div><div class='isub'>Harlequin Crest · Unique</div></div><div class='props'><div class='diff'>Defense: 141</div></div><div class='where'><div class='owner'>Eikar</div><div class='place'>Equipped — Head</div></div><div class='acts'><button class='act' title='Put in the buffer'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg></button><button class='act on-star' title='Add to a favourite list'>★</button></div></div>
+<div class='irow child'><div class='icon'><img src='img/cap.png' alt=''></div><div><div class='iname n-base'>Shako</div><div class='isub'>Harlequin Crest · Unique</div></div><div class='props'><div class='diff'>Defense: 98</div></div><div class='where'><div class='owner'>Shared stash SC</div><div class='place'>Tab 1</div></div><div class='acts'><button class='act' title='Put in the buffer'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg></button><button class='act' title='Add to a favourite list'>☆</button></div></div>
+<div class='irow child sel'><div class='icon'><img src='img/cap.png' alt=''></div><div><div class='iname n-base'>Shako<span class='mark-star' title='In: Magic find'>★</span></div><div class='isub'>Harlequin Crest · Unique</div></div><div class='props'><div class='diff'>Defense: 112</div></div><div class='where'><div class='owner'>Shared stash SC</div><div class='place'>Tab 5</div></div><div class='acts'><button class='act' title='Put in the buffer'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg></button><button class='act on-star' title='Add to a favourite list'>★</button></div></div>
+<div class='irow child'><div class='icon'><img src='img/cap.png' alt=''></div><div><div class='iname n-base'>Shako</div><div class='isub'>Harlequin Crest · Unique</div></div><div class='props'><div class='diff'>Defense: 127</div></div><div class='where'><div class='owner'>Valhara</div><div class='place'>Equipped — Head</div></div><div class='acts'><button class='act' title='Put in the buffer'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg></button><button class='act' title='Add to a favourite list'>☆</button></div></div>
+<div class='irow banner'><div class='icon'><img src='img/voulge.png' alt=''></div><div><div class='iname n-runeword'><svg class='chev' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 9l6 6 6-6'/></svg>Insight</div><div class='isub'>Runeword</div></div><div class='props'></div><div class='where'><div><span class='cnt'>×2 copies</span></div><div class='owners'><span class='owner' style='font-size:13px'>Ilda</span>, <span class='owner' style='font-size:13px'>Shared stash SC</span></div></div><div class='acts'></div></div>
+        </div>
+        
+        
+<aside class="fcard tall" style="top:84px" role="dialog" aria-label="Harlequin Crest">
+  <button class="ghost cclose" title="Close">✕</button>
+  <div class="cwhere">
+    <div><span class="k">Owner:</span> <span class="owner">Shared stash SC</span></div>
+    <div><span class="k">Location:</span> Tab 5 <span class="k">· Inventory size:</span> 2 × 2 cells</div>
+  </div>
+  <div class="tooltip">
+    <div class="picture"><img src="img/cap.png" alt=""></div>
+    <div class="tname n-unique">Harlequin Crest</div>
+    <div class="base n-base">Shako</div>
+    <div class="meta">Unique · Helms · Elite · iLvl 69</div>
+    <div class="line">Defense: 112</div>
+    <div class="line">Durability: 11 of 12</div>
+    <div class="line">Required Strength: 50</div>
+    <div class="line">Required Level: 62</div>
+    <div class="props-t">
+      <div>+2 to All Skills</div>
+      <div>+2 to all Attributes</div>
+      <div>+148 to Life (Based on Character Level)</div>
+      <div>+148 to Mana (Based on Character Level)</div>
+      <div>Physical Damage Received Reduced by 10%</div>
+      <div>50% Better Chance of Getting Magic Items</div>
+    </div>
+  </div>
+  <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
+  <section class="setp">
+    <div class="setp-head"><span class="copies-of"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="setp-n">4 copies</span></div>
+    <ul class="m-owners copies">
+      <li><span class="owner">Eikar</span> · Equipped — Head</li>
+      <li><span class="owner">Shared stash SC</span> · Tab 1</li>
+      <li class="self"><span class="owner">Shared stash SC</span> · Tab 5</li>
+      <li><span class="owner">Valhara</span> · Equipped — Head</li>
+    </ul>
+  </section>
+</aside>
+
+      </div>
+    </main>
+  </div>
+</div>
+</body></html>
