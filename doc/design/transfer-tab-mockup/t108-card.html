@@ -712,6 +712,15 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .entry .thumb { border-radius: 6px; overflow: hidden; }
 .drop-hint { border-radius: 9px; }
 
+/* ---------- every floating element has rounded corners: the card of a collection entry, the menu of the star, the
+   message of the last action. A card docked in its page keeps its square frame. ---------- */
+.c-card:not(.docked), .toast, .starmenu { border-radius: 12px; }
+.starmenu { overflow: hidden; }
+.c-card:not(.docked) {
+  border-color: #8a6d3b; outline: 0;
+  box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(201, 164, 92, 0.18);
+}
+
 /* ---------- layer TASK-108: the Transfer tab on the base of mockup E ---------- */
 .t108 { --q-set: #4fd04f; --q-rare: #f2e35a; --buffer: #4fc3d9; --warn: #ffcc66; --footprint: #f4f1ea; }
 .t108 .app { grid-template-rows: auto auto 1fr; }

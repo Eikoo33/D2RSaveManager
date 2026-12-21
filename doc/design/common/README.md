@@ -31,6 +31,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 | Column of the card | `.cardcol`, `.cblock`, `.cblock-h`: three blocks, each with a title band | Items, character sheet |
 | Floating column | `.cardcol.float`: the same blocks, floating next to the item. The Transfer tab and its Favourites sub-tab show two blocks: the card and the favourite lists, without the copies | Characters (Overview of a sheet), Transfer, Favourites |
 | Look of a floating card | `.cardcol:not(.docked)`: rounded blocks, a lighter gold rim, a deeper shadow, the lists as round chips. A column docked in its page (`.docked`) keeps the square frames of the panels | Characters, Items; docked in the character sheet |
+| Other floating elements | `.c-card`, `.toast`, `.starmenu`: rounded corners for the card of a collection entry, the message of the last action and the menu of the star | Collection, Transfer, Favourites, Items |
 | Moving a floating card | `.cardcol.movable`, `.cardcol.dragging`: the top band of the card is the handle. Press it and drag. The card stops at the edges of the window | Characters, Items |
 | Card of an item in a list | `.entry`, `.entry .thumb`, `.drop-hint`: rounded corners for the entries of the buffer, of the favourites strip and of a favourite list, and for the zone where an item is dropped | Transfer, Favourites |
 | Copies of an item | `.cblock .copies`, `.cscroll`: one short line per copy, the copy shown in gold | Items, character sheet |

@@ -706,6 +706,21 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 }
 .dir-e .subtabs button.on::after { bottom: -6px; }
 
+/* ---------- card of an item in a list (buffer, favourites, items of a favourite list): rounded corners, like every
+   small card that stands for one item. Its image and the zone where an item is dropped are rounded too. ---------- */
+.entry { border-radius: 9px; }
+.entry .thumb { border-radius: 6px; overflow: hidden; }
+.drop-hint { border-radius: 9px; }
+
+/* ---------- every floating element has rounded corners: the card of a collection entry, the menu of the star, the
+   message of the last action. A card docked in its page keeps its square frame. ---------- */
+.c-card:not(.docked), .toast, .starmenu { border-radius: 12px; }
+.starmenu { overflow: hidden; }
+.c-card:not(.docked) {
+  border-color: #8a6d3b; outline: 0;
+  box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(201, 164, 92, 0.18);
+}
+
 /* ---------- layer Items: the Items tab in the base of mockup E (body classes "dir-b dir-d dir-d2 dir-e tab-items") ---------- */
 .tab-items {
   --q-set: #56c95a;
