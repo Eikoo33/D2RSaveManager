@@ -266,7 +266,7 @@ Silent parameters:
 
 ### Game mode page
 
-The application always shows the game mode of its settings. The setup asks which mode a new user starts on, and writes it once (`EF-INS-05`).
+The application always shows the game mode of its settings. The setup asks which mode a new user starts on, and writes it once ([`EF-INS-05`](../functional/functional-specification.md#ef-ins-05)).
 
 The page "Game mode" has two lists. Their labels are those of the selectors in the application's header:
 
@@ -336,7 +336,7 @@ The functions and constants of the script involved:
 
 ### Data folder
 
-The user chooses the data folder on a page of the setup (`EF-INS-01`). The data folder holds the settings, the histories and the logs (see [storage.md](../technical/storage.md#data-folder)). The page is shown on every installation, updates included.
+The user chooses the data folder on a page of the setup ([`EF-INS-01`](../functional/functional-specification.md#ef-ins-01)). The data folder holds the settings, the histories and the logs (see [storage.md](../technical/storage.md#data-folder)). The page is shown on every installation, updates included.
 
 The page proposes the first of:
 
@@ -369,7 +369,7 @@ The functions and variables of the script involved:
 
 #### Refused folders
 
-On Next of the page, the setup checks `DataDirError`, in the order of the table below. A refusal shows a message and stays on the page (`RG-INS-01`).
+On Next of the page, the setup checks `DataDirError`, in the order of the table below. A refusal shows a message and stays on the page ([`RG-INS-01`](../functional/functional-specification.md#rg-ins-01)).
 
 | Refused folder | Why |
 |---|---|
@@ -384,7 +384,7 @@ The folder already in use is never refused for what it holds. It is refused for 
 
 #### Data move
 
-`AskMove` asks two questions on Next of the page (`EF-INS-02`). It asks them when the chosen folder is not the one in use and the one in use holds files.
+`AskMove` asks two questions on Next of the page ([`EF-INS-02`](../functional/functional-specification.md#ef-ins-02)). It asks them when the chosen folder is not the one in use and the one in use holds files.
 
 1. **Move the data?** Yes, No or Cancel. Cancel stays on the page.
 2. **Which files to keep?** Asked only after Yes, and only when the chosen folder already holds files of the same names, `settings.json` excepted. The question lists these files: 15 at most, then the count of the others. It is asked once for all the files:
@@ -397,7 +397,7 @@ The folder already in use is never refused for what it holds. It is refused for 
 | Yes | `PrepareToInstall` moves the data, once the previous installation is uninstalled and the application stopped |
 | No | the old folder is left as it is, and the application starts in the new folder |
 
-What is moved (`RG-INS-02`):
+What is moved ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02)):
 
 | Content of the old folder | What the move does |
 |---|---|
@@ -413,7 +413,7 @@ The steps of the move (`CopyData`, then `DeleteOldData`):
 2. **Commit**: once every file is staged, each temporary file takes its final name.
 3. **Deletion**: the old folder is deleted. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
 
-When step 1 or 2 fails (`RG-INS-03`):
+When step 1 or 2 fails ([`RG-INS-03`](../functional/functional-specification.md#rg-ins-03)):
 
 - a message names the file involved;
 - the temporary files are deleted;
@@ -423,7 +423,7 @@ When step 1 or 2 fails (`RG-INS-03`):
 
 #### Silent installation
 
-What a silent installation does with the data folder (`EF-INS-03`):
+What a silent installation does with the data folder ([`EF-INS-03`](../functional/functional-specification.md#ef-ins-03)):
 
 - With `/DATADIR=<folder>`: that folder is used, after the same checks. A refused folder stops the setup.
 - Without it: the folder in use, else the default one.
@@ -432,11 +432,11 @@ What a silent installation does with the data folder (`EF-INS-03`):
 
 #### Uninstallation and the data folder
 
-The uninstaller works in this order (`EF-INS-04`). The functions of the script involved are `InitializeUninstall` and `CurUninstallStepChanged`.
+The uninstaller works in this order ([`EF-INS-04`](../functional/functional-specification.md#ef-ins-04)). The functions of the script involved are `InitializeUninstall` and `CurUninstallStepChanged`.
 
 1. reads the data folder from the user variable when it starts;
 2. stops the instance of that folder (see [Update and uninstallation](#update-and-uninstallation));
-3. asks whether to delete that folder, before it removes the files of the application. The default answer is "No". The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore (`RG-RST-04`);
+3. asks whether to delete that folder, before it removes the files of the application. The default answer is "No". The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore ([`RG-RST-04`](../functional/functional-specification.md#rg-rst-04));
 4. removes the files of the application, then the data folder if the user asked for it.
 
 | Case | Data folder | Variable `D2R_SETTINGS_FILE` |

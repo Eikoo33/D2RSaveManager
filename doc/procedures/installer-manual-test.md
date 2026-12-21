@@ -6,9 +6,9 @@ This procedure checks the Windows setup by hand. The script of the setup is `ins
 
 What the installer does is in [windows-installer.md](../installation/windows-installer.md). What the user sees is in the [functional specification](../functional/functional-specification.md):
 
-- `EF-INS-01` to `EF-INS-04` and `RG-INS-01` to `RG-INS-03`: installation and data folder;
-- `EF-INS-05`: game mode;
-- `ENF-05`: operation.
+- [`EF-INS-01`](../functional/functional-specification.md#ef-ins-01) to [`EF-INS-04`](../functional/functional-specification.md#ef-ins-04) and [`RG-INS-01`](../functional/functional-specification.md#rg-ins-01) to [`RG-INS-03`](../functional/functional-specification.md#rg-ins-03): installation and data folder;
+- [`EF-INS-05`](../functional/functional-specification.md#ef-ins-05): game mode;
+- [`ENF-05`](../functional/functional-specification.md#enf-05): operation.
 
 Each case below names the requirement it checks.
 
@@ -537,7 +537,7 @@ Start with the application installed in `D:\D2RData\app`, on the data folder `D:
 
 ## Part 6: game mode
 
-The setup asks the game mode and writes it only while `settings.json` does not hold it (`EF-INS-05`). The two keys are `gameKind` (`"rotw"` or `"expansion"`) and `hardcore` (`true` or `false`).
+The setup asks the game mode and writes it only while `settings.json` does not hold it ([`EF-INS-05`](../functional/functional-specification.md#ef-ins-05)). The two keys are `gameKind` (`"rotw"` or `"expansion"`) and `hardcore` (`true` or `false`).
 
 To prepare a `settings.json` by hand:
 

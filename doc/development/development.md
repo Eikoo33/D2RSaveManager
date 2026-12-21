@@ -65,7 +65,7 @@ cd frontend && npm run test:coverage  # + coverage and gate (coverage-ledger.txt
 cd frontend && npm run build          # vue-tsc --noEmit then vite build (frontend/dist/)
 ```
 
-Validation reference (`ENF-08`): in the real saves, 89 characters and 3,412 items are read without error. This measurement is not the one of the reference figures in [Measuring a real scan](#measuring-a-real-scan).
+Validation reference ([`ENF-08`](../functional/functional-specification.md#enf-08)): in the real saves, 89 characters and 3,412 items are read without error. This measurement is not the one of the reference figures in [Measuring a real scan](#measuring-a-real-scan).
 
 **Golden files**: after an intended change of the API or of a description, this command regenerates `backend/testdata/golden/`:
 
@@ -368,6 +368,18 @@ What the script `scripts/user-guide-pdf.mjs` does:
 ## Updating the game data after a D2R patch
 
 Manual procedure: [doc/procedures/game-data-update.md](../procedures/game-data-update.md) (sources of the game tables, what a new item, stat or save format does today, steps).
+
+## Links of the identifiers
+
+`tools/doc_links.py` checks that every requirement identifier cited in `README.md`, `llm.md` and `doc/` is a link to its definition. The rule is in [documentation.md](documentation.md#links-of-the-identifiers).
+
+```bash
+python3 tools/doc_links.py                # the check; exit code 0: no problem; 1: see the output; 2: a document could not be read
+python3 tools/doc_links.py --fix          # adds the missing anchors and links, then lists what it cannot fix
+python3 -m unittest discover tools        # the tests of the script
+```
+
+Run `--fix` after a change of the documentation that cites or adds a requirement. `release.sh prepare` runs the check.
 
 ## Groma findings
 

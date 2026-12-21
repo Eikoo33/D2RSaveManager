@@ -6,7 +6,7 @@ Where each rule of [business-rules.md](../functional/business-rules.md) is reali
 
 ## Archiving
 
-- **Game running** (`RG-ARC-04`): `GameProcess` reads the Windows process list through `sysinfo`. The move is made anyway when `force` is used.
+- **Game running** ([`RG-ARC-04`](../functional/functional-specification.md#rg-arc-04)): `GameProcess` reads the Windows process list through `sysinfo`. The move is made anyway when `force` is used.
 
 ## Archive folders
 
@@ -17,7 +17,7 @@ Where each rule of [business-rules.md](../functional/business-rules.md) is reali
 
 ## Miscellaneous items
 
-Feature "hidden consumables". Requirement: `RG-OBJ-01`.
+Feature "hidden consumables". Requirement: [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01).
 
 | Rule | Crate | Module, type or field | What it does |
 |---|---|---|---|
@@ -98,28 +98,28 @@ The messages are in the interface language. Warnings never refuse a move in the 
 
 | Code | Status | Cause | Requirement |
 | --- | --- | --- | --- |
-| `GAME_RUNNING` | 409 | D2R.exe runs: every preview and move, never forced | `RG-DEP-10` |
-| `SOURCE_NOT_ALLOWED` | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | `RG-DEP-03` |
-| `CUBE_LEAVES_CHARACTER` | 409 | the Horadric Cube goes to another character or to a shared stash | `RG-DEP-01` |
-| `CUBE_INTO_ITSELF` | 409 | the Horadric Cube goes into the cube | `RG-DEP-01` |
-| `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | a hidden item goes to a shared stash | `RG-DEP-18` |
-| `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | a hidden item put in the buffer | `RG-DEP-18` |
-| `COMPACT_ITEM_STAYS_IN_FILE` | 409 | a compact item goes to another save | `RG-DEP-19` |
-| `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | a compact item put in the buffer | `RG-DEP-19` |
-| `VERSION_MISMATCH` | 409 | the two saves are of different versions | `RG-DEP-09` |
-| `NO_CUBE` | 409 | a move into the cube of a character that has none | `RG-DEP-04` |
-| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | the inventory already holds a unique of the same `carry1` group | `RG-DEP-02` |
-| `UNKNOWN_SIZE` | 409 | the size of the item is unknown | `RG-DEP-05` |
-| `NO_ROOM` | 409 | no free place for the item in the grid | `RG-DEP-05` |
-| `CELL_REFUSED` | 409 | the item does not fit on the chosen cell | `RG-DEP-05` |
-| `EQUIP_REFUSED` | 409 | the slot or the wearer does not take the item | `RG-DEP-06`, `RG-DEP-07` |
-| `ITEM_CHANGED` | 409 | the item changed since it was shown (fingerprint), or, for the buffer, since the last scan (game identifier) | `RG-DEP-11` |
-| `ALREADY_IN_BUFFER` | 409 | the item is already in the buffer | `RG-DEP-15` |
-| `SAVE_UNREADABLE` | 409 | a save cannot be read entirely | `RG-DEP-16` |
+| `GAME_RUNNING` | 409 | D2R.exe runs: every preview and move, never forced | [`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10) |
+| `SOURCE_NOT_ALLOWED` | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) |
+| `CUBE_LEAVES_CHARACTER` | 409 | the Horadric Cube goes to another character or to a shared stash | [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) |
+| `CUBE_INTO_ITSELF` | 409 | the Horadric Cube goes into the cube | [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) |
+| `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | a hidden item goes to a shared stash | [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18) |
+| `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | a hidden item put in the buffer | [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18) |
+| `COMPACT_ITEM_STAYS_IN_FILE` | 409 | a compact item goes to another save | [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | a compact item put in the buffer | [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| `VERSION_MISMATCH` | 409 | the two saves are of different versions | [`RG-DEP-09`](../functional/functional-specification.md#rg-dep-09) |
+| `NO_CUBE` | 409 | a move into the cube of a character that has none | [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) |
+| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | the inventory already holds a unique of the same `carry1` group | [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02) |
+| `UNKNOWN_SIZE` | 409 | the size of the item is unknown | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| `NO_ROOM` | 409 | no free place for the item in the grid | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| `CELL_REFUSED` | 409 | the item does not fit on the chosen cell | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| `EQUIP_REFUSED` | 409 | the slot or the wearer does not take the item | [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06), [`RG-DEP-07`](../functional/functional-specification.md#rg-dep-07) |
+| `ITEM_CHANGED` | 409 | the item changed since it was shown (fingerprint), or, for the buffer, since the last scan (game identifier) | [`RG-DEP-11`](../functional/functional-specification.md#rg-dep-11) |
+| `ALREADY_IN_BUFFER` | 409 | the item is already in the buffer | [`RG-DEP-15`](../functional/functional-specification.md#rg-dep-15) |
+| `SAVE_UNREADABLE` | 409 | a save cannot be read entirely | [`RG-DEP-16`](../functional/functional-specification.md#rg-dep-16) |
 | `NOT_FOUND` | 404 | owner, item, stash tab, archive folder | |
 | `BAD_REQUEST` | 400 | a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier | |
-| `MOVE_FAILED` | 500 | graft impossible or read-back check failed, nothing written | `RG-DEP-13` |
-| `IO_ERROR` | 500 | the rewrite failed, and the saves are put back | `RG-DEP-13` |
+| `MOVE_FAILED` | 500 | graft impossible or read-back check failed, nothing written | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13) |
+| `IO_ERROR` | 500 | the rewrite failed, and the saves are put back | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13) |
 
 The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
 
@@ -179,7 +179,7 @@ The API serves it as `ItemRecord.contentHash` and `MovePreview.contentHash`.
 
 ### Horadric Cube
 
-Requirement: `RG-DEP-01`. The cube is the base `box`.
+Requirement: [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01). The cube is the base `box`.
 
 | Refusal | Code |
 | --- | --- |
@@ -189,7 +189,7 @@ Requirement: `RG-DEP-01`. The cube is the base `box`.
 
 ### One unique per `carry1` group per inventory
 
-Requirement: `RG-DEP-02`.
+Requirement: [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02).
 
 - **Refusal**: `UNIQUE_CHARM_ALREADY_IN_INVENTORY`.
 - **Report of an inventory that holds several uniques of one group**: `GET /api/character` gives `inventoryCarryConflicts`, computed by `d2r-core` `placement::limited_charms::inventory_conflicts`.
@@ -290,10 +290,10 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup::mode_files::files_by_mode` | the files a backup copies, per game mode (below) |
 | `d2r-app` | `backup::mode_files::KeptCharacter` | a character a backup copies: its name, its folder and its files |
 | `d2r-app` | `backup::older_copies::remove_older_copies` | removes the older copy of each character in the dated folder of the day (below) |
-| `d2r-app` | `backup::kept_copies::remove_old_copies` | the backups kept (`RG-COP-08`): deletes the oldest dated folders (below) |
-| `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user (`EF-RST-04`, below) |
+| `d2r-app` | `backup::kept_copies::remove_old_copies` | the backups kept ([`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)): deletes the oldest dated folders (below) |
+| `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), below) |
 | `d2r-app` | `RecordedBackups::unless_running` | runs a work of an `ExclusiveWork` kind while no backup and no other work runs (below) |
-| `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup (`RG-RST-08`), logged with what runs: see the table below |
+| `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup ([`RG-RST-08`](../functional/functional-specification.md#rg-rst-08)), logged with what runs: see the table below |
 | `d2r-app` | `backup::collection_copies::copy_collection` | the backup of the collection of each started mode into its dated folder ([Backups of a collection](#backups-of-a-collection)) |
 | `d2r-app` | `backup::collection_copies::copy_dated_collections` | the backup of the dated collection and of the trophies of each mode into its dated folder ([Backups of a collection](#backups-of-a-collection)) |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
@@ -395,7 +395,7 @@ The keys of the backup settings in `settings.json` (details: [configuration.md](
 | git after each backup | `backupGit` |
 | template of the commit message | `backupGitMessage` |
 | SSH key | `backupGitSshKey` |
-| number of backups kept per game mode (`EF-COP-04`) | `backupKeptCopies` |
+| number of backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)) | `backupKeptCopies` |
 
 The daily time is normalised to `HH:mm` whether it comes from the interface, from `settings.json` or from the configuration.
 
@@ -902,8 +902,8 @@ The statistics of a character are computed once per weapon set. `statistics::cha
 | Crate | Module or function | What it does |
 |---|---|---|
 | `d2r-core` | `statistics` | the statistics of a wearer as the character sheet of the game shows them, and their detail by source |
-| `d2r-core` | `statistics::character_statistics` | the statistics of a character, served as `CharacterDetail.stats` (`EF-PERS-08`) |
-| `d2r-core` | `statistics::mercenary_statistics` | the statistics of a mercenary, served as `CharacterDetail.mercenaryStats` (`EF-PERS-09`) |
+| `d2r-core` | `statistics::character_statistics` | the statistics of a character, served as `CharacterDetail.stats` ([`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08)) |
+| `d2r-core` | `statistics::mercenary_statistics` | the statistics of a mercenary, served as `CharacterDetail.mercenaryStats` ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)) |
 | `d2r-core` | `placement::attributes` | the active items of a wearer and their statistics |
 | `d2r-core` | `placement::attributes::character_totals` / `mercenary_totals` | the totals of every statistic over the active items (`StatTotals`) |
 | `d2r-core` | `statistics::character_breakdown` / `mercenary_breakdown` | the detail of a value by source (`Breakdown`) |

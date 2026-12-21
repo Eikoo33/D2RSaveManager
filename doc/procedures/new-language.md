@@ -26,7 +26,7 @@ The examples use German (`de`, game column `deDE`).
 
 ## The two languages and what each one covers
 
-The application has two independent language settings (`EF-LANG-01`, [functional-specification.md](../functional/functional-specification.md)). A new language can be added to one, or to both.
+The application has two independent language settings ([`EF-LANG-01`](../functional/functional-specification.md#ef-lang-01), [functional-specification.md](../functional/functional-specification.md)). A new language can be added to one, or to both.
 
 | | Interface language | Item language |
 |---|---|---|
@@ -97,7 +97,7 @@ The game's string files have one column per game locale. The application reads `
 | Front/back interface | the closed value `Language` (`[en, fr]`) and the two `SettingsUpdate` enums; golden files of the new language if the user wants them | `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` (identical), `backend/testdata/golden/` |
 | Front end | `locales/<code>.ts`, `LANGUAGES`; tests | `src/locales/`, `src/i18n.ts`, `src/i18n.test.ts`, `src/components/SettingsDialog.test.ts` |
 | Installer | one line of `FillLangs` (the lists and the `/LANGUAGE=`, `/ITEMLANGUAGE=` values); optionally the wizard's own language | `installer/windows/D2RSaveManager.iss` |
-| User guide | settings and variables, search examples. The guide and its PDF are always in English (`EF-ETAT-02`) | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
+| User guide | settings and variables, search examples. The guide and its PDF are always in English ([`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02)) | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
 
 What the files of `d2r-core` do:
 
@@ -429,7 +429,7 @@ Nothing is language-specific in the search.
 - It matches each term against the **start of a word** (`matches`).
 - The front-end filters do the same (`frontend/src/searchText.ts`).
 
-This suits the languages written in the Latin alphabet, the only ones the application will offer (`RG-LANG-02`).
+This suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
 
 ### I1. Installer (`installer/windows/D2RSaveManager.iss`)
 
@@ -452,7 +452,7 @@ This suits the languages written in the Latin alphabet, the only ones the applic
    ```
 3. In the browser:
    - both lists offer the new language;
-   - switching the item language rescans (`RG-LANG-01`);
+   - switching the item language rescans ([`RG-LANG-01`](../functional/functional-specification.md#rg-lang-01));
    - class names, mercenary, quests and waypoints are in the interface language;
    - item names, properties, set bonuses and the Skills tab are in the item language;
    - each search example finds items;
@@ -466,7 +466,7 @@ This suits the languages written in the Latin alphabet, the only ones the applic
 
 | Document | What to write |
 |---|---|
-| [functional-specification.md](../functional/functional-specification.md) | `EF-LANG-01` ("English or French" → the list of languages, for which setting); `EF-RECH-02` if a search pitfall applies |
+| [functional-specification.md](../functional/functional-specification.md) | [`EF-LANG-01`](../functional/functional-specification.md#ef-lang-01) ("English or French" → the list of languages, for which setting); [`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02) if a search pitfall applies |
 | [user-guide.md](../functional/user-guide.md), text | "Languages" (features), the Languages step of getting started, the search examples, the table of variables (`D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` values), troubleshooting |
 | [user-guide.md](../functional/user-guide.md), screenshots and PDF | retake the settings screenshot only if it shows the lists open. Regenerate the PDF (`npm run user-guide:pdf`), which stays in English |
 | [configuration.md](../technical/configuration.md) | allowed values of `d2r.language` / `d2r.item-language` and of the settings; the default git message of the new language |

@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Keeps the links of the documentation from an identifier to its definition.
+
+Without argument, lists as `file:line: message` every identifier cited without a link to its definition, every link
+to an anchor that does not exist, every identifier never defined, every definition without its anchor and every
+identifier defined twice. With --fix, adds the missing anchors and links, then lists what is left.
+
+Exit code: 0 without problem, 1 otherwise, 2 when a document cannot be read.
+"""
+import argparse
+import posixpath
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parent.parent
+# Never updated (doc/development/documentation.md), so never linked nor checked.
+EXCLUDED = ("doc/archive/", "doc/versions/")
+
+ANCHOR = r'(?P<anchor>(?:<a id="[^"]*"></a>)?)'
+FENCE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
+HEADING = re.compile(r" {0,3}#{1,6}(\s|$)")
+# What a line holds besides plain text: code spans, links and images, HTML elements. Only plain text and a code
+# span that is exactly an identifier become links.
+TOKEN = re.compile(
+    r"""(?<!`)(?P<ticks>`+)(?!`)(?P<code>.+?)(?<!`)(?P=ticks)(?!`)
+    |(?P<image>!)?\[(?P<text>(?:`[^`]*`|\[[^\]]*\]|[^\[\]])*?)\]
+        \((?P<target>[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?P<title>\s+"[^"]*")?\)
+    |<a\b[^>]*>.*?</a>|<!--.*?-->|<[A-Za-z/][^>]*>""",
+    re.VERBOSE,
+)
+
+
+@dataclass(frozen=True)
+class Family:
+    """Identifiers of one kind, all defined in the same document.
+
+    `identifier` is the pattern of one identifier. `definition` is the pattern of the start of the line that defines
+    one: `{anchor}` stands where its anchor goes, `{identifier}` where the identifier is."""
+
+    name: str
+    identifier: str
+    document: str
+    definition: str
+
+    def anchor(self, identifier):
+        return identifier.lower()
+
+    def definition_pattern(self):
+        identifier = f"(?P<id>{self.identifier})(?![A-Za-z0-9_])"
+        return re.compile(self.definition.format(anchor=ANCHOR, identifier=identifier))
+
+    def target(self, path, identifier):
+        """The link to the definition, as written in the document `path`."""
+        file = "" if path == self.document else posixpath.relpath(self.document, posixpath.dirname(path))
+        return f"{file}#{self.anchor(identifier)}"
+
+
+REQUIREMENTS = Family(
+    name="requirement",
+    identifier=r"(?:EF|RG|ENF)(?:-[A-Z]+)?-[0-9]+[a-z]?",
+    document="doc/functional/functional-specification.md",
+    definition=r"- {anchor}\*\*{identifier}",
+)
+FAMILIES = (REQUIREMENTS,)
+
+
+def prose_lines(text):
+    """(index, line without its line ending, line ending) of every line outside a fenced code block and a heading."""
+    fence = None
+    for index, line in enumerate(text.split("\n")):
+        body = line.removesuffix("\r")
+        mark = FENCE.match(body)
+        if fence:
+            if mark and mark[1].startswith(fence) and not mark[2].strip():
+                fence = None
+        elif mark and not (mark[1][0] == "`" and "`" in mark[2]):
+            fence = mark[1]
+        elif not HEADING.match(body):
+            yield index, body, line[len(body) :]
+
+
+def definitions(family, text):
+    """The identifiers the text defines, each with its line number, and the second definitions as problems."""
+    pattern = family.definition_pattern()
+    found, problems = {}, []
+    for index, line, _ in prose_lines(text):
+        match = pattern.match(line)
+        if not match:
+            continue
+        if match["id"] in found:
+            problems.append((index + 1, f"{match['id']} is already defined at line {found[match['id']]}"))
+        else:
+            found[match["id"]] = index + 1
+    return found, problems
+
+
+def scan(path, text, defined):
+    """The text of the document `path` with its anchors and links fixed, and the problems of the text as given:
+    (line number, message). `defined` gives, for each family, its identifiers defined."""
+    families = list(defined)
+    citation = re.compile(
+        "(?<![A-Za-z0-9_-])(?:"
+        + "|".join(f"(?P<f{number}>{family.identifier})" for number, family in enumerate(families))
+        + ")(?![A-Za-z0-9_])"
+    )
+    exact = [re.compile(family.identifier) for family in families]
+    problems = []
+
+    def family_of(identifier):
+        return next((family for family, pattern in zip(families, exact) if pattern.fullmatch(identifier)), None)
+
+    def cited(number, identifier, written, target=None):
+        """A citation, written as plain text or code (`target` None) or as the text of a link to `target`."""
+        family = family_of(identifier)
+        if identifier not in defined[family]:
+            problems.append((number, f"{identifier} is not defined in {family.document}"))
+            return None
+        expected = family.target(path, identifier)
+        if target is None:
+            problems.append((number, f"{identifier} is not a link to {expected}"))
+        elif target != expected:
+            problems.append((number, f"the link of {identifier} points to {target}, not to {expected}"))
+        return f"[{written}]({expected})"
+
+    def linked(number, target):
+        """A link whose text is not an identifier: its anchor must exist when it names an identifier."""
+        file, _, fragment = target.partition("#")
+        if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", file):
+            return
+        document = posixpath.normpath(posixpath.join(posixpath.dirname(path), unquote(file))) if file else path
+        for family in families:
+            if document != family.document or not re.fullmatch(family.identifier, fragment, re.IGNORECASE):
+                continue
+            if fragment not in {family.anchor(identifier) for identifier in defined[family]}:
+                problems.append((number, f"the anchor #{fragment} does not exist in {family.document}"))
+
+    def plain(number, part):
+        return citation.sub(lambda match: cited(number, match[0], match[0]) or match[0], part)
+
+    def token(number, match):
+        whole = match[0]
+        if match["code"] is not None:
+            return (family_of(match["code"]) and cited(number, match["code"], whole)) or whole
+        if match["text"] is None or match["image"]:
+            return whole
+        identifier = match["text"].strip("`")
+        if match["text"] in (identifier, f"`{identifier}`") and family_of(identifier):
+            link = cited(number, identifier, match["text"], match["target"])
+            return link[:-1] + (match["title"] or "") + ")" if link else whole
+        linked(number, match["target"])
+        return whole
+
+    def inline(number, part):
+        result, end = [], 0
+        for match in TOKEN.finditer(part):
+            result += [plain(number, part[end : match.start()]), token(number, match)]
+            end = match.end()
+        return "".join(result) + plain(number, part[end:])
+
+    def definition(number, line):
+        """The line with the anchor of the identifier it defines, or None when it defines none."""
+        for family in families:
+            match = family.definition_pattern().match(line) if path == family.document else None
+            if match:
+                anchor = f'<a id="{family.anchor(match["id"])}"></a>'
+                if match["anchor"] != anchor:
+                    problems.append((number, f"the definition of {match['id']} has no anchor {anchor}"))
+                start, end = match.span("anchor")
+                return line[:start] + anchor + line[end : match.end()] + inline(number, line[match.end() :])
+        return None
+
+    lines = text.split("\n")
+    for index, line, ending in prose_lines(text):
+        fixed = definition(index + 1, line)
+        lines[index] = (inline(index + 1, line) if fixed is None else fixed) + ending
+    return "\n".join(lines), problems
+
+
+def documents(root):
+    """The documents kept in step, as paths relative to the root."""
+    names = ["README.md", "llm.md"] + sorted(file.relative_to(root).as_posix() for file in (root / "doc").rglob("*.md"))
+    return [name for name in names if not name.startswith(EXCLUDED) and (root / name).is_file()]
+
+
+def read(root, name):
+    return (root / name).read_bytes().decode("utf-8")
+
+
+def main(arguments=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--fix", action="store_true", help="add the missing anchors and links")
+    parser.add_argument("--root", type=Path, default=ROOT, help="the repository (default: the one of this script)")
+    options = parser.parse_args(arguments)
+    root = options.root
+    try:
+        defined, problems = {}, []
+        for family in FAMILIES:
+            defined[family], twice = definitions(family, read(root, family.document))
+            problems += [(family.document, line, message) for line, message in twice]
+        for name in documents(root):
+            text = read(root, name)
+            fixed, found = scan(name, text, defined)
+            if options.fix and fixed != text:
+                (root / name).write_bytes(fixed.encode("utf-8"))
+                found = scan(name, fixed, defined)[1]
+            problems += [(name, line, message) for line, message in found]
+    except (OSError, UnicodeDecodeError) as error:
+        print(error, file=sys.stderr)
+        return 2
+    for name, line, message in sorted(problems, key=lambda problem: problem[:2]):
+        print(f"{name}:{line}: {message}")
+    print(f"{len(problems)} problem{'' if len(problems) == 1 else 's'}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

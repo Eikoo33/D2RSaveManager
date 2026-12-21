@@ -106,7 +106,7 @@ Open the new `itemtypes.txt` (from the sources of [game-data-update.md](game-dat
 | Case | Example | What to do |
 |---|---|---|
 | **A. New type under an existing category root** | a new weapon type `Equiv1 = mele` (itself under `weap`); a new body armour type under `tors` | tables only (step 1); then the hard-coded lists of step 2 if one of them should include it; images (step 7) |
-| **B. New miscellaneous kind to hide** (`RG-OBJ-01`) | a new consumable under `misc` that should behave like potions or scrolls; a new real quest item | tables, then `MISC_ITEM_TYPES` or `REAL_QUEST_ITEMS` (step 3) |
+| **B. New miscellaneous kind to hide** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | a new consumable under `misc` that should behave like potions or scrolls; a new real quest item | tables, then `MISC_ITEM_TYPES` or `REAL_QUEST_ITEMS` (step 3) |
 | **C. New category** (a chip of its own in the Type facet) | a new root type `talm` "Talismans" under `misc` that users should filter on | tables; a new `Category` variant (step 4); contract (step 6); front pictogram and filters (steps 7–8) |
 | **D. New family with game rules** | a new launcher / ammunition pair; a new weapon family mercenaries can hold; a new two-weapon rule | tables; the rule's hard-coded families (step 2); `business-rules.md` |
 | **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | not a table change: see [new-save-format.md](new-save-format.md); `d2r-save` flags (step 5) |
@@ -353,7 +353,7 @@ These lists are **not** derived from the tables. Reread each one against the new
 |---|---|---|---|
 | roots of the codec flags `["armo", "weap", "gold", "char", "body", "play", "scro", "book"]` | `d2r-save/src/codec_tables.rs` `parse_items` | which bits follow in the save | never for a table update (case E) |
 | `Category::PRIORITY` and `Category::code()` | `d2r-core/src/codec_tables.rs` | categories | case C |
-| `MISC_ITEM_TYPES` (`poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot`, `play`) | `d2r-core/src/codec_tables.rs` | hidden items (`RG-OBJ-01`) | case B, a new root of consumables |
+| `MISC_ITEM_TYPES` (`poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot`, `play`) | `d2r-core/src/codec_tables.rs` | hidden items ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | case B, a new root of consumables |
 | `REAL_QUEST_ITEMS` (14 codes, table below) | same file | quest items that are hidden | case B, a new quest item that is a real quest item (others of type `ques` stay listed) |
 | `["char", "tpot"]` | same file, `parse_items` | `charm`, `throwing_potion` (never exported) | a new throwing consumable outside `tpot` |
 | `family("weap")`, `family("h2h")` | `d2r-core/src/placement/equipment.rs` `EquipmentTypes::parse` | two weapons (barbarian), two claws (assassin) | a new claw-like family |
@@ -404,7 +404,7 @@ The 14 codes of `REAL_QUEST_ITEMS` (base codes of `misc.txt`, all of type `ques`
    - The move refuses them to a shared stash or the buffer (`HIDDEN_ITEM_TO_SHARED_STASH`, `HIDDEN_ITEM_NOT_BUFFERABLE`).
 4. The `d2r-app/src/scan.rs` test `the_misc_items_are_hidden_only_while_the_setting_hides_them` lists codes: add the new one.
 5. Documents:
-   - `RG-OBJ-01` of `functional-specification.md` (the list of kinds);
+   - [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01) of `functional-specification.md` (the list of kinds);
    - `CLAUDE.md` "Hidden items" (the list);
    - `business-rules.md`.
 
@@ -514,7 +514,7 @@ Only when a response changes: case C, or a reference item changes category, size
 | Document | What to write |
 |---|---|
 | [`business-rules.md`](../functional/business-rules.md) | "Item types": the list of categories (in `PRIORITY` order) and of the families with their roots. "Hands" / "Equipment slots" for a new family rule. The source of each rule (table and column, or "deduced from the game") |
-| [`functional-specification.md`](../functional/functional-specification.md) | `RG-OBJ-01` for a new hidden kind. `EF-RECH-03` for new sub-filters. `RG-EXP-*` if the export sheets change. `EF-OBJ-03` for images |
+| [`functional-specification.md`](../functional/functional-specification.md) | [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01) for a new hidden kind. [`EF-RECH-03`](../functional/functional-specification.md#ef-rech-03) for new sub-filters. `RG-EXP-*` if the export sheets change. [`EF-OBJ-03`](../functional/functional-specification.md#ef-obj-03) for images |
 | [`data-model.md`](../technical/data-model.md) | the comment listing the `category` values |
 | `openapi.yaml` (×2) | `Category` enum (step 6) |
 | [`api.md`](../technical/api.md) | only if the meaning of `category` / `code` of `/items` changes |
@@ -564,7 +564,7 @@ Only when a response changes: case C, or a reference item changes category, size
 - [ ] Case identified (A, B, C, D or E) from the `Equiv1` / `Equiv2` chain of the new type
 - [ ] Codec tables (`itemtypes.txt`, `armor.txt`, `weapons.txt`, `misc.txt`) and `item-names.json` refreshed after reporting the differences to the user
 - [ ] Every hard-coded list of step 2 reread; the changed ones have a test first
-- [ ] Case B: `MISC_ITEM_TYPES` / `REAL_QUEST_ITEMS` and their tests; `RG-OBJ-01` and `CLAUDE.md`
+- [ ] Case B: `MISC_ITEM_TYPES` / `REAL_QUEST_ITEMS` and their tests; [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01) and `CLAUDE.md`
 - [ ] Case C: `Category` variant, `PRIORITY` (length and place), `code()`, `label()`, `category.*` in `en.json` and `fr.json`; every wildcard `match` on `Category` reviewed
 - [ ] Case E: handled as a format change ([new-save-format.md](new-save-format.md))
 - [ ] `openapi.yaml` ×2 identical (`cmp`), golden files regenerated and reviewed

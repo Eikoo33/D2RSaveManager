@@ -74,7 +74,7 @@ The character sheet of the web application: its components, their props and even
 
 ## Character sheet
 
-(`CharacterDetail`, `EF-PERS-05`, `EF-PERS-06`)
+(`CharacterDetail`, [`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05), [`EF-PERS-06`](../functional/functional-specification.md#ef-pers-06))
 
 ### Header of the sheet
 
@@ -84,11 +84,11 @@ From left to right, then top to bottom:
 2. the name in the class colour;
 3. the level;
 4. the status badges: Mule, dead (for a hardcore character), Ladder, Archived in …. The `.badges` line is rendered only if one of them is shown;
-   - a hardcore character has no pill. It carries the `HardcoreBanner` (26 × 37 px), which hangs from the top edge of the header, just before ✕ (`EF-MOD-04`, see [frontend.md](frontend.md#hardcore-banner));
+   - a hardcore character has no pill. It carries the `HardcoreBanner` (26 × 37 px), which hangs from the top edge of the header, just before ✕ ([`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), see [frontend.md](frontend.md#hardcore-banner));
 5. on a separate line below (`.badges.gold`, 6 px under the status badges), two gold pills, numbers through `formatNumber`:
    - "Gold on character" (`detail.goldCharacter`);
    - "Gold in personal stash" (`detail.goldStash`);
-6. for an archived character, the button that puts it back in play (`button.primary.restore`, EF-ARC-02). The read-only mode of a backup has no such button ([Backup mode](#backup-mode)). The button stands right of the title block, before the hardcore banner and ✕. It shows on every tab:
+6. for an archived character, the button that puts it back in play (`button.primary.restore`, [EF-ARC-02](../functional/functional-specification.md#ef-arc-02)). The read-only mode of a backup has no such button ([Backup mode](#backup-mode)). The button stands right of the title block, before the hardcore banner and ✕. It shows on every tab:
    - its label depends on `mule` (`isMule(name)` of `store.ts`):
 
      | Character | Key | English / French |
@@ -548,7 +548,7 @@ The move selection (`selection.ts`) and the buffer (`moveBuffer.ts`) are never t
 
 ### Free-space strip
 
-(`EF-MULE-02`, `EF-MULE-03`, `RG-MULE-01`)
+([`EF-MULE-02`](../functional/functional-specification.md#ef-mule-02), [`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01))
 
 The free-space strip of a mule is `FreeSpacePanel`, computed by `freeSpace.ts`.
 
@@ -591,7 +591,7 @@ The backend defines the grid sizes once (`d2r-core` `placement::Grid`), but does
 
 #### Hidden items
 
-(features "potion images" and "hidden consumables", `RG-OBJ-01`, `RG-DEP-18`)
+(features "potion images" and "hidden consumables", [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01), [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18))
 
 `CharacterLayout` takes `hiddenItems` (`CharacterDetail.hiddenItems`). They are the miscellaneous items hidden by the `showMiscItems` setting: potions, tomes, scrolls, keys, quivers, throwing potions, ears and real quest items. `CharacterDetail`, `OwnerPanel` and `ItemMoveDialog` read them.
 

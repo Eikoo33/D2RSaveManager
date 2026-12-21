@@ -107,12 +107,69 @@ The decisions and their dates are in the Backlog tasks; the history is in git.
 - Every relative link and anchor resolves.
 - A long document starts with a table of contents. A part that outgrows it gets its own file, named after the document (`frontend-character-sheet.md`); the document keeps the heading, followed by a link.
 - An `EF-` / `RG-` / `ENF-` identifier is never renumbered. In the functional specification it is bold, at the start of its own item.
+- Every citation of a requirement identifier is a link to its definition. The section [Links of the identifiers](#links-of-the-identifiers) gives the rule.
 - The procedures of `doc/procedures/` stay followable step by step, in the same order.
+
+## Links of the identifiers
+
+A requirement is defined once, in [functional-specification.md](../functional/functional-specification.md). Its definition carries an invisible anchor. Every other mention of its identifier is a link to that anchor.
+
+### The definition and its anchor
+
+The anchor is an empty HTML element. It stands between the dash of the item and the bold identifier. Its `id` is the identifier in lower case.
+
+```markdown
+- <a id="rg-arc-04"></a>**RG-ARC-04** The move is refused while D2R.exe is running.
+```
+
+A new requirement is written without its anchor. The script adds it.
+
+### The citations
+
+| Where the identifier is written | What it becomes |
+|---|---|
+| plain text, in parentheses or not | a link, `[RG-ARC-04](…#rg-arc-04)` |
+| a code span that holds only the identifier | a link around the code span |
+| a range or a list of identifiers | one link per identifier named |
+| the functional specification itself | a link to the bare anchor, `#rg-arc-04` |
+| another document | a link with the relative path of the functional specification |
+
+The identifier stays plain text in these places:
+
+- a heading, because a heading never holds a link;
+- a fenced code block and a Mermaid diagram;
+- a code span that holds more than the identifier;
+- the text of a link to another place, for example an entry of a table of contents;
+- a family of identifiers written with a wildcard, such as `EF-COF-*`.
+
+### The script
+
+`tools/doc_links.py` keeps the anchors and the links in step. It reads `README.md`, `llm.md` and `doc/`. It skips `doc/archive/` and `doc/versions/`.
+
+| Command | What it does |
+|---|---|
+| `python3 tools/doc_links.py` | lists the problems as `file:line: message` and changes no file |
+| `python3 tools/doc_links.py --fix` | adds the missing anchors and links, then lists the problems it cannot fix |
+
+The check reports these problems:
+
+| Problem | Fixed by `--fix` |
+|---|---|
+| an identifier cited without a link | yes |
+| a link of an identifier that points to another place | yes |
+| a definition without its anchor | yes |
+| an identifier cited but never defined | no |
+| a link to the anchor of an identifier that does not exist | no |
+| an identifier defined twice | no |
+
+The exit code is 0 without problem, 1 with problems, and 2 when a document cannot be read.
+
+The script handles one family of identifiers today, the requirements. A family is one entry of `FAMILIES` in the script. It gives the pattern of an identifier, the document that defines it and the pattern of a definition.
 
 ## Checks before a commit
 
 1. No fact is lost: read the removed words of `git diff --word-diff` on each document.
 2. Every identifier is still there.
-3. Every link and anchor resolves.
+3. Every link and anchor resolves. `python3 tools/doc_links.py` reports no problem.
 4. No prose line holds several facts chained with ";".
 5. `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` are identical (`cmp`).

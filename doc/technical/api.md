@@ -36,33 +36,33 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 
 | Code | Status | When | Requirements |
 |---|---|---|---|
-| `BAD_REQUEST` | 400 | a refused value: a parameter of the wrong type, an invalid name, a missing setting | `EF-ARC-01`, `RG-ARC-05`, `RG-FAV-04`, `RG-RST-07` |
-| `NOT_FOUND` | 404 | an unknown character, stash, item, folder, list or backup | `RG-DEP-16`, `RG-RST-07` |
-| `GAME_RUNNING` | 409 | D2R.exe is running | `RG-ARC-04`, `RG-DEP-10`, `RG-RST-01` |
-| `SAME_FOLDER` | 409 | a character moved to the folder it is already in | `EF-ARC-02` |
-| `FILE_EXISTS` | 409 | the target already holds a file of the character | `RG-ARC-02`, `RG-RST-03`, `RG-RST-04`, `RG-RST-06` |
-| `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
-| `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
-| `BACKUP_RUNNING` | 409 | a backup to delete, a collection to restore, or the data to import, while a backup runs | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
-| `BACKUP_DELETION_RUNNING` | 409 | another backup to delete, a collection to restore, or the data to import, while a backup is deleted | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
-| `COLLECTION_RESTORE_RUNNING` | 409 | a backup to delete, another collection to restore, or the data to import, while a collection is restored | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
-| `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
-| `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
-| codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
-| `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were | `RG-DEP-13` |
-| codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
-| codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
-| `COLLECTION_COPY_NOT_FOUND` | 404 | the backup named does not hold the collection of the game mode shown: see [Collection](#collection) | `EF-COL-11` |
-| `COLLECTION_COPY_UNREADABLE` | 409 | the collection kept in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
-| `DATED_COLLECTION_CHOICE_REQUIRED` | 409 | the backup to restore, or the zip to import, holds another dated collection than the one in progress, and no choice was sent: see [Collection](#collection) and [Import of the data](#import-of-the-data) | `EF-COL-11`, `EF-DON-02` |
-| codes of the dated collections | 404, 409 | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`, `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`, `DATED_COLLECTION_NOT_FOUND`, `TROPHY_NOT_FOUND`, `TROPHIES_UNREADABLE`: see [Collection](#collection) | `EF-COL-12` to `EF-COL-16` |
-| `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
-| `DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | `EF-DON-02` |
-| `DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | `EF-DON-02` |
-| `DATA_IMPORT_RUNNING` | 409 | a backup to delete, a collection to restore, or another import, while an import of the data writes | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
-| `DATA_IMPORT_WRITE_FAILED` | 500 | a file of the import could not be written, the import stops there | `EF-DON-02` |
+| `BAD_REQUEST` | 400 | a refused value: a parameter of the wrong type, an invalid name, a missing setting | [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01), [`RG-ARC-05`](../functional/functional-specification.md#rg-arc-05), [`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04), [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
+| `NOT_FOUND` | 404 | an unknown character, stash, item, folder, list or backup | [`RG-DEP-16`](../functional/functional-specification.md#rg-dep-16), [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
+| `GAME_RUNNING` | 409 | D2R.exe is running | [`RG-ARC-04`](../functional/functional-specification.md#rg-arc-04), [`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10), [`RG-RST-01`](../functional/functional-specification.md#rg-rst-01) |
+| `SAME_FOLDER` | 409 | a character moved to the folder it is already in | [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02) |
+| `FILE_EXISTS` | 409 | the target already holds a file of the character | [`RG-ARC-02`](../functional/functional-specification.md#rg-arc-02), [`RG-RST-03`](../functional/functional-specification.md#rg-rst-03), [`RG-RST-04`](../functional/functional-specification.md#rg-rst-04), [`RG-RST-06`](../functional/functional-specification.md#rg-rst-06) |
+| `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01) |
+| `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01) |
+| `BACKUP_RUNNING` | 409 | a backup to delete, a collection to restore, or the data to import, while a backup runs | [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
+| `BACKUP_DELETION_RUNNING` | 409 | another backup to delete, a collection to restore, or the data to import, while a backup is deleted | [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
+| `COLLECTION_RESTORE_RUNNING` | 409 | a backup to delete, another collection to restore, or the data to import, while a collection is restored | [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
+| `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | [`RG-MOD-06`](../functional/functional-specification.md#rg-mod-06) |
+| `IO_ERROR` | 500 | the disk refused a read or a write | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13), [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
+| codes of the item move | 409 | see [Item move](#item-move) | [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) to [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13) |
+| codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | [`RG-DEP-15`](../functional/functional-specification.md#rg-dep-15), [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18), [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | [`RG-FAV-02`](../functional/functional-specification.md#rg-fav-02), [`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04) |
+| `COLLECTION_COPY_NOT_FOUND` | 404 | the backup named does not hold the collection of the game mode shown: see [Collection](#collection) | [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) |
+| `COLLECTION_COPY_UNREADABLE` | 409 | the collection kept in the backup named cannot be read: see [Collection](#collection) | [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) |
+| `DATED_COLLECTION_CHOICE_REQUIRED` | 409 | the backup to restore, or the zip to import, holds another dated collection than the one in progress, and no choice was sent: see [Collection](#collection) and [Import of the data](#import-of-the-data) | [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
+| codes of the dated collections | 404, 409 | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`, `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`, `DATED_COLLECTION_NOT_FOUND`, `TROPHY_NOT_FOUND`, `TROPHIES_UNREADABLE`: see [Collection](#collection) | [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
+| `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | [`EF-DON-01`](../functional/functional-specification.md#ef-don-01) |
+| `DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
+| `DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
+| `DATA_IMPORT_RUNNING` | 409 | a backup to delete, a collection to restore, or another import, while an import of the data writes | [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
+| `DATA_IMPORT_WRITE_FAILED` | 500 | a file of the import could not be written, the import stops there | [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 
-The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)). The addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
+The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, [`RG-MOD-04`](../functional/functional-specification.md#rg-mod-04), [`RG-MOD-05`](../functional/functional-specification.md#rg-mod-05), see [Game modes](#game-modes)). The addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
 The codes of the item move are `SAVE_UNREADABLE`, `SOURCE_NOT_ALLOWED`, `VERSION_MISMATCH`, `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF`, `COMPACT_ITEM_STAYS_IN_FILE`, `HIDDEN_ITEM_TO_SHARED_STASH`, `UNKNOWN_SIZE`, `NO_CUBE`, `UNIQUE_CHARM_ALREADY_IN_INVENTORY`, `NO_ROOM`, `CELL_REFUSED`, `EQUIP_REFUSED` and `ITEM_CHANGED`.
 
@@ -151,7 +151,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
-| GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name (`RG-ARC-06`) |
+| GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
 | GET | `/character?folder=&name=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
@@ -190,18 +190,18 @@ Each function of the interface goes through these routes (types: [data-model.md]
 
 | Function | Routes | Requirements |
 |---|---|---|
-| Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` | `EF-SCAN-04` to `EF-SCAN-08`, `EF-REG-01`, `EF-REG-02`, `EF-ETAT-01`, `EF-ETAT-03` |
-| Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | `EF-PERS-01` to `EF-PERS-11`, `EF-MULE-01` to `EF-MULE-04`, `EF-ARC-01`, `EF-ARC-02` |
-| Stashes | `GET /api/stashes`, `GET /api/stash` | `EF-COF-01` to `EF-COF-03` |
-| Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | `EF-MOD-01` to `EF-MOD-04`, `RG-MOD-01` to `RG-MOD-10` |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-OBJ-06`, `RG-OBJ-06`, `EF-EXP-01` to `EF-EXP-03` |
-| Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
-| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
-| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` to `EF-COL-16` |
-| Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
-| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
-| Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
-| Data of the data folder | `GET /api/data/export`, `POST /api/data/import/inspect`, `POST /api/data/import` | `EF-DON-01`, `EF-DON-02` |
+| Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` | [`EF-SCAN-04`](../functional/functional-specification.md#ef-scan-04) to [`EF-SCAN-08`](../functional/functional-specification.md#ef-scan-08), [`EF-REG-01`](../functional/functional-specification.md#ef-reg-01), [`EF-REG-02`](../functional/functional-specification.md#ef-reg-02), [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03) |
+| Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | [`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-11`](../functional/functional-specification.md#ef-pers-11), [`EF-MULE-01`](../functional/functional-specification.md#ef-mule-01) to [`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04), [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02) |
+| Stashes | `GET /api/stashes`, `GET /api/stash` | [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01) to [`EF-COF-03`](../functional/functional-specification.md#ef-cof-03) |
+| Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | [`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01) to [`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01) to [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10) |
+| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
+| Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-06`](../functional/functional-specification.md#ef-dep-06) |
+| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06) |
+| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
+| Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | [`EF-COP-01`](../functional/functional-specification.md#ef-cop-01) to [`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), [`EF-GIT-01`](../functional/functional-specification.md#ef-git-01) to [`EF-GIT-03`](../functional/functional-specification.md#ef-git-03) |
+| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08) |
+| Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | [`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02) to [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04) |
+| Data of the data folder | `GET /api/data/export`, `POST /api/data/import/inspect`, `POST /api/data/import` | [`EF-DON-01`](../functional/functional-specification.md#ef-don-01), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 
 ### Settings
 
@@ -217,10 +217,10 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `muleRegex` | a pattern | the names of the mules |
 | `showMiscItems` | boolean, `false` by default | whether the miscellaneous items are listed |
 | `datedCollections` | boolean, `true` by default | whether the dated collections are used, see below the table |
-| `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once (`EF-JRN-02`) |
-| `gameKind` | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
+| `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once ([`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02)) |
+| `gameKind` | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01)) |
 | `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |
-| `gameModeLocked` | boolean, `false` by default | whether the game mode is locked (`EF-MOD-03`) |
+| `gameModeLocked` | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 The setting `datedCollections`:
@@ -246,7 +246,7 @@ Rules of `PUT /settings`:
 
 #### Version of the settings
 
-The application numbers its settings, so that a client that keeps them knows when they changed elsewhere (`EF-REG-03`).
+The application numbers its settings, so that a client that keeps them knows when they changed elsewhere ([`EF-REG-03`](../functional/functional-specification.md#ef-reg-03)).
 
 - **The number.** It is 1 when the application starts. It grows by 1 at each change of the settings or of the backup settings that changes at least one value. A request that is refused, or that sends the values already set, leaves it as it is. It is kept in memory only, so it starts again at 1 with the application. A client therefore compares it for equality, never for order.
 - **Where it is answered.** `settingsVersion` of `GET /status`, and of the answers of `GET /settings`, `PUT /settings`, `GET /backup` and `PUT /backup`: the number of the settings answered.
@@ -269,7 +269,7 @@ The code: `d2r-app` `settings::check_version`, which compares the number sent wi
 
 ### Logs
 
-`GET /logs` answers the last events of the logs, `RecentLogs { entries, categories }` (`EF-JRN-03`):
+`GET /logs` answers the last events of the logs, `RecentLogs { entries, categories }` ([`EF-JRN-03`](../functional/functional-specification.md#ef-jrn-03)):
 
 | Parameter | Values | Default |
 |---|---|---|
@@ -292,7 +292,7 @@ The code: `d2r-app` `settings::check_version`, which compares the number sent wi
 
 - An empty parameter (`level=`) counts as absent.
 
-`POST /logs/open-folder` (`EF-JRN-04`) opens the folder `logs` of the data folder in the Explorer of Windows and answers **204** without a body. The folder is created first when it does not exist. When it cannot be created, a warning is logged, nothing opens and the answer is still 204.
+`POST /logs/open-folder` ([`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04)) opens the folder `logs` of the data folder in the Explorer of Windows and answers **204** without a body. The folder is created first when it does not exist. When it cannot be created, a warning is logged, nothing opens and the answer is still 204.
 
 The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the reading and the filters) and `logs::log_line` (a line read back), ports `LogFiles` and `FolderOpener`.
 
@@ -353,7 +353,7 @@ It reschedules the daily backup and answers `BackupOverview`.
 
 #### Backups kept
 
-After each backup that ends without error, the oldest dated folders of the backup folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group (`EF-COP-04`, `RG-COP-08`):
+After each backup that ends without error, the oldest dated folders of the backup folder are deleted for good, without the Recycle Bin. `keptCopies` folders remain in each group ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)):
 
 | Group | Folders |
 |---|---|
@@ -384,14 +384,14 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 | Field | What it gives | Requirement |
 |---|---|---|
-| `mercenary` | the identity of its mercenary, see below | `EF-PERS-10` |
+| `mercenary` | the identity of its mercenary, see below | [`EF-PERS-10`](../functional/functional-specification.md#ef-pers-10) |
 | `hiddenItems` | its hidden items, for the layouts only, see below | |
 | `hiddenCells` | the cells of the hidden items of its grids | |
-| `inventoryCarryConflicts` | the limited uniques its inventory holds more than once, see below | `RG-DEP-02` |
+| `inventoryCarryConflicts` | the limited uniques its inventory holds more than once, see below | [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02) |
 | `experience` | its experience, see below | |
-| `stats` | its statistics, base and with its items for each weapon set | `EF-PERS-08` |
-| `mercenaryStats` | the statistics of its mercenary, see below | `EF-PERS-09` |
-| `quests` | its quests and waypoints by act, see below | `RG-QUE-01` |
+| `stats` | its statistics, base and with its items for each weapon set | [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) |
+| `mercenaryStats` | the statistics of its mercenary, see below | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
+| `quests` | its quests and waypoints by act, see below | [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01) |
 | `skills` | its skill trees, see below | |
 
 #### `mercenary`
@@ -410,7 +410,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 Without a variant skill, `variantSkillLevel`, `variantSkillLevelWithItems` and `variantSkillLevelSources` are 0, 0 and `[]`.
 
-`auras` gives the auras of the mercenary's items (`EF-PERS-11`). It is a list of `MercenaryAura { skill, name, element, level, sources }`:
+`auras` gives the auras of the mercenary's items ([`EF-PERS-11`](../functional/functional-specification.md#ef-pers-11)). It is a list of `MercenaryAura { skill, name, element, level, sources }`:
 
 | Field | What it gives |
 |---|---|
@@ -438,7 +438,7 @@ The hidden items are the miscellaneous items while the setting `showMiscItems` i
 
 #### `inventoryCarryConflicts`
 
-The limited uniques its inventory holds more than once. The game does not produce this state: it is left by an older tool. The list is there to warn of them (`RG-DEP-02`). It is empty if there is none.
+The limited uniques its inventory holds more than once. The game does not produce this state: it is left by an older tool. The list is there to warn of them ([`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02)). It is empty if there is none.
 
 #### `experience`
 
@@ -452,7 +452,7 @@ It is null when its save could not be read.
 
 #### `mercenaryStats`
 
-The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience (`EF-PERS-09`). It also holds:
+The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds:
 
 - **`defense`**: `MercenaryDefense { base, withItems, sources }`, as the mercenary panel of the game shows it. `sources` are the `SourceLine`s adding up to `withItems`: base, then items and set bonuses.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic.
@@ -463,7 +463,7 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 
 Both are in `stats` (one per weapon set) and in `mercenaryStats` (one).
 
-**`unusableItems`** gives the ids (`ItemRecord.id`) of the active items that do not count, because their wearer does not meet their requirements (`RG-PERS-01`).
+**`unusableItems`** gives the ids (`ItemRecord.id`) of the active items that do not count, because their wearer does not meet their requirements ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)).
 
 - The active items are the worn items and, for the character, the charms of its inventory.
 - In `stats`, there is one list per weapon set, parallel to `equipped`. In `mercenaryStats`, one list.
@@ -480,7 +480,7 @@ See [data-model.md](data-model.md).
 
 #### `quests`
 
-Its quests and waypoints by act: `QuestAct { act, quests: QuestLine[], waypoints: WaypointLine[] }`, the five acts in order (`RG-QUE-01`). Names are in the interface language. It is `[]` when its save could not be read.
+Its quests and waypoints by act: `QuestAct { act, quests: QuestLine[], waypoints: WaypointLine[] }`, the five acts in order ([`RG-QUE-01`](../functional/functional-specification.md#rg-que-01)). Names are in the interface language. It is `[]` when its save could not be read.
 
 | Type | Field | What it gives |
 |---|---|---|
@@ -527,22 +527,22 @@ The bonuses are sorted by kind, value descending, source name, then target.
 `POST /characters/move` takes `{ characters: [{folder, name}], target, createTarget?, force? }` and answers `{ moved: [{ name, from, to, files }] }`.
 
 - It is refused if D2R.exe is running, unless `force` is set.
-- It is refused with 409 `FILE_EXISTS`, and nothing is moved, when the target folder already holds (`RG-ARC-02`, Backlog task TASK-50):
+- It is refused with 409 `FILE_EXISTS`, and nothing is moved, when the target folder already holds ([`RG-ARC-02`](../functional/functional-specification.md#rg-arc-02), Backlog task TASK-50):
   - a save of the name, regardless of case: `Lydia is already in the active characters: move cancelled.`, `Lydia is already in the folder “Mules”: move cancelled.`;
   - another file of the character: `The folder “Mules” already contains lydia.key: move of Lydia cancelled.`, `The active characters folder already contains …`.
 
 ### Game modes
 
-The application shows one game mode at a time (`EF-MOD-01`). A game mode is the kind of game (`expansion`, `rotw`) and softcore or hardcore.
+The application shows one game mode at a time ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01)). A game mode is the kind of game (`expansion`, `rotw`) and softcore or hardcore.
 
-- A Classic character save is ignored (`RG-MOD-09`). It is never served. A move or an addition to the buffer that names it answers 404 `NOT_FOUND`, as for an unknown character: `Character not found: {name}` / `Personnage introuvable : {name}`.
+- A Classic character save is ignored ([`RG-MOD-09`](../functional/functional-specification.md#rg-mod-09)). It is never served. A move or an addition to the buffer that names it answers 404 `NOT_FOUND`, as for an unknown character: `Character not found: {name}` / `Personnage introuvable : {name}`.
 - No route takes the mode as a parameter. Every route that lists, searches, counts or changes something works on the mode shown.
 
 | Where | Field | What it gives |
 |---|---|---|
 | `GET /status` | `gameMode: { gameKind, hardcore }` | the mode shown |
 | `GET /status` | `gameModes: GameMode[]` | the modes that have at least one save, Reign of the Warlock first, softcore before hardcore |
-| `GET /settings`, `PUT /settings` | `gameKind`, `hardcore` | the mode chosen, always the mode shown, even when it has no save: every route then answers empty lists (`RG-MOD-03`) |
+| `GET /settings`, `PUT /settings` | `gameKind`, `hardcore` | the mode chosen, always the mode shown, even when it has no save: every route then answers empty lists ([`RG-MOD-03`](../functional/functional-specification.md#rg-mod-03)) |
 | `GET /settings`, `PUT /settings` | `gameModeLocked` | the lock of the mode |
 | `CharacterInfo` | `gameKind` | the kind of game of the character, `null` when its file cannot be read |
 | `StashInfo` | `gameKind`, `hardcore` | the mode of the shared stash, taken from its file name |
@@ -569,7 +569,7 @@ Refusals:
 
 **`GET /stashes`** answers `StashInfo[]`. See `data-model.md`.
 
-- Only the shared stashes of the saves folder itself are listed. A shared stash file in an archive folder is ignored (`RG-MOD-07`). A stash therefore carries no folder.
+- Only the shared stashes of the saves folder itself are listed. A shared stash file in an archive folder is ignored ([`RG-MOD-07`](../functional/functional-specification.md#rg-mod-07)). A stash therefore carries no folder.
 - A request naming such a stash answers like an unknown stash.
 
 | Field | What it gives |
@@ -619,11 +619,11 @@ In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder 
 | a runeword | `runeword:<normalized name>:<category key>` |
 | any other item | `item:<id>` |
 
-A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows (`RG-OBJ-06`).
+A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)).
 
 ### Copies of a runeword
 
-`GET /runeword?name=&category=` answers a `RunewordInfo`: the copies of the runeword `name` made in a base of the category `category` (`EF-OBJ-06`, `RG-OBJ-06`).
+`GET /runeword?name=&category=` answers a `RunewordInfo`: the copies of the runeword `name` made in a base of the category `category` ([`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)).
 
 | Parameter | Values | Meaning |
 |---|---|---|
@@ -639,7 +639,7 @@ The copies are sorted like those of `/unique`: active owners first, then by owne
 
 ### Restore from a backup
 
-The dated backups are the folders `<backup folder>/YYYYMMDD-<mode>` of the game mode shown, whose date is valid (`EF-COP-01`, `RG-MOD-10`). `<mode>` is `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`.
+The dated backups are the folders `<backup folder>/YYYYMMDD-<mode>` of the game mode shown, whose date is valid ([`EF-COP-01`](../functional/functional-specification.md#ef-cop-01), [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10)). `<mode>` is `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`.
 
 - The mode is the mode shown by the saves, not the mode chosen in the settings.
 - A folder of another mode, or without a mode in its name (`YYYYMMDD`), is not a backup for these routes. A request that names it answers 404 `NOT_FOUND`, "No backup of the day {day}".
@@ -661,13 +661,13 @@ The dated backups are the folders `<backup folder>/YYYYMMDD-<mode>` of the game 
 4. A failure midway puts everything back.
 5. The next scan sees the restored character.
 
-The rules of the restore (`RG-RST-01` to `RG-RST-07`): [Restore from a backup](../functional/business-rules.md#restore-from-a-backup).
+The rules of the restore ([`RG-RST-01`](../functional/functional-specification.md#rg-rst-01) to [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07)): [Restore from a backup](../functional/business-rules.md#restore-from-a-backup).
 
 The response is `RestoreResult { name, folder, replaced, setAside, files }`. `setAside` is the full path of the set-aside folder (`C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`), null when nothing was replaced.
 
 `d2r-server` `tests/restore.rs` checks the whole restore end to end on real files: a real backup run, the restore, the set-aside folder, the next scan and the next backup run, a missing character, a refusal for two homonyms.
 
-**`DELETE /backup/copies/{day}`** sends the folder of the backup `day` to the Windows Recycle Bin (`EF-RST-04`, `RG-RST-08`). The user can put it back from there. `day` is checked like in the other routes: only a dated backup that `GET /backup/copies` lists can be deleted. It answers **204** without a body. Refused cases, beyond those of the table below:
+**`DELETE /backup/copies/{day}`** sends the folder of the backup `day` to the Windows Recycle Bin ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08)). The user can put it back from there. `day` is checked like in the other routes: only a dated backup that `GET /backup/copies` lists can be deleted. It answers **204** without a body. Refused cases, beyond those of the table below:
 
 | Status | Code | When | Message |
 |---|---|---|---|
@@ -682,23 +682,23 @@ Errors of these routes. They have no code of their own, except the four refusals
 | Status | Code | When | Message | Requirement |
 |---|---|---|---|---|
 | 400 | `BAD_REQUEST` | no backup folder set | `No backup folder configured` | |
-| 400 | `BAD_REQUEST` | an invalid folder name | | `RG-RST-07` |
+| 400 | `BAD_REQUEST` | an invalid folder name | | [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
 | 400 | `MISSING_PARAMETER` | without `name` (query of `/character`, body of `/restore`) | | |
 | 400 | `MALFORMED_BODY` | a refused body | | |
-| 404 | `NOT_FOUND` | an unknown day, or one that is not a valid date | `No backup of the day 20261301` / `Aucun backup du jour 20261301` | `RG-RST-07` |
-| 404 | `NOT_FOUND` | a character missing from that place of the backup | `No save of Nope at this place of the backup of the day 20260101` | `RG-RST-07` |
+| 404 | `NOT_FOUND` | an unknown day, or one that is not a valid date | `No backup of the day 20261301` / `Aucun backup du jour 20261301` | [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
+| 404 | `NOT_FOUND` | a character missing from that place of the backup | `No save of Nope at this place of the backup of the day 20260101` | [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
 | 404 | `NOT_FOUND` | the saves folder | | |
-| 409 | `GAME_RUNNING` | D2R.exe runs. The restore cannot be forced | | `RG-RST-01` |
-| 409 | `FILE_EXISTS` | several characters of that name in the saves | `Several characters are named Lydia (Active characters, Archive): keep only one before restoring.` | `RG-RST-03` |
-| 409 | `FILE_EXISTS` | the set-aside folder already exists | | `RG-RST-04` |
-| 409 | `FILE_EXISTS` | the target folder already holds a file of the character that is not one of the current character set aside | | `RG-RST-06` |
-| 500 | `IO_ERROR` | a write failed midway | `Restore interrupted (…), files put back` | `RG-RST-07` |
-| 500 | `IO_ERROR` | the undo could not finish | `Restore interrupted: …. Some files could not be put back; the previous version of the character is kept in <folder>.` | `RG-RST-07` |
-| 500 | `IO_ERROR` | the safety copy differs from its original | `The safety copy <file> differs from its original: restore cancelled, nothing was changed.` | `RG-RST-07` |
+| 409 | `GAME_RUNNING` | D2R.exe runs. The restore cannot be forced | | [`RG-RST-01`](../functional/functional-specification.md#rg-rst-01) |
+| 409 | `FILE_EXISTS` | several characters of that name in the saves | `Several characters are named Lydia (Active characters, Archive): keep only one before restoring.` | [`RG-RST-03`](../functional/functional-specification.md#rg-rst-03) |
+| 409 | `FILE_EXISTS` | the set-aside folder already exists | | [`RG-RST-04`](../functional/functional-specification.md#rg-rst-04) |
+| 409 | `FILE_EXISTS` | the target folder already holds a file of the character that is not one of the current character set aside | | [`RG-RST-06`](../functional/functional-specification.md#rg-rst-06) |
+| 500 | `IO_ERROR` | a write failed midway | `Restore interrupted (…), files put back` | [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
+| 500 | `IO_ERROR` | the undo could not finish | `Restore interrupted: …. Some files could not be put back; the previous version of the character is kept in <folder>.` | [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
+| 500 | `IO_ERROR` | the safety copy differs from its original | `The safety copy <file> differs from its original: restore cancelled, nothing was changed.` | [`RG-RST-07`](../functional/functional-specification.md#rg-rst-07) |
 
 ### Opening a backup folder
 
-Two routes open a folder of the backups in the Explorer of Windows (`EF-RST-03`). Both answer **204** without a body once the opening is asked, without waiting for the window.
+Two routes open a folder of the backups in the Explorer of Windows ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03)). Both answer **204** without a body once the opening is asked, without waiting for the window.
 
 | Route | Folder opened |
 |---|---|
@@ -724,7 +724,7 @@ Errors of these routes:
 - Archived characters are included, whatever the search.
 - There is one sheet per type, and a sheet with no items is left out.
 - The hidden miscellaneous items are not exported while `showMiscItems` hides them.
-- Potions and throwing potions are never exported (`RG-EXP-01`).
+- Potions and throwing potions are never exported ([`RG-EXP-01`](../functional/functional-specification.md#rg-exp-01)).
 - The sheets and the column headers are labelled in the interface language, the item texts in the item language.
 
 The answer (200) is a download:
@@ -754,7 +754,7 @@ Tests:
 
 ### Export of the data
 
-`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists and the histories (`EF-DON-01`). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists and the histories ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
 
 - Nothing is written: the files are read as they are on the disk.
 - The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`.
@@ -778,7 +778,7 @@ Tests:
 
 ### Import of the data
 
-`POST /api/data/import/inspect` and `POST /api/data/import` take the zip of an export as their body (`EF-DON-02`). What the import replaces: [storage.md](storage.md#import-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+`POST /api/data/import/inspect` and `POST /api/data/import` take the zip of an export as their body ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)). What the import replaces: [storage.md](storage.md#import-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
 
 The body:
 
@@ -885,7 +885,7 @@ Tests:
 ### Item move
 
 - Rules: [business-rules.md](../functional/business-rules.md#item-move) "Item move".
-- Requirements: `EF-DEP-01` to `EF-DEP-06` and `RG-DEP-01` to `RG-DEP-19` of the [functional specification](../functional/functional-specification.md#414-item-move).
+- Requirements: [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-06`](../functional/functional-specification.md#ef-dep-06) and [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) to [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) of the [functional specification](../functional/functional-specification.md#414-item-move).
 - Decisions: the Backlog task TASK-8.
 
 `POST /items/move/preview` and `POST /items/move` move **one** item:
@@ -927,7 +927,7 @@ Both routes answer a `MovePreview`: `location`, `locationLabel`, `x`, `y` of arr
 - they come in the order class, level, strength, dexterity of the character;
 - the level is compared with the complete required level of the item;
 - for the mercenary, they come in the order level, strength, dexterity, with their own texts (`Requires level 62; the mercenary is level 1.`). The level is compared with its own level, computed from its experience;
-- strength and dexterity are compared with the effective values of the wearer: its base values raised by its active items, the moved item left out (`RG-DEP-08`);
+- strength and dexterity are compared with the effective values of the wearer: its base values raised by its active items, the moved item left out ([`RG-DEP-08`](../functional/functional-specification.md#rg-dep-08));
 - `actual` is the effective value and `base` the value without the items (`null` for the class and the level);
 - the text gives both: `Requires 100 strength; the character has 96 (base 82).`, `… the mercenary has …`;
 - there is none for a mercenary whose experience is unknown.
@@ -940,11 +940,11 @@ Both routes answer a `MovePreview`: `location`, `locationLabel`, `x`, `y` of arr
 | 400 | `BAD_REQUEST` | an invalid `place` | |
 | 400 | `BAD_REQUEST` | a `slot` or a `cell` where it does not apply | |
 | 400 | `BAD_REQUEST` | a `place` the destination save does not have: a `stash-tab-<n>` for a character, a grid or a slot for a shared stash | |
-| 404 | `NOT_FOUND` | an unknown item, character or stash; a tab the shared stash does not have (`stash-tab-0`, or a number beyond its normal tabs: `The shared stash has no tab 0.`); an archive folder that does not exist | `RG-DEP-04`, `RG-DEP-16` |
-| 409 | `GAME_RUNNING` | D2R is running. The move cannot be forced | `RG-DEP-10` |
+| 404 | `NOT_FOUND` | an unknown item, character or stash; a tab the shared stash does not have (`stash-tab-0`, or a number beyond its normal tabs: `The shared stash has no tab 0.`); an archive folder that does not exist | [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04), [`RG-DEP-16`](../functional/functional-specification.md#rg-dep-16) |
+| 409 | `GAME_RUNNING` | D2R is running. The move cannot be forced | [`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10) |
 | 409 | refusals of the move | see the table below | |
-| 500 | `MOVE_FAILED` | a write that fails, the files being left as they were | `RG-DEP-13` |
-| 500 | `IO_ERROR` | another input / output error, or an archive folder that exists but cannot be listed | `RG-DEP-13` |
+| 500 | `MOVE_FAILED` | a write that fails, the files being left as they were | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13) |
+| 500 | `IO_ERROR` | another input / output error, or an archive folder that exists but cannot be listed | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13) |
 
 Each 500 writes **one** log line (`Item move failed: <error and its causes>`). A refusal writes none.
 
@@ -952,20 +952,20 @@ Refusals of the move (409):
 
 | Code | When | Requirement |
 |---|---|---|
-| `SAVE_UNREADABLE` | a file not read entirely | `RG-DEP-16` |
-| `SOURCE_NOT_ALLOWED` | an item of the belt, of the cursor, on the ground or stored elsewhere, of a corpse, the item of the iron golem, a stack of the materials tab. The chronicle holds no item | `RG-DEP-03` |
-| `VERSION_MISMATCH` | source and destination files of different versions | `RG-DEP-09` |
-| `CUBE_LEAVES_CHARACTER` | the Horadric Cube goes to another character or to a shared stash | `RG-DEP-01` |
-| `CUBE_INTO_ITSELF` | the Horadric Cube goes into the cube | `RG-DEP-01` |
-| `COMPACT_ITEM_STAYS_IN_FILE` | a compact item (`ItemRecord.compact`) goes to another save | `RG-DEP-19` |
-| `HIDDEN_ITEM_TO_SHARED_STASH` | a hidden item goes to a shared stash | `RG-DEP-18` |
-| `UNKNOWN_SIZE` | the size of the item is unknown: it cannot be placed in a grid | `RG-DEP-05` |
-| `NO_CUBE` | a move into the cube of a character that has none | `RG-DEP-04` |
-| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | a limited unique charm to an inventory that already holds one of its group | `RG-DEP-02` |
-| `NO_ROOM` | no free place for the item in the grid | `RG-DEP-05` |
-| `CELL_REFUSED` | the item does not fit on the chosen cell: beyond the grid, or over a taken cell | `RG-DEP-05` |
-| `EQUIP_REFUSED` | the slot or the wearer does not take the item; the message lists the slots the item goes on | `RG-DEP-06`, `RG-DEP-07` |
-| `ITEM_CHANGED` | the item no longer has the `contentHash` sent | `RG-DEP-11` |
+| `SAVE_UNREADABLE` | a file not read entirely | [`RG-DEP-16`](../functional/functional-specification.md#rg-dep-16) |
+| `SOURCE_NOT_ALLOWED` | an item of the belt, of the cursor, on the ground or stored elsewhere, of a corpse, the item of the iron golem, a stack of the materials tab. The chronicle holds no item | [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) |
+| `VERSION_MISMATCH` | source and destination files of different versions | [`RG-DEP-09`](../functional/functional-specification.md#rg-dep-09) |
+| `CUBE_LEAVES_CHARACTER` | the Horadric Cube goes to another character or to a shared stash | [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) |
+| `CUBE_INTO_ITSELF` | the Horadric Cube goes into the cube | [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) |
+| `COMPACT_ITEM_STAYS_IN_FILE` | a compact item (`ItemRecord.compact`) goes to another save | [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| `HIDDEN_ITEM_TO_SHARED_STASH` | a hidden item goes to a shared stash | [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18) |
+| `UNKNOWN_SIZE` | the size of the item is unknown: it cannot be placed in a grid | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| `NO_CUBE` | a move into the cube of a character that has none | [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) |
+| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | a limited unique charm to an inventory that already holds one of its group | [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02) |
+| `NO_ROOM` | no free place for the item in the grid | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| `CELL_REFUSED` | the item does not fit on the chosen cell: beyond the grid, or over a taken cell | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| `EQUIP_REFUSED` | the slot or the wearer does not take the item; the message lists the slots the item goes on | [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06), [`RG-DEP-07`](../functional/functional-specification.md#rg-dep-07) |
+| `ITEM_CHANGED` | the item no longer has the `contentHash` sent | [`RG-DEP-11`](../functional/functional-specification.md#rg-dep-11) |
 
 Messages and order of some refusals:
 
@@ -1000,15 +1000,15 @@ Messages and order of some refusals:
 
 **Body:** `{ destination: { owner, place, slot? }, items: [{ itemId, cell?: { x, y }, slot? }] }`. An item's own `cell` or `slot` is a place chosen by dragging in the preview. It overrides the first free cell / the slot of the destination.
 
-**First free slot.** For `equipped` / `mercenary`, an item may have no slot: neither its own nor the one of the destination. It then goes to the first free slot that takes it, on the simulated destination of the series. The rule: `RG-DEP-06` of the [functional specification](../functional/functional-specification.md#414-item-move) and [Equipment slots](../functional/business-rules.md#equipment-slots).
+**First free slot.** For `equipped` / `mercenary`, an item may have no slot: neither its own nor the one of the destination. It then goes to the first free slot that takes it, on the simulated destination of the series. The rule: [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06) of the [functional specification](../functional/functional-specification.md#414-item-move) and [Equipment slots](../functional/business-rules.md#equipment-slots).
 
 - The slot found is returned in `x` of the item's `MovePreview`, and in its `locationLabel` for the character.
 - When no slot is both free and accepted, the item gets `EQUIP_REFUSED`, with the refusal of the first slot that takes its type, or else with the refusal every slot gives.
 
-**Order of the series.** The items are checked in the given order, on a simulated copy of the destination ([Series](../functional/business-rules.md#series), `RG-DEP-12`). An accepted item takes its room for the following ones. A refused item takes none and does not stop the others. For the API:
+**Order of the series.** The items are checked in the given order, on a simulated copy of the destination ([Series](../functional/business-rules.md#series), [`RG-DEP-12`](../functional/functional-specification.md#rg-dep-12)). An accepted item takes its room for the following ones. A refused item takes none and does not stop the others. For the API:
 
 - the same item twice is previewed as two independent moves;
-- a limited unique charm placed in the inventory by an earlier item of the series counts, so a second one of its group gets `UNIQUE_CHARM_ALREADY_IN_INVENTORY` (`RG-DEP-02`);
+- a limited unique charm placed in the inventory by an earlier item of the series counts, so a second one of its group gets `UNIQUE_CHARM_ALREADY_IN_INVENTORY` ([`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02));
 - a limited unique charm moved out of the inventory by an earlier item no longer counts.
 
 **Answer** 200: `{ items: [{ itemId, preview: MovePreview | null, error: { code, message } | null }] }`.
@@ -1075,13 +1075,13 @@ The key of a reference is given by the view: `<folder>/<file>|<list>|<start>-<en
 |---|---|---|---|
 | 400 | `MISSING_PARAMETER` | a missing field, named by its JSON path | |
 | 400 | `BAD_REQUEST` | a malformed `itemId` or key: `Invalid buffer reference: '…' (…expected)` | |
-| 404 | `NOT_FOUND` | an unknown owner or item, an archive folder that does not exist, a reference not in the buffer | `RG-DEP-16` |
-| 409 | `ITEM_CHANGED` | an item whose save changed since the last scan, see below | `RG-DEP-15` |
-| 409 | `ALREADY_IN_BUFFER` | an item already there | `RG-DEP-15` |
-| 409 | `SOURCE_NOT_ALLOWED` | a place the move does not take, the message of the move | `RG-DEP-15`, `RG-DEP-03` |
-| 409 | `COMPACT_ITEM_NOT_BUFFERABLE` | a compact item, see below | `RG-DEP-19` |
-| 409 | `HIDDEN_ITEM_NOT_BUFFERABLE` | a hidden item, see below | `RG-DEP-18` |
-| 409 | `SAVE_UNREADABLE` | a save that cannot be read | `RG-DEP-16` |
+| 404 | `NOT_FOUND` | an unknown owner or item, an archive folder that does not exist, a reference not in the buffer | [`RG-DEP-16`](../functional/functional-specification.md#rg-dep-16) |
+| 409 | `ITEM_CHANGED` | an item whose save changed since the last scan, see below | [`RG-DEP-15`](../functional/functional-specification.md#rg-dep-15) |
+| 409 | `ALREADY_IN_BUFFER` | an item already there | [`RG-DEP-15`](../functional/functional-specification.md#rg-dep-15) |
+| 409 | `SOURCE_NOT_ALLOWED` | a place the move does not take, the message of the move | [`RG-DEP-15`](../functional/functional-specification.md#rg-dep-15), [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) |
+| 409 | `COMPACT_ITEM_NOT_BUFFERABLE` | a compact item, see below | [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| 409 | `HIDDEN_ITEM_NOT_BUFFERABLE` | a hidden item, see below | [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18) |
+| 409 | `SAVE_UNREADABLE` | a save that cannot be read | [`RG-DEP-16`](../functional/functional-specification.md#rg-dep-16) |
 | 500 | `IO_ERROR` | a failure of the disk; one log line `Move buffer action failed: …` | |
 
 Order of the refusals of an addition (the rules: [Buffer](../functional/business-rules.md#buffer)):
@@ -1089,7 +1089,7 @@ Order of the refusals of an addition (the rules: [Buffer](../functional/business
 1. **`ITEM_CHANGED`** is checked first, with the message of the move. It is not checked for a compact item, which has no identifier.
 2. **`SOURCE_NOT_ALLOWED`** is checked next.
 3. **`COMPACT_ITEM_NOT_BUFFERABLE`** has the message of `COMPACT_ITEM_STAYS_IN_FILE`. It is checked after the source and before the hidden item rule, whatever the setting.
-4. **`HIDDEN_ITEM_NOT_BUFFERABLE`** (`RG-DEP-18`): a miscellaneous item while the `showMiscItems` setting is false.
+4. **`HIDDEN_ITEM_NOT_BUFFERABLE`** ([`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18)): a miscellaneous item while the `showMiscItems` setting is false.
    - Message: `This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner.` / `Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.`
    - It is refused only when added. A reference added while the setting was true stays in the buffer, and is listed once the setting is false.
 
@@ -1171,16 +1171,16 @@ Only a failure to write the buffer fails the request (`IO_ERROR`, 500).
 |---|---|---|---|
 | 400 | `MISSING_PARAMETER` | `name`, `newName` or `itemId` missing from the body | `Missing parameter: name` / `Paramètre manquant : name` |
 | 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body | as for every route |
-| 400 | `BAD_REQUEST` | name empty once trimmed (`RG-FAV-04`) | `Empty list name` / `Nom de liste vide` |
-| 400 | `BAD_REQUEST` | name too long, with a forbidden character, or a leading or trailing dot (`RG-FAV-04`) | `Invalid list name: “a/b”` / `Nom de liste invalide : « a/b »` (the name as sent) |
-| 400 | `BAD_REQUEST` | name reserved by Windows (`RG-FAV-04`) | `Name reserved by Windows: “CON”` / `Nom réservé par Windows : « CON »` (the text of the archive folders) |
+| 400 | `BAD_REQUEST` | name empty once trimmed ([`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04)) | `Empty list name` / `Nom de liste vide` |
+| 400 | `BAD_REQUEST` | name too long, with a forbidden character, or a leading or trailing dot ([`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04)) | `Invalid list name: “a/b”` / `Nom de liste invalide : « a/b »` (the name as sent) |
+| 400 | `BAD_REQUEST` | name reserved by Windows ([`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04)) | `Name reserved by Windows: “CON”` / `Nom réservé par Windows : « CON »` (the text of the archive folders) |
 | 400 | `BAD_REQUEST` | malformed `itemId` | `Invalid item identifier: 'abc' (<folder>/<name>#<number> expected)` / `Identifiant d'objet invalide : 'abc' (<dossier>/<nom>#<numéro> attendu)` |
 | 404 | `NOT_FOUND` | no list of this name (any route with `{name}`) | `List not found: Gone` / `Liste introuvable : Gone` (the name as asked) |
 | 404 | `NOT_FOUND` | the item to add is in none of the saves scanned | `Item not found in the save.` / `Objet introuvable dans la sauvegarde.` |
 | 404 | `NOT_FOUND` | the entry to remove is not in the list | `This item is not in the list.` / `Cet objet n'est pas dans la liste.` |
-| 409 | `FAVOURITE_LIST_EXISTS` | creation or rename to a name taken by another list, regardless of case (`RG-FAV-04`) | `A list named “Runes” already exists.` / `Une liste nommée « Runes » existe déjà.` (the name of the existing list) |
-| 409 | `COMPACT_ITEM_NOT_FAVOURITE` | the item to add is compact (`RG-FAV-02`) | `This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).` / `Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts).` |
-| 409 | `HIDDEN_ITEM_NOT_FAVOURITE` | the item to add is a miscellaneous item while `showMiscItems` is false (`RG-FAV-02`) | `This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).` / `Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).` |
+| 409 | `FAVOURITE_LIST_EXISTS` | creation or rename to a name taken by another list, regardless of case ([`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04)) | `A list named “Runes” already exists.` / `Une liste nommée « Runes » existe déjà.` (the name of the existing list) |
+| 409 | `COMPACT_ITEM_NOT_FAVOURITE` | the item to add is compact ([`RG-FAV-02`](../functional/functional-specification.md#rg-fav-02)) | `This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).` / `Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts).` |
+| 409 | `HIDDEN_ITEM_NOT_FAVOURITE` | the item to add is a miscellaneous item while `showMiscItems` is false ([`RG-FAV-02`](../functional/functional-specification.md#rg-fav-02)) | `This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).` / `Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).` |
 | 500 | `IO_ERROR` | the folder of the lists cannot be listed / a list cannot be written | `The favourite lists could not be read.` / `Les listes de favoris n'ont pas pu être lues.`; `The favourite list could not be written.` / `La liste de favoris n'a pas pu être écrite.` |
 | 500 | `IO_ERROR` | the buffer cannot be written (put in the buffer) | `The buffer could not be written.` (the message of the buffer) |
 
@@ -1194,26 +1194,26 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 
 - The routes write no save: they are served while D2R runs.
 - The collections are read once per mode from the data folder, then kept in memory. The routes and the step after each scan share the same copy.
-- No route starts a collection. Each mode has one global collection. The first scan that finds saves of the mode starts it by the take-over of what exists (`EF-COL-01`, `EF-COL-02`). Until then, `GET /collection` answers `state` `notStarted`.
-- A backup writes a `collection.json` file at the top of the dated folders of its mode (`<backup folder>/YYYYMMDD-<suffix>`, `EF-COL-10`). These files are the backups of a collection.
+- No route starts a collection. Each mode has one global collection. The first scan that finds saves of the mode starts it by the take-over of what exists ([`EF-COL-01`](../functional/functional-specification.md#ef-col-01), [`EF-COL-02`](../functional/functional-specification.md#ef-col-02)). Until then, `GET /collection` answers `state` `notStarted`.
+- A backup writes a `collection.json` file at the top of the dated folders of its mode (`<backup folder>/YYYYMMDD-<suffix>`, [`EF-COL-10`](../functional/functional-specification.md#ef-col-10)). These files are the backups of a collection.
 
 **The routes:**
 
 | Route | Body | Answer | What it does |
 |---|---|---|---|
 | `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing. `which` chooses the collection shown (below) |
-| `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more, in the collection and in the dated collection in progress (`EF-COL-04`). `seen` is the sum of the two |
+| `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more, in the collection and in the dated collection in progress ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)). `seen` is the sum of the two |
 | `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory. See below for the dated collection |
-| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding the collection, newest first (`EF-COL-11`) |
-| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>", "dated": "keep" \| "replace" \| null }` | `CollectionRestored` | sets the current file aside, then replaces the collection of the mode shown by the one kept in that dated folder. It also brings back its dated collection and its trophies (`EF-COL-11`) |
+| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding the collection, newest first ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)) |
+| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>", "dated": "keep" \| "replace" \| null }` | `CollectionRestored` | sets the current file aside, then replaces the collection of the mode shown by the one kept in that dated folder. It also brings back its dated collection and its trophies ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)) |
 | `GET /collection/dated` | none | `DatedCollections` | the dated collection of the mode shown and its trophies, for the selector of the Collection tab; records nothing |
-| `POST /collection/dated` | none (ignored) | **201** + `DatedCollectionStarted` | starts the dated collection of the mode shown, now (`EF-COL-12`) |
-| `DELETE /collection/dated` | none | `DatedCollectionDeleted` | sets the dated collection of the mode shown aside, then deletes it (`EF-COL-15`) |
+| `POST /collection/dated` | none (ignored) | **201** + `DatedCollectionStarted` | starts the dated collection of the mode shown, now ([`EF-COL-12`](../functional/functional-specification.md#ef-col-12)) |
+| `DELETE /collection/dated` | none | `DatedCollectionDeleted` | sets the dated collection of the mode shown aside, then deletes it ([`EF-COL-15`](../functional/functional-specification.md#ef-col-15)) |
 
 Details of the routes:
 
 - **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
-- **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead (`EF-COL-16`).
+- **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)).
 - **List of the backups of the collection.** An unreadable backup is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when no backup holds the collection. Each backup also gives its dated collection and its trophies:
   - `datedStartedAt`: the start of the dated collection it keeps; `null` when it keeps none or cannot read it;
   - `datedUnreadable`: `true` when its dated collection cannot be read;
@@ -1283,7 +1283,7 @@ The refusals of `which=trophy`:
 
 The dated collection and the trophies are refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`).
 
-**The dated collections** (Backlog task TASK-86, `EF-COL-12` to `EF-COL-16`). Each mode has at most one dated collection in progress, and its trophies.
+**The dated collections** (Backlog task TASK-86, [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)). Each mode has at most one dated collection in progress, and its trophies.
 
 - `GET /collection/dated` gives everything the selector of the Collection tab needs. `dated.state` is `none`, `inProgress`, `paused`, `complete` or `unreadable`. `trophiesReadable` is false when the trophies cannot be read.
 - While the setting `datedCollections` is off, `enabled` is false. Nothing else is served: `dated.state` is `none` and `trophies` is empty. The files are kept.

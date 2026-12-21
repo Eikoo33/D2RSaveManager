@@ -164,7 +164,7 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 6. **Header comment**: the values named for `/GAMEKIND=`.
 7. **Documents**:
    - `windows-installer.md`: the table of the page and the parameter `/GAMEKIND`;
-   - `EF-INS-05` of the functional specification;
+   - [`EF-INS-05`](../functional/functional-specification.md#ef-ins-05) of the functional specification;
    - the cases of part 6 of [installer-manual-test.md](installer-manual-test.md). Then follow that procedure on a test account.
 
 ### 9. Checks
@@ -182,7 +182,7 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 |---|---|
 | `doc/functional/business-rules.md` ("Game modes") | the table of the kinds, the mode of a save, the order of the modes, the personal stash |
 | `doc/technical/rules-implementation.md` ("Game modes") | the keys of `GameKind` |
-| `doc/functional/functional-specification.md` (`EF-MOD-01`, `RG-MOD-01`, `RG-MOD-03`, `RG-MOD-10`) | the kinds offered, the order |
+| `doc/functional/functional-specification.md` ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01), [`RG-MOD-03`](../functional/functional-specification.md#rg-mod-03), [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10)) | the kinds offered, the order |
 | `doc/technical/api.md`, `data-model.md`, `openapi.yaml` | the values of `gameKind` |
 | `doc/technical/storage.md` | the files of the buffer and the folders of the favourite lists |
 | `doc/technical/configuration.md` | the values of the setting `gameKind` |

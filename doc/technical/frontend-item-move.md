@@ -88,7 +88,7 @@ It holds, in order:
 1. the count (`pick.count` / `pick.countOne`);
 2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
 3. a framed `small` button "Move to…" (`move.to`), which opens `ItemMoveDialog` with the picked items;
-4. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, `EF-FAV-06`). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
+4. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06)). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
 
 "Add to a list…" opens `FavouriteListMenu` under it, without `checked`:
 
@@ -281,7 +281,7 @@ Every item drawn in the preview is draggable: arriving or already at the place, 
 
 The tab "Transfer" / "Transfert" (id `transfer`, kept like the others) comes after Items.
 
-The tab is `TransferView` (TASK-26), with two sub-tabs (`EF-FAV-01`):
+The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01)):
 
 | Sub-tab | Component | i18n key |
 |---|---|---|
@@ -487,7 +487,7 @@ How the card follows the item:
 
 ## Carry-limit warnings
 
-(item move; `RG-DEP-02`; `CarryConflicts`, key `itemMove.carryConflict`)
+(item move; [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02); `CarryConflicts`, key `itemMove.carryConflict`)
 
 `api.character` returns `inventoryCarryConflicts`, always present:
 
@@ -549,7 +549,7 @@ Other buttons with a `title`:
 
 ## Compact items and duplicated identifiers
 
-(Backlog task TASK-49, `RG-DEP-19`)
+(Backlog task TASK-49, [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19))
 
 The fields are `ItemRecord.compact`, `ItemRecord.duplicateId` and `BufferedItem.duplicateId`. The item id stays an opaque string.
 
@@ -713,7 +713,7 @@ An entry dropped on a cell or slot:
 
 ## Favourite lists
 
-(Backlog task TASK-26, `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`)
+(Backlog task TASK-26, [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06), [`RG-FAV-01`](../functional/functional-specification.md#rg-fav-01) to [`RG-FAV-07`](../functional/functional-specification.md#rg-fav-07))
 
 | File or component | What it does |
 |---|---|
@@ -823,7 +823,7 @@ It does not read the lists itself: the view around it calls `followFavourites()`
 
 ### Buttons of an item row
 
-(`EF-FAV-03`)
+([`EF-FAV-03`](../functional/functional-specification.md#ef-fav-03))
 
 #### `ItemFavourites`
 
@@ -894,7 +894,7 @@ All three watch it with `immediate`, so a request made before a view was mounted
 
 ### Favourites sub-tab
 
-(`FavouritesView`, `EF-FAV-02`)
+(`FavouritesView`, [`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02))
 
 The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + var(--panel-frame))`, gap 16). It scrolls as a whole. With `.centred-page` (TASK-26), its content is centred and 1180 px wide at most.
 
@@ -1021,7 +1021,7 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 
 ### Favourites panel
 
-(`FavouritesPanel`, `EF-FAV-04`)
+(`FavouritesPanel`, [`EF-FAV-04`](../functional/functional-specification.md#ef-fav-04))
 
 #### Head and state
 

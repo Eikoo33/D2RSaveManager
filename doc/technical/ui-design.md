@@ -150,7 +150,7 @@ Where each one is used:
   - the game's red: "Unidentified" on a card;
   - a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip` (the item card);
   - a statistic lowered by the items: `.lowered` of `StatsPanel`.
-- **`--error`**: the text of an error message (`.error-text`). Its contrast is at least 5.7:1 on the panels (`ENF-06`).
+- **`--error`**: the text of an error message (`.error-text`). Its contrast is at least 5.7:1 on the panels ([`ENF-06`](../functional/functional-specification.md#enf-06)).
 - **`--duplicate`**:
   - *(TASK-49)* the duplicated identifier mark ⧉ (`DuplicateMark`);
   - *(TASK-50)* the badge of a character present in several folders (`HomonymBadge`).
@@ -346,7 +346,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 - An unusable item keeps its red background (`--unusable-bg`) under the blue outline, so as not to duplicate the unusable red.
 - In a list: a warm background `#2a2118` over the whole line, buffer button included. On the sheets the line also has a gold-dim border. In the Items tab it has a gold bar on the left.
 
-**Hidden item.** A hidden item is a miscellaneous item (`RG-OBJ-01`: potion, tome, scroll, key, quiver…), neither listed nor counted.
+**Hidden item.** A hidden item is a miscellaneous item ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01): potion, tome, scroll, key, quiver…), neither listed nor counted.
 
 - It is a tile like any item, with its image. An item without a game image has the pictogram of its category.
 - It is selectable, draggable and pickable.
@@ -457,7 +457,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 
 ### Home-made lists and menus
 
-- **Home-made lists** are used where a native `select` cannot draw the content: `SizeSelect` shows the shape of each item size. They have `role="listbox"` and are keyboard-operable (`ENF-06`).
+- **Home-made lists** are used where a native `select` cannot draw the content: `SizeSelect` shows the shape of each item size. They have `role="listbox"` and are keyboard-operable ([`ENF-06`](../functional/functional-specification.md#enf-06)).
 - **Menus** are `ExportMenu` (export of the results) and *(favourite lists)* `FavouriteListMenu` (the favourite lists). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
 
 **Examples.**
@@ -622,7 +622,7 @@ Full width under the header, one line (padding 8 × 18, 13 px, gap 10):
 |---|---|---|
 | backend unreachable | red `#3a1714` | |
 | saves folder missing | yellow `#33280f` | the path in `code`, and a small "Change" button that opens the settings |
-| *(new version banner)* a newer version is published (`EF-ETAT-04`) | turquoise `#0f3236`, text `#8fe3dc` (9.3:1) | see below |
+| *(new version banner)* a newer version is published ([`EF-ETAT-04`](../functional/functional-specification.md#ef-etat-04)) | turquoise `#0f3236`, text `#8fe3dc` (9.3:1) | see below |
 
 The new version banner (`UpdateBanner`) shows:
 
@@ -1153,7 +1153,7 @@ Top → bottom:
 
 *(restore from a backup)* The lists use the page frame of the Settings sub-tab, without the card: 1180 px at most, centred, padding 20 22 40. The frame scrolls on its own.
 
-**Header.** One line above the list, 14 px below, aligned right. It holds the framed text button "Open the backup folder" (`EF-RST-03`), like "Open the logs folder" of the Log tab of the Settings window.
+**Header.** One line above the list, 14 px below, aligned right. It holds the framed text button "Open the backup folder" ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03)), like "Open the logs folder" of the Log tab of the Settings window.
 
 - The button is disabled when the folder cannot be opened: none is set, or it is missing on the disk.
 - Its `title` then says why.
@@ -1162,8 +1162,8 @@ Top → bottom:
 
 - Each dated backup is a row (padding right 8):
   1. a button without its own frame (padding 9 × 14) that takes the rest of the row: the date in full on the left, the number of characters on the right (muted);
-  2. a 📂 icon-only `ghost` button that opens the folder of the backup (`EF-RST-03`), with a `title` and an `aria-label` naming its date;
-  3. a 🗑 icon-only `ghost` button that deletes the backup (`EF-RST-04`), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder. The confirmation names the day and says the backup goes to the Windows Recycle Bin.
+  2. a 📂 icon-only `ghost` button that opens the folder of the backup ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03)), with a `title` and an `aria-label` naming its date;
+  3. a 🗑 icon-only `ghost` button that deletes the backup ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04)), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder. The confirmation names the day and says the backup goes to the Windows Recycle Bin.
 - Hover of the row: `--panel-3` background, and the date in gold.
 - The empty state is the `.empty` text.
 - An error of the list is its `.error-text`, then the muted hint.
@@ -1224,7 +1224,7 @@ A column (gap 14, padding 16 0 18, bottom border).
 
 1. The main checkbox "Back up the saves automatically" (bold).
 2. The backup folder: label, full-width field, hint with an example.
-3. The number of dated backups kept per game mode (`EF-COP-04`): label, number field (80 px), then its hint under it, always visible.
+3. The number of dated backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)): label, number field (80 px), then its hint under it, always visible.
    - The hint says three things: the count is per game mode, the older dated backups are permanently deleted after each backup, and 0 keeps them all.
    - The field is outside the fieldsets and never greyed out: **Back up now** also deletes the older dated backups.
 4. The **"When"** fieldset: border, radius 8, padding 10 14 12, gap 10. It is at 50 % opacity and disabled while the automatic backup is off. It holds:
@@ -1697,7 +1697,7 @@ There is no button to start the global collection: the user never starts it. Onl
 
 ### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
 
-The statistics of a started collection sit above the wall, in the card of the tab (`EF-COL-08`). They stay compact, so that the wall is reached without a long scroll.
+The statistics of a started collection sit above the wall, in the card of the tab ([`EF-COL-08`](../functional/functional-specification.md#ef-col-08)). They stay compact, so that the wall is reached without a long scroll.
 
 #### Layout of the statistics
 
@@ -1757,7 +1757,7 @@ The labels of the chart:
 
 ### 7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)
 
-The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary of the tab. Top → bottom:
+The wall of a started collection ([`EF-COL-05`](../functional/functional-specification.md#ef-col-05) to [`EF-COL-07`](../functional/functional-specification.md#ef-col-07)), under the summary of the tab. Top → bottom:
 
 1. the **filter**: a segmented control of four `small` buttons, joined, like the Location control of the Items tab.
    - The chosen one is gold on brown (`#4a3622`, gold-dim border).
@@ -1843,14 +1843,14 @@ A missing tile opens nothing: its only information, its name, is already on the 
 
 ### 7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)
 
-The way back after a loss of the collection (`EF-COL-11`).
+The way back after a loss of the collection ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)).
 
 #### Button of the tab
 
 - "Restore a backup…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
 - Shown in every state of the global collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
 - Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
-- Hidden while the dated collection or a trophy is shown. The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup (`EF-COL-11`).
+- Hidden while the dated collection or a trophy is shown. The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)).
 
 #### Window of the backups
 
@@ -1929,7 +1929,7 @@ The block also appears when the application asks for the choice. It asks when th
 
 ### 7.14 Collection tab: dated collection and trophies (`CollectionSelector`)
 
-The choice of the collection shown, and the start and deletion of the dated collection (`EF-COL-12` to `EF-COL-17`).
+The choice of the collection shown, and the start and deletion of the dated collection ([`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-17`](../functional/functional-specification.md#ef-col-17)).
 
 #### Place and layout
 
@@ -2089,7 +2089,7 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 ### Text of the messages
 
-- **Error text**: always the global class `.error-text` (`--error`). Never a local red (`ENF-06`).
+- **Error text**: always the global class `.error-text` (`--error`). Never a local red ([`ENF-06`](../functional/functional-specification.md#enf-06)).
 - **Warnings** stay yellow.
 - **A read failure of a panel** is a lasting error line in that panel.
 - **Messages from the backend** are shown as received: they are already in the interface language.

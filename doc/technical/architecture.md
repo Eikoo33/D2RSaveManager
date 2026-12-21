@@ -287,6 +287,7 @@ frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, wr
 
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
+                    doc_links.py: links from the requirement identifiers of the documentation to their definitions, and its tests (see development.md)
 ```
 
 ### d2r-save modules
@@ -421,8 +422,8 @@ The pure domain.
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
 | `properties` | `properties.txt`: the stats of a property: [below](#properties) |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
-| `quest_status` | the state of a quest and its reward not collected yet, `RG-QUE-01`: [below](#quest_status) |
-| `statistics` | the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: [below](#statistics) |
+| `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
+| `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
@@ -467,8 +468,8 @@ Embedded tables of `donnees/`:
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
-| `required_level` | the complete required level of the game, `RG-OBJ-02` |
-| `required_attributes` | the required strength and dexterity of the game, `RG-OBJ-03`, read by the describer and by `placement::equipment` |
+| `required_level` | the complete required level of the game, [`RG-OBJ-02`](../functional/functional-specification.md#rg-obj-02) |
+| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer and by `placement::equipment` |
 
 #### save_files
 
@@ -675,7 +676,7 @@ The bits of the word, as constants:
 
 #### statistics
 
-The statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`.
+The statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09).
 
 The skill statistics of the items read here (`itemstatcost.txt`):
 
@@ -1568,7 +1569,7 @@ The favourite lists (Backlog task TASK-26).
 
 #### logs/
 
-The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-04`). The lines themselves are written by `d2r-server` `logging`.
+The format of the log lines and the reading of the logs ([`EF-JRN-01`](../functional/functional-specification.md#ef-jrn-01) to [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04)). The lines themselves are written by `d2r-server` `logging`.
 
 | Module | What it does |
 |---|---|
@@ -1933,7 +1934,7 @@ flowchart LR
    - It reads the root, then its direct subfolders that are archive folders, sorted by lower-case name (code-point order).
    - An archive folder (`scan::save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
    - Only the `.d2s` and `.d2i` are read.
-2. **Read through the cache** (`EF-SCAN-06`). Each save goes through `scan::cached_read`.
+2. **Read through the cache** ([`EF-SCAN-06`](../functional/functional-specification.md#ef-scan-06)). Each save goes through `scan::cached_read`.
    - The in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged. A file moved between two scans is found again by its name, date and size.
    - Otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i`.
    - Each re-read save gives a log line: INFO, DEBUG during a cold scan, WARN if unreadable.
@@ -1954,7 +1955,7 @@ flowchart LR
      - the map from each `ItemKey` to its `ItemId`.
 
      `ItemKeys::key` names each record (`ItemRecord.id`, `compact`, `duplicateId`). The facade resolves an `ItemKey` received by the move and the buffer through `ItemKeys::item`.
-   - **Homonyms** (`RG-ARC-06`). Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`) before publishing the snapshot.
+   - **Homonyms** ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)). Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`) before publishing the snapshot.
    - **Modes not shown.** Only the saves of the mode shown, and the characters whose mode is unknown, are described. The saves of each other mode are already read. Without describing their items, they give a `scan::mode_entries::ModeEntries` for the collection of that mode:
      - the keys of the collection catalogue their items hold (`Catalogue::key_of_saved`), with how many of each;
      - the Chronicles of their shared stashes;
@@ -1986,7 +1987,7 @@ flowchart LR
    - A read whose snapshot is still valid gets it at once, even while a scan runs.
    - A read without a valid snapshot waits for the scan in progress and shares it (concurrent accesses share a single scan).
    - `invalidate` waits for the scan in progress, so a scan started before an archiving cannot publish a stale snapshot over the invalidation.
-5. **Triggers** (`EF-SCAN-04`, `EF-SCAN-05`, `RG-LANG-01`):
+5. **Triggers** ([`EF-SCAN-04`](../functional/functional-specification.md#ef-scan-04), [`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05), [`RG-LANG-01`](../functional/functional-specification.md#rg-lang-01)):
 
    | Trigger | When |
    |---|---|
@@ -2025,7 +2026,7 @@ flowchart LR
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.
    - The step takes the `writing` lock of the lists. The favourites commands take it only after they got their snapshot, so the two never wait for each other in reverse order.
-7. **Front end** (`EF-SCAN-07`, `ENF-03`). It polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes.
+7. **Front end** ([`EF-SCAN-07`](../functional/functional-specification.md#ef-scan-07), [`ENF-03`](../functional/functional-specification.md#enf-03)). It polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes.
 
 ## Backup of the saves
 

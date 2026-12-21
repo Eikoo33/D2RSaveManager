@@ -518,7 +518,7 @@ First ask the user, and record the answers in `business-rules.md`:
    | `CharacterLayout.vue` | the calls `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)`, `grid('stash', …, 10, 10)` | `CharacterLayout.test.ts`: number of cells |
    | `StashDetail.vue`, `OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` | `StashDetail.test.ts`, `OwnerPanel.test.ts` |
    | `ItemMoveDialog.vue` | `GRID_SIZES`; a `stash-tab-<n>` takes the fallback `[10, 10]` | `ItemMoveDialog.test.ts` |
-   | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, `RG-MULE-01` |
+   | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) |
 
    If the proportions no longer fit:
    - change the CSS of the layout columns: `CharacterLayout.vue` `columnStyle` and `panelWidth`, `StashDetail.vue` `@container stash-sheet`;
@@ -528,7 +528,7 @@ First ask the user, and record the answers in `business-rules.md`:
    - `data-model.md`: `ItemRecord`, "Meaning of `x` / `y`";
    - `architecture.md`: `placement`, sizes listed;
    - `CLAUDE.md` "Item positions";
-   - `functional-specification.md`: `EF-COF-*` "10 × 10 grids", `RG-MULE-01`;
+   - `functional-specification.md`: `EF-COF-*` "10 × 10 grids", [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01);
    - the user guide and its screenshots.
 
 ### Case D: a new equipment slot
@@ -590,7 +590,7 @@ First ask the user:
 7. **Documents**:
    - `data-model.md` slot table;
    - `business-rules.md` "Equipment slots", "Active items", "Where an item lies" (1 to 12);
-   - `functional-specification.md` (`RG-DEP-06`);
+   - `functional-specification.md` ([`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06));
    - `api.md`, if a parameter description changes;
    - `CLAUDE.md` "Item positions" (the slot list);
    - `ui-design.md`, for the doll;
@@ -638,13 +638,13 @@ First ask the user:
    | `CharacterDetail.vue` | `ORDER`: **mandatory**. A key outside `ORDER` is dropped from the list |
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
-   | `freeSpace.ts` | `GRIDS`, if it counts in the free room of mules (`RG-MULE-01`; ask the user) |
+   | `freeSpace.ts` | `GRIDS`, if it counts in the free room of mules ([`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01); ask the user) |
    | i18n | `group.<key>` (used by `locationLabel` and `groupLabel`) and `layout.<key>` |
 
    Tests in `CharacterLayout.test.ts`, `CharacterDetail.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
 6. **Documents**:
    - `business-rules.md` "Where an item lies" (pages), "Grids", the item move destinations;
-   - `functional-specification.md` (`RG-DEP-03`, `RG-DEP-04`, `EF-PERS-*`);
+   - `functional-specification.md` ([`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03), [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04), `EF-PERS-*`);
    - `data-model.md`: values of `location`;
    - `architecture.md`;
    - `CLAUDE.md` "Item positions";
@@ -715,7 +715,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | Document | What to write |
 |---|---|
 | [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items", "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
-| [functional-specification.md](../functional/functional-specification.md) | `EF-COF-*` (stash tabs, layout), `EF-PERS-*` (character layout), `RG-DEP-03` / `RG-DEP-04` / `RG-DEP-05` / `RG-DEP-06` (sources, destinations, grids, slots), `RG-MULE-01` (free room), `EF-SCAN-02` (formats) |
+| [functional-specification.md](../functional/functional-specification.md) | `EF-COF-*` (stash tabs, layout), `EF-PERS-*` (character layout), [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) / [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) / [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) / [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06) (sources, destinations, grids, slots), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) (free room), [`EF-SCAN-02`](../functional/functional-specification.md#ef-scan-02) (formats) |
 | [data-model.md](../technical/data-model.md) | values of `location`, meaning of `x` / `y`, slot table, `OccupiedCells`, `StashInfo`, `MoveDestination` |
 | [api.md](../technical/api.md) | the move destinations and their errors; `StashInfo` fields of `/stashes` |
 | `openapi.yaml` (both copies) | see [Contract and golden files](#contract-and-golden-files) |
