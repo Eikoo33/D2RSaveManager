@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:41Z'
-updated_date: '2026-12-21T18:49:33Z'
+updated_date: '2026-12-21T21:17:29Z'
 labels:
   - backend
   - docs
@@ -39,3 +39,20 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 1 | rust-developer | models/item_move.rs to item_move/move_answer.rs, models/buffer.rs to item_move/buffer_view.rs, models/favourites.rs to favourites/favourites_view.rs | 904d64b8 / abe8b438 | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | File names: item_move/move_answer.rs, item_move/buffer_view.rs, favourites/favourites_view.rs | developer, accepted by the orchestrator |
+| 2026-12-21 | item_move now cites models for ContentHash: a downward link (layer 7 to 4), then to scan after TASK-143 | orchestrator |
+<!-- SECTION:NOTES:END -->

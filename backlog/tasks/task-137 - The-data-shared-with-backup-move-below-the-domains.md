@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:22Z'
-updated_date: '2026-12-21T18:30:21Z'
+updated_date: '2026-12-21T21:17:12Z'
 labels:
   - backend
   - docs
@@ -39,3 +39,11 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | ExclusiveWork to exclusive_work, DatedFolder and SET_ASIDE_DIR to storage_layout, the three copy file names to collection::copy_store | 04b1fa4b / 47983eb1 | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->

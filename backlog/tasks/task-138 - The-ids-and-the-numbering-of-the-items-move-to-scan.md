@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:27Z'
-updated_date: '2026-12-21T19:22:50Z'
+updated_date: '2026-12-21T21:17:13Z'
 labels:
   - backend
   - docs
@@ -40,6 +40,14 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 1 | rust-developer | item_id.rs and item_key.rs move to scan/, the numbering of the items to scan/numbered_items.rs, movable becomes a function of item_move::save_items | a20414b1, 34244b11 / b0d920c3 | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
