@@ -4,7 +4,7 @@
 
 use crate::item_move::item_id::OwnerId;
 use crate::models::saves::CharacterInfo;
-use crate::scan::save_files::eq_ignore_case;
+use crate::save_files::eq_ignore_case;
 
 /// Gives each of `characters` the other folders that hold a character of the same name
 /// (`CharacterInfo.homonym_folders`), found among `every_character`, the characters of every

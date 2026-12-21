@@ -193,7 +193,7 @@ backend/
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
-      src/ (root)             facade, inbound ports, save store and folder opener ports, archive, models, write lock, errors, testing
+      src/ (root)             facade, inbound ports, save files, save store and folder opener ports, archive, models, write lock, errors, testing
       src/facade/             the facade, one file per inbound port it implements, and its tests
       src/scan/               scan, snapshot, library, reads and search
       src/backup/             backup, restore, git, game process
@@ -893,6 +893,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 |---|---|
 | `facade.rs` + `facade/` | `AppFacade`, the application facade, split into one file per inbound port (below) |
 | `inbound.rs` + `inbound/` | the inbound ports (below) |
+| `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
 | `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)) |
 | `archive` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted |
 | `models.rs` + `models/` | API DTOs (below) |
@@ -1137,7 +1138,6 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller |
 | `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists, then the record of the collections)", under its own `recording` lock |
 | `scan_scheduler` | the schedule of the scans |
-| `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
 | `item_search` | the item search: facets, groups, sort, pages |
@@ -2002,7 +2002,7 @@ flowchart LR
 
 1. **Walk.** `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port.
    - It reads the root, then its direct subfolders that are archive folders, sorted by lower-case name (code-point order).
-   - An archive folder (`scan::save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
+   - An archive folder (`save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
    - Only the `.d2s` and `.d2i` are read.
 2. **Read through the cache** ([`EF-SCAN-06`](../functional/functional-specification.md#ef-scan-06)). Each save goes through `scan::cached_read`.
    - The in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged. A file moved between two scans is found again by its name, date and size.

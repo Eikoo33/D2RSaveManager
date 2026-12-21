@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use d2r_app::logs::{log_line, logs_folder};
-use d2r_app::scan::save_files::case_key;
+use d2r_app::save_files::case_key;
 use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 use d2r_app::time::clock::Clock;
 use d2r_infra::rolling_file::RollingFile;

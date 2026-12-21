@@ -22,6 +22,7 @@ use crate::models::saves::{
 };
 use crate::models::skills::SkillTrees;
 use crate::models::statistics::{CharacterStats, MercenaryStats};
+use crate::save_files::{eq_ignore_case, file_name, is_archive_folder};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::{listed_files, scan_character};
@@ -30,7 +31,6 @@ use crate::scan::item_keys::ItemKeys;
 use crate::scan::library::ScanSettings;
 use crate::scan::mode_entries::ModeEntries;
 use crate::scan::parse_cache::{ReadFile, SaveCache};
-use crate::scan::save_files::{eq_ignore_case, file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
 use crate::scan::stash_scan::{StashChronicle, scan_stash};
 use crate::scan::{Languages, MiscItems, SaveError, ScanView};

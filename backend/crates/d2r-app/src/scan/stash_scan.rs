@@ -15,8 +15,8 @@ use d2r_save::stash::{StashTab, TabKind};
 
 use crate::models::items::{ItemRecord, OwnerKind};
 use crate::models::saves::{OccupiedCells, StashInfo};
+use crate::save_files::file_name;
 use crate::save_store::{FileMetadata, SaveStoreError};
-use crate::scan::save_files::file_name;
 use crate::scan::{
     Languages, Owner, SaveError, ScanView, describer_of, is_hidden, is_ignored, item_hash,
     occupied_cells, position,

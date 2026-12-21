@@ -11,7 +11,7 @@ use d2r_core::search::normalize;
 use crate::models::items::ItemRecord;
 use crate::models::saves::{CharacterDetail, CharacterInfo, StashDetail};
 use crate::models::sets_and_uniques::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
-use crate::scan::save_files::eq_ignore_case;
+use crate::save_files::eq_ignore_case;
 use crate::scan::snapshot::Snapshot;
 
 /// What a read query did not find.

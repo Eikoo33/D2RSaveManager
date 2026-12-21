@@ -17,9 +17,9 @@ use d2r_save::stash::{StashTab, TabKind};
 
 use crate::item_move::item_id::OwnerId;
 use crate::item_move::move_service::RefusedSource;
+use crate::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::position;
-use crate::scan::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
 
 /// Extension of a shared stash.
 const STASH_EXTENSION: &str = "d2i";

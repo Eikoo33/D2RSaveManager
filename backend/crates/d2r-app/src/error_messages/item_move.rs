@@ -21,7 +21,7 @@ use crate::item_move::move_request::InvalidMoveRequest;
 use crate::item_move::move_service::{ItemMoveError, RefusedSource, Target};
 use crate::item_move::save_rewrite::RewriteError;
 use crate::models::item_move::reserved_for_class;
-use crate::scan::save_files::file_name;
+use crate::save_files::file_name;
 
 impl ToErrorReport for ItemMoveError {
     fn to_error_report(&self, language: Language) -> ErrorReport {

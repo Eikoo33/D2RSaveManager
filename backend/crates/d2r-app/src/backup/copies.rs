@@ -12,10 +12,10 @@ use crate::backup::recorded_backups::ExclusiveWork;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::models::restore::BackupCopy;
+use crate::save_files::file_name;
 use crate::save_store::{EntryKind, ListedEntry, SaveStore, SaveStoreError};
 use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::SaveCache;
-use crate::scan::save_files::file_name;
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
 use crate::time::clock::Clock;
 

@@ -41,8 +41,8 @@ use crate::item_move::save_items::{
     Origin, OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
+use crate::save_files::file_name;
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
-use crate::scan::save_files::file_name;
 use crate::scan::{MiscItems, is_ignored};
 
 /// Where the item goes in its destination character.
