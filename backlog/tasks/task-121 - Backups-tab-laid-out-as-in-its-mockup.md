@@ -1,0 +1,45 @@
+---
+id: TASK-121
+title: Backups tab laid out as in its mockup
+status: To Do
+assignee: []
+created_date: '2026-12-21T17:04:35Z'
+labels:
+  - frontend
+  - docs
+milestone: m-11
+dependencies:
+  - TASK-104
+type: enhancement
+ordinal: 129000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Review of the readability and of the journeys of the Backups tab (TASK-109): 14 findings, decided by the user on 2026-12-21. Today the tab has two sub-tabs: a long form with the actions and the history below the fold, and Restore, hidden at the opening. The state of the backups is small and gives no last backup; the result of Back up now is a toast; the warning about permanent deletion is fine print. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots, outside git): C:\Users\Alexandre\AppData\Local\Temp\t109-mockup (backups.html, backups-1440.png, backups-1100.png, backups-detail.png, backups-1440x1080.png, src/). Decisions: notes of TASK-109. Open points to ask at the start: the new texts (Last backup:, the help line of Restore, the reason under a disabled Back up now, the mark of unsaved changes, the line that unfolds the introduction, the confirmation when the number of kept backups goes down), in English and in French. To check first: with which settings a backup started by Back up now runs when the form holds unsaved values (read the backend handler). No change of a business rule nor of the API.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The tab is one screen without sub-tabs: the state with Back up now, Restore, History and Settings are four windows that each scroll alone
+- [ ] #2 The state window gives the last backup (date and trigger) and the next backups in normal text
+- [ ] #3 The result of Back up now stays under the button until the next run, and a disabled Back up now has its reason written under it
+- [ ] #4 Back up now sits with the state and Save at the foot of the settings; a mark near Save says when a setting changed and is not saved
+- [ ] #5 The introduction is folded behind one line and unfolds on a click
+- [ ] #6 The Restore window has its title, the game mode shown written above the list, a help line, and a mark on each row that says it opens
+- [ ] #7 The folder and bin actions of a dated backup are drawn icons at the contrast of the text
+- [ ] #8 The sentence about the permanent deletion of the older backups is in the normal text colour and weight, and Save asks a confirmation when the number of kept backups goes down
+- [ ] #9 In a disabled block only the controls are dimmed: its labels and its reason line stay readable; the Git block stays whole
+- [ ] #10 A history row with failures writes their cause on a second line, in the game red
+- [ ] #11 The history and the dated backups are visible on the same screen
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
