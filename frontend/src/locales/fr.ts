@@ -132,7 +132,7 @@ const messages: Record<Key, string> = {
     'Données importées : réglages {settings} ; collections : {collections} ; listes de favoris : {favouriteLists} ; historiques : {histories}.',
   'data.import.doneSettings.true': 'remplacés',
   'data.import.doneSettings.false': 'gardés',
-  'data.import.doneDated': '{mode} : {outcome}',
+  'data.import.doneDated': 'Mode de jeu {mode}. {outcome}',
   'settings.gameModeLocked': 'Verrouiller le mode de jeu',
   'settings.gameModeLockedHint':
     "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
@@ -613,6 +613,7 @@ const messages: Record<Key, string> = {
   'detail.goldCharacter': 'Or sur le personnage : {gold}',
   'detail.goldStash': 'Or dans le coffre personnel : {gold}',
   'close': 'Fermer',
+  'toast.close': 'Fermer le message',
   'detail.backToActiveCharacters': 'Remettre dans les personnages actifs',
   'detail.backToActiveMules': 'Remettre dans les mules actives',
   'detail.filter': 'Filtrer les objets…',

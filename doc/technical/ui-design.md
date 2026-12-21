@@ -643,6 +643,7 @@ It comes after the red and yellow banners.
 - Fixed at the bottom right, 18 px from both edges.
 - Stacked in a column (gap 8), 440 px wide at most, `z-index: 200`.
 - Each toast is padded 10 × 14, radius 8, with a shadow.
+- A toast that stays until closed has a ✕ button at its top right (section 9).
 - They slide up 8 px and fade in 0.2 s.
 
 #### Place of the dialogs
@@ -943,7 +944,7 @@ All the dialogs share:
 | Dialog | `z-index` | Width | Gap | Position |
 |---|---|---|---|---|
 | Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 | centred horizontally, 112 px from the top (below) |
-| Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
+| Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most. The content scrolls, the buttons stay at the bottom | 12 | centred |
 | About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 | centred |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 | centred |
 | *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 | centred |
@@ -1019,7 +1020,12 @@ The filter by level of the Log tab is a minimum, and says so:
 
 The import of the data never starts from the tab: the file chosen first opens the window "Import data".
 
-**Window "Import data"** (`DataImportDialog`). It shares the common frame of the dialogs. Top → bottom:
+**Window "Import data"** (`DataImportDialog`). It shares the common frame of the dialogs. It has two parts:
+
+- the content, items 1 to 6 below. It scrolls on a short screen;
+- the foot, items 7 to 9. It stays at the bottom, under a `--border` line. The buttons are always in view.
+
+The window always opens at its top: the title, the origin and the rules are in view. Top → bottom:
 
 1. the title;
 2. the origin, `--muted`: the date of the export and the version of the application that made it;
@@ -1051,7 +1057,7 @@ The import of the data never starts from the tab: the file chosen first opens th
    - the application asks for the choice at the import;
 7. while the import runs, "Importing the data…", `--muted`, `role="status"`;
 8. the message of a refused import, `.error-text`. The window stays open;
-9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening.
+9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening. Taking it does not scroll the content.
 
 - **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `#ffcc66`, with a 3 px yellow left border, like the carry-limit warnings.
 - **Warning of a dated collection that ends**: a trophy of the file has the start date of the dated collection in progress. The row gets one more line, in the same warning look. This line says that the dated collection in progress ends and is set aside.
@@ -1064,7 +1070,8 @@ The import of the data never starts from the tab: the file chosen first opens th
 - **Escape** closes the import window only, never the Settings window under it.
 - **Success**:
   - a success toast gives the settings replaced or kept, and the number of collections, favourite lists and histories written;
-  - it then says, per game mode, what became of the dated collections: "{mode}: {sentences}". It says nothing of them while the setting is off, unless the user picked an answer;
+  - it then says, per game mode, what became of the dated collections: "Game mode {mode}. {sentences}". It says nothing of them while the setting is off, unless the user picked an answer;
+  - the toast stays until the user closes it (section 9);
   - the window closes;
   - the interface follows the settings imported, its language included, without reloading the page.
 
@@ -1911,6 +1918,7 @@ The block also appears when the application asks for the choice. It asks when th
   - a success toast (section 9) names the backup restored and its number of finds;
   - when a collection was replaced, the toast then gives the full path where it was set aside;
   - it then says what became of the dated collections and how many trophies were added. It says nothing of them while the tab does not show the dated collections, unless the user picked an answer;
+  - the toast stays until the user closes it (section 9);
   - the window closes, and the tab shows the collection restored.
 - **Refusal**: the message stays in the window, under the list. The backups can be chosen again.
 
@@ -1947,10 +1955,10 @@ The list switches the whole card: the statistics and the wall show the collectio
 | Button | Kind | When |
 |---|---|---|
 | "New dated collection" | framed, `small` | no dated collection |
-| "Delete the dated collection" | `danger`, `small`: it removes something | a dated collection in progress, paused or unreadable |
+| "Delete the dated collection" | `danger`, `small`: it removes something | the list shows the dated collection, in progress or paused. Or the dated collection is unreadable: it is not in the list, so the button shows whatever the list shows |
 
 - No button for a complete dated collection: the next scan makes it a trophy.
-- No button for a trophy: a trophy is read-only.
+- No button while the list shows the global collection or a trophy. A trophy is read-only.
 - Both buttons are disabled while their request runs.
 
 #### Messages of the state
@@ -2044,6 +2052,18 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 ### Toasts
 
 - At the bottom right (`z-index: 200`, 440 px at most). They fade in 0.2 s.
+- How long they stay:
+
+  | Toast | Stays |
+  |---|---|
+  | most toasts | 4.5 s |
+  | error | 7 s |
+  | success of a restore of a backup of the collection (section 7.13) | until the user closes it |
+  | success of an import of the data (section 7.6) | until the user closes it |
+
+- A toast that stays until closed is long, with full paths. The user needs time to read it.
+- Its close button is an icon-only ✕ (`ghost`), at the top right of the toast. Its accessible name is "Close the message". It is a real button, reached with Tab.
+- A long path wraps inside the toast.
 - Colours:
 
   | Toast | Colour |

@@ -501,7 +501,7 @@ The same view shows the dated collection and a trophy. The backend answers them 
 | `option` of the dated collection | `state` `inProgress`, `paused` or `complete` | "Dated collection, since {date}" (`formatDate`), followed by "(paused)" or "(complete)" | `collection.choice.dated`, `collection.choice.paused`, `collection.choice.complete` |
 | `option` of a trophy | each trophy | "Trophy: {start} to {end} ({duration})": the dates by `formatDate`, the duration by `formatDays` of `i18n.ts` | `collection.choice.trophy` |
 | `button.start` (`small`) | `state` `none` | "New dated collection" | `collection.dated.start` |
-| `button.delete` (`danger small`) | `state` `inProgress`, `paused` or `unreadable` | "Delete the dated collection" | `collection.dated.delete` |
+| `button.delete` (`danger small`) | `state` `inProgress` or `paused`, and the list shows the dated collection (`collection.choice.which` is `dated`). Or `state` `unreadable`, whatever the list shows: an unreadable dated collection is not in the list | "Delete the dated collection" | `collection.dated.delete` |
 | `p.state` (`muted`) | `state` `complete` | it becomes a trophy at the next scan | `collection.dated.complete` |
 | `p.state` (`muted`) | `state` `paused` | it resumes at the next scan that reads every save. What was found during the pause does not count | `collection.dated.paused` |
 | `p.error-text` | `state` `unreadable` | it cannot be read and can only be deleted | `collection.dated.unreadable` |
@@ -605,7 +605,7 @@ A click on a readable backup of the collection runs these steps:
 
 | Outcome | What the user sees |
 |---|---|
-| success | a success toast, made of the sentences below, in this order. The window closes. The tab shows the collection read again, and its selector follows the dated collection and the trophies read again |
+| success | a success toast, made of the sentences below, in this order. It stays until the user closes it (`toast` with `ms` null). The window closes. The tab shows the collection read again, and its selector follows the dated collection and the trophies read again |
 | refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | the backend needs the choice: the setting is off, or the dated collection changed since the tab read it. The window shows `.dated-choice`, then sends the choice like at step 2. No `.restore-error` |
 | any other refusal | the message in `.restore-error`. The window stays open and the backups can be chosen again |
 
@@ -630,7 +630,7 @@ flowchart TD
   send -->|DATED_COLLECTION_CHOICE_REQUIRED| choice
   send -->|other refusal| error[".restore-error, window open"]
   sendChoice -->|refusal| error
-  send -->|success| toast["toast: collection, dated collection, trophies; window closed"]
+  send -->|success| toast["toast kept until closed: collection, dated collection, trophies; window closed"]
   sendChoice -->|success| toast
 ```
 
@@ -1323,13 +1323,20 @@ flowchart TD
   dialog -->|Import| run["importData of dataImport.ts"]
   run -->|"DATED_COLLECTION_CHOICE_REQUIRED, no choice sent"| choice
   run -->|success| reread1["settings, status and views read again"]
-  reread1 --> toast["success toast with the counts, window closed"]
+  reread1 --> toast["success toast with the counts, kept until closed; window closed"]
   run -->|DATA_IMPORT_WRITE_FAILED| reread2["settings, status and views read again"]
   reread2 --> importError[".import-error in the window, kept open"]
   run -->|other refusal| importError
 ```
 
 **Window `DataImportDialog`.** Its props are `file` (the zip) and `inspection`. It emits `close`. It is mounted inside the Settings window. Its Escape handler stops the event, so that only the import window closes.
+
+The window has two parts:
+
+1. `.body` scrolls. It holds every element from `h3` to `.dated-choice`.
+2. `.footer` stays at the bottom, out of the scroll. It holds `.progress`, `.import-error` and the buttons (`.actions`).
+
+`button.cancel` takes the focus with `preventScroll`. So the window opens at its top, on the title, the date of the export and the rules.
 
 | Element | Content | Keys |
 |---|---|---|
@@ -1345,7 +1352,7 @@ flowchart TD
 | `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
 | `.progress` (`role="status"`) | "Importing the data…", while the import runs; both buttons are disabled meanwhile | `data.import.running` |
 | `.import-error.error-text` | the message of the last refused import, cleared by the next try | none: the message of `ApiError` |
-| `button.cancel` | "Cancel": closes without writing. It takes the focus at opening, so that Enter does not start the import and Escape closes at once | `cancel` |
+| `button.cancel` | "Cancel": closes without writing. It takes the focus at opening, without scrolling, so that Enter does not start the import and Escape closes at once | `cancel` |
 | `button.danger` | "Import": the import, `danger` since nothing is kept of what is replaced | `data.import.confirm` |
 
 Escape and a mousedown on the backdrop close the window too, without writing.
@@ -1371,7 +1378,7 @@ The setting is read from `config.settings` when the window opens. An import can 
 
 | Outcome of the import | What the user sees |
 |---|---|
-| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. Then, when the dated collections are shown or the user made a choice, one sentence group per row of `datedCollections`: "{mode}: {outcome}" (`data.import.doneDated`, `datedOutcomeSentences` of `collection.ts`). The window closes |
+| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. Then, when the dated collections are shown or the user made a choice, one sentence group per row of `datedCollections`: "Game mode {mode}. {outcome}" (`data.import.doneDated`, `datedOutcomeSentences` of `collection.ts`). The outcome sentences start with a capital, so the mode is a sentence of its own. The toast stays until the user closes it (`toast` with `ms` null). The window closes |
 | refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | a dated collection started since the inspection. The window shows `.dated-choice`, and its first radio button takes the focus. "Import" waits for the choice, then sends it. No `.import-error`. Nothing is read again |
 | refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
 | any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
@@ -1718,17 +1725,20 @@ The reactive `store`:
 | `status` | the last `GET /api/status` |
 | `offline` | the backend is unreachable (error code `OFFLINE`) |
 | `revision` | incremented by `changed()` after each change, so that the views read again; `changed()` also refreshes the status |
-| `toasts` | the toasts shown |
+| `toasts` | the toasts shown. A toast has `closable` true when it stays until the user closes it |
 | `navigate` | the sheet to open, set by `openOwner(ownerType, ownerId, itemId?)` |
 | `openFavourites` | set by `openFavourites(itemId?)`, see [Favourite lists](#favourite-lists) |
 
 | Function | What it does |
 |---|---|
 | `refreshStatus()` | reads the status and keeps its language in `localStorage` (`lang`) |
-| `toast(text, kind, ms)` | shows a toast. `kind` is `ok`, `error` or `info`. 4.5 s by default |
+| `toast(text, kind, ms)` | shows a toast. `kind` is `ok`, `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it |
+| `closeToast(id)` | removes the toast `id`, if it is still shown |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
 | `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`. `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
+
+`App` shows the toasts at the bottom right, in a `.toasts` area with `aria-live="polite"`. Each toast puts its text in `.text`. A toast with `closable` true also has `button.close`: an icon-only button ✕ (`ghost`), named "Close the message" (`toast.close`, as `aria-label` and `title`). A click on it calls `closeToast`. Two toasts stay until closed: the success of a restore of a backup of the collection, and the success of an import of the data. Both are long, with full paths.
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 
