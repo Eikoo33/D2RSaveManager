@@ -35,7 +35,7 @@ pub struct ImportedDatedCollection {
     /// Its game mode.
     pub mode: GameMode,
     /// When it was started.
-    pub started_at: Timestamp,
+    pub started_at: Option<Timestamp>,
     /// When the dated collection in progress of its mode was started; none when there is none
     /// or when it cannot be read.
     pub current_started_at: Option<Timestamp>,

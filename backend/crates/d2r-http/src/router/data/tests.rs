@@ -190,15 +190,26 @@ fn inspecting() -> FakeApp {
             history: HistoryKind::Backups,
             exists: false,
         }],
-        dated_collections: vec![ImportedDatedCollection {
-            mode: GameMode::new(GameKind::Warlock, false),
-            started_at: Timestamp::from_millis(1_767_225_600_000),
-            current_started_at: Some(Timestamp::from_millis(1_767_225_660_000)),
-            current_unreadable: false,
-            already_trophy: false,
-            current_won_as_trophy: false,
-            choice_required: true,
-        }],
+        dated_collections: vec![
+            ImportedDatedCollection {
+                mode: GameMode::new(GameKind::Warlock, false),
+                started_at: Some(Timestamp::from_millis(1_767_225_600_000)),
+                current_started_at: Some(Timestamp::from_millis(1_767_225_660_000)),
+                current_unreadable: false,
+                already_trophy: false,
+                current_won_as_trophy: false,
+                choice_required: true,
+            },
+            ImportedDatedCollection {
+                mode: GameMode::new(GameKind::Expansion, false),
+                started_at: None,
+                current_started_at: Some(Timestamp::from_millis(1_767_225_720_000)),
+                current_unreadable: false,
+                already_trophy: false,
+                current_won_as_trophy: true,
+                choice_required: false,
+            },
+        ],
     });
     app.data.import = Ok(DataImportResult {
         settings: true,
@@ -253,6 +264,14 @@ async fn the_zip_of_an_inspection_is_passed_on_and_its_answer_served() {
                 "alreadyTrophy": false,
                 "currentWonAsTrophy": false,
                 "choiceRequired": true,
+            }, {
+                "mode": { "gameKind": "expansion", "hardcore": false },
+                "startedAt": null,
+                "currentStartedAt": 1_767_225_720_000_i64,
+                "currentUnreadable": false,
+                "alreadyTrophy": false,
+                "currentWonAsTrophy": true,
+                "choiceRequired": false,
             }],
         })
     );

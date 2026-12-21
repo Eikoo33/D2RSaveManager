@@ -804,7 +804,7 @@ The two routes check the zip whole first, the same way, before anything is writt
 3. each other entry is a file an export holds, at its path: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, `favourites/<mode>/<list>.json` with a list name Windows accepts, `history/scans.json`, `history/backups.json`. A folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
 4. each file is read by the reader of its kind, the one the application reads it with. A newer version of its format is refused.
 
-`inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. `import` writes the files and answers `DataImportResult`:
+`inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. Its `datedCollections` has one entry per mode whose dated collection the zip holds. It then has one entry per mode whose trophies alone the zip holds, when one of them ends the dated collection in progress. Such an entry has `startedAt` null and `currentWonAsTrophy` true. `import` writes the files and answers `DataImportResult`:
 
 1. The import is refused at once while another import runs. It is then refused while one of these runs: a backup of the saves, the deletion of a backup, or a restore of the collection.
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.

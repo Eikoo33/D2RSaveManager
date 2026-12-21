@@ -1284,10 +1284,10 @@ Types of `data_folder`:
   1. the manifest first;
   2. each path, through `DataFile::parse`;
   3. each file, by `DataFolder::check`.
-- `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`).
+- `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`). For the dated collections, it uses the same modes and the same `decide` as `write`, without a choice.
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
 - The trophies of a mode are not replaced: `write` reads those in place first, adds those of the zip whose start date is new (`merged_trophies`), and writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write.
-- `write(import, choice)` decides the dated collections of each mode of the zip with `collection::dated_restore::decide`, before any write (`plan`). The modes are those of its dated collections, then those of its trophies alone. Then:
+- `write(import, choice)` decides the dated collections of each mode of the zip with `collection::dated_restore::decide`, before any write (`plan`). The modes are those of its dated collections, then those of its trophies alone (`CheckedImport::dated_modes`). Then:
   - a conflict without a choice is refused (`DatedChoiceRequired`);
   - a dated collection replaced, or ended by a trophy of the zip, is first set aside (`DataFolder::set_aside_dated`);
   - only one put back is written;

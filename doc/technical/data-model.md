@@ -1143,7 +1143,7 @@ ImportedCollection    { mode: GameMode, startedAt, found, current: CurrentCollec
 CurrentCollection     { state, startedAt, found }
 ImportedFavouriteList { mode: GameMode, name, exists }
 ImportedHistory       { history, exists }
-ImportedDatedCollection { mode: GameMode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy,
+ImportedDatedCollection { mode: GameMode, startedAt?, currentStartedAt, currentUnreadable, alreadyTrophy,
                           currentWonAsTrophy, choiceRequired }
 DataImportResult      { settings, collections, favouriteLists, histories,
                         datedCollections: DatedImported[] }
@@ -1160,7 +1160,7 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrop
 | `collections` | `ImportedCollection[]` | the collections of the zip |
 | `favouriteLists` | `ImportedFavouriteList[]` | the favourite lists of the zip |
 | `histories` | `ImportedHistory[]` | the histories of the zip |
-| `datedCollections` | `ImportedDatedCollection[]` | the dated collections of the zip |
+| `datedCollections` | `ImportedDatedCollection[]` | one entry per game mode whose dated collection the zip holds, in the order of the zip. Then one entry per game mode whose trophies alone the zip holds, when one of these trophies ends the dated collection in progress |
 
 **`ImportedCollection`**: a collection of the zip, and the collection of the same mode in the data folder. The import replaces that one.
 
@@ -1194,12 +1194,12 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrop
 | `history` | string | `scans` (the history of the scans) or `backups` (the history of the backups) |
 | `exists` | boolean | the data folder holds that history. The import replaces it |
 
-**`ImportedDatedCollection`**: a dated collection of the zip, compared with the dated collection in progress of its mode and with its trophies.
+**`ImportedDatedCollection`**: what a zip brings for the dated collection of a game mode, compared with the dated collection in progress of that mode and with its trophies. It is the dated collection of the zip, or only trophies of the zip when one of them ends the dated collection in progress.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `mode` | `GameMode` | its game mode |
-| `startedAt` | integer | when it was started, in milliseconds since 1970 (UTC) |
+| `startedAt` | integer or null | when the dated collection of the zip was started, in milliseconds since 1970 (UTC). Null when the zip holds no dated collection of that mode, only trophies. `currentWonAsTrophy` is then true |
 | `currentStartedAt` | integer or null | when the dated collection in progress of that mode was started. Null when there is none, or when it cannot be read |
 | `currentUnreadable` | boolean | the dated collection in progress of that mode cannot be read |
 | `alreadyTrophy` | boolean | a trophy of that mode, in the data folder or in the zip, has its start date: it is not put back. Trophies of the data folder that cannot be read count as none |

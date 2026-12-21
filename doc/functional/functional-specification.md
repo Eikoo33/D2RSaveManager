@@ -2158,6 +2158,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
      | each favourite list | its game mode, its name, and whether a list of that name already exists |
      | each history | the scans or the backups, and whether it already exists |
      | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable); whether a trophy has its start date; whether a trophy of the zip ends the one in progress; whether the user must choose which one to keep |
+     | the trophies of a mode, without its dated collection | the game mode, when one of these trophies ends the dated collection in progress of that mode |
 
   2. **Confirmation**: the user confirms the replacement.
   3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The trophies of the zip are added to those of the mode. Each dated collection of the zip follows the rules of a restore (EF-COL-11): one choice of the user covers the whole zip. A trophy of the zip with the start date of the dated collection in progress ends it, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete. The settings, the histories and the collections are taken into account at once, without a restart. The folder of the saves configured at the start of the application stays.

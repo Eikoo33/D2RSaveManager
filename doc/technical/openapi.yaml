@@ -3345,15 +3345,15 @@ components:
         collections: { type: array, items: { $ref: '#/components/schemas/ImportedCollection' }, description: 'in the order of the zip' }
         favouriteLists: { type: array, items: { $ref: '#/components/schemas/ImportedFavouriteList' }, description: 'in the order of the zip' }
         histories: { type: array, items: { $ref: '#/components/schemas/ImportedHistory' }, description: 'in the order of the zip' }
-        datedCollections: { type: array, items: { $ref: '#/components/schemas/ImportedDatedCollection' }, description: 'in the order of the zip' }
+        datedCollections: { type: array, items: { $ref: '#/components/schemas/ImportedDatedCollection' }, description: 'one entry per game mode whose dated collection the zip holds, in the order of the zip; then one per game mode whose trophies alone the zip holds, when one of them ends the dated collection in progress of that mode' }
     ImportedDatedCollection:
-      description: a dated collection of the zip, compared with the dated collection in progress of its mode and with its trophies
+      description: the dated collection a zip brings for a game mode, or what its trophies alone do there, compared with the dated collection in progress of that mode and with its trophies
       type: object
       additionalProperties: false
       required: [mode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy, currentWonAsTrophy, choiceRequired]
       properties:
         mode: { $ref: '#/components/schemas/GameMode' }
-        startedAt: { type: integer, format: int64, description: 'when it was started (ms since 1970)' }
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when the dated collection of the zip was started (ms since 1970); null when the zip holds no dated collection of that mode, only trophies, one of which ends the dated collection in progress' }
         currentStartedAt: { type: [integer, 'null'], format: int64, description: 'when the dated collection in progress of its mode was started (ms since 1970); null when there is none or when it cannot be read' }
         currentUnreadable: { type: boolean, description: 'the dated collection in progress of its mode cannot be read' }
         alreadyTrophy: { type: boolean, description: 'a trophy of its mode, in the data folder or in the zip, has its start date: it is not put back' }
