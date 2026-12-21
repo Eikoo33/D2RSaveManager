@@ -53,8 +53,8 @@ a { color: var(--gold-pale); text-decoration: underline; text-decoration-color: 
   z-index: 90;
 }
 .dir-b .ab-win {
-  width: min(540px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  width: min(540px, calc(100vw / var(--z, 1) - 32px));
+  max-height: calc(100vh / var(--z, 1) - 32px);
   border-right: 1px solid var(--gold);
   box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep), 0 18px 48px rgba(0, 0, 0, 0.85);
 }

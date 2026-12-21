@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import svgs  # noqa: E402  (the copy in this folder)
 
-LAYERS = ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 't109.css']
+LAYERS = ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 't109.css', 'screen.css']
 
 # (date, trigger class, trigger label, folder, new folder, result html, duration, row class, failure cause)
 RUNS = [

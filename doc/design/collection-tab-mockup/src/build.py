@@ -311,7 +311,7 @@ TITLES = {'collection-docked': 'Collection tab, the detail docked in the Statist
 # close-up: the same page, moved so that the selected tile and its card fill a small window (taken at scale 2)
 CLOSEUP = '<style>body{{overflow:hidden}} .app{{position:absolute;left:{x}px;top:{y}px;width:1440px;height:900px}}</style>'
 
-css = '\n'.join(open(f).read() for f in ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'collection.css'])
+css = '\n'.join(open(f).read() for f in ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'collection.css', 'screen.css'])
 css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
        .replace('{{NOISE}}', svgs.NOISE).replace('{{CRACKS}}', svgs.CRACKS))
 # the fonts are shared with the mockup of the Characters tab: the pages load them from its folder

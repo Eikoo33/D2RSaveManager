@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import svgs  # noqa: E402
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-files = ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'about.css']
+files = ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'about.css', 'screen.css']
 css = '\n'.join(open(f, encoding='utf-8').read() for f in files)
 css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
        .replace('{{NOISE}}', svgs.NOISE).replace('{{CRACKS}}', svgs.CRACKS))

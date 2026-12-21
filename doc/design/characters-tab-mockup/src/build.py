@@ -5,7 +5,8 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 body = open('body.html').read()
 layers = {'c': ['base.css'], 'b': ['base.css', 'b.css'], 'a': ['base.css', 'b.css', 'a.css'],
           'd': ['base.css', 'b.css', 'd.css'], 'd2': ['base.css', 'b.css', 'd.css', 'd2.css'],
-          'e': ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css'], 'e-nocard': ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css']}
+          'e': ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'screen.css'],
+          'e-nocard': ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'screen.css']}
 bodies = {'e': 'body-e.html', 'e-nocard': 'body-e-nocard.html'}
 classes = {'d': 'dir-b dir-d', 'd2': 'dir-b dir-d dir-d2', 'e': 'dir-b dir-d dir-d2 dir-e', 'e-nocard': 'dir-b dir-d dir-d2 dir-e'}
 only = sys.argv[1:]

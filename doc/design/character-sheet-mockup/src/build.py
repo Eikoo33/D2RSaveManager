@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import svgs
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-CSS = '\n'.join(open(f).read() for f in ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'sheet.css'])
+CSS = '\n'.join(open(f).read() for f in ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'sheet.css', 'screen.css'])
 CSS = (CSS.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
        .replace('{{NOISE}}', svgs.NOISE).replace('{{CRACKS}}', svgs.CRACKS))
 # the fonts are shared with the mockup of the Characters tab: the pages load them from its folder

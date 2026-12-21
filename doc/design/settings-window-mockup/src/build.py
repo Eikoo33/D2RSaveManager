@@ -13,7 +13,7 @@ def read(name):
     return open(name, encoding='utf-8').read()
 
 
-css = '\n'.join(read(f) for f in ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 't124.css'])
+css = '\n'.join(read(f) for f in ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 't124.css', 'screen.css'])
 css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
        .replace('{{NOISE}}', svgs.NOISE).replace('{{CRACKS}}', svgs.CRACKS))
 # the fonts are shared with the mockup of the Characters tab: the pages load them from its folder

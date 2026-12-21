@@ -554,8 +554,8 @@ a { color: var(--gold-pale); text-decoration: underline; text-decoration-color: 
   z-index: 90;
 }
 .dir-b .ab-win {
-  width: min(540px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  width: min(540px, calc(100vw / var(--z, 1) - 32px));
+  max-height: calc(100vh / var(--z, 1) - 32px);
   border-right: 1px solid var(--gold);
   box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep), 0 18px 48px rgba(0, 0, 0, 0.85);
 }
@@ -692,6 +692,18 @@ body.hd-page { height: auto; overflow: visible; padding: 14px 16px 18px; }
 @media (max-width: 1300px) {
   .up-banner { font-size: 14px; gap: 10px; padding: 6px 12px; }
 }
+
+/* ---------- screen layer: the page grows with the window ----------
+   Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
+   The application keeps the height of the window, so its height is divided by the same factor. */
+body { --z: 1; }
+@media (min-width: 1800px) and (min-height: 1000px) { body { --z: 1.15; } }
+@media (min-width: 2200px) and (min-height: 1200px) { body { --z: 1.3; } }
+@media (min-width: 2500px) and (min-height: 1400px) { body { --z: 1.45; } }
+@media (min-width: 3000px) and (min-height: 1700px) { body { --z: 1.7; } }
+@media (min-width: 3600px) and (min-height: 2000px) { body { --z: 2; } }
+body > * { zoom: var(--z); }
+body > .app { height: calc(100vh / var(--z)); }
 
 </style></head>
 <body class="dir-b dir-d dir-d2 dir-e hd-page">

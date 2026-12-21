@@ -39,6 +39,23 @@ No decision kept differs from the mockup. The mockup does not draw two things th
 - The confirmation for removing an entry that is not found.
 - The creation of a list under the filter of an item.
 
+## Wide screens
+
+The style layer `src/screen.css` makes each page grow with the window. It enlarges the whole page by one factor, step by step.
+
+| Width of the window | Factor |
+|---|---|
+| under 1800 px | 1 |
+| from 1800 px | 1.15 |
+| from 2200 px | 1.3 |
+| from 2500 px | 1.45 |
+| from 3000 px | 1.7 |
+| from 3600 px | 2 |
+
+A step also needs a window high enough, from 1000 px for the first one to 2000 px for the last one. The folder `wide/` holds a screenshot of each page at 1920 × 1080, 2560 × 1440 and 3840 × 2160, named `<page>-<width>.png`.
+
+The mockup of the Transfer tab has its own rules instead: see [its README](../transfer-tab-mockup/README.md#layout).
+
 ## Fonts
 
 The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
