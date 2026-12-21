@@ -104,7 +104,7 @@ describe("exemplaires d'un unique", () => {
     const w = mount(UniquePanel, { props: { item: item(122) } })
     expect(w.text()).toBe('Chargement…')
     await flushPromises()
-    expect(w.get('.title > .faint').text()).toBe('1 exemplaires')
+    expect(w.get('.title > .faint').text()).toBe('1 exemplaire')
     expect(w.get('.title + .faint').text()).toBe('Seul exemplaire possédé.')
   })
 
@@ -125,6 +125,15 @@ describe("exemplaires d'un unique", () => {
     await flushPromises()
     expect(unique).toHaveBeenCalledTimes(2)
     expect(w.findAll('.owners li')).toHaveLength(1)
+    expect(w.get('.title > .faint').text()).toBe('1 copy')
+  })
+
+  it('met 0 exemplaire au singulier en français', async () => {
+    store.status = { language: 'fr' } as Status
+    vi.spyOn(api, 'unique').mockResolvedValue(info([]))
+    const w = mount(UniquePanel, { props: { item: item(122), readOnly: true } })
+    await flushPromises()
+    expect(w.get('.title > .faint').text()).toBe('0 exemplaire')
   })
 
   it("ignore la réponse d'un unique qui n'est plus affiché", async () => {

@@ -6,7 +6,7 @@
  */
 import type { CharacterInfo } from '../api'
 import { isMule } from '../store'
-import { formatDate, t } from '../i18n'
+import { formatDate, t, tCount } from '../i18n'
 import { CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
 import HomonymBadge from './HomonymBadge.vue'
 import HardcoreBanner from './HardcoreBanner.vue'
@@ -67,7 +67,7 @@ defineEmits<{
         <span v-if="character.gameVersion === 3" class="badge" :title="t('rotwTitle')">{{ t('rotw') }}</span>
         <span v-if="character.error" class="badge warn" :title="character.error">{{ t('partial') }}</span>
         <HomonymBadge v-if="character.homonymFolders.length" :folders="character.homonymFolders" />
-        <span class="badge">{{ t('chars.items', { n: character.itemCount }) }}</span>
+        <span class="badge">{{ tCount('count.items', character.itemCount, { n: character.itemCount }) }}</span>
       </div>
       <div class="date faint">{{ formatDate(character.lastModified) }}</div>
     </div>

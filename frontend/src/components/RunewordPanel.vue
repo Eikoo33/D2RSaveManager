@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { api, type DescribedItem } from '../api'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import CopiesPanel from './CopiesPanel.vue'
 import { useCopiesLoading } from '../copiesLoading'
@@ -24,7 +24,9 @@ const { info, loading } = useCopiesLoading(
     class="runeword-panel"
     :loading="loading"
     :info="info"
-    :count="info ? t('runeword.copies', { category: info.categoryLabel, n: info.owners.length }) : ''"
+    :count="
+      info ? tCount('runeword.copies', info.owners.length, { category: info.categoryLabel, n: info.owners.length }) : ''
+    "
     :only="t('runeword.only')"
     tone="runeword"
     :item-id="itemId"

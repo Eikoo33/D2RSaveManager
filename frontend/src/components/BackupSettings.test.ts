@@ -605,7 +605,7 @@ describe('copie immédiate', () => {
     await flushPromises()
     expect(runs).toHaveBeenLastCalledWith(0, 20)
     expect(rows(w)).toHaveLength(2)
-    expect(toasts()).toEqual([['ok', '3 file(s) copied to /backups/20261208-ROTW']])
+    expect(toasts()).toEqual([['ok', '3 files copied to /backups/20261208-ROTW']])
     expect(runButton(w).text()).toBe('Back up now')
     expect(runButton(w).attributes('disabled')).toBeUndefined()
   })
@@ -620,9 +620,24 @@ describe('copie immédiate', () => {
     await runButton(w).trigger('click')
     await flushPromises()
     expect(toasts()).toEqual([
-      ['ok', '2 file(s) copied to /backups/20261208-ROTW, /backups/20261208-EXPANSION'],
-      ['ok', '0 file(s) copied to —'],
+      ['ok', '2 files copied to /backups/20261208-ROTW, /backups/20261208-EXPANSION'],
+      ['ok', '0 files copied to —'],
     ])
+  })
+
+  it.each([
+    ['en', ['0 files copied to /b', '1 file copied to /b', '2 files copied to /b']],
+    ['fr', ['0 fichier copié dans /b', '1 fichier copié dans /b', '2 fichiers copiés dans /b']],
+  ])('accorde le nombre de fichiers copiés en %s', async (language, texts) => {
+    store.status = { language } as Status
+    const copy = vi.spyOn(api, 'runBackup')
+    const w = await view()
+    for (const n of [0, 1, 2]) {
+      copy.mockResolvedValue({ ...overview({}), lastRun: run(n + 2, { copiedFiles: n, targetDirs: ['/b'] }) })
+      await runButton(w).trigger('click')
+      await flushPromises()
+    }
+    expect(toasts()).toEqual(texts.map((t) => ['ok', t]))
   })
 
   it("affiche l'erreur de la copie", async () => {
@@ -641,7 +656,7 @@ describe('copie immédiate', () => {
     await runButton(w).trigger('click')
     await flushPromises()
     expect(toasts()).toEqual([
-      ['ok', '1 file(s) copied to /backups/20261208-ROTW'],
+      ['ok', '1 file copied to /backups/20261208-ROTW'],
       ['error', 'git push : rejected'],
     ])
   })
@@ -699,7 +714,7 @@ describe('historique des copies', () => {
         '12/08/2026, 09:05 AM',
         'Daily',
         '20261208-ROTW, 20261208-EXPANSION-HC new folder',
-        '1,234 file(s) copied · 1.5 KB · 2 up to date git: abc1234 pushed',
+        '1,234 files copied · 1.5 KB · 2 up to date git: abc1234 pushed',
         '1.5 s',
       ],
       [
@@ -713,14 +728,14 @@ describe('historique des copies', () => {
         '12/08/2026, 09:05 AM',
         'Game launched',
         '20261208-ROTW',
-        '2 file(s) copied · 100 B · 3 up to date · 1 failure(s) git: commit def5678',
+        '2 files copied · 100 B · 3 up to date · 1 failure git: commit def5678',
         '250 ms',
       ],
       [
         '12/08/2026, 09:05 AM',
         'During the game',
         '20261208-ROTW',
-        'No change (4 files up to date) · 1 failure(s)',
+        'No change (4 files up to date) · 1 failure',
         '250 ms',
       ],
       ['12/08/2026, 09:05 AM', 'Game closed', '20261208-ROTW', 'Saves folder not found: /saves', '250 ms'],
@@ -786,6 +801,32 @@ describe('historique des copies', () => {
     const w = await view({ git: true, gitMessage: DEFAULT_MESSAGE_FR, defaultGitMessage: DEFAULT_MESSAGE_FR })
     expect(w.findAll('li.run .trig').map((b) => b.text())).toEqual(['Quotidien', 'Manuel'])
     expect(w.get('.msg-line + small').text()).toContain('(Manuelle)')
+  })
+
+  it.each([
+    ['en', ['1 file copied · 1 B · 0 up to date · 1 failure', '2 files copied · 2 B · 0 up to date · 2 failures']],
+    ['fr', ['1 fichier copié · 1 o · 0 à jour · 1 échec', '2 fichiers copiés · 2 o · 0 à jour · 2 échecs']],
+  ])('accorde les nombres de fichiers copiés et d’échecs en %s', async (language, texts) => {
+    store.status = { language } as Status
+    const counted = (n: number) => run(n, { copiedFiles: n, copiedBytes: n, unchangedFiles: 0, failedFiles: n })
+    runs.mockResolvedValue(pageOf([counted(1), counted(2)]))
+    expect(rows(await view()).map((r) => r[3])).toEqual(texts)
+  })
+
+  it.each([
+    ['en', ['No change (0 files up to date)', 'No change (1 file up to date)', 'No change (2 files up to date)']],
+    [
+      'fr',
+      [
+        'Aucun changement (0 fichier à jour)',
+        'Aucun changement (1 fichier à jour)',
+        'Aucun changement (2 fichiers à jour)',
+      ],
+    ],
+  ])('accorde le nombre de fichiers à jour d’une copie sans changement en %s', async (language, texts) => {
+    store.status = { language } as Status
+    runs.mockResolvedValue(pageOf([0, 1, 2].map((n) => run(n + 1, { copiedFiles: 0, unchangedFiles: n }))))
+    expect(rows(await view()).map((r) => r[3])).toEqual(texts)
   })
 
   it('une copie sans dossier rempli (aucun mode n’avait de fichiers) : un tiret, sans titre', async () => {

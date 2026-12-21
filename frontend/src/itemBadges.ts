@@ -1,5 +1,5 @@
 import type { BadgeStat, DescribedItem, ItemStatBadge } from './api'
-import { t } from './i18n'
+import { t, tCount } from './i18n'
 import { CLASS_COLOR, CLASS_IMAGE } from './classIcons'
 
 /**
@@ -48,10 +48,8 @@ const sockets: Rule = (item) =>
         paths: ['M8 2.5 a5.5 5.5 0 1 1 0 11 a5.5 5.5 0 1 1 0 -11 Z', 'M8 5.5 a2.5 2.5 0 1 1 0 5 a2.5 2.5 0 1 1 0 -5 Z'],
         text: String(item.sockets),
         title: t('badge.sockets', {
-          total: t(item.sockets === 1 ? 'badge.socketCountOne' : 'badge.socketCount', { n: item.sockets }),
-          used: t(item.socketed.length === 1 ? 'badge.socketsFilledOne' : 'badge.socketsFilled', {
-            n: item.socketed.length,
-          }),
+          total: tCount('badge.socketCount', item.sockets, { n: item.sockets }),
+          used: tCount('badge.socketsFilled', item.socketed.length, { n: item.socketed.length }),
         }),
       }
     : null

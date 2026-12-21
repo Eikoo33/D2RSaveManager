@@ -41,6 +41,17 @@ beforeEach(() => {
 })
 
 describe('carte de personnage', () => {
+  it.each([
+    ['en', 1, '1 item'],
+    ['fr', 1, '1 objet'],
+    ['fr', 0, '0 objet'],
+    ['fr', 2, '2 objets'],
+  ] as const)('accorde le nombre d’objets en %s pour %i', (language, n, said) => {
+    store.status = { ...store.status!, language }
+    const w = mount(CharacterCard, { props: { character: character({ itemCount: n }) } })
+    expect(w.findAll('.tags .badge').map((b) => text(b.text())).at(-1)).toBe(said)
+  })
+
   it('affiche le portrait, le nom teinté par la classe, la classe, le niveau, les badges et la date', () => {
     const w = mount(CharacterCard, {
       props: {

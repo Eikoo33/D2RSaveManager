@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import type { CollectionChoice } from '../api'
 import { chooseCollection, collection, deleteDatedCollection, startDatedCollection } from '../collection'
 import { confirmDialog } from '../dialogs'
-import { formatDate, formatDays, formatNumber, t } from '../i18n'
+import { formatDate, formatDays, formatNumber, t, tCount } from '../i18n'
 import { modeName } from '../gameMode'
 import { store, toast } from '../store'
 
@@ -106,7 +106,7 @@ async function remove() {
     const done =
       found === null
         ? t('collection.dated.deleted')
-        : t('collection.dated.deletedFound', { found: formatNumber(found) })
+        : tCount('collection.dated.deletedFound', found, { found: formatNumber(found) })
     // il peut donner un chemin complet : il reste jusqu'à ce que l'utilisateur le ferme
     toast(setAside ? `${done} ${t('collection.dated.setAside', { path: setAside })}` : done, 'ok', null)
   })

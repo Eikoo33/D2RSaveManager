@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { api, type DescribedItem } from '../api'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import CopiesPanel from './CopiesPanel.vue'
 import { useCopiesLoading } from '../copiesLoading'
@@ -20,7 +20,7 @@ const { info, loading } = useCopiesLoading(() => props.item.uniqueId, (id) => ap
     class="unique-panel"
     :loading="loading"
     :info="info"
-    :count="info ? t('unique.copies', { n: info.owners.length }) : ''"
+    :count="info ? tCount('unique.copies', info.owners.length, { n: info.owners.length }) : ''"
     :only="t('unique.only')"
     tone="unique"
     :item-id="itemId"

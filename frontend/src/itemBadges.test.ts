@@ -121,6 +121,13 @@ describe('objet éthéré et châsses', () => {
     store.status = { language: 'fr' } as Status
     expect(shown(one)).toEqual([['sockets', '1', '1 châsse (1 remplie)']])
   })
+
+  it('met aussi « remplie » au singulier pour 0 en français, pas en anglais', () => {
+    const empty = item({ code: 'hax', sockets: 4, socketed: [] })
+    expect(shown(empty)).toEqual([['sockets', '4', '4 sockets (0 filled)']])
+    store.status = { language: 'fr' } as Status
+    expect(shown(empty)).toEqual([['sockets', '4', '4 châsses (0 remplie)']])
+  })
 })
 
 describe('statistiques envoyées par le backend', () => {

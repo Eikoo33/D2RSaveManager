@@ -3,7 +3,7 @@
 //! file of an import is refused is given, as it names what is wrong in the zip.
 
 use d2r_core::language::Language;
-use d2r_core::translations::{text, text_with};
+use d2r_core::translations::{text, text_counted, text_with};
 
 use super::{ErrorCode, ErrorReport, ToErrorReport, error};
 use crate::data::data_folder::UnreadableDataFile;
@@ -57,9 +57,10 @@ impl ToErrorReport for DataImportError {
                 ..
             } => error(
                 ErrorCode::DataImportWriteFailed,
-                text_with(
+                text_counted(
                     language,
                     "error.data.importWriteFailed",
+                    written.len(),
                     &[
                         ("path", path),
                         ("reason", reason),
@@ -159,6 +160,14 @@ mod tests {
                 "L'import des données s'est arrêté : le fichier history/scans.json n'a pas pu \
                  être écrit (disk full). Fichiers écrits avant lui : settings.json, \
                  collection/rotw.json.",
+            ),
+            (
+                write_failed(&["settings.json"]),
+                ErrorCode::DataImportWriteFailed,
+                "The import of the data stopped: the file history/scans.json could not be \
+                 written (disk full). File written before it: settings.json.",
+                "L'import des données s'est arrêté : le fichier history/scans.json n'a pas pu \
+                 être écrit (disk full). Fichier écrit avant lui : settings.json.",
             ),
             (
                 write_failed(&[]),

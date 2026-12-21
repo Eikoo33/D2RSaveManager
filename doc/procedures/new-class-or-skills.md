@@ -468,7 +468,7 @@ Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt
    - `MercenaryKind`: a new variant;
    - `kind()`: its monster class code(s);
    - `kind_name()`: its name, a string of the game if `ui.json` has it;
-   - otherwise a backend text `mercenary.kind.<name>` in `backend/crates/d2r-core/translations/en.json` **and** `fr.json`, with sorted keys and the same parameters. The four tests of `d2r_core::translations` check it.
+   - otherwise a backend text `mercenary.kind.<name>` in `backend/crates/d2r-core/translations/en.json` **and** `fr.json`, with sorted keys and the same parameters. The tests of `d2r_core::translations` check it.
 2. **Slots**, in `equipment.rs`: `mercenary_slots()`, its slots and families, and `MERCENARY_FAMILIES` if it takes a new family.
 3. **Names**: `NameFirst` / `NameLast` keys in `donnees/strings/mercenaries.json`.
 4. **Tests first**:

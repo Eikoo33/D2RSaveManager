@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { api, type DescribedItem, type SetInfo } from '../api'
 import { store, toastError } from '../store'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
 import OwnerLink from './OwnerLink.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import FolderBadge from './FolderBadge.vue'
@@ -57,7 +57,9 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
     <template v-else-if="info">
       <div class="title">
         <span class="q-set">{{ info.name }}</span>
-        <span class="faint">{{ t('set.owned', { n: owned(info), total: info.members.length }) }}</span>
+        <span class="faint">{{
+          tCount('set.owned', owned(info), { n: owned(info), total: info.members.length })
+        }}</span>
       </div>
       <ul class="members">
         <li v-for="m in info.members" :key="m.id" class="member" :class="{ current: m.id === item.setItemId }">

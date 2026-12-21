@@ -42,6 +42,15 @@ impl Language {
         Language::ALL.map(Language::key).join(", ")
     }
 
+    /// Whether `count` takes the singular in this language, as `Intl.PluralRules` says "one":
+    /// 1 only in English, 0 and 1 in French.
+    pub const fn is_singular(self, count: usize) -> bool {
+        match self {
+            Language::En => count == 1,
+            Language::Fr => count <= 1,
+        }
+    }
+
     /// Key of the language in `settings.json` and in the API: `en` or `fr`.
     pub const fn key(self) -> &'static str {
         match self {
@@ -127,6 +136,18 @@ mod tests {
     #[test]
     fn the_accepted_keys_are_those_of_every_language_in_order() {
         assert_eq!(Language::accepted_keys(), "en, fr");
+    }
+
+    #[test]
+    fn english_takes_the_singular_for_one_only_and_french_for_zero_and_one() {
+        assert_eq!(
+            [0, 1, 2].map(|count| En.is_singular(count)),
+            [false, true, false]
+        );
+        assert_eq!(
+            [0, 1, 2].map(|count| Fr.is_singular(count)),
+            [true, true, false]
+        );
     }
 
     #[test]

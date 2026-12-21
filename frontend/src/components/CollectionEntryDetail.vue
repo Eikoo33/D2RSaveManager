@@ -2,7 +2,7 @@
 import { computed, useId } from 'vue'
 import type { CollectionCopy, CollectionEntry, FindOrigin } from '../api'
 import { entryTone, groupCopies } from '../collectionWall'
-import { formatDate, t } from '../i18n'
+import { formatDate, t, tCount } from '../i18n'
 import FolderBadge from './FolderBadge.vue'
 import OwnerLink from './OwnerLink.vue'
 
@@ -47,7 +47,9 @@ const place = (c: CollectionCopy) =>
       </div>
     </dl>
     <template v-if="entry.copies.length > 0">
-      <h4 class="copies-title">{{ t('collection.detail.copies', { n: entry.copies.length }) }}</h4>
+      <h4 class="copies-title">{{
+        tCount('collection.detail.copies', entry.copies.length, { n: entry.copies.length })
+      }}</h4>
       <ul class="copies">
         <li v-for="{ copy: c, count } in lines" :key="c.itemId">
           <OwnerLink

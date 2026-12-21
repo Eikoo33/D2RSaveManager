@@ -128,11 +128,11 @@ describe('onglet Scans', () => {
       [
         `12/${p(started.getDate())}/2026, ${p(h12)}:${p(started.getMinutes())} ${ampm}`,
         'Startup',
-        '3 characters · 1 stashes · 1,234 items',
-        '2 file(s) rewritten, 1 removed · 1 unreadable file(s)',
+        '3 characters · 1 stash · 1,234 items',
+        '2 files rewritten, 1 removed · 1 unreadable file',
         '1.5 s',
       ],
-      ['12/07/2026, 03:04 PM', 'Manual', '3 characters · 1 stashes · 1,234 items', 'unchanged', '250 ms'],
+      ['12/07/2026, 03:04 PM', 'Manual', '3 characters · 1 stash · 1,234 items', 'unchanged', '250 ms'],
     ])
     expect(w.findAll('li.run').map((li) => li.classes())).toEqual([
       ['run', 'error'],
@@ -150,7 +150,7 @@ describe('onglet Scans', () => {
     const [first, second] = (await view()).findAll('li.run')
     const title = (li: typeof first) => li.get('.files-title').text().replace(/\s+/g, ' ')
     expect(title(first)).toBe(
-      '3 save(s) read from disk, 5 from the cache · All saves were rewritten · /saves',
+      '3 saves read from disk, 5 from the cache · All saves were rewritten · /saves',
     )
     expect(
       first.findAll('.files li').map((li) => [
@@ -165,7 +165,7 @@ describe('onglet Scans', () => {
       [['removed'], 'removed', 'Ancien', null],
       [[], null, '…', null],
     ])
-    expect(title(second)).toBe('0 save(s) read from disk, 4 from the cache · /saves')
+    expect(title(second)).toBe('0 saves read from disk, 4 from the cache · /saves')
     expect(second.find('.files ul').exists()).toBe(false)
     expect(second.get('.files > .faint:last-child').text()).toBe('No file added, modified or removed.')
   })
@@ -204,13 +204,67 @@ describe('onglet Scans', () => {
     expect(rows(w)[1]).toEqual([
       '07/12/2026 15:04',
       'Manuel',
-      '3 personnages · 1 coffres · 1\u202f234 objets',
+      '3 personnages · 1 coffre · 1\u202f234 objets',
       'inchangé',
       '250 ms',
     ])
-    expect(rows(w)[0][3]).toBe('2 fichier(s) réécrit(s), 1 retiré(s) · 1 fichier(s) illisible(s)')
+    expect(rows(w)[0][3]).toBe('2 fichiers réécrits, 1 retiré · 1 fichier illisible')
     expect(rows(w)[0][4]).toBe('1,5 s')
     expect(w.get('li.run .files-title').text().replace(/\s+/g, ' ')).toContain(' · Toutes les sauvegardes ont été réécrites · ')
+  })
+
+  it.each([
+    [
+      'en',
+      [
+        '0 files rewritten, 0 removed',
+        '1 file rewritten, 1 removed · 1 unreadable file',
+        '2 files rewritten, 2 removed · 2 unreadable files',
+      ],
+      [
+        '0 saves read from disk, 0 from the cache · /saves',
+        '1 save read from disk, 1 from the cache · /saves',
+        '2 saves read from disk, 2 from the cache · /saves',
+      ],
+      ['0 characters · 0 stashes · 0 items', '1 character · 1 stash · 1 item', '2 characters · 2 stashes · 2 items'],
+    ],
+    [
+      'fr',
+      [
+        '0 fichier réécrit, 0 retiré',
+        '1 fichier réécrit, 1 retiré · 1 fichier illisible',
+        '2 fichiers réécrits, 2 retirés · 2 fichiers illisibles',
+      ],
+      [
+        '0 sauvegarde relue sur disque, 0 reprise du cache · /saves',
+        '1 sauvegarde relue sur disque, 1 reprise du cache · /saves',
+        '2 sauvegardes relues sur disque, 2 reprises du cache · /saves',
+      ],
+      [
+        '0 personnage · 0 coffre · 0 objet',
+        '1 personnage · 1 coffre · 1 objet',
+        '2 personnages · 2 coffres · 2 objets',
+      ],
+    ],
+  ])('accorde chaque nombre en %s : singulier ou pluriel', async (language, results, titles, contents) => {
+    store.status = { language, scannedAt: SCANNED, nextScanAt: 0, liveScan: false } as Status
+    const counted = (n: number) =>
+      run(n + 1, {
+        changed: true,
+        writtenFiles: n,
+        removedFiles: n,
+        errorCount: n,
+        reparsedFiles: n,
+        cachedFiles: n,
+        characterCount: n,
+        stashCount: n,
+        itemCount: n,
+      })
+    scans.mockResolvedValue(pageOf([0, 1, 2].map(counted)))
+    const w = await view()
+    expect(rows(w).map((r) => r[3])).toEqual(results)
+    expect(w.findAll('.files-title').map((f) => f.text().replace(/\s+/g, ' '))).toEqual(titles)
+    expect(rows(w).map((r) => r[2].replace(/\s+/g, ' '))).toEqual(contents)
   })
 
   it('signale le scan en continu quand le jeu est lancé', async () => {

@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './api'
 import { changed, closeToast, refreshStatus, store, toast, toastError } from './store'
 import { ensureConfig } from './config'
-import { formatDate, formatNumber, lang, t } from './i18n'
+import { formatDate, formatNumber, lang, t, tCount } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import CollectionView from './components/CollectionView.vue'
@@ -122,8 +122,8 @@ onUnmounted(() => clearTimeout(poll))
             >{{ ' ' }}<span
               class="badge novelties"
               role="img"
-              :title="t('collection.novelties', { n: novelties })"
-              :aria-label="t('collection.novelties', { n: novelties })"
+              :title="tCount('collection.novelties', novelties, { n: novelties })"
+              :aria-label="tCount('collection.novelties', novelties, { n: novelties })"
               >{{ novelties }}</span
             ></template
           ></button>
@@ -138,13 +138,9 @@ onUnmounted(() => clearTimeout(poll))
         </div>
         <GameModePicker />
         <div class="stats muted">
-          {{
-            t('stats', {
-              active: store.status.characterCount,
-              archived: store.status.archivedCount,
-              items: formatNumber(store.status.itemCount),
-            })
-          }}
+          {{ tCount('count.active', store.status.characterCount, { n: store.status.characterCount }) }} ·
+          {{ tCount('count.archived', store.status.archivedCount, { n: store.status.archivedCount }) }} ·
+          {{ tCount('count.items', store.status.itemCount, { n: formatNumber(store.status.itemCount) }) }}
         </div>
       </div>
       <span v-if="store.status?.gameRunning" class="badge warn" :title="t('game.runningHint')">

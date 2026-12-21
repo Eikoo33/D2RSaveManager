@@ -6,7 +6,7 @@ import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
 import { store, toast, toastError } from '../store'
 import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
-import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
+import { formatBytes, formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
 
 // Sous-onglet Paramétrage de l'onglet Sauvegardes : copie des sauvegardes dans un dossier daté par mode, réglages et
 // historique.
@@ -217,7 +217,10 @@ async function runBackup() {
     // une copie manuelle est toujours enregistrée : lastRun est celle qui vient d'avoir lieu
     const last = o.lastRun as BackupRun
     if (last.error) toastError(new Error(last.error))
-    else toast(t('backup.done', { copied: last.copiedFiles, dir: last.targetDirs.join(', ') || '—' }))
+    else
+      toast(
+        tCount('backup.done', last.copiedFiles, { copied: last.copiedFiles, dir: last.targetDirs.join(', ') || '—' }),
+      )
     // une erreur git porte toujours son message (GitSync.commitAndPush)
     if (last.gitStatus === 'ERROR') toastError(new Error(last.gitMessage as string))
   } catch (e) {
@@ -394,7 +397,7 @@ function copiedList(names: string): string[] {
                   <template v-else>
                     <span v-if="r.copiedFiles" class="ok">
                       {{
-                        t('backup.copied', {
+                        tCount('backup.copied', r.copiedFiles, {
                           n: formatNumber(r.copiedFiles),
                           size: formatBytes(r.copiedBytes),
                         })
@@ -409,10 +412,12 @@ function copiedList(names: string): string[] {
                         })
                       }}</span
                     >
-                    <span v-else class="muted">{{ t('backup.nothing', { n: formatNumber(r.unchangedFiles) }) }}</span>
+                    <span v-else class="muted">{{
+                      tCount('backup.nothing', r.unchangedFiles, { n: formatNumber(r.unchangedFiles) })
+                    }}</span>
                     {{ ' '
                     }}<span v-if="r.failedFiles" class="error-text" :title="r.error as string">
-                      · {{ t('backup.failed', { n: r.failedFiles }) }}
+                      · {{ tCount('backup.failed', r.failedFiles, { n: r.failedFiles }) }}
                     </span>
                   </template>
                   {{ ' '

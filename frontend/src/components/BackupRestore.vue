@@ -4,7 +4,7 @@
 import { computed, onActivated, onMounted, ref, watch } from 'vue'
 import { api, ApiError, type BackupCopy, type BackupOverview, type CharacterInfo } from '../api'
 import { confirmDialog, folderLabel } from '../dialogs'
-import { locale, t } from '../i18n'
+import { locale, t, tCount } from '../i18n'
 import { changed, store } from '../store'
 import { noSaveInMode } from '../gameMode'
 import CharacterCard from './CharacterCard.vue'
@@ -259,7 +259,7 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
           <button type="button" class="copy" @click="openCopy(c)">
             <span class="date">{{ formatDay(c.date) }}</span>
             <span class="count muted">{{
-              c.characterCount === 1 ? t('restore.charactersOne') : t('restore.characters', { n: c.characterCount })
+              tCount('count.characters', c.characterCount, { n: c.characterCount })
             }}</span>
           </button>
           <button

@@ -96,6 +96,20 @@ describe('sélection des personnages', () => {
     expect(button(w, 'Unselect all').attributes('disabled')).toBeUndefined()
   })
 
+  it.each([
+    ['en', ['0 selected', '1 selected', '2 selected']],
+    ['fr', ['0 sélectionné', '1 sélectionné', '2 sélectionnés']],
+  ] as const)('accorde le nombre de personnages cochés en %s', async (language, texts) => {
+    store.status = { ...store.status!, language }
+    const w = await view()
+    const shown = [w.get('.selection-bar > span').text()]
+    for (const box of w.findAll('article.card input[type="checkbox"]').slice(0, 2)) {
+      await box.trigger('click')
+      shown.push(w.get('.selection-bar > span').text())
+    }
+    expect(shown).toEqual(texts)
+  })
+
   it('les deux boutons de sélection restent ensemble dans le conteneur .select-actions de la barre', async () => {
     const w = await view()
     const actions = w.findAll('.toolbar .select-actions')
@@ -406,7 +420,7 @@ describe('onglet Characters', () => {
       expect(card(w, 'Brutus').get('.date').text()).toBe('')
 
       expect(tags(w, 'Azula')).toEqual(['Dead', '3 items'])
-      expect(tags(w, 'Brutus')).toEqual(['Ladder', 'RotW', '1 items'])
+      expect(tags(w, 'Brutus')).toEqual(['Ladder', 'RotW', '1 item'])
       expect(tags(w, 'Cyra')).toEqual(['⚠ partial read', '3 items'])
       expect(card(w, 'Cyra').get('.badge.warn').attributes('title')).toBe('fin de fichier')
 
@@ -742,7 +756,13 @@ describe('onglet Characters', () => {
       expect(badge.attributes('title')).toBe('3 more 2×2 items fit (inventory and personal stash)')
       expect(badge.findAll('.shape .cell')).toHaveLength(4)
       expect(badge.get('.shape').attributes('style')).toBe('--w: 2; --h: 2;')
-      expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('1 free spot')
+      const one = card(w, 'MuleA').get('.badge.space')
+      expect(text(one.text())).toBe('1 free spot')
+      expect(one.attributes('title')).toBe('1 more 2×2 item fits (inventory and personal stash)')
+      store.status = { ...store.status!, language: 'fr' }
+      await flushPromises()
+      expect(text(one.text())).toBe('1 place libre')
+      expect(one.attributes('title')).toBe('On peut encore y ranger 1 objet 2×2 (inventaire et coffre personnel)')
     })
 
     it('affiche « Loading… » pendant la lecture des fiches', async () => {
@@ -825,7 +845,7 @@ describe('onglet Characters', () => {
 
     it('liste les coffres par nom, avec leurs badges, sans badge de dossier', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([
-        stashInfo({ id: '/z', name: 'Zeta' }),
+        stashInfo({ id: '/z', name: 'Zeta', tabCount: 1, itemCount: 1 }),
         stashInfo({ id: '/h', name: 'Hardcore', error: 'tronqué', lastModified: 1 }),
         stashInfo({ id: '/s', name: 'Softcore' }),
         stashInfo({ id: '/a', name: 'Alpha' }),
@@ -840,6 +860,7 @@ describe('onglet Characters', () => {
       expect(tags(w, 'Zeta')).toEqual([])
       expect(w.get('.grid-wrap').findComponent(FolderBadge).exists()).toBe(false)
       expect(text(card(w, 'Softcore').get('.muted').text())).toBe('3 tabs · 10 items')
+      expect(text(card(w, 'Zeta').get('.muted').text())).toBe('1 tab · 1 item')
       expect(card(w, 'Hardcore').get('.date').text()).not.toBe('')
       expect(w.find('.grid-wrap .empty').exists()).toBe(false)
     })

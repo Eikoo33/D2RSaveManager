@@ -9,7 +9,7 @@ import {
   restoreCollection,
 } from '../collection'
 import { confirmDialog } from '../dialogs'
-import { formatDate, formatDay, formatNumber, t } from '../i18n'
+import { formatDate, formatDay, formatNumber, t, tCount } from '../i18n'
 import { toast } from '../store'
 
 // Fenêtre « Restaurer une copie… » de l'onglet Collection : les copies de la collection du mode affiché gardées par les
@@ -91,8 +91,7 @@ async function restore(c: CollectionBackup, dated?: DatedChoice) {
   restoreError.value = ''
   try {
     const r = await restoreCollection(c.day, dated)
-    const done = r.found === 1 ? 'collection.restore.doneOne' : 'collection.restore.done'
-    const said = [t(done, { date, found: formatNumber(r.found) })]
+    const said = [tCount('collection.restore.done', r.found, { date, found: formatNumber(r.found) })]
     if (r.setAside) said.push(t('collection.restore.setAside', { path: r.setAside }))
     if (tellDated) {
       said.push(...datedOutcomeSentences(r.dated, r.datedSetAside, r.datedWonAsTrophy))

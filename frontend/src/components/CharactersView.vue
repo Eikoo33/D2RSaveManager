@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
-import { formatDate, formatNumber, locale, t } from '../i18n'
+import { formatDate, formatNumber, locale, t, tCount } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -334,7 +334,10 @@ function onMoved() {
             </div>
             <div class="info">
               <div class="name">{{ s.name }}</div>
-              <div class="muted">{{ t('stash.summary', { tabs: s.tabCount, items: s.itemCount }) }}</div>
+              <div class="muted">
+                {{ tCount('count.tabs', s.tabCount, { n: s.tabCount }) }} ·
+                {{ tCount('count.items', s.itemCount, { n: s.itemCount }) }}
+              </div>
               <div class="tags">
                 <span v-if="s.error" class="badge warn" :title="s.error">{{ t('partial') }}</span>
                 <span v-for="b in stashBadges(s)" :key="b.key" class="badge" :class="b.cls">{{ b.text }}</span>
@@ -382,7 +385,7 @@ function onMoved() {
       </div>
 
       <div class="selection-bar" :class="{ show: selection.size > 0 }">
-        <span>{{ t('chars.selected', { n: selection.size }) }}</span>
+        <span>{{ tCount('chars.selected', selection.size, { n: selection.size }) }}</span>
         <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
       </div>
 
@@ -420,13 +423,15 @@ function onMoved() {
               <span
                 v-if="spaceSize"
                 class="badge space"
-                :title="t('chars.spaceCount', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') })"
+                :title="
+                  tCount('chars.spaceCount', spaceFor(c)!, { n: spaceFor(c)!, size: spaceSize.replace('x', '×') })
+                "
               >
                 <!-- forme de l'objet, case par case, puis le nombre d'emplacements en clair -->
                 <span class="shape" :style="shapeStyle" aria-hidden="true">
                   <span v-for="i in shapeCells" :key="i" class="cell" />
                 </span>
-                {{ t(spaceFor(c) === 1 ? 'chars.spaceBadgeOne' : 'chars.spaceBadge', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') }) }}
+                {{ tCount('chars.spaceBadge', spaceFor(c)!, { n: spaceFor(c)! }) }}
               </span>
             </CharacterCard>
           </div>

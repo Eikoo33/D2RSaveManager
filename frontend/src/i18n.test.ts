@@ -12,6 +12,7 @@ import {
   LANGUAGES,
   locale,
   t,
+  tCount,
   tItem,
   type Key,
 } from './i18n'
@@ -61,9 +62,9 @@ describe('langue des objets', () => {
 describe('traductions', () => {
   it("traduit dans la langue de l'interface et remplace chaque paramètre", () => {
     settings('en')
-    expect(t('stats', { active: 3, archived: 2, items: 40 })).toBe('3 active · 2 archived · 40 items')
+    expect(t('collection.found', { found: 3, total: 40, percent: '7%' })).toBe('3 / 40 found (7%)')
     settings('fr')
-    expect(t('stats', { active: 3, archived: 2, items: 40 })).toBe('3 actifs · 2 archivés · 40 objets')
+    expect(t('collection.found', { found: 3, total: 40, percent: '7 %' })).toBe('3 / 40 trouvés (7 %)')
     expect(t('folder.quoted', { name: 'Runes' })).toBe('« Runes »')
   })
 
@@ -79,6 +80,13 @@ describe('traductions', () => {
     expect(t('scans.status.INCONNU' as Key)).toBe('scans.status.INCONNU')
     settings('fr')
     expect(t('scans.status.INCONNU' as Key)).toBe('scans.status.INCONNU')
+  })
+
+  it('prend la forme au singulier ou au pluriel selon le nombre : 0 au singulier en français seulement', () => {
+    settings('en')
+    expect([0, 1, 2].map((n) => tCount('backup.failed', n, { n }))).toEqual(['0 failures', '1 failure', '2 failures'])
+    settings('fr')
+    expect([0, 1, 2].map((n) => tCount('backup.failed', n, { n }))).toEqual(['0 échec', '1 échec', '2 échecs'])
   })
 
   it("décrit les objets dans la langue des objets, pas dans celle de l'interface", () => {
@@ -118,6 +126,26 @@ describe('liste des langues', () => {
         expect(params(text), `${code} ${key}`).toEqual(params(reference[key as Key]))
       }
     }
+  })
+
+  it('écrit chaque pluriel en entier, sans terminaison entre parenthèses comme « fichier(s) »', () => {
+    // une parenthèse collée à une lettre et fermée après trois lettres au plus : (s), (es), (ies), (x), (e)…
+    const bracketPlural = /\p{L}\(\p{L}{1,3}\)/u
+    const found = Object.entries(LANGUAGES).flatMap(([code, l]) =>
+      Object.entries(l.messages)
+        .filter(([, text]) => bracketPlural.test(text))
+        .map(([key, text]) => `${code} ${key}: ${text}`),
+    )
+    expect(found).toEqual([])
+  })
+
+  it('écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)', () => {
+    const found = Object.entries(LANGUAGES).flatMap(([code, l]) =>
+      Object.entries(l.messages)
+        .filter(([key, text]) => key.endsWith('One') && /\d/.test(text))
+        .map(([key]) => `${code} ${key}`),
+    )
+    expect(found).toEqual([])
   })
 
   it('donne à chaque langue des exemples de recherche et quatre unités de taille', () => {

@@ -31,6 +31,19 @@ describe("place libre d'une mule", () => {
     expect(w.findAll('.line')[0].text()).toBe('4 cases libres sur 140Inventaire 4 / 40 · Coffre personnel 0 / 100')
     expect(w.get('.fits .faint').text()).toBe('Place pour :')
     expect(w.get('.fit').attributes('title')).toBe('4 objets de plus de 1 × 1 cases (chaque taille comptée seule)')
+    const fits = w.findAll('.fit').map((f) => f.attributes('title'))
+    expect([fits[2], fits[3]]).toEqual([
+      '1 objet de plus de 1 × 3 cases (chaque taille comptée seule)',
+      '0 objet de plus de 2 × 1 cases (chaque taille comptée seule)',
+    ])
+  })
+
+  it('met une seule case libre au singulier, et 0 aussi en français', () => {
+    const one = mount(FreeSpacePanel, { props: { items: [...ITEMS, record(0, 0, 1, 3)], hidden: HIDDEN } })
+    expect(one.get('strong').text()).toBe('1 free cell out of 140')
+    store.status = { language: 'fr' } as Status
+    const none = mount(FreeSpacePanel, { props: { items: [record(0, 0, 10, 4)], hidden: HIDDEN } })
+    expect(none.get('strong').text()).toBe('0 case libre sur 140')
   })
 
   it("montre pour chaque taille sa forme case par case et le nombre d'objets qui tiennent encore", () => {
@@ -46,7 +59,7 @@ describe("place libre d'une mule", () => {
       ['2×3 0', true, undefined],
       ['2×4 0', true, undefined],
     ])
-    expect(fits[2].attributes('title')).toBe('1 more items of 1 × 3 cells (each size counted on its own)')
+    expect(fits[2].attributes('title')).toBe('1 more item of 1 × 3 cells (each size counted on its own)')
     const shape = fits[5].get('.shape')
     expect(shape.attributes('style')).toBe('--w: 2; --h: 3;')
     expect(shape.attributes('aria-hidden')).toBe('true')

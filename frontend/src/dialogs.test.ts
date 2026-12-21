@@ -111,6 +111,22 @@ describe('déplacement de personnages', () => {
     expect(toasts()).toEqual([['ok', 'Azula restored to Active characters']])
   })
 
+  it.each([
+    ['en', 'Mules', ['Azula archived in “Mules”', 'Azula, Bob archived in “Mules”']],
+    ['en', '', ['Azula restored to Active characters', 'Azula, Bob restored to Active characters']],
+    ['fr', 'Mules', ['Azula archivé dans « Mules »', 'Azula, Bob archivés dans « Mules »']],
+    ['fr', '', ['Azula restauré dans Personnages actifs', 'Azula, Bob restaurés dans Personnages actifs']],
+  ])('accorde l’annonce au nombre de personnages déplacés, en %s vers « %s »', async (language, target, texts) => {
+    store.status = { language } as Status
+    // après le déplacement, le statut relu garde la langue
+    status.mockResolvedValue({ language } as Status)
+    vi.spyOn(api, 'move').mockResolvedValueOnce(moved('Azula')).mockResolvedValueOnce(moved('Azula', 'Bob'))
+    const refs = [{ folder: 'Ailleurs', name: 'Azula' }]
+    await moveCharacters(refs, target)
+    await moveCharacters(refs, target)
+    expect(toasts().map((t) => t[1])).toEqual(texts)
+  })
+
   it('ne fait rien si tous les personnages sont déjà dans le dossier', async () => {
     const move = vi.spyOn(api, 'move')
     expect(await moveCharacters([{ folder: 'Mules', name: 'Azula' }], 'Mules')).toBe(false)

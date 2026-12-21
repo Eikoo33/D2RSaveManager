@@ -103,9 +103,9 @@ What the files of `d2r-core` do:
 
 | File | What it does |
 |---|---|
-| `src/language.rs` | the `Language` enum: its variants, `ALL` (every language, in order), `key` (the code), `parse` and `from_key` |
+| `src/language.rs` | the `Language` enum: its variants, `ALL` (every language, in order), `key` (the code), `parse`, `from_key` and `is_singular` (whether a count takes the singular in the language) |
 | `translations/<code>.json` | the backend texts of one language |
-| `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up (`text`, `text_with`) |
+| `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up: `text`, `text_with` for a text with parameters, `text_counted` for a text that agrees with a count |
 | `donnees/strings/*.json` | the game string tables |
 | `src/string_table.rs` | reads the string tables. `Entry` is one string with its text in each language |
 | `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` | compare the descriptions of the reference items and statistics with the golden files |
@@ -223,7 +223,7 @@ flowchart LR
    ```
    - **Add the variant at the end.** The scan fingerprint uses the discriminant: `languages.ui as i64` in `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_languages_misc_items_and_mode`. Inserting a variant before `Fr` changes the fingerprint and the revision of the existing languages. It also breaks that test.
    - The serde name comes from `rename_all = "lowercase"` (`De` → `"de"`). `key()` must return the same string: the JSON round-trip test checks it.
-   - The compiler then points at every place to complete: `key`, `translations::file` (step B2), `string_table::Entry::text` (step B3).
+   - The compiler then points at every place to complete: `key`, `is_singular` and `translations::file` (step B2), `string_table::Entry::text` (step B3).
 3. **What `Language::ALL` drives**, with no other change:
    - the codes accepted by the settings and by the API, and named by their error;
    - the loading of the translation files and their tests;
@@ -244,8 +244,12 @@ flowchart LR
    | same `{parameters}` in each text, every `{` closed | the same test, through `parameters` |
    | keys sorted, no duplicate | `the_keys_of_a_file_are_sorted_without_duplicate` |
    | every key of `en.json` written as a literal in `crates/*/src` | `every_key_is_used_by_the_sources` (unaffected: a new language adds no key) |
+   | no plural written with brackets, such as "file(s)" | `no_text_writes_a_plural_with_brackets` |
+   | each key passed to `text_counted` has its singular key `<key>One`, with the same `{parameters}` | `a_counted_key_has_its_singular_with_the_same_parameters_in_every_language` |
 
-   These four properties are those `CLAUDE.md` names ("same keys, same `{parameters}`, keys sorted, each key used as a literal").
+   The first four properties are those `CLAUDE.md` names ("same keys, same `{parameters}`, keys sorted, each key used as a literal").
+
+   The fourth rule has one exception. The sources hold only the plural key of a counted text. They pass it to `text_counted` as a literal. `every_key_is_used_by_the_sources` accepts the singular key `<key>One` when the sources pass `<key>` to `text_counted`.
 
    Other rules:
 
@@ -257,7 +261,20 @@ flowchart LR
    Language::De => include_str!("../translations/de.json"),
    ```
 3. **Test**: add the new language to `a_text_is_looked_up_by_its_key_in_the_language_asked_for` (`text(De, "location.inventory") == "Inventar"`).
-4. **Nothing else** to change in `d2r-app`, `d2r-infra`, `d2r-http` or `d2r-server`. These take their texts from this file:
+4. **Counted texts**. A counted text agrees with a number. It has two keys: the plural under `<key>`, the singular under `<key>One`. `text_counted` (`translations.rs`) takes the plural key and a count. It reads `<key>One` when `Language::is_singular` says the count is singular, and `<key>` otherwise.
+   1. Add the arm of the new language to `Language::is_singular` (`language.rs`). It returns true for the counts that take the singular in the language.
+      - Check the counts 0, 1 and 2: English takes the singular for 1 only, French for 0 and 1.
+      - The rule gives the same answer as the front end. There, the count is singular when `Intl.PluralRules` of the `locale` gives the category `one` (step F1).
+   2. Add the counts 0, 1 and 2 of the new language to the two tests that name the languages by hand:
+      - `english_takes_the_singular_for_one_only_and_french_for_zero_and_one` (`language.rs`);
+      - `a_counted_text_is_singular_or_plural_by_the_rule_of_its_language` (`translations.rs`).
+   3. Translate both keys of each counted text:
+
+      | Plural key | Singular key | What the text says |
+      |---|---|---|
+      | `error.data.importWriteFailed` | `error.data.importWriteFailedOne` | names the files written before an import of the data stopped |
+      | `error.itemMove.rollbackFailed` | `error.itemMove.rollbackFailedOne` | names the safety copies of the saves an interrupted move left with their new content |
+5. **Nothing else** to change in `d2r-app`, `d2r-infra`, `d2r-http` or `d2r-server`. These take their texts from this file:
    - the tray menu;
    - the export: sheet names, headers, file name;
    - the history details;
@@ -389,8 +406,14 @@ Then:
    Rules of `messages`:
 
    - same `{param}` placeholders, no empty text;
-   - `t()` has no plural rule, so some keys have a singular variant (`…One`). The caller chooses it when the number is 1;
-   - a language with more plural forms (Polish, Czech) cannot be expressed with these keys alone: that would be a change of `t()` to agree on with the user;
+   - no plural written with brackets, such as "file(s)": a test of `i18n.test.ts` refuses it;
+   - a text with a count has two keys: the plural under its key, the singular under the same key suffixed `One`. Translate both;
+   - `tCount` of `i18n.ts` chooses between them. It takes the `One` key when `Intl.PluralRules` of the `locale` gives the category `one` for the number. It takes the plural key for every other category;
+   - check which numbers the new language puts in `one`: English puts 1 there, French 0 and 1;
+   - `t()` has no plural rule. Every text that agrees with a number goes through `tCount`;
+   - a `One` text never writes its number as a digit: it keeps the placeholder of the number. A test of `i18n.test.ts` refuses a digit in a `One` text;
+   - four `One` keys name one thing and agree with no number: `itemMove.titleOne`, `itemMove.doneOne`, `buffer.putOne`, `collection.stats.chartOne`. Their caller chooses them with `t()` (see [`One` keys chosen by the caller](../technical/frontend.md#one-keys-chosen-by-the-caller));
+   - `tCount` knows two forms only: `one` and `other`. A language with more plural forms (Polish, Czech: `few`, `many`) needs one key per form and a change of `tCount`. Agree on this change with the user;
    - the `userGuide` key says the PDF is in English: keep saying so.
 
    Rules of `searchExamples`:
@@ -402,7 +425,11 @@ Then:
    - `liste des langues` / `donne pour chaque langue son nom dans sa propre langue et sa locale`: add `['de', 'Deutsch', 'de-DE']`;
    - `propose des exemples de recherche dans chaque langue des objets` and `le premier exemple cherche l'unique Harlequin Crest`: the German examples;
    - `formats`: the thousands separator and the date of the new locale (`settings('de')`);
-   - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`) and the examples / units test loop over `LANGUAGES`: nothing to change, they cover the new file at once;
+   - these tests loop over `LANGUAGES`. They cover the new file at once, with nothing to change:
+     - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`);
+     - the test of the plurals written in full (`écrit chaque pluriel en entier…`);
+     - the test of the `One` texts without digit (`écrit le vrai nombre au singulier…`);
+     - the examples / units test;
    - `frontend/src/components/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
 3. **Code**, in `frontend/src/i18n.ts`: `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }`.
    - The order of the object is the order of the lists.
@@ -500,7 +527,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
   - Class, mercenary, quest and waypoint names are game texts in the **interface** language.
   - Do not mix them.
 - **What fails by itself.**
-  - The compiler points at the exhaustive matches (`Language::key`, `translations::file`, `Entry::text`).
+  - The compiler points at the exhaustive matches (`Language::key`, `Language::is_singular`, `translations::file`, `Entry::text`).
   - `vue-tsc` points at an incomplete dictionary.
   - The tests point at a missing translation or golden file.
 - **What stays silent**: an empty cell of the game column, shown in English. The golden files make it visible.
@@ -509,7 +536,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
 - **Golden files**: an unexpected difference under `en/` or `fr/` is a bug. A key added to a golden JSON written by a test goes in its alphabetical place (`CLAUDE.md`).
 - **Contract**: the server accepts the new code as soon as it is in `Language::ALL`. The enums of `openapi.yaml` are written by hand and must list it too, or the golden exchanges in that language fail the contract test.
 - **Same game version**: rebuilding the string tables from a newer source than the embedded tables changes English and French texts too. Keep the two operations apart.
-- **Plurals**: `t()` has a singular key (`…One`) and a plural one. Languages with more forms need a change of `t()`, and of the backend texts, which have no plural rule either.
+- **Plurals**: a text with a count has a singular key (`…One`) and a plural one. `tCount` chooses between them on the front end, `text_counted` in the backend. Both know two forms only. A language with more forms needs more keys, and a change of `tCount`, of `text_counted` and of `Language::is_singular`.
 - **`settings.json` format**: one key per line, non-ASCII escaped, `\r\n`. The installer rewrites the `language` and `itemLanguage` lines itself.
 - **Windows only, no `unsafe`**: no change of platform code is needed for a language. Keep the log messages in English.
 
@@ -517,7 +544,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
 
 - [ ] Decisions asked: code, interface and / or items, golden files, installer wizard, translator.
 - [ ] B1 `Language`: variant at the end, `ALL`, `key`; tests.
-- [ ] B2 `translations/<code>.json` complete (order, sorted, parameters) and registered in `translations::file`.
+- [ ] B2 `translations/<code>.json` complete (order, sorted, parameters) and registered in `translations::file`. `Language::is_singular` and its two tests. Both keys of each counted text translated.
 - [ ] B3 string tables rebuilt with the new column from the same game version; `Entry` and `Entry::text`; tests.
 - [ ] B4 test of the default git message.
 - [ ] C1 `openapi.yaml` (×2, `cmp`): `Language` and `SettingsUpdate` enums.
