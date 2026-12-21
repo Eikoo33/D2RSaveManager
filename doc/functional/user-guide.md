@@ -773,7 +773,7 @@ The message of the result gives what was written. For each game mode, it then gi
 
 ![The window of an import](images/user-guide/data-import.png)
 
-*The window of an import: what the file holds and what it replaces, before anything is written. The file holds another dated collection than the one in progress, so the window asks which ones you keep.*
+*The window of an import: what the file holds and what it replaces, before anything is written. The file holds another dated collection than the one in progress, so the window asks which ones you keep. It also says how many trophies of the file are new.*
 
 ### Logs
 
