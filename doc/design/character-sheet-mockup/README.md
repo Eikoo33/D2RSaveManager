@@ -19,7 +19,7 @@ Each page has a screenshot at 1440 × 900 and one at 1100 × 900 in `narrow/`.
 | `skills-detail.html`, `skills-detail.png` | a close-up at scale 2 of the skill trees |
 | `quests.html`, `quests.png` | the Quests and Waypoints sub-tab, quests shown |
 | `waypoints.html`, `waypoints.png` | the same sub-tab, waypoints shown |
-| `items.html`, `items.png` | the Items sub-tab: the list of the items, the card of one item, and the foot with "Archive to…" |
+| `items.html`, `items.png` | the Items sub-tab: the list of the items, the card of one item, and the foot with "Archive to…". The card is the column of the [mockup of the Items tab](../items-tab-mockup/README.md), beside the list: the description, the favourite lists of the item, and its copies. The row of the item shown has a gold highlight |
 | `stash.html`, `stash.png` | the sheet of the shared stash: sub-tabs as for a character, and a filter that dims the grids |
 | `src/` | the sources of the pages: the style sheets in layers, `sheet.css` for the sheets, the body `body-e.html` of mockup E, and the script `build.py` that builds the pages |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/`. `img/skills/` holds the skill icons and `img/quests/` the quest icons. |

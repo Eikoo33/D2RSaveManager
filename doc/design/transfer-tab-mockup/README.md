@@ -9,7 +9,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | File | What it shows |
 |---|---|
 | `t108.html`, `t108.png` | the tab with one item picked and a refused drop: the reason is shown at the top of the target panel, at 1440 × 900 |
-| `t108-card.html`, `t108-card.png` | the card of a hovered favourite and the message of the last move with its "Undo" button, at 1440 × 900 |
+| `t108-card.html`, `t108-card.png` | the card of a hovered favourite and the message of the last move with its "Undo" button, at 1440 × 900. The favourite of the card has a gold highlight. The card ends with the band of the favourite lists of the item |
 | `t108-detail.png` | a close-up at scale 2 of the target panel of `t108.html` |
 | `narrow/t108-1100.png`, `narrow/t108-card-1100.png` | the two pages at 1100 px of width |
 | `wide/t108-1920.png`, `wide/t108-2560.png`, `wide/t108-3840.png` | `t108.html` at 1920 × 1080, 2560 × 1440 and 3840 × 2160 |

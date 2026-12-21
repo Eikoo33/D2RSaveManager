@@ -148,7 +148,8 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
 .c-tile.missing .c-name { color: var(--ash); font-weight: 400; }
 .c-tile.notOwned { border-style: dashed; border-color: #a08a62; }
 .c-tile.notOwned::after { top: 3px; right: 3px; width: 10px; height: 10px; }
-.c-tile.shown { outline: 2px solid var(--selected); outline-offset: -1px; }
+/* the entry of the open card: gold highlight, no blue frame */
+.c-tile.shown { border-color: var(--gold); background: linear-gradient(rgba(120, 92, 40, 0.5), rgba(70, 54, 26, 0.3)); box-shadow: inset 0 0 0 1px var(--gold); }
 
 /* floating card of the entry shown: next to its tile, the wall does not reflow */
 .c-card {
@@ -173,10 +174,11 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
 .c-facts dt { color: var(--ash); }
 .c-facts dd { margin: 0; }
 .c-copies-title { margin: 12px 0 4px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--gold); font-family: var(--display); font-weight: 600; letter-spacing: 0.08em; }
-.c-copies { list-style: none; margin: 0; padding: 0; }
-.c-copies li { padding: 3px 0; }
+/* one short line per copy, behind a gold-deep line: the owner, then its place in grey */
+.c-copies { list-style: none; margin: 8px 0 0; padding: 0 0 0 9px; border-left: 2px solid var(--gold-deep); }
+.c-copies li { padding: 1px 0; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c-copies a { color: var(--gold-pale); text-decoration: underline; text-decoration-color: #6e5630; text-underline-offset: 3px; }
-.c-copies .c-where { color: var(--text); }
+.c-copies .c-where { color: var(--ash); }
 .c-copies .c-class { color: var(--ash); }
 .c-card .c-help { margin: 8px 0 0; }
 
@@ -210,3 +212,6 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
 /* proposal B of the detail: docked at the top of the Statistics window */
 .c-card.docked { position: relative; left: auto; top: auto; width: auto; margin: 0 0 16px; box-shadow: none; padding: 10px 12px 12px; }
 .c-card.docked .c-facts { gap: 3px 8px; }
+
+/* every part that scrolls shows a thin gold bar */
+* { scrollbar-width: thin; scrollbar-color: var(--gold-deep) #0a0908; }

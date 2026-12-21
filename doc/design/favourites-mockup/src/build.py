@@ -72,7 +72,7 @@ CARD = '''<div class="tooltip float" role="dialog" aria-label="Harlequin Crest">
   </div>
   <div class="socketed">SOCKETED</div>
   <div class="line">Perfect Topaz</div>
-  <div class="favbox"><div class="favbox-title">★ Favourite lists</div><div>Magic find</div><div>Trade</div></div>
+  <div class="favbox"><div class="favbox-title">★ Favourite lists</div><span class="favchips"><span class="favchip">Magic find</span><span class="favchip">Trade</span></span></div>
 </div>'''
 
 

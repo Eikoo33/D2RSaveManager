@@ -8,7 +8,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 
 | File | What it shows |
 |---|---|
-| `t126.html`, `t126.png` | the list "Magic find" open at 1440 × 900: one entry not found, one duplicated identifier, the card of a hovered item, and the result of "Put in the buffer" |
+| `t126.html`, `t126.png` | the list "Magic find" open at 1440 × 900: one entry not found, one duplicated identifier, the card of a hovered item, and the result of "Put in the buffer". The entry of the card has a gold highlight. The card ends with the band of the favourite lists of the item. The feet of the panels have one height, and the result floats above its foot |
 | `t126-star.html`, `t126-star.png` | the sub-tab opened by the star of an item: the lists of that item, a rename in progress, a search for items to add, and a removal that can be undone |
 | `t126-detail.png` | a close-up at scale 2 of the open list |
 | `narrow/t126-1100.png`, `narrow/t126-star-1100.png` | the two pages at 1100 px of width |

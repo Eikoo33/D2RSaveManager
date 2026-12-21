@@ -243,7 +243,7 @@ CARD = '''<div class="tooltip float" role="dialog" aria-label="Andariel's Visage
     <div>Poison Resist +70%</div>
     <div>Level 3 Venom (6/20 Charges)</div>
   </div>
-  <div class="favbox"><div class="favbox-title">★ Favourite lists</div><div>For Ilda</div></div>
+  <div class="favbox"><div class="favbox-title">★ Favourite lists</div><span class="favchip">For Ilda</span></div>
 </div>'''
 
 

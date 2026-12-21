@@ -352,18 +352,50 @@ def row(img, name, sub, q, where='', on=False, extra=''):
 
 
 def items():
-    card = '''<div class="tooltip float" role="dialog" aria-label="Ondal's Wisdom" style="left:calc(100% + 12px);top:-30px">
-  <div class="picture"><img src="img/warstaff.png" alt=""></div>
-  <div class="tname q-unique">Ondal's Wisdom</div><div class="base q-unique">Elder Staff</div>
-  <div class="meta">Unique · Weapons · Elite · iLvl 99</div>
-  <div class="line">Durability: 35 of 35</div><div class="line unmet">Required Dexterity: 37</div>
-  <div class="line">Required Strength: 44</div><div class="line">Required Level: 66</div>
-  <div class="props"><div>+4 to All Skills</div><div>+45% Faster Cast Rate</div><div>+525 Defense</div><div>+49 to Energy</div>
-  <div>Magic Damage Reduced by 6</div><div>+5% to Experience Gained</div></div>
+    card = '''<div class="cardcol">
+<aside class="fcard" role="dialog" aria-label="Harlequin Crest">
+  <button class="ghost cclose" title="Close">✕</button>
+  <div class="cwhere">
+    <div><span class="k">Owner:</span> <span class="owner">Eikar</span></div>
+    <div><span class="k">Location:</span> Equipped — Head <span class="k">· Inventory size:</span> 2 × 2 cells</div>
+  </div>
+  <div class="tooltip">
+    <div class="picture"><img src="img/cap.png" alt=""></div>
+    <div class="tname q-unique">Harlequin Crest</div>
+    <div class="base q-unique">Shako</div>
+    <div class="meta">Unique · Helms · Elite · iLvl 87</div>
+    <div class="line">Defense: 141</div>
+    <div class="line">Durability: 12 of 12</div>
+    <div class="line">Required Strength: 50</div>
+    <div class="line">Required Level: 62</div>
+    <div class="props-t">
+      <div>+2 to All Skills</div>
+      <div>+2 to all Attributes</div>
+      <div>+142 to Life (Based on Character Level)</div>
+      <div>+142 to Mana (Based on Character Level)</div>
+      <div>Physical Damage Received Reduced by 10%</div>
+      <div>50% Better Chance of Getting Magic Items</div>
+    </div>
+  </div>
+</aside>
+<section class="cblock favs">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favchips"><span class="favchip">Magic find</span></span></h3>
+</section>
+<section class="cblock grow short">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="q-unique">Harlequin Crest</span></span><span class="cblock-n">4 copies</span></h3>
+  <div class="cscroll">
+  <ul class="copies">
+    <li class="self"><span class="owner">Eikar</span><span class="cplace">Equipped — Head</span></li>
+    <li class=""><span class="owner">Shared stash SC</span><span class="cplace">Tab 1</span></li>
+    <li class=""><span class="owner">Shared stash SC</span><span class="cplace">Tab 5</span></li>
+    <li class=""><span class="owner">Valhara</span><span class="cplace">Equipped — Head</span></li>
+  </ul>
+  </div>
+</section>
 </div>'''
     rows = ['<h3 class="grp">Equipment <span class="count">(9)</span></h3>',
-            row('warstaff', "Ondal's Wisdom", 'Elder Staff', 'unique', 'Right hand', True, card),
-            row('cap', 'Harlequin Crest ★', 'Shako', 'unique', 'Head'),
+            row('warstaff', "Ondal's Wisdom", 'Elder Staff', 'unique', 'Right hand'),
+            row('cap', 'Harlequin Crest ★', 'Shako', 'unique', 'Head', True),
             row('amu1', "Mara's Kaleidoscope", 'Amulet', 'unique', 'Amulet'),
             row('tome', 'Measured Wrath', 'Grimoire', 'unique', 'Left hand'),
             row('chaingloves', 'Magefist', 'Light Gauntlets', 'unique', 'Gloves'),
@@ -378,9 +410,10 @@ def items():
             row('smallcharm01', 'Ruby Small Charm of Vita', 'Small Charm', 'magic', 'column 3, row 1'),
             row('smallcharm02', 'Shimmering Small Charm of Good Luck', 'Small Charm', 'magic', 'column 4, row 1'),
             row('horadric_cube', 'Horadric Cube', 'Miscellaneous', 'normal', 'column 1, row 3')]
-    body = f'''<div class="bar"><label class="field"><span>Filter items…</span><input type="text" value=""></label>
+    body = f'''<div class="items-pane"><div class="items-main">
+<div class="bar"><label class="field"><span>Filter items…</span><input type="text" value=""></label>
   <p class="help" style="margin:0 0 6px">Tick items to move them. Click a row to see the item and where it sits.</p></div>
-<div class="rows">{''.join(rows)}</div>'''
+<div class="rows">{''.join(rows)}</div></div>{card}</div>'''
     foot = '''
       <div class="win-foot"><span class="note">29 items</span><span class="sp"></span><button class="primary">Archive to…</button></div>'''
     return frame('Eikar') + sheet(EIKAR, 'Items', body, foot) + END
