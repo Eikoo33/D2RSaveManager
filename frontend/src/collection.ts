@@ -26,8 +26,8 @@ import { changed, store } from './store'
  *   change l'utilisateur ; chaque refus est levé.
  *
  * Une consultation lit la collection datée et les trophées, revient à la collection globale si celle choisie ne se
- * montre pas (ou plus), lit la collection choisie, puis efface ses nouveautés si elle en a (jamais pour un trophée, en
- * lecture seule).
+ * montre pas (ou plus), puis lit la collection choisie. Elle efface ensuite les nouveautés si la vue lue en a ou si le
+ * statut en compte. Elle ne les efface jamais pour un trophée (en lecture seule), ni après une lecture échouée.
  */
 export const collection = reactive({
   /** dernière vue lue ; null tant qu'aucune lecture n'a réussi */
@@ -129,8 +129,9 @@ export async function markCollectionSeen(): Promise<void> {
 }
 
 /**
- * Consultation : lit la collection, puis efface ses nouveautés si la vue lue en a. Un effacement refusé est passé
- * sous silence (le compteur reste, la consultation suivante réessaie).
+ * Consultation : lit la collection, puis efface les nouveautés si la vue lue en a ou si le statut en compte. Jamais
+ * pour un trophée, ni après une lecture échouée. Un effacement refusé est passé sous silence (le compteur reste, la
+ * consultation suivante réessaie).
  */
 async function consult(): Promise<void> {
   try {
