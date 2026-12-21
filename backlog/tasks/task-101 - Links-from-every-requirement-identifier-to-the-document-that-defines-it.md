@@ -1,11 +1,13 @@
 ---
 id: TASK-101
 title: Links from every requirement identifier to the document that defines it
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-20T22:53:51Z'
+updated_date: '2026-12-21T13:53:07Z'
 labels:
   - docs
+milestone: m-10
 dependencies: []
 type: docs
 ordinal: 109000
@@ -43,3 +45,28 @@ Open questions, to ask when the task is launched:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | general-purpose | Script tools/doc_links.py (check and fix modes) and requirement identifiers: one anchor per requirement in functional-specification.md, every citation in README.md, llm.md and doc/ linked to it; rule in documentation.md; release.sh and development.md |  |  | to do |
+| 2 | 2 | general-purpose | API error codes: one anchor per code in api.md, every citation linked; the script checks them |  |  | to do |
+| 2 | 3 | general-purpose | Setting keys: one anchor per key in configuration.md, every citation linked; the script checks them |  |  | to do |
+| 3 | 4 | doc-reviewer, runners | Wording of the new rule; PDF of the user guide if the guide changed; final runners |  |  | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The link of a requirement identifier always goes to its requirement in functional-specification.md | user |
+| 2026-12-21 | Each requirement gets its own invisible HTML anchor, so the link opens its exact line | user |
+| 2026-12-21 | Every citation is a link, not only the first of a section | user |
+| 2026-12-21 | The API error codes (to api.md) and the setting keys (to configuration.md) are linked too; the Backlog task IDs are not | user |
+| 2026-12-21 | The task ships in release 1.7 | user |
+| 2026-12-21 | A Python script in tools/ keeps the links in step, run by hand and by release.sh; no test in the Rust gate | user |
+| 2026-12-21 | Branch feature/doc-links, one developer at a time: the increments rewrite the same documents | orchestrator |
+<!-- SECTION:NOTES:END -->
