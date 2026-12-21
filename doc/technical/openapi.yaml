@@ -1275,7 +1275,8 @@ paths:
       summary: Deletes the dated collection of the game mode shown, readable or not
       description: |
         Its file is first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data
-        folder, then deleted; when either fails, it stays (500 `IO_ERROR`). Its finds are lost. The global collection,
+        folder, then deleted. When that name is taken, the file ends with `-2`, `-3`… before `.json`. When the copy or
+        the deletion fails, it stays (500 `IO_ERROR`). Its finds are lost. The global collection,
         the trophies and the other modes do not change. A trophy is never deleted. The API asks no confirmation. Refused
         first while a backup of the saves, the deletion of a backup, a restore of the collection or an import of the
         data runs (409, the code naming it). Then refused while the dated collections are turned off (409), unless the
@@ -1343,9 +1344,10 @@ paths:
       summary: Replaces the collection of the game mode shown by the collection kept in a dated backup
       description: |
         The current file `collection/<mode>.json` of the data folder, readable or not, is first copied aside to
-        `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` of the data folder; when that fails, nothing is changed
-        (500 `IO_ERROR`). The collection restored is served at once by `GET /collection` and the novelties; the next
-        scans record their finds into it. No save is written, so it is served while the game runs.
+        `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` of the data folder. When that name is taken, the file
+        ends with `-2`, `-3`… before `.json`. When the copy fails, nothing is changed (500 `IO_ERROR`). The collection
+        restored is served at once by `GET /collection` and the novelties; the next scans record their finds into it.
+        No save is written, so it is served while the game runs.
 
         The backup also brings back the dated collection and the trophies of the mode, when it holds them:
         - its trophies are added to those of the mode, one per start date; trophies of the mode that cannot be read
@@ -1357,7 +1359,8 @@ paths:
           without it, the restore is refused before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`); `keep` keeps
           the one in progress (`kept`); `replace` puts back the one of the backup (`replaced`);
         - a dated collection replaced is first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`
-          of the data folder; when that fails, nothing is changed (500 `IO_ERROR`);
+          of the data folder. When that name is taken, the file ends with `-2`, `-3`… before `.json`. When the copy
+          fails, nothing is changed (500 `IO_ERROR`);
         - a dated collection of the backup that cannot be read is not put back (`unreadable`), the rest is restored.
 
         Refused (409) while something else runs, the code naming it:
@@ -1503,9 +1506,10 @@ paths:
         `POST /collection/restore`: put back, not put back when a trophy has its start date, or replaced. When another
         dated collection is in progress, readable or not, the parameter `dated` gives the choice of the user. Without
         it, the import is refused before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). A dated collection replaced is
-        first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data folder; when that
-        fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`). The files of the data folder that
-        the zip does not hold are kept; nothing is deleted, and the files replaced are not copied. The settings, the
+        first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data folder. When that
+        name is taken, the file ends with `-2`, `-3`… before `.json`. When the copy fails, nothing is written (500
+        `DATA_IMPORT_WRITE_FAILED`). The files of the data folder that the zip does not hold are kept; nothing is
+        deleted, and the files replaced are not copied. The settings, the
         histories and the collections of the zip are then read again by the application, even after a write that failed,
         and the saves are scanned (trigger `CHANGE`) before the answer.
         Refused while a backup of the saves or another import runs.
@@ -3414,7 +3418,7 @@ components:
       properties:
         mode: { $ref: '#/components/schemas/GameMode' }
         dated: { $ref: '#/components/schemas/DatedOutcome' }
-        setAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when none was replaced nor ended, or when it had no file' }
+        setAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when none was replaced nor ended, or when it had no file' }
         wonAsTrophy: { type: boolean, description: 'a trophy of the zip has the start date of the dated collection in progress: it was already won, so it was set aside, then deleted or replaced by the one of the zip' }
     DatedOutcome:
       description: |
@@ -3457,9 +3461,9 @@ components:
         day: { type: string, description: 'dated folder of the backup of the collection restored' }
         startedAt: { type: integer, format: int64, description: 'when the collection restored was started (ms since 1970)' }
         found: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue it holds as found' }
-        setAside: { type: [string, 'null'], description: 'full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file' }
+        setAside: { type: [string, 'null'], description: 'full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when the mode had no collection file' }
         dated: { $ref: '#/components/schemas/DatedOutcome' }
-        datedSetAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when none was replaced nor ended, or when it had no file' }
+        datedSetAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when none was replaced nor ended, or when it had no file' }
         datedWonAsTrophy: { type: boolean, description: 'a trophy of the backup has the start date of the dated collection in progress: it was already won, so it was set aside, then deleted or replaced by the one of the backup' }
         trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'trophies of the backup added to those of the mode, those with a start date already there left out' }
     DatedCollections:
@@ -3507,7 +3511,7 @@ components:
       required: [found, setAside]
       properties:
         found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'entries found, lost with it; null when it could not be read' }
-        setAside: { type: [string, 'null'], description: 'full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when it had no file' }
+        setAside: { type: [string, 'null'], description: 'full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when it had no file' }
     CollectionView:
       description: the collection of the game mode shown
       type: object

@@ -799,3 +799,50 @@ fn the_folder_day_and_time_of_a_set_aside_path_are_normalised_only_in_its_format
         json!({ "setAside": null })
     );
 }
+
+#[test]
+fn the_number_of_a_file_set_aside_in_the_same_second_is_part_of_its_time() {
+    let set_aside = |path: &str| {
+        normalise(json!({ "setAside": path }), SAVES_DIR, None, None)["setAside"].clone()
+    };
+    assert_eq!(
+        set_aside(r"C:\data\set-aside\20261216\collection-ROTW-143012-2.json"),
+        r"<DATA_DIR>\set-aside\<DAY>\collection-ROTW-<TIME>.json"
+    );
+    assert_eq!(
+        set_aside(r"C:\data\set-aside\20261216\dated-collection-ROTW-HC-143012-100.json"),
+        r"<DATA_DIR>\set-aside\<DAY>\dated-collection-ROTW-HC-<TIME>.json"
+    );
+    let kept = [
+        r"C:\data\set-aside\20261216\collection-ROTW-143012-1.json",
+        r"C:\data\set-aside\20261216\collection-ROTW-143012-0.json",
+        r"C:\data\set-aside\20261216\collection-ROTW-143012-02.json",
+        r"C:\data\set-aside\20261216\collection-ROTW-143012-101.json",
+        r"C:\data\set-aside\20261216\collection-ROTW-143012-2x.json",
+        r"C:\data\set-aside\20261216\collection-ROTW-143012-.json",
+        r"C:\data\set-aside\20261216\collection-ROTW-143012-2-3.json",
+        r"C:\data\set-aside\20261216\collection-ROTW-14301-2.json",
+        r"C:\data\set-aside\20261216\collection-2.json",
+        r"C:\data\set-aside\20261216\143012-2.json",
+        // the folder of a character is never numbered
+        r"C:\data\set-aside\20261216\Eikar-143012-2",
+    ];
+    for path in kept {
+        assert_eq!(set_aside(path), path, "{path}");
+    }
+}
+
+#[test]
+fn the_path_of_a_dated_collection_set_aside_by_a_restore_is_normalised() {
+    assert_eq!(
+        normalise(
+            json!({
+                "datedSetAside": r"C:\data\set-aside\20261216\dated-collection-ROTW-143012-2.json"
+            }),
+            SAVES_DIR,
+            None,
+            None
+        ),
+        json!({ "datedSetAside": r"<DATA_DIR>\set-aside\<DAY>\dated-collection-ROTW-<TIME>.json" })
+    );
+}
