@@ -432,6 +432,46 @@ fn a_dated_collection_or_trophies_of_the_backup_that_cannot_be_read_are_not_put_
 }
 
 #[test]
+fn a_dated_collection_of_the_backup_that_cannot_be_read_leaves_the_one_in_progress_alone() {
+    let mut stores = Stores::new();
+    stores.collections = stores
+        .collections
+        .clone()
+        .unreadable_copy(DATED_COPY, "bad json");
+    stores.dated = stores.dated.clone().with_dated(WARLOCK, dated(40));
+    let collections = stores.shared();
+
+    let (restored, _) = Stores::restored(&collections, None);
+
+    // the collection and the trophies are restored, the answer says the dated one is unreadable
+    let restored = restored.expect("restored");
+    assert_eq!(
+        (
+            restored.started_at,
+            restored.dated,
+            restored.dated_set_aside,
+            restored.trophies_added
+        ),
+        (Timestamp::from_millis(2), DatedOutcome::Unreadable, None, 2)
+    );
+    assert_eq!(
+        stores.collections.collection(WARLOCK),
+        Some(Collection::start(Timestamp::from_millis(2)))
+    );
+    assert_eq!(
+        stores.dated.trophies(WARLOCK),
+        Ok(vec![trophy(10), trophy(20)])
+    );
+    // the dated collection in progress is untouched
+    assert_eq!(stores.dated.set_aside_files(), []);
+    assert_eq!(
+        stores.dated.load_dated(WARLOCK),
+        LoadedDatedCollection::Kept(dated(40))
+    );
+    assert_eq!(held(&collections), in_progress(40));
+}
+
+#[test]
 fn a_dated_collection_in_progress_that_cannot_be_set_aside_is_not_replaced() {
     let mut stores = Stores::new();
     stores.dated = stores
