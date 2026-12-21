@@ -452,6 +452,7 @@ fn owned(language: Language, key: &str) -> String {
 mod buffer;
 mod collection;
 mod data;
+mod dated_blocked;
 mod favourites;
 mod item_move;
 mod restore;

@@ -4,13 +4,26 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex, mpsc};
 
 use d2r_core::game_mode::GameMode;
+use tracing::Level;
 
-use super::{COPIES, T0, with_backups};
+use super::{COPIES, Facade, Fixture, T0, with_backups, with_collection_copies, with_lydia};
 use crate::backup::BackupTrigger;
+use crate::backup::recorded_backups::ExclusiveWork;
+use crate::collection::dated_collection::DatedCollection;
+use crate::collection::dated_service::{
+    DatedAction, DatedBlocked, DatedCollectionError, DatedState,
+};
+use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
+use crate::collection::rune_counts::RuneCounts;
+use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
-use crate::inbound::BackupCommands;
+use crate::data::data_folder::DataFile;
+use crate::inbound::{BackupCommands, CollectionCommands, DataCommands, TrayFacade};
+use crate::testing::data_folder::FakeDataFolder;
+use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
 /// The dated folder of the backups of the mode shown on the day of [`T0`].
@@ -55,4 +68,161 @@ fn a_backup_copies_the_collection_the_dated_collection_and_the_trophies_of_the_m
             .trophies_copy(&file("collection-trophies.json")),
         Some(vec![trophy(1)])
     );
+}
+
+/// A dated collection started at `millis`, its snapshot empty.
+fn dated(millis: i64) -> DatedCollection {
+    DatedCollection::start(
+        Timestamp::from_millis(millis),
+        StartSnapshot::new([], RuneCounts::default()),
+    )
+}
+
+/// A zip of an export holding `entries` after its manifest.
+fn zip(entries: &[(&str, &str)]) -> Vec<u8> {
+    let manifest = FakeDataFolder::manifest_of("1.6.0", Timestamp::from_millis(T0));
+    let mut all = vec![("manifest.json", manifest.as_str())];
+    all.extend_from_slice(entries);
+    FakeDataFolder::zip_of(&all)
+}
+
+/// `fixture`, whose data folder writes the dated collection of a zip as [`dated`] of
+/// `imported` in its store of the dated collections.
+fn importing_dated(mut fixture: Fixture, imported: i64) -> Fixture {
+    let store = fixture.dated_collections.clone();
+    fixture.data = FakeDataFolder::default()
+        .with_dated_store(&store)
+        .after_write(move |file, _| {
+            if let DataFile::DatedCollection(mode) = file {
+                store.save_dated(*mode, &dated(imported)).expect("saved");
+            }
+        });
+    fixture
+}
+
+#[test]
+fn a_dated_collection_imported_is_the_one_held_at_once_and_the_scans_keep_it() {
+    let fixture = importing_dated(with_lydia("en"), T0 - 5);
+    let facade = fixture.facade();
+    // none is held before the import
+    assert_eq!(facade.dated_collections().dated, DatedState::Absent);
+
+    facade
+        .import_data(&zip(&[("collection/rotw-dated.json", "dated")]))
+        .expect("imported");
+
+    // the scan after the import records the items of Lydia in it: its snapshot is empty
+    let started_at = |facade: &Facade| match facade.dated_collections().dated {
+        DatedState::InProgress { started_at, .. } => Some(started_at),
+        DatedState::Absent | DatedState::Unreadable => None,
+    };
+    assert_eq!(started_at(&facade), Some(Timestamp::from_millis(T0 - 5)));
+    facade.rescan_now();
+    assert_eq!(started_at(&facade), Some(Timestamp::from_millis(T0 - 5)));
+    let LoadedDatedCollection::Kept(kept) =
+        fixture.dated_collections.load_dated(GameMode::default())
+    else {
+        panic!("no dated collection kept");
+    };
+    assert_eq!(kept.started_at(), Timestamp::from_millis(T0 - 5));
+}
+
+/// What the start and the deletion of the dated collection of the mode shown answer, and what
+/// they log, asked from `facade`.
+fn start_and_delete(facade: &Facade) -> Answers {
+    captured(|| {
+        (
+            facade.start_dated_collection(),
+            facade.delete_dated_collection().map(drop),
+        )
+    })
+}
+
+/// The answers of [`start_and_delete`] and their logs.
+type Answers = (
+    (
+        Result<Timestamp, DatedCollectionError>,
+        Result<(), DatedCollectionError>,
+    ),
+    Vec<(Level, String)>,
+);
+
+/// The answers of [`start_and_delete`] refused while `running` runs, and their logs.
+fn refused_while(running: Option<ExclusiveWork>, why: &str) -> Answers {
+    let refused = |action| DatedCollectionError::Blocked(DatedBlocked { action, running });
+    (
+        (
+            Err(refused(DatedAction::Start)),
+            Err(refused(DatedAction::Deletion)),
+        ),
+        vec![
+            (
+                Level::INFO,
+                format!(
+                    "Start of a dated collection of Reign of the Warlock, softcore refused: {why}"
+                ),
+            ),
+            (
+                Level::INFO,
+                format!(
+                    "Deletion of the dated collection of Reign of the Warlock, softcore refused: \
+                     {why}"
+                ),
+            ),
+        ],
+    )
+}
+
+#[test]
+fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_runs() {
+    let fixture = with_collection_copies();
+    let facade = Arc::new(fixture.facade());
+    let (answers, answers_rx) = mpsc::channel();
+
+    let (during, sent) = (facade.clone(), answers.clone());
+    fixture.target.during_next_copy(move || {
+        sent.send(start_and_delete(&during)).expect("test waiting");
+    });
+    facade.run_backup(BackupTrigger::Manual).expect("copied");
+    assert_eq!(
+        answers_rx.recv().expect("asked during the backup"),
+        refused_while(None, "a backup is running")
+    );
+
+    let (during, sent) = (facade.clone(), answers.clone());
+    fixture.collections.during_next_set_aside(move || {
+        sent.send(start_and_delete(&during)).expect("test waiting");
+    });
+    facade
+        .restore_collection("20261216-ROTW")
+        .expect("restored");
+    assert_eq!(
+        answers_rx.recv().expect("asked during the restore"),
+        refused_while(
+            Some(ExclusiveWork::CollectionRestore),
+            "a restore of the collection is running"
+        )
+    );
+
+    let during = Mutex::new(Some((facade.clone(), answers)));
+    let _ = fixture.data.clone().after_write(move |_, _| {
+        if let Some((during, sent)) = during.lock().expect("once").take() {
+            sent.send(start_and_delete(&during)).expect("test waiting");
+        }
+    });
+    // a zip without settings: their lock is held while they are written
+    facade
+        .import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]))
+        .expect("imported");
+    assert_eq!(
+        answers_rx.recv().expect("asked during the import"),
+        refused_while(
+            Some(ExclusiveWork::DataImport),
+            "an import of the data is running"
+        )
+    );
+
+    // once nothing runs
+    assert!(facade.start_dated_collection().is_ok());
+    assert!(facade.delete_dated_collection().is_ok());
 }

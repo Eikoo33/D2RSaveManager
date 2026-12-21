@@ -99,6 +99,14 @@ impl CheckedImport {
         self.collections().map(|(mode, _)| mode)
     }
 
+    /// The game modes whose dated collection the zip holds.
+    pub fn dated_modes(&self) -> impl Iterator<Item = GameMode> + '_ {
+        self.files.iter().filter_map(|checked| match checked.file {
+            DataFile::DatedCollection(mode) => Some(mode),
+            _ => None,
+        })
+    }
+
     /// The collections of the zip, each with its game mode, in its order.
     fn collections(&self) -> impl Iterator<Item = (GameMode, &Collection)> {
         self.files

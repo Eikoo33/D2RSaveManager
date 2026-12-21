@@ -1288,3 +1288,34 @@ fn a_dated_collection_forgotten_is_read_again_from_the_store() {
         }
     );
 }
+
+#[test]
+fn a_start_or_a_deletion_refused_while_a_work_runs_is_logged_with_what_runs() {
+    use crate::backup::recorded_backups::ExclusiveWork;
+    use crate::collection::dated_service::{DatedAction, DatedBlocked, refused_while_running};
+
+    let mode = GameMode::new(GameKind::Expansion, true);
+    let (refused, logs) = captured(|| {
+        refused_while_running(
+            mode,
+            DatedAction::Deletion,
+            Some(ExclusiveWork::BackupDeletion),
+        )
+    });
+    assert_eq!(
+        refused,
+        DatedCollectionError::Blocked(DatedBlocked {
+            action: DatedAction::Deletion,
+            running: Some(ExclusiveWork::BackupDeletion),
+        })
+    );
+    assert_eq!(
+        logs,
+        [(
+            Level::INFO,
+            "Deletion of the dated collection of Expansion, hardcore refused: a backup deletion \
+             is running"
+                .to_owned()
+        )]
+    );
+}
