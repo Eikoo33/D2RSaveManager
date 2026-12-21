@@ -73,6 +73,11 @@ impl Sighting {
         }
     }
 
+    /// When the entry was seen: the date of the Chronicle, otherwise of the scan.
+    pub fn at(&self) -> Timestamp {
+        self.at
+    }
+
     /// The entry `key` seen by the scan of the take-over done at `at`.
     pub fn found_before(key: impl Into<String>, at: Timestamp) -> Self {
         Self {

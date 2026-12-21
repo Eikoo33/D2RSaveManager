@@ -23,6 +23,8 @@ pub struct StoredSettings {
     pub mule_regex: Option<String>,
     /// `showMiscItems`.
     pub show_misc_items: Option<bool>,
+    /// `datedCollections`.
+    pub dated_collections: Option<bool>,
     /// `logLevel`.
     pub log_level: Option<String>,
     /// `gameKind`.

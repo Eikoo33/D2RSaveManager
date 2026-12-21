@@ -1159,58 +1159,52 @@ paths:
       description: |
         Built from the catalogue of the kind of game of the mode shown, the collection kept in memory (read once from
         `collection/<mode>.json` of the data folder) and the items of the last scan. Records nothing; served while the
-        game runs.
+        game runs. Each mode has one global collection: the first scan that finds saves of the mode starts it by the
+        take-over of what exists. It is not started while no save of the mode was found.
+
+        `which` chooses the collection shown, with the same view: the global collection (default), the dated
+        collection of the mode shown (`collection/<mode>-dated.json`), or one of its trophies
+        (`collection/<mode>-trophies.json`), named by its start date. The dated collection and the trophies are refused
+        while the setting `datedCollections` is off (409 `DATED_COLLECTIONS_TURNED_OFF`).
+      parameters:
+        - name: which
+          in: query
+          required: false
+          description: '`global` (absent or empty: the same), `dated` or `trophy`; any other value is refused (400 `BAD_REQUEST`)'
+          schema: { type: string, enum: [global, dated, trophy, ''] }
+        - name: started
+          in: query
+          required: false
+          description: 'start date of the trophy shown, in ms since 1970 (`TrophyEntry.startedAt`); required by `which=trophy` (absent or empty: 400 `MISSING_PARAMETER`), ignored otherwise; not an integer: 400 `BAD_REQUEST`'
+          schema: { type: integer, format: int64 }
       responses:
         '200':
           description: The collection, started, not started or unreadable (`state`)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CollectionView' }
-  /collection/start:
-    post:
-      operationId: startCollection
-      tags: [collection]
-      summary: Starts the collection of the game mode shown, empty or taken over from what exists
-      description: |
-        `takeOver`: the finds of the Chronicle of the shared stashes of the mode (Reign of the Warlock), with their date
-        and source, then every entry held by the items of the last scan (socketed items included), found before the
-        start. Written to `collection/<mode>.json` of the data folder; no save is written, so it is served while the
-        game runs.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/CollectionStartRequest' }
-      responses:
-        '200':
-          description: The collection started, with the number of finds of each origin
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+        '404':
+          description: The game mode shown has no dated collection, or no trophy started at that date
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/CollectionStarted' }
-        '400': { $ref: '#/components/responses/BadRequestMove' }
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [DATED_COLLECTION_NOT_FOUND, TROPHY_NOT_FOUND] } }
         '409':
-          description: The collection of the mode shown is already started
+          description: The dated collections are turned off, or the trophies cannot be read
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: COLLECTION_ALREADY_STARTED } }
-        '413': { $ref: '#/components/responses/PayloadTooLarge' }
-        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
-        '500':
-          description: The collection of the mode shown is kept but cannot be read (it is left as it is), or it cannot be written
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: IO_ERROR } }
+                  - properties: { code: { enum: [DATED_COLLECTIONS_TURNED_OFF, TROPHIES_UNREADABLE] } }
   /collection/seen:
     post:
       operationId: markCollectionSeen
       tags: [collection]
-      summary: The user has seen the collection of the game mode shown, none of its finds is a novelty any more
+      summary: The user has seen the collection of the game mode shown, none of its finds is a novelty any more, nor those of its dated collection
       description: |
         Written only when there were novelties; a collection not started has none. The body, if any, is ignored.
       responses:
@@ -1220,6 +1214,111 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CollectionSeen' }
         '500': { $ref: '#/components/responses/IoError' }
+  /collection/dated:
+    get:
+      operationId: getDatedCollections
+      tags: [collection]
+      summary: The dated collection of the game mode shown and its trophies, for the selector of the Collection tab
+      description: |
+        Read from memory (the dated collection) and from `collection/<mode>-trophies.json` of the data folder. Records
+        nothing. While the setting `datedCollections` is off, `enabled` is false and nothing else is served: no dated
+        collection (`state` `none`) and no trophy.
+      responses:
+        '200':
+          description: The dated collection and the trophies
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatedCollections' }
+    post:
+      operationId: startDatedCollection
+      tags: [collection]
+      summary: Starts the dated collection of the game mode shown, now
+      description: |
+        Its start snapshot holds what the saves of the mode hold now: nothing they hold ever counts. Written to
+        `collection/<mode>-dated.json` of the data folder. No save is written, so it is served while the game runs. The
+        body, if any, is ignored. Refused (409) first while a backup of the saves, the deletion of a backup, a restore of
+        the collection or an import of the data runs, the code naming it. Then refused (409) while the dated collections
+        are turned off, while a dated collection of the mode is in progress (readable or not) or complete but not a
+        trophy yet, while a save of the mode cannot be read (the message names it), and when the mode has no save.
+      responses:
+        '201':
+          description: The dated collection started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatedCollectionStarted' }
+        '409':
+          description: |
+            The dated collection is not started, the code saying why. Something runs:
+            - a backup of the saves (`BACKUP_RUNNING`);
+            - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
+            - a restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`);
+            - an import of the data (`DATA_IMPORT_RUNNING`).
+            Or a rule refuses it: `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`,
+            `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [BACKUP_RUNNING, BACKUP_DELETION_RUNNING, COLLECTION_RESTORE_RUNNING, DATA_IMPORT_RUNNING, DATED_COLLECTIONS_TURNED_OFF, DATED_COLLECTION_IN_PROGRESS, DATED_COLLECTION_NOT_TROPHY_YET, DATED_COLLECTION_UNREADABLE_SAVE, DATED_COLLECTION_NO_SAVES] } }
+        '500':
+          description: The dated collection cannot be written, nothing is started
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: IO_ERROR } }
+    delete:
+      operationId: deleteDatedCollection
+      tags: [collection]
+      summary: Deletes the dated collection of the game mode shown, readable or not
+      description: |
+        Its file is first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data
+        folder, then deleted. When that name is taken, the file ends with `-2`, `-3`… before `.json`. When the copy or
+        the deletion fails, it stays (500 `IO_ERROR`). Its finds are lost. The global collection,
+        the trophies and the other modes do not change. A trophy is never deleted. The API asks no confirmation. Refused
+        first while a backup of the saves, the deletion of a backup, a restore of the collection or an import of the
+        data runs (409, the code naming it). Then refused while the dated collections are turned off (409), unless the
+        dated collection cannot be read: that one is deleted with the setting off too. Refused when the mode has none
+        (404, or 409 while the setting is off).
+      responses:
+        '200':
+          description: The dated collection deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatedCollectionDeleted' }
+        '404':
+          description: The game mode shown has no dated collection
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: DATED_COLLECTION_NOT_FOUND } }
+        '409':
+          description: |
+            The dated collection is not deleted. Something runs:
+            - a backup of the saves (`BACKUP_RUNNING`);
+            - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
+            - a restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`);
+            - an import of the data (`DATA_IMPORT_RUNNING`).
+            Or the dated collections are turned off and the dated collection can be read, or there is none
+            (`DATED_COLLECTIONS_TURNED_OFF`). A dated collection that cannot be read is deleted with the setting off.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [BACKUP_RUNNING, BACKUP_DELETION_RUNNING, COLLECTION_RESTORE_RUNNING, DATA_IMPORT_RUNNING, DATED_COLLECTIONS_TURNED_OFF] } }
+        '500':
+          description: The dated collection cannot be set aside or deleted, it stays
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: IO_ERROR } }
   /collection/copies:
     get:
       operationId: listCollectionCopies
@@ -1245,10 +1344,26 @@ paths:
       summary: Replaces the collection of the game mode shown by the collection kept in a dated backup
       description: |
         The current file `collection/<mode>.json` of the data folder, readable or not, is first copied aside to
-        `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` of the data folder; when that fails, nothing is changed
-        (500 `IO_ERROR`). The collection restored is served at once by `GET /collection` and the novelties; the next
-        scans record their finds into it. No save is written, so it is served while the game runs. Refused (409) while
-        something else runs, the code naming it:
+        `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` of the data folder. When that name is taken, the file
+        ends with `-2`, `-3`… before `.json`. When the copy fails, nothing is changed (500 `IO_ERROR`). The collection
+        restored is served at once by `GET /collection` and the novelties; the next scans record their finds into it.
+        No save is written, so it is served while the game runs.
+
+        The backup also brings back the dated collection and the trophies of the mode, when it holds them:
+        - its trophies are added to those of the mode, one per start date; trophies of the mode that cannot be read
+          refuse the restore before any write (500 `IO_ERROR`);
+        - its dated collection is put back when none is in progress (`dated` `restored`);
+        - it is not put back when a trophy has its start date (`alreadyTrophy`);
+        - it replaces the one in progress with the same start date (`replaced`);
+        - another dated collection in progress, readable or not, needs the choice of the user (`dated` of the body):
+          without it, the restore is refused before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`); `keep` keeps
+          the one in progress (`kept`); `replace` puts back the one of the backup (`replaced`);
+        - a dated collection replaced is first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`
+          of the data folder. When that name is taken, the file ends with `-2`, `-3`… before `.json`. When the copy
+          fails, nothing is changed (500 `IO_ERROR`);
+        - a dated collection of the backup that cannot be read is not put back (`unreadable`), the rest is restored.
+
+        Refused (409) while something else runs, the code naming it:
         - a backup of the saves (`BACKUP_RUNNING`);
         - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
         - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
@@ -1274,17 +1389,17 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: COLLECTION_COPY_NOT_FOUND } }
         '409':
-          description: The backup of the collection cannot be read (it is never restored), or a backup of the saves, the deletion of a backup, an import of the data or another restore of the collection is running
+          description: The backup of the collection cannot be read (it is never restored), the backup holds another dated collection than the one in progress and no choice was sent, or a backup of the saves, the deletion of a backup, an import of the data or another restore of the collection is running
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [COLLECTION_COPY_UNREADABLE, BACKUP_RUNNING, BACKUP_DELETION_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
+                  - properties: { code: { enum: [COLLECTION_COPY_UNREADABLE, DATED_COLLECTION_CHOICE_REQUIRED, BACKUP_RUNNING, BACKUP_DELETION_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500':
-          description: The current collection cannot be set aside, the collection cannot be written, or the backup folder cannot be read
+          description: The current collection or dated collection cannot be set aside, the trophies of the mode cannot be read, a file cannot be written, or the backup folder cannot be read
           content:
             application/json:
               schema:
@@ -1297,12 +1412,12 @@ paths:
     get:
       operationId: exportData
       tags: [data]
-      summary: Export of the data of the data folder (settings, collections, favourite lists, histories) as a zip to download
+      summary: Export of the data of the data folder (settings, collections, dated collections, trophies, favourite lists, histories) as a zip to download
       description: |
         The zip holds a `manifest.json` at its root (`format` `d2r-save-manager-data`, `version` 1, `applicationVersion`,
         `exportedAt` in milliseconds since 1970), then, at their path of the data folder and as they are on the disk,
-        `settings.json`, `collection/<mode>.json`, `favourites/<mode>/<list>.json`, `history/scans.json` and
-        `history/backups.json`, each only when it exists. The move buffers, the versions set aside, the logs, the lock,
+        `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`,
+        `favourites/<mode>/<list>.json`, `history/scans.json` and `history/backups.json`, each only when it exists. The move buffers, the versions set aside, the logs, the lock,
         `known_hosts` and the temporary files are left out. Nothing is written.
       responses:
         '200':
@@ -1382,14 +1497,28 @@ paths:
     post:
       operationId: importData
       tags: [data]
-      summary: Imports the zip of an export, each of its files replacing the one of the data folder
+      summary: Imports the zip of an export, each of its files replacing the one of the data folder, the trophies added
       description: |
         The zip is checked whole first (as by `POST /data/import/inspect`); then each file is written over the one of the
-        data folder, through a temporary file renamed over it, in the order of the zip. The files of the data folder that
-        the zip does not hold are kept; nothing is deleted, and the files replaced are not copied. The settings, the
+        data folder, through a temporary file renamed over it, in the order of the zip. The trophies of a mode are not
+        replaced: those of the zip are added to those of the mode, one per start date, and trophies of the data folder
+        that cannot be read stop the import before its first write. A dated collection of the zip follows the rules of
+        `POST /collection/restore`: put back, not put back when a trophy has its start date, or replaced. When another
+        dated collection is in progress, readable or not, the parameter `dated` gives the choice of the user. Without
+        it, the import is refused before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). A dated collection replaced is
+        first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data folder. When that
+        name is taken, the file ends with `-2`, `-3`… before `.json`. When the copy fails, nothing is written (500
+        `DATA_IMPORT_WRITE_FAILED`). The files of the data folder that the zip does not hold are kept; nothing is
+        deleted, and the files replaced are not copied. The settings, the
         histories and the collections of the zip are then read again by the application, even after a write that failed,
         and the saves are scanned (trigger `CHANGE`) before the answer.
         Refused while a backup of the saves or another import runs.
+      parameters:
+        - name: dated
+          in: query
+          required: false
+          description: 'the choice of the user when the zip holds another dated collection than the one in progress of its mode, the same for every mode in that case: `keep` keeps the one in progress, `replace` puts back the one of the zip; absent or empty: no choice; read only in that conflict; any other value is refused (400 `BAD_REQUEST`)'
+          schema: { type: string, enum: [keep, replace, ''] }
       requestBody:
         required: true
         description: the zip of an export, as `GET /data/export` writes it
@@ -1408,16 +1537,18 @@ paths:
             zip, more than 10,000 entries or 256 MiB once inflated, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
             that is no file of the data folder, a folder entry, an entry twice), the message giving the reason; or a file of
             the zip refused by the reader of its kind (`DATA_IMPORT_UNREADABLE_FILE`, a newer version of its format
-            included), the message naming its path and the reason. Nothing is written.
+            included), the message naming its path and the reason; or a value of `dated` other than `keep` or `replace`
+            (`BAD_REQUEST`). Nothing is written.
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [MALFORMED_BODY, DATA_IMPORT_NOT_AN_EXPORT, DATA_IMPORT_UNREADABLE_FILE] } }
+                  - properties: { code: { enum: [BAD_REQUEST, MALFORMED_BODY, DATA_IMPORT_NOT_AN_EXPORT, DATA_IMPORT_UNREADABLE_FILE] } }
         '409':
           description: |
-            Something else runs, the code naming it. Nothing is written.
+            The zip holds another dated collection than the one in progress (`DATED_COLLECTION_CHOICE_REQUIRED`), or
+            something else runs, the code naming it. Nothing is written.
             - A backup of the saves (`BACKUP_RUNNING`).
             - The deletion of a backup (`BACKUP_DELETION_RUNNING`).
             - Another import (`DATA_IMPORT_RUNNING`).
@@ -1427,7 +1558,7 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [BACKUP_RUNNING, BACKUP_DELETION_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
+                  - properties: { code: { enum: [DATED_COLLECTION_CHOICE_REQUIRED, BACKUP_RUNNING, BACKUP_DELETION_RUNNING, DATA_IMPORT_RUNNING, COLLECTION_RESTORE_RUNNING] } }
         '413':
           description: 'Zip larger than 64 MB, 67,108,864 bytes (413 of the HTTP layer, `Request body too large (limit: 64 MB)`)'
           content:
@@ -1450,7 +1581,7 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: UNSUPPORTED_MEDIA_TYPE } }
         '500':
-          description: A file could not be written (`DATA_IMPORT_WRITE_FAILED`), the message naming it, the reason and the files written before it; the import stops there
+          description: A file could not be written, the trophies of the data folder could not be read, or a dated collection could not be set aside (`DATA_IMPORT_WRITE_FAILED`), the message naming the file, the reason and the files written before it; the import stops there
           content:
             application/json:
               schema:
@@ -1667,9 +1798,9 @@ components:
         - COMPACT_ITEM_NOT_FAVOURITE # 409: a compact item (without game identifier) cannot be a favourite
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
-        - COLLECTION_ALREADY_STARTED # 409: the collection of the game mode shown is already started
         - COLLECTION_COPY_NOT_FOUND # 404: this dated backup does not hold the collection of the game mode shown
         - COLLECTION_COPY_UNREADABLE # 409: the collection kept in this dated backup cannot be read, it is never restored
+        - DATED_COLLECTION_CHOICE_REQUIRED # 409: the backup or the zip holds another dated collection than the one in progress, the user must choose which one to keep
         - BACKUP_RUNNING     # 409: a backup of the saves is running, so a backup is not deleted, a collection not restored and the data not imported
         - BACKUP_DELETION_RUNNING # 409: a deletion of a backup is running, so another deletion, a restore of the collection and an import are refused
         - IO_ERROR           # 500
@@ -1680,6 +1811,14 @@ components:
         - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
         - DATA_IMPORT_RUNNING # 409: an import of the data is running, so another import, a deletion of a backup and a restore of the collection are refused
         - COLLECTION_RESTORE_RUNNING # 409: a restore of a backup of the collection is running, so an import, a deletion of a backup and another restore are refused
+        - DATED_COLLECTIONS_TURNED_OFF # 409: the setting datedCollections is off, so no dated collection nor trophy is shown, started or deleted (except a dated collection that cannot be read, deleted)
+        - DATED_COLLECTION_IN_PROGRESS # 409: a dated collection of the game mode shown is in progress, readable or not, so none starts
+        - DATED_COLLECTION_NOT_TROPHY_YET # 409: the dated collection of the game mode shown is complete but not a trophy yet, so none starts
+        - DATED_COLLECTION_UNREADABLE_SAVE # 409: a save of the game mode shown cannot be read, so no dated collection starts
+        - DATED_COLLECTION_NO_SAVES # 409: the game mode shown has no save, so no dated collection starts
+        - DATED_COLLECTION_NOT_FOUND # 404: the game mode shown has no dated collection
+        - TROPHY_NOT_FOUND   # 404: the game mode shown has no trophy started at that date
+        - TROPHIES_UNREADABLE # 409: the trophies of the game mode shown cannot be read
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
         - METHOD_NOT_ALLOWED # 405 of the HTTP layer: the route does not serve the method (`Allow` header)
         - MALFORMED_BODY     # 400 of the HTTP layer: JSON body absent, malformed or of the wrong type
@@ -1796,12 +1935,12 @@ components:
         liveScan: { type: boolean, description: "continuous scan active (game running)" }
         version: { type: string, description: 'version of the application (1.2.0)' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
-        collectionNovelties: { type: integer, format: int32, minimum: 0, description: 'finds of the collection of the mode shown not seen by the user yet; 0 when it is not started or unreadable' }
+        collectionNovelties: { type: integer, format: int32, minimum: 0, description: 'finds of the collection of the mode shown not seen by the user yet; 0 when it is not started or unreadable. When datedCollections is on and a readable dated collection is in progress, the finds of the dated collection instead' }
     Settings:
       type: object
       additionalProperties: false
-      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel,
-                 gameKind, hardcore, gameModeLocked, settingsVersion]
+      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems,
+                 datedCollections, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1810,6 +1949,7 @@ components:
         muleRegex: { type: string }
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
+        datedCollections: { type: boolean, description: 'the dated collections are used (true by default); false, the dated collection in progress is paused and the trophies are kept as they are: the scans record nothing in them, and what is found meanwhile never counts. A change of the value scans the saves at once' }
         logLevel: { $ref: '#/components/schemas/LogLevel' }
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }
@@ -1858,6 +1998,7 @@ components:
         muleRegex: { type: [string, 'null'], description: "regular expression (Rust `regex` syntax: no lookaround nor back-reference), case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: [boolean, 'null'] }
+        datedCollections: { type: [boolean, 'null'] }
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         gameKind: { type: [string, 'null'], enum: [expansion, rotw, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
@@ -3190,30 +3331,17 @@ components:
         firstCopyOnly: { type: array, items: { type: string }, description: 'names of the entries whose game identifier is held by several items: only the first copy was taken' }
 
     # ---------------------------------------------------------------- collection
-    CollectionStartRequest:
-      type: object
-      additionalProperties: false
-      required: [choice]
-      properties:
-        choice: { type: string, enum: [new, takeOver], description: '`new`: nothing found; `takeOver`: the Chronicle, then the items of the last scan, found before. Another value is refused (400 `MALFORMED_BODY`), an absent or null one too (400 `MISSING_PARAMETER`)' }
-    CollectionStarted:
-      type: object
-      additionalProperties: false
-      required: [fromChronicle, foundBefore]
-      properties:
-        fromChronicle: { type: integer, format: int32, minimum: 0, description: 'finds taken from the Chronicle, with their date and source; 0 for `new`' }
-        foundBefore: { type: integer, format: int32, minimum: 0, description: 'entries held by the items of the last scan and not in the Chronicle; 0 for `new`' }
     CollectionSeen:
       type: object
       additionalProperties: false
       required: [seen]
       properties:
-        seen: { type: integer, format: int32, minimum: 0, description: 'novelties cleared; 0 when there was none or the collection is not started' }
+        seen: { type: integer, format: int32, minimum: 0, description: 'novelties cleared, those of the collection plus those of the dated collection in progress; 0 when there was none or the collection is not started' }
     DataImportInspection:
       description: what the zip of an export holds, compared with the data folder
       type: object
       additionalProperties: false
-      required: [exportedAt, applicationVersion, settings, collections, favouriteLists, histories]
+      required: [exportedAt, applicationVersion, settings, collections, favouriteLists, histories, datedCollections, trophies]
       properties:
         exportedAt: { type: integer, format: int64, description: 'when the export was written (ms since 1970), from its manifest' }
         applicationVersion: { type: string, description: 'version of the application that wrote the export, from its manifest' }
@@ -3221,6 +3349,30 @@ components:
         collections: { type: array, items: { $ref: '#/components/schemas/ImportedCollection' }, description: 'in the order of the zip' }
         favouriteLists: { type: array, items: { $ref: '#/components/schemas/ImportedFavouriteList' }, description: 'in the order of the zip' }
         histories: { type: array, items: { $ref: '#/components/schemas/ImportedHistory' }, description: 'in the order of the zip' }
+        datedCollections: { type: array, items: { $ref: '#/components/schemas/ImportedDatedCollection' }, description: 'one entry per game mode whose dated collection the zip holds, in the order of the zip; then one per game mode whose trophies alone the zip holds, when one of them ends the dated collection in progress of that mode' }
+        trophies: { type: array, items: { $ref: '#/components/schemas/ImportedTrophies' }, description: 'one entry per game mode whose trophies the zip holds, in the order of the zip' }
+    ImportedTrophies:
+      description: the trophies a zip brings for a game mode, compared with those of the data folder
+      type: object
+      additionalProperties: false
+      required: [mode, trophies, trophiesAdded]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        trophies: { type: integer, format: int32, minimum: 0, description: 'number of trophies of the zip for that mode' }
+        trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'number of them the import adds: those whose start date no trophy of the mode has. Trophies of the data folder that cannot be read count as none, and the import is then refused' }
+    ImportedDatedCollection:
+      description: the dated collection a zip brings for a game mode, or what its trophies alone do there, compared with the dated collection in progress of that mode and with its trophies
+      type: object
+      additionalProperties: false
+      required: [mode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy, currentWonAsTrophy, choiceRequired]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when the dated collection of the zip was started (ms since 1970); null when the zip holds no dated collection of that mode, only trophies, one of which ends the dated collection in progress' }
+        currentStartedAt: { type: [integer, 'null'], format: int64, description: 'when the dated collection in progress of its mode was started (ms since 1970); null when there is none or when it cannot be read' }
+        currentUnreadable: { type: boolean, description: 'the dated collection in progress of its mode cannot be read' }
+        alreadyTrophy: { type: boolean, description: 'a trophy of its mode, in the data folder or in the zip, has its start date: it is not put back' }
+        currentWonAsTrophy: { type: boolean, description: 'a trophy of the zip has the start date of the dated collection in progress of its mode: that one was already won, so the import sets it aside and ends it, without a choice' }
+        choiceRequired: { type: boolean, description: 'another dated collection of its mode is in progress, readable or not: the import needs the choice of the user' }
     ImportedCollection:
       description: a collection of the zip, and the one of its mode in the data folder that the import replaces
       type: object
@@ -3261,38 +3413,124 @@ components:
       description: what an import replaced
       type: object
       additionalProperties: false
-      required: [settings, collections, favouriteLists, histories]
+      required: [settings, collections, favouriteLists, histories, datedCollections, trophies]
       properties:
         settings: { type: boolean, description: 'the settings were replaced' }
         collections: { type: integer, format: int32, minimum: 0, description: 'collections replaced' }
         favouriteLists: { type: integer, format: int32, minimum: 0, description: 'favourite lists written' }
         histories: { type: integer, format: int32, minimum: 0, description: 'histories replaced' }
+        datedCollections: { type: array, items: { $ref: '#/components/schemas/DatedImported' }, description: 'what became of each dated collection of the zip, in the order of the zip; then one entry per mode whose dated collection in progress a trophy of the zip ended, the zip holding no dated collection of that mode (`dated` is then `none`)' }
+        trophies: { type: array, items: { $ref: '#/components/schemas/TrophiesImported' }, description: 'one entry per game mode whose trophies the zip holds, in the order of the zip' }
+    TrophiesImported:
+      description: the trophies an import added to those of a game mode
+      type: object
+      additionalProperties: false
+      required: [mode, trophiesAdded]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'number of trophies of the zip added to those of the mode; 0 when none was new' }
+    DatedImported:
+      description: what an import did with the dated collections of a mode, the one of the zip and the one in progress
+      type: object
+      additionalProperties: false
+      required: [mode, dated, setAside, wonAsTrophy]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        dated: { $ref: '#/components/schemas/DatedOutcome' }
+        setAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when none was replaced nor ended, or when it had no file' }
+        wonAsTrophy: { type: boolean, description: 'a trophy of the zip has the start date of the dated collection in progress: it was already won, so it was set aside, then deleted or replaced by the one of the zip' }
+    DatedOutcome:
+      description: |
+        What became of a dated collection brought back by a restore or an import:
+        - `none`: there was none to bring back;
+        - `restored`: put back, as none was in progress, or the one in progress was already won as a trophy;
+        - `kept`: the one in progress was kept, as the user chose;
+        - `replaced`: it replaced the one in progress, set aside first;
+        - `alreadyTrophy`: not put back, as a trophy has its start date;
+        - `unreadable`: not put back, as it cannot be read.
+      type: string
+      enum: [none, restored, kept, replaced, alreadyTrophy, unreadable]
     CollectionBackup:
       description: A backup of the collection of the game mode shown, written by a backup into its dated folder (`<backup folder>/YYYYMMDD-<suffix>/collection.json`)
       type: object
       additionalProperties: false
-      required: [day, date, readable, startedAt, found]
+      required: [day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies, currentWonAsTrophy]
       properties:
         day: { type: string, pattern: '^[0-9]{8}-(ROTW|ROTW-HC|EXPANSION|EXPANSION-HC)$', description: 'name of the dated folder (`BackupCopy.day`): the key of `POST /collection/restore`' }
         date: { type: string, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', description: 'the same day, `YYYY-MM-DD`' }
         readable: { type: boolean, description: 'false when the backup of the collection cannot be read: it is never restored' }
         startedAt: { type: [integer, 'null'], format: int64, description: 'when the collection of the backup was started (ms since 1970); null when it cannot be read' }
         found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'entries of the catalogue the backup of the collection holds as found; null when it cannot be read' }
+        datedStartedAt: { type: [integer, 'null'], format: int64, description: 'when the dated collection kept in the backup was started (ms since 1970); null when the backup holds none or when it cannot be read' }
+        datedUnreadable: { type: boolean, description: 'the dated collection kept in the backup cannot be read: it is not put back' }
+        trophies: { type: [integer, 'null'], format: int32, minimum: 0, description: 'trophies kept in the backup; 0 when it holds none; null when they cannot be read' }
+        currentWonAsTrophy: { type: boolean, description: 'a trophy kept in the backup has the start date of the dated collection in progress of its mode: that one was already won, so the restore sets it aside and ends it, without a choice; false when the trophies of the backup cannot be read' }
     CollectionRestoreRequest:
       type: object
       additionalProperties: false
       required: [day]
       properties:
         day: { type: string, description: 'dated folder of the backup of the collection (`CollectionBackup.day`); absent or null is refused (400 `MISSING_PARAMETER`), another type too (400 `MALFORMED_BODY`)' }
+        dated: { type: [string, 'null'], enum: [keep, replace, null], description: 'choice of the user when the backup holds another dated collection than the one in progress: `keep` keeps the one in progress, `replace` puts back the one of the backup; absent or null when no choice was made; another value is refused (400 `MALFORMED_BODY`)' }
     CollectionRestored:
       type: object
       additionalProperties: false
-      required: [day, startedAt, found, setAside]
+      required: [day, startedAt, found, setAside, dated, datedSetAside, datedWonAsTrophy, trophiesAdded]
       properties:
         day: { type: string, description: 'dated folder of the backup of the collection restored' }
         startedAt: { type: integer, format: int64, description: 'when the collection restored was started (ms since 1970)' }
         found: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue it holds as found' }
-        setAside: { type: [string, 'null'], description: 'full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file' }
+        setAside: { type: [string, 'null'], description: 'full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when the mode had no collection file' }
+        dated: { $ref: '#/components/schemas/DatedOutcome' }
+        datedSetAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when none was replaced nor ended, or when it had no file' }
+        datedWonAsTrophy: { type: boolean, description: 'a trophy of the backup has the start date of the dated collection in progress: it was already won, so it was set aside, then deleted or replaced by the one of the backup' }
+        trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'trophies of the backup added to those of the mode, those with a start date already there left out' }
+    DatedCollections:
+      description: the dated collection of the game mode shown and its trophies; nothing while the dated collections are turned off
+      type: object
+      additionalProperties: false
+      required: [enabled, total, dated, trophies, trophiesReadable]
+      properties:
+        enabled: { type: boolean, description: 'the setting datedCollections; false: `dated.state` is `none` and `trophies` is empty' }
+        total: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue of the mode: the 100 % of a dated collection and of a trophy' }
+        dated: { $ref: '#/components/schemas/DatedCollectionSummary' }
+        trophies: { type: array, items: { $ref: '#/components/schemas/TrophyEntry' }, description: 'sorted by start date; empty when they cannot be read' }
+        trophiesReadable: { type: boolean, description: 'false when the trophies of the mode cannot be read' }
+    DatedCollectionSummary:
+      description: the dated collection of the game mode shown
+      type: object
+      additionalProperties: false
+      required: [state, startedAt, endedAt, found]
+      properties:
+        state:
+          type: string
+          enum: [none, inProgress, paused, complete, unreadable]
+          description: 'none: one can start; inProgress: each scan records its finds; paused: the setting was off, the first scan that reads every save resumes it; complete: the next scan keeps it as a trophy; unreadable: it can only be deleted'
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when it started (ms since 1970); null for none or unreadable' }
+        endedAt: { type: [integer, 'null'], format: int64, description: 'when it was complete (ms since 1970); null unless complete' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries found; 0 for none or unreadable' }
+    TrophyEntry:
+      description: a trophy, a dated collection complete; read-only, never deleted
+      type: object
+      additionalProperties: false
+      required: [startedAt, endedAt, found]
+      properties:
+        startedAt: { type: integer, format: int64, description: 'when its dated collection started (ms since 1970): the `started` of `GET /collection?which=trophy`' }
+        endedAt: { type: integer, format: int64, description: 'when it was complete (ms since 1970)' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries found' }
+    DatedCollectionStarted:
+      type: object
+      additionalProperties: false
+      required: [startedAt]
+      properties:
+        startedAt: { type: integer, format: int64, description: 'when the dated collection started (ms since 1970)' }
+    DatedCollectionDeleted:
+      type: object
+      additionalProperties: false
+      required: [found, setAside]
+      properties:
+        found: { type: [integer, 'null'], format: int32, minimum: 0, description: 'entries found, lost with it; null when it could not be read' }
+        setAside: { type: [string, 'null'], description: 'full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when it had no file' }
     CollectionView:
       description: the collection of the game mode shown
       type: object
@@ -3300,7 +3538,7 @@ components:
       required: [gameMode, state, startedAt, found, total, novelties, originLabels, categories, lastFinds, progress]
       properties:
         gameMode: { $ref: '#/components/schemas/GameMode' }
-        state: { type: string, enum: [notStarted, started, unreadable] }
+        state: { type: string, enum: [notStarted, started, unreadable], description: 'notStarted: no save of the mode found yet' }
         startedAt: { type: [integer, 'null'], format: int64, description: 'when the collection was started (ms since 1970); null unless started' }
         found: { type: integer, format: int32, minimum: 0, description: 'entries found; 0 unless started' }
         total: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue of the mode; 0 when unreadable' }

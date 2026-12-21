@@ -1,16 +1,16 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/collection/start",
+    "path": "/api/collection/dated",
     "params": {},
-    "body": "{\"choice\":\"new\"}"
+    "body": null
   },
   "response": {
     "status": 409,
     "contentType": "application/json",
     "body": {
-      "code": "COLLECTION_ALREADY_STARTED",
-      "message": "La collection de ce mode de jeu est déjà commencée.",
+      "code": "DATED_COLLECTION_IN_PROGRESS",
+      "message": "A dated collection is already in progress. Delete it to start a new one.",
       "timestamp": "<TIMESTAMP>"
     }
   }

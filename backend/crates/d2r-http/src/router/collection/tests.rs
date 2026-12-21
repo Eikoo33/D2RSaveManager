@@ -6,9 +6,15 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
+use d2r_app::backup::recorded_backups::ExclusiveWork;
 use d2r_app::collection::backup_copies::CollectionCopyError;
-use d2r_app::collection::collection_service::{CollectionError, CollectionStart, StartChoice};
+use d2r_app::collection::collection_service::CollectionError;
+use d2r_app::collection::dated_restore::DatedChoice;
+use d2r_app::collection::dated_service::{DatedAction, DatedBlocked, DatedCollectionError};
 use d2r_app::models::collection::CollectionBackup;
+use d2r_app::models::dated_collections::{
+    DatedCollectionState, DatedCollectionSummary, DatedCollections, TrophyEntry,
+};
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::{GameKind, GameMode};
@@ -39,16 +45,11 @@ async fn send(app: &Arc<FakeApp>, method: &str, path: &str, body: Option<&str>) 
     )
 }
 
-/// A fake application in `language` whose start takes 3 finds from the Chronicle and 5 found
-/// before, whose clearing clears 4 novelties, refusing the next command with `refusal`, if
-/// any.
+/// A fake application in `language` whose clearing clears 4 novelties, refusing the next
+/// command with `refusal`, if any.
 fn app_with(refusal: Option<CollectionError>, language: Language) -> Arc<FakeApp> {
     let mut app = FakeApp::new();
     app.settings.language = language;
-    app.collections.start = CollectionStart {
-        from_chronicle: 3,
-        found_before: 5,
-    };
     app.collections.seen = 4;
     *app.collections.refusal.lock().unwrap() = refusal;
     Arc::new(app)
@@ -77,43 +78,6 @@ async fn the_collection_of_the_mode_shown_is_read() {
 }
 
 #[tokio::test]
-async fn a_start_answers_the_number_of_finds_of_each_origin() {
-    for (choice, asked) in [
-        ("takeOver", StartChoice::TakeOver),
-        ("new", StartChoice::New),
-    ] {
-        let app = app_with(None, Language::En);
-        let body = format!(r#"{{"choice":"{choice}"}}"#);
-        assert_eq!(
-            send(&app, "POST", "/api/collection/start", Some(&body)).await,
-            (200, json!({"fromChronicle": 3, "foundBefore": 5})),
-            "{choice}"
-        );
-        assert_eq!(received(&app), [CollectionCommand::Start(asked)]);
-    }
-}
-
-#[tokio::test]
-async fn a_start_without_a_known_choice_is_refused_before_any_command() {
-    let app = app_with(None, Language::En);
-    for body in ["{}", r#"{"choice":null}"#] {
-        assert_eq!(
-            send(&app, "POST", "/api/collection/start", Some(body)).await,
-            (
-                400,
-                error_now("MISSING_PARAMETER", "Missing parameter: choice")
-            ),
-            "{body}"
-        );
-    }
-    for body in [Some(r#"{"choice":"old"}"#), Some(r#"{"choice":1}"#), None] {
-        let (status, answer) = send(&app, "POST", "/api/collection/start", body).await;
-        assert_eq!((status, &answer["code"]), (400, &json!("MALFORMED_BODY")));
-    }
-    assert_eq!(received(&app), []);
-}
-
-#[tokio::test]
 async fn the_novelties_seen_are_cleared_and_counted() {
     let app = app_with(None, Language::En);
     assert_eq!(
@@ -123,62 +87,27 @@ async fn the_novelties_seen_are_cleared_and_counted() {
     assert_eq!(received(&app), [CollectionCommand::MarkSeen]);
 }
 
-/// A refusal of the collections, made anew for each request.
-type MakeRefusal = fn() -> CollectionError;
-
-/// A request refused: its path and body, the refusal, then the status, code and message
-/// answered.
-type RefusedCase<'a> = (&'a str, Option<&'a str>, MakeRefusal, u16, &'a str, &'a str);
-
 #[test]
-fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refusal() {
+fn a_refused_clearing_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .build()
         .unwrap();
-    let start = Some(r#"{"choice":"new"}"#);
-    let cases: [RefusedCase<'_>; 4] = [
+    let app = app_with(
+        Some(CollectionError::Unwritable("disk full".to_owned())),
+        Language::Fr,
+    );
+    let (answer, logged) =
+        captured_above_debug(|| runtime.block_on(send(&app, "POST", "/api/collection/seen", None)));
+    assert_eq!(
+        answer,
         (
-            "/api/collection/start",
-            start,
-            || CollectionError::AlreadyStarted,
-            409,
-            "COLLECTION_ALREADY_STARTED",
-            "La collection de ce mode de jeu est déjà commencée.",
-        ),
-        (
-            "/api/collection/start",
-            start,
-            || CollectionError::Unreadable("bad json".to_owned()),
             500,
-            "IO_ERROR",
-            "La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.",
-        ),
-        (
-            "/api/collection/start",
-            start,
-            || CollectionError::Unwritable("disk full".to_owned()),
-            500,
-            "IO_ERROR",
-            "La collection n'a pas pu être écrite.",
-        ),
-        (
-            "/api/collection/seen",
-            None,
-            || CollectionError::Unwritable("disk full".to_owned()),
-            500,
-            "IO_ERROR",
-            "La collection n'a pas pu être écrite.",
-        ),
-    ];
-    for (path, body, refusal, status, code, message) in cases {
-        let app = app_with(Some(refusal()), Language::Fr);
-        let (answer, logged) =
-            captured_above_debug(|| runtime.block_on(send(&app, "POST", path, body)));
-        assert_eq!(answer, (status, error_now(code, message)), "{path} {code}");
-        // the use case logged the failure: the route logs nothing more
-        assert_eq!(logged, [], "{path} {code}");
-        assert_eq!(received(&app).len(), 1, "{path} {code}");
-    }
+            error_now("IO_ERROR", "La collection n'a pas pu être écrite.")
+        )
+    );
+    // the use case logged the failure: the route logs nothing more
+    assert_eq!(logged, []);
+    assert_eq!(received(&app), [CollectionCommand::MarkSeen]);
 }
 
 #[tokio::test]
@@ -205,6 +134,10 @@ async fn the_copies_of_the_collection_are_listed() {
             readable: true,
             started_at: Some(Timestamp::from_millis(5)),
             found: Some(12),
+            dated_started_at: Some(Timestamp::from_millis(6)),
+            dated_unreadable: false,
+            trophies: Some(1),
+            current_won_as_trophy: true,
         },
         CollectionBackup {
             day: "20261215-ROTW".to_owned(),
@@ -212,6 +145,10 @@ async fn the_copies_of_the_collection_are_listed() {
             readable: false,
             started_at: None,
             found: None,
+            dated_started_at: None,
+            dated_unreadable: true,
+            trophies: None,
+            current_won_as_trophy: false,
         },
     ];
     let app = Arc::new(app);
@@ -221,9 +158,11 @@ async fn the_copies_of_the_collection_are_listed() {
             200,
             json!([
                 {"day": "20261216-ROTW", "date": "2026-12-16", "readable": true,
-                    "startedAt": 5, "found": 12},
+                    "startedAt": 5, "found": 12, "datedStartedAt": 6,
+                    "datedUnreadable": false, "trophies": 1, "currentWonAsTrophy": true},
                 {"day": "20261215-ROTW", "date": "2026-12-15", "readable": false,
-                    "startedAt": null, "found": null}
+                    "startedAt": null, "found": null, "datedStartedAt": null,
+                    "datedUnreadable": true, "trophies": null, "currentWonAsTrophy": false}
             ])
         )
     );
@@ -265,12 +204,25 @@ async fn a_copy_is_restored_by_its_day() {
         (
             200,
             json!({"day": "20261216-ROTW", "startedAt": 5, "found": 12,
-                "setAside": r"C:\data\set-aside\20261216\collection-ROTW-143012.json"})
+                "setAside": r"C:\data\set-aside\20261216\collection-ROTW-143012.json",
+                "dated": "none", "datedSetAside": null, "datedWonAsTrophy": false,
+                "trophiesAdded": 0})
         )
     );
+    let (status, _) = send(
+        &app,
+        "POST",
+        "/api/collection/restore",
+        Some(r#"{"day":"20261215-ROTW","dated":"replace"}"#),
+    )
+    .await;
+    assert_eq!(status, 200);
     assert_eq!(
         received(&app),
-        [CollectionCommand::Restore("20261216-ROTW".to_owned())]
+        [
+            CollectionCommand::Restore("20261216-ROTW".to_owned(), None),
+            CollectionCommand::Restore("20261215-ROTW".to_owned(), Some(DatedChoice::Replace))
+        ]
     );
 }
 
@@ -287,7 +239,11 @@ async fn a_restore_without_a_day_is_refused_before_any_command() {
             "{body}"
         );
     }
-    for body in [Some(r#"{"day":1}"#), None] {
+    for body in [
+        Some(r#"{"day":1}"#),
+        Some(r#"{"day":"20261216-ROTW","dated":"maybe"}"#),
+        None,
+    ] {
         let (status, answer) = send(&app, "POST", "/api/collection/restore", body).await;
         assert_eq!(
             (status, &answer["code"]),
@@ -307,7 +263,7 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
         .build()
         .unwrap();
     let day = || "20261216-ROTW".to_owned();
-    let cases: [(MakeCopyRefusal, u16, &str, &str); 8] = [
+    let cases: [(MakeCopyRefusal, u16, &str, &str); 9] = [
         (
             || CollectionCopyError::NotFound {
                 day: "20261216-ROTW".to_owned(),
@@ -359,6 +315,12 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
             "La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.",
         ),
         (
+            || CollectionCopyError::DatedNotSetAside("disk full".to_owned()),
+            500,
+            "IO_ERROR",
+            "La collection datée en cours n'a pas pu être mise de côté : rien n'a été modifié.",
+        ),
+        (
             || CollectionCopyError::Unwritable("disk full".to_owned()),
             500,
             "IO_ERROR",
@@ -377,8 +339,424 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
         assert_eq!(logged, [], "{code}");
         assert_eq!(
             received(&app),
-            [CollectionCommand::Restore(day())],
+            [CollectionCommand::Restore(day(), None)],
             "{code}"
         );
+    }
+}
+
+#[tokio::test]
+async fn the_collection_shown_is_the_global_one_by_default() {
+    let app = app_with(None, Language::En);
+    for path in [
+        "/api/collection?which=global",
+        "/api/collection?which=",
+        "/api/collection?started=5",
+    ] {
+        let (status, answer) = send(&app, "GET", path, None).await;
+        assert_eq!(
+            (status, &answer["state"]),
+            (200, &json!("notStarted")),
+            "{path}"
+        );
+    }
+    assert_eq!(
+        received(&app),
+        [
+            CollectionCommand::View,
+            CollectionCommand::View,
+            CollectionCommand::View
+        ]
+    );
+}
+
+#[tokio::test]
+async fn the_dated_collection_and_a_trophy_are_shown_like_the_global_one() {
+    let app = app_with(None, Language::En);
+    let (status, answer) = send(&app, "GET", "/api/collection?which=dated&started=7", None).await;
+    assert_eq!((status, &answer["state"]), (200, &json!("notStarted")));
+    let path = "/api/collection?which=trophy&started=1796083200000";
+    let (status, answer) = send(&app, "GET", path, None).await;
+    assert_eq!((status, &answer["state"]), (200, &json!("notStarted")));
+    assert_eq!(
+        received(&app),
+        [
+            CollectionCommand::DatedView,
+            CollectionCommand::TrophyView(Timestamp::from_millis(1_796_083_200_000))
+        ]
+    );
+}
+
+#[tokio::test]
+async fn a_collection_shown_badly_named_is_refused_before_any_command() {
+    let app = app_with(None, Language::En);
+    for (path, status, code, message) in [
+        (
+            "/api/collection?which=trophy",
+            400,
+            "MISSING_PARAMETER",
+            "Missing parameter: started",
+        ),
+        (
+            "/api/collection?which=trophy&started=",
+            400,
+            "MISSING_PARAMETER",
+            "Missing parameter: started",
+        ),
+        (
+            "/api/collection?which=trophy&started=soon",
+            400,
+            "BAD_REQUEST",
+            "Invalid value of started: 'soon' (integer expected)",
+        ),
+        (
+            "/api/collection?which=mine",
+            400,
+            "BAD_REQUEST",
+            "Invalid value of which: 'mine' (global, dated or trophy expected)",
+        ),
+    ] {
+        assert_eq!(
+            send(&app, "GET", path, None).await,
+            (status, error_now(code, message)),
+            "{path}"
+        );
+    }
+    assert_eq!(received(&app), []);
+}
+
+#[test]
+fn a_dated_collection_refused_is_answered_with_its_code_and_not_logged_again() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
+    let cases: [(&str, &str, DatedCollectionError, u16, &str, &str); 5] = [
+        (
+            "GET",
+            "/api/collection?which=dated",
+            DatedCollectionError::TurnedOff,
+            409,
+            "DATED_COLLECTIONS_TURNED_OFF",
+            "Les collections datées sont désactivées.",
+        ),
+        (
+            "GET",
+            "/api/collection?which=trophy&started=5",
+            DatedCollectionError::TrophyNotFound,
+            404,
+            "TROPHY_NOT_FOUND",
+            "Aucun trophée n'a commencé à cette date.",
+        ),
+        (
+            "POST",
+            "/api/collection/dated",
+            DatedCollectionError::UnreadableSave {
+                save: "Archive/Lydia".to_owned(),
+            },
+            409,
+            "DATED_COLLECTION_UNREADABLE_SAVE",
+            "La sauvegarde Archive/Lydia est illisible. La collection datée n'est pas commencée.",
+        ),
+        (
+            "POST",
+            "/api/collection/dated",
+            DatedCollectionError::Unwritable("disk full".to_owned()),
+            500,
+            "IO_ERROR",
+            "La collection datée n'a pas pu être écrite. Elle n'est pas commencée.",
+        ),
+        (
+            "DELETE",
+            "/api/collection/dated",
+            DatedCollectionError::NotFound,
+            404,
+            "DATED_COLLECTION_NOT_FOUND",
+            "Il n'y a pas de collection datée.",
+        ),
+    ];
+    for (method, path, refusal, status, code, message) in cases {
+        let app = app_with(None, Language::Fr);
+        *app.collections.dated_refusal.lock().unwrap() = Some(refusal);
+        let (answer, logged) =
+            captured_above_debug(|| runtime.block_on(send(&app, method, path, None)));
+        assert_eq!(answer, (status, error_now(code, message)), "{code}");
+        // the use case logged it when it had to: the route logs nothing more
+        assert_eq!(logged, [], "{code}");
+        assert_eq!(received(&app).len(), 1, "{code}");
+    }
+}
+
+/// The dated collections of the fake: one in progress, a trophy.
+fn dated_collections() -> DatedCollections {
+    DatedCollections {
+        enabled: true,
+        total: 676,
+        dated: DatedCollectionSummary {
+            state: DatedCollectionState::Paused,
+            started_at: Some(Timestamp::from_millis(9)),
+            ended_at: None,
+            found: 3,
+        },
+        trophies: vec![TrophyEntry {
+            started_at: Timestamp::from_millis(1),
+            ended_at: Timestamp::from_millis(2),
+            found: 676,
+        }],
+        trophies_readable: true,
+    }
+}
+
+#[tokio::test]
+async fn the_dated_collections_of_the_mode_shown_are_listed_started_and_deleted() {
+    let mut app = FakeApp::new();
+    app.collections.overview = dated_collections;
+    let app = Arc::new(app);
+    assert_eq!(
+        send(&app, "GET", "/api/collection/dated", None).await,
+        (
+            200,
+            json!({"enabled": true, "total": 676,
+                "dated": {"state": "paused", "startedAt": 9, "endedAt": null, "found": 3},
+                "trophies": [{"startedAt": 1, "endedAt": 2, "found": 676}],
+                "trophiesReadable": true})
+        )
+    );
+    assert_eq!(
+        send(&app, "POST", "/api/collection/dated", None).await,
+        (201, json!({"startedAt": 5}))
+    );
+    assert_eq!(
+        send(&app, "DELETE", "/api/collection/dated", None).await,
+        (
+            200,
+            json!({"found": 12,
+                "setAside": r"C:\data\set-aside\20261216\dated-collection-ROTW-143012.json"})
+        )
+    );
+    assert_eq!(
+        received(&app),
+        [
+            CollectionCommand::DatedOverview,
+            CollectionCommand::StartDated,
+            CollectionCommand::DeleteDated
+        ]
+    );
+}
+
+#[tokio::test]
+async fn the_answers_of_the_dated_collections_respect_the_contract() {
+    let contract = super::super::tests::contract();
+    let check = |method: &str, path: &str, params: Value, status: u16, body: &Value| {
+        let exchange = json!({
+            "request": {"method": method, "path": path, "params": params, "body": null},
+            "response": {"status": status, "contentType": "application/json", "body": body},
+        });
+        let errors = contract.check(&exchange).unwrap();
+        assert!(errors.is_empty(), "{method} {path} {params}: {errors:?}");
+    };
+    let mut app = FakeApp::new();
+    app.collections.overview = dated_collections;
+    let app = Arc::new(app);
+    for (method, path, query, params) in [
+        ("GET", "/api/collection/dated", "", json!({})),
+        ("POST", "/api/collection/dated", "", json!({})),
+        ("DELETE", "/api/collection/dated", "", json!({})),
+        (
+            "GET",
+            "/api/collection",
+            "?which=trophy&started=1",
+            json!({"which": "trophy", "started": "1"}),
+        ),
+        (
+            "GET",
+            "/api/collection",
+            "?which=nope",
+            json!({"which": "nope"}),
+        ),
+    ] {
+        let (status, body) = send(&app, method, &format!("{path}{query}"), None).await;
+        check(method, path, params, status, &body);
+    }
+    // a dated collection that could not be read, deleted (the setting on or off)
+    let mut unreadable = FakeApp::new();
+    unreadable.collections.deleted_found = None;
+    let (status, body) = send(
+        &Arc::new(unreadable),
+        "DELETE",
+        "/api/collection/dated",
+        None,
+    )
+    .await;
+    assert_eq!((status, &body["found"]), (200, &Value::Null));
+    check("DELETE", "/api/collection/dated", json!({}), status, &body);
+    let refused = app_with(None, Language::En);
+    let trophy = || json!({"which": "trophy", "started": "1"});
+    let cases = [
+        ("POST", "", json!({}), DatedCollectionError::TurnedOff),
+        ("POST", "", json!({}), DatedCollectionError::InProgress),
+        ("POST", "", json!({}), DatedCollectionError::NotTrophyYet),
+        (
+            "POST",
+            "",
+            json!({}),
+            DatedCollectionError::UnreadableSave {
+                save: "Lydia".to_owned(),
+            },
+        ),
+        ("POST", "", json!({}), DatedCollectionError::NoSaves),
+        (
+            "POST",
+            "",
+            json!({}),
+            DatedCollectionError::Unwritable("disk full".to_owned()),
+        ),
+        ("DELETE", "", json!({}), DatedCollectionError::TurnedOff),
+        (
+            "DELETE",
+            "",
+            json!({}),
+            DatedCollectionError::NotSetAside("disk full".to_owned()),
+        ),
+        (
+            "DELETE",
+            "",
+            json!({}),
+            DatedCollectionError::NotDeleted("disk full".to_owned()),
+        ),
+        (
+            "GET",
+            "?which=dated",
+            json!({"which": "dated"}),
+            DatedCollectionError::TurnedOff,
+        ),
+        (
+            "GET",
+            "?which=dated",
+            json!({"which": "dated"}),
+            DatedCollectionError::NotFound,
+        ),
+        (
+            "GET",
+            "?which=trophy&started=1",
+            trophy(),
+            DatedCollectionError::TurnedOff,
+        ),
+        (
+            "GET",
+            "?which=trophy&started=1",
+            trophy(),
+            DatedCollectionError::TrophyNotFound,
+        ),
+        (
+            "GET",
+            "?which=trophy&started=1",
+            trophy(),
+            DatedCollectionError::TrophiesUnreadable("bad".to_owned()),
+        ),
+    ];
+    for (method, query, params, refusal) in cases {
+        let path = if method == "GET" {
+            "/api/collection"
+        } else {
+            "/api/collection/dated"
+        };
+        *refused.collections.dated_refusal.lock().unwrap() = Some(refusal);
+        let (status, body) = send(&refused, method, &format!("{path}{query}"), None).await;
+        check(method, path, params, status, &body);
+    }
+}
+
+#[tokio::test]
+async fn a_start_or_a_deletion_refused_while_a_work_runs_names_it_in_the_contract() {
+    let contract = super::super::tests::contract();
+    let works = [
+        (None, "BACKUP_RUNNING"),
+        (
+            Some(ExclusiveWork::BackupDeletion),
+            "BACKUP_DELETION_RUNNING",
+        ),
+        (
+            Some(ExclusiveWork::CollectionRestore),
+            "COLLECTION_RESTORE_RUNNING",
+        ),
+        (Some(ExclusiveWork::DataImport), "DATA_IMPORT_RUNNING"),
+    ];
+    for (method, action) in [
+        ("POST", DatedAction::Start),
+        ("DELETE", DatedAction::Deletion),
+    ] {
+        for (running, code) in works {
+            let app = app_with(None, Language::En);
+            let refusal = DatedCollectionError::Blocked(DatedBlocked { action, running });
+            *app.collections.dated_refusal.lock().unwrap() = Some(refusal);
+            let (status, body) = send(&app, method, "/api/collection/dated", None).await;
+            assert_eq!(
+                (status, &body["code"]),
+                (409, &json!(code)),
+                "{method} {code}"
+            );
+            let exchange = json!({
+                "request": {
+                    "method": method,
+                    "path": "/api/collection/dated",
+                    "params": {},
+                    "body": null,
+                },
+                "response": {"status": status, "contentType": "application/json", "body": body},
+            });
+            let errors = contract.check(&exchange).unwrap();
+            assert!(errors.is_empty(), "{method} {code}: {errors:?}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_copies_and_their_restore_respect_the_contract() {
+    let contract = super::super::tests::contract();
+    let check = |method: &str, path: &str, body: Option<&str>, status: u16, answer: &Value| {
+        let exchange = json!({
+            "request": {"method": method, "path": path, "params": {}, "body": body},
+            "response": {"status": status, "contentType": "application/json", "body": answer},
+        });
+        let errors = contract.check(&exchange).unwrap();
+        assert!(errors.is_empty(), "{method} {path} {body:?}: {errors:?}");
+    };
+    let mut app = FakeApp::new();
+    app.collections.copies = vec![CollectionBackup {
+        day: "20261216-ROTW".to_owned(),
+        date: "2026-12-16".to_owned(),
+        readable: true,
+        started_at: Some(Timestamp::from_millis(5)),
+        found: Some(12),
+        dated_started_at: Some(Timestamp::from_millis(6)),
+        dated_unreadable: false,
+        trophies: Some(1),
+        current_won_as_trophy: false,
+    }];
+    let app = Arc::new(app);
+    let (status, answer) = send(&app, "GET", "/api/collection/copies", None).await;
+    check("GET", "/api/collection/copies", None, status, &answer);
+    let restore = "/api/collection/restore";
+    for body in [
+        r#"{"day":"20261216-ROTW"}"#,
+        r#"{"day":"20261216-ROTW","dated":null}"#,
+        r#"{"day":"20261216-ROTW","dated":"keep"}"#,
+        r#"{"day":"20261216-ROTW","dated":"replace"}"#,
+    ] {
+        let (status, answer) = send(&app, "POST", restore, Some(body)).await;
+        assert_eq!(status, 200, "{body}");
+        check("POST", restore, Some(body), status, &answer);
+    }
+    let refusals: [MakeCopyRefusal; 3] = [
+        || CollectionCopyError::DatedChoiceRequired,
+        || CollectionCopyError::TrophiesUnreadable("bad json".to_owned()),
+        || CollectionCopyError::DatedNotSetAside("disk full".to_owned()),
+    ];
+    let body = r#"{"day":"20261216-ROTW"}"#;
+    for refusal in refusals {
+        let app = app_with(None, Language::En);
+        *app.collections.copy_refusal.lock().unwrap() = Some(refusal());
+        let (status, answer) = send(&app, "POST", restore, Some(body)).await;
+        check("POST", restore, Some(body), status, &answer);
     }
 }

@@ -168,6 +168,13 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
 {
     let source = TempDir::new().unwrap();
     let exporting = application(source.path());
+    // a save of Reign of the Warlock, softcore: the first scan takes over its collection
+    fs::write(
+        source.path().join("saves").join("Lydia.d2s"),
+        include_bytes!("../../../testdata/saves/Lydia.d2s"),
+    )
+    .unwrap();
+    assert_eq!(get(&exporting, "/api/status").await.status(), 200);
     let json = "application/json";
     let settings = json!({ "muleRegex": "^Ane", "language": "fr" }).to_string();
     let (status, _) = send(
@@ -176,16 +183,6 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
         "/api/settings",
         json,
         settings.into(),
-    )
-    .await;
-    assert_eq!(status, 200);
-    let start = json!({ "choice": "new" }).to_string();
-    let (status, _) = send(
-        &exporting,
-        Method::POST,
-        "/api/collection/start",
-        json,
-        start.into(),
     )
     .await;
     assert_eq!(status, 200);
@@ -219,6 +216,8 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
     );
     assert_eq!(inspection["favouriteLists"][0]["name"], "Runes");
     assert_eq!(inspection["favouriteLists"][0]["exists"], false);
+    // the data folder exported holds no trophies
+    assert_eq!(inspection["trophies"], json!([]));
 
     let (status, imported) = send(
         &importing,
@@ -232,7 +231,14 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
     assert_eq!(status, 200, "{imported}");
     assert_eq!(
         imported,
-        json!({ "settings": true, "collections": 1, "favouriteLists": 1, "histories": 1 })
+        json!({
+            "settings": true,
+            "collections": 1,
+            "favouriteLists": 1,
+            "histories": 1,
+            "datedCollections": [],
+            "trophies": [],
+        })
     );
     // the files as they are, but those the scan after the import writes again
     let rescanned = ["collection/rotw.json", "history/scans.json"];

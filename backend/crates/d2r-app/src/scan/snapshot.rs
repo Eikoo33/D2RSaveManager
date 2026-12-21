@@ -25,6 +25,7 @@ use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::{listed_files, scan_character};
+use crate::scan::item_identities::ItemIdentities;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::library::ScanSettings;
 use crate::scan::mode_entries::ModeEntries;
@@ -102,9 +103,23 @@ pub struct Snapshot {
     /// [`GameMode::ALL`]: the entries of the catalogue its saves hold and the Chronicles of its
     /// shared stashes, taken from the saves without describing their items.
     pub other_modes: Vec<ModeEntries>,
+    /// The identities of the complete items of the mode shown, for its dated collection.
+    pub identities: ItemIdentities,
 }
 
 impl Snapshot {
+    /// The identities of the complete items the scan saw in `mode`, shown or not; none for a
+    /// mode the snapshot does not hold.
+    pub fn identities_of(&self, mode: GameMode) -> Option<&ItemIdentities> {
+        if mode == self.game_mode {
+            return Some(&self.identities);
+        }
+        self.other_modes
+            .iter()
+            .find(|other| other.game_mode == mode)
+            .map(|other| &other.identities)
+    }
+
     /// The folder `name` (regardless of case, as on Windows) holds no character listed in the
     /// mode shown, but saves of other modes.
     pub fn holds_only_other_modes(&self, name: &str) -> bool {
@@ -196,6 +211,7 @@ pub(crate) fn scan_saves_and_characters(
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
             other_modes: Vec::new(),
+            identities: ItemIdentities::default(),
         },
     };
     let mut other_modes: Vec<ModeEntries> = GameMode::ALL
@@ -494,18 +510,31 @@ impl Walk<'_> {
         })
     }
 
-    /// Scans `save` of `folder`, its items named by `keys`.
+    /// Scans `save` of `folder`, its items named by `keys`, and keeps the identities of its
+    /// items.
     fn scan(&mut self, save: &ReadSave, folder: &ReadFolder, keys: &ItemKeys) {
         let view = ScanView {
             languages: self.languages,
             misc_items: self.misc_items,
             keys,
         };
+        let kind = self.snapshot.game_mode.game_kind;
+        let identities = &mut self.snapshot.identities;
         match &save.content {
             SaveContent::Character(analysis) => {
+                if let Ok(read) = analysis
+                    && let Ok(character) = &read.analysis
+                {
+                    identities.add_character(character, &read.bytes, kind, self.misc_items);
+                }
                 self.character(save, analysis, folder, view);
             }
-            SaveContent::Stash(analysis) => self.stash(save, analysis, view),
+            SaveContent::Stash(analysis) => {
+                if let Ok(read) = analysis {
+                    identities.add_stash(&read.analysis, &read.bytes, kind, self.misc_items);
+                }
+                self.stash(save, analysis, view);
+            }
         }
     }
 
@@ -515,16 +544,21 @@ impl Walk<'_> {
     fn see(&self, save: &ReadSave, entries: &mut ModeEntries) {
         match &save.content {
             SaveContent::Character(read) => {
-                let character = read
+                let (character, bytes) = read
                     .as_ref()
                     .ok()
-                    .and_then(|read| read.analysis.as_ref().ok())
+                    .and_then(|read| {
+                        let character = read.analysis.as_ref().ok();
+                        character.map(|character| (character, read.bytes.as_slice()))
+                    })
                     .expect("a character of a known mode was read");
-                entries.add_character(character, self.misc_items);
+                entries.add_character(character, bytes, self.misc_items);
             }
             SaveContent::Stash(read) => entries.add_stash(
                 &format!("/{}", file_name(&save.file)),
-                read.as_deref().ok().map(|read| read.analysis.as_slice()),
+                read.as_deref()
+                    .ok()
+                    .map(|read| (read.analysis.as_slice(), read.bytes.as_slice())),
                 self.misc_items,
             ),
         }
@@ -780,6 +814,7 @@ fn warn_unlistable(error: &SaveStoreError) {
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
+    use std::num::NonZeroU32;
     use std::path::Path;
 
     use d2r_core::collection_catalogue::Catalogue;
@@ -794,6 +829,7 @@ mod tests {
     use super::{
         ItemKeys, Snapshot, path_hash, quick_fingerprint, scan_saves, scan_saves_and_characters,
     };
+    use crate::collection::item_identity::ItemIdentity;
     use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::item_key::ItemKey;
     use crate::item_move::save_items::{character_items, stash_items};
@@ -802,6 +838,7 @@ mod tests {
     use crate::models::skills::SkillTrees;
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
+    use crate::scan::item_identities::ItemIdentities;
     use crate::scan::library::ScanSettings;
     use crate::scan::mode_entries::ModeEntries;
     use crate::scan::parse_cache::{CacheStats, SaveCache};
@@ -915,6 +952,7 @@ mod tests {
                     ..ModeEntries::new(game_mode)
                 })
                 .to_vec(),
+                identities: ItemIdentities::default(),
             }
         );
     }
@@ -1378,6 +1416,81 @@ mod tests {
         assert_eq!(warlock.game_mode, GameMode::default());
         assert!(!warlock.held.is_empty());
         assert_eq!(warlock.chronicles.len(), 1);
+    }
+
+    /// The identity of each complete item listed or hidden by `snapshot`, top-level items only,
+    /// sorted; the reference saves hold no item of identifier 0.
+    fn record_identities(snapshot: &Snapshot) -> Vec<ItemIdentity> {
+        let mut identities: Vec<ItemIdentity> = snapshot
+            .items
+            .iter()
+            .map(|indexed| &indexed.record)
+            .chain(snapshot.hidden_items.values().flatten())
+            .filter_map(|record| {
+                let key = ItemKey::parse(&record.id).expect("an item key");
+                snapshot.item_keys.identifier(&key)
+            })
+            .map(|identifier| ItemIdentity::Id(NonZeroU32::new(identifier).expect("not zero")))
+            .collect();
+        identities.sort_unstable();
+        identities
+    }
+
+    #[test]
+    fn each_mode_holds_the_identities_of_its_items_whether_it_is_shown_or_not() {
+        let store = readable_modes();
+        for mode in GameMode::ALL {
+            let own = scan_in(&store, mode);
+            let identities = own.identities_of(mode).expect("the mode shown");
+            // every complete item listed or hidden is identified, socketed items besides
+            let mut all = identities.all.clone();
+            all.sort_unstable();
+            let records = record_identities(&own);
+            assert!(
+                records
+                    .iter()
+                    .all(|identity| all.binary_search(identity).is_ok()),
+                "{mode}"
+            );
+            // the entries held by complete items are those the collection counts, the runes
+            // (compact items) aside
+            let mut held: Vec<&str> = identities.held.iter().map(|seen| seen.key).collect();
+            held.sort_unstable();
+            let described: Vec<&str> = described_entries(&own)
+                .into_iter()
+                .map(|(key, _)| key)
+                .filter(|key| !key.starts_with("rune:"))
+                .collect();
+            assert_eq!(held, described, "{mode}");
+            // a mode not shown holds the same identities as when it is shown
+            for shown in GameMode::ALL.into_iter().filter(|shown| *shown != mode) {
+                let other = scan_in(&store, shown);
+                assert_eq!(
+                    other.identities_of(mode),
+                    Some(identities),
+                    "{shown} {mode}"
+                );
+            }
+        }
+        // Reign of the Warlock, softcore, holds socketed items with an identity
+        let warlock = scan_in(&store, GameMode::default());
+        let all = &warlock
+            .identities_of(GameMode::default())
+            .expect("shown")
+            .all;
+        assert!(all.len() > record_identities(&warlock).len());
+    }
+
+    #[test]
+    fn a_snapshot_holds_no_identities_of_a_mode_it_does_not_hold() {
+        let snapshot = Snapshot {
+            other_modes: Vec::new(),
+            ..scan_in(&readable_modes(), GameMode::default())
+        };
+        assert_eq!(
+            snapshot.identities_of(GameMode::new(GameKind::Expansion, false)),
+            None
+        );
     }
 
     #[test]

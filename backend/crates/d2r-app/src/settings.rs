@@ -62,6 +62,9 @@ pub struct Settings {
     pub mule_regex: String,
     /// Whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists.
     pub show_misc_items: bool,
+    /// Whether the dated collections are used. Turned off, the dated collection in progress
+    /// and the trophies are kept as they are, and the scans record nothing in them.
+    pub dated_collections: bool,
     /// Lowest level of the events written to the logs.
     pub log_level: LogLevel,
     /// Mode of the game shown: kind of game, softcore or hardcore.
@@ -243,6 +246,7 @@ impl<S: SettingsStore> AppSettings<S> {
                 DEFAULT_MULE_REGEX.to_owned()
             },
             show_misc_items: false,
+            dated_collections: true,
             log_level: LogLevel::default(),
             game_mode: GameMode::default(),
             game_mode_locked: false,
@@ -364,6 +368,19 @@ impl<S: SettingsStore> AppSettings<S> {
         }
         if let Some(show) = update.show_misc_items {
             settings.show_misc_items = show;
+        }
+        if let Some(on) = update.dated_collections
+            && on != settings.dated_collections
+        {
+            settings.dated_collections = on;
+            if on {
+                tracing::info!("Dated collections turned on");
+            } else {
+                tracing::info!(
+                    "Dated collections turned off: the dated collection in progress records \
+                     nothing until they are turned on again"
+                );
+            }
         }
         if let Some(level) = update.log_level {
             settings.log_level = level;
@@ -569,6 +586,8 @@ pub struct SettingsUpdate {
     pub live_scan_seconds: Option<i32>,
     /// Whether the miscellaneous items are listed.
     pub show_misc_items: Option<bool>,
+    /// Whether the dated collections are used.
+    pub dated_collections: Option<bool>,
     /// Lowest level of the events written to the logs (see [`log_level_update`]).
     pub log_level: Option<LogLevel>,
     /// Kind of game of the mode shown (see [`game_kind_update`]).
@@ -826,6 +845,9 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     }
     if let Some(show) = stored.show_misc_items {
         settings.show_misc_items = show;
+    }
+    if let Some(on) = stored.dated_collections {
+        settings.dated_collections = on;
     }
     if let Some(key) = stored.log_level {
         match LogLevel::from_key(&key) {
@@ -1185,6 +1207,7 @@ mod tests {
                 live_scan_seconds: 2,
                 mule_regex: "^(Mule|Toto)".to_owned(),
                 show_misc_items: false,
+                dated_collections: true,
                 log_level: LogLevel::Info,
                 game_mode: GameMode::new(Warlock, false),
                 game_mode_locked: false,
@@ -1246,6 +1269,7 @@ mod tests {
                 live_scan_seconds: MAX_LIVE_SECONDS,
                 mule_regex: "^Stock".to_owned(),
                 show_misc_items: false,
+                dated_collections: true,
                 log_level: LogLevel::Info,
                 game_mode: GameMode::new(Warlock, false),
                 game_mode_locked: false,
@@ -1308,6 +1332,7 @@ mod tests {
             live_scan_seconds: Some(30),
             mule_regex: Some(" ^Stock ".to_owned()),
             show_misc_items: Some(true),
+            dated_collections: Some(false),
             log_level: Some("debug".to_owned()),
             game_kind: Some("expansion".to_owned()),
             hardcore: Some(true),
@@ -1332,6 +1357,7 @@ mod tests {
                 live_scan_seconds: 30,
                 mule_regex: "^Stock".to_owned(),
                 show_misc_items: true,
+                dated_collections: false,
                 log_level: LogLevel::Debug,
                 game_mode: GameMode::new(Expansion, true),
                 game_mode_locked: true,
@@ -1544,6 +1570,7 @@ mod tests {
             mule_regex: Some(" ^Stock ".to_owned()),
             live_scan_seconds: Some(30),
             show_misc_items: Some(true),
+            dated_collections: Some(false),
             log_level: Some(LogLevel::Warn),
             game_kind: Some(Expansion),
             hardcore: Some(true),
@@ -1561,6 +1588,7 @@ mod tests {
             live_scan_seconds: 30,
             mule_regex: "^Stock".to_owned(),
             show_misc_items: true,
+            dated_collections: false,
             log_level: LogLevel::Warn,
             game_mode: GameMode::new(Expansion, true),
             game_mode_locked: false,
@@ -1804,6 +1832,32 @@ mod tests {
         assert_eq!(update(Some(true)), []);
         assert_eq!(update(None), []);
         assert_eq!(update(Some(false)), info("Game mode unlocked"));
+    }
+
+    #[test]
+    fn turning_the_dated_collections_off_or_on_is_logged_and_an_unchanged_value_is_not() {
+        let (settings, _) = app_settings();
+        let update = |dated_collections| {
+            let update = SettingsUpdate {
+                dated_collections,
+                ..SettingsUpdate::default()
+            };
+            captured(|| settings.update(&update)).1
+        };
+        let info = |text: &str| vec![(Level::INFO, text.to_owned())];
+        assert_eq!(update(Some(true)), []);
+        assert_eq!(
+            update(Some(false)),
+            info(
+                "Dated collections turned off: the dated collection in progress records nothing \
+                 until they are turned on again"
+            )
+        );
+        assert!(!settings.current().dated_collections);
+        assert_eq!(update(None), []);
+        assert_eq!(update(Some(false)), []);
+        assert_eq!(update(Some(true)), info("Dated collections turned on"));
+        assert!(settings.current().dated_collections);
     }
 
     #[test]

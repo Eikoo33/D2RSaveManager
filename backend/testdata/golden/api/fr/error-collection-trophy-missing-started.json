@@ -1,16 +1,18 @@
 {
   "request": {
-    "method": "POST",
-    "path": "/api/collection/start",
-    "params": {},
-    "body": "{}"
+    "method": "GET",
+    "path": "/api/collection",
+    "params": {
+      "which": "trophy"
+    },
+    "body": null
   },
   "response": {
     "status": 400,
     "contentType": "application/json",
     "body": {
       "code": "MISSING_PARAMETER",
-      "message": "Missing parameter: choice",
+      "message": "Paramètre manquant : started",
       "timestamp": "<TIMESTAMP>"
     }
   }

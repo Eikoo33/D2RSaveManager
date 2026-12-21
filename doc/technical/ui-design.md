@@ -62,10 +62,11 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupsettings-backuprestore-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
-  - [7.10 Collection tab: start of a collection (`CollectionStart`)](#710-collection-tab-start-of-a-collection-collectionstart)
+  - [7.10 Collection tab: collection not started yet](#710-collection-tab-collection-not-started-yet)
   - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
   - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
   - [7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-backup-collectionrestoredialog)
+  - [7.14 Collection tab: dated collection and trophies (`CollectionSelector`)](#714-collection-tab-dated-collection-and-trophies-collectionselector)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -551,9 +552,9 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | one owner of the Move sub-tab: its lists and its layout |
 | `FavouritesView` | the Favourites sub-tab |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
-| `CollectionStart` | the Collection tab while the collection of the mode is not started: what there is to find, the two ways to start it |
 | `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
 | `CollectionRestoreDialog` | the window "Restore a backup…" of the Collection tab: the backups of the collection |
+| `CollectionSelector` | the top of the card of the Collection tab: the list of the collections shown, the buttons and the state of the dated collection |
 
 The recurring blocks are described in section 7.9.
 
@@ -642,6 +643,7 @@ It comes after the red and yellow banners.
 - Fixed at the bottom right, 18 px from both edges.
 - Stacked in a column (gap 8), 440 px wide at most, `z-index: 200`.
 - Each toast is padded 10 × 14, radius 8, with a shadow.
+- A toast that stays until closed has a ✕ button at its top right (section 9).
 - They slide up 8 px and fade in 0.2 s.
 
 #### Place of the dialogs
@@ -942,7 +944,7 @@ All the dialogs share:
 | Dialog | `z-index` | Width | Gap | Position |
 |---|---|---|---|---|
 | Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 | centred horizontally, 112 px from the top (below) |
-| Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
+| Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most. The content scrolls, the buttons stay at the bottom | 12 | centred |
 | About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 | centred |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 | centred |
 | *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 | centred |
@@ -974,8 +976,12 @@ The window keeps the same width on every tab, so that it does not move when the 
 4. the note that the scan settings are in the Scans tab and the backup settings in the Backups tab;
 5. the mule pattern: the field is red-bordered when invalid, then the error or the hint;
 6. the miscellaneous items checkbox and its hint;
-7. the log level and its hint;
-8. Cancel / Save.
+7. the lock of the game mode checkbox and its hint;
+8. the dated collections checkbox and its hint;
+9. the log level and its hint;
+10. Cancel / Save.
+
+When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.
 
 - A text field (saves folder, mule pattern) takes the whole width: a Windows path is long.
 - A drop-down list (languages, log level) takes the width of its content, 220 px at least, aligned left. Its choices are short: a list stretched over the whole window would be an empty bar.
@@ -1014,7 +1020,12 @@ The filter by level of the Log tab is a minimum, and says so:
 
 The import of the data never starts from the tab: the file chosen first opens the window "Import data".
 
-**Window "Import data"** (`DataImportDialog`). It shares the common frame of the dialogs. Top → bottom:
+**Window "Import data"** (`DataImportDialog`). It shares the common frame of the dialogs. It has two parts:
+
+- the content, items 1 to 6 below. It scrolls on a short screen;
+- the foot, items 7 to 9. It stays at the bottom, under a `--border` line. The buttons are always in view.
+
+The window always opens at its top: the title, the origin and the rules are in view. Top → bottom:
 
 1. the title;
 2. the origin, `--muted`: the date of the export and the version of the application that made it;
@@ -1029,16 +1040,42 @@ The import of the data never starts from the tab: the file chosen first opens th
    | Collections | the game mode, then the imported collection (start, finds), then the current one of that mode in `--muted` (start and finds, "not started" or "cannot be read") |
    | Favourite lists | the game mode in `--muted`, the name, then on the right in `--muted` "replaces the existing list" or "new" |
    | Histories | the history, then on the right in `--muted` "replaces the current history" or "new" |
+   | Dated collections | the game mode, then the start of the dated collection of the file, then what becomes of it in `--muted` |
+   | Trophies | the game mode, the number of trophies in the file ("3 trophies in the file"), then on the right in `--muted` the number of new ones ("2 new"), or "already there" when none is new |
 
-6. while the import runs, "Importing the data…", `--muted`, `role="status"`;
-7. the message of a refused import, `.error-text`. The window stays open;
-8. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening.
+   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". A file that brings only trophies for a mode shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
+
+   | Case | Text |
+   |---|---|
+   | a trophy has its start date | "not put back: a trophy has its start date" |
+   | another one in progress, unreadable | "another one is in progress and cannot be read: your choice below" |
+   | another one in progress | "another one is in progress, started on …: your choice below" |
+   | the one in progress has the same start date | "replaces the one in progress, which has the same start date" |
+   | otherwise | "put back" |
+
+   "Trophies" comes after "Dated collections", only while the setting "Dated collections" is on. It has one row per game mode that has trophies in the file. A mode with no trophy in the file has no row. A mode can have a row here without a row in "Dated collections". A count of 1 takes the singular: "1 trophy in the file", "1 new".
+
+6. the choice between the dated collections, whatever the setting (see below). It shows in two cases:
+   - the file brings a dated collection for a game mode, and the import must choose between it and the one in progress there. These are the two cases "your choice below" of the table above. The list "Dated collections" shows them only while the setting is on;
+   - the application asks for the choice at the import;
+7. while the import runs, "Importing the data…", `--muted`, `role="status"`;
+8. the message of a refused import, `.error-text`. It wraps anywhere, so a long path stays in the window. The window stays open;
+9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening. This focus does not scroll the content.
 
 - **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `#ffcc66`, with a 3 px yellow left border, like the carry-limit warnings.
+- **Warning of a dated collection that ends**: a trophy of the file has the start date of the dated collection in progress. The row gets one more line, in the same warning look. This line says that the dated collection in progress ends and is set aside.
+- **Choice between the dated collections**: a framed block (`--border-strong`, `--radius`, `--panel` background, padding 12 × 14, gap 8) above the progress line. It holds the question, then two radio buttons, one per line:
+  - "Keep those in progress";
+  - "Take those of the zip. Those in progress are set aside."
+
+  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is. When the block shows at opening, Cancel keeps the focus it takes at opening. The block also appears when the application asks for the choice at the import. Its first radio button then takes the focus. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
 - **"Import" is `danger`**: nothing is set aside, unlike the restore of a character or of a collection. What is replaced is lost.
 - **Escape** closes the import window only, never the Settings window under it.
 - **Success**:
   - a success toast gives the settings replaced or kept, and the number of collections, favourite lists and histories written;
+  - it then says, per game mode, what became of the dated collections: "Game mode {mode}. {sentences}". It says nothing of them while the setting is off, unless the user picked an answer;
+  - under the same condition, a game mode that got trophies adds "Trophies added: {count}." to its sentences. A mode that got only trophies gets its own "Game mode {mode}." after the others;
+  - the toast stays until the user closes it (section 9);
   - the window closes;
   - the interface follows the settings imported, its language included, without reloading the page.
 
@@ -1649,48 +1686,14 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
 - the keyboard focus goes to its first entry at opening.
 
-### 7.10 Collection tab: start of a collection (`CollectionStart`)
+### 7.10 Collection tab: collection not started yet
 
-While the collection of the game mode shown is not started, the card of the Collection tab shows the blocks below. They come under its title and introduction, top → bottom, 14 px apart:
+A global collection starts by itself at the first scan that finds saves of its game mode. Until then, the card of the Collection tab shows the blocks below. They come under its title and introduction, top → bottom, 14 px apart:
 
-1. the sentence "The collection of this game mode is not started.";
-2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find");
-3. the question "How do you want to start it?", in semi-bold;
-4. the two choices side by side, as two boxes of a grid, gap 14. Each box is 260 px wide at least. On a narrower card, the boxes go one under the other;
-5. while the start runs, the progress text (faint, `role="status"`);
-6. after a refusal, the message of the error (`.error-text`), except for a collection already started (see below).
+1. the sentence "No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.";
+2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find").
 
-Each choice is a box with a `--border` outline, radius 8, padding 12 × 14, holding:
-
-| Part | Look |
-|---|---|
-| the button ("New collection", "Take over what exists") | a framed text button (`button` style), never `ghost`: it is an action with a text |
-| its explanation | faint text, 13 px, 520 px wide at most, under the button (gap 6) |
-
-The explanation is linked to the button by `aria-describedby`, so that a screen reader reads it with the button.
-
-The explanation of the take-over depends on the kind of game of the mode:
-
-| Kind of game | Explanation of the take-over |
-|---|---|
-| Reign of the Warlock | it starts with the game's Chronicle |
-| Expansion | it says that there is no Chronicle |
-
-**Why a confirmation.** A started collection cannot be reset from the interface. Each button therefore opens the confirmation dialog (`DialogHost`, section 9) before anything is written:
-
-- its title is "Start the collection";
-- its text is specific to the choice and names the mode ("Reign of the Warlock, Hardcore");
-- its confirm button carries the label of the choice;
-- it is not a danger dialog: nothing existing is destroyed.
-
-**While the start runs**, both buttons are disabled, so that a second start cannot be sent. The take-over can take a moment, and the progress text says so.
-
-**Success**: a success toast (section 9) reports it, as for the other actions of the application. The tab then shows the started collection.
-
-**A collection already started elsewhere** is refused: another window started it first.
-
-- Its message goes into an error toast (section 9). Then the tab shows the started collection.
-- The message cannot stay in the `.error-text` line: that line belongs to the start screen, and the started collection replaces that screen.
+There is no button to start the global collection: the user never starts it. Only a dated collection starts on request (section 7.14).
 
 ### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
 
@@ -1719,6 +1722,7 @@ Three panels (`.panel`, gap 12, 14 under the intro), left → right:
 The success green marks a complete collection or category.
 
 - The percentage is rounded down, so 100 % only means everything is found.
+- When something is found but the percentage rounds down to 0, it shows "< 1%" ("< 1 %" in French). Only 0 found shows "0%".
 - There is no new colour: completion is a success. The green of sets stays for set items.
 
 #### List of the last finds
@@ -1794,7 +1798,7 @@ The icon has the same 2.5 stroke with round caps as the chevron of the group hea
   | Missing | the missing entries |
   | No longer owned | the entries no longer owned |
 
-- The percentage is that of the count shown.
+- The percentage is that of the count shown. It shows "< 1%" when the count is above 0 and its percentage rounds down to 0.
 - The text keeps the same short form under every filter: the pressed filter button says what is shown.
 - The `title` of the heading names what is counted ("3 / 10 missing (30%)"), on hover and for a screen reader.
 - Hovering the heading turns its label gold.
@@ -1844,8 +1848,9 @@ The way back after a loss of the collection (`EF-COL-11`).
 #### Button of the tab
 
 - "Restore a backup…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
-- Shown in every state of the collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
+- Shown in every state of the global collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
 - Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
+- Hidden while the dated collection or a trophy is shown. The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup (`EF-COL-11`).
 
 #### Window of the backups
 
@@ -1858,9 +1863,10 @@ It shares the common frame of the dialogs (section 7.6). Top → bottom:
    - the message of a refused read, `.error-text`;
    - when no backup holds the collection, one `--muted` sentence. It says that no backup holds the collection yet, and that each save backup copies it;
    - the list of the backups of the collection;
-4. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
-5. the message of a refused restore, `.error-text`. The window stays open;
-6. "Close", framed, on the right. It has the focus at opening.
+4. the choice between two dated collections, only while it is asked (see below);
+5. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
+6. the message of a refused restore, `.error-text`. It wraps anywhere, so a long path stays in the window. The window stays open;
+7. "Close", framed, on the right. It has the focus at opening.
 
 The list of the backups takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7):
 
@@ -1870,9 +1876,19 @@ The list of the backups takes the look of the list of the Restore sub-tab of the
 
 | Row | Look |
 |---|---|
-| readable backup of the collection | a button over the whole row, without frame, padding 9 × 14. The date on the left, "started on …, N found" in `--muted` on the right. Hover gives `--panel-3` and turns the date gold |
+| readable backup of the collection | a button over the whole row, without frame, padding 9 × 14. The date on the left, "started on …, N found" in `--muted` on the right ("1 found" for one find). Hover gives `--panel-3` and turns the date gold |
 | unreadable backup of the collection | the date, then "cannot be read" in `.error-text`. The button is disabled, dimmed by the global disabled opacity. It has no hover: it cannot be chosen |
-| while a restore runs | every row disabled, so that a second restore cannot be sent |
+| while a restore runs, or while the choice is asked | every row disabled, so that a second restore cannot be sent |
+
+Under the date, a second line tells what else the backup holds. It is `--muted`, 0.92 em. A "·" separates its two parts, as between two facts elsewhere in the application. The parts and the dot are 8 px apart:
+
+| Part | Text |
+|---|---|
+| its dated collection | "dated collection started on …", or "dated collection: cannot be read" in `.error-text`. Nothing when it holds none |
+| its trophies | "trophies: N", or "trophies: cannot be read" in `.error-text`. Nothing when it holds none |
+| a trophy of the backup has the start date of the dated collection in progress | a warning on its own line, in the warning yellow `#ffcc66`: restoring it ends the dated collection in progress |
+
+This line is shown only while the tab shows the dated collections: the setting is on and they could be read. Otherwise the row looks as before the dated collections.
 
 #### Confirmation
 
@@ -1886,13 +1902,114 @@ Choosing a backup opens the confirmation dialog (`DialogHost`, section 9), above
 - when the backup holds fewer finds than the current collection, one more sentence says so, with both numbers. It starts with "Warning:";
 - the confirm button is "Restore", `primary`, not `danger`. As for the restore of a character, nothing is destroyed: the collection replaced is set aside.
 
+#### Choice between two dated collections
+
+The backup can hold another dated collection than the one in progress. In that case, after the confirmation, the window asks which one to keep. The project's dialogs have no question with two answers and Cancel. So the question sits inside the window, under the list:
+
+- a framed block: `--border-strong`, `--radius`, `--panel` background, padding 12 × 14, gap 8;
+- the question, with the start date of the dated collection of the backup;
+- two radio buttons, one per line:
+  - "Keep the dated collection in progress";
+  - "Take the one of the backup. The one in progress is set aside.";
+- no answer is picked when the block opens;
+- the first radio button takes the focus each time the block opens: after the confirmation, and when the application asks for the choice. So the block scrolls into view, and Escape still closes the window;
+- "Cancel" then "Restore", framed, on the right. "Restore" stays disabled until an answer is picked. "Cancel" hides the block and sends nothing.
+
+The block also appears when the application asks for the choice. It asks when the setting is off, or when the dated collection changed since the tab read it. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
+
 #### Outcome
 
 - **Success**:
   - a success toast (section 9) names the backup restored and its number of finds;
   - when a collection was replaced, the toast then gives the full path where it was set aside;
+  - it then says what became of the dated collections and how many trophies were added. It says nothing of them while the tab does not show the dated collections, unless the user picked an answer;
+  - the toast stays until the user closes it (section 9);
   - the window closes, and the tab shows the collection restored.
 - **Refusal**: the message stays in the window, under the list. The backups can be chosen again.
+
+### 7.14 Collection tab: dated collection and trophies (`CollectionSelector`)
+
+The choice of the collection shown, and the start and deletion of the dated collection (`EF-COL-12` to `EF-COL-17`).
+
+#### Place and layout
+
+- Under the header of the card (title, introduction, "Restore a backup…"), 14 px below it.
+- One line, wrapped on a narrow window, aligned at the bottom (gap 8 × 14):
+  1. the list "Collection shown": a native `select`, 220 px at least. Its label is above it, `--muted`, 12.5 px;
+  2. the button of the dated collection, when there is one.
+- The `select` takes the padding and the font of a `small` button (3 × 8, 12.5 px), as the game mode picker of the header does. So the button has the same height as the list. Their texts share one baseline. The label above the list is not part of this alignment.
+- Under the line, the message of the state, 8 px apart, 13 px.
+- While the dated collections are turned off, nothing of this section is shown. The tab then looks as before the dated collections.
+
+#### The list
+
+The list switches the whole card: the statistics and the wall show the collection chosen. It is a native `select`: its entries are plain text.
+
+| Entry | Label |
+|---|---|
+| the global collection, always first | "Global collection" |
+| the dated collection, in progress | "Dated collection, since 12/01/2026, 10:00 AM" (date and time of its start) |
+| the dated collection, paused or complete | the same, followed by "(paused)" or "(complete)" |
+| each trophy, in the order of their start | "Trophy: 01/01/2026, 08:00 AM to 01/04/2026, 01:30 PM (3 d 5 h)": its start, its end, its duration in days and hours |
+
+- The list is shown only when there is something besides the global collection. Otherwise only the button is shown.
+- An unreadable dated collection is not in the list: it cannot be shown.
+- The list comes back to the global collection when the game mode shown changes, and when the collection chosen is gone.
+
+#### Buttons
+
+| Button | Kind | When |
+|---|---|---|
+| "New dated collection" | framed, `small` | no dated collection |
+| "Delete the dated collection" | `danger`, `small`: it removes something | the list shows the dated collection in progress or paused, or the dated collection is unreadable |
+
+- An unreadable dated collection is not in the list. Its delete button then shows whatever the list shows.
+- No button for a complete dated collection: the next scan makes it a trophy.
+- No button while the list shows the global collection or a trophy. A trophy is read-only.
+- Both buttons are disabled while their request runs.
+
+#### Messages of the state
+
+| State | Line | Look |
+|---|---|---|
+| complete | it becomes a trophy at the next scan | `--muted` |
+| paused | it resumes at the next scan that reads every save. What was found during the pause does not count | `--muted` |
+| unreadable | it cannot be read and can only be deleted | `.error-text` |
+| the trophies cannot be read | the trophies cannot be read | `.error-text` |
+| a start or a deletion refused | the message of the backend | `.error-text` |
+
+#### Confirmations
+
+Both go through the confirmation dialog (`DialogHost`, section 9).
+
+| Action | Title | Confirm button |
+|---|---|---|
+| start | "Start a dated collection?" | "Start", `primary` |
+| deletion | "Delete the dated collection of {mode}?". It names the game mode shown | "Delete", `danger` |
+
+The text of the start says what a dated collection is:
+
+- it counts only what is found from now on, nothing the saves hold today;
+- once complete, it becomes a trophy.
+
+The text of the deletion says:
+
+- the finds and their dates are lost;
+- the file is set aside in the data folder;
+- the global collection and the trophies do not change.
+
+For an unreadable dated collection, the text of the deletion is another one. It says:
+
+- it cannot be read;
+- its file is set aside in the data folder, then deleted;
+- the finds and their dates are lost;
+- the global collection and the trophies do not change.
+
+#### Outcome
+
+- **Start**: the list shows the new dated collection at once.
+- **Deletion**: a success toast gives the finds lost, then the full path where the file was set aside. The toast stays until the user closes it (section 9). The tab shows the global collection.
+- **Refusal**: the message of the backend stays under the line, until the next action or a change of the game mode shown. The tab then reads the dated collection, the trophies and the collection shown again. The list and the buttons follow this new read. So they show what the refusal reveals.
 
 ## 8. Images and icons
 
@@ -1942,6 +2059,20 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 ### Toasts
 
 - At the bottom right (`z-index: 200`, 440 px at most). They fade in 0.2 s.
+- How long they stay:
+
+  | Toast | Stays |
+  |---|---|
+  | a toast, by default | 4.5 s |
+  | error | 7 s |
+  | some information toasts | their own time, for example 2 s after a reload of the saves |
+  | success of a restore of a backup of the collection (section 7.13) | until the user closes it |
+  | success of an import of the data (section 7.6) | until the user closes it |
+  | success of the deletion of a dated collection (section 7.14) | until the user closes it |
+
+- A toast that stays until closed can be long, with full paths. The user needs time to read it.
+- Its close button is an icon-only ✕ (`ghost`), at the top right of the toast. Its accessible name is "Close the message". It is a real button, reached with Tab.
+- A long path wraps inside the toast.
 - Colours:
 
   | Toast | Colour |

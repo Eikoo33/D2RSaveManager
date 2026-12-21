@@ -63,6 +63,11 @@ export interface Settings {
   liveScanSeconds: number
   /** objets divers (potions, tomes, parchemins, clés, munitions, oreilles, objets de quête) listés, cherchés et comptés */
   showMiscItems: boolean
+  /**
+   * collections datées utilisées (vrai par défaut) ; coupées, la collection datée en cours est en pause et rien n'y est
+   * enregistré
+   */
+  datedCollections: boolean
   /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
   logLevel: LogLevel
   /** mode choisi (type de partie), celui que le statut affiche (`Status.gameMode`) */
@@ -1026,8 +1031,6 @@ export type CollectionState = 'notStarted' | 'started' | 'unreadable'
 export type FindOrigin = 'chronicle' | 'scan' | 'foundBefore'
 /** état d'une entrée : jamais trouvée, trouvée et vue par le dernier scan, trouvée mais plus vue */
 export type EntryState = 'missing' | 'owned' | 'notOwned'
-/** choix du démarrage d'une collection : vide, ou reprise de la Chronique et des sauvegardes */
-export type CollectionStartChoice = 'new' | 'takeOver'
 
 /** collection du mode affiché, pour l'onglet Collection (`GET /api/collection`) ; dates en millisecondes */
 export interface CollectionView {
@@ -1110,12 +1113,6 @@ export interface ProgressPoint {
   found: number
 }
 
-/** réponse du démarrage d'une collection : trouvailles reprises de la Chronique, puis des sauvegardes */
-export interface CollectionStart {
-  fromChronicle: number
-  foundBefore: number
-}
-
 /**
  * copie de la collection du mode affiché gardée par une copie quotidienne (`GET /api/collection/copies`, la plus
  * récente d'abord) ; une copie illisible n'a ni date de début ni trouvailles, et ne se restaure pas
@@ -1130,7 +1127,27 @@ export interface CollectionBackup {
   startedAt: number | null
   /** entrées trouvées de la collection copiée ; null si la copie est illisible */
   found: number | null
+  /** début de la collection datée gardée par la copie ; null si elle n'en garde pas, ou si elle est illisible */
+  datedStartedAt: number | null
+  /** la collection datée gardée par la copie est illisible : elle n'est pas remise en place */
+  datedUnreadable: boolean
+  /** trophées gardés par la copie ; null s'ils sont illisibles */
+  trophies: number | null
+  /** un trophée de la copie a la date de début de la collection datée en cours : la restaurer finit celle-ci */
+  currentWonAsTrophy: boolean
 }
+
+/**
+ * choix de l'utilisateur entre deux collections datées, à la restauration d'une copie ou à l'import d'un zip : garder
+ * celle en cours, ou la remplacer par celle apportée (celle en cours est mise de côté d'abord)
+ */
+export type DatedChoice = 'keep' | 'replace'
+
+/**
+ * ce qu'est devenue la collection datée apportée par une restauration ou un import : aucune à apporter, remise en
+ * place, celle en cours gardée (choix), celle en cours remplacée, déjà un trophée, ou illisible
+ */
+export type DatedOutcome = 'none' | 'restored' | 'kept' | 'replaced' | 'alreadyTrophy' | 'unreadable'
 
 /** collection restaurée depuis une copie (`POST /api/collection/restore`) */
 export interface CollectionRestored {
@@ -1138,6 +1155,63 @@ export interface CollectionRestored {
   startedAt: number
   found: number
   /** chemin complet du fichier de la collection remplacée, mis de côté ; null si le mode n'en avait pas */
+  setAside: string | null
+  /** ce qu'est devenue la collection datée de la copie */
+  dated: DatedOutcome
+  /** chemin complet du fichier de la collection datée en cours, remplacée ou finie, mis de côté ; null sinon */
+  datedSetAside: string | null
+  /** un trophée de la copie a la date de début de la collection datée en cours : déjà gagnée, elle est finie */
+  datedWonAsTrophy: boolean
+  /** trophées de la copie ajoutés à ceux du mode */
+  trophiesAdded: number
+}
+
+/**
+ * collection montrée par l'onglet Collection (`which` de `GET /api/collection`) : la globale, la collection datée en
+ * cours, ou un trophée nommé par sa date de début (`TrophyEntry.startedAt`)
+ */
+export type CollectionChoice = { which: 'global' } | { which: 'dated' } | { which: 'trophy'; started: number }
+
+/**
+ * état de la collection datée d'un mode : aucune, en cours, en pause (réglage coupé), complète (trophée au prochain
+ * scan) ou illisible (elle ne peut que se supprimer)
+ */
+export type DatedCollectionState = 'none' | 'inProgress' | 'paused' | 'complete' | 'unreadable'
+
+/** collection datée du mode affiché ; dates en millisecondes */
+export interface DatedCollectionSummary {
+  state: DatedCollectionState
+  /** null pour `none` et `unreadable` */
+  startedAt: number | null
+  /** null sauf `complete` */
+  endedAt: number | null
+  found: number
+}
+
+/** trophée : une collection datée complète, en lecture seule ; dates en millisecondes */
+export interface TrophyEntry {
+  startedAt: number
+  endedAt: number
+  found: number
+}
+
+/** collection datée du mode affiché et ses trophées (`GET /api/collection/dated`), pour le sélecteur de l'onglet */
+export interface DatedCollections {
+  /** réglage `datedCollections` ; faux : `dated.state` vaut `none` et `trophies` est vide */
+  enabled: boolean
+  /** entrées du catalogue du mode : les 100 % d'une collection datée */
+  total: number
+  dated: DatedCollectionSummary
+  /** triés par date de début ; vide s'ils sont illisibles */
+  trophies: TrophyEntry[]
+  trophiesReadable: boolean
+}
+
+/** collection datée supprimée (`DELETE /api/collection/dated`) */
+export interface DatedCollectionDeleted {
+  /** trouvailles perdues ; null si elle était illisible */
+  found: number | null
+  /** chemin complet du fichier mis de côté ; null si elle n'avait pas de fichier */
   setAside: string | null
 }
 
@@ -1180,6 +1254,48 @@ export interface DataImportInspection {
   collections: ImportedCollection[]
   favouriteLists: ImportedFavouriteList[]
   histories: ImportedHistory[]
+  datedCollections: ImportedDatedCollection[]
+  /** un élément par fichier de trophées du zip, dans l'ordre du zip */
+  trophies: ImportedTrophies[]
+}
+
+/**
+ * trophées d'un mode contenus dans un zip d'import : `trophies` ceux du zip, `trophiesAdded` ceux que l'import ajoute
+ * (le mode n'a pas de trophée de même date de début ; tous si les trophées du mode sont illisibles)
+ */
+export interface ImportedTrophies {
+  mode: GameMode
+  trophies: number
+  trophiesAdded: number
+}
+
+/**
+ * collection datée d'un mode apportée par un zip d'import, ou ce que ses trophées seuls y font, comparée à celle en
+ * cours du mode et à ses trophées ; dates en millisecondes
+ */
+export interface ImportedDatedCollection {
+  mode: GameMode
+  /** début de la collection datée du zip ; null si le zip n'apporte que des trophées, dont un finit celle en cours */
+  startedAt: number | null
+  /** début de la collection datée en cours ; null s'il n'y en a pas, ou si elle est illisible */
+  currentStartedAt: number | null
+  currentUnreadable: boolean
+  /** un trophée du mode ou du zip a sa date de début : elle n'est pas remise en place */
+  alreadyTrophy: boolean
+  /** un trophée du zip a la date de début de la collection datée en cours : déjà gagnée, l'import la finit */
+  currentWonAsTrophy: boolean
+  /** une autre collection datée est en cours, lisible ou non : l'import demande le choix de l'utilisateur */
+  choiceRequired: boolean
+}
+
+/** ce qu'un import a fait des collections datées d'un mode */
+export interface DatedImported {
+  mode: GameMode
+  dated: DatedOutcome
+  /** chemin complet du fichier de la collection datée en cours, remplacée ou finie, mis de côté ; null sinon */
+  setAside: string | null
+  /** un trophée du zip a la date de début de la collection datée en cours : déjà gagnée, elle est finie */
+  wonAsTrophy: boolean
 }
 
 /** ce qu'un import a écrit (`POST /api/data/import`) */
@@ -1188,6 +1304,15 @@ export interface DataImportResult {
   collections: number
   favouriteLists: number
   histories: number
+  datedCollections: DatedImported[]
+  /** un élément par fichier de trophées du zip, dans l'ordre du zip */
+  trophies: TrophiesImported[]
+}
+
+/** trophées du zip ajoutés à ceux d'un mode par un import ; 0 quand aucun n'était nouveau */
+export interface TrophiesImported {
+  mode: GameMode
+  trophiesAdded: number
 }
 
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
@@ -1252,7 +1377,6 @@ export const API_ERROR_CODES = [
   'SETTINGS_CHANGED',
   'BACKUP_RUNNING',
   'BACKUP_DELETION_RUNNING',
-  'COLLECTION_ALREADY_STARTED',
   'DATA_EXPORT_FAILED',
   'DATA_IMPORT_NOT_AN_EXPORT',
   'DATA_IMPORT_UNREADABLE_FILE',
@@ -1261,6 +1385,15 @@ export const API_ERROR_CODES = [
   'COLLECTION_RESTORE_RUNNING',
   'COLLECTION_COPY_NOT_FOUND',
   'COLLECTION_COPY_UNREADABLE',
+  'DATED_COLLECTIONS_TURNED_OFF',
+  'DATED_COLLECTION_CHOICE_REQUIRED',
+  'DATED_COLLECTION_IN_PROGRESS',
+  'DATED_COLLECTION_NOT_TROPHY_YET',
+  'DATED_COLLECTION_UNREADABLE_SAVE',
+  'DATED_COLLECTION_NO_SAVES',
+  'DATED_COLLECTION_NOT_FOUND',
+  'TROPHY_NOT_FOUND',
+  'TROPHIES_UNREADABLE',
   'ROUTE_NOT_FOUND',
   'METHOD_NOT_ALLOWED',
   'MALFORMED_BODY',
@@ -1322,6 +1455,12 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 }
 
 const enc = encodeURIComponent
+
+/** paramètres de `GET /api/collection` : aucun pour la collection globale */
+function collectionQuery(choice: CollectionChoice): string {
+  if (choice.which === 'global') return ''
+  return choice.which === 'dated' ? '?which=dated' : `?which=trophy&started=${choice.started}`
+}
 
 /** formats d'export de l'inventaire (`GET /api/items/export`) : CSV (zip d'un fichier par feuille), JSON, Excel */
 export const EXPORT_FORMATS = ['csv', 'json', 'xlsx'] as const
@@ -1434,17 +1573,25 @@ export const api = {
   favouritesToBuffer: (list: string) =>
     request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`),
 
-  /** collection du mode affiché */
-  collection: () => request<CollectionView>('GET', '/api/collection'),
-  /** démarre la collection du mode affiché ; refusé (COLLECTION_ALREADY_STARTED…) si elle l'est déjà */
-  startCollection: (choice: CollectionStartChoice) =>
-    request<CollectionStart>('POST', '/api/collection/start', { choice }),
+  /** collection du mode affiché : la globale par défaut, sa collection datée ou l'un de ses trophées */
+  collection: (choice: CollectionChoice = { which: 'global' }) =>
+    request<CollectionView>('GET', `/api/collection${collectionQuery(choice)}`),
+  /** collection datée du mode affiché et ses trophées */
+  datedCollections: () => request<DatedCollections>('GET', '/api/collection/dated'),
+  /** commence la collection datée du mode affiché, maintenant */
+  startDatedCollection: () => request<{ startedAt: number }>('POST', '/api/collection/dated'),
+  /** supprime la collection datée du mode affiché, après l'avoir mise de côté */
+  deleteDatedCollection: () => request<DatedCollectionDeleted>('DELETE', '/api/collection/dated'),
   /** efface les nouveautés de la collection du mode affiché ; renvoie leur nombre */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
   /** copies de la collection du mode affiché gardées par les copies quotidiennes, la plus récente d'abord */
   collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
-  /** remplace la collection du mode affiché par sa copie du dossier daté `day` ; l'actuelle est mise de côté */
-  restoreCollection: (day: string) => request<CollectionRestored>('POST', '/api/collection/restore', { day }),
+  /**
+   * remplace la collection du mode affiché par sa copie du dossier daté `day` ; l'actuelle est mise de côté. `dated` :
+   * le choix de l'utilisateur quand la copie garde une autre collection datée que celle en cours
+   */
+  restoreCollection: (day: string, dated?: DatedChoice) =>
+    request<CollectionRestored>('POST', '/api/collection/restore', { day, dated }),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)
@@ -1464,5 +1611,6 @@ export const api = {
   /** ce que contient un zip d'export et ce qu'il remplacerait ; rien n'est écrit */
   inspectDataImport: (zip: Blob) => request<DataImportInspection>('POST', '/api/data/import/inspect', zip),
   /** importe un zip d'export : ses fichiers remplacent ceux de l'application, sans copie de ce qu'ils remplacent */
-  importData: (zip: Blob) => request<DataImportResult>('POST', '/api/data/import', zip),
+  importData: (zip: Blob, dated?: DatedChoice) =>
+    request<DataImportResult>('POST', dated ? `/api/data/import?dated=${dated}` : '/api/data/import', zip),
 }

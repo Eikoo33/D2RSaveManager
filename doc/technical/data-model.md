@@ -29,11 +29,12 @@ The JSON DTOs returned by the API.
 | `models/logs.rs` | `RecentLogs`, `LogEntry` |
 | `models/restore.rs` | `BackupCopy`, `RestoreResult` |
 | `models/export.rs` | `ExportSheet` |
-| `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored` |
+| `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
+| `models/dated_collections.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
-| `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `HistoryKind`, `DataImportResult` |
+| `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `ImportedTrophies`, `HistoryKind`, `DataImportResult`, `DatedImported`, `TrophiesImported` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
-| `backend/crates/d2r-http/src/router/collection.rs` | the answers of the start of a collection and of its novelties cleared: `CollectionStarted`, `CollectionSeen` |
+| `backend/crates/d2r-http/src/router/collection.rs` | the answer when the novelties of a collection are cleared: `CollectionSeen` |
 | `backend/crates/d2r-http/src/views.rs` | none of its own. It declares five modules in `views/`, below. They hold the answers that the API does not serve as `d2r-app` models them |
 | `views/state.rs` | `Status`, `Settings` (`SettingsView`), `BackupOverview` |
 | `views/history.rs` | `ScanRun`, `BackupRun` (`BackupRunRow`) |
@@ -643,7 +644,7 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan, version, gameMode, gameModes: GameMode[], settingsVersion, collectionNovelties }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                  showMiscItems, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
+                  showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
 GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
@@ -657,11 +658,12 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
-| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. Read from memory, so that the interface can poll it cheaply |
+| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings. 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings. In a change request: the number the client read them at (optional) |
 | `Settings` | `gameKind`, `hardcore` | the game mode chosen. `rotw` and false by default |
 | `Settings` | `gameModeLocked` | the game mode cannot be changed while true. False by default |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
+| `Settings` | `datedCollections` | the dated collections are used. True by default. When false, the dated collection in progress pauses and the trophies stay as they are. The scans record nothing in them. What is found meanwhile never counts |
 | `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |
@@ -901,14 +903,22 @@ CollectionCopy  { itemId, ownerType, ownerId, ownerName, ownerClass, folder, arc
                   socketedIn }
 RecentFind      { key, name, foundAt, origin, source }
 ProgressPoint   { date, found }
-CollectionStarted { fromChronicle, foundBefore }
 CollectionSeen  { seen }
-CollectionBackup   { day, date, readable, startedAt, found }
-CollectionRestoreRequest { day }
-CollectionRestored { day, startedAt, found, setAside }
+CollectionBackup   { day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies,
+                     currentWonAsTrophy }
+CollectionRestoreRequest { day, dated? }
+CollectionRestored { day, startedAt, found, setAside, dated: DatedOutcome, datedSetAside, datedWonAsTrophy,
+                     trophiesAdded }
+DatedOutcome       'none' | 'restored' | 'kept' | 'replaced' | 'alreadyTrophy' | 'unreadable'
+DatedCollections   { enabled, total, dated: DatedCollectionSummary, trophies: TrophyEntry[],
+                     trophiesReadable }
+DatedCollectionSummary { state, startedAt, endedAt, found }
+TrophyEntry        { startedAt, endedAt, found }
+DatedCollectionStarted { startedAt }
+DatedCollectionDeleted { found, setAside }
 ```
 
-**`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). It is built from:
+**`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). The same view also shows the dated collection of the mode and its trophies. The parameter `which` of `GET /api/collection` chooses which one (see [api.md](api.md#collection)). It is built from:
 
 - the catalogue of the kind of game of the mode;
 - the collection kept in memory;
@@ -917,7 +927,7 @@ CollectionRestored { day, startedAt, found, setAside }
 | Field | Type | Meaning |
 |---|---|---|
 | `gameMode` | `GameMode` | the mode shown, whose collection this is (`{ gameKind, hardcore }`, as in the status) |
-| `state` | string | `notStarted`, `started` or `unreadable` |
+| `state` | string | `notStarted` (no scan has found a save of the mode yet), `started` or `unreadable` |
 | `startedAt` | integer or null | when the collection was started, in milliseconds since 1970 (UTC), like `lastModified`. Null unless `started` |
 | `found` | integer | entries of the catalogue found. 0 unless `started` |
 | `total` | integer | entries of the catalogue of the mode (676 in Reign of the Warlock, 639 in the Expansion). 0 when `unreadable` |
@@ -1022,18 +1032,11 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `date` | string | the local day, `YYYY-MM-DD`, in the time zone of the machine |
 | `found` | integer | the entries found by the end of that day. The last point gives `found` of the view |
 
-**`CollectionStarted`**: the answer of `POST /api/collection/start`.
-
-| Field | Type | Meaning |
-|---|---|---|
-| `fromChronicle` | integer | the finds taken from the Chronicle, with their date and source. 0 for a new collection |
-| `foundBefore` | integer | the entries the items of the last scan hold and the Chronicle does not. 0 for a new collection |
-
 **`CollectionSeen`**: the answer of `POST /api/collection/seen`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `seen` | integer | the novelties cleared. 0 when there was none or when the collection is not started |
+| `seen` | integer | the novelties cleared. They are those of the collection plus those of the dated collection in progress. 0 when there was none or when the collection is not started |
 
 **`CollectionBackup`**: a backup of the collection of the mode shown. A backup of the saves writes this file at the top of its dated folder (`collection.json`). The answer of `GET /api/collection/copies` lists these backups, newest first.
 
@@ -1044,12 +1047,17 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `readable` | boolean | false when the backup cannot be read. Such a backup is never restored |
 | `startedAt` | integer or null | when the collection in this backup was started, in milliseconds since 1970. Null when it cannot be read |
 | `found` | integer or null | the entries of the catalogue found in this backup, counted as `found` of the view. Null when it cannot be read |
+| `datedStartedAt` | integer or null | when the dated collection kept in this backup was started, in milliseconds since 1970. Null when the backup keeps none, or when it cannot be read |
+| `datedUnreadable` | boolean | true when the dated collection kept in this backup cannot be read. The restore never puts it back |
+| `trophies` | integer or null | the trophies kept in this backup. 0 when it keeps none. Null when they cannot be read |
+| `currentWonAsTrophy` | boolean | a trophy kept in this backup has the start date of the dated collection in progress of the mode. That dated collection was already won. The restore sets it aside and ends it, without a choice. False when the trophies or the collection of this backup cannot be read |
 
 **`CollectionRestoreRequest`**: the body of `POST /api/collection/restore`.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `day` | string | the dated folder of the backup to restore (`CollectionBackup.day`). Absent or null is refused with `MISSING_PARAMETER` |
+| `dated` | string or null, optional | the choice of the user when the backup holds another dated collection than the one in progress. `keep` keeps the one in progress. `replace` puts back the one of the backup. Absent or null means no choice. Another value is refused with `MALFORMED_BODY` |
 
 **`CollectionRestored`**: the answer of `POST /api/collection/restore`.
 
@@ -1058,7 +1066,72 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `day` | string | the dated folder of the restored backup |
 | `startedAt` | integer | when the collection restored was started, in milliseconds since 1970 |
 | `found` | integer | the entries of the catalogue it holds as found |
-| `setAside` | string or null | the full path of the file the collection replaced. That file is set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`. Null when the mode had no collection file |
+| `setAside` | string or null | the full path of the file the collection replaced. That file is set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when the mode had no collection file |
+| `dated` | `DatedOutcome` | what became of the dated collection of the backup |
+| `datedSetAside` | string or null | the full path of the set-aside file of the dated collection in progress. That file goes to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when no dated collection was replaced nor ended, or when it had no file |
+| `datedWonAsTrophy` | boolean | a trophy of the backup has the start date of the dated collection in progress. That dated collection was already won. The restore set it aside, then deleted it or replaced it with the one of the backup |
+| `trophiesAdded` | integer | the trophies of the backup added to those of the mode. A trophy is left out when the mode already has a trophy with its start date |
+
+**`DatedOutcome`**: what became of the dated collection that a restore or an import brings back. Rules: [business-rules.md](../functional/business-rules.md#dated-collection-and-trophies-of-a-backup).
+
+| Value | Meaning |
+|---|---|
+| `none` | there was none to bring back |
+| `restored` | put back. No dated collection was in progress, or the one in progress was already won as a trophy |
+| `kept` | not put back: the user kept the one in progress |
+| `replaced` | it replaced the one in progress, set aside first |
+| `alreadyTrophy` | not put back: a trophy has its start date |
+| `unreadable` | not put back: it cannot be read |
+
+**`DatedCollections`**: the answer of `GET /api/collection/dated`. It holds the dated collection of the game mode shown and its trophies (Backlog task TASK-86, `EF-COL-12` to `EF-COL-16`). The selector of the Collection tab needs nothing more. Rules in [business-rules.md](../functional/business-rules.md#dated-collections).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `enabled` | boolean | the setting `datedCollections`. When false, `dated.state` is `none` and `trophies` is empty |
+| `total` | integer | entries of the catalogue of the mode. This is the 100 % of a dated collection and of a trophy |
+| `dated` | `DatedCollectionSummary` | the dated collection of the mode |
+| `trophies` | `TrophyEntry[]` | the trophies, sorted by start date. Empty when they cannot be read |
+| `trophiesReadable` | boolean | false when the trophies of the mode cannot be read |
+
+**`DatedCollectionSummary`**: the dated collection of the mode shown.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `state` | string | `none`, `inProgress`, `paused`, `complete` or `unreadable` (below) |
+| `startedAt` | integer or null | when it started, in milliseconds since 1970. Null for `none` and `unreadable` |
+| `endedAt` | integer or null | when it was complete, in milliseconds since 1970. Null unless `complete` |
+| `found` | integer | entries of the catalogue found. 0 for `none` and `unreadable` |
+
+| `state` | Meaning |
+|---|---|
+| `none` | the mode has no dated collection. One can start |
+| `inProgress` | each scan records its finds |
+| `paused` | the setting was off. It resumes at the first scan that runs with the setting on and reads every save |
+| `complete` | every entry is found. The next scan keeps it as a trophy |
+| `unreadable` | its file cannot be read. It can only be deleted |
+
+**`TrophyEntry`**: a trophy. A trophy is a complete dated collection. It is read-only.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `startedAt` | integer | when its dated collection started, in milliseconds since 1970. It names the trophy in `GET /api/collection?which=trophy&started=<startedAt>` |
+| `endedAt` | integer | when it was complete, in milliseconds since 1970 |
+| `found` | integer | entries of the catalogue found |
+
+The interface computes the duration of a trophy from `startedAt` and `endedAt`.
+
+**`DatedCollectionStarted`**: the answer of `POST /api/collection/dated` (status 201).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `startedAt` | integer | when the dated collection started, in milliseconds since 1970 |
+
+**`DatedCollectionDeleted`**: the answer of `DELETE /api/collection/dated`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `found` | integer or null | entries of the catalogue it had found, now lost. Null when it could not be read |
+| `setAside` | string or null | the full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when it had no file |
 
 ### Import of the data
 
@@ -1066,12 +1139,21 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 DataImportInspection  { exportedAt, applicationVersion, settings,
                         collections: ImportedCollection[],
                         favouriteLists: ImportedFavouriteList[],
-                        histories: ImportedHistory[] }
+                        histories: ImportedHistory[],
+                        datedCollections: ImportedDatedCollection[],
+                        trophies: ImportedTrophies[] }
 ImportedCollection    { mode: GameMode, startedAt, found, current: CurrentCollection }
 CurrentCollection     { state, startedAt, found }
 ImportedFavouriteList { mode: GameMode, name, exists }
 ImportedHistory       { history, exists }
-DataImportResult      { settings, collections, favouriteLists, histories }
+ImportedDatedCollection { mode: GameMode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy,
+                          currentWonAsTrophy, choiceRequired }
+ImportedTrophies      { mode: GameMode, trophies, trophiesAdded }
+DataImportResult      { settings, collections, favouriteLists, histories,
+                        datedCollections: DatedImported[],
+                        trophies: TrophiesImported[] }
+DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrophy }
+TrophiesImported      { mode: GameMode, trophiesAdded }
 ```
 
 **`DataImportInspection`**: the answer of `POST /api/data/import/inspect`. It compares what the zip of an export holds with the data folder (`EF-DON-02`, see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
@@ -1084,6 +1166,8 @@ DataImportResult      { settings, collections, favouriteLists, histories }
 | `collections` | `ImportedCollection[]` | the collections of the zip |
 | `favouriteLists` | `ImportedFavouriteList[]` | the favourite lists of the zip |
 | `histories` | `ImportedHistory[]` | the histories of the zip |
+| `datedCollections` | `ImportedDatedCollection[]` | first, one entry per game mode that has a dated collection in the zip, in the order of the zip. Then one entry per game mode that has only trophies in the zip, when one of these trophies ends the dated collection in progress |
+| `trophies` | `ImportedTrophies[]` | one entry per game mode that has a trophy file in the zip |
 
 **`ImportedCollection`**: a collection of the zip, and the collection of the same mode in the data folder. The import replaces that one.
 
@@ -1117,6 +1201,26 @@ DataImportResult      { settings, collections, favouriteLists, histories }
 | `history` | string | `scans` (the history of the scans) or `backups` (the history of the backups) |
 | `exists` | boolean | the data folder holds that history. The import replaces it |
 
+**`ImportedDatedCollection`**: what a zip brings for the dated collection of a game mode. It compares the zip with the dated collection in progress of that mode and with its trophies. The zip brings its dated collection of that mode. Or it brings only trophies, when one of them ends the dated collection in progress.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode |
+| `startedAt` | integer or null | when the dated collection of the zip was started, in milliseconds since 1970 (UTC). Null when the zip holds no dated collection of that mode, only trophies. `currentWonAsTrophy` is then true |
+| `currentStartedAt` | integer or null | when the dated collection in progress of that mode was started. Null when there is none, or when it cannot be read |
+| `currentUnreadable` | boolean | the dated collection in progress of that mode cannot be read |
+| `alreadyTrophy` | boolean | a trophy of that mode has its start date, in the data folder or in the zip. The import does not put it back. When the trophies of the data folder cannot be read, they count as none |
+| `currentWonAsTrophy` | boolean | a trophy of the zip has the start date of the dated collection in progress of that mode. That dated collection was already won. The import sets it aside and ends it, without a choice |
+| `choiceRequired` | boolean | another dated collection of that mode is in progress, readable or not. The import needs the choice of the user |
+
+**`ImportedTrophies`**: the trophies a zip brings for a game mode, compared with those of the data folder. A mode has an entry here even when its trophies end no dated collection.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode |
+| `trophies` | integer | the number of trophies of the zip for that mode |
+| `trophiesAdded` | integer | the number of these trophies that the import adds. A trophy is left out when the mode already has a trophy with its start date. When the trophies of the data folder cannot be read, they count as none. Every trophy of the zip then counts as added. The import itself is refused in that case |
+
 **`DataImportResult`**: the answer of `POST /api/data/import`, what the import replaced.
 
 | Field | Type | Meaning |
@@ -1125,6 +1229,24 @@ DataImportResult      { settings, collections, favouriteLists, histories }
 | `collections` | integer | the collections replaced |
 | `favouriteLists` | integer | the favourite lists written |
 | `histories` | integer | the histories replaced |
+| `datedCollections` | `DatedImported[]` | what became of each dated collection of the zip, in the order of the zip. Then one line for each mode where a trophy of the zip ended the dated collection in progress, when the zip holds no dated collection of that mode |
+| `trophies` | `TrophiesImported[]` | one line per game mode that has a trophy file in the zip, in the order of the zip |
+
+**`DatedImported`**: what an import did with the dated collections of a mode: the one of the zip, and the one in progress.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode |
+| `dated` | `DatedOutcome` | what became of the dated collection of the zip (see `DatedOutcome` above). `none` when the zip holds none of that mode |
+| `setAside` | string or null | the full path of the set-aside file of the dated collection in progress. That file goes to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when no dated collection was replaced nor ended, or when it had no file |
+| `wonAsTrophy` | boolean | a trophy of the zip has the start date of the dated collection in progress. That dated collection was already won. The import set it aside, then deleted it or replaced it with the one of the zip |
+
+**`TrophiesImported`**: the trophies an import added to those of a game mode.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode |
+| `trophiesAdded` | integer | the number of trophies of the zip added to those of the mode. It is counted like `trophiesAdded` of `ImportedTrophies`. 0 when no trophy was new |
 
 ### Error
 

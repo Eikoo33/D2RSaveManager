@@ -25,6 +25,7 @@ struct SettingsBody {
     mule_regex: Option<String>,
     live_scan_seconds: Option<i32>,
     show_misc_items: Option<bool>,
+    dated_collections: Option<bool>,
     log_level: Option<String>,
     game_kind: Option<String>,
     hardcore: Option<bool>,
@@ -60,6 +61,7 @@ pub(super) fn update_settings(
         mule_regex: body.mule_regex,
         live_scan_seconds: body.live_scan_seconds,
         show_misc_items: body.show_misc_items,
+        dated_collections: body.dated_collections,
         log_level: body
             .log_level
             .as_deref()
@@ -169,6 +171,7 @@ mod tests {
         app.settings.scan_interval_minutes = 15;
         app.settings.mule_regex = "12".to_owned();
         app.settings.show_misc_items = true;
+        app.settings.dated_collections = false;
         app.settings.log_level = LogLevel::Debug;
         app.settings.game_mode = GameMode::new(GameKind::Expansion, true);
         app.settings.game_mode_locked = true;
@@ -176,14 +179,14 @@ mod tests {
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -195,6 +198,7 @@ mod tests {
                 mule_regex: Some("12".to_owned()),
                 live_scan_seconds: None,
                 show_misc_items: Some(true),
+                dated_collections: Some(false),
                 log_level: Some(LogLevel::Debug),
                 game_kind: Some(GameKind::Expansion),
                 hardcore: Some(true),

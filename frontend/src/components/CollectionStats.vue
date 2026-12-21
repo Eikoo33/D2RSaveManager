@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { CollectionView } from '../api'
-import { collectionPercent } from '../collection'
+import { collectionPercent, collectionPercentText } from '../collection'
 import { entryTone } from '../collectionWall'
 import { formatDate, formatNumber, t } from '../i18n'
 import CollectionBar from './CollectionBar.vue'
@@ -15,9 +15,6 @@ import CollectionProgressChart from './CollectionProgressChart.vue'
 const props = defineProps<{ view: CollectionView }>()
 
 const percent = computed(() => collectionPercent(props.view.found, props.view.total))
-
-/** pourcentage écrit dans le format de la langue : 99%, 99 % */
-const percentText = (n: number) => t('stats.percent', { n: formatNumber(n) })
 </script>
 
 <template>
@@ -28,7 +25,7 @@ const percentText = (n: number) => t('stats.percent', { n: formatNumber(n) })
           t('collection.found', {
             found: formatNumber(view.found),
             total: formatNumber(view.total),
-            percent,
+            percent: collectionPercentText(view.found, view.total),
           })
         }}
       </p>
@@ -44,7 +41,7 @@ const percentText = (n: number) => t('stats.percent', { n: formatNumber(n) })
           <span class="count">{{
             t('collection.stats.count', { found: formatNumber(c.found), total: formatNumber(c.total) })
           }}</span>
-          <span class="percent">{{ percentText(collectionPercent(c.found, c.total)) }}</span>
+          <span class="percent">{{ collectionPercentText(c.found, c.total) }}</span>
         </li>
       </ul>
     </section>

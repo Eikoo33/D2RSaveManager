@@ -102,6 +102,16 @@ export function formatBytes(n: number): string {
   return `${v.toLocaleString(locale.value, { maximumFractionDigits: u === 0 ? 0 : 1 })} ${units[u]}`
 }
 
+/** longue durée en jours et heures entières, arrondie vers le bas : 3 j 5 h, 2 j, 23 h, « moins d'une heure » */
+export function formatDays(ms: number): string {
+  const hours = Math.floor(ms / 3_600_000)
+  if (hours === 0) return t('duration.underHour')
+  const d = Math.floor(hours / 24)
+  const h = hours % 24
+  if (d === 0) return t('duration.h', { h })
+  return t(h === 0 ? 'duration.d' : 'duration.dh', { d: formatNumber(d), h })
+}
+
 /** durée lisible : 850 ms, 2,4 s */
 export function formatDuration(ms: number): string {
   return ms < 1000

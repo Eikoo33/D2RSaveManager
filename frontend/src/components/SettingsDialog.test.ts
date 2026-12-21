@@ -4,6 +4,7 @@ import { api, ApiError, type BackupOverview, type Settings, type Status } from '
 import { LANGUAGES } from '../i18n'
 import { store } from '../store'
 import { config } from '../config'
+import { dialog } from '../dialogs'
 import SettingsDialog from './SettingsDialog.vue'
 
 const SETTINGS: Settings = {
@@ -14,6 +15,7 @@ const SETTINGS: Settings = {
   muleRegex: '^Mule',
   liveScanSeconds: 0,
   showMiscItems: false,
+  datedCollections: true,
   logLevel: 'warn',
   gameKind: 'expansion',
   hardcore: true,
@@ -41,6 +43,7 @@ beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'fr' } as Status
   store.toasts.splice(0)
   store.revision = 0
+  dialog.current = null
   config.settings = SETTINGS
   config.version = 6
   vi.spyOn(api, 'settings')
@@ -76,6 +79,7 @@ describe('réglages', () => {
       'Mule pattern',
       'Show miscellaneous items in the item lists',
       'Lock the game mode',
+      'Dated collections',
       'Log level',
     ])
     expect(w.findAll('code').map((c) => c.text())).toEqual([
@@ -230,6 +234,7 @@ describe('réglages', () => {
       itemLanguage: 'fr',
       muleRegex: '^Toto',
       showMiscItems: true,
+      datedCollections: true,
       logLevel: 'debug',
       gameModeLocked: true,
       settingsVersion: 6,
@@ -288,6 +293,103 @@ describe('réglages', () => {
     await w.get('.backdrop').trigger('mousedown')
     expect(w.emitted('close')).toHaveLength(3)
     expect(save).not.toHaveBeenCalled()
+  })
+})
+
+describe('réglages : collections datées', () => {
+  const box = (w: Awaited<ReturnType<typeof open>>) => w.get('input.dated')
+
+  it('une case cochée quand elles sont actives, avec une ligne d’aide', async () => {
+    const w = await open()
+    expect((box(w).element as HTMLInputElement).checked).toBe(true)
+    const field = box(w).element.closest('.field')!
+    expect(field.querySelector('label')!.textContent!.trim()).toBe('Dated collections')
+    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+      'A dated collection counts only what is found after its start. ' +
+        'When this setting is off, nothing is recorded in it.',
+    )
+  })
+
+  it('en français', async () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const w = await open()
+    const field = box(w).element.closest('.field')!
+    expect(field.querySelector('label')!.textContent!.trim()).toBe('Collections datées')
+    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+      'Une collection datée compte seulement ce qui est trouvé après son début. ' +
+        "Quand ce réglage est désactivé, rien n'y est enregistré.",
+    )
+  })
+
+  it('décochée quand elles sont coupées ; cochée par défaut sans configuration lue', async () => {
+    config.settings = { ...SETTINGS, datedCollections: false }
+    let w = await open()
+    expect((box(w).element as HTMLInputElement).checked).toBe(false)
+    w.unmount()
+    config.settings = null
+    w = await open()
+    expect((box(w).element as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('les couper avertit avant d’enregistrer ; annulé, rien n’est enregistré et la fenêtre reste ouverte', async () => {
+    const save = vi.spyOn(api, 'saveSettings')
+    const w = await open()
+    await box(w).setValue(false)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    const d = dialog.current!
+    expect(d.title).toBe('Turn the dated collections off?')
+    expect(d.message).toBe(
+      'The dated collection in progress and the trophies are kept. Nothing is recorded in them while the setting ' +
+        'is off. What you find meanwhile will never count, even after you turn it on again.',
+    )
+    expect(d.okLabel).toBe('Turn off')
+    d.resolve(null)
+    await flushPromises()
+    expect(save).not.toHaveBeenCalled()
+    expect(w.emitted('close')).toBeUndefined()
+  })
+
+  it('avertissement confirmé : les enregistre coupées, puis la vue suit (relue)', async () => {
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue({ ...SETTINGS, datedCollections: false })
+    const w = await open()
+    await box(w).setValue(false)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ datedCollections: false }))
+    expect(store.revision).toBe(1)
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('en français, l’avertissement', async () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const w = await open()
+    await box(w).setValue(false)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    const d = dialog.current!
+    expect([d.title, d.message, d.okLabel]).toEqual([
+      'Désactiver les collections datées ?',
+      "La collection datée en cours et les trophées sont gardés. Rien n'y est enregistré tant que le réglage est " +
+        'désactivé. Ce que vous trouvez pendant ce temps ne comptera jamais, même après les avoir réactivées.',
+      'Désactiver',
+    ])
+  })
+
+  it.each([
+    ['déjà coupées, laissées coupées', false, false],
+    ['coupées, réactivées', false, true],
+  ])('%s : enregistrées sans avertissement', async (_name, before, after) => {
+    config.settings = { ...SETTINGS, datedCollections: before }
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue({ ...SETTINGS, datedCollections: after })
+    const w = await open()
+    await box(w).setValue(after)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(dialog.current).toBeNull()
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ datedCollections: after }))
   })
 })
 
@@ -366,6 +468,8 @@ describe('onglets', () => {
       collections: [],
       favouriteLists: [],
       histories: [],
+      datedCollections: [],
+      trophies: [],
     })
     const w = await open()
     await tabs(w)[2].trigger('click')

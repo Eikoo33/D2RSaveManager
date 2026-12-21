@@ -27,14 +27,19 @@ use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::collection::backup_copies::{
-    CollectionCopyError, CopyRestore, list_copies as list_collection_copies,
-    restore_refused_while_running,
+    CollectionCopyError, CopyRestore, restore_refused_while_running,
 };
 use crate::collection::collection_service::{
-    CollectionError, CollectionService, CollectionStart, SharedCollections, StartChoice,
+    CollectionError, CollectionService, SharedCollections,
 };
 use crate::collection::collection_store::CollectionStore;
 use crate::collection::copy_store::CollectionCopyStore;
+use crate::collection::dated_restore::DatedChoice;
+use crate::collection::dated_service::{
+    DatedAction, DatedCollectionError, DatedDeleted, DatedOverview,
+    refused_while_running as dated_refused_while_running,
+};
+use crate::collection::dated_store::DatedCollectionStore;
 use crate::data::data_export::{DataExportFile, export_data};
 use crate::data::data_folder::DataFile;
 use crate::data::data_folder::{DataFolder, UnreadableDataFile};
@@ -68,8 +73,13 @@ use crate::logs::logs_folder;
 use crate::logs::recent_logs::{LogQuery, recent_logs};
 use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
-use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
+use crate::models::collection::{
+    CollectionBackup, CollectionRestored, CollectionView, DatedOutcome,
+};
 use crate::models::data::{DataImportInspection, DataImportResult};
+use crate::models::dated_collections::{
+    DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
+};
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -121,6 +131,8 @@ pub trait Ports: 'static {
     type Favourites: FavouritesStore + Send + Sync + 'static;
     /// The files of the collections.
     type Collections: CollectionStore + CollectionCopyStore + Send + Sync + 'static;
+    /// The files of the dated collections and of the trophies.
+    type DatedCollections: DatedCollectionStore + Send + Sync + 'static;
     /// The data folder as a whole, for the export and the import of the data.
     type Data: DataFolder + Send + Sync + 'static;
     /// The switch of the level of the logs.
@@ -159,6 +171,8 @@ pub struct Adapters<P: Ports> {
     pub favourites: P::Favourites,
     /// The files of the collections.
     pub collections: P::Collections,
+    /// The files of the dated collections and of the trophies.
+    pub dated_collections: P::DatedCollections,
     /// The data folder as a whole.
     pub data: P::Data,
     /// The switch of the level of the logs.
@@ -285,6 +299,7 @@ impl<P: Ports> AppFacade<P> {
             move_buffer,
             favourites,
             collections,
+            dated_collections,
             data,
             log_levels,
             log_files,
@@ -303,11 +318,15 @@ impl<P: Ports> AppFacade<P> {
         let backups = BackupSnapshots::new(saves.clone(), clock.clone());
         // after each scan, the favourite lists take their items as found ("where is it now"),
         // then the collection of every mode records what the scan saw of it for the first
-        // time; neither step stops the other
+        // time, or is started by the take-over of what exists; neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
         let collections = Arc::new(collections);
-        let collections = SharedCollections::new(collections.clone(), collections);
-        let recorded_collections = (collections.clone(), clock.clone());
+        let collections = SharedCollections::new(
+            collections.clone(),
+            collections,
+            Arc::new(dated_collections),
+        );
+        let recorded_collections = (collections.clone(), clock.clone(), settings.clone());
         let scans = Arc::new(
             RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
                 move |snapshot| {
@@ -318,8 +337,10 @@ impl<P: Ports> AppFacade<P> {
                         writing,
                     }
                     .refresh(&|lists| refreshed(lists, snapshot));
-                    let (collections, clock) = &recorded_collections;
-                    collections.service(clock).record_scan(snapshot);
+                    let (collections, clock, settings) = &recorded_collections;
+                    collections
+                        .service(clock, settings.current().dated_collections)
+                        .record_scan(snapshot);
                 },
             ),
         );
@@ -461,7 +482,8 @@ impl<P: Ports> AppFacade<P> {
     /// The use cases of the collections, over their files and the collections known in
     /// memory.
     fn collection_service(&self) -> CollectionService<'_> {
-        self.collections.service(&self.clock)
+        self.collections
+            .service(&self.clock, self.settings.current().dated_collections)
     }
 
     /// The import of the data, over the data folder and the files of the collections.
@@ -469,6 +491,8 @@ impl<P: Ports> AppFacade<P> {
         DataImport {
             folder: &self.data,
             collections: &*self.collections.store,
+            clock: &self.clock,
+            data_dir: &self.data_dir,
         }
     }
 
@@ -539,8 +563,16 @@ impl<P: Ports> Jobs for AppFacade<P> {
 }
 
 impl<P: Ports> SettingsCommands for AppFacade<P> {
+    /// A change of the setting of the dated collections scans at once: the pause of the dated
+    /// collections starts, or their resume comes, at the change.
     fn update_settings(&self, update: &SettingsUpdate) -> Result<VersionedSettings, SettingsError> {
-        update_settings(&self.settings, &self.scan_schedule, update)
+        let was_on = self.settings.current().dated_collections;
+        let versioned = update_settings(&self.settings, &self.scan_schedule, update)?;
+        if versioned.settings.dated_collections != was_on {
+            self.scans
+                .refresh(&ScanSettings::of(&versioned.settings), ScanTrigger::Change);
+        }
+        Ok(versioned)
     }
 
     fn rescan(&self, settings: &ScanSettings) {
@@ -568,6 +600,29 @@ fn resolve<'a>(snapshot: &'a Snapshot, key: &ItemKey) -> Result<&'a ItemId, Item
         .item_keys
         .item(key)
         .ok_or_else(|| ItemMoveError::UnknownItem(key.clone()))
+}
+
+/// Whether the import that ended with `written` wrote or deleted the dated collection of `mode`.
+fn dated_written(written: &Result<DataImportResult, DataImportError>, mode: GameMode) -> bool {
+    match written {
+        Ok(result) => result
+            .dated_collections
+            .iter()
+            .filter(|dated| dated.mode == mode)
+            .any(|dated| {
+                dated.won_as_trophy
+                    || matches!(dated.dated, DatedOutcome::Restored | DatedOutcome::Replaced)
+            }),
+        Err(DataImportError::WriteFailed {
+            written,
+            deleted_dated,
+            ..
+        }) => {
+            written.contains(&DataFile::DatedCollection(mode).path())
+                || deleted_dated.contains(&mode)
+        }
+        Err(_) => false,
+    }
 }
 
 /// The folder of the copies of `settings`, refused when none is set.
@@ -771,15 +826,57 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
     }
 }
 
+/// The dated collections of the mode shown (Backlog task TASK-86). The inbound port of the
+/// collections gives them to the routes.
+impl<P: Ports> AppFacade<P> {
+    /// Starts the dated collection of the mode shown, over the saves as the scan reads them
+    /// now; its start date. Refused while a backup, a backup deletion, a restore of the
+    /// collection or an import of the data runs, the refusal naming it.
+    pub fn start_dated_collection(&self) -> Result<Timestamp, DatedCollectionError> {
+        self.unless_dated_blocked(DatedAction::Start)?;
+        let snapshot = self.snapshot_of(&self.settings.current());
+        self.collection_service().start_dated(&snapshot)
+    }
+
+    /// Deletes the dated collection of the mode shown, set aside first in the data folder.
+    /// Refused while a backup or a work runs, as the start.
+    pub fn delete_dated_collection(&self) -> Result<DatedDeleted, DatedCollectionError> {
+        self.unless_dated_blocked(DatedAction::Deletion)?;
+        let mode = self.settings.current().game_mode;
+        self.collection_service().delete_dated(mode, &self.data_dir)
+    }
+
+    /// Refuses `action` on the dated collection of the mode shown while a backup or a work
+    /// runs. A backup or a work that starts right after waits for the collections it changes.
+    fn unless_dated_blocked(&self, action: DatedAction) -> Result<(), DatedCollectionError> {
+        self.copies.idle().map_err(|running| {
+            dated_refused_while_running(self.settings.current().game_mode, action, running)
+        })
+    }
+
+    /// The dated collection in progress of the mode shown and its trophies.
+    pub fn dated_collections(&self) -> DatedOverview {
+        let mode = self.settings.current().game_mode;
+        self.collection_service().dated_overview(mode)
+    }
+
+    /// The view of the dated collection of the mode shown.
+    pub fn dated_collection(&self) -> Result<CollectionView, DatedCollectionError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        self.collection_service().dated_view(&snapshot)
+    }
+
+    /// The view of the trophy of the mode shown started at `started_at`.
+    pub fn trophy(&self, started_at: Timestamp) -> Result<CollectionView, DatedCollectionError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        self.collection_service().trophy_view(&snapshot, started_at)
+    }
+}
+
 impl<P: Ports> CollectionCommands for AppFacade<P> {
     fn collection(&self) -> CollectionView {
         let snapshot = self.snapshot_of(&self.settings.current());
         self.collection_service().view(&snapshot)
-    }
-
-    fn start_collection(&self, choice: StartChoice) -> Result<CollectionStart, CollectionError> {
-        let snapshot = self.snapshot_of(&self.settings.current());
-        self.collection_service().start(&snapshot, choice)
     }
 
     fn mark_collection_seen(&self) -> Result<usize, CollectionError> {
@@ -798,16 +895,16 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
         };
         let mode = self.snapshot_of(&settings).game_mode;
         let folders = dated_folders(&self.saves, &copies_dir, mode)?;
-        Ok(list_collection_copies(
-            &*self.collections.copies,
-            folders,
-            mode,
-        ))
+        Ok(self.collections.list_copies(folders, mode))
     }
 
     /// Refused while a copy, a deletion of a backup, an import or another restore runs, the
     /// refusal naming it. A copy asked during the restore waits for its end.
-    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+    fn restore_collection(
+        &self,
+        day: &str,
+        dated: Option<DatedChoice>,
+    ) -> Result<CollectionRestored, CollectionCopyError> {
         let settings = self.settings.current();
         let mode = self.snapshot_of(&settings).game_mode;
         self.copies
@@ -822,10 +919,33 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
                         day,
                         folder: folder.as_deref(),
                         data_dir: &self.data_dir,
+                        dated,
                     },
                 )
             })
             .unwrap_or_else(|running| restore_refused_while_running(mode, day, running))
+    }
+
+    fn dated_overview(&self) -> DatedCollections {
+        self.dated_collections().listing()
+    }
+
+    fn dated_view(&self) -> Result<CollectionView, DatedCollectionError> {
+        self.dated_collection()
+    }
+
+    fn trophy_view(&self, started_at: Timestamp) -> Result<CollectionView, DatedCollectionError> {
+        self.trophy(started_at)
+    }
+
+    fn start_dated(&self) -> Result<DatedCollectionStarted, DatedCollectionError> {
+        let started_at = self.start_dated_collection()?;
+        Ok(DatedCollectionStarted { started_at })
+    }
+
+    fn delete_dated(&self) -> Result<DatedCollectionDeleted, DatedCollectionError> {
+        self.delete_dated_collection()
+            .map(DatedCollectionDeleted::from)
     }
 }
 
@@ -846,7 +966,11 @@ impl<P: Ports> DataCommands for AppFacade<P> {
     /// under those locks, even after a write that failed: the memory follows the disk. The
     /// saves are then scanned (`Change`), so that the collections imported are completed at
     /// once by what the saves hold.
-    fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError> {
+    fn import_data(
+        &self,
+        zip: &[u8],
+        dated: Option<DatedChoice>,
+    ) -> Result<DataImportResult, DataImportError> {
         if self.importing.swap(true, Ordering::SeqCst) {
             return Err(refused(DataImportError::ImportRunning));
         }
@@ -868,12 +992,18 @@ impl<P: Ports> DataCommands for AppFacade<P> {
                         .lock()
                         .unwrap_or_else(PoisonError::into_inner);
                     let written = if import.holds(&DataFile::Settings) {
-                        self.settings.reloaded_after(|| use_case.write(&import))
+                        self.settings
+                            .reloaded_after(|| use_case.write(&import, dated))
                     } else {
-                        use_case.write(&import)
+                        use_case.write(&import, dated)
                     };
                     for mode in import.collection_modes() {
                         known.forget(mode);
+                    }
+                    for mode in GameMode::ALL {
+                        if dated_written(&written, mode) {
+                            known.forget_dated(mode);
+                        }
                     }
                     written
                 });
@@ -883,6 +1013,10 @@ impl<P: Ports> DataCommands for AppFacade<P> {
                 written
             })
             .map_err(refused_while_running)?;
+        if let Err(DataImportError::DatedChoiceRequired { .. }) = written {
+            // refused before any write: nothing to read again nor to scan
+            return written;
+        }
         let current = self.settings.current();
         if import.holds(&DataFile::Settings) {
             follow_settings(&self.scan_schedule, &previous, &current);

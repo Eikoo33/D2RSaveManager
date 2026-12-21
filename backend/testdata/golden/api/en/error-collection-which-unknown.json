@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/collection",
+    "params": {
+      "which": "mine"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid value of which: 'mine' (global, dated or trophy expected)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

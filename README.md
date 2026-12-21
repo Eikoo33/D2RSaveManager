@@ -6,6 +6,7 @@ It reads your characters and your shared stashes, and lets you:
 - find any item in a few keystrokes, described as in the game, with its real image;
 - see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
 - follow your collection of uniques, set items, runes and runewords (the "Holy Grail"): what is found, what is missing, and where each found item is;
+- start a dated collection. It counts only what you find after its start. Once complete, it becomes a trophy;
 - move items between your characters and shared stashes, and keep your favourite items in named lists;
 - put away the characters you no longer play, with no risk to your saves;
 - back up your saves automatically, keeping the most recent backups of each game mode, with an optional push to a git repository;
@@ -67,12 +68,17 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-copies.png"><img src="doc/functional/images/user-guide/restore-copies.png" alt="The dated backups of the Restore sub-tab"></a><br><sub>The dated backups of the Restore sub-tab</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-start.png"><img src="doc/functional/images/user-guide/collection-start.png" alt="The start of a collection"></a><br><sub>The start of a collection</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection.png"><img src="doc/functional/images/user-guide/collection.png" alt="The Collection tab"></a><br><sub>The Collection tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-entry.png"><img src="doc/functional/images/user-guide/collection-entry.png" alt="The detail of a found entry"></a><br><sub>The detail of a found entry</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-dated.png"><img src="doc/functional/images/user-guide/collection-dated.png" alt="A dated collection"></a><br><sub>A dated collection</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-trophy.png"><img src="doc/functional/images/user-guide/collection-trophy.png" alt="A trophy"></a><br><sub>A trophy</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-delete.png"><img src="doc/functional/images/user-guide/collection-delete.png" alt="The deletion of a dated collection"></a><br><sub>The deletion of a dated collection</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-restore.png"><img src="doc/functional/images/user-guide/collection-restore.png" alt="The backups of a collection"></a><br><sub>The backups of a collection</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-restore-choice.png"><img src="doc/functional/images/user-guide/collection-restore-choice.png" alt="The choice between two dated collections"></a><br><sub>The choice between two dated collections</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-tab.png"><img src="doc/functional/images/user-guide/data-tab.png" alt="The Data tab of the Settings window"></a><br><sub>The Data tab of the Settings window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-import.png"><img src="doc/functional/images/user-guide/data-import.png" alt="The window of an import"></a><br><sub>The window of an import</sub></td>
   </tr>

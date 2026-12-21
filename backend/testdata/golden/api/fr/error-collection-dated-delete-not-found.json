@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/collection/dated",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "DATED_COLLECTION_NOT_FOUND",
+      "message": "Il n'y a pas de collection datée.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

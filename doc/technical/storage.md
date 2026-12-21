@@ -5,9 +5,9 @@
 The application has **no database**.
 
 - **In memory.** The API serves an in-memory snapshot of the last scan, rebuilt from the saves.
-- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too.
+- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too. So do the dated collections deleted by the user, or replaced or ended by a restore or an import.
 - **Kept between two launches**, in the **data folder**: the settings, the histories of the scans and of the backups, the logs and a few technical files.
-- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections).
+- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections). It also loses the dated collections set aside: deleted by the user, or replaced or ended by a restore or an import.
 
 ## Data folder
 
@@ -29,6 +29,8 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
   move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)
   collection/
     <mode>.json              the collection of a game mode: its start date, the entries of the catalogue found and the number of each rune of the last scan
+    <mode>-dated.json        the dated collection in progress of a game mode: its start date, its snapshot, its finds, the number of each rune of the last scan and its pauses
+    <mode>-trophies.json     the trophies of a game mode: the dated collections complete at 100 %
   favourites/
     <mode>/
       <list name>.json       one favourite list per file (game identifiers, a snapshot of each item, where it was last seen), in the folder of its game mode
@@ -38,7 +40,8 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
   set-aside/
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
-      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its backups (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
+      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its backups (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC), or -HHMMSS-2.json, -3… when the name is taken
+      dated-collection-<suffix>-HHMMSS.json   the dated collection of a game mode deleted by the user, or replaced or ended by a restore or an import, or -HHMMSS-2.json, -3… when the name is taken
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
 ```
@@ -177,7 +180,7 @@ The folder `collection/` holds the collection of each game mode, one file per mo
 | Expansion, hardcore | `collection/expansion-hardcore.json` |
 
 - The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
-- No file means that the collection of the mode is not started.
+- No file means that the collection of the mode is not started. No scan has found a save of the mode yet. The first scan that finds one writes the file.
 - A write to one file never touches another.
 - `d2r-infra` `JsonCollectionStore` writes the files. It is the adapter of the port `CollectionStore` of `d2r-app`: the trait through which the use cases read and write a collection.
 
@@ -234,8 +237,8 @@ Example:
 
 | Moment | File |
 |---|---|
-| the first need of a mode (its start, the first scan, which records every mode, shown or not) | read |
-| the start of a collection | written |
+| the first need of a mode (the first scan, which records every mode, shown or not) | read |
+| the start of the collection by the first scan that finds saves of the mode | written, with `runeCounts` when every save of the mode was read. A failed write is tried again at the next scan |
 | a scan that records a new find in the collection of the mode, or a find that takes the date of the Chronicle | written; a failed write is tried again at the next scan |
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
@@ -245,18 +248,22 @@ Example:
 
 - A file repaired by hand while the application runs is read at the next start of the application.
 
-**Backups of the collections.** Each backup of the saves copies the collection of each started mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
+**Backups of the collections.** Each backup of the saves copies the collections of each mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
 
 ```
 <backup folder>/
   YYYYMMDD-<suffix of the mode>/
-    collection.json          the collection of the mode, as the application held it at the last backup of the day
+    collection.json            the collection of the mode, as the application held it at the last backup of the day
+    collection-dated.json      the dated collection of the mode, when there is one
+    collection-trophies.json   the trophies of the mode, when there is at least one
 ```
 
-- The file has the format of `collection/<mode>.json` above, so that the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
-- It is written through a temporary file `collection.json.tmp` of the dated folder, then renamed.
-- It is rewritten only when the collection differs from it.
-- An unreadable collection never replaces it.
+- Each file has the format of the file it copies: `collection/<mode>.json`, `collection/<mode>-dated.json` or `collection/<mode>-trophies.json` (see [Dated collections and trophies](#dated-collections-and-trophies)). So the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
+- Each file is written through a temporary file of the dated folder (`.tmp`), then renamed.
+- Each file is rewritten only when what it copies differs from it.
+- What cannot be read never replaces its file in the backup. The backup of the day keeps it as it is.
+- Each file counts as one file of the backup: copied, unchanged or failed. A file that fails makes the backup fail.
+- A mode with nothing but a dated collection or trophies gets its dated folder too.
 
 **Restore of a backup.** The user can restore a backup of the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
 
@@ -264,19 +271,159 @@ Example:
 2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.
 3. The backup of the collection is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
 
+The same restore brings back the dated collection and the trophies of the backup (rules: [business-rules.md](../functional/business-rules.md#dated-collection-and-trophies-of-a-backup)). Everything is decided before the first write. The writes then come in this order:
+
+1. The global collection is set aside, as above.
+2. The dated collection in progress is copied byte for byte to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`. This copy happens only when the dated collection of the backup replaces it, or when a trophy of the backup has its start date. When that copy fails, nothing else is written.
+3. The trophies of the backup are added to `collection/<mode>-trophies.json`, only when at least one is new.
+4. The dated collection of the backup is written as `collection/<mode>-dated.json`, only when it is put back. Otherwise, the dated collection in progress is deleted when a trophy of the backup already won it.
+5. The backup of the collection is written as `collection/<mode>.json`.
+
+- Each file goes through its temporary file.
+- What the application holds in memory follows each write.
+- A write that fails stops the restore. The files written before it stay written.
+
+## Dated collections and trophies
+
+Next to the global collection, the folder `collection/` holds two more files per game mode (Backlog task TASK-86):
+
+| File | What it holds |
+|---|---|
+| `collection/<mode>-dated.json` | the dated collection of the mode: at most one |
+| `collection/<mode>-trophies.json` | the trophies of the mode: the dated collections complete at 100 % |
+
+- `<mode>` is the name of the file of the global collection: `rotw`, `rotw-hardcore`, `expansion`, `expansion-hardcore`.
+- No file means no dated collection, or no trophy.
+- A write to one file never touches another. The global collection keeps its file, unchanged.
+- `d2r-infra` `JsonCollectionStore` writes these files too. It is the adapter of the port `DatedCollectionStore` of `d2r-app`.
+- The files are written like the global collection: compact, through a temporary file, then renamed.
+
+**Format of the dated collection.** A JSON object:
+
+| Field | Meaning |
+|---|---|
+| `version` | the version of the format, `1` |
+| `startedAt` | when the dated collection was started, in milliseconds since 1970 (UTC) |
+| `endedAt` | when it was complete. Absent while it is in progress |
+| `finds` | the entries of the catalogue found since the start, as in the global collection |
+| `runeCounts` | the number of each rune the last recorded scan saw, as in the global collection |
+| `snapshot` | what the saves of the mode held at the start (below) |
+| `pauses` | the pauses of the dated collection, in order (below). Absent when it was never paused |
+
+`snapshot`:
+
+| Field | Meaning |
+|---|---|
+| `items` | the identity of every item of the mode at the start, sorted, each once |
+| `runeCounts` | the number of each rune at the start, by rune code |
+
+- An identity is `id:` and the 8 hexadecimal digits of the game identifier of the item.
+- An item whose game identifier is 0 is `content:` and the 16 hexadecimal digits of the hash of its content.
+- The digits are lower case. The `id:` identities come first, then the `content:` ones, each in increasing order.
+- The snapshot can hold thousands of identities. Writing the same collection again gives the same file.
+- A resume adds to `items` the identities the saves hold at that moment. It also replaces `runeCounts` of the collection (see [business-rules.md](../functional/business-rules.md#the-pause-of-a-dated-collection)).
+
+Each pause of `pauses` (`EF-COL-16`):
+
+| Field | Meaning |
+|---|---|
+| `from` | the first scan made with the setting `datedCollections` off, in milliseconds since 1970 (UTC) |
+| `to` | the scan that resumed the dated collection. Absent while the pause lasts |
+
+- Only the last pause can be without `to`.
+- The pauses stay in the file after the resume. So a find of the Chronicle dated in a pause never counts.
+- The field came with the pause, before any release of the file. So the version stays `1`. A file without `pauses` reads as a dated collection never paused.
+
+Example, paused from the minute 5 to the minute 6, then paused again from the minute 9:
+
+```json
+{"version":1,"startedAt":1767225600000,"finds":[{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true}],"runeCounts":{"r24":3},"snapshot":{"items":["id:00000012","id:0000cafe","content:00000000000000ab"],"runeCounts":{"r24":2}},"pauses":[{"from":1767225900000,"to":1767225960000},{"from":1767226140000}]}
+```
+
+**Format of the trophies.** A JSON object, `{"version":1,"trophies":[…]}`. The trophies are sorted by start date. Each trophy:
+
+| Field | Meaning |
+|---|---|
+| `startedAt` | when its dated collection was started |
+| `endedAt` | when it was complete |
+| `finds` | its finds, as in the global collection |
+
+- A trophy keeps neither the snapshot, nor the numbers of runes, nor the pauses.
+- Two trophies never have the same start date.
+
+Example:
+
+```json
+{"version":1,"trophies":[{"startedAt":1767225600000,"endedAt":1767226140000,"finds":[{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true}]}]}
+```
+
+**Unreadable file.** The cases of the global collection apply to both files. These cases come in addition:
+
+| File | Case | Reason |
+|---|---|---|
+| dated collection | an item of the snapshot that is not an identity | `not an item identity: <text>` |
+| trophies | two trophies of the same start date | `the trophy started at <milliseconds> is written twice` |
+
+- Each reason is preceded by the path of the file.
+- The reading logs it as a warning. It never rewrites the file.
+- A trophy is never added to trophies that cannot be read.
+- The user can delete the dated collection, readable or not (`EF-COL-15`). Its file is first copied as it is to `set-aside/` (see [Versions set aside](#versions-set-aside-by-a-restore)), then deleted. A trophy is never deleted.
+- While the setting `datedCollections` is `false`, the scans write only the start of a pause, once, into `<mode>-dated.json`. A restore of a backup of the collection and an import of the data still write these files. A dated collection that cannot be read can still be deleted.
+- A complete dated collection waits while its trophies cannot be read. It is kept as it is. It becomes a trophy at the first scan after the file of the trophies can be read again.
+
+**From a dated collection to a trophy.** A dated collection complete at 100 % becomes a trophy. The writes come in this order (`collection::dated_store::keep_as_trophy` of `d2r-app`):
+
+1. The complete dated collection is written, with its `endedAt`.
+2. The trophy is added to `<mode>-trophies.json`. A trophy of the same start date is replaced.
+3. The file `<mode>-dated.json` is deleted.
+
+```mermaid
+flowchart TD
+    Complete[1. complete dated collection written] --> Add{2. trophy added?}
+    Add -- no --> KeptDated[dated collection kept as it is, ERROR logged]
+    Add -- yes --> Delete{3. dated collection deleted?}
+    Delete -- no --> Both[trophy and complete dated collection both kept, ERROR logged]
+    Delete -- yes --> Done[trophy only]
+    KeptDated -. done again later .-> Add
+    Both -. done again later .-> Add
+```
+
+- A stop between two writes loses nothing: the complete dated collection is still on the disk.
+- Doing it again adds no second trophy. The trophy of the same start date is replaced.
+
+**Backups of the collections.** Each backup copies the dated collection and the trophies of each mode into its dated folder, next to the backup of the global collection: see "Backups of the collections" in [Collections](#collections) above.
+
+**Restore of a backup.** A restore of a backup of the collection adds the trophies of the backup. It may also put back the dated collection of the backup. See "Restore of a backup" in [Collections](#collections) above. When a trophy of the backup has the start date of the dated collection in progress, `<mode>-dated.json` is set aside, then deleted or replaced.
+
+**Import of a zip.** An import may put back the dated collection of a mode only when the zip holds one. It adds the trophies of the zip to those of the mode. Like a restore, it sets the dated collection in progress aside in two cases:
+
+- the dated collection of the zip replaces it;
+- a trophy of the zip already won it. The import then deletes it, unless the one of the zip takes its place.
+
+See [Import of the data](#import-of-the-data).
+
 ## Versions set aside by a restore
 
-`set-aside/YYYYMMDD/` holds what a restore replaced, at the local date and time of the restore:
+`set-aside/YYYYMMDD/` holds two kinds of versions:
+
+- what a restore or an import replaced, at the local date and time of the write;
+- the dated collections deleted, at the local date and time of the deletion.
+
+The entries:
 
 | Entry | What it holds | Written by |
 |---|---|---|
 | `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
 | `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its backups, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+| `dated-collection-<suffix>-HHMMSS.json` (`EF-COL-15`) | the file of the dated collection of a game mode deleted by the user, as it was, readable or not | `d2r-app` `collection::dated_service`, through `JsonCollectionStore` of `d2r-infra` |
+| `dated-collection-<suffix>-HHMMSS.json` (`EF-COL-11`, `EF-DON-02`) | the file of the dated collection in progress of a game mode, as it was, readable or not. The dated collection of a backup or of a zip replaced it, or a trophy of the backup or of the zip with its start date ended it | `d2r-app` `collection::backup_copies` and `data::data_import`, through `JsonCollectionStore` of `d2r-infra` (`FsDataFolder` for an import) |
 
 - `<suffix>` is the suffix of the dated folders of the mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`.
 - A mode without a collection file sets nothing aside.
-- A file of that name already there is never overwritten: the restore is refused.
-- The folder is created at the first restore that replaces a character or a collection.
+- A file is never overwritten. When its name is already taken in that second, the file takes a number: `-HHMMSS-2.json`, then `-3`, and so on. The restore, the import or the deletion goes on. The answer and the log give the name really written.
+- Each name is tried in turn, up to `-100`. Past it, the action is refused. A file is created only if it does not exist yet, so two writes never take the same name ([rules-implementation.md](rules-implementation.md#name-of-a-collection-set-aside)).
+- A character folder `<Name>-HHMMSS/` takes no number. When it is already there, the restore of the character is refused (`RG-RST-04`).
+- The folder is created at the first write of one of these files.
 - The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand.
 - The uninstaller deletes it with the rest of the data folder only when the user accepts.
 
@@ -462,6 +609,8 @@ The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /a
 | `manifest.json` | the manifest of the export, below |
 | `settings.json` | the settings |
 | `collection/<mode>.json` | the collection of each game mode, `<mode>` its suffix (`rotw`, `expansion-hardcore`…) |
+| `collection/<mode>-dated.json` | the dated collection of each game mode |
+| `collection/<mode>-trophies.json` | the trophies of each game mode |
 | `favourites/<mode>/<list name>.json` | each favourite list of each game mode: the `.json` files of the folder of the mode, extension regardless of case |
 | `history/scans.json` | the history of the scans |
 | `history/backups.json` | the history of the backups |
@@ -506,7 +655,7 @@ The inflated size is counted twice. It is first counted from the sizes the entri
 The parsers check each file as follows:
 
 - the settings are read as `settings.json` is read;
-- the collections, the favourite lists and the histories are read with their `version` 1 and their fields;
+- the collections, the dated collections, the trophies, the favourite lists and the histories are read with their `version` 1 and their fields;
 - a newer version is refused.
 
 **What the import writes:**
@@ -514,10 +663,19 @@ The parsers check each file as follows:
 | The zip holds | The data folder |
 |---|---|
 | a file | the file at the same path is replaced by the bytes of the zip, as they are |
+| the trophies of a mode | the trophies of the zip are added to those of the mode (below) |
+| the dated collection of a mode | written as it is, only when it is put back (below) |
 | no file at a path | the file at that path, if any, is kept |
 
+- A zip without a dated collection keeps the dated collection of the mode, unless a trophy of the zip has its start date.
+- A dated collection of the zip follows the rules of a restore: put back, kept or replaced (see [business-rules.md](../functional/business-rules.md#dated-collection-and-trophies-of-a-backup)). The current one is read from `<mode>-dated.json`.
+- When the zip replaces the dated collection in progress, or a trophy of the zip ends it, the import first copies it to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` (numbered when the name is taken, [below](#versions-set-aside-by-a-restore)). All these copies are made before the first write. When one fails, nothing is written.
+- When a trophy of the zip ends the dated collection in progress, the import deletes it after it writes every file of the zip. It does not delete it when the dated collection of the zip is written in its place.
+- A trophy of the zip is added only when the mode has no trophy of the same start date. So no trophy is doubled, and no trophy of the mode is lost.
+- The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
+
 - Each file is written to a temporary file of its folder (`.tmp`), then renamed over it. Its folders are created. A failed rename removes the temporary file.
-- The files replaced are not copied first, and nothing is deleted.
+- The files replaced are not copied first. Nothing else is deleted.
 - The files are written in the order of the zip. The first file that cannot be written stops the import. The files written before it stay written.
 - `settings.json` is written as it is in the zip: its format (`JsonSettingsStore`, one key per line, `\r\n`) is the one of the exporting application.
 
@@ -526,7 +684,8 @@ The parsers check each file as follows:
 - the settings;
 - the history of the scans;
 - the history of the backups;
-- the collections of the modes of the zip.
+- the collections of the modes of the zip;
+- the dated collections the import wrote.
 
 The favourite lists are read from their files at each use. The saves are then scanned, even after a failed write. So the collections imported take at once what the saves hold.
 

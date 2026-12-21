@@ -74,6 +74,8 @@ pub(crate) struct SettingsView {
     pub live_scan_seconds: i32,
     /// Whether the miscellaneous items are listed.
     pub show_misc_items: bool,
+    /// Whether the dated collections are used.
+    pub dated_collections: bool,
     /// Lowest level of the events written to the logs: `error`, `warn`, `info` or `debug`.
     pub log_level: &'static str,
     /// Kind of game of the mode chosen.
@@ -184,6 +186,7 @@ mod tests {
             mule_regex: "^Mule".to_owned(),
             live_scan_seconds: 2,
             show_misc_items: true,
+            dated_collections: false,
             log_level: "debug",
             game_kind: GameKind::Expansion,
             hardcore: true,
@@ -192,7 +195,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":3}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":3}"#
         );
     }
 

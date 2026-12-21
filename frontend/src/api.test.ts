@@ -292,20 +292,18 @@ describe('routes', () => {
       undefined,
     ],
     ['collection', () => api.collection(), 'GET', '/api/collection', undefined],
+    ['collection globale', () => api.collection({ which: 'global' }), 'GET', '/api/collection', undefined],
+    ['collection datée', () => api.collection({ which: 'dated' }), 'GET', '/api/collection?which=dated', undefined],
     [
-      'startCollection (nouvelle)',
-      () => api.startCollection('new'),
-      'POST',
-      '/api/collection/start',
-      { choice: 'new' },
+      'trophée',
+      () => api.collection({ which: 'trophy', started: 1796083200000 }),
+      'GET',
+      '/api/collection?which=trophy&started=1796083200000',
+      undefined,
     ],
-    [
-      'startCollection (reprise)',
-      () => api.startCollection('takeOver'),
-      'POST',
-      '/api/collection/start',
-      { choice: 'takeOver' },
-    ],
+    ['datedCollections', () => api.datedCollections(), 'GET', '/api/collection/dated', undefined],
+    ['startDatedCollection', () => api.startDatedCollection(), 'POST', '/api/collection/dated', undefined],
+    ['deleteDatedCollection', () => api.deleteDatedCollection(), 'DELETE', '/api/collection/dated', undefined],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
     ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
     [
@@ -314,6 +312,13 @@ describe('routes', () => {
       'POST',
       '/api/collection/restore',
       { day: '20261220-ROTW' },
+    ],
+    [
+      'restoreCollection, avec le choix de la collection datée',
+      () => api.restoreCollection('20261220-ROTW', 'keep'),
+      'POST',
+      '/api/collection/restore',
+      { day: '20261220-ROTW', dated: 'keep' },
     ],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
@@ -393,6 +398,17 @@ describe('export et import des données', () => {
     const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'application/x-zip-compressed' })
     await call(file)
     expect(spy).toHaveBeenCalledWith(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/zip' },
+      body: file,
+    })
+  })
+
+  it.each(['keep', 'replace'] as const)("importData envoie le choix « %s » de la collection datée", async (dated) => {
+    const spy = stubFetch({})
+    const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip')
+    await api.importData(file, dated)
+    expect(spy).toHaveBeenCalledWith(`/api/data/import?dated=${dated}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/zip' },
       body: file,

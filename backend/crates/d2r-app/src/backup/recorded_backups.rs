@@ -101,6 +101,18 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
         Ok(done)
     }
 
+    /// Whether no copy runs nor is being recorded and no work runs: refused with what runs
+    /// otherwise, as [`RecordedBackups::unless_running`] refuses it. Nothing is held: a copy or
+    /// a work may start right after.
+    pub fn idle(&self) -> Result<(), Option<ExclusiveWork>> {
+        let working = self.working.lock().unwrap_or_else(PoisonError::into_inner);
+        match self.recording.try_lock() {
+            Err(TryLockError::WouldBlock) => Err(*working),
+            // a copy or a work that panicked: none runs any more
+            Ok(_) | Err(TryLockError::Poisoned(_)) => Ok(()),
+        }
+    }
+
     /// Reads the history of the copies again from its store, which an import of the data
     /// replaced; called from a work of [`RecordedBackups::unless_running`], so that no copy is
     /// recorded meanwhile.
@@ -479,6 +491,27 @@ mod tests {
             recorded.unless_running(ExclusiveWork::DataImport, seven),
             Ok(7)
         );
+        assert_eq!(recorded.idle(), Ok(()));
+    }
+
+    #[test]
+    fn idle_names_the_copy_or_the_work_that_runs() {
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> = Arc::new(RecordedBackups::new(
+            backups.clone(),
+            FakeHistoryStore::default(),
+        ));
+        assert_eq!(recorded.idle(), Ok(()));
+        let during_work = recorded.unless_running(ExclusiveWork::DataImport, || recorded.idle());
+        assert_eq!(during_work, Ok(Err(Some(ExclusiveWork::DataImport))));
+        let (answer, answer_rx) = std::sync::mpsc::channel();
+        let during = recorded.clone();
+        backups.state().during_run = Some(Box::new(move || {
+            answer.send(during.idle()).expect("test waiting");
+        }));
+        recorded.run(BackupTrigger::Manual).expect("copied");
+        assert_eq!(answer_rx.recv().expect("asked during the copy"), Err(None));
+        assert_eq!(recorded.idle(), Ok(()));
     }
 
     #[test]

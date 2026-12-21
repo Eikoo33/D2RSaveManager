@@ -13,7 +13,7 @@ use super::tests::{
     EXPANSION, NOW, WARLOCK, clock, described, held, reference_saves, reference_snapshot, runeword,
     set_item, snapshot, socketed,
 };
-use super::{CollectionService, KnownCollections, StartChoice};
+use super::{CollectionService, KnownCollections};
 use crate::collection::mode_collection::{Collection, Find, Origin};
 use crate::models::collection::{
     CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView, EntryFind,
@@ -26,6 +26,7 @@ use crate::scan::search_index::IndexedItem;
 use crate::scan::snapshot::Snapshot;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::time::timestamp::Timestamp;
 
 /// 2026-01-01T00:00:00Z.
@@ -41,8 +42,10 @@ fn view_with(
 ) -> CollectionView {
     CollectionService {
         store,
+        dated: &FakeDatedCollectionStore::default(),
         clock,
         known: &Mutex::default(),
+        dated_collections: true,
     }
     .view(snapshot)
 }
@@ -812,8 +815,10 @@ fn a_novelty_the_catalogue_no_longer_holds_is_not_counted() {
     let store = holding(EXPANSION, &[("rune:r01", new), ("unique:125", new)]);
     let service = CollectionService {
         store: &store,
+        dated: &FakeDatedCollectionStore::default(),
         clock: &clock(),
         known: &Mutex::default(),
+        dated_collections: true,
     };
     let shown = service.view(&snapshot(EXPANSION, Vec::new(), Vec::new()));
     assert_eq!((shown.found, shown.novelties), (1, 1));
@@ -954,8 +959,10 @@ fn the_view_reads_the_collection_kept_in_memory_and_records_nothing() {
     let clock = clock();
     let service = CollectionService {
         store: &store,
+        dated: &FakeDatedCollectionStore::default(),
         clock: &clock,
         known: &known,
+        dated_collections: true,
     };
     let held_rune = snapshot(
         WARLOCK,
@@ -963,9 +970,7 @@ fn the_view_reads_the_collection_kept_in_memory_and_records_nothing() {
         Vec::new(),
     );
     assert_eq!(service.view(&held_rune).state, CollectionState::NotStarted);
-    service
-        .start(&held_rune, StartChoice::TakeOver)
-        .expect("started");
+    service.record_scan(&held_rune);
     let shown = service.view(&held_rune);
     assert_eq!((shown.state, shown.found), (CollectionState::Started, 1));
     assert_eq!(entry(&shown, "rune:r01").state, EntryState::Owned);
@@ -988,12 +993,12 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
     let clock = clock();
     let service = CollectionService {
         store: &store,
+        dated: &FakeDatedCollectionStore::default(),
         clock: &clock,
         known: &known,
+        dated_collections: true,
     };
-    service
-        .start(&reference, StartChoice::TakeOver)
-        .expect("started");
+    service.record_scan(&reference);
     let shown = service.view(&reference);
     assert_eq!((shown.found, shown.total, shown.novelties), (558, 676, 0));
     let found: Vec<(&str, usize, usize)> = shown

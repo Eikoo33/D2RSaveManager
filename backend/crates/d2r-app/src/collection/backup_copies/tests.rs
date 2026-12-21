@@ -1,21 +1,30 @@
 //! The copies of a collection listed and restored, over a fake store of the collections.
 
+use std::collections::BTreeMap;
+use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use d2r_core::game_mode::GameKind::Warlock;
 use d2r_core::game_mode::GameMode;
 use tracing::Level;
 
-use super::{CollectionCopyError, CopyRestore, list_copies, restore_refused_while_running};
+use super::{
+    CollectionCopyError, CopyRestore, restore_refused_while_running, set_aside_in_free_file,
+};
 use crate::backup::copies::DatedFolder;
 use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_service::SharedCollections;
 use crate::collection::collection_store::LoadedCollection;
+use crate::collection::dated_collection::DatedCollection;
 use crate::collection::mode_collection::{Collection, Recording, Sighting};
-use crate::models::collection::{CollectionBackup, CollectionRestored};
+use crate::collection::rune_counts::RuneCounts;
+use crate::collection::start_snapshot::StartSnapshot;
+use crate::collection::trophy::Trophy;
+use crate::models::collection::{CollectionBackup, CollectionRestored, DatedOutcome};
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
@@ -65,14 +74,34 @@ fn folder(day: &str, date: &str) -> DatedFolder {
 fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
     let store = FakeCollectionStore::default()
         .with_copy("copies\\20261210-ROTW\\collection.json", collection(7, 3))
-        .unreadable_copy(COPY, "bad json");
+        .with_dated_copy(
+            "copies\\20261210-ROTW\\collection-dated.json",
+            DatedCollection::start(
+                Timestamp::from_millis(8),
+                StartSnapshot::new([], RuneCounts::default()),
+            ),
+        )
+        .with_trophies_copy(
+            "copies\\20261210-ROTW\\collection-trophies.json",
+            vec![Trophy::restore(
+                Timestamp::from_millis(1),
+                Timestamp::from_millis(2),
+                BTreeMap::new(),
+            )],
+        )
+        .unreadable_copy(COPY, "bad json")
+        .unreadable_copy("copies\\20261208-ROTW\\collection-dated.json", "bad json")
+        .unreadable_copy(
+            "copies\\20261208-ROTW\\collection-trophies.json",
+            "bad json",
+        );
     let folders = vec![
         folder("copies\\20261210-ROTW", "2026-12-10"),
         folder("copies\\20261209-ROTW", "2026-12-09"),
         folder(DAY, "2026-12-08"),
     ];
     assert_eq!(
-        list_copies(&store, folders, WARLOCK),
+        shared(&store).list_copies(folders, WARLOCK),
         [
             CollectionBackup {
                 day: "20261210-ROTW".to_owned(),
@@ -80,6 +109,10 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
                 readable: true,
                 started_at: Some(Timestamp::from_millis(7)),
                 found: Some(3),
+                dated_started_at: Some(Timestamp::from_millis(8)),
+                dated_unreadable: false,
+                trophies: Some(1),
+                current_won_as_trophy: false,
             },
             CollectionBackup {
                 day: "20261208-ROTW".to_owned(),
@@ -87,14 +120,72 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
                 readable: false,
                 started_at: None,
                 found: None,
+                dated_started_at: None,
+                dated_unreadable: true,
+                trophies: None,
+                current_won_as_trophy: false,
             },
         ]
     );
 }
 
+#[test]
+fn a_copy_says_when_one_of_its_trophies_ends_the_dated_collection_in_progress() {
+    let trophy = |millis| {
+        vec![Trophy::restore(
+            Timestamp::from_millis(millis),
+            Timestamp::from_millis(millis + 1),
+            BTreeMap::new(),
+        )]
+    };
+    let store = FakeCollectionStore::default()
+        .with_copy("copies\\20261210-ROTW\\collection.json", collection(7, 3))
+        .with_trophies_copy("copies\\20261210-ROTW\\collection-trophies.json", trophy(8))
+        .with_copy("copies\\20261209-ROTW\\collection.json", collection(7, 3))
+        .with_trophies_copy("copies\\20261209-ROTW\\collection-trophies.json", trophy(9))
+        .with_copy(COPY, collection(7, 3))
+        .unreadable_copy("copies\\20261208-ROTW\\collection-trophies.json", "bad")
+        // a copy that cannot be read is never restored: it ends nothing
+        .unreadable_copy("copies\\20261207-ROTW\\collection.json", "bad")
+        .with_trophies_copy("copies\\20261207-ROTW\\collection-trophies.json", trophy(8));
+    let in_progress = DatedCollection::start(
+        Timestamp::from_millis(8),
+        StartSnapshot::new([], RuneCounts::default()),
+    );
+    let dated = FakeDatedCollectionStore::default().with_dated(WARLOCK, in_progress);
+    let collections = SharedCollections::new(
+        Arc::new(store.clone()),
+        Arc::new(store.clone()),
+        Arc::new(dated),
+    );
+    let folders = vec![
+        folder("copies\\20261210-ROTW", "2026-12-10"),
+        folder("copies\\20261209-ROTW", "2026-12-09"),
+        folder(DAY, "2026-12-08"),
+        folder("copies\\20261207-ROTW", "2026-12-07"),
+    ];
+    let won: Vec<_> = collections
+        .list_copies(folders.clone(), WARLOCK)
+        .iter()
+        .map(|copy| copy.current_won_as_trophy)
+        .collect();
+    assert_eq!(won, [true, false, false, false]);
+    // no dated collection in progress: none is won
+    let won: Vec<_> = shared(&store)
+        .list_copies(folders, WARLOCK)
+        .iter()
+        .map(|copy| copy.current_won_as_trophy)
+        .collect();
+    assert_eq!(won, [false, false, false, false]);
+}
+
 /// The collections of `store`.
 fn shared(store: &FakeCollectionStore) -> SharedCollections {
-    SharedCollections::new(Arc::new(store.clone()), Arc::new(store.clone()))
+    SharedCollections::new(
+        Arc::new(store.clone()),
+        Arc::new(store.clone()),
+        Arc::new(FakeDatedCollectionStore::default()),
+    )
 }
 
 /// The clock of [`T0`], at UTC+1.
@@ -109,6 +200,7 @@ fn restore(found: bool) -> CopyRestore<'static> {
         day: "20261208-ROTW",
         folder: found.then_some(Path::new(DAY)),
         data_dir: Path::new(DATA),
+        dated: None,
     }
 }
 
@@ -120,7 +212,7 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
     let collections = shared(&store);
     // the collection is held in memory before the restore
     let clock = clock();
-    assert_eq!(collections.service(&clock).novelties(WARLOCK), 5);
+    assert_eq!(collections.service(&clock, true).novelties(WARLOCK), 5);
     let (restored, logs) = captured(|| collections.restore_copy(&clock, restore(true)));
     assert_eq!(
         restored,
@@ -129,6 +221,10 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
             started_at: Timestamp::from_millis(2),
             found: 3,
             set_aside: Some(SET_ASIDE.to_owned()),
+            dated: DatedOutcome::None,
+            dated_set_aside: None,
+            dated_won_as_trophy: false,
+            trophies_added: 0,
         })
     );
     assert_eq!(
@@ -137,10 +233,10 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
     );
     assert_eq!(store.collection(WARLOCK), Some(collection(2, 3)));
     assert_eq!(
-        collections.service(&clock).current(WARLOCK),
+        collections.service(&clock, true).current(WARLOCK),
         LoadedCollection::Started(collection(2, 3))
     );
-    assert_eq!(collections.service(&clock).novelties(WARLOCK), 3);
+    assert_eq!(collections.service(&clock, true).novelties(WARLOCK), 3);
     assert_eq!(
         logs,
         [(
@@ -151,6 +247,83 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
                  aside in {SET_ASIDE}"
             )
         )]
+    );
+}
+
+#[test]
+fn collections_replaced_in_the_same_second_are_set_aside_under_numbered_names() {
+    let store = FakeCollectionStore::default()
+        .with_collection(WARLOCK, collection(1, 5))
+        .with_copy(COPY, collection(2, 3));
+    let collections = shared(&store);
+    let clock = clock();
+    collections
+        .restore_copy(&clock, restore(true))
+        .expect("the first restored");
+    let numbered = |number: u32| SET_ASIDE.replace(".json", &format!("-{number}.json"));
+    for number in [2, 3] {
+        let (restored, logs) = captured(|| collections.restore_copy(&clock, restore(true)));
+        assert_eq!(
+            restored.expect("restored").set_aside,
+            Some(numbered(number))
+        );
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                format!(
+                    "Collection of Reign of the Warlock, softcore restored from the backup \
+                     20261208-ROTW: 3 finds before, 3 finds after; the collection replaced set \
+                     aside in {}",
+                    numbered(number)
+                )
+            )]
+        );
+    }
+    assert_eq!(
+        store.set_aside_files(),
+        [SET_ASIDE.to_owned(), numbered(2), numbered(3)].map(|file| (WARLOCK, file.into()))
+    );
+}
+
+#[test]
+fn the_names_of_a_second_stop_at_the_hundredth_with_the_refusal_of_the_store() {
+    let tried = Mutex::new(Vec::new());
+    let (file, copied) =
+        set_aside_in_free_file(Path::new(DATA), &clock(), "collection-ROTW", &|file| {
+            let mut tried = tried.lock().expect("tried");
+            // a test that fails rather than a loop that never ends
+            assert!(tried.len() < 100, "a 101st name tried: {}", file.display());
+            tried.push(file.to_path_buf());
+            Err(io::ErrorKind::AlreadyExists.into())
+        });
+    let last = SET_ASIDE.replace(".json", "-100.json");
+    assert_eq!(file, PathBuf::from(&last));
+    assert_eq!(
+        copied.expect_err("refused").kind(),
+        io::ErrorKind::AlreadyExists
+    );
+    let tried = tried.into_inner().expect("tried");
+    assert_eq!(tried.len(), 100);
+    assert_eq!(tried[0], PathBuf::from(SET_ASIDE));
+    assert_eq!(tried[99], PathBuf::from(last));
+}
+
+#[test]
+fn a_refusal_of_the_store_other_than_an_existing_file_tries_no_other_name() {
+    let tried = Mutex::new(Vec::new());
+    let (file, copied) =
+        set_aside_in_free_file(Path::new(DATA), &clock(), "collection-ROTW", &|file| {
+            let mut tried = tried.lock().expect("tried");
+            assert!(tried.is_empty(), "another name tried: {}", file.display());
+            tried.push(file.to_path_buf());
+            Err(io::Error::other("data disk full"))
+        });
+    assert_eq!(file, PathBuf::from(SET_ASIDE));
+    assert_eq!(copied.expect_err("refused").to_string(), "data disk full");
+    assert_eq!(
+        tried.into_inner().expect("tried"),
+        [PathBuf::from(SET_ASIDE)]
     );
 }
 
@@ -251,7 +424,7 @@ fn a_collection_that_cannot_be_set_aside_is_not_replaced() {
     );
     assert_eq!(store.collection(WARLOCK), Some(collection(1, 5)));
     assert_eq!(
-        collections.service(&clock).current(WARLOCK),
+        collections.service(&clock, true).current(WARLOCK),
         LoadedCollection::Started(collection(1, 5))
     );
     assert_eq!(
@@ -281,7 +454,7 @@ fn a_collection_that_cannot_be_written_keeps_the_one_held() {
         Err(CollectionCopyError::Unwritable("disk full".to_owned()))
     );
     assert_eq!(
-        collections.service(&clock).current(WARLOCK),
+        collections.service(&clock, true).current(WARLOCK),
         LoadedCollection::Started(collection(1, 5))
     );
     assert_eq!(

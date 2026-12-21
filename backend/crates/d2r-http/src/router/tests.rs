@@ -291,6 +291,7 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.scan_interval_minutes = 5;
     app.settings.live_scan_seconds = 2;
     app.settings.show_misc_items = true;
+    app.settings.dated_collections = false;
     app.settings.game_mode_locked = true;
     app.settings_version = 3;
     let answer = get(&Arc::new(app), "/api/settings").await;
@@ -298,7 +299,7 @@ async fn the_settings_are_served_as_they_are() {
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"settingsVersion":3}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"settingsVersion":3}"#
     );
 }
 
@@ -1367,7 +1368,7 @@ async fn the_routes_are_all_the_operations_of_the_contract() {
     for route in routes() {
         let status = call(&app, route.method.as_str(), route.path).await.status;
         assert!(
-            matches!(status, 200 | 204 | 400),
+            matches!(status, 200 | 201 | 204 | 400),
             "{} {}: {status}",
             route.method,
             route.path

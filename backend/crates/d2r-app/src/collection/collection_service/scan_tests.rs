@@ -13,11 +13,12 @@ use super::tests::{
     EXPANSION, NEW_YEAR_MINUTES, NOW, WARLOCK, WARLOCK_HC, chronicle_of, clock, described, find,
     finds, held, pair, snapshot, unique, warlock_snapshot,
 };
-use super::{CollectionError, CollectionService, KnownCollections, StartChoice};
+use super::{CollectionError, CollectionService, KnownCollections};
 use crate::collection::mode_collection::{Collection, Find, Origin, chronicle_date};
 use crate::scan::snapshot::Snapshot;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
@@ -28,6 +29,7 @@ pub(super) const SECOND_SCAN: i64 = NOW + 120_000;
 /// The store of the collections, and what the services over it share.
 pub(super) struct Fixture {
     pub(super) store: FakeCollectionStore,
+    pub(super) dated: FakeDatedCollectionStore,
     clock: FakeClock,
     known: Mutex<KnownCollections>,
 }
@@ -37,6 +39,7 @@ impl Fixture {
     pub(super) fn new(store: FakeCollectionStore) -> Self {
         Fixture {
             store,
+            dated: FakeDatedCollectionStore::default(),
             clock: clock(),
             known: Mutex::default(),
         }
@@ -50,8 +53,10 @@ impl Fixture {
     fn service(&self) -> CollectionService<'_> {
         CollectionService {
             store: &self.store,
+            dated: &self.dated,
             clock: &self.clock,
             known: &self.known,
+            dated_collections: true,
         }
     }
 
@@ -314,13 +319,47 @@ fn a_collection_forgotten_is_read_again_from_its_store_the_others_are_not() {
 }
 
 #[test]
-fn a_collection_not_started_records_nothing() {
+fn the_first_scan_that_sees_saves_of_a_mode_starts_its_collection_by_take_over() {
     let fixture = Fixture::new(FakeCollectionStore::default());
     let logged = fixture.scan(&expansion_runes(FIRST_SCAN, &["r01"]));
-    fixture.scan(&expansion_runes(SECOND_SCAN, &["r02"]));
-    assert_eq!(logged, []);
-    assert_eq!(fixture.store.collection(EXPANSION), None);
-    assert_eq!(fixture.store.writes(), 0);
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Global collection of Expansion, softcore started by take-over: 0 finds from the \
+             Chronicle, 1 found before"
+                .to_owned()
+        )]
+    );
+    let started = fixture.store.collection(EXPANSION).expect("started");
+    assert_eq!(started.started_at(), Timestamp::from_millis(NOW));
+    // found before the start: no novelty
+    assert_eq!(
+        finds(&started),
+        [pair(
+            "rune:r01",
+            Find {
+                found_at: Timestamp::from_millis(NOW),
+                origin: Origin::FoundBefore,
+                novelty: false,
+            }
+        )]
+    );
+    assert_eq!(fixture.service().novelties(EXPANSION), 0);
+    // every save was read: the numbers of the runes are kept from the start
+    assert_eq!(
+        started
+            .rune_counts()
+            .map(|counts| counts.counts().collect::<Vec<_>>()),
+        Some(vec![("r01", 1)])
+    );
+    assert_eq!(fixture.store.writes(), 1);
+    // the next scan records what it sees for the first time
+    fixture.scan(&expansion_runes(SECOND_SCAN, &["r01", "r02"]));
+    assert_eq!(
+        fixture.kept(EXPANSION)[1],
+        pair("rune:r02", seen_by_a_scan(SECOND_SCAN))
+    );
     assert_eq!(fixture.store.loads(), 1);
 }
 
@@ -489,43 +528,35 @@ fn novelties_that_cannot_be_cleared_on_the_disk_stay_novelties() {
 }
 
 #[test]
-fn the_start_and_the_scans_share_the_collection_kept_in_memory() {
-    let fixture = Fixture::new(FakeCollectionStore::default());
-    // not started: the scan records nothing
-    fixture.scan(&expansion_runes(FIRST_SCAN, &["r01"]));
-    let started = fixture.service().start(
-        &expansion_runes(FIRST_SCAN, &["r01"]),
-        StartChoice::TakeOver,
-    );
-    assert!(started.is_ok());
-    assert_eq!(fixture.service().novelties(EXPANSION), 0);
-    fixture.scan(&expansion_runes(SECOND_SCAN, &["r01", "r02"]));
-    assert_eq!(fixture.kept(EXPANSION).len(), 2);
-    assert_eq!(fixture.service().novelties(EXPANSION), 1);
-    assert_eq!(fixture.store.loads(), 1);
-    // already started, as kept in memory
-    assert_eq!(
-        fixture
-            .service()
-            .start(&expansion_runes(SECOND_SCAN, &[]), StartChoice::New),
-        Err(CollectionError::AlreadyStarted)
-    );
-}
-
-#[test]
-fn a_start_that_cannot_be_written_leaves_the_collection_not_started() {
+fn a_take_over_that_cannot_be_written_is_kept_and_written_at_the_next_scan() {
     let fixture = Fixture::new(FakeCollectionStore::default().unwritable());
-    let start = || {
-        fixture
-            .service()
-            .start(&expansion_runes(FIRST_SCAN, &["r01"]), StartChoice::New)
-    };
-    assert!(start().is_err());
-    fixture.scan(&expansion_runes(FIRST_SCAN, &["r01"]));
-    assert_eq!(fixture.service().novelties(EXPANSION), 0);
+    let logged = fixture.scan(&expansion_runes(FIRST_SCAN, &["r01"]));
+    assert_eq!(
+        logged[1],
+        (
+            Level::ERROR,
+            "The collection of Expansion, softcore cannot be written: disk full".to_owned()
+        )
+    );
+    assert_eq!(fixture.store.collection(EXPANSION), None);
     fixture.store.make_writable();
-    assert!(start().is_ok());
-    assert_eq!(fixture.kept(EXPANSION), []);
+    // started once, in memory: the next scan records its novelty and writes the whole
+    fixture.scan(&expansion_runes(SECOND_SCAN, &["r01", "r02"]));
+    assert_eq!(
+        fixture.kept(EXPANSION),
+        [
+            pair(
+                "rune:r01",
+                Find {
+                    found_at: Timestamp::from_millis(NOW),
+                    origin: Origin::FoundBefore,
+                    novelty: false,
+                }
+            ),
+            pair("rune:r02", seen_by_a_scan(SECOND_SCAN)),
+        ]
+    );
+    assert_eq!(fixture.store.writes(), 1);
 }
 
 #[test]

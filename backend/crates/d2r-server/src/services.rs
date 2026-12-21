@@ -54,6 +54,7 @@ impl<C: Clock + Clone + Send + Sync + 'static> Ports for ServerPorts<C> {
     type MoveBuffer = JsonMoveBufferStore;
     type Favourites = JsonFavouritesStore;
     type Collections = JsonCollectionStore;
+    type DatedCollections = JsonCollectionStore;
     type Data = FsDataFolder;
     type LogLevels = LevelSwitch;
     type LogFiles = LogFolder;
@@ -112,6 +113,7 @@ pub fn services_at<C: Clock + Clone + Send + Sync + 'static>(
             move_buffer: JsonMoveBufferStore::new(&data_dir),
             favourites: JsonFavouritesStore::new(&data_dir),
             collections: JsonCollectionStore::new(&data_dir),
+            dated_collections: JsonCollectionStore::new(&data_dir),
             data: FsDataFolder::new(&data_dir),
             log_levels,
             log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),
@@ -140,7 +142,6 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
-    use d2r_app::collection::collection_service::StartChoice;
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
@@ -148,6 +149,7 @@ mod tests {
     };
     use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::logs::recent_logs::LogQuery;
+    use d2r_app::models::collection::CollectionState;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::testing::folder_opener::FakeFolderOpener;
@@ -362,7 +364,8 @@ mod tests {
         let fixture = Fixture::new().with_copies();
         fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
         let services = fixture.services();
-        services.start_collection(StartChoice::New).unwrap();
+        // the first scan sees Lydia: the collection of her mode is taken over
+        assert_eq!(services.collection().state, CollectionState::Started);
 
         services.run_backup(BackupTrigger::Manual).unwrap();
 

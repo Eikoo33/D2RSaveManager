@@ -7,12 +7,14 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{ACCEPT, CONTENT_DISPOSITION, CONTENT_TYPE};
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::data::data_folder::UnreadableDataFile;
 use d2r_app::data::data_import::DataImportError;
-use d2r_app::models::collection::CollectionState;
+use d2r_app::models::collection::{CollectionState, DatedOutcome};
 use d2r_app::models::data::{
-    CurrentCollection, DataImportInspection, DataImportResult, HistoryKind, ImportedCollection,
-    ImportedFavouriteList, ImportedHistory,
+    CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
+    ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
+    ImportedTrophies, TrophiesImported,
 };
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::{GameKind, GameMode};
@@ -189,12 +191,49 @@ fn inspecting() -> FakeApp {
             history: HistoryKind::Backups,
             exists: false,
         }],
+        dated_collections: vec![
+            ImportedDatedCollection {
+                mode: GameMode::new(GameKind::Warlock, false),
+                started_at: Some(Timestamp::from_millis(1_767_225_600_000)),
+                current_started_at: Some(Timestamp::from_millis(1_767_225_660_000)),
+                current_unreadable: false,
+                already_trophy: false,
+                current_won_as_trophy: false,
+                choice_required: true,
+            },
+            ImportedDatedCollection {
+                mode: GameMode::new(GameKind::Expansion, false),
+                started_at: None,
+                current_started_at: Some(Timestamp::from_millis(1_767_225_720_000)),
+                current_unreadable: false,
+                already_trophy: false,
+                current_won_as_trophy: true,
+                choice_required: false,
+            },
+        ],
+        trophies: vec![ImportedTrophies {
+            mode: GameMode::new(GameKind::Expansion, false),
+            trophies: 3,
+            trophies_added: 2,
+        }],
     });
     app.data.import = Ok(DataImportResult {
         settings: true,
         collections: 1,
         favourite_lists: 2,
         histories: 1,
+        dated_collections: vec![DatedImported {
+            mode: GameMode::new(GameKind::Warlock, false),
+            dated: DatedOutcome::Restored,
+            set_aside: Some(
+                "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json".to_owned(),
+            ),
+            won_as_trophy: true,
+        }],
+        trophies: vec![TrophiesImported {
+            mode: GameMode::new(GameKind::Expansion, false),
+            trophies_added: 2,
+        }],
     });
     app
 }
@@ -227,6 +266,28 @@ async fn the_zip_of_an_inspection_is_passed_on_and_its_answer_served() {
                 "exists": true,
             }],
             "histories": [{ "history": "backups", "exists": false }],
+            "datedCollections": [{
+                "mode": { "gameKind": "rotw", "hardcore": false },
+                "startedAt": 1_767_225_600_000_i64,
+                "currentStartedAt": 1_767_225_660_000_i64,
+                "currentUnreadable": false,
+                "alreadyTrophy": false,
+                "currentWonAsTrophy": false,
+                "choiceRequired": true,
+            }, {
+                "mode": { "gameKind": "expansion", "hardcore": false },
+                "startedAt": null,
+                "currentStartedAt": 1_767_225_720_000_i64,
+                "currentUnreadable": false,
+                "alreadyTrophy": false,
+                "currentWonAsTrophy": true,
+                "choiceRequired": false,
+            }],
+            "trophies": [{
+                "mode": { "gameKind": "expansion", "hardcore": false },
+                "trophies": 3,
+                "trophiesAdded": 2,
+            }],
         })
     );
     assert_eq!(*app.data.received.lock().unwrap(), [zip]);
@@ -239,9 +300,63 @@ async fn the_zip_of_an_import_is_passed_on_and_what_it_replaced_served() {
     assert_eq!(answer.status, 200);
     assert_eq!(
         answer.body,
-        json!({ "settings": true, "collections": 1, "favouriteLists": 2, "histories": 1 })
+        json!({
+            "settings": true,
+            "collections": 1,
+            "favouriteLists": 2,
+            "histories": 1,
+            "datedCollections": [{
+                "mode": { "gameKind": "rotw", "hardcore": false },
+                "dated": "restored",
+                "setAside": "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json",
+                "wonAsTrophy": true,
+            }],
+            "trophies": [{
+                "mode": { "gameKind": "expansion", "hardcore": false },
+                "trophiesAdded": 2,
+            }],
+        })
     );
     assert_eq!(*app.data.received.lock().unwrap(), [zip_of(10)]);
+}
+
+#[tokio::test]
+async fn the_choice_of_the_dated_collection_is_passed_on_to_the_import() {
+    let app = Arc::new(FakeApp::new());
+    for query in ["", "?dated=", "?dated=keep", "?dated=replace"] {
+        let path = format!("{IMPORT}{query}");
+        let answer = post(&app, &path, Some("application/zip"), zip_of(4)).await;
+        assert_eq!(answer.status, 200, "{path}");
+    }
+    assert_eq!(
+        *app.data.choices.lock().unwrap(),
+        [
+            None,
+            None,
+            Some(DatedChoice::Keep),
+            Some(DatedChoice::Replace)
+        ]
+    );
+}
+
+#[tokio::test]
+async fn an_unknown_choice_of_the_dated_collection_refuses_the_import_alone() {
+    let app = Arc::new(FakeApp::new());
+    let path = format!("{IMPORT}?dated=both");
+    let refused = post(&app, &path, Some("application/zip"), zip_of(4)).await;
+    assert_eq!(refused.status, 400);
+    assert_eq!(
+        refused.body,
+        error_now(
+            "BAD_REQUEST",
+            "Invalid value of dated: 'both' (keep or replace expected)"
+        )
+    );
+    assert!(app.data.received.lock().unwrap().is_empty());
+    // the inspection ignores it
+    let path = format!("{INSPECT}?dated=both");
+    let inspected = post(&app, &path, Some("application/zip"), zip_of(4)).await;
+    assert_eq!(inspected.status, 200);
 }
 
 /// An application whose inspection and import are refused by `error`.
@@ -275,6 +390,7 @@ async fn each_refusal_of_an_import_is_answered_with_its_code() {
                 path: "settings.json".to_owned(),
                 reason: "disk full".to_owned(),
                 written: Vec::new(),
+                deleted_dated: vec![],
             },
             500,
             "DATA_IMPORT_WRITE_FAILED",
@@ -416,5 +532,42 @@ async fn the_answers_of_the_import_respect_the_contract() {
             .filter(|error| !error.contains("required request body missing"))
             .collect();
         assert!(errors.is_empty(), "{error:?}: {errors:?}");
+    }
+}
+
+#[tokio::test]
+async fn the_choice_of_the_dated_collection_respects_the_contract() {
+    let contract = contract();
+    let choice_required = refusing(&DataImportError::DatedChoiceRequired {
+        modes: vec![GameMode::new(GameKind::Warlock, false)],
+    });
+    let cases = [
+        (Arc::new(FakeApp::new()), "keep"),
+        (Arc::new(FakeApp::new()), "both"),
+        (choice_required, ""),
+    ];
+    for (app, dated) in cases {
+        let path = format!("{IMPORT}?dated={dated}");
+        let answer = post(&app, &path, Some("application/zip"), zip_of(4)).await;
+        let exchange = json!({
+            "request": {
+                "method": "POST",
+                "path": IMPORT,
+                "params": { "dated": dated },
+                "body": null,
+            },
+            "response": {
+                "status": answer.status,
+                "contentType": answer.content_type,
+                "body": answer.body,
+            },
+        });
+        let errors: Vec<_> = contract
+            .check(&exchange)
+            .unwrap()
+            .into_iter()
+            .filter(|error| !error.contains("required request body missing"))
+            .collect();
+        assert!(errors.is_empty(), "{dated} {}: {errors:?}", answer.status);
     }
 }

@@ -1,9 +1,18 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type CollectionGroup, type CollectionView as View, type Status } from '../api'
+import {
+  api,
+  ApiError,
+  type CollectionGroup,
+  type CollectionView as View,
+  type DatedCollections,
+  type Status,
+} from '../api'
 import { collection } from '../collection'
+import { dialog } from '../dialogs'
 import { store } from '../store'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
+import CollectionSelector from './CollectionSelector.vue'
 import CollectionView from './CollectionView.vue'
 import CollectionWall from './CollectionWall.vue'
 
@@ -39,6 +48,16 @@ function view(over: Partial<View> = {}): View {
   }
 }
 
+/** collection datée et trophées du mode affiché : par défaut, réglage actif, aucune collection datée ni trophée */
+const overview = (over: Partial<DatedCollections> = {}): DatedCollections => ({
+  enabled: true,
+  total: 688,
+  dated: { state: 'none', startedAt: null, endedAt: null, found: 0 },
+  trophies: [],
+  trophiesReadable: true,
+  ...over,
+})
+
 /** vue montée sur la collection lue `v` */
 async function open(v: View) {
   vi.spyOn(api, 'collection').mockResolvedValue(v)
@@ -55,6 +74,10 @@ beforeEach(() => {
   collection.view = null
   collection.loading = false
   collection.error = null
+  collection.choice = { which: 'global' }
+  collection.dated = null
+  // réglage des collections datées coupé : rien d'elles ne se montre
+  vi.spyOn(api, 'datedCollections').mockResolvedValue(overview({ enabled: false }))
 })
 
 describe('CollectionView', () => {
@@ -83,9 +106,12 @@ describe('CollectionView', () => {
     expect(w.find('.state').exists()).toBe(false)
   })
 
-  it('collection pas commencée : le dit, puis ce qu’il y a à trouver par catégorie', async () => {
+  it('collection pas commencée : dit qu’elle démarrera seule, puis ce qu’il y a à trouver, sans bouton de départ', async () => {
     const w = await open(view())
-    expect(w.get('.state').text()).toBe('The collection of this game mode is not started.')
+    expect(w.get('.state').text()).toBe(
+      'No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.',
+    )
+    expect(w.findAll('button').map((b) => b.text())).toEqual(['Restore a backup…'])
     expect(w.findAll('.to-find li').map((li) => li.text())).toEqual([
       'Uniques: 421 to find',
       'Set items: 159 to find',
@@ -99,7 +125,9 @@ describe('CollectionView', () => {
   it('en français, les nombres dans le format de la langue', async () => {
     store.status!.language = 'fr'
     const w = await open(view({ categories: [category('uniques', 'Uniques', 1421)] }))
-    expect(w.get('.state').text()).toBe("La collection de ce mode de jeu n'est pas commencée.")
+    expect(w.get('.state').text()).toBe(
+      "Aucune sauvegarde de ce mode de jeu n'a encore été trouvée. La collection démarrera toute seule au premier scan qui en trouve une.",
+    )
     expect(w.get('.to-find li').text()).toBe('Uniques : 1\u202f421 à trouver')
   })
 
@@ -202,5 +230,66 @@ describe('CollectionView : mur', () => {
   it('ne montre pas de mur avant le démarrage', async () => {
     const w = await open(view())
     expect(w.findComponent(CollectionWall).exists()).toBe(false)
+  })
+})
+
+describe('CollectionView : collection datée et trophées', () => {
+  const STARTED = Date.UTC(2026, 11, 1)
+  const TROPHY = { startedAt: Date.UTC(2026, 0, 1), endedAt: Date.UTC(2026, 0, 9), found: 688 }
+  const withDated = overview({
+    dated: { state: 'inProgress', startedAt: STARTED, endedAt: null, found: 3 },
+    trophies: [TROPHY],
+  })
+
+  it('montre le sélecteur sous l’en-tête, sur la collection datée lue', async () => {
+    vi.mocked(api.datedCollections).mockResolvedValue(withDated)
+    const w = await open(view({ state: 'started', found: 3 }))
+    expect(w.findComponent(CollectionSelector).exists()).toBe(true)
+    expect(w.findAll('select option').map((o) => o.attributes('value'))).toEqual([
+      'global',
+      'dated',
+      `trophy:${TROPHY.startedAt}`,
+    ])
+  })
+
+  it('la collection datée et un trophée se montrent avec le même mur, sans bouton de restauration', async () => {
+    vi.mocked(api.datedCollections).mockResolvedValue(withDated)
+    const global = view({ state: 'started', found: 3 })
+    const dated = view({ state: 'started', startedAt: STARTED, found: 1 })
+    const read = vi.spyOn(api, 'collection').mockResolvedValue(global)
+    const w = mount(CollectionView)
+    await flushPromises()
+    expect(w.find('button.restore-copy').exists()).toBe(true)
+    read.mockResolvedValue(dated)
+    await w.get('select').setValue('dated')
+    await flushPromises()
+    expect(w.getComponent(CollectionWall).props('view')).toEqual(dated)
+    expect(w.get('.found').text()).toBe('1 / 688 found (< 1%)')
+    expect(w.find('button.restore-copy').exists()).toBe(false)
+    await w.get('select').setValue(`trophy:${TROPHY.startedAt}`)
+    await flushPromises()
+    expect(read).toHaveBeenLastCalledWith({ which: 'trophy', started: TROPHY.startedAt })
+    expect(w.find('button.restore-copy').exists()).toBe(false)
+    await w.get('select').setValue('global')
+    await flushPromises()
+    expect(w.find('button.restore-copy').exists()).toBe(true)
+  })
+
+  it('une collection datée commencée se montre aussitôt ; le badge des nouveautés est relu', async () => {
+    const dated = vi.mocked(api.datedCollections).mockResolvedValue(overview())
+    const read = vi.spyOn(api, 'collection').mockResolvedValue(view({ state: 'started', found: 3 }))
+    vi.spyOn(api, 'startDatedCollection').mockResolvedValue({ startedAt: STARTED })
+    const status = vi.spyOn(api, 'status').mockResolvedValue(store.status!)
+    const w = mount(CollectionView, { attachTo: document.body })
+    await flushPromises()
+    dated.mockResolvedValue(overview({ dated: { state: 'inProgress', startedAt: STARTED, endedAt: null, found: 0 } }))
+    await w.get('button.start').trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(read).toHaveBeenLastCalledWith({ which: 'dated' })
+    expect(status).toHaveBeenCalledOnce()
+    expect((w.get('select').element as HTMLSelectElement).value).toBe('dated')
+    expect(w.find('button.start').exists()).toBe(false)
+    expect(w.get('button.delete').text()).toBe('Delete the dated collection')
   })
 })

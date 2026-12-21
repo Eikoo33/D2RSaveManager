@@ -296,6 +296,7 @@ mod tests {
         CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
         StatValues,
     };
+    use crate::scan::item_identities::ItemIdentities;
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
@@ -488,6 +489,7 @@ mod tests {
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
             other_modes: Vec::new(),
+            identities: ItemIdentities::default(),
         }
     }
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './api'
-import { changed, refreshStatus, store, toast, toastError } from './store'
+import { changed, closeToast, refreshStatus, store, toast, toastError } from './store'
 import { ensureConfig } from './config'
 import { formatDate, formatNumber, lang, t } from './i18n'
 import CharactersView from './components/CharactersView.vue'
@@ -187,7 +187,19 @@ onUnmounted(() => clearTimeout(poll))
 
     <div class="toasts" aria-live="polite">
       <TransitionGroup name="toast">
-        <div v-for="t in store.toasts" :key="t.id" class="toast" :class="t.kind">{{ t.text }}</div>
+        <div v-for="n in store.toasts" :key="n.id" class="toast" :class="n.kind">
+          <span class="text">{{ n.text }}</span>
+          <button
+            v-if="n.closable"
+            type="button"
+            class="close ghost"
+            :aria-label="t('toast.close')"
+            :title="t('toast.close')"
+            @click="closeToast(n.id)"
+          >
+            ✕
+          </button>
+        </div>
       </TransitionGroup>
     </div>
   </div>
@@ -292,11 +304,23 @@ onUnmounted(() => clearTimeout(poll))
   max-width: 440px;
 }
 .toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   padding: 10px 14px;
   border-radius: 8px;
   background: #22301f;
   border: 1px solid #3f6b37;
   box-shadow: var(--shadow);
+}
+/* pour une notification gardée, son bouton de fermeture en haut à droite */
+.toast .text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.toast .close {
+  flex: none;
+  margin: -4px -6px 0 0;
 }
 .toast.error {
   background: #3a1714;

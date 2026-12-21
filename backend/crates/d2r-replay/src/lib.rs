@@ -64,25 +64,56 @@ fn is_api_date(text: &str) -> bool {
         })
 }
 
-/// Field of the folder a restore set the replaced character aside in, its full path in the
-/// data folder: `<data folder>\set-aside\<YYYYMMDD>\<name>-<HHMMSS>`, day and time of the
-/// restore.
+/// Field of the folder or file a restore or a deletion set aside, its full path in the data
+/// folder: `<data folder>\set-aside\<YYYYMMDD>\<name>-<HHMMSS>`, day and time of the write.
 const SET_ASIDE: &str = "setAside";
+
+/// Field of the file of the dated collection a restore of the collection set aside, of the
+/// same format as [`SET_ASIDE`].
+const DATED_SET_ASIDE: &str = "datedSetAside";
+
+/// Highest number a file set aside takes when its name is already taken in the same second
+/// (`-2` to `-100`, before the extension).
+const LAST_SET_ASIDE_NUMBER: u8 = 100;
 
 /// Folder of the data folder holding the set-aside versions, between its separators.
 const SET_ASIDE_DIR: &str = "\\set-aside\\";
 
-/// `text`, a set-aside folder (`C:\data\set-aside\20261216\Eikar-143012`), its data folder,
-/// day and time replaced by `<DATA_DIR>`, `<DAY>` and `<TIME>`; none if it does not have this
-/// format.
+/// `text`, a set-aside folder (`C:\data\set-aside\20261216\Eikar-143012`) or file
+/// (`C:\data\set-aside\20261216\dated-collection-ROTW-143012.json`), its data folder, day and
+/// time replaced by `<DATA_DIR>`, `<DAY>` and `<TIME>`, the extension of a file kept; none if it
+/// does not have this format.
+///
+/// The number of a file whose name was taken in the same second
+/// (`dated-collection-ROTW-143012-2.json`) goes into `<TIME>`: it only exists because of the
+/// time of the write, so two servers can differ on it.
 fn set_aside_marked(text: &str) -> Option<String> {
     let (_, rest) = text.rsplit_once(SET_ASIDE_DIR)?;
     let (day, folder) = rest.split_once('\\')?;
     let (name, time) = folder.rsplit_once('-')?;
+    let (time, extension) = match time.split_once('.') {
+        Some((time, extension)) => (time, format!(".{extension}")),
+        None => (time, String::new()),
+    };
+    let (name, time) = match name.rsplit_once('-') {
+        Some((stem, seconds)) if !extension.is_empty() && is_set_aside_number(time) => {
+            (stem, seconds)
+        }
+        _ => (name, time),
+    };
     let digits =
         |text: &str, count| text.len() == count && text.bytes().all(|b| b.is_ascii_digit());
-    (digits(day, 8) && digits(time, 6) && !name.contains('\\'))
-        .then(|| format!("<DATA_DIR>{SET_ASIDE_DIR}<DAY>\\{name}-<TIME>"))
+    let alphanumeric = extension.bytes().skip(1).all(|b| b.is_ascii_alphanumeric());
+    (digits(day, 8) && digits(time, 6) && !name.contains('\\') && extension != "." && alphanumeric)
+        .then(|| format!("<DATA_DIR>{SET_ASIDE_DIR}<DAY>\\{name}-<TIME>{extension}"))
+}
+
+/// Whether `text` is the number of a file set aside in the same second as another: `2` to
+/// [`LAST_SET_ASIDE_NUMBER`], written without a sign nor a leading zero.
+fn is_set_aside_number(text: &str) -> bool {
+    text.parse::<u8>().is_ok_and(|number| {
+        (2..=LAST_SET_ASIDE_NUMBER).contains(&number) && number.to_string() == text
+    })
 }
 
 /// `version` of the application in the golden files, as recorded by a development build.
@@ -390,7 +421,7 @@ impl Environment<'_> {
             Value::String(text) if key == Some("build") && Some(text.as_str()) == self.build => {
                 Value::from(RECORDED_BUILD)
             }
-            Value::String(text) if key == Some(SET_ASIDE) => {
+            Value::String(text) if matches!(key, Some(SET_ASIDE | DATED_SET_ASIDE)) => {
                 Value::from(set_aside_marked(&text).unwrap_or(text))
             }
             Value::String(text) => Value::from(self.folders(text)),

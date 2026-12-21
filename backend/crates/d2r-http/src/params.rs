@@ -101,6 +101,10 @@ pub(crate) enum ParameterType {
     ExportFormat,
     /// A level of the logs: `error`, `warn`, `info` or `debug`.
     LogLevel,
+    /// A collection shown: `global`, `dated` or `trophy`.
+    CollectionShown,
+    /// A choice of the dated collection: `keep` or `replace`.
+    DatedChoice,
 }
 
 /// The integers allowed for a number parameter: from `min`, up to `max` if bounded.
@@ -140,6 +144,12 @@ impl ToErrorReport for InvalidParameter {
             }
             ParameterType::LogLevel => {
                 text(language, "error.parameter.logLevelExpected").to_owned()
+            }
+            ParameterType::CollectionShown => {
+                text(language, "error.parameter.collectionExpected").to_owned()
+            }
+            ParameterType::DatedChoice => {
+                text(language, "error.parameter.datedChoiceExpected").to_owned()
             }
         };
         ErrorReport {
@@ -713,6 +723,11 @@ mod tests {
                 invalid_parameter("format", "pdf", ParameterType::ExportFormat),
                 "Invalid value of format: 'pdf' (csv, json or xlsx expected)",
                 "Valeur invalide pour format : « pdf » (csv, json ou xlsx attendu)",
+            ),
+            (
+                invalid_parameter("dated", "both", ParameterType::DatedChoice),
+                "Invalid value of dated: 'both' (keep or replace expected)",
+                "Valeur invalide pour dated : « both » (keep ou replace attendu)",
             ),
         ];
         for (error, english, french) in cases {

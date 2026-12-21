@@ -1,15 +1,15 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/collection/seen",
+    "path": "/api/collection/dated",
     "params": {},
     "body": null
   },
   "response": {
-    "status": 200,
+    "status": 201,
     "contentType": "application/json",
     "body": {
-      "seen": 0
+      "startedAt": 1796083200000
     }
   }
 }

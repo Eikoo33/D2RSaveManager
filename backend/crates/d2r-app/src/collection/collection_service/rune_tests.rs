@@ -95,7 +95,7 @@ fn made_in_cube(name: &str, code: &str) -> (Level, String) {
 }
 
 /// The character Azula of the saves folder, its save read with `error`.
-fn character(error: Option<SaveError>) -> CharacterInfo {
+pub(super) fn character(error: Option<SaveError>) -> CharacterInfo {
     CharacterInfo {
         id: "/Azula".to_owned(),
         name: "Azula".to_owned(),
@@ -124,7 +124,7 @@ fn character(error: Option<SaveError>) -> CharacterInfo {
 }
 
 /// The shared stash of the saves folder, its file read with `error`.
-fn shared_stash(error: Option<SaveError>) -> StashInfo {
+pub(super) fn shared_stash(error: Option<SaveError>) -> StashInfo {
     StashInfo {
         id: "/SharedStashSoftCoreV2.d2i".to_owned(),
         name: String::new(),
@@ -148,7 +148,7 @@ fn shared_stash(error: Option<SaveError>) -> StashInfo {
 }
 
 /// An unreadable save: its end is missing.
-fn unreadable() -> Option<SaveError> {
+pub(super) fn unreadable() -> Option<SaveError> {
     Some(SaveError::Format(ReadError::EndOfFile { bit: 80 }))
 }
 

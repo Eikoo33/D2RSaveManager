@@ -115,8 +115,6 @@ pub enum ErrorCode {
     HiddenItemNotFavourite,
     /// The settings changed since the change was prepared.
     SettingsChanged,
-    /// The collection of the game mode is already started.
-    CollectionAlreadyStarted,
     /// A file of the data folder could not be read: the data could not be exported.
     DataExportFailed,
     /// The file to import is not an export of the data.
@@ -133,6 +131,25 @@ pub enum ErrorCode {
     CollectionCopyNotFound,
     /// The copy of the collection cannot be read: it is never restored.
     CollectionCopyUnreadable,
+    /// The backup or the zip holds another dated collection than the one in progress, and the
+    /// user did not choose which one is kept.
+    DatedCollectionChoiceRequired,
+    /// The setting of the dated collections is off.
+    DatedCollectionsTurnedOff,
+    /// A dated collection of the game mode is in progress, readable or not.
+    DatedCollectionInProgress,
+    /// The dated collection of the game mode is complete, but not a trophy yet.
+    DatedCollectionNotTrophyYet,
+    /// A save of the game mode cannot be read: no dated collection starts.
+    DatedCollectionUnreadableSave,
+    /// The game mode has no save: no dated collection starts.
+    DatedCollectionNoSaves,
+    /// The game mode has no dated collection.
+    DatedCollectionNotFound,
+    /// The game mode has no trophy started at the date asked.
+    TrophyNotFound,
+    /// The trophies of the game mode cannot be read.
+    TrophiesUnreadable,
 }
 }
 
@@ -454,6 +471,7 @@ fn owned(language: Language, key: &str) -> String {
 mod buffer;
 mod collection;
 mod data;
+mod dated_blocked;
 mod favourites;
 mod item_move;
 mod restore;

@@ -982,7 +982,7 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 | Held by the zip | Left out |
 |---|---|
 | the settings | the move buffers: they only hold references to items of the saves |
-| the collection of each game mode | the versions of characters set aside by a restore |
+| the collection, the dated collection and the trophies of each game mode | the versions of characters and of collections set aside |
 | the favourite lists of each game mode | the logs |
 | the history of the scans and the history of the backups | the lock of the running instance, the fingerprints of the git servers, the temporary files of the writes, the files of older versions |
 
@@ -997,13 +997,23 @@ The import reads a zip made by the export. It runs in two steps:
 1. The inspection shows what the zip holds and what it would replace. It writes nothing.
 2. The import, confirmed by the user, writes it.
 
+**The count of the trophies**, for each game mode whose trophies the zip holds:
+
+| Step | What it gives |
+|---|---|
+| the inspection | the number of trophies in the zip, and the number the import would add |
+| the result of the import | the number added. It is 0 when no trophy was new |
+
+- A trophy is added only when the mode has no trophy of the same start date. A restore follows the same rule.
+- The trophies of the mode may be unreadable. The inspection then counts them as none, so every trophy of the zip counts as new. The import itself is refused.
+
 **What is checked first**, the whole zip, before any file is written:
 
 | Check | Refused when |
 |---|---|
 | the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated |
 | the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
-| the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip |
+| the paths | a file is not one of those an export holds (the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history), or is twice in the zip |
 | each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
 
 - The size is checked twice: first what the files declare, then what they really inflate to while they are read. A declared size may lie.
@@ -1014,14 +1024,16 @@ The import reads a zip made by the export. It runs in two steps:
 
 - each file of the zip replaces the file at the same path, as it is in the zip;
 - the files replaced are not copied first;
-- the files of the data folder that the zip does not hold are kept: nothing is deleted;
+- the files of the data folder that the zip does not hold are kept. Only one file can be deleted: the dated collection in progress, when a trophy of the zip already won it (below);
 - the settings of the zip are taken as a whole, with one exception: the folder of the saves configured at the start of the application (command line or environment variable). When there is one, the configured folder stays;
+- the trophies of the zip are added to those of the mode. The dated collections of the zip follow the rules of a restore (see [Dated collection and trophies of a backup](#dated-collection-and-trophies-of-a-backup));
+- a trophy of the zip with the start date of the dated collection in progress ends that dated collection, like at a restore. This holds even when the zip holds no dated collection of that mode;
 - a file that cannot be written stops the import. The files written before it stay written, and the message names them.
 
 **What the application does afterwards**, at once, without a restart, even after a failed write:
 
 - it reads the settings again: the scan, the live view, the daily backup and the level of the logs follow the new ones (see [configuration.md](../technical/configuration.md#settings-of-an-import));
-- it reads the histories again, and the collections of the modes the zip holds;
+- it reads the histories again, the collections of the modes the zip holds, and the dated collections it wrote or removed;
 - it scans the saves, whatever the zip holds. The collections imported take at once what the saves hold. The import answers once the scan is over.
 
 **When it is refused:**
@@ -1032,6 +1044,7 @@ The import reads a zip made by the export. It runs in two steps:
 | a backup is being deleted | refused |
 | another import is running | refused |
 | a backup of the collection is being restored | refused |
+| the zip holds another dated collection than the one in progress, and the user made no choice | refused, nothing written |
 
 Each refusal names what runs.
 
@@ -1052,7 +1065,9 @@ flowchart TD
     Confirm -- no --> Kept[nothing written]
     Confirm -- yes --> Busy{a backup, a deletion of a backup,<br/>another import or a restore<br/>of the collection running?}
     Busy -- yes --> BusyRefused[refused, naming what runs, nothing written]
-    Busy -- no --> Write[each file written in the order of the zip]
+    Busy -- no --> Dated{another dated collection in progress<br/>and no choice?}
+    Dated -- yes --> DatedRefused[refused: the user must choose, nothing written]
+    Dated -- no --> Write[each file written in the order of the zip]
     Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
     Write -- all written --> Reload[settings, histories and collections read again]
     Stopped --> Reload
@@ -2993,13 +3008,13 @@ What the tables hold, and why they cannot tell the kind of game:
 | a rune | its base | save format |
 | a runeword | its name: the save holds the identifier of the name of the runeword in the strings | save format |
 
-### A collection is started by the user
+### One global collection per game mode
 
-Each game mode has its own collection: the kind of game (Expansion or Reign of the Warlock) crossed with softcore or hardcore, four collections in all.
+Each game mode has one global collection. A game mode is the kind of game (Expansion or Reign of the Warlock) crossed with softcore or hardcore: four collections in all. The global collection is permanent. A choice of the user.
 
 | State | What it means | Source |
 |---|---|---|
-| not started | the user has not started the collection of this mode: nothing is counted | a choice of the application |
+| not started | no scan has found a save of this mode yet: nothing is counted | a choice of the user |
 | started | the collection counts the finds from its start date, even when nothing is found yet | a choice of the application |
 | unreadable | the collection is kept in the data folder but cannot be read: it is neither rewritten nor deleted, so that it can be repaired by hand | a choice of the application |
 
@@ -3022,7 +3037,7 @@ A find never keeps who carries the item: neither a character nor a stash. A choi
 |---|---|---|---|
 | Chronicle | the Chronicle of a shared stash of Reign of the Warlock holds the entry | the date the Chronicle gives | save format |
 | scan | a scan after the start sees an item of the entry in a save | the scan that saw it | a choice of the application |
-| found before | the scan of the take-over of what exists, when the collection starts, sees an item of the entry | the take-over | a choice of the application |
+| found before | the take-over of what exists, when the collection starts, sees an item of the entry | the take-over | a choice of the application |
 
 The Chronicle gives a date in minutes since 1970-01-01 00:00 UTC (save format).
 
@@ -3053,22 +3068,34 @@ A choice of the application.
 - Looking at the collection clears the novelties. The finds stay.
 - Only the finds of entries of the catalogue of the mode are counted as novelties.
 
-### Starting a collection
+### The global collection starts by itself
 
-The user starts the collection of the game mode shown, with one of two choices. A choice of the application.
+The user never starts the global collection. A scan starts it. A choice of the user.
 
-| Choice | What the collection holds at its start | Start date |
+```mermaid
+flowchart TD
+    A[A scan ends] --> B{For each game mode:<br/>its collection}
+    B -- started --> R[Records the finds of the scan]
+    B -- unreadable --> U[Nothing: left as it is]
+    B -- not started --> S{The scan found<br/>saves of the mode?}
+    S -- no --> N[Nothing: still not started]
+    S -- yes --> T[Started by the take-over<br/>of what exists]
+```
+
+| The collection of the mode | The scan found saves of the mode | What happens |
 |---|---|---|
-| new | nothing: every entry is still to find | the moment of the start |
-| take-over of what exists | the finds of the Chronicle, then every entry the saves of the mode hold (below) | the moment of the start |
+| not started | yes | it starts by the take-over of what exists (below), dated the moment of the take-over |
+| not started | no | nothing: it stays not started |
+| started | yes or no | it records the finds of the scan (see [Finds after a scan](#finds-after-a-scan)) |
+| kept but unreadable | yes or no | nothing: the kept collection is never overwritten |
 
-| Case | What happens |
-|---|---|
-| the collection of the mode is not started | it starts |
-| the collection of the mode is already started | the start is refused: the collection stays as it is |
-| the collection of the mode is kept but cannot be read | the start is refused: the kept collection is never overwritten |
-
-Starting the collection of a mode never touches the collections of the other modes.
+- The first scan of the application starts the collection of every mode whose saves it finds, shown or not.
+- A mode whose saves appear later gets its collection at the first scan that finds them.
+- A scan never starts a collection again once it is started. The collection keeps its finds and their dates.
+- Starting the collection of a mode never touches the collections of the other modes.
+- The take-over records no novelty (see [Novelties](#novelties)).
+- When every save of the mode was read, the collection keeps the number of each rune from its start (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
+- When the collection cannot be written, it stays started in memory. The next scan writes it again. Nothing is lost.
 
 ### Taking over what exists
 
@@ -3104,7 +3131,7 @@ After each scan, the collection of each game mode, shown or not, records what th
 
 | The collection of the mode | What a scan does |
 |---|---|
-| not started | nothing: the user starts it first |
+| not started | starts it by the take-over when the scan found saves of the mode, otherwise nothing (see [The global collection starts by itself](#the-global-collection-starts-by-itself)) |
 | started | records, in this order, the finds of the Chronicle, then the entries the saves of the mode hold |
 | unreadable | nothing: it is neither read again nor rewritten until the application restarts |
 
@@ -3160,7 +3187,7 @@ A save holds neither an identifier nor an origin for a rune: a rune is a compact
 
 **The deduction.** At each scan of a started collection that read every save of the mode:
 
-1. Without numbers kept (the first scan after the start, or a collection kept before the numbers were), there is nothing to compare: every rune held is recorded as before.
+1. Without numbers kept, there is nothing to compare: every rune held is recorded as before. This happens to a collection kept before the numbers were, or taken over while a save could not be read.
 2. Otherwise, for each rune whose number rose since the numbers kept (`gained` = now − before):
    1. The runes of the rank just below that are gone (`lost` = before − now, 0 when it rose) are those the cube can have used.
    2. The cube can have made `lost` ÷ the number one upgrade takes, rounded down. Runes upgraded in a row between two scans count too: the runes the cube made just below are added to those lost there (9 El make 3 Eld, which make a Tir, the Eld never being seen).
@@ -3225,7 +3252,7 @@ The Collection tab shows the collection of the game mode shown. A choice of the 
 
 | The collection of the mode | What the tab shows |
 |---|---|
-| not started | what there is to find: the number of entries of each category, and the offer to start it |
+| not started | what there is to find: the number of entries of each category |
 | started | the wall of every entry of the catalogue, its percentages and its statistics |
 | unreadable | that it cannot be read, nothing else |
 
@@ -3340,18 +3367,324 @@ The number of entries found by the end of each day, from the first day of a find
 - The finds found before the start count on the day of the take-over: their date is the take-over.
 - The finds of the Chronicle count on the day the Chronicle gives.
 
+### Dated collections
+
+A dated collection counts only what is found after its start date (Backlog task TASK-86). A choice of the user.
+
+| | Global collection | Dated collection |
+|---|---|---|
+| Content | everything the saves and the Chronicle ever held | only what is found after its start |
+| Start | by itself, at the first scan that finds saves of the mode | on request of the user |
+| Number per game mode | one, permanent | at most one in progress |
+| End | never | complete at 100 %: it becomes a trophy. Or deleted by the user |
+
+Each game mode has its own dated collection and its own trophies. Nothing of a mode touches another mode.
+
+```mermaid
+stateDiagram-v2
+    [*] --> InProgress: the user starts it
+    InProgress --> InProgress: each scan records its new finds
+    InProgress --> Paused: a scan with the setting off
+    Paused --> Paused: the setting still off, or a save cannot be read
+    Paused --> InProgress: the first scan with the setting on that reads every save
+    Paused --> [*]: the user deletes it, the setting on
+    InProgress --> Trophy: a scan finds the last entry of the catalogue
+    InProgress --> [*]: the user deletes it
+    note right of Trophy : final state. Kept for good, read-only, never deleted
+```
+
+- A new dated collection starts only when none is in progress. The previous one must be complete, or deleted.
+- A dated collection kept but unreadable counts as in progress: it blocks a new start until it is deleted.
+
+Sources: choices of the user.
+
+### Start of a dated collection
+
+The user starts the dated collection of the game mode shown (`EF-COL-12`). A choice of the user.
+
+| Case | What happens |
+|---|---|
+| the setting of the dated collections is off | refused |
+| a backup of the saves, a deletion of a backup, a restore of a backup of the collection or an import of the data runs | refused. The message names what runs |
+| a dated collection of the mode is in progress, readable or not | refused |
+| the dated collection of the mode is complete, but not a trophy yet | refused. The next scan made with the setting on keeps it as a trophy |
+| a save of the mode cannot be read: a character or a shared stash, whole or one of its items | refused. The refusal names the first such save |
+| the scan found no save of the mode | refused |
+| the dated collection cannot be written | refused: nothing is started |
+| otherwise | started now, with the start snapshot below. Nothing is found yet |
+
+- The start is refused while a save cannot be read. The items of that save would be missing from the snapshot. They would count later as new.
+- The start date is the time of the request.
+
+Sources: the start on request and the refusal while a save cannot be read are choices of the user. The other cases are choices of the application.
+
+### The start snapshot
+
+The start snapshot keeps what the saves of the mode held at the start. Nothing it holds ever counts in the dated collection. A choice of the user.
+
+| Kept | What it is |
+|---|---|
+| the identity of every complete item of the mode | its game identifier. When the identifier is 0, the content of the item instead (below) |
+| the number of each rune | as the global collection counts them (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+
+Which items the snapshot holds:
+
+- every item of the characters and of the shared stash of the mode, wherever it lies, as for the take-over (see [Taking over what exists](#taking-over-what-exists));
+- an item in a socket of another item, at every depth;
+- an item that is no entry of the catalogue, such as a base;
+- a miscellaneous item, whatever the setting that shows them;
+- an item the scan ignores because its base is unknown to the kind of game.
+
+The move buffer only keeps references. Its items stay in their saves, so the snapshot already holds them.
+
+**The identity of an item.** The game gives each complete item an identifier. An identifier is not always unique: copied items share one, and some items carry the identifier 0. So:
+
+| Identifier of the item | Its identity |
+|---|---|
+| not 0 | the identifier |
+| 0 | the content of the item: its bytes, socketed items included, its place left out |
+
+An item of identifier 0 is in the snapshot only when the snapshot holds an item of identifier 0 with the same content.
+
+A rune is a compact item: it has no identifier. The snapshot keeps the number of each rune instead.
+
+Sources: the identifier of an item comes from the save format. What the snapshot holds is a choice of the user and of the application.
+
+### What a dated collection counts
+
+A scan records in a dated collection, in this order:
+
+1. **The Chronicle** of the shared stash of the mode (Reign of the Warlock only): each find dated from the start and out of every pause (see [The pause of a dated collection](#the-pause-of-a-dated-collection)).
+2. **The items** of the mode that are not in the start snapshot: each entry they hold.
+3. **The runes** whose number rose because one was picked up (see [Runes of a dated collection](#runes-of-a-dated-collection)).
+
+```mermaid
+flowchart TD
+    A[An entry seen by a scan] --> C{Seen by the Chronicle?}
+    C -- yes --> D{Found from the start date,<br/>out of every pause?}
+    D -- yes --> Y[Counts, dated by the Chronicle]
+    D -- no --> N[Does not count]
+    C -- no --> R{A rune?}
+    R -- yes --> P{Its number rose,<br/>and not by the Horadric Cube?}
+    P -- yes --> Y2[Counts, dated by the scan]
+    P -- no --> N
+    R -- no --> I{The identity of its item<br/>is in the start snapshot?}
+    I -- yes --> N
+    I -- no --> Y2
+```
+
+| Case | Counts |
+|---|---|
+| an item dropped after the start | yes |
+| an old item moved to another character or to the shared stash | no: same identity |
+| a runeword made after the start in a new base | yes: a new item |
+| a runeword made after the start in a base held at the start | no: the base keeps its identity. It enters only through the Chronicle, when the Chronicle dates its first find after the start |
+| a find of the Chronicle dated from the start, even when the item is no longer in the saves | yes |
+| a find of the Chronicle dated before the start | never |
+| a find of the Chronicle dated in a pause | never |
+| an entry found again | no: the first find stays |
+
+- A find of a dated collection follows the rules of a find of the global collection: its origin, its date, the Chronicle as the reference (see [The Chronicle is the reference](#the-chronicle-is-the-reference)). It is never removed.
+- A dated collection is never taken over: none of its finds is "found before".
+- A Chronicle that cannot be read is skipped. The scan records the items alone.
+
+Sources: the items and the Chronicle read from the saves: save format; what counts: choices of the user.
+
+### Runes of a dated collection
+
+A rune counts in a dated collection when one was picked up: its number rises above the number of the last recorded scan. A choice of the user.
+
+- Before the first scan, the numbers of the start snapshot are the reference. So the runes held at the start never count.
+- A rune made in the Horadric Cube does not count. The deduction is the one of the global collection (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
+- A rune spent, then found again, counts only when its number goes above the number of the last recorded scan.
+- A scan that missed a save records no rune. It keeps the numbers of the last scan that read every save.
+
+Sources: choices of the user.
+
+### Finds of a dated collection after a scan
+
+After each scan, the dated collection of each game mode, shown or not, records what the scan saw of that mode (`EF-COL-13`). It records after the global collection of the mode. A choice of the application.
+
+| The dated collection of the mode | What a scan does |
+|---|---|
+| none | nothing |
+| kept but unreadable | nothing: it is neither read again nor rewritten |
+| in progress, the setting of the dated collections on | records its finds, as [What a dated collection counts](#what-a-dated-collection-counts) says |
+| in progress, the setting off | nothing |
+
+| Case | What happens |
+|---|---|
+| new finds, or new numbers of runes | the dated collection is written |
+| nothing new | nothing is written |
+| the dated collection cannot be written | its changes stay in memory. The next scan writes it again. Nothing is lost |
+
+- Each new find is a novelty (see [Novelties of a dated collection](#novelties-of-a-dated-collection)).
+- The log records the new finds. It also records each rune taken as made in the Horadric Cube.
+
+Sources: choices of the application.
+
+### End of a dated collection: the trophy
+
+A dated collection complete at 100 % becomes a trophy (`EF-COL-14`). A choice of the user.
+
+- The end date is the date of the scan that finds the last entry of the catalogue.
+- A trophy keeps its start date, its end date and its finds. It does not keep the start snapshot, the numbers of runes nor the pauses.
+- A trophy is read-only. It is never deleted.
+- Once the trophy is kept, the mode has no dated collection in progress. A new one can start.
+- The trophies of a mode are sorted by start date. Two trophies never have the same start date.
+
+| Case | What happens |
+|---|---|
+| a scan finds the last entry | the complete collection is written, then kept as a trophy, then deleted |
+| the trophies cannot be read, or a write fails | the complete collection stays as it is. Nothing is lost. The next scan tries again, and keeps it as a trophy once the trophies can be read |
+| the setting of the dated collections is off | the complete collection stays as it is. It becomes a trophy at the first scan made with the setting on |
+| a complete collection kept but not yet a trophy (a stop between two writes) | the next scan keeps it as a trophy |
+
+The order of the writes is in [storage.md](../technical/storage.md#dated-collections-and-trophies).
+
+Sources: the trophy, read-only and never deleted, is a choice of the user. The end date is a choice of the application.
+
+### Novelties of a dated collection
+
+A choice of the user.
+
+| Setting of the dated collections | A dated collection in progress, readable | Novelties counted |
+|---|---|---|
+| on | yes | those of the dated collection |
+| on | no | those of the global collection |
+| off | yes or no | those of the global collection |
+
+- When the user consults the collection, the novelties of the global collection are cleared. While the setting is on, those of the dated collection are cleared too.
+- A collection without novelty is not written.
+- When a clearing cannot be written, the novelties of that collection stay.
+
+Sources: the badge of the dated collection is a choice of the user. The rest are choices of the application.
+
+### Deletion of a dated collection
+
+The user can delete the dated collection of the game mode shown, readable or not (`EF-COL-15`). A choice of the user.
+
+| Case | What happens |
+|---|---|
+| the setting of the dated collections is off, and the dated collection can be read | refused: the interface shows nothing about them |
+| the setting of the dated collections is off, and the mode has none | refused |
+| the setting of the dated collections is off, and the dated collection cannot be read | deleted as below. The interface does not offer it: only the API does |
+| a backup of the saves, a deletion of a backup, a restore of a backup of the collection or an import of the data runs | refused. The message names what runs |
+| the mode has no dated collection | refused |
+| the dated collection cannot be set aside | refused: nothing changes |
+| the dated collection cannot be deleted | refused: it stays |
+| otherwise | its file is set aside in the data folder, as it is, then deleted. Its finds and their dates are lost |
+
+- The global collection, the trophies and the dated collections of the other modes do not change.
+- A new dated collection can then start.
+- The application never reads back the file set aside.
+- A backup, a restore or an import may copy or write the dated collection. So the start and the deletion never wait for them: they are refused while one of them runs.
+
+Sources:
+
+- choices of the user: the deletion and its confirmation, the deletion of an unreadable dated collection while the setting is off;
+- choices of the application: setting the file aside first, the refusal while another action runs.
+
+### Name of a collection set aside
+
+Three actions set a file of a collection aside in the data folder:
+
+- the restore of a backup of the collection (`EF-COL-11`);
+- the import of the data (`EF-DON-02`);
+- the deletion of a dated collection (`EF-COL-15`).
+
+The file goes to `set-aside\YYYYMMDD\`. Its name comes from the local time of the action. A choice of the user.
+
+| Case | Name of the file |
+|---|---|
+| no file of that name yet | `<name>-HHMMSS.json` |
+| the name is already taken, by an action in the same second | `<name>-HHMMSS-2.json`, then `-3`, and so on, up to `-100` |
+| the names up to `-100` are all taken | the action is refused, and nothing changes |
+
+- `<name>` is `collection-<suffix>` or `dated-collection-<suffix>`. The suffix is the one of the dated folders of the mode.
+- A file set aside is never overwritten.
+- A name already taken does not refuse the action, as long as fewer than 100 names are taken in the same second.
+- The result and the log give the name really written.
+- The restore of a backup of the saves sets the folder of a character aside. This folder takes no number. When it already exists, the restore is refused (see [The current character is set aside](#the-current-character-is-set-aside)).
+
+Sources:
+
+- choice of the user: the number added to a name already taken.
+
+### The setting of the dated collections
+
+A setting turns the dated collections off (`EF-COL-16`). It is on by default. A choice of the user.
+
+| The setting | What happens |
+|---|---|
+| on | the dated collections work as the sections above say |
+| turned off | a scan runs at once. It pauses the dated collection in progress of each mode |
+| off | the dated collections stop (below) |
+| turned on again | a scan runs at once. It resumes the paused dated collections (see [The pause of a dated collection](#the-pause-of-a-dated-collection)) |
+
+While the setting is off:
+
+- the interface shows nothing about the dated collections;
+- the dated collection in progress and the trophies are kept as they are. Nothing is deleted;
+- the scans record nothing in the dated collection: no find, no number of runes, no trophy;
+- starting a dated collection is refused;
+- deleting one is refused too, unless it cannot be read (see [Deletion of a dated collection](#deletion-of-a-dated-collection)).
+
+Also:
+
+- The global collection does not depend on this setting.
+- The application warns the user who turns the setting off. Nothing counts until the setting is on again. What is found meanwhile never counts.
+- Turning the setting off or on is logged.
+
+Sources: the setting and what it keeps: choices of the user.
+
+### The pause of a dated collection
+
+While the setting is off, the dated collection in progress of each mode is paused. What is found during a pause never counts (`EF-COL-16`). A choice of the user.
+
+1. **The pause starts** at the first scan made with the setting off. Turning the setting off runs that scan at once. The start of the pause is kept in the file of the dated collection, so it survives a restart of the application.
+2. **During the pause**, the scans record nothing in the dated collection.
+3. **The resume** comes at the first scan made with the setting on that reads every save of the mode:
+   - every item the saves hold then joins the start snapshot;
+   - the number of each rune held becomes the number kept;
+   - the pause ends at the date of that scan. Its start and its end are kept with the dated collection;
+   - that scan records no find.
+4. **A save that cannot be read** at the resume: the dated collection stays paused. The resume waits for a scan that reads every save. Otherwise the items of the unread save would be missing from the snapshot, as at the start.
+
+```mermaid
+flowchart TD
+    A[A scan, the dated collection paused] --> S{The setting is on?}
+    S -- no --> P[Stays paused, records nothing]
+    S -- yes --> R{Every save of the mode read?}
+    R -- no --> P2[Stays paused, the resume waits]
+    R -- yes --> U[Resumed: the items held join the snapshot,<br/>the runes held are the numbers kept,<br/>no find recorded]
+```
+
+| Found during a pause | Counts |
+|---|---|
+| an item still in the saves at the resume | never: it joins the start snapshot |
+| an item no longer in the saves at the resume (sold, dropped, used) | never: the scans of the pause recorded nothing |
+| a rune picked up | never: the numbers of the resume become the numbers kept |
+| a find of the Chronicle dated in the pause, from its start to its end | never, at the resume or later. The Chronicle is read again at each scan, so the pauses stay with the dated collection |
+| anything, while a save cannot be read at the resume | never: the pause goes on until a scan reads every save |
+
+- A complete dated collection is not paused. It becomes a trophy at the first scan made with the setting on.
+- A trophy does not keep the pauses of its dated collection.
+
+Sources: the pause and what it loses are choices of the user. The resume waits for every save for the same reason as the refusal of the start.
+
 ### Backups of a collection
 
 Each backup of the saves, whatever triggers it, also copies the collection of each game mode into the dated folder of that mode in the backup folder (`EF-COL-10`). A choice of the application.
 
 ```mermaid
 flowchart TD
-    A[Backup of the saves] --> B{Collection of the mode}
-    B -- not started --> N[Nothing]
+    A[Backup of the saves] --> B{Collection, dated collection<br/>or trophies of the mode}
+    B -- not started, or none --> N[Nothing]
     B -- unreadable --> W[Not copied, a warning in the log]
-    B -- started --> C{Backup of the day<br/>holds the same collection?}
+    B -- started, or some --> C{Backup of the day<br/>holds the same?}
     C -- yes --> U[Left as it is: counted unchanged]
-    C -- no --> D[collection.json written<br/>in the dated folder of the mode]
+    C -- no --> D[its file written<br/>in the dated folder of the mode]
     D -- written --> K[Counted copied]
     D -- refused --> F[Counted failed:<br/>the backup ends with an error]
 ```
@@ -3364,13 +3697,22 @@ flowchart TD
 | the collection cannot be read | it is not copied. The good collection of the backup of the day stays. The log says so |
 | the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
 
+The backup also copies the dated collection and the trophies of each mode, next to the collection:
+
+| Case | What the backup does |
+|---|---|
+| the mode has a dated collection | it is written as `collection-dated.json`, unless the backup of the day already holds the same one |
+| the mode has trophies | they are written as `collection-trophies.json`, unless the backup of the day already holds the same ones |
+| the mode has no dated collection, or no trophy | no such file |
+| the dated collection or the trophies cannot be read | not copied. The file of the backup of the day stays. The log says so once |
+
 - The collection copied is the one the application holds: the file of the data folder with what was recorded since.
 - A mode has one backup of its collection per day. It is deleted with its dated folder when the oldest backups are removed ([Backups kept](#backups-kept)).
 - In the history of the backups, the collection counts like a file: copied, unchanged or failed.
 - A collection that fails to be copied makes the backup fail, like a file that cannot be copied. That backup then removes no older backup.
 - Nothing is written in the saves folder: the backup folder is never inside it (`RG-COP-04`).
 - A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
-- `collection.json` is never taken for a character, a shared stash nor an archive folder.
+- `collection.json`, `collection-dated.json` and `collection-trophies.json` are never taken for a character, a shared stash nor an archive folder.
 
 #### Restore of a backup
 
@@ -3384,7 +3726,9 @@ flowchart TD
     B -- no --> X2[Refused: no backup of the collection]
     B -- yes --> C{The backup of the collection<br/>can be read?}
     C -- no --> X3[Refused: never restored]
-    C -- yes --> S{The mode has a collection file?}
+    C -- yes --> DT{The dated collection and the trophies<br/>allow it? See below}
+    DT -- no --> X6[Refused: nothing changed]
+    DT -- yes --> S{The mode has a collection file?}
     S -- no --> W[The backup of the collection<br/>written as the collection]
     S -- yes --> T[The file copied as it is<br/>to the versions set aside]
     T -- refused --> X4[Refused: nothing changed]
@@ -3404,9 +3748,78 @@ flowchart TD
 | the current collection is readable or not | it is set aside first, as it is, with the date and time of the restore |
 | the mode has no collection file | nothing is set aside |
 | the current collection cannot be set aside | refused, nothing changed |
+| the backup holds another dated collection than the one in progress, and the user made no choice | refused, nothing changed: the user must choose (below) |
+| the backup brings trophies or a dated collection, and the trophies of the mode cannot be read | refused, nothing changed |
 
 - The restore replaces the whole collection with the one of the backup: its start date, its finds, their dates and sources, and the numbers of runes.
 - The finds recorded since the backup are lost from the collection. The version set aside keeps them.
 - The novelties are those of the backup: the finds not yet seen when the backup copied the collection.
 - The next scan records as novelties, as usual, what the saves hold and the backup does not (`EF-COL-03`).
 - The restore only takes the backup of the mode shown. It never reads the dated folders of the other modes.
+
+#### Dated collection and trophies of a backup
+
+A backup of the collection also holds the dated collection and the trophies of its mode, when the mode had some. A restore brings them back with the collection (`EF-COL-11`). An import of the data follows the same rules for each dated collection and each list of trophies of its zip (`EF-DON-02`). A choice of the user.
+
+**The trophies** of the backup are added to those of the mode:
+
+- a trophy is added only when the mode has no trophy of the same start date;
+- no trophy of the mode is ever lost nor replaced;
+- trophies of the backup that cannot be read add nothing. The rest is restored, and the log says so.
+
+**The dated collection in progress** can already be won. This happens when a trophy of the backup has the start date of the dated collection in progress. That trophy is an older copy of the same dated collection, completed elsewhere. Then:
+
+- the trophy is added, like the others;
+- the dated collection in progress is set aside in the data folder, as it is, then removed. So a new one can start;
+- no question is asked about the dated collection, even when the backup also holds one;
+- when the set-aside fails, nothing changes;
+- a dated collection in progress that cannot be read has no start date. It is never ended this way.
+
+Only a trophy brought by the backup ends it. A trophy already kept by the mode does not.
+
+**The dated collection** of the backup:
+
+| Case | What happens |
+|---|---|
+| the backup holds no dated collection | the dated collection of the mode is kept, unless a trophy of the backup ended it |
+| the dated collection of the backup cannot be read | not put back. The rest is restored, and the log says so. The one in progress is kept, unless a trophy of the backup ended it |
+| a trophy of the mode, or of the backup, has its start date | not put back: it is already complete |
+| the mode has no dated collection in progress | put back |
+| a trophy of the backup ended the one in progress | put back, without a question, once the one in progress is set aside |
+| the dated collection in progress has the same start date | it is replaced by the one of the backup, without a question |
+| another dated collection is in progress, readable or not | the user chooses which one to keep. Without a choice, the restore is refused and nothing changes |
+| the user keeps the one in progress | the one of the backup is not put back |
+| the user takes the one of the backup | it replaces the one in progress |
+
+The rows are read in this order: the first one that matches applies.
+
+- A dated collection in progress that is replaced or ended is first set aside in the data folder, as it is. When that fails, nothing changes.
+- A dated collection in progress that is ended is removed after the trophies are written.
+- Everything is decided before the first write. So a refusal never leaves half a restore.
+- The dated collection put back is the one shown at once. The next scans record their finds into it.
+- An import asks one choice for the whole zip. It applies to every mode of the zip in conflict.
+
+```mermaid
+flowchart TD
+    W{A trophy of the backup has the start date<br/>of the dated collection in progress?} -- yes --> E[The one in progress is set aside.<br/>It is removed, unless the one of the backup takes its place]
+    W -- no --> A
+    E --> A
+    A[Dated collection of the backup] --> N{The backup holds one?}
+    N -- no --> K0[Nothing put back]
+    N -- unreadable --> K1[Not put back, a warning in the log]
+    N -- yes --> T{A trophy has its start date?}
+    T -- yes --> K2[Not put back]
+    T -- no --> P{A dated collection in progress?}
+    P -- "no, or ended by a trophy" --> R1[Put back]
+    P -- same start date --> R2[Set aside, then replaced]
+    P -- another one, or unreadable --> C{The choice of the user?}
+    C -- none --> X[Refused: nothing changed]
+    C -- keep --> K3[The one in progress is kept]
+    C -- replace --> R2
+```
+
+Sources:
+
+- choices of the user: bringing back the dated collection and the trophies, the choice of the user, ending the dated collection in progress when a trophy of the backup already won it, restoring the rest when the dated collection of the backup cannot be read;
+- choices of the application: the replacement without a question on the same start date, the unreadable copies, the set-aside.
+

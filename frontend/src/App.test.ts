@@ -8,7 +8,7 @@ import {
   type Settings,
   type Status,
 } from './api'
-import { openFavourites, store } from './store'
+import { openFavourites, store, toast } from './store'
 import { config } from './config'
 import { formatDate } from './i18n'
 import App from './App.vue'
@@ -125,6 +125,14 @@ beforeEach(() => {
   vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:/copies', settingsVersion: 1 } as BackupOverview)
   // la vue Collection, seule montée telle quelle : sa collection, sans nouveauté
   vi.spyOn(api, 'collection').mockResolvedValue(collectionView(0))
+  // réglage des collections datées coupé : rien d'elles ne se montre
+  vi.spyOn(api, 'datedCollections').mockResolvedValue({
+    enabled: false,
+    total: 688,
+    dated: { state: 'none', startedAt: null, endedAt: null, found: 0 },
+    trophies: [],
+    trophiesReadable: true,
+  })
   config.loaded = false
   config.settings = null
   config.backup = null
@@ -596,5 +604,30 @@ describe('bandeaux et réglages', () => {
     dialog.vm.$emit('close')
     await flushPromises()
     expect(w.findComponent(AboutDialog).exists()).toBe(false)
+  })
+})
+
+describe('notifications', () => {
+  it('une notification gardée a un bouton de fermeture nommé, pris au clavier ; les autres n’en ont pas', async () => {
+    const w = await open()
+    toast('Collection restored.', 'ok', null)
+    toast('Saves reloaded', 'info')
+    await flushPromises()
+    const [kept, timed] = w.findAll('.toast')
+    expect(timed.find('button').exists()).toBe(false)
+    const close = kept.get('button.close')
+    expect(kept.get('.text').text()).toBe('Collection restored.')
+    expect(close.attributes()).toMatchObject({ type: 'button', 'aria-label': 'Close the message' })
+    expect(close.classes()).toContain('ghost')
+    await close.trigger('click')
+    expect(w.findAll('.toast').map((t) => t.text())).toEqual(['Saves reloaded'])
+  })
+
+  it('en français', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
+    const w = await open()
+    toast('Collection restaurée.', 'ok', null)
+    await flushPromises()
+    expect(w.get('.toast button.close').attributes('aria-label')).toBe('Fermer le message')
   })
 })

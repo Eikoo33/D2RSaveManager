@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, mpsc};
@@ -24,9 +25,11 @@ use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTrigger};
 use crate::collection::backup_copies::CollectionCopyError;
-use crate::collection::collection_service::{CollectionError, StartChoice};
+use crate::collection::dated_service::{DatedCollectionError, DatedOverview, DatedState};
+use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::mode_collection::{Collection, Origin, Recording, Sighting};
 use crate::collection::rune_counts::RuneCounts;
+use crate::collection::trophy::Trophy;
 use crate::data::data_folder::DataFile;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
@@ -44,7 +47,10 @@ use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::logs::recent_logs::LogQuery;
 use crate::models::buffer::BufferView;
-use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionState};
+use crate::models::collection::{
+    CollectionBackup, CollectionRestored, CollectionState, DatedOutcome,
+};
+use crate::models::dated_collections::{DatedCollectionStarted, DatedCollectionState, TrophyEntry};
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -60,6 +66,7 @@ use crate::testing::backup_target::FakeBackupTarget;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::data_folder::FakeDataFolder;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::folder_opener::FakeFolderOpener;
@@ -75,6 +82,7 @@ use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
 mod data_import;
+mod dated_collections;
 
 /// 2026-06-15 10:00 UTC.
 const T0: i64 = 1_781_517_600_000;
@@ -157,6 +165,7 @@ impl Ports for FakePorts {
     type MoveBuffer = FakeMoveBufferStore;
     type Favourites = FakeFavouritesStore;
     type Collections = FakeCollectionStore;
+    type DatedCollections = FakeDatedCollectionStore;
     type Data = FakeDataFolder;
     type LogLevels = FakeLogLevels;
     type LogFiles = FakeLogFiles;
@@ -179,6 +188,7 @@ struct Fixture {
     buffer: FakeMoveBufferStore,
     favourites: FakeFavouritesStore,
     collections: FakeCollectionStore,
+    dated_collections: FakeDatedCollectionStore,
     data: FakeDataFolder,
     settings: FakeSettingsStore,
     git: FakeGit,
@@ -206,6 +216,7 @@ impl Fixture {
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             collections: FakeCollectionStore::default(),
+            dated_collections: FakeDatedCollectionStore::default(),
             data: FakeDataFolder::default(),
             settings: FakeSettingsStore::empty(),
             git: FakeGit::default(),
@@ -239,6 +250,7 @@ impl Fixture {
                 move_buffer: self.buffer.clone(),
                 favourites: self.favourites.clone(),
                 collections: self.collections.clone(),
+                dated_collections: self.dated_collections.clone(),
                 data: self.data.clone(),
                 log_levels: self.log_levels.clone(),
                 log_files: self.log_files.clone(),
@@ -1500,24 +1512,15 @@ fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode
     let fixture = with_lydia("en");
     let facade = fixture.facade();
     let mode = GameMode::default();
-    assert_eq!(facade.collection().state, CollectionState::NotStarted);
-    assert_eq!(facade.mark_collection_seen(), Ok(0));
-    assert_eq!(facade.collection_novelties(mode), 0);
-
-    let start = facade
-        .start_collection(StartChoice::TakeOver)
-        .expect("started");
-    assert_eq!(start.from_chronicle, 0);
-    assert!(start.found_before > 0);
+    // the first scan sees Lydia: the collection of her mode is taken over, without novelties
     let view = facade.collection();
     assert_eq!(
-        (view.game_mode, view.state, view.found, view.novelties),
-        (mode, CollectionState::Started, start.found_before, 0)
+        (view.game_mode, view.state, view.novelties),
+        (mode, CollectionState::Started, 0)
     );
-    assert_eq!(
-        facade.start_collection(StartChoice::New),
-        Err(CollectionError::AlreadyStarted)
-    );
+    assert!(view.found > 0);
+    assert_eq!(facade.mark_collection_seen(), Ok(0));
+    assert_eq!(facade.collection_novelties(mode), 0);
 
     // a save that comes in: the next scan records its new finds in the same collection
     let _eikar = fixture
@@ -1537,6 +1540,201 @@ fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode
     // the collection of each mode read once from the store, then kept in memory
     assert_eq!(fixture.collections.loads(), GameMode::ALL.len());
     assert_eq!(fixture.collections.writes(), 3);
+}
+
+#[test]
+fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_following_the_setting() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    let mode = GameMode::default();
+    let dated = &fixture.dated_collections;
+    assert_eq!(
+        facade.dated_collection(),
+        Err(DatedCollectionError::NotFound)
+    );
+    // started now, over what the saves hold: nothing found yet
+    assert_eq!(
+        facade.start_dated_collection(),
+        Ok(Timestamp::from_millis(T0))
+    );
+    assert_eq!(
+        facade.dated_collections(),
+        DatedOverview {
+            enabled: true,
+            total: 676,
+            dated: DatedState::InProgress {
+                started_at: Timestamp::from_millis(T0),
+                found: 0,
+                paused: false,
+                ended_at: None,
+            },
+            trophies: Ok(Vec::new()),
+        }
+    );
+    assert_eq!(facade.dated_collection().map(|view| view.found), Ok(0));
+    assert_eq!(
+        facade.trophy(Timestamp::from_millis(T0)),
+        Err(DatedCollectionError::TrophyNotFound)
+    );
+    assert_eq!(dated.writes(), 1);
+
+    // a save that comes in: its items are new to the dated collection, whose novelties count
+    let _eikar = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Eikar.d2s", EIKAR);
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 2);
+    let found = facade.dated_collection().expect("in progress").found;
+    assert!(found > 0);
+    assert_eq!(facade.collection_novelties(mode), found);
+
+    // turned off: the scan made at once pauses it, the next ones record nothing in it, and
+    // the badge counts the global collection
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(false),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(dated.writes(), 3);
+    let LoadedDatedCollection::Kept(paused) = dated.load_dated(mode) else {
+        panic!("no dated collection");
+    };
+    assert!(paused.paused());
+    let _stash = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\ModernSharedStashSoftCoreV2.d2i", STASH);
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 3);
+    assert_eq!(
+        facade.collection_novelties(mode),
+        facade.collection().novelties
+    );
+    assert_eq!(
+        facade.delete_dated_collection(),
+        Err(DatedCollectionError::TurnedOff)
+    );
+
+    // turned on again: the scan made at once resumes it, the stash found in the pause counts
+    // for nothing
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(dated.writes(), 4);
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_eq!(facade.dated_collection().map(|view| view.found), Ok(found));
+    // the next scan records the finds of the Chronicle of the stash dated after the pause
+    // (the clock of the test stays at the start); an unchanged setting scans nothing more
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 5);
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
+    assert_eq!(dated.writes(), 5);
+
+    // deleted, after it is set aside in the data folder
+    let deleted = facade.delete_dated_collection().expect("deleted");
+    assert!(deleted.found.is_some_and(|lost| lost > found));
+    assert!(
+        deleted
+            .set_aside
+            .is_some_and(|path| path.starts_with("C:\\data\\set-aside\\")),
+    );
+    assert_eq!(dated.load_dated(mode), LoadedDatedCollection::Absent);
+}
+
+#[test]
+fn the_inbound_port_serves_the_dated_collections_of_the_mode_shown() {
+    let mut fixture = with_lydia("en");
+    let mode = GameMode::default();
+    let trophy = Trophy::restore(
+        Timestamp::from_millis(T0 - 10),
+        Timestamp::from_millis(T0 - 5),
+        BTreeMap::new(),
+    );
+    fixture.dated_collections = FakeDatedCollectionStore::default().with_trophy(mode, trophy);
+    let facade = fixture.facade();
+    let commands: &dyn CollectionCommands = &facade;
+    // the first scan, made before, logs its own lines
+    commands.collection();
+    let (started, logged) = captured(|| commands.start_dated());
+    assert_eq!(
+        started,
+        Ok(DatedCollectionStarted {
+            started_at: Timestamp::from_millis(T0)
+        })
+    );
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Dated collection of Reign of the Warlock, softcore started: 40 items in its snapshot"
+                .to_owned()
+        )]
+    );
+    let (refused, logged) = captured(|| commands.start_dated());
+    assert_eq!(refused, Err(DatedCollectionError::InProgress));
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Start of a dated collection of Reign of the Warlock, softcore refused: a dated \
+             collection is in progress"
+                .to_owned()
+        )]
+    );
+    let overview = commands.dated_overview();
+    assert_eq!(
+        (overview.enabled, overview.total, overview.dated.state),
+        (true, 676, DatedCollectionState::InProgress)
+    );
+    assert_eq!(
+        overview.trophies,
+        [TrophyEntry {
+            started_at: Timestamp::from_millis(T0 - 10),
+            ended_at: Timestamp::from_millis(T0 - 5),
+            found: 0,
+        }]
+    );
+    assert_eq!(
+        commands.dated_view().map(|view| view.started_at),
+        Ok(Some(Timestamp::from_millis(T0)))
+    );
+    assert_eq!(
+        commands
+            .trophy_view(Timestamp::from_millis(T0 - 10))
+            .map(|view| view.started_at),
+        Ok(Some(Timestamp::from_millis(T0 - 10)))
+    );
+    let (deleted, logged) = captured(|| commands.delete_dated());
+    let deleted = deleted.expect("deleted");
+    assert_eq!(deleted.found, Some(0));
+    assert_eq!(logged.len(), 1, "{logged:?}");
+    assert!(
+        logged[0].1.starts_with(
+            "Dated collection of Reign of the Warlock, softcore deleted: 0 finds lost; set aside \
+             in C:\\data\\set-aside\\"
+        ),
+        "{logged:?}"
+    );
+    assert!(
+        deleted
+            .set_aside
+            .is_some_and(|path| path.starts_with("C:\\data\\set-aside\\")),
+    );
+    assert_eq!(
+        commands.dated_overview().dated.state,
+        DatedCollectionState::None
+    );
 }
 
 #[test]
@@ -2414,6 +2612,10 @@ fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
                 readable: true,
                 started_at: Some(Timestamp::from_millis(2)),
                 found: Some(3),
+                dated_started_at: None,
+                dated_unreadable: false,
+                trophies: Some(0),
+                current_won_as_trophy: false,
             },
             CollectionBackup {
                 day: "20261215-ROTW".to_owned(),
@@ -2421,6 +2623,10 @@ fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
                 readable: false,
                 started_at: None,
                 found: None,
+                dated_started_at: None,
+                dated_unreadable: false,
+                trophies: Some(0),
+                current_won_as_trophy: false,
             },
         ])
     );
@@ -2447,7 +2653,7 @@ fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_
     // the first scan recorded the finds of Lydia in the collection kept
     assert!(facade.collection().found > 5);
     let restored = facade
-        .restore_collection("20261216-ROTW")
+        .restore_collection("20261216-ROTW", None)
         .expect("restored");
     assert_eq!(
         restored,
@@ -2458,6 +2664,10 @@ fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_
             set_aside: Some(
                 "C:\\data\\set-aside\\20260615\\collection-ROTW-100000.json".to_owned()
             ),
+            dated: DatedOutcome::None,
+            dated_set_aside: None,
+            dated_won_as_trophy: false,
+            trophies_added: 0,
         }
     );
     assert_eq!(
@@ -2492,14 +2702,14 @@ fn only_a_readable_copy_of_a_backup_of_the_mode_shown_is_restored() {
         "20261214-ROTW",
     ] {
         assert_eq!(
-            facade.restore_collection(day),
+            facade.restore_collection(day, None),
             Err(CollectionCopyError::NotFound {
                 day: day.to_owned()
             })
         );
     }
     assert_eq!(
-        facade.restore_collection("20261215-ROTW"),
+        facade.restore_collection("20261215-ROTW", None),
         Err(CollectionCopyError::Unreadable {
             day: "20261215-ROTW".to_owned(),
             reason: "bad json".to_owned(),
@@ -2508,7 +2718,7 @@ fn only_a_readable_copy_of_a_backup_of_the_mode_shown_is_restored() {
     let mut unset = with_collection_copies();
     unset.configured.backup_dir = " ".to_owned();
     assert_eq!(
-        unset.facade().restore_collection("20261216-ROTW"),
+        unset.facade().restore_collection("20261216-ROTW", None),
         Err(CollectionCopyError::NotFound {
             day: "20261216-ROTW".to_owned()
         })
@@ -2525,7 +2735,7 @@ fn a_collection_is_not_restored_while_a_copy_runs() {
     let during = facade.clone();
     fixture.target.during_next_copy(move || {
         restored
-            .send(during.restore_collection("20261216-ROTW"))
+            .send(during.restore_collection("20261216-ROTW", None))
             .expect("test waiting");
     });
     facade.run_backup(BackupTrigger::Manual).expect("copied");
@@ -2534,7 +2744,7 @@ fn a_collection_is_not_restored_while_a_copy_runs() {
         Err(CollectionCopyError::BackupRunning)
     );
     // once the copy is over
-    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+    assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 }
 
 #[test]
@@ -2547,15 +2757,17 @@ fn a_backup_is_not_deleted_nor_another_copy_restored_while_a_collection_is_resto
         let answer = captured(|| {
             (
                 during.delete_backup("20261215-ROTW"),
-                during.restore_collection("20261216-ROTW"),
+                during.restore_collection("20261216-ROTW", None),
             )
         });
         answers.send(answer).expect("test waiting");
     });
 
-    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+    assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 
-    let ((deleted, restored), logs) = answers_rx.recv().expect("asked during the restore");
+    let ((deleted, restored), logs) = answers_rx
+        .recv_timeout(Duration::from_secs(10))
+        .expect("asked during the restore");
     assert_eq!(deleted, Err(RestoreError::CollectionRestoreRunning));
     assert_eq!(restored, Err(CollectionCopyError::CollectionRestoreRunning));
     assert_eq!(
@@ -2589,7 +2801,7 @@ fn a_deletion_of_a_backup_is_named_by_the_refusals_it_causes_and_a_restore_of_a_
         let answer = captured(|| {
             (
                 during.delete_backup("20261215-ROTW"),
-                during.restore_collection("20261216-ROTW"),
+                during.restore_collection("20261216-ROTW", None),
                 during.restore_character(lydia_of_the_15th()).map(|_| ()),
             )
         });
