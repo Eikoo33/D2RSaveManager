@@ -13,7 +13,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | `collection-docked.html`, `collection-docked.png` | a variant that was not kept: the card of the entry is docked at the top of the Statistics window |
 | `collection-closeup.html`, `collection-detail.png` | a close-up at scale 2 of the selected tile and of its card |
 | `narrow/collection-1100.png`, `narrow/collection-dated-1100.png` | the global and the dated collection at 1100 px of width |
-| `src/` | the sources of the pages: the style sheets in layers, `collection.css` for this tab, the script `build.py` that builds the pages, and the script `shots.sh` that takes the screenshots |
+| `src/` | the sources of the pages: the style sheet `collection.css` for this tab, the script `build.py` that builds the pages, and the script `shots.sh` that takes the screenshots |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
 
 Open `collection.html` in a browser to see the mockup. It loads nothing from the network.
@@ -60,4 +60,4 @@ The build script writes this path into the pages. The pages lose their fonts whe
 
 ## Style layers
 
-`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `base.css` still names `fonts/`. The build script replaces it by the shared path.

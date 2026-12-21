@@ -12,7 +12,7 @@ The mockup is a static page. It is not part of the application, and nothing buil
 | `e-nocard.html`, `e-nocard.png` | the same screen with no item chosen |
 | `e-detail.png` | a close-up at scale 2 |
 | `narrow/e-1100.png` | the tab at 1100 px of width |
-| `src/` | the sources of the pages: the style sheets in layers, the bodies, and the script `build.py` that builds the pages |
+| `src/` | the sources of the pages: the bodies and the script `build.py` that builds the pages. The style sheets in layers are in [`../common/`](../common/README.md) |
 | `fonts/` | the fonts of the mockup, each with its licence text |
 | `img/` | the images of the page, copied from `frontend/src/assets/` and `frontend/public/` |
 

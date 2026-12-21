@@ -1,12 +1,13 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import svgs
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
+import svgs  # noqa: E402
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 body = open('body.html').read()
-layers = {'c': ['base.css'], 'b': ['base.css', 'b.css'], 'a': ['base.css', 'b.css', 'a.css'],
-          'd': ['base.css', 'b.css', 'd.css'], 'd2': ['base.css', 'b.css', 'd.css', 'd2.css'],
-          'e': ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'screen.css'],
-          'e-nocard': ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'screen.css']}
+layers = {'c': ['../../common/base.css'], 'b': ['../../common/base.css', '../../common/b.css'], 'a': ['../../common/base.css', '../../common/b.css', 'a.css'],
+          'd': ['../../common/base.css', '../../common/b.css', '../../common/d.css'], 'd2': ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css'],
+          'e': ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', '../../common/screen.css'],
+          'e-nocard': ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', '../../common/screen.css']}
 bodies = {'e': 'body-e.html', 'e-nocard': 'body-e-nocard.html'}
 classes = {'d': 'dir-b dir-d', 'd2': 'dir-b dir-d dir-d2', 'e': 'dir-b dir-d dir-d2 dir-e', 'e-nocard': 'dir-b dir-d dir-d2 dir-e'}
 only = sys.argv[1:]

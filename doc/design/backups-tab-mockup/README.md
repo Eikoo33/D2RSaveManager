@@ -12,7 +12,7 @@ The mockup is a static page. It is not part of the application, and nothing buil
 | `backups-1440x1080.png` | the same page at 1440 × 1080 |
 | `backups-1100.png` | the same page at 1100 × 800 |
 | `backups-detail.png` | a close-up at scale 2 of the top of the page |
-| `src/` | the sources of the page: the style sheets in layers, `t109.css` for this tab, the body `body-backups.html`, the script `build_t109.py` that builds the page, and the script `shot.sh` that takes one screenshot |
+| `src/` | the sources of the page: the style sheet `t109.css` for this tab, the body `body-backups.html`, the script `build_t109.py` that builds the page, and the script `shot.sh` that takes one screenshot |
 | `img/` | the image of the page, copied from `frontend/public/` |
 
 Open `backups.html` in a browser to see the mockup. It loads nothing from the network.
@@ -62,4 +62,4 @@ The build script writes this path into the pages. The pages lose their fonts whe
 
 ## Style layers
 
-`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `base.css` still names `fonts/`. The build script replaces it by the shared path.

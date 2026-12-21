@@ -4,6 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
 import svgs  # noqa: E402
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -311,7 +312,7 @@ TITLES = {'collection-docked': 'Collection tab, the detail docked in the Statist
 # close-up: the same page, moved so that the selected tile and its card fill a small window (taken at scale 2)
 CLOSEUP = '<style>body{{overflow:hidden}} .app{{position:absolute;left:{x}px;top:{y}px;width:1440px;height:900px}}</style>'
 
-css = '\n'.join(open(f).read() for f in ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 'collection.css', 'screen.css'])
+css = '\n'.join(open(f).read() for f in ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', 'collection.css', '../../common/screen.css'])
 css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
        .replace('{{NOISE}}', svgs.NOISE).replace('{{CRACKS}}', svgs.CRACKS))
 # the fonts are shared with the mockup of the Characters tab: the pages load them from its folder

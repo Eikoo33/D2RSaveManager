@@ -14,7 +14,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | `settings-data.html`, `settings-data.png` | the Data tab: the export, the import and the place of the files |
 | `settings-data-import.html`, `settings-data-import.png` | the import window over the Data tab: the warning and the question on the dated collections at the top |
 | `narrow/settings-*-1100.png` | the four pages at 1100 px of width |
-| `src/` | the sources of the pages: the style sheets in layers, `t124.css` for this window, one `dlg-*.html` file per page, the script `build.py` that builds the pages, and the script `shot.sh` that takes one screenshot |
+| `src/` | the sources of the pages: the style sheet `t124.css` for this window, one `dlg-*.html` file per page, the script `build.py` that builds the pages, and the script `shot.sh` that takes one screenshot |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
 
 Open `settings-general.html` in a browser to see the mockup. It loads nothing from the network.
@@ -69,4 +69,4 @@ The build script writes this path into the pages. The pages lose their fonts whe
 
 ## Style layers
 
-`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `src/body-e-nocard.html` is an unchanged copy too. They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `src/body-e-nocard.html` is an unchanged copy of the file of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `base.css` still names `fonts/`. The build script replaces it by the shared path.

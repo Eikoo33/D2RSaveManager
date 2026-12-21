@@ -21,7 +21,7 @@ Each page has a screenshot at 1440 × 900 and one at 1100 × 900 in `narrow/`.
 | `waypoints.html`, `waypoints.png` | the same sub-tab, waypoints shown |
 | `items.html`, `items.png` | the Items sub-tab: the list of the items, the card of one item, and the foot with "Archive to…". The card is the column of the [mockup of the Items tab](../items-tab-mockup/README.md), beside the list: the description, the favourite lists of the item, and its copies. The row of the item shown has a gold highlight. The tick box of a row shows only while the pointer is on it, with the keyboard focus, or once ticked: the page draws the row of Mara's Kaleidoscope under the pointer |
 | `stash.html`, `stash.png` | the sheet of the shared stash: sub-tabs as for a character, and a filter that dims the grids |
-| `src/` | the sources of the pages: the style sheets in layers, `sheet.css` for the sheets, the body `body-e.html` of mockup E, and the script `build.py` that builds the pages |
+| `src/` | the sources of the pages: the style sheet `sheet.css` for the sheets, the body `body-e.html` of mockup E, and the script `build.py` that builds the pages |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/`. `img/skills/` holds the skill icons and `img/quests/` the quest icons. |
 | `shot.sh` | the script that takes one screenshot with headless Edge |
 
@@ -81,4 +81,4 @@ The build script writes this path into the pages. The pages lose their fonts whe
 
 ## Style layers
 
-`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `src/body-e.html` is an unchanged copy too. They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `src/body-e.html` is an unchanged copy of the file of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `base.css` still names `fonts/`. The build script replaces it by the shared path.

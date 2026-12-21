@@ -5,9 +5,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
-import svgs  # noqa: E402  (the copy in this folder)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
+import svgs  # noqa: E402
 
-LAYERS = ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 't109.css', 'screen.css']
+LAYERS = ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', 't109.css', '../../common/screen.css']
 
 # (date, trigger class, trigger label, folder, new folder, result html, duration, row class, failure cause)
 RUNS = [

@@ -148,8 +148,6 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
 .c-tile.missing .c-name { color: var(--ash); font-weight: 400; }
 .c-tile.notOwned { border-style: dashed; border-color: #a08a62; }
 .c-tile.notOwned::after { top: 3px; right: 3px; width: 10px; height: 10px; }
-/* the entry of the open card: gold highlight, no blue frame */
-.c-tile.shown { border-color: var(--gold); background: linear-gradient(rgba(120, 92, 40, 0.5), rgba(70, 54, 26, 0.3)); box-shadow: inset 0 0 0 1px var(--gold); }
 
 /* floating card of the entry shown: next to its tile, the wall does not reflow */
 .c-card {
@@ -212,6 +210,3 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
 /* proposal B of the detail: docked at the top of the Statistics window */
 .c-card.docked { position: relative; left: auto; top: auto; width: auto; margin: 0 0 16px; box-shadow: none; padding: 10px 12px 12px; }
 .c-card.docked .c-facts { gap: 3px 8px; }
-
-/* every part that scrolls shows a thin gold bar */
-* { scrollbar-width: thin; scrollbar-color: var(--gold-deep) #0a0908; }

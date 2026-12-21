@@ -499,11 +499,126 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
   .dir-e .grids { flex-direction: column; }
 }
 
-/* the tick box of a row shows only under the pointer, with the keyboard focus, or once ticked; its place is kept */
-.dir-e .card > input[type='checkbox'] { opacity: 0; }
+/* Shared components of the mockups. This layer comes after e.css and before the style sheet of each mockup.
+   A component used by more than one mockup is written here once. */
+
+/* ---------- scroll bars: every part that scrolls shows a thin gold bar ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--gold-deep) #0a0908; }
+
+/* ---------- the item whose card is open: gold highlight ---------- */
+/* a row of a list */
+.irow.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
+.t108 .entry.hovered, .t126 .entry.hovered { border-color: var(--gold-deep); }
+/* a tile of a wall or of a grid */
+.c-tile.shown { border-color: var(--gold); background: linear-gradient(rgba(120, 92, 40, 0.5), rgba(70, 54, 26, 0.3)); box-shadow: inset 0 0 0 1px var(--gold); }
+.tile.selected { border-color: var(--gold); background: rgba(120, 92, 40, 0.5); box-shadow: inset 0 0 0 1px var(--gold); }
+
+/* ---------- tick box of a row: shown only under the pointer, with the keyboard focus, or once ticked; its place is kept ---------- */
+.dir-e .card > input[type='checkbox'], .row > input[type='checkbox'] { opacity: 0; }
 .dir-e .card:hover > input[type='checkbox'], .dir-e .card.hover > input[type='checkbox'],
-.dir-e .card > input[type='checkbox']:checked, .dir-e .card > input[type='checkbox']:focus-visible { opacity: 1; }
-.dir-e .card.hover { background: #1c1813; }
+.dir-e .card > input[type='checkbox']:checked, .dir-e .card > input[type='checkbox']:focus-visible,
+.row:hover > input[type='checkbox'], .row.hover > input[type='checkbox'],
+.row > input[type='checkbox']:checked, .row > input[type='checkbox']:focus-visible { opacity: 1; }
+.dir-e .card.hover, .row.hover { background: #1c1813; }
+
+/* ---------- band of the favourite lists at the foot of a floating card: its title on the left, one chip per list on the right ---------- */
+.favbox { margin-top: 12px; padding: 6px 8px 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 1px solid var(--gold-deep); background: linear-gradient(#17130f, #0c0a09); color: var(--text); }
+.favbox-title { font-family: var(--display); letter-spacing: var(--track); font-size: 11.5px; color: var(--gold); text-transform: uppercase; }
+
+/* ---------- card of an item and its column of three blocks ---------- */
+/* ---------- floating card: on the right of the rows, its top on the line of the chosen row; when it would pass the
+   bottom of the window it moves up, never higher than the first row ---------- */
+.fcard {
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  width: 336px;
+  background: rgba(6, 5, 5, 0.97);
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.fcard .cclose { position: absolute; top: 2px; right: 2px; }
+.cwhere { padding: 9px 40px 8px 14px; border-bottom: 1px solid var(--rule); font-size: 13.5px; display: grid; gap: 1px; background: #100e0c; }
+.cwhere .k { color: var(--ash); }
+.cwhere .owner { font-size: 13.5px; font-weight: 600; }
+.fcard .tooltip { background: none; border: 0; padding: 10px 14px 12px; font-size: 13.5px; line-height: 1.42; }
+.fcard .picture img { width: 56px; height: 76px; }
+.fcard .picture { margin-bottom: 4px; }
+.fcard .tname { font-size: 17px; }
+.runes { display: flex; justify-content: center; gap: 3px; margin: 3px 0; }
+.runes img { width: 22px; height: 22px; }
+.fcard .base { font-size: 14.5px; }
+.fcard .meta { margin: 1px 0 6px; font-size: 12.5px; }
+.fcard .props-t { color: #9a9aff; margin-top: 6px; }
+.fcard .sock-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
+.fcard .sock { color: var(--q-rune); }
+/* bonuses of the set, as in the card of the application: a title, then the lines in the colour of the sets */
+.fcard .set-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
+.fcard .set { color: var(--q-set); }
+/* column of the card of a set item or of a unique: three blocks, one under the other, each in its own frame.
+   1. the description; 2. the favourite lists of the item; 3. the pieces of the set or the copies of the unique, with
+   their places. Each block is as high as its content, and the column stays inside the window. */
+.cardcol { position: absolute; z-index: 5; right: 8px; bottom: 8px; width: 336px; display: flex; flex-direction: column; gap: 8px; }
+/* the column never passes the bottom of the window. The description is shown whole as long as it can: the two
+   other blocks give their height first and scroll, down to their band and one or two lines. Only then the
+   description scrolls too. Each scrolling part shows a thin gold bar. */
+.cardcol .fcard { position: relative; right: auto; width: auto; flex: 0 1 auto; min-height: 160px; overflow-y: auto; }
+.cblock {
+  flex: none; display: flex; flex-direction: column; min-height: 0;
+  background: rgba(6, 5, 5, 0.97); border: 1px solid var(--gold-deep); outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.cblock.grow { flex: 0 1000 auto; min-height: 120px; }
+.cblock.grow > ul, .cscroll { overflow-y: auto; min-height: 0; }
+/* a short list reserves no empty space */
+/* at its lowest it shows two whole lines */
+.cblock.grow.short { min-height: 93px; }
+.cblock .cscroll .copies li { box-sizing: border-box; height: 21px; padding: 0; line-height: 21px; }
+/* title band of a block: its name on the left, its count on the right */
+.cblock-h {
+  margin: 0; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 12px 6px; background: linear-gradient(#17130f, #0c0a09); border-bottom: 1px solid var(--gold-deep);
+  font-weight: 400;
+}
+.cblock-t { display: flex; align-items: center; gap: 7px; font-family: var(--display); letter-spacing: 0.06em; font-size: 14px; color: var(--gold-pale); }
+.cblock-t .st { color: var(--gold); font-size: 12px; }
+.cblock-t.n-set { color: var(--q-set); }
+.cblock-t .n-unique { color: var(--q-unique); }
+.cblock-t .n-runeword { color: var(--q-runeword, var(--q-unique)); }
+.favnone { font-size: 12px; color: var(--ash); font-style: italic; }
+.cblock-n { font-size: 12px; color: var(--ash); white-space: nowrap; }
+/* favourite lists: a single band, its title on the left and one chip per list on the right */
+.favchips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.cblock.favs .cblock-h { border-bottom: 0; padding: 6px 10px 6px 12px; }
+/* many lists: the band gives their number, the chips wrap under it, on three lines at most, then they scroll */
+/* two whole lines of lists, never a line cut */
+.cblock.favs.many { flex: none; }
+.cblock.favs.many .cblock-h { border-bottom: 1px solid var(--rule); }
+.cblock.favs.many .favchips { justify-content: flex-start; padding: 8px 12px 9px; box-sizing: content-box; max-height: 51px; overflow-y: auto; }
+.cblock.favs.many .favchip { box-sizing: border-box; height: 26px; line-height: 20px; padding-top: 2px; padding-bottom: 2px; }
+.favchip { padding: 2px 10px 3px; font-size: 13px; color: var(--gold-pale); background: #14110e; border: 1px solid var(--gold-deep); }
+/* copies: one short line each, the owner then the place in grey, behind a gold-deep line; the copy of the card is
+   gold and bold */
+.cblock .copies { list-style: none; margin: 8px 12px 9px; padding: 0 0 0 9px; font-size: 13px; border-left: 2px solid var(--gold-deep); }
+.cblock .copies li { display: flex; align-items: baseline; padding: 1px 0; line-height: 1.45; white-space: nowrap; }
+.cblock .copies .owner { font-size: 13px; }
+.cblock .copies .cplace { color: var(--ash); overflow: hidden; text-overflow: ellipsis; }
+.cblock .copies .cplace::before { content: "·"; margin: 0 5px; }
+.cblock .copies .self .owner, .copies .self .cplace { color: var(--gold-pale); font-weight: 700; }
+/* pieces of a set: its image, its name and its base, then its copies; the piece of the card has a green bar */
+.members { list-style: none; margin: 0; padding: 2px 0 4px; }
+.member { padding: 7px 0 3px; border-left: 3px solid transparent; }
+.member + .member { border-top: 1px solid var(--rule); }
+.member.current { border-left-color: var(--q-set); background: rgba(40, 90, 45, 0.13); }
+.cblock .member .copies { margin: 3px 12px 3px 40px; }
+.member.missing .m-name { opacity: 0.6; }
+.m-head { display: flex; align-items: center; gap: 7px; padding: 0 12px 0 9px; }
+.m-icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; background: #080706; border: 1px solid #2c2620; }
+.m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
+.m-name { font-weight: 600; font-size: 13.5px; }
+.m-base { color: var(--ash); font-size: 12px; }
+.m-none { padding: 2px 12px 3px 40px; color: var(--ash); font-size: 12px; font-style: italic; }
 
 /* ---------- layer TASK-127: the sub-tabs of the character sheet and the sheet of a shared stash ---------- */
 .dir-e { --q-set: #5fd35f; --q-rare: #f2e35a; --blue: #8f8fff; --notice: #ffcc66; --panel: #100e0c; }
@@ -547,8 +662,6 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .tile { width: calc(var(--tw) * var(--cell) - 5px); height: calc(var(--th) * var(--cell) - 5px); border: 1px solid color-mix(in srgb, currentColor 75%, transparent); background: rgba(30, 25, 19, 0.85); padding: 1px; position: relative; }
 .tile img { width: 100%; height: 100%; object-fit: contain; }
 .tile.unusable, .item.unusable { background: rgba(150, 24, 24, 0.6); }
-/* the item of the open card: gold highlight, no blue frame */
-.tile.selected { border-color: var(--gold); background: rgba(120, 92, 40, 0.5); box-shadow: inset 0 0 0 1px var(--gold); }
 .star { position: absolute; right: 1px; bottom: 0; font-size: 9px; line-height: 1; color: var(--gold-pale); }
 .dimmed .item:not(.match), .dimmed .tile:not(.match) { opacity: 0.22; }
 .item.match { box-shadow: 0 0 0 1px var(--gold-pale); }
@@ -648,7 +761,6 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .row .nm { font-weight: 600; font-size: 13.5px; line-height: 1.2; }
 .row small { display: block; color: var(--ash); font-size: 12px; font-weight: 400; }
 .row .where { font-size: 12px; color: var(--ash); white-space: nowrap; }
-.row.on { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
 .win-foot { margin: 0 4px 4px; padding: 8px 14px; border-top: 1px solid var(--gold-deep); background: #0d0b0a; display: flex; gap: 8px; align-items: center; }
 .win-foot .sp { flex: 1; }
 .win-foot .note { font-size: 12.5px; color: var(--ash); }
@@ -677,106 +789,17 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .act.wp table.q thead th:not(:first-child) { width: 50px; }
 .act.wp table.q tbody th, .act.wp table.q td { padding: 0; line-height: 1.1; }
 
-/* every part that scrolls shows a thin gold bar */
-* { scrollbar-width: thin; scrollbar-color: var(--gold-deep) #0a0908; }
-
 /* ---- Items tab of the sheet: the column of the card, the same as in the Items tab of the application.
    Three blocks: the description, the favourite lists of the item, its copies (or the pieces of its set). ---- */
-.fcard {
-  position: absolute;
-  z-index: 5;
-  right: 8px;
-  width: 336px;
-  background: rgba(6, 5, 5, 0.97);
-  border: 1px solid var(--gold-deep);
-  outline: 1px solid #000;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
-}
-.fcard .cclose { position: absolute; top: 2px; right: 2px; }
-.cwhere { padding: 9px 40px 8px 14px; border-bottom: 1px solid var(--rule); font-size: 13.5px; display: grid; gap: 1px; background: #100e0c; }
-.cwhere .k { color: var(--ash); }
-.cwhere .owner { font-size: 13.5px; font-weight: 600; }
-.fcard .tooltip { background: none; border: 0; padding: 10px 14px 12px; font-size: 13.5px; line-height: 1.42; }
-.fcard .picture img { width: 56px; height: 76px; }
-.fcard .picture { margin-bottom: 4px; }
-.fcard .tname { font-size: 17px; }
-.runes { display: flex; justify-content: center; gap: 3px; margin: 3px 0; }
-.runes img { width: 22px; height: 22px; }
-.fcard .base { font-size: 14.5px; }
-.fcard .meta { margin: 1px 0 6px; font-size: 12.5px; }
-.fcard .props-t { color: #9a9aff; margin-top: 6px; }
-.fcard .sock-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
-.fcard .sock { color: var(--q-rune); }
-/* bonuses of the set, as in the card of the application: a title, then the lines in the colour of the sets */
-.fcard .set-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
-.fcard .set { color: var(--q-set); }
-/* column of the card of a set item or of a unique: three blocks, one under the other, each in its own frame.
-   1. the description; 2. the favourite lists of the item; 3. the pieces of the set or the copies of the unique, with
-   their places. Each block is as high as its content, and the column stays inside the window. */
-.cardcol { position: absolute; z-index: 5; right: 8px; bottom: 8px; width: 336px; display: flex; flex-direction: column; gap: 8px; }
-/* the column never passes the bottom of the window. The description is shown whole as long as it can: the two
-   other blocks give their height first and scroll, down to their band and one or two lines. Only then the
-   description scrolls too. Each scrolling part shows a thin gold bar. */
-.cardcol .fcard { position: relative; right: auto; width: auto; flex: 0 1 auto; min-height: 160px; overflow-y: auto; }
-.cardcol .fcard, .cblock.grow > ul, .cscroll, .cblock.favs.many .favchips { scrollbar-width: thin; scrollbar-color: var(--gold-deep) #0a0908; }
-.cblock {
-  flex: none; display: flex; flex-direction: column; min-height: 0;
-  background: rgba(6, 5, 5, 0.97); border: 1px solid var(--gold-deep); outline: 1px solid #000;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
-}
-.cblock.grow { flex: 0 1000 auto; min-height: 120px; }
-.cblock.grow > ul, .cscroll { overflow-y: auto; min-height: 0; }
-/* a short list reserves no empty space */
-/* at its lowest it shows two whole lines */
-.cblock.grow.short { min-height: 93px; }
-.cscroll .copies li { box-sizing: border-box; height: 21px; padding: 0; line-height: 21px; }
-/* title band of a block: its name on the left, its count on the right */
-.cblock-h {
-  margin: 0; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 7px 12px 6px; background: linear-gradient(#17130f, #0c0a09); border-bottom: 1px solid var(--gold-deep);
-  font-weight: 400;
-}
-.cblock-t { display: flex; align-items: center; gap: 7px; font-family: var(--display); letter-spacing: 0.06em; font-size: 14px; color: var(--gold-pale); }
-.cblock-t .st { color: var(--gold); font-size: 12px; }
-.cblock-t.n-set { color: var(--q-set); }
-.cblock-t .n-unique { color: var(--q-unique); }
-.cblock-t .n-runeword { color: var(--q-runeword, var(--q-unique)); }
-.favnone { font-size: 12px; color: var(--ash); font-style: italic; }
-.cblock-n { font-size: 12px; color: var(--ash); white-space: nowrap; }
-/* favourite lists: a single band, its title on the left and one chip per list on the right */
-.favchips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
-.cblock.favs .cblock-h { border-bottom: 0; padding: 6px 10px 6px 12px; }
-/* many lists: the band gives their number, the chips wrap under it, on three lines at most, then they scroll */
-/* two whole lines of lists, never a line cut */
-.cblock.favs.many { flex: none; }
-.cblock.favs.many .cblock-h { border-bottom: 1px solid var(--rule); }
-.cblock.favs.many .favchips { justify-content: flex-start; padding: 8px 12px 9px; box-sizing: content-box; max-height: 51px; overflow-y: auto; }
-.cblock.favs.many .favchip { box-sizing: border-box; height: 26px; line-height: 20px; padding-top: 2px; padding-bottom: 2px; }
-.favchip { padding: 2px 10px 3px; font-size: 13px; color: var(--gold-pale); background: #14110e; border: 1px solid var(--gold-deep); }
-/* copies: one short line each, the owner then the place in grey, behind a gold-deep line; the copy of the card is
-   gold and bold */
-.copies { list-style: none; margin: 8px 12px 9px; padding: 0 0 0 9px; font-size: 13px; border-left: 2px solid var(--gold-deep); }
-.copies li { display: flex; align-items: baseline; padding: 1px 0; line-height: 1.45; white-space: nowrap; }
-.copies .owner { font-size: 13px; }
-.copies .cplace { color: var(--ash); overflow: hidden; text-overflow: ellipsis; }
-.copies .cplace::before { content: "·"; margin: 0 5px; }
-.copies .self .owner, .copies .self .cplace { color: var(--gold-pale); font-weight: 700; }
 /* here the column sits beside the list, in the flow of the sheet, and stays in view while the list scrolls */
 .items-pane { display: flex; gap: 16px; align-items: flex-start; }
 .items-pane .items-main { flex: 1 1 0; min-width: 0; }
 .items-pane .rows { max-width: none; }
 /* the column is never higher than what the sheet shows under its tabs: the blocks shrink and scroll as in the Items tab */
 .items-pane .cardcol { position: sticky; top: 0; right: auto; bottom: auto; flex: none; width: 336px; z-index: 1; max-height: calc(100vh / var(--z, 1) - 346px); }
-.m-icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; background: #080706; border: 1px solid #2c2620; }
-.m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
 .items-pane .fcard .line.unmet { color: var(--error, #e05a4a); }
 @media (max-width: 1250px) { .items-pane .cardcol { width: 300px; } }
 
-/* the tick box of an item row shows only under the pointer, with the keyboard focus, or once ticked */
-.row > input[type='checkbox'] { opacity: 0; }
-.row:hover > input[type='checkbox'], .row.hover > input[type='checkbox'],
-.row > input[type='checkbox']:checked, .row > input[type='checkbox']:focus-visible { opacity: 1; }
-.row.hover { background: #1c1813; }
 
 /* ---------- screen layer: the page grows with the window ----------
    Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.

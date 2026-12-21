@@ -16,7 +16,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | `banner-ignored.html`, `banner-ignored-1440.png` | the header once the notice is ignored: only the dot on the About button stays |
 | `header-detail.html`, `header-detail.png` | a close-up at scale 2 of the header buttons: today, in the graphic base, proposal A and proposal B |
 | `narrow/about-update-1100.png`, `narrow/banner-1100.png` | two pages at 1100 px of width |
-| `src/` | the sources of the pages: the style sheets in layers, `about.css` for these screens, and the script `build.py` that builds the pages |
+| `src/` | the sources of the pages: the style sheet `about.css` for these screens, and the script `build.py` that builds the pages |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/`. `new-version.png` is the screenshot of the user guide. |
 | `shot.sh` | the script that takes one screenshot with headless Edge |
 
@@ -68,4 +68,4 @@ The build script writes this path into the pages. The pages lose their fonts whe
 
 ## Style layers
 
-`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `src/body-e-nocard.html` is an unchanged copy too. They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `src/body-e-nocard.html` is an unchanged copy of the file of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `base.css` still names `fonts/`. The build script replaces it by the shared path.

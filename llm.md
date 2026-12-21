@@ -47,6 +47,7 @@ How the application is built.
   - [Front end: character sheet](doc/technical/frontend-character-sheet.md): the sheet, its tabs (overview, character, mercenary, skills, quests, items), layout, free space of mules, backup mode;
   - [Front end: item move, buffer and favourite lists](doc/technical/frontend-item-move.md): selection, "Move to…" window, Transfer tab, move buffer, favourite lists.
 - [Interface design: character sheet](doc/technical/ui-design-character-sheet.md): section 7.3 of the interface design, the layout of the character sheet and of its tabs.
+- [Shared base of the mockups](doc/design/common/README.md): the style layers and the graphic components that every mockup of `doc/design/` reads, each written once; the table of the components and of the mockups that use them.
 - [Mockup of the Characters tab](doc/design/characters-tab-mockup/README.md): mockup E, the reference of the graphic base in the spirit of D2R (TASK-104) and of the new layout of the Characters tab (TASK-105): static pages, screenshots, sources, fonts.
 - [Mockup of the Items tab](doc/design/items-tab-mockup/README.md): the reference of the new layout of the Items tab (TASK-117), made by its review (TASK-106): static pages, screenshots, sources. The fonts are those of the Characters mockup.
 - [Mockup of the Collection tab](doc/design/collection-tab-mockup/README.md): the reference of the new layout of the Collection tab (TASK-118), made by its review (TASK-107): static pages, screenshots, sources. The fonts are those of the Characters mockup.

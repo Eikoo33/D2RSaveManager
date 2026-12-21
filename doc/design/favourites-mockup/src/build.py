@@ -12,6 +12,7 @@ import sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
 import svgs  # noqa: E402
 
 os.chdir(HERE)
@@ -233,7 +234,7 @@ def body(variant):
 '''
 
 
-LAYERS = ['base.css', 'b.css', 'd.css', 'd2.css', 'e.css', 't126.css', 'screen.css']
+LAYERS = ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', 't126.css', '../../common/screen.css']
 TITLES = {'t126': 'a list open, the card of a hovered item', 't126-star': 'opened by the star of an item row'}
 css = '\n'.join(open(f).read() for f in LAYERS)
 css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))

@@ -11,7 +11,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | `scans.html`, `scans.png` | the tab at 1440 × 900: the state of the last scan with the "Scan now" button, the history with its headers, a scan with an unreadable file opened on its detail, and the Settings window |
 | `scans-detail.html`, `scans-detail.png` | a close-up at scale 2 of the state and of the top of the history |
 | `narrow/scans-1100.png` | the tab at 1100 px of width |
-| `src/` | the sources of the page: the style sheets in layers, `scans.css` for this tab, the body `body-scans.html`, and the script `build.py` that builds the page |
+| `src/` | the sources of the page: the style sheet `scans.css` for this tab, the body `body-scans.html`, and the script `build.py` that builds the page |
 | `img/` | the image of the page, copied from `frontend/public/` |
 | `shot.sh` | the script that takes one screenshot with headless Edge |
 
@@ -64,4 +64,4 @@ The build script writes this path into the pages. The pages lose their fonts whe
 
 ## Style layers
 
-`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `base.css` still names `fonts/`. The build script replaces it by the shared path.

@@ -14,7 +14,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | `narrow/t108-1100.png`, `narrow/t108-card-1100.png` | the two pages at 1100 px of width |
 | `wide/t108-1920.png`, `wide/t108-2560.png`, `wide/t108-3840.png` | `t108.html` at 1920 × 1080, 2560 × 1440 and 3840 × 2160 |
 | `wide/t108-card-1920.png`, `wide/t108-card-2560.png`, `wide/t108-card-3840.png` | `t108-card.html` at the same three sizes |
-| `src/` | the sources of the pages: the style sheets in layers, `t108.css` for this tab, the script `build.py` that builds the pages, and the script `crop.py` that cuts a rectangle out of a PNG |
+| `src/` | the sources of the pages: the style sheet `t108.css` for this tab, the script `build.py` that builds the pages, and the script `crop.py` that cuts a rectangle out of a PNG |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
 | `shot.sh` | the script that takes one screenshot with headless Edge |
 
@@ -58,4 +58,4 @@ The build script writes this path into the pages. The pages lose their fonts whe
 
 ## Style layers
 
-`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `base.css` still names `fonts/`. The build script replaces it by the shared path.
