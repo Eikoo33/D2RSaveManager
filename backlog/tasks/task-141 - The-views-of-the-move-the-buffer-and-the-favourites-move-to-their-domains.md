@@ -1,9 +1,11 @@
 ---
 id: TASK-141
 title: The views of the move, the buffer and the favourites move to their domains
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:41Z'
+updated_date: '2026-12-21T18:49:33Z'
 labels:
   - backend
   - docs

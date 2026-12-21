@@ -1,9 +1,11 @@
 ---
 id: TASK-137
 title: The data shared with backup move below the domains
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:22Z'
+updated_date: '2026-12-21T18:30:21Z'
 labels:
   - backend
   - docs

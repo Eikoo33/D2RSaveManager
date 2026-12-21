@@ -4,6 +4,7 @@ title: The DTOs of the API move to their domains and models disappears
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:58:51Z'
+updated_date: '2026-12-21T19:22:49Z'
 labels:
   - backend
   - docs
@@ -37,3 +38,13 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | Domain of each file: archive -> archive; collection, dated_collections -> collection; data -> data; export -> export; logs -> logs; restore -> backup; items, quests, saves, sets_and_uniques, skills, statistics -> scan. No DTO is left without a domain | user |
+| 2026-12-21 | The thirteen files take the suffix _dto in their domain: archive/archive_dto.rs (archive becomes a folder), backup/restore_dto.rs, collection/collection_dto.rs, collection/dated_collections_dto.rs, data/data_dto.rs, export/export_dto.rs, logs/logs_dto.rs, scan/items_dto.rs, quests_dto.rs, saves_dto.rs, sets_and_uniques_dto.rs, skills_dto.rs, statistics_dto.rs | user |
+| 2026-12-21 | Layers of the gate: models leaves the layers file, nothing else changes | user |
+<!-- SECTION:NOTES:END -->

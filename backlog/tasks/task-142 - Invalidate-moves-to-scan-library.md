@@ -1,9 +1,11 @@
 ---
 id: TASK-142
 title: Invalidate moves to scan::library
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:45Z'
+updated_date: '2026-12-21T18:30:22Z'
 labels:
   - backend
   - docs

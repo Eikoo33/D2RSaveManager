@@ -1,9 +1,11 @@
 ---
 id: TASK-135
 title: SaveError moves next to SaveStoreError
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:12Z'
+updated_date: '2026-12-21T18:30:20Z'
 labels:
   - backend
   - docs

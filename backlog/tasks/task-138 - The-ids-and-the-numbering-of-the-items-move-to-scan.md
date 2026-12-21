@@ -1,9 +1,11 @@
 ---
 id: TASK-138
 title: The ids and the numbering of the items move to scan
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:27Z'
+updated_date: '2026-12-21T19:22:50Z'
 labels:
   - backend
   - docs
@@ -38,3 +40,11 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The two tests the_items_of_a_character / of_a_shared_stash_are_numbered_and_listed_as_the_scan_does move whole to scan/numbered_items.rs: the test code of scan still cites item_move for movable and RefusedSource (the gate does not read test code). Splitting them would have added two tests | orchestrator |
+<!-- SECTION:NOTES:END -->

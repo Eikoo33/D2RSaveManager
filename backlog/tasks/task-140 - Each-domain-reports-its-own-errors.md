@@ -1,9 +1,11 @@
 ---
 id: TASK-140
 title: Each domain reports its own errors
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:36Z'
+updated_date: '2026-12-21T18:58:28Z'
 labels:
   - backend
   - docs

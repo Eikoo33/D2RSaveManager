@@ -1,9 +1,11 @@
 ---
 id: TASK-139
 title: Each history moves to its domain, behind one generic port
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:31Z'
+updated_date: '2026-12-21T18:30:22Z'
 labels:
   - backend
   - docs

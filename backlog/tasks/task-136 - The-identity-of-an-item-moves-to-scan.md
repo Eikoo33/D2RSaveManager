@@ -1,9 +1,11 @@
 ---
 id: TASK-136
 title: The identity of an item moves to scan
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:18Z'
+updated_date: '2026-12-21T18:30:21Z'
 labels:
   - backend
   - docs
