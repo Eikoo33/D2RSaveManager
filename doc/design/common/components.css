@@ -204,3 +204,9 @@
   box-shadow: 0 0 0 1px #0a0908, 0 0 0 2px #d8b35a, 0 0 0 3px #3a2a0e, 0 0 6px 1px rgba(70, 130, 255, 0.4);
 }
 .dir-e .subtabs button.on::after { bottom: -6px; }
+
+/* ---------- card of an item in a list (buffer, favourites, items of a favourite list): rounded corners, like every
+   small card that stands for one item. Its image and the zone where an item is dropped are rounded too. ---------- */
+.entry { border-radius: 9px; }
+.entry .thumb { border-radius: 6px; overflow: hidden; }
+.drop-hint { border-radius: 9px; }

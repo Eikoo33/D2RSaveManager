@@ -706,6 +706,12 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 }
 .dir-e .subtabs button.on::after { bottom: -6px; }
 
+/* ---------- card of an item in a list (buffer, favourites, items of a favourite list): rounded corners, like every
+   small card that stands for one item. Its image and the zone where an item is dropped are rounded too. ---------- */
+.entry { border-radius: 9px; }
+.entry .thumb { border-radius: 6px; overflow: hidden; }
+.drop-hint { border-radius: 9px; }
+
 /* ---------- layer TASK-126: the Favourites sub-tab of the Transfer tab, on the base of mockup E ---------- */
 .t126 { --q-set: #4fd04f; --q-rare: #f2e35a; --buffer: #4fc3d9; --warn: #ffcc66; --duplicate: #ff9d4d; }
 .t126 .app { grid-template-rows: auto auto 1fr; }
