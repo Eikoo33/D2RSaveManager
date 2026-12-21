@@ -77,6 +77,7 @@ use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
 mod data_import;
+mod dated_collections;
 
 /// 2026-06-15 10:00 UTC.
 const T0: i64 = 1_781_517_600_000;

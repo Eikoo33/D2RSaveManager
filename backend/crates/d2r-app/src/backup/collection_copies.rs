@@ -8,7 +8,9 @@
 //!
 //! One copy of each per day and per mode: the copy of the day is replaced when what it copies
 //! changed since. A collection not started, or nothing to copy, gives no copy. What cannot be
-//! read is not copied either, so that it never replaces the copy of the day.
+//! read is not copied either, so that it never replaces the copy of the day. It is logged once:
+//! by this module for the collection, read from memory; by the store for the dated collection
+//! and the trophies, read from it at each backup.
 
 use std::io;
 use std::path::Path;
@@ -85,11 +87,14 @@ struct Kept<T> {
     file: &'static str,
     /// What is kept, none when there is nothing to copy; why it cannot be read otherwise.
     kept: Result<Option<T>, String>,
+    /// The store logged already that it cannot be read.
+    unreadable_logged: bool,
 }
 
 /// Copies `kept` into the dated folder of `to`, unless `is_copy` finds its copy there up to
 /// date; written by `save`, which gives the size written. Counted in `report` as a file named
-/// `<folder>/<file>`. What cannot be read and a copy that failed are logged.
+/// `<folder>/<file>`. A copy that failed is logged, and what cannot be read unless its store
+/// logged it.
 fn copy_one<T>(
     kept: Kept<T>,
     to: &CopyTarget<'_>,
@@ -97,7 +102,12 @@ fn copy_one<T>(
     is_copy: impl FnOnce(&Path, &T) -> bool,
     save: impl FnOnce(&Path, &T) -> io::Result<u64>,
 ) -> CollectionCopy {
-    let Kept { what, file, kept } = kept;
+    let Kept {
+        what,
+        file,
+        kept,
+        unreadable_logged,
+    } = kept;
     let CopyTarget {
         mode,
         target,
@@ -106,6 +116,9 @@ fn copy_one<T>(
     let value = match kept {
         Ok(None) => return CollectionCopy::Nothing,
         Err(reason) => {
+            if unreadable_logged {
+                return CollectionCopy::Unreadable;
+            }
             tracing::warn!(
                 "The {what} of {mode} cannot be read, not copied to the backup {}: {reason}",
                 target.display()
@@ -160,6 +173,7 @@ pub(crate) fn copy_collection(
             what: "collection",
             file: COPY_FILE,
             kept,
+            unreadable_logged: false,
         },
         to,
         report,
@@ -171,7 +185,7 @@ pub(crate) fn copy_collection(
 /// Copies the dated collection and the trophies of `to.mode`, as `dated` keeps them, into the
 /// dated folder of `to` through `copies`, as `collection-dated.json` and
 /// `collection-trophies.json` (see [`copy_one`]). Nothing is copied when there is no dated
-/// collection, nor when there is no trophy.
+/// collection, nor when there is no trophy. What cannot be read is logged by the store.
 pub(crate) fn copy_dated_collections(
     dated: &dyn DatedCollectionStore,
     copies: &dyn CollectionCopyStore,
@@ -188,6 +202,7 @@ pub(crate) fn copy_dated_collections(
             what: "dated collection",
             file: DATED_COPY_FILE,
             kept,
+            unreadable_logged: true,
         },
         to,
         report,
@@ -204,6 +219,7 @@ pub(crate) fn copy_dated_collections(
             what: "trophies",
             file: TROPHIES_COPY_FILE,
             kept,
+            unreadable_logged: true,
         },
         to,
         report,
@@ -367,25 +383,8 @@ mod tests {
         assert_eq!(report, CopyReport::default());
         assert_eq!(copies.dated_copy(DATED_COPY), Some(dated(1)));
         assert_eq!(copies.trophies_copy(TROPHIES_COPY), Some(vec![trophy(0)]));
-        assert_eq!(
-            logs,
-            [
-                (
-                    Level::WARN,
-                    format!(
-                        "The dated collection of Reign of the Warlock, softcore cannot be read, \
-                         not copied to the backup {DAY}: bad json"
-                    )
-                ),
-                (
-                    Level::WARN,
-                    format!(
-                        "The trophies of Reign of the Warlock, softcore cannot be read, not \
-                         copied to the backup {DAY}: locked"
-                    )
-                ),
-            ]
-        );
+        // the store logs what it cannot read, at each read
+        assert_eq!(logs, []);
     }
 
     #[test]
