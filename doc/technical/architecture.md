@@ -100,7 +100,7 @@ graph TD
 - **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists, export of the data of the data folder (`data`).
 - **Domain of its own**: the collection of a game mode (`collection`).
 - **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
-- **API DTOs**: module `models`.
+- **API DTOs**: module `models`. The DTOs of the item move, the buffer and the favourite lists are in `item_move` and `favourites`.
 - **Typed errors** and their en / fr texts.
 - **Module `testing`**, for the tests of the other crates: hand-written fakes and `log_capture`, behind the `testing` feature.
 
@@ -110,7 +110,7 @@ graph TD
   - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
   - Any other inbound adapter would call the same use cases.
   - The assembly holds no logic either. The facade of `d2r-app` sequences the use cases (a scan, then its history). Its tests use the fakes of the ports.
-- **The API DTOs live in `d2r-app`** (`models`).
+- **The API DTOs live in `d2r-app`** (`models`, `item_move`, `favourites`).
   - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.
   - These views are:
     - status: `read_queries::snapshot_status` builds its counts and its revision;
@@ -198,9 +198,9 @@ backend/
       src/scan/               scan, snapshot, library, reads and search
       src/backup/             backup, restore, git, game process
       src/history/            scan and backup histories
-      src/item_move/          item move and move buffer
+      src/item_move/          item move and move buffer, and their API DTOs
       src/export/             inventory export
-      src/favourites/         favourite lists
+      src/favourites/         favourite lists and their API DTOs
       src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port
       src/data/               export and import of the data of the data folder
       src/settings/           settings
@@ -1064,7 +1064,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 
 The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it holds the store of the collections, the store of their backups, the store of the dated collections and `KnownCollections`. The facade shares it with the step after each scan (`record_scan`) and with `BackupService`. So the routes, the scans and the backups work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
 
-**API DTOs** (`models.rs` + `models/`):
+**API DTOs** (`models.rs` + `models/`; those of the item move and the buffer are in [item_move/](#item_move), those of the favourite lists in [favourites/](#favourites)):
 
 | Module | DTOs |
 |---|---|
@@ -1077,9 +1077,6 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `archive` | the result of the archiving of a character |
 | `restore` | `BackupCopy`: a dated backup; `RestoreResult`: a restored character |
 | `export` | `ExportSheet`: a sheet of the JSON export, which borrows its items |
-| `item_move` | `MovePreview` and its warnings in the interface language |
-| `buffer` | `BufferView` and its entries |
-| `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
 | `data` | `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
 | `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, the backup of the collection in a dated folder, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
 | `dated_collections` | `DatedCollections`, the dated collection of the mode shown (`DatedCollectionSummary`, its `DatedCollectionState`) and its trophies (`TrophyEntry`); `DatedCollectionStarted` and `DatedCollectionDeleted`, the answers of a start and of a deletion ([data-model.md](data-model.md#collection)) |
@@ -1244,6 +1241,8 @@ The item move.
 | `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer of a game mode |
 | `save_items` | shared by the move and the buffer (below) |
 | `buffer` | `BufferService` (below) |
+| `move_answer` | the API DTO of a move: `MovePreview` and its warnings in the interface language; `reserved_for_class` |
+| `buffer_view` | the API DTO of the buffer: `BufferView` and its entries |
 | `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes [`IO_ERROR`](api.md#io-error) and [`MOVE_FAILED`](api.md#move-failed)), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
 | `move_service` + `move_service/series.rs`, `move_service/tests.rs`, `move_service/tests/stash.rs`, `move_service/tests/series.rs`, `move_service/tests/limited_charms.rs`, `move_service/tests/potions.rs` | `MoveService` (below); `ItemMoveError` |
 
@@ -1602,6 +1601,7 @@ The favourite lists (Backlog task TASK-26).
 | `favourites_store` | the port `FavouritesStore` (below) |
 | `favourites_service` | `FavouritesService`, `FavouritesError` (below) |
 | `favourite_items` | `view`, `refreshed`, `entry`, `put_in_buffer` (below) |
+| `favourites_view` | the API DTOs: `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
 
 `favourite_list`:
 

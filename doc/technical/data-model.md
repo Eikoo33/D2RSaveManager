@@ -24,15 +24,15 @@ The JSON DTOs returned by the API.
 | `models/items.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `models/sets_and_uniques.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `models/archive.rs` | `MoveResult` |
-| `models/item_move.rs` | `MovePreview` (`MoveAnswer`), `MoveSeriesPreview` (`SeriesAnswer`, one `SeriesItemAnswer` per item), `MoveWarning` |
-| `models/buffer.rs` | `BufferView`, `BufferedItem`, `RemovedBufferItem` (`RemovedItem`), `UnverifiedBufferItem` (`UnverifiedItem`) |
 | `models/logs.rs` | `RecentLogs`, `LogEntry` |
 | `models/restore.rs` | `BackupCopy`, `RestoreResult` |
 | `models/export.rs` | `ExportSheet` |
 | `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
 | `models/dated_collections.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
-| `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
 | `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `ImportedTrophies`, `HistoryKind`, `DataImportResult`, `DatedImported`, `TrophiesImported` |
+| `backend/crates/d2r-app/src/item_move/move_answer.rs` | `MovePreview` (`MoveAnswer`), `MoveSeriesPreview` (`SeriesAnswer`, one `SeriesItemAnswer` per item), `MoveWarning` |
+| `backend/crates/d2r-app/src/item_move/buffer_view.rs` | `BufferView`, `BufferedItem`, `RemovedBufferItem` (`RemovedItem`), `UnverifiedBufferItem` (`UnverifiedItem`) |
+| `backend/crates/d2r-app/src/favourites/favourites_view.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
 | `backend/crates/d2r-http/src/router/collection.rs` | the answer when the novelties of a collection are cleared: `CollectionSeen` |
 | `backend/crates/d2r-http/src/views.rs` | none of its own. It declares five modules in `views/`, below. They hold the answers that the API does not serve as `d2r-app` models them |

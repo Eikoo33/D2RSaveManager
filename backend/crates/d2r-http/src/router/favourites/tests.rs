@@ -8,12 +8,12 @@ use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::favourites::favourite_list::{LastSeen, StoredFavourite};
 use d2r_app::favourites::favourites_service::FavouritesError;
+use d2r_app::favourites::favourites_view::{
+    BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
+};
 use d2r_app::item_move::buffer::BufferError;
 use d2r_app::item_move::item_id::{ItemId, OwnerId};
 use d2r_app::item_move::item_key::ItemKey;
-use d2r_app::models::favourites::{
-    BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
-};
 use d2r_app::models::items::OwnerKind;
 use d2r_core::language::Language;
 use d2r_core::save_files::WindowsNameError;
