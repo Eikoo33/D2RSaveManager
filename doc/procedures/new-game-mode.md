@@ -75,7 +75,7 @@ Decisions to ask the user:
 | | `src/per_kind.rs` | `PerKind`, `excel!` | the game tables of each kind: one loader per kind, and the path of a table in `donnees/excel/<kind>/` |
 | | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count, minus the list kept by hand for the other kind (`expansion-only.txt` for Reign of the Warlock, `reign-of-the-warlock-only.txt` for the Expansion) |
 | | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts. `<kind>` is the API key of the kind (`gameMode.kind.rotw`), as in the front end |
-| `d2r-app` | `src/error_messages/item_move.rs` | `mode_label` | the name of a mode in a refusal |
+| `d2r-app` | `src/item_move/move_error_reports.rs` | `mode_label` | the name of a mode in a refusal |
 | | `src/settings.rs` | `game_kind_update` | checks the kind of a change of settings |
 | `d2r-infra` | `src/json_move_buffer_store.rs` | `JsonMoveBufferStore::file` | the buffer file of a mode, named from `GameKind::key` |
 | | `src/json_favourites_store.rs` | `JsonFavouritesStore::folder_of` | the folder of the favourite lists of a mode, named from `GameKind::key` |
@@ -128,7 +128,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
 
 ### 4. `d2r-app`
 
-1. `error_messages/item_move.rs` `mode_label`: the key of the new kind. The compiler points at this `match` as soon as the variant exists.
+1. `item_move/move_error_reports.rs` `mode_label`: the key of the new kind. The compiler points at this `match` as soon as the variant exists.
 2. Nothing else changes:
    - `game_kind_update` accepts every key of `GameKind::ALL`;
    - the scan, the move, the buffer and the favourite lists take the mode as a value;

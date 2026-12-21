@@ -194,7 +194,7 @@ flowchart TD
 | [`scan/search_index.rs`](../../backend/crates/d2r-app/src/scan/search_index.rs) | search index | the category label is searched text |
 | [`scan/stash_scan.rs`](../../backend/crates/d2r-app/src/scan/stash_scan.rs) | `runes`, `gems` | counters by category |
 | [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs) | `Sheet::of` | the export sheet of an item (table below) |
-| [`item_move/save_items.rs`](../../backend/crates/d2r-app/src/item_move/save_items.rs) | move | the materials-tab location by category |
+| [`scan/numbered_items.rs`](../../backend/crates/d2r-app/src/scan/numbered_items.rs) | `NumberedItem::listed` | the materials-tab location by category |
 | [`favourites/`](../../backend/crates/d2r-app/src/favourites/favourite_list.rs) | `StoredFavourite.category` | the code, stored as a string |
 | [`collection/collection_view.rs`](../../backend/crates/d2r-app/src/collection/collection_view.rs) | `Place::of`, `Kind`, `tiers` | the type of a unique on the wall of the collection, then its tier. The type is `ItemBase.ui_category` for a weapon or an armour. It is `ItemBase.category` for jewellery and charms, or when the `ui_category` is empty |
 

@@ -1,15 +1,45 @@
 ---
 id: TASK-139
 title: Each history moves to its domain, behind one generic port
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:31Z'
+updated_date: '2026-12-21T21:23:40Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/backup.rs
+  - backend/crates/d2r-app/src/backup/backup_history.rs
+  - backend/crates/d2r-app/src/backup/recorded_backups.rs
+  - backend/crates/d2r-app/src/facade.rs
+  - backend/crates/d2r-app/src/facade/application.rs
+  - backend/crates/d2r-app/src/facade/tests/data_commands.rs
+  - backend/crates/d2r-app/src/history.rs
+  - backend/crates/d2r-app/src/history/history_store.rs
+  - backend/crates/d2r-app/src/inbound.rs
+  - backend/crates/d2r-app/src/lib.rs
+  - backend/crates/d2r-app/src/logs/log_line.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/recorded_scans.rs
+  - backend/crates/d2r-app/src/scan/scan_history.rs
+  - backend/crates/d2r-app/src/scan/scan_scheduler.rs
+  - backend/crates/d2r-app/src/testing/history_store.rs
+  - backend/crates/d2r-app/src/testing/log_capture.rs
+  - backend/crates/d2r-http/src/fakes.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-http/src/views/history.rs
+  - backend/crates/d2r-infra/src/data_folder.rs
+  - backend/crates/d2r-infra/src/json_history_store.rs
+  - doc/development/testing.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - doc/technical/storage.md
+  - tools/groma-accepted.txt
 type: refactor
 ordinal: 147000
 ---
@@ -40,3 +70,21 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | scan_history.rs moves to scan/, backup_history.rs to backup/, generic port HistoryStore<T>, two rows of CATEGORIES keep the category history | e9150a3f, 4345f70f, ab9c95de / 74fb594e | GATES OK in its worktree, 3293 tests, the baseline names plus the three new tests, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | HistoryStore<T> has load and save; T is the stored content (ScanHistoryData, BackupHistoryData); JsonHistoryStore and FakeHistoryStore keep one type with two impls | developer, accepted by the orchestrator |
+| 2026-12-21 | Three tests added: the category history of each moved log line, and captured_with_targets of log_capture, which they need | developer, accepted by the orchestrator |
+| 2026-12-21 | history::guarded becomes pub(crate): both moved histories use Guarded | developer, accepted by the orchestrator |
+<!-- SECTION:NOTES:END -->

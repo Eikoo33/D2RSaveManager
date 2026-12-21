@@ -5,10 +5,10 @@
 use std::marker::PhantomData;
 use std::sync::Arc;
 
-use d2r_app::backup::game_process::GameProbe;
 use d2r_app::backup::trash::Trash;
 use d2r_app::facade::{Adapters, AppFacade, Ports, Setup};
 use d2r_app::folder_opener::FolderOpener;
+use d2r_app::game_process::GameProbe;
 use d2r_app::logs::logs_folder;
 use d2r_app::time::clock::Clock;
 use d2r_infra::csv_zip_writer::CsvZipWriter;
@@ -141,15 +141,15 @@ mod tests {
 
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
-    use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::collection::collection_dto::CollectionState;
+    use d2r_app::game_process::GameProbe;
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
         DataCommands, FavouritesCommands, LogCommands, RestoreCommands, TrayFacade,
     };
-    use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::logs::recent_logs::LogQuery;
-    use d2r_app::models::collection::CollectionState;
+    use d2r_app::scan::item_key::ItemKey;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::testing::folder_opener::FakeFolderOpener;

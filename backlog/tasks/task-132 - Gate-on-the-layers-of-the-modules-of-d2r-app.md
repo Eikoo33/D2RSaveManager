@@ -1,14 +1,33 @@
 ---
 id: TASK-132
 title: Gate on the layers of the modules of d2r-app
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:57:59Z'
+updated_date: '2026-12-21T21:23:44Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies: []
+modified_files:
+  - .claude/agents/rust-test-runner.md
+  - CLAUDE.md
+  - backend/quality/app-layers-ledger.txt
+  - backend/quality/app-layers.txt
+  - backend/xtask/src/fakes.rs
+  - backend/xtask/src/layers.rs
+  - backend/xtask/src/lib.rs
+  - backend/xtask/src/verify.rs
+  - doc/development/development.md
+  - doc/development/testing.md
+  - doc/index.md
+  - doc/procedures/game-data-update.md
+  - doc/procedures/new-item-location.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - llm.md
 type: refactor
 ordinal: 140000
 ---
@@ -37,3 +56,38 @@ Study TASK-103: the twelve domain modules of d2r-app form one cycle (48 links). 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | xtask module layers: layers file, hand-written scanner of the crate:: paths (comments, strings and test code left out), judgement of the links | 36d6b54d | GATES OK; mutants of layers.rs: 113 caught, 2 unviable, 0 missed | done |
+| 1 | 2 | rust-developer | Gate wired first into cargo xtask verify, in both scopes; backend/quality/app-layers.txt and app-layers-ledger.txt | 2466e64f | GATES OK on the branch with ten moves merged, 3336 tests, no layers message; mutants of layers.rs and verify.rs: 135 caught, 4 unviable, 0 missed | done |
+| 1 | 3 | orchestrator | The 24 starting lines of the ledger shown to the user through the question dialog | - | approved | done |
+| 1 | 4 | docs agent | testing.md, development.md, architecture.md, llm.md, doc/index.md, CLAUDE.md, definition of the rust-test-runner agent | 2466e64f | doc_links: 0 problems | wording review in progress |
+| 4 | 5 | orchestrator | models removed from the layers file and from the table of architecture.md after TASK-143 | 26c35c57 | final run in progress | in progress |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The series TASK-132 to TASK-143 is developed on one branch, feature/app-module-layers, merged into main once at the end | user |
+| 2026-12-21 | The scanner of the gate is written by hand, without the regex crate | user |
+| 2026-12-21 | A module may only cite strictly lower layers: a link inside one layer fails the gate | user |
+| 2026-12-21 | The layers file is an exact set: a module of d2r-app missing from it fails, and so does a listed module that does not exist. Each task that adds or removes a root module updates it | orchestrator |
+| 2026-12-21 | One ledger line per link between two top-level modules (citing -> cited). A line is removed by the task that removes the last citation of the link | orchestrator |
+| 2026-12-21 | Test code is left out of the reading, as in the study; the module testing gets the highest layer | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The 24 starting lines of the ledger, measured on the tree before the moves, are approved: archive -> backup (134); collection -> backup, data -> backup (137); error_messages -> archive, backup, collection, data, export, favourites, item_move, models, scan, settings (140, with 133, 135 and 137 for parts); history -> backup, save_store, scan (139, 135); item_move -> backup, scan -> backup (134); models -> favourites, item_move (141); models -> scan (135); scan -> collection (136); scan -> item_move (138); settings -> scan (133). No line without a task | user |
+| 2026-12-21 | String literals are not read by the gate: a path in an attribute string such as serde(with) is not a link. The two cases of today also cite time by a use | orchestrator |
+| 2026-12-21 | A super:: path that reaches the crate root is refused by the gate with an error (none exists outside test code) | developer, accepted by the orchestrator |
+
+| Check | Result |
+| --- | --- |
+| Final run on feature/app-module-layers (26c35c57) | cargo xtask verify --without-mutants: GATES OK, 3336 passed, 2 ignored, no layers message, ledger empty; d2r-app: 1457 tests, the 1454 baseline names plus the three tests of TASK-139; golden files and openapi.yaml unchanged; npm run test:coverage: 2006 tests, no gap; npm run build: ok; doc_links: 0 problems; groma_lint.py: 31 findings, 31 accepted, 0 new, 0 stale |
+<!-- SECTION:NOTES:END -->

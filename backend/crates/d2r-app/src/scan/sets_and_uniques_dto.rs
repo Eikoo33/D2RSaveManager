@@ -4,7 +4,7 @@ use d2r_core::codec_tables::Category;
 use d2r_core::scan_labels::Location;
 use serde::Serialize;
 
-use crate::models::items::OwnerKind;
+use crate::scan::items_dto::OwnerKind;
 
 /// A set, its items and, for each one, the copies owned.
 #[derive(Debug, PartialEq, Serialize)]
@@ -95,7 +95,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
 
     use super::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
-    use crate::models::items::OwnerKind;
+    use crate::scan::items_dto::OwnerKind;
 
     fn stash_owner() -> SetOwner {
         SetOwner {

@@ -11,10 +11,10 @@ use d2r_app::item_move::buffer::{
     BufferEntry, BufferError, BufferListing, ListedItem, RemovalReason, RemovedReference,
     UnverifiedReference,
 };
-use d2r_app::item_move::item_id::{ItemId, OwnerId};
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::RefusedSource;
 use d2r_app::save_store::SaveStoreError;
+use d2r_app::scan::item_id::{ItemId, OwnerId};
+use d2r_app::scan::item_key::ItemKey;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;

@@ -1,11 +1,12 @@
 //! Ports to the save files: reading (folder listing, kind, date and size of an entry, content
 //! of a file) and writing (move of an entry, creation and deletion of a folder, copy of a
 //! file to a new one); the file
-//! system adapter lives in `d2r-infra`.
+//! system adapter lives in `d2r-infra`. Also the error of a save that could not be read.
 
 use std::path::{Path, PathBuf};
 
-use serde::{Deserialize, Serialize};
+use d2r_save::error::ReadError;
+use serde::{Deserialize, Serialize, Serializer};
 use thiserror::Error;
 
 use crate::time::timestamp::Timestamp;
@@ -48,6 +49,27 @@ impl SaveStoreError {
             | SaveStoreError::Unreadable { reason, .. }
             | SaveStoreError::Unwritable { reason, .. } => reason,
         }
+    }
+}
+
+/// Why a save (character or shared stash), or its items, could not be read.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SaveError {
+    /// The file could not be read.
+    Store(SaveStoreError),
+    /// The content is not a readable save, or one of its items is not readable.
+    Format(ReadError),
+}
+
+/// An error is written as its variant (`store`, `format`), without text: the message is
+/// written by the inbound adapters, in their language.
+impl Serialize for SaveError {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let (index, variant) = match self {
+            SaveError::Store(_) => (0, "store"),
+            SaveError::Format(_) => (1, "format"),
+        };
+        serializer.serialize_unit_variant("SaveError", index, variant)
     }
 }
 

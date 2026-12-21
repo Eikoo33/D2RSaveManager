@@ -16,6 +16,10 @@ groma:
       file: backend/crates/d2r-app/src/data/data_folder.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/inbound/data_commands.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/data/data_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/data/data_error_reports.rs
   technology: Rust, crate d2r-app
 description: Exports the data folder as a zip and imports such a zip back
 ---

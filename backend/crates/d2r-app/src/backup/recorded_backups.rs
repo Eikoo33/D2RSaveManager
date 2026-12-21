@@ -4,21 +4,11 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
+use crate::backup::backup_history::{BackupHistory, BackupHistoryData, BackupRecord};
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
-use crate::history::backup_history::{BackupHistory, BackupRecord};
+use crate::exclusive_work::ExclusiveWork;
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
-
-/// A work done while no copy runs: no copy nor other such work runs meanwhile.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ExclusiveWork {
-    /// The deletion of a backup by the user.
-    BackupDeletion,
-    /// The restore of a copy of the collection of a game mode.
-    CollectionRestore,
-    /// The writes of an import of the data.
-    DataImport,
-}
 
 /// The copies of `backups`, each one recorded in the history kept through a [`HistoryStore`].
 pub struct RecordedBackups<B, H> {
@@ -51,7 +41,7 @@ impl Drop for Held<'_> {
     }
 }
 
-impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
+impl<B: Backups, H: HistoryStore<BackupHistoryData>> RecordedBackups<B, H> {
     /// The copies of `backups`, recorded in the history read from `store`.
     pub fn new(backups: B, store: H) -> Self {
         RecordedBackups {
@@ -126,7 +116,7 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
     }
 }
 
-impl<B: Backups, H: HistoryStore> Backups for RecordedBackups<B, H> {
+impl<B: Backups, H: HistoryStore<BackupHistoryData>> Backups for RecordedBackups<B, H> {
     /// Copies the saves (`trigger`), then records the copy in the history; a refused copy is
     /// not recorded. The copy is seen running until it is recorded.
     fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
@@ -152,10 +142,11 @@ mod tests {
 
     use tracing::Level;
 
-    use super::{ExclusiveWork, RecordedBackups};
+    use super::RecordedBackups;
+    use crate::backup::backup_history::{BackupHistoryData, BackupRecord};
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
-    use crate::history::backup_history::{BackupHistoryData, BackupRecord};
+    use crate::exclusive_work::ExclusiveWork;
     use crate::history::history_store::HistoryPageSize;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;

@@ -4,9 +4,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use d2r_app::archive::archive_dto::MoveResult;
 use d2r_app::archive::{ArchiveError, CharacterRef};
 use d2r_app::inbound::ArchiveCommands;
-use d2r_app::models::archive::MoveResult;
 
 use super::FakeApp;
 

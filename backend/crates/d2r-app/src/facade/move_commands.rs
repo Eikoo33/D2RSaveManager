@@ -2,12 +2,12 @@
 //! executed.
 
 use crate::inbound::MoveCommands;
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, SeriesMove, SeriesPreview,
 };
 use crate::scan::MiscItems;
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::item_key::ItemKey;
 use crate::scan::snapshot::Snapshot;
 
 use super::{AppFacade, Ports};

@@ -4,17 +4,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use d2r_app::backup::backup_history::BackupRecord;
 use d2r_app::backup::git_sync::GitRepo;
 use d2r_app::export::format::ExportFormat;
 use d2r_app::export::inventory::{ExportFile, InventoryExport};
 use d2r_app::export::table::ExportWriteError;
-use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::history_store::{HistoryPageSize, RunPage, page_of};
-use d2r_app::history::scan_history::ScanRecord;
 use d2r_app::inbound::Application;
 use d2r_app::scan::item_identities::ItemIdentities;
 use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
+use d2r_app::scan::scan_history::ScanRecord;
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::log_level::LogLevel;

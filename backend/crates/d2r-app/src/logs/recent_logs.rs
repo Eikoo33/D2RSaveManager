@@ -3,7 +3,7 @@
 
 use crate::logs::log_files::LogFiles;
 use crate::logs::log_line::{ReadLine, categories, read_line};
-use crate::models::logs::{LogEntry, RecentLogs};
+use crate::logs::logs_dto::{LogEntry, RecentLogs};
 use crate::page_size::PageSize;
 use crate::settings::log_level::LogLevel;
 
@@ -79,7 +79,7 @@ fn entries_of(lines: &[String]) -> Vec<LogEntry> {
 mod tests {
     use super::{LogLineCount, LogQuery, recent_logs};
     use crate::logs::log_line::categories;
-    use crate::models::logs::LogEntry;
+    use crate::logs::logs_dto::LogEntry;
     use crate::settings::log_level::LogLevel;
     use crate::testing::log_files::FakeLogFiles;
 

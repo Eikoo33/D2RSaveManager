@@ -6,13 +6,13 @@
 use d2r_core::game_mode::GameMode;
 
 use crate::collection::backup_copies::CollectionCopyError;
+use crate::collection::collection_dto::{CollectionBackup, CollectionRestored, CollectionView};
 use crate::collection::collection_service::CollectionError;
-use crate::collection::dated_restore::DatedChoice;
-use crate::collection::dated_service::DatedCollectionError;
-use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
-use crate::models::dated_collections::{
+use crate::collection::dated_collections_dto::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
 };
+use crate::collection::dated_restore::DatedChoice;
+use crate::collection::dated_service::DatedCollectionError;
 use crate::time::timestamp::Timestamp;
 
 /// The collections, as their inbound adapters command them.

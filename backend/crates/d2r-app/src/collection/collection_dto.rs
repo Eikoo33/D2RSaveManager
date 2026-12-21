@@ -5,7 +5,7 @@ use d2r_core::codec_tables::Category;
 use d2r_core::game_mode::GameMode;
 use serde::Serialize;
 
-use crate::models::sets_and_uniques::SetOwner;
+use crate::scan::sets_and_uniques_dto::SetOwner;
 use crate::time::timestamp::Timestamp;
 
 /// The collection of the game mode shown.
@@ -273,8 +273,8 @@ mod tests {
         CollectionState, CollectionView, DatedOutcome, EntryFind, EntryState, FindOrigin,
         OriginLabels, ProgressPoint, RecentFind,
     };
-    use crate::models::items::OwnerKind;
-    use crate::models::sets_and_uniques::SetOwner;
+    use crate::scan::items_dto::OwnerKind;
+    use crate::scan::sets_and_uniques_dto::SetOwner;
     use crate::time::timestamp::Timestamp;
 
     fn json(value: &impl serde::Serialize) -> String {

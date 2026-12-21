@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use d2r_app::logs::{log_line, logs_folder};
-use d2r_app::scan::save_files::case_key;
+use d2r_app::save_files::case_key;
 use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 use d2r_app::time::clock::Clock;
 use d2r_infra::rolling_file::RollingFile;
@@ -213,7 +213,7 @@ mod tests {
     use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 
     use d2r_app::logs::log_line::{ReadLine, read_line};
-    use d2r_app::models::logs::LogEntry;
+    use d2r_app::logs::logs_dto::LogEntry;
 
     use super::{LogClock, LogFile, dispatch, masked};
     use tempfile::TempDir;

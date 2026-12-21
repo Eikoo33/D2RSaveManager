@@ -1,15 +1,32 @@
 ---
 id: TASK-136
 title: The identity of an item moves to scan
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:18Z'
+updated_date: '2026-12-21T21:23:39Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/collection.rs
+  - backend/crates/d2r-app/src/collection/collection_service/dated_tests.rs
+  - backend/crates/d2r-app/src/collection/dated_collection.rs
+  - backend/crates/d2r-app/src/collection/dated_store.rs
+  - backend/crates/d2r-app/src/collection/start_snapshot.rs
+  - backend/crates/d2r-app/src/collection/trophy.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/item_identities.rs
+  - backend/crates/d2r-app/src/scan/item_identity.rs
+  - backend/crates/d2r-app/src/scan/mode_entries.rs
+  - backend/crates/d2r-app/src/scan/snapshot.rs
+  - backend/crates/d2r-infra/src/json_collection_store/dated.rs
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
 type: refactor
 ordinal: 144000
 ---
@@ -36,3 +53,11 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | collection/item_identity.rs moves to scan/, SeenItem to scan/item_identities.rs | 17b8b646 / 3786bc9c | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->

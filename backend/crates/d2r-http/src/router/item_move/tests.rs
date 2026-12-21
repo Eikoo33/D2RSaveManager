@@ -8,12 +8,12 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::error_messages::ToErrorReport;
-use d2r_app::item_move::item_id::{ItemId, OwnerId};
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, RefusedSource, Target,
 };
 use d2r_app::save_store::SaveStoreError;
+use d2r_app::scan::item_id::{ItemId, OwnerId};
+use d2r_app::scan::item_key::ItemKey;
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};

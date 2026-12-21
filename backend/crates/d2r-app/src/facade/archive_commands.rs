@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
+use crate::archive::archive_dto::MoveResult;
 use crate::archive::{ArchiveError, CharacterRef};
 use crate::inbound::ArchiveCommands;
-use crate::models::archive::MoveResult;
 
 use super::{AppFacade, Ports};
 

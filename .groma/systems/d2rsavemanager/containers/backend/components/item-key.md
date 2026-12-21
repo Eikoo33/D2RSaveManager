@@ -7,5 +7,9 @@ groma:
   parent: backend
   code:
     - scanner: rust
-      file: backend/crates/d2r-app/src/item_move/item_key.rs
+      file: backend/crates/d2r-app/src/scan/item_key.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/item_id.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/numbered_items.rs
 ---

@@ -25,7 +25,7 @@ How we test, what blocks a change, and who does what. The build commands are in 
 
 | Side | Command | What must pass |
 | --- | --- | --- |
-| Rust backend | `cd backend && cargo xtask verify` (on Windows, see [development.md](development.md)) | `cargo fmt --check`, `clippy -D warnings`, tests, coverage (`cargo llvm-cov --branch`), mutations (`cargo-mutants`), `cargo deny`, with the `backend/quality/` ledgers |
+| Rust backend | `cd backend && cargo xtask verify` (on Windows, see [development.md](development.md)) | the layers of the modules of `d2r-app`, `cargo fmt --check`, `clippy -D warnings`, tests, coverage (`cargo llvm-cov --branch`), mutations (`cargo-mutants`), `cargo deny`, with the `backend/quality/` ledgers |
 | Front | `cd frontend && npm run test:coverage && npm run build` | Vitest tests, `scripts/coverage-gate.mjs`, types (`vue-tsc --noEmit`), build |
 
 - A step is only finished if these commands pass.
@@ -43,16 +43,76 @@ How we test, what blocks a change, and who does what. The build commands are in 
 
 The gate tool is the `backend/xtask` crate, tested like the rest (100% of lines and branches, mutations). `cargo xtask verify` runs, in order:
 
-1. `cargo fmt --all --check`;
-2. `cargo clippy --workspace --all-targets -- -D warnings`;
-3. `cargo test --workspace`;
-4. **coverage** (below);
-5. **mutations** (below);
-6. `cargo deny check` (below).
+1. the **layers** of the modules of `d2r-app` (below);
+2. `cargo fmt --all --check`;
+3. `cargo clippy --workspace --all-targets -- -D warnings`;
+4. `cargo test --workspace`;
+5. **coverage** (below);
+6. **mutations** (below);
+7. `cargo deny check` (below).
 
-A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 do not stop the run, nor does a missing or unreadable ledger: you see everything at once. The output, in English, ends with `GATES OK` (code 0) or `<n> gap(s)` (code 1).
+A failure of steps 2 to 4 stops the verification. The gaps of steps 1, 5 and 6 do not stop the run. A missing or unreadable ledger does not stop it either. So you see everything at once. The output is in English. It ends with `GATES OK` (code 0) or `<n> gap(s)` (code 1).
 
-#### Step 4: coverage
+#### Step 1: layers of the modules of d2r-app
+
+A top-level module of `d2r-app` is a file or a folder directly under `backend/crates/d2r-app/src`. `scan` and `settings` are two examples. Each top-level module has a layer. A layer is a number. A module may only cite a module of a strictly lower layer. The layers and their modules are in [architecture.md](../technical/architecture.md#layers-of-the-modules).
+
+The step runs no cargo command. `xtask/src/layers.rs` reads the sources and finds the gaps. `layer_gaps` of `xtask/src/verify.rs` compares these gaps to the layers ledger.
+
+The step uses two files:
+
+| File | What it holds | Format of a line |
+|---|---|---|
+| `backend/quality/app-layers.txt`, the layers file | the layer of each top-level module, 0 being the lowest | `module \| layer` |
+| `backend/quality/app-layers-ledger.txt`, the layers ledger | the gaps that are accepted | `citing -> cited \| justification` |
+
+How the step reads the sources:
+
+1. It reads every `.rs` file under `backend/crates/d2r-app/src`, except `lib.rs`.
+2. In each file, it finds the paths that start with `crate::`. The first name after `crate::` is the cited module. In a group `crate::{a::X, b::Y}`, each element cites a module.
+3. A link is a pair of two different top-level modules, the citing one and the cited one. A module that cites itself makes no link.
+4. A gap is a link whose cited module is not in a strictly lower layer. A link between two modules of the same layer is a gap too.
+5. It compares the gaps to the layers ledger, as an exact set.
+
+What the step does not read:
+
+| Left out | Detail |
+|---|---|
+| comments | line, block and documentation comments |
+| string and character literals | the strings of the attributes included |
+| test code | the item that follows `#[cfg(test)]`, and the files of a module declared by `#[cfg(test)] mod name;` |
+
+An attribute string can hold a path, as in `#[serde(with = "crate::time::millis")]`. The step does not see this path as a link. This is a known limit.
+
+The step reads an item under another `cfg` attribute, such as `#[cfg(feature = "testing")]`.
+
+Each message of the step starts with `layers: `. The errors come first, in sorted order. The messages of the layers ledger follow.
+
+| Case | Message, after `layers: ` |
+|---|---|
+| the layers file is missing or unreadable | `quality/app-layers.txt: <error of the system>` |
+| a line of the layers file has no ` \| ` | `quality/app-layers.txt: line <n>: expected format "module \| layer"` |
+| a layer is not a number | `quality/app-layers.txt: line <n>: layer "<text>" is not a number` |
+| a module is listed twice | `quality/app-layers.txt: line <n>: module "<module>" listed twice` |
+| the sources cannot be read | `crates/d2r-app/src unreadable (<error of the system>)` |
+| a top-level module has no line in the layers file | `module "<module>" is missing from the layers file` |
+| a module of the layers file has no source file | `module "<module>" of the layers file has no source file` |
+| a `super::` path climbs to the root of the crate | `<file>: a super:: path reaches the crate root (write crate:: instead)` |
+| a `crate::` path names something that is not a top-level module | `<file>: crate::<name> is not a module of the crate` |
+| a gap is not in the layers ledger | `gap missing from the ledger: <citing> -> <cited> (layers <a> -> <b>, cited by <files>)` |
+| a line of the layers ledger matches no gap | `stale ledger line (to remove): <citing> -> <cited>` |
+| the layers ledger is missing, unreadable or invalid | `quality/app-layers-ledger.txt: <error>` |
+
+What a developer does:
+
+- A new top-level module of `d2r-app` gets its line in the layers file. The same task adds it to the table of [architecture.md](../technical/architecture.md#layers-of-the-modules).
+- A module may need something from a module of the same layer or of a higher one. This need does not get a ledger line. The developer moves that thing down to a lower layer, or reverses the dependency.
+- A line of the layers ledger requires the user's agreement, like a line of any ledger (see [The ledgers](#the-ledgers)).
+- A task that removes a link removes its line from the layers ledger. The step fails on a stale line.
+
+The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in `xtask/src/verify.rs`.
+
+#### Step 5: coverage
 
 - Command: `cargo +<nightly> llvm-cov --branch --workspace --json --summary-only`.
 - It uses the pinned nightly of `backend/rust-toolchain-coverage.toml`, because branch measurement only exists on nightly. Everything else uses the stable toolchain of `backend/rust-toolchain.toml`.
@@ -62,7 +122,7 @@ A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 do n
 - Pitfall: a function can be compiled twice (unit tests and executable). The JSON summary of llvm-cov then reports its best copy, not the union of both.
 - Pitfall: a closure is a function of its own for llvm-cov, in a test file too. A closure that a test passes but never calls counts one missed line. Reuse a closure that another case of the same test calls.
 
-#### Step 5: mutations
+#### Step 6: mutations
 
 - Command: `cargo mutants --workspace --jobs 2 --output target`, two mutants at a time.
 - **Build profile**: the mutants are built with the `mutants` profile of `backend/Cargo.toml`.
@@ -82,7 +142,7 @@ A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 do n
   The key of the ledger is `<file>: <cargo-mutants description>`, without line or column.
 - The exit code of cargo-mutants does not count, only its `outcomes.json` report.
 
-#### Step 6: `cargo deny`
+#### Step 7: `cargo deny`
 
 `cargo deny check` reads `backend/deny.toml`, for the Windows target only. It checks:
 
@@ -92,7 +152,7 @@ A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 do n
 
 #### Mutations per increment, in the CI, and for a release
 
-`cargo xtask verify --without-mutants` runs the same gates except step 5.
+`cargo xtask verify --without-mutants` runs the same gates except step 6. The layers step runs in both cases.
 
 | When | Mutation check |
 |---|---|
@@ -134,9 +194,12 @@ Common format: one line per exception, `key | justification`. Blank lines and `#
 | `frontend/coverage-ledger.txt` | path from `frontend/` (`src/components/ItemGrid.vue`) |
 | `backend/quality/coverage-ledger.txt` | path from `backend/` (`xtask/src/main.rs`) |
 | `backend/quality/mutants-survivors.txt` | `<file>: <description>` (`xtask/src/ledger.rs: replace > with >= in compare`) |
+| `backend/quality/app-layers-ledger.txt` | `citing -> cited`, two top-level modules of `d2r-app` (`time -> scan`) |
 
 - In `mutants-survivors.txt`, the key is what precedes the **last** ` | `, because a description may contain one.
-- All three ledgers are empty today.
+- In `app-layers-ledger.txt`, the justification says what the link carries and which task removes it.
+- All four ledgers are empty today.
+- `backend/quality/app-layers.txt` is not a ledger. It gives the layer of each top-level module of `d2r-app`, one `module | layer` line per module. It is an exact set too (see [Step 1](#step-1-layers-of-the-modules-of-d2r-app)).
 - No ledger has a `DEBT` line: `xtask` refuses it.
 
 A justification that starts with **`DEBT`** would mark code written outside this strategy. There is none. Rules:
@@ -150,7 +213,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 2006, in 106 files | 100% | empty |
-| Rust backend | 3296 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
+| Rust backend | 3338 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -167,7 +230,7 @@ What each change tested, and why, is:
 | Rust integration | `backend/crates/*/tests/*.rs`, `backend/xtask/tests/usage.rs` | reference saves, golden files, the real executables (`d2r-server/tests/startup.rs`), the real notification-area icon |
 | Golden | the golden tests below; files in [`backend/testdata/golden/`](../../backend/testdata/golden/README.md), regenerated by `D2R_GOLDEN_UPDATE=1` | reference outputs compared character for character |
 | Front unit | `frontend/src/**/*.test.ts` | modules and components, API mocked by `vi.spyOn(api, …)` |
-| Gates | `backend/xtask` (`cargo xtask verify`), `frontend/scripts/coverage-gate.mjs` | coverage and mutations, see above |
+| Gates | `backend/xtask` (`cargo xtask verify`), `frontend/scripts/coverage-gate.mjs` | layers of the modules of `d2r-app`, coverage and mutations, see above |
 | Real saves | `d2r-infra/tests/measure_scan.rs` and `d2r-infra/tests/measure_store_queries.rs` (`#[ignore]`, on a copy given by `D2R_SAVES_DIR`), `cargo xtask measure` and `cargo xtask compare` (on copies) | non-regression and measurement on a real game, outside the gates |
 | Visual check | temporary page `zz-shot.html` and headless Edge (see CLAUDE.md) | rendering of an interface change, one-off |
 
@@ -204,6 +267,8 @@ The front-end test reads `doc/technical/openapi.yaml` as text, through a Vite `?
 A new error code therefore goes in four places, in the same change:
 
 1. a variant of `ErrorCode` (`d2r-app` `error_messages.rs`) or of `HttpErrorCode` (`d2r-http` `api_error.rs`);
+   - The message of a `d2r-app` error comes from its `ToErrorReport` impl.
+   - This impl is in the `<topic>_error_reports.rs` file of the domain of the error.
 2. the `enum` of the schema `ErrorCode` in both copies of `openapi.yaml`, and the responses that answer it;
 3. the code and its status in [api.md](../technical/api.md), with its anchor (see [documentation.md](documentation.md#a-new-error-code));
 4. `API_ERROR_CODES` in `frontend/src/api.ts` (the type `ApiErrorCode` follows it).
@@ -248,7 +313,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | `disk` | `SaveStore`, `SaveWriter` and `SaveRewriter`, the save files | a disk held in memory, with the refusals of a real disk on demand | the archive, the restore, the files a backup copies and the writes of the item move |
 | `save_store` | `SaveStore`, the reading of the save files | the saves folder held in memory; `GatedStore` stops a scan until the test releases it | the scan, its cache and its concurrency |
 | `settings_store` | `SettingsStore`, the settings file | the settings file, a value in memory; every write is kept | the use cases that read or save the settings |
-| `history_store` | `HistoryStore`, the files of the histories | the histories, unreadable or unwritable on demand | the histories of the scans and of the backups |
+| `history_store` | `HistoryStore<T>`, the file of each of the two histories | the histories, unreadable or unwritable on demand | the histories of the scans and of the backups |
 | `favourites_store` | `FavouritesStore`, the favourite lists | the favourite lists, held in memory | the favourite lists of each game mode |
 | `folder_opener` | `FolderOpener`, the opening of a folder for the user | an opener that opens no window and notes every folder | the requests that open a folder |
 | `log_files` | `LogFiles`, the log files | the current and the rolled log files, their lines held in memory | the reading of the recent logs |
@@ -265,6 +330,9 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - the icon on `tray/fakes.rs`, fakes of the ports of its menu;
   - `xtask` on `fakes.rs`.
 - Logs are checked with `testing::log_capture`, a hand-written `tracing` subscriber, mutated like the code.
+  - `captured` gives the level and the message of each event.
+  - `captured_with_targets` also gives the target of each event. The target is the module that logged the event. A test of a module checks this target as a string.
+  - The category of each target is checked in one place: the table test of `logs/log_line.rs`.
 
 #### Concurrency tests
 
@@ -386,6 +454,7 @@ Decisions taken:
 
 - A gap goes into a ledger (an exact set) rather than lowering a gate below 100%. The tests on real saves are excluded from the gates.
 - Rust: 100% of lines and branches, mutations, exact ledgers, plus `clippy -D warnings`, `rustfmt` and `cargo deny`.
+- The layers of the modules of `d2r-app` are a gate of `cargo xtask verify`, with an exact ledger. The gate also refuses a link inside one layer.
 - The mutation scope is the whole workspace, the gate tool (`xtask`) included.
 - Per increment, the mutations of the diff only.
 - The full mutation run is split into four CI shards. It runs only when `ci.yml` is called with `mutations: true`.

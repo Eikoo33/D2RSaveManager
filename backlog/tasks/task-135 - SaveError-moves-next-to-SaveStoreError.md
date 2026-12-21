@@ -1,15 +1,32 @@
 ---
 id: TASK-135
 title: SaveError moves next to SaveStoreError
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:12Z'
+updated_date: '2026-12-21T21:23:38Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/collection/collection_service/rune_tests.rs
+  - backend/crates/d2r-app/src/error_messages.rs
+  - backend/crates/d2r-app/src/history/scan_history.rs
+  - backend/crates/d2r-app/src/models/saves.rs
+  - backend/crates/d2r-app/src/save_store.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/character_scan.rs
+  - backend/crates/d2r-app/src/scan/snapshot.rs
+  - backend/crates/d2r-app/src/scan/stash_scan.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-http/src/views/history.rs
+  - backend/crates/d2r-http/src/views/of_snapshot.rs
+  - backend/crates/d2r-http/src/views/saves.rs
+  - doc/technical/architecture.md
 type: refactor
 ordinal: 143000
 ---
@@ -36,3 +53,11 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | SaveError and its Serialize move from scan.rs to save_store.rs | cc88d75b / d95a06d3 | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->

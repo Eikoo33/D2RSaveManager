@@ -1,9 +1,11 @@
 ---
 id: TASK-140
 title: Each domain reports its own errors
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:36Z'
+updated_date: '2026-12-21T21:23:43Z'
 labels:
   - backend
   - docs
@@ -11,6 +13,36 @@ milestone: m-11
 dependencies:
   - TASK-132
   - TASK-135
+modified_files:
+  - backend/crates/d2r-app/src/archive.rs
+  - backend/crates/d2r-app/src/archive/archive_error_reports.rs
+  - backend/crates/d2r-app/src/backup.rs
+  - backend/crates/d2r-app/src/backup/backup_error_reports.rs
+  - backend/crates/d2r-app/src/backup/restore_error_reports.rs
+  - backend/crates/d2r-app/src/collection.rs
+  - backend/crates/d2r-app/src/collection/collection_error_reports.rs
+  - backend/crates/d2r-app/src/collection/dated_blocked_error_reports.rs
+  - backend/crates/d2r-app/src/data.rs
+  - backend/crates/d2r-app/src/data/data_error_reports.rs
+  - backend/crates/d2r-app/src/error_messages.rs
+  - backend/crates/d2r-app/src/export.rs
+  - backend/crates/d2r-app/src/export/export_error_reports.rs
+  - backend/crates/d2r-app/src/favourites.rs
+  - backend/crates/d2r-app/src/favourites/favourites_error_reports.rs
+  - backend/crates/d2r-app/src/item_move.rs
+  - backend/crates/d2r-app/src/item_move/buffer_error_reports.rs
+  - backend/crates/d2r-app/src/item_move/move_error_reports.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/scan_error_reports.rs
+  - backend/crates/d2r-app/src/settings.rs
+  - backend/crates/d2r-app/src/settings/settings_error_reports.rs
+  - doc/development/testing.md
+  - doc/procedures/game-data-update.md
+  - doc/procedures/new-game-mode.md
+  - doc/procedures/new-item-location.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
 type: refactor
 ordinal: 148000
 ---
@@ -40,3 +72,20 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 1 | rust-developer | each impl ToErrorReport moves to a <topic>_error_reports.rs file of the domain of its error; error_messages keeps the codes, the report, the trait and the helpers | dcb44b6e / 599f33b7 | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The files are named <topic>_error_reports.rs, not _errors.rs: backup/restore_errors.rs would have been one letter away from backup/restore_error.rs, which defines RestoreError | developer, accepted by the orchestrator |
+| 2026-12-21 | Eight helpers of error_messages.rs become pub(crate): bad_request, io_error, not_found, error, owned, store_message, store_path, folder_name_message | developer, accepted by the orchestrator |
+<!-- SECTION:NOTES:END -->

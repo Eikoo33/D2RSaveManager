@@ -15,8 +15,6 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/item_move/move_request.rs
     - scanner: rust
-      file: backend/crates/d2r-app/src/item_move/item_id.rs
-    - scanner: rust
       file: backend/crates/d2r-app/src/item_move/reference_key.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/item_move/save_items.rs
@@ -24,6 +22,10 @@ groma:
       file: backend/crates/d2r-app/src/item_move/save_rewrite.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/item_move/move_log.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/item_move/move_answer.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/item_move/move_error_reports.rs
   technology: Rust, crate d2r-app
 description: Previews and executes moving items between saves
 ---

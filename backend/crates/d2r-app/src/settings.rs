@@ -8,6 +8,7 @@
 //! no global state, the language is passed as an argument to the use cases.
 
 pub mod log_level;
+mod settings_error_reports;
 pub mod settings_store;
 
 use std::fmt;
@@ -21,8 +22,8 @@ use d2r_core::translations::text;
 use regex::{Regex, RegexBuilder};
 use thiserror::Error;
 
+use crate::save_files::eq_ignore_case;
 use crate::save_store::SaveStore;
-use crate::scan::save_files::eq_ignore_case;
 use crate::settings::log_level::{LogLevel, LogLevelSwitch};
 use crate::settings::settings_store::{SettingsStore, StoredSettings};
 

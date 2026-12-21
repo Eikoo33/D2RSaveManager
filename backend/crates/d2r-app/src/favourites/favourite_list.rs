@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::models::items::OwnerKind;
+use crate::scan::items_dto::OwnerKind;
 
 /// A named list of favourite items.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -94,7 +94,7 @@ mod tests {
     use serde_json::json;
 
     use super::{FavouriteList, LastSeen, StoredFavourite, same_name};
-    use crate::models::items::OwnerKind;
+    use crate::scan::items_dto::OwnerKind;
 
     #[test]
     fn a_list_is_written_as_camel_case_json_and_read_back() {

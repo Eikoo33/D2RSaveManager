@@ -3,8 +3,8 @@
 
 use std::collections::BTreeSet;
 
-use crate::collection::item_identity::ItemIdentity;
 use crate::collection::rune_counts::RuneCounts;
+use crate::scan::item_identity::ItemIdentity;
 
 /// The items and the runes the saves of a game mode held at the start of a dated collection.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -53,8 +53,8 @@ mod tests {
     use std::num::NonZeroU32;
 
     use super::StartSnapshot;
-    use crate::collection::item_identity::ItemIdentity;
     use crate::collection::rune_counts::RuneCounts;
+    use crate::scan::item_identity::ItemIdentity;
 
     fn id(identifier: u32) -> ItemIdentity {
         ItemIdentity::Id(NonZeroU32::new(identifier).expect("not zero"))

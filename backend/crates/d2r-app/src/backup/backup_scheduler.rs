@@ -12,9 +12,9 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use crate::backup::game_process::GameProbe;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
 use crate::error_chain::ErrorChain;
+use crate::game_process::GameProbe;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, TimeOfDay};
 use crate::time::clock::Clock;
@@ -230,8 +230,8 @@ mod tests {
     use tracing::Level;
 
     use super::{BackupScheduler, Backups};
-    use crate::backup::game_process::GameProbe;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
+    use crate::game_process::GameProbe;
     use crate::settings::{AppSettings, BackupUpdate, ConfiguredSettings};
     use crate::testing::clock::FakeClock;
     use crate::testing::log_capture::captured;

@@ -12,6 +12,11 @@ groma:
       file: backend/crates/d2r-app/src/backup/backup_scheduler.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/backup/recorded_backups.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/backup/backup_error_reports.rs
+      symbol: to_error_report
+    - scanner: rust
+      file: backend/crates/d2r-app/src/backup/backup_history.rs
   technology: Rust, crate d2r-app
 description: Copies the saves into a dated backup folder on schedule or on demand
 ---

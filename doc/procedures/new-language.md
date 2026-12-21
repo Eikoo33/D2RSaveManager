@@ -90,7 +90,7 @@ The game's string files have one column per game locale. The application reads `
 |---|---|---|
 | `d2r-save` | nothing: a save holds no text in a language; a character's name is kept as is | — |
 | `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` |
-| `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs` (tests) |
+| `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs`, `src/scan/scan_error_reports.rs`, `src/settings/settings_error_reports.rs`, `src/backup/backup_error_reports.rs`, `src/archive/archive_error_reports.rs` (tests) |
 | `d2r-infra` | nothing: `settings.json` and `history/scans.json` write `Language::key()` / serde | — |
 | `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
 | `d2r-server` | nothing: properties accept any string; the tray menu reads the translations | — |
@@ -140,7 +140,7 @@ Read from the code (2026-12-17).
 
 **Scan history after a downgrade.** Case: `history/scans.json` written by a newer version that knows the code, read by an older one.
 
-- `ScanRecord.language` / `item_language` are deserialised as `Language` (`backend/crates/d2r-app/src/history/scan_history.rs`).
+- `ScanRecord.language` / `item_language` are deserialised as `Language` (`backend/crates/d2r-app/src/scan/scan_history.rs`).
 - An unknown value makes the file unreadable.
 - `Guarded::loaded` (`history/guarded.rs`) logs a warning and **starts the history empty**.
 - Result: the scan history is lost on a downgrade. The file is rewritten at the next scan.
@@ -203,7 +203,10 @@ flowchart LR
 1. **Tests first**, in the `tests` module of `language.rs`:
    - extend `the_key_of_a_language_is_its_lower_case_name` (`De.key() == "de"`);
    - extend `the_accepted_keys_are_those_of_every_language_in_order` (`"en, fr, de"`);
-   - replace the example `de` of the unknown codes by one that stays unknown: here, and in the tests of `d2r-app` `settings.rs` and `error_messages.rs`, and of `d2r-http` `settings_update.rs`;
+   - replace the example `de` of the unknown codes by one that stays unknown. Do it in the tests of these files:
+     - `language.rs`;
+     - `settings.rs` and `settings/settings_error_reports.rs` of `d2r-app`;
+     - `settings_update.rs` of `d2r-http`;
    - the other tests loop over `Language::ALL`.
 2. **Code**: the variant, `ALL` and `key`:
    ```rust
@@ -343,7 +346,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
    - The golden describe files of step C2 make it visible.
 6. **Binary size**: each column adds the size of its texts to the embedded tables. Today the twelve files weigh about 840 KB with two columns. Mention the growth to the user.
-7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_log.rs`, `item_move/save_items.rs`): leave it.
+7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_log.rs`, `scan/numbered_items.rs`): leave it.
 
 ### B4. Settings, storage, HTTP, server: nothing to write
 
@@ -373,7 +376,15 @@ The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates
 
 The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
 
-One place to extend by hand: the `golden!` macro and `assert_golden` of `backend/crates/d2r-app/src/error_messages.rs`. They take `[(Language, &str); 2]`: make it 3, with the `api/de/` file.
+Extend the `golden!` macro and the `assert_golden` function by hand. They belong to the tests of `d2r-app`. Each of these files has its own copy of both:
+
+- `backend/crates/d2r-app/src/error_messages.rs`;
+- `backend/crates/d2r-app/src/scan/scan_error_reports.rs`;
+- `backend/crates/d2r-app/src/settings/settings_error_reports.rs`;
+- `backend/crates/d2r-app/src/backup/backup_error_reports.rs`;
+- `backend/crates/d2r-app/src/archive/archive_error_reports.rs`.
+
+In each copy, `assert_golden` takes `[(Language, &str); 2]`: change the 2 to 3. Then add the `api/de/` file to `golden!`.
 
 Then:
 

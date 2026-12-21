@@ -16,6 +16,10 @@ groma:
       file: backend/crates/d2r-app/src/favourites/favourites_service.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/favourites/favourites_store.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/favourites/favourites_view.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/favourites/favourites_error_reports.rs
   technology: Rust, crate d2r-app
 description: Named lists of items the player wants to find again
 ---

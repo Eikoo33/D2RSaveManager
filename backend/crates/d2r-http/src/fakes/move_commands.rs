@@ -4,11 +4,11 @@
 use std::sync::Mutex;
 
 use d2r_app::inbound::MoveCommands;
-use d2r_app::item_move::item_id::OwnerId;
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, SeriesMove, SeriesPreview,
 };
+use d2r_app::scan::item_id::OwnerId;
+use d2r_app::scan::item_key::ItemKey;
 
 use super::FakeApp;
 

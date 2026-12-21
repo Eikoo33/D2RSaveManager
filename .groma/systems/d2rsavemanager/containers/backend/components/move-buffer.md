@@ -10,6 +10,11 @@ groma:
       file: backend/crates/d2r-app/src/item_move/buffer.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/item_move/buffer_store.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/item_move/buffer_view.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/item_move/buffer_error_reports.rs
+      symbol: to_error_report
   technology: Rust, crate d2r-app
 description: Items set aside to be moved later
 ---

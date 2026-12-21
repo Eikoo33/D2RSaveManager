@@ -11,7 +11,7 @@
 //! aligned, then the first line of its message; each further line of the message follows,
 //! indented by [`INDENT`].
 
-use crate::models::logs::LogEntry;
+use crate::logs::logs_dto::LogEntry;
 use crate::settings::log_level::LogLevel;
 use crate::time::local_time::DateTime;
 
@@ -19,10 +19,12 @@ use crate::time::local_time::DateTime;
 /// target of the event, or one of its parents, gives it; [`OTHER_CATEGORY`] for any other
 /// target. An adapter of `d2r_infra` takes the category of the module of `d2r_app` whose port
 /// it serves.
-pub const CATEGORIES: [(&str, &str); 21] = [
+pub const CATEGORIES: [(&str, &str); 23] = [
+    ("d2r_app::scan::scan_history", "history"),
     ("d2r_app::scan", "scan"),
     ("d2r_app::backup::git_sync", "git"),
     ("d2r_infra::git_process", "git"),
+    ("d2r_app::backup::backup_history", "history"),
     ("d2r_app::backup", "backup"),
     ("d2r_infra::fs_backup_target", "backup"),
     ("d2r_infra::game_probe", "backup"),
@@ -166,7 +168,7 @@ fn is_time(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{CATEGORY_WIDTH, ReadLine, categories, category, line, read_line};
-    use crate::models::logs::LogEntry;
+    use crate::logs::logs_dto::LogEntry;
     use crate::settings::log_level::LogLevel;
     use crate::time::local_time::DateTime;
 
@@ -192,6 +194,8 @@ mod tests {
         for (target, expected) in [
             ("d2r_app::scan", "scan"),
             ("d2r_app::scan::library", "scan"),
+            ("d2r_app::scan::scan_history", "history"),
+            ("d2r_app::backup::backup_history", "history"),
             ("d2r_app::backup::git_sync", "git"),
             ("d2r_infra::git_process", "git"),
             ("d2r_app::backup", "backup"),

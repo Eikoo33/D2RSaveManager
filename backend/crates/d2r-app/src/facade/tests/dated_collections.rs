@@ -15,9 +15,12 @@ use super::{
     zip,
 };
 use crate::backup::BackupTrigger;
-use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::backup_copies::CollectionCopyError;
+use crate::collection::collection_dto::DatedOutcome;
 use crate::collection::dated_collection::DatedCollection;
+use crate::collection::dated_collections_dto::{
+    DatedCollectionStarted, DatedCollectionState, TrophyEntry,
+};
 use crate::collection::dated_restore::DatedChoice;
 use crate::collection::dated_service::{
     DatedAction, DatedBlocked, DatedCollectionError, DatedOverview, DatedState,
@@ -26,15 +29,14 @@ use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection
 use crate::collection::rune_counts::RuneCounts;
 use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
+use crate::data::data_dto::{ImportedTrophies, TrophiesImported};
 use crate::data::data_folder::{CheckedContent, DataFile};
 use crate::data::data_import::DataImportError;
+use crate::exclusive_work::ExclusiveWork;
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{
     Application, BackupCommands, CollectionCommands, DataCommands, SettingsCommands, TrayFacade,
 };
-use crate::models::collection::DatedOutcome;
-use crate::models::data::{ImportedTrophies, TrophiesImported};
-use crate::models::dated_collections::{DatedCollectionStarted, DatedCollectionState, TrophyEntry};
 use crate::scan::library::ScanTrigger;
 use crate::settings::SettingsUpdate;
 use crate::testing::data_folder::FakeDataFolder;

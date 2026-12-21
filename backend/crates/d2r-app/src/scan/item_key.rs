@@ -11,7 +11,7 @@
 
 use std::fmt;
 
-use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::scan::item_id::{ItemId, OwnerId};
 
 /// Number of hexadecimal digits of a game identifier.
 const GAME_IDENTIFIER_DIGITS: usize = 8;
@@ -74,7 +74,7 @@ impl fmt::Display for ItemKey {
 #[cfg(test)]
 mod tests {
     use super::ItemKey;
-    use crate::item_move::item_id::{ItemId, OwnerId};
+    use crate::scan::item_id::{ItemId, OwnerId};
 
     fn owner(folder: &str, name: &str) -> OwnerId {
         OwnerId {

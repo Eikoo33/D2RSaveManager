@@ -4,11 +4,11 @@
 use d2r_core::language::Language;
 use d2r_core::translations::{text, text_with};
 
-use super::{
+use crate::backup::restore_error::RestoreError;
+use crate::error_messages::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, folder_name_message, io_error,
     not_found, owned, store_message,
 };
-use crate::backup::restore_error::RestoreError;
 
 impl ToErrorReport for RestoreError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
@@ -116,8 +116,8 @@ mod tests {
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::save_files::FolderNameError;
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::backup::restore_error::RestoreError;
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::save_store::SaveStoreError;
 
     /// The error in English and in French.

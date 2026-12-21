@@ -4,9 +4,9 @@
 //! message does not give.
 
 use d2r_app::item_move::buffer::BufferError;
+use d2r_app::item_move::buffer_view::BufferView;
 use d2r_app::item_move::move_request::InvalidMoveRequest;
 use d2r_app::item_move::reference_key::parse_reference_key;
-use d2r_app::models::buffer::BufferView;
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};

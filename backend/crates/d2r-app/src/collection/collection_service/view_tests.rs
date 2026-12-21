@@ -14,15 +14,15 @@ use super::tests::{
     set_item, snapshot, socketed,
 };
 use super::{CollectionService, KnownCollections};
-use crate::collection::mode_collection::{Collection, Find, Origin};
-use crate::models::collection::{
+use crate::collection::collection_dto::{
     CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView, EntryFind,
     EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
 };
-use crate::models::items::OwnerKind;
-use crate::models::sets_and_uniques::SetOwner;
+use crate::collection::mode_collection::{Collection, Find, Origin};
 use crate::scan::MiscItems;
+use crate::scan::items_dto::OwnerKind;
 use crate::scan::search_index::IndexedItem;
+use crate::scan::sets_and_uniques_dto::SetOwner;
 use crate::scan::snapshot::Snapshot;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;

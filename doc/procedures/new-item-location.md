@@ -160,10 +160,10 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `scan.rs` | `position` | the `x` / `y` of a record: `(body_location, 0)` when equipped, else `(x, y)` |
 | `scan.rs` | `occupied_cells` | the cells of its grid taken by an item |
 | `scan.rs` | `Owner::record` | builds the record of an item of an owner |
-| `item_move/save_items.rs` | `Origin` | the list an item numbered by the scan comes from |
-| `item_move/save_items.rs` | `character_items`, `stash_items` | number the items with the **same numbering as the scan**. Item ids rest on this numbering |
-| `item_move/save_items.rs` | `NumberedItem::movable` | where an item may leave from |
-| `item_move/save_items.rs` | `NumberedItem::listed` | where the scan lists the item, and its cell or slot |
+| `scan/numbered_items.rs` | `Origin` | the list an item numbered by the scan comes from |
+| `scan/numbered_items.rs` | `character_items`, `stash_items` | number the items with the **same numbering as the scan**. Item ids rest on this numbering |
+| `item_move/save_items.rs` | `movable` | where an item may leave from |
+| `scan/numbered_items.rs` | `NumberedItem::listed` | where the scan lists the item, and its cell or slot |
 | `item_move/move_request.rs` | `place_kind` | the API keys a move can target: `inventory`, `stash`, `cube`, `equipped`, `mercenary`, `stash-tab-<n>` |
 | `item_move/move_service.rs` | `Target`, `check_target` | where the item goes, and whether the receiver takes it there |
 | `item_move/move_service.rs` | `grid_location` | the location of a grid page of a character |
@@ -175,9 +175,9 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `item_move/move_service.rs` | `verify_rewrite`, `verify_stash_rewrite` | refuse a rewritten file unless it reads back with exactly the expected items |
 | `item_move/move_service.rs` | `RefusedSource` | a place an item cannot be moved from |
 | `item_move/reference_key.rs`, `buffer.rs` | — | the buffer reference key: `…|character|…`, `mercenary`, `tab<index>` |
-| `error_messages.rs`, `error_messages/item_move.rs` | — | the texts of `Section`, of `RefusedSource`, of `InvalidMoveRequest::Place` / `Slot` |
-| `models/items.rs` | `ItemRecord.location`, `location_label`, `x`, `y`; `OccupiedCells` | the location fields served by the API |
-| `models/saves.rs` | `StashInfo`, `CharacterDetail.hidden_cells`, `hidden_items` | the tabs of a stash, and the hidden cells and items of a character |
+| `error_messages.rs`, `item_move/move_error_reports.rs` | — | the texts of `Section`, of `RefusedSource`, of `InvalidMoveRequest::Place` / `Slot` |
+| `scan/items_dto.rs` | `ItemRecord.location`, `location_label`, `x`, `y` | the location fields served by the API |
+| `scan/saves_dto.rs` | `StashInfo`, `CharacterDetail.hidden_cells`, `hidden_items`; `OccupiedCells` | the tabs of a stash, and the hidden cells and items of a character |
 
 ### `d2r-infra` and the contract
 
@@ -220,7 +220,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
    - `Save::place` (`move_service.rs`, the simulated save of a series).
 2. **The scan and the move number the items in two separate loops.** The two loops must give the same numbers:
    - on one side, `character_scan::readable` / `stash_scan::readable`;
-   - on the other side, `save_items::character_items` / `stash_items`, and `scan/snapshot.rs` `identifiers`, built on them. `identifiers` gives the game identifiers of the items in the order of their numbers, for the item keys.
+   - on the other side, `numbered_items::character_items` / `stash_items`, and `scan/snapshot.rs` `identifiers`, built on them. `identifiers` gives the game identifiers of the items in the order of their numbers, for the item keys.
 
    A compact item (rune, gem, potion…) is named `<owner>#<n>` by that number. If the two loops disagree, the move takes the wrong item.
 3. **The grid sizes are written once in the backend** (`d2r-core` `placement::Grid`) **and four times in the front end**. The API sends no grid size. The four front-end places:
@@ -232,7 +232,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 ```mermaid
 flowchart LR
   save[".d2s / .d2i"] --> scan["scan: character_scan / stash_scan readable"]
-  save --> move["move: save_items character_items / stash_items"]
+  save --> move["move: numbered_items character_items / stash_items"]
   scan --> n1["item numbers of the scan"]
   move --> n2["item numbers of the move"]
   n1 -. must be equal .- n2
@@ -258,7 +258,7 @@ Backend:
 - `read_d2i` still reads its item list (`stash.rs`). Only a chronicle tab is read another way, as a Chronicle.
 - The scan adds its gold (`d2r-app/src/scan/stash_scan.rs`, `readable`), then skips it (`stash_scan.rs`). Its items are **neither listed, numbered nor counted**.
 - `StashInfo.error` does not report a read error of its list: the `continue` skips it.
-- `save_items::stash_items` skips it too (`d2r-app/src/item_move/save_items.rs`), so numbering stays consistent.
+- `numbered_items::stash_items` skips it too (`d2r-app/src/scan/numbered_items.rs`), so numbering stays consistent.
 - A move into or out of the same stash still verifies every tab after the graft. If that tab's list does not read back without error, every move of that stash is refused ([`MOVE_FAILED`](../technical/api.md#move-failed), `move_service.rs`, `verify_stash_rewrite`).
 
 Front end: nothing shown. `tabCount` and `normalTabs` do not count it.
@@ -268,7 +268,7 @@ Front end: nothing shown. `tabCount` and `normalTabs` do not count it.
 Backend:
 
 - `character_location` gives `Location::Other` (`d2r-core/src/scan_labels.rs`), label "Other".
-- `NumberedItem::movable` refuses it (`RefusedSource::Elsewhere`, `save_items.rs`, API [`SOURCE_NOT_ALLOWED`](../technical/api.md#source-not-allowed)).
+- `movable` refuses it (`RefusedSource::Elsewhere`, `item_move/save_items.rs`, API [`SOURCE_NOT_ALLOWED`](../technical/api.md#source-not-allowed)).
 - Its cells take no room in any grid: `character_occupancy` filters by location.
 
 Front end:
@@ -282,7 +282,7 @@ Front end:
 Backend:
 
 - `character_location` locates it by its page, like a stored item (`scan_labels.rs`).
-- `movable` refuses it by its mode (`RefusedSource::Mode`, `save_items.rs`).
+- `movable` refuses it by its mode (`RefusedSource::Mode`, `item_move/save_items.rs`).
 
 Front end: as above for its location.
 
@@ -448,12 +448,14 @@ First ask the user, and record the answers in `business-rules.md`:
       Give `scan/mode_entries.rs` `ModeEntries::add_stash` the same arm of `match tab.kind`. It counts the items of the modes not shown, for their collection. It must count them as `readable` does: a stack counts its quantity, through `stack_quantity`. Add a test in its `tests` module (helpers `tab(kind, items)`, `stash_of(mode, tabs)`).
 
       Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Write the test first, in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).
-   2. `item_move/save_items.rs` `stash_items`: the **same** arm, so that the numbers match the scan. Add:
+   2. `scan/numbered_items.rs` `stash_items`: the **same** arm, so that the numbers match the scan. Add:
       - a new `Origin` variant and its `list()`;
-      - `movable()`: a new `RefusedSource` variant if it cannot leave, with its text in `error_messages/item_move.rs` `source_key` and both translation files;
+      - `movable` (`item_move/save_items.rs`): a new `RefusedSource` variant, if the item cannot leave. Its text goes into `source_key` (`item_move/move_error_reports.rs`) and both translation files;
       - `listed(kind)`.
 
-      Test in the `tests` module of `save_items.rs`. It compares `stash_items` with the scan of the reference stash.
+      Two `tests` modules check this, both on the reference stash:
+      - `scan/numbered_items.rs`: the numbers of `stash_items`, the `Origin`, `list()` and `listed(kind)`;
+      - `item_move/save_items.rs`: `movable`.
    3. If the tab receives items:
 
       | File | Name | Change |
@@ -465,7 +467,7 @@ First ask the user, and record the answers in `business-rules.md`:
       | `move_service.rs` | `Receiving` | the list that receives the item |
 
       Tests in `item_move/move_service/tests/stash.rs` and `series.rs`, and the parsing tests of `move_request.rs`.
-   4. `models/saves.rs` (`StashInfo`): any new field, with its serialization test.
+   4. `scan/saves_dto.rs` (`StashInfo`): any new field, with its serialization test.
 4. **Contract and golden files**, in `doc/technical/openapi.yaml`:
    - `ItemLocation` (enum or pattern);
    - `OccupiedCells.location`, if hidden cells are served;
@@ -566,7 +568,7 @@ First ask the user:
       Test: `slot_name(13, …)` gives the new name, not `?`.
 4. **`d2r-app`**:
    - `item_move/move_request.rs`: nothing in the code (`Slot::from_number` follows `Slot::ALL`). Its test `an_equipment_slot_is_one_of_the_character_or_of_its_mercenary` and the refusal of slot 13 move to the new bound.
-   - `error_messages/item_move.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
+   - `item_move/move_error_reports.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
    - `scan/character_scan.rs`: nothing, since the scan serves hidden equipped items for any `Equipped(_)`. Add a test with an item on the new slot if a reference save has one.
 5. **Contract**:
    - `MoveDestination.slot` and the slot of the series item: `maximum: 12` → new maximum, and the descriptions "1 head … 12 left swap hand";
@@ -608,7 +610,7 @@ First ask the user:
    - `placement.rs`: a `Grid` constant.
    - `placement/occupancy.rs` `character_occupancy`:
      - an arm;
-     - a rule like `has_cube` if the game opens the page only under a condition, then a refusal like [`NO_CUBE`](../technical/api.md#no-cube) ("The character has no Horadric Cube.").
+     - a rule like `has_cube`, if the game opens the page only under a condition. This rule needs a refusal like [`NO_CUBE`](../technical/api.md#no-cube) ("The character has no Horadric Cube."). The code of the new refusal is a variant of `ErrorCode` (`d2r-app/src/error_messages.rs`). Its message is in `item_move/move_error_reports.rs`.
    - `placement/attributes.rs`: decide whether charms on that page are active. `charm_of_the_inventory` tests `page == Some(0)` only.
    - `placement/limited_charms.rs`: the "one unique per inventory" rule looks at `Location::Inventory` only. Decide with the user.
 3. **`d2r-app`**:
@@ -623,7 +625,8 @@ First ask the user:
 
    Tests first:
    - `scan/character_scan.rs` tests: `places(...)` of a save with an item there;
-   - `save_items.rs` tests;
+   - `scan/numbered_items.rs` tests: the number, the `Origin` and the place given by `listed`;
+   - `item_move/save_items.rs` tests: `movable` accepts an item there, if it can leave;
    - `move_request.rs` tests: the key parsed;
    - `item_move/move_service/tests.rs` and `series.rs`: preview and move into the new grid, refusals.
 4. **Contract**, with their descriptions, then the golden files:
@@ -671,13 +674,13 @@ This changes the layout of the file. First read [new-save-format.md](new-save-fo
    |---|---|---|
    | `scan/character_scan.rs` | `readable` | chain the new list in `located` (`fixed(&character.<list>, Location::<New>)`) **at the end**, after the golem. Inserted earlier, it renumbers every compact item after it |
    | `scan/mode_entries.rs` | `ModeEntries::add_character` | chain the new list too, so that the collection of a mode not shown counts its items as the mode shown does |
-   | `item_move/save_items.rs` | `character_items` | the same list in the same place: an `Origin` variant, `list`, `movable`, `listed` |
+   | `scan/numbered_items.rs` | `character_items` | the same list in the same place: an `Origin` variant, `list`, `listed`, and `movable` (`item_move/save_items.rs`) |
    | `item_move/move_service.rs` | `lists_of` | the read-back after a move compares every list: the new list must be in it |
    | `item_move/move_service.rs` | `ItemList::index`, `Receiving` | the place of the list in its file, the list that receives |
    | `item_move/move_service.rs` | `worn_list` / `check_target` | if it is a destination |
    | `item_move/reference_key.rs` | — | the list name in a reference key (`character`, `mercenary`, `tab<index>`), with its parsing test |
 
-   Tests: `character_scan.rs`, `mode_entries.rs`, `save_items.rs`, `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
+   Tests: `character_scan.rs`, `mode_entries.rs`, `numbered_items.rs`, `save_items.rs` (`movable`), `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
 4. **`d2r-infra`** (`json_move_buffer_store.rs`): the `list` value in `move-buffer-<mode>.json` (today `character`, `mercenary`, `stashTab`). An unknown list makes the whole buffer file unreadable, and the buffer then starts empty (`storage.md`). Add the value and its round-trip test.
 5. **Contract, front end, documents**:
    - as in case E for the location;
@@ -733,7 +736,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 
 | Pitfall | What to know |
 |---|---|
-| **Numbering** | The scan (`character_scan` / `stash_scan`) and the move (`save_items`) number items in two loops. They must skip and order exactly the same lists and tabs. Put a new list after the existing ones. |
+| **Numbering** | The scan (`character_scan` / `stash_scan`) and the move (`scan/numbered_items`) number items in two loops. They must skip and order exactly the same lists and tabs. Put a new list after the existing ones. |
 | **Names of the items** | Compact items are named by that number (`<owner>#<n>`). Favourites and buffer references use the game identifier or the byte range. |
 | **Page numbers in three places** | `character_location`, `position_fields`, `Save::place`. Missing one gives a move that writes page 4 but simulates page 0 in a series, or a scan that lists the moved item under **Other**. |
 | **Never rename an existing location key** | It is stored in `favourites/<list>.json` (`lastSeen.location`), and the front end matches keys literally (`ORDER`, `PICKABLE`, `SPECIAL_TABS`, `GRID_SIZES`, `locationLabel`). An old key would show as a raw i18n key. |
@@ -743,6 +746,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | **Hidden items** | A new grid must be in `is_grid` (`character_scan.rs`) or the `StashTab(_)` filter of `stash_scan.rs`. Otherwise its hidden potions take no cell in the layout, and a move may be previewed onto them. `check_hidden` refuses a hidden item to any `.d2i`, which covers a new stash tab. |
 | **Two languages** | A location label is in the **interface** language (`languages.ui`, `Owner.ui`, `t()`), not the item language. |
 | **Translations** | A backend label goes into `en.json` and `fr.json` (same keys, sorted, used as a literal). A front-end key goes into `locales/en.ts`, and is typed in `locales/fr.ts`. |
+| **Refusals** | A new refusal of the move has its code in `ErrorCode` (`d2r-app/src/error_messages.rs`). Its message is in `item_move/move_error_reports.rs`, with its tests. See [game-data-update.md](game-data-update.md#pitfalls). |
 | **Lints** | `unreachable_pub`: a new helper not leaving its crate is `pub(crate)`. `clippy::cast_possible_truncation`: read bits with `read_bits_u8::<N>`, convert with `u8::try_from`, as `place` does for a cell. |
 | **Coverage** | The `TabKind::Unknown` and `Location::Other` arms must stay covered. A new arm needs its own test. Add it also to the exhaustive tests that list every `Location`: the `placement/occupancy.rs` tests list them for `NotAGrid`. |
 | **Golden key order** | A key added to a golden JSON written by a test goes in its alphabetical place: `cargo test --workspace` turns `preserve_order` on, cargo-mutants does not. |
@@ -755,7 +759,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 - [ ] Decisions asked to the user and written in `business-rules.md` (listed, counted, movable, destination, active, shown where)
 - [ ] `d2r-save`: `TabKind` / `StoragePage` / `SLOTS` / sections / `ListKind`, tests first
 - [ ] `d2r-core`: `Location` (key, label, `character_location` / `materials_location`), translations en + fr, `Grid`, occupancy, `Slot`, `worn_in_use`, `ItemList`
-- [ ] `d2r-app`: scan (`character_scan`, `stash_scan`, `is_grid`, hidden items, counters, `StashInfo`), `save_items` (same numbering, `Origin`, `movable`, `listed`), `move_request` `place_kind`, `move_service` (`Target`, `check_target`, `grid_location`, `Save::place`, `lists_of`), `reference_key`, error messages
+- [ ] `d2r-app`: scan (`character_scan`, `stash_scan`, `is_grid`, hidden items, counters, `StashInfo`), `numbered_items` (same numbering, `Origin`, `listed`), `save_items` `movable`, `move_request` `place_kind`, `move_service` (`Target`, `check_target`, `grid_location`, `Save::place`, `lists_of`), `reference_key`, error messages
 - [ ] `d2r-infra`: buffer list value, if a new list
 - [ ] Contract (`ItemLocation`, `OccupiedCells`, `MoveDestination` ×2, `StashInfo`), both copies identical (`cmp`), golden files regenerated and reviewed
 - [ ] Front end: `api.ts`, `ownerLabel.ts`, `dollSlots.ts`, `CharacterLayout.vue`, `CharacterDetail.vue` `ORDER`, `StashDetail.vue` tabs, `OwnerPanel.vue`, `ItemMoveDialog.vue` (`places`, `GRID_SIZES`), `freeSpace.ts`, `selection.ts`, i18n en + fr, tests first

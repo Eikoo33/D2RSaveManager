@@ -68,7 +68,7 @@ The code of the item move lies in three crates, from the use case down to the by
 Backlog task TASK-49.
 
 - `d2r-save` `Item::identifier` reads the 32 bits.
-- `d2r-app` `item_move::item_key::ItemKey` is the item id of the API.
+- `d2r-app` `scan::item_key::ItemKey` is the item id of the API.
 - `scan::item_keys::ItemKeys` gives the ids of a scan.
 - The facade resolves an id through the snapshot of the last scan.
 
@@ -244,7 +244,7 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
   - the saves of the other modes give their `ModeEntries` for the collection ([The modes not shown](#the-modes-not-shown)).
 - **Homonyms on every mode**: `scan/homonyms.rs` `mark_homonyms`, fed by `scan_saves_and_characters`.
 - **Count of a folder**: `ReadFolder::info` builds `FolderInfo.characterCount` and `holdsOtherModes`. See also `Snapshot::holds_only_other_modes`.
-- **Shared stash of an archive folder**: `Walk::read_folder` ignores it and logs it once through `SaveCache::newly_ignored`. `save_items::owner_file` only finds a stash in the saves folder.
+- **Shared stash of an archive folder**: `Walk::read_folder` ignores it and logs it once through `SaveCache::newly_ignored`. `item_move::save_items::owner_file` only finds a stash in the saves folder.
 - **Refusals of the move**: `item_move::move_service` checks them in `check_modes`, `save_mode` and `check_alive`. The errors are `ItemMoveError::DifferentGameMode` and `ItemMoveError::DeadHardcoreCharacter`.
 - **Refusals of the buffer**: `item_move::buffer` checks them with `ReadSave::is_of_mode`. The error is `BufferError::DeadHardcoreCharacter`.
 - **Buffer and favourite lists per mode**:
@@ -334,7 +334,7 @@ A refusal of the Recycle Bin is `RestoreError::NotTrashed` ([`IO_ERROR`](api.md#
 
 **`unless_running`**:
 
-- The `ExclusiveWork` kinds are `BackupDeletion`, `CollectionRestore` and `DataImport`.
+- The `ExclusiveWork` kinds (`exclusive_work`) are `BackupDeletion`, `CollectionRestore` and `DataImport`.
 - A backup asked meanwhile waits for the end of the work.
 - A work refused gets what runs: `None` for a backup, the kind of the other work otherwise.
 - `working` keeps the kind of the work that holds the lock. It is read and written under its own mutex, so a refusal never names a work that already ended.
@@ -365,7 +365,7 @@ Tests:
 | File | What it checks |
 |---|---|
 | `d2r-app` `backup/copies.rs`, `collection/backup_copies/tests.rs`, `data/data_import.rs` | each refusal by what runs, with its log line |
-| `d2r-app` `error_messages/restore.rs`, `collection.rs`, `data.rs` | the code and the message of each refusal, in English and in French |
+| `d2r-app` `backup/restore_error_reports.rs`, `collection/collection_error_reports.rs`, `data/data_error_reports.rs` | the code and the message of each refusal, in English and in French |
 | `d2r-app` `facade/tests/restore_commands.rs` | during a deletion of a backup: another deletion and a restore of the collection refused and logged, a restore of a character done, through the hook `FakeTrash::during_next_send` |
 | `d2r-app` `facade/tests/data_commands.rs` | an import refused and logged during a deletion of a backup |
 | `d2r-http` `router/restore/tests.rs`, `router/collection/tests.rs`, `router/data/tests.rs` | the status, the code and the message of each refusal, each answer checked against the contract |
@@ -499,7 +499,7 @@ The checks run in this order. The first refusal stops the restore, before any wr
 | 1 | no backup folder in the settings | `AppFacade::restore_character` | `NoBackupFolder` | [`BAD_REQUEST`](api.md#bad-request) (400) |
 | 2 | `D2R.exe` runs | `RestoreService::restore`, the lock of the writes held | `GameRunning` | [`GAME_RUNNING`](api.md#game-running) (409) |
 | 3 | the day is not `YYYYMMDD-<suffix of the mode shown>` with a valid date, or its folder does not exist | `day_dir` | `BackupNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
-| 4 | the folder name in the backup breaks the rules | `scan::save_files::resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
+| 4 | the folder name in the backup breaks the rules | `save_files::resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
 | 5 | no `.d2s` of the name at that place of the backup | `RestoreService::sources` | `CharacterNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
 | 6 | that save cannot be read from the disk | `RestoreService::sources` | `Store` | [`IO_ERROR`](api.md#io-error) (500) |
 | 7 | that save is not of the mode shown, or cannot be decoded (`mode_files::character_mode`) | `RestoreService::sources` | `DifferentGameMode` | [`DIFFERENT_GAME_MODE`](api.md#different-game-mode) (409) |
@@ -858,7 +858,7 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 |---|---|---|---|
 | search results | `d2r-app` | `scan/item_search.rs` `group_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
 | box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies of a runeword of a category (below) |
-| box of the copies | `d2r-app` | `models/sets_and_uniques.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
+| box of the copies | `d2r-app` | `scan/sets_and_uniques_dto.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
 | route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is [`MISSING_PARAMETER`](api.md#missing-parameter) (400) |
 | no copy | `d2r-app` | `read_queries::NotFound::Runeword` | [`NOT_FOUND`](api.md#not-found) (404), text `error.notFound.runeword` |
 
@@ -1234,7 +1234,7 @@ Every service over the store shares the collections known in memory. Their lock 
 
 The log of the start: `INFO` `Global collection of <mode> started by take-over: <n> finds from the Chronicle, <n> found before` (category `collection`).
 
-The API answers only one refusal of `CollectionService`: that of `mark_seen` (`error_messages/collection.rs`, `ToErrorReport`):
+The API answers only one refusal of `CollectionService`: that of `mark_seen` (`collection/collection_error_reports.rs`, `ToErrorReport`):
 
 | `CollectionError` | Code | Message (en / fr) |
 |---|---|---|
@@ -1282,7 +1282,7 @@ Tests:
 |---|---|
 | `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with [`showMiscItems`](configuration.md#showmiscitems); the other modes are taken over with none, shown or not |
 | `collection/collection_service/scan_tests.rs`, `other_mode_tests.rs` | the start at the first scan that finds saves of a mode, shown or not, without novelties and with the numbers of runes; no start for a mode without saves; a start that cannot be written, kept and written at the next scan |
-| `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
+| `collection/collection_error_reports.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
 
 ### Finds after a scan
@@ -1420,8 +1420,8 @@ Tests:
 | `all` | the `ItemIdentity` of every complete item, socketed items included at every depth. Hidden and ignored items count. A compact item has no identity |
 | `held` | one `SeenItem` per catalogue entry held by a complete item: its key (`Catalogue::key_of_saved`) and the identity of the item. A hidden or ignored item holds no entry, socketed items included |
 
-- A character gives the items of `character_items`: its own, those of its mercenary, its corpses and its golem.
-- A shared stash gives the items of `stash_items`: those of its normal tabs and of its materials tab.
+- A character gives the items of `numbered_items::character_items`: its own, those of its mercenary, its corpses and its golem.
+- A shared stash gives the items of `numbered_items::stash_items`: those of its normal tabs and of its materials tab.
 - The move buffer holds references to items that stay in their saves. Its items are therefore already in `all`.
 - A rune is compact. It enters the dated collection only through the numbers of runes.
 
@@ -1526,7 +1526,7 @@ The read model is `CollectionService::view(&Snapshot) -> CollectionView` of `d2r
 2. It reads the collection of `Snapshot.game_mode` from memory. The store is read only the first time the mode is asked.
 3. It gives the collection to `collection_view(&LoadedCollection, &Snapshot, &dyn Clock)` of `collection/collection_view.rs`.
 
-It writes nothing and records nothing. The DTOs are in `models/collection.rs` (see [data-model.md](data-model.md#collection)).
+It writes nothing and records nothing. The DTOs are in `collection/collection_dto.rs` (see [data-model.md](data-model.md#collection)).
 
 | `LoadedCollection` | `CollectionView` |
 |---|---|
@@ -1640,17 +1640,17 @@ Tests:
 | File | What it checks |
 |---|---|
 | `collection/collection_service/view_tests.rs` | built snapshots: not started (totals of both catalogues), unreadable, the tree of the wall and its order, a missing entry with its picture, owned and no longer owned with their copies (socketed ones included), the find with its origin and source, the two languages, the counts and a find outside the catalogue, the 20 last finds and those found before left out of them, the progress in two time zones, the view read from memory without writing; the reference saves after their take-over |
-| `models/collection.rs` | the JSON names of every DTO |
+| `collection/collection_dto.rs` | the JSON names of every DTO |
 
 ### Dated collections
 
-The dated collections live in `d2r-app` `collection/`:
+The dated collections live in `d2r-app` `collection/`. The identity of an item lives in `scan/`:
 
 | Module | What it holds |
 |---|---|
 | `dated_collection` | `DatedCollection`: the finds, the start snapshot, the end date and the pauses (`Pause`). Its methods `record`, `pause` and `resume`. `record` records what a scan saw (`SeenInMode`) |
 | `start_snapshot` | `StartSnapshot`: the identities and the numbers of runes of the start. `add` adds the identities of a resume |
-| `item_identity` | `ItemIdentity`: the identity of an item |
+| `scan/item_identity` | `ItemIdentity`: the identity of an item |
 | `trophy` | `Trophy`: a complete dated collection, read-only |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection` and `keep_as_trophy` |
 | `dated_service` | the use cases, as methods of `CollectionService`, and their error `DatedCollectionError` |
@@ -1694,7 +1694,7 @@ The routes of `d2r-http` `router/collection.rs` call them (see [api.md](api.md#c
 | `POST /api/collection/dated` | `start_dated()` | [`BACKUP_RUNNING`](api.md#backup-running), [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running), [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running), [`DATA_IMPORT_RUNNING`](api.md#data-import-running), [`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off), [`DATED_COLLECTION_IN_PROGRESS`](api.md#dated-collection-in-progress), [`DATED_COLLECTION_NOT_TROPHY_YET`](api.md#dated-collection-not-trophy-yet), [`DATED_COLLECTION_UNREADABLE_SAVE`](api.md#dated-collection-unreadable-save), [`DATED_COLLECTION_NO_SAVES`](api.md#dated-collection-no-saves), [`IO_ERROR`](api.md#io-error) |
 | `DELETE /api/collection/dated` | `delete_dated()` | [`BACKUP_RUNNING`](api.md#backup-running), [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running), [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running), [`DATA_IMPORT_RUNNING`](api.md#data-import-running), [`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off), [`DATED_COLLECTION_NOT_FOUND`](api.md#dated-collection-not-found), [`IO_ERROR`](api.md#io-error) |
 
-`error_messages/collection.rs` maps each `DatedCollectionError` to its code and message:
+`collection/collection_error_reports.rs` maps each `DatedCollectionError` to its code and message:
 
 | `DatedCollectionError` | Code |
 |---|---|
@@ -1707,7 +1707,7 @@ The routes of `d2r-http` `router/collection.rs` call them (see [api.md](api.md#c
 | `TrophyNotFound` | [`TROPHY_NOT_FOUND`](api.md#trophy-not-found) |
 | `TrophiesUnreadable(reason)` | [`TROPHIES_UNREADABLE`](api.md#trophies-unreadable), without the reason |
 | `NotSetAside(reason)`, `NotDeleted(reason)`, `Unwritable(reason)` | [`IO_ERROR`](api.md#io-error), without the reason |
-| `Blocked(blocked)` | the code of what runs, given by the report of `DatedBlocked` (`error_messages/dated_blocked.rs`) |
+| `Blocked(blocked)` | the code of what runs, given by the report of `DatedBlocked` (`collection/dated_blocked_error_reports.rs`) |
 
 The use cases log the refusals and the failures of a start or a deletion. The routes answer them without logging them again (`ApiError::unlogged`).
 
@@ -1717,7 +1717,7 @@ Tests:
 |---|---|
 | `collection/collection_service/dated_tests.rs` | built snapshots for each use case below: the start and its refusals, the scans of the mode shown and of a mode not shown, the Chronicle, the runes, the failed writes, the trophy, the novelties, the deletion and its refusals (an unreadable one deleted with the setting off), the overview and the views, `forget_dated` |
 | `facade/tests/dated_collections.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done; the same use cases through `CollectionCommands`, with a trophy |
-| `error_messages/collection.rs` | the code and the en / fr message of each `DatedCollectionError` |
+| `collection/collection_error_reports.rs` | the code and the en / fr message of each `DatedCollectionError` |
 | `d2r-http` `router/collection/tests.rs` | the collection shown by `which` and `started`, their refusals, the overview, the start and the deletion, each refusal answered with its code and not logged again, the answers against the contract (a trophy included, and the start and the deletion refused while each work runs) |
 | `collection/dated_collection.rs` | the pause, the resume, the Chronicle dated in a pause |
 | `d2r-infra` `json_collection_store/dated.rs` | the pauses written and read back; a complete dated collection kept while the trophies cannot be read, then a trophy once they are repaired |
@@ -1844,7 +1844,7 @@ Before these steps, `AppFacade::delete_dated_collection` refuses the deletion wh
 | a restore of a backup of the collection | `Blocked`, `running: Some(CollectionRestore)` | [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running) (409) |
 | an import of the data | `Blocked`, `running: Some(DataImport)` | [`DATA_IMPORT_RUNNING`](api.md#data-import-running) (409) |
 
-- The start uses the same table. `DatedBlocked.action` (`DatedAction::Start` or `Deletion`) picks the message (`error_messages/dated_blocked.rs`).
+- The start uses the same table. `DatedBlocked.action` (`DatedAction::Start` or `Deletion`) picks the message (`collection/dated_blocked_error_reports.rs`).
 - `dated_service::refused_while_running` logs the refusal at `INFO`, as the other refusals of the start or of the deletion.
 - `idle` only checks: it registers no work. A restore or an import that starts just after waits for the lock of `KnownCollections`, held by the start and the deletion. A backup that starts just after copies the dated collection from its file, before or after the change.
 
@@ -2061,13 +2061,13 @@ Tests:
 
 | Crate | Module or type | What it does |
 |---|---|---|
-| `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
+| `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`storage_layout::DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::list_copies` | reads the `collection.json` of each dated folder (below) |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | restores a backup of the collection (below) |
 | `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), a deletion of a backup (`BackupDeletionRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |
 | `d2r-app` | `collection::copy_store::CollectionCopyStore::set_aside` | copies the file of the collection of a mode as it is to a new file, never over an existing one. It creates the folders. `false` when the mode has no file |
 | `d2r-app` | `collection::dated_restore` | `decide` (what becomes of a dated collection brought back), `merged_trophies`, `log_dated_outcome`, `DatedChoice` (`keep` / `replace`), shared with the import |
-| `d2r-app` | `error_messages/collection.rs` | the API codes of `CollectionCopyError` (below) |
+| `d2r-app` | `collection/collection_error_reports.rs` | the API codes of `CollectionCopyError` (below) |
 
 `list_copies` runs `CollectionCopyStore::load_copy` on the `collection.json` of each dated folder:
 
@@ -2173,5 +2173,5 @@ What the restore and the import do with a `DatedDecision`:
 - A trophy already kept by the mode never sets `won_as_trophy`: only a trophy brought does.
 - `DatedChoice` is read from a request in lower case: `keep` or `replace`.
 - `log_dated_outcome(mode, from, decision, set_aside)` logs at `INFO`: first the end of the one in progress when `won_as_trophy`, then the outcome. `None` and `Unreadable` log no outcome line.
-- `DatedOutcome` is in `models/collection.rs`, as the answers of the restore and of the import give it. `won_as_trophy` is `datedWonAsTrophy` of `CollectionRestored`, `wonAsTrophy` of `DatedImported` and `currentWonAsTrophy` of `ImportedDatedCollection`.
+- `DatedOutcome` is in `collection/collection_dto.rs`, as the answers of the restore and of the import give it. `won_as_trophy` is `datedWonAsTrophy` of `CollectionRestored`, `wonAsTrophy` of `DatedImported` and `currentWonAsTrophy` of `ImportedDatedCollection`.
 

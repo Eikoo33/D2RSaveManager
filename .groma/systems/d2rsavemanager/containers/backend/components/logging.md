@@ -21,9 +21,6 @@ groma:
       file: backend/crates/d2r-app/src/logs/log_files.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/inbound/log_commands.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/logs.rs
-      symbol: label
   technology: Rust, tracing
 description: 'Application log on the console and in a rolling file: format of a line, level, reading of the last events, opening of the logs folder'
 ---

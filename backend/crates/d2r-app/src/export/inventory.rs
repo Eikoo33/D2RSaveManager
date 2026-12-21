@@ -4,13 +4,13 @@
 use d2r_core::language::Language;
 use d2r_core::translations::text;
 
+use crate::export::export_dto::ExportSheet;
 use crate::export::format::ExportFormat;
 use crate::export::grouping::{group, json_sheets};
 use crate::export::rows::{headers, row};
 use crate::export::sheet::Sheet;
 use crate::export::table::{ExportTable, ExportWriteError, TableWriter};
-use crate::models::export::ExportSheet;
-use crate::models::items::ItemRecord;
+use crate::scan::items_dto::ItemRecord;
 use crate::scan::snapshot::Snapshot;
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;
@@ -126,15 +126,15 @@ mod tests {
     use d2r_save::item::{Item, QualityData};
 
     use super::{ExportContent, ExportFile, InventoryExport, file_name, groups, tables};
+    use crate::export::export_dto::ExportSheet;
     use crate::export::format::ExportFormat;
     use crate::export::rows::{headers, row};
     use crate::export::sheet::Sheet;
     use crate::export::table::ExportTable;
     use crate::export::table::ExportWriteError;
-    use crate::models::export::ExportSheet;
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::item_identities::ItemIdentities;
     use crate::scan::item_keys::ItemKeys;
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::library::ScanSettings;
     use crate::scan::parse_cache::SaveCache;
     use crate::scan::search_index::IndexedItem;

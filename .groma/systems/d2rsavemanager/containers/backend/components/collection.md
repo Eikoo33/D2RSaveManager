@@ -18,6 +18,10 @@ groma:
       file: backend/crates/d2r-app/src/collection/mode_collection.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/collection/rune_counts.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/collection_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/collection_error_reports.rs
   technology: Rust, crate d2r-app
 description: What the player has found among the uniques, set items, runes and runewords
 ---

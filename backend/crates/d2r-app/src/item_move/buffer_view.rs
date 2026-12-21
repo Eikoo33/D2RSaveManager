@@ -12,7 +12,7 @@ use serde::Serialize;
 
 use crate::item_move::buffer::{BufferEntry, BufferListing, RemovalReason, RemovedReference};
 use crate::item_move::reference_key::reference_key;
-use crate::models::items::ContentHash;
+use crate::scan::items_dto::ContentHash;
 
 /// The buffer, as the API answers it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -183,8 +183,8 @@ mod tests {
         BufferEntry, BufferListing, ListedItem, RemovalReason, RemovedReference,
         UnverifiedReference,
     };
-    use crate::item_move::item_id::{ItemId, OwnerId};
-    use crate::item_move::item_key::ItemKey;
+    use crate::scan::item_id::{ItemId, OwnerId};
+    use crate::scan::item_key::ItemKey;
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
 

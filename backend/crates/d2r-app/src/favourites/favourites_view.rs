@@ -5,8 +5,8 @@
 use serde::Serialize;
 
 use crate::favourites::favourite_list::StoredFavourite;
-use crate::models::buffer::BufferView;
-use crate::models::items::ItemRecord;
+use crate::item_move::buffer_view::BufferView;
+use crate::scan::items_dto::ItemRecord;
 
 /// The favourite lists, as the API answers them.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -73,8 +73,8 @@ mod tests {
         FavouritesView,
     };
     use crate::favourites::favourite_list::{LastSeen, StoredFavourite};
-    use crate::models::buffer::BufferView;
-    use crate::models::items::OwnerKind;
+    use crate::item_move::buffer_view::BufferView;
+    use crate::scan::items_dto::OwnerKind;
 
     #[test]
     fn an_entry_is_written_with_the_fields_of_the_kept_item_and_its_copies() {

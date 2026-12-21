@@ -13,15 +13,15 @@ use d2r_core::string_table::StringTable;
 use d2r_core::translations::{text, text_counted, text_with};
 use d2r_core::uniques_and_sets::UniquesAndSets;
 
-use super::{
+use crate::error_messages::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, io_error, not_found, owned,
     read_error_message,
 };
+use crate::item_move::move_answer::reserved_for_class;
 use crate::item_move::move_request::InvalidMoveRequest;
 use crate::item_move::move_service::{ItemMoveError, RefusedSource, Target};
 use crate::item_move::save_rewrite::RewriteError;
-use crate::models::item_move::reserved_for_class;
-use crate::scan::save_files::file_name;
+use crate::save_files::file_name;
 
 impl ToErrorReport for ItemMoveError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
@@ -298,12 +298,12 @@ mod tests {
     use d2r_save::item_position::StoragePage;
     use d2r_save::stash_graft::StashGraftError;
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
-    use crate::item_move::item_id::{ItemId, OwnerId};
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::item_move::move_request::InvalidMoveRequest;
     use crate::item_move::move_service::{ItemMoveError, RefusedSource, Target};
     use crate::item_move::save_rewrite::{NotRestored, RewriteError, RewriteStep};
     use crate::save_store::SaveStoreError;
+    use crate::scan::item_id::{ItemId, OwnerId};
 
     /// The error in English and in French.
     fn both(error: &impl ToErrorReport) -> [ErrorReport; 2] {

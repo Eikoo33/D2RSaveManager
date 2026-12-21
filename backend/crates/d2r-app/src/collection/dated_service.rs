@@ -10,8 +10,8 @@ use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::GameMode;
 use thiserror::Error;
 
-use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::backup_copies::set_aside_in_free_file;
+use crate::collection::collection_dto::CollectionView;
 use crate::collection::collection_service::{
     CollectionError, CollectionService, KnownDated, Seen, chronicle_keys, held_entries, held_runes,
     log_unwritable, recorded_runes,
@@ -19,14 +19,14 @@ use crate::collection::collection_service::{
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::collection_view::collection_view;
 use crate::collection::dated_collection::{DatedCollection, DatedRecorded, SeenInMode};
-use crate::collection::dated_store::{LoadedDatedCollection, keep_as_trophy};
-use crate::collection::mode_collection::Sighting;
-use crate::collection::start_snapshot::StartSnapshot;
-use crate::models::collection::CollectionView;
-use crate::models::dated_collections::{
+use crate::collection::dated_collections_dto::{
     DatedCollectionDeleted, DatedCollectionState, DatedCollectionSummary, DatedCollections,
     TrophyEntry,
 };
+use crate::collection::dated_store::{LoadedDatedCollection, keep_as_trophy};
+use crate::collection::mode_collection::Sighting;
+use crate::collection::start_snapshot::StartSnapshot;
+use crate::exclusive_work::ExclusiveWork;
 use crate::scan::snapshot::Snapshot;
 use crate::time::timestamp::Timestamp;
 

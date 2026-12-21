@@ -1,15 +1,42 @@
 ---
 id: TASK-134
 title: The port of the game process becomes a root module of d2r-app
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:08Z'
+updated_date: '2026-12-21T21:23:37Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/archive.rs
+  - backend/crates/d2r-app/src/backup.rs
+  - backend/crates/d2r-app/src/backup/backup_scheduler.rs
+  - backend/crates/d2r-app/src/backup/restore.rs
+  - backend/crates/d2r-app/src/facade.rs
+  - backend/crates/d2r-app/src/facade/application.rs
+  - backend/crates/d2r-app/src/facade/tests.rs
+  - backend/crates/d2r-app/src/facade/tray.rs
+  - backend/crates/d2r-app/src/game_process.rs
+  - backend/crates/d2r-app/src/item_move/move_service.rs
+  - backend/crates/d2r-app/src/item_move/move_service/series.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests.rs
+  - backend/crates/d2r-app/src/lib.rs
+  - backend/crates/d2r-app/src/scan/scan_scheduler.rs
+  - backend/crates/d2r-infra/src/game_probe.rs
+  - backend/crates/d2r-server/src/services.rs
+  - backend/crates/d2r-server/src/startup.rs
+  - backend/crates/d2r-server/tests/collection_backups.rs
+  - backend/crates/d2r-server/tests/data_zip.rs
+  - backend/crates/d2r-server/tests/empty_game_mode.rs
+  - backend/crates/d2r-server/tests/golden_replay.rs
+  - backend/crates/d2r-server/tests/inventory_export.rs
+  - backend/crates/d2r-server/tests/restore.rs
+  - doc/technical/architecture.md
 type: refactor
 ordinal: 142000
 ---
@@ -36,3 +63,11 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | backup/game_process.rs becomes the root module game_process; citing files and documents updated | a463badf / e6c2ab8c | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->

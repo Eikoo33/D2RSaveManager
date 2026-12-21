@@ -1,15 +1,72 @@
 ---
 id: TASK-138
 title: The ids and the numbering of the items move to scan
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-21T17:58:27Z'
+updated_date: '2026-12-21T21:23:42Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/error_messages/buffer.rs
+  - backend/crates/d2r-app/src/error_messages/item_move.rs
+  - backend/crates/d2r-app/src/facade/buffer_commands.rs
+  - backend/crates/d2r-app/src/facade/favourites_commands.rs
+  - backend/crates/d2r-app/src/facade/move_commands.rs
+  - backend/crates/d2r-app/src/facade/tests.rs
+  - backend/crates/d2r-app/src/facade/tests/buffer_commands.rs
+  - backend/crates/d2r-app/src/facade/tests/favourites_commands.rs
+  - backend/crates/d2r-app/src/facade/tests/move_commands.rs
+  - backend/crates/d2r-app/src/favourites/favourite_items.rs
+  - backend/crates/d2r-app/src/inbound/buffer_commands.rs
+  - backend/crates/d2r-app/src/inbound/favourites_commands.rs
+  - backend/crates/d2r-app/src/inbound/move_commands.rs
+  - backend/crates/d2r-app/src/item_move.rs
+  - backend/crates/d2r-app/src/item_move/buffer.rs
+  - backend/crates/d2r-app/src/item_move/move_log.rs
+  - backend/crates/d2r-app/src/item_move/move_request.rs
+  - backend/crates/d2r-app/src/item_move/move_service.rs
+  - backend/crates/d2r-app/src/item_move/move_service/series.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/game_modes.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/limited_charms.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/logs.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/potions.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/series.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/stash.rs
+  - backend/crates/d2r-app/src/item_move/save_items.rs
+  - backend/crates/d2r-app/src/models/buffer.rs
+  - backend/crates/d2r-app/src/models/item_move.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/cached_read.rs
+  - backend/crates/d2r-app/src/scan/homonyms.rs
+  - backend/crates/d2r-app/src/scan/item_id.rs
+  - backend/crates/d2r-app/src/scan/item_identities.rs
+  - backend/crates/d2r-app/src/scan/item_key.rs
+  - backend/crates/d2r-app/src/scan/item_keys.rs
+  - backend/crates/d2r-app/src/scan/numbered_items.rs
+  - backend/crates/d2r-app/src/scan/snapshot.rs
+  - backend/crates/d2r-app/src/scan/stash_scan.rs
+  - backend/crates/d2r-http/src/fakes/buffer_commands.rs
+  - backend/crates/d2r-http/src/fakes/favourites_commands.rs
+  - backend/crates/d2r-http/src/fakes/move_commands.rs
+  - backend/crates/d2r-http/src/router/buffer/tests.rs
+  - backend/crates/d2r-http/src/router/favourites/tests.rs
+  - backend/crates/d2r-http/src/router/item_move.rs
+  - backend/crates/d2r-http/src/router/item_move/tests.rs
+  - backend/crates/d2r-http/src/router/item_move/tests/series.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-server/src/services.rs
+  - doc/procedures/new-item-location.md
+  - doc/procedures/new-item-type.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
 type: refactor
 ordinal: 146000
 ---
@@ -38,3 +95,19 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 1 | rust-developer | item_id.rs and item_key.rs move to scan/, the numbering of the items to scan/numbered_items.rs, movable becomes a function of item_move::save_items | a20414b1, 34244b11 / b0d920c3 | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The two tests the_items_of_a_character / of_a_shared_stash_are_numbered_and_listed_as_the_scan_does move whole to scan/numbered_items.rs: the test code of scan still cites item_move for movable and RefusedSource (the gate does not read test code). Splitting them would have added two tests | orchestrator |
+<!-- SECTION:NOTES:END -->

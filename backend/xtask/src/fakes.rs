@@ -75,7 +75,7 @@ impl Runner for FakeRunner {
 }
 
 /// Compliant temporary workspace: coverage toolchain, empty ledgers, mutation report
-/// without gaps; the fake runner returns a coverage summary without files.
+/// without gaps, sources of `d2r-app` that follow their layers; the fake runner returns a coverage summary without files.
 pub(crate) struct Workspace {
     dir: TempDir,
     pub runner: FakeRunner,
@@ -93,6 +93,14 @@ impl Workspace {
         );
         workspace.write("quality/coverage-ledger.txt", "# coverage ledger\n");
         workspace.write("quality/mutants-survivors.txt", "# survivors\n");
+        workspace.write(
+            "crates/d2r-app/src/lib.rs",
+            "pub mod scan;\npub mod time;\n",
+        );
+        workspace.write("crates/d2r-app/src/time.rs", "");
+        workspace.write("crates/d2r-app/src/scan.rs", "use crate::time::Clock;\n");
+        workspace.write("quality/app-layers.txt", "# layers\ntime | 0\nscan | 1\n");
+        workspace.write("quality/app-layers-ledger.txt", "# layers ledger\n");
         workspace.write("target/mutants.out/outcomes.json", &mutation_report(&[]));
         workspace.set_coverage(&[]);
         workspace

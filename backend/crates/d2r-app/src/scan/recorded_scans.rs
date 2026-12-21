@@ -6,9 +6,9 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
-use crate::history::scan_history::{ScanHistory, ScanRecord};
 use crate::save_store::SaveStore;
 use crate::scan::library::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
+use crate::scan::scan_history::{ScanHistory, ScanHistoryData, ScanRecord};
 use crate::scan::snapshot::Snapshot;
 use crate::time::clock::Clock;
 
@@ -27,7 +27,7 @@ pub struct RecordedScans<S, C, H> {
     recording: Mutex<()>,
 }
 
-impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
+impl<S: SaveStore, C: Clock, H: HistoryStore<ScanHistoryData>> RecordedScans<S, C, H> {
     /// The scans of `library`, recorded in the history read from `store`.
     pub fn new(library: Arc<SaveLibrary<S, C>>, store: H) -> Self {
         RecordedScans {
@@ -122,9 +122,9 @@ mod tests {
 
     use super::RecordedScans;
     use crate::history::history_store::HistoryPageSize;
-    use crate::history::scan_history::ScanHistoryData;
     use crate::save_store::SaveStore;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::scan::scan_history::ScanHistoryData;
     use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::history_store::FakeHistoryStore;

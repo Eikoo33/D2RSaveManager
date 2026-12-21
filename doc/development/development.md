@@ -50,6 +50,7 @@ cargo.exe build --release -p d2r-server   # target/release/d2r-server.exe and d2
 cargo.exe test --workspace            # tests
 cargo.exe test -p xtask ledger        # one crate, one filter
 cargo.exe xtask verify                # all the gates, slow (coverage and mutations): what counts (see testing.md)
+                                      # its first gate checks the layers of the modules of d2r-app (quality/app-layers.txt)
 cargo.exe xtask verify --without-mutants  # all the gates except mutations
 cargo.exe xtask mutants --shard 0/40  # one share of the mutations (report: target/mutants-0/mutants.out/)
 cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledger of survivors
@@ -419,7 +420,7 @@ The push to `main` of a release commit (its message starts with `release:`) runs
 - **`rust`**:
   1. installs the two toolchains read from `backend/rust-toolchain.toml` and `backend/rust-toolchain-coverage.toml`;
   2. installs cargo-llvm-cov and cargo-deny at the local versions (`taiki-e/install-action`);
-  3. runs `cargo xtask verify --without-mutants`: format, clippy, tests, coverage, licences.
+  3. runs `cargo xtask verify --without-mutants`: layers of the modules of `d2r-app`, format, clippy, tests, coverage, licences. The layers gate is described in [testing.md](testing.md#step-1-layers-of-the-modules-of-d2r-app).
 - **`rust-mutants`**, for each share k from 0 to 3:
   - `cargo xtask mutants --shard k/4` runs cargo-mutants on the files of `backend/.cargo/mutants.toml`, two mutants at a time, with a round-robin distribution (`--sharding round-robin`);
   - it writes its report to `backend/target/mutants-k/mutants.out/`;

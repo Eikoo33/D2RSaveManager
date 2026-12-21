@@ -10,20 +10,20 @@ use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::GameMode;
 use thiserror::Error;
 
-use crate::backup::collection_copies::{COPY_FILE, DATED_COPY_FILE, TROPHIES_COPY_FILE};
-use crate::backup::copies::DatedFolder;
-use crate::backup::recorded_backups::ExclusiveWork;
-use crate::backup::restore::SET_ASIDE_DIR;
+use crate::collection::collection_dto::{CollectionBackup, CollectionRestored};
 use crate::collection::collection_service::{KnownDated, SharedCollections};
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::copy_store::CollectionCopyStore;
+use crate::collection::copy_store::{COPY_FILE, DATED_COPY_FILE, TROPHIES_COPY_FILE};
 use crate::collection::dated_restore::{
     DatedChoice, decide, has_trophy_of, log_dated_outcome, merged_trophies,
 };
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::trophy::Trophy;
-use crate::models::collection::{CollectionBackup, CollectionRestored};
+use crate::exclusive_work::ExclusiveWork;
 use crate::save_store::SaveStoreError;
+use crate::storage_layout::DatedFolder;
+use crate::storage_layout::SET_ASIDE_DIR;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 

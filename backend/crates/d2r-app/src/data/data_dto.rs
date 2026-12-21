@@ -4,7 +4,7 @@
 use d2r_core::game_mode::GameMode;
 use serde::Serialize;
 
-use crate::models::collection::{CollectionState, DatedOutcome};
+use crate::collection::collection_dto::{CollectionState, DatedOutcome};
 use crate::time::timestamp::Timestamp;
 
 /// What a zip of an export holds, compared with the data folder (`POST

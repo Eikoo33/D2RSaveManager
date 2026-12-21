@@ -21,24 +21,25 @@ use super::tests::{
     EXPANSION, NOW, WARLOCK, chronicle_of, clock, described, find, held, snapshot, unique,
 };
 use super::{CollectionError, CollectionService, KnownCollections};
-use crate::collection::dated_collection::{DatedCollection, Pause, SeenInMode, SeenItem};
+use crate::collection::collection_dto::CollectionState;
+use crate::collection::dated_collection::{DatedCollection, Pause, SeenInMode};
+use crate::collection::dated_collections_dto::{
+    DatedCollectionDeleted, DatedCollectionState, DatedCollectionSummary, DatedCollections,
+    TrophyEntry,
+};
 use crate::collection::dated_service::{
     DatedCollectionError, DatedDeleted, DatedOverview, DatedState, TrophySummary,
 };
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
-use crate::collection::item_identity::ItemIdentity;
 use crate::collection::mode_collection::{
     Collection, Find, Origin, Recording, Sighting, chronicle_date,
 };
 use crate::collection::rune_counts::RuneCounts;
 use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
-use crate::models::collection::CollectionState;
-use crate::models::dated_collections::{
-    DatedCollectionDeleted, DatedCollectionState, DatedCollectionSummary, DatedCollections,
-    TrophyEntry,
-};
 use crate::scan::item_identities::ItemIdentities;
+use crate::scan::item_identities::SeenItem;
+use crate::scan::item_identity::ItemIdentity;
 use crate::scan::mode_entries::ModeEntries;
 use crate::scan::snapshot::Snapshot;
 use crate::testing::clock::FakeClock;
@@ -1554,8 +1555,8 @@ fn a_deletion_is_listed_with_its_finds_lost_and_where_it_was_set_aside() {
 
 #[test]
 fn a_start_or_a_deletion_refused_while_a_work_runs_is_logged_with_what_runs() {
-    use crate::backup::recorded_backups::ExclusiveWork;
     use crate::collection::dated_service::{DatedAction, DatedBlocked, refused_while_running};
+    use crate::exclusive_work::ExclusiveWork;
 
     let mode = GameMode::new(GameKind::Expansion, true);
     let (refused, logs) = captured(|| {

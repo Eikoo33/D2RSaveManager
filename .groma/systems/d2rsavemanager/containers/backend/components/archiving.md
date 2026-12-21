@@ -8,6 +8,11 @@ groma:
   code:
     - scanner: rust
       file: backend/crates/d2r-app/src/archive.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/archive/archive_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/archive/archive_error_reports.rs
+      symbol: to_error_report
   technology: Rust, crate d2r-app
 description: Moves character files between the saves folder and archive folders
 ---

@@ -16,12 +16,12 @@ use super::{
     EIKAR, Game, LYDIA, STASH, TOTO, assert_files, equip, execute, execute_with, grid, hash, item,
     item_range, lists, owner, preview, rewriter, store, stored, untouched,
 };
-use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{
     Destination, ItemList, ItemMoveError, MovePreview, RefusedSource, Target, verify_stash_rewrite,
 };
 use crate::item_move::save_rewrite::{RewriteError, RewriteStep};
 use crate::save_store::SaveStoreError;
+use crate::scan::item_id::{ItemId, OwnerId};
 use crate::testing::save_rewriter::Operation;
 use crate::testing::save_store::{FakeStore, saves};
 

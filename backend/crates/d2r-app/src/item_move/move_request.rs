@@ -7,8 +7,8 @@ use d2r_core::placement::equipment::{Slot, Wearer};
 use d2r_core::scan_labels::Location;
 use d2r_save::item_position::StoragePage;
 
-use crate::item_move::item_id::OwnerId;
 use crate::item_move::move_service::{Destination, Target};
+use crate::scan::item_id::OwnerId;
 
 /// Why a field of a move request is invalid. The message names the field and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -170,8 +170,8 @@ mod tests {
         DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination,
         parse_series_destination,
     };
-    use crate::item_move::item_id::OwnerId;
     use crate::item_move::move_service::{Destination, Target};
+    use crate::scan::item_id::OwnerId;
 
     /// `target` of the owner `name` of `folder`.
     fn destination(folder: &str, name: &str, target: Target) -> Destination {

@@ -30,8 +30,22 @@ What the game adds, what it breaks today, and what each layer needs. The three l
 | Layer | What it covers |
 |---|---|
 | Backend internal | the Rust inside `backend/`, crate by crate |
-| Front / back interface | what crosses the REST API: the DTOs of `d2r-app` `models/` (the objects the API returns), `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` (the API contract), the golden files of `backend/testdata/golden/` (the expected outputs of the reference saves) |
+| Front / back interface | what crosses the REST API: the DTOs, the API contract and the golden files |
 | Front internal | `frontend/src/`: types of `api.ts`, components, lists, CSS, i18n of `locales/`, assets |
+
+The parts of the front / back interface:
+
+| Part | What it is | Where |
+|---|---|---|
+| DTOs | the objects the API returns | `d2r-app`, in the files listed below |
+| API contract | the description of the API | `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` |
+| Golden files | the expected outputs of the reference saves | `backend/testdata/golden/` |
+
+The files of `d2r-app` that hold the DTOs:
+
+- the files `<topic>_dto.rs` of each domain;
+- `move_answer.rs` and `buffer_view.rs` of `item_move/`;
+- `favourites_view.rs` of `favourites/`.
 
 The nine kinds of game change:
 
@@ -1446,6 +1460,12 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
   - A patch may change one kind of game only. Read the patch notes before copying a value into both folders.
   - The rows must stay matched: a row moved in one set only changes the meaning of the identifiers saved in the other.
 - **One codec folder serves several versions**: replacing `codec/105/` also changes how the application reads saves of 104 and 105. If a width changed, keep the old files for the old versions ([new-save-format.md](new-save-format.md)).
+- **The domain of a new refusal reports it to the API.**
+  - Its code is a variant of `ErrorCode` (`backend/crates/d2r-app/src/error_messages.rs`).
+  - Its code and its message come from the `ToErrorReport` impl of its error.
+  - That impl is in the folder of the domain that defines the error. Its file is named `<topic>_error_reports.rs`. Example: `ItemMoveError` in `item_move/move_error_reports.rs`.
+  - The text of the message goes into `en.json` and `fr.json`.
+  - The tests of the refusal are next to the impl.
 - **`descval` is not read**: the strings carry the value. A new string without `%` shows no value through the default arm.
 - **Per-level stats are found by their name** (`perlevel` in `Stat`).
 - **A missing string shows its key**, not an error: look for raw keys (`Mod…`, `str…`) in the golden diff and on the screen.

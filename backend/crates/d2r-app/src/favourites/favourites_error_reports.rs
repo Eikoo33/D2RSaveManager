@@ -5,7 +5,7 @@ use d2r_core::language::Language;
 use d2r_core::save_files::WindowsNameError;
 use d2r_core::translations::text_with;
 
-use super::{
+use crate::error_messages::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, io_error, not_found, owned,
 };
 use crate::favourites::favourites_service::FavouritesError;
@@ -62,7 +62,7 @@ mod tests {
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::save_files::WindowsNameError;
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::favourites::favourites_service::FavouritesError;
     use crate::item_move::buffer::BufferError;
 

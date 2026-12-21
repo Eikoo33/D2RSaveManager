@@ -1,12 +1,14 @@
 //! The logs of the backend as the interface reads them: the format of a line, written and read
 //! back ([`log_line`]), the last entries of the log files ([`recent_logs`], over the
 //! [`log_files::LogFiles`] port) and the folder of the logs (opened in the file explorer through
-//! the [`crate::folder_opener::FolderOpener`] port).
+//! the [`crate::folder_opener::FolderOpener`] port). The API DTOs of the entries are in
+//! [`logs_dto`].
 
 use std::path::{Path, PathBuf};
 
 pub mod log_files;
 pub mod log_line;
+pub mod logs_dto;
 pub mod recent_logs;
 
 /// The folder of the logs in the data folder `data_dir`: `logs`.

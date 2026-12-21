@@ -3,15 +3,15 @@
 //! the interface language.
 
 use d2r_app::error_messages::save_error_message;
-use d2r_app::models::items::ItemRecord;
-use d2r_app::models::quests::QuestAct;
-use d2r_app::models::saves::{
+use d2r_app::save_store::SaveError;
+use d2r_app::scan::items_dto::ItemRecord;
+use d2r_app::scan::quests_dto::QuestAct;
+use d2r_app::scan::saves_dto::{
     CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
     OccupiedCells, StashInfo,
 };
-use d2r_app::models::skills::SkillTrees;
-use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
-use d2r_app::scan::SaveError;
+use d2r_app::scan::skills_dto::SkillTrees;
+use d2r_app::scan::statistics_dto::{CharacterStats, MercenaryStats};
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use serde::Serialize;
@@ -227,18 +227,17 @@ fn error_text(error: Option<&SaveError>, language: Language) -> Option<String> {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use d2r_app::models::quests::QuestAct;
-    use d2r_app::models::saves::{
+    use d2r_app::save_store::{SaveError, SaveStoreError};
+    use d2r_app::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use d2r_app::scan::quests_dto::QuestAct;
+    use d2r_app::scan::saves_dto::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
         OccupiedCells, StashInfo,
     };
-    use d2r_app::models::skills::{SkillTree, SkillTrees};
-    use d2r_app::models::statistics::{
+    use d2r_app::scan::skills_dto::{SkillTree, SkillTrees};
+    use d2r_app::scan::statistics_dto::{
         CharacterStats, MercenaryDefense, MercenaryStats, StatBreakdown, StatValues,
     };
-    use d2r_app::save_store::SaveStoreError;
-    use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;

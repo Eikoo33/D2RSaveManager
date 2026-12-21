@@ -10,21 +10,21 @@ use tracing::Level;
 use super::{Fixture, LYDIA, MINUTE, SAVES, T0, zip};
 use std::path::PathBuf;
 
+use crate::backup::backup_history::{BackupHistoryData, BackupRecord};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupRun, BackupTrigger};
 use crate::collection::backup_copies::CollectionCopyError;
+use crate::collection::collection_dto::CollectionState;
 use crate::collection::mode_collection::Collection;
+use crate::data::data_dto::DataImportResult;
 use crate::data::data_folder::{CheckedContent, DataFile};
 use crate::data::data_import::DataImportError;
-use crate::history::backup_history::{BackupHistoryData, BackupRecord};
 use crate::history::history_store::HistoryPageSize;
-use crate::history::scan_history::ScanHistoryData;
 use crate::inbound::{
     Application, BackupCommands, CollectionCommands, DataCommands, Job, Jobs, RestoreCommands,
 };
-use crate::models::collection::CollectionState;
-use crate::models::data::DataImportResult;
 use crate::scan::library::ScanTrigger;
+use crate::scan::scan_history::ScanHistoryData;
 use crate::settings::settings_store::StoredSettings;
 use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::log_capture::captured;

@@ -1,25 +1,21 @@
 //! Messages of the typed errors, in the interface language: each refusal of a use case is
 //! reported as a code (`NOT_FOUND`, `FILE_EXISTS`…) and a message; the inbound adapters choose
 //! how to answer it (the HTTP status is chosen by `d2r-http`).
+//!
+//! This module holds the codes, the report and the trait, the messages of the save reading
+//! errors and the helpers that build a report. It names no domain: each domain reports its own
+//! errors, in a file `<topic>_error_reports.rs` of its folder (`item_move/move_error_reports.rs`…).
 
 use std::fmt::Display;
 use std::path::Path;
 
-use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::save_files::FolderNameError;
 use d2r_core::translations::{text, text_with};
 use d2r_save::error::{ReadError, Section};
 use serde::Serialize;
 
-use crate::archive::ArchiveError;
-use crate::backup::BackupError;
-use crate::export::table::ExportWriteError;
-use crate::save_store::SaveStoreError;
-use crate::scan::SaveError;
-use crate::scan::read_queries::NotFound;
-use crate::settings::SettingsError;
-use crate::settings::log_level::LogLevel;
+use crate::save_store::{SaveError, SaveStoreError};
 
 /// Declares the enum of the codes with `ALL`, the list of its variants, so that the list
 /// cannot forget a code (for the tests that compare the codes with the API contract).
@@ -168,95 +164,6 @@ pub trait ToErrorReport {
     fn to_error_report(&self, language: Language) -> ErrorReport;
 }
 
-impl ToErrorReport for NotFound {
-    fn to_error_report(&self, language: Language) -> ErrorReport {
-        let message = match self {
-            NotFound::Character { name } => {
-                text_with(language, "error.notFound.character", &[("name", name)])
-            }
-            NotFound::Unique { id } => text_with(language, "error.notFound.unique", &[("id", id)]),
-            NotFound::Set { key } => text_with(language, "error.notFound.set", &[("key", key)]),
-            NotFound::Runeword { name, category } => text_with(
-                language,
-                "error.notFound.runeword",
-                &[("name", name), ("category", category)],
-            ),
-        };
-        not_found(message)
-    }
-}
-
-impl ToErrorReport for SettingsError {
-    fn to_error_report(&self, language: Language) -> ErrorReport {
-        let with_max = |key, max: &dyn Display| text_with(language, key, &[("max", max)]);
-        let message = match self {
-            SettingsError::LiveScanOutOfRange { max } => {
-                with_max("error.settings.liveScanOutOfRange", max)
-            }
-            SettingsError::InvalidMuleRegex { description } => text_with(
-                language,
-                "error.settings.invalidMuleRegex",
-                &[("description", description)],
-            ),
-            SettingsError::ScanIntervalOutOfRange { max } => {
-                with_max("error.settings.scanIntervalOutOfRange", max)
-            }
-            SettingsError::BackupIntervalOutOfRange { max } => {
-                with_max("error.settings.backupIntervalOutOfRange", max)
-            }
-            SettingsError::NegativeKeptCopies => {
-                owned(language, "error.settings.negativeKeptCopies")
-            }
-            SettingsError::InvalidDailyTime { time } => text_with(
-                language,
-                "error.settings.invalidDailyTime",
-                &[("time", time)],
-            ),
-            SettingsError::InvalidGitMessage { max } => {
-                with_max("error.settings.invalidGitMessage", max)
-            }
-            SettingsError::MissingBackupDir => owned(language, "error.settings.missingBackupDir"),
-            SettingsError::RelativeBackupDir => owned(language, "error.settings.relativeBackupDir"),
-            SettingsError::BackupDirInsideSaves => {
-                owned(language, "error.settings.backupDirInsideSaves")
-            }
-            SettingsError::UnknownLanguage { value } => text_with(
-                language,
-                "error.settings.unknownLanguage",
-                &[("value", value), ("codes", &Language::accepted_keys())],
-            ),
-            SettingsError::UnknownLogLevel { value } => text_with(
-                language,
-                "error.settings.unknownLogLevel",
-                &[("value", value), ("values", &LogLevel::accepted_keys())],
-            ),
-            SettingsError::UnknownGameKind { value } => text_with(
-                language,
-                "error.settings.unknownGameKind",
-                &[("value", value), ("values", &GameKind::accepted_keys())],
-            ),
-            SettingsError::GameModeLocked => owned(language, "error.settings.gameModeLocked"),
-            SettingsError::SettingsChanged { .. } => {
-                return error(
-                    ErrorCode::SettingsChanged,
-                    owned(language, "error.settings.changed"),
-                );
-            }
-        };
-        bad_request(message)
-    }
-}
-
-impl ToErrorReport for BackupError {
-    fn to_error_report(&self, language: Language) -> ErrorReport {
-        match self {
-            BackupError::NoBackupFolder => {
-                bad_request(owned(language, "error.backup.noBackupFolder"))
-            }
-        }
-    }
-}
-
 /// A move of characters asked without any character (refused before any command).
 #[derive(Debug, PartialEq)]
 pub struct NoCharacterSelected;
@@ -264,95 +171,6 @@ pub struct NoCharacterSelected;
 impl ToErrorReport for NoCharacterSelected {
     fn to_error_report(&self, language: Language) -> ErrorReport {
         bad_request(owned(language, "error.archive.noCharacterSelected"))
-    }
-}
-
-impl ToErrorReport for ArchiveError {
-    fn to_error_report(&self, language: Language) -> ErrorReport {
-        let with_name = |key, name: &String| text_with(language, key, &[("name", name)]);
-        match self {
-            ArchiveError::GameRunning => error(
-                ErrorCode::GameRunning,
-                owned(language, "error.archive.gameRunning"),
-            ),
-            ArchiveError::SavesDirNotFound { dir } => not_found(text_with(
-                language,
-                "error.savesDirNotFound",
-                &[("dir", &dir.display())],
-            )),
-            ArchiveError::FolderName(name) => bad_request(folder_name_message(name, language)),
-            ArchiveError::FolderNotFound { name } => {
-                not_found(with_name("error.archive.folderNotFound", name))
-            }
-            ArchiveError::CannotCreateFolder(failure) => io_error(text_with(
-                language,
-                "error.archive.cannotCreateFolder",
-                &[("path", &store_path(failure).display())],
-            )),
-            ArchiveError::SameFolder { name } => error(
-                ErrorCode::SameFolder,
-                with_name("error.archive.sameFolder", name),
-            ),
-            ArchiveError::CharacterNotFound { name } => {
-                not_found(with_name("error.notFound.character", name))
-            }
-            ArchiveError::AlreadyInFolder { name, folder } => error(
-                ErrorCode::FileExists,
-                if folder.is_empty() {
-                    with_name("error.archive.alreadyActive", name)
-                } else {
-                    text_with(
-                        language,
-                        "error.archive.alreadyInFolder",
-                        &[("name", name), ("folder", folder)],
-                    )
-                },
-            ),
-            ArchiveError::FileExists { file, name, folder } => error(
-                ErrorCode::FileExists,
-                if folder.is_empty() {
-                    text_with(
-                        language,
-                        "error.archive.fileExistsActive",
-                        &[("file", file), ("name", name)],
-                    )
-                } else {
-                    text_with(
-                        language,
-                        "error.archive.fileExists",
-                        &[("folder", folder), ("file", file), ("name", name)],
-                    )
-                },
-            ),
-            ArchiveError::MoveInterrupted(failure) => io_error(text_with(
-                language,
-                "error.archive.moveInterrupted",
-                &[("reason", &store_message(failure))],
-            )),
-            ArchiveError::FolderExists { name } => error(
-                ErrorCode::FolderExists,
-                with_name("error.archive.folderExists", name),
-            ),
-            ArchiveError::FolderNotEmpty { name } => error(
-                ErrorCode::FolderNotEmpty,
-                with_name("error.archive.folderNotEmpty", name),
-            ),
-            ArchiveError::FolderHoldsOtherModes { name } => error(
-                ErrorCode::FolderHoldsOtherModes,
-                with_name("error.archive.folderHoldsOtherModes", name),
-            ),
-            ArchiveError::Store(failure) => io_error(store_message(failure)),
-        }
-    }
-}
-
-impl ToErrorReport for ExportWriteError {
-    fn to_error_report(&self, language: Language) -> ErrorReport {
-        io_error(text_with(
-            language,
-            "error.export.writeFailed",
-            &[("reason", &self.reason)],
-        ))
     }
 }
 
@@ -415,7 +233,7 @@ fn missing_section_key(section: Section) -> &'static str {
 }
 
 /// Message of an invalid archive folder name.
-fn folder_name_message(error: &FolderNameError, language: Language) -> String {
+pub(crate) fn folder_name_message(error: &FolderNameError, language: Language) -> String {
     match error {
         FolderNameError::Missing => owned(language, "error.folderName.missing"),
         FolderNameError::Empty => owned(language, "error.folderName.empty"),
@@ -430,12 +248,12 @@ fn folder_name_message(error: &FolderNameError, language: Language) -> String {
 
 /// Message of a failure of the store: its path and the reason given by the system
 /// (`<path>: <reason>`).
-fn store_message(failure: &SaveStoreError) -> String {
+pub(crate) fn store_message(failure: &SaveStoreError) -> String {
     format!("{}: {}", store_path(failure).display(), failure.reason())
 }
 
 /// Path that the store could not list, read or write.
-fn store_path(failure: &SaveStoreError) -> &Path {
+pub(crate) fn store_path(failure: &SaveStoreError) -> &Path {
     match failure {
         SaveStoreError::Unlistable { folder: path, .. }
         | SaveStoreError::Unreadable { file: path, .. }
@@ -444,59 +262,41 @@ fn store_path(failure: &SaveStoreError) -> &Path {
 }
 
 /// `BAD_REQUEST` with `message`.
-fn bad_request(message: String) -> ErrorReport {
+pub(crate) fn bad_request(message: String) -> ErrorReport {
     error(ErrorCode::BadRequest, message)
 }
 
 /// `IO_ERROR` with `message`.
-fn io_error(message: String) -> ErrorReport {
+pub(crate) fn io_error(message: String) -> ErrorReport {
     error(ErrorCode::IoError, message)
 }
 
 /// Refusal of code `code`, with `message`.
-fn error(code: ErrorCode, message: String) -> ErrorReport {
+pub(crate) fn error(code: ErrorCode, message: String) -> ErrorReport {
     ErrorReport { code, message }
 }
 
 /// `NOT_FOUND` with `message`.
-fn not_found(message: String) -> ErrorReport {
+pub(crate) fn not_found(message: String) -> ErrorReport {
     error(ErrorCode::NotFound, message)
 }
 
 /// The text of `key` in `language`, as an owned string.
-fn owned(language: Language, key: &str) -> String {
+pub(crate) fn owned(language: Language, key: &str) -> String {
     text(language, key).to_owned()
 }
-
-mod buffer;
-mod collection;
-mod data;
-mod dated_blocked;
-mod favourites;
-mod item_move;
-mod restore;
 
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{self, En, Fr};
     use serde_json::Value;
 
-    use super::{
-        ErrorCode, ErrorReport, NoCharacterSelected, ToErrorReport, read_error_message,
-        save_error_message,
-    };
+    use super::{NoCharacterSelected, ToErrorReport, read_error_message, save_error_message};
     use std::path::PathBuf;
 
-    use d2r_core::save_files::FolderNameError;
     use d2r_save::error::{ReadError, Section};
 
-    use crate::archive::ArchiveError;
-    use crate::backup::BackupError;
-    use crate::export::table::ExportWriteError;
-    use crate::save_store::SaveStoreError;
-    use crate::scan::SaveError;
-    use crate::scan::read_queries::NotFound;
-    use crate::settings::{MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, SettingsError};
+    use crate::save_store::{SaveError, SaveStoreError};
 
     /// The golden error file `name` of both languages, as `(language, file text)`.
     macro_rules! golden {
@@ -532,436 +332,9 @@ mod tests {
         }
     }
 
-    /// The error in English and in French.
-    fn both(error: &impl ToErrorReport) -> [ErrorReport; 2] {
-        [En, Fr].map(|language| error.to_error_report(language))
-    }
-
-    /// `code` with the English then the French message.
-    fn expected(code: ErrorCode, english: &str, french: &str) -> [ErrorReport; 2] {
-        [english, french].map(|message| ErrorReport {
-            code,
-            message: message.to_owned(),
-        })
-    }
-
-    #[test]
-    fn an_unknown_character_is_not_found() {
-        let character = |name: &str| NotFound::Character {
-            name: name.to_owned(),
-        };
-        assert_golden(&character("Nobody"), golden!("error-character-unknown"));
-        assert_golden(
-            &character("Lydia"),
-            golden!("error-character-unknown-folder"),
-        );
-    }
-
-    #[test]
-    fn an_unknown_unique_item_is_not_found() {
-        assert_golden(&NotFound::Unique { id: 1 }, golden!("error-unique-unknown"));
-    }
-
-    #[test]
-    fn an_unknown_runeword_is_not_found() {
-        let error = NotFound::Runeword {
-            name: "Spirit".to_owned(),
-            category: "weap".to_owned(),
-        };
-        assert_golden(&error, golden!("error-runeword-unknown"));
-    }
-
-    #[test]
-    fn an_unknown_set_is_not_found() {
-        let error = NotFound::Set {
-            key: "Nope".to_owned(),
-        };
-        assert_golden(&error, golden!("error-set-unknown"));
-    }
-
-    #[test]
-    fn the_refused_settings_are_bad_requests() {
-        let cases = [
-            (
-                SettingsError::LiveScanOutOfRange {
-                    max: MAX_LIVE_SECONDS,
-                },
-                golden!("error-settings-live-out-of-range"),
-            ),
-            (
-                SettingsError::ScanIntervalOutOfRange {
-                    max: MAX_SCAN_INTERVAL,
-                },
-                golden!("error-settings-interval-out-of-range"),
-            ),
-            (
-                SettingsError::BackupIntervalOutOfRange {
-                    max: MAX_SCAN_INTERVAL,
-                },
-                golden!("error-backup-interval-out-of-range"),
-            ),
-            (
-                SettingsError::NegativeKeptCopies,
-                golden!("error-backup-kept-copies-negative"),
-            ),
-            (
-                SettingsError::InvalidDailyTime {
-                    time: "25:00".to_owned(),
-                },
-                golden!("error-backup-daily-time"),
-            ),
-            (
-                SettingsError::InvalidGitMessage {
-                    max: MAX_GIT_MESSAGE,
-                },
-                golden!("error-backup-git-message-multiline"),
-            ),
-            (
-                SettingsError::MissingBackupDir,
-                golden!("error-backup-enabled-without-dir"),
-            ),
-            (
-                SettingsError::RelativeBackupDir,
-                golden!("error-backup-relative-dir"),
-            ),
-            (
-                SettingsError::BackupDirInsideSaves,
-                golden!("error-backup-dir-inside-saves"),
-            ),
-        ];
-        for (error, files) in cases {
-            assert_golden(&error, files);
-        }
-    }
-
-    #[test]
-    fn an_invalid_mule_pattern_keeps_the_description_of_the_regex_crate() {
-        let error = SettingsError::InvalidMuleRegex {
-            description: "regex parse error".to_owned(),
-        };
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::BadRequest,
-                "Invalid mule pattern: regex parse error",
-                "Motif des mules invalide : regex parse error",
-            )
-        );
-    }
-
-    #[test]
-    fn an_unknown_language_is_a_bad_request_naming_it_and_the_accepted_codes() {
-        let error = SettingsError::UnknownLanguage {
-            value: "de".to_owned(),
-        };
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::BadRequest,
-                "Unknown language: de (accepted codes: en, fr)",
-                "Langue inconnue : de (codes acceptés : en, fr)",
-            )
-        );
-    }
-
-    #[test]
-    fn an_unknown_log_level_is_a_bad_request_naming_it_and_the_accepted_values() {
-        let error = SettingsError::UnknownLogLevel {
-            value: "trace".to_owned(),
-        };
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::BadRequest,
-                "Unknown log level: trace (accepted values: error, warn, info, debug)",
-                "Niveau de journal inconnu : trace (valeurs acceptées : error, warn, info, debug)",
-            )
-        );
-    }
-
-    #[test]
-    fn a_change_of_a_locked_game_mode_is_a_bad_request() {
-        assert_eq!(
-            both(&SettingsError::GameModeLocked),
-            expected(
-                ErrorCode::BadRequest,
-                "The game mode is locked: unlock it in the settings before changing it",
-                "Le mode de jeu est verrouillé : déverrouillez-le dans les réglages avant de le \
-                 changer",
-            )
-        );
-    }
-
-    #[test]
-    fn a_change_made_on_settings_changed_since_is_a_conflict_of_its_own() {
-        let error = SettingsError::SettingsChanged {
-            sent: 0,
-            current: 1,
-        };
-        assert_golden(&error, golden!("error-settings-changed"));
-        assert_golden(&error, golden!("error-backup-settings-changed"));
-    }
-
-    #[test]
-    fn an_unknown_game_kind_is_a_bad_request_naming_it_and_the_accepted_values() {
-        let error = SettingsError::UnknownGameKind {
-            value: "lod".to_owned(),
-        };
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::BadRequest,
-                "Unknown game kind: lod (accepted values: expansion, rotw)",
-                "Type de partie inconnu : lod (valeurs acceptées : expansion, rotw)",
-            )
-        );
-    }
-
-    #[test]
-    fn a_backup_without_folder_is_a_bad_request() {
-        assert_golden(
-            &BackupError::NoBackupFolder,
-            golden!("error-backup-run-without-dir"),
-        );
-    }
-
     #[test]
     fn a_move_without_character_is_a_bad_request() {
         assert_golden(&NoCharacterSelected, golden!("error-move-no-character"));
-    }
-
-    #[test]
-    fn the_refused_archiving_operations_answer_the_golden_errors() {
-        let named = |name: &str| name.to_owned();
-        let cases = [
-            (
-                ArchiveError::FolderExists {
-                    name: named("Archive"),
-                },
-                golden!("error-folder-create-exists"),
-            ),
-            (
-                ArchiveError::FolderName(FolderNameError::Missing),
-                golden!("error-folder-create-missing-name"),
-            ),
-            (
-                ArchiveError::FolderName(FolderNameError::Reserved { name: named("CON") }),
-                golden!("error-folder-create-reserved-name"),
-            ),
-            (
-                ArchiveError::FolderNotEmpty {
-                    name: named("Archive"),
-                },
-                golden!("error-folder-delete-not-empty"),
-            ),
-            (
-                ArchiveError::FolderNotFound {
-                    name: named("Nope"),
-                },
-                golden!("error-folder-delete-unknown"),
-            ),
-            (
-                ArchiveError::FolderNotFound {
-                    name: named("Nope"),
-                },
-                golden!("error-folder-rename-unknown"),
-            ),
-            (
-                ArchiveError::FolderNotFound {
-                    name: named("Nope"),
-                },
-                golden!("error-move-unknown-target"),
-            ),
-            (
-                // Lydia of the archive folder, while an active Lydia exists
-                ArchiveError::AlreadyInFolder {
-                    name: named("Lydia"),
-                    folder: String::new(),
-                },
-                golden!("error-move-file-exists"),
-            ),
-            (
-                ArchiveError::FolderName(FolderNameError::Invalid { name: named("a/b") }),
-                golden!("error-move-invalid-target"),
-            ),
-            (
-                ArchiveError::SameFolder {
-                    name: named("Eikar"),
-                },
-                golden!("error-move-same-folder"),
-            ),
-            (
-                ArchiveError::CharacterNotFound {
-                    name: named("Nobody"),
-                },
-                golden!("error-move-unknown-character"),
-            ),
-        ];
-        for (error, files) in cases {
-            assert_golden(&error, files);
-        }
-    }
-
-    /// A refused write of the store on `path`.
-    fn unwritable(path: &str) -> SaveStoreError {
-        SaveStoreError::Unwritable {
-            path: PathBuf::from(path),
-            reason: "Access is denied. (os error 5)".to_owned(),
-        }
-    }
-
-    #[test]
-    fn the_running_game_refuses_with_its_own_code() {
-        assert_eq!(
-            both(&ArchiveError::GameRunning),
-            expected(
-                ErrorCode::GameRunning,
-                "Diablo II: Resurrected is running. Quit the game before moving characters \
-                 (otherwise it may overwrite the files).",
-                "Diablo II: Resurrected est lancé. Quittez le jeu avant de déplacer des \
-                 personnages (sinon il risque de réécrire les fichiers).",
-            )
-        );
-    }
-
-    #[test]
-    fn a_folder_holding_saves_of_other_modes_only_refuses_with_its_own_code() {
-        let error = ArchiveError::FolderHoldsOtherModes {
-            name: "Hardcore".to_owned(),
-        };
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::FolderHoldsOtherModes,
-                "Folder “Hardcore” holds saves of other game modes: only empty folders can be \
-                 deleted.",
-                "Le dossier « Hardcore » contient des sauvegardes d'autres modes de jeu : seuls \
-                 les dossiers vides peuvent être supprimés.",
-            )
-        );
-    }
-
-    #[test]
-    fn a_missing_saves_folder_is_not_found() {
-        let error = ArchiveError::SavesDirNotFound {
-            dir: PathBuf::from(r"C:\saves"),
-        };
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::NotFound,
-                r"Saves folder not found: C:\saves",
-                r"Dossier des sauvegardes introuvable : C:\saves",
-            )
-        );
-    }
-
-    #[test]
-    fn an_empty_folder_name_is_a_bad_request() {
-        assert_eq!(
-            both(&ArchiveError::FolderName(FolderNameError::Empty)),
-            expected(
-                ErrorCode::BadRequest,
-                "Empty folder name",
-                "Nom de dossier vide"
-            )
-        );
-    }
-
-    #[test]
-    fn a_character_already_in_the_target_folder_names_that_folder() {
-        let in_folder = |folder: &str| ArchiveError::AlreadyInFolder {
-            name: "Lydia".to_owned(),
-            folder: folder.to_owned(),
-        };
-        assert_eq!(
-            both(&in_folder("Mules")),
-            expected(
-                ErrorCode::FileExists,
-                "Lydia is already in the folder “Mules”: move cancelled.",
-                "Lydia est déjà dans le dossier « Mules » : déplacement annulé.",
-            )
-        );
-        assert_eq!(
-            both(&in_folder("")),
-            expected(
-                ErrorCode::FileExists,
-                "Lydia is already in the active characters: move cancelled.",
-                "Lydia est déjà dans les personnages actifs : déplacement annulé.",
-            )
-        );
-    }
-
-    #[test]
-    fn another_file_of_the_character_in_the_target_folder_names_the_file_and_the_folder() {
-        let in_folder = |folder: &str| ArchiveError::FileExists {
-            file: "Lydia.key".to_owned(),
-            name: "Lydia".to_owned(),
-            folder: folder.to_owned(),
-        };
-        assert_eq!(
-            both(&in_folder("Mules")),
-            expected(
-                ErrorCode::FileExists,
-                "The folder “Mules” already contains Lydia.key: move of Lydia cancelled.",
-                "Le dossier « Mules » contient déjà Lydia.key : déplacement de Lydia annulé.",
-            )
-        );
-        assert_eq!(
-            both(&in_folder("")),
-            expected(
-                ErrorCode::FileExists,
-                "The active characters folder already contains Lydia.key: move of Lydia \
-                 cancelled.",
-                "Le dossier des personnages actifs contient déjà Lydia.key : déplacement de \
-                 Lydia annulé.",
-            )
-        );
-    }
-
-    #[test]
-    fn a_folder_that_cannot_be_created_is_an_input_output_error_with_its_path() {
-        let error = ArchiveError::CannotCreateFolder(unwritable(r"C:\saves\New"));
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::IoError,
-                r"Cannot create folder: C:\saves\New",
-                r"Création du dossier impossible : C:\saves\New",
-            )
-        );
-    }
-
-    #[test]
-    fn an_interrupted_move_gives_the_path_and_the_reason_of_the_failure() {
-        let error = ArchiveError::MoveInterrupted(unwritable(r"C:\saves\Lydia.key"));
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::IoError,
-                r"Move interrupted (C:\saves\Lydia.key: Access is denied. (os error 5)), files put back",
-                r"Déplacement interrompu (C:\saves\Lydia.key: Access is denied. (os error 5)), fichiers remis en place",
-            )
-        );
-    }
-
-    #[test]
-    fn a_failure_of_the_store_is_an_input_output_error_with_its_path_and_reason() {
-        let listing = ArchiveError::Store(SaveStoreError::Unlistable {
-            folder: PathBuf::from(r"C:\saves"),
-            reason: "gone".to_owned(),
-        });
-        let reading = ArchiveError::Store(SaveStoreError::Unreadable {
-            file: PathBuf::from(r"C:\saves\Lydia.d2s"),
-            reason: "locked".to_owned(),
-        });
-        let message = |text: &str| expected(ErrorCode::IoError, text, text);
-        assert_eq!(both(&listing), message(r"C:\saves: gone"));
-        assert_eq!(both(&reading), message(r"C:\saves\Lydia.d2s: locked"));
-        assert_eq!(
-            both(&ArchiveError::Store(unwritable(r"C:\saves\Old"))),
-            message(r"C:\saves\Old: Access is denied. (os error 5)")
-        );
     }
 
     /// The message of `error` in English and in French.
@@ -1133,21 +506,6 @@ mod tests {
         assert_eq!(
             messages(&format),
             ["Unknown stat: 510", "Statistique inconnue : 510"]
-        );
-    }
-
-    #[test]
-    fn an_export_file_that_cannot_be_written_is_an_input_output_error_with_its_reason() {
-        let error = ExportWriteError {
-            reason: "out of memory".to_owned(),
-        };
-        assert_eq!(
-            both(&error),
-            expected(
-                ErrorCode::IoError,
-                "Cannot write the export file: out of memory",
-                "Écriture du fichier d'export impossible : out of memory",
-            )
         );
     }
 }

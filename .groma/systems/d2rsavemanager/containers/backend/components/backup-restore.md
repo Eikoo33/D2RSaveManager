@@ -12,6 +12,11 @@ groma:
       file: backend/crates/d2r-app/src/backup/copies.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/backup/restore_error.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/backup/restore_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/backup/restore_error_reports.rs
+      symbol: to_error_report
   technology: Rust
 description: Lists the dated backups and restores a character from one of them
 ---
