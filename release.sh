@@ -216,7 +216,7 @@ prepare() {
   history="$(sed -n '/^## Version history/,/^## /p' README.md | grep '^### ' || true)"
   [ "$(head -1 <<<"$history")" = "### $TAG" ] || die "README.md: the version history does not start with \"### $TAG\""
   [ "$(wc -l <<<"$history")" -le 3 ] || die "README.md: the version history keeps the last three versions only"
-  python3 tools/doc_links.py || die "an identifier of the documentation is not a link to its definition: run python3 tools/doc_links.py --fix"
+  python3 tools/doc_links.py || die "the links of the identifiers of the documentation are not in step: see the lines above (python3 tools/doc_links.py --fix adds the missing links; an error code or a setting key gets its anchor by hand, see doc/development/documentation.md)"
   check_milestone
 
   set_version "$VERSION"

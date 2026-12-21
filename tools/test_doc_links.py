@@ -285,7 +285,6 @@ class SettingKeys(unittest.TestCase):
             "| `CharacterInfo` | `gameKind` | the kind of game of the character |\n",
             "Its `datedCollections` has one entry per mode. The API answers while the setting is off.\n",
             "`hardcore` in the file name makes the stash hardcore.\n",
-            "| `Settings` | `gameKind`, `hardcore` | the game mode chosen |\n",
             "`gameKind` of the settings change and of `CharacterInfo`\n",
         ]:
             with self.subTest(text=text):
@@ -315,6 +314,34 @@ class SettingKeys(unittest.TestCase):
             "| `/GAMEKIND` | [`gameKind`](../technical/configuration.md#gamekind), the kind |\n",
             "doc/installation/windows-installer.md",
         )
+
+    def test_an_ambiguous_key_is_linked_in_the_section_of_the_settings_of_the_api(self):
+        kind = "[`gameKind`](configuration.md#gamekind)"
+        self.assert_fixed(
+            "# API\n\n`gameKind`\n\n### Settings\n\n| `gameKind` | x |\n\n#### Version of the settings\n\n`gameKind`\n\n### Logs\n\n`gameKind`\n",
+            f"# API\n\n`gameKind`\n\n### Settings\n\n| {kind} | x |\n\n#### Version of the settings\n\n{kind}\n\n### Logs\n\n`gameKind`\n",
+            API,
+        )
+        self.assert_untouched("### Settings\n\n`gameKind`\n")
+
+    def test_an_ambiguous_key_is_linked_in_a_row_of_the_settings_dto_and_next_to_the_settings_file(self):
+        kind, hard, dated = (f"[`{key}`]({TO_KEY}{key.lower()})" for key in ("gameKind", "hardcore", "datedCollections"))
+        self.assert_fixed("| `Settings` | `gameKind`, `hardcore` | the mode |\n", f"| `Settings` | {kind}, {hard} | the mode |\n")
+        self.assert_fixed("written in `settings.json` (`gameKind`).\n", f"written in `settings.json` ({kind}).\n")
+        self.assert_fixed("Its key in `settings.json` is `datedCollections`.\n", f"Its key in `settings.json` is {dated}.\n")
+        self.assert_fixed("the value of `gameKind` in `settings.json`\n", f"the value of {kind} in `settings.json`\n")
+        self.assert_fixed("the `gameKind` and `hardcore` lines of `settings.json`\n", f"the {kind} and {hard} lines of `settings.json`\n")
+        self.assert_untouched("| `StashInfo` | `gameKind`, `hardcore` | the mode |\n")
+        self.assert_untouched("`settings.json` holds the file. `gameKind` of a character\n")
+
+    def test_a_link_to_the_anchor_of_a_key_or_a_code_that_is_no_longer_defined_is_reported(self):
+        text = "[`oldKey`](configuration.md#oldkey) and [`OLD_CODE`](api.md#old-code)\n"
+        self.assertEqual(fixed(text, FRONT, KEYS), text)
+        self.assertEqual(
+            messages(text, FRONT, KEYS),
+            [f"1: the anchor #oldkey does not exist in {CONFIGURATION}", f"1: the anchor #old-code does not exist in {API}"],
+        )
+        self.assert_untouched("[`oldKey`](configuration.md#logs) and [`OLD_CODE`](api.md#item-move) and [`oldKey`](other.md#oldkey)\n")
 
     def test_the_keys_of_the_code_are_those_the_store_reads(self):
         code = 'Ok(StoredSettings {\n saves_dir: string(&map, "savesDir"),\n hardcore: boolean(&map, "hardcore"),\n })\n("other", x)'

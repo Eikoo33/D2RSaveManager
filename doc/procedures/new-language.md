@@ -116,7 +116,7 @@ Read from the code (2026-12-17).
 
 ### Backend
 
-**Settings file.** Source: `settings.json` (`language`, `itemLanguage`), read at start-up.
+**Settings file.** Source: `settings.json` ([`language`](../technical/configuration.md#language), [`itemLanguage`](../technical/configuration.md#itemlanguage)), read at start-up.
 
 - `settings::start_up_language` (`d2r-app`) calls `Language::parse` (`d2r-core`).
 - `Language::parse` accepts a key regardless of case, surrounding spaces and region (`FR`, `fr-CA`, `fr_FR`), and nothing else.
@@ -471,7 +471,7 @@ This suits the languages written in the Latin alphabet, the only ones the applic
 | [user-guide.md](../functional/user-guide.md), screenshots and PDF | retake the settings screenshot only if it shows the lists open. Regenerate the PDF (`npm run user-guide:pdf`), which stays in English |
 | [configuration.md](../technical/configuration.md) | allowed values of `d2r.language` / `d2r.item-language` and of the settings; the default git message of the new language |
 | [api.md](../technical/api.md), [data-model.md](../technical/data-model.md) | the values of `Language` (with `openapi.yaml`, step C1) |
-| [storage.md](../technical/storage.md) | the values of `language` / `itemLanguage` in `settings.json` and `history/scans.json`; the downgrade effect on the scan history |
+| [storage.md](../technical/storage.md) | the values of [`language`](../technical/configuration.md#language) / [`itemLanguage`](../technical/configuration.md#itemlanguage) in `settings.json` and `history/scans.json`; the downgrade effect on the scan history |
 | [frontend.md](../technical/frontend.md) | the i18n paragraph (`LANGUAGES`, the list of languages) |
 | [architecture.md](../technical/architecture.md) | the translations paragraph ("Adding a language") links to this procedure; the string table columns |
 | [business-rules.md](../functional/business-rules.md) | the language column read from the game tables, and the fallback to English of an empty text (source: the string tables) |

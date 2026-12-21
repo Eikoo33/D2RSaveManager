@@ -8,7 +8,7 @@ Without argument, lists as `file:line: message` every identifier cited without a
 to an anchor that does not exist, every identifier never defined, every definition without its anchor and every
 identifier defined twice. With --fix, adds the missing anchors and links, then lists what is left.
 
-Exit code: 0 without problem, 1 otherwise, 2 when a document cannot be read.
+Exit code: 0 without problem, 1 otherwise, 2 when a document, or a file that lists identifiers, cannot be read.
 """
 import argparse
 import posixpath
@@ -55,8 +55,9 @@ class Family:
 
     `listed`: a file of the repository and the function that reads from its text the identifiers to define.
 
-    `ambiguous`: the identifiers that also name something else. One of them is a citation only in the documents
-    `contexts`, or next to the word `hint`, itself or through a list of code spans. Elsewhere it is left alone."""
+    `ambiguous`: the identifiers that also name something else. One of them is a citation only in the `contexts`,
+    or when `before` ends the text before it, or `after` starts the text after it, itself or through a list of code
+    spans. Elsewhere it is left alone. A context is a document, or `document#Heading` for one of its sections."""
 
     name: str
     identifier: str
@@ -66,15 +67,17 @@ class Family:
     listed: tuple = None
     ambiguous: frozenset = frozenset()
     contexts: tuple = ()
-    hint: str = None
+    before: str = None
+    after: str = None
 
-    def names(self, identifier, path, before, after):
-        """Whether the code span `identifier`, between the texts `before` and `after` of its line, is a citation."""
-        if identifier not in self.ambiguous or path in self.contexts:
+    def names(self, identifier, path, titles, before, after):
+        """Whether the code span `identifier` is a citation, in the document `path`, under the headings `titles`,
+        between the texts `before` and `after` of its line."""
+        if identifier not in self.ambiguous or not {path, *(f"{path}#{title}" for title in titles)}.isdisjoint(self.contexts):
             return True
         return bool(
-            re.search(rf"\b{self.hint}:?\s+\(?(?:{SPAN}{SEPARATOR})*$", before, re.IGNORECASE)
-            or re.match(rf"(?:{SEPARATOR}{SPAN})*\s+{self.hint}\b", after, re.IGNORECASE)
+            re.search(rf"(?:{self.before})(?:{SPAN}{SEPARATOR})*$", before, re.IGNORECASE)
+            or re.match(rf"(?:{SEPARATOR}{SPAN})*(?:{self.after})", after, re.IGNORECASE)
         )
 
     def anchor(self, identifier):
@@ -134,15 +137,21 @@ SETTING_KEYS = Family(
         "doc/technical/configuration.md",
         "doc/installation/windows-installer.md",
         "doc/procedures/installer-manual-test.md",
+        "doc/technical/api.md#Settings",
     ),
-    hint="settings?",
+    # "the setting `key`", "its settings (`key`", "`settings.json` (`key`", "in `settings.json` is `key`", and a row
+    # of a table of DTO fields whose first cell is `Settings`.
+    before=r"\bsettings?:?\s+\(?|`settings\.json`\s+(?:\(|is\s+)|^\|\s*`Settings`\s*\|\s*",
+    # "`key` setting", "`key` in `settings.json`", "`key` lines of `settings.json`".
+    after=r"\s+(?:settings?\b|(?:lines?\s+)?(?:in|of|from)\s+`settings\.json`)",
 )
 FAMILIES = (REQUIREMENTS, API_CODES, SETTING_KEYS)
 
 
 def prose_lines(text):
-    """(index, line without its line ending, line ending) of every line outside a fenced code block and a heading."""
-    fence = None
+    """(index, line without its line ending, line ending, titles of the headings above it) of every line outside a
+    fenced code block and a heading."""
+    fence, titles = None, {}
     for index, line in enumerate(text.split("\n")):
         body = line.removesuffix("\r")
         mark = FENCE.match(body)
@@ -151,15 +160,18 @@ def prose_lines(text):
                 fence = None
         elif mark and not (mark[1][0] == "`" and "`" in mark[2]):
             fence = mark[1]
-        elif not HEADING.match(body):
-            yield index, body, line[len(body) :]
+        elif HEADING.match(body):
+            level = len(body.lstrip()) - len(body.lstrip().lstrip("#"))
+            titles = {**{above: title for above, title in titles.items() if above < level}, level: body.strip().strip("#").strip()}
+        else:
+            yield index, body, line[len(body) :], tuple(titles.values())
 
 
 def definitions(family, text):
     """The identifiers the text defines, each with its line number, and the second definitions as problems."""
     pattern = family.definition_pattern()
     found, problems = {}, []
-    for index, line, _ in prose_lines(text):
+    for index, line, _, _ in prose_lines(text):
         for match in pattern.finditer(line) if family.definition is None else filter(None, [pattern.match(line)]):
             if match["id"] in found:
                 problems.append((index + 1, f"{match['id']} is already defined at line {found[match['id']]}"))
@@ -219,7 +231,8 @@ def scan(path, text, defined):
         whole = match[0]
         if match["code"] is not None:
             family = family_of(match["code"])
-            if not family or not family.names(match["code"], path, match.string[: match.start()], match.string[match.end() :]):
+            before, after = match.string[: match.start()], match.string[match.end() :]
+            if not family or not family.names(match["code"], path, titles, before, after):
                 return whole
             return cited(number, match["code"], whole) or whole
         if match["text"] is None or match["image"]:
@@ -231,7 +244,16 @@ def scan(path, text, defined):
             return link[:-1] + (match["title"] or "") + ")" if link else whole
         if not family:
             linked(number, match["target"])
+            removed(number, match["text"], match["target"])
         return whole
+
+    def removed(number, text, target):
+        """A link whose text is a code span of the shape of a closed family, to the anchor that identifier would
+        have: the identifier is no longer defined, so the anchor is gone."""
+        for family, pattern in zip(families, exact):
+            if family.closed and text[:1] == text[-1:] == "`" and pattern.fullmatch(text[1:-1]):
+                if target == family.target(path, text[1:-1]):
+                    problems.append((number, f"the anchor #{family.anchor(text[1:-1])} does not exist in {family.document}"))
 
     def anchored(number, anchor, match):
         """The right anchor when `match` is a code span that the anchor before it makes a definition, else None."""
@@ -267,7 +289,7 @@ def scan(path, text, defined):
         return None
 
     lines = text.split("\n")
-    for index, line, ending in prose_lines(text):
+    for index, line, ending, titles in prose_lines(text):
         fixed = definition(index + 1, line)
         lines[index] = (inline(index + 1, line) if fixed is None else fixed) + ending
     return "\n".join(lines), problems

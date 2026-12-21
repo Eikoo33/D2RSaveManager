@@ -210,17 +210,17 @@ Each function of the interface goes through these routes (types: [data-model.md]
 
 | Field | Values | Meaning |
 |---|---|---|
-| `savesDir` | a path | the saves folder |
-| `language` | `en` / `fr` | the interface language |
-| `itemLanguage` | `en` / `fr` | the language of the items |
-| `scanIntervalMinutes` | 0–1440 | the interval of the scheduled scan |
+| [`savesDir`](configuration.md#savesdir) | a path | the saves folder |
+| [`language`](configuration.md#language) | `en` / `fr` | the interface language |
+| [`itemLanguage`](configuration.md#itemlanguage) | `en` / `fr` | the language of the items |
+| [`scanIntervalMinutes`](configuration.md#scanintervalminutes) | 0–1440 | the interval of the scheduled scan |
 | [`liveScanSeconds`](configuration.md#livescanseconds) | 0–3600 | the interval of the live scan, rescheduled live |
-| `muleRegex` | a pattern | the names of the mules |
+| [`muleRegex`](configuration.md#muleregex) | a pattern | the names of the mules |
 | [`showMiscItems`](configuration.md#showmiscitems) | boolean, `false` by default | whether the miscellaneous items are listed |
-| `datedCollections` | boolean, `true` by default | whether the dated collections are used, see below the table |
+| [`datedCollections`](configuration.md#datedcollections) | boolean, `true` by default | whether the dated collections are used, see below the table |
 | [`logLevel`](configuration.md#loglevel) | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once ([`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02)) |
-| `gameKind` | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01)) |
-| `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |
+| [`gameKind`](configuration.md#gamekind) | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01)) |
+| [`hardcore`](configuration.md#hardcore) | boolean, `false` by default | whether the game mode chosen is hardcore |
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
@@ -234,15 +234,15 @@ Rules of `PUT /settings`:
 
 - `settingsVersion` is checked first, see [Version of the settings](#version-of-the-settings);
 - an absent or `null` field is unchanged;
-- a blank `savesDir` is unchanged;
-- `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
+- a blank [`savesDir`](configuration.md#savesdir) is unchanged;
+- [`language`](configuration.md#language) and [`itemLanguage`](configuration.md#itemlanguage) accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
-- `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown game kind: lod (accepted values: expansion, rotw)`. The check is `d2r-app` `settings::game_kind_update`;
-- while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `The game mode is locked: unlock it in the settings before changing it`. The [`gameModeLocked`](configuration.md#gamemodelocked) of the request applies first:
+- [`gameKind`](configuration.md#gamekind) accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown game kind: lod (accepted values: expansion, rotw)`. The check is `d2r-app` `settings::game_kind_update`;
+- while the game mode is locked, a request that would change [`gameKind`](configuration.md#gamekind) or [`hardcore`](configuration.md#hardcore) is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `The game mode is locked: unlock it in the settings before changing it`. The [`gameModeLocked`](configuration.md#gamemodelocked) of the request applies first:
   - unlocking and changing the mode in one request is accepted;
   - locking and changing it in one request is refused;
   - sending the values already set is accepted;
-- a change of `gameKind` or `hardcore` scans the saves again before the answer;
+- a change of [`gameKind`](configuration.md#gamekind) or [`hardcore`](configuration.md#hardcore) scans the saves again before the answer;
 - [`logLevel`](configuration.md#loglevel) accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
 
 #### Version of the settings

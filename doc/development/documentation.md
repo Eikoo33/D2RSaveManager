@@ -172,15 +172,20 @@ Some keys are also the name of a field of another DTO of the API, or a word of t
 | Where an ambiguous key is written | What the script does |
 |---|---|
 | `configuration.md`, `windows-installer.md`, `installer-manual-test.md` | it links the key: these documents only speak of the settings |
-| elsewhere, next to the word "setting" or "settings" | it links the key |
-| elsewhere, in a list of code spans that touches that word | it links every key of the list |
+| the section "Settings" of `api.md` | it links the key: the fields of that section are the settings |
+| a table row whose first cell is `Settings`, the DTO of the settings | it links the key |
+| next to the word "setting" or "settings" | it links the key |
+| next to the file name `settings.json` | it links the key |
+| in a list of code spans that touches one of these | it links every key of the list |
 | anywhere else | it leaves the key alone and reports nothing |
 
-Examples of the word next to the key:
+Examples of what stands next to the key:
 
 - "the setting", then the key;
 - the key, then "setting";
-- "the settings", then two keys joined by "and".
+- "the settings", then two keys joined by "and";
+- the file name, then the key in parentheses;
+- the key, then "in" or "of" and the file name.
 
 The other keys are linked wherever they stand alone in a code span.
 
@@ -227,11 +232,12 @@ The check reports these problems:
 | an anchor whose `id` does not match the identifier that follows it | yes |
 | a requirement cited but never defined | no |
 | a link to the anchor of a requirement that does not exist | no |
+| a link to the anchor of an error code or of a key that is no longer defined | no |
 | an identifier defined twice | no |
 | an error code of the contract, or a key of the store, without definition | no |
 | an error code or a key defined that its list does not hold | no |
 
-The exit code is 0 without problem, 1 with problems, and 2 when a document cannot be read.
+The exit code is 0 without problem, 1 with problems, and 2 when a file cannot be read. The script reads the documents, `doc/technical/openapi.yaml` for the list of the error codes, and `backend/crates/d2r-infra/src/json_settings_store.rs` for the list of the keys.
 
 A family is one entry of `FAMILIES` in the script. It gives the pattern of an identifier and the document that defines it. It also says how a definition is recognised, and which file lists the identifiers when one does.
 

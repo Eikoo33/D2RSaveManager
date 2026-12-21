@@ -1920,7 +1920,7 @@ Unreadable trophies become an empty list, with `trophies_readable` false.
 
 ### The setting of the dated collections
 
-The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`. Its key in `settings.json` is `datedCollections`, `true` by default.
+The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`. Its key in `settings.json` is [`datedCollections`](configuration.md#datedcollections), `true` by default.
 
 - `AppSettings::update` logs at `INFO` when it changes.
 - When the value changes, `SettingsCommands::update_settings` of `AppFacade` scans at once (`ScanTrigger::Change`). So the pause starts, and the resume comes, at the change.

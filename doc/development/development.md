@@ -374,7 +374,7 @@ Manual procedure: [doc/procedures/game-data-update.md](../procedures/game-data-u
 `tools/doc_links.py` checks that every requirement identifier, every error code of the API and every key of `settings.json` cited in `README.md`, `llm.md` and `doc/` is a link to its definition. The rule is in [documentation.md](documentation.md#links-of-the-identifiers).
 
 ```bash
-python3 tools/doc_links.py                # the check; exit code 0: no problem; 1: see the output; 2: a document could not be read
+python3 tools/doc_links.py                # the check; exit code 0: no problem; 1: see the output; 2: a file could not be read
 python3 tools/doc_links.py --fix          # adds the missing anchors and links, then lists what it cannot fix
 python3 -m unittest discover tools        # the tests of the script
 ```

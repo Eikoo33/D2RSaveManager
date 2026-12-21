@@ -194,7 +194,7 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 
 | Pitfall | Why |
 |---|---|
-| **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` (`gameKind`). It names the buffer files and the folders of the favourite lists. A renamed key loses them. See the take-overs below the table |
+| **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` ([`gameKind`](../technical/configuration.md#gamekind)). It names the buffer files and the folders of the favourite lists. A renamed key loses them. See the take-overs below the table |
 | **Never rename a backup suffix** | the dated folders already written carry it. A renamed suffix hides them from the Restore sub-tab |
 | **Do not move the files without a suffix** | `move-buffer.json` of an older version and the lists at the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes. See the code below the table |
 | **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version. No item moves from it to a save of a known mode |
@@ -204,7 +204,7 @@ The key of Reign of the Warlock is `rotw`. The code still reads its old key, `wa
 
 | Take-over | Old data read | What the code does |
 |---|---|---|
-| `OLD_WARLOCK_KEY`, read by `apply` of `d2r-app` `settings.rs` | the value `warlock` of `gameKind` in `settings.json` | reads it as Reign of the Warlock and logs it at `INFO` (see [What the logs record](../technical/configuration.md#what-the-logs-record)). The next save of the settings writes `rotw` |
+| `OLD_WARLOCK_KEY`, read by `apply` of `d2r-app` `settings.rs` | the value `warlock` of [`gameKind`](../technical/configuration.md#gamekind) in `settings.json` | reads it as Reign of the Warlock and logs it at `INFO` (see [What the logs record](../technical/configuration.md#what-the-logs-record)). The next save of the settings writes `rotw` |
 | `JsonMoveBufferStore::old_files`, and `remove_replaced` of `d2r-infra` `json_move_buffer_store.rs` | `move-buffer-warlock.json`, `move-buffer-warlock-hardcore.json` | reads the old file while the mode has no file of its own. Deletes it after the first write of the new file |
 | `moved` of `d2r-infra` `json_favourites_store.rs`, called by `JsonFavouritesStore::folder_of` | the folder `favourites/warlock-hardcore/` | renames it to `favourites/rotw-hardcore/` at its first use, when that folder does not exist yet |
 
