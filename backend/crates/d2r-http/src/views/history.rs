@@ -207,8 +207,7 @@ mod tests {
     use d2r_app::backup::{BackupRun, BackupTrigger};
     use d2r_app::history::backup_history::BackupRecord;
     use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
-    use d2r_app::save_store::SaveStoreError;
-    use d2r_app::scan::SaveError;
+    use d2r_app::save_store::{SaveError, SaveStoreError};
     use d2r_app::scan::library::ScanTrigger;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::language::Language;

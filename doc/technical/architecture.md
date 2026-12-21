@@ -895,7 +895,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `facade.rs` + `facade/` | `AppFacade`, the application facade, split into one file per inbound port (below) |
 | `inbound.rs` + `inbound/` | the inbound ports (below) |
 | `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
-| `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)) |
+| `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)); `SaveError`, why a save could not be read: its file (`Store`) or its content (`Format`) |
 | `archive` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted |
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
