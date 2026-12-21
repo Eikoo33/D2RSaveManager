@@ -7,10 +7,10 @@ use d2r_core::save_files::extension;
 
 use crate::archive::Invalidate;
 use crate::backup::copies::day_dir;
-use crate::backup::game_process::GameProbe;
 use crate::backup::mode_files::character_mode;
 use crate::backup::restore_error::RestoreError;
 use crate::error_chain::ErrorChain;
+use crate::game_process::GameProbe;
 use crate::models::restore::RestoreResult;
 use crate::save_files::{
     character_files, eq_ignore_case, exists, file_name, is_archive_folder, resolve_folder,
@@ -433,8 +433,8 @@ mod tests {
 
     use super::{RestoreRequest, RestoreService};
     use crate::archive::Invalidate;
-    use crate::backup::game_process::GameProbe;
     use crate::backup::restore_error::RestoreError;
+    use crate::game_process::GameProbe;
     use crate::models::restore::RestoreResult;
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::saves_write_lock::SavesWriteLock;

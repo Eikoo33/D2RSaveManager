@@ -23,7 +23,7 @@ use super::{
     verify_rewrite,
 };
 use crate::archive::Invalidate;
-use crate::backup::game_process::GameProbe;
+use crate::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::save_rewrite::{RewriteError, RewriteStep};
 use crate::save_store::SaveStoreError;

@@ -193,10 +193,10 @@ backend/
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
-      src/ (root)             facade, inbound ports, save files, save store and folder opener ports, archive, models, write lock, errors, testing
+      src/ (root)             facade, inbound ports, save files, save store, folder opener and game process ports, archive, models, write lock, errors, testing
       src/facade/             the facade, one file per inbound port it implements, and its tests
       src/scan/               scan, snapshot, library, reads and search
-      src/backup/             backup, restore, git, game process
+      src/backup/             backup, restore, git
       src/history/            scan and backup histories
       src/item_move/          item move and move buffer
       src/export/             inventory export
@@ -830,7 +830,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `SettingsStore` | `settings::settings_store` | the file of the settings, `settings.json` | `JsonSettingsStore` |
 | `HistoryStore` | `history::history_store` | the files of the scan and backup histories | `JsonHistoryStore` |
 | `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
-| `GameProbe` | `backup::game_process` | looks for the game process | `ProcessProbe` |
+| `GameProbe` | `game_process` | looks for the game process | `ProcessProbe` |
 | `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
 | `BackupTarget` | `backup` | `copy_files`, `delete_file`, `delete_folder` (below) | `FsBackupTarget` |
 | `Trash` | `backup::trash` | `send_to_trash`: sends a folder to the Recycle Bin, from where the user can put it back | `RecycleBin` |
@@ -902,6 +902,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/dated_blocked.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. `ErrorCode` lists every code (`listed_codes!`). Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
+| `game_process` | `GameProcess`; the port `GameProbe` |
 | `testing.rs` + `testing/` | tests and `testing` feature only: the hand-written fakes of the ports, and `log_capture` (below) |
 
 **`PageSize`.**
@@ -1168,7 +1169,6 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `restore_error` | `RestoreError` (below) |
 | `backup_scheduler` | the schedule of the backups |
 | `git_sync` | `GitSync`; the port `GitClient`. Each git command is logged with its exit code, a failure with its output. `without_credentials` removes the user name, the password or the token of an `http(s)` address from what is logged |
-| `game_process` | `GameProcess`; the port `GameProbe` |
 
 **`collection_copies`.**
 

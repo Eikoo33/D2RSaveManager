@@ -9,8 +9,8 @@ use std::sync::Arc;
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
 use thiserror::Error;
 
-use crate::backup::game_process::GameProbe;
 use crate::error_chain::ErrorChain;
+use crate::game_process::GameProbe;
 use crate::models::archive::MoveResult;
 use crate::save_files::{character_files, eq_ignore_case, exists, file_name, resolve_folder};
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
@@ -435,7 +435,7 @@ mod tests {
     use d2r_core::save_files::FolderNameError;
 
     use super::{ArchiveError, ArchiveService, CharacterRef, Invalidate};
-    use crate::backup::game_process::GameProbe;
+    use crate::game_process::GameProbe;
     use crate::models::archive::MoveResult;
     use crate::save_store::SaveStoreError;
     use crate::saves_write_lock::SavesWriteLock;

@@ -33,7 +33,7 @@ use d2r_save::stash_graft::{self, StashGraftError};
 use thiserror::Error;
 
 use crate::archive::Invalidate;
-use crate::backup::game_process::GameProbe;
+use crate::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_log;

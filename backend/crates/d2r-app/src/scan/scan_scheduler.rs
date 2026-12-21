@@ -11,7 +11,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use crate::backup::game_process::GameProbe;
+use crate::game_process::GameProbe;
 use crate::history::history_store::HistoryStore;
 use crate::save_store::SaveStore;
 use crate::scan::library::{ScanSettings, ScanTrigger};
@@ -250,7 +250,7 @@ mod tests {
     use d2r_core::language::Language;
 
     use super::{LibraryScans, ScanScheduler, Scans, update_settings};
-    use crate::backup::game_process::GameProbe;
+    use crate::game_process::GameProbe;
     use crate::history::history_store::HistoryPageSize;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::recorded_scans::RecordedScans;
