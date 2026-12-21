@@ -1462,7 +1462,8 @@ The icon has two drawings:
 | simplified | `favicon-16.svg`, `favicon-24.svg`, `favicon-32.svg` | the browser tab, the notification area, the `.ico` at 16, 24 and 32 px |
 
 - Each simplified SVG is drawn pixel by pixel for its own size.
-- The browser tab shows two PNG files, rendered from these SVGs: `favicon-16.png` and `favicon-32.png`.
+- The browser tab shows two PNG files: `favicon-16.png` and `favicon-32.png`.
+- The script `installer/windows/make_icon.py` renders them from these SVGs.
 - A tab is 16 px wide. A HiDPI screen draws it with 32 pixels.
 - `index.html` declares only these two PNG files, as `<link rel="icon">` with their `sizes`.
 - It declares no SVG icon. A browser prefers an SVG icon to PNG files, so it would show the detailed drawing.
