@@ -366,8 +366,8 @@ Tests:
 |---|---|
 | `d2r-app` `backup/copies.rs`, `collection/backup_copies/tests.rs`, `data/data_import.rs` | each refusal by what runs, with its log line |
 | `d2r-app` `error_messages/restore.rs`, `collection.rs`, `data.rs` | the code and the message of each refusal, in English and in French |
-| `d2r-app` `facade/tests.rs` | during a deletion of a backup: another deletion and a restore of the collection refused and logged, a restore of a character done, through the hook `FakeTrash::during_next_send` |
-| `d2r-app` `facade/tests/data_import.rs` | an import refused and logged during a deletion of a backup |
+| `d2r-app` `facade/tests/restore_commands.rs` | during a deletion of a backup: another deletion and a restore of the collection refused and logged, a restore of a character done, through the hook `FakeTrash::during_next_send` |
+| `d2r-app` `facade/tests/data_commands.rs` | an import refused and logged during a deletion of a backup |
 | `d2r-http` `router/restore/tests.rs`, `router/collection/tests.rs`, `router/data/tests.rs` | the status, the code and the message of each refusal, each answer checked against the contract |
 
 ### Codes of the triggers
@@ -536,7 +536,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-app` | `data::data_folder` (`DataFolder::dated`, `set_aside_dated`, `delete_dated`) | the port reads the dated collection in progress of a mode. It copies its file aside before it is replaced or ended. It deletes the file of an ended one |
 | `d2r-app` | `collection::dated_restore` (`decide`, `merged_trophies`, `log_dated_outcome`, `DatedChoice`) | the rules shared with the restore of a backup of the collection: what becomes of a dated collection brought back, the merge of the trophies, and the log of the outcome |
 | `d2r-app` | `data::data_folder` (`DataFile::parse`) | turns a path of the zip into a file of an export, or refuses it |
-| `d2r-app` | `facade.rs` (`DataCommands::import_data`) | runs the import under its locks (below) |
+| `d2r-app` | `facade/data_commands.rs` (`DataCommands::import_data`) | runs the import under its locks (below) |
 | `d2r-app` | `settings::AppSettings::reloaded_after` | runs the write under the lock of the settings, then reads the file again (below) |
 | `d2r-app` | `RecordedScans::replacing_history`, `RecordedBackups::reload_history` | read the history of the scans and that of the backups again from their files |
 | `d2r-infra` | `data_folder` (`FsDataFolder`) | reads and checks the zip of an import, then writes its files (below) |
@@ -601,7 +601,7 @@ Logged at `INFO`, after the writes:
 2. the backups (`RecordedBackups::unless_running`);
 3. the recording of the scans (`RecordedScans::replacing_history`);
 4. the writes of the favourite lists;
-5. the known collections: `KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written or deleted. `facade::dated_written` finds these modes. After a `WriteFailed`, it reads `written` and `deleted_dated`. So a dated collection deleted before a later deletion failed is forgotten too. No scan writes it back;
+5. the known collections: `KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written or deleted. `dated_written` of `facade/data_commands.rs` finds these modes. After a `WriteFailed`, it reads `written` and `deleted_dated`. So a dated collection deleted before a later deletion failed is forgotten too. No scan writes it back;
 6. the settings (`AppSettings::reloaded_after`).
 
 `DatedChoiceRequired` returns at once, after the locks. Nothing is read again, and the saves are not scanned.
@@ -1409,7 +1409,7 @@ Tests:
 | `scan/item_identities.rs` | built characters and stashes: the four lists of a character, socketed items at every depth, an item of identifier 0 known by its content, the compact items left out, the entries of the listed items only |
 | `scan/snapshot.rs` | the reference saves of three modes: each mode not shown holds the keys and the Chronicles its own scan gives when shown; each mode, shown or not, holds the same identities, those of every listed or hidden item among them; a character of unknown mode, a shared stash that cannot be read, a missing saves folder |
 | `collection/collection_service/other_mode_tests.rs` | a started collection of a mode not shown records its entries dated the scan and logs them; a mode not shown whose saves are seen is taken over, with its numbers of runes only when every save was read; a mode without saves gets no collection; the mode shown and two others each record their own; the Chronicle of a mode not shown comes first; its runes follow the Horadric Cube and wait for a scan that reads every save |
-| `facade/tests.rs` | Lydia and the softcore shared stash, the Expansion hardcore shown: the collection of Reign of the Warlock softcore gets the same 509 finds from the Chronicle and 40 from the items as when it is shown |
+| `facade/tests/collection_commands.rs` | Lydia and the softcore shared stash, the Expansion hardcore shown: the collection of Reign of the Warlock softcore gets the same 509 finds from the Chronicle and 40 from the items as when it is shown |
 
 #### Identities of the items
 
@@ -1514,7 +1514,8 @@ Tests:
 | File | What it checks |
 |---|---|
 | `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the items of the mode shown in its collection only, the take-over at the first scan without novelties and with the numbers of runes, unreadable (read once), a failed write then its retry, one `ERROR` per streak of failed writes, a take-over that cannot be written then written at the next scan, nothing written when nothing changes, the novelties counted and cleared, a failed clearing |
-| `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 40 from the items, all novelties, and the started collection of a mode without saves keeps that it holds no rune; the same finds when the mode is not shown; a collection that cannot be written does not stop the refresh of the favourite lists; the commands of the routes and the scans share the collection kept in memory |
+| `facade/tests/collection_commands.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 40 from the items, all novelties, and the started collection of a mode without saves keeps that it holds no rune; the same finds when the mode is not shown; the commands of the routes and the scans share the collection kept in memory |
+| `facade/tests/favourites_commands.rs` | the step after each scan: a collection that cannot be written does not stop the refresh of the favourite lists |
 | `testing/collection_store.rs` | the fake counts its reads and can be made writable again |
 
 ### The wall of the collection
@@ -1663,7 +1664,7 @@ The dated collections live in `d2r-app` `collection/`:
 
 `CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting [`datedCollections`](configuration.md#datedcollections). `SharedCollections::service(clock, dated_collections)` builds it. The facade and the step after each scan pass `Settings::dated_collections` each time.
 
-The facade gives the use cases of the mode shown as functions of `AppFacade`:
+The facade gives the use cases of the mode shown as functions of `AppFacade`. These functions are in `facade/dated_collections.rs`:
 
 | Function | Use case |
 |---|---|
@@ -1715,7 +1716,7 @@ Tests:
 | File | What it checks |
 |---|---|
 | `collection/collection_service/dated_tests.rs` | built snapshots for each use case below: the start and its refusals, the scans of the mode shown and of a mode not shown, the Chronicle, the runes, the failed writes, the trophy, the novelties, the deletion and its refusals (an unreadable one deleted with the setting off), the overview and the views, `forget_dated` |
-| `facade/tests.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done; the same use cases through `CollectionCommands`, with a trophy |
+| `facade/tests/dated_collections.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done; the same use cases through `CollectionCommands`, with a trophy |
 | `error_messages/collection.rs` | the code and the en / fr message of each `DatedCollectionError` |
 | `d2r-http` `router/collection/tests.rs` | the collection shown by `which` and `started`, their refusals, the overview, the start and the deletion, each refusal answered with its code and not logged again, the answers against the contract (a trophy included, and the start and the deletion refused while each work runs) |
 | `collection/dated_collection.rs` | the pause, the resume, the Chronicle dated in a pause |
@@ -2127,8 +2128,9 @@ Tests:
 | `d2r-app` `collection/dated_restore.rs` | `decide` on each row of its table, what a `DatedDecision` sets aside, writes and removes, `merged_trophies`, `log_dated_outcome` and the reading of `DatedChoice` |
 | `d2r-app` `facade/tests/dated_collections.rs` | a dated collection restored or imported held at once; an import that follows the choice; a dated collection not written not read again; a dated collection won by a trophy restored or imported forgotten, not brought back by the scans, and a new one started; no start nor deletion while a backup, a restore or an import runs |
 | `d2r-app` `backup/copies.rs` | the dated folders of a mode, newest first |
-| `d2r-app` `facade/tests.rs` | the backups of the collection of the mode shown, listed; a restored collection, shown at once and recorded into by the next scan; only a readable backup of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a collection is restored; no restore while a backup is deleted |
-| `d2r-app` `facade/tests/data_import.rs` | no restore of the collection and no deletion of a backup while an import writes; no import while the collection is restored or a backup is deleted |
+| `d2r-app` `facade/tests/collection_commands.rs` | the backups of the collection of the mode shown, listed; a restored collection, shown at once and recorded into by the next scan; only a readable backup of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a collection is restored |
+| `d2r-app` `facade/tests/restore_commands.rs` | no restore while a backup is deleted |
+| `d2r-app` `facade/tests/data_commands.rs` | no restore of the collection and no deletion of a backup while an import writes; no import while the collection is restored or a backup is deleted |
 | `d2r-infra` `json_collection_store.rs` | the file of a collection set aside as it is, readable or not, never over an existing file; a file that cannot be read or a folder that cannot be created leave nothing set aside |
 | golden files `collection-copies-none`, `error-collection-restore-*` | the list and two refusals through the assembled application |
 
