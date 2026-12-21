@@ -445,7 +445,9 @@ fn a_dated_collection_in_progress_that_cannot_be_set_aside_is_not_replaced() {
 
     assert_eq!(
         restored,
-        Err(CollectionCopyError::NotSetAside("access denied".to_owned()))
+        Err(CollectionCopyError::DatedNotSetAside(
+            "access denied".to_owned()
+        ))
     );
     assert_eq!(
         logs,

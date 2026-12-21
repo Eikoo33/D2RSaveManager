@@ -65,6 +65,7 @@
   "error.collection.copyNotFound": "Le backup {day} ne contient pas la collection.",
   "error.collection.copyUnreadable": "La collection gardée dans le backup {day} est illisible : elle n'est pas restaurée.",
   "error.collection.datedChoiceRequired": "Le backup contient une autre collection datée que celle en cours : choisissez celle à garder.",
+  "error.collection.datedNotSetAside": "La collection datée en cours n'a pas pu être mise de côté : rien n'a été modifié.",
   "error.collection.importRunning": "Un import des données est en cours : attendez sa fin avant de restaurer la collection.",
   "error.collection.notSetAside": "La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.",
   "error.collection.restoreRunning": "Une restauration de la collection est déjà en cours.",

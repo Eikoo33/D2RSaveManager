@@ -1986,7 +1986,7 @@ Tests:
 4. When the backup brings trophies or a dated collection, it reads the trophies of the mode with `DatedCollectionStore::trophies`, under the lock. When they cannot be read, it refuses with `TrophiesUnreadable`. It merges them with `merged_trophies`.
 5. `decide(brought, dated in memory, merged trophies, request.dated)` gives the `DatedOutcome`. Without the choice it needs, it refuses with `DatedChoiceRequired`.
 6. It sets the current file aside with `CollectionCopyStore::set_aside(mode, file)`, to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json`, in the local time of the `Clock`. A failure is `NotSetAside`.
-7. For `Replaced`, it sets the dated collection aside with `DatedCollectionStore::set_aside_dated` to `dated-collection-<suffix>-HHMMSS.json`. A failure is `NotSetAside`.
+7. For `Replaced`, it sets the dated collection aside with `DatedCollectionStore::set_aside_dated` to `dated-collection-<suffix>-HHMMSS.json`. A failure is `DatedNotSetAside`.
 8. It writes the trophies when at least one was added (`save_trophies`), then the dated collection for `Restored` or `Replaced` (`save_dated`), and keeps it in memory (`KnownDated::read`). A failure is `Unwritable`.
 9. It writes the collection of the backup with `CollectionStore::save`. A failure is `Unwritable`.
 10. It keeps this collection in memory as the `Started` collection of the mode. Nothing is left unsaved.
@@ -2002,7 +2002,7 @@ The API codes of `CollectionCopyError`:
 | `DataImportRunning` | `DATA_IMPORT_RUNNING` (409) |
 | `CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
 | `DatedChoiceRequired` | `DATED_COLLECTION_CHOICE_REQUIRED` (409) |
-| `NotSetAside`, `Unwritable`, `TrophiesUnreadable` and `Store` | `IO_ERROR` (500) |
+| `NotSetAside`, `DatedNotSetAside`, `Unwritable`, `TrophiesUnreadable` and `Store` | `IO_ERROR` (500), each with its own message |
 
 Logs (category `collection`):
 

@@ -60,6 +60,10 @@ pub enum CollectionCopyError {
     /// The current collection could not be set aside, for the reason given: nothing changed.
     #[error("the current collection cannot be set aside: {0}")]
     NotSetAside(String),
+    /// The dated collection in progress could not be set aside, for the reason given: nothing
+    /// changed.
+    #[error("the dated collection in progress cannot be set aside: {0}")]
+    DatedNotSetAside(String),
     /// The collection restored could not be written, for the reason given.
     #[error("the collection cannot be written: {0}")]
     Unwritable(String),
@@ -273,7 +277,7 @@ impl SharedCollections {
                         "the dated collection in progress cannot be set aside in {}: {error}",
                         file.display()
                     ));
-                    return Err(CollectionCopyError::NotSetAside(error.to_string()));
+                    return Err(CollectionCopyError::DatedNotSetAside(error.to_string()));
                 }
             }
         } else {

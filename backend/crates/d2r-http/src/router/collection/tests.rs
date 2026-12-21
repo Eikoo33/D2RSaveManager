@@ -260,7 +260,7 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
         .build()
         .unwrap();
     let day = || "20261216-ROTW".to_owned();
-    let cases: [(MakeCopyRefusal, u16, &str, &str); 8] = [
+    let cases: [(MakeCopyRefusal, u16, &str, &str); 9] = [
         (
             || CollectionCopyError::NotFound {
                 day: "20261216-ROTW".to_owned(),
@@ -310,6 +310,12 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
             500,
             "IO_ERROR",
             "La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.",
+        ),
+        (
+            || CollectionCopyError::DatedNotSetAside("disk full".to_owned()),
+            500,
+            "IO_ERROR",
+            "La collection datée en cours n'a pas pu être mise de côté : rien n'a été modifié.",
         ),
         (
             || CollectionCopyError::Unwritable("disk full".to_owned()),

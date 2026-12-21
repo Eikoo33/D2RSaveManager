@@ -105,6 +105,9 @@ impl ToErrorReport for CollectionCopyError {
             CollectionCopyError::NotSetAside(_) => {
                 io_error(owned(language, "error.collection.notSetAside"))
             }
+            CollectionCopyError::DatedNotSetAside(_) => {
+                io_error(owned(language, "error.collection.datedNotSetAside"))
+            }
             CollectionCopyError::Unwritable(_) => {
                 io_error(owned(language, "error.collection.unwritable"))
             }
@@ -241,6 +244,17 @@ mod tests {
                 ErrorCode::IoError,
                 "The current collection could not be set aside: nothing was changed.",
                 "La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.",
+            )
+        );
+        assert_eq!(
+            both(&CollectionCopyError::DatedNotSetAside(
+                "disk full".to_owned()
+            )),
+            expected(
+                ErrorCode::IoError,
+                "The dated collection in progress could not be set aside: nothing was changed.",
+                "La collection datée en cours n'a pas pu être mise de côté : rien n'a été \
+                 modifié.",
             )
         );
         assert_eq!(

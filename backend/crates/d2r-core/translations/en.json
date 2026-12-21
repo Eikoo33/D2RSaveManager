@@ -65,6 +65,7 @@
   "error.collection.copyNotFound": "The backup {day} does not hold the collection.",
   "error.collection.copyUnreadable": "The collection kept in the backup {day} cannot be read: it is not restored.",
   "error.collection.datedChoiceRequired": "The backup holds another dated collection than the one in progress: choose which one to keep.",
+  "error.collection.datedNotSetAside": "The dated collection in progress could not be set aside: nothing was changed.",
   "error.collection.importRunning": "An import of the data is running: wait for its end before restoring the collection.",
   "error.collection.notSetAside": "The current collection could not be set aside: nothing was changed.",
   "error.collection.restoreRunning": "A restore of the collection is already running.",
