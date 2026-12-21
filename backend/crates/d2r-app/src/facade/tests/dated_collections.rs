@@ -271,6 +271,32 @@ fn a_dated_collection_that_an_imported_trophy_ended_is_forgotten_and_a_new_one_c
 }
 
 #[test]
+fn a_dated_collection_an_import_wrote_before_a_later_file_failed_is_read_again() {
+    let mut fixture = importing_dated(with_lydia("en"), T0 - 5);
+    fixture.data = fixture
+        .data
+        .clone()
+        .failing_write("favourites/rotw/Runes.json", "disk full");
+    let facade = fixture.facade();
+    // none is held before the import
+    assert_eq!(held_since(&facade), None);
+
+    let imported = facade.import_data(
+        &zip(&[
+            ("collection/rotw-dated.json", "dated"),
+            ("favourites/rotw/Runes.json", "{}"),
+        ]),
+        None,
+    );
+
+    assert!(
+        matches!(imported, Err(DataImportError::WriteFailed { .. })),
+        "{imported:?}"
+    );
+    assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0 - 5)));
+}
+
+#[test]
 fn a_dated_collection_an_import_ended_is_forgotten_even_when_the_next_deletion_fails() {
     let expansion = GameMode::new(GameKind::Expansion, false);
     let mut fixture = with_lydia("en");
