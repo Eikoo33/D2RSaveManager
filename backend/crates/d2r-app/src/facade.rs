@@ -194,6 +194,207 @@ type Copies<P> = Arc<
 type CopySchedule<P> =
     BackupScheduler<Copies<P>, Game<P>, <P as Ports>::Clock, <P as Ports>::Settings>;
 
+/// What every use case of the facade is built over: each use case takes a clone of the parts
+/// it needs, so that they all share the same settings, library, game and lock of the writes.
+struct Shared<P: Ports> {
+    settings: Arc<AppSettings<P::Settings>>,
+    saves: P::Saves,
+    clock: P::Clock,
+    library: Arc<Library<P>>,
+    game: Game<P>,
+    /// The lock of the writes of the saves: two writes never cross, and the copies and the
+    /// git commit read the saves under it.
+    writes: SavesWriteLock,
+}
+
+/// The settings read from their file over the configured ones, the folder of the saves looked
+/// for when none is set, and the level of the logs applied.
+fn read_settings<P: Ports>(
+    saves: &P::Saves,
+    store: P::Settings,
+    log_levels: P::LogLevels,
+    setup: &Setup,
+) -> Arc<AppSettings<P::Settings>> {
+    Arc::new(
+        AppSettings::new(setup.configured, store, || {
+            detect_saves_dir(saves, setup.user_profile, setup.user_home)
+        })
+        .applying_log_level(log_levels),
+    )
+}
+
+/// The parts shared by the use cases: the library of the saves, the game and the lock of the
+/// writes, built over the settings, the save files and the clock.
+fn shared_parts<P: Ports>(
+    settings: Arc<AppSettings<P::Settings>>,
+    saves: P::Saves,
+    clock: P::Clock,
+    game: P::Game,
+) -> Shared<P> {
+    Shared {
+        library: Arc::new(SaveLibrary::new(saves.clone(), clock.clone())),
+        game: Arc::new(GameProcess::new(game, clock.clone())),
+        writes: SavesWriteLock::default(),
+        settings,
+        saves,
+        clock,
+    }
+}
+
+/// The collections known in memory over their files: the routes, the scans and the copies
+/// see the same collections, read once from their files.
+fn shared_collections(
+    collections: impl CollectionStore + CollectionCopyStore + Send + Sync + 'static,
+    dated_collections: impl DatedCollectionStore + Send + Sync + 'static,
+) -> SharedCollections {
+    let collections = Arc::new(collections);
+    SharedCollections::new(
+        collections.clone(),
+        collections,
+        Arc::new(dated_collections),
+    )
+}
+
+/// The scans recorded in their history, which is read now. After each scan, the favourite
+/// lists take their items as found ("where is it now"), then the collection of every mode
+/// records what the scan saw; neither step stops the other.
+fn recorded_scans<P: Ports>(
+    shared: &Shared<P>,
+    histories: P::Histories,
+    (favourite_lists, favourites_writing): (Arc<P::Favourites>, Arc<Mutex<()>>),
+    collections: SharedCollections,
+) -> Arc<Scans<P>> {
+    let clock = shared.clock.clone();
+    let settings = shared.settings.clone();
+    Arc::new(
+        RecordedScans::new(shared.library.clone(), histories).after_each_scan(move |snapshot| {
+            refresh_favourite_lists(&*favourite_lists, &favourites_writing, snapshot);
+            record_collections(&collections, &clock, &settings, snapshot);
+        }),
+    )
+}
+
+/// The favourite lists of the mode of `snapshot`, each entry taken from the first copy of its
+/// item in `snapshot`.
+fn refresh_favourite_lists(store: &dyn FavouritesStore, writing: &Mutex<()>, snapshot: &Snapshot) {
+    FavouritesService {
+        store,
+        mode: snapshot.game_mode,
+        writing,
+    }
+    .refresh(&|lists| refreshed(lists, snapshot));
+}
+
+/// The finds of `snapshot` recorded in the collection of every mode, with the dated
+/// collections when the settings ask for them.
+fn record_collections<S: SettingsStore>(
+    collections: &SharedCollections,
+    clock: &dyn Clock,
+    settings: &AppSettings<S>,
+    snapshot: &Snapshot,
+) {
+    collections
+        .service(clock, settings.current().dated_collections)
+        .record_scan(snapshot);
+}
+
+/// The schedule of the scans of `scans`, following the settings and the game.
+fn scan_schedule<P: Ports>(shared: &Shared<P>, scans: &Arc<Scans<P>>) -> ScanSchedule<P> {
+    ScanScheduler::new(
+        LibraryScans {
+            scans: scans.clone(),
+            settings: shared.settings.clone(),
+        },
+        shared.game.clone(),
+        shared.clock.clone(),
+    )
+}
+
+/// The git repository of the saves, whose server fingerprints are kept in the data folder.
+fn git_sync<P: Ports>(shared: &Shared<P>, git: P::Git, setup: &Setup) -> Git<P> {
+    Arc::new(GitSync::new(
+        shared.settings.clone(),
+        git,
+        shared.saves.clone(),
+        shared.clock.clone(),
+        setup.data_dir.clone(),
+        setup.git_ssh_command,
+        shared.writes.clone(),
+    ))
+}
+
+/// The copies of the saves recorded in their history, which is read now. Each copy is
+/// committed by `git` and copies the collections too.
+fn recorded_backups<P: Ports>(
+    shared: &Shared<P>,
+    target: P::Target,
+    git: &Git<P>,
+    collections: &SharedCollections,
+    histories: P::Histories,
+) -> Copies<P> {
+    Arc::new(RecordedBackups::new(
+        BackupService::new(
+            shared.settings.clone(),
+            shared.saves.clone(),
+            target,
+            git.clone(),
+            shared.clock.clone(),
+            shared.writes.clone(),
+            collections.clone(),
+        ),
+        histories,
+    ))
+}
+
+/// The schedule of the copies of `copies`, following the settings and the game.
+fn copy_schedule<P: Ports>(shared: &Shared<P>, copies: &Copies<P>) -> CopySchedule<P> {
+    BackupScheduler::new(
+        shared.settings.clone(),
+        copies.clone(),
+        shared.game.clone(),
+        shared.clock.clone(),
+    )
+}
+
+/// The archiving of the characters, which writes the saves under the lock of the writes.
+fn archive_service<P: Ports>(
+    shared: &Shared<P>,
+) -> ArchiveService<P::Saves, Game<P>, Arc<Library<P>>> {
+    ArchiveService::new(
+        shared.saves.clone(),
+        shared.game.clone(),
+        shared.library.clone(),
+        shared.writes.clone(),
+    )
+}
+
+/// The restore of the backups, which sets aside in the data folder the characters it replaces.
+fn restore_service<P: Ports>(
+    shared: &Shared<P>,
+    setup: &Setup,
+) -> RestoreService<P::Saves, Game<P>, P::Clock, Arc<Library<P>>> {
+    RestoreService::new(
+        shared.saves.clone(),
+        shared.game.clone(),
+        shared.clock.clone(),
+        shared.library.clone(),
+        shared.writes.clone(),
+        setup.data_dir.clone(),
+    )
+}
+
+/// The move of the items between the saves.
+fn move_service<P: Ports>(
+    shared: &Shared<P>,
+) -> MoveService<P::Saves, Game<P>, P::Saves, Arc<Library<P>>> {
+    MoveService::new(
+        shared.saves.clone(),
+        shared.game.clone(),
+        shared.saves.clone(),
+        shared.library.clone(),
+    )
+}
+
 /// The use cases of the application over the adapters of `P`, behind its inbound ports.
 pub struct AppFacade<P: Ports> {
     settings: Arc<AppSettings<P::Settings>>,
@@ -240,143 +441,71 @@ impl<P: Ports> AppFacade<P> {
     /// are read, nothing is scanned nor scheduled yet. Without a configured or saved folder of
     /// the saves, it is looked for in the Windows profile, then in the home folder.
     pub fn new(adapters: Adapters<P>, setup: &Setup) -> Self {
-        let Adapters {
+        let settings = read_settings::<P>(
+            &adapters.saves,
+            adapters.settings,
+            adapters.log_levels,
+            setup,
+        );
+        let shared = shared_parts::<P>(settings, adapters.saves, adapters.clock, adapters.game);
+        let favourite_lists = Arc::new(adapters.favourites);
+        let favourites_writing = Arc::new(Mutex::new(()));
+        let collections = shared_collections(adapters.collections, adapters.dated_collections);
+        let scans = recorded_scans(
+            &shared,
+            adapters.histories.clone(),
+            (favourite_lists.clone(), favourites_writing.clone()),
+            collections.clone(),
+        );
+        let scan_schedule = scan_schedule(&shared, &scans);
+        let git = git_sync(&shared, adapters.git, setup);
+        let copies = recorded_backups(
+            &shared,
+            adapters.backup_target,
+            &git,
+            &collections,
+            adapters.histories,
+        );
+        let copy_schedule = copy_schedule(&shared, &copies);
+        let archive = archive_service(&shared);
+        let restore = restore_service(&shared, setup);
+        let moves = move_service(&shared);
+        let Shared {
+            settings,
             saves,
             clock,
-            histories,
-            settings,
-            game,
-            backup_target,
-            git,
-            csv,
-            xlsx,
-            move_buffer,
-            favourites,
-            collections,
-            dated_collections,
-            data,
-            log_levels,
-            log_files,
-            folders,
-            trash,
-        } = adapters;
-        let settings = Arc::new(
-            AppSettings::new(setup.configured, settings, || {
-                detect_saves_dir(&saves, setup.user_profile, setup.user_home)
-            })
-            .applying_log_level(log_levels),
-        );
-        let library = Arc::new(SaveLibrary::new(saves.clone(), clock.clone()));
-        let favourite_lists = Arc::new(favourites);
-        let favourites_writing = Arc::new(Mutex::new(()));
-        let backups = BackupSnapshots::new(saves.clone(), clock.clone());
-        // after each scan, the favourite lists take their items as found ("where is it now"),
-        // then the collection of every mode records what the scan saw of it for the first
-        // time, or is started by the take-over of what exists; neither step stops the other
-        let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
-        let collections = Arc::new(collections);
-        let collections = SharedCollections::new(
-            collections.clone(),
-            collections,
-            Arc::new(dated_collections),
-        );
-        let recorded_collections = (collections.clone(), clock.clone(), settings.clone());
-        let scans = Arc::new(
-            RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
-                move |snapshot| {
-                    let (store, writing) = &refreshed_lists;
-                    FavouritesService {
-                        store: &**store,
-                        mode: snapshot.game_mode,
-                        writing,
-                    }
-                    .refresh(&|lists| refreshed(lists, snapshot));
-                    let (collections, clock, settings) = &recorded_collections;
-                    collections
-                        .service(clock, settings.current().dated_collections)
-                        .record_scan(snapshot);
-                },
-            ),
-        );
-        let game = Arc::new(GameProcess::new(game, clock.clone()));
-        let scan_schedule = ScanScheduler::new(
-            LibraryScans {
-                scans: scans.clone(),
-                settings: settings.clone(),
-            },
-            game.clone(),
-            clock.clone(),
-        );
-        // one lock for every service that writes the saves: two writes never cross; the
-        // copies and the git commit read the saves under it
-        let writes = SavesWriteLock::default();
-        let git = Arc::new(GitSync::new(
-            settings.clone(),
-            git,
-            saves.clone(),
-            clock.clone(),
-            setup.data_dir.clone(),
-            setup.git_ssh_command,
-            writes.clone(),
-        ));
-        let copies = Arc::new(RecordedBackups::new(
-            BackupService::new(
-                settings.clone(),
-                saves.clone(),
-                backup_target,
-                git.clone(),
-                clock.clone(),
-                writes.clone(),
-                collections.clone(),
-            ),
-            histories,
-        ));
-        let copy_schedule = BackupScheduler::new(
-            settings.clone(),
-            copies.clone(),
-            game.clone(),
-            clock.clone(),
-        );
-        let archive =
-            ArchiveService::new(saves.clone(), game.clone(), library.clone(), writes.clone());
-        let restore = RestoreService::new(
-            saves.clone(),
-            game.clone(),
-            clock.clone(),
-            library.clone(),
-            writes.clone(),
-            setup.data_dir.clone(),
-        );
-        let moves = MoveService::new(saves.clone(), game.clone(), saves.clone(), library.clone());
-        let export = InventoryExport::new(csv, xlsx, clock.clone());
-        AppFacade {
-            settings,
             library,
-            backups,
+            game,
+            writes,
+        } = shared;
+        AppFacade {
+            backups: BackupSnapshots::new(saves.clone(), clock.clone()),
+            archive,
+            restore,
+            moves,
+            export: InventoryExport::new(adapters.csv, adapters.xlsx, clock.clone()),
             scans,
             scan_schedule,
             copies,
             copy_schedule,
             git,
-            game,
-            archive,
-            restore,
-            moves,
-            export,
-            clock,
-            saves,
-            move_buffer,
+            move_buffer: adapters.move_buffer,
             favourite_lists,
             favourites_writing,
             collections,
-            data,
+            data: adapters.data,
             importing: AtomicBool::new(false),
-            writes,
-            log_files,
-            folders,
-            trash,
+            log_files: adapters.log_files,
+            folders: adapters.folders,
+            trash: adapters.trash,
             logs_folder: logs_folder(&setup.data_dir),
             data_dir: setup.data_dir.clone(),
+            settings,
+            library,
+            game,
+            clock,
+            saves,
+            writes,
         }
     }
 
