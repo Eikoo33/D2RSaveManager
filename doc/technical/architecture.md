@@ -840,8 +840,8 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | 2 | `error_messages`, `save_files` |
 | 3 | `settings` |
 | 5 | `scan`, `logs` |
-| 6 | `archive`, `collection`, `export` |
-| 7 | `item_move`, `backup`, `data` |
+| 6 | `archive`, `collection`, `export`, `item_move` |
+| 7 | `backup`, `data` |
 | 8 | `favourites` |
 | 9 | `inbound` |
 | 10 | `facade` |
