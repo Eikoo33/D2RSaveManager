@@ -4,12 +4,12 @@
 //! they are served while the game runs. A failure is logged by the use case, with its technical
 //! detail, which its message does not give.
 
-use d2r_app::collection::dated_restore::DatedChoice;
-use d2r_app::error_messages::ToErrorReport;
-use d2r_app::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
-use d2r_app::models::dated_collections::{
+use d2r_app::collection::collection_dto::{CollectionBackup, CollectionRestored, CollectionView};
+use d2r_app::collection::dated_collections_dto::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
 };
+use d2r_app::collection::dated_restore::DatedChoice;
+use d2r_app::error_messages::ToErrorReport;
 use d2r_app::time::timestamp::Timestamp;
 use serde::{Deserialize, Serialize};
 

@@ -8,7 +8,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{ALLOW, CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::export::inventory::tables;
-use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
+use d2r_app::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::search_index::IndexedItem;
 use d2r_app::scan::snapshot::Snapshot;

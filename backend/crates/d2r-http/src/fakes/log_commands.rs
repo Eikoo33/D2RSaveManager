@@ -4,8 +4,8 @@
 use std::sync::Mutex;
 
 use d2r_app::inbound::LogCommands;
+use d2r_app::logs::logs_dto::RecentLogs;
 use d2r_app::logs::recent_logs::LogQuery;
-use d2r_app::models::logs::RecentLogs;
 
 use super::FakeApp;
 

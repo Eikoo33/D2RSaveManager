@@ -4,11 +4,11 @@
 use std::sync::Mutex;
 
 use d2r_app::collection::dated_restore::DatedChoice;
+use d2r_app::data::data_dto::{DataImportInspection, DataImportResult};
 use d2r_app::data::data_export::DataExportFile;
 use d2r_app::data::data_folder::UnreadableDataFile;
 use d2r_app::data::data_import::DataImportError;
 use d2r_app::inbound::DataCommands;
-use d2r_app::models::data::{DataImportInspection, DataImportResult};
 use d2r_app::time::timestamp::Timestamp;
 
 use super::FakeApp;

@@ -11,13 +11,13 @@ use tracing::Level;
 use crate::backup::BackupTrigger;
 use crate::backup::restore_error::RestoreError;
 use crate::collection::backup_copies::CollectionCopyError;
+use crate::collection::collection_dto::{
+    CollectionBackup, CollectionRestored, CollectionState, DatedOutcome,
+};
 use crate::collection::mode_collection::{Collection, Origin};
 use crate::collection::rune_counts::RuneCounts;
 use crate::inbound::{
     Application, BackupCommands, CollectionCommands, RestoreCommands, SettingsCommands, TrayFacade,
-};
-use crate::models::collection::{
-    CollectionBackup, CollectionRestored, CollectionState, DatedOutcome,
 };
 use crate::settings::SettingsUpdate;
 use crate::testing::collection_store::FakeCollectionStore;

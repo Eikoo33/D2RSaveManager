@@ -2,8 +2,8 @@
 
 use crate::folder_opener::FolderOpener;
 use crate::inbound::LogCommands;
+use crate::logs::logs_dto::RecentLogs;
 use crate::logs::recent_logs::{LogQuery, recent_logs};
-use crate::models::logs::RecentLogs;
 
 use super::{AppFacade, Ports};
 

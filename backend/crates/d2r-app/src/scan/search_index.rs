@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::search::{matches, parse_query, words};
 
-use crate::models::items::ItemRecord;
 use crate::page_size::PageSize;
+use crate::scan::items_dto::ItemRecord;
 
 /// A listed item and the text the search looks into.
 #[derive(Debug, PartialEq)]
@@ -185,7 +185,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{IndexedItem, ItemQuery, Scope, matching, search_text};
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
 
     /// A described item: `name`, its base, code, category and quality labels, ethereal,
     /// `sockets`, `properties`, set bonuses and socketed items.

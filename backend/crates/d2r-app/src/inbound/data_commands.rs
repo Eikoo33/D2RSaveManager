@@ -2,10 +2,10 @@
 //! `POST /api/data/import/inspect` and `POST /api/data/import`.
 
 use crate::collection::dated_restore::DatedChoice;
+use crate::data::data_dto::{DataImportInspection, DataImportResult};
 use crate::data::data_export::DataExportFile;
 use crate::data::data_folder::UnreadableDataFile;
 use crate::data::data_import::DataImportError;
-use crate::models::data::{DataImportInspection, DataImportResult};
 
 /// The data of the data folder, as the routes command it.
 pub trait DataCommands {

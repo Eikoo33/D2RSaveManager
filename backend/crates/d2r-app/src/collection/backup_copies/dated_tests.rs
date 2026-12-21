@@ -11,6 +11,7 @@ use d2r_core::game_mode::GameMode;
 use tracing::Level;
 
 use super::{CollectionCopyError, CopyRestore};
+use crate::collection::collection_dto::{CollectionRestored, DatedOutcome};
 use crate::collection::collection_service::SharedCollections;
 use crate::collection::dated_collection::DatedCollection;
 use crate::collection::dated_restore::DatedChoice;
@@ -20,7 +21,6 @@ use crate::collection::mode_collection::Collection;
 use crate::collection::rune_counts::RuneCounts;
 use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
-use crate::models::collection::{CollectionRestored, DatedOutcome};
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::dated_collection_store::FakeDatedCollectionStore;

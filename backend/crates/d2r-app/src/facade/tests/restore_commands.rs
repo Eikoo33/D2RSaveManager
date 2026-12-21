@@ -9,12 +9,12 @@ use tracing::Level;
 
 use crate::backup::BackupTrigger;
 use crate::backup::restore::RestoreRequest;
+use crate::backup::restore_dto::{BackupCopy, RestoreResult};
 use crate::backup::restore_error::RestoreError;
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::inbound::{
     Application, BackupCommands, CollectionCommands, RestoreCommands, SettingsCommands,
 };
-use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::save_store::SaveStore;
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::MiscItems;

@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use d2r_core::codec_tables::Category;
 use d2r_core::search::normalize;
 
-use crate::models::items::{Facet, ItemGroup, ItemPage, ItemRecord};
+use crate::scan::items_dto::{Facet, ItemGroup, ItemPage, ItemRecord};
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
 
 /// Qualities in the order of their facet and of the sort by quality.
@@ -281,7 +281,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::search_items;
-    use crate::models::items::{ContentHash, Facet, ItemPage, ItemRecord, OwnerKind};
+    use crate::scan::items_dto::{ContentHash, Facet, ItemPage, ItemRecord, OwnerKind};
     use crate::scan::search_index::{IndexedItem, ItemPageSize, ItemQuery, Sort};
 
     /// The item number `n` of the active character Azula, named `name`, changed by `change`.

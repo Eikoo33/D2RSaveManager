@@ -1,11 +1,11 @@
 //! The public functions of the facade over the dated collections of the mode shown: started,
 //! deleted and read, and the check that refuses a change while a backup or a work runs.
 
+use crate::collection::collection_dto::CollectionView;
 use crate::collection::dated_service::{
     DatedAction, DatedCollectionError, DatedDeleted, DatedOverview,
     refused_while_running as dated_refused_while_running,
 };
-use crate::models::collection::CollectionView;
 use crate::time::timestamp::Timestamp;
 
 use super::{AppFacade, Ports};

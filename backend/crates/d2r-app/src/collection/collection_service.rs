@@ -19,13 +19,13 @@ use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::error::ReadError;
 use thiserror::Error;
 
+use crate::collection::collection_dto::CollectionView;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::collection_view::collection_view;
 use crate::collection::copy_store::CollectionCopyStore;
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::mode_collection::{Collection, Recorded, Recording, Sighting};
 use crate::collection::rune_counts::{RuneCounts, RuneGain};
-use crate::models::collection::CollectionView;
 use crate::scan::item_identities::ItemIdentities;
 use crate::scan::mode_entries::ModeEntries;
 use crate::scan::snapshot::Snapshot;

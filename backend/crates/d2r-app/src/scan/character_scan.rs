@@ -23,17 +23,17 @@ use d2r_core::statistics::{
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
-use crate::models::items::{ItemRecord, OwnerKind};
-use crate::models::quests::QuestAct;
-use crate::models::saves::{
-    CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
-};
-use crate::models::skills::{SkillNames, SkillTrees};
-use crate::models::statistics::{
-    CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
-};
 use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::{FileMetadata, SaveError};
+use crate::scan::items_dto::{ItemRecord, OwnerKind};
+use crate::scan::quests_dto::QuestAct;
+use crate::scan::saves_dto::{
+    CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
+};
+use crate::scan::skills_dto::{SkillNames, SkillTrees};
+use crate::scan::statistics_dto::{
+    CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
+};
 use crate::scan::{
     Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
     position,
@@ -436,19 +436,19 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{Source, readable, scan_character};
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::quests::QuestAct;
-    use crate::models::saves::{
+    use crate::save_store::{SaveError, SaveStore, SaveStoreError};
+    use crate::scan::item_keys::{ItemKeys, number_of};
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::quests_dto::QuestAct;
+    use crate::scan::saves_dto::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryAura,
         MercenaryInfo, OccupiedCells,
     };
-    use crate::models::skills::{SkillBonus, SkillBonusKind, SkillTrees};
-    use crate::models::statistics::{
+    use crate::scan::skills_dto::{SkillBonus, SkillBonusKind, SkillTrees};
+    use crate::scan::statistics_dto::{
         CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense, MercenaryStats, SourceKind,
         SourceLine,
     };
-    use crate::save_store::{SaveError, SaveStore, SaveStoreError};
-    use crate::scan::item_keys::{ItemKeys, number_of};
     use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;

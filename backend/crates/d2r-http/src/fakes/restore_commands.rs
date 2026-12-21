@@ -4,11 +4,11 @@
 use std::sync::Mutex;
 
 use d2r_app::backup::restore::RestoreRequest;
+use d2r_app::backup::restore_dto::{BackupCopy, RestoreResult};
 use d2r_app::backup::restore_error::RestoreError;
 use d2r_app::inbound::RestoreCommands;
-use d2r_app::models::restore::{BackupCopy, RestoreResult};
-use d2r_app::models::saves::{CharacterDetail, CharacterInfo};
 use d2r_app::scan::read_queries;
+use d2r_app::scan::saves_dto::{CharacterDetail, CharacterInfo};
 use d2r_app::scan::snapshot::Snapshot;
 
 use super::FakeApp;

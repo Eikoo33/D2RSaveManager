@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
+use crate::archive::archive_dto::MoveResult;
 use crate::archive::{ArchiveError, CharacterRef};
-use crate::models::archive::MoveResult;
 
 /// The archiving, as the routes command it.
 pub trait ArchiveCommands {

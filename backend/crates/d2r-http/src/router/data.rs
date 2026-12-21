@@ -6,7 +6,7 @@ use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
 
 use d2r_app::collection::dated_restore::DatedChoice;
-use d2r_app::models::data::{DataImportInspection, DataImportResult};
+use d2r_app::data::data_dto::{DataImportInspection, DataImportResult};
 use serde::Deserialize;
 
 use super::{Failure, app_error};

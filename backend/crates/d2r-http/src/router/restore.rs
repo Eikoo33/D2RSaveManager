@@ -4,7 +4,7 @@
 
 use axum::extract::Path as PathParam;
 use d2r_app::backup::restore::RestoreRequest;
-use d2r_app::models::restore::{BackupCopy, RestoreResult};
+use d2r_app::backup::restore_dto::{BackupCopy, RestoreResult};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};

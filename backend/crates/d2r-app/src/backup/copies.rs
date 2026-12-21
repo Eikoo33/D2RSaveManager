@@ -8,10 +8,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{extension, may_be_archive_folder};
 
+use crate::backup::restore_dto::BackupCopy;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::exclusive_work::ExclusiveWork;
-use crate::models::restore::BackupCopy;
 use crate::save_files::file_name;
 use crate::save_store::{EntryKind, ListedEntry, SaveStore, SaveStoreError};
 use crate::scan::library::ScanSettings;
@@ -280,9 +280,9 @@ mod tests {
         BackupSnapshots, backup_group, day_dir, delete_copy, deletion_refused_while_running,
         list_copies,
     };
+    use crate::backup::restore_dto::BackupCopy;
     use crate::backup::restore_error::RestoreError;
     use crate::exclusive_work::ExclusiveWork;
-    use crate::models::restore::BackupCopy;
     use crate::save_store::SaveStoreError;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::parse_cache::CacheStats;

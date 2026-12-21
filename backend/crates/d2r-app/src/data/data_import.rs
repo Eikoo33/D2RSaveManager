@@ -23,6 +23,7 @@ use d2r_core::save_files::base_name;
 use thiserror::Error;
 
 use crate::collection::backup_copies::set_aside_in_free_file;
+use crate::collection::collection_dto::{CollectionState, DatedOutcome};
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::dated_collection::DatedCollection;
 use crate::collection::dated_restore::{
@@ -31,14 +32,13 @@ use crate::collection::dated_restore::{
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::mode_collection::Collection;
 use crate::collection::trophy::Trophy;
-use crate::data::data_folder::{CheckedContent, DataFile, DataFolder, Manifest};
-use crate::exclusive_work::ExclusiveWork;
-use crate::models::collection::{CollectionState, DatedOutcome};
-use crate::models::data::{
+use crate::data::data_dto::{
     CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
     ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
     ImportedTrophies, TrophiesImported,
 };
+use crate::data::data_folder::{CheckedContent, DataFile, DataFolder, Manifest};
+use crate::exclusive_work::ExclusiveWork;
 use crate::time::clock::Clock;
 
 /// The name of the manifest at the root of the zip of an export.
@@ -671,6 +671,7 @@ mod tests {
     use super::{
         CheckedFile, CheckedImport, DataImport, DataImportError, refused, refused_while_running,
     };
+    use crate::collection::collection_dto::{CollectionState, DatedOutcome};
     use crate::collection::dated_collection::DatedCollection;
     use crate::collection::dated_restore::DatedChoice;
     use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
@@ -678,14 +679,13 @@ mod tests {
     use crate::collection::rune_counts::RuneCounts;
     use crate::collection::start_snapshot::StartSnapshot;
     use crate::collection::trophy::Trophy;
-    use crate::data::data_folder::{CheckedContent, DataFile, Manifest};
-    use crate::exclusive_work::ExclusiveWork;
-    use crate::models::collection::{CollectionState, DatedOutcome};
-    use crate::models::data::{
+    use crate::data::data_dto::{
         CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
         ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
         ImportedTrophies, TrophiesImported,
     };
+    use crate::data::data_folder::{CheckedContent, DataFile, Manifest};
+    use crate::exclusive_work::ExclusiveWork;
     use crate::testing::clock::FakeClock;
     use crate::testing::collection_store::FakeCollectionStore;
     use crate::testing::data_folder::FakeDataFolder;

@@ -11,7 +11,7 @@
 //! aligned, then the first line of its message; each further line of the message follows,
 //! indented by [`INDENT`].
 
-use crate::models::logs::LogEntry;
+use crate::logs::logs_dto::LogEntry;
 use crate::settings::log_level::LogLevel;
 use crate::time::local_time::DateTime;
 
@@ -168,7 +168,7 @@ fn is_time(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{CATEGORY_WIDTH, ReadLine, categories, category, line, read_line};
-    use crate::models::logs::LogEntry;
+    use crate::logs::logs_dto::LogEntry;
     use crate::settings::log_level::LogLevel;
     use crate::time::local_time::DateTime;
 

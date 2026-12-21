@@ -17,10 +17,10 @@ use crate::inbound::{
 };
 use crate::item_move::buffer::BufferError;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
-use crate::models::items::ContentHash;
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::item_id::OwnerId;
 use crate::scan::item_key::ItemKey;
+use crate::scan::items_dto::ContentHash;
 use crate::scan::library::ScanTrigger;
 use crate::scan::snapshot::Snapshot;
 use crate::settings::SettingsUpdate;

@@ -4,9 +4,9 @@
 //! read through its own snapshot (`BackupSnapshots`), never through the library of the saves.
 
 use crate::backup::restore::RestoreRequest;
+use crate::backup::restore_dto::{BackupCopy, RestoreResult};
 use crate::backup::restore_error::RestoreError;
-use crate::models::restore::{BackupCopy, RestoreResult};
-use crate::models::saves::{CharacterDetail, CharacterInfo};
+use crate::scan::saves_dto::{CharacterDetail, CharacterInfo};
 
 /// The dated backups and the restore of their characters, as the routes command them. Each
 /// reads the folder of the copies of the current settings, refused (`NoBackupFolder`) when

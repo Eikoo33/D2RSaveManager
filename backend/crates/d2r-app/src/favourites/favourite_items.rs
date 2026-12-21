@@ -11,9 +11,9 @@ use crate::favourites::favourites_view::{
     BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
 };
 use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
-use crate::models::items::ItemRecord;
 use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
+use crate::scan::items_dto::ItemRecord;
 use crate::scan::snapshot::Snapshot;
 
 /// `lists`, each entry with the listed items of `snapshot` that hold its game identifier, in
@@ -233,11 +233,11 @@ mod tests {
     };
     use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
     use crate::item_move::move_service::RefusedSource;
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::item_id::{ItemId, OwnerId};
     use crate::scan::item_identities::ItemIdentities;
     use crate::scan::item_key::ItemKey;
     use crate::scan::item_keys::ItemKeys;
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
     use crate::scan::{Languages, MiscItems};
