@@ -24,7 +24,8 @@ pub const TOOLTIP: &str = "D2R Save Manager";
 /// Side of the icon, in pixels.
 const ICON_SIZE: u32 = 32;
 
-/// The pixels of the icon (`frontend/public/favicon.svg` drawn at 32×32), RGBA.
+/// The pixels of the icon, RGBA, rows top to bottom: the simplified drawing
+/// (`frontend/public/favicon-32.svg`) at 32×32, written by `installer/windows/make_icon.py`.
 const ICON_PIXELS: &[u8] = include_bytes!("../icons/tray-32.rgba");
 
 /// What the loop of the icon receives.

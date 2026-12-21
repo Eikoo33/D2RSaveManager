@@ -1,9 +1,20 @@
 #!/usr/bin/env python3
-"""Renders frontend/public/favicon.svg into d2r-save-manager.ico, written twice: installer/windows/ (icon of
-the setup) and backend/crates/d2r-server/icons/ (embedded in the executables), identical (build.sh checks it).
+"""Renders the application icon into every file derived from its SVG drawings.
 
-Run again (from WSL, `python3 installer/windows/make_icon.py`) whenever the favicon changes.
-Standard library only: headless Edge (Windows) draws the SVG at each size on a transparent
+It reads two drawings, both in frontend/public/:
+- the simplified drawing, one tracing per size: favicon-16.svg, favicon-24.svg, favicon-32.svg;
+- the detailed drawing, favicon.svg, for 48, 64 and 256 px.
+
+It writes:
+- d2r-save-manager.ico, twice and identical (build.sh checks it): installer/windows/ (icon of
+  the setup) and backend/crates/d2r-server/icons/ (embedded in the executables);
+- backend/crates/d2r-server/icons/tray-32.rgba: the 32 px image as raw RGBA, rows top to
+  bottom, the icon of the notification area;
+- frontend/public/favicon-16.png and favicon-32.png: the icons of the browser tab.
+
+Run it again (from WSL, `python3 installer/windows/make_icon.py`) whenever one of the four
+SVG files changes, and commit every file it writes.
+Standard library only: headless Edge (Windows) draws each size from its SVG on a transparent
 background, in a single screenshot; the script decodes that PNG, crops each size and writes
 a multi-size .ico (BMP entries up to 64 px, a PNG entry at 256 px, as Windows expects).
 The work files go into installer/build/icon/ (ignored by git), on the Windows disk, where
@@ -16,13 +27,18 @@ import zlib
 from pathlib import Path
 
 SIZES = [16, 24, 32, 48, 64, 256]
+# the SVG drawn at each size: the simplified drawing up to 32 px, the detailed one above
+SOURCES = {16: "favicon-16.svg", 24: "favicon-24.svg", 32: "favicon-32.svg",
+           48: "favicon.svg", 64: "favicon.svg", 256: "favicon.svg"}
 GAP = 8
 EDGE = Path("/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
 ROOT = Path(__file__).resolve().parents[2]
-SVG = ROOT / "frontend/public/favicon.svg"
+PUBLIC = ROOT / "frontend/public"
 WORK = ROOT / "installer/build/icon"
 OUTPUTS = [ROOT / "installer/windows/d2r-save-manager.ico",
            ROOT / "backend/crates/d2r-server/icons/d2r-save-manager.ico"]
+TRAY = ROOT / "backend/crates/d2r-server/icons/tray-32.rgba"
+TAB_SIZES = [16, 32]
 
 
 def winpath(path: Path) -> str:
@@ -33,9 +49,10 @@ def winpath(path: Path) -> str:
 def render() -> Path:
     """Screenshot of every size side by side, from the left, top-aligned."""
     WORK.mkdir(parents=True, exist_ok=True)
-    (WORK / "favicon.svg").write_bytes(SVG.read_bytes())
+    for name in set(SOURCES.values()):
+        (WORK / name).write_bytes((PUBLIC / name).read_bytes())
     images = "".join(
-        f'<img src="favicon.svg" width="{s}" height="{s}" '
+        f'<img src="{SOURCES[s]}" width="{s}" height="{s}" '
         f'style="position:absolute;left:{x}px;top:0">'
         for s, x in zip(SIZES, offsets()))
     page = WORK / "icon.html"
@@ -129,20 +146,27 @@ def encode_bmp(size: int, pixels: list[bytes]) -> bytes:
     return header + colour + bytes(mask_stride * size)
 
 
+def write(path: Path, data: bytes, what: str) -> None:
+    path.write_bytes(data)
+    print(f"{path.relative_to(ROOT)}: {what}")
+
+
 def main() -> None:
     _, _, rows = decode_png(render().read_bytes())
-    images = []
-    for size, x in zip(SIZES, offsets()):
-        pixels = crop(rows, x, size)
-        images.append((size, encode_png(size, pixels) if size >= 256 else encode_bmp(size, pixels)))
+    crops = {size: crop(rows, x, size) for size, x in zip(SIZES, offsets())}
+    images = [(size, encode_png(size, crops[size]) if size >= 256 else encode_bmp(size, crops[size]))
+              for size in SIZES]
     out = struct.pack("<HHH", 0, 1, len(images))
     offset = 6 + 16 * len(images)
     for size, data in images:
         out += struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(data), offset)
         offset += len(data)
+    ico = out + b"".join(data for _, data in images)
     for output in OUTPUTS:
-        output.write_bytes(out + b"".join(data for _, data in images))
-        print(f"{output.relative_to(ROOT)}: {', '.join(str(s) for s in SIZES)} px")
+        write(output, ico, ", ".join(str(s) for s in SIZES) + " px")
+    write(TRAY, b"".join(crops[32]), "32 px, raw RGBA")
+    for size in TAB_SIZES:
+        write(PUBLIC / f"favicon-{size}.png", encode_png(size, crops[size]), f"{size} px")
 
 
 if __name__ == "__main__":
