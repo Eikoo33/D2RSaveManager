@@ -105,6 +105,19 @@ const messages: Record<Key, string> = {
   'data.import.current': 'actuelle : {summary}',
   'data.import.fewer':
     "Attention : la collection importée contient moins de trouvailles ({imported}) que l'actuelle ({current}).",
+  'data.import.dated': 'Collections datées',
+  'data.import.datedImported': 'importée : commencée le {started}',
+  'data.import.datedFate.putBack': 'remise en place',
+  'data.import.datedFate.alreadyTrophy': 'pas remise en place : un trophée a sa date de début',
+  'data.import.datedFate.sameStart': 'remplace celle en cours, qui a la même date de début',
+  'data.import.datedFate.choice': 'une autre est en cours, commencée le {started} : votre choix plus bas',
+  'data.import.datedFate.choiceUnreadable': 'une autre est en cours, illisible : votre choix plus bas',
+  'data.import.datedWon':
+    'La collection datée en cours prend fin : un trophée du zip a sa date de début. Elle est mise de côté.',
+  'data.import.choiceQuestion':
+    "Le zip contient d'autres collections datées que celles en cours. Lesquelles gardez-vous ?",
+  'data.import.choiceKeep': 'Garder celles en cours',
+  'data.import.choiceReplace': 'Prendre celles du zip. Celles en cours sont mises de côté.',
   'data.import.lists': 'Listes de favoris',
   'data.import.list.true': 'remplace la liste existante',
   'data.import.list.false': 'nouvelle',
@@ -119,6 +132,7 @@ const messages: Record<Key, string> = {
     'Données importées : réglages {settings} ; collections : {collections} ; listes de favoris : {favouriteLists} ; historiques : {histories}.',
   'data.import.doneSettings.true': 'remplacés',
   'data.import.doneSettings.false': 'gardés',
+  'data.import.doneDated': '{mode} : {outcome}',
   'settings.gameModeLocked': 'Verrouiller le mode de jeu',
   'settings.gameModeLockedHint':
     "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
@@ -183,6 +197,17 @@ const messages: Record<Key, string> = {
   'collection.restore.running': 'Restauration de la collection…',
   'collection.restore.done': 'Collection du backup du {date} restaurée : {found} trouvé(s).',
   'collection.restore.setAside': 'La collection remplacée a été mise de côté dans {path}.',
+  'collection.restore.trophiesAdded': 'Trophées ajoutés : {count}.',
+  'collection.restore.dated': 'collection datée commencée le {started}',
+  'collection.restore.datedUnreadable': 'collection datée : illisible',
+  'collection.restore.trophies': 'trophées : {count}',
+  'collection.restore.trophiesUnreadable': 'trophées : illisibles',
+  'collection.restore.won':
+    'Le restaurer termine la collection datée en cours : un trophée de ce backup a sa date de début.',
+  'collection.restore.choiceQuestion':
+    'Ce backup contient une collection datée commencée le {started}. Une autre collection datée est en cours. Laquelle gardez-vous ?',
+  'collection.restore.choiceKeep': 'Garder la collection datée en cours',
+  'collection.restore.choiceReplace': 'Prendre celle du backup. Celle en cours est mise de côté.',
   'collection.choice.label': 'Collection affichée',
   'collection.choice.global': 'Collection globale',
   'collection.choice.dated': 'Collection datée, depuis le {date}',
@@ -209,6 +234,15 @@ const messages: Record<Key, string> = {
   'collection.dated.deleted': 'Collection datée supprimée.',
   'collection.dated.deletedFound': 'Collection datée supprimée : {found} trouvaille(s) perdue(s).',
   'collection.dated.setAside': 'Son fichier a été mis de côté dans {path}.',
+  'collection.datedOutcome.restored': 'La collection datée est remise en place.',
+  'collection.datedOutcome.kept': 'La collection datée en cours est gardée.',
+  'collection.datedOutcome.replaced': 'La collection datée en cours est remplacée.',
+  'collection.datedOutcome.alreadyTrophy':
+    "La collection datée n'est pas remise en place : un trophée a sa date de début.",
+  'collection.datedOutcome.unreadable': "La collection datée n'est pas remise en place : elle est illisible.",
+  'collection.datedOutcome.won':
+    'La collection datée en cours était déjà gagnée : un trophée a sa date de début. Elle est terminée.',
+  'collection.datedOutcome.setAside': 'Elle a été mise de côté dans {path}.',
   'collection.stats.count': '{found} / {total}',
   'collection.stats.lastFinds': 'Dernières trouvailles',
   'collection.stats.noFinds': "Aucune trouvaille pour l'instant.",

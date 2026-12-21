@@ -13,6 +13,7 @@ const INSPECTION: DataImportInspection = {
   collections: [],
   favouriteLists: [],
   histories: [],
+  datedCollections: [],
 }
 
 /** choisit `file` dans le sélecteur de fichier du panneau */

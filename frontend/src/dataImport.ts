@@ -1,4 +1,4 @@
-import { api, ApiError, type DataImportResult } from './api'
+import { api, ApiError, type DataImportResult, type DatedChoice } from './api'
 import { reloadConfig } from './config'
 import { changed, refreshStatus } from './store'
 
@@ -14,13 +14,14 @@ async function rereadAll(): Promise<void> {
 }
 
 /**
- * Importe le zip d'export `zip` et renvoie ce qui a été écrit. Un import réussi, et un import arrêté pendant l'écriture
+ * Importe le zip d'export `zip` et renvoie ce qui a été écrit. `dated` : le choix entre les collections datées du zip
+ * et celles en cours, un seul pour tout le zip. Un import réussi, et un import arrêté pendant l'écriture
  * (`DATA_IMPORT_WRITE_FAILED` : des fichiers ont pu être remplacés), relisent tout ; l'erreur est ensuite levée. Les
  * autres refus n'ont rien écrit : rien n'est relu.
  */
-export async function importData(zip: Blob): Promise<DataImportResult> {
+export async function importData(zip: Blob, dated?: DatedChoice): Promise<DataImportResult> {
   try {
-    const result = await api.importData(zip)
+    const result = await api.importData(zip, dated)
     await rereadAll()
     return result
   } catch (e) {

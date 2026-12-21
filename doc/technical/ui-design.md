@@ -1034,16 +1034,35 @@ The import of the data never starts from the tab: the file chosen first opens th
    | Collections | the game mode, then the imported collection (start, finds), then the current one of that mode in `--muted` (start and finds, "not started" or "cannot be read") |
    | Favourite lists | the game mode in `--muted`, the name, then on the right in `--muted` "replaces the existing list" or "new" |
    | Histories | the history, then on the right in `--muted` "replaces the current history" or "new" |
+   | Dated collections | the game mode, then the start of the dated collection of the file, then what becomes of it in `--muted`. A file that brings only trophies for a mode shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress |
 
-6. while the import runs, "Importing the data…", `--muted`, `role="status"`;
-7. the message of a refused import, `.error-text`. The window stays open;
-8. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening.
+   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". What becomes of a dated collection:
+
+   | Case | Text |
+   |---|---|
+   | a trophy has its start date | "not put back: a trophy has its start date" |
+   | another one in progress, unreadable | "another one is in progress and cannot be read: your choice below" |
+   | another one in progress | "another one is in progress, started on …: your choice below" |
+   | the one in progress has the same start date | "replaces the one in progress, which has the same start date" |
+   | otherwise | "put back" |
+
+6. the choice between the dated collections, only when one of them needs it, whatever the setting (see below);
+7. while the import runs, "Importing the data…", `--muted`, `role="status"`;
+8. the message of a refused import, `.error-text`. The window stays open;
+9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening.
 
 - **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `#ffcc66`, with a 3 px yellow left border, like the carry-limit warnings.
+- **Warning of a dated collection that ends**: a trophy of the file has the start date of the dated collection in progress. The row gets one more line, in the same warning look: the dated collection in progress ends, and it is set aside.
+- **Choice between the dated collections**: a framed block (`--border-strong`, `--radius`, `--panel` background, padding 12 × 14, gap 8) above the progress line. It holds the question, then two radio buttons, one per line:
+  - "Keep those in progress";
+  - "Take those of the zip. Those in progress are set aside."
+
+  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is. The block also appears when the application asks for the choice at the import. Its first radio button then takes the focus. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
 - **"Import" is `danger`**: nothing is set aside, unlike the restore of a character or of a collection. What is replaced is lost.
 - **Escape** closes the import window only, never the Settings window under it.
 - **Success**:
   - a success toast gives the settings replaced or kept, and the number of collections, favourite lists and histories written;
+  - it then says, per game mode, what became of the dated collections: "{mode}: {sentences}". It says nothing of them while the setting is off, unless the user picked an answer;
   - the window closes;
   - the interface follows the settings imported, its language included, without reloading the page.
 
@@ -1830,9 +1849,10 @@ It shares the common frame of the dialogs (section 7.6). Top → bottom:
    - the message of a refused read, `.error-text`;
    - when no backup holds the collection, one `--muted` sentence. It says that no backup holds the collection yet, and that each save backup copies it;
    - the list of the backups of the collection;
-4. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
-5. the message of a refused restore, `.error-text`. The window stays open;
-6. "Close", framed, on the right. It has the focus at opening.
+4. the choice between two dated collections, only while it is asked (see below);
+5. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
+6. the message of a refused restore, `.error-text`. The window stays open;
+7. "Close", framed, on the right. It has the focus at opening.
 
 The list of the backups takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7):
 
@@ -1844,7 +1864,17 @@ The list of the backups takes the look of the list of the Restore sub-tab of the
 |---|---|
 | readable backup of the collection | a button over the whole row, without frame, padding 9 × 14. The date on the left, "started on …, N found" in `--muted` on the right. Hover gives `--panel-3` and turns the date gold |
 | unreadable backup of the collection | the date, then "cannot be read" in `.error-text`. The button is disabled, dimmed by the global disabled opacity. It has no hover: it cannot be chosen |
-| while a restore runs | every row disabled, so that a second restore cannot be sent |
+| while a restore runs, or while the choice is asked | every row disabled, so that a second restore cannot be sent |
+
+Under the date, a second line tells what the backup also holds, `--muted`, 0.92 em, parts separated by 12 px:
+
+| Part | Text |
+|---|---|
+| its dated collection | "dated collection started on …", or "dated collection: cannot be read" in `.error-text`; nothing when it holds none |
+| its trophies | "trophies: N", or "trophies: cannot be read" in `.error-text`; nothing when it holds none |
+| a trophy of the backup has the start date of the dated collection in progress | a warning on its own line, in the warning yellow `#ffcc66`: restoring it ends the dated collection in progress |
+
+This line is shown only while the tab shows the dated collections: the setting is on and they could be read. Otherwise the row looks as before the dated collections.
 
 #### Confirmation
 
@@ -1858,11 +1888,23 @@ Choosing a backup opens the confirmation dialog (`DialogHost`, section 9), above
 - when the backup holds fewer finds than the current collection, one more sentence says so, with both numbers. It starts with "Warning:";
 - the confirm button is "Restore", `primary`, not `danger`. As for the restore of a character, nothing is destroyed: the collection replaced is set aside.
 
+#### Choice between two dated collections
+
+After the confirmation, the window asks which dated collection to keep, when the backup holds another one than the one in progress. The project's dialogs have no question with two answers and Cancel. So the question sits inside the window, under the list:
+
+- a framed block: `--border-strong`, `--radius`, `--panel` background, padding 12 × 14, gap 8;
+- the question, with the start date of the dated collection of the backup;
+- two radio buttons, one per line: "Keep the dated collection in progress" and "Take the one of the backup. The one in progress is set aside.". No answer is picked when the block opens. The first one takes the focus, so the block scrolls into view and Escape still closes the window;
+- "Cancel" then "Restore", framed, on the right. "Restore" stays disabled until an answer is picked. "Cancel" hides the block and sends nothing.
+
+The block also appears when the application asks for the choice: the setting is off, or the dated collection changed since the tab read it. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
+
 #### Outcome
 
 - **Success**:
   - a success toast (section 9) names the backup restored and its number of finds;
   - when a collection was replaced, the toast then gives the full path where it was set aside;
+  - it then says what became of the dated collections and how many trophies were added. It says nothing of them while the tab does not show the dated collections, unless the user picked an answer;
   - the window closes, and the tab shows the collection restored.
 - **Refusal**: the message stays in the window, under the list. The backups can be chosen again.
 

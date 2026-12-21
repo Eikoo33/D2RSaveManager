@@ -313,6 +313,13 @@ describe('routes', () => {
       '/api/collection/restore',
       { day: '20261220-ROTW' },
     ],
+    [
+      'restoreCollection, avec le choix de la collection datée',
+      () => api.restoreCollection('20261220-ROTW', 'keep'),
+      'POST',
+      '/api/collection/restore',
+      { day: '20261220-ROTW', dated: 'keep' },
+    ],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()
@@ -391,6 +398,17 @@ describe('export et import des données', () => {
     const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'application/x-zip-compressed' })
     await call(file)
     expect(spy).toHaveBeenCalledWith(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/zip' },
+      body: file,
+    })
+  })
+
+  it.each(['keep', 'replace'] as const)("importData envoie le choix « %s » de la collection datée", async (dated) => {
+    const spy = stubFetch({})
+    const file = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip')
+    await api.importData(file, dated)
+    expect(spy).toHaveBeenCalledWith(`/api/data/import?dated=${dated}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/zip' },
       body: file,

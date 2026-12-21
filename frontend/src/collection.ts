@@ -7,7 +7,9 @@ import {
   type CollectionView,
   type CurrentCollection,
   type DatedCollectionDeleted,
+  type DatedChoice,
   type DatedCollections,
+  type DatedOutcome,
 } from './api'
 import { formatDate, formatNumber, t } from './i18n'
 import { changed, store } from './store'
@@ -108,10 +110,11 @@ async function rereadIfRefused<T>(request: Promise<T>): Promise<T> {
 
 /**
  * remplace la collection du mode affiché par sa copie du dossier daté `day`, puis la consulte (l'onglet la montre : ses
- * nouveautés sont vues) ; renvoie la restauration. Un refus est levé, sans relecture.
+ * nouveautés sont vues) ; renvoie la restauration. `dated` : le choix entre la collection datée de la copie et celle en
+ * cours. Un refus est levé, sans relecture.
  */
-export async function restoreCollection(day: string): Promise<CollectionRestored> {
-  const restored = await api.restoreCollection(day)
+export async function restoreCollection(day: string, dated?: DatedChoice): Promise<CollectionRestored> {
+  const restored = await api.restoreCollection(day, dated)
   await consult()
   return restored
 }
@@ -190,4 +193,15 @@ export function collectionSummary(startedAt: number, found: number): string {
 export function currentCollectionSummary(c: CurrentCollection): string {
   if (c.state === 'started') return collectionSummary(c.startedAt!, c.found!)
   return t(c.state === 'notStarted' ? 'collection.restore.notStarted' : 'collection.restore.unreadable')
+}
+
+/**
+ * ce qu'une restauration ou un import a fait de la collection datée apportée (`outcome`) et de celle en cours (déjà
+ * gagnée : `wonAsTrophy` ; mise de côté dans `setAside`), en phrases ; aucune quand rien n'a changé
+ */
+export function datedOutcomeSentences(outcome: DatedOutcome, setAside: string | null, wonAsTrophy: boolean): string[] {
+  const sentences = outcome === 'none' ? [] : [t(`collection.datedOutcome.${outcome}`)]
+  if (wonAsTrophy) sentences.push(t('collection.datedOutcome.won'))
+  if (setAside) sentences.push(t('collection.datedOutcome.setAside', { path: setAside }))
+  return sentences
 }
