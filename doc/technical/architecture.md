@@ -142,12 +142,12 @@ graph TD
 - **Files.** One file per language, `d2r-core/translations/<language>.json`, embedded with `include_str!`.
 - **Format.** A flat JSON object from a dotted camelCase key (`location.stashTab`) to a whole sentence. Named parameters are written `{number}`. Keys are sorted.
 - **Lookup.** The code looks a text up with `d2r_core::translations::text(language, key)` or `text_with(language, key, &[("number", &n)])`. The key is written as a literal. The substitution is single-pass: a value is never read again for parameters.
-- **Counted texts.** A text that agrees with a count has two keys: the plural under `<key>`, the singular under `<key>One`.
+- **Counted texts.** A text that agrees with a count has two keys. The plural is under `<key>`, the singular under `<key>One`.
   - `text_counted(language, key, count, values)` chooses between them, then substitutes like `text_with`.
-  - It reads `<key>One` when `Language::is_singular(count)` is true: for 1 in English, for 0 and 1 in French. This is the rule of `tCount` on the front end.
+  - It reads `<key>One` when `Language::is_singular(count)` is true. That is the case for 1 in English, and for 0 and 1 in French. This is the rule of `tCount` on the front end.
   - It does not insert the count. A text that shows the count takes it as a parameter.
   - The caller writes only the plural key as a literal.
-- **No fallback.** A missing key or parameter value panics. Such a panic is a bug, caught by the tests and by the 100% coverage. The tests check that every language has the keys and the parameters of English, and that `crates/*/src` uses every key. A singular key `<key>One` is used through its plural key, passed to `text_counted`. The tests check that it exists in every language, with the parameters of the plural.
+- **No fallback.** A missing key or parameter value panics. Such a panic is a bug, caught by the tests and by the 100% coverage. The tests check that every language has the keys and the parameters of English, and that `crates/*/src` uses every key. The code reaches a singular key `<key>One` only by passing its plural key to `text_counted`. The tests check that the singular key exists in every language, with the parameters of the plural.
 - **Adding a language.** The matches are exhaustive, so the compiler asks for each of these:
   1. a `Language` variant listed in `Language::ALL` (with its `key` and its arm of `is_singular`);
   2. its file registered in `translations::file`;
@@ -415,7 +415,7 @@ The pure domain.
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
-| `language` | the languages of the game texts; `Language::is_singular`, whether a count takes the singular in a language |
+| `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |

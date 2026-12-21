@@ -1225,7 +1225,7 @@ Moving items between saves, and inside one save.
     | the move fails | "The move failed; no save was changed." / "Le déplacement a échoué ; aucune sauvegarde n'a été modifiée." |
     | the saves cannot be rewritten | "The saves could not be rewritten; no save was changed." / "Les sauvegardes n'ont pas pu être réécrites ; aucune sauvegarde n'a été modifiée." |
 
-  - **Interrupted rename**: if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies. It agrees with the number of these saves:
+  - **Interrupted rename**: if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies. Its wording depends on the number of these saves:
 
     | Saves that keep their new content | Message (en / fr) |
     |---|---|

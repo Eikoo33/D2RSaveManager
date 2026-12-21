@@ -418,7 +418,7 @@ Its exports:
 - `followCollection()` is called in the `setup` of `CollectionView`, see below.
 - `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
 - `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "< 1%" / "< 1 %". Every percentage of a collection shown as text goes through it. The other end needs no special case. Rounded down, 675 / 676 already gives 99 %.
-- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. `tCount` chooses the singular text `collection.restore.summaryOne` by the number of finds: "{found} found", "{found} trouvé" in French.
+- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. It has a singular text, `collection.restore.summaryOne`: "{found} found" in English, "{found} trouvé" in French. `tCount` chooses between the two texts by the number of finds.
 - `currentCollectionSummary(collection)` writes the current collection of a mode. It takes a `CurrentCollection`. A `CollectionView` fits too. A started collection gives `collectionSummary`. Otherwise it gives "not started" (`collection.restore.notStarted`) or "cannot be read" (`collection.restore.unreadable`).
 
 - `datedOutcomeSentences(outcome, setAside, wonAsTrophy)` tells in sentences what a restore or an import did with the dated collections of a mode. It gives an empty list when nothing changed:
@@ -1914,7 +1914,7 @@ The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `form
 - Every other language types its dictionary `Record<Key, string>`, so that `vue-tsc` rejects a missing or extra key.
 - `i18n.test.ts` (`liste des langues`) checks at run time that every language has the same keys as English, no empty text, and the same `{param}` placeholders.
 - The same file refuses a plural written with brackets, such as "file(s)", in every dictionary.
-- The same file refuses a digit in a `One` text, in every dictionary (`écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)`). The number of a `One` text always comes from a parameter.
+- The same file refuses a digit in a `One` text, in every dictionary. Its test is `écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)`. The number of a `One` text always comes from a parameter.
 
 ### Single list
 
@@ -1948,7 +1948,7 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
   - it asks `Intl.PluralRules` for the plural category of `n`, in the locale of the interface language;
   - it takes the `One` key when the category is `one`: 1 in English, 0 and 1 in French;
   - it takes the plural key otherwise.
-- `n` only chooses the form. The number shown is still a parameter (`{ n }`), and a `One` text keeps its placeholder.
+- `n` only chooses the form. The number shown is still a parameter (`{ n }`). A `One` text keeps its placeholder too.
 - The type `CountKey` holds the keys that have a `One` twin. `vue-tsc` refuses `tCount` with any other key.
 - A sentence with two counts has one key per count, so that each count takes its own form. The scan history writes "16 files rewritten, 0 removed" with `scans.written` and `scans.removed`.
 - The sockets tooltip (`badge.sockets`, "{total} ({used})") follows the same rule. It assembles the number of sockets (`badge.socketCount`) and the number of filled sockets (`badge.socketsFilled`). `tCount` chooses each of them.

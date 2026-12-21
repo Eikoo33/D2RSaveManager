@@ -217,9 +217,9 @@ No text for the user writes a plural with brackets, such as "file(s)". One test 
 | backend | `d2r-core` `translations.rs`, `no_text_writes_a_plural_with_brackets` | a letter followed by one to three lowercase letters between brackets, in a text of `translations/<code>.json` |
 | front end | `frontend/src/i18n.test.ts`, `écrit chaque pluriel en entier, sans terminaison entre parenthèses comme « fichier(s) »` | a letter followed by one to three letters between brackets, in a dictionary of `locales/<code>.ts` |
 
-The log lines are not concerned: they are not texts of these files.
+The log lines are not concerned. They are not texts of these files.
 
-A text that agrees with a count has two keys: the plural under its key, the singular under the same key suffixed `One`. `text_counted` of `d2r-core` `translations.rs` chooses between them in the backend, `tCount` of `i18n.ts` on the front end. These tests check the counted texts:
+A text that agrees with a count has two keys. The plural goes under its key. The singular goes under the same key with the suffix `One`. In the backend, `text_counted` of `d2r-core` `translations.rs` chooses between them. On the front end, `tCount` of `i18n.ts` does the same. These tests check the counted texts:
 
 | Side | Test | What it checks |
 |---|---|---|
@@ -227,7 +227,7 @@ A text that agrees with a count has two keys: the plural under its key, the sing
 | backend | `d2r-core` `translations.rs`, `a_counted_text_is_singular_or_plural_by_the_rule_of_its_language` | `text_counted` reads the `One` key or the plural key, for 0, 1 and 2 in each language |
 | backend | `d2r-core` `translations.rs`, `a_counted_key_has_its_singular_with_the_same_parameters_in_every_language` | each key that the sources pass to `text_counted` has its `One` key in every language, with the same `{parameters}` |
 | backend | `d2r-core` `translations.rs`, `a_counted_key_is_the_first_literal_after_each_counted_call` | the helper `counted_keys` finds the key of each call of `text_counted` in the sources |
-| backend | `d2r-core` `translations.rs`, `every_key_is_used_by_the_sources` | every key is a literal of the sources; a `One` key is accepted when the sources pass its plural key to `text_counted` |
+| backend | `d2r-core` `translations.rs`, `every_key_is_used_by_the_sources` | every key is a literal of the sources. A `One` key is accepted when the sources pass its plural key to `text_counted` |
 | front end | `frontend/src/i18n.test.ts`, `prend la forme au singulier ou au pluriel selon le nombre : 0 au singulier en français seulement` | `tCount` takes the `One` key for 1 in English, for 0 and 1 in French |
 | front end | `frontend/src/i18n.test.ts`, `écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)` | no `One` text of a dictionary holds a digit: its number comes from a parameter |
 

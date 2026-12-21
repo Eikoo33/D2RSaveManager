@@ -249,7 +249,7 @@ flowchart LR
 
    The first four properties are those `CLAUDE.md` names ("same keys, same `{parameters}`, keys sorted, each key used as a literal").
 
-   The fourth rule has one exception. The code writes only the plural key of a counted text, as the literal it passes to `text_counted`. `every_key_is_used_by_the_sources` accepts the singular key `<key>One` when the sources pass `<key>` to `text_counted`.
+   The fourth rule has one exception. The sources hold only the plural key of a counted text. They pass it to `text_counted` as a literal. `every_key_is_used_by_the_sources` accepts the singular key `<key>One` when the sources pass `<key>` to `text_counted`.
 
    Other rules:
 
@@ -272,8 +272,8 @@ flowchart LR
 
       | Plural key | Singular key | What the text says |
       |---|---|---|
-      | `error.data.importWriteFailed` | `error.data.importWriteFailedOne` | an import of the data stopped; it names the files written before the failure |
-      | `error.itemMove.rollbackFailed` | `error.itemMove.rollbackFailedOne` | a move was interrupted; it names the safety copies of the saves that keep their new content |
+      | `error.data.importWriteFailed` | `error.data.importWriteFailedOne` | names the files written before an import of the data stopped |
+      | `error.itemMove.rollbackFailed` | `error.itemMove.rollbackFailedOne` | names the safety copies of the saves an interrupted move left with their new content |
 5. **Nothing else** to change in `d2r-app`, `d2r-infra`, `d2r-http` or `d2r-server`. These take their texts from this file:
    - the tray menu;
    - the export: sheet names, headers, file name;
@@ -413,7 +413,7 @@ Then:
    - `t()` has no plural rule. Every text that agrees with a number goes through `tCount`;
    - a `One` text never writes its number as a digit: it keeps the placeholder of the number. A test of `i18n.test.ts` refuses a digit in a `One` text;
    - four `One` keys name one thing and agree with no number: `itemMove.titleOne`, `itemMove.doneOne`, `buffer.putOne`, `collection.stats.chartOne`. Their caller chooses them with `t()` (see [`One` keys chosen by the caller](../technical/frontend.md#one-keys-chosen-by-the-caller));
-   - `tCount` knows these two forms only, `one` and `other`. A language with more plural forms (Polish, Czech: `few`, `many`) needs more than the `One` key: one key per form, and a change of `tCount`, to agree on with the user;
+   - `tCount` knows two forms only: `one` and `other`. A language with more plural forms (Polish, Czech: `few`, `many`) needs one key per form and a change of `tCount`. Agree on this change with the user;
    - the `userGuide` key says the PDF is in English: keep saying so.
 
    Rules of `searchExamples`:
@@ -425,7 +425,11 @@ Then:
    - `liste des langues` / `donne pour chaque langue son nom dans sa propre langue et sa locale`: add `['de', 'Deutsch', 'de-DE']`;
    - `propose des exemples de recherche dans chaque langue des objets` and `le premier exemple cherche l'unique Harlequin Crest`: the German examples;
    - `formats`: the thousands separator and the date of the new locale (`settings('de')`);
-   - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`), the test of the plurals written in full (`écrit chaque pluriel en entier…`), the test of the `One` texts without digit (`écrit le vrai nombre au singulier…`) and the examples / units test loop over `LANGUAGES`: nothing to change, they cover the new file at once;
+   - these tests loop over `LANGUAGES`. They cover the new file at once, with nothing to change:
+     - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`);
+     - the test of the plurals written in full (`écrit chaque pluriel en entier…`);
+     - the test of the `One` texts without digit (`écrit le vrai nombre au singulier…`);
+     - the examples / units test;
    - `frontend/src/components/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
 3. **Code**, in `frontend/src/i18n.ts`: `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }`.
    - The order of the object is the order of the lists.
@@ -540,7 +544,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
 
 - [ ] Decisions asked: code, interface and / or items, golden files, installer wizard, translator.
 - [ ] B1 `Language`: variant at the end, `ALL`, `key`; tests.
-- [ ] B2 `translations/<code>.json` complete (order, sorted, parameters) and registered in `translations::file`; `Language::is_singular` and its two tests; both keys of each counted text translated.
+- [ ] B2 `translations/<code>.json` complete (order, sorted, parameters) and registered in `translations::file`. `Language::is_singular` and its two tests. Both keys of each counted text translated.
 - [ ] B3 string tables rebuilt with the new column from the same game version; `Entry` and `Entry::text`; tests.
 - [ ] B4 test of the default git message.
 - [ ] C1 `openapi.yaml` (×2, `cmp`): `Language` and `SettingsUpdate` enums.
