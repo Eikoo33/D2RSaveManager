@@ -303,3 +303,45 @@ build('items.html', 'Items, a search and the card of a copy',
 FOOT = ("<div class='rfoot'><span><b>150</b> of <b>420</b> rows shown</span><span class='meter'><i style='width:36%'></i></span>"
         "<button class='small'>Show more (270 remaining)</button></div>")
 build('items-all.html', 'Items, no search', page('', 495, 420, ALL_ROWS, '', None, None, FOOT))
+
+# the same search with a set item chosen: its card ends with the bonuses of the set
+SET_ROWS = [row('lightplateboots', "Aldur's Advance", 'set', 'Battle Boots · Set', ('MuleItemV', 'Personal stash'),
+                marks=STAR, star='on', kind='sel')] + [r.replace("irow child sel'", "irow child'") for r in SEARCH_ROWS[1:]]
+CARD_SET = """
+<aside class="fcard" style="top:84px" role="dialog" aria-label="Aldur's Advance">
+  <button class="ghost cclose" title="Close">✕</button>
+  <div class="cwhere">
+    <div><span class="k">Owner:</span> <span class="owner">MuleItemV</span></div>
+    <div><span class="k">Location:</span> Personal stash <span class="k">· Inventory size:</span> 2 × 2 cells</div>
+  </div>
+  <div class="tooltip">
+    <div class="picture"><img src="img/lightplateboots.png" alt=""></div>
+    <div class="tname n-set">Aldur's Advance</div>
+    <div class="base n-base">Battle Boots</div>
+    <div class="meta">Set · Boots · Exceptional · iLvl 87</div>
+    <div class="line">Defense: 44</div>
+    <div class="line">Durability: Indestructible</div>
+    <div class="line">Required Strength: 95</div>
+    <div class="line">Required Level: 45</div>
+    <div class="props-t">
+      <div>+40% Faster Run/Walk</div>
+      <div>+180 Maximum Stamina</div>
+      <div>10% Damage Taken Goes To Mana</div>
+      <div>Heal Stamina Plus 32%</div>
+      <div>+50 to Life</div>
+      <div>Fire Resist +46%</div>
+      <div>Indestructible</div>
+    </div>
+    <div class="set-t">Set bonuses</div>
+    <div class="set">
+      <div>+15 to Dexterity (2 items)</div>
+      <div>+15 to Dexterity (3 items)</div>
+      <div>+15 to Dexterity (4 items)</div>
+    </div>
+  </div>
+  <div class="cfoot"><b>1 copy</b>. In the favourite list “Magic find”.</div>
+</aside>
+"""
+build('items-set.html', 'Items, a search and the card of a set item',
+      page(QUERY, 12, 7, SET_ROWS, CARD_SET,
+           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))

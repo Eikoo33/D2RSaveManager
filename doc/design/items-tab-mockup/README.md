@@ -9,6 +9,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | File | What it shows |
 |---|---|
 | `items.html`, `items-1440.png` | a search with five terms, a group of copies open, and the card of one copy on the right, at 1440 × 900 |
+| `items-set.html`, `items-set-1440.png` | the same search with a set item chosen: its card ends with the bonuses of the set, at 1440 × 900 |
 | `items-1100.png` | the same page at 1100 px of width |
 | `items-all.html`, `items-all-1440.png` | the tab with no search and no item chosen, with the line "Show more" at the bottom, at 1440 × 900 |
 | `items-all-1100.png` | the same page at 1100 px of width |
