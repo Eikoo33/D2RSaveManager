@@ -1,14 +1,17 @@
 ---
 id: TASK-144
 title: A surviving mutant in the backup snapshot of the facade
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T22:02:16Z'
+updated_date: '2026-12-21T22:56:51Z'
 labels:
   - backend
 milestone: m-11
 dependencies: []
 references:
+  - backend/crates/d2r-app/src/facade/restore_commands.rs
+modified_files:
   - backend/crates/d2r-app/src/facade/restore_commands.rs
 type: bug
 ordinal: 152000
@@ -39,3 +42,19 @@ No test fails when `backup_snapshot` builds its `ScanSettings` without the game 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | Remove the redundant game_mode field of the ScanSettings of backup_snapshot; backup_dir returns the folder only | 1bb7208a / to come | cargo xtask verify --without-mutants: GATES OK, 3338 passed, 0 failed, 2 ignored; golden files and openapi.yaml unchanged; cargo-mutants on facade/restore_commands.rs: 12 mutants, 7 caught, 0 missed, 5 unviable | validated |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-21 | The mutant is equivalent: the mode of the snapshot shown is always the mode of the settings (scan_saves_and_characters copies it from ScanSettings, is_fresh refuses a snapshot of another mode), so game_mode: mode repeats what ..ScanSettings::of(&settings) already carries. The redundant line is removed, no ledger line. | user |
+<!-- SECTION:NOTES:END -->
