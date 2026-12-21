@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T10:25:59Z'
+updated_date: '2026-12-21T10:30:39Z'
 labels:
   - backend
   - frontend
@@ -84,7 +84,7 @@ Open questions for the user:
 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | rust-developer | Domain, pure: identity of an item, start snapshot, dated collection (items outside the snapshot, runes picked up, Chronicle finds dated after the start, complete at 100 %) | 76094564 | GATES OK, 3089 passed | done |
 | 1 | 2 | rust-developer | Global collection started without a choice by the take-over at the first scan that finds saves of the mode; start route and choice removed | 1999d52b / c30cf401 | GATES OK, 3059 passed | done |
 | 2 | 3 | rust-developer | The scan carries the identity of every item of each mode (ItemIdentities, mode shown and modes not shown) | 4072ae38 / 87910771 | GATES OK, 3095 passed | done |
@@ -93,10 +93,15 @@ Open questions for the user:
 | 3 | 5 | rust-developer | Setting that turns the dated collections off; use cases: start, record at each scan, completion into a trophy, deletion with the file set aside, novelties, readings for the routes; pause while the setting is off; logs; business rules | 3219b497, 69dfa133, fb8633d7, 0ddb8e07, 8e4499c9 / merged before 8a4cb066 | alone: GATES OK, 3172 passed; merged with 6a at 8a4cb066: GATES OK, 3191 passed | done |
 | 3 | 6a | rust-developer | Each backup copies the dated collection and the trophies; the data zip exports and imports them (trophies merged) | d90138c4 / 8a4cb066 | alone: GATES OK, 3138 passed; merged at 8a4cb066: GATES OK, 3191 passed | done |
 | 3 | main | rust-developer, frontend-developer | main merged into the feature branch (TASK-100, backup wording); texts and documents of TASK-86 aligned with it | d129d888 | GATES OK, 3191 passed; front end 104 files, 1779 tests, 100 %, build OK | done |
-| 4 | 6b | rust-developer | Wiring of the backups; restore of a backup: whole of the mode, trophies added, dated collection with the choice of the user (DatedChoice, DATED_COLLECTION_CHOICE_REQUIRED); same for the import of a zip; in-memory dated collection forgotten after a restore or an import; start and deletion refused while a backup, a deletion, a restore or an import runs | | | in progress |
-| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | | | in progress |
-| 5 | 8b | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection and trophies; choice of the dated collection to keep at a restore and at an import; setting "Collections datées" in the Settings window with its warning; texts en / fr | | | to do |
-| 6 | 9 | developers, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed | | | to do |
+| 4 | 6b | rust-developer | Wiring of the backups; restore of a backup: whole of the mode, trophies added, dated collection with the choice of the user (DatedChoice, DATED_COLLECTION_CHOICE_REQUIRED); same for the import of a zip; in-memory dated collection forgotten after a restore or an import; start and deletion refused while a backup, a deletion, a restore or an import runs | e7723e7c / 1eddd07b | developer: GATES OK, 3231 passed; runner on 8463c401: GATES OK, 3277 passed | done |
+| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | c3a9f43b / 2cc42869 | GATES OK, 3208 passed | done |
+| 4 | 7b | rust-developer | Inspection of a backup and of a zip: what it holds of the dated collection and of the trophies, and whether a choice is required | 858874b3 / 1eddd07b | developer: GATES OK, 3254 passed; runner on 8463c401: GATES OK, 3277 passed | done |
+| 4 | 7c | rust-developer | Outcome of a restore and of an import for the dated collection (none, restored, kept, replaced, already a trophy, unreadable), trophies added | 82525952 / 1eddd07b | developer: GATES OK, 3272 passed; runner on 8463c401: GATES OK, 3277 passed | done |
+| 4 | 7d | rust-developer | A trophy brought with the start of the dated collection in progress ends it; deletion of an unreadable dated collection accepted while the setting is off; contract and golden files | 94b00f2e, ade12bde, 54b5af1b, f96e20be, 5d14e87d | runner on 8463c401: GATES OK, 3277 passed | done |
+| 4 | main | orchestrator | main merged into the feature branch (TASK-35, TASK-37) | 8463c401 | GATES OK, 3277 passed, 2 ignored | done |
+| 5 | 8b1 | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection and trophies; setting "Collections datées" in the Settings window with its warning; texts en / fr | a51bbc59 / cb5631cb | 105 files, 1855 tests, 100 %, build OK | done |
+| 5 | 8b2 | frontend-developer | Choice of the dated collection to keep at a restore of a backup and at an import of the data; lines of a backup and of a zip; result sentences; texts en / fr | 4b3d604e … c66b44cc / 13afcdb6 | 106 files, 1912 tests, 100 %, build OK | done |
+| 6 | 9 | frontend-developer, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed |  |  | in progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
