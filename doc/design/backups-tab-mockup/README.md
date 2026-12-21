@@ -1,0 +1,48 @@
+# Mockup of the Backups tab
+
+This folder holds the mockup of the Backups tab in the graphic base of mockup E. The review of the tab made it (Backlog task TASK-109). It is the model of the new layout of the Backups tab (Backlog task TASK-121).
+
+The mockup is a static page. It is not part of the application, and nothing builds it with the front end.
+
+## Files
+
+| File | What it shows |
+|---|---|
+| `backups.html`, `backups-1440.png` | the tab at 1440 × 900: the state of the last backup, the Restore window, the History window with one failed run, and the Settings window on the right |
+| `backups-1440x1080.png` | the same page at 1440 × 1080 |
+| `backups-1100.png` | the same page at 1100 × 800 |
+| `backups-detail.png` | a close-up at scale 2 of the top of the page |
+| `src/` | the sources of the page: the style sheets in layers, `t109.css` for this tab, the body `body-backups.html`, the script `build_t109.py` that builds the page, and the script `shot.sh` that takes one screenshot |
+| `img/` | the image of the page, copied from `frontend/public/` |
+
+Open `backups.html` in a browser to see the mockup. It loads nothing from the network.
+
+## Rebuild and screenshots
+
+1. Run `python3 -B src/build_t109.py`. It writes `backups.html`.
+2. Run `src/shot.sh <png> <width> <height> [scale] [page]` from WSL to retake a screenshot. For example `src/shot.sh backups-1440.png 1440 900`.
+3. The close-up is `src/shot.sh backups-detail.png 1440 640 2`.
+
+The script keeps the Edge profile in the Windows temporary folder, outside the repository.
+
+## What is invented
+
+The rows are illustrative. The runs of the history, the dated backups, the paths and the failure are examples. No page reads a backup.
+
+## Decisions
+
+The decisions on this mockup are in the notes of Backlog task TASK-109. Backlog task TASK-121 applies them.
+
+The mockup differs from the decisions on one point. It removes the introduction of the tab. The user keeps the introduction, folded.
+
+The Git block stays whole, as the mockup draws it.
+
+## Fonts
+
+The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
+
+The build script writes this path into the pages. The pages lose their fonts when the folder of the Characters mockup moves.
+
+## Style layers
+
+`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.

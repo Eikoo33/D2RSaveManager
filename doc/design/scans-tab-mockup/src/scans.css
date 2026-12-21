@@ -1,0 +1,137 @@
+/* ---------- TASK-110: the Scans tab on the graphic base of mockup E ---------- */
+/* two windows: the settings at a fixed width (the sidebar of the base), then the scans */
+body.scans-page .content { grid-template-columns: 300px minmax(0, 1fr); }
+.scans-page .sc-settings { width: 300px; min-width: 300px; }
+.scans-page input[type='number'] {
+  background: var(--abyss);
+  border: 1px solid #4a3d2c;
+  border-radius: 0;
+  padding: 5px 8px;
+  height: 31px;
+  width: 80px;
+}
+.sc-soft { color: var(--ash); }
+
+/* ---------- settings window: label above the field, hint under it ---------- */
+.sc-field { display: grid; gap: 4px; margin-bottom: 18px; }
+.sc-field .sc-label { font-size: 13.5px; color: var(--text); }
+.sc-field .sc-input { display: flex; align-items: center; gap: 8px; }
+.sc-field .sc-hint { font-size: 12.5px; color: var(--ash); }
+.sc-save { display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--rule); }
+
+/* ---------- state of the last scan ---------- */
+.sc-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 24px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--stone);
+  border: 1px solid var(--rule);
+}
+.sc-state.sc-bad { border-color: #7a2f2a; box-shadow: inset 3px 0 0 var(--game-red); }
+.sc-last { font-size: 18px; font-weight: 600; color: var(--gold-pale); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.sc-outcome { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 14.5px; margin-top: 4px; }
+.sc-next { font-size: 13px; color: var(--ash); margin-top: 4px; }
+.sc-err { color: var(--game-red); }
+.sc-state-actions { grid-row: 1 / span 2; grid-column: 2; }
+.sc-help { margin: 10px 2px 0; font-size: 12.5px; color: var(--ash); }
+
+/* ---------- history ---------- */
+.scans-page .sc-history-title {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: var(--track);
+  font-size: 13px;
+  color: var(--gold);
+  margin: 18px 0 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.sc-runs { list-style: none; margin: 0; padding: 0; }
+.sc-cols, .sc-row {
+  display: grid;
+  grid-template-columns: 158px 104px minmax(250px, 1.2fr) minmax(210px, 1fr) 56px;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 10px;
+}
+.sc-cols { font-size: 12px; color: var(--ash); padding-top: 8px; padding-bottom: 4px; border-left: 3px solid transparent; }
+.sc-cols span:last-child, .sc-dur { text-align: right; }
+.sc-day { font-size: 12.5px; color: var(--ash); padding: 6px 10px 4px; background: #0f0d0b; border-bottom: 1px solid #221e19; }
+.sc-run { border-bottom: 1px solid #221e19; border-left: 3px solid transparent; font-size: 14px; }
+.sc-run summary { cursor: pointer; list-style: none; }
+.sc-run summary::-webkit-details-marker { display: none; }
+.sc-when { white-space: nowrap; }
+.sc-when::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 10px;
+  border-left: 7px solid var(--gold);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+.sc-run details[open] .sc-when::before {
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--gold);
+  border-bottom: 0;
+  margin-right: 7px;
+}
+.sc-run.sc-noexpand .sc-when::before { border-color: transparent; }
+.sc-run details[open] summary { background: #1c1813; }
+.sc-trig {
+  justify-self: start;
+  font-size: 12px;
+  padding: 1px 8px;
+  border: 1px solid var(--rule);
+  background: var(--stone);
+  color: var(--ash);
+  white-space: nowrap;
+}
+.sc-trig.manual { color: var(--gold-pale); border-color: var(--gold-deep); }
+.sc-trig.scheduled { color: #9fc7e8; border-color: #2f4a61; }
+.sc-trig.live { color: #ffcc66; border-color: #6b5320; }
+.sc-result { min-width: 0; }
+.sc-changed { color: var(--text); font-weight: 600; }
+.sc-content { color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-dur { color: var(--ash); }
+.sc-run.sc-error { border-left-color: var(--game-red); }
+.sc-run.sc-idle .sc-when, .sc-run.sc-idle .sc-result { color: var(--ash); }
+
+/* expanded run */
+.sc-detail { padding: 8px 12px 12px 184px; font-size: 13.5px; background: #110f0d; }
+.sc-problems { list-style: none; margin: 0 0 8px; padding: 0; }
+.sc-problems li { padding: 2px 0; }
+.sc-files { list-style: none; margin: 0 0 8px; padding: 0; columns: 3 220px; }
+.sc-files li { break-inside: avoid; padding: 1px 0; }
+.sc-status { display: inline-block; min-width: 78px; font-size: 12.5px; color: var(--ash); }
+.sc-status.modified, .sc-status.rewritten { color: #9fc7e8; }
+.sc-status.error { color: var(--game-red); }
+.sc-owner { color: var(--gold-pale); text-decoration: underline; text-decoration-color: var(--gold-deep); text-underline-offset: 3px; }
+.sc-meta { color: var(--ash); font-size: 12.5px; overflow-wrap: anywhere; }
+
+/* pager */
+.sc-pager { display: flex; align-items: center; gap: 16px; padding: 10px 2px 0; font-size: 13px; }
+.sc-pager .sc-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.sc-pager .sc-pos { min-width: 90px; text-align: center; }
+.sc-pager .sc-size { display: flex; align-items: center; gap: 6px; }
+.sc-pager select { height: 27px; padding: 2px 6px; }
+
+/* ---------- narrow window ---------- */
+@media (max-width: 1300px) {
+  body.scans-page .content { grid-template-columns: 264px minmax(0, 1fr); }
+  .scans-page .sc-settings { width: 264px; min-width: 264px; }
+  /* the content read goes under the result */
+  .sc-cols, .sc-row { grid-template-columns: 158px 104px minmax(0, 1fr) 56px; row-gap: 0; padding-top: 4px; padding-bottom: 4px; }
+  .sc-cols .sc-c-content { display: none; }
+  .sc-row .sc-content { grid-column: 3; grid-row: 2; font-size: 12.5px; }
+  .sc-detail { padding: 4px 12px 8px 184px; }
+  .sc-problems, .sc-files { margin-bottom: 4px; }
+  .sc-help { margin-top: 8px; }
+  .scans-page .sc-history-title { margin-top: 12px; }
+  .sc-files { columns: 2 200px; }
+  .sc-last { font-size: 16px; }
+}
