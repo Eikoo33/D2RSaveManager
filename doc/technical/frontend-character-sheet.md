@@ -593,7 +593,7 @@ The backend defines the grid sizes once (`d2r-core` `placement::Grid`), but does
 
 (features "potion images" and "hidden consumables", [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01), [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18))
 
-`CharacterLayout` takes `hiddenItems` (`CharacterDetail.hiddenItems`). They are the miscellaneous items hidden by the `showMiscItems` setting: potions, tomes, scrolls, keys, quivers, throwing potions, ears and real quest items. `CharacterDetail`, `OwnerPanel` and `ItemMoveDialog` read them.
+`CharacterLayout` takes `hiddenItems` (`CharacterDetail.hiddenItems`). They are the miscellaneous items hidden by the [`showMiscItems`](configuration.md#showmiscitems) setting: potions, tomes, scrolls, keys, quivers, throwing potions, ears and real quest items. `CharacterDetail`, `OwnerPanel` and `ItemMoveDialog` read them.
 
 Each one is drawn as an item tile, with its image (`itemTypeIcon`: `assets/bases/index.json`). Without a game image, the tile shows the pictogram of its category. These have no game image:
 

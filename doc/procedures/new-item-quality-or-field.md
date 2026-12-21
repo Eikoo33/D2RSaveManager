@@ -720,7 +720,7 @@ For **B2 and beyond**, keep the value:
 | **Translations of the backend** | `en.json` and `fr.json` have the same keys and `{parameters}`, with the keys sorted. Each key is written as a literal in `crates/*/src`. Otherwise the `translations` tests fail. |
 | **Contract** | `Quality`, `QualityFacetKey`, the export sheet enum and the closed objects must follow the code. The two copies of `openapi.yaml` must stay identical. |
 | **Golden key order** | Alphabetical for the files written by the tests. Review the whole diff. |
-| **Hidden items** (`showMiscItems`: the setting that lists the miscellaneous items, [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | A new field shown in the lists must also be right on the hidden items served in `hiddenItems` for the layouts. The hidden items are not searched nor counted. |
+| **Hidden items** ([`showMiscItems`](../technical/configuration.md#showmiscitems): the setting that lists the miscellaneous items, [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | A new field shown in the lists must also be right on the hidden items served in `hiddenItems` for the layouts. The hidden items are not searched nor counted. |
 | **Compact items** | They have no quality and few fields. Do not read for them a field that only complete items have. |
 | **Lints** | `unreachable_pub`: a helper that stays in the crate is `pub(crate)`. `clippy::cast_possible_truncation`: no truncating `as`, use `read_bits_u8::<N>` / `read_bits_u16::<N>`. |
 | **Coverage** | 100 % lines and branches. A new `match` arm with no test fails the gate. Never add a `DEBT` line to a ledger. |

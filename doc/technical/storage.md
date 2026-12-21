@@ -327,7 +327,7 @@ Each pause of `pauses` ([`EF-COL-16`](../functional/functional-specification.md#
 
 | Field | Meaning |
 |---|---|
-| `from` | the first scan made with the setting `datedCollections` off, in milliseconds since 1970 (UTC) |
+| `from` | the first scan made with the setting [`datedCollections`](configuration.md#datedcollections) off, in milliseconds since 1970 (UTC) |
 | `to` | the scan that resumed the dated collection. Absent while the pause lasts |
 
 - Only the last pause can be without `to`.
@@ -368,7 +368,7 @@ Example:
 - The reading logs it as a warning. It never rewrites the file.
 - A trophy is never added to trophies that cannot be read.
 - The user can delete the dated collection, readable or not ([`EF-COL-15`](../functional/functional-specification.md#ef-col-15)). Its file is first copied as it is to `set-aside/` (see [Versions set aside](#versions-set-aside-by-a-restore)), then deleted. A trophy is never deleted.
-- While the setting `datedCollections` is `false`, the scans write only the start of a pause, once, into `<mode>-dated.json`. A restore of a backup of the collection and an import of the data still write these files. A dated collection that cannot be read can still be deleted.
+- While the setting [`datedCollections`](configuration.md#datedcollections) is `false`, the scans write only the start of a pause, once, into `<mode>-dated.json`. A restore of a backup of the collection and an import of the data still write these files. A dated collection that cannot be read can still be deleted.
 - A complete dated collection waits while its trophies cannot be read. It is kept as it is. It becomes a trophy at the first scan after the file of the trophies can be read again.
 
 **From a dated collection to a trophy.** A dated collection complete at 100 % becomes a trophy. The writes come in this order (`collection::dated_store::keep_as_trophy` of `d2r-app`):
@@ -584,7 +584,7 @@ Deleting a list deletes its file. The items stay in their saves.
 `logs/d2r-save-manager.log`, a single file for the whole application:
 
 - text lines: date and time, level, category, message (format, categories and levels in [configuration.md](configuration.md#logs));
-- events from the level of the setting `logLevel` (`info` by default), in local time, in English;
+- events from the level of the setting [`logLevel`](configuration.md#loglevel) (`info` by default), in local time, in English;
 - also written to the console of `d2r-server.exe`;
 - the folder of the Windows user written `%USERPROFILE%`;
 - beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;

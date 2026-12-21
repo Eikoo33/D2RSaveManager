@@ -113,7 +113,7 @@ The values of `category` are item type codes of the game. Each category covers a
 | `boot` | boots |
 | `belt` | belt |
 | `weap` | weapon. The throwing potions are `weap` |
-| `poti` | potion. Listed only while `showMiscItems` is true, otherwise only in `hiddenItems` |
+| `poti` | potion. Listed only while [`showMiscItems`](configuration.md#showmiscitems) is true, otherwise only in `hiddenItems` |
 | `misc` | miscellaneous |
 
 ### Badge
@@ -239,16 +239,16 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | `quests` | its quests and waypoints, for the five acts in order ([`RG-QUE-01`](../functional/functional-specification.md#rg-que-01)). Names are in the interface language. `[]` when its save could not be read. The quests and waypoints sections come before the items, so a save read far enough to give a character always gives them |
 | `skills` | its skill trees and the skills its items give outside its class. `{ trees: [], itemSkills: [], bonuses: [[], []] }` when its save could not be read, because a file cut in the skills section is unreadable as a whole. For a class unknown to the game, three trees named "?" without skills |
 
-`hiddenItems` are the hidden items, that is the miscellaneous items while `showMiscItems` is false:
+`hiddenItems` are the hidden items, that is the miscellaneous items while [`showMiscItems`](configuration.md#showmiscitems) is false:
 
 - those of the inventory, personal stash, cube and equipment; not those of the belt, the cursor or stored elsewhere;
 - as full records: id, `contentHash`, location, x / y, item in the item language;
 - for the layouts only: never in `items`, never searched nor counted (`itemCount`);
 - the cells of those of the grids are in `hiddenCells`;
-- empty while `showMiscItems` is true;
+- empty while [`showMiscItems`](configuration.md#showmiscitems) is true;
 - a potion moves by its id like any item, never to a shared stash nor into the buffer ([`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18)).
 
-`hiddenCells` also holds the cells of the items the scan ignores, whatever `showMiscItems`. Such an item has a base unknown to the kind of game of its save ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)). It is neither in `items` nor in `hiddenItems`.
+`hiddenCells` also holds the cells of the items the scan ignores, whatever [`showMiscItems`](configuration.md#showmiscitems). Such an item has a base unknown to the kind of game of its save ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)). It is neither in `items` nor in `hiddenItems`.
 
 ```ts
 CharacterExperience { experience, levelExperience, nextLevelExperience: number | null }
@@ -658,13 +658,13 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
-| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
+| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the [`datedCollections`](configuration.md#datedcollections) setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings. 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings. In a change request: the number the client read them at (optional) |
 | `Settings` | `gameKind`, `hardcore` | the game mode chosen. `rotw` and false by default |
-| `Settings` | `gameModeLocked` | the game mode cannot be changed while true. False by default |
-| `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
+| `Settings` | [`gameModeLocked`](configuration.md#gamemodelocked) | the game mode cannot be changed while true. False by default |
+| `Settings` | [`showMiscItems`](configuration.md#showmiscitems) | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
 | `Settings` | `datedCollections` | the dated collections are used. True by default. When false, the dated collection in progress pauses and the trophies stay as they are. The scans record nothing in them. What is found meanwhile never counts |
-| `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
+| `Settings` | [`logLevel`](configuration.md#loglevel) | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |
 | `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`). A text, not a date of the API |
@@ -1087,7 +1087,7 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `enabled` | boolean | the setting `datedCollections`. When false, `dated.state` is `none` and `trophies` is empty |
+| `enabled` | boolean | the setting [`datedCollections`](configuration.md#datedcollections). When false, `dated.state` is `none` and `trophies` is empty |
 | `total` | integer | entries of the catalogue of the mode. This is the 100 % of a dated collection and of a trophy |
 | `dated` | `DatedCollectionSummary` | the dated collection of the mode |
 | `trophies` | `TrophyEntry[]` | the trophies, sorted by start date. Empty when they cannot be read |

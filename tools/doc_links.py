@@ -23,6 +23,9 @@ ROOT = Path(__file__).resolve().parent.parent
 EXCLUDED = ("doc/archive/", "doc/versions/")
 
 ANCHOR = r'(?P<anchor>(?:<a id="[^"]*"></a>)?)'
+# A code span, linked or not, and what joins two of them in a list.
+SPAN = r"(?:\[`[^`]*`\]\([^)]*\)|`[^`]*`)"
+SEPARATOR = r"(?:,|,?\s+(?:and|or|then)|\s+/)?\s+"
 ANCHOR_ALONE = re.compile(r'<a id="[^"]*"></a>')
 FENCE = re.compile(r"\s*(`{3,}|~{3,})(.*)")
 HEADING = re.compile(r" {0,3}#{1,6}(\s|$)")
@@ -50,7 +53,10 @@ class Family:
     `closed`: the pattern is loose, so only the identifiers defined count. Another word of the same shape is ignored.
     A citation is then a code span, never plain text, and a link written by hand is left alone.
 
-    `listed`: a file of the repository and the function that reads from its text the identifiers to define."""
+    `listed`: a file of the repository and the function that reads from its text the identifiers to define.
+
+    `ambiguous`: the identifiers that also name something else. One of them is a citation only in the documents
+    `contexts`, or next to the word `hint`, itself or through a list of code spans. Elsewhere it is left alone."""
 
     name: str
     identifier: str
@@ -58,6 +64,18 @@ class Family:
     definition: str = None
     closed: bool = False
     listed: tuple = None
+    ambiguous: frozenset = frozenset()
+    contexts: tuple = ()
+    hint: str = None
+
+    def names(self, identifier, path, before, after):
+        """Whether the code span `identifier`, between the texts `before` and `after` of its line, is a citation."""
+        if identifier not in self.ambiguous or path in self.contexts:
+            return True
+        return bool(
+            re.search(rf"\b{self.hint}:?\s+\(?(?:{SPAN}{SEPARATOR})*$", before, re.IGNORECASE)
+            or re.match(rf"(?:{SEPARATOR}{SPAN})*\s+{self.hint}\b", after, re.IGNORECASE)
+        )
 
     def anchor(self, identifier):
         return identifier.lower().replace("_", "-")
@@ -95,7 +113,31 @@ API_CODES = Family(
     closed=True,
     listed=("doc/technical/openapi.yaml", openapi_error_codes),
 )
-FAMILIES = (REQUIREMENTS, API_CODES)
+
+
+def settings_keys(store):
+    """The keys of settings.json: those the store of the settings reads from the file."""
+    return set(re.findall(r'\(&map, "(\w+)"\)', store))
+
+
+SETTING_KEYS = Family(
+    name="setting key",
+    identifier=r"[a-z][A-Za-z0-9]*",
+    document="doc/technical/configuration.md",
+    closed=True,
+    listed=("backend/crates/d2r-infra/src/json_settings_store.rs", settings_keys),
+    # Also a field of another DTO of the API than the settings (openapi.yaml), or a word of the game.
+    ambiguous=frozenset(
+        ["savesDir", "language", "itemLanguage", "muleRegex", "datedCollections", "gameKind", "hardcore", "scanIntervalMinutes"]
+    ),
+    contexts=(
+        "doc/technical/configuration.md",
+        "doc/installation/windows-installer.md",
+        "doc/procedures/installer-manual-test.md",
+    ),
+    hint="settings?",
+)
+FAMILIES = (REQUIREMENTS, API_CODES, SETTING_KEYS)
 
 
 def prose_lines(text):
@@ -176,7 +218,10 @@ def scan(path, text, defined):
     def token(number, match):
         whole = match[0]
         if match["code"] is not None:
-            return (family_of(match["code"]) and cited(number, match["code"], whole)) or whole
+            family = family_of(match["code"])
+            if not family or not family.names(match["code"], path, match.string[: match.start()], match.string[match.end() :]):
+                return whole
+            return cited(number, match["code"], whole) or whole
         if match["text"] is None or match["image"]:
             return whole
         identifier = match["text"].strip("`")

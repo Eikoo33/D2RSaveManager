@@ -54,7 +54,7 @@ It refuses:
 - a version history without `## X.Y`;
 - a README whose title is not `# D2R Save Manager — vX.Y`;
 - a README whose history does not start with `### X.Y`, or keeps more than three versions;
-- an identifier of the documentation that is not a link to its definition, or an error code of the contract that `api.md` does not define. `python3 tools/doc_links.py` lists the problems (see [documentation.md](documentation.md#links-of-the-identifiers));
+- an identifier of the documentation that is not a link to its definition, an error code of the contract that `api.md` does not define, or a key of `settings.json` that `configuration.md` does not define. `python3 tools/doc_links.py` lists the problems (see [documentation.md](documentation.md#links-of-the-identifiers));
 - a missing Backlog milestone `X.Y` (a patch release `X.Y.Z` may have none);
 - a task of that milestone that is not Done. The tasks are listed.
 

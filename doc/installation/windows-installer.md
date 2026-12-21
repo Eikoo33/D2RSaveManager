@@ -258,10 +258,10 @@ Silent parameters:
 | `/DATADIR` | data folder (see [Silent installation](#silent-installation)) |
 | `/LANGUAGE` | interface language |
 | `/ITEMLANGUAGE` | item language |
-| `/GAMEKIND` | `gameKind`, the kind of game shown: `rotw` or `expansion`. Only written when the file does not hold the key (see [Game mode page](#game-mode-page)) |
-| `/HARDCORE` | `hardcore`, whether the mode shown is hardcore: `true` or `false`. Only written when the file does not hold the key |
-| `/SCANINTERVAL` | `scanIntervalMinutes`: minutes between two periodic scans |
-| `/LIVESCAN` | `liveScanSeconds`: seconds between two checks of the saves while D2R runs |
+| `/GAMEKIND` | [`gameKind`](../technical/configuration.md#gamekind), the kind of game shown: `rotw` or `expansion`. Only written when the file does not hold the key (see [Game mode page](#game-mode-page)) |
+| `/HARDCORE` | [`hardcore`](../technical/configuration.md#hardcore), whether the mode shown is hardcore: `true` or `false`. Only written when the file does not hold the key |
+| `/SCANINTERVAL` | [`scanIntervalMinutes`](../technical/configuration.md#scanintervalminutes): minutes between two periodic scans |
+| `/LIVESCAN` | [`liveScanSeconds`](../technical/configuration.md#livescanseconds): seconds between two checks of the saves while D2R runs |
 | `/MULEREGEX` | mule pattern |
 
 ### Game mode page
@@ -272,8 +272,8 @@ The page "Game mode" has two lists. Their labels are those of the selectors in t
 
 | List | Choices, the first being the default | Key of `settings.json` | Values written |
 |---|---|---|---|
-| "Kind of game" | Reign of the Warlock, Expansion | `gameKind` | `"rotw"`, `"expansion"` |
-| "Softcore or hardcore" | Softcore, Hardcore | `hardcore` | `false`, `true` |
+| "Kind of game" | Reign of the Warlock, Expansion | [`gameKind`](../technical/configuration.md#gamekind) | `"rotw"`, `"expansion"` |
+| "Softcore or hardcore" | Softcore, Hardcore | [`hardcore`](../technical/configuration.md#hardcore) | `false`, `true` |
 
 #### When the mode is asked and written
 
@@ -305,9 +305,9 @@ flowchart TD
 
 A silent installation shows no page. The lists keep the values of `/GAMEKIND` and `/HARDCORE`. The writing follows the same two tests.
 
-- A key the file holds is never changed, whatever its value. The old value `"warlock"` of `gameKind` is kept too. The application reads it as Reign of the Warlock.
+- A key the file holds is never changed, whatever its value. The old value `"warlock"` of [`gameKind`](../technical/configuration.md#gamekind) is kept too. The application reads it as Reign of the Warlock.
 - The lists never start from the previous installation (`GetPreviousData`) nor from the file. The user switches the mode in the application.
-- `gameModeLocked`, the lock of the mode, is neither read nor written by the setup.
+- [`gameModeLocked`](../technical/configuration.md#gamemodelocked), the lock of the mode, is neither read nor written by the setup.
 
 #### Which file is read
 
@@ -516,9 +516,9 @@ The installer works on the `settings.json` of the data folder of the installatio
 
 What `WriteSettings` writes, in this order:
 
-1. The six keys of `IsSetupKey`, with the values of the wizard: `savesDir`, `language`, `itemLanguage`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex`.
+1. The six keys of `IsSetupKey`, with the values of the wizard: [`savesDir`](../technical/configuration.md#savesdir), [`language`](../technical/configuration.md#language), [`itemLanguage`](../technical/configuration.md#itemlanguage), [`scanIntervalMinutes`](../technical/configuration.md#scanintervalminutes), [`liveScanSeconds`](../technical/configuration.md#livescanseconds), [`muleRegex`](../technical/configuration.md#muleregex).
 2. Every other line of the existing file, as it is. The keys of the game mode are among them when the file holds them.
-3. Each key of the game mode the existing file does not hold, `gameKind` then `hardcore`, with the values of the [Game mode page](#game-mode-page).
+3. Each key of the game mode the existing file does not hold, [`gameKind`](../technical/configuration.md#gamekind) then [`hardcore`](../technical/configuration.md#hardcore), with the values of the [Game mode page](#game-mode-page).
 
 The keys of the game mode are not in `IsSetupKey`. A key of that list is dropped from the kept lines and written again at every installation.
 

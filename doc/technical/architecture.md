@@ -118,7 +118,7 @@ graph TD
     - the character and stash views, whose error becomes a text in the interface language.
   - Every body is a typed `Serialize` struct, no hand-built `serde_json::Value`.
 - **The language is a parameter, not a global state.** Each use case receives the languages (`Languages { ui, items }`) as an argument.
-- **The `showMiscItems` setting is a parameter too.** This setting lists or hides the miscellaneous items. It is passed as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`).
+- **The [`showMiscItems`](configuration.md#showmiscitems) setting is a parameter too.** This setting lists or hides the miscellaneous items. It is passed as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`).
   - It is an input of the scan, like the languages: `ScanSettings`, and `ScanView { languages, misc_items }` for the scan of one character or shared stash.
   - It is an input of the item move: `MoveService::preview` / `preview_series` / `execute` take it after the saves folder.
   - It is an input of the buffer: `BufferService.misc_items`.
@@ -287,7 +287,7 @@ frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, wr
 
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
-                    doc_links.py: links from the identifiers of the documentation (requirements, API error codes) to their definitions, and its tests (see development.md)
+                    doc_links.py: links from the identifiers of the documentation (requirements, API error codes, keys of settings.json) to their definitions, and its tests (see development.md)
 ```
 
 ### d2r-save modules
@@ -1386,7 +1386,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 |---|---|
 | `record_scan` | for every mode, records the finds of the scan in its global collection, or starts it by take-over when the scan found its saves and it has none (below). Then records in its dated collection (`record_dated`) |
 | `take_over` | the global collection of a mode, filled with its Chronicles and the items the scan saw (socketed items included), without novelties |
-| `novelties` | counts the novelties of a mode: those of its dated collection while the setting `datedCollections` is on and it can be read, otherwise those of its global collection |
+| `novelties` | counts the novelties of a mode: those of its dated collection while the setting [`datedCollections`](configuration.md#datedcollections) is on and it can be read, otherwise those of its global collection |
 | `mark_seen` | clears those of the global collection, then those of the dated collection while the setting is on |
 | `current` | gives the collection of a mode as it is held, to back it up with the saves |
 | `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
@@ -1397,7 +1397,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
   - It records a rune only when it was picked up, not made in the Horadric Cube.
   - It keeps the numbers of runes of a scan that read every save.
 - The routes reach `CollectionService` through `CollectionCommands`.
-- `SharedCollections` holds the three stores (`CollectionStore`, `CollectionCopyStore`, `DatedCollectionStore`) and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock, dated_collections)` gives a `CollectionService` over them. It also gives it the setting `datedCollections`.
+- `SharedCollections` holds the three stores (`CollectionStore`, `CollectionCopyStore`, `DatedCollectionStore`) and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock, dated_collections)` gives a `CollectionService` over them. It also gives it the setting [`datedCollections`](configuration.md#datedcollections).
 - `KnownCollections` holds the global collection and the dated collection of each mode, each read once from its store. `forget(mode)` and `forget_dated(mode)` make the next use read them again.
 
 `collection_view` builds a `CollectionView` (`models/collection.rs`) from the catalogue of the mode, its collection and the items of the snapshot. The view holds:
@@ -1941,7 +1941,7 @@ flowchart LR
    - Each scan ends with a summary: files re-read, taken from the cache.
 3. **Describe.** `character_scan` and `stash_scan` describe each item with `d2r_core::describe`, in the **item language**. Locations, tabs and class names are in the **interface language**.
    - **Tables of each kind.** Each save is described with the tables of its kind of game (`ItemDescriber::game(kind)`). A character takes the kind of its game version (`GameKind::describing`). A shared stash takes the kind of its file name. The kind comes from the save itself, so the parse cache and the fingerprint do not depend on it ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)).
-   - **Hidden items.** While the `showMiscItems` setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
+   - **Hidden items.** While the [`showMiscItems`](configuration.md#showmiscitems) setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
      - the miscellaneous items (`scan::is_hidden`) are removed from the lists, the search index and the counts;
      - the hidden items of a character (inventory, personal stash, cube, equipment) and of the normal tabs of a shared stash stay as records, for the layouts only. They go into `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner);
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
@@ -1994,8 +1994,8 @@ flowchart LR
    | `STARTUP` | at start |
    | `SCHEDULED` | every `scanIntervalMinutes` (10 by default, 0 = disabled); the next run one interval after the end of the previous one |
    | `MANUAL` | `POST /api/rescan`, icon menu |
-   | `CHANGE` | archiving, change of folder, of language or of `showMiscItems`: the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
-   | `LIVE` | game running: every `liveScanSeconds` s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
+   | `CHANGE` | archiving, change of folder, of language or of [`showMiscItems`](configuration.md#showmiscitems): the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
+   | `LIVE` | game running: every [`liveScanSeconds`](configuration.md#livescanseconds) s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
 
    - **Quick fingerprint** (`scan::snapshot::quick_fingerprint`): the fingerprint a scan would give the saves folder, computed without opening any save.
      - It lists the root and its archive folders, as the walk of step 1 does.
@@ -2021,7 +2021,7 @@ flowchart LR
      1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
      2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. A mode whose saves the scan found (`Snapshot.game_modes`) and that has no collection gets its global collection by take-over. Only a changed collection is written. Nothing is written for an unreadable collection, nor for a mode without saves nor collection. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
 
-        Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). When the `datedCollections` setting is off, it pauses the dated collection in progress instead. When the setting is on again, it resumes a paused one. A change of the setting from the interface scans at once (`ScanTrigger::Change`). A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
+        Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). When the [`datedCollections`](configuration.md#datedcollections) setting is off, it pauses the dated collection in progress instead. When the setting is on again, it resumes a paused one. A change of the setting from the interface scans at once (`ScanTrigger::Change`). A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
 
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.
@@ -2034,9 +2034,9 @@ flowchart LR
 
    | Trigger | When |
    |---|---|
-   | `STARTUP` | at start, if `backupOnStartup` |
+   | `STARTUP` | at start, if [`backupOnStartup`](configuration.md#backuponstartup) |
    | `GAME_START`, `GAME` (every N minutes), `GAME_STOP` | while the game interval is > 0: the game is checked every 15 s after the end of the previous check |
-   | daily | at `backupDailyTime` (local time); the next date computed after each run, and rescheduled on each `PUT /api/backup` |
+   | daily | at [`backupDailyTime`](configuration.md#backupdailytime) (local time); the next date computed after each run, and rescheduled on each `PUT /api/backup` |
    | `MANUAL` | button, icon menu: runs even when disabled, but needs a folder |
 
    Nothing automatic runs while the backup is not active (enabled and a folder set).

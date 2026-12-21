@@ -1202,7 +1202,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | Settings window | it is filled again entirely: a value typed and not saved is replaced |
 | Scans tab | it is filled again only when the scan interval or the live scan changed |
 | `BackupSettings` | filled once, when it is mounted or when the configuration arrives. Afterwards only the commit message follows, and only if it was not edited |
-| `GameModePicker`, `LogPanel` | they read `gameModeLocked` and `logLevel` in `config.settings` |
+| `GameModePicker`, `LogPanel` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
 
 ### Tabs
 
@@ -1232,13 +1232,13 @@ The window has three tabs:
 | item language | one `<option>` per entry of `LANGUAGES` |
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
 | log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`, see below |
-| checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
-| checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the `gameModeLocked` setting: "Lock the game mode" ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)). The window sends neither `gameKind` nor `hardcore` |
-| checkbox `settings.datedCollections` (`input.dated`, hint `settings.datedCollectionsHint` under it) | bound to the `datedCollections` setting (`true` by default, and until the settings are read): "Dated collections" ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) |
+| checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the [`showMiscItems`](configuration.md#showmiscitems) setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
+| checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the [`gameModeLocked`](configuration.md#gamemodelocked) setting: "Lock the game mode" ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)). The window sends neither `gameKind` nor `hardcore` |
+| checkbox `settings.datedCollections` (`input.dated`, hint `settings.datedCollectionsHint` under it) | bound to the [`datedCollections`](configuration.md#datedcollections) setting (`true` by default, and until the settings are read): "Dated collections" ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) |
 
 The log level field:
 
-- is bound to the `logLevel` setting, `info` until the settings are read ([`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02));
+- is bound to the [`logLevel`](configuration.md#loglevel) setting, `info` until the settings are read ([`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02));
 - has a hint that gives the hierarchy of the levels (Error > Warning > Information > Debug).
 
 For the miscellaneous items, the backend filters the item lists through the scan. The front end only sends the setting.
@@ -1267,7 +1267,7 @@ For the miscellaneous items, the backend filters the item lists through the scan
 |---|---|
 | filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; see below |
 | hierarchy (`log.hierarchy`, `p.hierarchy.faint`) | one line under the filters: "Levels, from the most to the least serious: Error > Warning > Information > Debug." |
-| level written (`log.writtenLevel`, `p.written.faint`) | "Level written at present: Information": the `logLevel` setting, shown only once the settings are read |
+| level written (`log.writtenLevel`, `p.written.faint`) | "Level written at present: Information": the [`logLevel`](configuration.md#loglevel) setting, shown only once the settings are read |
 | filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
 | "Refresh" (`log.refresh`) | reads the log again |
 | "Open the logs folder" (`log.openFolder`) | `api.openLogFolder()` (`POST /api/logs/open-folder`); a failure is shown as an error toast, a success shows nothing |
@@ -1283,7 +1283,7 @@ The "Minimum level" filter:
 How the panel works:
 
 - **Loading.** The panel calls `api.logs(filter)` (`GET /api/logs`) when it is mounted, when a filter changes and on Refresh.
-  - The level written is the `logLevel` of the configuration kept (`config.settings`).
+  - The level written is the [`logLevel`](configuration.md#loglevel) of the configuration kept (`config.settings`).
   - While the settings are not read, the lines still show, without the level written and without marks on the entries. No error message is added.
   - Each reading folds the details again.
   - The parameter `lines` is not sent: the backend answers its 200 last events.
@@ -1589,7 +1589,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 - The status is the reference: after a switch, the selectors take the mode of `status.gameMode`, even when it is not the mode asked.
 - When the status shows another mode than the one asked, an info toast (7 s) names both: `gameMode.notShown`, "Expansion, Hardcore could not be shown: Reign of the Warlock, Softcore is shown instead." / « Expansion, Hardcore n'a pas pu être affiché : Reign of the Warlock, Softcore est affiché à la place. ». A mode asked and shown, even without any save, gives no message.
 - The selectors follow the mode shown each time it changes.
-- The lock: `GameModePicker` reads `gameModeLocked` in the configuration kept (`config.settings`). The selectors and the button are rendered only when it is `false`: nothing before the settings are read. A save of the Settings window replaces the configuration kept, so the header follows at once.
+- The lock: `GameModePicker` reads [`gameModeLocked`](configuration.md#gamemodelocked) in the configuration kept (`config.settings`). The selectors and the button are rendered only when it is `false`: nothing before the settings are read. A save of the Settings window replaces the configuration kept, so the header follows at once.
 
 #### Mode shown without any save
 
@@ -1931,7 +1931,7 @@ Nothing else in the front end depends on the language:
 
 1. Copy `locales/fr.ts` to `locales/<code>.ts` and translate it: name, locale, messages, examples, units.
 2. Add `<code>` to `LANGUAGES`.
-3. The backend needs its own changes too: a `Language` variant, a translation file, a column of the game string tables. It only accepts `en` / `fr` in its settings (`language`, `itemLanguage`, see [configuration.md](configuration.md)).
+3. The backend needs its own changes too: a `Language` variant, a translation file, a column of the game string tables. It only accepts `en` / `fr` in its settings ([`language`](configuration.md#language), [`itemLanguage`](configuration.md#itemlanguage), see [configuration.md](configuration.md)).
 
 The whole procedure, step by step: [new-language.md](../procedures/new-language.md).
 

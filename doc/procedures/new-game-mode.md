@@ -185,7 +185,7 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 | `doc/functional/functional-specification.md` ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01), [`RG-MOD-03`](../functional/functional-specification.md#rg-mod-03), [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10)) | the kinds offered, the order |
 | `doc/technical/api.md`, `data-model.md`, `openapi.yaml` | the values of `gameKind` |
 | `doc/technical/storage.md` | the files of the buffer and the folders of the favourite lists |
-| `doc/technical/configuration.md` | the values of the setting `gameKind` |
+| `doc/technical/configuration.md` | the values of the setting [`gameKind`](../technical/configuration.md#gamekind) |
 | `doc/functional/user-guide.md` | the section "Game modes", and its screenshots if the header changes |
 | `backend/testdata/golden/README.md`, `doc/development/testing.md` | the reference saves and the figures |
 | this procedure | the tables "today" |

@@ -178,7 +178,7 @@ Found by reading the code. Nothing refuses a version above 105:
    - The move re-reads its result before writing (`move_service.rs`, `execute`). That check uses the same reader, so it would not see the problem.
 8. Nothing to invalidate after a format change: a new binary reads everything again.
    - The parse cache (`d2r-app/src/scan/parse_cache.rs`) is in memory only, keyed by path, date and size.
-   - The scan fingerprint (`scan/snapshot.rs`, `add_to_fingerprint`) uses paths, dates, sizes, languages and the `showMiscItems` setting (whether hidden items are listed), not the version.
+   - The scan fingerprint (`scan/snapshot.rs`, `add_to_fingerprint`) uses paths, dates, sizes, languages and the [`showMiscItems`](../technical/configuration.md#showmiscitems) setting (whether hidden items are listed), not the version.
 9. The description (`d2r-core`) always uses the tables of version 105, whatever the version of the save. See `SOURCES_105`, `GAME_TABLES` of `d2r-core/src/codec_tables.rs`, `TYPES` of `d2r-core/src/placement/equipment.rs`.
 
 For a version **below** 97:

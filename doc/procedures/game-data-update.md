@@ -1453,7 +1453,7 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
   - the game strings feed the item language (`itemLanguage`), not the interface language;
   - check the card with the item language in English, then in French;
   - a new `translations/*.json` text needs both files, same keys, sorted.
-- **Hidden items** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)): a new misc or quest base is hidden or listed according to its type and `REAL_QUEST_ITEMS`. Check it with `showMiscItems` (the setting that lists the hidden items) off and on.
+- **Hidden items** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)): a new misc or quest base is hidden or listed according to its type and `REAL_QUEST_ITEMS`. Check it with [`showMiscItems`](../technical/configuration.md#showmiscitems) (the setting that lists the hidden items) off and on.
 - **Badges** follow the stat identifiers of `itemstatcost.txt`: a renumbered stat changes or removes an icon (`describe/badges.rs`).
 - **Golden files**:
   - the stats golden file adds no case by itself;

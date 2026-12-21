@@ -99,42 +99,44 @@ A value equal to the default of another language is read as the default of the i
 
 These settings are stored in `settings.json` of the data folder. The labels are those of the English interface (`frontend/src/locales/en.ts`). "…" stands for the field typed in.
 
+Each key has one anchor in this table. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
+
 | Where in the interface | Label in the interface (en) | Key | Meaning |
 |---|---|---|---|
-| ⚙ Settings | "Saves folder" | `savesDir` | the saves folder |
-| ⚙ Settings | "Interface language" | `language` | the interface language |
-| ⚙ Settings | "Item language" | `itemLanguage` | the language of the items |
-| ⚙ Settings | "Mule pattern" | `muleRegex` | the pattern of the names of the mules |
-| ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property |
-| ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property |
-| ⚙ Settings | "Dated collections" ("Collections datées" in French) | `datedCollections` | whether the dated collections are used. `true` by default, no property. Unticking it asks for a confirmation before the save ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) |
-| ⚙ Settings | "Lock the game mode" | `gameModeLocked` | while `true`, the game mode shown cannot be changed; `false` by default, no property |
-| header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property |
-| header | the selector "Softcore" / "Hardcore" | `hardcore` | whether the mode chosen is hardcore; `false` by default, no property |
-| **Scans** tab | "Automatic scan every … minutes" | `scanIntervalMinutes` | minutes between two scheduled scans |
-| **Scans** tab | "Continuous scan while the game is running, every … seconds" | `liveScanSeconds` | the interval of the live scan |
-| **Backups** tab | "Back up the saves automatically" | `backupEnabled` | automatic backup |
-| **Backups** tab | "Backup folder" | `backupDir` | the backup folder |
-| **Backups** tab | "When the application starts" | `backupOnStartup` | a backup at start-up |
-| **Backups** tab | "While the game is running: at launch, every … minutes and when it closes" | `backupGameIntervalMinutes` | minutes between two backups during the game |
-| **Backups** tab | "Every day at" | `backupDailyTime` | the time of the daily backup |
-| **Backups** tab | "After each backup, commit and push the game saves folder" | `backupGit` | commit and push after each backup |
-| **Backups** tab | "Commit message" | `backupGitMessage` | the template of the commit message |
-| **Backups** tab | "SSH key (push)" | `backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
-| **Backups** tab | "Dated backups kept per game mode" | `backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
+| ⚙ Settings | "Saves folder" | <a id="savesdir"></a>`savesDir` | the saves folder |
+| ⚙ Settings | "Interface language" | <a id="language"></a>`language` | the interface language |
+| ⚙ Settings | "Item language" | <a id="itemlanguage"></a>`itemLanguage` | the language of the items |
+| ⚙ Settings | "Mule pattern" | <a id="muleregex"></a>`muleRegex` | the pattern of the names of the mules |
+| ⚙ Settings | "Log level" | <a id="loglevel"></a>`logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property |
+| ⚙ Settings | "Show miscellaneous items in the item lists" | <a id="showmiscitems"></a>`showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property |
+| ⚙ Settings | "Dated collections" ("Collections datées" in French) | <a id="datedcollections"></a>`datedCollections` | whether the dated collections are used. `true` by default, no property. Unticking it asks for a confirmation before the save ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) |
+| ⚙ Settings | "Lock the game mode" | <a id="gamemodelocked"></a>`gameModeLocked` | while `true`, the game mode shown cannot be changed; `false` by default, no property |
+| header | the selector of the kind of game | <a id="gamekind"></a>`gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property |
+| header | the selector "Softcore" / "Hardcore" | <a id="hardcore"></a>`hardcore` | whether the mode chosen is hardcore; `false` by default, no property |
+| **Scans** tab | "Automatic scan every … minutes" | <a id="scanintervalminutes"></a>`scanIntervalMinutes` | minutes between two scheduled scans |
+| **Scans** tab | "Continuous scan while the game is running, every … seconds" | <a id="livescanseconds"></a>`liveScanSeconds` | the interval of the live scan |
+| **Backups** tab | "Back up the saves automatically" | <a id="backupenabled"></a>`backupEnabled` | automatic backup |
+| **Backups** tab | "Backup folder" | <a id="backupdir"></a>`backupDir` | the backup folder |
+| **Backups** tab | "When the application starts" | <a id="backuponstartup"></a>`backupOnStartup` | a backup at start-up |
+| **Backups** tab | "While the game is running: at launch, every … minutes and when it closes" | <a id="backupgameintervalminutes"></a>`backupGameIntervalMinutes` | minutes between two backups during the game |
+| **Backups** tab | "Every day at" | <a id="backupdailytime"></a>`backupDailyTime` | the time of the daily backup |
+| **Backups** tab | "After each backup, commit and push the game saves folder" | <a id="backupgit"></a>`backupGit` | commit and push after each backup |
+| **Backups** tab | "Commit message" | <a id="backupgitmessage"></a>`backupGitMessage` | the template of the commit message |
+| **Backups** tab | "SSH key (push)" | <a id="backupgitsshkey"></a>`backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
+| **Backups** tab | "Dated backups kept per game mode" | <a id="backupkeptcopies"></a>`backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
 
 Details of some keys:
 
 | Key | Detail |
 |---|---|
-| `logLevel` | applied at once, without a restart (see [Logs](#logs)) |
-| `showMiscItems` | an input of the scan: changing it scans the saves again ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) |
-| `datedCollections` | when `false`, the dated collection in progress is paused. The trophies stay as they are. The scans record nothing in the dated collection until the key is `true` again. What they find meanwhile never counts. A change of the key from the interface starts a scan at once. Turning the key off or on is logged at `INFO` (see [business-rules.md](../functional/business-rules.md#the-pause-of-a-dated-collection)) |
-| `gameModeLocked` | while `true`, a change of `gameKind` or `hardcore` is refused, and the header hides its selectors |
-| `gameKind` | `gameKind` and `hardcore` together form the game mode, an input of the scan. A change of either key alone scans the saves again |
-| `gameKind`, `hardcore` | the Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
-| `backupDailyTime` | a valid time of the file is normalized to `HH:mm`; an invalid one is ignored |
-| `backupKeptCopies` | the folders without a mode form a group of their own; a negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
+| [`logLevel`](#loglevel) | applied at once, without a restart (see [Logs](#logs)) |
+| [`showMiscItems`](#showmiscitems) | an input of the scan: changing it scans the saves again ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) |
+| [`datedCollections`](#datedcollections) | when `false`, the dated collection in progress is paused. The trophies stay as they are. The scans record nothing in the dated collection until the key is `true` again. What they find meanwhile never counts. A change of the key from the interface starts a scan at once. Turning the key off or on is logged at `INFO` (see [business-rules.md](../functional/business-rules.md#the-pause-of-a-dated-collection)) |
+| [`gameModeLocked`](#gamemodelocked) | while `true`, a change of [`gameKind`](#gamekind) or [`hardcore`](#hardcore) is refused, and the header hides its selectors |
+| [`gameKind`](#gamekind) | [`gameKind`](#gamekind) and [`hardcore`](#hardcore) together form the game mode, an input of the scan. A change of either key alone scans the saves again |
+| [`gameKind`](#gamekind), [`hardcore`](#hardcore) | the Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
+| [`backupDailyTime`](#backupdailytime) | a valid time of the file is normalized to `HH:mm`; an invalid one is ignored |
+| [`backupKeptCopies`](#backupkeptcopies) | the folders without a mode form a group of their own; a negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
 
 ### Priority
 
@@ -157,14 +159,14 @@ An import of the data ([`EF-DON-02`](../functional/functional-specification.md#e
 
 | Settings | Taken into account |
 |---|---|
-| `language`, `itemLanguage`, `muleRegex`, `showMiscItems`, `gameKind`, `hardcore`, `gameModeLocked` | at once: the version of the settings goes up by 1, and the scan follows its inputs |
-| `datedCollections` | at once: the version of the settings goes up by 1. A change from the interface starts a scan at once, and that scan follows the new value. It is not an input of the scan |
-| `logLevel` | at once |
-| `scanIntervalMinutes`, `liveScanSeconds` | at once: the next scheduled scan is planned again |
-| `backupDailyTime` | at once: the next daily backup is planned again |
+| [`language`](#language), [`itemLanguage`](#itemlanguage), [`muleRegex`](#muleregex), [`showMiscItems`](#showmiscitems), [`gameKind`](#gamekind), [`hardcore`](#hardcore), [`gameModeLocked`](#gamemodelocked) | at once: the version of the settings goes up by 1, and the scan follows its inputs |
+| [`datedCollections`](#datedcollections) | at once: the version of the settings goes up by 1. A change from the interface starts a scan at once, and that scan follows the new value. It is not an input of the scan |
+| [`logLevel`](#loglevel) | at once |
+| [`scanIntervalMinutes`](#scanintervalminutes), [`liveScanSeconds`](#livescanseconds) | at once: the next scheduled scan is planned again |
+| [`backupDailyTime`](#backupdailytime) | at once: the next daily backup is planned again |
 | the other backup settings | at the next backup, which reads them |
-| `backupOnStartup` | at the next start, by nature |
-| `savesDir` | at once, unless a folder of the saves is configured at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`): the configured folder stays |
+| [`backupOnStartup`](#backuponstartup) | at the next start, by nature |
+| [`savesDir`](#savesdir) | at once, unless a folder of the saves is configured at the start (`d2r.saves-dir`, `D2R_SAVES_DIR`): the configured folder stays |
 
 The port and the address are not in `settings.json`, so an import never changes them. After every import, with or without settings, the saves are scanned once (trigger `CHANGE`).
 
@@ -172,7 +174,7 @@ The port and the address are not in `settings.json`, so an import never changes 
 
 - Unknown keys are not kept.
 - A value of the wrong type is ignored.
-- An unknown `logLevel` is ignored, with a warning in the log (`Unknown log level ignored: <value>`): the level stays `info`.
+- An unknown [`logLevel`](#loglevel) is ignored, with a warning in the log (`Unknown log level ignored: <value>`): the level stays `info`.
 - A mule pattern is validated by the `regex` crate: a pattern with lookaround or a back-reference is refused.
 - An entered path is used as typed. Only the Unicode whitespace around it is trimmed (`str::trim`): no-break spaces are trimmed, control characters are kept.
 
@@ -224,7 +226,7 @@ A line that starts with a date is always a new event.
 
 ### Level
 
-The setting `logLevel` gives the lowest level written. It is applied when the settings are read at start-up, then each time the settings are saved, without a restart.
+The setting [`logLevel`](#loglevel) gives the lowest level written. It is applied when the settings are read at start-up, then each time the settings are saved, without a restart.
 
 | Level | What it adds |
 |---|---|
@@ -245,9 +247,9 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
-| The dated collections turned off or on (`datedCollections`, [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`). Nothing is logged when the value does not change |
+| The dated collections turned off or on ([`datedCollections`](#datedcollections), [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) | `INFO` | `Dated collections turned off: the dated collection in progress records nothing until they are turned on again` / `Dated collections turned on` (category `settings`). Nothing is logged when the value does not change |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
-| The old value `warlock` of `gameKind` found in `settings.json` at start-up | `INFO` | `The old game kind warlock of the settings is read as rotw` (category `settings`); the file is rewritten with `rotw` at the next save of the settings |
+| The old value `warlock` of [`gameKind`](#gamekind) found in `settings.json` at start-up | `INFO` | `The old game kind warlock of the settings is read as rotw` (category `settings`); the file is rewritten with `rotw` at the next save of the settings |
 | A move buffer of an older version replaced at the first write of its mode | `INFO` | `The old move buffer <old file> is replaced by <new file>` (category `move`) |
 | An old move buffer that cannot be deleted | `WARN` | `The old move buffer <name> cannot be removed: <error>` (category `move`) |
 | The favourite lists of `warlock-hardcore` renamed at their first use | `INFO` | `The favourite lists of warlock-hardcore are moved to rotw-hardcore` (category `favourites`) |
@@ -383,5 +385,5 @@ A second launch on the same folder starts nothing:
 
 `d2r.tray` / `D2R_TRAY` (`true` by default).
 
-- Its menu follows the interface `language`: open the interface, back up now, rescan, status of the game and of the last backup, open the logs folder, quit.
+- Its menu follows the interface [`language`](#language): open the interface, back up now, rescan, status of the game and of the last backup, open the logs folder, quit.
 - A failure to show the icon is logged and the server goes on without it.

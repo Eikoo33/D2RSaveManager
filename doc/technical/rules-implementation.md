@@ -22,7 +22,7 @@ Feature "hidden consumables". Requirement: [`RG-OBJ-01`](../functional/functiona
 | Rule | Crate | Module, type or field | What it does |
 |---|---|---|---|
 | Which items | `d2r-core` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
-| Setting | | `showMiscItems` | the setting "Show miscellaneous items in the item lists" |
+| Setting | | [`showMiscItems`](configuration.md#showmiscitems) | the setting "Show miscellaneous items in the item lists" |
 | Setting | `d2r-app` | `scan::MiscItems::Hidden` / `MiscItems::Listed` | the setting as the scan reads it: off, on |
 | Hiding | `d2r-app` | `scan::is_hidden` | keeps them out of `items`, of the search index, of the counts and of the export |
 | Cells | | `hiddenCells` of `CharacterDetail` and `StashDetail` | the cells the hidden items take |
@@ -39,7 +39,7 @@ Feature "hidden consumables". Requirement: [`RG-OBJ-01`](../functional/functiona
 |---|---|---|
 | `d2r-app` | `export` | the export of the inventory: every indexed item, sorted into sheets |
 
-- The export reads the items of the snapshot, so the hidden items are left out while the setting `showMiscItems` hides them.
+- The export reads the items of the snapshot, so the hidden items are left out while the setting [`showMiscItems`](configuration.md#showmiscitems) hides them.
 - `Sheet::of` gives the sheet of an item. It gives none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`): they are never exported.
 
 ## Item move
@@ -229,10 +229,10 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 - **Mode of a shared stash**: `GameMode::of_shared_stash(file_name)`.
 - **Order of the modes**: `GameMode::ALL` puts Reign of the Warlock first, and softcore before hardcore. `GameMode::in_order` gives the modes found, in that order.
 - **The mode chosen, which is the mode shown**:
-  - the settings `gameKind` and `hardcore` hold it (`Settings.game_mode` of `d2r-app`);
+  - the settings [`gameKind`](configuration.md#gamekind) and [`hardcore`](configuration.md#hardcore) hold it (`Settings.game_mode` of `d2r-app`);
   - `settings::game_kind_update` checks them;
   - `GameMode::default` (Reign of the Warlock softcore) applies when the file of the settings names no mode.
-- **The lock**: the setting `gameModeLocked`. `AppSettings::update` refuses a change with `SettingsError::GameModeLocked`.
+- **The lock**: the setting [`gameModeLocked`](configuration.md#gamemodelocked). `AppSettings::update` refuses a change with `SettingsError::GameModeLocked`.
 - **The mode as an input of the scan**:
   - `ScanSettings.game_mode` of `d2r-app` `scan/library.rs` is part of the fingerprint;
   - `Snapshot.game_mode` is the mode shown: the one of the settings, even without saves;
@@ -280,7 +280,7 @@ Order of the checks of a move:
 
 ## Mules
 
-The mule pattern is the setting `muleRegex`.
+The mule pattern is the setting [`muleRegex`](configuration.md#muleregex).
 
 ## Saves backup
 
@@ -389,13 +389,13 @@ The keys of the backup settings in `settings.json` (details: [configuration.md](
 
 | Setting of the business rules | Key |
 |---|---|
-| automatic backup enabled | `backupEnabled` |
-| backup at startup | `backupOnStartup` |
-| time of the daily backup | `backupDailyTime` |
-| git after each backup | `backupGit` |
-| template of the commit message | `backupGitMessage` |
-| SSH key | `backupGitSshKey` |
-| number of backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)) | `backupKeptCopies` |
+| automatic backup enabled | [`backupEnabled`](configuration.md#backupenabled) |
+| backup at startup | [`backupOnStartup`](configuration.md#backuponstartup) |
+| time of the daily backup | [`backupDailyTime`](configuration.md#backupdailytime) |
+| git after each backup | [`backupGit`](configuration.md#backupgit) |
+| template of the commit message | [`backupGitMessage`](configuration.md#backupgitmessage) |
+| SSH key | [`backupGitSshKey`](configuration.md#backupgitsshkey) |
+| number of backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)) | [`backupKeptCopies`](configuration.md#backupkeptcopies) |
 
 The daily time is normalised to `HH:mm` whether it comes from the interface, from `settings.json` or from the configuration.
 
@@ -453,7 +453,7 @@ The paths given to `add`, `diff` and `commit` are always `. ":(exclude,icase)*.b
 
 ### SSH
 
-| Setting `backupGitSshKey` | `GIT_SSH_COMMAND` |
+| Setting [`backupGitSshKey`](configuration.md#backupgitsshkey) | `GIT_SSH_COMMAND` |
 |---|---|
 | empty | for the push: `ssh -o BatchMode=yes`, unless the user chose their own ssh (below) |
 | set | for every git process: `ssh -i '<key>' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile='<data folder>/known_hosts'` |
@@ -1216,7 +1216,7 @@ The use case is `CollectionService` of `d2r-app` `collection/collection_service.
 
 | Type or function | What it does |
 |---|---|
-| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`, below) and the `datedCollections` setting |
+| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`, below) and the [`datedCollections`](configuration.md#datedcollections) setting |
 | `CollectionService::record_scan(&Snapshot)` | for each mode, starts its collection or records the finds of the scan in it |
 | `CollectionService::take_over(&Seen)` | the global collection of a mode, started at `clock.now()` and filled by the take-over (below) |
 | `Snapshot.game_modes` | the modes of all the saves the scan found, every folder included. A mode has saves when it is in this list |
@@ -1274,13 +1274,13 @@ What the snapshot carries for it:
 
 The Chronicle comes from the tabs the parse cache keeps (`ReadFile<Vec<StashTab>>`). No file is read again.
 
-`Snapshot.items` holds the listed items only. No hidden miscellaneous item is in the catalogue, so the setting `showMiscItems` does not change the take-over.
+`Snapshot.items` holds the listed items only. No hidden miscellaneous item is in the catalogue, so the setting [`showMiscItems`](configuration.md#showmiscitems) does not change the take-over.
 
 Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with `showMiscItems`; the other modes are taken over with none, shown or not |
+| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with [`showMiscItems`](configuration.md#showmiscitems); the other modes are taken over with none, shown or not |
 | `collection/collection_service/scan_tests.rs`, `other_mode_tests.rs` | the start at the first scan that finds saves of a mode, shown or not, without novelties and with the numbers of runes; no start for a mode without saves; a start that cannot be written, kept and written at the next scan |
 | `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
@@ -1293,7 +1293,7 @@ The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collec
 
 | Type or field | What it holds |
 |---|---|
-| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`) and the `datedCollections` setting. Its lock makes the changes one at a time |
+| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`) and the [`datedCollections`](configuration.md#datedcollections) setting. Its lock makes the changes one at a time |
 | `KnownCollections` | by `GameMode`: the collection (`LoadedCollection`) and whether its last write failed. The collection is first as `CollectionStore::load` gave it the first time it was asked, then as changed since. Also by `GameMode`, the dated collection as a `KnownDated`: the `LoadedDatedCollection`, whether its last write failed and whether its last keep as a trophy failed. `KnownDated` also tells whether the last scan could not resume it (`resume_postponed`, see [The pause of a dated collection](#the-pause-of-a-dated-collection)) |
 
 - The store is read once per mode for the whole run of the application.
@@ -1661,7 +1661,7 @@ The dated collections live in `d2r-app` `collection/`:
 - whether its last try to become a trophy failed (`trophy_failing`);
 - whether the last scan could not resume it (`resume_postponed`).
 
-`CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting `datedCollections`. `SharedCollections::service(clock, dated_collections)` builds it. The facade and the step after each scan pass `Settings::dated_collections` each time.
+`CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting [`datedCollections`](configuration.md#datedcollections). `SharedCollections::service(clock, dated_collections)` builds it. The facade and the step after each scan pass `Settings::dated_collections` each time.
 
 The facade gives the use cases of the mode shown as functions of `AppFacade`:
 

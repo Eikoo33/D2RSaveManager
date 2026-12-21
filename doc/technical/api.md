@@ -214,17 +214,17 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `language` | `en` / `fr` | the interface language |
 | `itemLanguage` | `en` / `fr` | the language of the items |
 | `scanIntervalMinutes` | 0–1440 | the interval of the scheduled scan |
-| `liveScanSeconds` | 0–3600 | the interval of the live scan, rescheduled live |
+| [`liveScanSeconds`](configuration.md#livescanseconds) | 0–3600 | the interval of the live scan, rescheduled live |
 | `muleRegex` | a pattern | the names of the mules |
-| `showMiscItems` | boolean, `false` by default | whether the miscellaneous items are listed |
+| [`showMiscItems`](configuration.md#showmiscitems) | boolean, `false` by default | whether the miscellaneous items are listed |
 | `datedCollections` | boolean, `true` by default | whether the dated collections are used, see below the table |
-| `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once ([`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02)) |
+| [`logLevel`](configuration.md#loglevel) | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once ([`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02)) |
 | `gameKind` | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01)) |
 | `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |
-| `gameModeLocked` | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
+| [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
-The setting `datedCollections`:
+The setting [`datedCollections`](configuration.md#datedcollections):
 
 - When false, the dated collection in progress is paused and the trophies are kept as they are.
 - When false, the scans record nothing in them, and what is found meanwhile never counts.
@@ -238,12 +238,12 @@ Rules of `PUT /settings`:
 - `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
 - `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown game kind: lod (accepted values: expansion, rotw)`. The check is `d2r-app` `settings::game_kind_update`;
-- while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `The game mode is locked: unlock it in the settings before changing it`. The `gameModeLocked` of the request applies first:
+- while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `The game mode is locked: unlock it in the settings before changing it`. The [`gameModeLocked`](configuration.md#gamemodelocked) of the request applies first:
   - unlocking and changing the mode in one request is accepted;
   - locking and changing it in one request is refused;
   - sending the values already set is accepted;
 - a change of `gameKind` or `hardcore` scans the saves again before the answer;
-- `logLevel` accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
+- [`logLevel`](configuration.md#loglevel) accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
 
 #### Version of the settings
 
@@ -428,14 +428,14 @@ Without a variant skill, `variantSkillLevel`, `variantSkillLevelWithItems` and `
 
 #### `hiddenItems`
 
-The hidden items are the miscellaneous items while the setting `showMiscItems` is false (which items: [Which items are miscellaneous](../functional/business-rules.md#which-items-are-miscellaneous)).
+The hidden items are the miscellaneous items while the setting [`showMiscItems`](configuration.md#showmiscitems) is false (which items: [Which items are miscellaneous](../functional/business-rules.md#which-items-are-miscellaneous)).
 
 - **Which ones.** Those of its inventory, personal stash, cube and equipment (a quiver in a hand).
 - **Form.** `ItemRecord`s: identifier, content hash, place, described item in the item language.
 - **For the layouts only.** They are never in `items`, never searched, never counted (`itemCount`, status, facets).
 - **Cells.** The cells of those of the grids are in `hiddenCells`.
 - **Not served.** The hidden items of the belt, of the cursor and stored elsewhere.
-- **With `showMiscItems` true**, nothing is hidden and both lists are empty.
+- **With [`showMiscItems`](configuration.md#showmiscitems) true**, nothing is hidden and both lists are empty.
 
 #### `inventoryCarryConflicts`
 
@@ -544,7 +544,7 @@ The application shows one game mode at a time ([`EF-MOD-01`](../functional/funct
 | `GET /status` | `gameMode: { gameKind, hardcore }` | the mode shown |
 | `GET /status` | `gameModes: GameMode[]` | the modes that have at least one save, Reign of the Warlock first, softcore before hardcore |
 | `GET /settings`, `PUT /settings` | `gameKind`, `hardcore` | the mode chosen, always the mode shown, even when it has no save: every route then answers empty lists ([`RG-MOD-03`](../functional/functional-specification.md#rg-mod-03)) |
-| `GET /settings`, `PUT /settings` | `gameModeLocked` | the lock of the mode |
+| `GET /settings`, `PUT /settings` | [`gameModeLocked`](configuration.md#gamemodelocked) | the lock of the mode |
 | `CharacterInfo` | `gameKind` | the kind of game of the character, `null` when its file cannot be read |
 | `StashInfo` | `gameKind`, `hardcore` | the mode of the shared stash, taken from its file name |
 | `FolderInfo` | `holdsOtherModes` | the folder holds characters or shared stashes of other modes |
@@ -724,7 +724,7 @@ Errors of these routes:
 
 - Archived characters are included, whatever the search.
 - There is one sheet per type, and a sheet with no items is left out.
-- The hidden miscellaneous items are not exported while `showMiscItems` hides them.
+- The hidden miscellaneous items are not exported while [`showMiscItems`](configuration.md#showmiscitems) hides them.
 - Potions and throwing potions are never exported ([`RG-EXP-01`](../functional/functional-specification.md#rg-exp-01)).
 - The sheets and the column headers are labelled in the interface language, the item texts in the item language.
 
@@ -828,7 +828,7 @@ Its `trophies` has one entry per mode whose trophies the zip holds, in the order
 - `trophiesAdded` is the number of these trophies that the import adds. A trophy is left out when the mode already has a trophy with its start date.
 - When the trophies of the data folder cannot be read, they count as none. All the trophies of the zip then count as added. The import itself is refused in that case.
 
-A mode whose trophies end no dated collection has an entry in `trophies` and none in `datedCollections`. The API answers these entries even while the setting `datedCollections` is off.
+A mode whose trophies end no dated collection has an entry in `trophies` and none in `datedCollections`. The API answers these entries even while the setting [`datedCollections`](configuration.md#datedcollections) is off.
 
 `import` writes the files and answers `DataImportResult`:
 
@@ -975,13 +975,13 @@ Messages and order of some refusals:
 - **The two cube rules** are checked before the version and the place.
 - **[`COMPACT_ITEM_STAYS_IN_FILE`](#compact-item-stays-in-file)** is checked after the Horadric Cube rules and before the hidden item rule. It is also checked for each item of a series. Message: `The item cannot be moved out of its character.` / `L'objet n'est pas déplaçable hors du personnage.`
 - **[`HIDDEN_ITEM_TO_SHARED_STASH`](#hidden-item-to-shared-stash)**:
-  - a hidden item is a miscellaneous item while the `showMiscItems` setting is false. The rule is the scan's: `d2r-app` `scan::MiscItems::hides` says whether the setting hides an item code;
+  - a hidden item is a miscellaneous item while the [`showMiscItems`](configuration.md#showmiscitems) setting is false. The rule is the scan's: `d2r-app` `scan::MiscItems::hides` says whether the setting hides an item code;
   - such an item is served in `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` and moved by its `ItemRecord.id` like any item;
   - it is refused when it goes to a shared stash, where it would no longer be shown. This includes its own shared stash (another tab or cell) and a series;
   - message (en / fr):
     - `This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character.`
     - `Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage.`
-  - with `showMiscItems` true, every item, potions included, goes to a shared stash;
+  - with [`showMiscItems`](configuration.md#showmiscitems) true, every item, potions included, goes to a shared stash;
   - it is checked after the cube rules, before the version and the place;
   - the equipment still refuses a potion, [`EQUIP_REFUSED`](#equip-refused).
 - **[`UNIQUE_CHARM_ALREADY_IN_INVENTORY`](#unique-charm-already-in-inventory)**:
@@ -1090,7 +1090,7 @@ Order of the refusals of an addition (the rules: [Buffer](../functional/business
 1. **[`ITEM_CHANGED`](#item-changed)** is checked first, with the message of the move. It is not checked for a compact item, which has no identifier.
 2. **[`SOURCE_NOT_ALLOWED`](#source-not-allowed)** is checked next.
 3. **[`COMPACT_ITEM_NOT_BUFFERABLE`](#compact-item-not-bufferable)** has the message of [`COMPACT_ITEM_STAYS_IN_FILE`](#compact-item-stays-in-file). It is checked after the source and before the hidden item rule, whatever the setting.
-4. **[`HIDDEN_ITEM_NOT_BUFFERABLE`](#hidden-item-not-bufferable)** ([`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18)): a miscellaneous item while the `showMiscItems` setting is false.
+4. **[`HIDDEN_ITEM_NOT_BUFFERABLE`](#hidden-item-not-bufferable)** ([`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18)): a miscellaneous item while the [`showMiscItems`](configuration.md#showmiscitems) setting is false.
    - Message: `This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner.` / `Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.`
    - It is refused only when added. A reference added while the setting was true stays in the buffer, and is listed once the setting is false.
 
@@ -1181,7 +1181,7 @@ Only a failure to write the buffer fails the request ([`IO_ERROR`](#io-error), 5
 | 404 | [`NOT_FOUND`](#not-found) | the entry to remove is not in the list | `This item is not in the list.` / `Cet objet n'est pas dans la liste.` |
 | 409 | <a id="favourite-list-exists"></a>`FAVOURITE_LIST_EXISTS` | creation or rename to a name taken by another list, regardless of case ([`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04)) | `A list named “Runes” already exists.` / `Une liste nommée « Runes » existe déjà.` (the name of the existing list) |
 | 409 | <a id="compact-item-not-favourite"></a>`COMPACT_ITEM_NOT_FAVOURITE` | the item to add is compact ([`RG-FAV-02`](../functional/functional-specification.md#rg-fav-02)) | `This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).` / `Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts).` |
-| 409 | <a id="hidden-item-not-favourite"></a>`HIDDEN_ITEM_NOT_FAVOURITE` | the item to add is a miscellaneous item while `showMiscItems` is false ([`RG-FAV-02`](../functional/functional-specification.md#rg-fav-02)) | `This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).` / `Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).` |
+| 409 | <a id="hidden-item-not-favourite"></a>`HIDDEN_ITEM_NOT_FAVOURITE` | the item to add is a miscellaneous item while [`showMiscItems`](configuration.md#showmiscitems) is false ([`RG-FAV-02`](../functional/functional-specification.md#rg-fav-02)) | `This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).` / `Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).` |
 | 500 | [`IO_ERROR`](#io-error) | the folder of the lists cannot be listed / a list cannot be written | `The favourite lists could not be read.` / `Les listes de favoris n'ont pas pu être lues.`; `The favourite list could not be written.` / `La liste de favoris n'a pas pu être écrite.` |
 | 500 | [`IO_ERROR`](#io-error) | the buffer cannot be written (put in the buffer) | `The buffer could not be written.` (the message of the buffer) |
 
@@ -1214,7 +1214,7 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 Details of the routes:
 
 - **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
-- **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)).
+- **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read. When the [`datedCollections`](configuration.md#datedcollections) setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)).
 - **List of the backups of the collection.** An unreadable backup is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when no backup holds the collection. Each backup also gives its dated collection and its trophies:
   - `datedStartedAt`: the start of the dated collection it keeps; `null` when it keeps none or cannot read it;
   - `datedUnreadable`: `true` when its dated collection cannot be read;
@@ -1282,12 +1282,12 @@ The refusals of `which=trophy`:
 | no trophy started then | [`TROPHY_NOT_FOUND`](#trophy-not-found) |
 | trophies unreadable | [`TROPHIES_UNREADABLE`](#trophies-unreadable) |
 
-The dated collection and the trophies are refused while the setting `datedCollections` is off ([`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off)).
+The dated collection and the trophies are refused while the setting [`datedCollections`](configuration.md#datedcollections) is off ([`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off)).
 
 **The dated collections** (Backlog task TASK-86, [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)). Each mode has at most one dated collection in progress, and its trophies.
 
 - `GET /collection/dated` gives everything the selector of the Collection tab needs. `dated.state` is `none`, `inProgress`, `paused`, `complete` or `unreadable`. `trophiesReadable` is false when the trophies cannot be read.
-- While the setting `datedCollections` is off, `enabled` is false. Nothing else is served: `dated.state` is `none` and `trophies` is empty. The files are kept.
+- While the setting [`datedCollections`](configuration.md#datedcollections) is off, `enabled` is false. Nothing else is served: `dated.state` is `none` and `trophies` is empty. The files are kept.
 - A trophy is read-only. No route deletes it.
 
 The start of a dated collection (`POST /collection/dated`), in this order:
@@ -1297,7 +1297,7 @@ The start of a dated collection (`POST /collection/dated`), in this order:
    - the deletion of a backup ([`BACKUP_DELETION_RUNNING`](#backup-deletion-running));
    - a restore of the collection ([`COLLECTION_RESTORE_RUNNING`](#collection-restore-running));
    - an import of the data ([`DATA_IMPORT_RUNNING`](#data-import-running)).
-2. Refused while the setting `datedCollections` is off ([`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off)).
+2. Refused while the setting [`datedCollections`](configuration.md#datedcollections) is off ([`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off)).
 3. Refused while a dated collection of the mode is in progress, readable or not ([`DATED_COLLECTION_IN_PROGRESS`](#dated-collection-in-progress)).
 4. Refused while it is complete but not a trophy yet ([`DATED_COLLECTION_NOT_TROPHY_YET`](#dated-collection-not-trophy-yet)). The next scan keeps it as a trophy.
 5. Refused while a save of the mode cannot be read ([`DATED_COLLECTION_UNREADABLE_SAVE`](#dated-collection-unreadable-save)). The message names the first one.
@@ -1307,7 +1307,7 @@ The start of a dated collection (`POST /collection/dated`), in this order:
 The deletion of a dated collection (`DELETE /collection/dated`), in this order:
 
 1. Refused while a backup, the deletion of a backup, a restore of the collection or an import of the data runs, as the start (step 1 above).
-2. Refused while the setting `datedCollections` is off ([`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off)). This refusal applies when the dated collection can be read, and when there is none. An unreadable dated collection is deleted with the setting off too. The interface does not offer this deletion.
+2. Refused while the setting [`datedCollections`](configuration.md#datedcollections) is off ([`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off)). This refusal applies when the dated collection can be read, and when there is none. An unreadable dated collection is deleted with the setting off too. The interface does not offer this deletion.
 3. Refused when the mode has no dated collection ([`DATED_COLLECTION_NOT_FOUND`](#dated-collection-not-found)).
 4. Its file, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json` (local date and time). When that name is taken, the file gets `-2`, `-3`… before `.json`. `setAside` then gives the path of the numbered file. The numbers stop at `-100`: past it, the copy fails. When the copy fails, nothing changes ([`IO_ERROR`](#io-error)).
 5. Its file is deleted. When that fails, it stays ([`IO_ERROR`](#io-error)).
@@ -1336,7 +1336,7 @@ The deletion of a dated collection (`DELETE /collection/dated`), in this order:
 | 400 | [`BAD_REQUEST`](#bad-request) | `which` unknown | `Invalid value of which: 'mine' (global, dated or trophy expected)` / `Valeur invalide pour which : « mine » (global, dated ou trophy attendu)` |
 | 400 | [`MISSING_PARAMETER`](#missing-parameter) | `which=trophy` without `started` | `Missing parameter: started` / `Paramètre manquant : started` |
 | 400 | [`BAD_REQUEST`](#bad-request) | `started` not an integer | `Invalid value of started: 'soon' (integer expected)` / `Valeur invalide pour started : « soon » (nombre entier attendu)` |
-| 409 | <a id="dated-collections-turned-off"></a>`DATED_COLLECTIONS_TURNED_OFF` | dated collection or trophy shown, start, deletion of a readable dated collection: the setting `datedCollections` is off | `The dated collections are turned off.` / `Les collections datées sont désactivées.` |
+| 409 | <a id="dated-collections-turned-off"></a>`DATED_COLLECTIONS_TURNED_OFF` | dated collection or trophy shown, start, deletion of a readable dated collection: the setting [`datedCollections`](configuration.md#datedcollections) is off | `The dated collections are turned off.` / `Les collections datées sont désactivées.` |
 | 404 | <a id="dated-collection-not-found"></a>`DATED_COLLECTION_NOT_FOUND` | dated collection shown, deletion: the mode has none | `There is no dated collection.` / `Il n'y a pas de collection datée.` |
 | 404 | <a id="trophy-not-found"></a>`TROPHY_NOT_FOUND` | trophy shown: none started at that date | `No trophy started at that date.` / `Aucun trophée n'a commencé à cette date.` |
 | 409 | <a id="trophies-unreadable"></a>`TROPHIES_UNREADABLE` | trophy shown: the trophies cannot be read | `The trophies cannot be read.` / `Les trophées sont illisibles.` |

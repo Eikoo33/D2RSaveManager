@@ -29,7 +29,7 @@ cd backend && cargo.exe xtask compare --reference <url> --candidate <url> [--wri
 export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"  # Node / npm are not on the default WSL PATH
 cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-ledger.txt)
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
-python3 tools/doc_links.py                   # checks that every EF- / RG- / ENF- identifier and every API error code cited in README.md, llm.md and doc/ is a link to its definition (--fix adds the missing anchors and links)
+python3 tools/doc_links.py                   # checks that every EF- / RG- / ENF- identifier, every API error code and every key of settings.json cited in README.md, llm.md and doc/ is a link to its definition (--fix adds the missing anchors and links)
 python3 tools/groma_lint.py                  # groma lint without the accepted findings (tools/groma-accepted.txt; a new line requires the user's approval)
 ```
 
@@ -63,7 +63,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `business-rules.md` for a business rule. It holds **every rule about item handling** (user rule, 2026-12-12): the rules of the item move and the rules taken from the game data or deduced from the game, each with its source (table and column, or "deduced from the game"); every feature that adds, changes or relies on such a rule updates it in the same task, with `functional-specification.md` for the user-visible ones, and `rules-implementation.md` for the code, the API codes and the fields that realise the rule;
     - `frontend.md` for a view, a component or i18n (its parts `frontend-character-sheet.md` for the character sheet and `frontend-item-move.md` for the item move, the buffer and the favourite lists);
     - `ui-design.md` for a visual or interaction choice of the interface (colour and its meaning, outline, button, layout, pattern; its part `ui-design-character-sheet.md` for the character sheet);
-    - `configuration.md` for a property, a variable or a setting;
+    - `configuration.md` for a property, a variable or a setting (a new key of `settings.json` gets by hand its anchor in the Key cell of its row, `<a id="backupdir"></a>` just before the key, and the other citations of a key are links to it, kept by `python3 tools/doc_links.py --fix`; a key that also names a field of another DTO is listed as ambiguous in the script and only linked next to the word "setting": section "Links of the identifiers" of `documentation.md`, TASK-101, user decision 2026-12-21);
     - `architecture.md` for a crate, a module, a file or the scan cycle;
     - `development.md` for building or testing;
     - `windows-installer.md` for the executables, the launch at logon and the installer;

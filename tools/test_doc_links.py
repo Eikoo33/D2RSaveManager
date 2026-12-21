@@ -5,7 +5,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from doc_links import API_CODES, REQUIREMENTS, Family, definitions, main, openapi_error_codes, scan
+from doc_links import API_CODES, REQUIREMENTS, SETTING_KEYS, Family, definitions, main, openapi_error_codes, scan, settings_keys
 
 SPEC = "doc/functional/functional-specification.md"
 OTHER = "doc/technical/api.md"
@@ -252,6 +252,73 @@ class ApiCodes(unittest.TestCase):
         )
         self.assertEqual(openapi_error_codes(contract), {"BAD_REQUEST", "NOT_FOUND"})
         self.assertEqual(openapi_error_codes("components: {}\n"), set())
+
+
+CONFIGURATION = "doc/technical/configuration.md"
+KEYS = {SETTING_KEYS: {"backupDir": 1, "gameKind": 2, "hardcore": 3, "datedCollections": 4}, **CODES}
+TO_KEY = "configuration.md#"
+
+
+class SettingKeys(unittest.TestCase):
+    def assert_fixed(self, text, expected, path=FRONT):
+        self.assertEqual(fixed(text, path, KEYS), expected)
+        self.assertEqual(scan(path, expected, KEYS), (expected, []))
+
+    def assert_untouched(self, text, path=FRONT):
+        self.assertEqual(scan(path, text, KEYS), (text, []))
+
+    def test_a_definition_is_the_anchor_of_a_key_before_its_code_span(self):
+        text = '| Label | Key |\n|---|---|\n| "Backup folder" | <a id="backupdir"></a>`backupDir` | the folder |\n'
+        self.assertEqual(definitions(SETTING_KEYS, text), ({"backupDir": 3}, []))
+        self.assert_untouched(text, CONFIGURATION)
+
+    def test_a_key_that_names_nothing_else_is_linked_wherever_it_is_a_code_span(self):
+        self.assert_fixed("the folder (`backupDir`)\n", f"the folder ([`backupDir`]({TO_KEY}backupdir))\n")
+        self.assert_fixed("| `backupDir` | x |\n", "| [`backupDir`](#backupdir) | x |\n", CONFIGURATION)
+        self.assertEqual(messages("`backupDir`\n", FRONT, KEYS), [f"1: backupDir is not a link to {TO_KEY}backupdir"])
+
+    def test_what_is_not_a_key_is_ignored(self):
+        self.assert_untouched("backupDir, `backupDirs`, `enabled`, `d2r.backup-dir`, `D2R_BACKUP_DIR`, `settings.backupDir`\n")
+
+    def test_an_ambiguous_key_is_left_alone_where_nothing_says_it_is_the_setting(self):
+        for text in [
+            "| `CharacterInfo` | `gameKind` | the kind of game of the character |\n",
+            "Its `datedCollections` has one entry per mode. The API answers while the setting is off.\n",
+            "`hardcore` in the file name makes the stash hardcore.\n",
+            "| `Settings` | `gameKind`, `hardcore` | the game mode chosen |\n",
+            "`gameKind` of the settings change and of `CharacterInfo`\n",
+        ]:
+            with self.subTest(text=text):
+                self.assert_untouched(text)
+
+    def test_an_ambiguous_key_is_linked_next_to_the_word_setting(self):
+        kind, hard, dated = (f"[`{key}`]({TO_KEY}{key.lower()})" for key in ("gameKind", "hardcore", "datedCollections"))
+        self.assert_fixed("while the setting `datedCollections` is off\n", f"while the setting {dated} is off\n")
+        self.assert_fixed("When the `datedCollections` setting is on\n", f"When the {dated} setting is on\n")
+        self.assert_fixed("the settings `gameKind` and `hardcore` hold it\n", f"the settings {kind} and {hard} hold it\n")
+        self.assert_fixed("its settings (`gameKind`, `hardcore`, see x)\n", f"its settings ({kind}, {hard}, see x)\n")
+        self.assert_fixed("two settings: `gameKind` / `hardcore`\n", f"two settings: {kind} / {hard}\n")
+        self.assert_fixed("The `gameKind` and `hardcore` settings\n", f"The {kind} and {hard} settings\n")
+        self.assert_fixed(
+            "none in `datedCollections`. Even while the setting `datedCollections` is off\n",
+            f"none in `datedCollections`. Even while the setting {dated} is off\n",
+        )
+
+    def test_a_key_already_linked_keeps_the_chain_of_its_neighbours(self):
+        kind = f"[`gameKind`]({TO_KEY}gamekind)"
+        self.assert_fixed(f"the settings {kind} and `hardcore`\n", f"the settings {kind} and [`hardcore`]({TO_KEY}hardcore)\n")
+
+    def test_an_ambiguous_key_is_always_linked_in_the_documents_about_the_settings(self):
+        self.assert_fixed("| `gameKind`, `hardcore` | both keys |\n", "| [`gameKind`](#gamekind), [`hardcore`](#hardcore) | both keys |\n", CONFIGURATION)
+        self.assert_fixed(
+            "| `/GAMEKIND` | `gameKind`, the kind |\n",
+            "| `/GAMEKIND` | [`gameKind`](../technical/configuration.md#gamekind), the kind |\n",
+            "doc/installation/windows-installer.md",
+        )
+
+    def test_the_keys_of_the_code_are_those_the_store_reads(self):
+        code = 'Ok(StoredSettings {\n saves_dir: string(&map, "savesDir"),\n hardcore: boolean(&map, "hardcore"),\n })\n("other", x)'
+        self.assertEqual(settings_keys(code), {"savesDir", "hardcore"})
 
 
 class Repository(unittest.TestCase):

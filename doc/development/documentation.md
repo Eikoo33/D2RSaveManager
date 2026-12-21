@@ -107,7 +107,7 @@ The decisions and their dates are in the Backlog tasks; the history is in git.
 - Every relative link and anchor resolves.
 - A long document starts with a table of contents. A part that outgrows it gets its own file, named after the document (`frontend-character-sheet.md`); the document keeps the heading, followed by a link.
 - An `EF-` / `RG-` / `ENF-` identifier is never renumbered. In the functional specification it is bold, at the start of its own item.
-- Every citation of a requirement identifier or of an error code of the API is a link to its definition. The section [Links of the identifiers](#links-of-the-identifiers) gives the rule.
+- Every citation of a requirement identifier, of an error code of the API or of a key of `settings.json` is a link to its definition. The section [Links of the identifiers](#links-of-the-identifiers) gives the rule.
 - The procedures of `doc/procedures/` stay followable step by step, in the same order.
 
 ## Links of the identifiers
@@ -120,6 +120,7 @@ An identifier is defined once. Its definition carries an invisible anchor. Every
 |---|---|---|---|
 | requirements | `EF-…`, `RG-…`, `ENF-…` with a number | [functional-specification.md](../functional/functional-specification.md) | between the dash of the item and the bold identifier |
 | error codes of the API | the `code` of an error answer | [api.md](../technical/api.md) | in a table cell, just before the code |
+| keys of `settings.json` | the key of a setting | [configuration.md](../technical/configuration.md) | in the Key cell of the table of the settings, just before the key |
 
 The anchor is an empty HTML element. Its `id` is the identifier in lower case. An underscore becomes a dash.
 
@@ -127,7 +128,11 @@ The anchor is an empty HTML element. Its `id` is the identifier in lower case. A
 - <a id="rg-arc-04"></a>**RG-ARC-04** The move is refused while D2R.exe is running.
 
 | <a id="game-running"></a>`GAME_RUNNING` | 409 | D2R.exe is running |
+
+| "Backup folder" | <a id="backupdir"></a>`backupDir` | the backup folder |
 ```
+
+The properties `d2r.*` and the variables `D2R_*` are not identifiers of these families. They get no link.
 
 ### A new requirement
 
@@ -149,6 +154,38 @@ The contract lists the error codes, in the `enum` of the schema `ErrorCode` of `
 
 The check reports a code of the contract without anchor. It also reports an anchor whose code the contract does not list.
 
+### A new setting key
+
+The store of the settings (`JsonSettingsStore` of `d2r-infra`) reads the keys of `settings.json`. Each key it reads has one definition, its row in the table "Settings editable in the interface" of `configuration.md`.
+
+1. Add the row of the key to that table.
+2. Write the anchor just before the key, in the Key cell.
+3. Check whether the key also names something else. The next section tells what to do then.
+4. Run the script with `--fix`.
+
+The check reports a key of the store without anchor. It also reports an anchor whose key the store does not read.
+
+### A key that also names something else
+
+Some keys are also the name of a field of another DTO of the API, or a word of the game. `gameKind` is a setting, and a field of a character. Such a key is ambiguous. The script holds the list of the ambiguous keys (`ambiguous` of the family `SETTING_KEYS`).
+
+| Where an ambiguous key is written | What the script does |
+|---|---|
+| `configuration.md`, `windows-installer.md`, `installer-manual-test.md` | it links the key: these documents only speak of the settings |
+| elsewhere, next to the word "setting" or "settings" | it links the key |
+| elsewhere, in a list of code spans that touches that word | it links every key of the list |
+| anywhere else | it leaves the key alone and reports nothing |
+
+Examples of the word next to the key:
+
+- "the setting", then the key;
+- the key, then "setting";
+- "the settings", then two keys joined by "and".
+
+The other keys are linked wherever they stand alone in a code span.
+
+To link an ambiguous key that the script leaves alone, write the link by hand, or add the word "setting" next to it. A new key that also names a field of another DTO goes into the list of the ambiguous keys.
+
 ### The citations
 
 | Where the identifier is written | What it becomes |
@@ -167,9 +204,9 @@ The identifier stays as it is in these places:
 - the text of a link to another place, for example an entry of a table of contents;
 - a family of requirements written with a wildcard, such as `EF-COF-*`.
 
-An error code is only recognised in a code span. A word of the same shape that the contract does not list is not a code. The script ignores it: an environment variable, a constant, a status of the HTTP library.
+An error code and a setting key are only recognised in a code span. A word of the same shape that is not defined is not an identifier. The script ignores it: an environment variable, a constant, a status of the HTTP library, a field of a DTO.
 
-A link written by hand around an error code is left as it is, wherever it points.
+A link written by hand around an error code or a setting key is left as it is, wherever it points.
 
 ### The script
 
@@ -191,8 +228,8 @@ The check reports these problems:
 | a requirement cited but never defined | no |
 | a link to the anchor of a requirement that does not exist | no |
 | an identifier defined twice | no |
-| an error code of the contract without definition | no |
-| an error code defined that the contract does not list | no |
+| an error code of the contract, or a key of the store, without definition | no |
+| an error code or a key defined that its list does not hold | no |
 
 The exit code is 0 without problem, 1 with problems, and 2 when a document cannot be read.
 
