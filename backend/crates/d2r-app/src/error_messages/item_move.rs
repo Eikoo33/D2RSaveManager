@@ -17,10 +17,10 @@ use super::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, io_error, not_found, owned,
     read_error_message,
 };
+use crate::item_move::move_answer::reserved_for_class;
 use crate::item_move::move_request::InvalidMoveRequest;
 use crate::item_move::move_service::{ItemMoveError, RefusedSource, Target};
 use crate::item_move::save_rewrite::RewriteError;
-use crate::models::item_move::reserved_for_class;
 use crate::save_files::file_name;
 
 impl ToErrorReport for ItemMoveError {

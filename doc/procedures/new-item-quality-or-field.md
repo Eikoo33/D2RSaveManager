@@ -591,7 +591,7 @@ For **B2 and beyond**, keep the value:
    - Tests in `described_item.rs`'s `mod tests`:
      - a test like the one of `graphic` (`the_picture_variant_is_kept`: several values in, the same out);
      - the JSON test of the serialisation (`a_described_item_is_written_with_the_names_and_values_of_the_api`: the whole expected JSON, in the field order of the struct).
-2. Fix the full literals of `DescribedItem` that the compiler reports: `described_item.rs` tests, `d2r-app/src/models/buffer.rs`, `d2r-app/src/scan/search_index.rs`, `d2r-http/src/router/buffer/tests.rs`… Those with `..described` need nothing.
+2. Fix the full literals of `DescribedItem` that the compiler reports: `described_item.rs` tests, `d2r-app/src/item_move/buffer_view.rs`, `d2r-app/src/scan/search_index.rs`, `d2r-http/src/router/buffer/tests.rs`… Those with `..described` need nothing.
 3. In `backend/crates/d2r-core/tests/golden_describe.rs`, function `described_value`, add `"myField": item.my_field` in its alphabetical place, then regenerate `describe/en|fr/`.
 4. If the field changes a **text** (a property line, the name, a requirement):
    - change the function concerned (`describe/stats.rs`, `name.rs`, `required_level.rs`, `required_attributes.rs`), with its tests;

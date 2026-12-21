@@ -3,8 +3,8 @@
 //! item added or removed, each one answering every list; a list put in the move buffer.
 
 use crate::favourites::favourites_service::FavouritesError;
+use crate::favourites::favourites_view::{FavouritesBufferResult, FavouritesView};
 use crate::item_move::item_key::ItemKey;
-use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 
 /// The favourite lists, as their inbound adapters command them.
 pub trait FavouritesCommands {
