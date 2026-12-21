@@ -9,7 +9,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_core::game_mode::GameMode;
-use d2r_core::move_buffer::ItemReference;
 
 use crate::archive::ArchiveService;
 use crate::backup::backup_scheduler::BackupScheduler;
@@ -47,25 +46,17 @@ use crate::data::data_import::{
 };
 use crate::export::inventory::InventoryExport;
 use crate::export::table::TableWriter;
-use crate::favourites::favourite_items::{entry, put_in_buffer, refreshed, view};
-use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
+use crate::favourites::favourite_items::refreshed;
+use crate::favourites::favourites_service::FavouritesService;
 use crate::favourites::favourites_store::FavouritesStore;
 use crate::folder_opener::FolderOpener;
 use crate::history::history_store::HistoryStore;
-use crate::inbound::{
-    BufferCommands, CollectionCommands, DataCommands, FavouritesCommands, MoveCommands,
-    RestoreCommands,
-};
-use crate::item_move::buffer::{BufferError, BufferListing, BufferService, ScannedItem};
+use crate::inbound::{CollectionCommands, DataCommands, RestoreCommands};
+use crate::item_move::buffer::BufferService;
 use crate::item_move::buffer_store::MoveBufferStore;
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
-use crate::item_move::move_service::{
-    Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
-};
+use crate::item_move::move_service::MoveService;
 use crate::logs::log_files::LogFiles;
 use crate::logs::logs_folder;
-use crate::models::buffer::BufferView;
 use crate::models::collection::{
     CollectionBackup, CollectionRestored, CollectionView, DatedOutcome,
 };
@@ -73,7 +64,6 @@ use crate::models::data::{DataImportInspection, DataImportResult};
 use crate::models::dated_collections::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
 };
-use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::models::saves::{CharacterDetail, CharacterInfo};
 use crate::save_store::{SaveRewriter, SaveStore, SaveWriter};
@@ -95,8 +85,11 @@ use crate::time::timestamp::Timestamp;
 mod application;
 mod archive_commands;
 mod backup_commands;
+mod buffer_commands;
+mod favourites_commands;
 mod jobs;
 mod log_commands;
+mod move_commands;
 mod settings_commands;
 mod tray;
 
@@ -469,15 +462,6 @@ impl<P: Ports> AppFacade<P> {
         self.scans.snapshot(&ScanSettings::of(settings))
     }
 
-    /// The use cases of the favourite lists of the mode shown by `snapshot`, over their files.
-    fn favourite_lists(&self, snapshot: &Snapshot) -> FavouritesService<'_> {
-        FavouritesService {
-            store: &*self.favourite_lists,
-            mode: snapshot.game_mode,
-            writing: &self.favourites_writing,
-        }
-    }
-
     /// The use cases of the collections, over their files and the collections known in
     /// memory.
     fn collection_service(&self) -> CollectionService<'_> {
@@ -505,18 +489,6 @@ impl<P: Ports> AppFacade<P> {
         }
     }
 
-    /// The favourite lists of the mode shown by the snapshot of the settings, once `change`
-    /// made on them (given that snapshot too), seen through that snapshot.
-    fn changed_favourites(
-        &self,
-        change: impl FnOnce(&FavouritesService<'_>, &Snapshot) -> Result<(), FavouritesError>,
-    ) -> Result<FavouritesView, FavouritesError> {
-        let snapshot = self.snapshot_of(&self.settings.current());
-        let lists = self.favourite_lists(&snapshot);
-        change(&lists, &snapshot)?;
-        Ok(view(lists.lists()?, &snapshot))
-    }
-
     /// What `work` does with the buffer of the mode shown by the snapshot of the current
     /// settings, over their saves folder, its miscellaneous items hidden or listed as they say;
     /// `work` is also given these settings and that snapshot.
@@ -535,14 +507,6 @@ impl<P: Ports> AppFacade<P> {
         };
         work(&buffer, &settings, &snapshot)
     }
-}
-
-/// The item named by `key` in `snapshot`, refused if it names none.
-fn resolve<'a>(snapshot: &'a Snapshot, key: &ItemKey) -> Result<&'a ItemId, ItemMoveError> {
-    snapshot
-        .item_keys
-        .item(key)
-        .ok_or_else(|| ItemMoveError::UnknownItem(key.clone()))
 }
 
 /// Whether the import that ended with `written` wrote or deleted the dated collection of `mode`.
@@ -656,80 +620,6 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
         let settings = self.settings.current();
         let dir = self.backup_dir(&settings, day).map(|(dir, _)| dir);
         open_in_explorer(&self.folders, dir)
-    }
-}
-
-impl<P: Ports> BufferCommands for AppFacade<P> {
-    fn add_to_buffer(&self, item: &ItemKey) -> Result<ItemReference, BufferError> {
-        self.with_buffer(|buffer, settings, snapshot| {
-            let scanned =
-                ScannedItem::of(&snapshot.item_keys, item).ok_or(BufferError::NoSuchItem)?;
-            buffer.add_item(&scanned, settings.item_language)
-        })
-    }
-
-    fn list_buffer(&self) -> BufferListing {
-        self.with_buffer(|buffer, settings, snapshot| {
-            buffer.list(settings.item_language, &snapshot.item_keys)
-        })
-    }
-
-    fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
-        self.with_buffer(|buffer, _, _| buffer.remove(reference))
-    }
-
-    fn clear_buffer(&self) -> Result<(), BufferError> {
-        self.with_buffer(|buffer, _, _| buffer.clear())
-    }
-}
-
-impl<P: Ports> FavouritesCommands for AppFacade<P> {
-    fn favourites(&self) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|_, _| Ok(()))
-    }
-
-    fn create_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists, _| lists.create(name))
-    }
-
-    fn rename_favourite_list(
-        &self,
-        name: &str,
-        new_name: &str,
-    ) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists, _| lists.rename(name, new_name))
-    }
-
-    fn delete_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists, _| lists.delete(name))
-    }
-
-    /// The list is looked up before the item. The item is kept as the snapshot of the settings
-    /// describes it, and the lists answered are seen through that same snapshot.
-    fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists, snapshot| lists.add(list, &|| entry(snapshot, item)))
-    }
-
-    fn remove_favourite(&self, list: &str, id: &str) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists, _| lists.remove(list, id))
-    }
-
-    fn put_favourites_in_buffer(
-        &self,
-        list: &str,
-    ) -> Result<FavouritesBufferResult, FavouritesError> {
-        self.with_buffer(|buffer, settings, snapshot| {
-            let favourites = view(self.favourite_lists(snapshot).lists()?, snapshot);
-            let names = put_in_buffer(&favourites, list, &snapshot.item_keys, &|items| {
-                buffer.add_items(items, settings.item_language)
-            })?;
-            let listing = buffer.list(settings.item_language, &snapshot.item_keys);
-            Ok(FavouritesBufferResult {
-                favourites,
-                buffer: BufferView::of(&listing, settings.language),
-                names,
-            })
-        })
     }
 }
 
@@ -933,74 +823,5 @@ impl<P: Ports> DataCommands for AppFacade<P> {
         self.scans
             .refresh(&ScanSettings::of(&current), ScanTrigger::Change);
         written
-    }
-}
-
-impl<P: Ports> MoveCommands for AppFacade<P> {
-    fn preview_move(
-        &self,
-        item: &ItemKey,
-        destination: &Destination,
-    ) -> Result<MovePreview, ItemMoveError> {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        self.moves.preview(
-            &settings.saves_dir,
-            MiscItems::of(&settings),
-            resolve(&snapshot, item)?,
-            destination,
-        )
-    }
-
-    /// The items the keys name in no save scanned are refused alone; the others are
-    /// previewed as a series of their own.
-    fn preview_move_series(
-        &self,
-        owner: &OwnerId,
-        moves: &[SeriesMove<ItemKey>],
-    ) -> Result<SeriesPreview, ItemMoveError> {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        let resolved: Vec<_> = moves
-            .iter()
-            .map(|series_move| {
-                resolve(&snapshot, &series_move.item).map(|item| SeriesMove {
-                    item: item.clone(),
-                    target: series_move.target,
-                })
-            })
-            .collect();
-        let found: Vec<SeriesMove> = resolved.iter().flatten().cloned().collect();
-        let mut outcomes = self
-            .moves
-            .preview_series(&settings.saves_dir, MiscItems::of(&settings), owner, &found)?
-            .into_iter();
-        Ok(resolved
-            .into_iter()
-            .map(|series_move| {
-                series_move.and_then(|_| outcomes.next().expect("an outcome per item found"))
-            })
-            .collect())
-    }
-
-    /// Holds the lock of the writes during the whole move, from its checks to its rewrite, so
-    /// that no archiving, copy or git commit runs in the meantime.
-    fn execute_move(
-        &self,
-        item: &ItemKey,
-        item_hash: u64,
-        destination: &Destination,
-    ) -> Result<MovePreview, ItemMoveError> {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        let item = resolve(&snapshot, item)?;
-        let _writes = self.writes.hold();
-        self.moves.execute(
-            &settings.saves_dir,
-            MiscItems::of(&settings),
-            item,
-            item_hash,
-            destination,
-        )
     }
 }
