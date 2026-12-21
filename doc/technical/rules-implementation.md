@@ -1644,13 +1644,13 @@ Tests:
 
 ### Dated collections
 
-The dated collections live in `d2r-app` `collection/`:
+The dated collections live in `d2r-app` `collection/`. The identity of an item lives in `scan/`:
 
 | Module | What it holds |
 |---|---|
 | `dated_collection` | `DatedCollection`: the finds, the start snapshot, the end date and the pauses (`Pause`). Its methods `record`, `pause` and `resume`. `record` records what a scan saw (`SeenInMode`) |
 | `start_snapshot` | `StartSnapshot`: the identities and the numbers of runes of the start. `add` adds the identities of a resume |
-| `item_identity` | `ItemIdentity`: the identity of an item |
+| `scan/item_identity` | `ItemIdentity`: the identity of an item |
 | `trophy` | `Trophy`: a complete dated collection, read-only |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection` and `keep_as_trophy` |
 | `dated_service` | the use cases, as methods of `CollectionService`, and their error `DatedCollectionError` |

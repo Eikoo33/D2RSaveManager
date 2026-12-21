@@ -166,10 +166,10 @@ mod tests {
     use d2r_save::stash::{StashTab, TabKind};
 
     use super::ModeEntries;
-    use crate::collection::dated_collection::SeenItem;
-    use crate::collection::item_identity::ItemIdentity;
     use crate::scan::MiscItems;
     use crate::scan::item_identities::ItemIdentities;
+    use crate::scan::item_identities::SeenItem;
+    use crate::scan::item_identity::ItemIdentity;
     use crate::scan::stash_scan::StashChronicle;
 
     const WARLOCK_HC: GameMode = GameMode::new(GameKind::Warlock, true);
