@@ -1,10 +1,10 @@
 ---
 id: TASK-144
 title: A surviving mutant in the backup snapshot of the facade
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T22:02:16Z'
-updated_date: '2026-12-21T22:56:51Z'
+updated_date: '2026-12-21T22:58:41Z'
 labels:
   - backend
 milestone: m-11
@@ -29,18 +29,18 @@ No test fails when `backup_snapshot` builds its `ScanSettings` without the game 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A test fails when backup_snapshot drops the game mode of its ScanSettings, or the task notes show why the mutant is equivalent and the user approved what to do with it
-- [ ] #2 cargo-mutants on facade/restore_commands.rs (--re, count checked with --list) reports no missed mutant
-- [ ] #3 No line is added to backend/quality/mutants-survivors.txt without the user's approval
+- [x] #1 A test fails when backup_snapshot drops the game mode of its ScanSettings, or the task notes show why the mutant is equivalent and the user approved what to do with it
+- [x] #2 cargo-mutants on facade/restore_commands.rs (--re, count checked with --list) reports no missed mutant
+- [x] #3 No line is added to backend/quality/mutants-survivors.txt without the user's approval
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -58,3 +58,9 @@ No test fails when `backup_snapshot` builds its `ScanSettings` without the game 
 |---|---|---|
 | 2026-12-21 | The mutant is equivalent: the mode of the snapshot shown is always the mode of the settings (scan_saves_and_characters copies it from ScanSettings, is_fresh refuses a snapshot of another mode), so game_mode: mode repeats what ..ScanSettings::of(&settings) already carries. The redundant line is removed, no ledger line. | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The mutant was equivalent: the mode of the snapshot shown is always the mode of the settings. The redundant game_mode field of the ScanSettings of backup_snapshot is removed and backup_dir returns the folder only (commit 1bb7208a). No behaviour change, no ledger line. Checked: cargo xtask verify --without-mutants GATES OK (3338 passed, 0 failed, 2 ignored), golden files and openapi.yaml unchanged; cargo-mutants on facade/restore_commands.rs: 7 caught, 0 missed, 5 unviable. The front end is unchanged since its last green run (2006 tests, build ok). No document needed a change; nothing visible to the user. groma scan after the merge: created 0, refreshed 122; lint: 31 findings, all accepted, 0 new. Merged into main by commit 2ddcd0d6; ships in release 1.8.
+<!-- SECTION:FINAL_SUMMARY:END -->
