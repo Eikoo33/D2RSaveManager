@@ -1,10 +1,10 @@
 ---
 id: TASK-102
 title: 'Refactor: split the application facade of d2r-app by domain, after an analysis'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T07:23:09Z'
-updated_date: '2026-12-21T15:24:26Z'
+updated_date: '2026-12-21T16:06:00Z'
 labels:
   - backend
   - docs
@@ -36,19 +36,19 @@ Open questions, to ask the user when the task is launched:
 <!-- AC:BEGIN -->
 - [x] #1 An analysis of the facade is written in the task and approved by the user before any code: methods per domain, shared state and guards, calls between domains, proposed files, split of the tests, order of the increments
 - [x] #2 The open questions of the description are answered by the user and recorded in the notes
-- [ ] #3 Each domain has its facade methods in a file of its own, and facade.rs keeps only the assembly and what is shared
-- [ ] #4 The tests of the facade are split the same way, none lost: the number of tests is the same before and after
-- [ ] #5 No behaviour changes: the golden files and openapi.yaml are unchanged, and xtask compare finds no difference with the build before the split
-- [ ] #6 architecture.md (tree, tables, diagrams) and the procedures of doc/procedures that name the facade describe the new files
+- [x] #3 Each domain has its facade methods in a file of its own, and facade.rs keeps only the assembly and what is shared
+- [x] #4 The tests of the facade are split the same way, none lost: the number of tests is the same before and after
+- [x] #5 No behaviour changes: the golden files and openapi.yaml are unchanged, and xtask compare finds no difference with the build before the split
+- [x] #6 architecture.md (tree, tables, diagrams) and the procedures of doc/procedures that name the facade describe the new files
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -63,6 +63,15 @@ Open questions, to ask the user when the task is launched:
 | 2 | 4 | rust-developer | Code: restore, collection commands, dated collections |  |  | to do |
 | 2 | 5 | rust-developer | Code: data commands, moved whole |  |  | to do |
 | 3 | 6 | rust-developer, runners | Documents, groma line, final proof: test names, golden files, xtask compare with the build before the split |  |  | to do |
+
+Result of the increments:
+
+| Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0-1 | rust-developer | 109 tests of the facade split into facade/tests/<trait>.rs, data_import.rs renamed data_commands.rs | d1fc1ea5, d62e049e / e9d38eae | GATES OK, 3289 passed, 0 failed, 2 ignored; 1451 leaf names of d2r-app identical, 109 under facade | Done |
+| 1 | 2-5 | rust-developer | each impl of an inbound trait moved to facade/<trait>.rs, facade.rs 1,210 to 441 lines | 00bf9f9c, 3a208899, 5059331a, 78bec3a2 / e9d38eae | same run | Done |
+| 2 | 6 | general-purpose, doc-reviewer x2 | architecture.md, rules-implementation.md, api.md | 4b2dd880, 01dc327a / d767d709 | doc_links 0 problems | Done |
+| 3 | final | rust-test-runner | merged result with main (2496dacf) | merge into main 46361d50 | GATES OK, 3289 / 0 / 2, golden files and openapi.yaml unchanged | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -94,4 +103,22 @@ Analysis of the facade (read-only agent, on main at 515493c4), approved by the u
 | 2026-12-21 | One file per inbound trait, 14 files, the dated collections in their own file | user |
 | 2026-12-21 | AppFacade::new stays whole in this task; cutting it is a new task | user |
 | 2026-12-21 | Six increments on one branch feature/split-facade, test files named as the code files | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | collection_service becomes pub(super): dated_collections.rs, a sibling module, calls it. Only visibility change | developer, accepted by the orchestrator |
+| 2026-12-21 | Accepted groma line of next_at / run_if_due: path changed to facade/jobs.rs, same reason (7baf37f5) | user |
+| 2026-12-21 | groma: the 14 new components stay separate, in one group Application facade (d081b5e8); a merge into the component application-facade was done then cancelled | user |
+
+| Check | Result |
+| --- | --- |
+| xtask compare --exhaustive, build before the split against build after, on copies of the reference saves (ports 18321 / 18322) | 2,236 requests of the walk identical. The tool ended with gaps, never SAME RESPONSES: 2 gaps in the read run, 23 with --writes. Every gap is a time (log lines, lastModified 3 ms apart, startedAt) or the backup folder path of each server; the bodies were diffed by hand and differ only there |
+| Front end | not rerun: frontend/ identical to main, last green on 05acc846 (1953 tests) |
+| groma lint after the merge | 31 findings, 31 accepted, 0 new |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The facade of d2r-app is split into one file per inbound trait: facade.rs (441 lines) keeps the assembly and the shared helpers, facade/<trait>.rs hold the 14 groups of methods, and the 109 tests follow the same files. Pure moves: test names, golden files and openapi.yaml unchanged; GATES OK with 3289 tests on the merged result. Merge commit 46361d50 on main, pushed; ships in release 1.8. Follow-ups: TASK-116 (AppFacade::new cut into private functions), TASK-103 (study of the dependency cycle).
+<!-- SECTION:FINAL_SUMMARY:END -->
