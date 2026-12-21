@@ -109,6 +109,7 @@ Before the comparison, the body is normalised like the golden replay:
 | `<REVISION>` | the `revision` of the status, the `fingerprint` of a scan |
 | `<BACKUP_DIR>` | the backup folder of each server, wherever it appears in a string. It is replaced before the saves folder. An empty backup folder replaces nothing |
 | `<SAVES_DIR>` | the saves folder of each server |
+| `<DATA_DIR>`, `<DAY>`, `<TIME>` | the data folder, the day and the time of a `setAside` or `datedSetAside` path, `<data folder>\set-aside\YYYYMMDD\<name>-HHMMSS`. The number of a file whose name was taken in the same second (`-2` to `-100` before `.json`) goes into `<TIME>`. Another value stays |
 
 A numeric `startedAt` at the root of a body is the start of a collection (`GET /api/collection` of a started collection, of a dated collection, the answer of `POST /api/collection/dated`). The finds taken over at that start have a `foundAt` equal to it. Each server dates them at its own time. The other dates of the finds (Chronicle, scans) are compared.
 
