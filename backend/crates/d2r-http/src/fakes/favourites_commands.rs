@@ -5,9 +5,9 @@ use std::sync::Mutex;
 
 use d2r_app::favourites::favourites_service::FavouritesError;
 use d2r_app::inbound::FavouritesCommands;
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::models::buffer::BufferView;
 use d2r_app::models::favourites::{BufferedFavourites, FavouritesBufferResult, FavouritesView};
+use d2r_app::scan::item_key::ItemKey;
 
 use super::FakeApp;
 

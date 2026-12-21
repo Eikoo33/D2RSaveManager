@@ -298,11 +298,11 @@ mod tests {
     use d2r_save::stash_graft::StashGraftError;
 
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
-    use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::move_request::InvalidMoveRequest;
     use crate::item_move::move_service::{ItemMoveError, RefusedSource, Target};
     use crate::item_move::save_rewrite::{NotRestored, RewriteError, RewriteStep};
     use crate::save_store::SaveStoreError;
+    use crate::scan::item_id::{ItemId, OwnerId};
 
     /// The error in English and in French.
     fn both(error: &impl ToErrorReport) -> [ErrorReport; 2] {

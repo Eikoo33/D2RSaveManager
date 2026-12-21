@@ -4,12 +4,15 @@
 pub(crate) mod cached_read;
 pub mod character_scan;
 mod homonyms;
+pub mod item_id;
 pub mod item_identities;
 pub mod item_identity;
+pub mod item_key;
 pub mod item_keys;
 pub mod item_search;
 pub mod library;
 pub mod mode_entries;
+pub(crate) mod numbered_items;
 pub mod parse_cache;
 pub mod read_queries;
 pub mod recorded_scans;
@@ -29,11 +32,11 @@ use d2r_save::error::ReadError;
 use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
 use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 use crate::models::saves::OccupiedCells;
 use crate::save_store::SaveStoreError;
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
 use crate::settings::Settings;
 
@@ -238,8 +241,8 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{MiscItems, Owner, is_hidden};
-    use crate::item_move::item_id::OwnerId;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_id::OwnerId;
     use crate::scan::item_keys::ItemKeys;
 
     /// Record of an item of base `code`, in the inventory of a character.

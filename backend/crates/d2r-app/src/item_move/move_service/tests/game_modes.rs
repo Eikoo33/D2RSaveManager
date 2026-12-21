@@ -18,11 +18,11 @@ use super::{
     Game, LYDIA, STASH, SaveFile, assert_files, execute, grid, hash, item, owner, preview, store,
     stored, untouched,
 };
-use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview, Target,
 };
 use crate::scan::MiscItems;
+use crate::scan::item_id::{ItemId, OwnerId};
 use crate::testing::log_capture::captured;
 use crate::testing::save_rewriter::FakeRewriter;
 use crate::testing::save_store::SAVES;

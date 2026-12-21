@@ -7,8 +7,8 @@ use super::{
     EIKAR, LYDIA, Target, assert_files, execute, grid, hash, item, owner, preview, store,
     untouched, with_page,
 };
-use crate::item_move::item_id::ItemId;
 use crate::item_move::move_service::{Destination, ItemMoveError};
+use crate::scan::item_id::ItemId;
 use d2r_core::game_mode::GameKind;
 
 /// `*ID` of Gheed's Fortune in `uniqueitems.txt`.

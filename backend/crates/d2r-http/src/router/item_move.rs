@@ -4,13 +4,13 @@
 //! named by its JSON path (`MISSING_PARAMETER`); a failure of the server is logged with its
 //! technical detail, which its message does not give.
 
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_request::{
     DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination,
     parse_series_destination,
 };
 use d2r_app::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove};
 use d2r_app::models::item_move::{MoveAnswer, SeriesAnswer, SeriesItemAnswer};
+use d2r_app::scan::item_key::ItemKey;
 use d2r_app::settings::Settings;
 use d2r_core::placement::Cell;
 use serde::Deserialize;

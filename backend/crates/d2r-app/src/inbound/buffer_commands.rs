@@ -4,7 +4,7 @@
 use d2r_core::move_buffer::ItemReference;
 
 use crate::item_move::buffer::{BufferError, BufferListing};
-use crate::item_move::item_key::ItemKey;
+use crate::scan::item_key::ItemKey;
 
 /// The move buffer, as its inbound adapters command it.
 pub trait BufferCommands {

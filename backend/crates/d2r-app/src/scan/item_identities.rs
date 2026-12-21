@@ -10,9 +10,9 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 use d2r_save::stash::StashTab;
 
-use crate::item_move::save_items::{character_items, stash_items};
 use crate::scan::item_identity::ItemIdentity;
 use crate::scan::mode_entries::with_socketed;
+use crate::scan::numbered_items::{character_items, stash_items};
 use crate::scan::{MiscItems, is_ignored};
 
 /// An entry of the catalogue held by a complete item a scan saw.

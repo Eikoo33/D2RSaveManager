@@ -24,10 +24,10 @@ use super::{
 };
 use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
-use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::save_rewrite::{RewriteError, RewriteStep};
 use crate::save_store::SaveStoreError;
 use crate::scan::MiscItems;
+use crate::scan::item_id::{ItemId, OwnerId};
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 use d2r_core::game_mode::GameKind;
