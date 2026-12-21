@@ -1868,7 +1868,7 @@ Choosing a backup opens the confirmation dialog (`DialogHost`, section 9), above
 
 ### 7.14 Collection tab: dated collection and trophies (`CollectionSelector`)
 
-The choice of the collection shown, and the start and deletion of the dated collection (`EF-COL-12` to `EF-COL-16`).
+The choice of the collection shown, and the start and deletion of the dated collection (`EF-COL-12` to `EF-COL-17`).
 
 #### Place and layout
 
@@ -1928,7 +1928,7 @@ Both go through the confirmation dialog (`DialogHost`, section 9).
 
 - **Start**: the list shows the new dated collection at once.
 - **Deletion**: a success toast gives the finds lost, then the full path where the file was set aside. The tab shows the global collection.
-- **Refusal**: the message of the backend stays under the line, until the next action.
+- **Refusal**: the message of the backend stays under the line, until the next action or a change of the game mode shown. The list and the buttons are read again, so they follow what the refusal reveals.
 
 ## 8. Images and icons
 

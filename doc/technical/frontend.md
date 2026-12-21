@@ -389,14 +389,14 @@ Its exports:
   2. chooses the dated collection;
   3. calls `changed()` of `store.ts`: the revision moves, so the tab consults again, and the status is read again (badge of the novelties).
 
-  A refusal is thrown and nothing changes.
+  A refusal first consults again: the dated collection may have changed since it was read (started elsewhere, or the setting turned off). The refusal is then thrown, and nothing else changes.
 - `deleteDatedCollection()`:
   1. sends `DELETE /api/collection/dated` (`api.deleteDatedCollection()`);
   2. chooses the global collection;
   3. calls `changed()`, as above;
   4. returns the `DatedCollectionDeleted` `{ found, setAside }`.
 
-  A refusal is thrown and nothing changes.
+  A refusal first consults again, as for the start, then is thrown.
 - `restoreCollection(day)`:
   1. sends `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`);
   2. **consults** the collection, as `followCollection()` does: the tab shows it, so its novelties are cleared;
@@ -421,7 +421,7 @@ The restore window (`CollectionRestoreDialog`) and the import window (`DataImpor
 2. It falls back to the global collection when the one chosen cannot be shown (table below).
 3. It reads the collection chosen (`loadCollection()`).
 4. A dated collection or a trophy refused because it is gone (`DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND`, `TROPHY_NOT_FOUND`) starts a new consultation on the global collection. The global collection is never refused with these codes, so this does not loop.
-5. When the read succeeded and the view has novelties (`novelties > 0`), it clears them with `markCollectionSeen()`. Never for a trophy: a trophy is read-only.
+5. When the read succeeded, it clears the novelties with `markCollectionSeen()` if the view has some (`novelties > 0`), or if the status counts some (`collectionNovelties > 0`). The status counts those of the dated collection in progress: the global collection shown may have none of them, and the clearing covers both collections. Never for a trophy: a trophy is read-only.
 
 ```mermaid
 flowchart TD
@@ -434,7 +434,7 @@ flowchart TD
   global --> read
   read -->|"refused: gone, choice not global"| again["choice = global, new consultation"]
   read -->|other refusal| error["error shown, previous view kept"]
-  read -->|read| seen{"novelties > 0 and not a trophy?"}
+  read -->|read| seen{"not a trophy, and novelties in the view or in the status?"}
   seen -->|yes| mark["markCollectionSeen()"]
   seen -->|no| done["nothing cleared"]
 ```
@@ -474,7 +474,7 @@ The dated collection and a trophy are shown by the same view: the backend answer
 
 ### Dated collection and trophies
 
-(`CollectionSelector`, `EF-COL-12` to `EF-COL-16`)
+(`CollectionSelector`, `EF-COL-12` to `EF-COL-17`)
 
 `CollectionSelector` sits under the header of the card. It reads `collection.dated` and `collection.choice`, and goes through `collection.ts` for every action. It shows nothing while `dated` is null, and nothing while the setting is off (`enabled` false).
 
@@ -491,7 +491,7 @@ The dated collection and a trophy are shown by the same view: the backend answer
 | `p.error-text` | `trophiesReadable` false | the trophies cannot be read | `collection.dated.trophiesUnreadable` |
 | `p.error-text` | the last start or deletion was refused | the message of the backend | none: the message of `ApiError` |
 
-Both buttons are disabled while a start or a deletion waits for its answer. The next action clears the message of a refusal.
+Both buttons are disabled while a start or a deletion waits for its answer. The next action clears the message of a refusal, and so does a change of the game mode shown. After a refusal the dated collection is read again: when the setting was turned off elsewhere, the whole selector disappears, with the message.
 
 **Start.**
 

@@ -2044,7 +2044,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | a new item found after the start | yes |
   | a rune held at the start | no |
 
-  - Each new find is new for the user. While a dated collection is in progress, the number of new finds of the mode is the one of the dated collection. Consulting the collection clears the novelties of both collections.
+  - Each new find is new for the user. While a dated collection is in progress, the number of new finds of the mode is the one of the dated collection. Consulting the collection clears the novelties of both collections, whichever of the two is shown. Showing a trophy clears nothing.
   - A dated collection that cannot be read records nothing. It is never overwritten.
   - When the dated collection cannot be written, the next scan writes it again. Nothing is lost.
 
