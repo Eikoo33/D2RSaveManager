@@ -824,8 +824,8 @@ The two routes check the zip whole first, the same way, before anything is writt
 Its `trophies` has one entry per mode whose trophies the zip holds, in the order of the zip:
 
 - `trophies` is the number of trophies of the zip for that mode.
-- `trophiesAdded` is the number of them the import adds. A trophy is left out when the mode already has a trophy with its start date.
-- The trophies of the data folder that cannot be read count as none. All the trophies of the zip then count as added. The import itself is refused in that case.
+- `trophiesAdded` is the number of these trophies that the import adds. A trophy is left out when the mode already has a trophy with its start date.
+- When the trophies of the data folder cannot be read, they count as none. All the trophies of the zip then count as added. The import itself is refused in that case.
 
 A mode whose trophies end no dated collection has an entry in `trophies` and none in `datedCollections`. The API answers these entries even while the setting `datedCollections` is off.
 
@@ -837,7 +837,7 @@ A mode whose trophies end no dated collection has an entry in `trophies` and non
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
    - Each dated collection of the zip follows the rules of the restore of a backup of the collection (see [Collection](#collection)). When another dated collection is in progress and no choice is sent, the import is refused before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). A dated collection put back is written. A dated collection kept or already a trophy is not written.
    - A trophy of the zip may have the start date of the dated collection in progress. This trophy ends the dated collection in progress, without a choice, as at a restore. This holds even when the zip holds no dated collection of that mode.
-   - A dated collection in progress that is replaced or ended is first copied to `set-aside/`, before the first write. A name already taken gets `-2`, `-3`… before `.json`. When the copy fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`).
+   - A dated collection in progress that is replaced or ended is first copied to `set-aside/`, before the first write. When its name is taken, the file gets `-2`, `-3`… before `.json`. The numbers stop at `-100`: past it, the copy fails. When the copy fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`).
    - A dated collection ended is deleted after every file is written, unless the one of the zip is written in its place. When the deletion fails, the import stops (500 `DATA_IMPORT_WRITE_FAILED`, reason `the dated collection in progress cannot be deleted: …`).
    - `datedCollections` of the answer first has one line per dated collection of the zip. Each line gives its mode, its outcome (`dated`), the path where the dated collection in progress was set aside (`setAside`) and `wonAsTrophy`.
    - `wonAsTrophy` is `true` when a trophy of the zip has the start date of the dated collection in progress. That one was already won, so the import ended it.
@@ -1229,7 +1229,7 @@ Details of the routes:
    - another restore of the collection (`COLLECTION_RESTORE_RUNNING`).
 2. Refused when the dated folder of the mode shown does not hold the collection, or does not exist, or no backup folder is set (`COLLECTION_COPY_NOT_FOUND`).
 3. Refused when the backup of the collection cannot be read (`COLLECTION_COPY_UNREADABLE`). An unreadable backup is never restored.
-4. The current file of the collection, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json` (local date and time). When that name is taken, the file gets `-2`, `-3`… before `.json`, and `setAside` gives that name. When the copy fails, nothing is changed (`IO_ERROR`). A mode without a collection file sets nothing aside: `setAside` is `null`.
+4. The current file of the collection, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json` (local date and time). When that name is taken, the file gets `-2`, `-3`… before `.json`. `setAside` then gives the path of the numbered file. The numbers stop at `-100`: past it, the copy fails. When the copy fails, nothing is changed (`IO_ERROR`). A mode without a collection file sets nothing aside: `setAside` is `null`.
 5. The backup of the collection is written as the collection of the mode, then kept in memory. `GET /collection` and `collectionNovelties` show it at once. The next scans record their finds into it.
 
 The restore decides what becomes of the dated collection and the trophies of the backup between steps 3 and 4, before any write (rules: [business-rules.md](../functional/business-rules.md#dated-collection-and-trophies-of-a-backup)):
@@ -1257,7 +1257,7 @@ The dated collection in progress is already won when a trophy of the backup has 
 Other rules of the restore:
 
 - `dated` of the body is read only in the conflict of the table above, where a choice is required. Any other value than `keep`, `replace` or `null` is refused (400 `MALFORMED_BODY`).
-- A dated collection replaced or won is first copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`, numbered `-2`, `-3`… when that name is taken. `datedSetAside` gives its path. When the copy fails, nothing is changed (500 `IO_ERROR`).
+- A dated collection replaced or won is first copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name is taken, the file is numbered `-2`, `-3`, and so on. The numbers stop at `-100`: past it, the copy fails. `datedSetAside` gives its path. When the copy fails, nothing is changed (500 `IO_ERROR`).
 - `trophiesAdded` counts the trophies of the backup added. A trophy whose start date the mode has already is left out.
 - The writes come in this order: the trophies, the dated collection (or the deletion of the one won), then the collection. Each is kept in memory once written. A deletion that fails stops the restore (500 `IO_ERROR`). The trophies stay written. The collection is not restored.
 
@@ -1308,7 +1308,7 @@ The deletion of a dated collection (`DELETE /collection/dated`), in this order:
 1. Refused while a backup, the deletion of a backup, a restore of the collection or an import of the data runs, as the start (step 1 above).
 2. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`). This refusal applies when the dated collection can be read, and when there is none. An unreadable dated collection is deleted with the setting off too. The interface does not offer this deletion.
 3. Refused when the mode has no dated collection (`DATED_COLLECTION_NOT_FOUND`).
-4. Its file, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json` (local date and time). When that name is taken, the file gets `-2`, `-3`… before `.json`, and `setAside` gives that name. When the copy fails, nothing changes (`IO_ERROR`).
+4. Its file, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json` (local date and time). When that name is taken, the file gets `-2`, `-3`… before `.json`. `setAside` then gives the path of the numbered file. The numbers stop at `-100`: past it, the copy fails. When the copy fails, nothing changes (`IO_ERROR`).
 5. Its file is deleted. When that fails, it stays (`IO_ERROR`).
 6. The answer gives:
    - `found`: its finds, now lost; `null` when it could not be read;
