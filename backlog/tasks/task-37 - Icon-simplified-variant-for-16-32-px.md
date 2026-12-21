@@ -4,7 +4,7 @@ title: 'Icon: simplified variant for 16 / 32 px'
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:10Z'
-updated_date: '2026-12-21T07:30:09Z'
+updated_date: '2026-12-21T07:37:11Z'
 labels:
   - frontend
   - installer
@@ -61,4 +61,11 @@ The browser tab (favicon.svg) and the 16 and 32 px entries of the .ico show the 
 | 2026-12-21 | The simplified drawing replaces the detailed one at 16, 24 and 32 px in the .ico | user |
 | 2026-12-21 | It is also used by the browser tab and by the icon of the notification area; the logo of the header and the About window keep the detailed drawing | user |
 | 2026-12-21 | Milestone 1.7 | user |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | First sheet of four candidates (chest outlined, chest full frame, gem in the arrow, solid gold chest): none kept, the user prefers the look of the current icon. A second sheet is drawn with candidates closer to it (flames, chest, gem, gold frame) | user |
+| 2026-12-21 | The 24 px size gets a drawing of its own, traced on a grid of 24 | user |
+| 2026-12-21 | The browser tab points to the simplified drawing through its own file; the logo of the header keeps favicon.svg | orchestrator |
+| 2026-12-21 | Finding: tray-32.rgba is written by no script (added by hand, same drawing as the 32 px entry of the .ico); make_icon.py will write it | developer |
 <!-- SECTION:NOTES:END -->
