@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T08:53:19Z'
+updated_date: '2026-12-21T09:21:59Z'
 labels:
   - backend
   - frontend
@@ -213,4 +213,12 @@ Open questions for the user:
 | 2026-12-21 | Increment 8b1 delivered on worktree-t86-front at a51bbc59 (4512fbc4, c3728eca, 2913daa9, 7fe3742c, a51bbc59); developer run: 105 files, 1855 tests, 100 %, build OK; runner check in progress | orchestrator |
 | 2026-12-21 | Choices of 8b1 to show to the user: the warning of the Settings window is shown at every untick, whatever the mode shown holds; a consultation of the tab clears the novelties the status counts, never on a trophy; an unreadable dated collection is not in the list; the texts en / fr of the selector and of the setting | developer |
 | 2026-12-21 | For increment 9: user-guide.md still says a started collection cannot be started again (section "Starting a collection"); screenshots to retake: collection-start.png (to remove), collection.png, settings.png, probably collection-restore.png and collection-entry.png | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 8b1 verified by the runner at a51bbc59 (105 files, 1855 tests, 100 %, build OK; first run not conclusive: worker start timeouts, machine loaded) and merged into the feature branch at cb5631cb | orchestrator |
+| 2026-12-21 | Merge of 6b with 7 and increment 7b on worktree-t86-files (1f539f26, 74a7eedf, 7db8a0b4, ba980e9d, d9b315ac, 858874b3): POST /data/import?dated=keep or replace; the four codes of a running work declared on the start and the deletion; own message when the dated collection in progress cannot be set aside; developer run: GATES OK, 3254 passed | developer |
+| 2026-12-21 | Increment 7c on worktree-t86-files (38b9224c, edf08934, 49eda845, 82525952): the three decisions of the user built; new fields datedWonAsTrophy, wonAsTrophy, currentWonAsTrophy; developer run: GATES OK, 3272 passed | developer |
+| 2026-12-21 | Choices of 7c accepted: two booleans instead of a new outcome value; only a brought trophy ends the dated collection in progress, never one the mode already holds; an unreadable dated collection in progress is never ended; when the brought dated collection cannot be read and a brought trophy has the start date of the one in progress, the one in progress is set aside and removed | developer, accepted by the orchestrator |
+| 2026-12-21 | Increment 7d started with the merge of the backend into the feature branch: the inspection of a zip announces, per mode, that the dated collection in progress will end, even when the zip brings only trophies; the service forgets every mode ended by an import, even when a later deletion fails | orchestrator |
 <!-- SECTION:NOTES:END -->
