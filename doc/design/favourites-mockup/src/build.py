@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
 import svgs  # noqa: E402
+import cards  # noqa: E402
 
 os.chdir(HERE)
 ASSETS = os.path.join(HERE, '..', '..', '..', '..', 'frontend', 'src', 'assets')
@@ -53,28 +54,15 @@ def header():
   </header>'''
 
 
-CARD = '''<div class="tooltip float" role="dialog" aria-label="Harlequin Crest">
-  <div class="picture"><img src="{pic}" alt=""></div>
-  <div class="tname q-unique">Harlequin Crest</div>
-  <div class="base q-unique">Shako</div>
-  <div class="meta">Unique · Helms · Elite · iLvl 73</div>
-  <div class="line">Defense: 102</div>
-  <div class="line">Durability: 8 of 12</div>
-  <div class="line">Required Strength: 50</div>
-  <div class="line">Required Level: 62</div>
-  <div class="props">
-    <div>+2 to All Skills</div>
-    <div>+2 to all Attributes</div>
-    <div>+142 to Life (Based on Character Level)</div>
-    <div>+142 to Mana (Based on Character Level)</div>
-    <div>Physical Damage Received Reduced by 10%</div>
-    <div>74% Better Chance of Getting Magic Items</div>
-    <div>Socketed (1)</div>
-  </div>
-  <div class="socketed">SOCKETED</div>
-  <div class="line">Perfect Topaz</div>
-  <div class="favbox"><div class="favbox-title">★ Favourite lists</div><span class="favchips"><span class="favchip">Magic find</span><span class="favchip">Trade</span></span></div>
-</div>'''
+def card_html(pic):
+    # the floating card of the shared base: the same three blocks as in the other tabs
+    return cards.column('Harlequin Crest', 'unique', pic, 'Shako', 'Unique · Helms · Elite · iLvl 73', 'Eikar', 'Equipped — Head', '2 × 2',
+                        [('Defense: 102', False), ('Durability: 8 of 12', False), ('Required Strength: 50', False), ('Required Level: 62', False)],
+                        ['+2 to All Skills', '+2 to all Attributes', '+142 to Life (Based on Character Level)',
+                         '+142 to Mana (Based on Character Level)', 'Physical Damage Received Reduced by 10%',
+                         '74% Better Chance of Getting Magic Items', 'Socketed (1)'],
+                        after='<div class="sock-t">Socketed</div><div class="sock">Perfect Topaz</div>',
+                        lists=['Magic find', 'Trade'])
 
 
 def place(owner, where, in_buffer=False):
@@ -150,7 +138,7 @@ def lists_window(star):
 
 
 def open_window(star):
-    card = '' if star else CARD.format(pic=img('bases/cap'))
+    card = '' if star else card_html(img('bases/cap'))
     first = 'target' if star else 'hovered'
     gheed = '' if star else entry('charms/largecharm02', "Gheed's Fortune", 'unique', [('Eikar', 'Inventory')], in_buffer=True)
     rows = (entry('bases/cap', 'Harlequin Crest', 'unique', [('Eikar', 'Equipment — Head')], first, card=card,
@@ -245,6 +233,6 @@ css = css.replace('url(fonts/', 'url(../characters-tab-mockup/fonts/')
 for name, variant in (('t126', 'main'), ('t126-star', 'star')):
     html = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-126 mockup of the Favourites '
             f'sub-tab, {TITLES[name]}</title>\n<style>\n{css}\n</style></head>\n'
-            f'<body class="dir-b dir-d dir-d2 dir-e t126">\n{body(variant)}</body></html>\n')
+            f'<body class="dir-b dir-d dir-d2 dir-e t126">\n{body(variant)}<script>\n{cards.DRAG}</script>\n</body></html>\n')
     open(f'../{name}.html', 'w').write(html)
     print('built', name)

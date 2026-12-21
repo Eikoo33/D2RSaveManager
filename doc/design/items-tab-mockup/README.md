@@ -23,6 +23,8 @@ The mockup is a set of static pages. It is not part of the application, and noth
 
 Open `items.html` in a browser to see the mockup. It loads nothing from the network.
 
+The card column floats over the list. Press its top band and drag to move it: a screenshot cannot show this, open a page to try it.
+
 ## Rebuild and screenshots
 
 1. Run `python3 -B src/build_items.py`. It writes `items.html`, `items-all.html` and the other pages of the table. `detail.html` is a hand-written page. It shows `items.html` in a moved frame.

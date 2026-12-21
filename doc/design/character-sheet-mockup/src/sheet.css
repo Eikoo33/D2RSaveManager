@@ -178,3 +178,8 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .items-pane .fcard .line.unmet { color: var(--error, #e05a4a); }
 @media (max-width: 1250px) { .items-pane .cardcol { width: 300px; } }
 
+
+/* an archived character: a light gold badge that names its folder, and the main button that puts it back in play */
+.dir-e .badge.archived { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 8px; color: var(--gold-pale); border: 1px solid var(--gold-deep); background: rgba(201, 164, 92, 0.1); }
+.dir-e .badge.archived svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; }
+.dir-e .head .back { margin-left: auto; align-self: flex-start; max-width: 40%; white-space: normal; }

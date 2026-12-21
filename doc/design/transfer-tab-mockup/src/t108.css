@@ -132,8 +132,7 @@ body.t108 .content {
 
 /* floating card: above the hovered entry of the strip of the favourites */
 .t108 .win.favs { z-index: 6; }
-.t108 .win.favs .tooltip.float { left: 12px; top: auto; bottom: calc(100% + 52px); font-size: 13.5px; line-height: 1.42; }
-.t108 .tooltip .picture img { width: 56px; height: 56px; }
+.t108 .win.favs .cardcol.float { left: 12px; top: auto; bottom: calc(100% + 52px); max-height: 600px; }
 
 /* toast of the last move, with the proposed "Undo": above the strip of the favourites */
 .t108 .toast {
@@ -220,4 +219,5 @@ body.t108 { --z: 1; }
 @media (min-width: 3600px) and (min-height: 2000px) { body.t108 { --z: 2; } }
 .t108 .top, .t108 .strip, .t108 .win-title, .t108 .pick, .t108 .buffer-note, .t108 .win.buffer .win-body,
 .t108 .win.favs .win-body, .t108 .free-space, .t108 .owner .fits-help, .t108 .drop-result, .t108 .grid-title,
-.t108 .toast, .t108 .tooltip { zoom: var(--z); }
+.t108 .toast, .t108 .tooltip, .t108 .cardcol.float { zoom: var(--z); }
+.t108 .cardcol.float .tooltip { zoom: 1; }

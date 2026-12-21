@@ -97,9 +97,7 @@ body.t126 .content { grid-template-columns: 272px minmax(0, 1fr) 348px; }
 .t126 .result button { white-space: nowrap; }
 
 /* floating card: on the right of the hovered entry, over the neighbour window, never clipped by the scrolling body */
-.t126 .win.open > .tooltip.float { left: calc(100% - 4px); top: 84px; font-size: 13.5px; line-height: 1.42; z-index: 7; }
-.t126 .tooltip .picture img { width: 56px; height: 56px; }
-.t126 .tooltip .socketed { margin-top: 8px; font-size: 11.5px; letter-spacing: 0.08em; color: var(--ash); }
+.t126 .win.open > .cardcol.float { left: calc(100% - 4px); top: 84px; z-index: 7; }
 
 /* ---- window "Add items" ---- */
 .t126 .add .field input { width: 100%; }
@@ -129,9 +127,8 @@ body.t126 .content { grid-template-columns: 272px minmax(0, 1fr) 348px; }
   .t126 .strip .help { order: 3; flex-basis: 100%; }
   .t126 .strip { padding-bottom: 2px; }
   .t126 .entry { gap: 8px; }
-  .t126 .win.open > .tooltip.float { font-size: 13px; left: calc(100% + 2px); top: 128px; }
+  .t126 .win.open > .cardcol.float { left: calc(100% + 2px); top: 128px !important; }
   .t126 .dupnote { display: none; }
   .t126 .lname { font-size: 14px; }
 }
-.t126 .tooltip.float { background: #060505; }
 .t126 .results .place { white-space: normal; }

@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
 import svgs  # noqa: E402
+import cards  # noqa: E402
 
 os.chdir(HERE)
 ASSETS = os.path.join(HERE, '..', '..', '..', '..', 'frontend', 'src', 'assets')
@@ -223,29 +224,14 @@ def header():
   </header>'''
 
 
-CARD = '''<div class="tooltip float" role="dialog" aria-label="Andariel's Visage">
-  <div class="picture"><img src="{pic}" alt=""></div>
-  <div class="tname q-unique">Andariel's Visage</div>
-  <div class="base q-unique">Demonhead</div>
-  <div class="meta">Unique · Helms · Elite · iLvl 99</div>
-  <div class="line">Defense: <span class="num">155</span></div>
-  <div class="line">Durability: 19 of 20</div>
-  <div class="line">Required Strength: 102</div>
-  <div class="line">Required Level: 83</div>
-  <div class="props">
-    <div>15% Chance to cast level 15 Poison Nova when struck</div>
-    <div>+2 to All Skills</div>
-    <div>+20% Increased Attack Speed</div>
-    <div>9% Life stolen per hit</div>
-    <div>+132% Enhanced Defense</div>
-    <div>+26 to Strength</div>
-    <div>+10% to Maximum Poison Resist</div>
-    <div>Fire Resist -30%</div>
-    <div>Poison Resist +70%</div>
-    <div>Level 3 Venom (6/20 Charges)</div>
-  </div>
-  <div class="favbox"><div class="favbox-title">★ Favourite lists</div><span class="favchip">For Ilda</span></div>
-</div>'''
+def card_html(pic):
+    # the floating card of the shared base: the same three blocks as in the other tabs
+    return cards.column("Andariel's Visage", 'unique', pic, 'Demonhead', 'Unique · Helms · Elite · iLvl 99', 'Ilda', 'Mercenary — Head', '2 × 2',
+                        [('Defense: 155', False), ('Durability: 19 of 20', False), ('Required Strength: 102', False), ('Required Level: 83', False)],
+                        ['15% Chance to cast level 15 Poison Nova when struck', '+2 to All Skills', '+20% Increased Attack Speed',
+                         '9% Life stolen per hit', '+132% Enhanced Defense', '+26 to Strength', '+10% to Maximum Poison Resist',
+                         'Fire Resist -30%', 'Poison Resist +70%', 'Level 3 Venom (6/20 Charges)'],
+                        lists=['For Ilda'])
 
 
 def pick(active, mule):
@@ -272,7 +258,7 @@ def body(variant):
     mule_inv = [dict(i, marks=() if card else i['marks']) for i in MULE_INV]
     note = '' if card else '<span class="grid-note">refused here</span>'
     toast = ('<div class="toast">Arachnid Mesh moved to MuleItemV<button class="small">Undo</button></div>' if card else '')
-    fav_card = CARD.format(pic=img('bases/demonhead')) if card else ''
+    fav_card = card_html(img('bases/demonhead')) if card else ''
     eikar_doll = [s if not (card and s[0] == 'belt') else s[:5] + (None,) for s in DOLL]
     mule_stash = MULE_STASH + ([it(2, 9, 2, 1, 'bases/sash', 'unique', 'star')] if card else [])
     n_equipped = sum(1 for s in eikar_doll if s[5])
@@ -373,6 +359,6 @@ css = css.replace('url(fonts/', 'url(../characters-tab-mockup/fonts/')
 for name, variant in (('t108', 'main'), ('t108-card', 'card')):
     html = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-108 mockup of the Transfer tab, '
             f'{TITLES[name]}</title>\n<style>\n{css}\n</style></head>\n'
-            f'<body class="dir-b dir-d dir-d2 dir-e t108">\n{body(variant)}</body></html>\n')
+            f'<body class="dir-b dir-d dir-d2 dir-e t108">\n{body(variant)}<script>\n{cards.DRAG}</script>\n</body></html>\n')
     open(f'../{name}.html', 'w').write(html)
     print('built', name)

@@ -46,7 +46,46 @@ EIKAR = dict(name='Eikar', color='#ff4d4d', img='warlock', line='Warlock level 9
 ILDA = dict(name='Ilda', color='#6fa8ff', img='sorceress', line='Sorceress level 91', gold=('72,822', '1,998,446'), file='Ilda.d2s')
 
 
-def sheet(c, tab, body, foot=''):
+ZANYA = dict(name='Zanya', color='#d9b04e', img='amazon', line='Amazon level 88', gold=('48,210', '912,004'), file='Zanya.d2s')
+FOLDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>'
+# an archived character: the badge names its folder, the main button puts it back in play
+ARCHIVED_BADGE = f'<span class="badge archived">{FOLDER}Archived in Retired</span>'
+BACK = '<button class="primary back">Back to active characters</button>'
+
+
+def archived_frame():
+    # the folder "Retired" is open in the left menu, the list shows its characters
+    t = TOP.replace('<li class="on">', '<li>').replace('<span>9 active</span><span>0 archived</span>', '<span>9 active</span><span>3 archived</span>')
+    i = t.index('</ul>', t.index('<ul class="folders">'))
+    t = t[:i] + f'''<li class="on">{FOLDER}<span class="label">Retired</span><span class="n">3</span></li>
+          <li>{FOLDER}<span class="label">Season 12</span><span class="n">0</span></li>
+        ''' + t[i:]
+    a, b = t.index('<main class="list win">'), t.index('</main>') + len('</main>')
+
+    def card(name, color, img, lvl, on=False):
+        return f'''<div class="card{" on" if on else ""}"><img class="portrait" style="--class:{color}" src="img/{img}.webp" alt="">
+          <span class="name" style="color:{color}">{name}</span><span class="lvl">lvl {lvl}</span><input type="checkbox" aria-label="Select"></div>'''
+    lst = f'''<main class="list win">
+      <h2 class="win-title">Retired</h2>
+      <div class="win-body">
+        <div class="filters">
+          <input type="text" placeholder="Filter by name…">
+          <select><option>All classes</option></select>
+          <label class="field"><span>Free space</span><select><option>any</option></select></label>
+          <label class="field"><span>Sort</span><select><option>Name</option></select></label>
+        </div>
+        <div class="bulk"><button class="small">☑ Select all</button><button class="small">☐ Unselect all</button></div>
+        <h3 class="group">Played characters <span class="count">(2)</span></h3>
+        {card('Baltazar', '#f3e7c4', 'paladin', 92)}
+        {card('Zanya', '#d9b04e', 'amazon', 88, True)}
+        <h3 class="group">Mules <span class="count">(1)</span></h3>
+        {card('Mule-Helmets', '#9bd17a', 'necromancer', 1)}
+      </div>
+    </main>'''
+    return t[:a] + lst + t[b:]
+
+
+def sheet(c, tab, body, foot='', badges='', back=''):
     tabs = ''.join(f'<button role="tab"{" class=on" if t == tab else ""}>{t}</button>' for t in TABS)
     return f'''<section class="sheet win">
       <div class="win-body">
@@ -57,10 +96,11 @@ def sheet(c, tab, body, foot=''):
             <div class="cname" style="color:{c['color']}">{c['name']}</div>
             <div class="subline"><span>{c['line']}</span><span>Reign of the Warlock</span></div>
             <div class="badges">
-              <span class="gold-line">Gold on character: <b>{c['gold'][0]}</b></span>
+              {badges}<span class="gold-line">Gold on character: <b>{c['gold'][0]}</b></span>
               <span class="gold-line">Gold in personal stash: <b>{c['gold'][1]}</b></span>
             </div>
           </div>
+          {back}
         </div>
         <div class="file" title="Files: {c['file']}">modified 12/19/2026, 08:06 PM</div>
         <nav class="subtabs" role="tablist">{tabs}</nav>
@@ -110,7 +150,7 @@ def equipment(worn, sel=None, card=''):
 
 
 # ---------------------------------------------------------------- Overview
-def overview():
+def overview(archived=False):
     m = ''
     inv = [it('tome-blue', 0, 0, 1, 2), it('tome-red', 1, 0, 1, 2), it('horadric_cube', 0, 2, 2, 2),
            it('smallcharm01', 2, 0, 1, 1, 'magic', m), it('smallcharm02', 3, 0, 1, 1, 'magic', m), it('smallcharm01', 4, 0, 1, 1, 'magic', m),
@@ -131,6 +171,8 @@ def overview():
   <div class="col">{grid('Inventory', 12, 10, 4, inv)}{grid('Horadric Cube', 0, 3, 4, [])}</div>
   <div class="col">{grid('Personal stash', 8, 10, 10, st)}</div>
 </div>'''
+    if archived:
+        return archived_frame() + sheet(ZANYA, 'Overview', body, badges=ARCHIVED_BADGE, back=BACK) + END
     return frame('Eikar') + sheet(EIKAR, 'Overview', body) + END
 
 
@@ -353,7 +395,7 @@ def row(img, name, sub, q, where='', on=False, extra=''):
 
 
 def items():
-    card = '''<div class="cardcol">
+    card = '''<div class="cardcol docked">
 <aside class="fcard" role="dialog" aria-label="Harlequin Crest">
   <button class="ghost cclose" title="Close">✕</button>
   <div class="cwhere">
@@ -459,9 +501,9 @@ def stash():
 
 
 PAGES = {'overview': overview, 'character': character, 'mercenary': mercenary, 'skills': skills, 'quests': lambda: quests('q'),
-         'waypoints': lambda: quests('w'), 'items': items, 'stash': stash}
+         'waypoints': lambda: quests('w'), 'items': items, 'stash': stash, 'archived': lambda: overview(True)}
 TITLES = {'overview': 'Overview', 'character': 'Character', 'mercenary': 'Mercenary', 'skills': 'Skills', 'quests': 'Quests and Waypoints, quests',
-          'waypoints': 'Quests and Waypoints, waypoints', 'items': 'Items', 'stash': 'Shared stash'}
+          'waypoints': 'Quests and Waypoints, waypoints', 'items': 'Items', 'stash': 'Shared stash', 'archived': 'Overview of an archived character'}
 for k, f in PAGES.items():
     html = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-127 mockup, character sheet: {TITLES[k]}</title>\n<style>\n{CSS}\n</style></head>\n'
             f'<body class="dir-b dir-d dir-d2 dir-e">\n{f()}</body></html>\n')

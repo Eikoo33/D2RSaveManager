@@ -267,14 +267,14 @@ input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; m
   width: calc(var(--w, 2) * var(--cell) - 1px);
   height: calc(var(--h, 2) * var(--cell) - 1px);
 }
-/* as in the app (ItemGrid .tile): 1 px border in the colour of the quality, dark plate; the shown item has the blue
-   outline and a blue plate. Radius 0 instead of 3 px. */
+/* as in the app (ItemGrid .tile): 1 px border in the colour of the quality, dark plate; the shown or selected item has the gold
+   highlight of components.css. Radius 0 instead of 3 px. */
 .item { border: 1px solid color-mix(in srgb, currentColor 75%, transparent); background: rgba(30, 25, 19, 0.85); padding: 1px; }
 .item.q-normal { color: #e6e6e6; }
 .item.q-magic { color: var(--q-magic); }
 .item.q-rare { color: #f2e35a; }
 .item img { width: 100%; height: 100%; object-fit: contain; }
-.item.selected { outline: 2px solid var(--selected); outline-offset: -1px; background: rgba(24, 40, 78, 0.9); }
+
 .spot { background: var(--spot-bg); border: 2px dashed var(--spot-line); }
 
 /* ---------- item card ---------- */
@@ -502,16 +502,24 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 /* Shared components of the mockups. This layer comes after e.css and before the style sheet of each mockup.
    A component used by more than one mockup is written here once. */
 
+/* ---------- top tabs of the header: plain small capitals, no slab; the open tab is gold with a gold line under it ---------- */
+.dir-e .top .tabs { gap: 2px; align-items: center; }
+.dir-e .top .tabs button { height: 38px; padding: 0 11px; background: none; border: 0; box-shadow: none; font-size: 15.5px; letter-spacing: 0.03em; color: #c9b48c; }
+.dir-e .top .tabs button:hover { color: var(--gold-pale); }
+.dir-e .top .tabs button.on { color: #f0d48a; background: none; box-shadow: none; }
+.dir-e .top .tabs button.on::after { content: ''; display: block; position: absolute; left: 11px; right: 11px; bottom: 0; height: 2px; background: var(--gold); }
+@media (max-width: 1300px) { .dir-e .top .tabs button { padding: 0 7px; font-size: 13px; } .dir-e .top .tabs button.on::after { left: 7px; right: 7px; } }
+
 /* ---------- scroll bars: every part that scrolls shows a thin gold bar ---------- */
 * { scrollbar-width: thin; scrollbar-color: var(--gold-deep) #0a0908; }
 
 /* ---------- the item whose card is open: gold highlight ---------- */
 /* a row of a list */
-.irow.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
+.irow.sel, .irow.child.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
 .t108 .entry.hovered, .t126 .entry.hovered { border-color: var(--gold-deep); }
 /* a tile of a wall or of a grid */
-.c-tile.shown { border-color: var(--gold); background: linear-gradient(rgba(120, 92, 40, 0.5), rgba(70, 54, 26, 0.3)); box-shadow: inset 0 0 0 1px var(--gold); }
-.tile.selected { border-color: var(--gold); background: rgba(120, 92, 40, 0.5); box-shadow: inset 0 0 0 1px var(--gold); }
+/* no blue frame anywhere: the item shown and the items selected for a move have the same gold */
+.c-tile.shown, .tile.selected, .item.selected { border-color: var(--gold); background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35)); box-shadow: inset 0 0 0 1px var(--gold); }
 
 /* ---------- tick box of a row: shown only under the pointer, with the keyboard focus, or once ticked; its place is kept ---------- */
 .dir-e .card > input[type='checkbox'], .row > input[type='checkbox'] { opacity: 0; }
@@ -520,10 +528,6 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .row:hover > input[type='checkbox'], .row.hover > input[type='checkbox'],
 .row > input[type='checkbox']:checked, .row > input[type='checkbox']:focus-visible { opacity: 1; }
 .dir-e .card.hover, .row.hover { background: #1c1813; }
-
-/* ---------- band of the favourite lists at the foot of a floating card: its title on the left, one chip per list on the right ---------- */
-.favbox { margin-top: 12px; padding: 6px 8px 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 1px solid var(--gold-deep); background: linear-gradient(#17130f, #0c0a09); color: var(--text); }
-.favbox-title { font-family: var(--display); letter-spacing: var(--track); font-size: 11.5px; color: var(--gold); text-transform: uppercase; }
 
 /* ---------- card of an item and its column of three blocks ---------- */
 /* ---------- floating card: on the right of the rows, its top on the line of the chosen row; when it would pass the
@@ -538,7 +542,7 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
   outline: 1px solid #000;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
 }
-.fcard .cclose { position: absolute; top: 2px; right: 2px; }
+.fcard .cclose { position: absolute; top: 2px; right: 2px; z-index: 2; }
 .cwhere { padding: 9px 40px 8px 14px; border-bottom: 1px solid var(--rule); font-size: 13.5px; display: grid; gap: 1px; background: #100e0c; }
 .cwhere .k { color: var(--ash); }
 .cwhere .owner { font-size: 13.5px; font-weight: 600; }
@@ -581,7 +585,7 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
   padding: 7px 12px 6px; background: linear-gradient(#17130f, #0c0a09); border-bottom: 1px solid var(--gold-deep);
   font-weight: 400;
 }
-.cblock-t { display: flex; align-items: center; gap: 7px; font-family: var(--display); letter-spacing: 0.06em; font-size: 14px; color: var(--gold-pale); }
+.cblock-t { white-space: nowrap; display: flex; align-items: center; gap: 7px; font-family: var(--display); letter-spacing: 0.06em; font-size: 14px; color: var(--gold-pale); }
 .cblock-t .st { color: var(--gold); font-size: 12px; }
 .cblock-t.n-set { color: var(--q-set); }
 .cblock-t .n-unique { color: var(--q-unique); }
@@ -619,6 +623,88 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .m-name { font-weight: 600; font-size: 13.5px; }
 .m-base { color: var(--ash); font-size: 12px; }
 .m-none { padding: 2px 12px 3px 40px; color: var(--ash); font-size: 12px; font-style: italic; }
+
+/* ---------- the same column floating next to an item of a grid: on the right of the grid, it moves up when it would
+   pass the bottom of the window ---------- */
+.cardcol.float { left: calc(100% + 10px); right: auto; bottom: auto; top: 0; width: 300px; }
+/* narrow window: the grids are one under the other, the column moves up to stay in the window */
+@media (max-width: 1300px) { .cardcol.float { width: 268px; top: -272px !important; } .cardcol.float .fcard .tooltip { font-size: 12.5px; padding: 8px 10px 10px; } }
+.cardcol.float .fcard { white-space: normal; }
+
+/* ---------- a floating card can be moved: its top band is the handle (script drag.js) ---------- */
+.cardcol.movable .cwhere { position: relative; cursor: move; user-select: none; touch-action: none; }
+.cardcol.movable .cwhere::before { content: '⠿'; position: absolute; left: 3px; top: 8px; font-size: 11px; line-height: 1; color: var(--gold-deep); }
+.cardcol.dragging { z-index: 20; opacity: 0.96; }
+.cardcol.dragging .fcard, .cardcol.dragging .cblock { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.9); border-color: var(--gold); }
+
+/* ---------- a floating card is not a fixed panel: rounded blocks, a soft gold rim, a deeper shadow.
+   The column docked in a page (class docked) keeps the square frames of the panels. ---------- */
+.cardcol:not(.docked) { gap: 6px; }
+.cardcol:not(.docked) .fcard, .cardcol:not(.docked) .cblock {
+  border-radius: 12px; border-color: #8a6d3b; outline: 0; overflow: hidden;
+  background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
+  box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(201, 164, 92, 0.18);
+}
+.cardcol:not(.docked) .fcard { overflow-y: auto; }
+.cardcol:not(.docked) .cwhere { border-radius: 11px 11px 0 0; padding-left: 20px; }
+.cardcol:not(.docked) .cblock.favs .cblock-h { border-radius: 11px; }
+.cardcol:not(.docked) .favchip { border-radius: 999px; padding: 2px 11px 3px; }
+.cardcol:not(.docked) .m-icon { border-radius: 6px; }
+
+/* ---------- main button: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each
+   end. An original drawing in CSS: no image, no texture of the game. ---------- */
+.dir-e button.primary:not(.ghost):not([role='tab']) {
+  position: relative;
+  padding: 8px 34px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#4b4741, #34312c 48%, #262320) padding-box,
+    linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d) border-box;
+  box-shadow: inset 0 0 0 1px #0a0908, inset 0 0 0 2px rgba(233, 198, 109, 0.38), inset 0 10px 12px -8px rgba(255, 255, 255, 0.12);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  filter: drop-shadow(0 0 0.5px #000) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  color: #f6ecd4;
+  text-shadow: 0 1px 0 #000, 0 0 6px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.05em;
+}
+.dir-e button.primary:not(.ghost):not([role='tab']):hover {
+  background:
+    linear-gradient(#57524b, #3b3732 48%, #2b2824) padding-box,
+    linear-gradient(135deg, #fff0b4, #c08a36 28%, #ffe08a 50%, #94661f 74%, #f0cb6e) border-box;
+  box-shadow: inset 0 0 0 1px #0a0908, inset 0 0 0 2px rgba(255, 224, 138, 0.6), inset 0 10px 12px -8px rgba(255, 255, 255, 0.18);
+}
+.dir-e button.primary::before, .dir-e button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #eaf3ff 0 10%, #7fb4ff 24%, #2f6fd6 52%, #123a86 78%, #07183c);
+  box-shadow: 0 0 0 1px #0a0908, 0 0 0 3px #d8b35a, 0 0 0 4px #5a3d12, 0 0 7px 2px rgba(70, 130, 255, 0.35);
+}
+.dir-e button.primary::before { left: 10px; }
+.dir-e button.primary::after { right: 10px; }
+.dir-e button.primary:disabled { filter: grayscale(0.7) brightness(0.75); }
+
+/* ---------- gem of the open tab: a blue stone set in gold, in the middle of the gold line of the open tab.
+   The top tabs and the sub-tabs have it. An original drawing in CSS. ---------- */
+.dir-e .subtabs button { position: relative; }
+.dir-e .top .tabs button.on::before, .dir-e .subtabs button.on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  transform: rotate(45deg);
+  z-index: 1;
+  background: radial-gradient(circle at 30% 30%, #eaf3ff 0 12%, #7fb4ff 28%, #2f6fd6 58%, #123a86);
+  box-shadow: 0 0 0 1px #0a0908, 0 0 0 2px #d8b35a, 0 0 0 3px #3a2a0e, 0 0 6px 1px rgba(70, 130, 255, 0.4);
+}
+.dir-e .subtabs button.on::after { bottom: -6px; }
 
 /* ---------- layer TASK-108: the Transfer tab on the base of mockup E ---------- */
 .t108 { --q-set: #4fd04f; --q-rare: #f2e35a; --buffer: #4fc3d9; --warn: #ffcc66; --footprint: #f4f1ea; }
@@ -754,8 +840,7 @@ body.t108 .content {
 
 /* floating card: above the hovered entry of the strip of the favourites */
 .t108 .win.favs { z-index: 6; }
-.t108 .win.favs .tooltip.float { left: 12px; top: auto; bottom: calc(100% + 52px); font-size: 13.5px; line-height: 1.42; }
-.t108 .tooltip .picture img { width: 56px; height: 56px; }
+.t108 .win.favs .cardcol.float { left: 12px; top: auto; bottom: calc(100% + 52px); max-height: 600px; }
 
 /* toast of the last move, with the proposed "Undo": above the strip of the favourites */
 .t108 .toast {
@@ -842,7 +927,8 @@ body.t108 { --z: 1; }
 @media (min-width: 3600px) and (min-height: 2000px) { body.t108 { --z: 2; } }
 .t108 .top, .t108 .strip, .t108 .win-title, .t108 .pick, .t108 .buffer-note, .t108 .win.buffer .win-body,
 .t108 .win.favs .win-body, .t108 .free-space, .t108 .owner .fits-help, .t108 .drop-result, .t108 .grid-title,
-.t108 .toast, .t108 .tooltip { zoom: var(--z); }
+.t108 .toast, .t108 .tooltip, .t108 .cardcol.float { zoom: var(--z); }
+.t108 .cardcol.float .tooltip { zoom: 1; }
 
 </style></head>
 <body class="dir-b dir-d dir-d2 dir-e t108">
@@ -1023,32 +1109,65 @@ body.t108 { --z: 1; }
           <li class="entry "><span class="thumb"><img src="img/gothicshield.png" alt=""></span><span class="what"><span class="ename q-unique">Stormshield</span><span class="eowner">MuleItemV</span><span class="eplace">Personal stash</span></span></li>
           <li class="entry "><span class="thumb"><img src="img/largecharm02.png" alt=""></span><span class="what"><span class="ename q-unique">Gheed's Fortune</span><span class="eowner">Eikar</span><span class="eplace">Inventory</span></span></li>
         </ul>
-        <div class="tooltip float" role="dialog" aria-label="Andariel's Visage">
-  <div class="picture"><img src="img/demonhead.png" alt=""></div>
-  <div class="tname q-unique">Andariel's Visage</div>
-  <div class="base q-unique">Demonhead</div>
-  <div class="meta">Unique · Helms · Elite · iLvl 99</div>
-  <div class="line">Defense: <span class="num">155</span></div>
-  <div class="line">Durability: 19 of 20</div>
-  <div class="line">Required Strength: 102</div>
-  <div class="line">Required Level: 83</div>
-  <div class="props">
-    <div>15% Chance to cast level 15 Poison Nova when struck</div>
-    <div>+2 to All Skills</div>
-    <div>+20% Increased Attack Speed</div>
-    <div>9% Life stolen per hit</div>
-    <div>+132% Enhanced Defense</div>
-    <div>+26 to Strength</div>
-    <div>+10% to Maximum Poison Resist</div>
-    <div>Fire Resist -30%</div>
-    <div>Poison Resist +70%</div>
-    <div>Level 3 Venom (6/20 Charges)</div>
+        <div class="cardcol float">
+<aside class="fcard" role="dialog" aria-label="Andariel&#x27;s Visage">
+  <button class="ghost cclose" title="Close">✕</button>
+  <div class="cwhere">
+    <div><span class="k">Owner:</span> <span class="owner">Ilda</span></div>
+    <div><span class="k">Location:</span> Mercenary — Head <span class="k">· Inventory size:</span> 2 × 2 cells</div>
   </div>
-  <div class="favbox"><div class="favbox-title">★ Favourite lists</div><span class="favchip">For Ilda</span></div>
+  <div class="tooltip">
+    <div class="picture"><img src="img/demonhead.png" alt=""></div>
+    <div class="tname q-unique">Andariel&#x27;s Visage</div>
+    <div class="base q-unique">Demonhead</div>
+    <div class="meta">Unique · Helms · Elite · iLvl 99</div>
+    <div class="line">Defense: 155</div><div class="line">Durability: 19 of 20</div><div class="line">Required Strength: 102</div><div class="line">Required Level: 83</div>
+    <div class="props-t"><div>15% Chance to cast level 15 Poison Nova when struck</div><div>+2 to All Skills</div><div>+20% Increased Attack Speed</div><div>9% Life stolen per hit</div><div>+132% Enhanced Defense</div><div>+26 to Strength</div><div>+10% to Maximum Poison Resist</div><div>Fire Resist -30%</div><div>Poison Resist +70%</div><div>Level 3 Venom (6/20 Charges)</div></div>
+    
+  </div>
+</aside>
+<section class="cblock favs">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favchips"><span class="favchip">For Ilda</span></span></h3>
+</section>
+
 </div>
       </div>
     </section>
   </div>
   <div class="toast">Arachnid Mesh moved to MuleItemV<button class="small">Undo</button></div>
 </div>
+<script>
+// Floating item cards can be moved: press the band at the top of the card (owner and place) and drag.
+// The card keeps its new place until it is closed. It never leaves the window.
+// A column that sits in the flow of its page (the Items sub-tab of a sheet) does not move.
+document.querySelectorAll('.cardcol').forEach(function (col) {
+  var grip = col.querySelector('.cwhere');
+  if (!grip || getComputedStyle(col).position !== 'absolute') return;
+  col.classList.add('movable');
+  var dx = 0, dy = 0;
+  grip.addEventListener('pointerdown', function (down) {
+    if (down.target.closest('button, a')) return;
+    var zoom = parseFloat(getComputedStyle(document.body).getPropertyValue('--z')) || 1;
+    var startX = down.clientX, startY = down.clientY, fromX = dx, fromY = dy;
+    var box = col.getBoundingClientRect();
+    grip.setPointerCapture(down.pointerId);
+    col.classList.add('dragging');
+    function move(e) {
+      // the move stops at the edges of the window
+      var mx = Math.min(Math.max(e.clientX - startX, -box.left), innerWidth - box.right);
+      var my = Math.min(Math.max(e.clientY - startY, -box.top), innerHeight - box.bottom);
+      dx = fromX + mx / zoom; dy = fromY + my / zoom;
+      col.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    }
+    function up() {
+      col.classList.remove('dragging');
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+    }
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up);
+    down.preventDefault();
+  });
+});
+</script>
 </body></html>

@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import svgs  # noqa: E402
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 body = open('body.html').read()
+DRAG = open('../../common/drag.js').read()  # floating cards can be moved
 layers = {'c': ['../../common/base.css'], 'b': ['../../common/base.css', '../../common/b.css'], 'a': ['../../common/base.css', '../../common/b.css', 'a.css'],
           'd': ['../../common/base.css', '../../common/b.css', '../../common/d.css'], 'd2': ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css'],
           'e': ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', '../../common/screen.css'],
@@ -21,6 +22,6 @@ for k, files in layers.items():
     css = '\n'.join(open(f).read() for f in files)
     css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
            .replace('{{NOISE}}', svgs.NOISE).replace('{{CRACKS}}', svgs.CRACKS))
-    html = f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-34 mockup {titles[k]}</title>\n<style>\n{css}\n</style></head>\n<body class="{classes.get(k, 'dir-' + k)}">\n<!-- BODY -->\n{body}<!-- /BODY -->\n</body></html>\n'
+    html = f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-34 mockup {titles[k]}</title>\n<style>\n{css}\n</style></head>\n<body class="{classes.get(k, 'dir-' + k)}">\n<!-- BODY -->\n{body}<!-- /BODY -->\n<script>\n{DRAG}</script>\n</body></html>\n'
     open(f'../{k}.html', 'w').write(html)
     print('built', k)

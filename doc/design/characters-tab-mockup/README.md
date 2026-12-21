@@ -18,6 +18,8 @@ The mockup is a static page. It is not part of the application, and nothing buil
 
 Open `e.html` in a browser to see the mockup. It loads nothing from the network.
 
+The card of the item chosen in a grid floats on the right of its grid. It is the column of three blocks of the [shared base](../common/README.md): the owner and the place, the description, the favourite lists, the copies. The item chosen has a gold highlight. Press the top band of the card and drag to move it: a screenshot cannot show this, open `e.html` to try it.
+
 The tick box of a character shows only while the pointer is on its row, with the keyboard focus, or once ticked. The pages draw the row of Ilda under the pointer.
 
 ## What the mockup takes from the game

@@ -10,6 +10,8 @@ This folder holds what every mockup of `doc/design/` shares: the style layers an
 | `b.css`, `d.css`, `d2.css`, `e.css` | the layers of mockup E, in this order: the windows with a gold line, the header, the slab main button, the layout decisions |
 | `components.css` | the components shared by the tabs: see the table below |
 | `screen.css` | the growth of a page with the window. The mockup of the Transfer tab does not load it: it has its own rules |
+| `drag.js` | the script that lets the pointer move a floating card. The build scripts of the Characters and Items mockups put it in their pages |
+| `cards.py` | the function `column()` that writes the floating card of an item for the build scripts, and the text of `drag.js` |
 | `svgs.py` | the drawings the build scripts put in the style sheets: corner flourishes, bosses, noise |
 
 A build script joins the layers in the order of the table, with the style sheet of its mockup between `components.css` and `screen.css`.
@@ -18,13 +20,18 @@ A build script joins the layers in the order of the table, with the style sheet 
 
 | Component | Classes | Used by |
 |---|---|---|
+| Top tabs of the header | `.top .tabs button`: plain small capitals without a slab. The open tab is gold with a gold line under it | every mockup |
+| Gem of the open tab | `.tabs button.on::before`, `.subtabs button.on::after`: a blue stone set in gold, in the middle of the gold line of the open tab | every mockup |
+| Main button | `button.primary`: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each end. An original drawing in CSS, no image of the game | every mockup |
 | Scroll bar | every part that scrolls shows a thin gold bar | every mockup |
 | Row of the item shown | `.irow.sel`, `.row.on`, `.entry.hovered`: gold highlight with a gold mark on the left | Items, character sheet, Transfer, Favourites |
-| Tile of the item shown | `.c-tile.shown`, `.tile.selected`: gold frame and gold background | Collection, character sheet |
+| Tile of the item shown or selected | `.c-tile.shown`, `.tile.selected`, `.item.selected`: gold frame and gold background. No mockup uses a blue frame | Collection, character sheet, Characters |
 | Tick box of a row | `.card > input`, `.row > input`: shown under the pointer, with the keyboard focus, or once ticked | Characters, character sheet |
-| Band of the favourite lists | `.favbox`, `.favbox-title`, `.favchip`: the title on the left, one chip per list | floating cards of Transfer and Favourites |
 | Card of an item | `.fcard`, `.cwhere`: the owner and the place, then the description | Items, character sheet |
 | Column of the card | `.cardcol`, `.cblock`, `.cblock-h`: three blocks, each with a title band | Items, character sheet |
+| Floating column | `.cardcol.float`: the same blocks, floating next to the item. The Transfer tab and its Favourites sub-tab show two blocks: the card and the favourite lists, without the copies | Characters (Overview of a sheet), Transfer, Favourites |
+| Look of a floating card | `.cardcol:not(.docked)`: rounded blocks, a lighter gold rim, a deeper shadow, the lists as round chips. A column docked in its page (`.docked`) keeps the square frames of the panels | Characters, Items; docked in the character sheet |
+| Moving a floating card | `.cardcol.movable`, `.cardcol.dragging`: the top band of the card is the handle. Press it and drag. The card stops at the edges of the window | Characters, Items |
 | Copies of an item | `.cblock .copies`, `.cscroll`: one short line per copy, the copy shown in gold | Items, character sheet |
 | Pieces of a set | `.members`, `.member`, `.m-icon`: each piece with its copies | Items |
 

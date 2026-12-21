@@ -13,6 +13,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
 import svgs  # noqa: E402
 
+DRAG = open(os.path.join(HERE, '..', '..', 'common', 'drag.js'), encoding='utf-8').read()  # floating cards can be moved
 LAYERS = ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', 'items.css', '../../common/screen.css']
 BUF = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 13v6h16v-6'/><path d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/><path d='M12 3v9'/><path d='M8.5 8.5 12 12l3.5-3.5'/></svg>"
 CHEV = "<svg class='chev' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 9l6 6 6-6'/></svg>"
@@ -304,7 +305,7 @@ def build(name, title, body):
     assert css.count('url(fonts/') == 3
     css = css.replace('url(fonts/', 'url(../characters-tab-mockup/fonts/')
     doc = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-106 mockup {title}</title>\n'
-           f'<style>\n{css}\n</style></head>\n<body class="dir-b dir-d dir-d2 dir-e tab-items">\n{body}</body></html>\n')
+           f'<style>\n{css}\n</style></head>\n<body class="dir-b dir-d dir-d2 dir-e tab-items">\n{body}<script>\n{DRAG}</script>\n</body></html>\n')
     with open(os.path.join(HERE, '..', name), 'w', encoding='utf-8') as out:
         out.write(doc)
     print('built', name)

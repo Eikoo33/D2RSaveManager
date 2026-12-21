@@ -6,7 +6,7 @@ EDGE="/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 PROFILE="$(cmd.exe /c "echo %TEMP%" 2>/dev/null | tr -d "\r")\\mockup-edge-profile"
 shot() { # png (relative), size, page, extra flags
   rm -f "$M/$1"
-  "$EDGE" --headless=new --disable-gpu --hide-scrollbars $4 --user-data-dir="$PROFILE" \
+  "$EDGE" --headless=new --disable-gpu $4 --user-data-dir="$PROFILE" \
     --screenshot="$(wslpath -w "$M")\\${1//\//\\}" --window-size=$2 --virtual-time-budget=3000 \
     "file:///$(wslpath -m "$M/$3")" >/dev/null 2>&1
   ls -la "$M/$1"
