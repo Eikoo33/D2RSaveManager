@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T07:00:52Z'
+updated_date: '2026-12-21T07:19:04Z'
 labels:
   - backend
   - frontend
@@ -90,11 +90,12 @@ Open questions for the user:
 | 2 | 3 | rust-developer | The scan carries the identity of every item of each mode (ItemIdentities, mode shown and modes not shown) | 4072ae38 / 87910771 | GATES OK, 3095 passed | done |
 | 2 | 4 | rust-developer | Storage: port DatedCollectionStore, files <mode>-dated.json and <mode>-trophies.json, Trophy, keep_as_trophy | 2327ad16 / aa14db12 | on the merged branch aa14db12: GATES OK, 3119 passed | done |
 | 2 | 8a | frontend-developer | Collection tab without the start screen; message of a mode without saves | 2883ea19 / c4231bc5 | 104 files, 1778 tests, 100 %, build OK (also on aa14db12) | done |
-| 3 | 5 | rust-developer | Setting that turns the dated collections off; use cases: start, record at each scan, completion into a trophy, deletion with the file set aside, novelties, readings for the routes; logs; business rules | | | in progress |
-| 3 | 6a | rust-developer | Each backup copies the dated collection and the trophies; the data zip exports and imports them (trophies merged) | | | in progress |
-| 4 | 6b | rust-developer | Restore of a backup: dated collection replaced only when the backup holds one, trophies added; the service forgets what it holds in memory after a restore or an import | | | to do |
-| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | | | to do |
-| 5 | 8b | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection; setting in the Settings window with its warning; texts en / fr | | | to do |
+| 3 | 5 | rust-developer | Setting that turns the dated collections off; use cases: start, record at each scan, completion into a trophy, deletion with the file set aside, novelties, readings for the routes; pause while the setting is off; logs; business rules | 3219b497, 69dfa133, fb8633d7, 0ddb8e07, 8e4499c9 / merged before 8a4cb066 | alone: GATES OK, 3172 passed; merged with 6a at 8a4cb066: GATES OK, 3191 passed | done |
+| 3 | 6a | rust-developer | Each backup copies the dated collection and the trophies; the data zip exports and imports them (trophies merged) | d90138c4 / 8a4cb066 | alone: GATES OK, 3138 passed; merged at 8a4cb066: GATES OK, 3191 passed | done |
+| 3 | main | rust-developer, frontend-developer | main merged into the feature branch (TASK-100, backup wording); texts and documents of TASK-86 aligned with it | d129d888 | GATES OK, 3191 passed; front end 104 files, 1779 tests, 100 %, build OK | done |
+| 4 | 6b | rust-developer | Wiring of the backups; restore of a backup: whole of the mode, trophies added, dated collection with the choice of the user (DatedChoice, DATED_COLLECTION_CHOICE_REQUIRED); same for the import of a zip; in-memory dated collection forgotten after a restore or an import; start and deletion refused while a backup, a deletion, a restore or an import runs | | | in progress |
+| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | | | in progress |
+| 5 | 8b | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection and trophies; choice of the dated collection to keep at a restore and at an import; setting "Collections datées" in the Settings window with its warning; texts en / fr | | | to do |
 | 6 | 9 | developers, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -183,4 +184,9 @@ Open questions for the user:
 | 2026-12-21 | Finding of the merge, for increment 6b: after an import that replaces the dated collection, the service still holds the old one in memory (forget_dated is called by no use case) and the next scan may write it over the imported one | developer |
 | 2026-12-21 | Finding of the merge, for increment 6b: storage.md says nothing else than the start of a pause writes the dated files while the setting is off, but the import writes them whatever the setting | developer |
 | 2026-12-21 | Finding of the merge: a backup copies the dated collection and the trophies from the files, the global collection from what the service holds in memory | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | main merged into the feature branch at d129d888: runners green (Rust GATES OK, 3191 passed; front end 1779 tests, 100 %, build OK) | orchestrator |
+| 2026-12-21 | Contract of the choice at a restore or an import, shared by increments 6b, 7 and 8b: the use case takes an optional choice (keep the one in progress, or replace it); without a choice while two different dated collections meet, the request is refused before any write with the code DATED_COLLECTION_CHOICE_REQUIRED (409); the list of the backups and the inspection of a zip say enough for the interface to ask before the request; one choice for all the modes of a zip | orchestrator |
 <!-- SECTION:NOTES:END -->
