@@ -1,0 +1,143 @@
+/* ---------- TASK-124: the Settings window on the graphic base of mockup E ---------- */
+.dir-e { --warn: #ffcc66; }
+.icons .ghost.on { color: var(--gold-pale); }
+.st-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.66); z-index: 90; }
+
+/* the window: same place and same size on its three tabs; it fills the height of the browser window */
+.dir-b .win.st-dlg {
+  position: fixed;
+  z-index: 91;
+  top: 36px;
+  bottom: 36px;
+  left: 50%;
+  width: min(1000px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  border-right: 1px solid var(--gold);
+  box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep), 0 18px 48px #000;
+}
+.st-dlg .win-title { font-size: 15px; }
+.st-dlg .st-x { position: absolute; top: 9px; right: 12px; z-index: 3; }
+.st-dlg .subtabs { margin: 8px 18px 0; flex: none; }
+.st-dlg .subtabs button { padding: 7px 18px; font-size: 14px; }
+.st-dlg .subtabs .st-dot { color: var(--gold); margin-left: 6px; font-family: var(--body); }
+.st-dlg .win-body { padding: 16px 18px; margin: 0 4px; }
+.st-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 4px 4px;
+  padding: 10px 18px 12px;
+  border-top: 1px solid var(--rule);
+  background: #0f0d0b;
+}
+.st-foot .st-state { flex: 1; min-width: 0; font-size: 13.5px; color: var(--ash); }
+.st-foot .st-state.dirty { color: var(--gold-pale); }
+.st-foot .st-state.dirty::before { content: '●'; color: var(--gold); margin-right: 8px; }
+.st-foot .st-state b { font-weight: 600; color: var(--text); }
+.st-err { color: var(--game-red); }
+
+/* ---------- general settings: groups in two columns, label above, visible hint under ---------- */
+.st-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+.st-group { margin: 0 0 18px; }
+.st-group > h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: var(--track);
+  font-size: 13px;
+  color: var(--gold);
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.st-field { display: grid; gap: 4px; margin-bottom: 14px; }
+.st-field:last-child { margin-bottom: 0; }
+.st-label { height: 24px; font-size: 13.5px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.st-field input[type='text'] { width: 100%; }
+.st-field select { justify-self: start; min-width: 220px; }
+.st-hint { font-size: 13px; color: var(--ash); }
+.st-hint code, .st-path { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 12.5px; color: var(--text); overflow-wrap: anywhere; }
+.st-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.st-changed { line-height: 16px; font-size: 11.5px; padding: 0 6px; color: var(--gold-pale); border: 1px solid var(--gold-deep); background: #1c1813; }
+.st-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.st-pair .st-field select { min-width: 0; width: 100%; }
+.st-note { font-size: 13px; color: var(--ash); padding: 8px 10px; border: 1px solid var(--rule); background: var(--stone); }
+.st-link { color: var(--gold-pale); text-decoration: underline; text-decoration-color: var(--gold-deep); text-underline-offset: 3px; }
+
+/* ---------- log ---------- */
+.st-dlg .st-logbody { display: flex; flex-direction: column; overflow: hidden; }
+.st-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.st-filters .st-field { margin: 0; }
+.st-filters .st-field select { min-width: 0; }
+.st-filters .st-push { margin-left: auto; }
+.st-loghelp { margin: 8px 0 10px; font-size: 13px; color: var(--ash); display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.st-loghelp b { color: var(--text); font-weight: 600; }
+.st-count { display: inline-flex; gap: 12px; }
+.st-warn { color: var(--warn); }
+.st-table { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--rule); background: #0d0c0a; }
+.st-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.st-table th {
+  position: sticky; top: 0; background: #14110f; color: var(--ash); font-weight: 400; font-size: 12px; text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+.st-table th, .st-table td { padding: 5px 10px; vertical-align: top; }
+.st-table tr.entry td { border-top: 1px solid #221e19; }
+.st-table tr.day td { background: #14110f; color: var(--ash); font-size: 12.5px; padding: 4px 10px; border-top: 1px solid #221e19; }
+.st-table td.time { white-space: nowrap; }
+.st-table td.time span { color: #8f8573; }
+.st-table td.level, .st-table td.cat { white-space: nowrap; }
+.st-table td.cat { color: var(--ash); }
+.st-table td.msg { overflow-wrap: anywhere; }
+.st-table tr.error td:first-child { box-shadow: inset 3px 0 0 var(--game-red); }
+.st-table tr.error td { background: rgba(255, 77, 77, 0.07); }
+.st-table tr.error td.level, .st-table tr.error td.msg { color: var(--game-red); }
+.st-table tr.error td.level { font-weight: 600; }
+.st-table tr.warn td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+.st-table tr.warn td.level { color: var(--warn); }
+.st-table tr.details td { padding: 0 10px 8px 0; background: #110f0d; }
+.st-table pre { margin: 0 0 0 264px; font-family: Consolas, monospace; font-size: 12.5px; color: var(--ash); white-space: pre-wrap; }
+.st-table button.small { margin-left: 8px; padding: 0 8px; font-size: 12px; }
+
+/* ---------- data ---------- */
+.st-block { border: 1px solid var(--rule); background: #110f0d; padding: 14px 16px; }
+.st-block > h3 { font-family: var(--display); font-weight: 600; letter-spacing: var(--track); font-size: 13px; color: var(--gold); margin-bottom: 8px; }
+.st-block p { margin: 0 0 10px; font-size: 14px; }
+.st-block .st-act { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.st-inout { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.st-inout h4 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--ash); }
+.st-inout ul { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.st-inout li { padding: 2px 0 2px 20px; position: relative; }
+.st-inout li::before { position: absolute; left: 0; top: 2px; }
+.st-inout .in li::before { content: '✓'; color: #7fd18b; }
+.st-inout .out li { color: var(--ash); }
+.st-inout .out li::before { content: '✕'; color: var(--ash); }
+.st-alert { border: 1px solid #7a2f2a; box-shadow: inset 3px 0 0 var(--game-red); background: rgba(255, 77, 77, 0.06); padding: 8px 12px; font-size: 14px; }
+.st-alert b { font-weight: 600; color: #ffd9d6; }
+.st-datacols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.st-datacols .wide { grid-column: 1 / -1; }
+button.danger { border-color: #8a332d !important; color: #ffb3ad; }
+button.danger:disabled { color: #8c6f6b; border-color: #4d2a27 !important; }
+
+/* ---------- import window, over the Settings window ---------- */
+.st-backdrop.over { z-index: 95; background: rgba(0, 0, 0, 0.6); }
+.dir-b .win.st-dlg.st-import { z-index: 96; width: min(640px, calc(100vw - 32px)); top: 16px; bottom: 16px; }
+.st-import .win-body { display: grid; gap: 12px; align-content: start; }
+.st-import p { margin: 0; }
+.st-origin { color: var(--ash); font-size: 13.5px; }
+.st-import h4 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--ash); }
+.st-import ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--rule); background: #0d0c0a; }
+.st-import li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 5px 12px; font-size: 14px; }
+.st-import li + li { border-top: 1px solid #221e19; }
+.st-import li .sub { grid-column: 1; color: var(--ash); font-size: 13px; }
+.st-import li .fate { grid-column: 2; grid-row: 1; color: var(--ash); font-size: 13px; text-align: right; white-space: nowrap; }
+.st-import li .fate.rep { color: var(--warn); }
+.st-choice { border: 1px solid var(--gold); background: #1c1813; padding: 10px 12px; display: grid; gap: 6px; }
+.st-choice label { display: flex; align-items: center; gap: 8px; }
+.st-choice input { accent-color: var(--gold); margin: 0; }
+
+@media (max-width: 1300px) {
+  .st-cols { gap: 0 24px; }
+}
+.st-pair .st-field { margin-bottom: 0; align-content: start; }
+.st-pair + .st-hint { display: block; margin-top: 8px; }
+.st-import li .sub.fewer { color: var(--warn); border-left: 3px solid var(--warn); padding-left: 8px; margin-top: 2px; }

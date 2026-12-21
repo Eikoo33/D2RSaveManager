@@ -52,6 +52,15 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Front end: character sheet](technical/frontend-character-sheet.md) | the sheet of a character and its tabs |
 | [Front end: item move, buffer and favourite lists](technical/frontend-item-move.md) | selection, "Move to…" window, Transfer tab, move buffer, favourite lists |
 | [Mockup of the Characters tab](design/characters-tab-mockup/README.md) | the mockup kept as the reference of the new look and of the new Characters tab |
+| [Mockup of the Items tab](design/items-tab-mockup/README.md) | the mockup kept as the reference of the new Items tab |
+| [Mockup of the Collection tab](design/collection-tab-mockup/README.md) | the mockup kept as the reference of the new Collection tab |
+| [Mockup of the Transfer tab](design/transfer-tab-mockup/README.md) | the mockup kept as the reference of the new Transfer tab |
+| [Mockup of the Backups tab](design/backups-tab-mockup/README.md) | the mockup kept as the reference of the new Backups tab |
+| [Mockup of the Scans tab](design/scans-tab-mockup/README.md) | the mockup kept as the reference of the new Scans tab |
+| [Mockup of the Settings window](design/settings-window-mockup/README.md) | the mockup kept as the reference of the new Settings window |
+| [Mockup of the About window and of the new version notice](design/about-window-mockup/README.md) | the mockup kept as the reference of the new About window and of the new version notice |
+| [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | the mockup kept as the reference of the new Favourites sub-tab of the Transfer tab |
+| [Mockup of the character sheet](design/character-sheet-mockup/README.md) | the mockup kept as the reference of the new character sheet and of the shared stash sheet |
 | [Interface design](technical/ui-design.md) | colours and their meaning, typography, buttons, layout, interaction patterns |
 | [Interface design: character sheet](technical/ui-design-character-sheet.md) | the layout of the character sheet and of its tabs |
 

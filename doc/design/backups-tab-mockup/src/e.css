@@ -1,0 +1,64 @@
+/* ---------- layer E: D2 with the layout decisions of the review ---------- */
+/* game red (colour code of red text, ÿc1): unmet requirements and the Warlock class colour */
+.dir-e { --game-red: #ff4d4d; }
+
+/* three columns: Locations at a fixed width that never shrinks, the list, the sheet (the card column is gone) */
+body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0, 1fr); }
+.dir-e .sidebar { width: 232px; min-width: 232px; }
+
+/* list: one line per character */
+.dir-e .card {
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.dir-e .card .portrait { width: 24px; height: 24px; }
+.dir-e .card .name { font-size: 14.5px; }
+.dir-e .card .lvl { color: var(--ash); font-size: 13px; }
+
+/* filters: a small label above each list */
+.dir-e .filters { align-items: end; grid-template-columns: 1fr 1fr; }
+.dir-e .field { display: grid; gap: 2px; }
+.dir-e .field span { font-size: 12px; color: var(--ash); }
+.dir-e .field select { width: 100%; }
+
+/* sheet: short "modified" line, the file name in its tooltip */
+.dir-e .file { margin: 8px 0 12px; }
+
+/* "Room left for": one visible help line */
+.dir-e .fits-help { margin: 0; font-size: 12.5px; color: var(--ash); }
+
+/* free spots of a hovered size: the thick dashed outline stays, the fill is very light */
+.dir-e .spot { background: rgba(60, 170, 80, 0.06); border: 2px dashed #3f9a4d; }
+
+/* grids stay side by side; the stash box anchors the floating card */
+.dir-e .gridbox { position: relative; }
+
+/* floating card: next to the item, as in the game. Rule: on the right of the grid that holds the item (on its left
+   when the right side has no room), top aligned with the top of that grid; when it would pass the bottom of the
+   window it moves up, never higher than the top of the sheet's tabs. It takes the width of its longest line. */
+.dir-e .tooltip.float {
+  position: absolute;
+  z-index: 5;
+  left: calc(100% + 12px);
+  top: 0;
+  width: max-content;
+  white-space: nowrap;
+  padding: 12px 18px 14px;
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.dir-e .line.unmet { color: var(--game-red); }
+
+@media (max-width: 1300px) {
+  body.dir-e .content { grid-template-columns: 232px 236px minmax(0, 1fr); }
+  .dir-e .tooltip.float { font-size: 13px; padding: 10px 12px 12px; left: calc(100% + 10px); }
+  .dir-e .tooltip.float .tname { font-size: 16px; }
+  .dir-e .folders li { font-size: 14px; padding-left: 8px; }
+  .dir-e .folders li.sub { padding-left: 18px; }
+  .dir-e .filters { grid-template-columns: 1fr 1fr; }
+  /* narrower sheet: the stash goes under the inventory, the card stays on the right of the stash */
+  .dir-e .grids { flex-direction: column; }
+}
