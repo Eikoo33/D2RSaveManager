@@ -128,12 +128,15 @@ button.tile:hover {
   font-weight: 600;
   line-height: 1.2;
 }
-/* nom dont un mot sortirait de la tuile (nameFit) : un ou deux crans plus petit */
+/* nom dont un mot sortirait de la tuile (nameFit) : un, deux ou trois crans plus petit */
 .name.smaller {
   font-size: 10.5px;
 }
 .name.smallest {
   font-size: 10px;
+}
+.name.tightest {
+  font-size: 9.5px;
 }
 /* manquante : image grise et effacée, nom en texte secondaire (contraste 6,7:1 sur le fond de la tuile) */
 .missing .pic {

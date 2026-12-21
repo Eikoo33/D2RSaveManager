@@ -112,7 +112,7 @@ describe('tuile du mur de la collection', () => {
 
   it('écrit plus petit un nom dont un mot sortirait de la tuile, et garde la taille des autres', () => {
     const long = mount(CollectionTile, { props: { entry: entry({ name: 'Messerschmidt’s Reaver' }) } })
-    expect(long.get('.name').classes()).toContain('smallest')
+    expect(long.get('.name').classes()).toContain('tightest')
     const short = mount(CollectionTile, { props: { entry: entry() } })
     expect(short.get('.name').classes()).toEqual(['name', 'q-unique'])
   })

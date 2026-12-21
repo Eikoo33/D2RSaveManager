@@ -47,15 +47,22 @@ const NAME_ROOM = 76
 /** largeur en em d'un mot du nom */
 const emWidth = (word: string): number => [...word].reduce((sum, c) => sum + (GLYPHS[c] ?? OTHER_GLYPH), 0)
 
+/** crans du nom d'une tuile, du plus grand au plus petit : sa taille en px et sa classe */
+const NAME_STEPS = [
+  [11.5, ''],
+  [10.5, 'smaller'],
+  [10, 'smallest'],
+] as const
+
 /**
  * Taille du nom d'une tuile, d'après son mot le plus large (le navigateur passe à la ligne aux espaces et après un
- * trait d'union) : '' garde 11,5 px ; 'smaller' (10,5 px) puis 'smallest' (10 px) quand le mot sortirait de la tuile.
+ * trait d'union) : le premier cran où ce mot tient dans la tuile ; '' garde 11,5 px, 'smaller' 10,5 px, 'smallest'
+ * 10 px, et 'tightest' (9,5 px) quand il ne tient pas même à 10 px.
  */
-export function nameFit(name: string): '' | 'smaller' | 'smallest' {
+export function nameFit(name: string): '' | 'smaller' | 'smallest' | 'tightest' {
   const words = name.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+|(?<=-)/)
   const em = Math.max(...words.map(emWidth))
-  if (em * 11.5 <= NAME_ROOM) return ''
-  return em * 10.5 <= NAME_ROOM ? 'smaller' : 'smallest'
+  return NAME_STEPS.find(([size]) => em * size <= NAME_ROOM)?.[1] ?? 'tightest'
 }
 
 /** entrée trouvée (possédée ou non) de clé `key`, à toute profondeur ; null si elle manque ou n'est pas au mur */

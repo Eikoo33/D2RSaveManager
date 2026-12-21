@@ -1818,10 +1818,12 @@ A compact tile: 86 px wide, at least 86 px high, padding 6 × 4, radius 6, 1 px 
     |---|---|
     | 76 px or less (the room inside the padding) | 11.5 px |
     | wider, but 76 px or less at 10.5 px | 10.5 px |
-    | wider still | 10 px, the smallest size kept readable |
+    | wider, but 76 px or less at 10 px | 10 px |
+    | wider still | 9.5 px |
 
   - The widest word counts the width of each letter in Georgia semi-bold. The name breaks at spaces and after a hyphen, so a hyphen ends a word.
-  - A few names stay wider than the tile at 10 px. "Messerschmidt's" goes past the border by a quarter of a pixel. "Thunderstroke" and "Messerschmidt" stay inside the padding.
+  - A missing tile takes the same size as a found one, although its normal weight is narrower.
+  - Three names need 9.5 px: "Messerschmidt's Reaver", "Thunderstroke" and "Écorcheur de Messerschmidt". At 9.5 px, "Messerschmidt's" is still 3 px wider than the room on each side. It stays inside the padding.
 - **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them, six runes at most. Its name is below. The tile also widens for a long name, so its name keeps 11.5 px.
 - A found tile is a button: hover gives a `--panel-2` background and a gold-dim border, focus the gold outline of every button.
 

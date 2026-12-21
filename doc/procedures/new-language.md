@@ -186,7 +186,7 @@ Order of the steps:
 
 1. backend core: enum, texts, game column (B1 to B4);
 2. the contract and golden files (C1, C2);
-3. the front end (F1 to F3);
+3. the front end (F1 to F4);
 4. the installer (I1) and the documents.
 
 Each step: test first (red), then the code (green), then refactor ([Running the tests](game-data-update.md#running-the-tests)).
@@ -430,6 +430,18 @@ Nothing is language-specific in the search.
 - The front-end filters do the same (`frontend/src/searchText.ts`).
 
 This suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
+
+### F4. Names of the collection tiles
+
+A long name on the wall of the Collection tab is written smaller when a word would leave its tile.
+
+1. **Where**: `nameFit` of `frontend/src/collectionWall.ts` estimates the widest word. It uses the table `GLYPHS`: the width of each letter in Georgia semi-bold, in em.
+2. **Accents**: an accented letter takes the width of its base letter. A character outside the table counts 0.65 em.
+3. **Check the names of the new language**:
+   - list the names of the collection in that language, from its golden file `collection-taken-over.json`;
+   - show each name in a tile of the wall, in the browser, at the size `nameFit` gives;
+   - compare the width of the name with the room of the tile (76 px).
+4. **If a name leaves its tile**: add the missing letters to `GLYPHS`, measured in the browser, then a test in `collectionWall.test.ts`.
 
 ### I1. Installer (`installer/windows/D2RSaveManager.iss`)
 

@@ -182,8 +182,14 @@ describe('taille du nom d’une tuile, d’après son mot le plus large', () => 
   })
 
   it('réduit de deux crans le nom dont un mot dépasse davantage', () => {
-    expect(nameFit('Messerschmidt’s Reaver')).toBe('smallest')
-    expect(nameFit('Écorcheur de Messerschmidt')).toBe('smallest')
+    expect(nameFit('La Désapointeuse')).toBe('smallest')
+    expect(nameFit('Ars Dul’Mephistos')).toBe('smallest')
+  })
+
+  it('réduit de trois crans le nom dont un mot ne tient pas même au deuxième cran', () => {
+    expect(nameFit('Thunderstroke')).toBe('tightest')
+    expect(nameFit('Écorcheur de Messerschmidt')).toBe('tightest')
+    expect(nameFit('Messerschmidt’s Reaver')).toBe('tightest')
   })
 
   it('coupe un mot après son trait d’union, comme le navigateur', () => {
