@@ -300,7 +300,7 @@ describe('collection datée et trophées', () => {
     expect(read).toHaveBeenCalledTimes(2)
   })
 
-  it('une lecture refusée de la collection datée ne montre rien d’elle, la collection globale reste montrée', async () => {
+  it('lecture refusée de la collection datée : rien d’elle ne se montre, la globale reste', async () => {
     vi.spyOn(api, 'collection').mockResolvedValue(view())
     vi.mocked(api.datedCollections).mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Disque illisible'))
     collection.dated = withDated()
@@ -419,6 +419,36 @@ describe('collection datée et trophées', () => {
   })
 })
 
+describe('nouveautés de la collection datée', () => {
+  it('globale montrée sans nouveauté, nouveautés de la collection datée au statut : les efface', async () => {
+    vi.mocked(api.datedCollections).mockResolvedValue(withDated())
+    vi.spyOn(api, 'collection').mockResolvedValue(view(0))
+    const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
+    store.status!.collectionNovelties = 3
+    mount(Follower)
+    await flushPromises()
+    expect(seen).toHaveBeenCalledOnce()
+    expect(store.status!.collectionNovelties).toBe(0)
+  })
+
+  it('un trophée montré n’efface jamais les nouveautés du statut', async () => {
+    vi.mocked(api.datedCollections).mockResolvedValue(withDated())
+    vi.spyOn(api, 'collection').mockResolvedValue(view(0))
+    const seen = vi.spyOn(api, 'markCollectionSeen')
+    store.status!.collectionNovelties = 3
+    await chooseCollection({ which: 'trophy', started: Date.UTC(2026, 0, 1) })
+    expect(seen).not.toHaveBeenCalled()
+  })
+
+  it('sans statut lu, seules les nouveautés de la vue comptent', async () => {
+    vi.spyOn(api, 'collection').mockResolvedValue(view(0))
+    const seen = vi.spyOn(api, 'markCollectionSeen')
+    store.status = null
+    await chooseCollection({ which: 'global' })
+    expect(seen).not.toHaveBeenCalled()
+  })
+})
+
 describe('collection datée et trophées, onglet caché', () => {
   it('un autre mode affiché revient à la collection globale, sans rien lire tant que l’onglet est caché', async () => {
     vi.mocked(api.datedCollections).mockResolvedValue(withDated())
@@ -446,31 +476,50 @@ describe('début et suppression de la collection datée', () => {
     expect(status).toHaveBeenCalledOnce()
   })
 
-  it('transmet un refus du début, sans rien changer', async () => {
-    const refusal = new ApiError(409, 'DATED_COLLECTION_NO_SAVES', 'Aucune sauvegarde')
+  it('transmet un refus du début, après avoir relu la collection datée et la collection montrée', async () => {
+    const refusal = new ApiError(409, 'DATED_COLLECTION_IN_PROGRESS', 'Déjà en cours')
     vi.spyOn(api, 'startDatedCollection').mockRejectedValue(refusal)
+    vi.mocked(api.datedCollections).mockResolvedValue(withDated())
+    vi.spyOn(api, 'collection').mockResolvedValue(view())
     await expect(startDatedCollection()).rejects.toBe(refusal)
+    expect(collection.dated).toEqual(withDated())
+    expect(api.collection).toHaveBeenCalledWith({ which: 'global' })
     expect(collection.choice).toEqual({ which: 'global' })
     expect(store.revision).toBe(0)
   })
 
-  it('supprime la collection datée, revient à la collection globale, signale le changement et renvoie la réponse', async () => {
+  it('supprime la collection datée, revient à la globale, signale le changement, renvoie la réponse', async () => {
     const deleted = { found: 4, setAside: 'C:\\data\\set-aside\\20261221\\dated-collection-ROTW-101500.json' }
     const remove = vi.spyOn(api, 'deleteDatedCollection').mockResolvedValue(deleted)
-    vi.spyOn(api, 'status').mockResolvedValue({ collectionNovelties: 0 } as Status)
+    const status = vi.spyOn(api, 'status').mockResolvedValue({ collectionNovelties: 0 } as Status)
     collection.choice = { which: 'dated' }
     await expect(deleteDatedCollection()).resolves.toEqual(deleted)
     expect(remove).toHaveBeenCalledOnce()
     expect(collection.choice).toEqual({ which: 'global' })
     expect(store.revision).toBe(1)
+    expect(status).toHaveBeenCalledOnce()
   })
 
-  it('transmet un refus de la suppression, sans rien changer', async () => {
+  it('transmet un refus de la suppression, après relecture ; la collection datée reste montrée', async () => {
     const refusal = new ApiError(500, 'IO_ERROR', 'Pas mise de côté')
     vi.spyOn(api, 'deleteDatedCollection').mockRejectedValue(refusal)
+    vi.mocked(api.datedCollections).mockResolvedValue(withDated())
+    vi.spyOn(api, 'collection').mockResolvedValue(view())
     collection.choice = { which: 'dated' }
     await expect(deleteDatedCollection()).rejects.toBe(refusal)
+    expect(api.datedCollections).toHaveBeenCalledOnce()
     expect(collection.choice).toEqual({ which: 'dated' })
     expect(store.revision).toBe(0)
+  })
+
+  it('suppression refusée car réglage coupé : relue, la collection globale est montrée', async () => {
+    const refusal = new ApiError(409, 'DATED_COLLECTIONS_TURNED_OFF', 'Désactivées')
+    vi.spyOn(api, 'deleteDatedCollection').mockRejectedValue(refusal)
+    vi.mocked(api.datedCollections).mockResolvedValue(overview({ enabled: false }))
+    vi.spyOn(api, 'collection').mockResolvedValue(view())
+    collection.choice = { which: 'dated' }
+    await expect(deleteDatedCollection()).rejects.toBe(refusal)
+    expect(collection.choice).toEqual({ which: 'global' })
+    expect(api.collection).toHaveBeenCalledWith({ which: 'global' })
   })
 })

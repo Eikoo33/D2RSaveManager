@@ -75,22 +75,35 @@ export async function chooseCollection(choice: CollectionChoice): Promise<void> 
   await consult()
 }
 
-/** commence la collection datée du mode affiché, puis la montre ; un refus est levé, rien ne change */
+/**
+ * commence la collection datée du mode affiché, puis la montre. Un refus est levé, rien ne change : la collection datée
+ * est relue d'abord (elle a pu changer depuis sa lecture : commencée, ou réglage coupé ailleurs).
+ */
 export async function startDatedCollection(): Promise<void> {
-  await api.startDatedCollection()
+  await rereadIfRefused(api.startDatedCollection())
   collection.choice = { which: 'dated' }
   changed()
 }
 
 /**
  * supprime la collection datée du mode affiché, puis revient à la collection globale ; renvoie les trouvailles
- * perdues et le fichier mis de côté. Un refus est levé, rien ne change.
+ * perdues et le fichier mis de côté. Un refus est levé, rien ne change, après une relecture comme pour le début.
  */
 export async function deleteDatedCollection(): Promise<DatedCollectionDeleted> {
-  const deleted = await api.deleteDatedCollection()
+  const deleted = await rereadIfRefused(api.deleteDatedCollection())
   collection.choice = GLOBAL
   changed()
   return deleted
+}
+
+/** requête d'un début ou d'une suppression : un refus est levé après une nouvelle consultation */
+async function rereadIfRefused<T>(request: Promise<T>): Promise<T> {
+  try {
+    return await request
+  } catch (e) {
+    await consult()
+    throw e
+  }
 }
 
 /**
@@ -127,9 +140,10 @@ async function consult(): Promise<void> {
   const refused = await loadCollection()
   // disparue depuis : relue, la collection globale prend sa place (elle n'est jamais refusée ainsi)
   if (collection.choice.which !== 'global' && GONE.includes(refused)) return chooseCollection(GLOBAL)
-  // lecture échouée : la vue gardée est d'avant, ses nouveautés ne sont pas celles du moment
-  const writes = collection.choice.which !== 'trophy'
-  if (writes && !collection.error && collection.view!.novelties > 0) await markCollectionSeen().catch(() => {})
+  // lecture échouée : la vue gardée est d'avant, ses nouveautés ne sont pas celles du moment. Le statut compte celles de
+  // la collection datée en cours : la globale montrée peut ne pas en avoir, l'effacement vaut pour les deux
+  if (collection.choice.which === 'trophy' || collection.error) return
+  if (collection.view!.novelties > 0 || store.status?.collectionNovelties) await markCollectionSeen().catch(() => {})
 }
 
 /**

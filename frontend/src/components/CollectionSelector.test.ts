@@ -58,6 +58,9 @@ beforeEach(() => {
   collection.choice = { which: 'global' }
   collection.dated = null
   vi.spyOn(api, 'status').mockResolvedValue(store.status)
+  // relue après un refus : la même collection datée, la collection globale sans nouveauté
+  vi.spyOn(api, 'datedCollections').mockImplementation(async () => collection.dated!)
+  vi.spyOn(api, 'collection').mockResolvedValue({ novelties: 0 } as CollectionView)
 })
 
 describe('CollectionSelector : sélecteur', () => {
@@ -251,6 +254,31 @@ describe('CollectionSelector : nouvelle collection datée', () => {
     expect(w.find('p.error-text').exists()).toBe(false)
   })
 
+  it('un refus relit la collection datée ; réglage coupé ailleurs, plus rien ne se montre', async () => {
+    vi.spyOn(api, 'startDatedCollection').mockRejectedValue(
+      new ApiError(409, 'DATED_COLLECTIONS_TURNED_OFF', 'The dated collections are turned off.'),
+    )
+    vi.mocked(api.datedCollections).mockResolvedValue(overview({ enabled: false }))
+    const w = await open(overview())
+    await w.get('button.start').trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(api.datedCollections).toHaveBeenCalledOnce()
+    expect(w.html()).toBe('<!--v-if-->')
+  })
+
+  it('le message d’un refus disparaît quand le mode affiché change', async () => {
+    vi.spyOn(api, 'startDatedCollection').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_NO_SAVES', 'No save.'))
+    const w = await open(overview())
+    await w.get('button.start').trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(w.get('p.error-text').text()).toBe('No save.')
+    store.status!.gameMode = { gameKind: 'expansion', hardcore: false }
+    await flushPromises()
+    expect(w.find('p.error-text').exists()).toBe(false)
+  })
+
   it('en français', async () => {
     store.status!.language = 'fr'
     const w = await open(overview())
@@ -273,7 +301,7 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(w.get('button.delete').classes()).toEqual(['delete', 'danger', 'small'])
   })
 
-  it('demande une confirmation de danger qui nomme le mode et dit que les trouvailles et leurs dates sont perdues', async () => {
+  it('confirmation de danger : nomme le mode, dit que les trouvailles et leurs dates sont perdues', async () => {
     const remove = vi.spyOn(api, 'deleteDatedCollection')
     const w = await open(dated('inProgress'))
     await w.get('button.delete').trigger('click')

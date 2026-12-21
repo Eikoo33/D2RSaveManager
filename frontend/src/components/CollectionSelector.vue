@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { CollectionChoice } from '../api'
 import { chooseCollection, collection, deleteDatedCollection, startDatedCollection } from '../collection'
 import { confirmDialog } from '../dialogs'
@@ -57,8 +57,9 @@ const deletable = computed(() => ['inProgress', 'paused', 'unreadable'].includes
 
 /** un début ou une suppression attend sa réponse */
 const busy = ref(false)
-/** refus du dernier début ou de la dernière suppression : le message du backend */
+/** refus du dernier début ou de la dernière suppression : le message du backend, effacé quand le mode change */
 const error = ref('')
+watch([() => store.status?.gameMode.gameKind, () => store.status?.gameMode.hardcore], () => (error.value = ''))
 
 /** lance une action : les boutons attendent sa réponse, un refus montre son message */
 async function run(action: () => Promise<void>) {
