@@ -140,7 +140,7 @@ A new requirement is written without its anchor. The script adds it.
 
 ### A new error code
 
-The contract lists the error codes, in the `enum` of the schema `ErrorCode` of `openapi.yaml`. Each code of this list has one definition in `api.md`. The script cannot guess the row that defines a code, so the anchor is written by hand.
+The contract lists the error codes. The list is the `enum` of the schema `ErrorCode` in `openapi.yaml`. Each code of this list has one definition in `api.md`. The script cannot guess which row defines a code. So the writer adds the anchor by hand.
 
 1. Choose the row that defines the code. The table below gives the rule.
 2. Write the anchor just before the code span, in the cell of the code.
@@ -156,7 +156,7 @@ The check reports a code of the contract without anchor. It also reports an anch
 
 ### A new setting key
 
-The store of the settings (`JsonSettingsStore` of `d2r-infra`) reads the keys of `settings.json`. Each key it reads has one definition, its row in the table "Settings editable in the interface" of `configuration.md`.
+The store of the settings reads the keys of `settings.json`. This store is `JsonSettingsStore`, in `d2r-infra`. Each key it reads has one definition. The definition is the row of the key in the table "Settings editable in the interface" of `configuration.md`.
 
 1. Add the row of the key to that table.
 2. Write the anchor just before the key, in the Key cell.
@@ -167,7 +167,7 @@ The check reports a key of the store without anchor. It also reports an anchor w
 
 ### A key that also names something else
 
-Some keys are also the name of a field of another DTO of the API, or a word of the game. `gameKind` is a setting, and a field of a character. Such a key is ambiguous. The script holds the list of the ambiguous keys (`ambiguous` of the family `SETTING_KEYS`).
+Some keys are also the name of a field of another DTO of the API, or a word of the game. `gameKind` is a setting, and a field of a character. Such a key is ambiguous. The script holds the list of the ambiguous keys. This list is `ambiguous`, in the family `SETTING_KEYS`.
 
 | Where an ambiguous key is written | What the script does |
 |---|---|
@@ -209,9 +209,14 @@ The identifier stays as it is in these places:
 - the text of a link to another place, for example an entry of a table of contents;
 - a family of requirements written with a wildcard, such as `EF-COF-*`.
 
-An error code and a setting key are only recognised in a code span. A word of the same shape that is not defined is not an identifier. The script ignores it: an environment variable, a constant, a status of the HTTP library, a field of a DTO.
+The script recognises an error code or a setting key only in a code span. A word of the same shape that is not defined is not an identifier. The script ignores such a word. Examples:
 
-A link written by hand around an error code or a setting key is left as it is, wherever it points.
+- an environment variable;
+- a constant;
+- a status of the HTTP library;
+- a field of a DTO.
+
+The script leaves a link written by hand around an error code or a setting key as it is, wherever it points.
 
 ### The script
 
@@ -237,9 +242,24 @@ The check reports these problems:
 | an error code of the contract, or a key of the store, without definition | no |
 | an error code or a key defined that its list does not hold | no |
 
-The exit code is 0 without problem, 1 with problems, and 2 when a file cannot be read. The script reads the documents, `doc/technical/openapi.yaml` for the list of the error codes, and `backend/crates/d2r-infra/src/json_settings_store.rs` for the list of the keys.
+| Exit code | When |
+|---|---|
+| 0 | no problem |
+| 1 | problems |
+| 2 | a file cannot be read |
 
-A family is one entry of `FAMILIES` in the script. It gives the pattern of an identifier and the document that defines it. It also says how a definition is recognised, and which file lists the identifiers when one does.
+The script reads these files:
+
+- the documents;
+- `doc/technical/openapi.yaml`, for the list of the error codes;
+- `backend/crates/d2r-infra/src/json_settings_store.rs`, for the list of the keys.
+
+A family is one entry of `FAMILIES` in the script. The entry gives:
+
+- the pattern of an identifier;
+- the document that defines it;
+- how the script recognises a definition;
+- the file that lists the identifiers, when there is one.
 
 ## Checks before a commit
 
