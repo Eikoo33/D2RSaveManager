@@ -4,7 +4,7 @@ title: Ergonomics review of the Vue front end
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:02Z'
-updated_date: '2026-12-21T11:22:36Z'
+updated_date: '2026-12-21T11:29:17Z'
 labels:
   - frontend
 dependencies: []
@@ -27,7 +27,7 @@ User's idea (2026-12-08), before a possible Tauri desktop client: journeys, read
 | 1 | 1b | frontend-developer | Mockups D and D2: the header of A on the windows of B, without the carved outer frame; D2 has the main action as a slab with gems | none | | done |
 | 2 | 2 | orchestrator, frontend-developer | Review of the readability and of the journeys of the Characters tab: 14 numbered findings, each decided by the user | none | | done |
 | 2 | 2b | frontend-developer | Mockup E: D2 with the decisions of the review; kept by the user | none | | done |
-| 3 | 3 | to define | The direction and the decisions kept become Backlog tasks | | | to do |
+| 3 | 3 | orchestrator | The direction and the decisions kept become Backlog tasks of milestone 1.8: TASK-104 (graphic base of the whole application), TASK-105 (Characters tab), TASK-106 to TASK-110 (review of each other tab) | none | | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -69,4 +69,10 @@ User's idea (2026-12-08), before a possible Tauri desktop client: journeys, read
 | 2026-12-21 | Mockup E is kept as the base of the Characters tab: D2 with the decisions of the review | user |
 | 2026-12-21 | The floating item card opens next to the clicked item, as in the game, even when it covers the other grid | user |
 | 2026-12-21 | The red of the game is #ff4d4d (R 255, G 77, B 77), the red of the game's colour table given by the D2R Data Guide; the HD profile of the game gives a red of R 252. Its contrast is 5.4 to 6.2:1 on the backgrounds of the mockup, under the goal of 7:1, accepted since the user asked for the red of the game | user for the choice, orchestrator for the value |
+
+| Date | Decision on what follows | By |
+| --- | --- | --- |
+| 2026-12-21 | The work is split in two: first the graphic base common to every tab, then the layout of the Characters tab | user |
+| 2026-12-21 | These tasks go to release 1.8 | user |
+| 2026-12-21 | Every other tab gets the same review, one task per tab, after the Characters tab | user |
 <!-- SECTION:NOTES:END -->
