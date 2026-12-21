@@ -34,7 +34,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
   - in the middle, the cards, with the filters and the sorting;
   - on the right, the sheet of the character or of the stash you click.
 - **Items tab:** the search, its facets on the left, the results in the middle, the card of the selected item on the right.
-- **Collection tab:** what you have found among the uniques, set items, runes and runewords of the game: its statistics, then the wall of every entry, found or missing (see [Collection](#collection)).
+- **Collection tab:** what you have found among the uniques, set items, runes and runewords of the game: the collection shown (global, dated or a trophy), its statistics, then the wall of every entry, found or missing (see [Collection](#collection)).
 - **Transfer tab:** two sub-tabs, **Move** (the move buffer, the favourite lists, and two owners side by side, to drag items from one to the other) and **Favourites** (your favourite lists of items).
 - **Backups tab:** two sub-tabs, **Settings** (the backup settings and history) and **Restore** (browse a dated backup, restore a character from it, open its folder or delete it).
 - **Scans tab:** its settings and its history.
@@ -139,9 +139,10 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Everywhere an item is listed:** a small gold ★ on its image in the layouts and after its name in the rows, ★ and **+** at the end of each item row, **Add to a list…** in the selection bar, the lists named in a box under the item card (after its size), and the Favourites panel of the Transfer tab.
 
 **Collection**
-- **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one collection per game mode.
-- **Started when you choose:** from nothing, or by taking over what the game's Chronicle and your saves already hold.
+- **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
+- **Started by itself:** the global collection of a game mode starts at the first scan that finds saves of that mode. It takes over what the game's Chronicle and your saves already hold.
 - **Kept up to date by the scans:** an item seen for the first time is recorded with its date; an item found stays found, even once sold or lost. The tab carries a badge with the number of new finds.
+- **Dated collections:** a dated collection counts only what you find after its start. Complete at 100 %, it becomes a trophy, and a new one can start.
 - **A wall and statistics:** every entry by its picture, found in colour and missing greyed, sorted by category, type and tier; the percentage found, the last finds and the progress over time. A click on a found entry says where its copies are.
 
 **Archiving**
@@ -159,8 +160,8 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **Backup folders at hand:** open the backup folder, or the folder of one dated backup, in the Windows Explorer; delete a dated backup you no longer need, which goes to the Windows Recycle Bin.
 - **History:** backups and scans each have their own history, viewable in the interface.
-- **Collections kept with the backups:** each backup also copies the collection of each game mode. The backup of a collection can be put back from the Collection tab.
-- **Export and import of the data:** the settings, the collections, the favourite lists and the histories go into one zip file, from ⚙ Settings. The file can be imported on this computer or on another one.
+- **Collections kept with the backups:** each backup also copies the collection of each game mode, its dated collection and its trophies. The backup of a collection can be put back from the Collection tab.
+- **Export and import of the data:** the settings, the collections, the dated collections, the trophies, the favourite lists and the histories go into one zip file, from ⚙ Settings. The file can be imported on this computer or on another one.
 
 **Languages**
 - **Two independent settings, in French or English:** the interface language and the item language, both English by default. Item texts come from the game's language files.
@@ -228,7 +229,7 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 ![The Settings window](images/user-guide/settings.png)
 
-*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, lock of the game mode, log level. The Log tab shows the [log](#logs). The Data tab [exports and imports the data](#exporting-and-importing-the-data).*
+*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, lock of the game mode, dated collections, log level. The Log tab shows the [log](#logs). The Data tab [exports and imports the data](#exporting-and-importing-the-data).*
 
 ## Usage
 
@@ -330,7 +331,7 @@ A favourite list is a named list of items: the items you are collecting for a ch
 
 ### Collection
 
-The **Collection** tab follows what you have found among everything the game can drop or make: its uniques, set items, runes and runewords. Each game mode has its own collection, and the tab shows the one of the game mode shown (see [Game modes](#game-modes)).
+The **Collection** tab follows what you have found among everything the game can drop or make: its uniques, set items, runes and runewords. Each game mode has its own global collection, and the tab shows the one of the game mode shown (see [Game modes](#game-modes)). Each game mode can also have a [dated collection](#dated-collections), which counts only what you find after its start.
 
 | Game mode | Uniques | Set items | Runes | Runewords |
 |---|---|---|---|---|
@@ -344,27 +345,23 @@ Each game mode only counts what exists in it:
 - the uniques, set items and runewords added with Reign of the Warlock are not in the collections of the Expansion;
 - the six original sunder charms (Cold Rupture, Flame Rift…) count in the Expansion only, and their latent and renewed versions in Reign of the Warlock only.
 
-#### Starting a collection
+#### The global collection
 
-A collection is not started by itself: the first time you open the tab for a game mode, it says how much there is to find and asks how to start.
+You never start the global collection. It starts by itself at the first scan that finds saves of the game mode. That scan takes over what exists:
 
-| Choice | The collection starts with |
-|---|---|
-| **New collection** | nothing found: only what the scans see from then on is recorded |
-| **Take over what exists** | what the game's Chronicle recorded (Reign of the Warlock only), with the date of each find and what dropped it, then everything your characters, their mercenaries, your archives and your shared stash hold, marked **found before** and dated the day of the take-over |
+1. In Reign of the Warlock, it reads the game's Chronicle. Each find of the Chronicle keeps its date and what dropped it.
+2. It then reads everything your characters, their mercenaries, your archives and your shared stash hold. What only they hold is marked **found before** and dated the day of the start.
 
-A window asks you to confirm. The choice is made once: a collection that is started cannot be started again.
-
-![The start of a collection](images/user-guide/collection-start.png)
-
-*The Collection tab of a game mode whose collection is not started: what there is to find, and the two ways to start.*
+- **Before any save of the mode is found,** the tab says how much there is to find, and that the collection will start by itself.
+- **The global collection is never reset.** It keeps its finds and their dates.
+- **Nothing of the start is new:** the finds of the start never count in the badge of new finds.
 
 #### What counts as a find
 
 - **After each scan** (at start-up, at the scan interval, continuously while the game runs, or ⟳), every item of the catalogue seen for the first time is recorded, with the date of the scan. Items worn by a mercenary, kept by a mule or an archived character, and items set in sockets count too.
 - **In Reign of the Warlock,** the game's Chronicle is read at each scan: a find it holds takes its date and what dropped it (a monster, a chest…).
 - **A find is never removed:** an item you sold, lost or destroyed stays found.
-- **A rune must be picked up:** a rune made in the Horadric Cube from lower runes is not a find. The application compares the runes of two scans: a rune that appears while the runes just below it are gone, in the number the cube needs (3 El for an Eld, 2 Ist for a Gul), was made in the cube. It stays missing on the wall until you pick one up. The runes you hold when you take over what exists all count.
+- **A rune must be picked up:** a rune made in the Horadric Cube from lower runes is not a find. The application compares the runes of two scans: a rune that appears while the runes just below it are gone, in the number the cube needs (3 El for an Eld, 2 Ist for a Gul), was made in the cube. It stays missing on the wall until you pick one up. The runes your saves hold when the global collection starts all count.
 - **While a save cannot be read,** no rune is recorded: the next scan that reads every save decides.
 - **Every game mode is followed:** each scan records the finds of every game mode whose collection is started, whichever mode is shown. A find made in another mode is dated the scan that saw it, and shows as new when you switch to that mode.
 - **No save is written:** the collection only reads your saves.
@@ -381,11 +378,12 @@ Under the statistics, the wall shows every entry by its picture, with its name: 
 - **Folding:** a click on a heading folds or unfolds its group; the two double chevrons next to the filter unfold or fold everything at once. The application remembers what is folded.
 - **Filter:** **All**, **Missing**, **Found** or **No longer owned**. The counts of the headings follow it: with **Missing**, a heading counts its missing entries.
 - **No longer owned:** an entry found of which no copy is left in your saves keeps its colour, with a dashed outline and a small ⊘ mark.
-- **New finds:** the Collection tab of the header carries a badge with the number of finds recorded since you last opened it; these finds are marked on the wall, and opening the tab clears the badge. The finds of a take-over are never new.
+- **New finds:** the Collection tab of the header carries a badge with the number of finds recorded since you last opened it. These finds are marked on the wall. Opening the tab clears the badge.
+- **The badge and the dated collection:** while a dated collection is in progress, the badge counts its new finds. Opening the tab clears the new finds of both collections, whichever one is shown.
 
 ![The Collection tab](images/user-guide/collection.png)
 
-*The Collection tab: the percentage found and its detail by category, the last finds with their origin, the progress over time, then the wall, here the unique axes and wands by tier; the dashed tiles with ⊘ are found but no longer owned, the greyed ones missing.*
+*The Collection tab of a game mode without a dated collection: **New dated collection** under the title, the percentage found and its detail by category, the last finds with their origin, the progress over time, then the wall, here the unique axes and wands by tier; the dashed tiles with ⊘ are found but no longer owned, the greyed ones missing.*
 
 #### Statistics
 
@@ -397,7 +395,7 @@ Under the statistics, the wall shows every entry by its picture, with its name: 
 
 Click a found entry: its detail opens next to the wall.
 
-- **Its find:** the date, the origin (the game's Chronicle, a scan, or found before the collection started) and what dropped it when the Chronicle says so.
+- **Its find:** the date, the origin (the game's Chronicle, a scan, or found before the global collection started) and what dropped it when the Chronicle says so.
 - **Its copies:** each copy in your saves, with its owner and where it lies; a copy set in a socket names the item that holds it. A click on a line opens the sheet of its owner on the item.
 - **No longer owned:** the detail says that no copy is left in the saves.
 
@@ -407,25 +405,166 @@ Escape or ✕ closes the detail. A missing entry has no detail.
 
 *Harlequin Crest clicked on the wall: found on the date the Chronicle gives, dropped by a casket, and its four copies in the saves, each line opening the sheet of its owner.*
 
-#### Restoring a backup of the collection
+#### Dated collections
 
-Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection of each game mode. If a collection is lost or damaged, you can restore it from a backup.
+A dated collection counts only what you find after its start. The global collection goes on beside it, unchanged.
+
+| | Global collection | Dated collection |
+|---|---|---|
+| What it counts | everything your saves and the Chronicle ever held | only what you find after its start |
+| Start | by itself, at the first scan that finds saves of the mode | when you click **New dated collection** |
+| How many | one per game mode | one in progress per game mode |
+| End | never | complete at 100 %, it becomes a [trophy](#trophies); or you delete it |
+
+**To start a dated collection:**
 
 1. Open the **Collection** tab of the game mode.
-2. Click **Restore a backup…** at the top right of the tab. The button is there whether the collection is started, not started or unreadable.
-3. The window lists the backups that hold this collection, newest first. Each line gives the day of the backup. It also gives when the collection of that backup was started, and how many entries it has found.
-4. Click a backup. A confirmation compares the backup with the current collection. It warns you when the backup has fewer finds.
-5. Click **Restore**.
+2. Click **New dated collection**, under the title of the tab. The button is there while the mode has no dated collection.
+3. A window says what a dated collection is. Click **Start**.
 
-- **Nothing is lost:** the collection that was replaced is not deleted. It is set aside in the `set-aside` folder of the data folder, and the message of the restore gives its path.
+The tab then shows the new dated collection. The start is refused in these cases, and the tab shows why:
+
+| Case | What to do |
+|---|---|
+| a save of the mode cannot be read | the message names the save. Its items would count later as new finds, so the start waits until every save can be read |
+| no save of the mode is found | play a character of that mode first |
+| a dated collection is in progress | complete it or delete it first |
+| a dated collection is complete, but not a trophy yet | wait for the next scan: it makes it a trophy |
+| a backup, a deletion of a backup, a restore of the collection or an import of the data runs | wait for its end; the message names what runs |
+
+**What counts in a dated collection.** After each scan, the dated collection of each game mode records what is new since its start, whether the mode is shown or not.
+
+| Case | Counts |
+|---|---|
+| an item found after the start | yes |
+| an item your saves held at the start, even moved to another character or to the shared stash | no |
+| a runeword made after the start in a new base | yes |
+| a runeword made after the start in a base you held at the start | no, unless the Chronicle dates its first find after the start |
+| a rune picked up after the start | yes |
+| a rune made in the Horadric Cube | no |
+| a rune you held at the start | no |
+| a find the Chronicle dates after the start, even if the item is gone since | yes |
+| a find the Chronicle dates before the start | no |
+
+- A dated collection takes nothing over: none of its finds is **found before**.
+- A find stays found, as in the global collection.
+
+![A dated collection](images/user-guide/collection-dated.png)
+
+*A dated collection chosen in the list **Collection shown**, with the **Found** filter: Valhara came back into the saves after its start, so her items count as new finds, dated by the scan that saw them. **Delete the dated collection** is next to the list.*
+
+#### Trophies
+
+A dated collection complete at 100 % becomes a trophy. This happens at the scan that finds its last entry.
+
+- A trophy keeps its start date, its end date and its finds.
+- A trophy is read-only. It is never deleted.
+- Once the trophy is kept, a new dated collection can start.
+- The list **Collection shown** gives each trophy with its start, its end and its duration in days and hours.
+
+![A trophy](images/user-guide/collection-trophy.png)
+
+*A trophy chosen in the list **Collection shown**: started on September 1, complete on November 28, after 88 days and 4 hours. The trophy of this picture was made for it: the reference saves cannot complete a collection.*
+
+#### Deleting a dated collection
+
+1. Click **Delete the dated collection**, next to the list at the top of the tab.
+2. A confirmation names the game mode. It says that the finds and their dates will be lost, and that the global collection and the trophies do not change.
+3. Click **Delete**.
+
+- **After the deletion,** the tab says how many finds were lost and where the file was set aside. It shows the global collection again.
+- **The file is kept:** it goes to the `set-aside` folder of the data folder. The application never reads it back.
+- **A dated collection that cannot be read** can only be deleted. Its confirmation says so.
+- **A new dated collection** can then start.
+- **Refused while a backup, a deletion of a backup, a restore of the collection or an import of the data runs:** wait for its end, then delete again.
+
+![The deletion of a dated collection](images/user-guide/collection-delete.png)
+
+*The confirmation of the deletion of a dated collection.*
+
+#### Choosing the collection shown
+
+The list **Collection shown**, at the top of the tab, switches between the collections of the game mode. The wall, the statistics and the detail work the same for each of them. The tab shows **Global collection** by default.
+
+| In the list | The tab shows |
+|---|---|
+| **Global collection** | its wall, and **Restore a backup…** |
+| **Dated collection, since** its start date | its wall |
+| the same, marked **(paused)** | its wall, and a line: it resumes at the next scan that reads every save, and what was found during the pause does not count |
+| the same, marked **(complete)** | its wall, and a line: it becomes a trophy at the next scan |
+| **Trophy:** its start, its end and its duration | its wall, read-only |
+
+- **No list:** while the mode has only its global collection, the list is not shown.
+- **A dated collection that cannot be read** is not listed. The tab says so, and that it can only be deleted.
+- **Trophies that cannot be read:** the tab says so.
+- **Back to the global collection:** the tab shows it again when you switch the game mode, and when the collection shown is gone: deleted, made a trophy, or turned off.
+
+#### Turning the dated collections off
+
+The setting **Dated collections**, in ⚙ Settings, is ticked by default. To turn the dated collections off:
+
+1. Untick **Dated collections**, then click **Save**.
+2. A warning says what you lose. Click **Turn off** to confirm, or **Cancel** to keep the setting.
+
+While the setting is off:
+
+- the Collection tab shows nothing about the dated collections, only the global collection;
+- the dated collection in progress and the trophies are kept as they are;
+- the dated collection is paused: nothing is recorded in it;
+- the badge counts the new finds of the global collection.
+
+Tick the setting again to resume. The dated collection resumes at the first scan that reads every save of the mode. While a save cannot be read, it stays paused.
+
+What you find during the pause never counts in the dated collection, even after you turn the setting on again:
+
+| Found during the pause | Counts in the dated collection |
+|---|---|
+| an item still in your saves when it resumes | never |
+| an item sold or dropped during the pause | never |
+| a rune picked up during the pause | never |
+| a find the Chronicle dates in the pause | never, even later |
+
+#### Restoring a backup of the collection
+
+Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection of each game mode, its dated collection and its trophies. If a collection is lost or damaged, you can restore it from a backup.
+
+1. Open the **Collection** tab of the game mode.
+2. When the list **Collection shown** is there, choose **Global collection**.
+3. Click **Restore a backup…** at the top right of the tab. The button is there whether the global collection is started, not started or unreadable.
+4. The window lists the backups that hold this collection, newest first. Each line gives the day of the backup, when its collection was started, and how many entries it has found. A second line gives when its dated collection was started, and its number of trophies.
+5. Click a backup. A confirmation compares the backup with the current collection. It warns you when the backup has fewer finds.
+6. Click **Restore**.
+7. When the backup holds another dated collection than the one in progress, the window asks which one you keep. Pick an answer, then click **Restore**. The button stays disabled until you pick one.
+
+The restore brings back the whole game mode:
+
+| The backup holds | What the restore does |
+|---|---|
+| the global collection | it replaces the current one |
+| trophies | each one is added, unless the mode has a trophy of the same start date. No trophy is lost |
+| a trophy with the start date of the dated collection in progress | that dated collection was already won: it is set aside, then ended, without a question. The line of the backup says so |
+| a dated collection, and none is in progress | it is put back |
+| a dated collection with the same start date as the one in progress | it replaces the one in progress, without a question |
+| a dated collection, and another one is in progress | you choose: keep the one in progress, or take the one of the backup |
+| a dated collection that a trophy already has the start date of | it is not put back: it is already complete |
+| a dated collection that cannot be read | it is not put back; the rest is restored |
+
+The message of the result gives the day of the backup and the finds restored. It then says what became of the dated collections, where each replaced file was set aside, and how many trophies were added.
+
+- **Nothing is lost:** the collection replaced is set aside in the `set-aside` folder of the data folder. So is a dated collection in progress that the restore replaces or ends. The message gives their paths.
 - **An unreadable backup of the collection** is listed as such and cannot be chosen.
 - **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first.
-- **Refused while a backup or an import of the data is running:** wait for its end, then restore again.
-- **After the restore:** the next scan adds what your saves hold and the backup did not have.
+- **Refused while a backup, a deletion of a backup, an import of the data or another restore is running:** wait for its end, then restore again.
+- **The setting Dated collections off:** the window and the message say nothing of the dated collections. The restore still brings them back. It still asks which one you keep when needed.
+- **After the restore:** the next scan adds what your saves hold and the backup did not have. A dated collection put back can be chosen in the list at once.
 
 ![The backups of a collection](images/user-guide/collection-restore.png)
 
-*The window of the backups of a collection: one line per backup that holds it.*
+*The window of the backups of a collection: one line per backup that holds it, with the start of its dated collection and its number of trophies.*
+
+![The choice between two dated collections](images/user-guide/collection-restore-choice.png)
+
+*The backup holds another dated collection than the one in progress: the window asks which one you keep.*
 
 ### Archiving a character
 
@@ -441,11 +580,17 @@ A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.c
 
 Each backup goes to one folder per game mode, `<backup folder>/YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` and `YYYYMMDD-EXPANSION-HC` (see [Game modes](#game-modes)): the files of a character go to the folder of its mode, with its shared stash. Backups made on the same day update the same folders, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
 
-Each backup also copies the collection of each game mode whose collection is started. The backup keeps it in the file `collection.json` of the dated folder of that mode.
+Each backup also copies the collections of each game mode into the dated folder of that mode:
 
-- **One backup of the collection per day:** when the collection has changed, a later backup of the same day replaces it.
-- **A mode without a character:** when a mode has a collection but no save, its dated folder is still created. It then holds only `collection.json`, and the Restore sub-tab lists it with no character.
-- **An unreadable collection is not copied:** the last readable backup of the collection of that day is kept.
+| File of the backup | What it holds |
+|---|---|
+| `collection.json` | the global collection, once it is started |
+| `collection-dated.json` | the dated collection, when the mode has one |
+| `collection-trophies.json` | the trophies, when the mode has at least one |
+
+- **One backup of the collections per day:** when a collection has changed, a later backup of the same day replaces its file.
+- **A mode without a character:** when a mode has a collection but no save, its dated folder is still created. It then holds only the collection files, and the Restore sub-tab lists it with no character.
+- **An unreadable file is not copied:** the last readable copy of that day is kept, and the log says so.
 - **To restore a backup of the collection:** see [Restoring a backup of the collection](#restoring-a-backup-of-the-collection).
 
 ![The Backups tab](images/user-guide/backups.png)
@@ -530,12 +675,15 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer-<mode>.json` | the move buffer of a game mode (references to the items, never their content), one file per mode |
-| `collection/<mode>.json` | the collection of a game mode: when it was started and each entry found, with its date and origin; one file per mode, none while the collection of the mode is not started |
+| `collection/<mode>.json` | the global collection of a game mode: when it was started and each entry found, with its date and origin; one file per mode, none while the collection of the mode is not started |
+| `collection/<mode>-dated.json` | the dated collection of a game mode: its start, its finds, and what the saves held at its start; none when the mode has no dated collection |
+| `collection/<mode>-trophies.json` | the trophies of a game mode; none before the first trophy |
 | `favourites/<mode>/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content), in one sub-folder per game mode: `rotw`, `rotw-hardcore`, `expansion`, `expansion-hardcore`. A list found directly in `favourites/`, where earlier versions wrote those of Reign of the Warlock softcore, is moved to `rotw` the next time these lists are used; when its name is already taken there, it becomes "<name> (2)" |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
 | `set-aside/YYYYMMDD/collection-<MODE>-HHMMSS.json` | each collection replaced by a restore from a backup |
+| `set-aside/YYYYMMDD/dated-collection-<MODE>-HHMMSS.json` | each dated collection you deleted, or that a restore or an import replaced or ended |
 
-There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
+There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters and of your collections). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
 The saves folder is chosen in this order:
 1. `D2R_SAVES_DIR`;
@@ -570,7 +718,7 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 | In the zip | Not in the zip |
 |---|---|
 | the settings | the move buffer |
-| the collection of each game mode | the versions set aside by the restores |
+| the collection, the dated collection and the trophies of each game mode | the versions set aside by the restores and the deletions |
 | the favourite lists | the logs |
 | the scan history and the backup history | your saves: they are covered by the backups |
 
@@ -579,11 +727,21 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 **To import:**
 
 1. Click **Import data…** and choose a zip made by the export.
-2. A window lists what the file holds and what it replaces: the settings, each collection, each favourite list and each history. For a collection, it gives the finds of the file and those of the current collection. It warns you when the file has fewer.
-3. Click **Import**. Nothing is written before this click.
+2. A window lists what the file holds and what it replaces: the settings, each collection, each dated collection, each favourite list and each history. For a collection, it gives the finds of the file and those of the current collection. It warns you when the file has fewer. For a dated collection, it gives its start and what will become of it.
+3. When a dated collection of the file is in conflict with the one in progress, the window asks which ones you keep: those in progress, or those of the file. One answer covers the whole file. **Import** stays disabled until you pick one.
+4. Click **Import**. Nothing is written before this click.
 
-- **No copy of what is replaced:** the files of the zip replace yours for good. Export your current data first if you may want them back.
+The dated collections and the trophies of the file follow the rules of a [restore](#restoring-a-backup-of-the-collection), for each game mode:
+
+- the trophies of the file are added to yours: none is lost;
+- a trophy of the file with the start date of the dated collection in progress ends it, even when the file holds no dated collection of that mode;
+- a dated collection of the file with the same start date as the one in progress replaces it, without a question.
+
+The message of the result gives what was written. It then gives, for each game mode, what became of its dated collections.
+
+- **No copy of what is replaced:** the files of the zip replace yours for good. Export your current data first if you may want them back. One exception: a dated collection in progress that the import replaces or ends is set aside in the `set-aside` folder of the data folder.
 - **What the zip does not hold is kept:** a list or a collection that is not in the file stays as it is.
+- **The setting Dated collections off:** the window and the message say nothing of the dated collections. The window still asks which ones you keep when needed.
 - **No restart:** the application reads the imported data at once, then scans the saves.
 - **Settings of another computer:** its folders are imported as they are. Check the saves folder and the backup folder after the import.
 - **A file that is not such an export, or a damaged one, is refused whole.** Nothing is written.
@@ -595,7 +753,7 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 
 ![The window of an import](images/user-guide/data-import.png)
 
-*The window of an import: what the file holds and what it replaces, before anything is written.*
+*The window of an import: what the file holds and what it replaces, before anything is written. The file holds another dated collection than the one in progress, so the window asks which ones you keep.*
 
 ### Logs
 
@@ -634,6 +792,10 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **A card says "⚠ partial read".** The save could not be read entirely: an item that cannot be read hides the rest of its list (for a character, also the lists after it: corpse, mercenary, golem; for a shared stash, only that tab). The items read are still shown, and the error is on the sheet and in the scan history.
 - **Windows warns at the first launch.** The executables and the installer are not signed: Windows SmartScreen shows a warning, "More info" then "Run anyway" goes on.
 - **A second launch opens a browser tab.** Only one instance runs per data folder: a second launch opens the interface of the running one.
+- **"The dated collection cannot be read. It can only be deleted."** Its file in the data folder, `collection/<mode>-dated.json`, is damaged. The application never overwrites it, and records nothing in it. Delete the dated collection from the Collection tab: its file is set aside first. Then start a new one.
+- **"The trophies cannot be read."** The file `collection/<mode>-trophies.json` of the data folder is damaged. No trophy is added to it. A dated collection complete meanwhile stays as it is, and nothing is lost: it becomes a trophy at the first scan after the file can be read again.
+- **A dated collection cannot start.** The tab gives the reason: a save of the mode cannot be read (the message names it), no save of the mode is found, or a dated collection is already in progress (see [Dated collections](#dated-collections)).
+- **The dated collections have disappeared from the Collection tab.** The setting **Dated collections** is off in ⚙ Settings. Your dated collection and your trophies are kept: tick the setting again to see them.
 - **Another problem, or a question.** ⓘ in the header, then **Report a problem or ask a question**: it opens the issues of the GitHub repository, where you can describe it.
 
 ## Known limitations
@@ -643,7 +805,8 @@ The application writes what it does to a log file: the scans, the backups, each 
 - A save that cannot be read and a shared stash file lying in an archive folder are not backed up either.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are no longer offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
 - The statistics of a character and of its mercenary leave out passive skills and auras.
-- The collection of a game mode is only updated while that mode is shown. Its files are not part of the backups of the saves.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
+- A dated collection knows an item by its game identifier. So a runeword made in a base you held at its start does not count, unless the Chronicle dates its first find after the start.
+- A trophy cannot be deleted.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.
