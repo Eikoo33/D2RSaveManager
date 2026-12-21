@@ -182,7 +182,7 @@ const footprint = computed(() => {
 }
 /* vert foncé, distinct du vert vif des objets de set */
 .spot {
-  border: 1px dashed #2f7a3a;
+  border: 2px dashed #2f7a3a;
   border-radius: 3px;
   background: rgba(24, 92, 38, 0.45);
   pointer-events: none;
