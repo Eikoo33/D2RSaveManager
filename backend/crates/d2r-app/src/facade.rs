@@ -603,10 +603,11 @@ fn resolve<'a>(snapshot: &'a Snapshot, key: &ItemKey) -> Result<&'a ItemId, Item
 /// Whether the import that ended with `written` wrote the dated collection of `mode`.
 fn dated_written(written: &Result<DataImportResult, DataImportError>, mode: GameMode) -> bool {
     match written {
-        Ok(result) => result.dated_collections.iter().any(|dated| {
-            dated.mode == mode
-                && matches!(dated.dated, DatedOutcome::Restored | DatedOutcome::Replaced)
-        }),
+        Ok(result) => result
+            .dated_collections
+            .iter()
+            .filter(|dated| dated.mode == mode)
+            .any(|dated| matches!(dated.dated, DatedOutcome::Restored | DatedOutcome::Replaced)),
         Err(DataImportError::WriteFailed { written, .. }) => {
             written.contains(&DataFile::DatedCollection(mode).path())
         }

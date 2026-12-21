@@ -365,15 +365,14 @@ impl DataImport<'_> {
         let mut written = Vec::new();
         for checked in &import.files {
             let path = checked.file.path();
-            let done = match &checked.file {
-                DataFile::Trophies(mode) => {
-                    match plan.trophies.iter().find(|(of, ..)| of == mode) {
-                        Some((_, _, trophies)) => self.folder.write_trophies(*mode, trophies),
-                        None => self.folder.write(&checked.file, &checked.bytes),
-                    }
-                }
-                DataFile::DatedCollection(mode) if !plan.puts_back(*mode) => continue,
-                _ => self.folder.write(&checked.file, &checked.bytes),
+            let trophies = plan
+                .trophies
+                .iter()
+                .find(|(mode, ..)| checked.file == DataFile::Trophies(*mode));
+            let done = match (trophies, &checked.file) {
+                (Some((mode, _, trophies)), _) => self.folder.write_trophies(*mode, trophies),
+                (None, DataFile::DatedCollection(mode)) if !plan.puts_back(*mode) => continue,
+                (None, _) => self.folder.write(&checked.file, &checked.bytes),
             };
             if let Err(error) = done {
                 return Err(stopped(path, error.to_string(), written));
@@ -1343,6 +1342,41 @@ mod tests {
         );
         assert_eq!(written, ["settings.json"]);
         assert_eq!(store.set_aside_files(), []);
+    }
+
+    #[test]
+    fn one_choice_covers_the_zip_and_each_mode_follows_its_own_outcome() {
+        // Expansion has another dated collection in progress, Reign of the Warlock none
+        let store = FakeDatedCollectionStore::default().with_dated(EXPANSION, dated(40));
+        let checked = checked(vec![
+            (
+                DataFile::DatedCollection(EXPANSION),
+                "dated",
+                CheckedContent::DatedCollection(dated(50)),
+            ),
+            (
+                DataFile::DatedCollection(WARLOCK),
+                "dated",
+                CheckedContent::DatedCollection(dated(50)),
+            ),
+        ]);
+        let (result, written, _) = imported_dated(&store, &checked, Some(DatedChoice::Keep));
+        assert_eq!(
+            result.map(|result| result.dated_collections),
+            Ok(vec![
+                DatedImported {
+                    mode: EXPANSION,
+                    dated: DatedOutcome::Kept,
+                    set_aside: None,
+                },
+                DatedImported {
+                    mode: WARLOCK,
+                    dated: DatedOutcome::Restored,
+                    set_aside: None,
+                },
+            ])
+        );
+        assert_eq!(written, ["collection/rotw-dated.json"]);
     }
 
     #[test]

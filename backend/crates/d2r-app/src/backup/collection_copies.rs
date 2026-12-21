@@ -91,6 +91,24 @@ struct Kept<T> {
     unreadable_logged: bool,
 }
 
+/// The `what` of `mode` that cannot be read for `reason`, so is not copied to `target`; logged
+/// unless its store `logged` it already.
+fn unreadable(
+    what: &str,
+    mode: GameMode,
+    target: &Path,
+    reason: &str,
+    logged: bool,
+) -> CollectionCopy {
+    if !logged {
+        tracing::warn!(
+            "The {what} of {mode} cannot be read, not copied to the backup {}: {reason}",
+            target.display()
+        );
+    }
+    CollectionCopy::Unreadable
+}
+
 /// Copies `kept` into the dated folder of `to`, unless `is_copy` finds its copy there up to
 /// date; written by `save`, which gives the size written. Counted in `report` as a file named
 /// `<folder>/<file>`. A copy that failed is logged, and what cannot be read unless its store
@@ -115,16 +133,7 @@ fn copy_one<T>(
     } = *to;
     let value = match kept {
         Ok(None) => return CollectionCopy::Nothing,
-        Err(reason) => {
-            if unreadable_logged {
-                return CollectionCopy::Unreadable;
-            }
-            tracing::warn!(
-                "The {what} of {mode} cannot be read, not copied to the backup {}: {reason}",
-                target.display()
-            );
-            return CollectionCopy::Unreadable;
-        }
+        Err(reason) => return unreadable(what, mode, target, &reason, unreadable_logged),
         Ok(Some(value)) => value,
     };
     let path = target.join(file);

@@ -315,6 +315,7 @@ mod tests {
     use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
     use super::{Bounds, FsDataFolder, IMPORT_BOUNDS, unzip_within};
+    use crate::json_collection_store;
 
     /// Writes `content` at `path` of the data folder `dir`, its folders created.
     fn write(dir: &Path, path: &str, content: &[u8]) {
@@ -709,13 +710,10 @@ mod tests {
                 "{file:?}"
             );
         }
-        let dated = folder.check(
-            &DataFile::DatedCollection(WARLOCK),
-            br#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":["id:00000012"],"runeCounts":{}}}"#,
-        );
-        assert!(
-            matches!(&dated, Ok(CheckedContent::DatedCollection(dated)) if dated.started_at() == Timestamp::from_millis(1)),
-            "{dated:?}"
+        let text = r#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":["id:00000012"],"runeCounts":{}}}"#;
+        assert_eq!(
+            folder.check(&DataFile::DatedCollection(WARLOCK), text.as_bytes()),
+            json_collection_store::dated_of(text).map(CheckedContent::DatedCollection)
         );
     }
 
@@ -730,14 +728,14 @@ mod tests {
                 .expect("nothing to set aside")
         );
         let text =
-            br#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":[],"runeCounts":{}}}"#;
-        write(dir.path(), "collection/rotw-dated.json", text);
-        assert!(matches!(
+            r#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":[],"runeCounts":{}}}"#;
+        write(dir.path(), "collection/rotw-dated.json", text.as_bytes());
+        assert_eq!(
             folder.dated(WARLOCK),
-            LoadedDatedCollection::Kept(dated) if dated.started_at() == Timestamp::from_millis(1)
-        ));
+            LoadedDatedCollection::Kept(json_collection_store::dated_of(text).expect("read"))
+        );
         assert!(folder.set_aside_dated(WARLOCK, &to).expect("set aside"));
-        assert_eq!(fs::read(&to).expect("read"), text);
+        assert_eq!(fs::read(&to).expect("read"), text.as_bytes());
     }
 
     #[test]
