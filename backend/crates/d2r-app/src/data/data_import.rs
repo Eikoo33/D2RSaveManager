@@ -133,14 +133,7 @@ impl CheckedImport {
 
     /// The dated collections of the zip, each with its game mode, in its order.
     fn dated_collections(&self) -> impl Iterator<Item = (GameMode, &DatedCollection)> {
-        self.files
-            .iter()
-            .filter_map(|checked| match (&checked.file, &checked.content) {
-                (DataFile::DatedCollection(mode), CheckedContent::DatedCollection(dated)) => {
-                    Some((*mode, dated))
-                }
-                _ => None,
-            })
+        self.of_kind(DataFile::DatedCollection, CheckedContent::dated_collection)
     }
 
     /// The game modes whose dated collection or trophies the zip holds: those of its dated
@@ -173,26 +166,26 @@ impl CheckedImport {
 
     /// The trophies of the zip, each with its game mode, in its order.
     fn trophies(&self) -> impl Iterator<Item = (GameMode, &[Trophy])> {
-        self.files
-            .iter()
-            .filter_map(|checked| match (&checked.file, &checked.content) {
-                (DataFile::Trophies(mode), CheckedContent::Trophies(trophies)) => {
-                    Some((*mode, trophies.as_slice()))
-                }
-                _ => None,
-            })
+        self.of_kind(DataFile::Trophies, CheckedContent::trophies)
     }
 
     /// The collections of the zip, each with its game mode, in its order.
     fn collections(&self) -> impl Iterator<Item = (GameMode, &Collection)> {
-        self.files
-            .iter()
-            .filter_map(|checked| match (&checked.file, &checked.content) {
-                (DataFile::Collection(mode), CheckedContent::Collection(collection)) => {
-                    Some((*mode, collection))
-                }
-                _ => None,
-            })
+        self.of_kind(DataFile::Collection, CheckedContent::collection)
+    }
+
+    /// The contents of one kind of the zip, each with its game mode, in its order: those whose
+    /// content `content` reads and whose file `kind` names for its game mode.
+    fn of_kind<'a, T: ?Sized + 'a>(
+        &'a self,
+        kind: fn(GameMode) -> DataFile,
+        content: fn(&CheckedContent) -> Option<&T>,
+    ) -> impl Iterator<Item = (GameMode, &'a T)> {
+        self.files.iter().filter_map(move |checked| {
+            let read = content(&checked.content)?;
+            let mode = checked.file.collection_mode()?;
+            (checked.file == kind(mode)).then_some((mode, read))
+        })
     }
 
     /// Number of files of the zip that `kind` keeps.
@@ -1028,6 +1021,23 @@ mod tests {
                 })
                 .collect(),
         }
+    }
+
+    #[test]
+    fn a_collection_counts_only_in_the_collection_file_of_its_game_mode() {
+        let held = || CheckedContent::Collection(collection(1_000, &[]));
+        let checked = checked(vec![
+            (DataFile::Settings, "settings", held()),
+            (DataFile::Trophies(WARLOCK), "trophies", held()),
+            (DataFile::Collection(EXPANSION), "expansion", held()),
+            (
+                DataFile::Collection(WARLOCK_HC),
+                "hardcore",
+                CheckedContent::Other,
+            ),
+        ]);
+
+        assert_eq!(checked.collection_modes().collect::<Vec<_>>(), [EXPANSION]);
     }
 
     #[test]

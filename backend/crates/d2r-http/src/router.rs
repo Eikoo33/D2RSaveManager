@@ -359,27 +359,31 @@ fn without_body<P: Extracted, R: Answered>(handler: Read<P, R>) -> Handler {
 /// A handler that answers from the parameters and the body of the request (see [`body`]); a
 /// body that axum could not read, too large or cut, is refused before the handler.
 fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
-    Box::new(move |method, status| {
-        on(
-            method,
-            move |State(state): State<ApiState>,
-                  params: P,
-                  headers: HeaderMap,
-                  bytes: Result<Bytes, BytesRejection>| async move {
-                let answered = match bytes {
-                    Ok(bytes) => handler(&state, params, &RequestBody { headers, bytes }),
-                    Err(rejection) => Err(Failure::Body(rejection.into())),
-                };
-                answer(&state, status, answered)
-            },
-        )
-    })
+    reading_body(move |state, params, body| handler(state, params, &body?))
 }
 
 /// A handler that answers from the parameters and the zip of the body of the request (see
-/// [`body::zip_body`]); a body that axum could not read, too large or cut, is refused before
-/// the handler.
+/// [`body::zip_body`]); a body that axum could not read, too large (beyond the limit of the
+/// zip) or cut, is refused before the handler.
 fn with_zip<P: Extracted, R: Answered>(handler: Upload<P, R>) -> Handler {
+    reading_body(move |state, params, body| {
+        let body = body.map_err(BodyError::of_zip)?;
+        handler(state, params, zip_body(&body)?)
+    })
+}
+
+/// A handler that answers from the parameters of the request and its body, as read by axum:
+/// the body, or why axum could not read it.
+fn reading_body<P, R, F>(handler: F) -> Handler
+where
+    P: Extracted,
+    R: Answered,
+    F: Fn(&ApiState, P, Result<RequestBody, BodyError>) -> Result<R, Failure>
+        + Copy
+        + Send
+        + Sync
+        + 'static,
+{
     Box::new(move |method, status| {
         on(
             method,
@@ -387,16 +391,10 @@ fn with_zip<P: Extracted, R: Answered>(handler: Upload<P, R>) -> Handler {
                   params: P,
                   headers: HeaderMap,
                   bytes: Result<Bytes, BytesRejection>| async move {
-                let answered = match bytes {
-                    Ok(bytes) => {
-                        let body = RequestBody { headers, bytes };
-                        zip_body(&body)
-                            .map_err(Failure::Body)
-                            .and_then(|zip| handler(&state, params, zip))
-                    }
-                    Err(rejection) => Err(Failure::Body(BodyError::from(rejection).of_zip())),
-                };
-                answer(&state, status, answered)
+                let body = bytes
+                    .map(|bytes| RequestBody { headers, bytes })
+                    .map_err(BodyError::from);
+                answer(&state, status, handler(&state, params, body))
             },
         )
     })

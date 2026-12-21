@@ -4,10 +4,11 @@ title: 'Refactor: split the application facade of d2r-app by domain, after an an
 status: To Do
 assignee: []
 created_date: '2026-12-21T07:23:09Z'
-updated_date: '2026-12-21T07:23:53Z'
+updated_date: '2026-12-21T14:02:54Z'
 labels:
   - backend
   - docs
+milestone: m-11
 dependencies: []
 type: refactor
 ordinal: 110000

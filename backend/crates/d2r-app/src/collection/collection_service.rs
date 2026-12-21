@@ -8,6 +8,7 @@
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fmt::Display;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use d2r_core::collection_catalogue::{Catalogue, EntryKind};
@@ -316,9 +317,8 @@ impl CollectionService<'_> {
         collection_view(&kept.collection, snapshot, self.clock)
     }
 
-    /// Writes `collection` as the collection of `mode`; a failure is logged as an error,
-    /// unless the last write of a scan failed too (`failing`): while the disk keeps failing,
-    /// each scan tries again and only the first failure is an error.
+    /// Writes `collection` as the collection of `mode`; a failure is logged by
+    /// [`log_unwritable`].
     fn write(
         &self,
         mode: GameMode,
@@ -326,11 +326,7 @@ impl CollectionService<'_> {
         failing: bool,
     ) -> Result<(), CollectionError> {
         self.store.save(mode, collection).map_err(|error| {
-            if failing {
-                tracing::debug!("The collection of {mode} still cannot be written: {error}");
-            } else {
-                tracing::error!("The collection of {mode} cannot be written: {error}");
-            }
+            log_unwritable("collection", mode, &error, failing);
             CollectionError::Unwritable(error.to_string())
         })
     }
@@ -339,6 +335,17 @@ impl CollectionService<'_> {
     /// no collection half written, as each collection is written whole.
     pub(super) fn known(&self) -> MutexGuard<'_, KnownCollections> {
         self.known.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// Logs that the `what` of `mode` (the collection or the dated collection) cannot be written.
+/// The failure is an error, unless the last write of a scan failed too (`failing`): while the
+/// disk keeps failing, each scan tries again and only the first failure is an error.
+pub(super) fn log_unwritable(what: &str, mode: GameMode, error: &dyn Display, failing: bool) {
+    if failing {
+        tracing::debug!("The {what} of {mode} still cannot be written: {error}");
+    } else {
+        tracing::error!("The {what} of {mode} cannot be written: {error}");
     }
 }
 

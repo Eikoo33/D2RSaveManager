@@ -15,7 +15,7 @@ backend/crates/d2r-app/src/scan/scan_scheduler.rs reschedule + backend/crates/d2
 backend/crates/d2r-core/src/affixes.rs magic_affixes + backend/crates/d2r-core/src/affixes.rs names | two row types of the affix tables
 backend/crates/d2r-core/src/statistics.rs detail + backend/crates/d2r-core/src/statistics/damage.rs parts | a value and a range of damage
 backend/crates/d2r-http/src/params.rs deserialize_i32 + backend/crates/d2r-http/src/params.rs deserialize_bool | two types, the integer alone can be missing
-backend/crates/d2r-http/src/router.rs without_body + backend/crates/d2r-http/src/router.rs without_answer + backend/crates/d2r-http/src/router.rs download | three kinds of answers: a JSON body, no body, a file
+backend/crates/d2r-http/src/router.rs without_body + backend/crates/d2r-http/src/router.rs reading_body + backend/crates/d2r-http/src/router.rs without_answer + backend/crates/d2r-http/src/router.rs download | four kinds of handlers: a JSON body, a body read, no body, a file
 backend/crates/d2r-http/src/router.rs scans + backend/crates/d2r-http/src/router.rs backup_runs | two histories; only the scans need a language
 backend/crates/d2r-http/src/router.rs unique + backend/crates/d2r-http/src/router.rs runeword + backend/crates/d2r-http/src/router.rs set | three routes with their own query
 backend/crates/d2r-http/src/router/backup_writes.rs run_backup + backend/crates/d2r-http/src/router/restore.rs backup_characters + backend/crates/d2r-http/src/router/restore.rs backup_character | three routes with their own answer
@@ -31,3 +31,4 @@ frontend/src/components/StatsPanel.vue simple + frontend/src/components/StatsPan
 backend/crates/d2r-http/src/router/restore.rs open_backup_copy_folder + backend/crates/d2r-http/src/router/restore.rs delete_backup | two routes of two lines, each calling its own command
 backend/crates/d2r-app/src/collection/collection_service.rs with_socketed + backend/crates/d2r-app/src/scan/mode_entries.rs with_socketed | the same six-line walk of the socketed items on two distinct types, a described item and a saved item
 backend/crates/d2r-http/src/router/buffer.rs add_to_buffer + backend/crates/d2r-http/src/router/collection.rs restore + backend/crates/d2r-http/src/router/favourites.rs create_list + backend/crates/d2r-http/src/router/favourites.rs rename_list + backend/crates/d2r-http/src/router/favourites.rs add_item | five routes with their own body, refusal and answer, the item id parsed by the shared item_id
+backend/crates/d2r-app/src/collection/collection_service.rs mark_global_seen + backend/crates/d2r-app/src/collection/dated_service.rs mark_dated_seen | same steps on two types of collection, each with its own store and log
