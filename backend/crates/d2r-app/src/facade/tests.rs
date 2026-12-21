@@ -81,7 +81,7 @@ use crate::testing::trash::FakeTrash;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
-mod data_import;
+mod data_commands;
 mod dated_collections;
 
 /// 2026-06-15 10:00 UTC.
