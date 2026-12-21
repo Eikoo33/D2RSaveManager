@@ -1,10 +1,10 @@
 ---
 id: TASK-35
 title: Thicker dotted lines on the free cells of the grids
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-16T19:02:05Z'
-updated_date: '2026-12-21T07:42:51Z'
+updated_date: '2026-12-21T07:46:58Z'
 labels:
   - frontend
 milestone: m-10
@@ -31,10 +31,10 @@ Open questions, to ask the user when the task is launched:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The dotted outline of a free cell is thicker than before, at the thickness chosen by the user on a screenshot
-- [ ] #2 The grids chosen by the user all show the same dotted outline
-- [ ] #3 No white outline is drawn around the spots of a hovered size
-- [ ] #4 ui-design.md describes the dotted outline of the free cells, and the screenshots of the user guide that show such cells are retaken
+- [x] #1 The dotted outline of a free cell is thicker than before, at the thickness chosen by the user on a screenshot
+- [x] #2 The grids chosen by the user all show the same dotted outline
+- [x] #3 No white outline is drawn around the spots of a hovered size
+- [x] #4 ui-design.md describes the dotted outline of the free cells, and the screenshots of the user guide that show such cells are retaken
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -42,8 +42,8 @@ Open questions, to ask the user when the task is launched:
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | Dotted outline of the free spots of a mule at 2 px (.spot of ItemGrid.vue), ui-design.md, a screenshot before and after for the user | | | in progress |
-| 2 | 2 | frontend-developer, doc-reviewer | Screenshots of the user guide that show the free spots retaken, PDF; wording review | | | to do |
+| 1 | 1 | frontend-developer | Dotted outline of the free spots of a mule at 2 px (.spot of ItemGrid.vue), ui-design.md, screenshots before and after for the user | 999c9c4f / a6d553b1 | 105 files, 1799 tests, 100 % lines and branches, build OK | done |
+| 1 | 2 | doc-reviewer | Wording of the two rows of ui-design.md: nothing to change | none | | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -64,4 +64,21 @@ Open questions, to ask the user when the task is launched:
 | --- | --- | --- |
 | 2026-12-21 | 2 px validated on the screenshots, the double dotted line between two neighbouring spots included | user |
 | 2026-12-21 | No screenshot of the user guide shows the free spots (mule-space.png has no hovered size): nothing to retake | developer |
+
+| Date | Check | Result |
+| --- | --- | --- |
+| 2026-12-21 | Merged tree against the verified commit 999c9c4f, outside backlog/ | identical |
+| 2026-12-21 | groma scan after the merge | ok: created 0, refreshed 92, matched 0, findings 30 |
+| 2026-12-21 | groma lint (tools/groma_lint.py) | 30 findings, 30 accepted, 0 new, 0 stale lines |
+| 2026-12-21 | User guide | no screenshot shows the free spots; guide and PDF unchanged |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The dotted outline of the free spots of a mule, shown while a size of the strip "Room for" is hovered, is 2 px thick instead of 1 px (.spot of ItemGrid.vue). The white outline of the first idea is dropped. The user validated the result on screenshots, the double dotted line between two neighbouring spots included.
+
+Document modified: doc/technical/ui-design.md. Front-end runner green on 999c9c4f (1799 tests, 100 % lines and branches, build OK); the merge changes nothing else outside backlog/. No backend change.
+
+Merge commit: a6d553b1 on main. Ships in release 1.7.
+<!-- SECTION:FINAL_SUMMARY:END -->
