@@ -358,8 +358,9 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     expect(remove).toHaveBeenCalledOnce()
     expect(collection.choice).toEqual({ which: 'global' })
     expect(store.revision).toBe(1)
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
-      ['ok', `Dated collection deleted: 4 find(s) lost. Its file was set aside in ${SET_ASIDE}.`],
+    // il donne un chemin complet : il reste jusqu'à ce que l'utilisateur le ferme
+    expect(store.toasts.map((t) => [t.kind, t.text, t.closable])).toEqual([
+      ['ok', `Dated collection deleted: 4 find(s) lost. Its file was set aside in ${SET_ASIDE}.`, true],
     ])
   })
 
@@ -372,7 +373,8 @@ describe('CollectionSelector : suppression de la collection datée', () => {
     await w.get('button.delete').trigger('click')
     dialog.current!.resolve('ok')
     await flushPromises()
-    expect(store.toasts.map((t) => t.text)).toEqual([text])
+    // sans chemin aussi, le message reste jusqu'à ce que l'utilisateur le ferme
+    expect(store.toasts.map((t) => [t.text, t.closable])).toEqual([[text, true]])
   })
 
   it('un refus montre le message du backend', async () => {

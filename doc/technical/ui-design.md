@@ -1059,7 +1059,7 @@ The window always opens at its top: the title, the origin and the rules are in v
    - the file brings a dated collection for a game mode, and the import must choose between it and the one in progress there. These are the two cases "your choice below" of the table above. The list "Dated collections" shows them only while the setting is on;
    - the application asks for the choice at the import;
 7. while the import runs, "Importing the data…", `--muted`, `role="status"`;
-8. the message of a refused import, `.error-text`. The window stays open;
+8. the message of a refused import, `.error-text`. It wraps anywhere, so a long path stays in the window. The window stays open;
 9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening. This focus does not scroll the content.
 
 - **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `#ffcc66`, with a 3 px yellow left border, like the carry-limit warnings.
@@ -1865,7 +1865,7 @@ It shares the common frame of the dialogs (section 7.6). Top → bottom:
    - the list of the backups of the collection;
 4. the choice between two dated collections, only while it is asked (see below);
 5. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
-6. the message of a refused restore, `.error-text`. The window stays open;
+6. the message of a refused restore, `.error-text`. It wraps anywhere, so a long path stays in the window. The window stays open;
 7. "Close", framed, on the right. It has the focus at opening.
 
 The list of the backups takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7):
@@ -2008,7 +2008,7 @@ For an unreadable dated collection, the text of the deletion is another one. It 
 #### Outcome
 
 - **Start**: the list shows the new dated collection at once.
-- **Deletion**: a success toast gives the finds lost, then the full path where the file was set aside. The tab shows the global collection.
+- **Deletion**: a success toast gives the finds lost, then the full path where the file was set aside. The toast stays until the user closes it (section 9). The tab shows the global collection.
 - **Refusal**: the message of the backend stays under the line, until the next action or a change of the game mode shown. The tab then reads the dated collection, the trophies and the collection shown again. The list and the buttons follow this new read. So they show what the refusal reveals.
 
 ## 8. Images and icons
@@ -2068,8 +2068,9 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
   | some information toasts | their own time, for example 2 s after a reload of the saves |
   | success of a restore of a backup of the collection (section 7.13) | until the user closes it |
   | success of an import of the data (section 7.6) | until the user closes it |
+  | success of the deletion of a dated collection (section 7.14) | until the user closes it |
 
-- A toast that stays until closed is long, with full paths. The user needs time to read it.
+- A toast that stays until closed can be long, with full paths. The user needs time to read it.
 - Its close button is an icon-only ✕ (`ghost`), at the top right of the toast. Its accessible name is "Close the message". It is a real button, reached with Tab.
 - A long path wraps inside the toast.
 - Colours:
