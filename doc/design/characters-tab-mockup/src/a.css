@@ -1,0 +1,94 @@
+/* ---------- layer A "Carved": stone, carved frames with corner bosses, slab buttons with gem studs ---------- */
+.dir-a { --display: 'Cinzel', 'Marcellus SC', Georgia, serif; --track: 0.1em; --frame-gap: 8px; }
+.dir-a .brand h1, .dir-a .tabs button, .dir-a .subtabs button, .dir-a .win-title, .dir-a .group, .dir-a .grid-title,
+.dir-a .cname { font-weight: 600; }
+
+/* charcoal stone: own noise and veins, only in the gutters, the header and the frames */
+.dir-a .app {
+  background: {{NOISE}}, radial-gradient(1400px 700px at 50% 30%, #2a2622, #151311 70%);
+}
+
+/* header: a carved stone bar */
+.dir-a .top {
+  background: linear-gradient(#211d1a, #161412);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 #000, inset 0 -2px 0 #4a443d, inset 0 -5px 0 #0c0b0a, inset 0 -6px 0 var(--gold-deep);
+  height: 80px;
+  padding-bottom: 6px;
+}
+
+/* one carved outer frame around the whole work area (corner bosses at its four corners only);
+   inside, each window keeps the gold double line of layer B, separated by stone gutters */
+.dir-a .content {
+  position: relative;
+  margin: 10px 12px 12px;
+  border: 7px solid;
+  border-color: #575049 #1c1a17 #141211 #423c36;
+  box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, inset 0 0 0 2px #6b5a3a, 0 8px 18px rgba(0, 0, 0, 0.6);
+  background: {{NOISE}}, linear-gradient(#1e1b18, #171512);
+}
+.dir-a .content::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  z-index: 4;
+  background: {{BOSS}};
+  background-repeat: no-repeat;
+  background-position: left top, right top, left bottom, right bottom;
+}
+.dir-a .app { grid-template-rows: auto minmax(0, 1fr); }
+.dir-a .win { box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep), 0 0 0 1px #000, 0 4px 10px rgba(0, 0, 0, 0.5); }
+.dir-a .win-title { background: linear-gradient(#171411, #0b0a09); }
+
+/* slab buttons: carved stone with an engraved frame, a blue gem stud at each end */
+.dir-a button:not(.ghost):not([role='tab']) {
+  position: relative;
+  background: linear-gradient(#3a352f, #24201c 55%, #1b1815);
+  border: 1px solid #0b0a09;
+  box-shadow: inset 0 1px 0 #5c554d, inset 0 0 0 2px #1a1714, inset 0 0 0 3px #5a4a30;
+  color: #efe2c6;
+  padding: 6px 16px;
+}
+.dir-a button.small:not(.ghost) { padding: 4px 12px; }
+.dir-a button:not(.ghost):not([role='tab']):hover { box-shadow: inset 0 1px 0 #6c645b, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold); }
+.dir-a button:not(.ghost):disabled { color: #9a907e; }
+.dir-a button.primary { padding: 7px 24px; }
+.dir-a button.primary::before, .dir-a button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfe0ff 0 12%, #5f8fe0 30%, #1d3a7a 70%, #0b1630);
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px #6b5a3a;
+}
+.dir-a button.primary::before { left: 6px; }
+.dir-a button.primary::after { right: 6px; }
+
+/* top tabs: stone slabs, the open one lit */
+.dir-a .tabs { gap: 4px; align-items: center; }
+.dir-a .tabs button {
+  height: 38px;
+  padding: 0 14px;
+  background: linear-gradient(#1f1c18, #141210);
+  border: 1px solid #000;
+  box-shadow: inset 0 1px 0 #3d3832, inset 0 0 0 2px #191612;
+}
+.dir-a .tabs button.on {
+  background: linear-gradient(#3a342d, #231f1b);
+  box-shadow: inset 0 1px 0 #6a6157, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold);
+}
+.dir-a .tabs button.on::after { display: none; }
+
+/* recessed wells: deeper, with a carved lip */
+.dir-a .grid { box-shadow: inset 0 3px 8px #000, 0 0 0 1px #000, 0 0 0 2px #3f3933, 0 0 0 3px #000; }
+.dir-a input[type='text'], .dir-a select { background: #0a0908; border-color: #000; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #3a342e; }
+.dir-a .card.on, .dir-a .folders li.on { background: #221e19; }
+.dir-a .tooltip { border: 1px solid #000; box-shadow: 0 0 0 1px #3f3933, inset 0 0 0 1px var(--gold-deep); }
+
+/* the outer frame takes 38 px of width: narrower list and card columns keep both grids side by side at 1440 px */
+.dir-a .content { grid-template-columns: 216px 258px minmax(0, 1fr) 258px; }
+.dir-a .sheet .win-body { padding: 14px 12px; }

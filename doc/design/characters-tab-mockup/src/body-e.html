@@ -1,0 +1,232 @@
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/favicon.svg" alt="">
+      <h1>D2R Save Manager</h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="on">Characters</button>
+      <button role="tab">Items</button>
+      <button role="tab">Collection</button>
+      <button role="tab">Transfer</button>
+      <button role="tab">Backups</button>
+      <button role="tab">Scans</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="mode">
+      <div class="mode-shown"><span>Reign of the Warlock</span><span>Softcore</span></div>
+      <div class="mode-pick">
+        <select><option>Reign of the Warlock</option></select>
+        <select><option>Softcore</option></select>
+        <button class="small" disabled>Switch</button>
+      </div>
+      <div class="stats"><span>9 active</span><span>0 archived</span><span>459 items</span></div>
+    </div>
+    <div class="icons">
+      <button class="ghost" title="Rescan">⟳</button>
+      <button class="ghost" title="User guide">?</button>
+      <button class="ghost" title="Settings">⚙</button>
+      <button class="ghost" title="About">ⓘ</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="sidebar win">
+      <h2 class="win-title">Locations</h2>
+      <div class="win-body">
+        <ul class="folders">
+          <li class="on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 14M19 4L5 18M4 15l3 3M17 18l3-3"/></svg>
+            <span class="label">Active characters</span><span class="caret">▾</span><span class="n">9</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>
+            <span class="label">Played characters</span><span class="n">4</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14"/><path d="M4 11h16M10 14h4M8 6V3h8v3"/></svg>
+            <span class="label">Mules</span><span class="n">5</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12"/><path d="M3 13h18M10 13v3h4v-3M6 8l2-4h8l2 4"/></svg>
+            <span class="label">Shared stash</span><span class="n">1</span>
+          </li>
+        </ul>
+        <button class="primary wide">+ New folder</button>
+        <p class="hint">Drag characters onto a folder to archive them, or onto <strong>Active characters</strong> to give them back to the game.</p>
+      </div>
+    </aside>
+
+    <main class="list win">
+      <h2 class="win-title">Active characters</h2>
+      <div class="win-body">
+        <div class="filters">
+          <input type="text" placeholder="Filter by name…">
+          <select><option>All classes</option></select>
+          <label class="field"><span>Free space</span><select><option>any</option></select></label>
+          <label class="field"><span>Sort</span><select><option>Name</option></select></label>
+        </div>
+        <div class="bulk">
+          <button class="small">☑ Select all</button>
+          <button class="small">☐ Unselect all</button>
+        </div>
+        <h3 class="group">Played characters <span class="count">(4)</span></h3>
+        <div class="card">
+          <img class="portrait" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
+          <span class="name" style="color:#ff4d4d">Eikar</span>
+          <span class="lvl">lvl 95</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Ilda</span>
+          <span class="lvl">lvl 91</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Lydia</span>
+          <span class="lvl">lvl 94</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Valhara</span>
+          <span class="lvl">lvl 90</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <h3 class="group">Mules <span class="count">(5)</span></h3>
+        <div class="card on">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Mule-OneHand</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#f3e7c4" src="img/paladin.webp" alt="">
+          <span class="name" style="color:#f3e7c4">Mule-Runes</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#9bd17a" src="img/necromancer.webp" alt="">
+          <span class="name" style="color:#9bd17a">Mule-Sets</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Mule-Charms</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Mule-Bows</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+      </div>
+    </main>
+
+    <section class="sheet win">
+      <div class="win-body">
+        <button class="ghost close" title="Close">✕</button>
+        <div class="head">
+          <img class="portrait big" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <div class="id">
+            <div class="cname" style="color:#6fa8ff">Mule-OneHand</div>
+            <div class="subline"><span>Sorceress level 1</span><span>Reign of the Warlock</span></div>
+            <div class="badges">
+              <span class="badge mule">Mule</span>
+              <span class="gold-line">Gold on character: <b>0</b></span>
+              <span class="gold-line">Gold in personal stash: <b>0</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="file" title="Files: Mule-OneHand.d2s">modified 12/21/2026, 08:34 AM</div>
+        <nav class="subtabs" role="tablist">
+          <button role="tab" class="on">Overview</button>
+          <button role="tab">Character</button>
+          <button role="tab">Items</button>
+        </nav>
+        <div class="free-space">
+          <div class="line"><strong>73 free cells out of 140</strong>
+            <span class="parts"><span>Inventory 34 / 40</span><span>Personal stash 39 / 100</span></span></div>
+          <div class="line fits">
+            <span class="lead">Room left for:</span>
+            <span class="fit"><span class="shape" style="--w:1;--h:1"></span>1×1 <strong>73</strong></span>
+            <span class="fit"><span class="shape" style="--w:1;--h:2"></span>1×2 <strong>29</strong></span>
+            <span class="fit"><span class="shape" style="--w:1;--h:3"></span>1×3 <strong>15</strong></span>
+            <span class="fit"><span class="shape" style="--w:2;--h:1"></span>2×1 <strong>28</strong></span>
+            <span class="fit hover"><span class="shape" style="--w:2;--h:2"></span>2×2 <strong>9</strong></span>
+            <span class="fit"><span class="shape" style="--w:2;--h:3"></span>2×3 <strong>5</strong></span>
+            <span class="fit"><span class="shape" style="--w:2;--h:4"></span>2×4 <strong>4</strong></span>
+          </div>
+          <p class="fits-help">How many more items of each size still fit. Hover a size to see where.</p>
+        </div>
+        <div class="grids">
+          <div class="gridbox">
+            <h3 class="grid-title">Inventory <span class="count">(2)</span></h3>
+            <div class="grid" style="--cols:10;--rows:4">
+              <div class="item q-normal" style="--x:0;--y:0;--w:1;--h:3"><img src="img/scepter.png" alt="Scepter"></div>
+              <div class="item q-magic" style="--x:1;--y:0;--w:1;--h:3"><img src="img/grandscepter.png" alt="Grand Scepter"></div>
+              <div class="spot" style="--x:2;--y:0"></div><div class="spot" style="--x:4;--y:0"></div>
+              <div class="spot" style="--x:6;--y:0"></div><div class="spot" style="--x:8;--y:0"></div>
+              <div class="spot" style="--x:2;--y:2"></div><div class="spot" style="--x:4;--y:2"></div>
+              <div class="spot" style="--x:6;--y:2"></div><div class="spot" style="--x:8;--y:2"></div>
+            </div>
+          </div>
+          <div class="gridbox">
+            <h3 class="grid-title">Personal stash <span class="count">(20)</span></h3>
+            <div class="grid" style="--cols:10;--rows:10">
+              <div class="item q-rare" style="--x:0;--y:0;--w:1;--h:3"><img src="img/scepter.png" alt=""></div>
+              <div class="item q-normal" style="--x:1;--y:0;--w:1;--h:3"><img src="img/scepter.png" alt=""></div>
+              <div class="item q-magic" style="--x:2;--y:0;--w:1;--h:3"><img src="img/grandscepter.png" alt=""></div>
+              <div class="item q-normal" style="--x:3;--y:0;--w:1;--h:3"><img src="img/blade.png" alt=""></div>
+              <div class="item q-rare" style="--x:4;--y:0;--w:1;--h:3"><img src="img/scimitar.png" alt=""></div>
+              <div class="item q-magic" style="--x:5;--y:0;--w:1;--h:3"><img src="img/falchion.png" alt=""></div>
+              <div class="item q-normal" style="--x:6;--y:0;--w:1;--h:3"><img src="img/morningstar.png" alt=""></div>
+              <div class="item q-magic" style="--x:7;--y:0;--w:1;--h:2"><img src="img/wand.png" alt=""></div>
+              <div class="item q-normal" style="--x:9;--y:0;--w:1;--h:4"><img src="img/giantsword.png" alt=""></div>
+              <div class="item q-rare" style="--x:7;--y:2;--w:1;--h:2"><img src="img/yewwand.png" alt=""></div>
+              <div class="item q-normal" style="--x:0;--y:3;--w:1;--h:3"><img src="img/falchion.png" alt=""></div>
+              <div class="item q-magic" style="--x:2;--y:3;--w:1;--h:3"><img src="img/scepter.png" alt=""></div>
+              <div class="item q-normal" style="--x:3;--y:3;--w:1;--h:3"><img src="img/grandscepter.png" alt=""></div>
+              <div class="item q-magic" style="--x:5;--y:3;--w:1;--h:3"><img src="img/morningstar.png" alt=""></div>
+              <div class="spot" style="--x:6;--y:4"></div>
+              <div class="item q-unique" style="--x:8;--y:4;--w:1;--h:3"><img src="img/blade.png" alt=""></div>
+              <div class="item q-normal" style="--x:9;--y:4;--w:1;--h:3"><img src="img/scimitar.png" alt=""></div>
+              <div class="item q-unique selected" style="--x:0;--y:7;--w:2;--h:3"><img src="img/azurewrath.png" alt="Azurewrath"></div>
+              <div class="item q-rare" style="--x:2;--y:7;--w:2;--h:3"><img src="img/longsword.png" alt=""></div>
+              <div class="item q-unique" style="--x:5;--y:7;--w:2;--h:3"><img src="img/warhammer.png" alt=""></div>
+              <div class="item q-unique" style="--x:7;--y:7;--w:2;--h:3"><img src="img/lightsabre.png" alt=""></div>
+            </div>
+              <div class="tooltip float" role="dialog" aria-label="Azurewrath">
+                <div class="picture"><img src="img/azurewrath.png" alt=""></div>
+                <div class="tname q-unique">Azurewrath</div>
+                <div class="base q-unique">Phase Blade</div>
+                <div class="meta">Unique sword, 2×3</div>
+                <div class="line">One-Hand Damage: <span class="num">108</span> to <span class="num">122</span></div>
+                <div class="line unmet">Required Dexterity: 136</div>
+                <div class="line unmet">Required Strength: 25</div>
+                <div class="line unmet">Required Level: 85</div>
+                <div class="props">
+                  <div>Level 12 Sanctuary Aura When Equipped</div>
+                  <div>+30% Increased Attack Speed</div>
+                  <div>+247% Enhanced Damage</div>
+                  <div>Adds 250-500 Magic Damage</div>
+                  <div>Adds 250-500 Cold Damage</div>
+                  <div>+1 to All Skills</div>
+                  <div>+8 to All Attributes</div>
+                  <div>+3 to Light Radius</div>
+                  <div>Indestructible</div>
+                </div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

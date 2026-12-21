@@ -1,0 +1,55 @@
+---
+id: TASK-105
+title: Characters tab laid out as in mockup E
+status: To Do
+assignee: []
+created_date: '2026-12-21T11:27:53Z'
+updated_date: '2026-12-21T12:29:00Z'
+labels:
+  - frontend
+  - docs
+milestone: m-11
+dependencies:
+  - TASK-104
+references:
+  - doc/design/characters-tab-mockup/README.md
+type: enhancement
+ordinal: 113000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Review of the readability and of the journeys of the Characters tab (TASK-34): 14 findings, each decided by the user on 2026-12-21. The list showed only 5 to 6 characters at 900 px of height, the right column stayed mostly empty, the filters were cut and the sidebar labels too. This task applies the decisions kept; the header, the counters and the buttons Select all / Unselect all do not change. Mockups (outside git): C:\Users\Alexandre\AppData\Local\Temp\t34-mockups (e.html, e-nocard.html, e.png, narrow/e-1100.png). Decisions: notes of TASK-34. Open point to ask at the start: what the list card shows for a mule or a class when the name alone does not tell it.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A character of the list takes one line: small portrait, name in the colour of its class, level, checkbox; no class, game mode, item count nor date
+- [ ] #2 The item card floats next to the clicked item, as in the game, and the right column is gone; the character sheet takes its width
+- [ ] #3 The card flips to the other side when there is no room, never leaves the window, and takes the width of its text: no property line wraps
+- [ ] #4 The card closes with Escape and with a click outside, and the keyboard reaches it
+- [ ] #5 The sheet shows the modification date on one short line; the file name is in a tooltip
+- [ ] #6 Each filter list has a label above it, Free space and Sort, and short values that are never cut
+- [ ] #7 A short help line stays visible under the strip Room left for, and says what the numbers mean and that hovering a size shows where it fits
+- [ ] #8 Hovering a size shows the free spots with their thick dashed green outline and a very light fill: the grid stays visible underneath
+- [ ] #9 The Locations sidebar has a fixed width that never shrinks; its labels are whole at 1440 px and at 1100 px
+- [ ] #10 frontend.md, ui-design.md, functional-specification.md and the user guide (text, screenshots, PDF) describe the new tab
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | Mockup E is kept in the repository, in doc/design/characters-tab-mockup/ (pages, screenshots, sources, fonts). It replaces the temporary folder named in the description | user |
+<!-- SECTION:NOTES:END -->

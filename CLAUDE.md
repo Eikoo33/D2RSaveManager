@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. A summary of the project for humans is in [README.md](README.md), the user guide in [doc/functional/user-guide.md](doc/functional/user-guide.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/`, `procedures/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
+Instructions for Claude Code in this repository. A summary of the project for humans is in [README.md](README.md), the user guide in [doc/functional/user-guide.md](doc/functional/user-guide.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `design/` (mockups kept as a reference, user decision 2026-12-21), `development/`, `installation/`, `procedures/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
 
 ## Project
 

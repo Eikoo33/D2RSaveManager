@@ -4,7 +4,7 @@ title: Header on a narrow window
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:08Z'
-updated_date: '2026-12-16T19:34:50Z'
+updated_date: '2026-12-21T10:16:55Z'
 labels:
   - frontend
 dependencies: []
@@ -22,3 +22,11 @@ Checked on 2026-12-14, French interface: the title stays on one line down to 800
 <!-- AC:BEGIN -->
 - [ ] #1 The header keeps one line, or wraps cleanly, at every window width
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | Task abandoned | user |
+<!-- SECTION:NOTES:END -->

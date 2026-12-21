@@ -47,6 +47,7 @@ How the application is built.
   - [Front end: character sheet](doc/technical/frontend-character-sheet.md): the sheet, its tabs (overview, character, mercenary, skills, quests, items), layout, free space of mules, backup mode;
   - [Front end: item move, buffer and favourite lists](doc/technical/frontend-item-move.md): selection, "Move to…" window, Transfer tab, move buffer, favourite lists.
 - [Interface design: character sheet](doc/technical/ui-design-character-sheet.md): section 7.3 of the interface design, the layout of the character sheet and of its tabs.
+- [Mockup of the Characters tab](doc/design/characters-tab-mockup/README.md): mockup E, the reference of the graphic base in the spirit of D2R (TASK-104) and of the new layout of the Characters tab (TASK-105): static pages, screenshots, sources, fonts.
 - [Interface design](doc/technical/ui-design.md): visual and interaction design of the web interface: palette and meaning of each colour, typography, outlines and marks of the items, buttons, badges, screen layout, images, dialogs and messages, interaction patterns, accessibility.
 - [Storage](doc/technical/storage.md): no database. Data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.
 - [Configuration](doc/technical/configuration.md): properties (arguments, environment variables, defaults), `settings.json`, logs, single instance, notification-area icon.
