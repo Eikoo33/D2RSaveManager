@@ -51,6 +51,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Front end](technical/frontend.md) | views, components, navigation, translations |
 | [Front end: character sheet](technical/frontend-character-sheet.md) | the sheet of a character and its tabs |
 | [Front end: item move, buffer and favourite lists](technical/frontend-item-move.md) | selection, "Move to…" window, Transfer tab, move buffer, favourite lists |
+| [Mockup of the Characters tab](design/characters-tab-mockup/README.md) | the mockup kept as the reference of the new look and of the new Characters tab |
 | [Interface design](technical/ui-design.md) | colours and their meaning, typography, buttons, layout, interaction patterns |
 | [Interface design: character sheet](technical/ui-design-character-sheet.md) | the layout of the character sheet and of its tabs |
 
