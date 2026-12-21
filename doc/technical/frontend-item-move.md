@@ -158,7 +158,7 @@ An excluded item:
 - loses its place chosen by dragging;
 - when it already lies in the chosen place, is drawn there as an item of the place, not as arriving.
 
-With no item included, the window asks no preview. The server refuses an empty series with `BAD_REQUEST`, the API code of an invalid request. Nothing arrives and "Move" stays unavailable.
+With no item included, the window asks no preview. The server refuses an empty series with [`BAD_REQUEST`](api.md#bad-request), the API code of an invalid request. Nothing arrives and "Move" stays unavailable.
 
 A refused item, or one with warnings, has its tile **greyed** (`li.blocked`), with its **reason under it**:
 
@@ -206,9 +206,9 @@ Dragging in the layout preview:
 ### Messages
 
 - Text is shown only for an item refused or warned, under its tile. There is no separate list of messages.
-- `GAME_RUNNING` is the refusal because D2R is running. Any other failure of the whole preview refuses each included item with its message.
+- [`GAME_RUNNING`](api.md#game-running) is the refusal because D2R is running. Any other failure of the whole preview refuses each included item with its message.
 - An unreadable owner gives `.layout-error.error-text`.
-- A `GAME_RUNNING` answer opens an alert (`alertDialog`, `role="alertdialog"`, a single OK button). The move cannot be forced.
+- A [`GAME_RUNNING`](api.md#game-running) answer opens an alert (`alertDialog`, `role="alertdialog"`, a single OK button). The move cannot be forced.
 - A failure to read the owners (`api.characters` / `api.stashes`) is shown as a lasting `.load-error.error-text`, with the text of the error. No destination is offered then.
 
 ### Movable items and the "Move" button
@@ -219,7 +219,7 @@ An **included** item is **movable** when its preview is accepted **without warni
 |---|---|
 | **at least one** included item is movable, and no series is running or stopped | available |
 | no movable item | unavailable |
-| after a `GAME_RUNNING` during the series | available again, to retry once the game is closed |
+| after a [`GAME_RUNNING`](api.md#game-running) during the series | available again, to retry once the game is closed |
 
 While only part of the **included** items is movable, a warning `.partial` sits under the layout preview. Its text is yellow (`#ffcc66`), with a 3 px yellow bar on the left. It holds two lines:
 
@@ -424,7 +424,7 @@ Each drop is checked by `api.previewItemMove`.
 | accepted without warning | `api.moveItem` with the `contentHash`, then the toast `itemMove.doneOne`, `unpick`, `changed()`, and both panels are read again |
 | warnings | nothing moves. `.drop-result` says "{name} not moved:" / "Objet non déplacé : {name}" (`moveView.notMoved`), followed by the warnings |
 | refusal | `itemMove.refused` (`.refused.error-text`) |
-| `GAME_RUNNING` | the alert opens. The move cannot be forced |
+| [`GAME_RUNNING`](api.md#game-running) | the alert opens. The move cannot be forced |
 
 - A drop without a dragged item, or after `dragend`, is ignored.
 

@@ -133,7 +133,7 @@ Read from the code (2026-12-17).
 **API.** Source: `PUT /api/settings` (`language`, `itemLanguage`).
 
 - `settings::language_update`: blank = unchanged, otherwise exactly a key (`Language::from_key`).
-- Result: **refused before any change**: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`.
+- Result: **refused before any change**: 400 [`BAD_REQUEST`](../technical/api.md#bad-request), `Unknown language: de (accepted codes: en, fr)`.
 - `"FR"` and `"fr-CA"` are refused too.
 
 **Responses** (`Status`, `Settings`, `ScanRun`): serde of the `Language` enum (`rename_all = "lowercase"`). Only `en` or `fr` can be sent.
@@ -459,7 +459,7 @@ This suits the languages written in the Latin alphabet, the only ones the applic
    - status icons on charms, rings and resistances;
    - dates, numbers and sizes formatted by the locale;
    - the export: sheet names, headers, file name;
-   - an error message in the interface language, for example `GET /api/character?name=Nobody` (404 `NOT_FOUND`).
+   - an error message in the interface language, for example `GET /api/character?name=Nobody` (404 [`NOT_FOUND`](../technical/api.md#not-found)).
 4. Compare a few items with the game set to that language: names, property wording, gender agreement of magic and rare names.
 
 ## Documents to update

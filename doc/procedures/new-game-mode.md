@@ -133,7 +133,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
    - `game_kind_update` accepts every key of `GameKind::ALL`;
    - the scan, the move, the buffer and the favourite lists take the mode as a value;
    - for the collection, the scan gathers a `ModeEntries` for each mode of `GameMode::ALL` it does not show (`scan_saves_and_characters` of `scan/snapshot.rs`). The new modes get theirs by themselves.
-3. Add a test of a move between the new kind and another one in `item_move/move_service/tests/game_modes.rs`, on the new reference saves. The move must be refused with `DIFFERENT_GAME_MODE` (the API code of a move between two modes).
+3. Add a test of a move between the new kind and another one in `item_move/move_service/tests/game_modes.rs`, on the new reference saves. The move must be refused with [`DIFFERENT_GAME_MODE`](../technical/api.md#different-game-mode) (the API code of a move between two modes).
 
 ### 5. `d2r-infra`: nothing to write
 

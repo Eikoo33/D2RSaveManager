@@ -287,7 +287,7 @@ frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, wr
 
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
-                    doc_links.py: links from the requirement identifiers of the documentation to their definitions, and its tests (see development.md)
+                    doc_links.py: links from the identifiers of the documentation (requirements, API error codes) to their definitions, and its tests (see development.md)
 ```
 
 ### d2r-save modules
@@ -491,8 +491,8 @@ The free space, the equipment and the attributes of the item move.
 | `occupancy` | `character_occupancy`, `stash_occupancy` | the grid and the taken rectangles of a location (below) |
 | `occupancy` | `item_size` | the size of an item, from `inv_width` / `inv_height` of the tables |
 | `occupancy` | `is_cube` | the item is a Horadric Cube (`box`, its base code) |
-| `occupancy` | `has_cube` | a Horadric Cube in the inventory or the personal stash: the single rule of the `hasCube` field of the scan and of the `NO_CUBE` refusal of the move |
-| `limited_charms` | `inventory_already_holds` | the unique of the same `carry1` group already held, the rule of the `UNIQUE_CHARM_ALREADY_IN_INVENTORY` refusal (below) |
+| `occupancy` | `has_cube` | a Horadric Cube in the inventory or the personal stash: the single rule of the `hasCube` field of the scan and of the [`NO_CUBE`](api.md#no-cube) refusal of the move |
+| `limited_charms` | `inventory_already_holds` | the unique of the same `carry1` group already held, the rule of the [`UNIQUE_CHARM_ALREADY_IN_INVENTORY`](api.md#unique-charm-already-in-inventory) refusal (below) |
 | `limited_charms` | `inventory_conflicts` | the `carry1` groups an inventory already holds more than once (below). Both functions leave out an item when the tables of the kind do not know its base or the base of one of its socketed items |
 | `equipment` | `first_free_slot`, `required_class_id`, `check_equip` | the equipment checks (below) |
 | `attributes` | totals, attributes, unusable items | the stats of the active items (below) |
@@ -1174,7 +1174,7 @@ The item move.
 | `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer of a game mode |
 | `save_items` | shared by the move and the buffer (below) |
 | `buffer` | `BufferService` (below) |
-| `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes `IO_ERROR` and `MOVE_FAILED`), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
+| `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes [`IO_ERROR`](api.md#io-error) and [`MOVE_FAILED`](api.md#move-failed)), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
 | `move_service` + `move_service/series.rs`, `move_service/tests.rs`, `move_service/tests/stash.rs`, `move_service/tests/series.rs`, `move_service/tests/limited_charms.rs`, `move_service/tests/potions.rs` | `MoveService` (below); `ItemMoveError` |
 
 **`rewrite_saves`**, for each save:
@@ -1713,24 +1713,24 @@ The inbound HTTP adapter (axum `Router`).
 | `contract` | the OpenAPI validator, test-only feature. `error_codes` reads the codes of the `ErrorCode` schema. `cited_error_codes` reads the codes that a response cites |
 | `fakes` | `FakeApp` and fakes of the command traits, tests only |
 
-The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `params`):
+The refusals of the HTTP layer itself (`HttpErrorCode`, and [`BAD_REQUEST`](api.md#bad-request) of `params`):
 
 | Code | Status | When |
 |---|---|---|
-| `ROUTE_NOT_FOUND` | 404 | unknown route |
-| `METHOD_NOT_ALLOWED` | 405 | method not allowed |
-| `MALFORMED_BODY` | 400 | malformed body |
-| `UNSUPPORTED_MEDIA_TYPE` | 415 | body that is not JSON |
-| `PAYLOAD_TOO_LARGE` | 413 | body over the limit |
-| `MISSING_PARAMETER` | 400 | a missing required parameter, named |
-| `BAD_REQUEST` | 400 | a wrongly typed query parameter |
+| [`ROUTE_NOT_FOUND`](api.md#route-not-found) | 404 | unknown route |
+| [`METHOD_NOT_ALLOWED`](api.md#method-not-allowed) | 405 | method not allowed |
+| [`MALFORMED_BODY`](api.md#malformed-body) | 400 | malformed body |
+| [`UNSUPPORTED_MEDIA_TYPE`](api.md#unsupported-media-type) | 415 | body that is not JSON |
+| [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large) | 413 | body over the limit |
+| [`MISSING_PARAMETER`](api.md#missing-parameter) | 400 | a missing required parameter, named |
+| [`BAD_REQUEST`](api.md#bad-request) | 400 | a wrongly typed query parameter |
 
 **Restore routes.**
 
 - `GET /api/backup/copies`, `/api/backup/copies/{day}/characters` and `/character`;
 - `POST /api/backup/copies/{day}/restore`;
 - `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder` and `POST /api/backup/copies/{day}/open-folder`, commands answered 204 without a body (`without_answer`);
-- `name` missing is answered `MISSING_PARAMETER`.
+- `name` missing is answered [`MISSING_PARAMETER`](api.md#missing-parameter).
 
 **`without_answer`.** A command answered 204 without a body may also be refused. The refusal is answered like those of the other routes.
 
@@ -1747,14 +1747,14 @@ The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `pa
 - `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`;
 - `POST /api/favourites/{name}/buffer`.
 
-Every list is answered after each command, even while D2R runs. Missing body fields are answered `MISSING_PARAMETER`. A 500 is logged once: `Favourite lists action failed: …`.
+Every list is answered after each command, even while D2R runs. Missing body fields are answered [`MISSING_PARAMETER`](api.md#missing-parameter). A 500 is logged once: `Favourite lists action failed: …`.
 
-**Item move routes.** Missing fields of the body are answered `MISSING_PARAMETER` with their JSON path. A single log line per 500: `Item move failed: …`.
+**Item move routes.** Missing fields of the body are answered [`MISSING_PARAMETER`](api.md#missing-parameter) with their JSON path. A single log line per 500: `Item move failed: …`.
 
 **`params`.**
 
 - `Query<T>` reads a struct with serde. Repeated texts are joined by commas.
-- A refusal is answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value.
+- A refusal is answered before the handler: [`MISSING_PARAMETER`](api.md#missing-parameter) naming the parameter, [`BAD_REQUEST`](api.md#bad-request) for a wrongly typed value.
 - Its error `InvalidParameter` / `ParameterType` and its en / fr text are defined here.
 - `in_range` checks an integer against an `IntegerRange`: a least value, and a greatest one or none.
   - It refuses a value outside the range with the same `InvalidParameter`, of type `ParameterType::IntegerIn`, which names the range.
@@ -1776,7 +1776,7 @@ Every handler returns its typed struct, serialised once by the router.
 
 - The error bodies are `{ code, message, timestamp }`, the time added when answering (`ApiError::body`).
 - `ApiError::logging_failure`: the single refusal of the routes of the buffer, the favourite lists and the item move. A failure of the server is logged once: the context of its route, followed by the technical detail of its error (`ErrorChain`).
-- `HttpErrorCode`: the codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`.
+- `HttpErrorCode`: the codes of the HTTP layer's own refusals: [`ROUTE_NOT_FOUND`](api.md#route-not-found), [`METHOD_NOT_ALLOWED`](api.md#method-not-allowed), [`MALFORMED_BODY`](api.md#malformed-body), [`UNSUPPORTED_MEDIA_TYPE`](api.md#unsupported-media-type), [`MISSING_PARAMETER`](api.md#missing-parameter), [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large).
 - `ErrorCode` of `d2r-app` and `HttpErrorCode` are declared through the macro `listed_codes!`. It adds `ALL` for the tests only. `ALL` is the list of their variants. It cannot forget a variant.
 
 ### d2r-server modules
@@ -2097,7 +2097,7 @@ flowchart LR
 
   So the browser revalidates the entry page at each opening, with `last-modified`. It never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
 
-  A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 `ROUTE_NOT_FOUND`. That answer and every other answer of the API carry no `Cache-Control`.
+  A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 [`ROUTE_NOT_FOUND`](api.md#route-not-found). That answer and every other answer of the API carry no `Cache-Control`.
 - **Facade.** The router only depends on the `Application` facade (plus the command traits). Two types implement it:
   - `d2r_app::facade::AppFacade`, built by `d2r-server` `services` over the real outbound adapters;
   - a hand-written fake, `FakeApp`, in the router tests.

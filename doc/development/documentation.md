@@ -107,40 +107,69 @@ The decisions and their dates are in the Backlog tasks; the history is in git.
 - Every relative link and anchor resolves.
 - A long document starts with a table of contents. A part that outgrows it gets its own file, named after the document (`frontend-character-sheet.md`); the document keeps the heading, followed by a link.
 - An `EF-` / `RG-` / `ENF-` identifier is never renumbered. In the functional specification it is bold, at the start of its own item.
-- Every citation of a requirement identifier is a link to its definition. The section [Links of the identifiers](#links-of-the-identifiers) gives the rule.
+- Every citation of a requirement identifier or of an error code of the API is a link to its definition. The section [Links of the identifiers](#links-of-the-identifiers) gives the rule.
 - The procedures of `doc/procedures/` stay followable step by step, in the same order.
 
 ## Links of the identifiers
 
-A requirement is defined once, in [functional-specification.md](../functional/functional-specification.md). Its definition carries an invisible anchor. Every other mention of its identifier is a link to that anchor.
+An identifier is defined once. Its definition carries an invisible anchor. Every other mention of the identifier is a link to that anchor.
 
-### The definition and its anchor
+### The families of identifiers
 
-The anchor is an empty HTML element. It stands between the dash of the item and the bold identifier. Its `id` is the identifier in lower case.
+| Family | Example | Defined in | Where the anchor stands |
+|---|---|---|---|
+| requirements | `EF-…`, `RG-…`, `ENF-…` with a number | [functional-specification.md](../functional/functional-specification.md) | between the dash of the item and the bold identifier |
+| error codes of the API | the `code` of an error answer | [api.md](../technical/api.md) | in a table cell, just before the code |
+
+The anchor is an empty HTML element. Its `id` is the identifier in lower case. An underscore becomes a dash.
 
 ```markdown
 - <a id="rg-arc-04"></a>**RG-ARC-04** The move is refused while D2R.exe is running.
+
+| <a id="game-running"></a>`GAME_RUNNING` | 409 | D2R.exe is running |
 ```
 
+### A new requirement
+
 A new requirement is written without its anchor. The script adds it.
+
+### A new error code
+
+The contract lists the error codes, in the `enum` of the schema `ErrorCode` of `openapi.yaml`. Each code of this list has one definition in `api.md`. The script cannot guess the row that defines a code, so the anchor is written by hand.
+
+1. Choose the row that defines the code. The table below gives the rule.
+2. Write the anchor just before the code span, in the cell of the code.
+3. Run the script with `--fix`. It links the other mentions of the code.
+
+| The code | The row that carries its anchor |
+|---|---|
+| has its own row in the table "Codes of the application" | that row |
+| is a code of the HTTP layer | its first row in the table "Errors of the HTTP layer" |
+| belongs to one route or one feature | its row in the error table of that section, the one that gives the status or the case |
+
+The check reports a code of the contract without anchor. It also reports an anchor whose code the contract does not list.
 
 ### The citations
 
 | Where the identifier is written | What it becomes |
 |---|---|
-| plain text, in parentheses or not | a link, `[RG-ARC-04](…#rg-arc-04)` |
 | a code span that holds only the identifier | a link around the code span |
+| plain text, in parentheses or not, for a requirement | a link, `[RG-ARC-04](…#rg-arc-04)` |
 | a range or a list of identifiers | one link per identifier named |
-| the functional specification itself | a link to the bare anchor, `#rg-arc-04` |
-| another document | a link with the relative path of the functional specification |
+| the document that defines the identifier | a link to the bare anchor, `#rg-arc-04` |
+| another document | a link with the relative path of the defining document |
 
-The identifier stays plain text in these places:
+The identifier stays as it is in these places:
 
 - a heading, because a heading never holds a link;
-- a fenced code block and a Mermaid diagram;
+- a fenced code block and a Mermaid diagram, so a JSON example is never changed;
 - a code span that holds more than the identifier;
 - the text of a link to another place, for example an entry of a table of contents;
-- a family of identifiers written with a wildcard, such as `EF-COF-*`.
+- a family of requirements written with a wildcard, such as `EF-COF-*`.
+
+An error code is only recognised in a code span. A word of the same shape that the contract does not list is not a code. The script ignores it: an environment variable, a constant, a status of the HTTP library.
+
+A link written by hand around an error code is left as it is, wherever it points.
 
 ### The script
 
@@ -156,15 +185,18 @@ The check reports these problems:
 | Problem | Fixed by `--fix` |
 |---|---|
 | an identifier cited without a link | yes |
-| a link of an identifier that points to another place | yes |
-| a definition without its anchor | yes |
-| an identifier cited but never defined | no |
-| a link to the anchor of an identifier that does not exist | no |
+| a link of a requirement that points to another place | yes |
+| a requirement defined without its anchor | yes |
+| an anchor whose `id` does not match the identifier that follows it | yes |
+| a requirement cited but never defined | no |
+| a link to the anchor of a requirement that does not exist | no |
 | an identifier defined twice | no |
+| an error code of the contract without definition | no |
+| an error code defined that the contract does not list | no |
 
 The exit code is 0 without problem, 1 with problems, and 2 when a document cannot be read.
 
-The script handles one family of identifiers today, the requirements. A family is one entry of `FAMILIES` in the script. It gives the pattern of an identifier, the document that defines it and the pattern of a definition.
+A family is one entry of `FAMILIES` in the script. It gives the pattern of an identifier and the document that defines it. It also says how a definition is recognised, and which file lists the identifiers when one does.
 
 ## Checks before a commit
 

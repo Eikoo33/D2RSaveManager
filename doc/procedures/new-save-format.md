@@ -167,8 +167,8 @@ Found by reading the code. Nothing refuses a version above 105:
    - it puts an item-list error in the tab's `error`, shown as the stash's error (`d2r-app/src/scan/stash_scan.rs`, `readable`);
    - a header longer than 64 bytes gives `ItemListExpected` ("Item section expected (JM), found 0x…").
 6. The item move refuses:
-   - any file whose items are not all read (`d2r-app/src/item_move/move_service.rs`, `SAVE_UNREADABLE`);
-   - any move between two files (or tabs) of different versions: `VERSION_MISMATCH`. `check_target` (`move_service.rs`) returns it: it checks the list that receives the item. `graft.rs` and `stash_graft.rs` check the same rule again.
+   - any file whose items are not all read (`d2r-app/src/item_move/move_service.rs`, [`SAVE_UNREADABLE`](../technical/api.md#save-unreadable));
+   - any move between two files (or tabs) of different versions: [`VERSION_MISMATCH`](../technical/api.md#version-mismatch). `check_target` (`move_service.rs`) returns it: it checks the list that receives the item. `graft.rs` and `stash_graft.rs` check the same rule again.
 
    Consequences:
    - a version-106 save that reads cleanly with the 105 rules can receive items from other 106 saves only;
@@ -489,7 +489,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
 2. **Grafts**: the other tests of `d2r-save/tests/graft.rs` and `tests/stash_graft.rs` take a list of saves. They remove, insert, and check that a move and back gives the same file.
    - Add the new ones.
    - An insertion needs two files of the **same** version.
-3. **Same-version rule**: unchanged by default (`VERSION_MISMATCH`, [`RG-DEP-09`](../functional/functional-specification.md#rg-dep-09)).
+3. **Same-version rule**: unchanged by default ([`VERSION_MISMATCH`](../technical/api.md#version-mismatch), [`RG-DEP-09`](../functional/functional-specification.md#rg-dep-09)).
    - If the item encoding is identical in two versions, allowing the move between them is a **user decision**. Ask; do not decide alone.
    - It would change:
 
@@ -633,7 +633,7 @@ If chosen:
 - **The `.d2i` has one version per tab**: a file can in theory mix tab versions. The move compares the tab's version, not the file's.
 - **Mixed versions after a patch**:
   - saves of the old version stay until the game rewrites them;
-  - the move refuses an item between two versions (`VERSION_MISMATCH`), which users will meet;
+  - the move refuses an item between two versions ([`VERSION_MISMATCH`](../technical/api.md#version-mismatch)), which users will meet;
   - say it in the release note.
 - **Windows only**: no WSL path conversion, no `cfg(not(windows))`. From WSL, use `cargo.exe`, and `curl.exe` from `System32` to reach the test server.
 - **Never test on the real saves, never on port 8080**, and stop only the server you started (`--quit` with its own `--d2r.settings-file`).

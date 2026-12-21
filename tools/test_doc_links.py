@@ -5,7 +5,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from doc_links import REQUIREMENTS, Family, definitions, main, scan
+from doc_links import API_CODES, REQUIREMENTS, Family, definitions, main, openapi_error_codes, scan
 
 SPEC = "doc/functional/functional-specification.md"
 OTHER = "doc/technical/api.md"
@@ -179,14 +179,84 @@ class AnotherFamily(unittest.TestCase):
         spec = "| `NOT_FOUND` | 404 |\n"
         defined = {codes: definitions(codes, spec)[0], REQUIREMENTS: DEFINED[REQUIREMENTS]}
         self.assertEqual(defined[codes], {"NOT_FOUND": 1})
-        self.assertEqual(fixed(spec, "doc/technical/api.md", defined), '| <a id="not_found"></a>`NOT_FOUND` | 404 |\n')
+        self.assertEqual(fixed(spec, "doc/technical/api.md", defined), '| <a id="not-found"></a>`NOT_FOUND` | 404 |\n')
         self.assertEqual(
             fixed("`NOT_FOUND` (RG-ARC-02)\n", "doc/index.md", defined),
-            "[`NOT_FOUND`](technical/api.md#not_found) ([RG-ARC-02](functional/functional-specification.md#rg-arc-02))\n",
+            "[`NOT_FOUND`](technical/api.md#not-found) ([RG-ARC-02](functional/functional-specification.md#rg-arc-02))\n",
         )
 
 
-class Main(unittest.TestCase):
+API = "doc/technical/api.md"
+FRONT = "doc/technical/frontend.md"
+CODES = {API_CODES: {"GAME_RUNNING": 1, "NOT_FOUND": 2}, REQUIREMENTS: DEFINED[REQUIREMENTS]}
+
+
+class ApiCodes(unittest.TestCase):
+    def assert_fixed(self, text, expected, path=FRONT):
+        self.assertEqual(fixed(text, path, CODES), expected)
+        self.assertEqual(scan(path, expected, CODES), (expected, []))
+
+    def test_a_definition_is_the_anchor_of_a_code_before_its_code_span(self):
+        text = (
+            '| Code | Status |\n|---|---|\n| <a id="game-running"></a>`GAME_RUNNING` | 409 |\n'
+            '| 404 | <a id="not-found"></a>`NOT_FOUND` | unknown |\n| `GAME_RUNNING` | again |\n'
+        )
+        self.assertEqual(definitions(API_CODES, text), ({"GAME_RUNNING": 3, "NOT_FOUND": 4}, []))
+
+    def test_a_code_anchored_twice_is_reported(self):
+        text = '<a id="not-found"></a>`NOT_FOUND`\n\n<a id="not-found"></a>`NOT_FOUND`\n'
+        self.assertEqual(definitions(API_CODES, text), ({"NOT_FOUND": 1}, [(3, "NOT_FOUND is already defined at line 1")]))
+
+    def test_a_definition_is_left_alone_and_the_other_cells_are_linked(self):
+        text = '| <a id="game-running"></a>`GAME_RUNNING` | 409 | not `NOT_FOUND` (`RG-ARC-04`) |\n| 409 | `GAME_RUNNING` |\n'
+        self.assert_fixed(
+            text,
+            '| <a id="game-running"></a>`GAME_RUNNING` | 409 | not [`NOT_FOUND`](#not-found) '
+            "([`RG-ARC-04`](../functional/functional-specification.md#rg-arc-04)) |\n"
+            "| 409 | [`GAME_RUNNING`](#game-running) |\n",
+            API,
+        )
+
+    def test_the_anchor_of_a_definition_is_corrected(self):
+        text = '| <a id="gamerunning"></a>`GAME_RUNNING` | 409 |\n'
+        self.assertEqual(fixed(text, API, CODES), '| <a id="game-running"></a>`GAME_RUNNING` | 409 |\n')
+        self.assertEqual(messages(text, API, CODES), ['1: the anchor of GAME_RUNNING is not <a id="game-running"></a>'])
+
+    def test_a_code_cited_in_another_document_links_to_the_api_document(self):
+        self.assert_fixed(
+            "Refused (`GAME_RUNNING`, 409) or `NOT_FOUND`.\n",
+            "Refused ([`GAME_RUNNING`](api.md#game-running), 409) or [`NOT_FOUND`](api.md#not-found).\n",
+        )
+        self.assert_fixed("`NOT_FOUND`\n", "[`NOT_FOUND`](doc/technical/api.md#not-found)\n", "README.md")
+        self.assertEqual(messages("`NOT_FOUND`\n", FRONT, CODES), ["1: NOT_FOUND is not a link to api.md#not-found"])
+
+    def test_an_anchored_code_outside_the_api_document_is_a_citation(self):
+        self.assert_fixed('<a id="x"></a>`NOT_FOUND`\n', '<a id="x"></a>[`NOT_FOUND`](api.md#not-found)\n')
+
+    def test_what_is_not_a_code_is_ignored(self):
+        for text in [
+            "`D2R_SETTINGS_FILE`, `WSLENV`, `IO_ERROR`, `GIT_SSH_COMMAND`, `NOT_FOUND_AT_ALL`\n",
+            "the word NOT_FOUND without backticks, `StatusCode::NOT_FOUND`, `code: NOT_FOUND`\n",
+            '```json\n{ "code": "NOT_FOUND" }\n```\n',
+            "## Errors (`NOT_FOUND`)\n",
+            "[`NOT_FOUND`](api.md#item-move) and [the code `NOT_FOUND`](x.md) and [x](api.md#route-not-found)\n",
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(scan(FRONT, text, CODES), (text, []))
+
+    def test_the_codes_of_the_contract_are_the_enum_of_its_error_code_schema(self):
+        contract = (
+            "paths:\n  /x:\n    code: { enum: [OTHER_CODE] }\ncomponents:\n  schemas:\n    Error:\n      type: object\n"
+            "    ErrorCode:\n      type: string\n      enum:\n        - BAD_REQUEST        # 400: rejected\n"
+            "        - NOT_FOUND\n      description: x\n    Other:\n      enum:\n        - NOT_A_CODE\n"
+        )
+        self.assertEqual(openapi_error_codes(contract), {"BAD_REQUEST", "NOT_FOUND"})
+        self.assertEqual(openapi_error_codes("components: {}\n"), set())
+
+
+class Repository(unittest.TestCase):
+    families = (REQUIREMENTS,)
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -208,9 +278,11 @@ class Main(unittest.TestCase):
     def run_main(self, *arguments):
         output = io.StringIO()
         with redirect_stdout(output):
-            code = main(["--root", str(self.root), *arguments])
+            code = main(["--root", str(self.root), *arguments], self.families)
         return code, output.getvalue()
 
+
+class Main(Repository):
     def test_the_check_lists_file_line_and_message_and_changes_nothing(self):
         code, output = self.run_main()
         self.assertEqual(code, 1)
@@ -253,6 +325,39 @@ class Main(unittest.TestCase):
         with redirect_stderr(errors):
             self.assertEqual(self.run_main()[0], 2)
         self.assertIn("functional-specification.md", errors.getvalue())
+
+
+class MainWithAListedFamily(Repository):
+    def setUp(self):
+        super().setUp()
+        self.run_main("--fix")
+        self.families = (REQUIREMENTS, API_CODES)
+        self.write("doc/technical/openapi.yaml", "    ErrorCode:\n      enum:\n        - NOT_FOUND\n        - GAME_RUNNING\n")
+        self.write(API, '| <a id="not-found"></a>`NOT_FOUND` |\n| <a id="game-running"></a>`GAME_RUNNING` |\n`NOT_FOUND`\n')
+
+    def test_fix_links_the_codes(self):
+        self.assertEqual(self.run_main("--fix"), (0, "0 problems\n"))
+        self.assertTrue(self.read(API).endswith("\n[`NOT_FOUND`](#not-found)\n"))
+
+    def test_a_code_of_the_contract_without_definition_is_reported(self):
+        self.write(API, '| <a id="not-found"></a>`NOT_FOUND` |\n`GAME_RUNNING`\n')
+        self.assertEqual(
+            self.run_main("--fix"),
+            (1, f'{API}:1: GAME_RUNNING of doc/technical/openapi.yaml has no definition: write <a id="game-running"></a> before its code span\n1 problem\n'),
+        )
+
+    def test_a_definition_that_the_contract_does_not_list_is_reported(self):
+        self.write("doc/technical/openapi.yaml", "    ErrorCode:\n      enum:\n        - NOT_FOUND\n")
+        self.assertEqual(
+            self.run_main(),
+            (1, f"{API}:2: GAME_RUNNING is defined, but doc/technical/openapi.yaml does not list it\n{API}:3: NOT_FOUND is not a link to #not-found\n2 problems\n"),
+        )
+
+    def test_a_missing_contract_is_an_error(self):
+        (self.root / "doc/technical/openapi.yaml").unlink()
+        errors = io.StringIO()
+        with redirect_stderr(errors):
+            self.assertEqual(self.run_main()[0], 2)
 
 
 if __name__ == "__main__":

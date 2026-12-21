@@ -217,7 +217,7 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 | Field | Meaning |
 |---|---|
 | `classId`, `className`, `level`, `error` | an unreadable file gives `classId` -1, `className` "?", `level` 0, and `error` set |
-| `hasCube` | true when a Horadric Cube (code `box`) is in the inventory or the personal stash. It is the rule of the `NO_CUBE` refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
+| `hasCube` | true when a Horadric Cube (code `box`) is in the inventory or the personal stash. It is the rule of the [`NO_CUBE`](api.md#no-cube) refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
 | `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `rotw` (3). `null` when its file cannot be read or its game version is unknown. With `hardcore`, it gives its game mode ([`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01)) |
 | `homonymFolders` | the OTHER folders of the saves that hold a save of the same name, regardless of case (Backlog task TASK-50, [`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)). The active characters (`""`) come first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
 
@@ -766,7 +766,7 @@ RestoreRequest  { folder?, name }
 | `RestoreResult` | `setAside` | full path, in the data folder: `"C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012"`. Null when there was none |
 | `RestoreResult` | `files` | the names of the restored files |
 | `RestoreRequest` | `folder` | in the body of `POST /api/backup/copies/{day}/restore`: the archive folder of the character in the dated backup. Absent, empty or only spaces: the character is at the top of the dated backup, where the active characters are. It also sets the destination when no current character has that name: the files then go to the folder of the same name in the saves folder, created if missing, or to the top of the saves folder when `folder` is empty. When a current character has that name, the files go to its folder, whatever `folder` says |
-| `RestoreRequest` | `name` | required. `MISSING_PARAMETER` without it |
+| `RestoreRequest` | `name` | required. [`MISSING_PARAMETER`](api.md#missing-parameter) without it |
 
 ### Character move
 
@@ -1056,8 +1056,8 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `day` | string | the dated folder of the backup to restore (`CollectionBackup.day`). Absent or null is refused with `MISSING_PARAMETER` |
-| `dated` | string or null, optional | the choice of the user when the backup holds another dated collection than the one in progress. `keep` keeps the one in progress. `replace` puts back the one of the backup. Absent or null means no choice. Another value is refused with `MALFORMED_BODY` |
+| `day` | string | the dated folder of the backup to restore (`CollectionBackup.day`). Absent or null is refused with [`MISSING_PARAMETER`](api.md#missing-parameter) |
+| `dated` | string or null, optional | the choice of the user when the backup holds another dated collection than the one in progress. `keep` keeps the one in progress. `replace` puts back the one of the backup. Absent or null means no choice. Another value is refused with [`MALFORMED_BODY`](api.md#malformed-body) |
 
 **`CollectionRestored`**: the answer of `POST /api/collection/restore`.
 
@@ -1256,7 +1256,7 @@ Error           { code, message, timestamp }
 
 | Field | Meaning |
 |---|---|
-| `code` | an application code, or a code of the HTTP layer: `ROUTE_NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405, `Allow` header), `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415, `Accept` header), `MISSING_PARAMETER` (400), `PAYLOAD_TOO_LARGE` (413, body over 2 MB) |
+| `code` | an application code, or a code of the HTTP layer: [`ROUTE_NOT_FOUND`](api.md#route-not-found) (404), [`METHOD_NOT_ALLOWED`](api.md#method-not-allowed) (405, `Allow` header), [`MALFORMED_BODY`](api.md#malformed-body) (400), [`UNSUPPORTED_MEDIA_TYPE`](api.md#unsupported-media-type) (415, `Accept` header), [`MISSING_PARAMETER`](api.md#missing-parameter) (400), [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large) (413, body over 2 MB) |
 | `message` | in the interface language |
 | `timestamp` | when it was answered: RFC 3339 UTC with milliseconds |
 

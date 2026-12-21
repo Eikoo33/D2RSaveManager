@@ -371,7 +371,7 @@ Manual procedure: [doc/procedures/game-data-update.md](../procedures/game-data-u
 
 ## Links of the identifiers
 
-`tools/doc_links.py` checks that every requirement identifier cited in `README.md`, `llm.md` and `doc/` is a link to its definition. The rule is in [documentation.md](documentation.md#links-of-the-identifiers).
+`tools/doc_links.py` checks that every requirement identifier and every error code of the API cited in `README.md`, `llm.md` and `doc/` is a link to its definition. The rule is in [documentation.md](documentation.md#links-of-the-identifiers).
 
 ```bash
 python3 tools/doc_links.py                # the check; exit code 0: no problem; 1: see the output; 2: a document could not be read
@@ -379,7 +379,7 @@ python3 tools/doc_links.py --fix          # adds the missing anchors and links, 
 python3 -m unittest discover tools        # the tests of the script
 ```
 
-Run `--fix` after a change of the documentation that cites or adds a requirement. `release.sh prepare` runs the check.
+Run `--fix` after a change of the documentation that cites or adds a requirement or an error code. A new error code first gets its anchor by hand in `api.md`. `release.sh prepare` runs the check.
 
 ## Groma findings
 

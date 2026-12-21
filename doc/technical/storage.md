@@ -573,7 +573,7 @@ Such a file is logged as a warning (`The favourite list <file> cannot be read, i
 | Case | What happens |
 |---|---|
 | a missing folder | no list, without a warning |
-| a folder that cannot be listed | `IO_ERROR` (500) |
+| a folder that cannot be listed | [`IO_ERROR`](api.md#io-error) (500) |
 
 ### Deleting a list
 

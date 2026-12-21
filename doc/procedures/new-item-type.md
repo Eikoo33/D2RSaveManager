@@ -401,7 +401,7 @@ The 14 codes of `REAL_QUEST_ITEMS` (base codes of `misc.txt`, all of type `ques`
 3. **No other code.**
    - `MiscItems::hides` ([`d2r-app/src/scan.rs`](../../backend/crates/d2r-app/src/scan.rs)) reads `misc_item`.
    - The hidden items go to `hiddenItems` / `hiddenCells`.
-   - The move refuses them to a shared stash or the buffer (`HIDDEN_ITEM_TO_SHARED_STASH`, `HIDDEN_ITEM_NOT_BUFFERABLE`).
+   - The move refuses them to a shared stash or the buffer ([`HIDDEN_ITEM_TO_SHARED_STASH`](../technical/api.md#hidden-item-to-shared-stash), [`HIDDEN_ITEM_NOT_BUFFERABLE`](../technical/api.md#hidden-item-not-bufferable)).
 4. The `d2r-app/src/scan.rs` test `the_misc_items_are_hidden_only_while_the_setting_hides_them` lists codes: add the new one.
 5. Documents:
    - [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01) of `functional-specification.md` (the list of kinds);
@@ -538,7 +538,7 @@ Only when a response changes: case C, or a reference item changes category, size
   - `type2` of a base is ignored (`the_second_type_does_not_change_the_category`).
   - Adding a category before another one can move existing items: review the golden diff.
 - **Hidden items** stay in the grids, even those of a new hidden kind. Their cells are occupied (`hiddenCells`). Potions and throwing potions are never exported, whatever the setting.
-- **Item positions**: the size of a new base comes from `invwidth` × `invheight`. A base unknown to the tables of the kind of the save takes its size in the tables of Reign of the Warlock. A size of 0 or a base unknown to both takes one cell and cannot be moved (`UNKNOWN_SIZE`).
+- **Item positions**: the size of a new base comes from `invwidth` × `invheight`. A base unknown to the tables of the kind of the save takes its size in the tables of Reign of the Warlock. A size of 0 or a base unknown to both takes one cell and cannot be moved ([`UNKNOWN_SIZE`](../technical/api.md#unknown-size)).
 - **Contract enum.**
   - The `Category` enum of `openapi.yaml` must list every `Category` code (`poti` included).
   - Only `contract_golden.rs` fails on a response with a value outside the enum. So no test checks a category that no reference save holds.
