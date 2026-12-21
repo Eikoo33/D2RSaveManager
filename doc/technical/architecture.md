@@ -839,7 +839,6 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | 1 | `save_store`, `history`, `game_process` |
 | 2 | `error_messages`, `save_files` |
 | 3 | `settings` |
-| 4 | `models` |
 | 5 | `scan`, `logs` |
 | 6 | `archive`, `collection`, `export` |
 | 7 | `item_move`, `backup`, `data` |
