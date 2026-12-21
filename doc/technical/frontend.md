@@ -362,7 +362,7 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 | `button.restore-copy` (`small`), right of the title | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a backup of the collection](#restore-of-a-backup-of-the-collection) | `collection.restore.open` |
 | `CollectionSelector`, under the title | the list of the collections to show, and the buttons of the dated collection, see [Dated collection and trophies](#dated-collection-and-trophies) | `collection.choice.*`, `collection.dated.*` |
 
-The "Restore a backup…" button shows as soon as the global collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read, when the last read failed, and while the dated collection or a trophy is shown: a backup restores the global collection only.
+The "Restore a backup…" button shows as soon as the global collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read, when the last read failed, and while the dated collection or a trophy is shown. The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup (`EF-COL-11`).
 
 ### State of the collection
 

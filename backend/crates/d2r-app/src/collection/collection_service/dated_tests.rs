@@ -979,7 +979,7 @@ fn deleting_a_dated_collection_that_does_not_exist_is_refused() {
 }
 
 #[test]
-fn no_dated_collection_is_deleted_while_the_dated_collections_are_turned_off() {
+fn no_readable_dated_collection_is_deleted_while_the_dated_collections_are_turned_off() {
     let fixture =
         Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, started()));
     let (refused, logged) = delete(&fixture, false);
@@ -989,6 +989,41 @@ fn no_dated_collection_is_deleted_while_the_dated_collections_are_turned_off() {
         deletion_refused("the dated collections are turned off")
     );
     assert_eq!(fixture.kept(EXPANSION), started());
+    assert_eq!(fixture.dated.set_aside_files(), []);
+
+    // none at all: the setting is named, as before
+    let fixture = Fixture::new(FakeDatedCollectionStore::default());
+    let (refused, _) = delete(&fixture, false);
+    assert_eq!(refused, Err(DatedCollectionError::TurnedOff));
+}
+
+#[test]
+fn an_unreadable_dated_collection_is_deleted_while_the_dated_collections_are_turned_off() {
+    let fixture =
+        Fixture::new(FakeDatedCollectionStore::default().unreadable_dated(EXPANSION, "bad json"));
+    let (deleted, logged) = delete(&fixture, false);
+    assert_eq!(
+        deleted,
+        Ok(DatedDeleted {
+            found: None,
+            set_aside: Some(DATED_SET_ASIDE.to_owned()),
+        })
+    );
+    assert_eq!(
+        logged,
+        info(&format!(
+            "Dated collection of Expansion, softcore deleted: unreadable; set aside in \
+             {DATED_SET_ASIDE}"
+        ))
+    );
+    assert_eq!(
+        fixture.dated.set_aside_files(),
+        [(EXPANSION, PathBuf::from(DATED_SET_ASIDE))]
+    );
+    assert_eq!(
+        fixture.dated.load_dated(EXPANSION),
+        LoadedDatedCollection::Absent
+    );
 }
 
 #[test]
@@ -1481,5 +1516,36 @@ fn a_deletion_is_listed_with_its_finds_lost_and_where_it_was_set_aside() {
             found: Some(3),
             set_aside: Some(r"C:\data\set-aside\x.json".to_owned()),
         }
+    );
+}
+
+#[test]
+fn a_start_or_a_deletion_refused_while_a_work_runs_is_logged_with_what_runs() {
+    use crate::backup::recorded_backups::ExclusiveWork;
+    use crate::collection::dated_service::{DatedAction, DatedBlocked, refused_while_running};
+
+    let mode = GameMode::new(GameKind::Expansion, true);
+    let (refused, logs) = captured(|| {
+        refused_while_running(
+            mode,
+            DatedAction::Deletion,
+            Some(ExclusiveWork::BackupDeletion),
+        )
+    });
+    assert_eq!(
+        refused,
+        DatedCollectionError::Blocked(DatedBlocked {
+            action: DatedAction::Deletion,
+            running: Some(ExclusiveWork::BackupDeletion),
+        })
+    );
+    assert_eq!(
+        logs,
+        [(
+            Level::INFO,
+            "Deletion of the dated collection of Expansion, hardcore refused: a backup deletion \
+             is running"
+                .to_owned()
+        )]
     );
 }

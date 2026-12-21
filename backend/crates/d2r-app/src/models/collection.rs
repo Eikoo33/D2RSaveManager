@@ -201,6 +201,33 @@ pub struct CollectionBackup {
     /// Entries of the catalogue the copy holds as found, counted as on the wall; none when the
     /// copy cannot be read.
     pub found: Option<usize>,
+    /// When the dated collection the backup holds was started; none when it holds none or
+    /// when it cannot be read.
+    pub dated_started_at: Option<Timestamp>,
+    /// The backup holds a dated collection that cannot be read: it is never put back.
+    pub dated_unreadable: bool,
+    /// Number of trophies the backup holds; none when they cannot be read.
+    pub trophies: Option<usize>,
+}
+
+/// What a restore of a backup of the collection, or an import of the data, did with the dated
+/// collection it brings for a game mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DatedOutcome {
+    /// Nothing brought: the dated collection in progress, if any, stays.
+    None,
+    /// Put back: none was in progress, or the one in progress was already won as a trophy.
+    Restored,
+    /// The one in progress is kept, as the user chose.
+    Kept,
+    /// It replaced the one in progress, which was set aside first: it had the same start date,
+    /// or the user chose it.
+    Replaced,
+    /// Not put back: a trophy of the mode has its start date.
+    AlreadyTrophy,
+    /// Not put back: it cannot be read.
+    Unreadable,
 }
 
 /// The collection of the mode shown, restored from one of its copies.
@@ -217,6 +244,17 @@ pub struct CollectionRestored {
     /// (`<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`); none when the
     /// mode had no collection file.
     pub set_aside: Option<String>,
+    /// What became of the dated collection the backup holds.
+    pub dated: DatedOutcome,
+    /// The file the dated collection replaced was set aside in, its full path as Windows writes
+    /// it (`<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`); none when
+    /// no dated collection was replaced nor ended.
+    pub dated_set_aside: Option<String>,
+    /// A trophy of the backup has the start date of the dated collection in progress: it was
+    /// already won, so it was set aside then removed, or replaced by the one of the backup.
+    pub dated_won_as_trophy: bool,
+    /// Number of trophies of the backup added to those of the mode.
+    pub trophies_added: usize,
 }
 
 #[cfg(test)]
@@ -227,8 +265,8 @@ mod tests {
 
     use super::{
         CollectionBackup, CollectionCopy, CollectionEntry, CollectionGroup, CollectionRestored,
-        CollectionState, CollectionView, EntryFind, EntryState, FindOrigin, OriginLabels,
-        ProgressPoint, RecentFind,
+        CollectionState, CollectionView, DatedOutcome, EntryFind, EntryState, FindOrigin,
+        OriginLabels, ProgressPoint, RecentFind,
     };
     use crate::models::items::OwnerKind;
     use crate::models::sets_and_uniques::SetOwner;
@@ -377,30 +415,40 @@ mod tests {
             readable: true,
             started_at: Some(Timestamp::from_millis(5)),
             found: Some(12),
+            dated_started_at: Some(Timestamp::from_millis(6)),
+            dated_unreadable: false,
+            trophies: Some(2),
         };
         assert_eq!(
             json(&readable),
-            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":true,"startedAt":5,"found":12}"#
+            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":true,"startedAt":5,"found":12,"datedStartedAt":6,"datedUnreadable":false,"trophies":2}"#
         );
         let unreadable = CollectionBackup {
             readable: false,
             started_at: None,
             found: None,
+            dated_started_at: None,
+            dated_unreadable: true,
+            trophies: None,
             ..readable
         };
         assert_eq!(
             json(&unreadable),
-            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":false,"startedAt":null,"found":null}"#
+            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":false,"startedAt":null,"found":null,"datedStartedAt":null,"datedUnreadable":true,"trophies":null}"#
         );
         let restored = CollectionRestored {
             day: "20261210-ROTW".to_owned(),
             started_at: Timestamp::from_millis(5),
             found: 12,
             set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
+            dated: DatedOutcome::AlreadyTrophy,
+            dated_set_aside: None,
+            dated_won_as_trophy: true,
+            trophies_added: 2,
         };
         assert_eq!(
             json(&restored),
-            r#"{"day":"20261210-ROTW","startedAt":5,"found":12,"setAside":"C:\\data\\set-aside\\20261216\\collection-ROTW-143012.json"}"#
+            r#"{"day":"20261210-ROTW","startedAt":5,"found":12,"setAside":"C:\\data\\set-aside\\20261216\\collection-ROTW-143012.json","dated":"alreadyTrophy","datedSetAside":null,"datedWonAsTrophy":true,"trophiesAdded":2}"#
         );
     }
 }

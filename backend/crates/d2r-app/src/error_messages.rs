@@ -131,6 +131,9 @@ pub enum ErrorCode {
     CollectionCopyNotFound,
     /// The copy of the collection cannot be read: it is never restored.
     CollectionCopyUnreadable,
+    /// The backup or the zip holds another dated collection than the one in progress, and the
+    /// user did not choose which one is kept.
+    DatedCollectionChoiceRequired,
     /// The setting of the dated collections is off.
     DatedCollectionsTurnedOff,
     /// A dated collection of the game mode is in progress, readable or not.
@@ -468,6 +471,7 @@ fn owned(language: Language, key: &str) -> String {
 mod buffer;
 mod collection;
 mod data;
+mod dated_blocked;
 mod favourites;
 mod item_move;
 mod restore;

@@ -69,6 +69,7 @@ impl ToErrorReport for DatedCollectionError {
             DatedCollectionError::Unwritable(_) => {
                 io_error(owned(language, "error.datedCollection.unwritable"))
             }
+            DatedCollectionError::Blocked(blocked) => blocked.to_error_report(language),
         }
     }
 }
@@ -104,8 +105,18 @@ impl ToErrorReport for CollectionCopyError {
             CollectionCopyError::NotSetAside(_) => {
                 io_error(owned(language, "error.collection.notSetAside"))
             }
+            CollectionCopyError::DatedNotSetAside(_) => {
+                io_error(owned(language, "error.collection.datedNotSetAside"))
+            }
             CollectionCopyError::Unwritable(_) => {
                 io_error(owned(language, "error.collection.unwritable"))
+            }
+            CollectionCopyError::DatedChoiceRequired => error(
+                ErrorCode::DatedCollectionChoiceRequired,
+                owned(language, "error.collection.datedChoiceRequired"),
+            ),
+            CollectionCopyError::TrophiesUnreadable(_) => {
+                io_error(owned(language, "error.collection.trophiesUnreadable"))
             }
             CollectionCopyError::Store(failure) => io_error(store_message(failure)),
         }
@@ -119,9 +130,10 @@ mod tests {
     use std::path::PathBuf;
 
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
+    use crate::backup::recorded_backups::ExclusiveWork;
     use crate::collection::backup_copies::CollectionCopyError;
     use crate::collection::collection_service::CollectionError;
-    use crate::collection::dated_service::DatedCollectionError;
+    use crate::collection::dated_service::{DatedAction, DatedBlocked, DatedCollectionError};
     use crate::save_store::SaveStoreError;
 
     /// The error in English and in French.
@@ -211,6 +223,20 @@ mod tests {
     }
 
     #[test]
+    fn a_restore_without_the_choice_of_the_dated_collection_is_refused_with_its_own_code() {
+        assert_eq!(
+            both(&CollectionCopyError::DatedChoiceRequired),
+            expected(
+                ErrorCode::DatedCollectionChoiceRequired,
+                "The backup holds another dated collection than the one in progress: choose \
+                 which one to keep.",
+                "Le backup contient une autre collection datée que celle en cours : choisissez \
+                 celle à garder.",
+            )
+        );
+    }
+
+    #[test]
     fn a_restore_that_cannot_write_is_a_disk_error_without_its_reason() {
         assert_eq!(
             both(&CollectionCopyError::NotSetAside("disk full".to_owned())),
@@ -221,11 +247,33 @@ mod tests {
             )
         );
         assert_eq!(
+            both(&CollectionCopyError::DatedNotSetAside(
+                "disk full".to_owned()
+            )),
+            expected(
+                ErrorCode::IoError,
+                "The dated collection in progress could not be set aside: nothing was changed.",
+                "La collection datée en cours n'a pas pu être mise de côté : rien n'a été \
+                 modifié.",
+            )
+        );
+        assert_eq!(
             both(&CollectionCopyError::Unwritable("disk full".to_owned())),
             expected(
                 ErrorCode::IoError,
                 "The collection could not be written.",
                 "La collection n'a pas pu être écrite.",
+            )
+        );
+        assert_eq!(
+            both(&CollectionCopyError::TrophiesUnreadable(
+                "bad json".to_owned()
+            )),
+            expected(
+                ErrorCode::IoError,
+                "The trophies of this game mode cannot be read: the collection was not restored.",
+                "Les trophées de ce mode de jeu sont illisibles : la collection n'a pas été \
+                 restaurée.",
             )
         );
         let unlistable = SaveStoreError::Unlistable {
@@ -299,6 +347,24 @@ mod tests {
         for (error, code, english, french) in cases {
             assert_eq!(both(&error), expected(code, english, french), "{error:?}");
         }
+    }
+
+    #[test]
+    fn a_dated_collection_refused_while_a_work_runs_names_what_runs() {
+        let blocked = DatedBlocked {
+            action: DatedAction::Deletion,
+            running: Some(ExclusiveWork::DataImport),
+        };
+        assert_eq!(
+            both(&DatedCollectionError::Blocked(blocked)),
+            expected(
+                ErrorCode::DataImportRunning,
+                "An import of the data is running: wait for its end before deleting the dated \
+                 collection.",
+                "Un import des données est en cours : attendez sa fin avant de supprimer la \
+                 collection datée.",
+            )
+        );
     }
 
     #[test]

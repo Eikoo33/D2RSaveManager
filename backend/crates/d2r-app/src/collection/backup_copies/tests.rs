@@ -1,5 +1,6 @@
 //! The copies of a collection listed and restored, over a fake store of the collections.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -12,8 +13,12 @@ use crate::backup::copies::DatedFolder;
 use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_service::SharedCollections;
 use crate::collection::collection_store::LoadedCollection;
+use crate::collection::dated_collection::DatedCollection;
 use crate::collection::mode_collection::{Collection, Recording, Sighting};
-use crate::models::collection::{CollectionBackup, CollectionRestored};
+use crate::collection::rune_counts::RuneCounts;
+use crate::collection::start_snapshot::StartSnapshot;
+use crate::collection::trophy::Trophy;
+use crate::models::collection::{CollectionBackup, CollectionRestored, DatedOutcome};
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::dated_collection_store::FakeDatedCollectionStore;
@@ -66,7 +71,27 @@ fn folder(day: &str, date: &str) -> DatedFolder {
 fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
     let store = FakeCollectionStore::default()
         .with_copy("copies\\20261210-ROTW\\collection.json", collection(7, 3))
-        .unreadable_copy(COPY, "bad json");
+        .with_dated_copy(
+            "copies\\20261210-ROTW\\collection-dated.json",
+            DatedCollection::start(
+                Timestamp::from_millis(8),
+                StartSnapshot::new([], RuneCounts::default()),
+            ),
+        )
+        .with_trophies_copy(
+            "copies\\20261210-ROTW\\collection-trophies.json",
+            vec![Trophy::restore(
+                Timestamp::from_millis(1),
+                Timestamp::from_millis(2),
+                BTreeMap::new(),
+            )],
+        )
+        .unreadable_copy(COPY, "bad json")
+        .unreadable_copy("copies\\20261208-ROTW\\collection-dated.json", "bad json")
+        .unreadable_copy(
+            "copies\\20261208-ROTW\\collection-trophies.json",
+            "bad json",
+        );
     let folders = vec![
         folder("copies\\20261210-ROTW", "2026-12-10"),
         folder("copies\\20261209-ROTW", "2026-12-09"),
@@ -81,6 +106,9 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
                 readable: true,
                 started_at: Some(Timestamp::from_millis(7)),
                 found: Some(3),
+                dated_started_at: Some(Timestamp::from_millis(8)),
+                dated_unreadable: false,
+                trophies: Some(1),
             },
             CollectionBackup {
                 day: "20261208-ROTW".to_owned(),
@@ -88,6 +116,9 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
                 readable: false,
                 started_at: None,
                 found: None,
+                dated_started_at: None,
+                dated_unreadable: true,
+                trophies: None,
             },
         ]
     );
@@ -114,6 +145,7 @@ fn restore(found: bool) -> CopyRestore<'static> {
         day: "20261208-ROTW",
         folder: found.then_some(Path::new(DAY)),
         data_dir: Path::new(DATA),
+        dated: None,
     }
 }
 
@@ -134,6 +166,10 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
             started_at: Timestamp::from_millis(2),
             found: 3,
             set_aside: Some(SET_ASIDE.to_owned()),
+            dated: DatedOutcome::None,
+            dated_set_aside: None,
+            dated_won_as_trophy: false,
+            trophies_added: 0,
         })
     );
     assert_eq!(

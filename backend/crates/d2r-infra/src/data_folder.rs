@@ -12,7 +12,7 @@ use std::fs;
 use std::io::{self, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 
-use d2r_app::collection::dated_store::DatedCollectionStore;
+use d2r_app::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use d2r_app::collection::trophy::Trophy;
 use d2r_app::data::data_folder::{
     CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
@@ -173,7 +173,7 @@ impl DataFolder for FsDataFolder {
                 json_collection_store::collection_of(text).map(CheckedContent::Collection)
             }
             DataFile::DatedCollection(_) => {
-                json_collection_store::dated_of(text).map(|_| CheckedContent::Other)
+                json_collection_store::dated_of(text).map(CheckedContent::DatedCollection)
             }
             DataFile::Trophies(_) => {
                 json_collection_store::trophies_of(text).map(CheckedContent::Trophies)
@@ -198,13 +198,26 @@ impl DataFolder for FsDataFolder {
         json_file::replace(&self.dir.join(file.path()), bytes)
     }
 
-    /// Read and written by the store of the dated collections and the trophies.
+    /// Read and written by the store of the dated collections and the trophies, as the next
+    /// four.
     fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String> {
         JsonCollectionStore::new(&self.dir).trophies(mode)
     }
 
     fn write_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()> {
         JsonCollectionStore::new(&self.dir).save_trophies(mode, trophies)
+    }
+
+    fn dated(&self, mode: GameMode) -> LoadedDatedCollection {
+        JsonCollectionStore::new(&self.dir).load_dated(mode)
+    }
+
+    fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        JsonCollectionStore::new(&self.dir).set_aside_dated(mode, to)
+    }
+
+    fn delete_dated(&self, mode: GameMode) -> io::Result<bool> {
+        JsonCollectionStore::new(&self.dir).delete_dated(mode)
     }
 }
 
@@ -290,6 +303,7 @@ mod tests {
     use std::os::windows::fs::OpenOptionsExt;
     use std::path::Path;
 
+    use d2r_app::collection::dated_store::LoadedDatedCollection;
     use d2r_app::collection::mode_collection::{Collection, Recording, Sighting};
     use d2r_app::collection::trophy::Trophy;
     use d2r_app::data::data_folder::{
@@ -305,6 +319,7 @@ mod tests {
     use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
     use super::{Bounds, FsDataFolder, IMPORT_BOUNDS, unzip_within};
+    use crate::json_collection_store;
 
     /// Writes `content` at `path` of the data folder `dir`, its folders created.
     fn write(dir: &Path, path: &str, content: &[u8]) {
@@ -685,10 +700,6 @@ mod tests {
                 br#"{"version":1,"name":"Runes","entries":[]}"#.to_vec(),
             ),
             (
-                DataFile::DatedCollection(WARLOCK),
-                br#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":["id:00000012"],"runeCounts":{}}}"#.to_vec(),
-            ),
-            (
                 DataFile::ScanHistory,
                 versioned(&ScanHistoryData::default()),
             ),
@@ -703,6 +714,37 @@ mod tests {
                 "{file:?}"
             );
         }
+        let text = r#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":["id:00000012"],"runeCounts":{}}}"#;
+        assert_eq!(
+            folder.check(&DataFile::DatedCollection(WARLOCK), text.as_bytes()),
+            json_collection_store::dated_of(text).map(CheckedContent::DatedCollection)
+        );
+    }
+
+    #[test]
+    fn the_dated_collection_is_read_set_aside_and_deleted_from_the_folder_of_the_collections() {
+        let (dir, folder) = folder();
+        assert_eq!(folder.dated(WARLOCK), LoadedDatedCollection::Absent);
+        let to = dir.path().join("set-aside/dated.json");
+        assert!(
+            !folder
+                .set_aside_dated(WARLOCK, &to)
+                .expect("nothing to set aside")
+        );
+        let text =
+            r#"{"version":1,"startedAt":1,"finds":[],"snapshot":{"items":[],"runeCounts":{}}}"#;
+        write(dir.path(), "collection/rotw-dated.json", text.as_bytes());
+        assert_eq!(
+            folder.dated(WARLOCK),
+            LoadedDatedCollection::Kept(json_collection_store::dated_of(text).expect("read"))
+        );
+        assert!(folder.set_aside_dated(WARLOCK, &to).expect("set aside"));
+        assert_eq!(fs::read(&to).expect("read"), text.as_bytes());
+        assert!(folder.delete_dated(WARLOCK).expect("deleted"));
+        assert!(!dir.path().join("collection/rotw-dated.json").exists());
+        assert!(!folder.delete_dated(WARLOCK).expect("nothing to delete"));
+        // the file set aside stays
+        assert_eq!(fs::read(&to).expect("read"), text.as_bytes());
     }
 
     #[test]

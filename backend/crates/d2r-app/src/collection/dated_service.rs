@@ -10,6 +10,7 @@ use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::GameMode;
 use thiserror::Error;
 
+use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::backup_copies::set_aside_file;
 use crate::collection::collection_service::{
     CollectionError, CollectionService, KnownDated, Seen, chronicle_keys, held_entries, held_runes,
@@ -70,6 +71,58 @@ pub enum DatedCollectionError {
     /// The dated collection cannot be written, for the reason given.
     #[error("the dated collection cannot be written: {0}")]
     Unwritable(String),
+    /// A backup or a work runs: the start or the deletion waits for its end.
+    #[error(transparent)]
+    Blocked(DatedBlocked),
+}
+
+/// A start or a deletion of a dated collection refused while a backup or a work runs. Its
+/// `Display` is an English text for the logs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Error)]
+#[error("{}", running_text(*running))]
+pub struct DatedBlocked {
+    /// What was asked.
+    pub action: DatedAction,
+    /// What runs: none for a backup.
+    pub running: Option<ExclusiveWork>,
+}
+
+/// What the user asked of a dated collection, named by a refusal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DatedAction {
+    /// Its start.
+    Start,
+    /// Its deletion.
+    Deletion,
+}
+
+/// What runs, for the logs: a backup (`None`) or a work.
+fn running_text(running: Option<ExclusiveWork>) -> &'static str {
+    match running {
+        None => "a backup is running",
+        Some(ExclusiveWork::BackupDeletion) => "a backup deletion is running",
+        Some(ExclusiveWork::CollectionRestore) => "a restore of the collection is running",
+        Some(ExclusiveWork::DataImport) => "an import of the data is running",
+    }
+}
+
+/// The refusal of `action` on the dated collection of `mode` while a backup (`None`) or a work
+/// (`running`) runs, logged with what runs.
+pub fn refused_while_running(
+    mode: GameMode,
+    action: DatedAction,
+    running: Option<ExclusiveWork>,
+) -> DatedCollectionError {
+    let error = DatedCollectionError::Blocked(DatedBlocked { action, running });
+    match action {
+        DatedAction::Start => {
+            tracing::info!("Start of a dated collection of {mode} refused: {error}");
+        }
+        DatedAction::Deletion => {
+            tracing::info!("Deletion of the dated collection of {mode} refused: {error}");
+        }
+    }
+    error
 }
 
 /// A dated collection deleted.
@@ -268,7 +321,8 @@ impl CollectionService<'_> {
 
     /// Deletes the dated collection of `mode`, readable or not, after its file is set aside in
     /// the data folder `data_dir` (`set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`).
-    /// The global collection and the other modes are unchanged.
+    /// The global collection and the other modes are unchanged. While the dated collections are
+    /// turned off, only a dated collection that cannot be read is deleted.
     pub fn delete_dated(
         &self,
         mode: GameMode,
@@ -278,14 +332,16 @@ impl CollectionService<'_> {
             tracing::info!("Deletion of the dated collection of {mode} refused: {error}");
             Err(error)
         };
-        if !self.dated_collections {
-            return refused(DatedCollectionError::TurnedOff);
-        }
         let failed = |what: String| {
             tracing::error!("Deletion of the dated collection of {mode} failed: {what}");
         };
         let mut known = self.known();
         let kept = known.dated_of(self.dated, mode);
+        // while turned off, only one that cannot be read can be deleted
+        let unreadable = matches!(kept.dated, LoadedDatedCollection::Unreadable { .. });
+        if !self.dated_collections && !unreadable {
+            return refused(DatedCollectionError::TurnedOff);
+        }
         let found = match &kept.dated {
             LoadedDatedCollection::Absent => return refused(DatedCollectionError::NotFound),
             LoadedDatedCollection::Kept(dated) => {

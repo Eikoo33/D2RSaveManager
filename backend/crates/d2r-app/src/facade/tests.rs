@@ -47,7 +47,9 @@ use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::logs::recent_logs::LogQuery;
 use crate::models::buffer::BufferView;
-use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionState};
+use crate::models::collection::{
+    CollectionBackup, CollectionRestored, CollectionState, DatedOutcome,
+};
 use crate::models::dated_collections::{DatedCollectionStarted, DatedCollectionState, TrophyEntry};
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
@@ -80,6 +82,7 @@ use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
 mod data_import;
+mod dated_collections;
 
 /// 2026-06-15 10:00 UTC.
 const T0: i64 = 1_781_517_600_000;
@@ -2609,6 +2612,9 @@ fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
                 readable: true,
                 started_at: Some(Timestamp::from_millis(2)),
                 found: Some(3),
+                dated_started_at: None,
+                dated_unreadable: false,
+                trophies: Some(0),
             },
             CollectionBackup {
                 day: "20261215-ROTW".to_owned(),
@@ -2616,6 +2622,9 @@ fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
                 readable: false,
                 started_at: None,
                 found: None,
+                dated_started_at: None,
+                dated_unreadable: false,
+                trophies: Some(0),
             },
         ])
     );
@@ -2642,7 +2651,7 @@ fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_
     // the first scan recorded the finds of Lydia in the collection kept
     assert!(facade.collection().found > 5);
     let restored = facade
-        .restore_collection("20261216-ROTW")
+        .restore_collection("20261216-ROTW", None)
         .expect("restored");
     assert_eq!(
         restored,
@@ -2653,6 +2662,10 @@ fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_
             set_aside: Some(
                 "C:\\data\\set-aside\\20260615\\collection-ROTW-100000.json".to_owned()
             ),
+            dated: DatedOutcome::None,
+            dated_set_aside: None,
+            dated_won_as_trophy: false,
+            trophies_added: 0,
         }
     );
     assert_eq!(
@@ -2687,14 +2700,14 @@ fn only_a_readable_copy_of_a_backup_of_the_mode_shown_is_restored() {
         "20261214-ROTW",
     ] {
         assert_eq!(
-            facade.restore_collection(day),
+            facade.restore_collection(day, None),
             Err(CollectionCopyError::NotFound {
                 day: day.to_owned()
             })
         );
     }
     assert_eq!(
-        facade.restore_collection("20261215-ROTW"),
+        facade.restore_collection("20261215-ROTW", None),
         Err(CollectionCopyError::Unreadable {
             day: "20261215-ROTW".to_owned(),
             reason: "bad json".to_owned(),
@@ -2703,7 +2716,7 @@ fn only_a_readable_copy_of_a_backup_of_the_mode_shown_is_restored() {
     let mut unset = with_collection_copies();
     unset.configured.backup_dir = " ".to_owned();
     assert_eq!(
-        unset.facade().restore_collection("20261216-ROTW"),
+        unset.facade().restore_collection("20261216-ROTW", None),
         Err(CollectionCopyError::NotFound {
             day: "20261216-ROTW".to_owned()
         })
@@ -2720,7 +2733,7 @@ fn a_collection_is_not_restored_while_a_copy_runs() {
     let during = facade.clone();
     fixture.target.during_next_copy(move || {
         restored
-            .send(during.restore_collection("20261216-ROTW"))
+            .send(during.restore_collection("20261216-ROTW", None))
             .expect("test waiting");
     });
     facade.run_backup(BackupTrigger::Manual).expect("copied");
@@ -2729,7 +2742,7 @@ fn a_collection_is_not_restored_while_a_copy_runs() {
         Err(CollectionCopyError::BackupRunning)
     );
     // once the copy is over
-    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+    assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 }
 
 #[test]
@@ -2742,13 +2755,13 @@ fn a_backup_is_not_deleted_nor_another_copy_restored_while_a_collection_is_resto
         let answer = captured(|| {
             (
                 during.delete_backup("20261215-ROTW"),
-                during.restore_collection("20261216-ROTW"),
+                during.restore_collection("20261216-ROTW", None),
             )
         });
         answers.send(answer).expect("test waiting");
     });
 
-    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+    assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 
     let ((deleted, restored), logs) = answers_rx.recv().expect("asked during the restore");
     assert_eq!(deleted, Err(RestoreError::CollectionRestoreRunning));
@@ -2784,7 +2797,7 @@ fn a_deletion_of_a_backup_is_named_by_the_refusals_it_causes_and_a_restore_of_a_
         let answer = captured(|| {
             (
                 during.delete_backup("20261215-ROTW"),
-                during.restore_collection("20261216-ROTW"),
+                during.restore_collection("20261216-ROTW", None),
                 during.restore_character(lydia_of_the_15th()).map(|_| ()),
             )
         });

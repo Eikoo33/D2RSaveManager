@@ -1817,7 +1817,7 @@ The way back after a loss of the collection (`EF-COL-11`).
 - "Restore a backup…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
 - Shown in every state of the global collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
 - Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
-- Hidden while the dated collection or a trophy is shown. A backup only restores the global collection.
+- Hidden while the dated collection or a trophy is shown. The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup (`EF-COL-11`).
 
 #### Window of the backups
 

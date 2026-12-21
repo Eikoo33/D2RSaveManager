@@ -5,10 +5,12 @@ use std::sync::Mutex;
 
 use d2r_app::collection::backup_copies::CollectionCopyError;
 use d2r_app::collection::collection_service::CollectionError;
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::collection::dated_service::DatedCollectionError;
 use d2r_app::inbound::CollectionCommands;
 use d2r_app::models::collection::{
-    CollectionBackup, CollectionRestored, CollectionState, CollectionView, OriginLabels,
+    CollectionBackup, CollectionRestored, CollectionState, CollectionView, DatedOutcome,
+    OriginLabels,
 };
 use d2r_app::models::dated_collections::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollectionState, DatedCollectionSummary,
@@ -26,7 +28,7 @@ pub(crate) enum CollectionCommand {
     MarkSeen,
     Novelties(GameMode),
     Copies,
-    Restore(String),
+    Restore(String, Option<DatedChoice>),
     DatedOverview,
     DatedView,
     TrophyView(Timestamp),
@@ -52,6 +54,9 @@ pub(crate) struct FakeCollections {
     pub dated_refusal: Mutex<Option<DatedCollectionError>>,
     /// The dated collections listed, made anew at each read.
     pub overview: fn() -> DatedCollections,
+    /// The finds lost by the next deletion of the dated collection, none when it could not be
+    /// read.
+    pub deleted_found: Option<usize>,
     /// Each command received.
     pub received: Mutex<Vec<CollectionCommand>>,
 }
@@ -68,6 +73,7 @@ impl Default for FakeCollections {
             copies: Vec::new(),
             dated_refusal: Mutex::default(),
             overview: no_dated_collection,
+            deleted_found: Some(12),
             received: Mutex::default(),
         }
     }
@@ -181,16 +187,34 @@ impl CollectionCommands for FakeApp {
         collections.copy_command(CollectionCommand::Copies, collections.copies.clone())
     }
 
-    /// The copy restored started at 5 with 12 finds, the collection replaced set aside.
-    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+    /// The copy restored started at 5 with 12 finds, the collection replaced set aside; with a
+    /// choice, its dated collection kept or replaced, and a trophy added.
+    fn restore_collection(
+        &self,
+        day: &str,
+        dated: Option<DatedChoice>,
+    ) -> Result<CollectionRestored, CollectionCopyError> {
+        let (outcome, dated_set_aside, trophies_added) = match dated {
+            None => (DatedOutcome::None, None, 0),
+            Some(DatedChoice::Keep) => (DatedOutcome::Kept, None, 1),
+            Some(DatedChoice::Replace) => (
+                DatedOutcome::Replaced,
+                Some(r"C:\data\set-aside\20261216\dated-collection-ROTW-143012.json".to_owned()),
+                1,
+            ),
+        };
         let restored = CollectionRestored {
             day: day.to_owned(),
             started_at: Timestamp::from_millis(5),
             found: 12,
             set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
+            dated: outcome,
+            dated_set_aside,
+            dated_won_as_trophy: false,
+            trophies_added,
         };
         self.collections
-            .copy_command(CollectionCommand::Restore(day.to_owned()), restored)
+            .copy_command(CollectionCommand::Restore(day.to_owned(), dated), restored)
     }
 
     fn dated_overview(&self) -> DatedCollections {
@@ -223,10 +247,10 @@ impl CollectionCommands for FakeApp {
             .dated_command(CollectionCommand::StartDated, started)
     }
 
-    /// 12 finds lost, set aside in the data folder.
+    /// The finds of `deleted_found` lost, set aside in the data folder.
     fn delete_dated(&self) -> Result<DatedCollectionDeleted, DatedCollectionError> {
         let deleted = DatedCollectionDeleted {
-            found: Some(12),
+            found: self.collections.deleted_found,
             set_aside: Some(
                 r"C:\data\set-aside\20261216\dated-collection-ROTW-143012.json".to_owned(),
             ),

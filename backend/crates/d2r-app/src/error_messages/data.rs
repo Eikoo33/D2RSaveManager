@@ -65,6 +65,10 @@ impl ToErrorReport for DataImportError {
                     ],
                 ),
             ),
+            DataImportError::DatedChoiceRequired { .. } => error(
+                ErrorCode::DatedCollectionChoiceRequired,
+                text(language, "error.data.importDatedChoiceRequired").to_owned(),
+            ),
             DataImportError::ImportRunning => error(
                 ErrorCode::DataImportRunning,
                 text(language, "error.data.importRunning").to_owned(),
@@ -87,6 +91,7 @@ impl ToErrorReport for DataImportError {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{En, Fr};
 
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
@@ -159,6 +164,16 @@ mod tests {
                  written (disk full). No file was written.",
                 "L'import des données a échoué : le fichier history/scans.json n'a pas pu être \
                  écrit (disk full). Aucun fichier n'a été écrit.",
+            ),
+            (
+                DataImportError::DatedChoiceRequired {
+                    modes: vec![GameMode::default()],
+                },
+                ErrorCode::DatedCollectionChoiceRequired,
+                "The zip holds another dated collection than the one in progress: choose which \
+                 one to keep. Nothing was written.",
+                "Le zip contient une autre collection datée que celle en cours : choisissez \
+                 celle à garder. Rien n'a été écrit.",
             ),
             (
                 DataImportError::ImportRunning,

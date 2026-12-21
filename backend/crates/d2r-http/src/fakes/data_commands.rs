@@ -3,6 +3,7 @@
 
 use std::sync::Mutex;
 
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::data::data_export::DataExportFile;
 use d2r_app::data::data_folder::UnreadableDataFile;
 use d2r_app::data::data_import::DataImportError;
@@ -22,6 +23,8 @@ pub(crate) struct FakeData {
     pub import: Result<DataImportResult, DataImportError>,
     /// The zips received by the inspections and the imports, in order.
     pub received: Mutex<Vec<Vec<u8>>>,
+    /// The choices of the dated collection received by the imports, in order.
+    pub choices: Mutex<Vec<Option<DatedChoice>>>,
 }
 
 impl Default for FakeData {
@@ -39,14 +42,17 @@ impl Default for FakeData {
                 collections: Vec::new(),
                 favourite_lists: Vec::new(),
                 histories: Vec::new(),
+                dated_collections: Vec::new(),
             }),
             import: Ok(DataImportResult {
                 settings: false,
                 collections: 0,
                 favourite_lists: 0,
                 histories: 0,
+                dated_collections: Vec::new(),
             }),
             received: Mutex::default(),
+            choices: Mutex::default(),
         }
     }
 }
@@ -68,8 +74,13 @@ impl DataCommands for FakeApp {
         self.data.inspection.clone()
     }
 
-    fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError> {
+    fn import_data(
+        &self,
+        zip: &[u8],
+        dated: Option<DatedChoice>,
+    ) -> Result<DataImportResult, DataImportError> {
         self.data.receive(zip);
+        self.data.choices.lock().expect("choices").push(dated);
         self.data.import.clone()
     }
 }

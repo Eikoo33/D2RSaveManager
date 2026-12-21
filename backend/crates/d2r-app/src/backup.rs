@@ -7,9 +7,8 @@
 //! the day of its mode: the newest one of its name in the saves ([`mode_files`]), whose files
 //! left in another folder of that folder by an earlier copy of the day are deleted once it is
 //! copied (`older_copies`). The started collection of each mode is copied into its dated folder
-//! too ([`collection_copies`]), with its dated collection and its trophies when the service has
-//! them ([`BackupService::with_dated_collections`]); this gives a mode without files a folder of
-//! its own. After a copy without error, the oldest dated folders of each mode
+//! too ([`collection_copies`]), with its dated collection and its trophies; this gives a mode
+//! without files a folder of its own. After a copy without error, the oldest dated folders of each mode
 //! are deleted, beyond the number of backups kept of the settings (`kept_copies`). The saves and
 //! the copies are read through the `SaveStore` port, the copies written and deleted through the
 //! `BackupTarget` port, whose adapters live in `d2r-infra`.
@@ -41,14 +40,13 @@ use thiserror::Error;
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::collection_copies::{
-    CollectionCopy, CopyTarget, DatedCopies, copy_collection, copy_dated_collections,
+    CollectionCopy, CopyTarget, copy_collection, copy_dated_collections,
 };
 use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::backup::kept_copies::remove_old_copies;
 use crate::backup::mode_files::files_by_mode;
 use crate::backup::older_copies::remove_older_copies;
 use crate::collection::collection_service::SharedCollections;
-use crate::collection::dated_store::DatedCollectionStore;
 use crate::save_store::{FileMetadata, SaveStore};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
@@ -229,11 +227,9 @@ pub struct BackupService<T, G, C, S, D> {
     exclusive: Mutex<()>,
     /// The lock of the writes of the saves, shared with the services that write them.
     writes: SavesWriteLock,
-    /// The collections, whose copies go into the dated folders of their modes.
+    /// The collections, with their dated collections and their trophies, whose copies go into
+    /// the dated folders of their modes.
     collections: SharedCollections,
-    /// The dated collections and the trophies, whose copies go there too; none until they are
-    /// given ([`BackupService::with_dated_collections`]).
-    dated: Option<Arc<dyn DatedCollectionStore + Send + Sync>>,
 }
 
 impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
@@ -259,20 +255,6 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             exclusive: Mutex::new(()),
             writes,
             collections,
-            dated: None,
-        }
-    }
-
-    /// The same copies, with the copies of the dated collections and of the trophies of
-    /// `dated`.
-    #[must_use]
-    pub fn with_dated_collections(
-        self,
-        dated: Arc<dyn DatedCollectionStore + Send + Sync>,
-    ) -> Self {
-        BackupService {
-            dated: Some(dated),
-            ..self
         }
     }
 
@@ -345,18 +327,12 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     folder: &folder,
                 };
                 let collection = copy_collection(&self.collections, &self.clock, &to, &mut report);
-                let dated = match &self.dated {
-                    Some(dated) => copy_dated_collections(
-                        &**dated,
-                        &*self.collections.copies,
-                        &to,
-                        &mut report,
-                    ),
-                    None => DatedCopies {
-                        dated: CollectionCopy::Nothing,
-                        trophies: CollectionCopy::Nothing,
-                    },
-                };
+                let dated = copy_dated_collections(
+                    &*self.collections.dated,
+                    &*self.collections.copies,
+                    &to,
+                    &mut report,
+                );
                 for (copy, copied) in [
                     (collection, &mut collections_copied),
                     (dated.dated, &mut dated_copied),
@@ -1773,8 +1749,14 @@ mod tests {
             );
         let store = FakeCollectionStore::default().with_collection(WARLOCK, a_collection(1));
         let target = FakeBackupTarget::default();
-        let service =
-            backups_with(&saves(), &target, &store).with_dated_collections(Arc::new(dated.clone()));
+        let service = BackupService {
+            collections: SharedCollections::new(
+                Arc::new(store.clone()),
+                Arc::new(store.clone()),
+                Arc::new(dated.clone()),
+            ),
+            ..backups_with(&saves(), &target, &store)
+        };
         let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
         let run = run.expect("run");
         // the hardcore mode has nothing but its trophies: they give it its folder

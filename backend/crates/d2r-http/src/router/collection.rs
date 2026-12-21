@@ -4,6 +4,7 @@
 //! they are served while the game runs. A failure is logged by the use case, with its technical
 //! detail, which its message does not give.
 
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
 use d2r_app::models::dated_collections::{
@@ -23,6 +24,9 @@ use crate::ports::ApiState;
 struct CollectionRestoreBody {
     /// The dated folder of the copy, `YYYYMMDD-<suffix of the mode>`.
     day: Option<String>,
+    /// What the user chose when the backup holds another dated collection than the one in
+    /// progress: `keep` or `replace`.
+    dated: Option<DatedChoice>,
 }
 
 /// Answer of `POST /api/collection/seen`.
@@ -135,7 +139,7 @@ pub(super) fn copies(state: &ApiState, (): ()) -> Result<Vec<CollectionBackup>, 
 }
 
 /// `POST /api/collection/restore`: the collection of the mode shown replaced by its copy in
-/// the backup the body names.
+/// the backup the body names, its dated collection as the body chooses.
 pub(super) fn restore(
     state: &ApiState,
     (): (),
@@ -143,7 +147,7 @@ pub(super) fn restore(
 ) -> Result<CollectionRestored, Failure> {
     let request: CollectionRestoreBody = json_body(body)?;
     let day = request.day.ok_or(Failure::Missing("day".to_owned()))?;
-    refused(state, state.app.restore_collection(&day))
+    refused(state, state.app.restore_collection(&day, request.dated))
 }
 
 /// The answer of a command that ended with `outcome`, its refusal in the interface language;

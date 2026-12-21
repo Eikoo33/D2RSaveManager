@@ -29,7 +29,7 @@ pub enum LoadedDatedCollection {
 /// Reading and writing of the dated collections and of the trophies. Each game mode has its
 /// own: a write for `mode` never touches another mode, nor its global collection.
 pub trait DatedCollectionStore {
-    /// The dated collection of `mode`.
+    /// The dated collection of `mode`. One that cannot be read is logged as a warning.
     fn load_dated(&self, mode: GameMode) -> LoadedDatedCollection;
 
     /// Writes `dated` as the dated collection of `mode`, replacing the one kept; written whole
@@ -44,7 +44,8 @@ pub trait DatedCollectionStore {
     /// to copy.
     fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool>;
 
-    /// The trophies of `mode`, sorted by start date; why they cannot be read otherwise.
+    /// The trophies of `mode`, sorted by start date; why they cannot be read otherwise, logged
+    /// as a warning.
     fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String>;
 
     /// Writes `trophies` as the trophies of `mode`, replacing those kept, sorted by start

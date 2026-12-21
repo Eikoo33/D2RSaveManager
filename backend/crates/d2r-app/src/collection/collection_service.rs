@@ -342,6 +342,19 @@ impl CollectionService<'_> {
     }
 }
 
+impl KnownDated {
+    /// The dated collection `dated`, as read or written: nothing to write again, no trophy nor
+    /// resume tried yet.
+    pub(super) fn read(dated: LoadedDatedCollection) -> Self {
+        KnownDated {
+            dated,
+            unsaved: false,
+            trophy_failing: false,
+            resume_postponed: false,
+        }
+    }
+}
+
 impl KnownCollections {
     /// Forgets the collection of `mode`, which an import of the data replaced in the store:
     /// it is read again from the store the next time.
@@ -369,12 +382,9 @@ impl KnownCollections {
         store: &dyn DatedCollectionStore,
         mode: GameMode,
     ) -> &mut KnownDated {
-        self.dated.entry(mode).or_insert_with(|| KnownDated {
-            dated: store.load_dated(mode),
-            unsaved: false,
-            trophy_failing: false,
-            resume_postponed: false,
-        })
+        self.dated
+            .entry(mode)
+            .or_insert_with(|| KnownDated::read(store.load_dated(mode)))
     }
 }
 

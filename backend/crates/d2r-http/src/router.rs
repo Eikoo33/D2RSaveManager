@@ -94,9 +94,9 @@ type Write<P, R> = fn(&ApiState, P, &RequestBody) -> Result<R, Failure>;
 /// answered like the others.
 type Download<P> = fn(&ApiState, P) -> Result<Response, Failure>;
 
-/// A route that reads the zip of its body (see [`with_zip`]): its answer to the bytes of the
-/// zip, the body `R` served as JSON.
-type Upload<R> = fn(&ApiState, &[u8]) -> Result<R, Failure>;
+/// A route that reads the zip of its body (see [`with_zip`]): its answer to the parameters `P`
+/// of the request and the bytes of the zip, the body `R` served as JSON.
+type Upload<P, R> = fn(&ApiState, P, &[u8]) -> Result<R, Failure>;
 
 /// A route that only runs a command, from the parameters `P` of the request, and answers
 /// without a body unless it is refused.
@@ -376,13 +376,15 @@ fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
     })
 }
 
-/// A handler that answers from the zip of the body of the request (see [`body::zip_body`]); a
-/// body that axum could not read, too large or cut, is refused before the handler.
-fn with_zip<R: Answered>(handler: Upload<R>) -> Handler {
+/// A handler that answers from the parameters and the zip of the body of the request (see
+/// [`body::zip_body`]); a body that axum could not read, too large or cut, is refused before
+/// the handler.
+fn with_zip<P: Extracted, R: Answered>(handler: Upload<P, R>) -> Handler {
     Box::new(move |method, status| {
         on(
             method,
             move |State(state): State<ApiState>,
+                  params: P,
                   headers: HeaderMap,
                   bytes: Result<Bytes, BytesRejection>| async move {
                 let answered = match bytes {
@@ -390,7 +392,7 @@ fn with_zip<R: Answered>(handler: Upload<R>) -> Handler {
                         let body = RequestBody { headers, bytes };
                         zip_body(&body)
                             .map_err(Failure::Body)
-                            .and_then(|zip| handler(&state, zip))
+                            .and_then(|zip| handler(&state, params, zip))
                     }
                     Err(rejection) => Err(Failure::Body(BodyError::from(rejection).of_zip())),
                 };

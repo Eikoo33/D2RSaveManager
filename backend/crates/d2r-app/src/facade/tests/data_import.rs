@@ -143,7 +143,7 @@ fn an_import_replaces_the_files_then_the_settings_the_histories_and_the_collecti
     let next_daily = facade.next_at(Job::DailyBackup);
     assert_eq!(facade.collection().state, CollectionState::NotStarted);
 
-    let imported = facade.import_data(&every_file());
+    let imported = facade.import_data(&every_file(), None);
 
     assert_eq!(
         imported,
@@ -152,6 +152,7 @@ fn an_import_replaces_the_files_then_the_settings_the_histories_and_the_collecti
             collections: 1,
             favourite_lists: 1,
             histories: 2,
+            dated_collections: vec![],
         })
     );
     assert_eq!(fixture.data.written().len(), 5);
@@ -185,7 +186,7 @@ fn an_import_without_settings_leaves_them_and_their_version() {
     let fixture = importing(Fixture::new());
     let facade = fixture.facade();
     let version = facade.versioned_settings().version;
-    let imported = facade.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]));
+    let imported = facade.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]), None);
     assert_eq!(imported.map(|result| result.favourite_lists), Ok(1));
     assert_eq!(facade.versioned_settings().version, version);
 }
@@ -197,7 +198,7 @@ fn every_import_scans_the_saves_once_the_files_are_read_again() {
     let size = HistoryPageSize::new(20).expect("a page size");
     let before = facade.scan_page(0, size).total;
 
-    let imported = facade.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]));
+    let imported = facade.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]), None);
 
     assert!(imported.is_ok(), "{imported:?}");
     let scans = facade.scan_page(0, size);
@@ -215,7 +216,7 @@ fn a_write_that_fails_midway_reloads_what_was_written() {
     let facade = fixture.facade();
     let version = facade.versioned_settings().version;
 
-    let (imported, logs) = captured(|| facade.import_data(&every_file()));
+    let (imported, logs) = captured(|| facade.import_data(&every_file(), None));
 
     assert_eq!(
         imported,
@@ -256,7 +257,7 @@ fn an_import_is_refused_while_a_backup_runs() {
     let (refused, refused_rx) = mpsc::channel();
     let during = facade.clone();
     fixture.target.during_next_copy(move || {
-        let answer = captured(|| during.import_data(&every_file()));
+        let answer = captured(|| during.import_data(&every_file(), None));
         refused.send(answer).expect("test waiting");
     });
 
@@ -285,7 +286,7 @@ fn an_import_is_refused_while_another_one_runs() {
         if let Some(facade) = facade {
             seen.lock()
                 .expect("answers")
-                .push(captured(|| facade.import_data(&zip(&[]))));
+                .push(captured(|| facade.import_data(&zip(&[]), None)));
         }
     });
     let mut fixture = fixture;
@@ -293,12 +294,12 @@ fn an_import_is_refused_while_another_one_runs() {
     let built = Arc::new(fixture.facade());
     *facade.lock().expect("facade") = Some(built.clone());
 
-    let imported = built.import_data(&zip(&[("settings.json", "{}")]));
+    let imported = built.import_data(&zip(&[("settings.json", "{}")]), None);
 
     *facade.lock().expect("facade") = None;
     assert!(imported.is_ok(), "{imported:?}");
     // once it is over
-    assert!(built.import_data(&zip(&[])).is_ok());
+    assert!(built.import_data(&zip(&[]), None).is_ok());
     assert_eq!(
         *answers.lock().expect("answers"),
         [(
@@ -316,7 +317,7 @@ fn a_refused_zip_is_refused_before_any_lock() {
     let fixture = importing(Fixture::new());
     let facade = fixture.facade();
     assert_eq!(
-        facade.import_data(b"not a zip"),
+        facade.import_data(b"not a zip", None),
         Err(DataImportError::NotAnExport {
             reason: "invalid Zip archive".to_owned()
         })
@@ -340,19 +341,19 @@ fn a_restore_of_a_copy_of_the_collection_is_refused_while_an_import_writes() {
     let data = fixture.data.clone().after_write(move |_, _| {
         let facade = during.lock().expect("facade").clone();
         if let Some(facade) = facade {
-            seen.lock()
-                .expect("answers")
-                .push(captured(|| facade.restore_collection("20260101-ROTW")));
+            seen.lock().expect("answers").push(captured(|| {
+                facade.restore_collection("20260101-ROTW", None)
+            }));
         }
     });
     let mut fixture = fixture;
     fixture.data = data;
     let built = Arc::new(fixture.facade());
     // the snapshot of the mode shown taken before, as a running application has it
-    assert!(built.restore_collection("20260101-ROTW").is_err());
+    assert!(built.restore_collection("20260101-ROTW", None).is_err());
     *facade.lock().expect("facade") = Some(built.clone());
 
-    let imported = built.import_data(&zip(&[("collection/rotw.json", "collection")]));
+    let imported = built.import_data(&zip(&[("collection/rotw.json", "collection")]), None);
 
     *facade.lock().expect("facade") = None;
     assert!(imported.is_ok(), "{imported:?}");
@@ -377,11 +378,11 @@ fn an_import_is_refused_while_a_copy_of_the_collection_is_restored() {
     let (refused, refused_rx) = mpsc::channel();
     let during = facade.clone();
     fixture.collections.during_next_set_aside(move || {
-        let answer = captured(|| during.import_data(&every_file()));
+        let answer = captured(|| during.import_data(&every_file(), None));
         refused.send(answer).expect("test waiting");
     });
 
-    assert!(facade.restore_collection("20261216-ROTW").is_ok());
+    assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 
     let (answer, logs) = refused_rx.recv().expect("asked during the restore");
     assert_eq!(answer, Err(DataImportError::CollectionRestoreRunning));
@@ -402,7 +403,7 @@ fn an_import_is_refused_while_a_backup_is_deleted() {
     let (refused, refused_rx) = mpsc::channel();
     let during = facade.clone();
     fixture.trash.during_next_send(move || {
-        let answer = captured(|| during.import_data(&every_file()));
+        let answer = captured(|| during.import_data(&every_file(), None));
         refused.send(answer).expect("test waiting");
     });
 
@@ -439,7 +440,7 @@ fn a_backup_is_not_deleted_while_an_import_writes() {
     let built = Arc::new(fixture.facade());
     *facade.lock().expect("facade") = Some(built.clone());
 
-    let imported = built.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]));
+    let imported = built.import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]), None);
 
     *facade.lock().expect("facade") = None;
     assert!(imported.is_ok(), "{imported:?}");

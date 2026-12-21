@@ -229,7 +229,13 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
     assert_eq!(status, 200, "{imported}");
     assert_eq!(
         imported,
-        json!({ "settings": true, "collections": 1, "favouriteLists": 1, "histories": 1 })
+        json!({
+            "settings": true,
+            "collections": 1,
+            "favouriteLists": 1,
+            "histories": 1,
+            "datedCollections": [],
+        })
     );
     // the files as they are, but those the scan after the import writes again
     let rescanned = ["collection/rotw.json", "history/scans.json"];
