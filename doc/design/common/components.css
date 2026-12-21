@@ -219,3 +219,8 @@
   border-color: #8a6d3b; outline: 0;
   box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(201, 164, 92, 0.18);
 }
+
+/* ---------- header, game mode locked: no selector, the mode shown is larger, with a small padlock before it ---------- */
+.mode.locked { gap: 4px; align-content: center; }
+.mode.locked .mode-shown { font-size: 15px; align-items: center; }
+.mode.locked .padlock { width: 13px; height: 13px; fill: none; stroke: var(--gold); stroke-width: 1.5; }

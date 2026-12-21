@@ -23,6 +23,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 | Top tabs of the header | `.top .tabs button`: plain small capitals without a slab. The open tab is gold with a gold line under it | every mockup |
 | Gem of the open tab | `.tabs button.on::before`, `.subtabs button.on::after`: a blue stone set in gold, in the middle of the gold line of the open tab | every mockup |
 | Main button | `button.primary`: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each end. An original drawing in CSS, no image of the game | every mockup |
+| Header with the game mode locked | `.mode.locked`, `.padlock`: no selector, the mode shown larger, with a small padlock | Characters (page `e-locked.html`) |
 | Scroll bar | every part that scrolls shows a thin gold bar | every mockup |
 | Row of the item shown | `.irow.sel`, `.row.on`, `.entry.hovered`: gold highlight with a gold mark on the left | Items, character sheet, Transfer, Favourites |
 | Tile of the item shown or selected | `.c-tile.shown`, `.tile.selected`, `.item.selected`: gold frame and gold background. No mockup uses a blue frame | Collection, character sheet, Characters |

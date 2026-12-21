@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TASK-34 mockup E, game mode locked</title>
+<style>
+/* ---------- base: direction C "Quiet" (B and A are layered on top) ---------- */
+@font-face { font-family: 'Marcellus SC'; src: url(fonts/marcellussc-MarcellusSC-Regular.ttf); }
+@font-face { font-family: 'Cinzel'; src: url(fonts/cinzel-var.ttf); font-weight: 400 900; }
+@font-face { font-family: 'Source Sans 3'; src: url(fonts/sourcesans3-var.ttf); font-weight: 200 900; }
+
+:root {
+  --abyss: #0b0a09;
+  --slab: #141210;
+  --stone: #1d1a17;
+  --stone-2: #26221d;
+  --text: #e9dcc0;
+  --ash: #bcb09a;
+  --gold: #c9a45c;
+  --gold-pale: #e3c98a;
+  --gold-deep: #6e5630;
+  --rule: #3a3127;
+  --sapphire: #3f6fc6;
+  --selected: #4d8dff;
+  --q-unique: #c8b07a;
+  --q-magic: #8484ff;
+  --spot-line: #2f7a3a;
+  --spot-bg: rgba(24, 92, 38, 0.45);
+  --cell: 28px;
+  --display: 'Marcellus SC', 'Cinzel', Georgia, serif;
+  --body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --track: 0.12em;
+  color-scheme: dark;
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--abyss);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; overflow: hidden; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+button, input, select { font: inherit; color: inherit; }
+img { display: block; }
+
+/* ---------- controls ---------- */
+button {
+  cursor: pointer;
+  background: var(--stone);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 5px 12px;
+  color: var(--text);
+}
+button:hover { border-color: var(--gold-deep); }
+button.small { padding: 3px 10px; font-size: 13px; }
+button:disabled { color: #8c826f; cursor: default; }
+button.ghost {
+  background: none;
+  border: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--ash);
+}
+button.ghost:hover { color: var(--gold-pale); }
+button.wide { width: 100%; }
+input[type='text'], select {
+  background: var(--abyss);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 5px 8px;
+  height: 31px;
+  min-width: 0;
+}
+input::placeholder { color: #9a8f7d; }
+input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; margin: 0; }
+
+/* ---------- display voice: window titles and tabs only ---------- */
+.brand h1, .tabs button, .subtabs button, .win-title, .group, .grid-title {
+  font-family: var(--display);
+  letter-spacing: var(--track);
+}
+.count { font-family: var(--body); letter-spacing: 0; color: var(--ash); }
+
+/* ---------- app frame ---------- */
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+.top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  height: 76px;
+  background: var(--slab);
+  border-bottom: 1px solid var(--gold);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .logo { width: 30px; height: 30px; }
+.brand h1 { font-size: 19px; color: var(--gold-pale); letter-spacing: 0.06em; white-space: nowrap; }
+.tabs { display: flex; gap: 2px; align-self: stretch; }
+.tabs button {
+  background: none;
+  border: 0;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--ash);
+  position: relative;
+}
+.tabs button.on { color: var(--gold-pale); }
+.tabs button.on::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 3px;
+  background: var(--gold);
+}
+.spacer { flex: 1; }
+.mode { display: grid; grid-template-columns: auto; justify-items: end; gap: 2px; font-size: 12.5px; }
+.mode-shown { color: var(--gold-pale); display: flex; gap: 8px; }
+.mode-shown span + span::before, .stats span + span::before, .subline span + span::before,
+.facts span + span::before, .parts span + span::before, .file span::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 0.8em;
+  margin-right: 8px;
+  background: currentColor;
+  opacity: 0.45;
+  vertical-align: -0.05em;
+}
+.mode-pick { display: flex; gap: 4px; }
+.mode-pick select { height: 26px; padding: 2px 6px; font-size: 13px; }
+.mode-pick button { font-size: 12.5px; }
+.stats { color: var(--ash); display: flex; gap: 8px; }
+.icons { display: flex; gap: 2px; }
+
+.content {
+  display: grid;
+  grid-template-columns: 216px 280px minmax(0, 1fr) 280px;
+  min-height: 0;
+}
+.win { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--rule); }
+.win:last-child { border-right: 0; }
+.win-body { overflow: auto; flex: 1; min-height: 0; padding: 12px 14px; position: relative; }
+.win-title { font-size: 15px; color: var(--gold-pale); padding: 14px 14px 0; }
+
+/* ---------- sidebar ---------- */
+.sidebar .win-title { font-size: 13px; color: var(--gold); }
+.folders { list-style: none; margin: 0 0 14px; padding: 0; }
+.folders li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+.folders li.sub { padding-left: 18px; }
+.folders li.on { background: var(--stone); color: var(--gold-pale); box-shadow: inset 2px 0 0 var(--gold); }
+.folders svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; }
+.folders .label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folders .caret { color: var(--ash); font-size: 10px; }
+.folders .n { color: var(--ash); min-width: 1.5em; text-align: right; }
+.hint { color: var(--ash); font-size: 13px; margin: 14px 2px 0; }
+.hint strong { color: var(--text); font-weight: 600; }
+
+/* ---------- list ---------- */
+.list .win-title { font-size: 18px; }
+.filters { display: grid; grid-template-columns: 1fr 92px; gap: 6px; margin-bottom: 8px; }
+.filters input, .filters select:first-of-type { grid-column: 1 / -1; }
+.bulk { display: flex; gap: 6px; margin-bottom: 6px; }
+.group {
+  font-size: 13px;
+  color: var(--gold);
+  margin: 14px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.card {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px;
+  border-bottom: 1px solid #221e19;
+}
+.card.on { background: var(--stone); box-shadow: inset 2px 0 0 var(--gold); }
+.portrait { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--class); }
+.portrait.big { width: 76px; height: 76px; border-width: 2px; }
+.who { min-width: 0; }
+.card .name { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subline { display: flex; gap: 8px; color: var(--text); font-size: 13.5px; }
+.facts { display: flex; gap: 8px; color: var(--ash); font-size: 12.5px; }
+.date { color: var(--ash); font-size: 12.5px; white-space: nowrap; }
+
+/* ---------- sheet ---------- */
+.sheet .win-body { padding: 14px 14px; }
+.close { position: absolute; top: 10px; right: 10px; }
+.head { display: flex; gap: 14px; align-items: flex-start; padding-right: 30px; }
+.cname { font-size: 24px; font-weight: 600; line-height: 1.15; }
+.dir-a .cname, .dir-b .cname { font-family: var(--display); font-weight: 400; letter-spacing: 0.04em; }
+.id .subline { margin: 2px 0 6px; font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ash); }
+.gold-line { padding: 1px 8px; border: 1px solid var(--rule); background: var(--stone); color: var(--ash); }
+.gold-line b { color: var(--gold-pale); font-weight: 600; }
+.badge.mule {
+  font-size: 12px;
+  padding: 1px 8px;
+  color: #9cc0ff;
+  border: 1px solid #3c5f9c;
+  background: rgba(63, 111, 198, 0.12);
+}
+.file { color: var(--ash); font-size: 12.5px; margin: 10px 0 12px; display: flex; gap: 8px; }
+.subtabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+.subtabs button {
+  background: none;
+  border: 0;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  color: var(--ash);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+}
+.subtabs button.on { color: var(--gold-pale); border-bottom-color: var(--gold); }
+
+.free-space { font-size: 13px; margin-bottom: 14px; display: grid; gap: 6px; }
+.free-space .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.free-space strong { font-weight: 600; color: var(--text); }
+.parts { color: var(--ash); display: flex; gap: 8px; }
+.fits .lead { color: var(--ash); }
+.fit { display: inline-flex; align-items: center; gap: 4px; color: var(--ash); padding: 1px 4px; }
+.fit strong { color: var(--text); }
+.fit.hover { background: var(--spot-bg); outline: 1px dashed var(--spot-line); color: var(--text); }
+.shape {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--w), 5px);
+  grid-template-rows: repeat(var(--h), 5px);
+  gap: 1px;
+  width: calc(var(--w) * 6px - 1px);
+  height: calc(var(--h) * 6px - 1px);
+  background:
+    linear-gradient(to right, transparent 5px, var(--slab) 5px) 0 0 / 6px 6px,
+    linear-gradient(to bottom, transparent 5px, var(--slab) 5px) 0 0 / 6px 6px,
+    var(--ash);
+  opacity: 0.8;
+}
+
+.grids { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.grid-title { font-size: 12.5px; color: var(--gold); margin-bottom: 6px; }
+.grid {
+  position: relative;
+  width: calc(var(--cols) * var(--cell) + 2px);
+  height: calc(var(--rows) * var(--cell) + 2px);
+  border: 1px solid #000;
+  background:
+    linear-gradient(to right, #2a251f 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    linear-gradient(to bottom, #2a251f 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    radial-gradient(circle at 50% 40%, #12100e 0 45%, #080706 100%) 0 0 / var(--cell) var(--cell),
+    #080706;
+  box-shadow: inset 0 2px 6px #000, 0 0 0 1px var(--rule);
+}
+.item, .spot {
+  position: absolute;
+  left: calc(var(--x) * var(--cell) + 1px);
+  top: calc(var(--y) * var(--cell) + 1px);
+  width: calc(var(--w, 2) * var(--cell) - 1px);
+  height: calc(var(--h, 2) * var(--cell) - 1px);
+}
+/* as in the app (ItemGrid .tile): 1 px border in the colour of the quality, dark plate; the shown or selected item has the gold
+   highlight of components.css. Radius 0 instead of 3 px. */
+.item { border: 1px solid color-mix(in srgb, currentColor 75%, transparent); background: rgba(30, 25, 19, 0.85); padding: 1px; }
+.item.q-normal { color: #e6e6e6; }
+.item.q-magic { color: var(--q-magic); }
+.item.q-rare { color: #f2e35a; }
+.item img { width: 100%; height: 100%; object-fit: contain; }
+
+.spot { background: var(--spot-bg); border: 2px dashed var(--spot-line); }
+
+/* ---------- item card ---------- */
+.card-col .win-body { padding: 16px 14px; }
+.tooltip {
+  background: rgba(6, 5, 5, 0.96);
+  padding: 14px 14px 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.picture { display: flex; justify-content: center; margin-bottom: 8px; }
+.picture img { width: 56px; height: 84px; object-fit: contain; }
+.tname { font-size: 17px; font-weight: 600; }
+.base { font-size: 15px; }
+.q-unique { color: var(--q-unique); }
+.meta { color: var(--ash); font-size: 13px; margin: 2px 0 8px; }
+.line { color: var(--text); }
+.line.unmet { color: #e8665c; }
+.props { color: var(--q-magic); margin-top: 8px; }
+.props div { color: #9a9aff; }
+
+/* ---------- narrow window (1100 to 1300 px) ---------- */
+@media (max-width: 1300px) {
+  body[class] .content { grid-template-columns: 200px 236px minmax(300px, 1fr) 224px; }
+  .top { gap: 10px; }
+  body[class] .tabs button { padding: 0 8px; font-size: 12.5px; }
+  .brand h1 { display: none; }
+  .folders li { font-size: 13px; gap: 7px; padding-left: 6px; padding-right: 6px; }
+  .folders li.sub { padding-left: 12px; }
+  .filters { grid-template-columns: 1fr; }
+}
+
+/* ---------- layer B "Gold line": flat near-black panels, gold double hairline, corner flourishes, title strips ---------- */
+.dir-b, .dir-a { --frame-gap: 8px; }
+.dir-b .content, .dir-a .content {
+  grid-template-columns: 224px 264px minmax(0, 1fr) 264px;
+  gap: var(--frame-gap);
+  padding: var(--frame-gap);
+  background: var(--abyss);
+}
+.dir-b .win, .dir-a .win {
+  position: relative;
+  border: 1px solid var(--gold);
+  background: var(--slab);
+  /* the second hairline, 3 px inside the first */
+  box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep);
+}
+.dir-b .win::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(0 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(90 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(270 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(180 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left top, right top, left bottom, right bottom;
+}
+.dir-b .win-body, .dir-a .win-body { margin: 4px; }
+
+/* title strip: the "Stay Awhile and Listen" band */
+.dir-b .win-title, .dir-a .win-title {
+  margin: 4px 4px 0;
+  padding: 9px 10px 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gold-pale);
+  background: linear-gradient(#0f0d0b, #080706);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 -2px var(--gold-deep);
+}
+.dir-b .sidebar .win-title { font-size: 13px; }
+
+/* header: flat, one gold hairline pair */
+.dir-b .top { background: #0d0b0a; border-bottom: 1px solid var(--gold); }
+
+/* buttons: dark plates with one gold hairline */
+.dir-b button:not(.ghost):not([role='tab']) { background: #100e0c; border-color: var(--gold-deep); }
+.dir-b button:not(.ghost):not([role='tab']):hover { border-color: var(--gold); }
+.dir-b input[type='text'], .dir-b select { border-color: #4a3d2c; }
+
+/* the item card: a framed tooltip slab */
+.dir-b .tooltip { border: 1px solid var(--gold-deep); }
+.dir-b .card.on, .dir-b .folders li.on { background: #1c1813; }
+
+.dir-b .card-col .win-body, .dir-a .card-col .win-body { padding: 12px 10px; }
+.dir-b .sidebar .win-body, .dir-a .sidebar .win-body { padding: 12px 10px; }
+
+/* ---------- layer D: header of A over the windows of B (body classes "dir-b dir-d") ---------- */
+/* one display voice for the whole page: A's Cinzel 600, header and windows alike */
+.dir-d { --display: 'Cinzel', 'Marcellus SC', Georgia, serif; --track: 0.1em; }
+.dir-d .brand h1, .dir-d .tabs button, .dir-d .subtabs button, .dir-d .win-title, .dir-d .group, .dir-d .grid-title,
+.dir-d .cname { font-weight: 600; }
+
+/* header of A: flat dark stone plate (no grain behind text). Its lower edge is the same double line as the windows
+   of B: 1 px gold, 2 px of dark, 1 px deep gold (A had a grey stone bevel there) */
+.dir-d .top {
+  background: linear-gradient(#211d1a, #161412);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: inset 0 -2px 0 #0c0b0a, inset 0 -3px 0 var(--gold-deep);
+  height: 80px;
+  padding-bottom: 3px;
+}
+
+/* top tabs of A: stone slabs, the open one lit by a 1 px gold line, the weight of the window hairlines */
+.dir-d .tabs { gap: 4px; align-items: center; }
+.dir-d .tabs button {
+  height: 38px;
+  padding: 0 14px;
+  background: linear-gradient(#1f1c18, #141210);
+  border: 1px solid #000;
+  box-shadow: inset 0 1px 0 #3d3832, inset 0 0 0 2px #191612;
+}
+.dir-d .tabs button.on {
+  color: var(--gold-pale);
+  background: linear-gradient(#3a342d, #231f1b);
+  box-shadow: inset 0 1px 0 #6a6157, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold);
+}
+.dir-d .tabs button.on::after { display: none; }
+
+/* controls of A's header: slab "Switch", recessed selects */
+.dir-d .top button:not(.ghost) {
+  background: linear-gradient(#3a352f, #24201c 55%, #1b1815);
+  border: 1px solid #0b0a09;
+  box-shadow: inset 0 1px 0 #5c554d, inset 0 0 0 2px #1a1714, inset 0 0 0 3px #5a4a30;
+}
+.dir-d .top button:not(.ghost):disabled { color: #9a907e; }
+.dir-d .top select { background: #0a0908; border-color: #000; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #3a342e; }
+
+/* deep recessed wells of A */
+.dir-d .grid { box-shadow: inset 0 3px 8px #000, 0 0 0 1px #000, 0 0 0 2px #3f3933, 0 0 0 3px #000; }
+
+/* windows: those of B; the frame gap is the page background, no stone gutter */
+.dir-d .content { background: var(--abyss); }
+
+/* ---------- layer D2: D, with the main action ("+ New folder") as A's slab with two gem studs ---------- */
+.dir-d2 button.primary {
+  position: relative;
+  padding: 7px 24px;
+  background: linear-gradient(#3a352f, #24201c 55%, #1b1815);
+  border: 1px solid #0b0a09;
+  box-shadow: inset 0 1px 0 #5c554d, inset 0 0 0 2px #1a1714, inset 0 0 0 3px #5a4a30;
+  color: #efe2c6;
+}
+.dir-d2 button.primary:hover { box-shadow: inset 0 1px 0 #6c645b, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold); }
+.dir-d2 button.primary::before, .dir-d2 button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfe0ff 0 12%, #5f8fe0 30%, #1d3a7a 70%, #0b1630);
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px #6b5a3a;
+}
+.dir-d2 button.primary::before { left: 6px; }
+.dir-d2 button.primary::after { right: 6px; }
+
+/* ---------- layer E: D2 with the layout decisions of the review ---------- */
+/* game red (colour code of red text, ÿc1): unmet requirements and the Warlock class colour */
+.dir-e { --game-red: #ff4d4d; }
+
+/* three columns: Locations at a fixed width that never shrinks, the list, the sheet (the card column is gone) */
+body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0, 1fr); }
+.dir-e .sidebar { width: 232px; min-width: 232px; }
+
+/* list: one line per character */
+.dir-e .card {
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.dir-e .card .portrait { width: 24px; height: 24px; }
+.dir-e .card .name { font-size: 14.5px; }
+.dir-e .card .lvl { color: var(--ash); font-size: 13px; }
+
+/* filters: a small label above each list */
+.dir-e .filters { align-items: end; grid-template-columns: 1fr 1fr; }
+.dir-e .field { display: grid; gap: 2px; }
+.dir-e .field span { font-size: 12px; color: var(--ash); }
+.dir-e .field select { width: 100%; }
+
+/* sheet: short "modified" line, the file name in its tooltip */
+.dir-e .file { margin: 8px 0 12px; }
+
+/* "Room left for": one visible help line */
+.dir-e .fits-help { margin: 0; font-size: 12.5px; color: var(--ash); }
+
+/* free spots of a hovered size: the thick dashed outline stays, the fill is very light */
+.dir-e .spot { background: rgba(60, 170, 80, 0.06); border: 2px dashed #3f9a4d; }
+
+/* grids stay side by side; the stash box anchors the floating card */
+.dir-e .gridbox { position: relative; }
+
+/* floating card: next to the item, as in the game. Rule: on the right of the grid that holds the item (on its left
+   when the right side has no room), top aligned with the top of that grid; when it would pass the bottom of the
+   window it moves up, never higher than the top of the sheet's tabs. It takes the width of its longest line. */
+.dir-e .tooltip.float {
+  position: absolute;
+  z-index: 5;
+  left: calc(100% + 12px);
+  top: 0;
+  width: max-content;
+  white-space: nowrap;
+  padding: 12px 18px 14px;
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.dir-e .line.unmet { color: var(--game-red); }
+
+@media (max-width: 1300px) {
+  body.dir-e .content { grid-template-columns: 232px 236px minmax(0, 1fr); }
+  .dir-e .tooltip.float { font-size: 13px; padding: 10px 12px 12px; left: calc(100% + 10px); }
+  .dir-e .tooltip.float .tname { font-size: 16px; }
+  .dir-e .folders li { font-size: 14px; padding-left: 8px; }
+  .dir-e .folders li.sub { padding-left: 18px; }
+  .dir-e .filters { grid-template-columns: 1fr 1fr; }
+  /* narrower sheet: the stash goes under the inventory, the card stays on the right of the stash */
+  .dir-e .grids { flex-direction: column; }
+}
+
+/* Shared components of the mockups. This layer comes after e.css and before the style sheet of each mockup.
+   A component used by more than one mockup is written here once. */
+
+/* ---------- top tabs of the header: plain small capitals, no slab; the open tab is gold with a gold line under it ---------- */
+.dir-e .top .tabs { gap: 2px; align-items: center; }
+.dir-e .top .tabs button { height: 38px; padding: 0 11px; background: none; border: 0; box-shadow: none; font-size: 15.5px; letter-spacing: 0.03em; color: #c9b48c; }
+.dir-e .top .tabs button:hover { color: var(--gold-pale); }
+.dir-e .top .tabs button.on { color: #f0d48a; background: none; box-shadow: none; }
+.dir-e .top .tabs button.on::after { content: ''; display: block; position: absolute; left: 11px; right: 11px; bottom: 0; height: 2px; background: var(--gold); }
+@media (max-width: 1300px) { .dir-e .top .tabs button { padding: 0 7px; font-size: 13px; } .dir-e .top .tabs button.on::after { left: 7px; right: 7px; } }
+
+/* ---------- scroll bars: every part that scrolls shows a thin gold bar ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--gold-deep) #0a0908; }
+
+/* ---------- the item whose card is open: gold highlight ---------- */
+/* a row of a list */
+.irow.sel, .irow.child.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
+.t108 .entry.hovered, .t126 .entry.hovered { border-color: var(--gold-deep); }
+/* a tile of a wall or of a grid */
+/* no blue frame anywhere: the item shown and the items selected for a move have the same gold */
+.c-tile.shown, .tile.selected, .item.selected { border-color: var(--gold); background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35)); box-shadow: inset 0 0 0 1px var(--gold); }
+
+/* ---------- tick box of a row: shown only under the pointer, with the keyboard focus, or once ticked; its place is kept ---------- */
+.dir-e .card > input[type='checkbox'], .row > input[type='checkbox'] { opacity: 0; }
+.dir-e .card:hover > input[type='checkbox'], .dir-e .card.hover > input[type='checkbox'],
+.dir-e .card > input[type='checkbox']:checked, .dir-e .card > input[type='checkbox']:focus-visible,
+.row:hover > input[type='checkbox'], .row.hover > input[type='checkbox'],
+.row > input[type='checkbox']:checked, .row > input[type='checkbox']:focus-visible { opacity: 1; }
+.dir-e .card.hover, .row.hover { background: #1c1813; }
+
+/* ---------- card of an item and its column of three blocks ---------- */
+/* ---------- floating card: on the right of the rows, its top on the line of the chosen row; when it would pass the
+   bottom of the window it moves up, never higher than the first row ---------- */
+.fcard {
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  width: 336px;
+  background: rgba(6, 5, 5, 0.97);
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.fcard .cclose { position: absolute; top: 2px; right: 2px; z-index: 2; }
+.cwhere { padding: 9px 40px 8px 14px; border-bottom: 1px solid var(--rule); font-size: 13.5px; display: grid; gap: 1px; background: #100e0c; }
+.cwhere .k { color: var(--ash); }
+.cwhere .owner { font-size: 13.5px; font-weight: 600; }
+.fcard .tooltip { background: none; border: 0; padding: 10px 14px 12px; font-size: 13.5px; line-height: 1.42; }
+.fcard .picture img { width: 56px; height: 76px; }
+.fcard .picture { margin-bottom: 4px; }
+.fcard .tname { font-size: 17px; }
+.runes { display: flex; justify-content: center; gap: 3px; margin: 3px 0; }
+.runes img { width: 22px; height: 22px; }
+.fcard .base { font-size: 14.5px; }
+.fcard .meta { margin: 1px 0 6px; font-size: 12.5px; }
+.fcard .props-t { color: #9a9aff; margin-top: 6px; }
+.fcard .sock-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
+.fcard .sock { color: var(--q-rune); }
+/* bonuses of the set, as in the card of the application: a title, then the lines in the colour of the sets */
+.fcard .set-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
+.fcard .set { color: var(--q-set); }
+/* column of the card of a set item or of a unique: three blocks, one under the other, each in its own frame.
+   1. the description; 2. the favourite lists of the item; 3. the pieces of the set or the copies of the unique, with
+   their places. Each block is as high as its content, and the column stays inside the window. */
+.cardcol { position: absolute; z-index: 5; right: 8px; bottom: 8px; width: 336px; display: flex; flex-direction: column; gap: 8px; }
+/* the column never passes the bottom of the window. The description is shown whole as long as it can: the two
+   other blocks give their height first and scroll, down to their band and one or two lines. Only then the
+   description scrolls too. Each scrolling part shows a thin gold bar. */
+.cardcol .fcard { position: relative; right: auto; width: auto; flex: 0 1 auto; min-height: 160px; overflow-y: auto; }
+.cblock {
+  flex: none; display: flex; flex-direction: column; min-height: 0;
+  background: rgba(6, 5, 5, 0.97); border: 1px solid var(--gold-deep); outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.cblock.grow { flex: 0 1000 auto; min-height: 120px; }
+.cblock.grow > ul, .cscroll { overflow-y: auto; min-height: 0; }
+/* a short list reserves no empty space */
+/* at its lowest it shows two whole lines */
+.cblock.grow.short { min-height: 93px; }
+.cblock .cscroll .copies li { box-sizing: border-box; height: 21px; padding: 0; line-height: 21px; }
+/* title band of a block: its name on the left, its count on the right */
+.cblock-h {
+  margin: 0; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 12px 6px; background: linear-gradient(#17130f, #0c0a09); border-bottom: 1px solid var(--gold-deep);
+  font-weight: 400;
+}
+.cblock-t { white-space: nowrap; display: flex; align-items: center; gap: 7px; font-family: var(--display); letter-spacing: 0.06em; font-size: 14px; color: var(--gold-pale); }
+.cblock-t .st { color: var(--gold); font-size: 12px; }
+.cblock-t.n-set { color: var(--q-set); }
+.cblock-t .n-unique { color: var(--q-unique); }
+.cblock-t .n-runeword { color: var(--q-runeword, var(--q-unique)); }
+.favnone { font-size: 12px; color: var(--ash); font-style: italic; }
+.cblock-n { font-size: 12px; color: var(--ash); white-space: nowrap; }
+/* favourite lists: a single band, its title on the left and one chip per list on the right */
+.favchips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.cblock.favs .cblock-h { border-bottom: 0; padding: 6px 10px 6px 12px; }
+/* many lists: the band gives their number, the chips wrap under it, on three lines at most, then they scroll */
+/* two whole lines of lists, never a line cut */
+.cblock.favs.many { flex: none; }
+.cblock.favs.many .cblock-h { border-bottom: 1px solid var(--rule); }
+.cblock.favs.many .favchips { justify-content: flex-start; padding: 8px 12px 9px; box-sizing: content-box; max-height: 51px; overflow-y: auto; }
+.cblock.favs.many .favchip { box-sizing: border-box; height: 26px; line-height: 20px; padding-top: 2px; padding-bottom: 2px; }
+.favchip { padding: 2px 10px 3px; font-size: 13px; color: var(--gold-pale); background: #14110e; border: 1px solid var(--gold-deep); }
+/* copies: one short line each, the owner then the place in grey, behind a gold-deep line; the copy of the card is
+   gold and bold */
+.cblock .copies { list-style: none; margin: 8px 12px 9px; padding: 0 0 0 9px; font-size: 13px; border-left: 2px solid var(--gold-deep); }
+.cblock .copies li { display: flex; align-items: baseline; padding: 1px 0; line-height: 1.45; white-space: nowrap; }
+.cblock .copies .owner { font-size: 13px; }
+.cblock .copies .cplace { color: var(--ash); overflow: hidden; text-overflow: ellipsis; }
+.cblock .copies .cplace::before { content: "·"; margin: 0 5px; }
+.cblock .copies .self .owner, .copies .self .cplace { color: var(--gold-pale); font-weight: 700; }
+/* pieces of a set: its image, its name and its base, then its copies; the piece of the card has a green bar */
+.members { list-style: none; margin: 0; padding: 2px 0 4px; }
+.member { padding: 7px 0 3px; border-left: 3px solid transparent; }
+.member + .member { border-top: 1px solid var(--rule); }
+.member.current { border-left-color: var(--q-set); background: rgba(40, 90, 45, 0.13); }
+.cblock .member .copies { margin: 3px 12px 3px 40px; }
+.member.missing .m-name { opacity: 0.6; }
+.m-head { display: flex; align-items: center; gap: 7px; padding: 0 12px 0 9px; }
+.m-icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; background: #080706; border: 1px solid #2c2620; }
+.m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
+.m-name { font-weight: 600; font-size: 13.5px; }
+.m-base { color: var(--ash); font-size: 12px; }
+.m-none { padding: 2px 12px 3px 40px; color: var(--ash); font-size: 12px; font-style: italic; }
+
+/* ---------- the same column floating next to an item of a grid: on the right of the grid, it moves up when it would
+   pass the bottom of the window ---------- */
+.cardcol.float { left: calc(100% + 10px); right: auto; bottom: auto; top: 0; width: 300px; }
+/* narrow window: the grids are one under the other, the column moves up to stay in the window */
+@media (max-width: 1300px) { .cardcol.float { width: 268px; top: -272px !important; } .cardcol.float .fcard .tooltip { font-size: 12.5px; padding: 8px 10px 10px; } }
+.cardcol.float .fcard { white-space: normal; }
+
+/* ---------- a floating card can be moved: its top band is the handle (script drag.js) ---------- */
+.cardcol.movable .cwhere { position: relative; cursor: move; user-select: none; touch-action: none; }
+.cardcol.movable .cwhere::before { content: '⠿'; position: absolute; left: 3px; top: 8px; font-size: 11px; line-height: 1; color: var(--gold-deep); }
+.cardcol.dragging { z-index: 20; opacity: 0.96; }
+.cardcol.dragging .fcard, .cardcol.dragging .cblock { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.9); border-color: var(--gold); }
+
+/* ---------- a floating card is not a fixed panel: rounded blocks, a soft gold rim, a deeper shadow.
+   The column docked in a page (class docked) keeps the square frames of the panels. ---------- */
+.cardcol:not(.docked) { gap: 6px; }
+.cardcol:not(.docked) .fcard, .cardcol:not(.docked) .cblock {
+  border-radius: 12px; border-color: #8a6d3b; outline: 0; overflow: hidden;
+  background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
+  box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(201, 164, 92, 0.18);
+}
+.cardcol:not(.docked) .fcard { overflow-y: auto; }
+.cardcol:not(.docked) .cwhere { border-radius: 11px 11px 0 0; padding-left: 20px; }
+.cardcol:not(.docked) .cblock.favs .cblock-h { border-radius: 11px; }
+.cardcol:not(.docked) .favchip { border-radius: 999px; padding: 2px 11px 3px; }
+.cardcol:not(.docked) .m-icon { border-radius: 6px; }
+
+/* ---------- main button: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each
+   end. An original drawing in CSS: no image, no texture of the game. ---------- */
+.dir-e button.primary:not(.ghost):not([role='tab']) {
+  position: relative;
+  padding: 8px 34px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#4b4741, #34312c 48%, #262320) padding-box,
+    linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d) border-box;
+  box-shadow: inset 0 0 0 1px #0a0908, inset 0 0 0 2px rgba(233, 198, 109, 0.38), inset 0 10px 12px -8px rgba(255, 255, 255, 0.12);
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  filter: drop-shadow(0 0 0.5px #000) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  color: #f6ecd4;
+  text-shadow: 0 1px 0 #000, 0 0 6px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.05em;
+}
+.dir-e button.primary:not(.ghost):not([role='tab']):hover {
+  background:
+    linear-gradient(#57524b, #3b3732 48%, #2b2824) padding-box,
+    linear-gradient(135deg, #fff0b4, #c08a36 28%, #ffe08a 50%, #94661f 74%, #f0cb6e) border-box;
+  box-shadow: inset 0 0 0 1px #0a0908, inset 0 0 0 2px rgba(255, 224, 138, 0.6), inset 0 10px 12px -8px rgba(255, 255, 255, 0.18);
+}
+.dir-e button.primary::before, .dir-e button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #eaf3ff 0 10%, #7fb4ff 24%, #2f6fd6 52%, #123a86 78%, #07183c);
+  box-shadow: 0 0 0 1px #0a0908, 0 0 0 3px #d8b35a, 0 0 0 4px #5a3d12, 0 0 7px 2px rgba(70, 130, 255, 0.35);
+}
+.dir-e button.primary::before { left: 10px; }
+.dir-e button.primary::after { right: 10px; }
+.dir-e button.primary:disabled { filter: grayscale(0.7) brightness(0.75); }
+
+/* ---------- gem of the open tab: a blue stone set in gold, in the middle of the gold line of the open tab.
+   The top tabs and the sub-tabs have it. An original drawing in CSS. ---------- */
+.dir-e .subtabs button { position: relative; }
+.dir-e .top .tabs button.on::before, .dir-e .subtabs button.on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  transform: rotate(45deg);
+  z-index: 1;
+  background: radial-gradient(circle at 30% 30%, #eaf3ff 0 12%, #7fb4ff 28%, #2f6fd6 58%, #123a86);
+  box-shadow: 0 0 0 1px #0a0908, 0 0 0 2px #d8b35a, 0 0 0 3px #3a2a0e, 0 0 6px 1px rgba(70, 130, 255, 0.4);
+}
+.dir-e .subtabs button.on::after { bottom: -6px; }
+
+/* ---------- card of an item in a list (buffer, favourites, items of a favourite list): rounded corners, like every
+   small card that stands for one item. Its image and the zone where an item is dropped are rounded too. ---------- */
+.entry { border-radius: 9px; }
+.entry .thumb { border-radius: 6px; overflow: hidden; }
+.drop-hint { border-radius: 9px; }
+
+/* ---------- every floating element has rounded corners: the card of a collection entry, the menu of the star, the
+   message of the last action. A card docked in its page keeps its square frame. ---------- */
+.c-card:not(.docked), .toast, .starmenu { border-radius: 12px; }
+.starmenu { overflow: hidden; }
+.c-card:not(.docked) {
+  border-color: #8a6d3b; outline: 0;
+  box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(201, 164, 92, 0.18);
+}
+
+/* ---------- header, game mode locked: no selector, the mode shown is larger, with a small padlock before it ---------- */
+.mode.locked { gap: 4px; align-content: center; }
+.mode.locked .mode-shown { font-size: 15px; align-items: center; }
+.mode.locked .padlock { width: 13px; height: 13px; fill: none; stroke: var(--gold); stroke-width: 1.5; }
+
+/* ---------- screen layer: the page grows with the window ----------
+   Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
+   The application keeps the height of the window, so its height is divided by the same factor. */
+body { --z: 1; }
+@media (min-width: 1800px) and (min-height: 1000px) { body { --z: 1.15; } }
+@media (min-width: 2200px) and (min-height: 1200px) { body { --z: 1.3; } }
+@media (min-width: 2500px) and (min-height: 1400px) { body { --z: 1.45; } }
+@media (min-width: 3000px) and (min-height: 1700px) { body { --z: 1.7; } }
+@media (min-width: 3600px) and (min-height: 2000px) { body { --z: 2; } }
+body > * { zoom: var(--z); }
+body > .app { height: calc(100vh / var(--z)); }
+
+</style></head>
+<body class="dir-b dir-d dir-d2 dir-e">
+<!-- BODY -->
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/favicon.svg" alt="">
+      <h1>D2R Save Manager</h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="on">Characters</button>
+      <button role="tab">Items</button>
+      <button role="tab">Collection</button>
+      <button role="tab">Transfer</button>
+      <button role="tab">Backups</button>
+      <button role="tab">Scans</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="mode locked" title="The game mode is locked. Unlock it in the settings.">
+      <div class="mode-shown"><svg class="padlock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span>Reign of the Warlock</span><span>Softcore</span></div>
+      <div class="stats"><span>9 active</span><span>0 archived</span><span>459 items</span></div>
+    </div>
+    <div class="icons">
+      <button class="ghost" title="Rescan">⟳</button>
+      <button class="ghost" title="User guide">?</button>
+      <button class="ghost" title="Settings">⚙</button>
+      <button class="ghost" title="About">ⓘ</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="sidebar win">
+      <h2 class="win-title">Locations</h2>
+      <div class="win-body">
+        <ul class="folders">
+          <li class="on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 14M19 4L5 18M4 15l3 3M17 18l3-3"/></svg>
+            <span class="label">Active characters</span><span class="caret">▾</span><span class="n">9</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>
+            <span class="label">Played characters</span><span class="n">4</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14"/><path d="M4 11h16M10 14h4M8 6V3h8v3"/></svg>
+            <span class="label">Mules</span><span class="n">5</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12"/><path d="M3 13h18M10 13v3h4v-3M6 8l2-4h8l2 4"/></svg>
+            <span class="label">Shared stash</span><span class="n">1</span>
+          </li>
+        </ul>
+        <button class="primary wide">+ New folder</button>
+        <p class="hint">Drag characters onto a folder to archive them, or onto <strong>Active characters</strong> to give them back to the game.</p>
+      </div>
+    </aside>
+
+    <main class="list win">
+      <h2 class="win-title">Active characters</h2>
+      <div class="win-body">
+        <div class="filters">
+          <input type="text" placeholder="Filter by name…">
+          <select><option>All classes</option></select>
+          <label class="field"><span>Free space</span><select><option>any</option></select></label>
+          <label class="field"><span>Sort</span><select><option>Name</option></select></label>
+        </div>
+        <div class="bulk">
+          <button class="small">☑ Select all</button>
+          <button class="small">☐ Unselect all</button>
+        </div>
+        <h3 class="group">Played characters <span class="count">(4)</span></h3>
+        <div class="card">
+          <img class="portrait" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
+          <span class="name" style="color:#ff4d4d">Eikar</span>
+          <span class="lvl">lvl 95</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card hover">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Ilda</span>
+          <span class="lvl">lvl 91</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Lydia</span>
+          <span class="lvl">lvl 94</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Valhara</span>
+          <span class="lvl">lvl 90</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <h3 class="group">Mules <span class="count">(5)</span></h3>
+        <div class="card on">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Mule-OneHand</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#f3e7c4" src="img/paladin.webp" alt="">
+          <span class="name" style="color:#f3e7c4">Mule-Runes</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#9bd17a" src="img/necromancer.webp" alt="">
+          <span class="name" style="color:#9bd17a">Mule-Sets</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Mule-Charms</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Mule-Bows</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+      </div>
+    </main>
+
+    <section class="sheet win">
+      <div class="win-body">
+        <button class="ghost close" title="Close">✕</button>
+        <div class="head">
+          <img class="portrait big" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <div class="id">
+            <div class="cname" style="color:#6fa8ff">Mule-OneHand</div>
+            <div class="subline"><span>Sorceress level 1</span><span>Reign of the Warlock</span></div>
+            <div class="badges">
+              <span class="badge mule">Mule</span>
+              <span class="gold-line">Gold on character: <b>0</b></span>
+              <span class="gold-line">Gold in personal stash: <b>0</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="file" title="Files: Mule-OneHand.d2s">modified 12/21/2026, 08:34 AM</div>
+        <nav class="subtabs" role="tablist">
+          <button role="tab" class="on">Overview</button>
+          <button role="tab">Character</button>
+          <button role="tab">Items</button>
+        </nav>
+        <div class="free-space">
+          <div class="line"><strong>73 free cells out of 140</strong>
+            <span class="parts"><span>Inventory 34 / 40</span><span>Personal stash 39 / 100</span></span></div>
+          <div class="line fits">
+            <span class="lead">Room left for:</span>
+            <span class="fit"><span class="shape" style="--w:1;--h:1"></span>1×1 <strong>73</strong></span>
+            <span class="fit"><span class="shape" style="--w:1;--h:2"></span>1×2 <strong>29</strong></span>
+            <span class="fit"><span class="shape" style="--w:1;--h:3"></span>1×3 <strong>15</strong></span>
+            <span class="fit"><span class="shape" style="--w:2;--h:1"></span>2×1 <strong>28</strong></span>
+            <span class="fit hover"><span class="shape" style="--w:2;--h:2"></span>2×2 <strong>9</strong></span>
+            <span class="fit"><span class="shape" style="--w:2;--h:3"></span>2×3 <strong>5</strong></span>
+            <span class="fit"><span class="shape" style="--w:2;--h:4"></span>2×4 <strong>4</strong></span>
+          </div>
+          <p class="fits-help">How many more items of each size still fit. Hover a size to see where.</p>
+        </div>
+        <div class="grids">
+          <div class="gridbox">
+            <h3 class="grid-title">Inventory <span class="count">(2)</span></h3>
+            <div class="grid" style="--cols:10;--rows:4">
+              <div class="item q-normal" style="--x:0;--y:0;--w:1;--h:3"><img src="img/scepter.png" alt="Scepter"></div>
+              <div class="item q-magic" style="--x:1;--y:0;--w:1;--h:3"><img src="img/grandscepter.png" alt="Grand Scepter"></div>
+              <div class="spot" style="--x:2;--y:0"></div><div class="spot" style="--x:4;--y:0"></div>
+              <div class="spot" style="--x:6;--y:0"></div><div class="spot" style="--x:8;--y:0"></div>
+              <div class="spot" style="--x:2;--y:2"></div><div class="spot" style="--x:4;--y:2"></div>
+              <div class="spot" style="--x:6;--y:2"></div><div class="spot" style="--x:8;--y:2"></div>
+            </div>
+          </div>
+          <div class="gridbox">
+            <h3 class="grid-title">Personal stash <span class="count">(20)</span></h3>
+            <div class="grid" style="--cols:10;--rows:10">
+              <div class="item q-rare" style="--x:0;--y:0;--w:1;--h:3"><img src="img/scepter.png" alt=""></div>
+              <div class="item q-normal" style="--x:1;--y:0;--w:1;--h:3"><img src="img/scepter.png" alt=""></div>
+              <div class="item q-magic" style="--x:2;--y:0;--w:1;--h:3"><img src="img/grandscepter.png" alt=""></div>
+              <div class="item q-normal" style="--x:3;--y:0;--w:1;--h:3"><img src="img/blade.png" alt=""></div>
+              <div class="item q-rare" style="--x:4;--y:0;--w:1;--h:3"><img src="img/scimitar.png" alt=""></div>
+              <div class="item q-magic" style="--x:5;--y:0;--w:1;--h:3"><img src="img/falchion.png" alt=""></div>
+              <div class="item q-normal" style="--x:6;--y:0;--w:1;--h:3"><img src="img/morningstar.png" alt=""></div>
+              <div class="item q-magic" style="--x:7;--y:0;--w:1;--h:2"><img src="img/wand.png" alt=""></div>
+              <div class="item q-normal" style="--x:9;--y:0;--w:1;--h:4"><img src="img/giantsword.png" alt=""></div>
+              <div class="item q-rare" style="--x:7;--y:2;--w:1;--h:2"><img src="img/yewwand.png" alt=""></div>
+              <div class="item q-normal" style="--x:0;--y:3;--w:1;--h:3"><img src="img/falchion.png" alt=""></div>
+              <div class="item q-magic" style="--x:2;--y:3;--w:1;--h:3"><img src="img/scepter.png" alt=""></div>
+              <div class="item q-normal" style="--x:3;--y:3;--w:1;--h:3"><img src="img/grandscepter.png" alt=""></div>
+              <div class="item q-magic" style="--x:5;--y:3;--w:1;--h:3"><img src="img/morningstar.png" alt=""></div>
+              <div class="spot" style="--x:6;--y:4"></div>
+              <div class="item q-unique" style="--x:8;--y:4;--w:1;--h:3"><img src="img/blade.png" alt=""></div>
+              <div class="item q-normal" style="--x:9;--y:4;--w:1;--h:3"><img src="img/scimitar.png" alt=""></div>
+              <div class="item q-unique" style="--x:0;--y:7;--w:2;--h:3"><img src="img/azurewrath.png" alt="Azurewrath"></div>
+              <div class="item q-rare" style="--x:2;--y:7;--w:2;--h:3"><img src="img/longsword.png" alt=""></div>
+              <div class="item q-unique" style="--x:5;--y:7;--w:2;--h:3"><img src="img/warhammer.png" alt=""></div>
+              <div class="item q-unique" style="--x:7;--y:7;--w:2;--h:3"><img src="img/lightsabre.png" alt=""></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+<!-- /BODY -->
+<script>
+// Floating item cards can be moved: press the band at the top of the card (owner and place) and drag.
+// The card keeps its new place until it is closed. It never leaves the window.
+// A column that sits in the flow of its page (the Items sub-tab of a sheet) does not move.
+document.querySelectorAll('.cardcol').forEach(function (col) {
+  var grip = col.querySelector('.cwhere');
+  if (!grip || getComputedStyle(col).position !== 'absolute') return;
+  col.classList.add('movable');
+  var dx = 0, dy = 0;
+  grip.addEventListener('pointerdown', function (down) {
+    if (down.target.closest('button, a')) return;
+    var zoom = parseFloat(getComputedStyle(document.body).getPropertyValue('--z')) || 1;
+    var startX = down.clientX, startY = down.clientY, fromX = dx, fromY = dy;
+    var box = col.getBoundingClientRect();
+    grip.setPointerCapture(down.pointerId);
+    col.classList.add('dragging');
+    function move(e) {
+      // the move stops at the edges of the window
+      var mx = Math.min(Math.max(e.clientX - startX, -box.left), innerWidth - box.right);
+      var my = Math.min(Math.max(e.clientY - startY, -box.top), innerHeight - box.bottom);
+      dx = fromX + mx / zoom; dy = fromY + my / zoom;
+      col.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+    }
+    function up() {
+      col.classList.remove('dragging');
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+    }
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up);
+    down.preventDefault();
+  });
+});
+</script>
+</body></html>

@@ -10,6 +10,7 @@ The mockup is a static page. It is not part of the application, and nothing buil
 |---|---|
 | `e.html`, `e.png` | the tab with a mule open and the item card open on an item of the personal stash, at 1440 × 900 |
 | `e-nocard.html`, `e-nocard.png` | the same screen with no item chosen |
+| `e-locked.html`, `e-locked.png` | the same screen with the game mode locked in the settings: the two selectors and "Switch" leave the header. The mode shown stays written, larger, with a small padlock before it |
 | `e-detail.png` | a close-up at scale 2 |
 | `narrow/e-1100.png` | the tab at 1100 px of width |
 | `src/` | the sources of the pages: the bodies and the script `build.py` that builds the pages. The style sheets in layers are in [`../common/`](../common/README.md) |
