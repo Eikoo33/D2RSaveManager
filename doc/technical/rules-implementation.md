@@ -1669,8 +1669,8 @@ The routes of `d2r-http` `router/collection.rs` call them (see [api.md](api.md#c
 | `GET /api/collection?which=dated` | `dated_view()` | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND` |
 | `GET /api/collection?which=trophy&started=` | `trophy_view(started_at)` | `DATED_COLLECTIONS_TURNED_OFF`, `TROPHY_NOT_FOUND`, `TROPHIES_UNREADABLE` |
 | `GET /api/collection/dated` | `dated_overview()` | none |
-| `POST /api/collection/dated` | `start_dated()` | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`, `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`, `IO_ERROR` |
-| `DELETE /api/collection/dated` | `delete_dated()` | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND`, `IO_ERROR` |
+| `POST /api/collection/dated` | `start_dated()` | `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `DATA_IMPORT_RUNNING`, `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`, `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`, `IO_ERROR` |
+| `DELETE /api/collection/dated` | `delete_dated()` | `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `DATA_IMPORT_RUNNING`, `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND`, `IO_ERROR` |
 
 `error_messages/collection.rs` maps each `DatedCollectionError` to its code and message:
 
@@ -1696,7 +1696,7 @@ Tests:
 | `collection/collection_service/dated_tests.rs` | built snapshots for each use case below: the start and its refusals, the scans of the mode shown and of a mode not shown, the Chronicle, the runes, the failed writes, the trophy, the novelties, the deletion and its refusals, the overview and the views, `forget_dated` |
 | `facade/tests.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done; the same use cases through `CollectionCommands`, with a trophy |
 | `error_messages/collection.rs` | the code and the en / fr message of each `DatedCollectionError` |
-| `d2r-http` `router/collection/tests.rs` | the collection shown by `which` and `started`, their refusals, the overview, the start and the deletion, each refusal answered with its code and not logged again, the answers against the contract (a trophy included) |
+| `d2r-http` `router/collection/tests.rs` | the collection shown by `which` and `started`, their refusals, the overview, the start and the deletion, each refusal answered with its code and not logged again, the answers against the contract (a trophy included, and the start and the deletion refused while each work runs) |
 | `collection/dated_collection.rs` | the pause, the resume, the Chronicle dated in a pause |
 | `d2r-infra` `json_collection_store/dated.rs` | the pauses written and read back; a complete dated collection kept while the trophies cannot be read, then a trophy once they are repaired |
 

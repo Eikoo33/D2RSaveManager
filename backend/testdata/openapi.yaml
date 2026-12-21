@@ -1236,9 +1236,10 @@ paths:
       description: |
         Its start snapshot holds what the saves of the mode hold now: nothing they hold ever counts. Written to
         `collection/<mode>-dated.json` of the data folder. No save is written, so it is served while the game runs. The
-        body, if any, is ignored. Refused (409) while the dated collections are turned off, while a dated collection of
-        the mode is in progress (readable or not) or complete but not a trophy yet, while a save of the mode cannot be
-        read (the message names it), and when the mode has no save.
+        body, if any, is ignored. Refused (409) first while a backup of the saves, the deletion of a backup, a restore of
+        the collection or an import of the data runs, the code naming it. Then refused (409) while the dated collections
+        are turned off, while a dated collection of the mode is in progress (readable or not) or complete but not a
+        trophy yet, while a save of the mode cannot be read (the message names it), and when the mode has no save.
       responses:
         '201':
           description: The dated collection started
@@ -1246,13 +1247,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/DatedCollectionStarted' }
         '409':
-          description: The dated collection is not started, the code saying why
+          description: |
+            The dated collection is not started, the code saying why. Something runs:
+            - a backup of the saves (`BACKUP_RUNNING`);
+            - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
+            - a restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`);
+            - an import of the data (`DATA_IMPORT_RUNNING`).
+            Or a rule refuses it: `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`,
+            `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`.
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [DATED_COLLECTIONS_TURNED_OFF, DATED_COLLECTION_IN_PROGRESS, DATED_COLLECTION_NOT_TROPHY_YET, DATED_COLLECTION_UNREADABLE_SAVE, DATED_COLLECTION_NO_SAVES] } }
+                  - properties: { code: { enum: [BACKUP_RUNNING, BACKUP_DELETION_RUNNING, COLLECTION_RESTORE_RUNNING, DATA_IMPORT_RUNNING, DATED_COLLECTIONS_TURNED_OFF, DATED_COLLECTION_IN_PROGRESS, DATED_COLLECTION_NOT_TROPHY_YET, DATED_COLLECTION_UNREADABLE_SAVE, DATED_COLLECTION_NO_SAVES] } }
         '500':
           description: The dated collection cannot be written, nothing is started
           content:
@@ -1269,7 +1277,9 @@ paths:
         Its file is first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data
         folder, then deleted; when either fails, it stays (500 `IO_ERROR`). Its finds are lost. The global collection,
         the trophies and the other modes do not change. A trophy is never deleted. The API asks no confirmation. Refused
-        while the dated collections are turned off (409), and when the mode has none (404).
+        first while a backup of the saves, the deletion of a backup, a restore of the collection or an import of the
+        data runs (409, the code naming it). Then refused while the dated collections are turned off (409), and when
+        the mode has none (404).
       responses:
         '200':
           description: The dated collection deleted
@@ -1285,13 +1295,19 @@ paths:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: DATED_COLLECTION_NOT_FOUND } }
         '409':
-          description: The dated collections are turned off
+          description: |
+            The dated collection is not deleted. Something runs:
+            - a backup of the saves (`BACKUP_RUNNING`);
+            - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
+            - a restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`);
+            - an import of the data (`DATA_IMPORT_RUNNING`).
+            Or the dated collections are turned off (`DATED_COLLECTIONS_TURNED_OFF`).
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: DATED_COLLECTIONS_TURNED_OFF } }
+                  - properties: { code: { enum: [BACKUP_RUNNING, BACKUP_DELETION_RUNNING, COLLECTION_RESTORE_RUNNING, DATA_IMPORT_RUNNING, DATED_COLLECTIONS_TURNED_OFF] } }
         '500':
           description: The dated collection cannot be set aside or deleted, it stays
           content:

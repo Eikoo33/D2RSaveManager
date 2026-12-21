@@ -6,10 +6,11 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
+use d2r_app::backup::recorded_backups::ExclusiveWork;
 use d2r_app::collection::backup_copies::CollectionCopyError;
 use d2r_app::collection::collection_service::CollectionError;
 use d2r_app::collection::dated_restore::DatedChoice;
-use d2r_app::collection::dated_service::DatedCollectionError;
+use d2r_app::collection::dated_service::{DatedAction, DatedBlocked, DatedCollectionError};
 use d2r_app::models::collection::CollectionBackup;
 use d2r_app::models::dated_collections::{
     DatedCollectionState, DatedCollectionSummary, DatedCollections, TrophyEntry,
@@ -641,5 +642,49 @@ async fn the_answers_of_the_dated_collections_respect_the_contract() {
         *refused.collections.dated_refusal.lock().unwrap() = Some(refusal);
         let (status, body) = send(&refused, method, &format!("{path}{query}"), None).await;
         check(method, path, params, status, &body);
+    }
+}
+
+#[tokio::test]
+async fn a_start_or_a_deletion_refused_while_a_work_runs_names_it_in_the_contract() {
+    let contract = super::super::tests::contract();
+    let works = [
+        (None, "BACKUP_RUNNING"),
+        (
+            Some(ExclusiveWork::BackupDeletion),
+            "BACKUP_DELETION_RUNNING",
+        ),
+        (
+            Some(ExclusiveWork::CollectionRestore),
+            "COLLECTION_RESTORE_RUNNING",
+        ),
+        (Some(ExclusiveWork::DataImport), "DATA_IMPORT_RUNNING"),
+    ];
+    for (method, action) in [
+        ("POST", DatedAction::Start),
+        ("DELETE", DatedAction::Deletion),
+    ] {
+        for (running, code) in works {
+            let app = app_with(None, Language::En);
+            let refusal = DatedCollectionError::Blocked(DatedBlocked { action, running });
+            *app.collections.dated_refusal.lock().unwrap() = Some(refusal);
+            let (status, body) = send(&app, method, "/api/collection/dated", None).await;
+            assert_eq!(
+                (status, &body["code"]),
+                (409, &json!(code)),
+                "{method} {code}"
+            );
+            let exchange = json!({
+                "request": {
+                    "method": method,
+                    "path": "/api/collection/dated",
+                    "params": {},
+                    "body": null,
+                },
+                "response": {"status": status, "contentType": "application/json", "body": body},
+            });
+            let errors = contract.check(&exchange).unwrap();
+            assert!(errors.is_empty(), "{method} {code}: {errors:?}");
+        }
     }
 }

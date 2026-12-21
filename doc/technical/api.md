@@ -1233,20 +1233,26 @@ The dated collection and the trophies are refused while the setting `datedCollec
 
 The start of a dated collection (`POST /collection/dated`), in this order:
 
-1. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`).
-2. Refused while a dated collection of the mode is in progress, readable or not (`DATED_COLLECTION_IN_PROGRESS`).
-3. Refused while it is complete but not a trophy yet (`DATED_COLLECTION_NOT_TROPHY_YET`). The next scan keeps it as a trophy.
-4. Refused while a save of the mode cannot be read (`DATED_COLLECTION_UNREADABLE_SAVE`). The message names the first one.
-5. Refused when the mode has no save (`DATED_COLLECTION_NO_SAVES`).
-6. The dated collection is written to `collection/<mode>-dated.json` of the data folder, with its start snapshot. When that fails, nothing is started (`IO_ERROR`). `startedAt` is the time of the request.
+1. Refused while one of these runs, the code naming it:
+   - a backup of the saves (`BACKUP_RUNNING`);
+   - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
+   - a restore of the collection (`COLLECTION_RESTORE_RUNNING`);
+   - an import of the data (`DATA_IMPORT_RUNNING`).
+2. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`).
+3. Refused while a dated collection of the mode is in progress, readable or not (`DATED_COLLECTION_IN_PROGRESS`).
+4. Refused while it is complete but not a trophy yet (`DATED_COLLECTION_NOT_TROPHY_YET`). The next scan keeps it as a trophy.
+5. Refused while a save of the mode cannot be read (`DATED_COLLECTION_UNREADABLE_SAVE`). The message names the first one.
+6. Refused when the mode has no save (`DATED_COLLECTION_NO_SAVES`).
+7. The dated collection is written to `collection/<mode>-dated.json` of the data folder, with its start snapshot. When that fails, nothing is started (`IO_ERROR`). `startedAt` is the time of the request.
 
 The deletion of a dated collection (`DELETE /collection/dated`), in this order:
 
-1. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`), even for an unreadable one.
-2. Refused when the mode has no dated collection (`DATED_COLLECTION_NOT_FOUND`).
-3. Its file, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing changes (`IO_ERROR`).
-4. Its file is deleted. When that fails, it stays (`IO_ERROR`).
-5. `found` gives its finds, lost; `null` when it could not be read. `setAside` gives the file set aside.
+1. Refused while a backup, the deletion of a backup, a restore of the collection or an import of the data runs, as the start (step 1 above).
+2. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`), even for an unreadable one.
+3. Refused when the mode has no dated collection (`DATED_COLLECTION_NOT_FOUND`).
+4. Its file, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing changes (`IO_ERROR`).
+5. Its file is deleted. When that fails, it stays (`IO_ERROR`).
+6. `found` gives its finds, lost; `null` when it could not be read. `setAside` gives the file set aside.
 
 **Errors** (single format; messages in the interface language):
 
@@ -1272,6 +1278,10 @@ The deletion of a dated collection (`DELETE /collection/dated`), in this order:
 | 404 | `DATED_COLLECTION_NOT_FOUND` | dated collection shown, deletion: the mode has none | `There is no dated collection.` / `Il n'y a pas de collection datée.` |
 | 404 | `TROPHY_NOT_FOUND` | trophy shown: none started at that date | `No trophy started at that date.` / `Aucun trophée n'a commencé à cette date.` |
 | 409 | `TROPHIES_UNREADABLE` | trophy shown: the trophies cannot be read | `The trophies cannot be read.` / `Les trophées sont illisibles.` |
+| 409 | `BACKUP_RUNNING` | start, deletion: a backup of the saves runs | `A backup is running: wait for its end before starting the dated collection.` / `Un backup est en cours : attendez sa fin avant de démarrer la collection datée.`; for a deletion: `… before deleting the dated collection.` / `… avant de supprimer la collection datée.` |
+| 409 | `BACKUP_DELETION_RUNNING` | start, deletion: a backup is being deleted | `A backup deletion is running: wait for its end before starting the dated collection.` / `Une suppression de backup est en cours : attendez sa fin avant de démarrer la collection datée.`; the same end for a deletion |
+| 409 | `COLLECTION_RESTORE_RUNNING` | start, deletion: a restore of the collection runs | `A restore of the collection is running: wait for its end before starting the dated collection.` / `Une restauration de la collection est en cours : attendez sa fin avant de démarrer la collection datée.`; the same end for a deletion |
+| 409 | `DATA_IMPORT_RUNNING` | start, deletion: an import of the data writes | `An import of the data is running: wait for its end before starting the dated collection.` / `Un import des données est en cours : attendez sa fin avant de démarrer la collection datée.`; the same end for a deletion |
 | 409 | `DATED_COLLECTION_IN_PROGRESS` | start: one is in progress, readable or not | `A dated collection is already in progress. Delete it to start a new one.` / `Une collection datée est déjà en cours. Supprimez-la pour en commencer une nouvelle.` |
 | 409 | `DATED_COLLECTION_NOT_TROPHY_YET` | start: it is complete but not a trophy yet | `The dated collection is complete. It becomes a trophy at the next scan.` / `La collection datée est complète. Elle devient un trophée au prochain scan.` |
 | 409 | `DATED_COLLECTION_UNREADABLE_SAVE` | start: a save of the mode cannot be read | `The save Archive/Lydia cannot be read. The dated collection is not started.` / `La sauvegarde Archive/Lydia est illisible. La collection datée n'est pas commencée.` |
