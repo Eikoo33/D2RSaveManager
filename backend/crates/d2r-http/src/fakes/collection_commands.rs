@@ -183,20 +183,30 @@ impl CollectionCommands for FakeApp {
         collections.copy_command(CollectionCommand::Copies, collections.copies.clone())
     }
 
-    /// The copy restored started at 5 with 12 finds, the collection replaced set aside.
+    /// The copy restored started at 5 with 12 finds, the collection replaced set aside; with a
+    /// choice, its dated collection kept or replaced, and a trophy added.
     fn restore_collection(
         &self,
         day: &str,
         dated: Option<DatedChoice>,
     ) -> Result<CollectionRestored, CollectionCopyError> {
+        let (outcome, dated_set_aside, trophies_added) = match dated {
+            None => (DatedOutcome::None, None, 0),
+            Some(DatedChoice::Keep) => (DatedOutcome::Kept, None, 1),
+            Some(DatedChoice::Replace) => (
+                DatedOutcome::Replaced,
+                Some(r"C:\data\set-aside\20261216\dated-collection-ROTW-143012.json".to_owned()),
+                1,
+            ),
+        };
         let restored = CollectionRestored {
             day: day.to_owned(),
             started_at: Timestamp::from_millis(5),
             found: 12,
             set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
-            dated: DatedOutcome::None,
-            dated_set_aside: None,
-            trophies_added: 0,
+            dated: outcome,
+            dated_set_aside,
+            trophies_added,
         };
         self.collections
             .copy_command(CollectionCommand::Restore(day.to_owned(), dated), restored)

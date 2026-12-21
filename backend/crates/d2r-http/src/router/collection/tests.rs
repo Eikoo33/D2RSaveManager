@@ -694,3 +694,53 @@ async fn a_start_or_a_deletion_refused_while_a_work_runs_names_it_in_the_contrac
         }
     }
 }
+
+#[tokio::test]
+async fn the_copies_and_their_restore_respect_the_contract() {
+    let contract = super::super::tests::contract();
+    let check = |method: &str, path: &str, body: Option<&str>, status: u16, answer: &Value| {
+        let exchange = json!({
+            "request": {"method": method, "path": path, "params": {}, "body": body},
+            "response": {"status": status, "contentType": "application/json", "body": answer},
+        });
+        let errors = contract.check(&exchange).unwrap();
+        assert!(errors.is_empty(), "{method} {path} {body:?}: {errors:?}");
+    };
+    let mut app = FakeApp::new();
+    app.collections.copies = vec![CollectionBackup {
+        day: "20261216-ROTW".to_owned(),
+        date: "2026-12-16".to_owned(),
+        readable: true,
+        started_at: Some(Timestamp::from_millis(5)),
+        found: Some(12),
+        dated_started_at: Some(Timestamp::from_millis(6)),
+        dated_unreadable: false,
+        trophies: Some(1),
+    }];
+    let app = Arc::new(app);
+    let (status, answer) = send(&app, "GET", "/api/collection/copies", None).await;
+    check("GET", "/api/collection/copies", None, status, &answer);
+    let restore = "/api/collection/restore";
+    for body in [
+        r#"{"day":"20261216-ROTW"}"#,
+        r#"{"day":"20261216-ROTW","dated":null}"#,
+        r#"{"day":"20261216-ROTW","dated":"keep"}"#,
+        r#"{"day":"20261216-ROTW","dated":"replace"}"#,
+    ] {
+        let (status, answer) = send(&app, "POST", restore, Some(body)).await;
+        assert_eq!(status, 200, "{body}");
+        check("POST", restore, Some(body), status, &answer);
+    }
+    let refusals: [MakeCopyRefusal; 3] = [
+        || CollectionCopyError::DatedChoiceRequired,
+        || CollectionCopyError::TrophiesUnreadable("bad json".to_owned()),
+        || CollectionCopyError::DatedNotSetAside("disk full".to_owned()),
+    ];
+    let body = r#"{"day":"20261216-ROTW"}"#;
+    for refusal in refusals {
+        let app = app_with(None, Language::En);
+        *app.collections.copy_refusal.lock().unwrap() = Some(refusal());
+        let (status, answer) = send(&app, "POST", restore, Some(body)).await;
+        check("POST", restore, Some(body), status, &answer);
+    }
+}
