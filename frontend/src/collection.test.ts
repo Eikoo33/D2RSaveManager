@@ -8,6 +8,7 @@ import {
   collectionPercent,
   collectionSummary,
   currentCollectionSummary,
+  datedOutcomeSentences,
   deleteDatedCollection,
   followCollection,
   loadCollection,
@@ -126,10 +127,17 @@ describe("restauration d'une copie", () => {
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 4 })
     store.status!.collectionNovelties = 4
     await expect(restoreCollection('20261219-ROTW')).resolves.toEqual(restored)
-    expect(restore).toHaveBeenCalledWith('20261219-ROTW')
+    expect(restore).toHaveBeenCalledWith('20261219-ROTW', undefined)
     expect(collection.view).toEqual(view(4))
     expect(seen).toHaveBeenCalledOnce()
     expect(store.status!.collectionNovelties).toBe(0)
+  })
+
+  it('transmet le choix de la collection datée', async () => {
+    const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue({ ...restored, dated: 'replaced' })
+    vi.spyOn(api, 'collection').mockResolvedValue(view(0))
+    await expect(restoreCollection('20261219-ROTW', 'replace')).resolves.toEqual({ ...restored, dated: 'replaced' })
+    expect(restore).toHaveBeenCalledWith('20261219-ROTW', 'replace')
   })
 
   it('transmet un refus sans relire la vue', async () => {
@@ -291,6 +299,33 @@ describe('résumé d’une collection', () => {
 
   it('accepte la vue de l’onglet Collection', () => {
     expect(currentCollectionSummary(view(0, 7))).toBe(`started on ${formatDate(view().startedAt!)}, 7 found`)
+  })
+})
+
+describe('devenir de la collection datée apportée par une restauration ou un import', () => {
+  it.each([
+    ['none', []],
+    ['restored', ['The dated collection is put back.']],
+    ['kept', ['The dated collection in progress is kept.']],
+    ['replaced', ['The dated collection in progress is replaced.']],
+    ['alreadyTrophy', ['The dated collection is not put back: a trophy has its start date.']],
+    ['unreadable', ['The dated collection is not put back: it cannot be read.']],
+  ] as const)('%s', (outcome, sentences) => {
+    expect(datedOutcomeSentences(outcome, null, false)).toEqual(sentences)
+  })
+
+  it('dit la mise de côté de la collection datée en cours', () => {
+    expect(datedOutcomeSentences('replaced', 'C:\\data\\set-aside\\d.json', false)).toEqual([
+      'The dated collection in progress is replaced.',
+      'It was set aside in C:\\data\\set-aside\\d.json.',
+    ])
+  })
+
+  it('dit la collection datée en cours déjà gagnée, finie', () => {
+    expect(datedOutcomeSentences('none', 'C:\\data\\set-aside\\d.json', true)).toEqual([
+      'The dated collection in progress was already won: a trophy has its start date. It is ended.',
+      'It was set aside in C:\\data\\set-aside\\d.json.',
+    ])
   })
 })
 

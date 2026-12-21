@@ -209,6 +209,15 @@ const messages: Record<Key, string> = {
   'collection.dated.deleted': 'Collection datée supprimée.',
   'collection.dated.deletedFound': 'Collection datée supprimée : {found} trouvaille(s) perdue(s).',
   'collection.dated.setAside': 'Son fichier a été mis de côté dans {path}.',
+  'collection.datedOutcome.restored': 'La collection datée est remise en place.',
+  'collection.datedOutcome.kept': 'La collection datée en cours est gardée.',
+  'collection.datedOutcome.replaced': 'La collection datée en cours est remplacée.',
+  'collection.datedOutcome.alreadyTrophy':
+    "La collection datée n'est pas remise en place : un trophée a sa date de début.",
+  'collection.datedOutcome.unreadable': "La collection datée n'est pas remise en place : elle est illisible.",
+  'collection.datedOutcome.won':
+    'La collection datée en cours était déjà gagnée : un trophée a sa date de début. Elle est terminée.',
+  'collection.datedOutcome.setAside': 'Elle a été mise de côté dans {path}.',
   'collection.stats.count': '{found} / {total}',
   'collection.stats.lastFinds': 'Dernières trouvailles',
   'collection.stats.noFinds': "Aucune trouvaille pour l'instant.",

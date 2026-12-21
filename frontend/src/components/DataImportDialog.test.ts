@@ -198,7 +198,7 @@ describe('import', () => {
     expect(ok.text()).toBe('Import')
     await ok.trigger('click')
     await flushPromises()
-    expect(run).toHaveBeenCalledWith(ZIP)
+    expect(run).toHaveBeenCalledWith(ZIP, undefined)
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
       ['ok', 'Data imported: settings replaced; collections: 2; favourite lists: 1; histories: 0.'],
     ])

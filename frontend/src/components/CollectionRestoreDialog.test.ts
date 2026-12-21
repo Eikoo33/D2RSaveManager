@@ -213,7 +213,7 @@ describe('restauration d’une copie', () => {
     const w = await open([copy('2026-12-19', 52)])
     await w.get('.copy').trigger('click')
     await answer(true)
-    expect(restore).toHaveBeenCalledWith('20261219-ROTW')
+    expect(restore).toHaveBeenCalledWith('20261219-ROTW', undefined)
     expect(collection.view).toEqual(current({ found: 52 }))
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
       [

@@ -44,12 +44,19 @@ describe('import des données', () => {
     const send = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
     const reads = stubReads()
     await expect(importData(ZIP)).resolves.toEqual(RESULT)
-    expect(send).toHaveBeenCalledWith(ZIP)
+    expect(send).toHaveBeenCalledWith(ZIP, undefined)
     expect(config.settings).toEqual(IMPORTED)
     expect(reads.backup).toHaveBeenCalled()
     // la langue de l'interface suit les réglages importés, sans recharger la page
     expect(lang.value).toBe('fr')
     expect(store.revision).toBe(1)
+  })
+
+  it('transmet le choix de la collection datée', async () => {
+    const send = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
+    stubReads()
+    await importData(ZIP, 'keep')
+    expect(send).toHaveBeenCalledWith(ZIP, 'keep')
   })
 
   it("écriture en partie faite (DATA_IMPORT_WRITE_FAILED) : relit tout aussi, puis lève l'erreur", async () => {
@@ -62,7 +69,7 @@ describe('import des données', () => {
     expect(store.revision).toBe(1)
   })
 
-  it.each(['BACKUP_RUNNING', 'BACKUP_DELETION_RUNNING'] satisfies ApiErrorCode[])(
+  it.each(['BACKUP_RUNNING', 'BACKUP_DELETION_RUNNING', 'DATED_COLLECTION_CHOICE_REQUIRED'] satisfies ApiErrorCode[])(
     'refus sans écriture (%s, comme un fichier refusé ou un import en cours) : rien n’est relu',
     async (code) => {
       const error = new ApiError(409, code, 'Un travail est en cours')
