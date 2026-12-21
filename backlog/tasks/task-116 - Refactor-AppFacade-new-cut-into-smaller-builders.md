@@ -4,6 +4,7 @@ title: 'Refactor: AppFacade::new cut into smaller builders'
 status: To Do
 assignee: []
 created_date: '2026-12-21T15:24:26Z'
+updated_date: '2026-12-21T15:32:19Z'
 labels:
   - backend
 milestone: m-11
@@ -36,3 +37,12 @@ Open question, to ask when the task is launched: private builder functions per d
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | Form of the split: private named functions, no builder type | user |
+| 2026-12-21 | Launched after TASK-102 is merged into main, not in parallel with it | user |
+<!-- SECTION:NOTES:END -->
