@@ -118,9 +118,10 @@ mod tests {
     };
     use d2r_app::models::skills::SkillTrees;
     use d2r_app::models::statistics::CharacterStats;
+    use d2r_app::save_store::SaveError;
+    use d2r_app::scan::Languages;
     use d2r_app::scan::search_index::IndexedItem;
     use d2r_app::scan::snapshot::Snapshot;
-    use d2r_app::scan::{Languages, SaveError};
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;

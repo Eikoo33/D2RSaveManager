@@ -13,8 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::history::guarded::Guarded;
 use crate::history::history_store::HistoryStore;
 use crate::history::history_store::{HistoryPageSize, RunPage, page_of};
-use crate::save_store::SaveStoreError;
-use crate::scan::SaveError;
+use crate::save_store::{SaveError, SaveStoreError};
 use crate::scan::library::{ScanRun, ScanTrigger};
 use crate::time::timestamp::Timestamp;
 
@@ -262,11 +261,11 @@ mod tests {
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
     use crate::history::history_store::HistoryPageSize;
-    use crate::save_store::SaveStoreError;
+    use crate::save_store::{SaveError, SaveStoreError};
     use crate::scan::library::{ScanRun, ScanSettings, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::snapshot::{Snapshot, scan_saves};
-    use crate::scan::{Languages, MiscItems, SaveError};
+    use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
