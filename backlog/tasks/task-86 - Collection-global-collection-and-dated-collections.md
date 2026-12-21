@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T07:19:04Z'
+updated_date: '2026-12-21T08:09:58Z'
 labels:
   - backend
   - frontend
@@ -189,4 +189,10 @@ Open questions for the user:
 | --- | --- | --- |
 | 2026-12-21 | main merged into the feature branch at d129d888: runners green (Rust GATES OK, 3191 passed; front end 1779 tests, 100 %, build OK) | orchestrator |
 | 2026-12-21 | Contract of the choice at a restore or an import, shared by increments 6b, 7 and 8b: the use case takes an optional choice (keep the one in progress, or replace it); without a choice while two different dated collections meet, the request is refused before any write with the code DATED_COLLECTION_CHOICE_REQUIRED (409); the list of the backups and the inspection of a zip say enough for the interface to ask before the request; one choice for all the modes of a zip | orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 7 delivered on worktree-t86-service at c3a9f43b (cb5df7b5, 6d843e97, c3a9f43b); developer run: GATES OK, 3208 passed; runner check in progress | orchestrator |
+| 2026-12-21 | Contract of increment 7: GET /collection?which=global, dated or trophy (with started); GET /collection/dated (overview for the selector); POST /collection/dated (201); DELETE /collection/dated; codes DATED_COLLECTIONS_TURNED_OFF, DATED_COLLECTION_IN_PROGRESS, DATED_COLLECTION_NOT_TROPHY_YET, DATED_COLLECTION_UNREADABLE_SAVE, DATED_COLLECTION_NO_SAVES, DATED_COLLECTION_NOT_FOUND, TROPHY_NOT_FOUND, TROPHIES_UNREADABLE | developer |
+| 2026-12-21 | To validate with the user: the deletion of an unreadable dated collection is refused while the setting is off; xtask compare replays the start and the deletion of a dated collection with --writes | developer |
 <!-- SECTION:NOTES:END -->

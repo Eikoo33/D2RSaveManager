@@ -4,7 +4,7 @@ title: 'Icon: simplified variant for 16 / 32 px'
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:10Z'
-updated_date: '2026-12-21T07:37:11Z'
+updated_date: '2026-12-21T08:09:58Z'
 labels:
   - frontend
   - installer
@@ -68,4 +68,9 @@ The browser tab (favicon.svg) and the 16 and 32 px entries of the .ico show the 
 | 2026-12-21 | The 24 px size gets a drawing of its own, traced on a grid of 24 | user |
 | 2026-12-21 | The browser tab points to the simplified drawing through its own file; the logo of the header keeps favicon.svg | orchestrator |
 | 2026-12-21 | Finding: tray-32.rgba is written by no script (added by hand, same drawing as the 32 px entry of the .ico); make_icon.py will write it | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Second sheet (E flat flames, F with the gold arc, G original cropped, H gradient flames): candidate E chosen, one tracing per size (16, 24, 32 px), no arc at any size | user |
+| 2026-12-21 | The browser tab is served by PNG files of 16 and 32 px rendered from the tracings, since a browser prefers an SVG icon when both are declared | orchestrator |
 <!-- SECTION:NOTES:END -->
