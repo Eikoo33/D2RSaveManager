@@ -6,6 +6,7 @@ import {
   collection,
   chooseCollection,
   collectionPercent,
+  collectionPercentText,
   collectionSummary,
   currentCollectionSummary,
   datedOutcomeSentences,
@@ -277,11 +278,36 @@ describe('pourcentage trouvé', () => {
   })
 })
 
+describe('pourcentage trouvé écrit', () => {
+  it.each([
+    [0, 135, '0%', '0 %'],
+    [1, 135, '<1%', '< 1 %'],
+    [2, 212, '<1%', '< 1 %'],
+    [3, 212, '1%', '1 %'],
+    [675, 676, '99%', '99 %'],
+    [676, 676, '100%', '100 %'],
+    [0, 0, '0%', '0 %'],
+  ])('%i sur %i : %s en anglais, %s en français', (found, total, en, fr) => {
+    expect(collectionPercentText(found, total)).toBe(en)
+    store.status = { language: 'fr' } as Status
+    expect(collectionPercentText(found, total)).toBe(fr)
+  })
+})
+
 describe('résumé d’une collection', () => {
   const started = Date.UTC(2026, 11, 1)
 
   it('dit le début et les trouvailles', () => {
     expect(collectionSummary(started, 1234)).toBe(`started on ${formatDate(started)}, 1,234 found`)
+  })
+
+  it.each([
+    [1, 'en', '1 found'],
+    [558, 'fr', '558 trouvés'],
+    [1, 'fr', '1 trouvé'],
+  ] as const)('accorde %i trouvaille(s) en %s : %s', (found, language, text) => {
+    store.status = { language } as Status
+    expect(collectionSummary(started, found)).toMatch(new RegExp(`, ${text}$`))
   })
 
   it('dit la collection actuelle commencée par son début et ses trouvailles', () => {

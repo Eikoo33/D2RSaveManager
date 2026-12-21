@@ -31,11 +31,19 @@ beforeEach(() => {
 })
 
 describe('panneau Données', () => {
-  it('dit ce que contient l’export', () => {
+  it('dit ce que contient l’export, collections datées et trophées compris', () => {
     const w = mount(DataPanel)
     expect(w.get('.intro').text()).toBe(
       'The export holds the settings, the collections, the favourite lists and the histories of the scans and ' +
-        'backups. It does not hold the move buffer, the versions set aside nor the logs.',
+        'backups. The collections include the dated collections and the trophies. The export does not hold the ' +
+        'move buffer, the versions set aside nor the logs.',
+    )
+    store.status!.language = 'fr'
+    const fr = mount(DataPanel)
+    expect(fr.get('.intro').text()).toBe(
+      "L'export contient les réglages, les collections, les listes de favoris et les historiques des scans et des " +
+        'sauvegardes. Les collections comprennent les collections datées et les trophées. ' +
+        "L'export ne contient ni le tampon de déplacement, ni les versions mises de côté, ni les journaux.",
     )
   })
 

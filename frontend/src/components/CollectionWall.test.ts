@@ -253,6 +253,16 @@ describe('mur de la collection', () => {
     expect(document.activeElement).toBe(before)
   })
 
+  it('des trouvailles sous 1 % : « <1% » au titre et à son survol, « < 1 % » en français', () => {
+    const v = view([group('weapons', 'Weapons', 2, 212, [entry('unique:1', 'owned')])])
+    const w = mountWall(v)
+    expect(heads(w)).toEqual(['H3 Weapons 2 / 212 (<1%)'])
+    expect(w.get('.fold').attributes('title')).toBe('2 / 212 found (<1%)')
+    store.status!.language = 'fr'
+    const fr = mountWall(v)
+    expect(heads(fr)).toEqual(['H3 Weapons 2 / 212 (< 1 %)'])
+  })
+
   it('suit la langue de l’interface', () => {
     store.status!.language = 'fr'
     const w = mountWall()

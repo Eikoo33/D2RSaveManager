@@ -146,6 +146,11 @@ onMounted(async () => {
               <span v-else-if="c.datedStartedAt !== null" class="dated">{{
                 t('collection.restore.dated', { started: formatDate(c.datedStartedAt) })
               }}</span>
+              <span
+                v-if="(c.datedUnreadable || c.datedStartedAt !== null) && c.trophies !== 0"
+                class="separator"
+                aria-hidden="true"
+              >·</span>
               <span v-if="c.trophies === null" class="trophies error-text">{{
                 t('collection.restore.trophiesUnreadable')
               }}</span>
@@ -249,12 +254,12 @@ onMounted(async () => {
 .summary {
   color: var(--muted);
 }
-/* sous la date : la collection datée et les trophées de la copie, sur une ligne à part */
+/* sous la date : la collection datée et les trophées de la copie, sur une ligne à part, séparés par un point « · » */
 .extra {
   flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
+  gap: 2px 8px;
   color: var(--muted);
   font-size: 0.92em;
 }

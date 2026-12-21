@@ -417,7 +417,8 @@ Its exports:
   The view read keeps the novelties it shows. A refusal is thrown and the count stays.
 - `followCollection()` is called in the `setup` of `CollectionView`, see below.
 - `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
-- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`.
+- `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "<1%" / "< 1 %" (`collection.percentBelowOne`). Every percentage of a collection shown as text goes through it. The other end needs no special case: rounded down, 675 / 676 already gives 99 %.
+- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. One find takes the singular text `collection.restore.summaryOne` ("1 trouvé" in French).
 - `currentCollectionSummary(collection)` writes the current collection of a mode. It takes a `CurrentCollection`. A `CollectionView` fits too. A started collection gives `collectionSummary`. Otherwise it gives "not started" (`collection.restore.notStarted`) or "cannot be read" (`collection.restore.unreadable`).
 
 - `datedOutcomeSentences(outcome, setAside, wonAsTrophy)` tells in sentences what a restore or an import did with the dated collections of a mode. It gives an empty list when nothing changed:
@@ -561,10 +562,11 @@ The global collection of a game mode starts by itself. The first scan that finds
 | `.loading` | while `api.collectionCopies()` is read | `loading` |
 | `.error-text` | the message of a refused read | none: the message of `ApiError` |
 | `.empty` | no backup holds the collection yet: it is copied at each save backup | `collection.restore.none` |
-| `.copies`, one `button.copy` per backup of the collection, in the order received (newest first) | `.date`: the date of the backup (`formatDay` of `i18n.ts`); `.summary`: "started on {started}, {found} found" (`collectionSummary` of `collection.ts`) | `collection.restore.summary` |
+| `.copies`, one `button.copy` per backup of the collection, in the order received (newest first) | `.date`: the date of the backup (`formatDay` of `i18n.ts`); `.summary`: "started on {started}, {found} found" (`collectionSummary` of `collection.ts`) | `collection.restore.summary`, `collection.restore.summaryOne` |
 | `button.copy` of an unreadable backup of the collection (`readable: false`) | the date, then "cannot be read" in `.error-text`. The button is disabled, so this backup cannot be chosen | `collection.restore.unreadable` |
 | `.extra .dated`, in a `button.copy`, on its own line (only while the tab shows the dated collections, see below) | "dated collection started on {started}" (`datedStartedAt`), or "dated collection: cannot be read" in `.error-text` (`datedUnreadable`). None when the backup holds no dated collection | `collection.restore.dated`, `collection.restore.datedUnreadable` |
 | `.extra .trophies` (same condition) | "trophies: {count}", or "trophies: cannot be read" in `.error-text` (`trophies` null). None when the backup holds no trophy | `collection.restore.trophies`, `collection.restore.trophiesUnreadable` |
+| `.extra .separator` (same condition) | a "·" between the dated collection and the trophies, only when both are shown. It is `aria-hidden` | none |
 | `.extra .won` (same condition) | a warning: restoring this backup ends the dated collection in progress, since a trophy of the backup has its start date (`currentWonAsTrophy`) | `collection.restore.won` |
 | `.dated-choice` (only while a choice is asked, see below) | the choice between two dated collections, detailed under this table. Every `button.copy` is disabled meanwhile | `collection.restore.choiceQuestion`, `collection.restore.choiceKeep`, `collection.restore.choiceReplace`, `cancel`, `restore.restore` |
 | `.progress` (`role="status"`) | while a restore runs; every `button.copy` is disabled meanwhile | `collection.restore.running` |
@@ -642,7 +644,7 @@ flowchart TD
 
 | Panel | Content | Keys |
 |---|---|---|
-| `.summary` | the count found and the bars, see below | `collection.found`, `collection.stats.count`, `stats.percent` |
+| `.summary` | the count found and the bars, see below | `collection.found`, `collection.stats.count`, `stats.percent`, `collection.percentBelowOne` |
 | `.recent` | title "Last finds", then the last finds, see below | `collection.stats.lastFinds`, `collection.stats.noFinds` |
 | `.progress` | title "Progress", then the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
 
@@ -654,7 +656,8 @@ The `.summary` panel shows, from top to bottom:
 
 The `.recent` panel shows `.last-finds`: the `lastFinds` in the order received, most recent first. The backend leaves out the finds found before. When the list is empty, the panel shows `.no-finds` "No find yet.", as right after a take-over. The rows are described in [Last finds](#last-finds).
 
-- Every percentage is `collectionPercent` (rounded down, 0 when the total is 0), written through `stats.percent`.
+- Every bar takes `collectionPercent` (rounded down, 0 when the total is 0).
+- Every percentage shown as text is `collectionPercentText`: "<1%" when something is found but the rounded percentage is 0.
 - Numbers go through `formatNumber`.
 - A category whose percentage is 100 gets the class `complete` on its row: its bar and its percentage turn to the success green.
 
@@ -729,7 +732,7 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 
 - each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` and `h6` below (`h6` at most). The uniques use all four: category, family (weapons), type (axes), tier (elite);
 - each group carries the class of its depth, `depth-0` to `depth-3`: a category, a family, a type, a tier. Each depth is one step further in, its tiles with it. A deeper group keeps `depth-3`. Look and indent of each: [ui-design.md, 7.12 Collection tab: the wall](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail);
-- the heading is a button that folds the group (`aria-expanded`). It shows its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent` on the count shown). What the count is follows the filter (see the table of the filter below);
+- the heading is a button that folds the group (`aria-expanded`). It shows its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercentText` on the count shown, so "<1%" for a small count above 0). What the count is follows the filter (see the table of the filter below);
 - a group's own entries follow its heading, as tiles, then its sub-groups.
 
 The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/axes/elite`), so no tile has a watcher of its own.
@@ -1293,7 +1296,7 @@ How the panel works:
 
 (`DataPanel`, `DataImportDialog`, `dataImport.ts`)
 
-The export and the import of the data of the application: the settings, the collections, the favourite lists and the histories of the scans and of the backups. The move buffer, the versions set aside and the logs are not part of it.
+The export and the import of the data of the application: the settings, the collections (dated collections and trophies included), the favourite lists and the histories of the scans and of the backups. The move buffer, the versions set aside and the logs are not part of it.
 
 | Element | Content | Key |
 |---|---|---|
@@ -1344,7 +1347,7 @@ The window has two parts:
 | `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
 | `.rules` | the two rules: the files listed replace those of the application without a copy of what they replace; what the file does not hold is kept | `data.import.rules` |
 | `.settings` | either the settings replace the current ones, and the paths of another computer are imported as they are; or they are not in the file, and the current ones are kept | `data.import.settings.true`, `data.import.settings.false` |
-| `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (`collectionSummary` of `collection.ts`: start and finds of the file), `.current` (`currentCollectionSummary` of `collection.ts`: start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.notStarted`, `collection.restore.unreadable` |
+| `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (`collectionSummary` of `collection.ts`: start and finds of the file), `.current` (`currentCollectionSummary` of `collection.ts`: start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.summaryOne`, `collection.restore.notStarted`, `collection.restore.unreadable` |
 | `.fewer` in a collection row | when the current collection is started and the imported one holds fewer finds: a warning with both numbers | `data.import.fewer` |
 | `.dated` (only when the file holds a dated collection or trophies that end one, and the setting "Dated collections" is on) | one row per game mode, in the order of `datedCollections`, detailed under this table | `data.import.dated`, `data.import.datedImported`, `data.import.datedFate.*`, `data.import.datedWon` |
 | `.dated-choice` (when a row has `choiceRequired`, or when the backend asked for the choice, whatever the setting) | `.question`, then two radio buttons: "Keep those in progress" (`keep`) and "Take those of the zip" (`replace`). One choice for the whole file. "Import" stays disabled until a radio button is chosen | `data.import.choiceQuestion`, `data.import.choiceKeep`, `data.import.choiceReplace` |

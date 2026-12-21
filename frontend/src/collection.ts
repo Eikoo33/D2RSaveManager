@@ -185,9 +185,20 @@ export function collectionPercent(found: number, total: number): number {
   return total === 0 ? 0 : Math.floor((found * 100) / total)
 }
 
-/** début et trouvailles d'une collection commencée */
+/**
+ * pourcentage trouvé écrit dans le format de la langue (« 82% », « 82 % ») : « <1% » quand il y a des trouvailles mais
+ * que l'arrondi donne 0. L'autre bout n'a pas besoin de cas : l'arrondi inférieur ne donne 100 que si tout est trouvé
+ */
+export function collectionPercentText(found: number, total: number): string {
+  const percent = collectionPercent(found, total)
+  if (found > 0 && percent === 0) return t('collection.percentBelowOne')
+  return t('stats.percent', { n: formatNumber(percent) })
+}
+
+/** début et trouvailles d'une collection commencée, au singulier pour une trouvaille */
 export function collectionSummary(startedAt: number, found: number): string {
-  return t('collection.restore.summary', { started: formatDate(startedAt), found: formatNumber(found) })
+  const key = found === 1 ? 'collection.restore.summaryOne' : 'collection.restore.summary'
+  return t(key, { started: formatDate(startedAt), found: formatNumber(found) })
 }
 
 /** une collection actuelle : commencée, pas commencée ou illisible (une `CollectionView` convient aussi) */

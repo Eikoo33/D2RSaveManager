@@ -199,6 +199,26 @@ describe('collection datée et trophées d’une copie', () => {
     expect(w.find('.copy .trophies').exists()).toBe(false)
   })
 
+  /** parties de la seconde ligne d'une copie, dans l'ordre affiché : le point « · » sépare deux faits */
+  const parts = (w: Awaited<ReturnType<typeof open>>) =>
+    w.findAll('.copy .extra > span').map((p) => (p.attributes('aria-hidden') === 'true' ? p.text() : p.classes()[0]))
+
+  it.each([
+    ['collection datée et trophées', { datedStartedAt: DATED_START, trophies: 2 }, ['dated', '·', 'trophies']],
+    ['les deux illisibles', { datedUnreadable: true, trophies: null }, ['dated', '·', 'trophies']],
+    ['collection datée seule', { datedStartedAt: DATED_START }, ['dated']],
+    ['trophées seuls, et l’avertissement sur sa ligne', { trophies: 1, currentWonAsTrophy: true }, ['trophies', 'won']],
+    [
+      'les deux, puis l’avertissement sans point',
+      { datedStartedAt: DATED_START, trophies: 1, currentWonAsTrophy: true },
+      ['dated', '·', 'trophies', 'won'],
+    ],
+  ] as const)('%s : un point entre deux faits de la ligne, pas plus', async (_name, over, expected) => {
+    collection.dated = overview(DATED_START)
+    const w = await open([withDated(over)])
+    expect(parts(w)).toEqual(expected)
+  })
+
   it('avertit que la restaurer finit la collection datée en cours, déjà gagnée', async () => {
     collection.dated = overview(DATED_START)
     const w = await open([withDated({ trophies: 1, currentWonAsTrophy: true })])

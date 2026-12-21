@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
-import { collectionPercent } from '../collection'
+import { collectionPercentText } from '../collection'
 import { filterGroups, findFound, groupCount, type WallFilter } from '../collectionWall'
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
@@ -48,8 +48,7 @@ const allPaths = computed(() => {
  */
 const count = (g: CollectionGroup) => {
   const { kind, count } = groupCount(g, filter.value)
-  const percent = collectionPercent(count, g.total)
-  const params = { count: formatNumber(count), total: formatNumber(g.total), percent }
+  const params = { count: formatNumber(count), total: formatNumber(g.total), percent: collectionPercentText(count, g.total) }
   return { text: t('collection.wall.count', params), title: t(`collection.wall.countTitle.${kind}`, params) }
 }
 

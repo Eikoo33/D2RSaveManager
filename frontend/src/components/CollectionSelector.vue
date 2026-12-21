@@ -156,8 +156,12 @@ label > span {
   color: var(--muted);
   font-size: 12.5px;
 }
+/* même hauteur et même ligne de base que les boutons small voisins (comme GameModePicker) : mêmes marges, même
+   police ; alignés en bas, le libellé au-dessus ne compte pas */
 select {
   min-width: 220px;
+  padding: 3px 8px;
+  font-size: 12.5px;
 }
 p {
   margin: 8px 0 0;
