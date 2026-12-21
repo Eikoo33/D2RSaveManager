@@ -4,7 +4,7 @@
 backend/crates/d2r-app/src/backup/backup_scheduler.rs daily_if_due + backend/crates/d2r-app/src/backup/backup_scheduler.rs game_check_if_due + backend/crates/d2r-app/src/scan/scan_scheduler.rs scan_if_due | three schedules, each with its own lock and trigger
 backend/crates/d2r-app/src/backup/copies.rs deletion_refused_while_running + backend/crates/d2r-app/src/collection/backup_copies.rs restore_refused_while_running | two refusals of two use cases, each with its own error type and log
 backend/crates/d2r-app/src/export/rows.rs cell + backend/crates/d2r-app/src/settings.rs daily_time_text | one line, two unrelated texts (export cell, time of the daily copy)
-backend/crates/d2r-app/src/facade.rs next_at + backend/crates/d2r-app/src/facade.rs run_if_due | two questions asked of the same four jobs
+backend/crates/d2r-app/src/facade/jobs.rs next_at + backend/crates/d2r-app/src/facade/jobs.rs run_if_due | two questions asked of the same four jobs
 backend/crates/d2r-app/src/favourites/favourites_service.rs add + backend/crates/d2r-app/src/favourites/favourites_service.rs remove | opposite operations, each with its own rule
 backend/crates/d2r-app/src/history/backup_history.rs page + backend/crates/d2r-app/src/history/scan_history.rs page | one line, two histories of different types
 backend/crates/d2r-app/src/item_move/move_service.rs lists_of + backend/crates/d2r-app/src/item_move/move_service.rs tabs_of + backend/crates/d2r-app/src/item_move/move_service.rs item_bytes | three short readings of different structures
