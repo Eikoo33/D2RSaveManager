@@ -244,8 +244,9 @@ flowchart LR
    | same `{parameters}` in each text, every `{` closed | the same test, through `parameters` |
    | keys sorted, no duplicate | `the_keys_of_a_file_are_sorted_without_duplicate` |
    | every key of `en.json` written as a literal in `crates/*/src` | `every_key_is_used_by_the_sources` (unaffected: a new language adds no key) |
+   | no plural written with brackets, such as "file(s)" | `no_text_writes_a_plural_with_brackets` |
 
-   These four properties are those `CLAUDE.md` names ("same keys, same `{parameters}`, keys sorted, each key used as a literal").
+   The first four properties are those `CLAUDE.md` names ("same keys, same `{parameters}`, keys sorted, each key used as a literal").
 
    Other rules:
 
@@ -389,8 +390,12 @@ Then:
    Rules of `messages`:
 
    - same `{param}` placeholders, no empty text;
-   - `t()` has no plural rule, so some keys have a singular variant (`…One`). The caller chooses it when the number is 1;
-   - a language with more plural forms (Polish, Czech) cannot be expressed with these keys alone: that would be a change of `t()` to agree on with the user;
+   - no plural written with brackets, such as "file(s)": a test of `i18n.test.ts` refuses it;
+   - a text with a count has two keys: the plural under its key, the singular under the same key suffixed `One`. Translate both;
+   - `tCount` of `i18n.ts` chooses between them. It takes the `One` key when `Intl.PluralRules` of the `locale` gives the category `one` for the number. It takes the plural key for every other category;
+   - check which numbers the new language puts in `one`: English puts 1 there, French 0 and 1;
+   - `t()` has no plural rule. For other keys (`chars.spaceBadgeOne`, `pick.countOne`…), the caller chooses the `One` key itself when the number is 1;
+   - `tCount` knows these two forms only, `one` and `other`. A language with more plural forms (Polish, Czech: `few`, `many`) needs more than the `One` key: one key per form, and a change of `tCount`, to agree on with the user;
    - the `userGuide` key says the PDF is in English: keep saying so.
 
    Rules of `searchExamples`:
@@ -402,7 +407,7 @@ Then:
    - `liste des langues` / `donne pour chaque langue son nom dans sa propre langue et sa locale`: add `['de', 'Deutsch', 'de-DE']`;
    - `propose des exemples de recherche dans chaque langue des objets` and `le premier exemple cherche l'unique Harlequin Crest`: the German examples;
    - `formats`: the thousands separator and the date of the new locale (`settings('de')`);
-   - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`) and the examples / units test loop over `LANGUAGES`: nothing to change, they cover the new file at once;
+   - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`), the test of the plurals written in full (`écrit chaque pluriel en entier…`) and the examples / units test loop over `LANGUAGES`: nothing to change, they cover the new file at once;
    - `frontend/src/components/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
 3. **Code**, in `frontend/src/i18n.ts`: `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }`.
    - The order of the object is the order of the lists.
@@ -509,7 +514,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
 - **Golden files**: an unexpected difference under `en/` or `fr/` is a bug. A key added to a golden JSON written by a test goes in its alphabetical place (`CLAUDE.md`).
 - **Contract**: the server accepts the new code as soon as it is in `Language::ALL`. The enums of `openapi.yaml` are written by hand and must list it too, or the golden exchanges in that language fail the contract test.
 - **Same game version**: rebuilding the string tables from a newer source than the embedded tables changes English and French texts too. Keep the two operations apart.
-- **Plurals**: `t()` has a singular key (`…One`) and a plural one. Languages with more forms need a change of `t()`, and of the backend texts, which have no plural rule either.
+- **Plurals**: a text with a count has a singular key (`…One`) and a plural one, chosen by `tCount`. Languages with more forms need more keys and a change of `tCount`. They also need a change of the backend texts, which have no plural rule.
 - **`settings.json` format**: one key per line, non-ASCII escaped, `\r\n`. The installer rewrites the `language` and `itemLanguage` lines itself.
 - **Windows only, no `unsafe`**: no change of platform code is needed for a language. Keep the log messages in English.
 

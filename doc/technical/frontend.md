@@ -540,7 +540,7 @@ Both buttons are disabled while a start or a deletion waits for its answer. The 
    - the global collection and the trophies do not change.
 2. Confirmed, `deleteDatedCollection()` runs. The global collection is shown.
 3. A toast gives:
-   - the finds lost (`collection.dated.deletedFound`), or `collection.dated.deleted` when they are unknown;
+   - the finds lost (`collection.dated.deletedFound`, `collection.dated.deletedFoundOne`), or `collection.dated.deleted` when they are unknown;
    - then where the file was set aside (`collection.dated.setAside`), when there was a file.
 
    The toast stays until the user closes it (`toast` with `ms` null), with or without a path.
@@ -832,7 +832,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `.facts` "Found on" | `formatDate(find.foundAt)` | `collection.detail.foundAt` |
 | `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
 | `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
-| `.copies-title` | "2 copy(ies) in the saves": the number of copies, not of lines | `collection.detail.copies` |
+| `.copies-title` | "2 copies in the saves", or "1 copy in the saves": the number of copies, not of lines | `collection.detail.copies`, `collection.detail.copiesOne` |
 | `.copies` | one line per copy, or per item holding several copies (`groupCopies`), see below | `collection.detail.socketedIn` |
 | `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
 
@@ -1077,7 +1077,7 @@ One `<details>` per backup:
 
 A backup that copied files or has a git message expands: the folders filled (`ul.dirs`, one path per line), the list of files (`ul.names`), the git message.
 
-The toast of **Back up now** (`backup.done`) names the full paths of the folders filled, joined by ", ", or "—".
+The toast of **Back up now** (`backup.done`, `backup.doneOne`) names the full paths of the folders filled, joined by ", ", or "—".
 
 A git error after **Back up now** is also shown as a toast.
 
@@ -1557,7 +1557,7 @@ The badge of the novelties:
 
 - shows `collectionNovelties` of the status, only when it is greater than 0;
 - is a `span.badge.novelties` with `role="img"`, after the label and a space;
-- has the number as its text. Its `title` and `aria-label` say it in words (`collection.novelties`: "3 new find(s)"), so that the name of the tab reads "Collection 3 new find(s)";
+- has the number as its text. Its `title` and `aria-label` say it in words: "3 new finds" (`collection.novelties`), or "1 new find" (`collection.noveltiesOne`). So the name of the tab reads "Collection 3 new finds";
 - is cleared by consulting the tab (see [State of the collection](#state-of-the-collection)).
 
 The "?" is a link, not a button:
@@ -1885,6 +1885,8 @@ Every error of the backend, application and HTTP layer alike, has the body `ApiE
 
 Every key must exist in every language.
 
+`tCount(key, n, params)` is `t()` for a text with a count. It chooses the singular or the plural text (see [Writing texts](#writing-texts)).
+
 ### One file per language
 
 `src/locales/<code>.ts`, like `backend/crates/d2r-core/translations/<code>.json` on the backend. It exports by default a `LanguageDef` (`i18n.ts`):
@@ -1911,6 +1913,7 @@ The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `form
 - `locales/en.ts` is the reference: its keys define the `Key` type.
 - Every other language types its dictionary `Record<Key, string>`, so that `vue-tsc` rejects a missing or extra key.
 - `i18n.test.ts` (`liste des langues`) checks at run time that every language has the same keys as English, no empty text, and the same `{param}` placeholders.
+- The same file refuses a plural written with brackets, such as "file(s)", in every dictionary.
 
 ### Single list
 
@@ -1939,7 +1942,16 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
 
 ### Writing texts
 
-- There is no plural rule in `t()`. The singular has its own key, suffixed `One` (`chars.spaceBadgeOne`, `badge.socketCountOne`, `badge.socketsFilledOne`), chosen by the caller when the number is 1.
+- No text writes a plural with brackets, such as "file(s)". A text with a count has two keys. The plural has the key itself (`backup.failed`, "{n} failures"). The singular has the same key suffixed `One` (`backup.failedOne`, "{n} failure").
+- `tCount(key, n, params)` of `i18n.ts` chooses between the two keys:
+  - it asks `Intl.PluralRules` for the plural category of `n`, in the locale of the interface language;
+  - it takes the `One` key when the category is `one`: 1 in English, 0 and 1 in French;
+  - it takes the plural key otherwise.
+- `n` only chooses the form. The number shown is still a parameter (`{ n }`), and a `One` text keeps its placeholder.
+- The type `CountKey` holds the keys that have a `One` twin. `vue-tsc` refuses `tCount` with any other key.
+- A sentence with two counts has one key per count, so that each count takes its own form. The scan history writes "16 files rewritten, 0 removed" with `scans.written` and `scans.removed`.
+- A new text with a count goes through `tCount`.
+- There is no plural rule in `t()`. Other texts still have their `One` key chosen by the caller, when the number is 1. Examples: `chars.spaceBadgeOne`, `badge.socketCountOne`, `badge.socketsFilledOne`, `pick.countOne`, `collection.restore.summaryOne`.
 - So the sockets tooltip (`badge.sockets`, "{total} ({used})") assembles the number of sockets and the number of filled sockets, each agreed separately.
 - No visible text is written directly in a component, badges and `title` included: everything goes through `t()`.
 

@@ -488,7 +488,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | `homonym` | `HomonymBadge` | a character present in several folders (section 4) | `--duplicate` |
 | `space` | `CharactersView` | free-room count of a mule card, with the item shape | light green on the dark green of the free spots |
 | `copies` | Items tab | "N copies" of a group | gold on gold-dim |
-| `novelties` | header (`App.vue`) | on the Collection tab, the number of finds of the collection not seen yet. Tooltip and label: "N new find(s)" | gold on gold-dim, like `copies`. The count draws the eye but is not a warning |
+| `novelties` | header (`App.vue`) | on the Collection tab, the number of finds of the collection not seen yet. Tooltip and label: "N new finds", or "1 new find" | gold on gold-dim, like `copies`. The count draws the eye but is not a warning |
 | `trig` | `ScansView`, `BackupSettings` | trigger of a history row | see below |
 | `new` | backup history | "new folder" of a backup run | soft green `#9fd49a` |
 | `git` | backup history | git outcome of a backup run | soft green when committed or pushed, `--error` on an error |

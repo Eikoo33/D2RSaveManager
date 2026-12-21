@@ -149,8 +149,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 1953, in 106 files | 100% | empty |
-| Rust backend | 3290 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
+| Front end | 1979, in 106 files | 100% | empty |
+| Rust backend | 3292 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -207,6 +207,17 @@ A new error code therefore goes in four places, in the same change:
 2. the `enum` of the schema `ErrorCode` in both copies of `openapi.yaml`, and the responses that answer it;
 3. the code and its status in [api.md](../technical/api.md), with its anchor (see [documentation.md](documentation.md#a-new-error-code));
 4. `API_ERROR_CODES` in `frontend/src/api.ts` (the type `ApiErrorCode` follows it).
+
+### Plurals written in full
+
+No text for the user writes a plural with brackets, such as "file(s)". One test on each side reads every text of every language.
+
+| Side | Test | What it refuses |
+|---|---|---|
+| backend | `d2r-core` `translations.rs`, `no_text_writes_a_plural_with_brackets` | a letter followed by one to three lowercase letters between brackets, in a text of `translations/<code>.json` |
+| front end | `frontend/src/i18n.test.ts`, `écrit chaque pluriel en entier, sans terminaison entre parenthèses comme « fichier(s) »` | a letter followed by one to three letters between brackets, in a dictionary of `locales/<code>.ts` |
+
+The log lines are not concerned: they are not texts of these files.
 
 ### Rust test conventions
 

@@ -551,7 +551,7 @@ Only when a response changes: case C, or a reference item changes category, size
   - `unreachable_pub`: a new helper not used outside its crate is `pub(crate)`.
   - `clippy::cast_possible_truncation`: no truncating `as`.
   - Arrays sized by hand (`[Category; 15]`, `[&str; 8]`, `[&str; 14]`): the compiler reports a wrong length.
-- **Translations**: a `category.*` key goes in `en.json` and `fr.json`. The keys are sorted, have the same parameters in both files and are used as literals in `crates/*/src`. The four tests of `d2r_core::translations` check this.
+- **Translations**: a `category.*` key goes in `en.json` and `fr.json`. The keys are sorted, have the same parameters in both files and are used as literals in `crates/*/src`. The tests of `d2r_core::translations` check this.
 - **Golden key order**: no new key here. A new field added with a category would go in its alphabetical place.
 - **Front.**
   - `api.ts` types `category` as `string`: no compile error warns that the front lacks a pictogram. The test of `itemTypeIcons.ts` is the guard.
