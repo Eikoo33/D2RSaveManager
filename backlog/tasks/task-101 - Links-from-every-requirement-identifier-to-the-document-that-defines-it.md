@@ -4,7 +4,7 @@ title: Links from every requirement identifier to the document that defines it
 status: Done
 assignee: []
 created_date: '2026-12-20T22:53:51Z'
-updated_date: '2026-12-21T14:28:59Z'
+updated_date: '2026-12-21T14:45:20Z'
 labels:
   - docs
 milestone: m-10
@@ -85,6 +85,10 @@ Open questions, to ask when the task is launched:
 | Tree of the merge commit fd87b6b4 | identical to f9c70a77, checked by both runners |
 | groma scan and lint on main | 31 findings, 31 accepted, 0 new, 0 stale lines |
 | Not checked | the rendering of the anchors on GitHub; the user guide cites no identifier, its PDF is unchanged |
+
+| Check | Result |
+| --- | --- |
+| Rendering of the anchors on GitHub | confirmed by the user on 2026-12-21: a link opens its requirement. In the source editor of VS Code a link only opens the file, because the editor follows a fragment to a heading only; kept as it is (user) |
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
