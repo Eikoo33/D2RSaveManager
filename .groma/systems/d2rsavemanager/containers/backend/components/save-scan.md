@@ -21,8 +21,6 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/snapshot.rs
     - scanner: rust
-      file: backend/crates/d2r-app/src/scan/save_files.rs
-    - scanner: rust
       file: backend/crates/d2r-app/src/scan/scan_scheduler.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/recorded_scans.rs

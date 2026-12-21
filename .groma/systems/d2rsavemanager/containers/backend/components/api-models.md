@@ -9,36 +9,8 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/models.rs
     - scanner: rust
-      file: backend/crates/d2r-app/src/models/archive.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/buffer.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/export.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/item_move.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/items.rs
-      symbol: serialize
-    - scanner: rust
       file: backend/crates/d2r-app/src/models/quests.rs
       symbol: all
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/saves.rs
-      symbol: new
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/sets_and_uniques.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/statistics.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/skills.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/restore.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/favourites.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/collection.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/models/data.rs
   technology: Rust, crate d2r-app, serde
 description: Data transfer objects served by the API
 ---

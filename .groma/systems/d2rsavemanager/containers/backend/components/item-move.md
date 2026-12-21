@@ -15,8 +15,6 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/item_move/move_request.rs
     - scanner: rust
-      file: backend/crates/d2r-app/src/item_move/item_id.rs
-    - scanner: rust
       file: backend/crates/d2r-app/src/item_move/reference_key.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/item_move/save_items.rs
