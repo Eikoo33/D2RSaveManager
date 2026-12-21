@@ -2227,7 +2227,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
     The message names what runs.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
-  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It says nothing of the dated collections when the setting "Dated collections" is off, unless the user made a choice. It also gives, for each game mode whose trophies the zip holds, the number of trophies added. It stays on screen until the user closes it.
+  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It says nothing of the dated collections when the setting "Dated collections" is off, unless the user made a choice. It also gives, for each game mode that got at least one trophy, the number of trophies added. This number follows the same rule as the dated collections: it is not given when the setting is off, unless the user made a choice. It stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log (EF-JRN-01).
 
 ## 5. Interface: screens

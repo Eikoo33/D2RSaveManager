@@ -20,6 +20,7 @@ const RESULT: DataImportResult = {
   favouriteLists: 1,
   histories: 2,
   datedCollections: [],
+  trophies: [],
 }
 const IMPORTED = { language: 'fr', settingsVersion: 4 } as Settings
 

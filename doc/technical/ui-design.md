@@ -1041,6 +1041,7 @@ The window always opens at its top: the title, the origin and the rules are in v
    | Favourite lists | the game mode in `--muted`, the name, then on the right in `--muted` "replaces the existing list" or "new" |
    | Histories | the history, then on the right in `--muted` "replaces the current history" or "new" |
    | Dated collections | the game mode, then the start of the dated collection of the file, then what becomes of it in `--muted` |
+   | Trophies | the game mode, the number of trophies of the file ("3 trophies in the file"), then on the right in `--muted` how many are new ("2 new") or "already there" when none is new |
 
    "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". A file that brings only trophies for a mode shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
 
@@ -1051,6 +1052,8 @@ The window always opens at its top: the title, the origin and the rules are in v
    | another one in progress | "another one is in progress, started on …: your choice below" |
    | the one in progress has the same start date | "replaces the one in progress, which has the same start date" |
    | otherwise | "put back" |
+
+   "Trophies" comes after "Dated collections", only while the setting "Dated collections" is on. It has one row per game mode whose trophies the file holds. A mode with no trophy in the file has no row. A mode can have a row here without a row in "Dated collections". A count of 1 takes the singular: "1 trophy in the file", "1 new".
 
 6. the choice between the dated collections, whatever the setting (see below). It shows in two cases:
    - the file brings a dated collection for a game mode, and the import must choose between it and the one in progress there. These are the two cases "your choice below" of the table above. The list "Dated collections" shows them only while the setting is on;
@@ -1071,6 +1074,7 @@ The window always opens at its top: the title, the origin and the rules are in v
 - **Success**:
   - a success toast gives the settings replaced or kept, and the number of collections, favourite lists and histories written;
   - it then says, per game mode, what became of the dated collections: "Game mode {mode}. {sentences}". It says nothing of them while the setting is off, unless the user picked an answer;
+  - under the same condition, a game mode that got trophies adds "Trophies added: {count}." to its sentences. A mode that got only trophies gets its own "Game mode {mode}." after the others;
   - the toast stays until the user closes it (section 9);
   - the window closes;
   - the interface follows the settings imported, its language included, without reloading the page.

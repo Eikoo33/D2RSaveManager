@@ -613,7 +613,7 @@ A click on a readable backup of the collection runs these steps:
 
 | Sentence of the success toast | When | Key |
 |---|---|---|
-| the date of the backup and the finds of the collection restored | always | `collection.restore.done` |
+| the date of the backup and the finds of the collection restored | always | `collection.restore.done`, or `collection.restore.doneOne` for 1 find |
 | where the collection replaced was set aside | `setAside` not null | `collection.restore.setAside` |
 | what became of the dated collections (`datedOutcomeSentences` of `collection.ts`, from `dated`, `datedSetAside` and `datedWonAsTrophy`) | the dated collections are shown, or the user made a choice | `collection.datedOutcome.*` |
 | the number of trophies added | the same, and `trophiesAdded` above 0 | `collection.restore.trophiesAdded` |
@@ -1350,6 +1350,7 @@ The window has two parts:
 | `.collections` (only when the file holds one) | one row per collection: `.mode` (`modeName` of `gameMode.ts`), `.imported` (`collectionSummary` of `collection.ts`: start and finds of the file), `.current` (`currentCollectionSummary` of `collection.ts`: start and finds of the current collection of that mode, or "not started", or "cannot be read") | `data.import.collections`, `data.import.imported`, `data.import.current`, `collection.restore.summary`, `collection.restore.summaryOne`, `collection.restore.notStarted`, `collection.restore.unreadable` |
 | `.fewer` in a collection row | when the current collection is started and the imported one holds fewer finds: a warning with both numbers | `data.import.fewer` |
 | `.dated` (only when the file holds a dated collection or trophies that end one, and the setting "Dated collections" is on) | one row per game mode, in the order of `datedCollections`, detailed under this table | `data.import.dated`, `data.import.datedImported`, `data.import.datedFate.*`, `data.import.datedWon` |
+| `.trophies` (only when the setting "Dated collections" is on and a mode of `trophies` holds at least one trophy) | one row per game mode, in the order of `trophies`, detailed under this table | `data.import.trophies`, `data.import.trophiesInFile`, `data.import.trophiesInFileOne`, `data.import.trophiesNew`, `data.import.trophiesNewOne`, `data.import.trophiesNoneNew` |
 | `.dated-choice` (when a row has `choiceRequired`, or when the backend asked for the choice, whatever the setting) | `.question`, then two radio buttons: "Keep those in progress" (`keep`) and "Take those of the zip" (`replace`). One choice for the whole file. "Import" stays disabled until a radio button is chosen | `data.import.choiceQuestion`, `data.import.choiceKeep`, `data.import.choiceReplace` |
 | `.lists` (only when the file holds one) | one row per favourite list: `.mode`, `.name`, `.fate`: "replaces the existing list" (`exists`) or "new" | `data.import.lists`, `data.import.list.true`, `data.import.list.false` |
 | `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
@@ -1377,11 +1378,21 @@ A row of `.dated` holds:
 | same start date as the one in progress | replaces the one in progress | `data.import.datedFate.sameStart` |
 | otherwise | put back | `data.import.datedFate.putBack` |
 
+A row of `.trophies` holds:
+
+- `.mode`;
+- `.count`: the number of trophies of the file for that mode, such as "3 trophies in the file" or "1 trophy in the file";
+- `.fate`, in `--muted`: how many of them are new, such as "2 new" or "1 new". It says "already there" when none is new.
+
+A mode with 0 trophies in the file has no row. A mode can have a row here without a row in `.dated`.
+
+A known limit comes from the backend. When the trophies of the data folder cannot be read, the inspection counts them as none. The window then shows every trophy of the file as new. The import is then refused, and its message shows in `.import-error`.
+
 The setting is read from `config.settings` when the window opens. An import can change it, and the result must match what the user saw.
 
 | Outcome of the import | What the user sees |
 |---|---|
-| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. Then, when the dated collections are shown or the user made a choice, one sentence group per row of `datedCollections`: "Game mode {mode}. {outcome}" (`data.import.doneDated`, `datedOutcomeSentences` of `collection.ts`). The outcome sentences start with a capital, so the mode is a sentence of its own. The toast stays until the user closes it (`toast` with `ms` null). The window closes |
+| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. Then, when the dated collections are shown or the user made a choice, one sentence group per game mode: "Game mode {mode}. {outcome}" (`data.import.doneDated`). The groups follow the rows of `datedCollections`, with their sentences from `datedOutcomeSentences` of `collection.ts`. A mode of `trophies` with `trophiesAdded` above 0 adds "Trophies added: {count}." (`collection.restore.trophiesAdded`, the sentence of the restore). It goes at the end of the group of its mode. A mode without a row in `datedCollections` gets its own group after the others. A mode with nothing to say has no group. The outcome sentences start with a capital, so the mode is a sentence of its own. The toast stays until the user closes it (`toast` with `ms` null). The window closes |
 | refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | a dated collection started since the inspection. The window shows `.dated-choice`, and its first radio button takes the focus. "Import" waits for the choice, then sends it. No `.import-error`. Nothing is read again |
 | refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
 | any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
@@ -1784,8 +1795,8 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | Function | Route and answer |
 |---|---|
 | `dataExportUrl()` | `/api/data/export`: the URL of the download link, never fetched by the client |
-| `inspectDataImport(zip)` | POST `/api/data/import/inspect`; `DataImportInspection` `{ exportedAt, applicationVersion, settings, collections, favouriteLists, histories, datedCollections }` (`datedCollections`: `ImportedDatedCollection[]` `{ mode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy, currentWonAsTrophy, choiceRequired }`) |
-| `importData(zip, dated?)` | POST `/api/data/import`, with `?dated=keep` or `?dated=replace` when the user chose; `DataImportResult` `{ settings, collections, favouriteLists, histories, datedCollections }` (counts; `datedCollections`: `DatedImported[]` `{ mode, dated, setAside, wonAsTrophy }`) |
+| `inspectDataImport(zip)` | POST `/api/data/import/inspect`; `DataImportInspection` `{ exportedAt, applicationVersion, settings, collections, favouriteLists, histories, datedCollections, trophies }` (`datedCollections`: `ImportedDatedCollection[]` `{ mode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy, currentWonAsTrophy, choiceRequired }`; `trophies`: `ImportedTrophies[]` `{ mode, trophies, trophiesAdded }`, one per trophies file of the zip) |
+| `importData(zip, dated?)` | POST `/api/data/import`, with `?dated=keep` or `?dated=replace` when the user chose; `DataImportResult` `{ settings, collections, favouriteLists, histories, datedCollections, trophies }` (counts; `datedCollections`: `DatedImported[]` `{ mode, dated, setAside, wonAsTrophy }`; `trophies`: `TrophiesImported[]` `{ mode, trophiesAdded }`, one per trophies file of the zip, 0 when none was new) |
 
 - `request` sends a `Blob` body (the zip) as is, and forces the header `Content-Type: application/zip`. A browser may label a `File` `application/x-zip-compressed`, which the backend refuses (415). No `FormData`.
 - `ImportedCollection` is `{ mode, startedAt, found, current }`. Its `current` is a `CurrentCollection` `{ state, startedAt, found }`:
