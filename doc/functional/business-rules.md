@@ -999,10 +999,13 @@ The import reads a zip made by the export. It runs in two steps:
 
 **The count of the trophies**, for each game mode whose trophies the zip holds:
 
-- the inspection gives the number of trophies of the zip and the number the import would add;
-- the result gives the number added. It is 0 when no trophy was new;
-- a trophy is added only when the mode has no trophy of the same start date, as at a restore;
-- when the trophies of the mode cannot be read, the inspection counts them as none. Every trophy of the zip then counts as new. The import itself is refused.
+| Step | What it gives |
+|---|---|
+| the inspection | the number of trophies in the zip, and the number the import would add |
+| the result of the import | the number added. It is 0 when no trophy was new |
+
+- A trophy is added only when the mode has no trophy of the same start date. A restore follows the same rule.
+- The trophies of the mode may be unreadable. The inspection then counts them as none, so every trophy of the zip counts as new. The import itself is refused.
 
 **What is checked first**, the whole zip, before any file is written:
 
@@ -3584,7 +3587,13 @@ Sources:
 
 ### Name of a collection set aside
 
-Three actions set a file of a collection aside in the data folder: the restore of a backup of the collection (`EF-COL-11`), the import of the data (`EF-DON-02`) and the deletion of a dated collection (`EF-COL-15`). The file goes to `set-aside\YYYYMMDD\`, named after the local time of the action. A choice of the user.
+Three actions set a file of a collection aside in the data folder:
+
+- the restore of a backup of the collection (`EF-COL-11`);
+- the import of the data (`EF-DON-02`);
+- the deletion of a dated collection (`EF-COL-15`).
+
+The file goes to `set-aside\YYYYMMDD\`. Its name comes from the local time of the action. A choice of the user.
 
 | Case | Name of the file |
 |---|---|
@@ -3592,11 +3601,11 @@ Three actions set a file of a collection aside in the data folder: the restore o
 | the name is already taken, by an action in the same second | `<name>-HHMMSS-2.json`, then `-3`, and so on, up to `-100` |
 | the names up to `-100` are all taken | the action is refused, and nothing changes |
 
-- `<name>` is `collection-<suffix>` or `dated-collection-<suffix>`, with the suffix of the dated folders of the mode.
+- `<name>` is `collection-<suffix>` or `dated-collection-<suffix>`. The suffix is the one of the dated folders of the mode.
 - A file set aside is never overwritten.
-- A name already taken does not refuse the action, below 100 names in the same second.
+- A name already taken does not refuse the action, as long as fewer than 100 names are taken in the same second.
 - The result and the log give the name really written.
-- The folder of a character set aside by the restore of a backup of the saves takes no number. It is refused when it already exists (see [The current character is set aside](#the-current-character-is-set-aside)).
+- The restore of a backup of the saves sets the folder of a character aside. This folder takes no number. When it already exists, the restore is refused (see [The current character is set aside](#the-current-character-is-set-aside)).
 
 Sources:
 

@@ -1041,7 +1041,7 @@ The window always opens at its top: the title, the origin and the rules are in v
    | Favourite lists | the game mode in `--muted`, the name, then on the right in `--muted` "replaces the existing list" or "new" |
    | Histories | the history, then on the right in `--muted` "replaces the current history" or "new" |
    | Dated collections | the game mode, then the start of the dated collection of the file, then what becomes of it in `--muted` |
-   | Trophies | the game mode, the number of trophies of the file ("3 trophies in the file"), then on the right in `--muted` how many are new ("2 new") or "already there" when none is new |
+   | Trophies | the game mode, the number of trophies in the file ("3 trophies in the file"), then on the right in `--muted` the number of new ones ("2 new"), or "already there" when none is new |
 
    "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". A file that brings only trophies for a mode shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
 
@@ -1053,14 +1053,14 @@ The window always opens at its top: the title, the origin and the rules are in v
    | the one in progress has the same start date | "replaces the one in progress, which has the same start date" |
    | otherwise | "put back" |
 
-   "Trophies" comes after "Dated collections", only while the setting "Dated collections" is on. It has one row per game mode whose trophies the file holds. A mode with no trophy in the file has no row. A mode can have a row here without a row in "Dated collections". A count of 1 takes the singular: "1 trophy in the file", "1 new".
+   "Trophies" comes after "Dated collections", only while the setting "Dated collections" is on. It has one row per game mode that has trophies in the file. A mode with no trophy in the file has no row. A mode can have a row here without a row in "Dated collections". A count of 1 takes the singular: "1 trophy in the file", "1 new".
 
 6. the choice between the dated collections, whatever the setting (see below). It shows in two cases:
    - the file brings a dated collection for a game mode, and the import must choose between it and the one in progress there. These are the two cases "your choice below" of the table above. The list "Dated collections" shows them only while the setting is on;
    - the application asks for the choice at the import;
 7. while the import runs, "Importing the data…", `--muted`, `role="status"`;
 8. the message of a refused import, `.error-text`. The window stays open;
-9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening. Taking it does not scroll the content.
+9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening. This focus does not scroll the content.
 
 - **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `#ffcc66`, with a 3 px yellow left border, like the carry-limit warnings.
 - **Warning of a dated collection that ends**: a trophy of the file has the start date of the dated collection in progress. The row gets one more line, in the same warning look. This line says that the dated collection in progress ends and is set aside.
@@ -1722,7 +1722,7 @@ Three panels (`.panel`, gap 12, 14 under the intro), left → right:
 The success green marks a complete collection or category.
 
 - The percentage is rounded down, so 100 % only means everything is found.
-- A percentage that rounds down to 0 while something is found shows "< 1%" ("< 1 %" in French). Only 0 found shows "0%".
+- When something is found but the percentage rounds down to 0, it shows "< 1%" ("< 1 %" in French). Only 0 found shows "0%".
 - There is no new colour: completion is a success. The green of sets stays for set items.
 
 #### List of the last finds
@@ -1937,7 +1937,7 @@ The choice of the collection shown, and the start and deletion of the dated coll
 - One line, wrapped on a narrow window, aligned at the bottom (gap 8 × 14):
   1. the list "Collection shown": a native `select`, 220 px at least. Its label is above it, `--muted`, 12.5 px;
   2. the button of the dated collection, when there is one.
-- The `select` takes the padding and the font of a `small` button (3 × 8, 12.5 px), as the game mode picker of the header does. So the button has the same height as the list, and their texts share one baseline. The label above the list is not part of this alignment.
+- The `select` takes the padding and the font of a `small` button (3 × 8, 12.5 px), as the game mode picker of the header does. So the button has the same height as the list. Their texts share one baseline. The label above the list is not part of this alignment.
 - Under the line, the message of the state, 8 px apart, 13 px.
 - While the dated collections are turned off, nothing of this section is shown. The tab then looks as before the dated collections.
 
@@ -1961,8 +1961,9 @@ The list switches the whole card: the statistics and the wall show the collectio
 | Button | Kind | When |
 |---|---|---|
 | "New dated collection" | framed, `small` | no dated collection |
-| "Delete the dated collection" | `danger`, `small`: it removes something | the list shows the dated collection, in progress or paused. Or the dated collection is unreadable: it is not in the list, so the button shows whatever the list shows |
+| "Delete the dated collection" | `danger`, `small`: it removes something | the list shows the dated collection in progress or paused, or the dated collection is unreadable |
 
+- An unreadable dated collection is not in the list. Its delete button then shows whatever the list shows.
 - No button for a complete dated collection: the next scan makes it a trophy.
 - No button while the list shows the global collection or a trophy. A trophy is read-only.
 - Both buttons are disabled while their request runs.

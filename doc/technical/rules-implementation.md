@@ -561,16 +561,16 @@ The files of a game mode in the zip:
 The merge of the trophies, in `write`:
 
 1. Before any write, it reads the trophies of each mode of the zip with `DataFolder::trophies`. When they cannot be read, the import stops with `DataImportError::WriteFailed` and writes nothing. The reason is `the trophies in place cannot be read: <reason>`.
-2. `merged_trophies` adds each trophy of the zip when no trophy of the mode has its start date. It sorts the list by start date. `merged_counting` calls it and also gives the number of trophies added: the length of the merged list minus the number in place.
+2. `merged_trophies` adds each trophy of the zip when no trophy of the mode has its start date. It sorts the list by start date. `merged_counting` calls it and also gives the number of trophies added. This number is the length of the merged list minus the number of trophies in place.
 3. `DataFolder::write_trophies` writes the merged list at the place of the file in the zip. It calls `DatedCollectionStore::save_trophies` of `JsonCollectionStore`.
-4. `DataImportResult.trophies` gives a `TrophiesImported` per trophies file of the zip, in its order. Its `trophiesAdded` is the number of step 2. It is 0 when no trophy was new.
+4. `DataImportResult.trophies` gives one `TrophiesImported` for each trophies file of the zip, in the order of the zip. Its `trophiesAdded` is the number of step 2. It is 0 when no trophy was new.
 
 `inspect` counts the trophies the same way, without writing:
 
-- `CheckedImport::trophies` gives the trophies of the zip, mode by mode, in its order.
+- `CheckedImport::trophies` gives the trophies of the zip, mode by mode, in the order of the zip.
 - Each mode gives an `ImportedTrophies`. `trophies` is the number of trophies of the zip. `trophiesAdded` comes from `merged_counting`.
-- The trophies of the data folder that cannot be read count as none. Every trophy of the zip then counts as added, and `write` refuses the import.
-- A mode gets this entry even when its trophies end no dated collection.
+- When the trophies of the data folder cannot be read, they count as none. Every trophy of the zip then counts as added. `write` will refuse this import.
+- A mode gets this entry even when none of its trophies ends the dated collection in progress.
 
 The dated collections, in `write(import, choice)`. `plan` runs the first steps before any write:
 
@@ -1847,7 +1847,7 @@ Before these steps, `AppFacade::delete_dated_collection` refuses the deletion wh
 - `dated_service::refused_while_running` logs the refusal at `INFO`, as the other refusals of the start or of the deletion.
 - `idle` only checks: it registers no work. A restore or an import that starts just after waits for the lock of `KnownCollections`, held by the start and the deletion. A backup that starts just after copies the dated collection from its file, before or after the change.
 
-The file name comes from `backup_copies::set_aside_in_free_file` ([Name of a collection set aside](#name-of-a-collection-set-aside)), shared with the restore of a backup of the collection. `<suffix>` is `GameMode::backup_suffix`. `DatedDeleted` gives:
+The file name comes from `backup_copies::set_aside_in_free_file` ([Name of a collection set aside](#name-of-a-collection-set-aside)). The restore of a backup of the collection uses it too. `<suffix>` is `GameMode::backup_suffix`. `DatedDeleted` gives:
 
 - the finds lost, none when the collection could not be read;
 - the file set aside, none when the collection had no file.
@@ -1880,10 +1880,10 @@ flowchart TD
     C -- other error --> E[Refused: NotSetAside, DatedNotSetAside or WriteFailed]
 ```
 
-- The three ports create the file only if it does not exist yet. `JsonCollectionStore` opens it with `create_new`, and refuses an existing file with `AlreadyExists`. So the choice and the write cannot race, and no file is overwritten.
+- The three ports create the file only if it does not exist yet. `JsonCollectionStore` opens it with `create_new`. It refuses an existing file with `AlreadyExists`. So the choice of the name and the write cannot race, and no file is overwritten.
 - The fakes of `testing` answer `AlreadyExists` for a path already noted.
 - The path answered (`setAside`, `datedSetAside`) and the path logged are the file really written.
-- The folder of a character, in `backup::restore`, does not use it: `RestoreService::set_aside` refuses an existing folder with `SetAsideExists`.
+- `backup::restore` does not use it for the folder of a character. `RestoreService::set_aside` refuses an existing folder with `SetAsideExists`.
 
 ### Reading the dated collections
 

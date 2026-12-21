@@ -1167,7 +1167,7 @@ TrophiesImported      { mode: GameMode, trophiesAdded }
 | `favouriteLists` | `ImportedFavouriteList[]` | the favourite lists of the zip |
 | `histories` | `ImportedHistory[]` | the histories of the zip |
 | `datedCollections` | `ImportedDatedCollection[]` | first, one entry per game mode that has a dated collection in the zip, in the order of the zip. Then one entry per game mode that has only trophies in the zip, when one of these trophies ends the dated collection in progress |
-| `trophies` | `ImportedTrophies[]` | one entry per game mode whose trophies the zip holds |
+| `trophies` | `ImportedTrophies[]` | one entry per game mode that has a trophy file in the zip |
 
 **`ImportedCollection`**: a collection of the zip, and the collection of the same mode in the data folder. The import replaces that one.
 
@@ -1219,7 +1219,7 @@ TrophiesImported      { mode: GameMode, trophiesAdded }
 |---|---|---|
 | `mode` | `GameMode` | its game mode |
 | `trophies` | integer | the number of trophies of the zip for that mode |
-| `trophiesAdded` | integer | the number of them the import adds. A trophy is left out when the mode already has a trophy with its start date. When the trophies of the data folder cannot be read, they count as none. Every trophy of the zip then counts as added. The import itself is refused in that case |
+| `trophiesAdded` | integer | the number of these trophies that the import adds. A trophy is left out when the mode already has a trophy with its start date. When the trophies of the data folder cannot be read, they count as none. Every trophy of the zip then counts as added. The import itself is refused in that case |
 
 **`DataImportResult`**: the answer of `POST /api/data/import`, what the import replaced.
 
@@ -1230,7 +1230,7 @@ TrophiesImported      { mode: GameMode, trophiesAdded }
 | `favouriteLists` | integer | the favourite lists written |
 | `histories` | integer | the histories replaced |
 | `datedCollections` | `DatedImported[]` | what became of each dated collection of the zip, in the order of the zip. Then one line for each mode where a trophy of the zip ended the dated collection in progress, when the zip holds no dated collection of that mode |
-| `trophies` | `TrophiesImported[]` | one line per game mode whose trophies the zip holds, in the order of the zip |
+| `trophies` | `TrophiesImported[]` | one line per game mode that has a trophy file in the zip, in the order of the zip |
 
 **`DatedImported`**: what an import did with the dated collections of a mode: the one of the zip, and the one in progress.
 
@@ -1246,7 +1246,7 @@ TrophiesImported      { mode: GameMode, trophiesAdded }
 | Field | Type | Meaning |
 |---|---|---|
 | `mode` | `GameMode` | its game mode |
-| `trophiesAdded` | integer | the number of trophies of the zip added to those of the mode, counted as `trophiesAdded` of `ImportedTrophies`. 0 when none was new |
+| `trophiesAdded` | integer | the number of trophies of the zip added to those of the mode. It is counted like `trophiesAdded` of `ImportedTrophies`. 0 when no trophy was new |
 
 ### Error
 

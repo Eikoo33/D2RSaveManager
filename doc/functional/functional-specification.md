@@ -1970,7 +1970,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   Escape or the close button closes the detail.
 
 - **EF-COL-08** Statistics of the collection:
-  - the percentage found, for the whole collection, each category and each sub-group. It is rounded down, so 100 % only means everything is found. A group with finds never shows 0 %: below 1 %, it shows "< 1 %";
+  - the percentage found, for the whole collection, each category and each sub-group. It is rounded down, so 100 % only means everything is found. A group with finds never shows 0 %. Below 1 %, it shows "< 1 %";
   - the 20 most recent finds of the Chronicle or of a scan, most recent first, with their date, origin and source. The finds found before the start are not listed there, but count everywhere else;
   - the progress over time: the number of entries found by the end of each day holding a find, local time, against the number of entries to find;
   - the number of new finds (EF-COL-04).
@@ -2059,7 +2059,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
   - A file set aside is never overwritten. When its name is already taken in the same second, the new file gets a number: `-2`, then `-3`, and so on. The restore goes on. The message gives the name really written.
-  - The numbers stop at `-100`. Past it, the restore is refused, and nothing changes.
+  - The numbers stop at `-100`. Past it, the restore is refused. Nothing changes.
   - A mode without a collection gets the backup of the collection. Nothing is set aside.
   - No save is written: the restore is allowed while the game runs.
   - Each restore, done or refused, is written to the log (EF-JRN-01).
@@ -2118,7 +2118,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - Each deletion, done, refused or failed, is written to the log (EF-JRN-01).
   - The Collection tab offers the deletion while the dated collection is in progress, paused or unreadable. It asks a danger confirmation first. The confirmation names the game mode shown. It says that the finds and their dates are lost, and that the global collection and the trophies do not change. For an unreadable dated collection, it also says that it cannot be read and that its file is set aside.
   - After the deletion, the tab says how many finds were lost and where the file was set aside. It then shows the global collection.
-  - The file set aside is named after the date and time of the deletion. A name already taken in the same second gets a number, as at a restore (EF-COL-11). The deletion goes on.
+  - The file set aside is named after the date and time of the deletion. When this name is already taken in the same second, the file gets a number, as at a restore (EF-COL-11). The deletion goes on.
 
 - **EF-COL-16** Turning the dated collections off. A setting turns the dated collections off. It is on by default.
   - When the user turns the setting off, the interface warns before saving. The warning says that:
@@ -2210,7 +2210,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore (EF-COL-11). One choice of the user covers the whole zip.
      - A trophy of the zip can have the start date of the dated collection in progress. It then ends that dated collection, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete.
-     - A dated collection set aside takes a number when its name is already taken, as at a restore (EF-COL-11). The import goes on.
+     - When the name of a dated collection set aside is already taken, the file gets a number, as at a restore (EF-COL-11). The import goes on.
 
      The settings, the histories and the collections are taken into account at once, without a restart. The folder of the saves configured at the start of the application stays.
   4. **Scan**: the saves are scanned at once, whatever the zip holds, even after a failed write: the collections imported take what the saves hold.
@@ -2227,7 +2227,12 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
     The message names what runs.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
-  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It says nothing of the dated collections when the setting "Dated collections" is off, unless the user made a choice. It also gives, for each game mode that got at least one trophy, the number of trophies added. This number follows the same rule as the dated collections: it is not given when the setting is off, unless the user made a choice. It stays on screen until the user closes it.
+  - **The message of the result** gives:
+    - what was written;
+    - for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11);
+    - for each game mode that got at least one trophy, the number of trophies added.
+
+    When the setting "Dated collections" is off, the message gives neither the dated collections nor the number of trophies, unless the user made a choice. The message stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log (EF-JRN-01).
 
 ## 5. Interface: screens

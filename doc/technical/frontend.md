@@ -417,7 +417,7 @@ Its exports:
   The view read keeps the novelties it shows. A refusal is thrown and the count stays.
 - `followCollection()` is called in the `setup` of `CollectionView`, see below.
 - `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
-- `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "< 1%" / "< 1 %". Every percentage of a collection shown as text goes through it. The other end needs no special case: rounded down, 675 / 676 already gives 99 %.
+- `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "< 1%" / "< 1 %". Every percentage of a collection shown as text goes through it. The other end needs no special case. Rounded down, 675 / 676 already gives 99 %.
 - `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. One find takes the singular text `collection.restore.summaryOne` ("1 trouvé" in French).
 - `currentCollectionSummary(collection)` writes the current collection of a mode. It takes a `CurrentCollection`. A `CollectionView` fits too. A started collection gives `collectionSummary`. Otherwise it gives "not started" (`collection.restore.notStarted`) or "cannot be read" (`collection.restore.unreadable`).
 
@@ -502,12 +502,17 @@ The same view shows the dated collection and a trophy. The backend answers them 
 | `option` of the dated collection | `state` `inProgress`, `paused` or `complete` | "Dated collection, since {date}" (`formatDate`), followed by "(paused)" or "(complete)" | `collection.choice.dated`, `collection.choice.paused`, `collection.choice.complete` |
 | `option` of a trophy | each trophy | "Trophy: {start} to {end} ({duration})": the dates by `formatDate`, the duration by `formatDays` of `i18n.ts` | `collection.choice.trophy` |
 | `button.start` (`small`) | `state` `none` | "New dated collection" | `collection.dated.start` |
-| `button.delete` (`danger small`) | `state` `inProgress` or `paused`, and the list shows the dated collection (`collection.choice.which` is `dated`). Or `state` `unreadable`, whatever the list shows: an unreadable dated collection is not in the list | "Delete the dated collection" | `collection.dated.delete` |
+| `button.delete` (`danger small`) | see the table under this one | "Delete the dated collection" | `collection.dated.delete` |
 | `p.state` (`muted`) | `state` `complete` | it becomes a trophy at the next scan | `collection.dated.complete` |
 | `p.state` (`muted`) | `state` `paused` | it resumes at the next scan that reads every save. What was found during the pause does not count | `collection.dated.paused` |
 | `p.error-text` | `state` `unreadable` | it cannot be read and can only be deleted | `collection.dated.unreadable` |
 | `p.error-text` | `trophiesReadable` false | the trophies cannot be read | `collection.dated.trophiesUnreadable` |
 | `p.error-text` | the last start or deletion was refused | the message of the backend | none: the message of `ApiError` |
+
+| `state` of the dated collection | `button.delete` shown |
+|---|---|
+| `inProgress` or `paused` | only while the list shows the dated collection (`collection.choice.which` is `dated`) |
+| `unreadable` | always, whatever the list shows. An unreadable dated collection is not in the list |
 
 Choosing an `option` calls `chooseCollection`.
 
@@ -1356,7 +1361,7 @@ The window has two parts:
 | `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
 | `.progress` (`role="status"`) | "Importing the data…", while the import runs; both buttons are disabled meanwhile | `data.import.running` |
 | `.import-error.error-text` | the message of the last refused import, cleared by the next try | none: the message of `ApiError` |
-| `button.cancel` | "Cancel": closes without writing. It takes the focus at opening, without scrolling, so that Enter does not start the import and Escape closes at once | `cancel` |
+| `button.cancel` | "Cancel": closes without writing. It takes the focus at opening, without scrolling. So Enter does not start the import, and Escape closes at once | `cancel` |
 | `button.danger` | "Import": the import, `danger` since nothing is kept of what is replaced | `data.import.confirm` |
 
 Escape and a mousedown on the backdrop close the window too, without writing.
@@ -1392,10 +1397,24 @@ The setting is read from `config.settings` when the window opens. An import can 
 
 | Outcome of the import | What the user sees |
 |---|---|
-| success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. Then, when the dated collections are shown or the user made a choice, one sentence group per game mode: "Game mode {mode}. {outcome}" (`data.import.doneDated`). The groups follow the rows of `datedCollections`, with their sentences from `datedOutcomeSentences` of `collection.ts`. A mode of `trophies` with `trophiesAdded` above 0 adds "Trophies added: {count}." (`collection.restore.trophiesAdded`, the sentence of the restore). It goes at the end of the group of its mode. A mode without a row in `datedCollections` gets its own group after the others. A mode with nothing to say has no group. The outcome sentences start with a capital, so the mode is a sentence of its own. The toast stays until the user closes it (`toast` with `ms` null). The window closes |
+| success | a success toast, detailed under this table. The toast stays until the user closes it (`toast` with `ms` null). The window closes |
 | refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | a dated collection started since the inspection. The window shows `.dated-choice`, and its first radio button takes the focus. "Import" waits for the choice, then sends it. No `.import-error`. Nothing is read again |
 | refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
 | any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
+
+The success toast `data.import.done` holds, in this order:
+
+1. the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`);
+2. the number of collections, favourite lists and histories written;
+3. one sentence group per game mode, when the dated collections are shown or the user made a choice. Each group reads "Game mode {mode}. {outcome}" (`data.import.doneDated`).
+
+How the groups are built:
+
+- The groups follow the rows of `datedCollections`. Their sentences come from `datedOutcomeSentences` of `collection.ts`.
+- A mode of `trophies` with `trophiesAdded` above 0 adds "Trophies added: {count}." (`collection.restore.trophiesAdded`, the sentence of the restore). It goes at the end of the group of its mode.
+- A mode without a row in `datedCollections` gets its own group after the others.
+- A mode with nothing to say has no group.
+- The outcome sentences start with a capital, so the mode is a sentence of its own.
 
 **What is read again after an import that wrote** (`importData` of `dataImport.ts`), without reloading the page, in this order:
 
@@ -1752,7 +1771,7 @@ The reactive `store`:
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
 | `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`. `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
 
-`App` shows the toasts at the bottom right, in a `.toasts` area with `aria-live="polite"`. Each toast puts its text in `.text`. A toast with `closable` true also has `button.close`: an icon-only button ✕ (`ghost`), named "Close the message" (`toast.close`, as `aria-label` and `title`). A click on it calls `closeToast`. Two toasts stay until closed: the success of a restore of a backup of the collection, and the success of an import of the data. Both are long, with full paths.
+`App` shows the toasts at the bottom right, in a `.toasts` area with `aria-live="polite"`. Each toast puts its text in `.text`. A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`. Two toasts stay until closed: the success of a restore of a backup of the collection, and the success of an import of the data. Both are long, with full paths.
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 

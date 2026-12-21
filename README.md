@@ -5,7 +5,8 @@ Local save manager for **Diablo II: Resurrected**, on Windows.
 It reads your characters and your shared stashes, and lets you:
 - find any item in a few keystrokes, described as in the game, with its real image;
 - see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
-- follow your collection of uniques, set items, runes and runewords (the "Holy Grail"): what is found, what is missing, and where each found item is; a dated collection counts only what you find after its start, and becomes a trophy once complete;
+- follow your collection of uniques, set items, runes and runewords (the "Holy Grail"): what is found, what is missing, and where each found item is;
+- start a dated collection. It counts only what you find after its start. Once complete, it becomes a trophy;
 - move items between your characters and shared stashes, and keep your favourite items in named lists;
 - put away the characters you no longer play, with no risk to your saves;
 - back up your saves automatically, keeping the most recent backups of each game mode, with an optional push to a git repository;
