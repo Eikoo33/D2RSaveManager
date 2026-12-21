@@ -107,7 +107,7 @@ A character card carries:
   | RotW (`rotw`, `title` "Reign of the Warlock") | `gameVersion` is 3 |
   | "⚠ partial read" (`partial`, class `warn`, `title` the error) | the save was read with an error (`error`) |
   | `HomonymBadge` | the character is also in other folders (`homonymFolders`), see [Character present in several folders](#character-present-in-several-folders) |
-  | the item count (`chars.items`) | always |
+  | the item count (`count.items`, chosen by `tCount`) | always |
 
 - the date of the save.
 
@@ -306,10 +306,10 @@ Under the card of the selected item, two boxes list every copy of the same item 
 
 | Component | Shown for | API call | Count | Alone |
 |---|---|---|---|---|
-| `UniquePanel` | a unique (`uniqueId` not null) | `api.unique(uniqueId)` (`GET /api/unique`) | `unique.copies` ("N copies") | `unique.only` |
-| `RunewordPanel` | an item with a runeword (`runeword` true) | `api.runeword(name, category)` (`GET /api/runeword`): the copies of the runeword whose base is of the same family | `runeword.copies` ("Family · N copies", the family being `categoryLabel` of the answer) | `runeword.only` |
+| `UniquePanel` | a unique (`uniqueId` not null) | `api.unique(uniqueId)` (`GET /api/unique`) | `unique.copies` ("N copies"), `unique.copiesOne` ("1 copy") | `unique.only` |
+| `RunewordPanel` | an item with a runeword (`runeword` true) | `api.runeword(name, category)` (`GET /api/runeword`): the copies of the runeword whose base is of the same family | `runeword.copies` ("Family · N copies"), `runeword.copiesOne` ("Family · 1 copy"). The family is `categoryLabel` of the answer | `runeword.only` |
 
-An item is never both, so at most one of the two shows. Both load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`, each giving only its request key and its API call:
+An item is never both, so at most one of the two shows. `tCount` chooses the text of the count by the number of copies. Both load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`, each giving only its request key and its API call:
 
 | Panel | Request key (`key`) | API call (`fetch`) |
 |---|---|---|
@@ -418,7 +418,7 @@ Its exports:
 - `followCollection()` is called in the `setup` of `CollectionView`, see below.
 - `collectionPercent(found, total)` gives the percentage found, **rounded down** to a whole number. So 100 % only means everything is found: 675 / 676 gives 99. It gives 0 when there is nothing to find.
 - `collectionPercentText(found, total)` writes that percentage in the format of the language: "82%" in English, "82 %" in French (`stats.percent`). When something is found but the percentage is 0, it writes "< 1%" / "< 1 %". Every percentage of a collection shown as text goes through it. The other end needs no special case. Rounded down, 675 / 676 already gives 99 %.
-- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. One find takes the singular text `collection.restore.summaryOne` ("1 trouvé" in French).
+- `collectionSummary(startedAt, found)` writes a started collection in one line: "started on {started}, {found} found". It uses the text `collection.restore.summary`, with `formatDate` and `formatNumber` of `i18n.ts`. `tCount` chooses the singular text `collection.restore.summaryOne` by the number of finds: "{found} found", "{found} trouvé" in French.
 - `currentCollectionSummary(collection)` writes the current collection of a mode. It takes a `CurrentCollection`. A `CollectionView` fits too. A started collection gives `collectionSummary`. Otherwise it gives "not started" (`collection.restore.notStarted`) or "cannot be read" (`collection.restore.unreadable`).
 
 - `datedOutcomeSentences(outcome, setAside, wonAsTrophy)` tells in sentences what a restore or an import did with the dated collections of a mode. It gives an empty list when nothing changed:
@@ -620,7 +620,7 @@ A click on a readable backup of the collection runs these steps:
 
 | Sentence of the success toast | When | Key |
 |---|---|---|
-| the date of the backup and the finds of the collection restored | always | `collection.restore.done`, or `collection.restore.doneOne` for 1 find |
+| the date of the backup and the finds of the collection restored | always | `collection.restore.done` or `collection.restore.doneOne`, chosen by `tCount` on the number of finds |
 | where the collection replaced was set aside | `setAside` not null | `collection.restore.setAside` |
 | what became of the dated collections (`datedOutcomeSentences` of `collection.ts`, from `dated`, `datedSetAside` and `datedWonAsTrophy`) | the dated collections are shown, or the user made a choice | `collection.datedOutcome.*` |
 | the number of trophies added | the same, and `trophiesAdded` above 0 | `collection.restore.trophiesAdded` |
@@ -897,7 +897,7 @@ It shows a framed list, one row `.copy-row` per dated backup, in the order recei
 
 1. a button `.copy` that opens the backup, with:
    - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
-   - its number of characters (`.count`, `restore.characters` / `restore.charactersOne`);
+   - its number of characters (`.count`, `count.characters`, chosen by `tCount`);
 2. a 📂 button (`button.ghost.open-copy-folder`) that opens the folder of that backup in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the backup. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
 3. a 🗑 button (`button.ghost.delete-copy`) that deletes that backup, without opening it (see [Delete a backup](#delete-a-backup)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer le backup du {date} ».
 
@@ -1914,6 +1914,7 @@ The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `form
 - Every other language types its dictionary `Record<Key, string>`, so that `vue-tsc` rejects a missing or extra key.
 - `i18n.test.ts` (`liste des langues`) checks at run time that every language has the same keys as English, no empty text, and the same `{param}` placeholders.
 - The same file refuses a plural written with brackets, such as "file(s)", in every dictionary.
+- The same file refuses a digit in a `One` text, in every dictionary (`écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)`). The number of a `One` text always comes from a parameter.
 
 ### Single list
 
@@ -1950,10 +1951,45 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
 - `n` only chooses the form. The number shown is still a parameter (`{ n }`), and a `One` text keeps its placeholder.
 - The type `CountKey` holds the keys that have a `One` twin. `vue-tsc` refuses `tCount` with any other key.
 - A sentence with two counts has one key per count, so that each count takes its own form. The scan history writes "16 files rewritten, 0 removed" with `scans.written` and `scans.removed`.
-- A new text with a count goes through `tCount`.
-- There is no plural rule in `t()`. Other texts still have their `One` key chosen by the caller, when the number is 1. Examples: `chars.spaceBadgeOne`, `badge.socketCountOne`, `badge.socketsFilledOne`, `pick.countOne`, `collection.restore.summaryOne`.
-- So the sockets tooltip (`badge.sockets`, "{total} ({used})") assembles the number of sockets and the number of filled sockets, each agreed separately.
+- The sockets tooltip (`badge.sockets`, "{total} ({used})") follows the same rule. It assembles the number of sockets (`badge.socketCount`) and the number of filled sockets (`badge.socketsFilled`). `tCount` chooses each of them.
+- Every text that agrees with a number goes through `tCount`. `t()` has no plural rule.
+- A `One` text never writes its number as a digit. The number is a parameter, because French also puts 0 in the singular.
 - No visible text is written directly in a component, badges and `title` included: everything goes through `t()`.
+
+### `One` keys chosen by the caller
+
+Four `One` keys do not agree with a number they show. Their text names one thing instead. The caller chooses them with `t()`, not with `tCount`.
+
+| Key | Text | Chosen when | Caller |
+|---|---|---|---|
+| `itemMove.titleOne` | "Move {name}": the title of the move window names the item | one item is moved | `ItemMoveDialog.vue` |
+| `itemMove.doneOne` | "{name} moved to {owner}": the toast names the item | one item was moved | `ItemMoveDialog.vue`, `MoveView.vue` |
+| `buffer.putOne` | "{name} put in the buffer": the toast names the item | always: `toggleBuffer` puts one item at a time | `moveBuffer.ts` |
+| `collection.stats.chartOne` | "On {date}: {found} / {total} found": the summary of the chart names one date | the progress holds one day | `CollectionProgressChart.vue` |
+
+### Shared count texts
+
+Six keys write one number with its noun. Each has its `One` key.
+
+| Key | English, plural and singular | French, plural and singular |
+|---|---|---|
+| `count.active` | "{n} active", "{n} active" | "{n} actifs", "{n} actif" |
+| `count.archived` | "{n} archived", "{n} archived" | "{n} archivés", "{n} archivé" |
+| `count.characters` | "{n} characters", "{n} character" | "{n} personnages", "{n} personnage" |
+| `count.stashes` | "{n} stashes", "{n} stash" | "{n} coffres", "{n} coffre" |
+| `count.tabs` | "{n} tabs", "{n} tab" | "{n} onglets", "{n} onglet" |
+| `count.items` | "{n} items", "{n} item" | "{n} objets", "{n} objet" |
+
+A view that shows several numbers calls `tCount` once per number. It joins the texts with " · " in its template. So each number takes its own form.
+
+| View | Where | Keys, in order |
+|---|---|---|
+| `App.vue` | the header | `count.active`, `count.archived`, `count.items` |
+| `ScansView.vue` | the content read by a scan of the history | `count.characters`, `count.stashes`, `count.items` |
+| `CharactersView.vue` | a stash card | `count.tabs`, `count.items` |
+| `StashDetail.vue` | the header of the stash sheet | `count.tabs`, `count.items` |
+| `CharacterCard.vue` | the item badge of a character card | `count.items` |
+| `BackupRestore.vue` | the row of a dated backup | `count.characters` |
 
 ### Character status badges
 

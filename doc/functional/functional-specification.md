@@ -1225,7 +1225,12 @@ Moving items between saves, and inside one save.
     | the move fails | "The move failed; no save was changed." / "Le déplacement a échoué ; aucune sauvegarde n'a été modifiée." |
     | the saves cannot be rewritten | "The saves could not be rewritten; no save was changed." / "Les sauvegardes n'ont pas pu être réécrites ; aucune sauvegarde n'a été modifiée." |
 
-  - **Interrupted rename**: if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies: "The move was interrupted and some saves keep their new content; their original is in their safety copy: {files}" / "Le déplacement a été interrompu et des sauvegardes gardent leur nouveau contenu ; leur original est dans leur copie de sécurité : {files}".
+  - **Interrupted rename**: if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies. It agrees with the number of these saves:
+
+    | Saves that keep their new content | Message (en / fr) |
+    |---|---|
+    | one | "The move was interrupted and one save keeps its new content; its original is in its safety copy: {files}" / "Le déplacement a été interrompu et une sauvegarde garde son nouveau contenu ; son original est dans sa copie de sécurité : {files}" |
+    | several | "The move was interrupted and some saves keep their new content; their original is in their safety copy: {files}" / "Le déplacement a été interrompu et des sauvegardes gardent leur nouveau contenu ; leur original est dans leur copie de sécurité : {files}" |
   - **Guarantee**: an item is never lost nor doubled.
   - **One write at a time**: move, archiving, backup and git commit wait for each other.
   - **Backups**: the `.bak` and `.tmp` files are neither backed up nor committed ([RG-COP-05](#rg-cop-05)).

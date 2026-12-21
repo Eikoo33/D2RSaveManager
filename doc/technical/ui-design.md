@@ -776,7 +776,7 @@ Same frame as the character sheet (padding 16 × 18, gap 10). Top → bottom:
 
 1. **Header**: no portrait. A title block, and ✕ at the top right. The title block holds:
    - the name (h2 22 px gold);
-   - "N tabs, M items" (muted);
+   - "N tabs · M items" (muted);
    - badges: archived in…, file name, gold.
 2. **Actions**: one wrapping line (gap 8):
    - first the **tab chips**: pills, padding 3 × 9, 12.5 px, gap 5, wrapping. "All tabs", then one chip per tab with its count (faint, 11 px). The chosen chip is gold. An empty tab is at 55 % opacity;

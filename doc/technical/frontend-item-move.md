@@ -85,7 +85,7 @@ It appears only with at least one picked item:
 
 It holds, in order:
 
-1. the count (`pick.count` / `pick.countOne`);
+1. the count (`pick.count` / `pick.countOne`, chosen by `tCount` of `i18n.ts`);
 2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
 3. a framed `small` button "Move to…" (`move.to`), which opens `ItemMoveDialog` with the picked items;
 4. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06)). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
