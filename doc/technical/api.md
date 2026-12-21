@@ -824,7 +824,7 @@ The two routes check the zip whole first, the same way, before anything is writt
 Its `trophies` has one entry per mode whose trophies the zip holds, in the order of the zip:
 
 - `trophies` is the number of trophies of the zip for that mode.
-- `trophiesAdded` is the number of them the import adds. A trophy is left out when the mode already has a trophy with its start date. Two trophies of the zip with the same start date count once.
+- `trophiesAdded` is the number of them the import adds. A trophy is left out when the mode already has a trophy with its start date.
 - The trophies of the data folder that cannot be read count as none. All the trophies of the zip then count as added. The import itself is refused in that case.
 
 A mode whose trophies end no dated collection has an entry in `trophies` and none in `datedCollections`. The API answers these entries even while the setting `datedCollections` is off.
