@@ -955,7 +955,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `read_settings` | reads the settings from their file over the configured ones. It looks for the folder of the saves when none is set. It applies the level of the logs |
 | `shared_parts` | builds the `Shared` parts: the library of the saves, the game and the lock of the writes |
 | `shared_collections` | builds the `SharedCollections` over the files of the collections. The routes, the scans and the backups see the same collections |
-| `recorded_scans` | builds the `RecordedScans` and reads the history of the scans. It sets the step after each scan: `refresh_favourite_lists` first, then `record_collections` |
+| `recorded_scans` | builds the `RecordedScans` and reads the history of the scans. It sets the step after each scan. This step runs `refresh_favourite_lists` first, then `record_collections` |
 | `refresh_favourite_lists` | refreshes the favourite lists of the mode of a snapshot |
 | `record_collections` | records the finds of a snapshot in the collection of every mode |
 | `scan_schedule` | builds the `ScanScheduler` |
@@ -1134,7 +1134,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
 | `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller |
-| `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists)", under its own `recording` lock |
+| `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists, then the record of the collections)", under its own `recording` lock |
 | `scan_scheduler` | the schedule of the scans |
 | `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
@@ -2087,9 +2087,9 @@ flowchart LR
    - A fresh snapshot is served without any lock. The locks are taken in the order `recording`, `scanning`, `published`.
    - A history that cannot be written is logged and does not fail the scan.
    - Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`).
-   - **Step after the scans** (`after_each_scan`, set by `recorded_scans` of `facade.rs`). Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
-     1. the refresh of the favourite lists (TASK-26), by `refresh_favourite_lists`: `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
-     2. the finds of the collection of every mode (TASK-25, TASK-84), by `record_collections`: `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. A mode whose saves the scan found (`Snapshot.game_modes`) and that has no collection gets its global collection by take-over. Only a changed collection is written. Nothing is written for an unreadable collection, nor for a mode without saves nor collection. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
+   - **Step after the scans** (`after_each_scan`). `recorded_scans` of `facade.rs` sets this step. Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
+     1. the refresh of the favourite lists (TASK-26). `refresh_favourite_lists` calls `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
+     2. the finds of the collection of every mode (TASK-25, TASK-84). `record_collections` calls `CollectionService::record_scan`. The service comes from the `SharedCollections` the facade creates. `record_scan` reads the mode shown from the described items, each other mode from its `ModeEntries`. A mode whose saves the scan found (`Snapshot.game_modes`) and that has no collection gets its global collection by take-over. Only a changed collection is written. Nothing is written for an unreadable collection, nor for a mode without saves nor collection. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
 
         Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). When the [`datedCollections`](configuration.md#datedcollections) setting is off, it pauses the dated collection in progress instead. When the setting is on again, it resumes a paused one. A change of the setting from the interface scans at once (`ScanTrigger::Change`). A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
 
