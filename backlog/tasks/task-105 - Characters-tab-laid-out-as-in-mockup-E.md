@@ -4,12 +4,15 @@ title: Characters tab laid out as in mockup E
 status: To Do
 assignee: []
 created_date: '2026-12-21T11:27:53Z'
+updated_date: '2026-12-21T12:29:00Z'
 labels:
   - frontend
   - docs
 milestone: m-11
 dependencies:
   - TASK-104
+references:
+  - doc/design/characters-tab-mockup/README.md
 type: enhancement
 ordinal: 113000
 ---
@@ -42,3 +45,11 @@ Review of the readability and of the journeys of the Characters tab (TASK-34): 1
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | Mockup E is kept in the repository, in doc/design/characters-tab-mockup/ (pages, screenshots, sources, fonts). It replaces the temporary folder named in the description | user |
+<!-- SECTION:NOTES:END -->

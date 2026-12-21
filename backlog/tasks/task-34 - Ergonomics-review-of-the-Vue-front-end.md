@@ -1,10 +1,10 @@
 ---
 id: TASK-34
 title: Ergonomics review of the Vue front end
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-16T19:02:02Z'
-updated_date: '2026-12-21T11:29:17Z'
+updated_date: '2026-12-21T12:29:00Z'
 labels:
   - frontend
 dependencies: []
@@ -75,4 +75,14 @@ User's idea (2026-12-08), before a possible Tauri desktop client: journeys, read
 | 2026-12-21 | The work is split in two: first the graphic base common to every tab, then the layout of the Characters tab | user |
 | 2026-12-21 | These tasks go to release 1.8 | user |
 | 2026-12-21 | Every other tab gets the same review, one task per tab, after the Characters tab | user |
+
+| Date | Decision on the end of the task | By |
+| --- | --- | --- |
+| 2026-12-21 | Mockup E is copied into the repository, in doc/design/characters-tab-mockup/, and the task is closed | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The review of the Characters tab is done, as a trial of its format. Five mockups were drawn outside git (A carved, B gold line, C quiet, then D and D2). The user kept mockup E: the header of A, the windows of B, the main action as a slab with gems, and the decisions on the 14 findings of the review. Mockup E is in the repository, in doc/design/characters-tab-mockup/ (commit 2510a870 on main). No code of the application changed, so no runner was involved and the task ships in no release by itself. What follows is in release 1.8: TASK-104 (graphic base of the whole application), TASK-105 (Characters tab), TASK-106 to TASK-110 (review of each other tab). Known limit: the red of the game, #ff4d4d, is under the contrast goal of 7:1 (5.4 to 6.2:1), accepted by the user.
+<!-- SECTION:FINAL_SUMMARY:END -->

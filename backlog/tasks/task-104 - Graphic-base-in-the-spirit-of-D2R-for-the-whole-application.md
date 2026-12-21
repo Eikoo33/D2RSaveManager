@@ -4,11 +4,14 @@ title: Graphic base in the spirit of D2R for the whole application
 status: To Do
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
+updated_date: '2026-12-21T12:28:59Z'
 labels:
   - frontend
   - docs
 milestone: m-11
 dependencies: []
+references:
+  - doc/design/characters-tab-mockup/README.md
 type: enhancement
 ordinal: 112000
 ---
@@ -42,3 +45,11 @@ The user finds the look of the application much too close to the default look of
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | Mockup E is kept in the repository, in doc/design/characters-tab-mockup/ (pages, screenshots, sources, fonts). It replaces the temporary folder named in the description | user |
+<!-- SECTION:NOTES:END -->
