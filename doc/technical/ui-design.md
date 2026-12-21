@@ -980,7 +980,7 @@ The window keeps the same width on every tab, so that it does not move when the 
 9. the log level and its hint;
 10. Cancel / Save.
 
-Unticking "Dated collections" asks a confirmation at Save, with the confirm button "Turn off" (`primary`). It says what is kept and what never counts while the setting is off.
+When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.
 
 - A text field (saves folder, mule pattern) takes the whole width: a Windows path is long.
 - A drop-down list (languages, log level) takes the width of its content, 220 px at least, aligned left. Its choices are short: a list stretched over the whole window would be an empty bar.
@@ -1034,9 +1034,9 @@ The import of the data never starts from the tab: the file chosen first opens th
    | Collections | the game mode, then the imported collection (start, finds), then the current one of that mode in `--muted` (start and finds, "not started" or "cannot be read") |
    | Favourite lists | the game mode in `--muted`, the name, then on the right in `--muted` "replaces the existing list" or "new" |
    | Histories | the history, then on the right in `--muted` "replaces the current history" or "new" |
-   | Dated collections | the game mode, then the start of the dated collection of the file, then what becomes of it in `--muted`. A file that brings only trophies for a mode shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress |
+   | Dated collections | the game mode, then the start of the dated collection of the file, then what becomes of it in `--muted` |
 
-   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". What becomes of a dated collection:
+   "Dated collections" comes after "Collections", only while the setting "Dated collections" is on. Its rows stack their parts, like the rows of "Collections". A file that brings only trophies for a mode shows the game mode alone. A warning line follows when a trophy of the file ends the dated collection in progress. What becomes of a dated collection:
 
    | Case | Text |
    |---|---|
@@ -1052,7 +1052,7 @@ The import of the data never starts from the tab: the file chosen first opens th
 9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening.
 
 - **Warning of a collection that loses finds**: the imported collection holds fewer finds than the current one. Its row then gets one more line that gives both numbers. The line is in the warning yellow `#ffcc66`, with a 3 px yellow left border, like the carry-limit warnings.
-- **Warning of a dated collection that ends**: a trophy of the file has the start date of the dated collection in progress. The row gets one more line, in the same warning look: the dated collection in progress ends, and it is set aside.
+- **Warning of a dated collection that ends**: a trophy of the file has the start date of the dated collection in progress. The row gets one more line, in the same warning look. This line says that the dated collection in progress ends and is set aside.
 - **Choice between the dated collections**: a framed block (`--border-strong`, `--radius`, `--panel` background, padding 12 × 14, gap 8) above the progress line. It holds the question, then two radio buttons, one per line:
   - "Keep those in progress";
   - "Take those of the zip. Those in progress are set aside."
@@ -1866,12 +1866,12 @@ The list of the backups takes the look of the list of the Restore sub-tab of the
 | unreadable backup of the collection | the date, then "cannot be read" in `.error-text`. The button is disabled, dimmed by the global disabled opacity. It has no hover: it cannot be chosen |
 | while a restore runs, or while the choice is asked | every row disabled, so that a second restore cannot be sent |
 
-Under the date, a second line tells what the backup also holds, `--muted`, 0.92 em, parts separated by 12 px:
+Under the date, a second line tells what else the backup holds. It is `--muted`, 0.92 em, with 12 px between its parts:
 
 | Part | Text |
 |---|---|
-| its dated collection | "dated collection started on …", or "dated collection: cannot be read" in `.error-text`; nothing when it holds none |
-| its trophies | "trophies: N", or "trophies: cannot be read" in `.error-text`; nothing when it holds none |
+| its dated collection | "dated collection started on …", or "dated collection: cannot be read" in `.error-text`. Nothing when it holds none |
+| its trophies | "trophies: N", or "trophies: cannot be read" in `.error-text`. Nothing when it holds none |
 | a trophy of the backup has the start date of the dated collection in progress | a warning on its own line, in the warning yellow `#ffcc66`: restoring it ends the dated collection in progress |
 
 This line is shown only while the tab shows the dated collections: the setting is on and they could be read. Otherwise the row looks as before the dated collections.
@@ -1890,14 +1890,18 @@ Choosing a backup opens the confirmation dialog (`DialogHost`, section 9), above
 
 #### Choice between two dated collections
 
-After the confirmation, the window asks which dated collection to keep, when the backup holds another one than the one in progress. The project's dialogs have no question with two answers and Cancel. So the question sits inside the window, under the list:
+The backup can hold another dated collection than the one in progress. In that case, after the confirmation, the window asks which one to keep. The project's dialogs have no question with two answers and Cancel. So the question sits inside the window, under the list:
 
 - a framed block: `--border-strong`, `--radius`, `--panel` background, padding 12 × 14, gap 8;
 - the question, with the start date of the dated collection of the backup;
-- two radio buttons, one per line: "Keep the dated collection in progress" and "Take the one of the backup. The one in progress is set aside.". No answer is picked when the block opens. The first one takes the focus, so the block scrolls into view and Escape still closes the window;
+- two radio buttons, one per line:
+  - "Keep the dated collection in progress";
+  - "Take the one of the backup. The one in progress is set aside.";
+- no answer is picked when the block opens;
+- the first radio button takes the focus. So the block scrolls into view, and Escape still closes the window;
 - "Cancel" then "Restore", framed, on the right. "Restore" stays disabled until an answer is picked. "Cancel" hides the block and sends nothing.
 
-The block also appears when the application asks for the choice: the setting is off, or the dated collection changed since the tab read it. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
+The block also appears when the application asks for the choice. It asks when the setting is off, or when the dated collection changed since the tab read it. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
 
 #### Outcome
 
@@ -1916,7 +1920,7 @@ The choice of the collection shown, and the start and deletion of the dated coll
 
 - Under the header of the card (title, introduction, "Restore a backup…"), 14 px below it.
 - One line, wrapped on a narrow window, aligned at the bottom (gap 8 × 14):
-  1. the list "Collection shown": its label above it, `--muted`, 12.5 px; a native `select`, 220 px at least;
+  1. the list "Collection shown": a native `select`, 220 px at least. Its label is above it, `--muted`, 12.5 px;
   2. the button of the dated collection, when there is one.
 - Under the line, the message of the state, 8 px apart, 13 px.
 - While the dated collections are turned off, nothing of this section is shown. The tab then looks as before the dated collections.
@@ -1952,7 +1956,7 @@ The list switches the whole card: the statistics and the wall show the collectio
 | State | Line | Look |
 |---|---|---|
 | complete | it becomes a trophy at the next scan | `--muted` |
-| paused | it resumes at the next scan that reads every save; what was found during the pause does not count | `--muted` |
+| paused | it resumes at the next scan that reads every save. What was found during the pause does not count | `--muted` |
 | unreadable | it cannot be read and can only be deleted | `.error-text` |
 | the trophies cannot be read | the trophies cannot be read | `.error-text` |
 | a start or a deletion refused | the message of the backend | `.error-text` |
@@ -1961,10 +1965,23 @@ The list switches the whole card: the statistics and the wall show the collectio
 
 Both go through the confirmation dialog (`DialogHost`, section 9).
 
-| Action | Title | Text | Confirm button |
-|---|---|---|---|
-| start | "Start a dated collection?" | what a dated collection is: it counts only what is found from now on, nothing the saves hold today; complete, it becomes a trophy | "Start", `primary` |
-| deletion | "Delete the dated collection of {mode}?", naming the game mode shown | the finds and their dates are lost; the file is set aside in the data folder; the global collection and the trophies do not change. For an unreadable one, the text first says that it cannot be read | "Delete", `danger` |
+| Action | Title | Confirm button |
+|---|---|---|
+| start | "Start a dated collection?" | "Start", `primary` |
+| deletion | "Delete the dated collection of {mode}?". It names the game mode shown | "Delete", `danger` |
+
+The text of the start says what a dated collection is:
+
+- it counts only what is found from now on, nothing the saves hold today;
+- once complete, it becomes a trophy.
+
+The text of the deletion says:
+
+- the finds and their dates are lost;
+- the file is set aside in the data folder;
+- the global collection and the trophies do not change.
+
+For an unreadable dated collection, the text of the deletion first says that it cannot be read.
 
 #### Outcome
 
