@@ -876,6 +876,9 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `write` | replaces a file |
 | `trophies` | reads the trophies of a mode, for the import |
 | `write_trophies` | replaces the trophies of a mode with the merged list of the import |
+| `dated` | reads the dated collection in progress of a mode |
+| `set_aside_dated` | copies the file of the dated collection in progress of a mode, as it is, to a new file of the data folder |
+| `delete_dated` | deletes the file of the dated collection in progress of a mode, ended by a trophy of the zip |
 
 #### Root of d2r-app
 
@@ -1282,7 +1285,11 @@ Types of `data_folder`:
 - `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`).
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
 - The trophies of a mode are not replaced: `write` reads those in place first, adds those of the zip whose start date is new (`merged_trophies`), and writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write.
-- `write(import, choice)` decides each dated collection of the zip with `collection::dated_restore::decide`, before any write (`plan`): a conflict without a choice is refused (`DatedChoiceRequired`), a dated collection replaced is first set aside (`DataFolder::set_aside_dated`), and only one put back is written.
+- `write(import, choice)` decides the dated collections of each mode of the zip with `collection::dated_restore::decide`, before any write (`plan`). The modes are those of its dated collections, then those of its trophies alone. Then:
+  - a conflict without a choice is refused (`DatedChoiceRequired`);
+  - a dated collection replaced, or ended by a trophy of the zip, is first set aside (`DataFolder::set_aside_dated`);
+  - only one put back is written;
+  - one ended and not replaced is deleted after every file (`DataFolder::delete_dated`).
 - `DataImportError`: the refusals and the failure.
 - The import is logged (category `data`).
 
@@ -1292,7 +1299,7 @@ The facade (`facade.rs`, `DataCommands::import_data`) holds the import together 
 2. the lock of the backups (`RecordedBackups::unless_running`): the import is refused while a backup, a deletion of a backup or a restore of the collection runs. No backup starts before the end;
 3. the recording of the scans (`RecordedScans::replacing_history`), when the zip holds the history of the scans, read again after the write;
 4. the lock of the writes of the favourite lists;
-5. the known collections: those of the modes of the zip are forgotten (`KnownCollections::forget`), and the dated collections it wrote (`forget_dated`), read again from their files at the next use;
+5. the known collections: those of the modes of the zip are forgotten (`KnownCollections::forget`), and the dated collections it wrote or deleted (`forget_dated`), read again from their files at the next use;
 6. the settings (`AppSettings::reloaded_after`), when the zip holds them: read again from the file after the write;
 7. the history of the backups (`RecordedBackups::reload_history`), when the zip holds it;
 8. after the locks: the scheduled scan (`scan_scheduler::follow_settings`) and the daily backup planned again, when the zip held the settings;
@@ -1317,10 +1324,11 @@ flowchart TD
     Trophies -- no --> NotWrittenTrophies[DATA_IMPORT_WRITE_FAILED, nothing written]
     Trophies -- yes --> Dated{another dated collection in progress<br/>and no choice?}
     Dated -- yes --> Choice[DATED_COLLECTION_CHOICE_REQUIRED, nothing written, no scan]
-    Dated -- no --> SetAside{each dated collection replaced set aside?}
+    Dated -- no --> SetAside{each dated collection replaced,<br/>or ended by a trophy of the zip, set aside?}
     SetAside -- no --> NotWrittenSetAside[DATA_IMPORT_WRITE_FAILED, nothing written]
     SetAside -- yes --> Write[DataImport::write: each file through a temporary file, trophies merged, dated collections put back]
-    Write --> Reload[settings, histories, collections and dated collections written read again]
+    Write --> Ended[dated collections ended and not replaced deleted]
+    Ended --> Reload[settings, histories, collections and dated collections written or deleted read again]
     Reload --> Schedule[scan and daily backup planned again]
     Schedule --> Scan[saves scanned, trigger CHANGE]
     Scan --> Answer[DataImportResult, or DATA_IMPORT_WRITE_FAILED]
@@ -1359,8 +1367,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 - `list_copies` also reads the dated collection and the trophies kept in each backup.
 - `SharedCollections::restore_copy` restores one of them (`CopyRestore`, `restore_refused_while_running`):
   1. the dated collection and the trophies of the backup are read, and decided by `dated_restore::decide` under the lock of `KnownCollections`;
-  2. the current file is set aside in `set-aside/` of the data folder, and the dated collection in progress when it is replaced;
-  3. the trophies added and the dated collection put back are written and kept in memory;
+  2. the current file is set aside in `set-aside/` of the data folder, and the dated collection in progress when it is replaced or ended by a trophy of the backup;
+  3. the trophies added and the dated collection put back are written and kept in memory. A dated collection in progress ended and not replaced is deleted, and forgotten in memory;
   4. then the backup of the collection is written and kept in memory.
 - `CollectionCopyError`.
 - Rules: [rules-implementation.md](rules-implementation.md#restore-of-a-backup).
@@ -1460,24 +1468,34 @@ The facade gives them for the mode shown: `start_dated_collection`, `delete_date
 `dated_restore` holds the rules shared by the restore of a backup of the collection and the import of the data:
 
 - `DatedChoice`: the choice of the user, `keep` or `replace`, read from a request;
-- `decide`: the `DatedOutcome` of a dated collection brought back, from the one in progress and the trophies, or `ChoiceRequired`;
+- `decide`: the `DatedDecision` of a mode, or `ChoiceRequired`. It holds the `DatedOutcome` of the dated collection brought back, and `won_as_trophy`: a trophy brought has the start date of the one in progress. `sets_aside`, `puts_back` and `removes` tell the restore and the import what to write;
 - `merged_trophies`: the trophies of a mode with those brought back whose start date is new, sorted;
-- `log_dated_outcome`: the `INFO` line of the outcome.
+- `log_dated_outcome`: the `INFO` lines of the decision: the end of the one in progress, then the outcome.
 
 ```mermaid
 flowchart TD
-    Brought[dated collection brought back] --> None{none?}
+    Won{in progress Kept, and a trophy brought<br/>has its start date?} -- yes --> W1[won_as_trophy: true]
+    Won -- no --> W0[won_as_trophy: false]
+    W1 --> Brought
+    W0 --> Brought
+    Brought[dated collection brought back] --> None{Absent?}
     None -- yes --> O1[None]
-    None -- no --> Trophy{a trophy has its start date?}
+    None -- no --> Unreadable{Unreadable?}
+    Unreadable -- yes --> O7[Unreadable]
+    Unreadable -- no --> Trophy{a trophy has its start date?}
     Trophy -- yes --> O2[AlreadyTrophy]
-    Trophy -- no --> Current{in progress}
-    Current -- Absent --> O3[Restored]
+    Trophy -- no --> Ended{won_as_trophy?}
+    Ended -- yes --> O3[Restored]
+    Ended -- no --> Current{in progress}
+    Current -- Absent --> O3
     Current -- Kept, same start date --> O4[Replaced]
     Current -- Kept, another one, or Unreadable --> Choice{choice}
     Choice -- Keep --> O5[Kept]
     Choice -- Replace --> O4
     Choice -- none --> O6[ChoiceRequired]
 ```
+
+What the restore and the import then do: set aside the one in progress when `won_as_trophy` or `Replaced`; write the one brought for `Restored` or `Replaced`; delete the one in progress when `won_as_trophy` and nothing is written in its place.
 
 The rules: [Dated collections](rules-implementation.md#dated-collections).
 

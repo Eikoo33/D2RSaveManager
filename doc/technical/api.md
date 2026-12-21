@@ -811,9 +811,11 @@ The two routes check the zip whole first, the same way, before anything is writt
    - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
    - Each dated collection of the zip follows the rules of the restore of a backup of the collection (see [Collection](#collection)). Without a choice, another dated collection in progress refuses the import before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). A dated collection put back is written; one kept or already a trophy is not.
-   - A dated collection in progress that is replaced is first copied to `set-aside/`, before the first write. When that fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`).
-   - `datedCollections` of the answer gives, for each dated collection of the zip, its mode, its outcome (`dated`) and the path where the one it replaced was set aside (`setAside`).
-3. The application reads again the settings, the histories, the collections the zip held and the dated collections it wrote, even after a failure.
+   - A trophy of the zip with the start date of the dated collection in progress ends it, as at a restore, without a choice. This holds even when the zip holds no dated collection of that mode.
+   - A dated collection in progress that is replaced or ended is first copied to `set-aside/`, before the first write. When that fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`).
+   - A dated collection ended is deleted after every file is written, unless the one of the zip is written in its place. When the deletion fails, the import stops (500 `DATA_IMPORT_WRITE_FAILED`, reason `the dated collection in progress cannot be deleted: …`).
+   - `datedCollections` of the answer gives, for each dated collection of the zip, its mode, its outcome (`dated`), the path where the one in progress was set aside (`setAside`) and `wonAsTrophy`. It then gives a line for each mode whose dated collection a trophy of the zip ended, the zip holding no dated collection of that mode (`dated: "none"`).
+3. The application reads again the settings, the histories, the collections the zip held and the dated collections it wrote or deleted, even after a failure.
 4. The saves are scanned (trigger `CHANGE`), even after a failure. The scan completes the imported collections at once with what the saves hold. The answer comes after the scan.
 
 Errors, in the single format:
@@ -831,7 +833,7 @@ Errors, in the single format:
 | `import` while a backup is deleted | 409 | `BACKUP_DELETION_RUNNING` | `A backup deletion is running: wait for its end before importing the data.` / `Une suppression de backup est en cours : attendez sa fin avant d'importer les données.` |
 | `import` while a collection is restored | 409 | `COLLECTION_RESTORE_RUNNING` | `A restore of the collection is running: wait for its end before importing the data.` / `Une restauration de la collection est en cours : attendez sa fin avant d'importer les données.` |
 | `import`: the zip holds another dated collection than the one in progress | 409 | `DATED_COLLECTION_CHOICE_REQUIRED` | `The zip holds another dated collection than the one in progress: choose which one to keep. Nothing was written.` / `Le zip contient une autre collection datée que celle en cours : choisissez celle à garder. Rien n'a été écrit.` |
-| `import`: a file that cannot be written, trophies of the data folder that cannot be read (`{reason}`: `the trophies in place cannot be read: …`), or a dated collection that cannot be set aside (`{reason}`: `the dated collection in progress cannot be set aside in …`) | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
+| `import`: a file that cannot be written, trophies of the data folder that cannot be read (`{reason}`: `the trophies in place cannot be read: …`), a dated collection that cannot be set aside (`{reason}`: `the dated collection in progress cannot be set aside in …`), or a dated collection already won that cannot be deleted (`{reason}`: `the dated collection in progress cannot be deleted: …`) | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
 
 `{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`, `the zip holds more than 10000 entries`, `the zip inflates to more than 268435456 bytes`). `{path}` is the path of the file in the zip and in the data folder.
 
@@ -1202,15 +1204,23 @@ The dated collection and the trophies of the backup are decided between steps 3 
 | its dated collection cannot be read | `dated: "unreadable"`; the rest is restored |
 | a trophy has its start date | `dated: "alreadyTrophy"` |
 | no dated collection in progress | `dated: "restored"` |
+| the one in progress was already won (below) | `dated: "restored"`, without a choice |
 | the one in progress has the same start date | `dated: "replaced"` |
 | another one in progress, readable or not, and `dated` absent or `null` | 409 `DATED_COLLECTION_CHOICE_REQUIRED`, nothing changed |
 | the same, with `dated: "keep"` | `dated: "kept"` |
 | the same, with `dated: "replace"` | `dated: "replaced"` |
 
+The dated collection in progress is already won when a trophy of the backup has its start date. Then `datedWonAsTrophy` is `true`:
+
+- it is set aside, then deleted, unless the dated collection of the backup is written in its place;
+- no choice is asked, even when the backup holds another dated collection;
+- `dated` still tells what became of the dated collection of the backup: `none`, `unreadable`, `alreadyTrophy` or `restored`;
+- a dated collection in progress that cannot be read is never won this way.
+
 - `dated` of the body is read only in that conflict. Any other value than `keep`, `replace` or `null` is refused (400 `MALFORMED_BODY`).
-- A dated collection replaced is first copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`: `datedSetAside` gives its path. When that fails, nothing is changed (500 `IO_ERROR`).
+- A dated collection replaced or won is first copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`: `datedSetAside` gives its path. When that fails, nothing is changed (500 `IO_ERROR`).
 - `trophiesAdded` counts the trophies of the backup added. A trophy whose start date the mode has already is left out.
-- The writes come in this order: the trophies, the dated collection, then the collection. Each is kept in memory once written.
+- The writes come in this order: the trophies, the dated collection (or the deletion of the one won), then the collection. Each is kept in memory once written. A deletion that fails stops the restore (500 `IO_ERROR`): the trophies stay written, the collection is not restored.
 
 The API asks no confirmation. The interface asks it before the request.
 
@@ -1248,7 +1258,7 @@ The start of a dated collection (`POST /collection/dated`), in this order:
 The deletion of a dated collection (`DELETE /collection/dated`), in this order:
 
 1. Refused while a backup, the deletion of a backup, a restore of the collection or an import of the data runs, as the start (step 1 above).
-2. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`), even for an unreadable one.
+2. Refused while the setting `datedCollections` is off (`DATED_COLLECTIONS_TURNED_OFF`), when the dated collection can be read or when there is none. An unreadable one is deleted with the setting off too. The interface does not offer it.
 3. Refused when the mode has no dated collection (`DATED_COLLECTION_NOT_FOUND`).
 4. Its file, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing changes (`IO_ERROR`).
 5. Its file is deleted. When that fails, it stays (`IO_ERROR`).
@@ -1275,7 +1285,7 @@ The deletion of a dated collection (`DELETE /collection/dated`), in this order:
 | 400 | `BAD_REQUEST` | `which` unknown | `Invalid value of which: 'mine' (global, dated or trophy expected)` / `Valeur invalide pour which : « mine » (global, dated ou trophy attendu)` |
 | 400 | `MISSING_PARAMETER` | `which=trophy` without `started` | `Missing parameter: started` / `Paramètre manquant : started` |
 | 400 | `BAD_REQUEST` | `started` not an integer | `Invalid value of started: 'soon' (integer expected)` / `Valeur invalide pour started : « soon » (nombre entier attendu)` |
-| 409 | `DATED_COLLECTIONS_TURNED_OFF` | dated collection or trophy shown, start, deletion: the setting `datedCollections` is off | `The dated collections are turned off.` / `Les collections datées sont désactivées.` |
+| 409 | `DATED_COLLECTIONS_TURNED_OFF` | dated collection or trophy shown, start, deletion of a readable dated collection: the setting `datedCollections` is off | `The dated collections are turned off.` / `Les collections datées sont désactivées.` |
 | 404 | `DATED_COLLECTION_NOT_FOUND` | dated collection shown, deletion: the mode has none | `There is no dated collection.` / `Il n'y a pas de collection datée.` |
 | 404 | `TROPHY_NOT_FOUND` | trophy shown: none started at that date | `No trophy started at that date.` / `Aucun trophée n'a commencé à cette date.` |
 | 409 | `TROPHIES_UNREADABLE` | trophy shown: the trophies cannot be read | `The trophies cannot be read.` / `Les trophées sont illisibles.` |

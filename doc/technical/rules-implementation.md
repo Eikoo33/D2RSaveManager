@@ -533,7 +533,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-app` | `data::data_import` (`DataImport`, `CheckedImport`) | the use case of the import: `check`, `inspect` and `write` (below) |
 | `d2r-app` | `data::data_folder` (`DataFolder::unzip`, `read_manifest`, `check`, `exists`, `write`) | the port reads the entries of a zip, its manifest and each file by the reader of its kind. It also writes a file |
 | `d2r-app` | `data::data_folder` (`DataFolder::trophies`, `write_trophies`) | the port reads the trophies of a mode, and replaces them with the list the import merged |
-| `d2r-app` | `data::data_folder` (`DataFolder::dated`, `set_aside_dated`) | the port reads the dated collection in progress of a mode, and copies its file aside before it is replaced |
+| `d2r-app` | `data::data_folder` (`DataFolder::dated`, `set_aside_dated`, `delete_dated`) | the port reads the dated collection in progress of a mode, copies its file aside before it is replaced or ended, and deletes the file of one ended |
 | `d2r-app` | `collection::dated_restore` (`decide`, `merged_trophies`, `log_dated_outcome`, `DatedChoice`) | the rules shared with the restore of a backup of the collection: what becomes of a dated collection brought back, the merge of the trophies, and the log of the outcome |
 | `d2r-app` | `data::data_folder` (`DataFile::parse`) | turns a path of the zip into a file of an export, or refuses it |
 | `d2r-app` | `facade.rs` (`DataCommands::import_data`) | runs the import under its locks (below) |
@@ -566,13 +566,15 @@ The merge of the trophies, in `write`:
 
 The dated collections, in `write(import, choice)`, through `plan` before any write:
 
-1. For each dated collection of the zip, the trophies of its mode: the merged list of step 2, or `DataFolder::trophies` when the zip holds no trophies of that mode. When they cannot be read, the import stops with `WriteFailed`, the path being the dated file.
-2. `decide(brought, DataFolder::dated(mode), trophies, choice)` gives its `DatedOutcome`. A mode that needs a choice it did not get is gathered.
-3. When at least one mode needs a choice, the import is refused with `DataImportError::DatedChoiceRequired { modes }`, nothing written.
-4. Each `Replaced` mode has its file copied with `DataFolder::set_aside_dated` to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` (`set_aside_file`). A failure is `WriteFailed` with `written` empty.
-5. The write loop skips a dated file whose outcome is neither `Restored` nor `Replaced`.
+1. The modes: those of the dated collections of the zip, in its order, then those of its trophies alone.
+2. For each mode, its trophies: the merged list of step 2, or `DataFolder::trophies` when the zip holds no trophies of that mode. When they cannot be read, the import stops with `WriteFailed`, the path being the dated file.
+3. `decide(brought, DataFolder::dated(mode), trophies, trophies of the zip, choice)` gives its `DatedDecision`. `brought` is `Absent` when the zip holds no dated collection of that mode. A mode that needs a choice it did not get is gathered. A mode whose decision is `None` without `won_as_trophy` is left out.
+4. When at least one mode needs a choice, the import is refused with `DataImportError::DatedChoiceRequired { modes }`, nothing written.
+5. Each mode whose decision `sets_aside` (`Replaced`, or won as a trophy) has its file copied with `DataFolder::set_aside_dated` to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` (`set_aside_file`). A failure is `WriteFailed` with `written` empty.
+6. The write loop skips a dated file whose decision does not `puts_back` (`Restored` or `Replaced`).
+7. After the loop, each mode whose decision `removes` has its dated collection deleted with `DataFolder::delete_dated`. A failure is `WriteFailed`: path the dated file, reason `the dated collection in progress cannot be deleted: <error>`, every file of the zip written.
 
-`DataImportResult.dated_collections` gives each outcome with its file set aside. `inspect` gives `ImportedDatedCollection` for each dated collection of the zip: the same `decide` without a choice, the trophies of the data folder that cannot be read counted as none.
+`DataImportResult.dated_collections` gives each mode of step 3 with its outcome, its file set aside and `wonAsTrophy`. `inspect` gives `ImportedDatedCollection` for each dated collection of the zip: the same `decide` without a choice, the trophies of the data folder that cannot be read counted as none. `currentWonAsTrophy` is `won_as_trophy` of that decision. A mode whose trophies alone are in the zip has no line there.
 
 Logged at `INFO`, after the writes:
 
@@ -585,7 +587,7 @@ Logged at `INFO`, after the writes:
 2. the backups (`RecordedBackups::unless_running`);
 3. the recording of the scans (`RecordedScans::replacing_history`);
 4. the writes of the favourite lists;
-5. the known collections (`KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written);
+5. the known collections (`KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written or deleted: `facade::dated_written`);
 6. the settings (`AppSettings::reloaded_after`).
 
 `DatedChoiceRequired` returns at once, after the locks: nothing is read again and the saves are not scanned.
@@ -1693,7 +1695,7 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/dated_tests.rs` | built snapshots for each use case below: the start and its refusals, the scans of the mode shown and of a mode not shown, the Chronicle, the runes, the failed writes, the trophy, the novelties, the deletion and its refusals, the overview and the views, `forget_dated` |
+| `collection/collection_service/dated_tests.rs` | built snapshots for each use case below: the start and its refusals, the scans of the mode shown and of a mode not shown, the Chronicle, the runes, the failed writes, the trophy, the novelties, the deletion and its refusals (an unreadable one deleted with the setting off), the overview and the views, `forget_dated` |
 | `facade/tests.rs` | Lydia: a start, a scan that sees Eikar come in, the setting turned off (the scan made at once pauses it, the next ones write nothing), turned on again (the scan made at once resumes it), the deletion refused then done; the same use cases through `CollectionCommands`, with a trophy |
 | `error_messages/collection.rs` | the code and the en / fr message of each `DatedCollectionError` |
 | `d2r-http` `router/collection/tests.rs` | the collection shown by `which` and `started`, their refusals, the overview, the start and the deletion, each refusal answered with its code and not logged again, the answers against the contract (a trophy included, and the start and the deletion refused while each work runs) |
@@ -1796,7 +1798,7 @@ A failed write of `mark_dated_seen` returns `CollectionError::Unwritable`. Its `
 
 | Step | Error |
 |---|---|
-| `dated_collections` is false | `TurnedOff` (`INFO`) |
+| `dated_collections` is false, and `KnownDated.dated` is not `Unreadable` | `TurnedOff` (`INFO`) |
 | `KnownDated.dated` is `Absent` | `NotFound` (`INFO`) |
 | `DatedCollectionStore::set_aside_dated` to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` | `NotSetAside(reason)` (`ERROR`) |
 | `DatedCollectionStore::delete_dated` | `NotDeleted(reason)` (`ERROR`) |
@@ -1984,10 +1986,14 @@ Tests:
 2. It reads the dated collection and the trophies of the backup (`load_dated_copy`, `load_trophies_copy`). One that cannot be read brings nothing, with a `WARN`.
 3. It locks `KnownCollections`.
 4. When the backup brings trophies or a dated collection, it reads the trophies of the mode with `DatedCollectionStore::trophies`, under the lock. When they cannot be read, it refuses with `TrophiesUnreadable`. It merges them with `merged_trophies`.
-5. `decide(brought, dated in memory, merged trophies, request.dated)` gives the `DatedOutcome`. Without the choice it needs, it refuses with `DatedChoiceRequired`.
+5. `decide(brought, dated in memory, merged trophies, trophies of the backup, request.dated)` gives the `DatedDecision`. The dated collection in memory is read only when the backup brings trophies or a dated collection. Without the choice it needs, it refuses with `DatedChoiceRequired`.
 6. It sets the current file aside with `CollectionCopyStore::set_aside(mode, file)`, to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json`, in the local time of the `Clock`. A failure is `NotSetAside`.
-7. For `Replaced`, it sets the dated collection aside with `DatedCollectionStore::set_aside_dated` to `dated-collection-<suffix>-HHMMSS.json`. A failure is `DatedNotSetAside`.
-8. It writes the trophies when at least one was added (`save_trophies`), then the dated collection for `Restored` or `Replaced` (`save_dated`), and keeps it in memory (`KnownDated::read`). A failure is `Unwritable`.
+7. When the decision `sets_aside` (`Replaced`, or won as a trophy), it sets the dated collection aside with `DatedCollectionStore::set_aside_dated` to `dated-collection-<suffix>-HHMMSS.json`. A failure is `DatedNotSetAside`.
+8. It writes the trophies when at least one was added (`save_trophies`). Then:
+   - for `Restored` or `Replaced`, it writes the dated collection (`save_dated`) and keeps it in memory (`KnownDated::read`);
+   - otherwise, when the decision `removes` (won as a trophy), it deletes the dated collection (`DatedCollectionStore::delete_dated`) and keeps `Absent` in memory.
+
+   A failure is `Unwritable`.
 9. It writes the collection of the backup with `CollectionStore::save`. A failure is `Unwritable`.
 10. It keeps this collection in memory as the `Started` collection of the mode. Nothing is left unsaved.
 
@@ -2010,20 +2016,20 @@ Logs (category `collection`):
 |---|---|
 | `INFO` | `Collection of <mode> restored from the backup <day>: <before> before, <n> finds after; the collection replaced set aside in <path>` (or `; no collection replaced`); `<before>` is `<n> finds`, `not started` or `unreadable` |
 | `INFO` | `Restore of the collection of <mode> from the backup <day> refused: it does not hold the collection` / `refused: the collection kept in it cannot be read: <reason>` / `refused: a backup is running` / `refused: a backup deletion is running` / `refused: an import of the data is running` / `refused: a restore of the collection is running` |
-| `ERROR` | `Restore of the collection of <mode> from the backup <day> failed: the current collection cannot be set aside in <path>: <error>` / `failed: the dated collection in progress cannot be set aside in <path>: <error>` / `failed: the trophies cannot be written: <error>` / `failed: the dated collection cannot be written: <error>` / `failed: the collection cannot be written: <error>` |
+| `ERROR` | `Restore of the collection of <mode> from the backup <day> failed: the current collection cannot be set aside in <path>: <error>` / `failed: the dated collection in progress cannot be set aside in <path>: <error>` / `failed: the trophies cannot be written: <error>` / `failed: the dated collection cannot be written: <error>` / `failed: the dated collection in progress cannot be deleted: <error>` / `failed: the collection cannot be written: <error>` |
 | `INFO` | `Restore of the collection of <mode> from the backup <day> refused: the backup holds another dated collection than the one in progress: a choice is required` / `refused: the trophies of the mode cannot be read: <reason>` |
 | `WARN` | `The dated collection kept in the backup <day> cannot be read, it is not put back for <mode>: <reason>` / `The trophies kept in the backup <day> cannot be read, none is added to those of <mode>: <reason>` |
 | `INFO` | `Trophies of <mode> restored from the backup <day>: <n> added` |
-| `INFO` | by `log_dated_outcome`, `<from>` being `the backup <day>`: `Dated collection of <mode> put back from <from>` / `Dated collection of <mode> replaced by the one of <from>; the one in progress set aside in <path>` (or `; nothing set aside`) / `Dated collection of <mode> in progress kept, as the user chose: the one of <from> is not put back` / `Dated collection of <from> not put back for <mode>: a trophy has its start date` |
+| `INFO` | by `log_dated_outcome`, `<from>` being `the backup <day>`, first when the one in progress is won: `Dated collection of <mode> in progress ended: a trophy of <from> has its start date; the one in progress set aside in <path>` (or `; nothing set aside`); then `Dated collection of <mode> put back from <from>` / `Dated collection of <mode> replaced by the one of <from>; the one in progress set aside in <path>` (or `; nothing set aside`) / `Dated collection of <mode> in progress kept, as the user chose: the one of <from> is not put back` / `Dated collection of <from> not put back for <mode>: a trophy has its start date` |
 
 Tests:
 
 | File | What it checks |
 |---|---|
 | `d2r-app` `collection/backup_copies/tests.rs` | the list of the backups of the collection (readable, unreadable, a folder without the collection, its dated collection and trophies), each refusal and failure of the restore with its log, the restore with the file set aside or without a file, the collection in memory replaced |
-| `d2r-app` `collection/backup_copies/dated_tests.rs` | each case of the dated collection and the trophies of a restore: put back, choice required, kept, replaced, same start date, already a trophy, unreadable copies, trophies of the mode unreadable, set-aside and writes that fail |
-| `d2r-app` `collection/dated_restore.rs` | `decide`, `merged_trophies`, `log_dated_outcome` and the reading of `DatedChoice` |
-| `d2r-app` `facade/tests/dated_collections.rs` | a dated collection restored or imported held at once; an import that follows the choice; a dated collection not written not read again; no start nor deletion while a backup, a restore or an import runs |
+| `d2r-app` `collection/backup_copies/dated_tests.rs` | each case of the dated collection and the trophies of a restore: put back, choice required, kept, replaced, same start date, already a trophy, unreadable copies (the rest restored, the one in progress untouched), trophies of the mode unreadable, the one in progress won by a trophy of the backup (removed, or replaced without a question), set-aside, writes and deletion that fail |
+| `d2r-app` `collection/dated_restore.rs` | `decide` on each row of its table, what a `DatedDecision` sets aside, writes and removes, `merged_trophies`, `log_dated_outcome` and the reading of `DatedChoice` |
+| `d2r-app` `facade/tests/dated_collections.rs` | a dated collection restored or imported held at once; an import that follows the choice; a dated collection not written not read again; a dated collection won by a trophy restored or imported forgotten, not brought back by the scans, and a new one started; no start nor deletion while a backup, a restore or an import runs |
 | `d2r-app` `backup/copies.rs` | the dated folders of a mode, newest first |
 | `d2r-app` `facade/tests.rs` | the backups of the collection of the mode shown, listed; a restored collection, shown at once and recorded into by the next scan; only a readable backup of the mode shown restored; no restore while a backup runs; no deletion of a backup and no other restore while a collection is restored; no restore while a backup is deleted |
 | `d2r-app` `facade/tests/data_import.rs` | no restore of the collection and no deletion of a backup while an import writes; no import while the collection is restored or a backup is deleted |
@@ -2036,18 +2042,38 @@ Tests:
 
 `merged_trophies(kept, brought)` adds each trophy brought whose start date no trophy kept has, and sorts the list by start date.
 
-`decide(brought, in progress, trophies, choice)`, the trophies being those of the mode merged with those brought:
+`decide(brought, in progress, trophies, brought trophies, choice)` returns a `DatedDecision` or `ChoiceRequired`. `brought` and `in progress` are `LoadedDatedCollection`s. `trophies` are those of the mode merged with those brought. `brought trophies` are those of the backup or the zip alone.
 
-| Brought | In progress (`LoadedDatedCollection`) | Trophies | Outcome |
-|---|---|---|---|
-| none | any | any | `None` |
-| a dated collection | any | one with its start date | `AlreadyTrophy` |
-| a dated collection | `Absent` | none with its start date | `Restored` |
-| a dated collection | `Kept`, same start date | none with its start date | `Replaced` |
-| a dated collection | `Kept` with another start date, or `Unreadable` | none with its start date | `Kept` or `Replaced` as chosen; `ChoiceRequired` without a choice |
+`DatedDecision` holds two facts:
 
-- A dated collection of a backup that cannot be read gives `Unreadable`, without calling `decide`.
+| Field | Meaning |
+|---|---|
+| `outcome` | what becomes of the dated collection brought (`DatedOutcome`) |
+| `won_as_trophy` | the one in progress is `Kept` and one of the brought trophies has its start date |
+
+What `decide` gives, the first row that matches:
+
+| Brought | In progress | `won_as_trophy` | Trophies | Outcome |
+|---|---|---|---|---|
+| `Absent` | any | as computed | any | `None` |
+| `Unreadable` | any | as computed | any | `Unreadable` |
+| `Kept` | any | as computed | one with its start date | `AlreadyTrophy` |
+| `Kept` | `Kept` | true | none with its start date | `Restored`, without a choice |
+| `Kept` | `Absent` | false | none with its start date | `Restored` |
+| `Kept` | `Kept`, same start date | false | none with its start date | `Replaced` |
+| `Kept` | `Kept` with another start date, or `Unreadable` | false | none with its start date | `Kept` or `Replaced` as chosen; `ChoiceRequired` without a choice |
+
+What the restore and the import do with a `DatedDecision`:
+
+| Method | True when | Effect |
+|---|---|---|
+| `sets_aside` | `won_as_trophy`, or `Replaced` | the one in progress is set aside first |
+| `puts_back` | `Restored` or `Replaced` | the one brought is written |
+| `removes` | `won_as_trophy` and not `puts_back` | the one in progress is deleted, after the trophies are written |
+
+- An `Unreadable` dated collection in progress has no start date: `won_as_trophy` is always false for it.
+- A trophy already kept by the mode never sets `won_as_trophy`: only a trophy brought does.
 - `DatedChoice` is read from a request in lower case: `keep` or `replace`.
-- `log_dated_outcome(mode, from, outcome, set_aside)` logs the outcome at `INFO`. `None` and `Unreadable` log nothing there.
-- `DatedOutcome` is in `models/collection.rs`, as the answers of the restore and of the import give it.
+- `log_dated_outcome(mode, from, decision, set_aside)` logs at `INFO`: first the end of the one in progress when `won_as_trophy`, then the outcome. `None` and `Unreadable` log no outcome line.
+- `DatedOutcome` is in `models/collection.rs`, as the answers of the restore and of the import give it. `won_as_trophy` is `datedWonAsTrophy` of `CollectionRestored`, `wonAsTrophy` of `DatedImported` and `currentWonAsTrophy` of `ImportedDatedCollection`.
 

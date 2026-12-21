@@ -1014,15 +1014,15 @@ The import reads a zip made by the export. It runs in two steps:
 
 - each file of the zip replaces the file at the same path, as it is in the zip;
 - the files replaced are not copied first;
-- the files of the data folder that the zip does not hold are kept: nothing is deleted;
+- the files of the data folder that the zip does not hold are kept. Only one file can be deleted: a dated collection in progress that a trophy of the zip already won (below);
 - the settings of the zip are taken as a whole, with one exception: the folder of the saves configured at the start of the application (command line or environment variable). When there is one, the configured folder stays;
-- the trophies of the zip are added to those of the mode, and its dated collections follow the rules of a restore (see [Dated collection and trophies of a backup](#dated-collection-and-trophies-of-a-backup));
+- the trophies of the zip are added to those of the mode, and its dated collections follow the rules of a restore (see [Dated collection and trophies of a backup](#dated-collection-and-trophies-of-a-backup)). A trophy of the zip with the start date of the dated collection in progress ends it, like at a restore. This holds even when the zip holds no dated collection of that mode;
 - a file that cannot be written stops the import. The files written before it stay written, and the message names them.
 
 **What the application does afterwards**, at once, without a restart, even after a failed write:
 
 - it reads the settings again: the scan, the live view, the daily backup and the level of the logs follow the new ones (see [configuration.md](../technical/configuration.md#settings-of-an-import));
-- it reads the histories again, the collections of the modes the zip holds, and the dated collections it wrote;
+- it reads the histories again, the collections of the modes the zip holds, and the dated collections it wrote or removed;
 - it scans the saves, whatever the zip holds. The collections imported take at once what the saves hold. The import answers once the scan is over.
 
 **When it is refused:**
@@ -3555,7 +3555,9 @@ The user can delete the dated collection of the game mode shown, readable or not
 
 | Case | What happens |
 |---|---|
-| the setting of the dated collections is off | refused: the interface shows nothing about them |
+| the setting of the dated collections is off, and the dated collection can be read | refused: the interface shows nothing about them |
+| the setting of the dated collections is off, and the mode has none | refused |
+| the setting of the dated collections is off, and the dated collection cannot be read | deleted as below. The interface does not offer it: only the API does |
 | a backup of the saves, a deletion of a backup, a restore of a backup of the collection or an import of the data runs | refused. The message names what runs |
 | the mode has no dated collection | refused |
 | the dated collection cannot be set aside | refused: nothing changes |
@@ -3568,7 +3570,7 @@ The user can delete the dated collection of the game mode shown, readable or not
 
 - A backup, a restore or an import may copy or write the dated collection. So the start and the deletion wait for none of them: they are refused.
 
-Sources: the deletion and its confirmation: choices of the user; setting the file aside first and the refusal while another action runs: choices of the application.
+Sources: the deletion and its confirmation, the deletion of an unreadable dated collection while the setting is off: choices of the user; setting the file aside first and the refusal while another action runs: choices of the application.
 
 ### The setting of the dated collections
 
@@ -3578,7 +3580,7 @@ A setting turns the dated collections off (`EF-COL-16`). It is on by default. A 
 |---|---|
 | on | the dated collections work as the sections above say |
 | turned off | a scan runs at once. It pauses the dated collection in progress of each mode |
-| off | the interface shows nothing about the dated collections. The dated collection in progress and the trophies are kept as they are. The scans record nothing in the dated collection: no find, no number of runes, no trophy. Nothing is deleted. Starting and deleting a dated collection are refused |
+| off | the interface shows nothing about the dated collections. The dated collection in progress and the trophies are kept as they are. The scans record nothing in the dated collection: no find, no number of runes, no trophy. Nothing is deleted. Starting a dated collection is refused. Deleting one is refused too, unless it cannot be read (see [Deletion of a dated collection](#deletion-of-a-dated-collection)) |
 | turned on again | a scan runs at once. It resumes the paused dated collections (see [The pause of a dated collection](#the-pause-of-a-dated-collection)) |
 
 - The global collection does not depend on this setting.
@@ -3716,33 +3718,50 @@ A backup of the collection also holds the dated collection and the trophies of i
 - no trophy of the mode is ever lost nor replaced;
 - trophies of the backup that cannot be read add nothing. The rest is restored, and the log says so.
 
+**The dated collection in progress** can already be won. This happens when a trophy of the backup has its start date: it is an older copy of the same dated collection, completed elsewhere. Then:
+
+- the trophy is added, like the others;
+- the dated collection in progress is set aside in the data folder, as it is, then removed. So a new one can start;
+- no question is asked about the dated collection, even when the backup also holds one;
+- when the set-aside fails, nothing changes;
+- a dated collection in progress that cannot be read has no start date. It is never ended this way.
+
+Only a trophy brought by the backup ends it. A trophy already kept by the mode does not.
+
 **The dated collection** of the backup:
 
 | Case | What happens |
 |---|---|
-| the backup holds no dated collection | the dated collection of the mode is kept |
+| the backup holds no dated collection | the dated collection of the mode is kept, unless a trophy of the backup ended it |
+| the dated collection of the backup cannot be read | not put back. The rest is restored, and the log says so. The one in progress is kept, unless a trophy of the backup ended it |
 | a trophy of the mode, or of the backup, has its start date | not put back: it is already complete |
 | the mode has no dated collection in progress | put back |
+| a trophy of the backup ended the one in progress | put back, without a question, once the one in progress is set aside |
 | the dated collection in progress has the same start date | it is replaced by the one of the backup, without a question |
 | another dated collection is in progress, readable or not | the user chooses which one to keep. Without a choice, the restore is refused and nothing changes |
 | the user keeps the one in progress | the one of the backup is not put back |
 | the user takes the one of the backup | it replaces the one in progress |
-| the dated collection of the backup cannot be read | not put back. The rest is restored, and the log says so |
 
-- A dated collection in progress that is replaced is first set aside in the data folder, as it is. When that fails, nothing changes.
+The rows are read in this order: the first one that matches applies.
+
+- A dated collection in progress that is replaced or ended is first set aside in the data folder, as it is. When that fails, nothing changes.
+- A dated collection in progress that is ended is removed after the trophies are written.
 - Everything is decided before the first write. So a refusal never leaves half a restore.
 - The dated collection put back is the one shown at once. The next scans record their finds into it.
 - An import asks one choice for the whole zip. It applies to every mode of the zip in conflict.
 
 ```mermaid
 flowchart TD
+    W{A trophy of the backup has the start date<br/>of the dated collection in progress?} -- yes --> E[The one in progress is set aside.<br/>It is removed, unless the one of the backup takes its place]
+    W -- no --> A
+    E --> A
     A[Dated collection of the backup] --> N{The backup holds one?}
-    N -- no --> K0[The one of the mode is kept]
+    N -- no --> K0[Nothing put back]
     N -- unreadable --> K1[Not put back, a warning in the log]
     N -- yes --> T{A trophy has its start date?}
     T -- yes --> K2[Not put back]
     T -- no --> P{A dated collection in progress?}
-    P -- no --> R1[Put back]
+    P -- "no, or ended by a trophy" --> R1[Put back]
     P -- same start date --> R2[Set aside, then replaced]
     P -- another one, or unreadable --> C{The choice of the user?}
     C -- none --> X[Refused: nothing changed]
@@ -3750,5 +3769,5 @@ flowchart TD
     C -- replace --> R2
 ```
 
-Sources: bringing back the dated collection and the trophies, the choice of the user: choices of the user; the replacement without a question on the same start date, the unreadable copies, the set-aside: choices of the application.
+Sources: bringing back the dated collection and the trophies, the choice of the user, ending the dated collection in progress that a trophy of the backup already won, restoring the rest when the dated collection of the backup cannot be read: choices of the user; the replacement without a question on the same start date, the unreadable copies, the set-aside: choices of the application.
 

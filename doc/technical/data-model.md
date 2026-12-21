@@ -906,7 +906,8 @@ ProgressPoint   { date, found }
 CollectionSeen  { seen }
 CollectionBackup   { day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies }
 CollectionRestoreRequest { day, dated? }
-CollectionRestored { day, startedAt, found, setAside, dated: DatedOutcome, datedSetAside, trophiesAdded }
+CollectionRestored { day, startedAt, found, setAside, dated: DatedOutcome, datedSetAside, datedWonAsTrophy,
+                     trophiesAdded }
 DatedOutcome       'none' | 'restored' | 'kept' | 'replaced' | 'alreadyTrophy' | 'unreadable'
 DatedCollections   { enabled, total, dated: DatedCollectionSummary, trophies: TrophyEntry[],
                      trophiesReadable }
@@ -1065,7 +1066,8 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `found` | integer | the entries of the catalogue it holds as found |
 | `setAside` | string or null | the full path of the file the collection replaced. That file is set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`. Null when the mode had no collection file |
 | `dated` | `DatedOutcome` | what became of the dated collection of the backup |
-| `datedSetAside` | string or null | the full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. Null when none was replaced |
+| `datedSetAside` | string or null | the full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. Null when none was replaced nor ended, or when it had no file |
+| `datedWonAsTrophy` | boolean | a trophy of the backup has the start date of the dated collection in progress. That one was already won: it was set aside, then deleted or replaced by the one of the backup |
 | `trophiesAdded` | integer | the trophies of the backup added to those of the mode. Those whose start date the mode has already are left out |
 
 **`DatedOutcome`**: what became of a dated collection brought back by a restore or an import (rules: [business-rules.md](../functional/business-rules.md#dated-collection-and-trophies-of-a-backup)).
@@ -1073,7 +1075,7 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | Value | Meaning |
 |---|---|
 | `none` | there was none to bring back |
-| `restored` | put back, as none was in progress |
+| `restored` | put back, as none was in progress, or as the one in progress was already won as a trophy |
 | `kept` | not put back: the user kept the one in progress |
 | `replaced` | it replaced the one in progress, set aside first |
 | `alreadyTrophy` | not put back: a trophy has its start date |
@@ -1142,10 +1144,10 @@ CurrentCollection     { state, startedAt, found }
 ImportedFavouriteList { mode: GameMode, name, exists }
 ImportedHistory       { history, exists }
 ImportedDatedCollection { mode: GameMode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy,
-                          choiceRequired }
+                          currentWonAsTrophy, choiceRequired }
 DataImportResult      { settings, collections, favouriteLists, histories,
                         datedCollections: DatedImported[] }
-DatedImported         { mode: GameMode, dated: DatedOutcome, setAside }
+DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrophy }
 ```
 
 **`DataImportInspection`**: the answer of `POST /api/data/import/inspect`. It compares what the zip of an export holds with the data folder (`EF-DON-02`, see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
@@ -1201,6 +1203,7 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside }
 | `currentStartedAt` | integer or null | when the dated collection in progress of that mode was started. Null when there is none, or when it cannot be read |
 | `currentUnreadable` | boolean | the dated collection in progress of that mode cannot be read |
 | `alreadyTrophy` | boolean | a trophy of that mode, in the data folder or in the zip, has its start date: it is not put back. Trophies of the data folder that cannot be read count as none |
+| `currentWonAsTrophy` | boolean | a trophy of the zip has the start date of the dated collection in progress of that mode. That one was already won: the import sets it aside and ends it, without a choice |
 | `choiceRequired` | boolean | another dated collection of that mode is in progress, readable or not: the import needs the choice of the user |
 
 **`DataImportResult`**: the answer of `POST /api/data/import`, what the import replaced.
@@ -1211,15 +1214,16 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside }
 | `collections` | integer | the collections replaced |
 | `favouriteLists` | integer | the favourite lists written |
 | `histories` | integer | the histories replaced |
-| `datedCollections` | `DatedImported[]` | what became of each dated collection of the zip, in the order of the zip |
+| `datedCollections` | `DatedImported[]` | what became of each dated collection of the zip, in the order of the zip. Then one line for each mode whose dated collection in progress a trophy of the zip ended, the zip holding no dated collection of that mode |
 
-**`DatedImported`**: what an import did with a dated collection of the zip.
+**`DatedImported`**: what an import did with the dated collections of a mode: the one of the zip, and the one in progress.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `mode` | `GameMode` | its game mode |
-| `dated` | `DatedOutcome` | what became of it (see `DatedOutcome` above) |
-| `setAside` | string or null | the full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. Null when none was replaced |
+| `dated` | `DatedOutcome` | what became of the dated collection of the zip (see `DatedOutcome` above). `none` when the zip holds none of that mode |
+| `setAside` | string or null | the full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. Null when none was replaced nor ended, or when it had no file |
+| `wonAsTrophy` | boolean | a trophy of the zip has the start date of the dated collection in progress. That one was already won: it was set aside, then deleted or replaced by the one of the zip |
 
 ### Error
 
