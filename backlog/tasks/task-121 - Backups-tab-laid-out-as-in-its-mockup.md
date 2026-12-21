@@ -4,7 +4,7 @@ title: Backups tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:04:35Z'
-updated_date: '2026-12-21T17:13:23Z'
+updated_date: '2026-12-21T17:56:54Z'
 labels:
   - frontend
   - docs
@@ -18,7 +18,7 @@ ordinal: 129000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the Backups tab (TASK-109): 14 findings, decided by the user on 2026-12-21. Today the tab has two sub-tabs: a long form with the actions and the history below the fold, and Restore, hidden at the opening. The state of the backups is small and gives no last backup; the result of Back up now is a toast; the warning about permanent deletion is fine print. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots, outside git): C:\Users\Alexandre\AppData\Local\Temp\t109-mockup (backups.html, backups-1440.png, backups-1100.png, backups-detail.png, backups-1440x1080.png, src/). Decisions: notes of TASK-109. Open points to ask at the start: the new texts (Last backup:, the help line of Restore, the reason under a disabled Back up now, the mark of unsaved changes, the line that unfolds the introduction, the confirmation when the number of kept backups goes down), in English and in French. To check first: with which settings a backup started by Back up now runs when the form holds unsaved values (read the backend handler). No change of a business rule nor of the API.
+Review of the readability and of the journeys of the Backups tab (TASK-109): 14 findings, decided by the user on 2026-12-21. Today the tab has two sub-tabs: a long form with the actions and the history below the fold, and Restore, hidden at the opening. The state of the backups is small and gives no last backup; the result of Back up now is a toast; the warning about permanent deletion is fine print. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots, outside git): doc/design/backups-tab-mockup (backups.html, backups-1440.png, backups-1100.png, backups-detail.png, backups-1440x1080.png, src/). Decisions: notes of TASK-109. Open points to ask at the start: the new texts (Last backup:, the help line of Restore, the reason under a disabled Back up now, the mark of unsaved changes, the line that unfolds the introduction, the confirmation when the number of kept backups goes down), in English and in French. To check first: with which settings a backup started by Back up now runs when the form holds unsaved values (read the backend handler). No change of a business rule nor of the API.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

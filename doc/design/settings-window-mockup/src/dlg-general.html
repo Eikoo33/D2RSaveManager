@@ -1,0 +1,80 @@
+<div class="st-backdrop"></div>
+<section class="win st-dlg" role="dialog" aria-modal="true">
+  <h2 class="win-title">Settings</h2>
+  <button class="ghost st-x" title="Close">✕</button>
+  <div class="subtabs" role="tablist">
+    <button role="tab" class="on">General<span class="st-dot">●</span></button>
+    <button role="tab">Log</button>
+    <button role="tab">Data</button>
+  </div>
+  <div class="win-body">
+    <div class="st-cols">
+      <div>
+        <div class="st-group">
+          <h3>Saves</h3>
+          <label class="st-field">
+            <span class="st-label">Saves folder</span>
+            <input type="text" value="C:\Users\Public\Saved Games\Diablo II Resurrected" spellcheck="false">
+            <span class="st-hint">Windows: <code>C:\Users\&lt;you&gt;\Saved Games\Diablo II Resurrected</code></span>
+          </label>
+        </div>
+        <div class="st-group">
+          <h3>Languages</h3>
+          <div class="st-pair">
+            <label class="st-field">
+              <span class="st-label">Interface language</span>
+              <select><option>English</option></select>
+            </label>
+            <label class="st-field changed">
+              <span class="st-label">Item language <span class="st-changed">changed</span></span>
+              <select><option>Français</option></select>
+            </label>
+          </div>
+          <span class="st-hint">Item language: names, types and properties of items, and the text searched in the Items tab.</span>
+        </div>
+        <div class="st-group">
+          <h3>Characters and items</h3>
+          <label class="st-field changed">
+            <span class="st-label">Mule pattern <span class="st-changed">changed</span></span>
+            <input type="text" value="^(Mule|Toto|Bank)" spellcheck="false">
+            <span class="st-hint">Regular expression, case-insensitive, matched against the character name (e.g. ^Mule, ^(Mule|Toto)). Matching active characters are listed under “Mules”. Leave empty to disable.</span>
+          </label>
+          <div class="st-field">
+            <label class="st-check"><input type="checkbox"><span>Show miscellaneous items in the item lists</span></label>
+            <span class="st-hint">Potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. Hidden, they stay drawn in the layouts.</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="st-group">
+          <h3>Game mode</h3>
+          <div class="st-field">
+            <label class="st-check"><input type="checkbox"><span>Lock the game mode</span></label>
+            <span class="st-hint">While locked, the mode shown cannot be changed: its selectors are hidden from the header.</span>
+          </div>
+        </div>
+        <div class="st-group">
+          <h3>Collection</h3>
+          <div class="st-field">
+            <label class="st-check"><input type="checkbox" checked><span>Dated collections</span></label>
+            <span class="st-hint">A dated collection counts only what is found after its start. When this setting is off, nothing is recorded in it.</span>
+          </div>
+        </div>
+        <div class="st-group">
+          <h3>Log</h3>
+          <label class="st-field">
+            <span class="st-label">Log level</span>
+            <select><option>Information</option></select>
+            <span class="st-hint">Events at this level and more serious ones are written (Error &gt; Warning &gt; Information &gt; Debug); applied without a restart.</span>
+          </label>
+        </div>
+        <div class="st-note">Scan settings are in the “<span class="st-link">Scans</span>” tab, backup settings in the “<span class="st-link">Backups</span>” tab.</div>
+      </div>
+    </div>
+  </div>
+  <div class="st-foot">
+    <span class="st-state dirty">2 changes not saved: <b>Item language</b>, <b>Mule pattern</b></span>
+    <button type="button">Cancel</button>
+    <button type="button" class="primary">Save</button>
+  </div>
+</section>

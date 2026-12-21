@@ -33,3 +33,5 @@ One colour value comes from the game: the red `#ff4d4d`, used for the unmet requ
 | Marcellus SC | titles of the earlier mockups, still declared by the style sheets | SIL Open Font License 1.1 |
 
 Source Sans carries the reserved font name "Source". A subset or a modified version of it must take another name.
+
+The other mockups of `doc/design/` have no fonts of their own. Their pages load the fonts of this folder. They lose their fonts when this folder moves.

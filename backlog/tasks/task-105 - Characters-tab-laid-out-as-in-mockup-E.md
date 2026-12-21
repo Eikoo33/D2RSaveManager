@@ -4,7 +4,7 @@ title: Characters tab laid out as in mockup E
 status: To Do
 assignee: []
 created_date: '2026-12-21T11:27:53Z'
-updated_date: '2026-12-21T17:13:55Z'
+updated_date: '2026-12-21T17:48:09Z'
 labels:
   - frontend
   - docs
@@ -53,4 +53,8 @@ Review of the readability and of the journeys of the Characters tab (TASK-34): 1
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-21 | Mockup E is kept in the repository, in doc/design/characters-tab-mockup/ (pages, screenshots, sources, fonts). It replaces the temporary folder named in the description | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The right column removed by mockup E also held the summary and the detail of the skills, the detail of a quest and of an aura of the mercenary: they go to a side window of fixed width inside these sub-tabs (review TASK-127, applied by its follow-up task) | user |
 <!-- SECTION:NOTES:END -->

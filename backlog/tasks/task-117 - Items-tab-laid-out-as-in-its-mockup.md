@@ -4,7 +4,7 @@ title: Items tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:06:57Z'
-updated_date: '2026-12-21T17:13:22Z'
+updated_date: '2026-12-21T17:56:50Z'
 labels:
   - frontend
   - docs
@@ -18,7 +18,7 @@ ordinal: 125000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the Items tab (TASK-106): 14 findings, each decided by the user on 2026-12-21. Today the owner column and the buttons do not line up, the copies of a group cannot be compared in the list, the card column is empty until a click and costs the status icons under 1200 px, the filter values vanish while typing and the count and the paging do not count the same thing. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots, outside git): C:\Users\Alexandre\AppData\Local\Temp\t106-mockup (items.html, items-all.html, items-1440.png, items-1100.png, items-all-1440.png, items-all-1100.png, items-detail.png, src/). Decisions: notes of TASK-106. Open points to ask at the start: the new name of the filter block Location, the words written after each status badge, and the texts of the new lines (Filters:, rows, rows shown, help line), in English and in French. To check first: that the front end can keep every facet value at 0 without a change of the API (finding 9).
+Review of the readability and of the journeys of the Items tab (TASK-106): 14 findings, each decided by the user on 2026-12-21. Today the owner column and the buttons do not line up, the copies of a group cannot be compared in the list, the card column is empty until a click and costs the status icons under 1200 px, the filter values vanish while typing and the count and the paging do not count the same thing. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots, outside git): doc/design/items-tab-mockup (items.html, items-all.html, items-1440.png, items-1100.png, items-all-1440.png, items-all-1100.png, items-detail.png, src/). Decisions: notes of TASK-106. Open points to ask at the start: the new name of the filter block Location, the words written after each status badge, and the texts of the new lines (Filters:, rows, rows shown, help line), in English and in French. To check first: that the front end can keep every facet value at 0 without a change of the API (finding 9).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

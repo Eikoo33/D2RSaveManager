@@ -1,0 +1,67 @@
+# Mockup of the character sheet and of the shared stash sheet
+
+This folder holds the mockup of the character sheet and of the shared stash sheet in the graphic base of mockup E. The review of the sheets produced it (Backlog task TASK-127). It is the model of their new layout (Backlog task TASK-131).
+
+The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
+
+This mockup complements the [mockup of the Characters tab](../characters-tab-mockup/README.md). Mockup E settles the header of the sheet, the floating item card and the Overview of a mule. This mockup draws the sub-tabs of the sheet.
+
+## Files
+
+Each page has a screenshot at 1440 × 900 and one at 1100 × 900 in `narrow/`.
+
+| File | What it shows |
+|---|---|
+| `overview.html`, `overview.png` | the Overview sub-tab of a played character: the filter, the weapon set, the help line of the marks, and the grids |
+| `character.html`, `character.png` | the Character sub-tab: the statistics and the sources of a value |
+| `mercenary.html`, `mercenary.png` | the Mercenary sub-tab |
+| `skills.html`, `skills.png` | the Skills sub-tab: the three trees side by side with the names of the skills, and the detail of a skill in a side window |
+| `skills-detail.html`, `skills-detail.png` | a close-up at scale 2 of the skill trees |
+| `quests.html`, `quests.png` | the Quests and Waypoints sub-tab, quests shown |
+| `waypoints.html`, `waypoints.png` | the same sub-tab, waypoints shown |
+| `items.html`, `items.png` | the Items sub-tab: the list of the items, the card of one item, and the foot with "Archive to…" |
+| `stash.html`, `stash.png` | the sheet of the shared stash: sub-tabs as for a character, and a filter that dims the grids |
+| `src/` | the sources of the pages: the style sheets in layers, `sheet.css` for the sheets, the body `body-e.html` of mockup E, and the script `build.py` that builds the pages |
+| `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/`. `img/skills/` holds the skill icons and `img/quests/` the quest icons. |
+| `shot.sh` | the script that takes one screenshot with headless Edge |
+
+Open `overview.html` in a browser to see the mockup. It loads nothing from the network.
+
+## Rebuild and screenshots
+
+1. Run `python3 -B src/build.py`. It writes the eight pages.
+2. `skills-detail.html` is not built. It is a copy of `skills.html` with a changed style. One rule moves the page. The narrow layout is turned off. After a rebuild, copy `skills.html` again and redo these changes.
+3. Run `./shot.sh <page> <png> [width] [height] [scale]` from WSL to retake a screenshot. For example `./shot.sh skills.html skills.png 1440 900`.
+4. The close-up is `./shot.sh skills-detail.html skills-detail.png 904 630 2`.
+
+The script keeps the Edge profile in the Windows temporary folder, outside the repository.
+
+## What is invented
+
+- The whole Mercenary page is invented. No screenshot of this sub-tab exists.
+- The names of the waypoints come from the game, not from the application.
+- The arrows of the skill trees come from the game, not from the application.
+- The other values are illustrative. No page reads a save.
+
+## Decisions
+
+The decisions on this mockup are in the notes of Backlog task TASK-127. Backlog task TASK-131 applies them.
+
+The mockup differs from the decisions on four points:
+
+| Subject | The mockup | The decision |
+|---|---|---|
+| sub-tab shown | nothing says it | the sub-tab is not remembered from one character to the next |
+| "Archive to…" | a fixed foot on the Items page | the action bar of the Overview sub-tab |
+| legend of Quests and Waypoints | one legend for both views | the legend changes with the view shown |
+| sheet of the shared stash | a column that chooses the shared stash | the column is removed, because a game mode has one shared stash |
+
+## Fonts
+
+The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
+
+The build script writes this path into the pages. The pages lose their fonts when the folder of the Characters mockup moves.
+
+## Style layers
+
+`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `src/body-e.html` is an unchanged copy too. They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.

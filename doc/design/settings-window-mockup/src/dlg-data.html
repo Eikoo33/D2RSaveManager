@@ -1,0 +1,60 @@
+<div class="st-backdrop"></div>
+<section class="win st-dlg" role="dialog" aria-modal="true">
+  <h2 class="win-title">Settings</h2>
+  <button class="ghost st-x" title="Close">✕</button>
+  <div class="subtabs" role="tablist">
+    <button role="tab">General</button>
+    <button role="tab">Log</button>
+    <button role="tab" class="on">Data</button>
+  </div>
+  <div class="win-body">
+    <div class="st-datacols">
+      <div class="st-block">
+        <h3>Export</h3>
+        <div class="st-inout">
+          <div class="in">
+            <h4>The export holds</h4>
+            <ul>
+              <li>the settings</li>
+              <li>the collections, with the dated collections and the trophies</li>
+              <li>the favourite lists</li>
+              <li>the histories of the scans and backups</li>
+            </ul>
+          </div>
+          <div class="out">
+            <h4>The export does not hold</h4>
+            <ul>
+              <li>the move buffer</li>
+              <li>the versions set aside</li>
+              <li>the logs</li>
+              <li>the saves</li>
+            </ul>
+          </div>
+        </div>
+        <div class="st-act">
+          <button type="button" class="primary">Export the data…</button>
+          <span class="st-hint">One zip file, downloaded by the browser.</span>
+        </div>
+      </div>
+      <div class="st-block">
+        <h3>Import</h3>
+        <p>Choose a zip made by the export. A window then lists what it holds and what it replaces. Nothing is written before you confirm.</p>
+        <div class="st-alert">The files listed replace those of the application, <b>without a copy of what they replace</b>. What the file does not hold is kept.</div>
+        <div class="st-act">
+          <button type="button">Import data…</button>
+        </div>
+      </div>
+      <div class="st-block wide">
+        <h3>Where the files are</h3>
+        <p>The data folder holds the settings, the collections, the favourite lists, the histories and the logs. The logs folder is its <span class="st-path">logs</span> sub-folder.</p>
+        <div class="st-act">
+          <button type="button">Open the logs folder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="st-foot">
+    <span class="st-state">No change to save</span>
+    <button type="button">Close</button>
+  </div>
+</section>

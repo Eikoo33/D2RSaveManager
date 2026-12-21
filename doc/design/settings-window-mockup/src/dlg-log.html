@@ -1,0 +1,61 @@
+<div class="st-backdrop"></div>
+<section class="win st-dlg" role="dialog" aria-modal="true">
+  <h2 class="win-title">Settings</h2>
+  <button class="ghost st-x" title="Close">✕</button>
+  <div class="subtabs" role="tablist">
+    <button role="tab">General<span class="st-dot">●</span></button>
+    <button role="tab" class="on">Log</button>
+    <button role="tab">Data</button>
+  </div>
+  <div class="win-body st-logbody">
+    <div class="st-filters">
+      <label class="st-field">
+        <span class="st-label">Minimum level</span>
+        <select><option>Information and more serious</option></select>
+      </label>
+      <label class="st-field">
+        <span class="st-label">Category</span>
+        <select><option>All categories</option></select>
+      </label>
+      <button type="button">Refresh</button>
+      <button type="button" class="st-push">Open the logs folder</button>
+    </div>
+    <div class="st-loghelp">
+      <span>The last 200 events, the most recent on top.</span>
+      <span class="st-count"><b class="st-err">1 error</b><b class="st-warn">3 warnings</b></span>
+      <span>Level written at present: <b>Information</b> (<span class="st-link">General</span> tab)</span>
+    </div>
+    <div class="st-table">
+      <table>
+        <thead><tr><th>Time</th><th>Level</th><th>Category</th><th>Message</th></tr></thead>
+        <tbody>
+          <tr class="day"><td colspan="4">2026-12-20</td></tr>
+          <tr class="entry"><td class="time">15:41:12<span>.402</span></td><td class="level">Information</td><td class="cat">scan</td><td class="msg">Scan (MANUAL): 10 characters, 495 items in 4 ms (1 files read again, 17 taken from the cache)</td></tr>
+          <tr class="entry error"><td class="time">15:40:03<span>.517</span></td><td class="level">Error</td><td class="cat">collection</td><td class="msg">The dated collection of Reign of the Warlock, softcore cannot be written: Access is denied. (os error 5)</td></tr>
+          <tr class="entry warn"><td class="time">15:36:20<span>.266</span></td><td class="level">Warning</td><td class="cat">git</td><td class="msg">git push failed (128): <button class="small" aria-expanded="true">Details (2)</button></td></tr>
+          <tr class="details"><td colspan="4"><pre>fatal: unable to access 'https://github.com/…/d2r-saves.git/': Could not resolve host: github.com
+error: failed to push some refs to 'https://github.com/…/d2r-saves.git'</pre></td></tr>
+          <tr class="entry"><td class="time">15:34:55<span>.880</span></td><td class="level">Information</td><td class="cat">git</td><td class="msg">git rev-parse --show-toplevel: 128</td></tr>
+          <tr class="entry"><td class="time">15:34:55<span>.844</span></td><td class="level">Information</td><td class="cat">backup</td><td class="msg">Backup of the saves (MANUAL) to C:\Users\Public\D2R backups\20261220-ROTW, C:\Users\Public\D2R backups\20261220-ROTW-HC, C:\Users\Public\D2R backups\20261220-EXPANSION, C:\Users\Public\D2R backups\20261220-EXPANSION-HC: 16 file(s) copied, 0 unchanged</td></tr>
+          <tr class="entry"><td class="time">15:34:55<span>.844</span></td><td class="level">Information</td><td class="cat">backup</td><td class="msg">Collections copied by the backup (MANUAL): Reign of the Warlock, softcore</td></tr>
+          <tr class="entry"><td class="time">15:34:55<span>.778</span></td><td class="level">Information</td><td class="cat">collection</td><td class="msg">Collection started for Reign of the Warlock, softcore (take-over): 509 finds from the Chronicle, 49 found before</td></tr>
+          <tr class="entry"><td class="time">15:34:48<span>.161</span></td><td class="level">Information</td><td class="cat">scan</td><td class="msg">Scan (STARTUP): 10 characters, 495 items in 40 ms (18 files read again, 0 taken from the cache)</td></tr>
+          <tr class="entry warn"><td class="time">15:34:48<span>.144</span></td><td class="level">Warning</td><td class="cat">scan</td><td class="msg">Classic character ignored in the saves folder: TestClassicHC.d2s (Classic is not supported)</td></tr>
+          <tr class="entry warn"><td class="time">15:34:48<span>.143</span></td><td class="level">Warning</td><td class="cat">scan</td><td class="msg">Classic character ignored in the saves folder: TestClassic.d2s (Classic is not supported)</td></tr>
+          <tr class="entry"><td class="time">15:34:48<span>.121</span></td><td class="level">Information</td><td class="cat">scan</td><td class="msg">Automatic scan every 10 min</td></tr>
+          <tr class="entry"><td class="time">15:34:48<span>.121</span></td><td class="level">Information</td><td class="cat">server</td><td class="msg">Listening on http://127.0.0.1:18192</td></tr>
+          <tr class="entry"><td class="time">15:34:48<span>.088</span></td><td class="level">Information</td><td class="cat">settings</td><td class="msg">Saves folder: C:\Users\Public\Saved Games\Diablo II Resurrected</td></tr>
+          <tr class="entry"><td class="time">15:34:48<span>.087</span></td><td class="level">Information</td><td class="cat">server</td><td class="msg">Data folder: C:\Users\Public\.d2r-save-manager</td></tr>
+          <tr class="day"><td colspan="4">2026-12-19</td></tr>
+          <tr class="entry"><td class="time">22:00:00<span>.214</span></td><td class="level">Information</td><td class="cat">backup</td><td class="msg">Backup of the saves (DAILY) to C:\Users\Public\D2R backups\20261219-ROTW: 0 file(s) copied, 12 unchanged</td></tr>
+          <tr class="entry"><td class="time">21:42:10<span>.630</span></td><td class="level">Information</td><td class="cat">scan</td><td class="msg">Scan (SCHEDULED): 10 characters, 495 items in 2 ms (0 files read again, 18 taken from the cache)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="st-foot">
+    <span class="st-state dirty">2 changes not saved: <b>Item language</b>, <b>Mule pattern</b></span>
+    <button type="button">Cancel</button>
+    <button type="button" class="primary">Save</button>
+  </div>
+</section>

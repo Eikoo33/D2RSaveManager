@@ -1,0 +1,163 @@
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/favicon.svg" alt="">
+      <h1>D2R Save Manager</h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab">Characters</button>
+      <button role="tab">Items</button>
+      <button role="tab">Collection</button>
+      <button role="tab">Transfer</button>
+      <button role="tab" class="on">Backups</button>
+      <button role="tab">Scans</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="mode">
+      <div class="mode-shown"><span>Reign of the Warlock</span><span>Softcore</span></div>
+      <div class="mode-pick">
+        <select><option>Reign of the Warlock</option></select>
+        <select><option>Softcore</option></select>
+        <button class="small" disabled>Switch</button>
+      </div>
+      <div class="stats"><span>9 active</span><span>1 archived</span><span>495 items</span></div>
+    </div>
+    <div class="icons">
+      <button class="ghost" title="Rescan">⟳</button>
+      <button class="ghost" title="User guide">?</button>
+      <button class="ghost" title="Settings">⚙</button>
+      <button class="ghost" title="About">ⓘ</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="work">
+      <div class="toprow">
+        <!-- state of the backups and the immediate backup -->
+        <section class="state win">
+          <h2 class="win-title">Backup of the saves</h2>
+          <div class="win-body">
+            <dl class="facts2">
+              <dt>Last backup:</dt>
+              <dd>12/20/2026, 11:15 PM<span class="badge manual">Manual</span></dd>
+              <dt>Next daily backup:</dt>
+              <dd>12/21/2026, 10:00 PM</dd>
+            </dl>
+            <button class="primary wide">Back up now</button>
+            <p class="result-line">2 file(s) copied to <code>C:\Users\<wbr>Public\<wbr>D2R backups\<wbr>20261220-ROTW</code></p>
+            <div class="row-end">
+              <button class="small">Open the backup folder</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- dated backups of the game mode shown -->
+        <section class="restore win">
+          <h2 class="win-title">Restore</h2>
+          <div class="win-body">
+            <div class="mode-line"><span>Reign of the Warlock</span><span>Softcore</span></div>
+            <p class="hint">Click a backup to see its characters and restore one.</p>
+            <ul class="copies">
+              <li>
+                <span class="date">Sunday, December 20, 2026</span><span class="n">9 characters</span><span class="go">›</span>
+                <button class="icon" title="Open the folder of the backup of Sunday, December 20, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h6l2 2.5h10V19z"/><path d="M3 11h18"/></svg></button>
+                <button class="icon" title="Delete the backup of Sunday, December 20, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+              </li>
+              <li class="hover">
+                <span class="date">Saturday, December 19, 2026</span><span class="n">9 characters</span><span class="go">›</span>
+                <button class="icon" title="Open the folder of the backup of Saturday, December 19, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h6l2 2.5h10V19z"/><path d="M3 11h18"/></svg></button>
+                <button class="icon" title="Delete the backup of Saturday, December 19, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+              </li>
+              <li>
+                <span class="date">Friday, December 18, 2026</span><span class="n">9 characters</span><span class="go">›</span>
+                <button class="icon" title="Open the folder of the backup of Friday, December 18, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h6l2 2.5h10V19z"/><path d="M3 11h18"/></svg></button>
+                <button class="icon" title="Delete the backup of Friday, December 18, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+              </li>
+              <li>
+                <span class="date">Wednesday, December 16, 2026</span><span class="n">8 characters</span><span class="go">›</span>
+                <button class="icon" title="Open the folder of the backup of Wednesday, December 16, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6h6l2 2.5h10V19z"/><path d="M3 11h18"/></svg></button>
+                <button class="icon" title="Delete the backup of Wednesday, December 16, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- history of the backups -->
+      <section class="history win">
+        <h2 class="win-title">History</h2>
+        <div class="win-body">
+          <ol class="runs">
+{{RUNS}}
+          </ol>
+        </div>
+        <div class="win-foot pager">
+          <span class="range">1–20 of 34</span>
+          <div class="nav">
+            <button class="small" disabled title="First page">«</button>
+            <button class="small" disabled title="Previous page">‹</button>
+            <span class="pos">page 1 / 2</span>
+            <button class="small" title="Next page">›</button>
+            <button class="small" title="Last page">»</button>
+          </div>
+          <label class="size"><select><option>20</option></select><span>per page</span></label>
+        </div>
+      </section>
+    </div>
+
+    <!-- settings of the backups -->
+    <section class="settings win">
+      <h2 class="win-title">Settings</h2>
+      <div class="win-body">
+        <label class="check main"><input type="checkbox" checked><span>Back up the saves automatically</span></label>
+
+        <label class="fld">
+          <span class="lbl">Backup folder</span>
+          <input type="text" value="C:\Users\Public\D2R backups" spellcheck="false">
+          <p class="hint">Absolute path, outside the saves folder. Each backup goes into <code>C:\Users\<wbr>Public\<wbr>D2R backups\<wbr>20261220-ROTW</code>.</p>
+        </label>
+
+        <label class="fld">
+          <span class="lbl">Dated backups kept per game mode</span>
+          <input type="text" class="num" value="10">
+          <p class="hint">Counted per game mode: each game mode keeps its most recent dated backups, up to this number. <strong>After each backup, the older ones are permanently deleted (not sent to the Recycle Bin).</strong> 0 = keep all backups.</p>
+        </label>
+
+        <h3 class="group">When</h3>
+        <label class="check"><input type="checkbox" checked><span>When the application starts</span></label>
+        <div class="ln">
+          <span>While the game is running: at launch, every</span>
+          <input type="text" class="num" value="30">
+          <span>minutes and when it closes</span>
+        </div>
+        <p class="hint">0 = no backup tied to the game.</p>
+        <div class="ln">
+          <label class="check"><input type="checkbox" checked><span>Every day at</span></label>
+          <span class="time"><select aria-label="Hour"><option>22</option></select><span>:</span><select aria-label="Minute"><option>00</option></select></span>
+          <span class="hint">Local time, whether the game is running or not.</span>
+        </div>
+
+        <h3 class="group">Git</h3>
+        <label class="check off"><input type="checkbox" disabled><span>After each backup, commit and push the game saves folder</span></label>
+        <p class="hint"><strong>The saves folder is not in a git repository.</strong></p>
+        <label class="fld">
+          <span class="lbl">Commit message</span>
+          <span class="msg-line">
+            <input type="text" disabled placeholder="D2R backup of {date} at {time} ({trigger})">
+            <button class="small" disabled>Default message</button>
+          </span>
+          <p class="hint">{date}, {time} and {trigger} are replaced. Empty: default message. Example: D2R backup of 20/12/2026 at 23:15:07 (Manual)</p>
+        </label>
+        <label class="fld">
+          <span class="lbl">SSH key (push)</span>
+          <input type="text" disabled placeholder="C:\Users\&lt;you&gt;\.ssh\id_ed25519">
+          <p class="hint">Path of the private key (without a passphrase) used for the push. Empty: SSH configuration of the account running the application.</p>
+        </label>
+        <p class="hint">Only the saves folder is committed (git add / commit limited to it), with the git command of the machine running the application (bundled with the Windows setup) and the SSH key set above. Push only if the branch tracks a remote branch; a failed push is retried at the next backup.</p>
+      </div>
+      <div class="win-foot">
+        <button>Save</button>
+      </div>
+    </section>
+  </div>
+</div>

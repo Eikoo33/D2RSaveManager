@@ -1,0 +1,48 @@
+# Mockup of the Items tab
+
+This folder holds the mockup of the Items tab in the graphic base of mockup E. The review of the tab produced it (Backlog task TASK-106). It is the model of the new layout of the Items tab (Backlog task TASK-117).
+
+The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
+
+## Files
+
+| File | What it shows |
+|---|---|
+| `items.html`, `items-1440.png` | a search with five terms, a group of copies open, and the card of one copy on the right, at 1440 × 900 |
+| `items-1100.png` | the same page at 1100 px of width |
+| `items-all.html`, `items-all-1440.png` | the tab with no search and no item chosen, with the line "Show more" at the bottom, at 1440 × 900 |
+| `items-all-1100.png` | the same page at 1100 px of width |
+| `detail.html`, `items-detail.png` | a close-up at scale 2 of the open group and of its two copies |
+| `src/` | the sources of the pages: the style sheets in layers, `items.css` for this tab, and the script `build_items.py` that builds the pages |
+| `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
+| `shot.sh` | the script that takes one screenshot with headless Edge |
+
+Open `items.html` in a browser to see the mockup. It loads nothing from the network.
+
+## Rebuild and screenshots
+
+1. Run `python3 -B src/build_items.py`. It writes `items.html` and `items-all.html`. `detail.html` is a hand-written page. It shows `items.html` in a moved frame.
+2. Run `./shot.sh <page> <png> <width> <height> [scale]` from WSL to retake a screenshot. For example `./shot.sh items.html items-1440.png 1440 900`.
+3. The close-up is `./shot.sh detail.html items-detail.png 1150 250 2`.
+
+The script keeps the Edge profile in the Windows temporary folder, outside the repository.
+
+## What is invented
+
+The rows are illustrative. The items, the owners, the counts and the properties are examples. No page reads a save.
+
+## Decisions
+
+The decisions on this mockup are in the notes of Backlog task TASK-106. Backlog task TASK-117 applies them.
+
+The mockup differs from the decisions on one point. It draws a single ★ favourite button on a row. The user kept the two favourite buttons of the application.
+
+## Fonts
+
+The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
+
+The build script writes this path into the pages. The pages lose their fonts when the folder of the Characters mockup moves.
+
+## Style layers
+
+`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.

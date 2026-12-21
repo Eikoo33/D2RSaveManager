@@ -1,0 +1,173 @@
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/favicon.svg" alt="">
+      <h1>D2R Save Manager</h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab">Characters</button>
+      <button role="tab">Items</button>
+      <button role="tab">Collection</button>
+      <button role="tab">Transfer</button>
+      <button role="tab">Backups</button>
+      <button role="tab" class="on">Scans</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="mode">
+      <div class="mode-shown"><span>Reign of the Warlock</span><span>Softcore</span></div>
+      <div class="mode-pick">
+        <select><option>Reign of the Warlock</option></select>
+        <select><option>Softcore</option></select>
+        <button class="small" disabled>Switch</button>
+      </div>
+      <div class="stats"><span>9 active</span><span>1 archived</span><span>463 items</span></div>
+    </div>
+    <div class="icons">
+      <button class="ghost" title="Reload saves">⟳</button>
+      <button class="ghost" title="User guide">?</button>
+      <button class="ghost" title="Settings">⚙</button>
+      <button class="ghost" title="About">ⓘ</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="sc-settings win">
+      <h2 class="win-title">Settings</h2>
+      <div class="win-body">
+        <label class="sc-field">
+          <span class="sc-label">Automatic scan every</span>
+          <span class="sc-input"><input type="number" value="10" min="0" max="1440"><span>minutes</span></span>
+          <span class="sc-hint">0 = disabled; ⟳ reloads the saves at any time.</span>
+        </label>
+        <label class="sc-field">
+          <span class="sc-label">Continuous scan while the game is running, every</span>
+          <span class="sc-input"><input type="number" value="2" min="0" max="3600"><span>seconds</span></span>
+          <span class="sc-hint">A save written by the game is picked up immediately. 0 = disabled.</span>
+        </label>
+        <div class="sc-save"><button>Save</button></div>
+      </div>
+    </aside>
+
+    <main class="sc-main win">
+      <h2 class="win-title">Scans of the saves</h2>
+      <div class="win-body">
+        <section class="sc-state sc-bad">
+          <div>
+            <div class="sc-last"><span>Last scan: 12/19/2026, 08:46 PM</span><span class="sc-trig scheduled">Automatic</span></div>
+            <div class="sc-outcome">
+              <span class="sc-err">⚠ 1 unreadable file(s)</span>
+              <span class="sc-soft">·</span>
+              <span>10 characters · 1 stashes · 463 items</span>
+            </div>
+            <div class="sc-next">next automatic scan: 12/19/2026, 08:56 PM</div>
+          </div>
+          <div class="sc-state-actions"><button class="primary">Scan now</button></div>
+        </section>
+        <p class="sc-help">A scan reads the saves and keeps them in memory; its summary is recorded in the scan history. Only the date and size of the files are read as long as nothing changes.</p>
+
+        <h3 class="sc-history-title">Scan history</h3>
+        <div class="sc-cols">
+          <span>Time</span><span>Trigger</span><span>Result</span><span class="sc-c-content">Content read</span><span>Duration</span>
+        </div>
+        <div class="sc-day">12/19/2026</div>
+        <ol class="sc-runs">
+          <li class="sc-run sc-idle sc-error">
+            <details>
+              <summary class="sc-row">
+                <span class="sc-when">08:46 PM</span>
+                <span class="sc-trig scheduled">Automatic</span>
+                <span class="sc-result">unchanged <span class="sc-err">· ⚠ 1 unreadable file(s)</span></span>
+                <span class="sc-content">10 characters · 1 stashes · 463 items</span>
+                <span class="sc-dur">3 ms</span>
+              </summary>
+            </details>
+          </li>
+          <li class="sc-run sc-error">
+            <details open>
+              <summary class="sc-row">
+                <span class="sc-when">08:41 PM</span>
+                <span class="sc-trig manual">Manual</span>
+                <span class="sc-result"><span class="sc-changed">1 file(s) rewritten, 0 removed</span> <span class="sc-err">· ⚠ 1 unreadable file(s)</span></span>
+                <span class="sc-content">10 characters · 1 stashes · 463 items</span>
+                <span class="sc-dur">9 ms</span>
+              </summary>
+              <div class="sc-detail">
+                <ul class="sc-problems">
+                  <li><span class="sc-status error">unreadable</span><span class="sc-owner">TotoI</span><span class="sc-err"> — Unexpected end of file (bit 6184)</span></li>
+                </ul>
+                <ul class="sc-files">
+                  <li><span class="sc-status modified">modified</span><span class="sc-owner">TotoI</span></li>
+                </ul>
+                <div class="sc-meta">1 save(s) read from disk, 17 from the cache · C:\Users\Public\Saved Games\Diablo II Resurrected</div>
+              </div>
+            </details>
+          </li>
+          <li class="sc-run sc-idle">
+            <details>
+              <summary class="sc-row">
+                <span class="sc-when">08:38 PM</span>
+                <span class="sc-trig">Change</span>
+                <span class="sc-result">unchanged</span>
+                <span class="sc-content">10 characters · 1 stashes · 495 items</span>
+                <span class="sc-dur">2 ms</span>
+              </summary>
+            </details>
+          </li>
+          <li class="sc-run sc-idle sc-noexpand">
+            <div class="sc-row">
+              <span class="sc-when">08:16 PM – 08:36 PM</span>
+              <span class="sc-trig scheduled">Automatic × 3</span>
+              <span class="sc-result">unchanged</span>
+              <span class="sc-content">10 characters · 1 stashes · 495 items</span>
+              <span class="sc-dur"></span>
+            </div>
+          </li>
+          <li class="sc-run">
+            <details>
+              <summary class="sc-row">
+                <span class="sc-when">08:12 PM</span>
+                <span class="sc-trig live">Continuous</span>
+                <span class="sc-result"><span class="sc-changed">2 file(s) rewritten, 0 removed</span></span>
+                <span class="sc-content">10 characters · 1 stashes · 495 items</span>
+                <span class="sc-dur">5 ms</span>
+              </summary>
+            </details>
+          </li>
+          <li class="sc-run">
+            <details>
+              <summary class="sc-row">
+                <span class="sc-when">08:12 PM</span>
+                <span class="sc-trig live">Continuous</span>
+                <span class="sc-result"><span class="sc-changed">1 file(s) rewritten, 0 removed</span></span>
+                <span class="sc-content">10 characters · 1 stashes · 495 items</span>
+                <span class="sc-dur">4 ms</span>
+              </summary>
+            </details>
+          </li>
+          <li class="sc-run">
+            <details>
+              <summary class="sc-row">
+                <span class="sc-when">08:06 PM</span>
+                <span class="sc-trig">Startup</span>
+                <span class="sc-result"><span class="sc-changed">16 file(s) rewritten, 0 removed</span></span>
+                <span class="sc-content">10 characters · 1 stashes · 495 items</span>
+                <span class="sc-dur">37 ms</span>
+              </summary>
+            </details>
+          </li>
+        </ol>
+        <div class="sc-pager">
+          <span class="sc-soft">1–9 of 9</span>
+          <div class="sc-nav">
+            <button class="small" disabled title="First page">«</button>
+            <button class="small" disabled title="Previous page">‹</button>
+            <span class="sc-pos">page 1 / 1</span>
+            <button class="small" disabled title="Next page">›</button>
+            <button class="small" disabled title="Last page">»</button>
+          </div>
+          <label class="sc-size"><select><option>20</option></select><span class="sc-soft">per page</span></label>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
