@@ -334,7 +334,7 @@ A refusal of the Recycle Bin is `RestoreError::NotTrashed` ([`IO_ERROR`](api.md#
 
 **`unless_running`**:
 
-- The `ExclusiveWork` kinds are `BackupDeletion`, `CollectionRestore` and `DataImport`.
+- The `ExclusiveWork` kinds (`exclusive_work`) are `BackupDeletion`, `CollectionRestore` and `DataImport`.
 - A backup asked meanwhile waits for the end of the work.
 - A work refused gets what runs: `None` for a backup, the kind of the other work otherwise.
 - `working` keeps the kind of the work that holds the lock. It is read and written under its own mutex, so a refusal never names a work that already ended.
@@ -2061,7 +2061,7 @@ Tests:
 
 | Crate | Module or type | What it does |
 |---|---|---|
-| `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
+| `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`storage_layout::DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::list_copies` | reads the `collection.json` of each dated folder (below) |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | restores a backup of the collection (below) |
 | `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), a deletion of a backup (`BackupDeletionRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |

@@ -130,10 +130,10 @@ mod tests {
     use std::path::PathBuf;
 
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
-    use crate::backup::recorded_backups::ExclusiveWork;
     use crate::collection::backup_copies::CollectionCopyError;
     use crate::collection::collection_service::CollectionError;
     use crate::collection::dated_service::{DatedAction, DatedBlocked, DatedCollectionError};
+    use crate::exclusive_work::ExclusiveWork;
     use crate::save_store::SaveStoreError;
 
     /// The error in English and in French.

@@ -17,10 +17,8 @@ use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::save_files::{
     character_files, eq_ignore_case, exists, file_name, is_archive_folder, resolve_folder,
 };
+use crate::storage_layout::SET_ASIDE_DIR;
 use crate::time::clock::Clock;
-
-/// Folder of the data folder where a restore sets the replaced characters aside.
-pub(crate) const SET_ASIDE_DIR: &str = "set-aside";
 
 /// A character of a dated backup to restore.
 #[derive(Clone, Copy, Debug, PartialEq)]

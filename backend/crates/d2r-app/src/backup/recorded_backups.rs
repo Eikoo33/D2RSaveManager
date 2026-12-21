@@ -6,19 +6,9 @@ use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
+use crate::exclusive_work::ExclusiveWork;
 use crate::history::backup_history::{BackupHistory, BackupRecord};
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
-
-/// A work done while no copy runs: no copy nor other such work runs meanwhile.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ExclusiveWork {
-    /// The deletion of a backup by the user.
-    BackupDeletion,
-    /// The restore of a copy of the collection of a game mode.
-    CollectionRestore,
-    /// The writes of an import of the data.
-    DataImport,
-}
 
 /// The copies of `backups`, each one recorded in the history kept through a [`HistoryStore`].
 pub struct RecordedBackups<B, H> {
@@ -152,9 +142,10 @@ mod tests {
 
     use tracing::Level;
 
-    use super::{ExclusiveWork, RecordedBackups};
+    use super::RecordedBackups;
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
+    use crate::exclusive_work::ExclusiveWork;
     use crate::history::backup_history::{BackupHistoryData, BackupRecord};
     use crate::history::history_store::HistoryPageSize;
     use crate::testing::history_store::FakeHistoryStore;

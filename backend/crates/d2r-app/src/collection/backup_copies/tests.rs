@@ -12,8 +12,6 @@ use tracing::Level;
 use super::{
     CollectionCopyError, CopyRestore, restore_refused_while_running, set_aside_in_free_file,
 };
-use crate::backup::copies::DatedFolder;
-use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_service::SharedCollections;
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::dated_collection::DatedCollection;
@@ -21,7 +19,9 @@ use crate::collection::mode_collection::{Collection, Recording, Sighting};
 use crate::collection::rune_counts::RuneCounts;
 use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
+use crate::exclusive_work::ExclusiveWork;
 use crate::models::collection::{CollectionBackup, CollectionRestored, DatedOutcome};
+use crate::storage_layout::DatedFolder;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::dated_collection_store::FakeDatedCollectionStore;

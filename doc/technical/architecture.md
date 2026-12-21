@@ -193,7 +193,8 @@ backend/
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
-      src/ (root)             facade, inbound ports, save store and folder opener ports, archive, models, write lock, errors, testing
+      src/ (root)             facade, inbound ports, save store and folder opener ports, archive, models, write lock, errors,
+                              exclusive works, storage layout, testing
       src/facade/             the facade, one file per inbound port it implements, and its tests
       src/scan/               scan, snapshot, library, reads and search
       src/backup/             backup, restore, git, game process
@@ -898,6 +899,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`, the number of rows of a page (below) |
+| `exclusive_work` | `ExclusiveWork`, the kinds of work done while no backup runs: `BackupDeletion`, `CollectionRestore`, `DataImport` (see `recorded_backups` of [backup/](#backup)) |
+| `storage_layout` | the places shared by the backups and the domains that read them: `DatedFolder { day, date, path }`, a dated folder of the backup folder, and `SET_ASIDE_DIR`, the folder `set-aside` of the data folder |
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/dated_blocked.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. `ErrorCode` lists every code (`listed_codes!`). Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
@@ -1175,18 +1178,18 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `copy_dated_collections` copies the dated collection and the trophies of the mode, read through the port `DatedCollectionStore`, into `collection-dated.json` and `collection-trophies.json`. A mode without a dated collection, or without a trophy, gets no such file.
 - Each file is skipped when the backup of the day already holds it up to date.
 - What cannot be read is not copied. It is logged as a `WARN`, like a write that fails. The dated collection and the trophies are logged once, by the store that reads them (`Kept.unreadable_logged`).
-- `CollectionCopy` tells what was done with one file. `COPY_FILE`, `DATED_COPY_FILE` and `TROPHIES_COPY_FILE` name the files.
+- `CollectionCopy` tells what was done with one file. `COPY_FILE`, `DATED_COPY_FILE` and `TROPHIES_COPY_FILE` of `collection::copy_store` name the files.
 
 **`recorded_backups`.**
 
 - `RecordedBackups` is a `Backups` itself. A backup stays running until it is recorded.
-- `unless_running` does a work of an `ExclusiveWork` kind under the same `recording` lock.
+- `unless_running` does a work of an `ExclusiveWork` kind (`exclusive_work`) under the same `recording` lock.
 - It does nothing while a backup or another work runs. The refusal then names what runs: `None` for a backup, the kind of the work otherwise.
 - `idle` tells whether a backup or a work runs, with the same answer. It registers nothing. The start and the deletion of a dated collection are refused when `idle` says something runs.
 
 **`copies`.**
 
-- `dated_folders`: the dated folders of the backup folder, newest first, as `DatedFolder { day, date, path }`.
+- `dated_folders`: the dated folders of the backup folder, newest first, as `DatedFolder { day, date, path }` (`storage_layout`).
   - Their name is `YYYYMMDD-<suffix>`: a valid date, then the suffix of the mode given (`GameMode::backup_suffix`).
   - The list of the backups of a collection reads them too.
 - `list_copies`: the `dated_folders`, each with its number of characters.
@@ -1423,7 +1426,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `mode_collection` | `Collection` (start date, finds of one mode and the numbers of runes of its last recorded scan), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `rune_counts` | `RuneCounts`, the number of each rune held, by code. `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (below) |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `copy_store` | the port `CollectionCopyStore`: the backups of the collections, made with each backup of the saves, and the collection set aside before a restore |
+| `copy_store` | the port `CollectionCopyStore`: the backups of the collections, made with each backup of the saves, and the collection set aside before a restore. `COPY_FILE`, `DATED_COPY_FILE` and `TROPHIES_COPY_FILE` name the files of the backups |
 | `backup_copies` | the backups of the collection of a mode, in the dated folders, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
