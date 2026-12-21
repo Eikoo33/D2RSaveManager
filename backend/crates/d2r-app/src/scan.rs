@@ -16,6 +16,7 @@ pub(crate) mod numbered_items;
 pub mod parse_cache;
 pub mod read_queries;
 pub mod recorded_scans;
+mod scan_error_reports;
 pub mod scan_history;
 pub mod scan_scheduler;
 pub mod search_index;

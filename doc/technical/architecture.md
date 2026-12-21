@@ -128,7 +128,7 @@ graph TD
 - **Errors are typed** in the domain and the application (`enum`s carrying their data).
   - Their own `Display` is an English text for the logs. It does not repeat the cause that `source()` gives.
   - A log writes an error through `d2r_app::error_chain::ErrorChain`, which follows the chain of sources.
-  - `d2r-app` gives each one its error code and its text in the interface language (`error_messages`, `ToErrorReport`). So every inbound adapter reports it the same way.
+  - `d2r-app` gives each one its error code and its text in the interface language (`ToErrorReport`, in a file `<topic>_error_reports.rs` of the domain of the error). So every inbound adapter reports it the same way.
   - The inbound adapters only choose the transport form: for HTTP, the HTTP status and `{ code, message, timestamp }`.
   - The only errors an inbound adapter defines are those of its own transport. For HTTP, a wrongly typed query parameter (`d2r-http` `params`).
   - No error of `d2r-app` or `d2r-core` names an HTTP parameter.
@@ -165,7 +165,8 @@ graph TD
   | `snapshot` | the root folder label |
   | `backup` | the backup triggers and errors |
   | `git_sync`, `settings::default_git_message` | the git messages and the default commit message |
-  | `error_messages` | the typed errors and the save reading errors |
+  | `error_messages` | the save reading errors |
+  | `<topic>_error_reports` of each domain | the typed errors of that domain |
 
 - **Spacing of composed messages.** The English spacing (`{file}: {reason}`) is in `en.json`, the French one (`{file} : {reason}`) in `fr.json`.
 - **Texts without words stay in the code**: `{path}: {reason}` of a store failure, `HC` / `SC`, `?`.
@@ -901,13 +902,13 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `inbound.rs` + `inbound/` | the inbound ports (below) |
 | `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
 | `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)); `SaveError`, why a save could not be read: its file (`Store`) or its content (`Format`) |
-| `archive` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted |
+| `archive` + `archive/archive_error_reports.rs` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted. `archive_error_reports`: the code and the en / fr text of each `ArchiveError` |
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`, the number of rows of a page (below) |
 | `exclusive_work` | `ExclusiveWork`, the kinds of work done while no backup runs: `BackupDeletion`, `CollectionRestore`, `DataImport` (see `recorded_backups` of [backup/](#backup)) |
 | `storage_layout` | the places shared by the backups and the domains that read them: `DatedFolder { day, date, path }`, a dated folder of the backup folder, and `SET_ASIDE_DIR`, the folder `set-aside` of the data folder |
-| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs`, `error_messages/dated_blocked.rs`, `error_messages/data.rs` | codes and en / fr texts of the typed errors. `ErrorCode` lists every code (`listed_codes!`). Those of the item move give the reason only, never the name of the item, which the interface gives |
+| `error_messages` | `ErrorCode`, `ErrorReport` and the trait `ToErrorReport`. `ErrorCode` lists every code (`listed_codes!`). It also gives the texts of the save reading errors (`read_error_message`, `save_error_message`) and the helpers that build a report. It cites no domain: each domain reports its own errors in a file `<topic>_error_reports.rs` of its folder |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
 | `game_process` | `GameProcess`; the port `GameProbe` |
@@ -1149,6 +1150,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `scan_scheduler` | the schedule of the scans |
 | `scan_history` | the history of the scans |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
+| `scan_error_reports` | the code and the en / fr text of each `NotFound` |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
 | `item_search` | the item search: facets, groups, sort, pages |
 
@@ -1188,6 +1190,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `explorer` | `open_in_explorer`: opens a folder of the backups found, through the `FolderOpener` port, and logs it (`INFO`). A refused folder is logged (`INFO`) and not opened |
 | `restore` | `RestoreService` (below) |
 | `restore_error` | `RestoreError` (below) |
+| `restore_error_reports` | the code and the en / fr text of each `RestoreError` |
+| `backup_error_reports` | the code and the en / fr text of `BackupError` |
 | `backup_scheduler` | the schedule of the backups |
 | `git_sync` | `GitSync`; the port `GitClient`. Each git command is logged with its exit code, a failure with its output. `without_credentials` removes the user name, the password or the token of an `http(s)` address from what is logged |
 
@@ -1265,6 +1269,8 @@ The item move.
 | `move_answer` | the API DTO of a move: `MovePreview` and its warnings in the interface language; `reserved_for_class` |
 | `buffer_view` | the API DTO of the buffer: `BufferView` and its entries |
 | `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes [`IO_ERROR`](api.md#io-error) and [`MOVE_FAILED`](api.md#move-failed)), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
+| `move_error_reports` | the code and the en / fr text of each `ItemMoveError` and `InvalidMoveRequest`. They give the reason only, never the name of the item, which the interface gives |
+| `buffer_error_reports` | the code and the en / fr text of each `BufferError` |
 | `move_service` + `move_service/series.rs`, `move_service/tests.rs`, `move_service/tests/stash.rs`, `move_service/tests/series.rs`, `move_service/tests/limited_charms.rs`, `move_service/tests/potions.rs` | `MoveService` (below); `ItemMoveError` |
 
 **`rewrite_saves`**, for each save:
@@ -1340,6 +1346,7 @@ The inventory export.
 | `grouping` | `group`: the indexed items sorted into the sheets, in their order, exclusions dropped, empty sheets absent; `json_sheets`: the sheets of the JSON export |
 | `format` | `ExportFormat`: key, extension, media type, `parse`. Its refusal `UnknownExportFormat` only carries the value; the route names the `format` parameter |
 | `inventory` | `InventoryExport<Z, X, C>`: the two writers and the clock. `export` gives the `ExportFile` of a format: dated name, media type, bytes of the writer or sheets of the JSON; `tables`, `file_name` |
+| `export_error_reports` | the code and the en / fr text of `ExportWriteError` |
 
 #### data/
 
@@ -1350,6 +1357,7 @@ The data of the data folder as a whole: the settings, the collections, the dated
 | `data_folder` | the port `DataFolder` and the types of the files (below) |
 | `data_export` | `export_data(folder, clock)`: the files of the data folder zipped with a manifest dated by the clock (below) |
 | `data_import` | `DataImport`, over the ports `DataFolder` and `CollectionStore` (below) |
+| `data_error_reports` | the code and the en / fr text of `UnreadableDataFile` and of each `DataImportError` |
 
 Types of `data_folder`:
 
@@ -1443,6 +1451,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection`, and `keep_as_trophy` (below) |
 | `dated_service` | the use cases of the dated collections, as methods of `CollectionService`, and `DatedCollectionError` (below) |
 | `dated_restore` | what becomes of a dated collection and of trophies brought back by a restore or an import: `DatedChoice`, `decide`, `merged_trophies`, `log_dated_outcome` (below) |
+| `collection_error_reports` | the code and the en / fr text of each `CollectionError`, `DatedCollectionError` and `CollectionCopyError` |
+| `dated_blocked_error_reports` | the code and the en / fr text of a `DatedBlocked`: the code of what runs |
 
 `RuneGain::MadeInCube` is a rune made in the Horadric Cube from the runes lost just below, runes upgraded in a row included.
 
@@ -1611,6 +1621,7 @@ The favourite lists (Backlog task TASK-26).
 | `favourites_store` | the port `FavouritesStore` (below) |
 | `favourites_service` | `FavouritesService`, `FavouritesError` (below) |
 | `favourite_items` | `view`, `refreshed`, `entry`, `put_in_buffer` (below) |
+| `favourites_error_reports` | the code and the en / fr text of each `FavouritesError` |
 | `favourites_view` | the API DTOs: `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
 
 `favourite_list`:
@@ -1694,6 +1705,7 @@ A test of `d2r-server` `logging` reads back with `read_line` a line written by t
 | `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
 | `settings_store` | the port `SettingsStore` |
+| `settings::settings_error_reports` | the code and the en / fr text of each `SettingsError` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
 | `time::timestamp` | `Timestamp`: an instant in milliseconds since 1970, serialised as such |
 | `time::millis` | a `Duration` as milliseconds, serde; a negative value read as 0 |

@@ -13,7 +13,7 @@ use d2r_core::string_table::StringTable;
 use d2r_core::translations::{text, text_counted, text_with};
 use d2r_core::uniques_and_sets::UniquesAndSets;
 
-use super::{
+use crate::error_messages::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, io_error, not_found, owned,
     read_error_message,
 };
@@ -298,7 +298,7 @@ mod tests {
     use d2r_save::item_position::StoragePage;
     use d2r_save::stash_graft::StashGraftError;
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::item_move::move_request::InvalidMoveRequest;
     use crate::item_move::move_service::{ItemMoveError, RefusedSource, Target};
     use crate::item_move::save_rewrite::{NotRestored, RewriteError, RewriteStep};

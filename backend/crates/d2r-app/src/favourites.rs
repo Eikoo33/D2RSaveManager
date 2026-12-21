@@ -6,6 +6,7 @@
 
 pub mod favourite_items;
 pub mod favourite_list;
+mod favourites_error_reports;
 pub mod favourites_service;
 pub mod favourites_store;
 pub mod favourites_view;

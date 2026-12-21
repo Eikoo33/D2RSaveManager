@@ -203,7 +203,7 @@ The front-end test reads `doc/technical/openapi.yaml` as text, through a Vite `?
 
 A new error code therefore goes in four places, in the same change:
 
-1. a variant of `ErrorCode` (`d2r-app` `error_messages.rs`) or of `HttpErrorCode` (`d2r-http` `api_error.rs`);
+1. a variant of `ErrorCode` (`d2r-app` `error_messages.rs`) or of `HttpErrorCode` (`d2r-http` `api_error.rs`); the message of a `d2r-app` error comes from its `ToErrorReport` impl, in the `<topic>_error_reports.rs` file of its domain;
 2. the `enum` of the schema `ErrorCode` in both copies of `openapi.yaml`, and the responses that answer it;
 3. the code and its status in [api.md](../technical/api.md), with its anchor (see [documentation.md](documentation.md#a-new-error-code));
 4. `API_ERROR_CODES` in `frontend/src/api.ts` (the type `ApiErrorCode` follows it).

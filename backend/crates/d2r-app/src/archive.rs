@@ -3,6 +3,8 @@
 //! folders (ignored by the game), and the archive folders are created, renamed and deleted.
 //! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
 
+mod archive_error_reports;
+
 use std::path::{Path, PathBuf};
 
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
