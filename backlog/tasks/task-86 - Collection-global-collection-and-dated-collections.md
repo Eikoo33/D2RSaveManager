@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T08:09:58Z'
+updated_date: '2026-12-21T08:32:46Z'
 labels:
   - backend
   - frontend
@@ -195,4 +195,13 @@ Open questions for the user:
 | 2026-12-21 | Increment 7 delivered on worktree-t86-service at c3a9f43b (cb5df7b5, 6d843e97, c3a9f43b); developer run: GATES OK, 3208 passed; runner check in progress | orchestrator |
 | 2026-12-21 | Contract of increment 7: GET /collection?which=global, dated or trophy (with started); GET /collection/dated (overview for the selector); POST /collection/dated (201); DELETE /collection/dated; codes DATED_COLLECTIONS_TURNED_OFF, DATED_COLLECTION_IN_PROGRESS, DATED_COLLECTION_NOT_TROPHY_YET, DATED_COLLECTION_UNREADABLE_SAVE, DATED_COLLECTION_NO_SAVES, DATED_COLLECTION_NOT_FOUND, TROPHY_NOT_FOUND, TROPHIES_UNREADABLE | developer |
 | 2026-12-21 | To validate with the user: the deletion of an unreadable dated collection is refused while the setting is off; xtask compare replays the start and the deletion of a dated collection with --writes | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 7 verified by the runner at c3a9f43b (GATES OK, 3208 passed) and merged into the feature branch at 2cc42869 (same tree) | orchestrator |
+| 2026-12-21 | Increment 8b split: 8b1 (selector, start, deletion, trophies, setting) started from 2cc42869; 8b2 (choice at a restore and at an import) after 6b | orchestrator |
+| 2026-12-21 | Increment 6b delivered on worktree-t86-files at e7723e7c (09859649, ff095b9f, 3d56e417, 9bdcc77b, a6861ce5, 762be5a8, e7723e7c); developer run: GATES OK, 3231 passed; mutants of the diff: 50 caught, 0 missed | orchestrator |
+| 2026-12-21 | Contract of 6b: restore body gains dated (keep or replace); CollectionRestored gains dated (none, restored, kept, replaced, alreadyTrophy, unreadable), datedSetAside, trophiesAdded; CollectionBackup gains datedStartedAt, datedUnreadable, trophies; DataImportInspection and DataImportResult gain datedCollections per mode | developer |
+| 2026-12-21 | Transitional after 6b: the import route sends no choice yet, so a zip in conflict is refused; increment 7b adds the parameter dated=keep or replace, with the merge of 6b and 7 | orchestrator |
+| 2026-12-21 | Choices of 6b accepted: a dated collection in progress that cannot be read counts as a conflict (the choice is asked); same start date on both sides: replaced without a question, set aside first; order of the writes: set-asides, trophies, dated collection, global collection | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
