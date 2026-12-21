@@ -1,7 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import type { DataImportInspection, ImportedCollection } from '../api'
-import { collectionSummary, currentCollectionSummary } from '../collection'
+import { computed, onMounted, ref } from 'vue'
+import {
+  ApiError,
+  type DataImportInspection,
+  type DatedChoice,
+  type ImportedCollection,
+  type ImportedDatedCollection,
+} from '../api'
+import { collectionSummary, currentCollectionSummary, datedOutcomeSentences } from '../collection'
+import { config } from '../config'
 import { importData } from '../dataImport'
 import { modeName } from '../gameMode'
 import { formatDate, formatNumber, t } from '../i18n'
@@ -23,22 +30,59 @@ const importError = ref('')
 /** la collection importée perd des trouvailles par rapport à l'actuelle, commencée */
 const fewer = (c: ImportedCollection) => c.current.state === 'started' && c.found < c.current.found!
 
+/**
+ * les collections datées se montrent : réglage actif, lu à l'ouverture (un import peut le changer). Sinon, rien d'elles
+ * n'est dit, sauf le choix que l'import demande
+ */
+const datedShown = config.settings?.datedCollections === true
+
+/** le backend a demandé le choix à l'import : une collection datée a commencé depuis l'inspection */
+const choiceAsked = ref(false)
+/** l'import demande le choix entre les collections datées du fichier et celles en cours, un pour tout le fichier */
+const choiceNeeded = computed(
+  () => choiceAsked.value || props.inspection.datedCollections.some((d) => d.choiceRequired),
+)
+/** collections datées gardées, choisies par l'utilisateur ; null tant qu'il n'a pas choisi */
+const datedChoice = ref<DatedChoice | null>(null)
+
+/** ce que devient la collection datée apportée par le fichier pour son mode (`startedAt` non nul) */
+function datedFate(d: ImportedDatedCollection): string {
+  if (d.alreadyTrophy) return t('data.import.datedFate.alreadyTrophy')
+  if (d.currentUnreadable) return t('data.import.datedFate.choiceUnreadable')
+  if (d.choiceRequired) return t('data.import.datedFate.choice', { started: formatDate(d.currentStartedAt!) })
+  if (d.currentStartedAt === d.startedAt) return t('data.import.datedFate.sameStart')
+  return t('data.import.datedFate.putBack')
+}
+
 async function confirm() {
+  const choice = datedChoice.value ?? undefined
+  // dit ce que sont devenues les collections datées quand elles se montrent, ou quand l'utilisateur a choisi
+  const tellDated = datedShown || choice !== undefined
   importing.value = true
   importError.value = ''
   try {
-    const r = await importData(props.file)
-    toast(
+    const r = await importData(props.file, choice)
+    const said = [
       t('data.import.done', {
         settings: t(`data.import.doneSettings.${r.settings}`),
         collections: formatNumber(r.collections),
         favouriteLists: formatNumber(r.favouriteLists),
         histories: formatNumber(r.histories),
       }),
-    )
+    ]
+    // chaque ligne a au moins une phrase : une collection datée apportée, ou celle en cours finie par un trophée
+    if (tellDated) {
+      for (const d of r.datedCollections) {
+        const outcome = datedOutcomeSentences(d.dated, d.setAside, d.wonAsTrophy).join(' ')
+        said.push(t('data.import.doneDated', { mode: modeName(d.mode), outcome }))
+      }
+    }
+    toast(said.join(' '))
     emit('close')
   } catch (e) {
-    importError.value = (e as Error).message
+    // le backend demande le choix : la question vient, rien n'a été écrit
+    if (e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED') choiceAsked.value = true
+    else importError.value = (e as Error).message
   } finally {
     importing.value = false
   }
@@ -76,6 +120,21 @@ onMounted(() => cancelButton.value!.focus())
           </li>
         </ul>
       </section>
+      <section v-if="datedShown && inspection.datedCollections.length" class="dated">
+        <h4>{{ t('data.import.dated') }}</h4>
+        <ul>
+          <li v-for="d in inspection.datedCollections" :key="`${d.mode.gameKind}-${d.mode.hardcore}`">
+            <span class="mode">{{ modeName(d.mode) }}</span>
+            <template v-if="d.startedAt !== null">
+              <span class="imported">{{
+                t('data.import.datedImported', { started: formatDate(d.startedAt) })
+              }}</span>
+              <span class="fate muted">{{ datedFate(d) }}</span>
+            </template>
+            <span v-if="d.currentWonAsTrophy" class="won">{{ t('data.import.datedWon') }}</span>
+          </li>
+        </ul>
+      </section>
       <section v-if="inspection.favouriteLists.length" class="lists">
         <h4>{{ t('data.import.lists') }}</h4>
         <ul>
@@ -95,13 +154,18 @@ onMounted(() => cancelButton.value!.focus())
           </li>
         </ul>
       </section>
+      <section v-if="choiceNeeded" class="dated-choice">
+        <p class="question">{{ t('data.import.choiceQuestion') }}</p>
+        <label><input v-model="datedChoice" type="radio" value="keep" />{{ t('data.import.choiceKeep') }}</label>
+        <label><input v-model="datedChoice" type="radio" value="replace" />{{ t('data.import.choiceReplace') }}</label>
+      </section>
       <p v-if="importing" class="progress muted" role="status">{{ t('data.import.running') }}</p>
       <p v-if="importError" class="import-error error-text">{{ importError }}</p>
       <div class="actions">
         <button ref="cancelButton" type="button" class="cancel" :disabled="importing" @click="emit('close')">
           {{ t('cancel') }}
         </button>
-        <button type="button" class="danger" :disabled="importing" @click="confirm">
+        <button type="button" class="danger" :disabled="importing || (choiceNeeded && !datedChoice)" @click="confirm">
           {{ t('data.import.confirm') }}
         </button>
       </div>
@@ -158,17 +222,37 @@ li {
 li + li {
   border-top: 1px solid var(--border);
 }
-.collections li {
+.collections li,
+.dated li {
   flex-direction: column;
 }
 .fate {
   margin-left: auto;
 }
+.dated .fate {
+  margin-left: 0;
+}
 /* avertissement : jaune, comme les autres avertissements */
-.fewer {
+.fewer,
+.won {
   border-left: 3px solid #ffcc66;
   padding-left: 8px;
   color: #ffcc66;
+}
+/* choix entre les collections datées : un cadre, un bouton radio par réponse */
+.dated-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.dated-choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .actions {
   display: flex;

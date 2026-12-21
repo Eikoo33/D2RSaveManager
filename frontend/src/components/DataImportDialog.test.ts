@@ -6,10 +6,12 @@ import {
   type DataImportInspection,
   type DataImportResult,
   type ImportedCollection,
+  type ImportedDatedCollection,
   type Settings,
   type Status,
   type BackupOverview,
 } from '../api'
+import { config } from '../config'
 import { formatDate } from '../i18n'
 import { store } from '../store'
 import DataImportDialog from './DataImportDialog.vue'
@@ -52,6 +54,7 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
+  config.settings = { language: 'en', datedCollections: true } as Settings
   // relectures qui suivent un import qui a écrit
   vi.spyOn(api, 'settings').mockResolvedValue({ language: 'en', settingsVersion: 1 } as Settings)
   vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 1 } as BackupOverview)
@@ -179,6 +182,216 @@ describe('fermeture sans import', () => {
     w.element.parentElement!.addEventListener('keydown', outer)
     await w.get('.dialog').trigger('keydown', { key: 'Escape' })
     expect(outer).not.toHaveBeenCalled()
+  })
+})
+
+const DATED_START = Date.UTC(2026, 11, 5, 20, 0)
+const OTHER_START = Date.UTC(2026, 10, 20, 8, 0)
+
+/** collection datée d'un mode apportée par le zip, commencée à `DATED_START`, sans collection datée en cours */
+const dated = (over: Partial<ImportedDatedCollection> = {}): ImportedDatedCollection => ({
+  mode: ROTW,
+  startedAt: DATED_START,
+  currentStartedAt: null,
+  currentUnreadable: false,
+  alreadyTrophy: false,
+  currentWonAsTrophy: false,
+  choiceRequired: false,
+  ...over,
+})
+
+describe('collections datées du fichier', () => {
+  it('dit, par mode, la collection datée du fichier et ce qu’elle devient', () => {
+    const w = open(
+      inspection({
+        datedCollections: [
+          dated(),
+          dated({ mode: EXP_HC, currentStartedAt: OTHER_START, choiceRequired: true }),
+          dated({ mode: { gameKind: 'rotw', hardcore: true }, currentUnreadable: true, choiceRequired: true }),
+          dated({ mode: { gameKind: 'expansion', hardcore: false }, alreadyTrophy: true }),
+          dated({ currentStartedAt: DATED_START }),
+        ],
+      }),
+    )
+    expect(w.get('.dated h4').text()).toBe('Dated collections')
+    const rows = w.findAll('.dated li')
+    expect(rows.map((r) => [r.get('.mode').text(), r.get('.imported').text(), r.get('.fate').text()])).toEqual([
+      ['Reign of the Warlock, Softcore', `imported: started on ${formatDate(DATED_START)}`, 'put back'],
+      [
+        'Expansion, Hardcore',
+        `imported: started on ${formatDate(DATED_START)}`,
+        `another one is in progress, started on ${formatDate(OTHER_START)}: your choice below`,
+      ],
+      [
+        'Reign of the Warlock, Hardcore',
+        `imported: started on ${formatDate(DATED_START)}`,
+        'another one is in progress and cannot be read: your choice below',
+      ],
+      [
+        'Expansion, Softcore',
+        `imported: started on ${formatDate(DATED_START)}`,
+        'not put back: a trophy has its start date',
+      ],
+      [
+        'Reign of the Warlock, Softcore',
+        `imported: started on ${formatDate(DATED_START)}`,
+        'replaces the one in progress, which has the same start date',
+      ],
+    ])
+    expect(w.find('.dated .won').exists()).toBe(false)
+  })
+
+  it('avertit que la collection datée en cours prend fin, même quand le fichier n’apporte que des trophées', () => {
+    const w = open(
+      inspection({
+        datedCollections: [
+          dated({ currentStartedAt: OTHER_START, currentWonAsTrophy: true }),
+          dated({ mode: EXP_HC, startedAt: null, currentStartedAt: OTHER_START, currentWonAsTrophy: true }),
+        ],
+      }),
+    )
+    const [both, trophiesOnly] = w.findAll('.dated li')
+    const won = 'The dated collection in progress ends: a trophy of the zip has its start date. It is set aside.'
+    expect(both.get('.fate').text()).toBe('put back')
+    expect(both.get('.won').text()).toBe(won)
+    expect(trophiesOnly.get('.mode').text()).toBe('Expansion, Hardcore')
+    expect(trophiesOnly.find('.imported').exists()).toBe(false)
+    expect(trophiesOnly.find('.fate').exists()).toBe(false)
+    expect(trophiesOnly.get('.won').text()).toBe(won)
+  })
+
+  it('sans collection datée dans le fichier, n’en dit rien', () => {
+    expect(open().find('.dated').exists()).toBe(false)
+  })
+
+  it.each([
+    ['réglage coupé', () => (config.settings = { language: 'en', datedCollections: false } as Settings)],
+    ['réglages pas encore lus', () => (config.settings = null)],
+  ])('%s : ne dit rien des collections datées', (_name, set) => {
+    set()
+    expect(open(inspection({ datedCollections: [dated()] })).find('.dated').exists()).toBe(false)
+  })
+})
+
+describe('choix entre les collections datées du fichier et celles en cours', () => {
+  const RESULT: DataImportResult = {
+    settings: false,
+    collections: 1,
+    favouriteLists: 0,
+    histories: 0,
+    datedCollections: [],
+  }
+  const CONFLICT = inspection({
+    datedCollections: [dated({ currentStartedAt: OTHER_START, choiceRequired: true }), dated({ mode: EXP_HC })],
+  })
+
+  it('un choix pour tout le fichier, demandé avant l’import : la réponse part avec lui', async () => {
+    const run = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
+    const w = open(CONFLICT)
+    const choice = w.get('.dated-choice')
+    expect(choice.get('.question').text()).toBe(
+      'The zip holds other dated collections than those in progress. Which ones do you keep?',
+    )
+    expect(choice.findAll('label').map((l) => l.text())).toEqual([
+      'Keep those in progress',
+      'Take those of the zip. Those in progress are set aside.',
+    ])
+    const ok = w.get<HTMLButtonElement>('.actions .danger')
+    expect(ok.element.disabled).toBe(true)
+    await choice.get('input[value="replace"]').setValue()
+    expect(ok.element.disabled).toBe(false)
+    await ok.trigger('click')
+    await flushPromises()
+    expect(run).toHaveBeenCalledWith(ZIP, 'replace')
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('réglage coupé : le choix reste demandé, sans le reste des collections datées', () => {
+    config.settings = { language: 'en', datedCollections: false } as Settings
+    const w = open(CONFLICT)
+    expect(w.find('.dated').exists()).toBe(false)
+    expect(w.find('.dated-choice').exists()).toBe(true)
+    expect(w.get<HTMLButtonElement>('.actions .danger').element.disabled).toBe(true)
+  })
+
+  it('le backend demande le choix (état changé) : la question vient, puis le choix part', async () => {
+    const run = vi
+      .spyOn(api, 'importData')
+      .mockRejectedValueOnce(new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose. Nothing was written.'))
+      .mockResolvedValueOnce(RESULT)
+    const w = open(inspection({ datedCollections: [dated()] }))
+    const ok = w.get<HTMLButtonElement>('.actions .danger')
+    await ok.trigger('click')
+    await flushPromises()
+    expect(run).toHaveBeenCalledWith(ZIP, undefined)
+    expect(w.find('.import-error').exists()).toBe(false)
+    expect(w.find('.dated-choice').exists()).toBe(true)
+    expect(ok.element.disabled).toBe(true)
+    await w.get('.dated-choice input[value="keep"]').setValue()
+    await ok.trigger('click')
+    await flushPromises()
+    expect(run).toHaveBeenLastCalledWith(ZIP, 'keep')
+    expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('aucun choix demandé quand aucune collection datée en cours n’est en conflit', () => {
+    const w = open(inspection({ datedCollections: [dated()] }))
+    expect(w.find('.dated-choice').exists()).toBe(false)
+    expect(w.get<HTMLButtonElement>('.actions .danger').element.disabled).toBe(false)
+  })
+})
+
+describe('ce que dit l’import des collections datées', () => {
+  const DONE = 'Data imported: settings kept; collections: 1; favourite lists: 0; histories: 0.'
+  const result = (datedCollections: DataImportResult['datedCollections']): DataImportResult => ({
+    settings: false,
+    collections: 1,
+    favouriteLists: 0,
+    histories: 0,
+    datedCollections,
+  })
+  const OUTCOMES = result([
+    { mode: ROTW, dated: 'replaced', setAside: 'C:\\s\\a.json', wonAsTrophy: false },
+    { mode: EXP_HC, dated: 'none', setAside: 'C:\\s\\b.json', wonAsTrophy: true },
+    { mode: { gameKind: 'rotw', hardcore: true }, dated: 'restored', setAside: null, wonAsTrophy: false },
+  ])
+
+  /** importe le fichier de l'inspection `i`, l'import répondant `r` ; renvoie le texte du toast */
+  async function toastOf(r: DataImportResult, i = inspection()) {
+    vi.spyOn(api, 'importData').mockResolvedValue(r)
+    const w = open(i)
+    await w.get('.actions .danger').trigger('click')
+    await flushPromises()
+    return store.toasts.map((t) => t.text)
+  }
+
+  it('dit, par mode, ce qu’est devenue la collection datée', async () => {
+    expect(await toastOf(OUTCOMES)).toEqual([
+      `${DONE} Reign of the Warlock, Softcore: The dated collection in progress is replaced. ` +
+        'It was set aside in C:\\s\\a.json. ' +
+        'Expansion, Hardcore: The dated collection in progress was already won: a trophy has its start date. ' +
+        'It is ended. It was set aside in C:\\s\\b.json. ' +
+        'Reign of the Warlock, Hardcore: The dated collection is put back.',
+    ])
+  })
+
+  it('réglage coupé : n’en dit rien', async () => {
+    config.settings = { language: 'en', datedCollections: false } as Settings
+    expect(await toastOf(OUTCOMES)).toEqual([DONE])
+  })
+
+  it('réglage coupé, choix demandé : dit ce qu’elles sont devenues', async () => {
+    config.settings = { language: 'en', datedCollections: false } as Settings
+    vi.spyOn(api, 'importData').mockResolvedValue(
+      result([{ mode: ROTW, dated: 'kept', setAside: null, wonAsTrophy: false }]),
+    )
+    const w = open(inspection({ datedCollections: [dated({ currentStartedAt: OTHER_START, choiceRequired: true })] }))
+    await w.get('.dated-choice input[value="keep"]').setValue()
+    await w.get('.actions .danger').trigger('click')
+    await flushPromises()
+    expect(store.toasts.map((t) => t.text)).toEqual([
+      `${DONE} Reign of the Warlock, Softcore: The dated collection in progress is kept.`,
+    ])
   })
 })
 

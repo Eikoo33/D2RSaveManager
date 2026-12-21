@@ -105,6 +105,19 @@ const messages: Record<Key, string> = {
   'data.import.current': 'actuelle : {summary}',
   'data.import.fewer':
     "Attention : la collection importée contient moins de trouvailles ({imported}) que l'actuelle ({current}).",
+  'data.import.dated': 'Collections datées',
+  'data.import.datedImported': 'importée : commencée le {started}',
+  'data.import.datedFate.putBack': 'remise en place',
+  'data.import.datedFate.alreadyTrophy': 'pas remise en place : un trophée a sa date de début',
+  'data.import.datedFate.sameStart': 'remplace celle en cours, qui a la même date de début',
+  'data.import.datedFate.choice': 'une autre est en cours, commencée le {started} : votre choix plus bas',
+  'data.import.datedFate.choiceUnreadable': 'une autre est en cours, illisible : votre choix plus bas',
+  'data.import.datedWon':
+    'La collection datée en cours prend fin : un trophée du zip a sa date de début. Elle est mise de côté.',
+  'data.import.choiceQuestion':
+    "Le zip contient d'autres collections datées que celles en cours. Lesquelles gardez-vous ?",
+  'data.import.choiceKeep': 'Garder celles en cours',
+  'data.import.choiceReplace': 'Prendre celles du zip. Celles en cours sont mises de côté.',
   'data.import.lists': 'Listes de favoris',
   'data.import.list.true': 'remplace la liste existante',
   'data.import.list.false': 'nouvelle',
@@ -119,6 +132,7 @@ const messages: Record<Key, string> = {
     'Données importées : réglages {settings} ; collections : {collections} ; listes de favoris : {favouriteLists} ; historiques : {histories}.',
   'data.import.doneSettings.true': 'remplacés',
   'data.import.doneSettings.false': 'gardés',
+  'data.import.doneDated': '{mode} : {outcome}',
   'settings.gameModeLocked': 'Verrouiller le mode de jeu',
   'settings.gameModeLockedHint':
     "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",

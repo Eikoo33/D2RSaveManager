@@ -1258,8 +1258,8 @@ export interface DataImportInspection {
 }
 
 /**
- * collection datée d'un mode apportée par un zip d'import, ou ce que ses trophées seuls y font, comparée à la collection
- * datée en cours du mode et à ses trophées ; dates en millisecondes
+ * collection datée d'un mode apportée par un zip d'import, ou ce que ses trophées seuls y font, comparée à celle en
+ * cours du mode et à ses trophées ; dates en millisecondes
  */
 export interface ImportedDatedCollection {
   mode: GameMode
