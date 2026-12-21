@@ -4,7 +4,7 @@ title: Plurals written with (s) in the texts of the interface
 status: In Progress
 assignee: []
 created_date: '2026-12-21T12:29:00Z'
-updated_date: '2026-12-21T17:20:09Z'
+updated_date: '2026-12-21T18:03:39Z'
 labels:
   - frontend
 milestone: m-11
@@ -50,4 +50,10 @@ Found while fixing the summary of a backup of the collection (TASK-86): about fi
 
 <!-- SECTION:NOTES:BEGIN -->
 Also seen in the review of the Collection tab (TASK-107), en: collection.detail.copies (copy(ies)), collection.novelties (find(s)), the text of the finds lost (find(s) lost).
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The older singular texts that wrote the digit 1 take the real number and go through tCount, so that 0 reads with the singular in French | user |
+| 2026-12-21 | The texts without brackets that are wrong at 1 (1 stashes, 1 characters, counts of the statistics, the stash and the backups) are fixed in this task, by the same method | user |
+| 2026-12-21 | The backend learns to choose a singular or a plural text by a count, for the write failure of the import and the failed rollback of a move (the orchestrator recommended a rephrasing without plural) | user |
 <!-- SECTION:NOTES:END -->
