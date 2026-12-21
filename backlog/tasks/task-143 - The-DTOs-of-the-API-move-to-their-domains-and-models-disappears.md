@@ -1,11 +1,11 @@
 ---
 id: TASK-143
 title: The DTOs of the API move to their domains and models disappears
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:51Z'
-updated_date: '2026-12-21T21:23:44Z'
+updated_date: '2026-12-21T22:01:52Z'
 labels:
   - backend
   - docs
@@ -128,19 +128,19 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The module models no longer exists: each DTO is defined in the domain that builds it
-- [ ] #2 The layers file of the gate no longer lists models, and the ledger stays empty
-- [ ] #3 data-model.md, architecture.md, the procedures, llm.md and CLAUDE.md name each DTO at its new place
-- [ ] #4 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
+- [x] #1 The module models no longer exists: each DTO is defined in the domain that builds it
+- [x] #2 The layers file of the gate no longer lists models, and the ledger stays empty
+- [x] #3 data-model.md, architecture.md, the procedures, llm.md and CLAUDE.md name each DTO at its new place
+- [x] #4 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -160,3 +160,9 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 | 2026-12-21 | The thirteen files take the suffix _dto in their domain: archive/archive_dto.rs (archive becomes a folder), backup/restore_dto.rs, collection/collection_dto.rs, collection/dated_collections_dto.rs, data/data_dto.rs, export/export_dto.rs, logs/logs_dto.rs, scan/items_dto.rs, quests_dto.rs, saves_dto.rs, sets_and_uniques_dto.rs, skills_dto.rs, statistics_dto.rs | user |
 | 2026-12-21 | Layers of the gate: models leaves the layers file, nothing else changes | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The module models is gone: each DTO is defined in its domain, in a file named <topic>_dto.rs. Checked on the merged result: cargo xtask verify --without-mutants GATES OK (3338 tests passed, 0 failed, 2 ignored), golden files and openapi.yaml unchanged, npm run test:coverage (2006 tests) and npm run build green; no change visible to the user, so the user guide is unchanged. groma scan after the merge: created 0, refreshed 122; lint: 31 findings, all accepted, 0 new. Merged into main by commit 807d11b8 (feature/app-module-layers); ships in release 1.8.
+<!-- SECTION:FINAL_SUMMARY:END -->

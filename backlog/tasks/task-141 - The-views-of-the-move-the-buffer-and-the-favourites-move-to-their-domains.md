@@ -1,11 +1,11 @@
 ---
 id: TASK-141
 title: The views of the move, the buffer and the favourites move to their domains
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:41Z'
-updated_date: '2026-12-21T21:23:41Z'
+updated_date: '2026-12-21T22:01:51Z'
 labels:
   - backend
   - docs
@@ -47,20 +47,20 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The three files are in item_move and favourites, and models cites neither
-- [ ] #2 The lines of this cut are removed from the ledger of the layers gate
-- [ ] #3 data-model.md names the moved DTOs at their new place
-- [ ] #4 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
-- [ ] #5 architecture.md (tree, tables, diagrams), the procedures and llm.md name the moved items at their new place (checked with grep on the names touched)
+- [x] #1 The three files are in item_move and favourites, and models cites neither
+- [x] #2 The lines of this cut are removed from the ledger of the layers gate
+- [x] #3 data-model.md names the moved DTOs at their new place
+- [x] #4 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
+- [x] #5 architecture.md (tree, tables, diagrams), the procedures and llm.md name the moved items at their new place (checked with grep on the names touched)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -79,3 +79,9 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 | 2026-12-21 | File names: item_move/move_answer.rs, item_move/buffer_view.rs, favourites/favourites_view.rs | developer, accepted by the orchestrator |
 | 2026-12-21 | item_move now cites models for ContentHash: a downward link (layer 7 to 4), then to scan after TASK-143 | orchestrator |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The views of the item move, the buffer and the favourites left models for item_move and favourites. Checked on the merged result: cargo xtask verify --without-mutants GATES OK (3338 tests passed, 0 failed, 2 ignored), golden files and openapi.yaml unchanged, npm run test:coverage (2006 tests) and npm run build green; no change visible to the user, so the user guide is unchanged. groma scan after the merge: created 0, refreshed 122; lint: 31 findings, all accepted, 0 new. Merged into main by commit 807d11b8 (feature/app-module-layers); ships in release 1.8.
+<!-- SECTION:FINAL_SUMMARY:END -->

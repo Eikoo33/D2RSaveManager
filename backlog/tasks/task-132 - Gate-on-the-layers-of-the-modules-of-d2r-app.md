@@ -1,11 +1,11 @@
 ---
 id: TASK-132
 title: Gate on the layers of the modules of d2r-app
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:57:59Z'
-updated_date: '2026-12-21T21:23:44Z'
+updated_date: '2026-12-21T22:01:46Z'
 labels:
   - backend
   - docs
@@ -40,21 +40,21 @@ Study TASK-103: the twelve domain modules of d2r-app form one cycle (48 links). 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 cargo xtask verify runs the gate and fails when a module of d2r-app cites a module of a higher layer that the ledger does not list
-- [ ] #2 A top-level module of d2r-app missing from the layers file fails the gate
-- [ ] #3 A ledger line whose link no longer exists fails the gate
-- [ ] #4 The starting lines of the ledger were shown to the user and approved, each with the task that removes it
-- [ ] #5 xtask keeps 100% coverage and its mutation gate with the new module
-- [ ] #6 testing.md and development.md describe the gate, its two files and how a task removes its lines; CLAUDE.md lists the ledger with the others
+- [x] #1 cargo xtask verify runs the gate and fails when a module of d2r-app cites a module of a higher layer that the ledger does not list
+- [x] #2 A top-level module of d2r-app missing from the layers file fails the gate
+- [x] #3 A ledger line whose link no longer exists fails the gate
+- [x] #4 The starting lines of the ledger were shown to the user and approved, each with the task that removes it
+- [x] #5 xtask keeps 100% coverage and its mutation gate with the new module
+- [x] #6 testing.md and development.md describe the gate, its two files and how a task removes its lines; CLAUDE.md lists the ledger with the others
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -91,3 +91,9 @@ Study TASK-103: the twelve domain modules of d2r-app form one cycle (48 links). 
 | --- | --- |
 | Final run on feature/app-module-layers (26c35c57) | cargo xtask verify --without-mutants: GATES OK, 3336 passed, 2 ignored, no layers message, ledger empty; d2r-app: 1457 tests, the 1454 baseline names plus the three tests of TASK-139; golden files and openapi.yaml unchanged; npm run test:coverage: 2006 tests, no gap; npm run build: ok; doc_links: 0 problems; groma_lint.py: 31 findings, 31 accepted, 0 new, 0 stale |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Layers gate of cargo xtask verify: a top-level module of d2r-app only cites modules of a strictly lower layer (backend/xtask/src/layers.rs, quality/app-layers.txt, empty ledger app-layers-ledger.txt). Mutants of layers.rs and verify.rs: 135 caught, 0 missed. Checked on the merged result: cargo xtask verify --without-mutants GATES OK (3338 tests passed, 0 failed, 2 ignored), golden files and openapi.yaml unchanged, npm run test:coverage (2006 tests) and npm run build green; no change visible to the user, so the user guide is unchanged. groma scan after the merge: created 0, refreshed 122; lint: 31 findings, all accepted, 0 new. Merged into main by commit 807d11b8 (feature/app-module-layers); ships in release 1.8.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,11 +1,11 @@
 ---
 id: TASK-138
 title: The ids and the numbering of the items move to scan
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:27Z'
-updated_date: '2026-12-21T21:23:42Z'
+updated_date: '2026-12-21T22:01:49Z'
 labels:
   - backend
   - docs
@@ -79,21 +79,21 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 item_id, item_key and the numbering of the items are in scan; scan no longer cites item_move
-- [ ] #2 NumberedItem and the two listing functions stay pub(crate)
-- [ ] #3 The procedures that cite save_items name each function at its new place
-- [ ] #4 The lines of this cut are removed from the ledger of the layers gate
-- [ ] #5 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
-- [ ] #6 architecture.md (tree, tables, diagrams), the procedures and llm.md name the moved items at their new place (checked with grep on the names touched)
+- [x] #1 item_id, item_key and the numbering of the items are in scan; scan no longer cites item_move
+- [x] #2 NumberedItem and the two listing functions stay pub(crate)
+- [x] #3 The procedures that cite save_items name each function at its new place
+- [x] #4 The lines of this cut are removed from the ledger of the layers gate
+- [x] #5 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
+- [x] #6 architecture.md (tree, tables, diagrams), the procedures and llm.md name the moved items at their new place (checked with grep on the names touched)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -111,3 +111,9 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 | --- | --- | --- |
 | 2026-12-21 | The two tests the_items_of_a_character / of_a_shared_stash_are_numbered_and_listed_as_the_scan_does move whole to scan/numbered_items.rs: the test code of scan still cites item_move for movable and RefusedSource (the gate does not read test code). Splitting them would have added two tests | orchestrator |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+item_id, item_key and the numbering of the items are in scan; movable stays in item_move. By the user's decision the test code of scan no longer cites item_move either: movable is checked by two tests added in item_move/save_items.rs (commit 5daff32f). Checked on the merged result: cargo xtask verify --without-mutants GATES OK (3338 tests passed, 0 failed, 2 ignored), golden files and openapi.yaml unchanged, npm run test:coverage (2006 tests) and npm run build green; no change visible to the user, so the user guide is unchanged. groma scan after the merge: created 0, refreshed 122; lint: 31 findings, all accepted, 0 new. Merged into main by commit 807d11b8 (feature/app-module-layers); ships in release 1.8.
+<!-- SECTION:FINAL_SUMMARY:END -->
