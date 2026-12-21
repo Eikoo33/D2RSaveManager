@@ -1661,11 +1661,33 @@ fn the_inbound_port_serves_the_dated_collections_of_the_mode_shown() {
     fixture.dated_collections = FakeDatedCollectionStore::default().with_trophy(mode, trophy);
     let facade = fixture.facade();
     let commands: &dyn CollectionCommands = &facade;
+    // the first scan, made before, logs its own lines
+    commands.collection();
+    let (started, logged) = captured(|| commands.start_dated());
     assert_eq!(
-        commands.start_dated(),
+        started,
         Ok(DatedCollectionStarted {
             started_at: Timestamp::from_millis(T0)
         })
+    );
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Dated collection of Reign of the Warlock, softcore started: 40 items in its snapshot"
+                .to_owned()
+        )]
+    );
+    let (refused, logged) = captured(|| commands.start_dated());
+    assert_eq!(refused, Err(DatedCollectionError::InProgress));
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Start of a dated collection of Reign of the Warlock, softcore refused: a dated \
+             collection is in progress"
+                .to_owned()
+        )]
     );
     let overview = commands.dated_overview();
     assert_eq!(
@@ -1690,8 +1712,17 @@ fn the_inbound_port_serves_the_dated_collections_of_the_mode_shown() {
             .map(|view| view.started_at),
         Ok(Some(Timestamp::from_millis(T0 - 10)))
     );
-    let deleted = commands.delete_dated().expect("deleted");
+    let (deleted, logged) = captured(|| commands.delete_dated());
+    let deleted = deleted.expect("deleted");
     assert_eq!(deleted.found, Some(0));
+    assert_eq!(logged.len(), 1, "{logged:?}");
+    assert!(
+        logged[0].1.starts_with(
+            "Dated collection of Reign of the Warlock, softcore deleted: 0 finds lost; set aside \
+             in C:\\data\\set-aside\\"
+        ),
+        "{logged:?}"
+    );
     assert!(
         deleted
             .set_aside

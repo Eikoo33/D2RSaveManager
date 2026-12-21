@@ -127,7 +127,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | Dates | Format | Example |
 |---|---|---|
 | written as text: `timestamp` of the errors, `startedAt` of the scan and backup histories | RFC 3339 in UTC, exactly three fraction digits | `2026-01-01T10:15:30.120Z`, `2026-01-01T00:00:00.000Z` |
-| the others: `scannedAt`, `nextScanAt`, `nextDailyAt`, `nextGameAt`, `lastModified`, and `startedAt`, `foundAt` of the collection | a number of milliseconds since 1970 | |
+| the others: `scannedAt`, `nextScanAt`, `nextDailyAt`, `nextGameAt`, `lastModified`, `startedAt`, `foundAt` of the collection, `startedAt`, `endedAt` of the dated collections and of the trophies, and the parameter `started` of `GET /collection` | a number of milliseconds since 1970 | |
 
 ## Routes
 

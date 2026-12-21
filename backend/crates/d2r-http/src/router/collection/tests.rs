@@ -543,21 +543,78 @@ async fn the_answers_of_the_dated_collections_respect_the_contract() {
         check(method, path, params, status, &body);
     }
     let refused = app_with(None, Language::En);
-    for refusal in [
-        DatedCollectionError::TurnedOff,
-        DatedCollectionError::InProgress,
-        DatedCollectionError::NotTrophyYet,
-        DatedCollectionError::NoSaves,
-        DatedCollectionError::NotSetAside("disk full".to_owned()),
-    ] {
+    let trophy = || json!({"which": "trophy", "started": "1"});
+    let cases = [
+        ("POST", "", json!({}), DatedCollectionError::TurnedOff),
+        ("POST", "", json!({}), DatedCollectionError::InProgress),
+        ("POST", "", json!({}), DatedCollectionError::NotTrophyYet),
+        (
+            "POST",
+            "",
+            json!({}),
+            DatedCollectionError::UnreadableSave {
+                save: "Lydia".to_owned(),
+            },
+        ),
+        ("POST", "", json!({}), DatedCollectionError::NoSaves),
+        (
+            "POST",
+            "",
+            json!({}),
+            DatedCollectionError::Unwritable("disk full".to_owned()),
+        ),
+        ("DELETE", "", json!({}), DatedCollectionError::TurnedOff),
+        (
+            "DELETE",
+            "",
+            json!({}),
+            DatedCollectionError::NotSetAside("disk full".to_owned()),
+        ),
+        (
+            "DELETE",
+            "",
+            json!({}),
+            DatedCollectionError::NotDeleted("disk full".to_owned()),
+        ),
+        (
+            "GET",
+            "?which=dated",
+            json!({"which": "dated"}),
+            DatedCollectionError::TurnedOff,
+        ),
+        (
+            "GET",
+            "?which=dated",
+            json!({"which": "dated"}),
+            DatedCollectionError::NotFound,
+        ),
+        (
+            "GET",
+            "?which=trophy&started=1",
+            trophy(),
+            DatedCollectionError::TurnedOff,
+        ),
+        (
+            "GET",
+            "?which=trophy&started=1",
+            trophy(),
+            DatedCollectionError::TrophyNotFound,
+        ),
+        (
+            "GET",
+            "?which=trophy&started=1",
+            trophy(),
+            DatedCollectionError::TrophiesUnreadable("bad".to_owned()),
+        ),
+    ];
+    for (method, query, params, refusal) in cases {
+        let path = if method == "GET" {
+            "/api/collection"
+        } else {
+            "/api/collection/dated"
+        };
         *refused.collections.dated_refusal.lock().unwrap() = Some(refusal);
-        let (status, body) = send(&refused, "POST", "/api/collection/dated", None).await;
-        check("POST", "/api/collection/dated", json!({}), status, &body);
+        let (status, body) = send(&refused, method, &format!("{path}{query}"), None).await;
+        check(method, path, params, status, &body);
     }
-    *refused.collections.dated_refusal.lock().unwrap() =
-        Some(DatedCollectionError::TrophiesUnreadable("bad".to_owned()));
-    let path = "/api/collection?which=trophy&started=1";
-    let (status, body) = send(&refused, "GET", path, None).await;
-    let params = json!({"which": "trophy", "started": "1"});
-    check("GET", "/api/collection", params, status, &body);
 }
