@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Simplified application icon, drawn pixel by pixel for 16 x 16 px: the .ico (16, 24, 32 px), the browser tab
+       and the notification area. The detailed drawing, favicon.svg, serves the logo and the .ico from 48 px. -->
+  <defs>
+    <radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="8.0" cy="9.6" r="11.2">
+      <stop offset="0" stop-color="#4a180a"/>
+      <stop offset="0.55" stop-color="#1c0d08"/>
+      <stop offset="1" stop-color="#080505"/>
+    </radialGradient>
+    <linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="16">
+      <stop offset="0" stop-color="#e6c57c"/>
+      <stop offset="0.5" stop-color="#b48c4a"/>
+      <stop offset="1" stop-color="#6e4e22"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="1" width="12" height="1" fill="url(#bg)"/>
+  <rect x="1" y="2" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="3" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="4" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="5" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="6" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="7" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="8" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="9" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="10" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="11" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="12" width="14" height="1" fill="url(#bg)"/>
+  <rect x="1" y="13" width="14" height="1" fill="url(#bg)"/>
+  <rect x="2" y="14" width="12" height="1" fill="url(#bg)"/>
+  <rect x="2" y="0" width="12" height="1" fill="url(#frame)"/>
+  <rect x="1" y="1" width="1" height="1" fill="url(#frame)"/>
+  <rect x="14" y="1" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="2" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="2" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="3" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="3" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="4" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="4" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="5" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="5" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="6" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="6" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="7" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="7" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="8" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="8" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="9" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="9" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="10" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="10" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="11" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="11" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="12" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="12" width="1" height="1" fill="url(#frame)"/>
+  <rect x="0" y="13" width="1" height="1" fill="url(#frame)"/>
+  <rect x="15" y="13" width="1" height="1" fill="url(#frame)"/>
+  <rect x="1" y="14" width="1" height="1" fill="url(#frame)"/>
+  <rect x="14" y="14" width="1" height="1" fill="url(#frame)"/>
+  <rect x="2" y="15" width="12" height="1" fill="url(#frame)"/>
+  <rect x="7" y="2" width="2" height="1" fill="#6a0c06"/>
+  <rect x="4" y="3" width="1" height="1" fill="#6a0c06"/>
+  <rect x="11" y="3" width="1" height="1" fill="#6a0c06"/>
+  <rect x="5" y="4" width="1" height="1" fill="#6a0c06"/>
+  <rect x="10" y="4" width="1" height="1" fill="#6a0c06"/>
+  <rect x="3" y="5" width="1" height="1" fill="#6a0c06"/>
+  <rect x="6" y="5" width="1" height="1" fill="#6a0c06"/>
+  <rect x="9" y="5" width="1" height="1" fill="#6a0c06"/>
+  <rect x="12" y="5" width="1" height="1" fill="#6a0c06"/>
+  <rect x="2" y="8" width="1" height="1" fill="#6a0c06"/>
+  <rect x="13" y="8" width="1" height="1" fill="#6a0c06"/>
+  <rect x="7" y="3" width="2" height="1" fill="#c8200e"/>
+  <rect x="4" y="4" width="1" height="1" fill="#c8200e"/>
+  <rect x="11" y="4" width="1" height="1" fill="#c8200e"/>
+  <rect x="5" y="5" width="1" height="1" fill="#c8200e"/>
+  <rect x="10" y="5" width="1" height="1" fill="#c8200e"/>
+  <rect x="3" y="6" width="1" height="1" fill="#c8200e"/>
+  <rect x="6" y="6" width="1" height="1" fill="#c8200e"/>
+  <rect x="9" y="6" width="1" height="1" fill="#c8200e"/>
+  <rect x="12" y="6" width="1" height="1" fill="#c8200e"/>
+  <rect x="2" y="9" width="1" height="1" fill="#c8200e"/>
+  <rect x="13" y="9" width="1" height="1" fill="#c8200e"/>
+  <rect x="7" y="4" width="2" height="1" fill="#ff6a1a"/>
+  <rect x="4" y="5" width="1" height="1" fill="#ff6a1a"/>
+  <rect x="7" y="5" width="2" height="1" fill="#ff6a1a"/>
+  <rect x="11" y="5" width="1" height="1" fill="#ff6a1a"/>
+  <rect x="3" y="7" width="1" height="1" fill="#ff6a1a"/>
+  <rect x="12" y="7" width="1" height="1" fill="#ff6a1a"/>
+  <rect x="2" y="10" width="1" height="1" fill="#ff6a1a"/>
+  <rect x="13" y="10" width="1" height="1" fill="#ff6a1a"/>
+  <rect x="4" y="6" width="2" height="1" fill="#ffc23a"/>
+  <rect x="7" y="6" width="2" height="1" fill="#ffc23a"/>
+  <rect x="10" y="6" width="2" height="1" fill="#ffc23a"/>
+  <rect x="4" y="7" width="8" height="1" fill="#f3d58a"/>
+  <rect x="3" y="9" width="3" height="1" fill="#f3d58a"/>
+  <rect x="10" y="9" width="3" height="1" fill="#f3d58a"/>
+  <rect x="3" y="8" width="1" height="1" fill="#c89a45"/>
+  <rect x="12" y="8" width="1" height="1" fill="#c89a45"/>
+  <rect x="3" y="10" width="1" height="1" fill="#c89a45"/>
+  <rect x="12" y="10" width="1" height="1" fill="#c89a45"/>
+  <rect x="3" y="11" width="1" height="1" fill="#c89a45"/>
+  <rect x="12" y="11" width="1" height="1" fill="#c89a45"/>
+  <rect x="3" y="12" width="1" height="1" fill="#c89a45"/>
+  <rect x="12" y="12" width="1" height="1" fill="#c89a45"/>
+  <rect x="3" y="13" width="10" height="1" fill="#7a5521"/>
+  <rect x="4" y="8" width="8" height="1" fill="#5a3420"/>
+  <rect x="4" y="10" width="2" height="1" fill="#5a3420"/>
+  <rect x="10" y="10" width="2" height="1" fill="#5a3420"/>
+  <rect x="4" y="11" width="3" height="1" fill="#5a3420"/>
+  <rect x="9" y="11" width="3" height="1" fill="#5a3420"/>
+  <rect x="4" y="12" width="8" height="1" fill="#3a1f12"/>
+  <rect x="6" y="9" width="1" height="1" fill="#1a0d08"/>
+  <rect x="9" y="9" width="1" height="1" fill="#1a0d08"/>
+  <rect x="7" y="11" width="2" height="1" fill="#1a0d08"/>
+  <rect x="6" y="10" width="1" height="1" fill="#5a1208"/>
+  <rect x="9" y="10" width="1" height="1" fill="#5a1208"/>
+  <rect x="8" y="9" width="1" height="1" fill="#ff3b2a"/>
+  <rect x="7" y="10" width="1" height="1" fill="#ff3b2a"/>
+  <rect x="8" y="10" width="1" height="1" fill="#9c0a08"/>
+  <rect x="7" y="9" width="1" height="1" fill="#ffc8b4"/>
+</svg>

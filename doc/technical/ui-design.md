@@ -1911,6 +1911,10 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 ### Other icons
 
+- **Application icon**: a dark rounded square, a thin gold frame, flames, a wooden chest with gold edges and a red gem.
+  - The **detailed** drawing (`favicon.svg`) serves the logo of the header (32 px), the About window (64 px) and the `.ico` from 48 px.
+  - A **simplified** drawing serves the small sizes: the browser tab, the notification area and the `.ico` at 16, 24 and 32 px.
+  - The simplified drawing has flat-colour flames and one tracing per size, aligned on the pixels. The detailed one would blur at these sizes.
 - **Status icons** of an item (ethereal, sockets, skill tab, resistances with their %, the main stats of a charm…): small coloured pictograms with a value. The backend says which statistics (`DescribedItem.badges`). `itemBadges.ts` holds one drawing per statistic.
 - **Class portraits** on the cards and the sheets, with the class abbreviation when there is no image.
 - **Quest icons** *(quests and waypoints)*: the game's quest-log icons (`assets/quests/<id>.png`, from diablo2.io).
