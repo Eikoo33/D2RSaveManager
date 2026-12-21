@@ -453,7 +453,9 @@ First ask the user, and record the answers in `business-rules.md`:
       - `movable` (`item_move/save_items.rs`): a new `RefusedSource` variant, if the item cannot leave. Its text goes into `source_key` (`item_move/move_error_reports.rs`) and both translation files;
       - `listed(kind)`.
 
-      Test in the `tests` module of `numbered_items.rs`. It compares `stash_items` with the scan of the reference stash.
+      Two `tests` modules check this, both on the reference stash:
+      - `scan/numbered_items.rs`: the numbers of `stash_items`, the `Origin`, `list()` and `listed(kind)`;
+      - `item_move/save_items.rs`: `movable`.
    3. If the tab receives items:
 
       | File | Name | Change |
@@ -623,7 +625,8 @@ First ask the user:
 
    Tests first:
    - `scan/character_scan.rs` tests: `places(...)` of a save with an item there;
-   - `scan/numbered_items.rs` tests;
+   - `scan/numbered_items.rs` tests: the number, the `Origin` and the place given by `listed`;
+   - `item_move/save_items.rs` tests: `movable` accepts an item there, if it can leave;
    - `move_request.rs` tests: the key parsed;
    - `item_move/move_service/tests.rs` and `series.rs`: preview and move into the new grid, refusals.
 4. **Contract**, with their descriptions, then the golden files:
@@ -677,7 +680,7 @@ This changes the layout of the file. First read [new-save-format.md](new-save-fo
    | `item_move/move_service.rs` | `worn_list` / `check_target` | if it is a destination |
    | `item_move/reference_key.rs` | — | the list name in a reference key (`character`, `mercenary`, `tab<index>`), with its parsing test |
 
-   Tests: `character_scan.rs`, `mode_entries.rs`, `numbered_items.rs`, `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
+   Tests: `character_scan.rs`, `mode_entries.rs`, `numbered_items.rs`, `save_items.rs` (`movable`), `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
 4. **`d2r-infra`** (`json_move_buffer_store.rs`): the `list` value in `move-buffer-<mode>.json` (today `character`, `mercenary`, `stashTab`). An unknown list makes the whole buffer file unreadable, and the buffer then starts empty (`storage.md`). Add the value and its round-trip test.
 5. **Contract, front end, documents**:
    - as in case E for the location;

@@ -138,8 +138,6 @@ mod tests {
     use d2r_save::stash::read_d2i;
 
     use super::{Origin, character_items, stash_items};
-    use crate::item_move::move_service::RefusedSource;
-    use crate::item_move::save_items::movable;
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
     const STASH: &[u8] =
@@ -164,7 +162,6 @@ mod tests {
                     item.origin,
                     item.origin.list(),
                     item.listed(GameKind::Warlock),
-                    movable(item),
                 )
             })
             .collect();
@@ -176,30 +173,16 @@ mod tests {
                     0,
                     Origin::Character,
                     Some(ItemList::Character),
-                    (Location::Stash, in_the_stash),
-                    Ok(())
+                    (Location::Stash, in_the_stash)
                 ),
                 (
                     52,
                     Origin::Mercenary,
                     Some(ItemList::Mercenary),
-                    (Location::Mercenary, in_the_stash),
-                    Ok(())
+                    (Location::Mercenary, in_the_stash)
                 ),
-                (
-                    53,
-                    Origin::Corpse,
-                    None,
-                    (Location::Corpse, in_the_stash),
-                    Err(RefusedSource::Corpse)
-                ),
-                (
-                    54,
-                    Origin::Golem,
-                    None,
-                    (Location::Golem, in_the_stash),
-                    Err(RefusedSource::Golem)
-                ),
+                (53, Origin::Corpse, None, (Location::Corpse, in_the_stash)),
+                (54, Origin::Golem, None, (Location::Golem, in_the_stash)),
             ]
         );
         assert_eq!(items.len(), 55);
@@ -216,8 +199,7 @@ mod tests {
             (
                 charge.origin,
                 charge.origin.list(),
-                charge.listed(GameKind::Warlock),
-                movable(charge)
+                charge.listed(GameKind::Warlock)
             ),
             (
                 Origin::NormalTab {
@@ -225,8 +207,7 @@ mod tests {
                     number: 3
                 },
                 Some(ItemList::StashTab(2)),
-                (Location::StashTab(3), (0, 6)),
-                Ok(())
+                (Location::StashTab(3), (0, 6))
             )
         );
         // the first stack, a Flawless Sapphire, is listed with the gems, without a cell
@@ -235,14 +216,12 @@ mod tests {
             (
                 sapphire.origin,
                 sapphire.origin.list(),
-                sapphire.listed(GameKind::Warlock),
-                movable(sapphire)
+                sapphire.listed(GameKind::Warlock)
             ),
             (
                 Origin::MaterialsTab(5),
                 Some(ItemList::StashTab(5)),
-                (Location::StashGems, (0, 0)),
-                Err(RefusedSource::MaterialsTab)
+                (Location::StashGems, (0, 0))
             )
         );
         // the fifth normal tab comes after an empty one

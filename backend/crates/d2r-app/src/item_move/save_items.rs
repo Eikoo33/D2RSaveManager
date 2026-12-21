@@ -95,9 +95,18 @@ pub(crate) fn movable(found: &NumberedItem<'_>) -> Result<(), RefusedSource> {
 mod tests {
     use std::path::{Path, PathBuf};
 
-    use super::{OwnerFileError, owner_file};
+    use d2r_save::character::read_d2s;
+    use d2r_save::stash::read_d2i;
+
+    use super::{OwnerFileError, movable, owner_file};
+    use crate::item_move::move_service::RefusedSource;
     use crate::scan::item_id::OwnerId;
+    use crate::scan::numbered_items::{Origin, character_items, stash_items};
     use crate::testing::disk::FakeDisk;
+
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+    const STASH: &[u8] =
+        include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
     /// The owner `name` of the archive folder `folder`.
     fn owner(folder: &str, name: &str) -> OwnerId {
@@ -140,6 +149,47 @@ mod tests {
         assert_eq!(
             owner_file(&disk, Path::new("saves"), &archived),
             Err(OwnerFileError::StashNotFound(archived))
+        );
+    }
+
+    #[test]
+    fn the_items_of_a_character_and_of_its_mercenary_move_but_not_those_of_a_corpse_or_a_golem() {
+        // Lydia's first item, Venom Grip, also given in memory to her mercenary, a corpse and
+        // a golem
+        let mut lydia = read_d2s(LYDIA).expect("character");
+        let grip = lydia.items[0].clone();
+        lydia.merc_items.push(grip.clone());
+        lydia.corpse_items.push(grip.clone());
+        lydia.golem_items.push(grip);
+        let items = character_items(&lydia);
+        assert_eq!(
+            [0, 52, 53, 54].map(|number| (items[number].origin, movable(&items[number]))),
+            [
+                (Origin::Character, Ok(())),
+                (Origin::Mercenary, Ok(())),
+                (Origin::Corpse, Err(RefusedSource::Corpse)),
+                (Origin::Golem, Err(RefusedSource::Golem)),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_items_of_a_normal_tab_move_but_not_the_stacks_of_the_materials_tab() {
+        let tabs = read_d2i(STASH);
+        let items = stash_items(&tabs);
+        // an item of the third normal tab, then the first stack, a Flawless Sapphire
+        assert_eq!(
+            [62, 106].map(|number| (items[number].origin, movable(&items[number]))),
+            [
+                (
+                    Origin::NormalTab {
+                        index: 2,
+                        number: 3
+                    },
+                    Ok(())
+                ),
+                (Origin::MaterialsTab(5), Err(RefusedSource::MaterialsTab)),
+            ]
         );
     }
 }

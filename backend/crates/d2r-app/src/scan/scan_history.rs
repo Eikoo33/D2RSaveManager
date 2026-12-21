@@ -261,7 +261,6 @@ mod tests {
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
     use crate::history::history_store::HistoryPageSize;
-    use crate::logs::log_line::category;
     use crate::save_store::{SaveError, SaveStoreError};
     use crate::scan::library::{ScanRun, ScanSettings, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
@@ -709,12 +708,12 @@ mod tests {
     }
 
     #[test]
-    fn a_history_that_cannot_be_written_is_logged_in_the_category_of_the_histories() {
+    fn a_history_that_cannot_be_written_is_logged_under_the_target_of_its_module() {
         let history = history_of(FakeHistoryStore::default().unwritable());
         let snapshot = scanned(&first_saves(), Path::new(SAVES), ENGLISH);
         let (_, logs) = captured_with_targets(|| record(&history, &snapshot));
-        let categories: Vec<_> = logs.iter().map(|(_, target, _)| category(target)).collect();
-        assert_eq!(categories, ["history"]);
+        let targets: Vec<_> = logs.iter().map(|(_, target, _)| *target).collect();
+        assert_eq!(targets, ["d2r_app::scan::scan_history"]);
     }
 
     #[test]

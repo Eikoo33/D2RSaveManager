@@ -213,7 +213,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 2006, in 106 files | 100% | empty |
-| Rust backend | 3336 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Rust backend | 3338 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -331,7 +331,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `xtask` on `fakes.rs`.
 - Logs are checked with `testing::log_capture`, a hand-written `tracing` subscriber, mutated like the code.
   - `captured` gives the level and the message of each event.
-  - `captured_with_targets` also gives the target of each event. The target is the module that logged the event. A test of a log category uses `captured_with_targets`.
+  - `captured_with_targets` also gives the target of each event. The target is the module that logged the event. A test of a module checks this target as a string.
+  - The category of each target is checked in one place: the table test of `logs/log_line.rs`.
 
 #### Concurrency tests
 
