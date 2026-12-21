@@ -467,13 +467,14 @@ flowchart TD
 | the saves change (`store.revision`), while the tab is shown | one consultation, on the collection chosen |
 | the game mode shown changes | the global collection is chosen. One consultation, while the tab is shown |
 | the same, while another tab is shown | nothing: the next showing consults |
-| the view read has no novelty, or the read failed | nothing is cleared |
+| the view read has no novelty and the status counts none | nothing is cleared |
+| the read failed, or a trophy is shown | nothing is cleared |
 | the clearing is refused | no message: the count of the status stays, and the next consultation tries again |
 
-So only a read that brought the novelties clears them:
+So only a successful read clears the novelties:
 
 - never at every poll of the status;
-- never when there is nothing to clear;
+- never when neither the view nor the status counts a novelty;
 - a find that a scan records while the tab is shown is cleared by the read that follows that scan.
 
 ### States of the view
@@ -526,7 +527,11 @@ Both buttons are disabled while a start or a deletion waits for its answer. The 
    - the file is set aside in the data folder;
    - the global collection and the trophies do not change.
 
-   For an unreadable dated collection, it first says that it cannot be read.
+   For an unreadable dated collection, it uses another text (`collection.dated.deleteUnreadableText`). It says that:
+   - it cannot be read;
+   - its file is set aside in the data folder, then deleted;
+   - the finds and their dates are lost;
+   - the global collection and the trophies do not change.
 2. Confirmed, `deleteDatedCollection()` runs. The global collection is shown.
 3. A toast gives:
    - the finds lost (`collection.dated.deletedFound`), or `collection.dated.deleted` when they are unknown;

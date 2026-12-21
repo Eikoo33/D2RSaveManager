@@ -1046,7 +1046,9 @@ The import of the data never starts from the tab: the file chosen first opens th
    | the one in progress has the same start date | "replaces the one in progress, which has the same start date" |
    | otherwise | "put back" |
 
-6. the choice between the dated collections, only when one of them needs it, whatever the setting (see below);
+6. the choice between the dated collections, whatever the setting (see below). It shows in two cases:
+   - the file brings a dated collection for a game mode, and the import must choose between it and the one in progress there. These are the two cases "your choice below" of the table above. The list "Dated collections" shows them only while the setting is on;
+   - the application asks for the choice at the import;
 7. while the import runs, "Importing the data…", `--muted`, `role="status"`;
 8. the message of a refused import, `.error-text`. The window stays open;
 9. Cancel (framed) then "Import" (`danger`), on the right. Cancel has the focus at opening.
@@ -1057,7 +1059,7 @@ The import of the data never starts from the tab: the file chosen first opens th
   - "Keep those in progress";
   - "Take those of the zip. Those in progress are set aside."
 
-  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is. The block also appears when the application asks for the choice at the import. Its first radio button then takes the focus. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
+  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is. When the block shows at opening, Cancel keeps the focus it takes at opening. The block also appears when the application asks for the choice at the import. Its first radio button then takes the focus. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
 - **"Import" is `danger`**: nothing is set aside, unlike the restore of a character or of a collection. What is replaced is lost.
 - **Escape** closes the import window only, never the Settings window under it.
 - **Success**:
@@ -1898,7 +1900,7 @@ The backup can hold another dated collection than the one in progress. In that c
   - "Keep the dated collection in progress";
   - "Take the one of the backup. The one in progress is set aside.";
 - no answer is picked when the block opens;
-- the first radio button takes the focus. So the block scrolls into view, and Escape still closes the window;
+- the first radio button takes the focus each time the block opens: after the confirmation, and when the application asks for the choice. So the block scrolls into view, and Escape still closes the window;
 - "Cancel" then "Restore", framed, on the right. "Restore" stays disabled until an answer is picked. "Cancel" hides the block and sends nothing.
 
 The block also appears when the application asks for the choice. It asks when the setting is off, or when the dated collection changed since the tab read it. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
@@ -1981,13 +1983,18 @@ The text of the deletion says:
 - the file is set aside in the data folder;
 - the global collection and the trophies do not change.
 
-For an unreadable dated collection, the text of the deletion first says that it cannot be read.
+For an unreadable dated collection, the text of the deletion is another one. It says:
+
+- it cannot be read;
+- its file is set aside in the data folder, then deleted;
+- the finds and their dates are lost;
+- the global collection and the trophies do not change.
 
 #### Outcome
 
 - **Start**: the list shows the new dated collection at once.
 - **Deletion**: a success toast gives the finds lost, then the full path where the file was set aside. The tab shows the global collection.
-- **Refusal**: the message of the backend stays under the line, until the next action or a change of the game mode shown. The list and the buttons are read again, so they follow what the refusal reveals.
+- **Refusal**: the message of the backend stays under the line, until the next action or a change of the game mode shown. The tab then reads the dated collection, the trophies and the collection shown again. The list and the buttons follow this new read. So they show what the refusal reveals.
 
 ## 8. Images and icons
 
