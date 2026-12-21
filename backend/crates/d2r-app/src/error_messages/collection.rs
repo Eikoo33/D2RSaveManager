@@ -8,12 +8,66 @@ use d2r_core::translations::text_with;
 use super::{ErrorCode, ErrorReport, ToErrorReport, error, io_error, owned, store_message};
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_service::CollectionError;
+use crate::collection::dated_service::DatedCollectionError;
 
 impl ToErrorReport for CollectionError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
         match self {
             CollectionError::Unwritable(_) => {
                 io_error(owned(language, "error.collection.unwritable"))
+            }
+        }
+    }
+}
+
+impl ToErrorReport for DatedCollectionError {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
+        let refused = |code, key| error(code, owned(language, key));
+        match self {
+            DatedCollectionError::TurnedOff => refused(
+                ErrorCode::DatedCollectionsTurnedOff,
+                "error.datedCollection.turnedOff",
+            ),
+            DatedCollectionError::InProgress => refused(
+                ErrorCode::DatedCollectionInProgress,
+                "error.datedCollection.inProgress",
+            ),
+            DatedCollectionError::NotTrophyYet => refused(
+                ErrorCode::DatedCollectionNotTrophyYet,
+                "error.datedCollection.notTrophyYet",
+            ),
+            DatedCollectionError::UnreadableSave { save } => error(
+                ErrorCode::DatedCollectionUnreadableSave,
+                text_with(
+                    language,
+                    "error.datedCollection.unreadableSave",
+                    &[("save", save)],
+                ),
+            ),
+            DatedCollectionError::NoSaves => refused(
+                ErrorCode::DatedCollectionNoSaves,
+                "error.datedCollection.noSaves",
+            ),
+            DatedCollectionError::NotFound => refused(
+                ErrorCode::DatedCollectionNotFound,
+                "error.datedCollection.notFound",
+            ),
+            DatedCollectionError::TrophyNotFound => refused(
+                ErrorCode::TrophyNotFound,
+                "error.datedCollection.trophyNotFound",
+            ),
+            DatedCollectionError::TrophiesUnreadable(_) => refused(
+                ErrorCode::TrophiesUnreadable,
+                "error.datedCollection.trophiesUnreadable",
+            ),
+            DatedCollectionError::NotSetAside(_) => {
+                io_error(owned(language, "error.datedCollection.notSetAside"))
+            }
+            DatedCollectionError::NotDeleted(_) => {
+                io_error(owned(language, "error.datedCollection.notDeleted"))
+            }
+            DatedCollectionError::Unwritable(_) => {
+                io_error(owned(language, "error.datedCollection.unwritable"))
             }
         }
     }
@@ -67,6 +121,7 @@ mod tests {
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::collection::backup_copies::CollectionCopyError;
     use crate::collection::collection_service::CollectionError;
+    use crate::collection::dated_service::DatedCollectionError;
     use crate::save_store::SaveStoreError;
 
     /// The error in English and in French.
@@ -182,5 +237,95 @@ mod tests {
             both(&CollectionCopyError::Store(unlistable)),
             expected(ErrorCode::IoError, message, message)
         );
+    }
+
+    #[test]
+    fn a_dated_collection_refused_by_a_rule_has_its_own_code() {
+        let cases = [
+            (
+                DatedCollectionError::TurnedOff,
+                ErrorCode::DatedCollectionsTurnedOff,
+                "The dated collections are turned off.",
+                "Les collections datées sont désactivées.",
+            ),
+            (
+                DatedCollectionError::InProgress,
+                ErrorCode::DatedCollectionInProgress,
+                "A dated collection is already in progress. Delete it to start a new one.",
+                "Une collection datée est déjà en cours. Supprimez-la pour en commencer une \
+                 nouvelle.",
+            ),
+            (
+                DatedCollectionError::NotTrophyYet,
+                ErrorCode::DatedCollectionNotTrophyYet,
+                "The dated collection is complete. It becomes a trophy at the next scan.",
+                "La collection datée est complète. Elle devient un trophée au prochain scan.",
+            ),
+            (
+                DatedCollectionError::UnreadableSave {
+                    save: "Archive/Lydia".to_owned(),
+                },
+                ErrorCode::DatedCollectionUnreadableSave,
+                "The save Archive/Lydia cannot be read. The dated collection is not started.",
+                "La sauvegarde Archive/Lydia est illisible. La collection datée n'est pas \
+                 commencée.",
+            ),
+            (
+                DatedCollectionError::NoSaves,
+                ErrorCode::DatedCollectionNoSaves,
+                "The game mode shown has no save. The dated collection is not started.",
+                "Le mode de jeu affiché n'a aucune sauvegarde. La collection datée n'est pas \
+                 commencée.",
+            ),
+            (
+                DatedCollectionError::NotFound,
+                ErrorCode::DatedCollectionNotFound,
+                "There is no dated collection.",
+                "Il n'y a pas de collection datée.",
+            ),
+            (
+                DatedCollectionError::TrophyNotFound,
+                ErrorCode::TrophyNotFound,
+                "No trophy started at that date.",
+                "Aucun trophée n'a commencé à cette date.",
+            ),
+            (
+                DatedCollectionError::TrophiesUnreadable("bad json".to_owned()),
+                ErrorCode::TrophiesUnreadable,
+                "The trophies cannot be read.",
+                "Les trophées sont illisibles.",
+            ),
+        ];
+        for (error, code, english, french) in cases {
+            assert_eq!(both(&error), expected(code, english, french), "{error:?}");
+        }
+    }
+
+    #[test]
+    fn a_dated_collection_that_cannot_be_written_is_a_disk_error_without_its_reason() {
+        let cases = [
+            (
+                DatedCollectionError::NotSetAside("disk full".to_owned()),
+                "The dated collection could not be set aside. Nothing was changed.",
+                "La collection datée n'a pas pu être mise de côté. Rien n'a été modifié.",
+            ),
+            (
+                DatedCollectionError::NotDeleted("disk full".to_owned()),
+                "The dated collection could not be deleted.",
+                "La collection datée n'a pas pu être supprimée.",
+            ),
+            (
+                DatedCollectionError::Unwritable("disk full".to_owned()),
+                "The dated collection could not be written. It is not started.",
+                "La collection datée n'a pas pu être écrite. Elle n'est pas commencée.",
+            ),
+        ];
+        for (error, english, french) in cases {
+            assert_eq!(
+                both(&error),
+                expected(ErrorCode::IoError, english, french),
+                "{error:?}"
+            );
+        }
     }
 }

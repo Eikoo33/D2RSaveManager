@@ -72,6 +72,9 @@ use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
 use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
 use crate::models::data::{DataImportInspection, DataImportResult};
+use crate::models::dated_collections::{
+    DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
+};
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -878,6 +881,28 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
                 )
             })
             .unwrap_or_else(|running| restore_refused_while_running(mode, day, running))
+    }
+
+    fn dated_overview(&self) -> DatedCollections {
+        self.dated_collections().listing()
+    }
+
+    fn dated_view(&self) -> Result<CollectionView, DatedCollectionError> {
+        self.dated_collection()
+    }
+
+    fn trophy_view(&self, started_at: Timestamp) -> Result<CollectionView, DatedCollectionError> {
+        self.trophy(started_at)
+    }
+
+    fn start_dated(&self) -> Result<DatedCollectionStarted, DatedCollectionError> {
+        let started_at = self.start_dated_collection()?;
+        Ok(DatedCollectionStarted { started_at })
+    }
+
+    fn delete_dated(&self) -> Result<DatedCollectionDeleted, DatedCollectionError> {
+        self.delete_dated_collection()
+            .map(DatedCollectionDeleted::from)
     }
 }
 

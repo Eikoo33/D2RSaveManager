@@ -1,12 +1,18 @@
 //! The commands of the collections (`CollectionService`), on the collection of the mode shown
 //! by the last scan of the saves folder of the settings: the collection read, its
-//! novelties counted and cleared once seen, its copies in the backups listed and restored.
+//! novelties counted and cleared once seen, its copies in the backups listed and restored;
+//! its dated collection started, shown and deleted, and its trophies shown.
 
 use d2r_core::game_mode::GameMode;
 
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_service::CollectionError;
+use crate::collection::dated_service::DatedCollectionError;
 use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
+use crate::models::dated_collections::{
+    DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
+};
+use crate::time::timestamp::Timestamp;
 
 /// The collections, as their inbound adapters command them.
 pub trait CollectionCommands {
@@ -32,4 +38,25 @@ pub trait CollectionCommands {
     /// or another restore run, for a copy unknown or unreadable, and when the current one
     /// cannot be set aside or the copy written.
     fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError>;
+
+    /// The dated collection of the mode shown and its trophies, for the selector of the
+    /// Collection tab; nothing while the setting of the dated collections is off.
+    fn dated_overview(&self) -> DatedCollections;
+
+    /// The dated collection of the mode shown, as the Collection tab shows it with the items
+    /// of the last scan. Refused when there is none, and while the setting is off.
+    fn dated_view(&self) -> Result<CollectionView, DatedCollectionError>;
+
+    /// The trophy of the mode shown started at `started_at`, as the Collection tab shows it.
+    /// Refused when there is none, when the trophies cannot be read, and while the setting is
+    /// off.
+    fn trophy_view(&self, started_at: Timestamp) -> Result<CollectionView, DatedCollectionError>;
+
+    /// Starts the dated collection of the mode shown, now. Refused while the setting is off,
+    /// while one is in progress or complete, and while a save of the mode cannot be read.
+    fn start_dated(&self) -> Result<DatedCollectionStarted, DatedCollectionError>;
+
+    /// Deletes the dated collection of the mode shown, readable or not, set aside first in
+    /// the data folder. Refused when there is none, and while the setting is off.
+    fn delete_dated(&self) -> Result<DatedCollectionDeleted, DatedCollectionError>;
 }

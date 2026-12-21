@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/collection/dated",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "enabled": true,
+      "total": 676,
+      "dated": {
+        "state": "inProgress",
+        "startedAt": 1796083200000,
+        "endedAt": null,
+        "found": 0
+      },
+      "trophies": [],
+      "trophiesReadable": true
+    }
+  }
+}

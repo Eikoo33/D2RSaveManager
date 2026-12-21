@@ -771,11 +771,19 @@ fn the_folder_day_and_time_of_a_set_aside_path_are_normalised_only_in_its_format
         set_aside(r"D:\other\set-aside\20261216\Mule-One-090000")["setAside"],
         r"<DATA_DIR>\set-aside\<DAY>\Mule-One-<TIME>"
     );
+    // a file set aside keeps its extension
+    assert_eq!(
+        set_aside(r"C:\data\set-aside\20261216\dated-collection-ROTW-143012.json")["setAside"],
+        r"<DATA_DIR>\set-aside\<DAY>\dated-collection-ROTW-<TIME>.json"
+    );
     let kept = [
         r"C:\data\set-aside\2026121\Eikar-143012",
         r"C:\data\set-aside\2026121x\Eikar-143012",
         r"C:\data\set-aside\20261216\Eikar-14301",
         r"C:\data\set-aside\20261216\Eikar-14301x",
+        r"C:\data\set-aside\20261216\Eikar-14301.json",
+        r"C:\data\set-aside\20261216\Eikar-143012.",
+        r"C:\data\set-aside\20261216\Eikar-143012.js\on",
         r"C:\data\set-aside\20261216\Eikar143012",
         r"C:\data\set-aside\20261216\x\Eikar-143012",
         r"C:\data\copies\20261216\Eikar-143012",

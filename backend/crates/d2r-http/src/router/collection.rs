@@ -1,15 +1,21 @@
-//! The routes of the collection of the mode shown: the collection read, its novelties cleared
-//! once seen, its copies in the backups listed and one of them restored. They write no save:
+//! The routes of the collection of the mode shown: the collection read (the global one, the
+//! dated one or a trophy), its novelties cleared once seen, its copies in the backups listed
+//! and one of them restored, its dated collection listed, started and deleted. They write no save:
 //! they are served while the game runs. A failure is logged by the use case, with its technical
 //! detail, which its message does not give.
 
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
+use d2r_app::models::dated_collections::{
+    DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
+};
+use d2r_app::time::timestamp::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use super::body::{RequestBody, json_body};
 use super::{Failure, app_error};
 use crate::api_error::ApiError;
+use crate::params::{InvalidParameter, ParameterType, Query};
 use crate::ports::ApiState;
 
 /// Body of `POST /api/collection/restore`.
@@ -26,9 +32,92 @@ pub(crate) struct CollectionSeen {
     seen: usize,
 }
 
-/// `GET /api/collection`: the collection of the mode shown.
-pub(super) fn collection(state: &ApiState, (): ()) -> Result<CollectionView, Failure> {
-    Ok(state.app.collection())
+/// Parameters of `GET /api/collection`, in a fixed order (the first refused one answers).
+#[derive(Deserialize)]
+pub(super) struct CollectionParams {
+    which: Option<String>,
+    started: Option<String>,
+}
+
+/// The collection shown by `GET /api/collection`.
+enum Shown {
+    /// The global collection.
+    Global,
+    /// The dated collection in progress.
+    Dated,
+    /// The trophy started at this date.
+    Trophy(Timestamp),
+}
+
+/// `GET /api/collection?which=&started=`: the collection of the mode shown. `which` is
+/// `global` (the default, also when empty), `dated` or `trophy`; `started`, the start date of
+/// the trophy in milliseconds, is required by `trophy` alone and ignored otherwise.
+pub(super) fn collection(
+    state: &ApiState,
+    Query(params): Query<CollectionParams>,
+) -> Result<CollectionView, Failure> {
+    let shown = shown(params).map_err(|refusal| match refusal {
+        ShownRefusal::Missing(name) => Failure::Missing(name.to_owned()),
+        ShownRefusal::Invalid(parameter) => app_error(&parameter, &state.app.settings()),
+    })?;
+    match shown {
+        Shown::Global => Ok(state.app.collection()),
+        Shown::Dated => refused(state, state.app.dated_view()),
+        Shown::Trophy(started_at) => refused(state, state.app.trophy_view(started_at)),
+    }
+}
+
+/// Why the collection shown cannot be read from the parameters.
+enum ShownRefusal {
+    /// A required parameter, named, is missing.
+    Missing(&'static str),
+    /// A parameter has a value of the wrong type.
+    Invalid(InvalidParameter),
+}
+
+/// The collection that `params` show, or why they are refused.
+fn shown(params: CollectionParams) -> Result<Shown, ShownRefusal> {
+    let which = params.which.unwrap_or_default();
+    match which.as_str() {
+        "" | "global" => Ok(Shown::Global),
+        "dated" => Ok(Shown::Dated),
+        "trophy" => {
+            let started = params
+                .started
+                .filter(|started| !started.is_empty())
+                .ok_or(ShownRefusal::Missing("started"))?;
+            let millis = started.trim().parse().map_err(|_| {
+                ShownRefusal::Invalid(InvalidParameter {
+                    name: "started",
+                    value: started.clone(),
+                    expected: ParameterType::Integer,
+                })
+            })?;
+            Ok(Shown::Trophy(Timestamp::from_millis(millis)))
+        }
+        _ => Err(ShownRefusal::Invalid(InvalidParameter {
+            name: "which",
+            value: which,
+            expected: ParameterType::CollectionShown,
+        })),
+    }
+}
+
+/// `GET /api/collection/dated`: the dated collection of the mode shown and its trophies; none
+/// while the setting of the dated collections is off.
+pub(super) fn dated(state: &ApiState, (): ()) -> Result<DatedCollections, Failure> {
+    Ok(state.app.dated_overview())
+}
+
+/// `POST /api/collection/dated`: the dated collection of the mode shown started now.
+pub(super) fn start_dated(state: &ApiState, (): ()) -> Result<DatedCollectionStarted, Failure> {
+    refused(state, state.app.start_dated())
+}
+
+/// `DELETE /api/collection/dated`: the dated collection of the mode shown deleted, after its
+/// file is set aside in the data folder.
+pub(super) fn delete_dated(state: &ApiState, (): ()) -> Result<DatedCollectionDeleted, Failure> {
+    refused(state, state.app.delete_dated())
 }
 
 /// `POST /api/collection/seen`: the novelties of the collection of the mode shown cleared.

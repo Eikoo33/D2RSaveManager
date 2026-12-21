@@ -5,9 +5,14 @@ use std::sync::Mutex;
 
 use d2r_app::collection::backup_copies::CollectionCopyError;
 use d2r_app::collection::collection_service::CollectionError;
+use d2r_app::collection::dated_service::DatedCollectionError;
 use d2r_app::inbound::CollectionCommands;
 use d2r_app::models::collection::{
     CollectionBackup, CollectionRestored, CollectionState, CollectionView, OriginLabels,
+};
+use d2r_app::models::dated_collections::{
+    DatedCollectionDeleted, DatedCollectionStarted, DatedCollectionState, DatedCollectionSummary,
+    DatedCollections,
 };
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
@@ -22,6 +27,11 @@ pub(crate) enum CollectionCommand {
     Novelties(GameMode),
     Copies,
     Restore(String),
+    DatedOverview,
+    DatedView,
+    TrophyView(Timestamp),
+    StartDated,
+    DeleteDated,
 }
 
 /// The answers of the collections, and the commands they received.
@@ -38,6 +48,10 @@ pub(crate) struct FakeCollections {
     pub copy_refusal: Mutex<Option<CollectionCopyError>>,
     /// The copies listed.
     pub copies: Vec<CollectionBackup>,
+    /// Refusal of the next command of the dated collections, none for a success.
+    pub dated_refusal: Mutex<Option<DatedCollectionError>>,
+    /// The dated collections listed, made anew at each read.
+    pub overview: fn() -> DatedCollections,
     /// Each command received.
     pub received: Mutex<Vec<CollectionCommand>>,
 }
@@ -52,6 +66,8 @@ impl Default for FakeCollections {
             novelties: Vec::new(),
             copy_refusal: Mutex::default(),
             copies: Vec::new(),
+            dated_refusal: Mutex::default(),
+            overview: no_dated_collection,
             received: Mutex::default(),
         }
     }
@@ -77,11 +93,42 @@ pub(crate) fn not_started() -> CollectionView {
     }
 }
 
+/// The dated collections of the default mode: none in progress, no trophy.
+pub(crate) fn no_dated_collection() -> DatedCollections {
+    DatedCollections {
+        enabled: true,
+        total: 0,
+        dated: DatedCollectionSummary {
+            state: DatedCollectionState::None,
+            started_at: None,
+            ended_at: None,
+            found: 0,
+        },
+        trophies: Vec::new(),
+        trophies_readable: true,
+    }
+}
+
 impl FakeCollections {
     /// Records `command`, then answers `answer` unless a refusal was set.
     fn command<T>(&self, command: CollectionCommand, answer: T) -> Result<T, CollectionError> {
         self.received.lock().unwrap().push(command);
         self.refusal.lock().unwrap().take().map_or(Ok(answer), Err)
+    }
+
+    /// Records `command`, then answers `answer` unless a refusal of the dated collections was
+    /// set.
+    fn dated_command<T>(
+        &self,
+        command: CollectionCommand,
+        answer: T,
+    ) -> Result<T, DatedCollectionError> {
+        self.received.lock().unwrap().push(command);
+        self.dated_refusal
+            .lock()
+            .unwrap()
+            .take()
+            .map_or(Ok(answer), Err)
     }
 
     /// Records `command`, then answers `answer` unless a refusal of the copies was set.
@@ -144,5 +191,47 @@ impl CollectionCommands for FakeApp {
         };
         self.collections
             .copy_command(CollectionCommand::Restore(day.to_owned()), restored)
+    }
+
+    fn dated_overview(&self) -> DatedCollections {
+        let collections = &self.collections;
+        collections
+            .received
+            .lock()
+            .unwrap()
+            .push(CollectionCommand::DatedOverview);
+        (collections.overview)()
+    }
+
+    fn dated_view(&self) -> Result<CollectionView, DatedCollectionError> {
+        let collections = &self.collections;
+        collections.dated_command(CollectionCommand::DatedView, (collections.view)())
+    }
+
+    fn trophy_view(&self, started_at: Timestamp) -> Result<CollectionView, DatedCollectionError> {
+        let collections = &self.collections;
+        let command = CollectionCommand::TrophyView(started_at);
+        collections.dated_command(command, (collections.view)())
+    }
+
+    /// Started at 5.
+    fn start_dated(&self) -> Result<DatedCollectionStarted, DatedCollectionError> {
+        let started = DatedCollectionStarted {
+            started_at: Timestamp::from_millis(5),
+        };
+        self.collections
+            .dated_command(CollectionCommand::StartDated, started)
+    }
+
+    /// 12 finds lost, set aside in the data folder.
+    fn delete_dated(&self) -> Result<DatedCollectionDeleted, DatedCollectionError> {
+        let deleted = DatedCollectionDeleted {
+            found: Some(12),
+            set_aside: Some(
+                r"C:\data\set-aside\20261216\dated-collection-ROTW-143012.json".to_owned(),
+            ),
+        };
+        self.collections
+            .dated_command(CollectionCommand::DeleteDated, deleted)
     }
 }
