@@ -173,6 +173,16 @@ describe('fiche du coffre partagé', () => {
   })
 
   describe('en-tête', () => {
+    it.each([
+      ['en', 1, '1 tab · 1 item'],
+      ['fr', 1, '1 onglet · 1 objet'],
+      ['fr', 0, '0 onglet · 0 objet'],
+    ] as const)('accorde le résumé en %s pour %i', async (language, n, said) => {
+      store.status = { ...store.status!, language }
+      const w = await sheet({ ...MODERN, tabCount: n, itemCount: n })
+      expect(w.get('header .sub').text().replace(/\s+/g, ' ')).toBe(said)
+    })
+
     it('affiche le nom, le résumé, le fichier et la date de modification', async () => {
       const w = await sheet()
       expect(w.get('header h2').text()).toBe('Softcore')
@@ -491,6 +501,15 @@ describe('fiche du coffre partagé', () => {
       ])
     })
 
+    it.each([
+      ['en', 'Runes (1 type · 3 in total)'],
+      ['fr', 'Runes (1 type · 3 au total)'],
+    ] as const)('met un seul type au singulier en %s', async (language, said) => {
+      store.status = { ...store.status!, language }
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf([rec('El Rune', 'stash-runes', { code: 'r01', quantity: 3 })]))
+      expect(groupTitles(await sheet()).at(-1)).toBe(said)
+    })
+
     it("range les runes dans l'ordre du jeu, sans sous-catégorie", async () => {
       const w = await sheet()
       expect(stacks(w, 1)).toEqual([{ title: null, stacks: ['El Rune ×3', 'Lem Rune ×2'] }])
@@ -615,7 +634,7 @@ describe('fiche du coffre partagé', () => {
       await input.setValue('  LONG  enhanced ')
       expect(listed(w)).toEqual(['Épée'])
       await input.setValue('rune el')
-      expect(groupTitles(w)).toEqual(['Runes (1 types · 3 in total)'])
+      expect(groupTitles(w)).toEqual(['Runes (1 type · 3 in total)'])
       await input.setValue('long rune')
       expect(w.get('.list .empty').text()).toBe('No items')
     })

@@ -104,7 +104,7 @@ describe("exemplaires d'un mot runique", () => {
     const w = mount(RunewordPanel, { props: { item: item(true, 'Esprit') } })
     expect(w.text()).toBe('Chargement…')
     await flushPromises()
-    expect(w.get('.title > .faint').text()).toBe('Bouclier · 1 exemplaires')
+    expect(w.get('.title > .faint').text()).toBe('Bouclier · 1 exemplaire')
     expect(w.get('.title + .faint').text()).toBe('Seul exemplaire possédé.')
   })
 
@@ -125,6 +125,15 @@ describe("exemplaires d'un mot runique", () => {
     await flushPromises()
     expect(runeword).toHaveBeenCalledTimes(2)
     expect(w.findAll('.owners li')).toHaveLength(1)
+    expect(w.get('.title > .faint').text()).toBe('Shield · 1 copy')
+  })
+
+  it('met 0 exemplaire au singulier en français', async () => {
+    store.status = { language: 'fr' } as Status
+    vi.spyOn(api, 'runeword').mockResolvedValue(info([], 'Esprit', 'Bouclier'))
+    const w = mount(RunewordPanel, { props: { item: item(true, 'Esprit'), readOnly: true } })
+    await flushPromises()
+    expect(w.get('.title > .faint').text()).toBe('Bouclier · 0 exemplaire')
   })
 
   it("ignore la réponse d'un mot runique qui n'est plus affiché, qu'il change de nom ou de famille", async () => {

@@ -62,9 +62,9 @@ describe('langue des objets', () => {
 describe('traductions', () => {
   it("traduit dans la langue de l'interface et remplace chaque paramètre", () => {
     settings('en')
-    expect(t('stats', { active: 3, archived: 2, items: 40 })).toBe('3 active · 2 archived · 40 items')
+    expect(t('collection.found', { found: 3, total: 40, percent: '7%' })).toBe('3 / 40 found (7%)')
     settings('fr')
-    expect(t('stats', { active: 3, archived: 2, items: 40 })).toBe('3 actifs · 2 archivés · 40 objets')
+    expect(t('collection.found', { found: 3, total: 40, percent: '7 %' })).toBe('3 / 40 trouvés (7 %)')
     expect(t('folder.quoted', { name: 'Runes' })).toBe('« Runes »')
   })
 
@@ -135,6 +135,15 @@ describe('liste des langues', () => {
       Object.entries(l.messages)
         .filter(([, text]) => bracketPlural.test(text))
         .map(([key, text]) => `${code} ${key}: ${text}`),
+    )
+    expect(found).toEqual([])
+  })
+
+  it('écrit le vrai nombre au singulier, jamais un « 1 » en dur (le français met aussi 0 au singulier)', () => {
+    const found = Object.entries(LANGUAGES).flatMap(([code, l]) =>
+      Object.entries(l.messages)
+        .filter(([key, text]) => key.endsWith('One') && /\d/.test(text))
+        .map(([key]) => `${code} ${key}`),
     )
     expect(found).toEqual([])
   })

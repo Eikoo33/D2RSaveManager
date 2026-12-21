@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import type { ItemRecord } from '../api'
 import { useDropdown } from '../dropdown'
 import { addToFavouriteList, followFavourites, listNames } from '../favourites'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
 import { clearPicks, pickCount, pickedItems } from '../selection'
 import FavouriteListMenu from './FavouriteListMenu.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
@@ -37,7 +37,7 @@ function addTo(list: string, create = false) {
 
 <template>
   <div v-if="pickCount() > 0" class="move-selection">
-    <span class="count">{{ pickCount() === 1 ? t('pick.countOne') : t('pick.count', { n: pickCount() }) }}</span>
+    <span class="count">{{ tCount('pick.count', pickCount(), { n: pickCount() }) }}</span>
     <button type="button" class="small" :title="t('pick.clearHint')" @click="clearPicks">
       {{ t('chars.unselectAll') }}
     </button>

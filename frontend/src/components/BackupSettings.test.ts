@@ -813,6 +813,22 @@ describe('historique des copies', () => {
     expect(rows(await view()).map((r) => r[3])).toEqual(texts)
   })
 
+  it.each([
+    ['en', ['No change (0 files up to date)', 'No change (1 file up to date)', 'No change (2 files up to date)']],
+    [
+      'fr',
+      [
+        'Aucun changement (0 fichier à jour)',
+        'Aucun changement (1 fichier à jour)',
+        'Aucun changement (2 fichiers à jour)',
+      ],
+    ],
+  ])('accorde le nombre de fichiers à jour d’une copie sans changement en %s', async (language, texts) => {
+    store.status = { language } as Status
+    runs.mockResolvedValue(pageOf([0, 1, 2].map((n) => run(n + 1, { copiedFiles: 0, unchangedFiles: n }))))
+    expect(rows(await view()).map((r) => r[3])).toEqual(texts)
+  })
+
   it('une copie sans dossier rempli (aucun mode n’avait de fichiers) : un tiret, sans titre', async () => {
     runs.mockResolvedValue(pageOf([run(1, { unchangedFiles: 0, targetDirs: [] })]))
     const target = (await view()).get('li.run .target')

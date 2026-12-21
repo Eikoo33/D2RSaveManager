@@ -128,11 +128,11 @@ describe('onglet Scans', () => {
       [
         `12/${p(started.getDate())}/2026, ${p(h12)}:${p(started.getMinutes())} ${ampm}`,
         'Startup',
-        '3 characters · 1 stashes · 1,234 items',
+        '3 characters · 1 stash · 1,234 items',
         '2 files rewritten, 1 removed · 1 unreadable file',
         '1.5 s',
       ],
-      ['12/07/2026, 03:04 PM', 'Manual', '3 characters · 1 stashes · 1,234 items', 'unchanged', '250 ms'],
+      ['12/07/2026, 03:04 PM', 'Manual', '3 characters · 1 stash · 1,234 items', 'unchanged', '250 ms'],
     ])
     expect(w.findAll('li.run').map((li) => li.classes())).toEqual([
       ['run', 'error'],
@@ -204,7 +204,7 @@ describe('onglet Scans', () => {
     expect(rows(w)[1]).toEqual([
       '07/12/2026 15:04',
       'Manuel',
-      '3 personnages · 1 coffres · 1\u202f234 objets',
+      '3 personnages · 1 coffre · 1\u202f234 objets',
       'inchangé',
       '250 ms',
     ])
@@ -226,6 +226,7 @@ describe('onglet Scans', () => {
         '1 save read from disk, 1 from the cache · /saves',
         '2 saves read from disk, 2 from the cache · /saves',
       ],
+      ['0 characters · 0 stashes · 0 items', '1 character · 1 stash · 1 item', '2 characters · 2 stashes · 2 items'],
     ],
     [
       'fr',
@@ -239,15 +240,31 @@ describe('onglet Scans', () => {
         '1 sauvegarde relue sur disque, 1 reprise du cache · /saves',
         '2 sauvegardes relues sur disque, 2 reprises du cache · /saves',
       ],
+      [
+        '0 personnage · 0 coffre · 0 objet',
+        '1 personnage · 1 coffre · 1 objet',
+        '2 personnages · 2 coffres · 2 objets',
+      ],
     ],
-  ])('accorde chaque nombre de fichiers en %s : singulier ou pluriel', async (language, results, titles) => {
+  ])('accorde chaque nombre en %s : singulier ou pluriel', async (language, results, titles, contents) => {
     store.status = { language, scannedAt: SCANNED, nextScanAt: 0, liveScan: false } as Status
     const counted = (n: number) =>
-      run(n + 1, { changed: true, writtenFiles: n, removedFiles: n, errorCount: n, reparsedFiles: n, cachedFiles: n })
+      run(n + 1, {
+        changed: true,
+        writtenFiles: n,
+        removedFiles: n,
+        errorCount: n,
+        reparsedFiles: n,
+        cachedFiles: n,
+        characterCount: n,
+        stashCount: n,
+        itemCount: n,
+      })
     scans.mockResolvedValue(pageOf([0, 1, 2].map(counted)))
     const w = await view()
     expect(rows(w).map((r) => r[3])).toEqual(results)
     expect(w.findAll('.files-title').map((f) => f.text().replace(/\s+/g, ' '))).toEqual(titles)
+    expect(rows(w).map((r) => r[2].replace(/\s+/g, ' '))).toEqual(contents)
   })
 
   it('signale le scan en continu quand le jeu est lancé', async () => {

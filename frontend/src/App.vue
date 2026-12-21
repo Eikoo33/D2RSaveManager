@@ -138,13 +138,9 @@ onUnmounted(() => clearTimeout(poll))
         </div>
         <GameModePicker />
         <div class="stats muted">
-          {{
-            t('stats', {
-              active: store.status.characterCount,
-              archived: store.status.archivedCount,
-              items: formatNumber(store.status.itemCount),
-            })
-          }}
+          {{ tCount('count.active', store.status.characterCount, { n: store.status.characterCount }) }} ·
+          {{ tCount('count.archived', store.status.archivedCount, { n: store.status.archivedCount }) }} ·
+          {{ tCount('count.items', store.status.itemCount, { n: formatNumber(store.status.itemCount) }) }}
         </div>
       </div>
       <span v-if="store.status?.gameRunning" class="badge warn" :title="t('game.runningHint')">

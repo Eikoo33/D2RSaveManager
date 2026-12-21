@@ -13,7 +13,7 @@ import { collectionSummary, currentCollectionSummary, datedOutcomeSentences } fr
 import { config } from '../config'
 import { importData } from '../dataImport'
 import { modeName, sameMode } from '../gameMode'
-import { formatDate, formatNumber, t } from '../i18n'
+import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { toast } from '../store'
 
 // Fenêtre « Importer des données » de l'onglet Données des réglages : ce que contient le zip choisi (`inspection`, lue
@@ -55,15 +55,13 @@ const trophies = computed(() => (datedShown ? props.inspection.trophies.filter((
 
 /** nombre de trophées du fichier pour un mode, au singulier pour un seul */
 function trophiesInFile(tr: ImportedTrophies): string {
-  if (tr.trophies === 1) return t('data.import.trophiesInFileOne')
-  return t('data.import.trophiesInFile', { count: formatNumber(tr.trophies) })
+  return tCount('data.import.trophiesInFile', tr.trophies, { count: formatNumber(tr.trophies) })
 }
 
 /** trophées du fichier que l'import ajoute au mode : aucun (déjà là), un seul, ou plusieurs */
 function trophiesNew(tr: ImportedTrophies): string {
   if (tr.trophiesAdded === 0) return t('data.import.trophiesNoneNew')
-  if (tr.trophiesAdded === 1) return t('data.import.trophiesNewOne')
-  return t('data.import.trophiesNew', { count: formatNumber(tr.trophiesAdded) })
+  return tCount('data.import.trophiesNew', tr.trophiesAdded, { count: formatNumber(tr.trophiesAdded) })
 }
 
 /** ce que devient la collection datée apportée par le fichier pour son mode (`startedAt` non nul) */

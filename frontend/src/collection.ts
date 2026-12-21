@@ -11,7 +11,7 @@ import {
   type DatedCollections,
   type DatedOutcome,
 } from './api'
-import { formatDate, formatNumber, t } from './i18n'
+import { formatDate, formatNumber, t, tCount } from './i18n'
 import { changed, store } from './store'
 
 /**
@@ -197,8 +197,7 @@ export function collectionPercentText(found: number, total: number): string {
 
 /** début et trouvailles d'une collection commencée, au singulier pour une trouvaille */
 export function collectionSummary(startedAt: number, found: number): string {
-  const key = found === 1 ? 'collection.restore.summaryOne' : 'collection.restore.summary'
-  return t(key, { started: formatDate(startedAt), found: formatNumber(found) })
+  return tCount('collection.restore.summary', found, { started: formatDate(startedAt), found: formatNumber(found) })
 }
 
 /** une collection actuelle : commencée, pas commencée ou illisible (une `CollectionView` convient aussi) */

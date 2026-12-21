@@ -722,6 +722,15 @@ describe('recherche', () => {
   })
 
   describe('pages suivantes', () => {
+    it.each([
+      [1, 'Afficher plus (1 restant)'],
+      [2, 'Afficher plus (2 restants)'],
+    ])('accorde en français le nombre de résultats restants : %i', async (left, said) => {
+      store.status = { ...store.status!, language: 'fr' }
+      items.mockResolvedValueOnce(page([[rec('a')]], { total: 1 + left, entryTotal: 1 + left }))
+      expect((await view()).get('.more button').text()).toBe(said)
+    })
+
     it('« Show more » charge la page suivante et l\'ajoute à la liste', async () => {
       items.mockResolvedValueOnce(page([[rec('a')], [rec('b')]], { total: 3, entryTotal: 3 }))
       const w = await view()

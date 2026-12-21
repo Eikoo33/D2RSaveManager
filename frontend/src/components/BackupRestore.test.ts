@@ -102,6 +102,13 @@ describe('liste des copies', () => {
     ])
   })
 
+  it('met 0 personnage au singulier en français, au pluriel en anglais', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue([{ day: '20261216-ROTW', date: '2026-12-16', characterCount: 0 }])
+    expect((await view()).find('.copy .count').text()).toBe('0 characters')
+    store.status = { ...store.status!, language: 'fr' }
+    expect((await view()).find('.copy .count').text()).toBe('0 personnage')
+  })
+
   it('sans dossier des copies : le message de l’API et un renvoi au sous-onglet Paramétrage', async () => {
     const message = 'No backup folder is set.'
     vi.spyOn(api, 'backupCopies').mockRejectedValue(new ApiError(400, 'BAD_REQUEST', message))

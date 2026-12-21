@@ -412,7 +412,9 @@ function copiedList(names: string): string[] {
                         })
                       }}</span
                     >
-                    <span v-else class="muted">{{ t('backup.nothing', { n: formatNumber(r.unchangedFiles) }) }}</span>
+                    <span v-else class="muted">{{
+                      tCount('backup.nothing', r.unchangedFiles, { n: formatNumber(r.unchangedFiles) })
+                    }}</span>
                     {{ ' '
                     }}<span v-if="r.failedFiles" class="error-text" :title="r.error as string">
                       · {{ tCount('backup.failed', r.failedFiles, { n: r.failedFiles }) }}

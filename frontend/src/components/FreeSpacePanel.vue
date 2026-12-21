@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ItemRecord, OccupiedCells } from '../api'
-import { t, formatNumber } from '../i18n'
+import { t, tCount, formatNumber } from '../i18n'
 import { freeSpace, type Spot } from '../freeSpace'
 
 /**
@@ -16,7 +16,9 @@ const space = computed(() => freeSpace(props.items, props.hidden))
 <template>
   <div class="free-space">
     <div class="line">
-      <strong>{{ t('mule.free', { n: formatNumber(space.free), total: formatNumber(space.total) }) }}</strong>
+      <strong>{{
+        tCount('mule.free', space.free, { n: formatNumber(space.free), total: formatNumber(space.total) })
+      }}</strong>
       <span class="muted">
         <template v-for="(g, i) in space.grids" :key="g.key">
           <template v-if="i"> · </template>{{ t(g.key === 'inventory' ? 'layout.inventory' : 'layout.stash') }} {{ g.free }} / {{ g.total }}
@@ -30,7 +32,7 @@ const space = computed(() => freeSpace(props.items, props.hidden))
         :key="`${f.w}x${f.h}`"
         class="fit"
         :class="{ none: f.n === 0 }"
-        :title="t('mule.fitTitle', { n: f.n, w: f.w, h: f.h })"
+        :title="tCount('mule.fitTitle', f.n, { n: f.n, w: f.w, h: f.h })"
         :tabindex="f.n ? 0 : undefined"
         @mouseenter="emit('highlight', f.spots)"
         @mouseleave="emit('highlight', [])"

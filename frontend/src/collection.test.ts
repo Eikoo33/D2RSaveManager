@@ -305,6 +305,7 @@ describe('résumé d’une collection', () => {
     [1, 'en', '1 found'],
     [558, 'fr', '558 trouvés'],
     [1, 'fr', '1 trouvé'],
+    [0, 'fr', '0 trouvé'],
   ] as const)('accorde %i trouvaille(s) en %s : %s', (found, language, text) => {
     store.status = { language } as Status
     expect(collectionSummary(started, found)).toMatch(new RegExp(`, ${text}$`))

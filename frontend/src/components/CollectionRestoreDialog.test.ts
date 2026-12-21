@@ -601,6 +601,7 @@ describe('ce que dit la restauration de la collection datée et des trophées', 
     [1, 'en', 'Collection of the backup of {date} restored: 1 found.'],
     [52, 'fr', 'Collection du backup du {date} restaurée : 52 trouvés.'],
     [1, 'fr', 'Collection du backup du {date} restaurée : 1 trouvé.'],
+    [0, 'fr', 'Collection du backup du {date} restaurée : 0 trouvé.'],
   ] as const)('%i trouvailles en %s : singulier ou pluriel', async (found, language, said) => {
     store.status = { ...store.status!, language }
     collection.dated = overview(null, { enabled: false })

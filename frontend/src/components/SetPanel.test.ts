@@ -110,6 +110,19 @@ describe("objets d'un set", () => {
     expect(w.get('.none').text()).toBe('Non possédé')
   })
 
+  it.each([
+    [1, '1 sur 2 possédé'],
+    [0, '0 sur 2 possédé'],
+  ])('accorde « possédé » au singulier en français pour %i objet du set', async (n, said) => {
+    store.status = { language: 'fr' } as Status
+    // les deux derniers objets du set : un seul possédé, ou aucun
+    const members = SIGHT.members.slice(1).map((m) => (n ? m : { ...m, owners: [] }))
+    vi.spyOn(api, 'set').mockResolvedValue({ ...SIGHT, members })
+    const w = mount(SetPanel, { props: { item: item('3') } })
+    await flushPromises()
+    expect(w.get('.title .faint').text()).toBe(said)
+  })
+
   it("ouvre la fiche du propriétaire sur l'objet choisi", async () => {
     vi.spyOn(api, 'set').mockResolvedValue(SIGHT)
     const w = mount(SetPanel, { props: { item: item('3') } })

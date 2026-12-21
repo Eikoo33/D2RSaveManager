@@ -345,7 +345,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
         </template>
         <div v-if="result && entries.length < result.entryTotal" class="more">
           <button :disabled="loading" @click="search(false)">
-            {{ t('items.more', { n: result.entryTotal - entries.length }) }}
+            {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
           </button>
         </div>
       </div>

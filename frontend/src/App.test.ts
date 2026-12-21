@@ -169,6 +169,16 @@ describe('en-tête', () => {
     expect(w.get('.stats').text()).toBe('12 active · 3 archived · 4,567 items')
   })
 
+  it.each([
+    ['en', 1, '1 active · 1 archived · 1 item'],
+    ['en', 0, '0 active · 0 archived · 0 items'],
+    ['fr', 1, '1 actif · 1 archivé · 1 objet'],
+    ['fr', 0, '0 actif · 0 archivé · 0 objet'],
+  ] as const)('accorde chaque compteur en %s pour %i', async (language, n, said) => {
+    vi.mocked(api.status).mockResolvedValue(status({ language, characterCount: n, archivedCount: n, itemCount: n }))
+    expect((await open()).get('.stats').text().replace(/\s+/g, ' ')).toBe(said)
+  })
+
   it("n'affiche ni compteurs ni badge tant que le statut n'est pas connu", async () => {
     vi.mocked(api.status).mockReturnValue(new Promise(() => {}))
     const w = await open()

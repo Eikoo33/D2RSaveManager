@@ -3,7 +3,7 @@ import { itemIcon } from '../itemIcons'
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api'
 import { qualityClass, toastError } from '../store'
-import { formatDate, formatNumber, t } from '../i18n'
+import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
@@ -267,6 +267,10 @@ const groups = computed(() => {
     .filter((g) => g.items.length > 0)
 })
 
+/** résumé d'un onglet de piles (runes, gemmes, matériaux) : nombre de types et quantité totale */
+const stackSummary = (types: number, total: number) =>
+  tCount('stash.stackSummary', types, { types, total: formatNumber(total) })
+
 /** objets sélectionnables des groupes dépliés, dans l'ordre affiché (les piles des onglets spéciaux ne le sont pas) */
 const navigable = () => groups.value.flatMap((g) => (g.special || isCollapsed(g.key) ? [] : g.items))
 const listEl = ref<HTMLElement | null>(null)
@@ -279,7 +283,10 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
     <header>
       <div class="title">
         <h2>{{ stash.name }}</h2>
-        <div class="sub muted">{{ t('stash.summary', { tabs: stash.tabCount, items: stash.itemCount }) }}</div>
+        <div class="sub muted">
+          {{ tCount('count.tabs', stash.tabCount, { n: stash.tabCount }) }} ·
+          {{ tCount('count.items', stash.itemCount, { n: stash.itemCount }) }}
+        </div>
         <div class="badges">
           <span class="badge">{{ stash.file }}</span>
           <span class="badge">{{ t('stash.gold', { gold: formatNumber(stash.gold) }) }}</span>
@@ -345,7 +352,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
             <span class="chevron">▾</span>
             {{ g.label }}
             <span class="faint">
-              ({{ g.special ? t('stash.stackSummary', { types: g.items.length, total: formatNumber(g.total) }) : g.items.length }})
+              ({{ g.special ? stackSummary(g.items.length, g.total) : g.items.length }})
             </span>
           </button>
           <template v-if="g.special && !isCollapsed(g.key)">

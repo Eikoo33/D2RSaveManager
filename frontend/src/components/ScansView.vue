@@ -172,13 +172,9 @@ function triggerLabel(trigger: string): string {
                 <span class="when-col">{{ formatDate(instantMs(s.startedAt)) }}</span>
                 <span class="badge trig" :class="s.triggerType.toLowerCase()">{{ triggerLabel(s.triggerType) }}</span>
                 <span class="target muted">
-                  {{
-                    t('scans.content', {
-                      chars: s.characterCount,
-                      stashes: s.stashCount,
-                      items: formatNumber(s.itemCount),
-                    })
-                  }}
+                  {{ tCount('count.characters', s.characterCount, { n: s.characterCount }) }} ·
+                  {{ tCount('count.stashes', s.stashCount, { n: s.stashCount }) }} ·
+                  {{ tCount('count.items', s.itemCount, { n: formatNumber(s.itemCount) }) }}
                 </span>
                 <span class="result">
                   <span v-if="s.changed" class="ok"
