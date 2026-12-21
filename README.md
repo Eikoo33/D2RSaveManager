@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.6
+# D2R Save Manager — v1.7
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -126,6 +126,39 @@ Never run the development application on your real saves: use a copy of them.
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.7
+
+**New features**
+
+- **Collection (the "Holy Grail").** A new **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game.
+  - Each game mode has its own collection. It starts by itself and takes over what the game's Chronicle and your saves already hold.
+  - Each scan records the new finds of every game mode. An item found stays found, even once sold or lost.
+  - A wall shows every entry by its picture, sorted by category, type and tier. A click on a found entry says where its copies are.
+  - The tab gives the percentage found, the last finds and the progress over time. A badge on the tab counts the new finds.
+- **Dated collections.** A dated collection counts only what you find after its start. Start one with **New dated collection**.
+  - Once complete, it becomes a trophy, kept with its start, its end and its duration.
+  - You can delete it, after a confirmation. Its file is kept aside in the data folder.
+  - A setting turns the dated collections off.
+- **The collection in the backups.** Each backup of the saves also keeps the collection, the dated collection and the trophies of each game mode. The Collection tab restores one of these backups. When the backup holds another dated collection than the one in progress, you choose which one to keep.
+- **Export and import of your data.** The new **Data** tab of the Settings window saves your settings, collections, favourite lists and histories in one zip file, and reads such a file back. A window lists what an import replaces before anything is written.
+- **Runewords.** The card of a runeword lists its other copies made in the same family of base: weapon, body armour, helm or shield. The Items tab groups them the same way.
+- **Game tables of each kind of game.** An Expansion save is now described with the tables of the Expansion, and a Reign of the Warlock save with those of patch 3.4. Required levels, set bonuses and skills follow the kind of game.
+- **Archived characters.** On the sheet of an archived character, the button that returns it to the game is in the header, on every sub-tab.
+- **Favourite lists.** The lists of Reign of the Warlock softcore now have their own folder, like those of the other game modes. Your existing lists are moved there by themselves.
+- **Game mode at the installation.** The installer has a new page for the game mode. It is used only when no game mode is set yet.
+- **Icon.** The application icon has a simpler drawing at small sizes, in the browser tab, the taskbar and the notification area.
+- **Wording.** The French interface says "backup" instead of "copie".
+
+**Bug fixes**
+
+- The switch to a game mode without saves, such as hardcore, now applies. The tabs then say that the mode has no save.
+- The original sunder charms count in the Expansion only, and their latent and renewed versions in Reign of the Warlock only.
+- The Settings window no longer moves when you change tab.
+- A backup deletion in progress now refuses another deletion with a message that names it.
+- On the wall of the collection, a name wider than its tile is written smaller and stays inside the tile.
+- The dotted outline of the free spots of a mule is thicker and easier to see.
+- When git stops answering during a backup, it is stopped with every program it started, one whose parent already ended included.
+
 ### 1.6
 
 **New features**
@@ -170,24 +203,6 @@ The last three versions. The full history is in [version-history.md](doc/version
 
 - In the Items tab, the up and down arrows now change the option of the drop-down list you are in, instead of the selected item.
 - When git stops answering during a backup, it is now stopped with every program it started.
-
-### 1.4
-
-**New features**
-
-- **Skills tab on the character sheet.** The three skill trees of the class, as in the game, with the arrows of the prerequisites and the level of each skill for the weapon set shown.
-  - A level raised by items is blue; hover it, or click the skill, to see where each point comes from: points invested, +all skills, +class skills, +skill tab, +fire / cold / lightning… skills, the skill named on an item, set bonuses by the number of pieces worn.
-  - A skill without points gets a level only when an item names it; its level is then drawn in a dotted square, and the arrows towards it stay grey.
-  - Skills from outside the class (Teleport on Enigma…) and the **auras** your items give when equipped (Fanaticism on Mania…) are listed in a frame below the trees.
-  - The detail of a skill shows its damage type (fire, cold, lightning, poison, magic), its required level, its prerequisites and its level on each weapon set.
-  - A summary on the right lists every skill bonus of your items. Charms are in dark blue, the Hellfire Torch in orange, Annihilus in yellow and the whole set bonuses in the gold of the game.
-- **Quests and Waypoints tab** on the sheet of a character (not of a mule): the state of every quest in Normal, Nightmare and Hell, the rewards you have not collected yet (Charsi's imbue, Larzuk's socket, Anya's personalisation, the resistance scroll), and the waypoints of each act.
-- **Potions, tomes, scrolls, keys, arrows, ears and quest items are hidden from the item lists**, the search and the counters by default; they are still drawn in the layouts and can be moved there. A setting shows them again. Potions are never exported.
-- **New version banner.** When a newer version is published on GitHub, a turquoise banner under the header says so, with a link to download it; ✕ ignores that version.
-
-**Bug fixes**
-
-- An equipped item whose requirements the character does not meet (level, strength, dexterity, class) no longer counts in its statistics, as in the game, and is drawn on a red background.
 
 ## Sources and licences
 

@@ -4,6 +4,22 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.7
+
+- **Collection** (EF-COL-01 to EF-COL-16, functional-specification.md): Collection tab per game mode, the "Holy Grail" of the uniques, set items, runes and runewords; a global collection started by itself by the take-over of the game's Chronicle and of the saves; the finds of every game mode recorded at each scan, never removed; wall by category, type and tier with the place of each found item; statistics and badge of new finds; the catalogue of each kind of game counts only what exists in it (sunder charms). Files `collection/<mode>.json` of the data folder, routes of `/api/collection`.
+- **Dated collections**: a dated collection counts only what is found after its start (start snapshot of the item identities); complete at 100 %, it becomes a trophy; deletion with the file set aside; setting `datedCollections`; files `<mode>-dated.json` and `<mode>-trophies.json`; a file set aside whose name is taken in the same second gets a number, `-2` to `-100`.
+- **Collection in the backups**: each backup of the saves copies the collection, the dated collection and the trophies of each game mode; restore from the Collection tab, with the choice of the user when the backup holds another dated collection than the one in progress (`DATED_COLLECTION_CHOICE_REQUIRED`); the files replaced go to `set-aside/`.
+- **Export and import of the data** (EF-DON-01, EF-DON-02): Data tab of the Settings window; zip of the settings, collections, favourite lists and histories (`GET /api/data/export`, `POST /api/data/import/inspect`, `POST /api/data/import`); the import lists what it replaces, merges the trophies and counts them.
+- **Runewords**: box of the other copies of a runeword made in the same family of base (`GET /api/runeword`); grouping key `runeword:<name>:<category key>`.
+- **Game tables**: each save described with the tables of its kind of game; the Expansion tables embedded beside those of Reign of the Warlock, the latter at patch 3.4.
+- **Game modes**: the mode of the settings is always the mode shown, even without saves; page Game mode of the installer (`/GAMEKIND`, `/HARDCORE`), written only when `settings.json` holds no mode; favourite lists of Reign of the Warlock softcore in `favourites/rotw/`.
+- **Interface**: button that returns an archived character to the game in the header of its sheet; Settings window at the same top position on every tab; thicker dotted outline of the free spots; a name wider than its tile written smaller on the collection wall; result messages with full paths kept until closed; simplified icon at 16, 24 and 32 px; the French texts say "backup" instead of "copie".
+- **API and errors**: `BACKUP_DELETION_RUNNING` (409) while a backup deletion runs; a test keeps the error codes of the front end in step with the backend.
+- **Backups and git**: git runs in a Windows Job Object (`process-wrap`), so a git without answer is stopped with everything it started.
+- **Code**: one loading shared by the copies boxes of a unique and of a runeword; `json_file` shared by the JSON stores; one rule for the log of a failed write of a collection; one reader of the files of an import zip; `with_body` and `with_zip` share the reading of the body.
+- **Tooling and documentation**: every requirement identifier, API error code and setting key of the documentation is a link to its definition, kept by `tools/doc_links.py` and checked by `release.sh`; errors of substance found by the wording review fixed.
+- **Tests**: backend 3,289 Rust tests, front end 1,953 tests; 223 golden requests per language.
+
 ## 1.6
 
 - **Game modes** ([RG-MOD-01 to RG-MOD-10](../functional/functional-specification.md)): one mode shown at a time, the kind of game (`rotw`, `expansion`) and softcore or hardcore, chosen in the header (settings `gameKind` and `hardcore`). The scan keeps the saves of the mode shown; moves between two modes and with a dead hardcore character are refused; one move buffer and one folder of favourite lists per mode; backups in one dated folder per mode (`YYYYMMDD-ROTW`, `-EXPANSION`, with `-HC`). Classic is not supported. The key `warlock` of an older `settings.json` is read as `rotw`.
