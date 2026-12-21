@@ -1057,7 +1057,7 @@ The import of the data never starts from the tab: the file chosen first opens th
   - "Keep those in progress";
   - "Take those of the zip. Those in progress are set aside."
 
-  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is. The block also appears when the application asks for the choice at the import. No error is shown then: the block is the question.
+  One answer covers the whole file. No answer is picked at opening. "Import" stays disabled until one is. The block also appears when the application asks for the choice at the import. Its first radio button then takes the focus. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
 - **"Import" is `danger`**: nothing is set aside, unlike the restore of a character or of a collection. What is replaced is lost.
 - **Escape** closes the import window only, never the Settings window under it.
 - **Success**:
@@ -1894,10 +1894,10 @@ After the confirmation, the window asks which dated collection to keep, when the
 
 - a framed block: `--border-strong`, `--radius`, `--panel` background, padding 12 × 14, gap 8;
 - the question, with the start date of the dated collection of the backup;
-- two radio buttons, one per line: "Keep the dated collection in progress" and "Take the one of the backup. The one in progress is set aside.". No answer is picked when the block opens;
+- two radio buttons, one per line: "Keep the dated collection in progress" and "Take the one of the backup. The one in progress is set aside.". No answer is picked when the block opens. The first one takes the focus, so the block scrolls into view and Escape still closes the window;
 - "Cancel" then "Restore", framed, on the right. "Restore" stays disabled until an answer is picked. "Cancel" hides the block and sends nothing.
 
-The block also appears when the application asks for the choice: the setting is off, or the dated collection changed since the tab read it. No error is shown then: the block is the question.
+The block also appears when the application asks for the choice: the setting is off, or the dated collection changed since the tab read it. No error is shown then: the block is the question. When the application refuses again after an answer, its message is shown as for any refusal.
 
 #### Outcome
 

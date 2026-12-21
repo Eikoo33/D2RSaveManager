@@ -569,14 +569,14 @@ A click on a readable backup of the collection runs these steps:
    - no trophy of the mode has the start date of the one of the backup;
    - a dated collection is in progress (state other than `none`), with another start date, or unreadable.
 
-   The window then shows `.dated-choice`. "Cancel" hides it and sends nothing. "Restore" sends the choice.
+   The window then shows `.dated-choice`. Its first radio button takes the focus: the block scrolls into view, and Escape still closes the window. "Cancel" hides it and sends nothing. "Restore" sends the choice.
 3. **Restore**: `restoreCollection(day, dated)` of `collection.ts`. `dated` is the choice, absent when none was asked. A previous `.restore-error` is cleared.
 4. **Outcome**:
 
 | Outcome | What the user sees |
 |---|---|
 | success | a success toast, made of the sentences below, in this order. The window closes. The tab shows the collection read again, and its selector follows the dated collection and the trophies read again |
-| refusal `DATED_COLLECTION_CHOICE_REQUIRED` | the backend needs the choice: the setting is off, or the dated collection changed since the tab read it. The window shows `.dated-choice`, then sends the choice like at step 2. No `.restore-error` |
+| refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | the backend needs the choice: the setting is off, or the dated collection changed since the tab read it. The window shows `.dated-choice`, then sends the choice like at step 2. No `.restore-error` |
 | any other refusal | the message in `.restore-error`. The window stays open and the backups can be chosen again |
 
 | Sentence of the success toast | When | Key |
@@ -1286,7 +1286,7 @@ flowchart TD
   dialog -->|"a dated collection in conflict"| choice[".dated-choice: Import waits for the choice"]
   choice -->|"Import, once chosen"| run
   dialog -->|Import| run["importData of dataImport.ts"]
-  run -->|DATED_COLLECTION_CHOICE_REQUIRED| choice
+  run -->|"DATED_COLLECTION_CHOICE_REQUIRED, no choice sent"| choice
   run -->|success| reread1["settings, status and views read again"]
   reread1 --> toast["success toast with the counts, window closed"]
   run -->|DATA_IMPORT_WRITE_FAILED| reread2["settings, status and views read again"]
@@ -1330,7 +1330,7 @@ The setting is read from `config.settings` when the window opens. An import can 
 | Outcome of the import | What the user sees |
 |---|---|
 | success | a success toast `data.import.done`: the settings "replaced" or "kept" (`data.import.doneSettings.<settings>`), then the number of collections, favourite lists and histories written. Then, when the dated collections are shown or the user made a choice, one sentence group per row of `datedCollections`: "{mode}: {outcome}" (`data.import.doneDated`, `datedOutcomeSentences` of `collection.ts`). The window closes |
-| refusal `DATED_COLLECTION_CHOICE_REQUIRED` | a dated collection started since the inspection. The window shows `.dated-choice`. "Import" waits for the choice, then sends it. No `.import-error`. Nothing is read again |
+| refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | a dated collection started since the inspection. The window shows `.dated-choice`, and its first radio button takes the focus. "Import" waits for the choice, then sends it. No `.import-error`. Nothing is read again |
 | refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
 | any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
 
