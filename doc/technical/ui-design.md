@@ -66,6 +66,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
   - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
   - [7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-backup-collectionrestoredialog)
+  - [7.14 Collection tab: dated collection and trophies (`CollectionSelector`)](#714-collection-tab-dated-collection-and-trophies-collectionselector)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -553,6 +554,7 @@ All are files of `frontend/src/components/`.
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
 | `CollectionRestoreDialog` | the window "Restore a backup…" of the Collection tab: the backups of the collection |
+| `CollectionSelector` | the top of the card of the Collection tab: the list of the collections shown, the buttons and the state of the dated collection |
 
 The recurring blocks are described in section 7.9.
 
@@ -973,8 +975,12 @@ The window keeps the same width on every tab, so that it does not move when the 
 4. the note that the scan settings are in the Scans tab and the backup settings in the Backups tab;
 5. the mule pattern: the field is red-bordered when invalid, then the error or the hint;
 6. the miscellaneous items checkbox and its hint;
-7. the log level and its hint;
-8. Cancel / Save.
+7. the lock of the game mode checkbox and its hint;
+8. the dated collections checkbox and its hint;
+9. the log level and its hint;
+10. Cancel / Save.
+
+Unticking "Dated collections" asks a confirmation at Save, with the confirm button "Turn off" (`primary`). It says what is kept and what never counts while the setting is off.
 
 - A text field (saves folder, mule pattern) takes the whole width: a Windows path is long.
 - A drop-down list (languages, log level) takes the width of its content, 220 px at least, aligned left. Its choices are short: a list stretched over the whole window would be an empty bar.
@@ -1650,12 +1656,12 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 
 ### 7.10 Collection tab: collection not started yet
 
-A collection starts by itself at the first scan that finds saves of its game mode. Until then, the card of the Collection tab shows the blocks below. They come under its title and introduction, top → bottom, 14 px apart:
+A global collection starts by itself at the first scan that finds saves of its game mode. Until then, the card of the Collection tab shows the blocks below. They come under its title and introduction, top → bottom, 14 px apart:
 
 1. the sentence "No save of this game mode has been found yet. The collection will start by itself at the first scan that finds one.";
 2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find").
 
-There is no button to start the collection: the user never starts it.
+There is no button to start the global collection: the user never starts it. Only a dated collection starts on request (section 7.14).
 
 ### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
 
@@ -1809,8 +1815,9 @@ The way back after a loss of the collection (`EF-COL-11`).
 #### Button of the tab
 
 - "Restore a backup…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
-- Shown in every state of the collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
+- Shown in every state of the global collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
 - Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
+- Hidden while the dated collection or a trophy is shown. A backup only restores the global collection.
 
 #### Window of the backups
 
@@ -1858,6 +1865,70 @@ Choosing a backup opens the confirmation dialog (`DialogHost`, section 9), above
   - when a collection was replaced, the toast then gives the full path where it was set aside;
   - the window closes, and the tab shows the collection restored.
 - **Refusal**: the message stays in the window, under the list. The backups can be chosen again.
+
+### 7.14 Collection tab: dated collection and trophies (`CollectionSelector`)
+
+The choice of the collection shown, and the start and deletion of the dated collection (`EF-COL-12` to `EF-COL-16`).
+
+#### Place and layout
+
+- Under the header of the card (title, introduction, "Restore a backup…"), 14 px below it.
+- One line, wrapped on a narrow window, aligned at the bottom (gap 8 × 14):
+  1. the list "Collection shown": its label above it, `--muted`, 12.5 px; a native `select`, 220 px at least;
+  2. the button of the dated collection, when there is one.
+- Under the line, the message of the state, 8 px apart, 13 px.
+- While the dated collections are turned off, nothing of this section is shown. The tab then looks as before the dated collections.
+
+#### The list
+
+The list switches the whole card: the statistics and the wall show the collection chosen. It is a native `select`: its entries are plain text.
+
+| Entry | Label |
+|---|---|
+| the global collection, always first | "Global collection" |
+| the dated collection, in progress | "Dated collection, since 12/01/2026, 10:00 AM" (date and time of its start) |
+| the dated collection, paused or complete | the same, followed by "(paused)" or "(complete)" |
+| each trophy, in the order of their start | "Trophy: 01/01/2026, 08:00 AM to 01/04/2026, 01:30 PM (3 d 5 h)": its start, its end, its duration in days and hours |
+
+- The list is shown only when there is something besides the global collection. Otherwise only the button is shown.
+- An unreadable dated collection is not in the list: it cannot be shown.
+- The list comes back to the global collection when the game mode shown changes, and when the collection chosen is gone.
+
+#### Buttons
+
+| Button | Kind | When |
+|---|---|---|
+| "New dated collection" | framed, `small` | no dated collection |
+| "Delete the dated collection" | `danger`, `small`: it removes something | a dated collection in progress, paused or unreadable |
+
+- No button for a complete dated collection: the next scan makes it a trophy.
+- No button for a trophy: a trophy is read-only.
+- Both buttons are disabled while their request runs.
+
+#### Messages of the state
+
+| State | Line | Look |
+|---|---|---|
+| complete | it becomes a trophy at the next scan | `--muted` |
+| paused | it resumes at the next scan that reads every save; what was found during the pause does not count | `--muted` |
+| unreadable | it cannot be read and can only be deleted | `.error-text` |
+| the trophies cannot be read | the trophies cannot be read | `.error-text` |
+| a start or a deletion refused | the message of the backend | `.error-text` |
+
+#### Confirmations
+
+Both go through the confirmation dialog (`DialogHost`, section 9).
+
+| Action | Title | Text | Confirm button |
+|---|---|---|---|
+| start | "Start a dated collection?" | what a dated collection is: it counts only what is found from now on, nothing the saves hold today; complete, it becomes a trophy | "Start", `primary` |
+| deletion | "Delete the dated collection of {mode}?", naming the game mode shown | the finds and their dates are lost; the file is set aside in the data folder; the global collection and the trophies do not change. For an unreadable one, the text first says that it cannot be read | "Delete", `danger` |
+
+#### Outcome
+
+- **Start**: the list shows the new dated collection at once.
+- **Deletion**: a success toast gives the finds lost, then the full path where the file was set aside. The tab shows the global collection.
+- **Refusal**: the message of the backend stays under the line, until the next action.
 
 ## 8. Images and icons
 

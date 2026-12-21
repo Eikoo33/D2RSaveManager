@@ -1897,7 +1897,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
 - **EF-COL-04** Novelties. A find recorded after the start is new until the user consults the collection. The number of new finds is counted for each mode. Consulting the collection clears the novelties, and the finds stay. When the clearing cannot be written, the finds stay new.
 
-- **EF-COL-05** Wall of the collection. The Collection tab shows the collection of the game mode shown:
+- **EF-COL-05** Wall of the collection. The Collection tab shows the global collection of the game mode shown, or the collection chosen in its list (EF-COL-17):
 
   | The collection of the mode | The tab shows |
   |---|---|
@@ -2010,6 +2010,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | the current collection cannot be set aside | refused, nothing is changed |
   | the backup of the collection can be read | the current collection, readable or not, is set aside in the data folder. The backup of the collection then replaces it |
 
+  - Only the global collection is restored. The tab offers the restore while it shows the global collection, not the dated collection nor a trophy.
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
   - A mode without a collection gets the backup of the collection. Nothing is set aside.
@@ -2026,6 +2027,10 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | a save of the mode cannot be read | refused: the refusal names the save |
   | no save of the mode is found | refused |
   | otherwise | started now, with nothing found |
+
+  - The Collection tab offers the start while the mode has no dated collection. It asks a confirmation first. The confirmation says what a dated collection is: it counts only what is found from now on, nothing the saves hold today, and it becomes a trophy when complete.
+  - Once started, the tab shows the dated collection at once.
+  - A refusal is shown in the tab, with its reason.
 
 - **EF-COL-13** Finds of a dated collection. After each scan, the dated collection in progress of each game mode, shown or not, records what is new since its start:
   1. the finds of the Chronicle dated from its start, even when the item is no longer in the saves;
@@ -2045,6 +2050,8 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
 - **EF-COL-14** Trophies. A dated collection complete at 100 % becomes a trophy. A trophy keeps its start date, its end date and its finds. It is read-only and never deleted. The end date is the date of the scan that finds the last entry. A new dated collection can then start.
   - When the trophies cannot be read, the complete dated collection stays as it is. Nothing is lost. It becomes a trophy at the first scan after the trophies can be read again.
+  - The Collection tab lists each trophy with its start date, its end date and its duration in days and hours (EF-COL-17). A trophy shown offers no action: no deletion, and its novelties are never cleared.
+  - While the trophies cannot be read, the tab says so.
 
 - **EF-COL-15** Deletion of a dated collection. The user can delete the dated collection of the mode shown, readable or not.
 
@@ -2057,9 +2064,12 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - The global collection, the trophies and the collections of the other modes do not change.
   - Each deletion, done, refused or failed, is written to the log (EF-JRN-01).
+  - The Collection tab offers the deletion while the dated collection is in progress, paused or unreadable. It asks a danger confirmation first. The confirmation names the game mode shown. It says that the finds and their dates are lost, and that the global collection and the trophies do not change. For an unreadable dated collection, it also says that it cannot be read and that its file is set aside.
+  - After the deletion, the tab says how many finds were lost and where the file was set aside. It then shows the global collection.
 
 - **EF-COL-16** Turning the dated collections off. A setting turns the dated collections off. It is on by default.
-  - When the user turns the setting off, the interface warns: nothing counts until the setting is on again, and what is found meanwhile never counts.
+  - When the user turns the setting off, the interface warns before saving: the dated collection in progress and the trophies are kept, nothing counts until the setting is on again, and what is found meanwhile never counts. Cancelled, nothing is saved.
+  - While the setting is off, the Collection tab shows nothing about the dated collections: no list, no button, no trophy, no message. It shows the global collection.
   - Turning the setting off scans at once. That scan pauses the dated collection in progress of each mode. The pause survives a restart.
   - Off, the dated collection in progress and the trophies are kept as they are. The scans record nothing in them, and nothing is deleted. The number of new finds is the one of the global collection.
   - Turning the setting on again scans at once. The first scan that reads every save of the mode resumes its dated collection:
@@ -2073,6 +2083,21 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - While a save of the mode cannot be read, the dated collection stays paused. The resume waits for a scan that reads every save.
   - Turning the setting off or on, each pause and each resume are written to the log (EF-JRN-01).
+
+- **EF-COL-17** Choice of the collection shown. The Collection tab shows the global collection by default. A list at the top of the tab switches to the dated collection or to a trophy. The wall, the statistics and the detail are the same for all three.
+
+  | Collection | In the list | The tab shows |
+  |---|---|---|
+  | global | always, first | its wall; the restore of a backup (EF-COL-11) |
+  | dated, in progress | its start date | its wall; the deletion (EF-COL-15) |
+  | dated, paused | its start date, marked paused | its wall; the deletion; a line saying it resumes at the next scan that reads every save, and that what was found during the pause does not count |
+  | dated, complete | its start date, marked complete | its wall; a line saying it becomes a trophy at the next scan |
+  | dated, unreadable | not listed: it cannot be shown | a message saying it cannot be read; the deletion |
+  | trophy | its start date, end date and duration | its wall, read-only |
+
+  - Without a dated collection that can be shown and without a trophy, there is no list. Only the start of a dated collection is offered (EF-COL-12).
+  - The tab shows the global collection again when the game mode shown changes, and when the collection chosen is gone: deleted, made a trophy, or turned off.
+  - After each scan, the list and the collection shown are read again.
 
 ### 4.21 Export and import of the data
 

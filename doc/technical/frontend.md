@@ -360,8 +360,9 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 | title `h2` | "Collection", in both languages | `tab.collection` |
 | `.intro` | one sentence: what the collection shows | `collection.intro` |
 | `button.restore-copy` (`small`), right of the title | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a backup of the collection](#restore-of-a-backup-of-the-collection) | `collection.restore.open` |
+| `CollectionSelector`, under the title | the list of the collections to show, and the buttons of the dated collection, see [Dated collection and trophies](#dated-collection-and-trophies) | `collection.choice.*`, `collection.dated.*` |
 
-The "Restore a backup…" button shows as soon as a collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read and when the last read failed.
+The "Restore a backup…" button shows as soon as the global collection is read, whatever its state: started, not started or unreadable. It is hidden while nothing is read, when the last read failed, and while the dated collection or a trophy is shown: a backup restores the global collection only.
 
 ### State of the collection
 
@@ -378,8 +379,24 @@ Its exports:
   | `view` | the last `CollectionView` read; null until a read succeeds |
   | `loading` | a read is running |
   | `error` | the message of the last failed read, in the interface language; null after a read that succeeds |
+  | `choice` | the collection shown, a `CollectionChoice`: `{ which: 'global' }` (the default), `{ which: 'dated' }` or `{ which: 'trophy', started }` |
+  | `dated` | the `DatedCollections` of the mode shown: its dated collection and its trophies; null until read, and when the last read failed |
 
-- `loadCollection()` reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place.
+- `loadCollection()` reads the collection chosen (`api.collection(choice)`). A failure keeps its message in `error` and leaves the previous view in place. It returns the code of the refusal, or null.
+- `chooseCollection(choice)` sets `choice`, then consults the collection.
+- `startDatedCollection()`:
+  1. sends `POST /api/collection/dated` (`api.startDatedCollection()`);
+  2. chooses the dated collection;
+  3. calls `changed()` of `store.ts`: the revision moves, so the tab consults again, and the status is read again (badge of the novelties).
+
+  A refusal is thrown and nothing changes.
+- `deleteDatedCollection()`:
+  1. sends `DELETE /api/collection/dated` (`api.deleteDatedCollection()`);
+  2. chooses the global collection;
+  3. calls `changed()`, as above;
+  4. returns the `DatedCollectionDeleted` `{ found, setAside }`.
+
+  A refusal is thrown and nothing changes.
 - `restoreCollection(day)`:
   1. sends `POST /api/collection/restore` with `{ day }` (`api.restoreCollection(day)`);
   2. **consults** the collection, as `followCollection()` does: the tab shows it, so its novelties are cleared;
@@ -398,12 +415,41 @@ Its exports:
 
 The restore window (`CollectionRestoreDialog`) and the import window (`DataImportDialog`) both use these two functions. So they always describe a collection the same way.
 
-`followCollection()` **consults** the collection: it reads the view. When the read succeeded and the view has novelties (`novelties > 0`), it clears them with `markCollectionSeen()`.
+`followCollection()` **consults** the collection. A consultation runs these steps:
+
+1. It reads the dated collection and the trophies of the mode shown (`api.datedCollections()`) into `dated`. A failure sets `dated` to null: nothing about them is shown, and the global collection is shown.
+2. It falls back to the global collection when the one chosen cannot be shown (table below).
+3. It reads the collection chosen (`loadCollection()`).
+4. A dated collection or a trophy refused because it is gone (`DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND`, `TROPHY_NOT_FOUND`) starts a new consultation on the global collection. The global collection is never refused with these codes, so this does not loop.
+5. When the read succeeded and the view has novelties (`novelties > 0`), it clears them with `markCollectionSeen()`. Never for a trophy: a trophy is read-only.
+
+```mermaid
+flowchart TD
+  overview["api.datedCollections()"] -->|read| keep["dated = the answer"]
+  overview -->|failed| none["dated = null"]
+  keep --> shown{"the collection chosen can be shown?"}
+  none --> shown
+  shown -->|no| global["choice = global"]
+  shown -->|yes| read["loadCollection()"]
+  global --> read
+  read -->|"refused: gone, choice not global"| again["choice = global, new consultation"]
+  read -->|other refusal| error["error shown, previous view kept"]
+  read -->|read| seen{"novelties > 0 and not a trophy?"}
+  seen -->|yes| mark["markCollectionSeen()"]
+  seen -->|no| done["nothing cleared"]
+```
+
+| Collection chosen | Shown when |
+|---|---|
+| global | always |
+| dated | `dated.enabled`, and `dated.dated.state` is `inProgress`, `paused` or `complete`. An unreadable dated collection cannot be shown |
+| trophy | `dated.enabled`, and a trophy of `dated.trophies` has that start date |
 
 | When | What happens |
 |---|---|
 | the tab is shown (first mount, or return to the kept-alive view) | one consultation |
-| the saves change (`store.revision`) or the game mode shown changes, while the tab is shown | one consultation |
+| the saves change (`store.revision`), while the tab is shown | one consultation, on the collection chosen |
+| the game mode shown changes | the global collection is chosen; one consultation while the tab is shown |
 | the same, while another tab is shown | nothing: the next showing consults |
 | the view read has no novelty, or the read failed | nothing is cleared |
 | the clearing is refused | no message: the count of the status stays, and the next consultation tries again |
@@ -424,11 +470,45 @@ So only a read that brought the novelties clears them:
 | `state` `notStarted` | the message of a collection not started yet, see [Collection not started yet](#collection-not-started-yet) | `collection.notStarted`, `collection.toFind` |
 | `state` `started` | the statistics of the collection (`CollectionStats`), see [Statistics of the collection](#statistics-of-the-collection), then the wall (`CollectionWall`), see [Wall of the collection](#wall-of-the-collection) | `collection.found`, `collection.stats.*`, `collection.wall.*`, `collection.detail.*` |
 
+The dated collection and a trophy are shown by the same view: the backend answers them with the `state` `started`, or `unreadable`.
+
+### Dated collection and trophies
+
+(`CollectionSelector`, `EF-COL-12` to `EF-COL-16`)
+
+`CollectionSelector` sits under the header of the card. It reads `collection.dated` and `collection.choice`, and goes through `collection.ts` for every action. It shows nothing while `dated` is null, and nothing while the setting is off (`enabled` false).
+
+| Element | When | Content | Keys |
+|---|---|---|---|
+| `label` and `select` | at least one collection besides the global one can be shown | "Collection shown". One `option` per collection: the global collection, the dated collection, then each trophy in the order received. Choosing one calls `chooseCollection` | `collection.choice.label`, `collection.choice.global` |
+| `option` of the dated collection | `state` `inProgress`, `paused` or `complete` | "Dated collection, since {date}" (`formatDate`), followed by "(paused)" or "(complete)" | `collection.choice.dated`, `collection.choice.paused`, `collection.choice.complete` |
+| `option` of a trophy | each trophy | "Trophy: {start} to {end} ({duration})": the dates by `formatDate`, the duration by `formatDays` of `i18n.ts` | `collection.choice.trophy` |
+| `button.start` (`small`) | `state` `none` | "New dated collection" | `collection.dated.start` |
+| `button.delete` (`danger small`) | `state` `inProgress`, `paused` or `unreadable` | "Delete the dated collection" | `collection.dated.delete` |
+| `p.state` (`muted`) | `state` `complete` | it becomes a trophy at the next scan | `collection.dated.complete` |
+| `p.state` (`muted`) | `state` `paused` | it resumes at the next scan that reads every save; what was found during the pause does not count | `collection.dated.paused` |
+| `p.error-text` | `state` `unreadable` | it cannot be read and can only be deleted | `collection.dated.unreadable` |
+| `p.error-text` | `trophiesReadable` false | the trophies cannot be read | `collection.dated.trophiesUnreadable` |
+| `p.error-text` | the last start or deletion was refused | the message of the backend | none: the message of `ApiError` |
+
+Both buttons are disabled while a start or a deletion waits for its answer. The next action clears the message of a refusal.
+
+**Start.**
+
+1. A confirmation (`confirmDialog`) says what a dated collection is: it counts only what is found from now on, nothing the saves hold today, and it becomes a trophy when complete. Keys `collection.dated.startTitle`, `collection.dated.startText`, `collection.dated.startOk`.
+2. Confirmed, `startDatedCollection()` runs. The list then shows the new dated collection.
+
+**Deletion.**
+
+1. A danger confirmation (`confirmDialog` with `danger`) names the game mode shown (`modeName` of `gameMode.ts`). It says that the finds and their dates are lost, that the file is set aside in the data folder, and that the global collection and the trophies do not change. For an unreadable dated collection, it first says that it cannot be read. Keys `collection.dated.deleteTitle`, `collection.dated.deleteText`, `collection.dated.deleteUnreadableText`, `collection.dated.deleteOk`.
+2. Confirmed, `deleteDatedCollection()` runs. The global collection is shown.
+3. A toast gives the finds lost (`collection.dated.deletedFound`, or `collection.dated.deleted` when they are unknown), then where the file was set aside (`collection.dated.setAside`), when there was a file.
+
 ### Collection not started yet
 
 (`EF-COL-01`)
 
-The collection of a game mode starts by itself. The first scan that finds saves of the mode starts it. So the state `notStarted` means that no scan has found a save of the mode shown yet. `CollectionView` then shows a message and what there is to find. It offers no button to start the collection.
+The global collection of a game mode starts by itself. The first scan that finds saves of the mode starts it. So the state `notStarted` means that no scan has found a save of the mode shown yet. `CollectionView` then shows a message and what there is to find. It offers no button to start the global collection. Only a dated collection starts on request, see [Dated collection and trophies](#dated-collection-and-trophies).
 
 | Element | Content | Keys |
 |---|---|---|
@@ -1065,6 +1145,7 @@ The window has three tabs:
 | log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`, see below |
 | checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
 | checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the `gameModeLocked` setting: "Lock the game mode" (`EF-MOD-03`). The window sends neither `gameKind` nor `hardcore` |
+| checkbox `settings.datedCollections` (`input.dated`, hint `settings.datedCollectionsHint` under it) | bound to the `datedCollections` setting (`true` by default, and until the settings are read): "Dated collections" (`EF-COL-16`) |
 
 The log level field:
 
@@ -1076,6 +1157,8 @@ For the miscellaneous items, the backend filters the item lists through the scan
 ### Buttons of the dialog
 
 - **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with `SETTINGS_CHANGED` leaves the window open, filled with the settings read again.
+- **Turning the dated collections off.** When the setting kept is on and the box is unticked, Save first asks a confirmation (`confirmDialog`). It says that the dated collection in progress and the trophies are kept, that nothing is recorded in them while the setting is off, and that what is found meanwhile never counts. Keys `settings.datedCollectionsOffTitle`, `settings.datedCollectionsOffText`, `settings.datedCollectionsOff`. Cancelled, nothing is saved and the window stays open. Turning them on, or leaving them as they are, saves without a confirmation.
+- After a save, `changed()` moves the revision: the Collection tab consults again. The backend scans at once when `datedCollections` changes.
 - Cancel, Escape and a click on the backdrop close without saving.
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
 - Save and Cancel belong to the form of the Settings tab. The Log and Data tabs have only their Close button.
@@ -1545,7 +1628,10 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 
 | Function | Route and answer |
 |---|---|
-| `collection()` | GET `/api/collection`; `CollectionView` |
+| `collection(choice?)` | GET `/api/collection`, with `?which=dated` for the dated collection, or `?which=trophy&started=<startedAt>` for a trophy; `CollectionView`. Without `choice`, the global collection |
+| `datedCollections()` | GET `/api/collection/dated`; `DatedCollections` `{ enabled, total, dated: { state, startedAt, endedAt, found }, trophies: [{ startedAt, endedAt, found }], trophiesReadable }` |
+| `startDatedCollection()` | POST `/api/collection/dated`; 201 `{ startedAt }` |
+| `deleteDatedCollection()` | DELETE `/api/collection/dated`; `DatedCollectionDeleted` `{ found, setAside }` (`found` null for an unreadable dated collection, `setAside` null without a file) |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found }`, newest first (`startedAt` and `found` null for an unreadable backup of the collection) |
 | `restoreCollection(day)` | POST `/api/collection/restore` `{ day }`; `CollectionRestored` `{ day, startedAt, found, setAside }` (`setAside` null when the mode had no collection file) |
@@ -1628,7 +1714,7 @@ Every key must exist in every language.
 | `searchExamples` | the clickable search examples of the Items tab |
 | `byteUnits` | the size units of `formatBytes` (`B`… / `o`, `Ko`…) |
 
-The units of `formatDuration` are the keys `duration.ms` and `duration.s`.
+The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `formatDays` writes a long duration in whole days and hours, rounded down (the duration of a trophy): `duration.dh` ("3 d 5 h"), `duration.d` ("2 d"), `duration.h` ("23 h"), and `duration.underHour` under an hour.
 
 ### Checks
 

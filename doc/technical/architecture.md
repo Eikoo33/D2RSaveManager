@@ -256,9 +256,11 @@ frontend/src/
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
                     actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
                     thrown), favouritesToBuffer() and its summary toast
-  collection.ts     collection of the game mode shown, for the Collection tab (TASK-25): followCollection() (read at
-                    each showing of the tab, then at each store.revision or change of the mode shown while it is
-                    shown; a read that brings novelties clears them), startCollection(), markCollectionSeen(),
+  collection.ts     collection of the game mode shown, for the Collection tab (TASK-25, TASK-86): followCollection()
+                    (consulted at each showing of the tab, then at each store.revision or change of the mode shown
+                    while it is shown: the dated collection and the trophies, then the collection chosen; a read that
+                    brings novelties clears them, never for a trophy), chooseCollection() (global, dated or trophy),
+                    startDatedCollection(), deleteDatedCollection(), restoreCollection(), markCollectionSeen(),
                     collectionPercent()
   dataImport.ts     importData(): import of a zip of the data (POST /api/data/import), then, after an import that
                     wrote (success, or DATA_IMPORT_WRITE_FAILED), a new read of the settings (reloadConfig of
@@ -1785,7 +1787,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemTypeIcon` | icon of an item type |
 | Items | `ItemSize` | inventory size of an item |
 | Collection tab | `CollectionView` | Collection tab |
-| Collection tab | `CollectionStart` | collection not started: what there is to find and the two ways to start it (new collection, take-over of what exists) |
+| Collection tab | `CollectionSelector` | top of the tab: the list of the collections shown (global, dated, each trophy), the start and the deletion of the dated collection after a confirmation, the lines of its state |
 | Collection tab | `CollectionStats` | statistics of a started collection, above the wall: summary with a bar per category, last finds, progress chart |
 | Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
 | Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text |
