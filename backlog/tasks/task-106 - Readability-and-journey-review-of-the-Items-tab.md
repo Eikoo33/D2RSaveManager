@@ -1,9 +1,10 @@
 ---
 id: TASK-106
 title: Readability and journey review of the Items tab
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T11:28:18Z'
+updated_date: '2026-12-21T15:28:21Z'
 labels:
   - frontend
 milestone: m-11
@@ -35,3 +36,11 @@ The review of the Characters tab (TASK-34) was a trial of its format, kept by th
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The review starts before TASK-105 and TASK-104 are done, in parallel with TASK-102: the mockup uses the style sheets of mockup E kept in doc/design/characters-tab-mockup/ | user |
+<!-- SECTION:NOTES:END -->
