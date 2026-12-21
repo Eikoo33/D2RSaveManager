@@ -170,15 +170,17 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 .fcard .set { color: var(--q-set); }
 /* column of the card of a set item or of a unique: three blocks, one under the other, each in its own frame.
    1. the description; 2. the favourite lists of the item; 3. the pieces of the set or the copies of the unique, with
-   their places. Each block is as high as its content; the third one scrolls alone when the window is too low. */
+   their places. Each block is as high as its content, and the column stays inside the window. */
 .cardcol { position: absolute; z-index: 5; right: 8px; bottom: 8px; width: 336px; display: flex; flex-direction: column; gap: 8px; }
-.cardcol .fcard { position: relative; right: auto; width: auto; flex: none; }
+/* the column never passes the bottom of the window: the third block gives its height first, down to 150 px,
+   then the description scrolls too */
+.cardcol .fcard { position: relative; right: auto; width: auto; flex: 0 1 auto; min-height: 160px; overflow: auto; }
 .cblock {
   flex: none; display: flex; flex-direction: column; min-height: 0;
   background: rgba(6, 5, 5, 0.97); border: 1px solid var(--gold-deep); outline: 1px solid #000;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
 }
-.cblock.grow { flex: 0 1 auto; min-height: 96px; }
+.cblock.grow { flex: 0 1000 auto; min-height: 150px; }
 .cblock.grow > ul { overflow: auto; }
 /* title band of a block: its name on the left, its count on the right */
 .cblock-h {
