@@ -4,7 +4,7 @@ title: Characters tab laid out as in mockup E
 status: To Do
 assignee: []
 created_date: '2026-12-21T11:27:53Z'
-updated_date: '2026-12-21T12:29:00Z'
+updated_date: '2026-12-21T17:13:55Z'
 labels:
   - frontend
   - docs
@@ -35,6 +35,7 @@ Review of the readability and of the journeys of the Characters tab (TASK-34): 1
 - [ ] #8 Hovering a size shows the free spots with their thick dashed green outline and a very light fill: the grid stays visible underneath
 - [ ] #9 The Locations sidebar has a fixed width that never shrinks; its labels are whole at 1440 px and at 1100 px
 - [ ] #10 frontend.md, ui-design.md, functional-specification.md and the user guide (text, screenshots, PDF) describe the new tab
+- [ ] #11 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
 <!-- AC:END -->
 
 ## Definition of Done
