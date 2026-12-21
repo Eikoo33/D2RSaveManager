@@ -310,8 +310,8 @@ def body(variant):
 
     <section class="win buffer{'' if card else ' drop-zone'}">
       <h2 class="win-title">Buffer (3)</h2>
+      <p class="buffer-note">Items set aside. They stay in their save until you drag them onto a grid.</p>
       <div class="win-body">
-        <p class="fits-help">Items set aside. They stay in their save until you drag them onto a grid.</p>
         <ul class="entries">
           {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Inventory')}
           {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Inventory')}
