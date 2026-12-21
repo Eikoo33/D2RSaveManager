@@ -1,0 +1,40 @@
+---
+id: TASK-138
+title: The ids and the numbering of the items move to scan
+status: To Do
+assignee: []
+created_date: '2026-12-21T17:58:27Z'
+labels:
+  - backend
+  - docs
+milestone: m-11
+dependencies:
+  - TASK-132
+type: refactor
+ordinal: 146000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Part of the removal of the dependency cycle between the modules of d2r-app (study TASK-103, decisions of the user of 2026-12-21 in its notes). No logic, API answer, file format nor text changes: code moves, paths change. Cut T4 (link scan -> item_move): item_move/item_id.rs (135 lines) and item_move/item_key.rs (192) go to scan/. item_move/save_items.rs (389) is split: Origin, NumberedItem, character_items, stash_items, numbered and listed go to scan/; owner_file, OwnerFileError and is_stash stay; NumberedItem::movable becomes a function of item_move, because it returns RefusedSource. Public path changes: d2r-http uses ItemId, OwnerId, ItemKey. About 45 citing files in d2r-app and 17 elsewhere. The procedures cite save_items 19 times. Easier after the task that moves save_files.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 item_id, item_key and the numbering of the items are in scan; scan no longer cites item_move
+- [ ] #2 NumberedItem and the two listing functions stay pub(crate)
+- [ ] #3 The procedures that cite save_items name each function at its new place
+- [ ] #4 The lines of this cut are removed from the ledger of the layers gate
+- [ ] #5 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
+- [ ] #6 architecture.md (tree, tables, diagrams), the procedures and llm.md name the moved items at their new place (checked with grep on the names touched)
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->

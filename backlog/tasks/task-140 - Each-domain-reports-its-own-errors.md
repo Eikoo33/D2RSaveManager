@@ -1,0 +1,42 @@
+---
+id: TASK-140
+title: Each domain reports its own errors
+status: To Do
+assignee: []
+created_date: '2026-12-21T17:58:36Z'
+labels:
+  - backend
+  - docs
+milestone: m-11
+dependencies:
+  - TASK-132
+  - TASK-135
+type: refactor
+ordinal: 148000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Part of the removal of the dependency cycle between the modules of d2r-app (study TASK-103, decisions of the user of 2026-12-21 in its notes). No logic, API answer, file format nor text changes: code moves, paths change. Cut T8 (links error_messages -> nine domains and models), form chosen by the user: error_messages.rs keeps ErrorCode, ErrorReport, ToErrorReport, NoCharacterSelected, read_error_message, save_error_message and its helpers. Each impl ToErrorReport for an error goes to the domain of that error: the seven files of error_messages/ (2,525 lines) and five impl blocks of error_messages.rs, with their tests. The helpers (bad_request, io_error, not_found, error, owned, store_message) become pub(crate). No public path changes. The procedures cite error_messages 14 times. Needs SaveError moved first.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 error_messages cites no domain module: it holds the codes, the report, the trait and the helpers
+- [ ] #2 Each impl ToErrorReport sits in the domain of its error, with its tests
+- [ ] #3 Every API error keeps its code, status and message in both languages
+- [ ] #4 The procedures that cite error_messages say where a new error of a domain is reported
+- [ ] #5 The lines of this cut are removed from the ledger of the layers gate
+- [ ] #6 The golden files and openapi.yaml are unchanged, and the test names of d2r-app are the same as before, apart from their module path
+- [ ] #7 architecture.md (tree, tables, diagrams), the procedures and llm.md name the moved items at their new place (checked with grep on the names touched)
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
