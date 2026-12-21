@@ -4,7 +4,7 @@ title: Collection tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:13:08Z'
-updated_date: '2026-12-21T17:13:22Z'
+updated_date: '2026-12-21T17:56:51Z'
 labels:
   - frontend
   - docs
@@ -18,7 +18,7 @@ ordinal: 126000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the Collection tab (TASK-107): 18 findings, decided by the user on 2026-12-21. Today the wall of tiles starts at mid-screen under three panels, in a page capped at 1180 px; a last find does not lead to its tile; nothing jumps to a part of the wall nor finds an entry by its name; opening the detail reflows the wall; the states of a tile are explained only on hover. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots, outside git): C:\Users\Alexandre\AppData\Local\Temp\t107-mockup (collection.html, collection-dated.html, collection.png, collection-dated.png, narrow/collection-1100.png, collection-detail.png, src/; collection-docked.png shows the variant not kept). Decisions: notes of TASK-107. Open points to ask at the start: the new texts (window titles Collections and Statistics, Find by name, the legend line, the help lines, the word written in a heading count under a filter, the sentence under the chart), in English and in French; what the floating card does for a tile at the right edge. No change of a business rule nor of the API.
+Review of the readability and of the journeys of the Collection tab (TASK-107): 18 findings, decided by the user on 2026-12-21. Today the wall of tiles starts at mid-screen under three panels, in a page capped at 1180 px; a last find does not lead to its tile; nothing jumps to a part of the wall nor finds an entry by its name; opening the detail reflows the wall; the states of a tile are explained only on hover. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots, outside git): doc/design/collection-tab-mockup (collection.html, collection-dated.html, collection.png, collection-dated.png, narrow/collection-1100.png, collection-detail.png, src/; collection-docked.png shows the variant not kept). Decisions: notes of TASK-107. Open points to ask at the start: the new texts (window titles Collections and Statistics, Find by name, the legend line, the help lines, the word written in a heading count under a filter, the sentence under the chart), in English and in French; what the floating card does for a tile at the right edge. No change of a business rule nor of the API.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

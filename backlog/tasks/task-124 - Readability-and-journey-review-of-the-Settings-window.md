@@ -4,7 +4,7 @@ title: Readability and journey review of the Settings window
 status: Done
 assignee: []
 created_date: '2026-12-21T17:14:47Z'
-updated_date: '2026-12-21T17:32:17Z'
+updated_date: '2026-12-21T17:57:03Z'
 labels:
   - frontend
   - docs
@@ -58,6 +58,8 @@ Findings and decisions (user, 2026-12-21, through the question dialog):
 | 2026-12-21 | The mockup is kept in the repository under doc/design/, fonts shared with characters-tab-mockup | user |
 
 Definition of Done: items 1 to 4 do not apply to the review itself (no code changed).
+
+The mockup is kept in the repository: doc/design/settings-window-mockup (README, pages, screenshots, build scripts, fonts shared with characters-tab-mockup). The folder of the Windows temporary directory named above is no longer the reference.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

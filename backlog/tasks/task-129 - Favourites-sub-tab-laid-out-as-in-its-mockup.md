@@ -4,6 +4,7 @@ title: Favourites sub-tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:28:22Z'
+updated_date: '2026-12-21T17:56:58Z'
 labels:
   - frontend
   - docs
@@ -18,7 +19,7 @@ ordinal: 137000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the Favourites sub-tab of the Transfer tab (TASK-126): 13 findings, decided by the user on 2026-12-21. Today the whole sub-tab scrolls as one page; nothing follows Put in the buffer but a toast of 4.5 s; a place is plain text; a not-found row is dimmed whole and explains nothing; adding from the search is silent; renaming has no visible way out; removing an entry cannot be undone. This task applies the decisions kept, on the graphic base of TASK-104 and with the strip of the Transfer tab (TASK-119). Mockups (static pages and screenshots): C:\Users\Alexandre\AppData\Local\Temp\t126-mockup (t126.html, t126-star.html, t126.png, t126-star.png, narrow/, t126-detail.png, src/), to be kept under doc/design/. Decisions: notes of TASK-126. Open points to ask at the start: the new texts (the help lines, the counts of a list, the note of a duplicated item, the causes of a not-found item, the foot sentence, Open Move, the toast with Undo), in English and in French; where the floating card goes for a row near the bottom and at 1100 px, where it covers the Add items window. To confirm first by a test: a list created while the filter of an item is on does not show. The visible Add button changes what the functional specification says of the result row (the whole row is the control): the requirement is updated. No change of a business rule nor of the API.
+Review of the readability and of the journeys of the Favourites sub-tab of the Transfer tab (TASK-126): 13 findings, decided by the user on 2026-12-21. Today the whole sub-tab scrolls as one page; nothing follows Put in the buffer but a toast of 4.5 s; a place is plain text; a not-found row is dimmed whole and explains nothing; adding from the search is silent; renaming has no visible way out; removing an entry cannot be undone. This task applies the decisions kept, on the graphic base of TASK-104 and with the strip of the Transfer tab (TASK-119). Mockups (static pages and screenshots): doc/design/favourites-mockup (t126.html, t126-star.html, t126.png, t126-star.png, narrow/, t126-detail.png, src/). Decisions: notes of TASK-126. Open points to ask at the start: the new texts (the help lines, the counts of a list, the note of a duplicated item, the causes of a not-found item, the foot sentence, Open Move, the toast with Undo), in English and in French; where the floating card goes for a row near the bottom and at 1100 px, where it covers the Add items window. To confirm first by a test: a list created while the filter of an item is on does not show. The visible Add button changes what the functional specification says of the result row (the whole row is the control): the requirement is updated. No change of a business rule nor of the API.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

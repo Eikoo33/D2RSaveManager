@@ -4,6 +4,7 @@ title: Settings window laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:32:11Z'
+updated_date: '2026-12-21T17:56:59Z'
 labels:
   - frontend
   - docs
@@ -17,7 +18,7 @@ ordinal: 138000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the Settings window (TASK-124): 14 findings over its three tabs, decided by the user on 2026-12-21. Today unsaved changes are invisible and lost without a question; the form is one flat list with pale hints and does not fit a 900 px screen; the log shows about ten rows in two nested scrolls and an error is only a red word; the Data tab is one paragraph and two equal buttons; in the import window the warning is plain text and the question is under the fold. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots): C:\Users\Alexandre\AppData\Local\Temp\t124-mockup (settings-general.html, settings-log.html, settings-data.html, settings-data-import.html and their PNG, narrow/, src/), to be kept under doc/design/. Decisions: notes of TASK-124. Open points to ask at the start: the new texts (group titles, the foot of unsaved changes, the confirmation at closing, the lines of the log, the blocks of the Data tab, the words of the import window), in English and in French. To check first: what the settings route answers when an environment variable imposes the saves folder, and what the window can say of it. The frame of the dialog is shared with the About window (TASK-128). No change of a business rule nor of the API.
+Review of the readability and of the journeys of the Settings window (TASK-124): 14 findings over its three tabs, decided by the user on 2026-12-21. Today unsaved changes are invisible and lost without a question; the form is one flat list with pale hints and does not fit a 900 px screen; the log shows about ten rows in two nested scrolls and an error is only a red word; the Data tab is one paragraph and two equal buttons; in the import window the warning is plain text and the question is under the fold. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots): doc/design/settings-window-mockup (settings-general.html, settings-log.html, settings-data.html, settings-data-import.html and their PNG, narrow/, src/). Decisions: notes of TASK-124. Open points to ask at the start: the new texts (group titles, the foot of unsaved changes, the confirmation at closing, the lines of the log, the blocks of the Data tab, the words of the import window), in English and in French. To check first: what the settings route answers when an environment variable imposes the saves folder, and what the window can say of it. The frame of the dialog is shared with the About window (TASK-128). No change of a business rule nor of the API.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -4,7 +4,7 @@ title: Readability and journey review of the Favourites sub-tab
 status: Done
 assignee: []
 created_date: '2026-12-21T17:14:54Z'
-updated_date: '2026-12-21T17:28:27Z'
+updated_date: '2026-12-21T17:57:04Z'
 labels:
   - frontend
   - docs
@@ -59,6 +59,8 @@ Findings and decisions (user, 2026-12-21, through the question dialog):
 | 2026-12-21 | The mockup is kept in the repository under doc/design/, fonts shared with characters-tab-mockup | user |
 
 Definition of Done: items 1 to 4 do not apply to the review itself (no code changed).
+
+The mockup is kept in the repository: doc/design/favourites-mockup (README, pages, screenshots, build scripts, fonts shared with characters-tab-mockup). The folder of the Windows temporary directory named above is no longer the reference.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -4,6 +4,7 @@ title: About window and new version notice laid out as in their mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:24:53Z'
+updated_date: '2026-12-21T17:56:57Z'
 labels:
   - frontend
   - docs
@@ -17,7 +18,7 @@ ordinal: 136000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the About window and of the new version notice (TASK-125): 7 findings, decided by the user on 2026-12-21. Today, once the notice is closed, nothing says a newer version exists; up to date and could not check look the same; the cross of the notice ignores the version for good; the licences are a dead end; the user guide is absent from the window; the four header buttons are signs without words. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots): C:\Users\Alexandre\AppData\Local\Temp\t125-mockup (about-update.html, about-uptodate.html, about-unchecked.html, banner.html, banner-ignored.html, header-detail.html and their PNG), to be kept under doc/design/. Decisions: notes of TASK-125. Open points to ask at the start: the new texts (the three states of the version, You have version, the group titles, the hint of each link, the word under each header button, the single word of the scan action decided in TASK-122), in English and in French; the wording of the state not checked for a beta version and for a check without answer. The dot on the About button softens the meaning of Ignore this version: the requirement on the new version notice in functional-specification.md is updated with it. The frame of the dialog is shared with the Settings window (TASK-124). No change of the API.
+Review of the readability and of the journeys of the About window and of the new version notice (TASK-125): 7 findings, decided by the user on 2026-12-21. Today, once the notice is closed, nothing says a newer version exists; up to date and could not check look the same; the cross of the notice ignores the version for good; the licences are a dead end; the user guide is absent from the window; the four header buttons are signs without words. This task applies the decisions kept, on the graphic base of TASK-104. Mockups (static pages and screenshots): doc/design/about-window-mockup (about-update.html, about-uptodate.html, about-unchecked.html, banner.html, banner-ignored.html, header-detail.html and their PNG). Decisions: notes of TASK-125. Open points to ask at the start: the new texts (the three states of the version, You have version, the group titles, the hint of each link, the word under each header button, the single word of the scan action decided in TASK-122), in English and in French; the wording of the state not checked for a beta version and for a check without answer. The dot on the About button softens the meaning of Ignore this version: the requirement on the new version notice in functional-specification.md is updated with it. The frame of the dialog is shared with the Settings window (TASK-124). No change of the API.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -4,6 +4,7 @@ title: Character sheet and shared stash sheet laid out as in their mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:48:03Z'
+updated_date: '2026-12-21T17:57:00Z'
 labels:
   - frontend
   - docs
@@ -17,7 +18,7 @@ ordinal: 139000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the character sheet (TASK-127): 20 findings over every sub-tab (Overview, Character, Mercenary, Skills, Quests and Waypoints, Items) and the sheet of a shared stash, decided by the user on 2026-12-21. Mockup E and TASK-105 settle the header of the sheet, the floating item card and the Overview of a mule; this task applies what they do not cover. Mockups (static pages and screenshots): C:\Users\Alexandre\AppData\Local\Temp\t127-mockup (overview.html, character.html, mercenary.html, skills.html, quests.html, waypoints.html, items.html, stash.html and their PNG, narrow/, skills-detail.png, src/), to be kept under doc/design/. Decisions: notes of TASK-127. The whole Mercenary page of the mockup is invented (no screenshot of it exists), and the waypoint names and the arrows of the skill trees come from the game, not from the application: check what the API gives before drawing them. Open points to ask at the start: the new texts (help lines, legends, Weapon set, the switch Quests / Waypoints and its counts, the place of an item on a row), in English and in French; the width of the side window for the long lines of the skills summary; to confirm with the user: the reading of the decision on the shared stash (the list column that offers the single shared stash of the mode disappears, the location opens the sheet directly). No change of a business rule nor of the API.
+Review of the readability and of the journeys of the character sheet (TASK-127): 20 findings over every sub-tab (Overview, Character, Mercenary, Skills, Quests and Waypoints, Items) and the sheet of a shared stash, decided by the user on 2026-12-21. Mockup E and TASK-105 settle the header of the sheet, the floating item card and the Overview of a mule; this task applies what they do not cover. Mockups (static pages and screenshots): doc/design/character-sheet-mockup (overview.html, character.html, mercenary.html, skills.html, quests.html, waypoints.html, items.html, stash.html and their PNG, narrow/, skills-detail.png, src/). Decisions: notes of TASK-127. The whole Mercenary page of the mockup is invented (no screenshot of it exists), and the waypoint names and the arrows of the skill trees come from the game, not from the application: check what the API gives before drawing them. Open points to ask at the start: the new texts (help lines, legends, Weapon set, the switch Quests / Waypoints and its counts, the place of an item on a row), in English and in French; the width of the side window for the long lines of the skills summary; to confirm with the user: the reading of the decision on the shared stash (the list column that offers the single shared stash of the mode disappears, the location opens the sheet directly). No change of a business rule nor of the API.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

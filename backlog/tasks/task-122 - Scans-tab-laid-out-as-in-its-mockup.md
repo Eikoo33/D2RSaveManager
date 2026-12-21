@@ -4,7 +4,7 @@ title: Scans tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:13:04Z'
-updated_date: '2026-12-21T17:13:24Z'
+updated_date: '2026-12-21T17:56:55Z'
 labels:
   - frontend
   - docs
@@ -18,7 +18,7 @@ ordinal: 130000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Review of the readability and of the journeys of the Scans tab (TASK-110): 9 findings, decided by the user on 2026-12-21. Today the state of the last scan is two small lines in a corner and does not say how the scan went; Scan now sits next to Save; the settings come before the history; an error is weakly signalled and its reason hidden; the rows have no headers and repeat the same counts. This task applies the decisions kept, on the graphic base of TASK-104. Layout asked by the user: the same arrangement as the Backups tab (TASK-121), with the Settings window on the right (the mockup draws it on the left). Mockups (static pages and screenshots, outside git): C:\Users\Alexandre\AppData\Local\Temp\t110-mockup (scans.html, scans.png, narrow/scans-1100.png, scans-detail.png, src/). Decisions: notes of TASK-110. Open points to ask at the start: the new texts (column headers, the words that replace rewritten, the single word of the action for the header button and its toast), in English and in French. To study in the task before any change: which characters and stashes the counts of a row cover, against the files listed in its detail. No change of a business rule nor of the API. The filter that hides the unchanged scans is not part of this task: it has its own study.
+Review of the readability and of the journeys of the Scans tab (TASK-110): 9 findings, decided by the user on 2026-12-21. Today the state of the last scan is two small lines in a corner and does not say how the scan went; Scan now sits next to Save; the settings come before the history; an error is weakly signalled and its reason hidden; the rows have no headers and repeat the same counts. This task applies the decisions kept, on the graphic base of TASK-104. Layout asked by the user: the same arrangement as the Backups tab (TASK-121), with the Settings window on the right (the mockup draws it on the left). Mockups (static pages and screenshots, outside git): doc/design/scans-tab-mockup (scans.html, scans.png, narrow/scans-1100.png, scans-detail.png, src/). Decisions: notes of TASK-110. Open points to ask at the start: the new texts (column headers, the words that replace rewritten, the single word of the action for the header button and its toast), in English and in French. To study in the task before any change: which characters and stashes the counts of a row cover, against the files listed in its detail. No change of a business rule nor of the API. The filter that hides the unchanged scans is not part of this task: it has its own study.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

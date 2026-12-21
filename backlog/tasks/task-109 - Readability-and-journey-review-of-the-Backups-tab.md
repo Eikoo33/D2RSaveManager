@@ -4,7 +4,7 @@ title: Readability and journey review of the Backups tab
 status: Done
 assignee: []
 created_date: '2026-12-21T11:28:51Z'
-updated_date: '2026-12-21T17:04:40Z'
+updated_date: '2026-12-21T17:57:02Z'
 labels:
   - frontend
 milestone: m-11
@@ -63,6 +63,8 @@ Findings and decisions (user, 2026-12-21, through the question dialog):
 | 2026-12-21 | The decisions become one task, as chosen for the Items tab | orchestrator, after the user's choice for TASK-106 |
 
 Definition of Done: items 1 to 4 do not apply, the review changed no file of the repository (mockup outside git, in C:\Users\Alexandre\AppData\Local\Temp\t109-mockup).
+
+The mockup is kept in the repository: doc/design/backups-tab-mockup (README, pages, screenshots, build scripts, fonts shared with characters-tab-mockup). The folder of the Windows temporary directory named above is no longer the reference.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
