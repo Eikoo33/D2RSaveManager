@@ -124,6 +124,30 @@ mod tests {
         names
     }
 
+    /// The first plural written with brackets in `text`: a letter followed by one to three
+    /// lowercase letters between brackets (`file(s)`, `entr(ies)`, `créé(e)s`). A bracket after
+    /// a space, a parameter or a punctuation mark (`({reason})`, `(os error 32)`) is not one,
+    /// nor are capitals (`(JM)`) or longer words.
+    fn bracket_plural(text: &str) -> Option<&str> {
+        for (start, _) in text.match_indices('(') {
+            if !text[..start]
+                .chars()
+                .next_back()
+                .is_some_and(char::is_alphabetic)
+            {
+                continue;
+            }
+            let Some(length) = text[start..].find(')') else {
+                continue;
+            };
+            let inside = &text[start + 1..start + length];
+            if (1..=3).contains(&inside.chars().count()) && inside.chars().all(char::is_lowercase) {
+                return Some(&text[start..=start + length]);
+            }
+        }
+        None
+    }
+
     /// The sources of the crates (`crates/*/src`), except this file (its tests name keys).
     fn sources() -> String {
         fn read(dir: &Path, text: &mut String) {
@@ -200,6 +224,36 @@ mod tests {
         let sources = sources();
         for (key, _) in entries(En) {
             assert!(sources.contains(&format!("\"{key}\"")), "{key} unused");
+        }
+    }
+
+    #[test]
+    fn no_text_writes_a_plural_with_brackets() {
+        for language in Language::ALL {
+            for (key, text) in entries(language) {
+                assert_eq!(
+                    bracket_plural(&text),
+                    None,
+                    "{language:?} {key}: plural with brackets in “{text}”"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_plural_with_brackets_follows_a_letter_and_holds_one_to_three_lowercase_letters() {
+        assert_eq!(bracket_plural("2 fichier(s) écrits"), Some("(s)"));
+        assert_eq!(bracket_plural("({n}) entr(ies)"), Some("(ies)"));
+        assert_eq!(bracket_plural("créé(e)s"), Some("(e)"));
+        for legitimate in [
+            "Move interrupted ({reason})",
+            "access denied (os error 5)",
+            "(s) at the start",
+            "section(JM)",
+            "word(four)",
+            "word(s without end",
+        ] {
+            assert_eq!(bracket_plural(legitimate), None, "{legitimate}");
         }
     }
 
