@@ -2036,7 +2036,20 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - A dated collection in progress that is replaced or removed is first set aside in the data folder. When that fails, nothing is changed.
   - The dated collection put back can be chosen in the tab at once (EF-COL-17). A dated collection removed is no longer listed.
-  - The answer of the restore says when the dated collection in progress was already won, and where it was set aside.
+  - **The choice.** After the confirmation, the window asks which dated collection to keep when the backup holds another one than the one in progress. It shows the start date of the one of the backup. The user picks one of two answers: keep the one in progress, or take the one of the backup (the one in progress is set aside first). "Restore" stays disabled until an answer is picked. "Cancel" sends nothing. When the application still asks for the choice, the same question comes, then the restore is sent again.
+  - **The message of the result** gives the day of the backup and the finds restored, and where the collection replaced was set aside. It then says what became of the dated collections:
+
+    | Case | The message says |
+    |---|---|
+    | the dated collection of the backup is put back | it is put back |
+    | the user kept the one in progress | the one in progress is kept |
+    | the one of the backup replaced the one in progress | the one in progress is replaced, and where it was set aside |
+    | a trophy has the start date of the one of the backup | it is not put back, and why |
+    | the one of the backup cannot be read | it is not put back, and why |
+    | a trophy of the backup ended the one in progress | it was already won and is ended, and where it was set aside |
+    | trophies were added | their number |
+
+  - **The setting "Dated collections" off.** The list and the message say nothing of the dated collections and of the trophies. The restore still writes them. The choice is still asked when the application needs it, so nothing is lost without the user knowing. The message then says what became of the dated collections.
   - The tab offers the restore while it shows the global collection, not the dated collection nor a trophy.
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
@@ -2160,7 +2173,8 @@ The data of the application live in its data folder ([storage.md](../technical/s
      | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable); whether a trophy has its start date; whether a trophy of the zip ends the one in progress; whether the user must choose which one to keep |
      | the trophies of a mode, without its dated collection | the game mode, when one of these trophies ends the dated collection in progress of that mode |
 
-  2. **Confirmation**: the user confirms the replacement.
+     When the setting "Dated collections" is off, the dated collections and the trophies are not shown.
+  2. **Confirmation**: the user confirms the replacement. When a dated collection of the zip is in conflict with the one in progress, the user first picks one answer for the whole zip: keep those in progress, or take those of the zip (those in progress are set aside first). "Import" stays disabled until an answer is picked. This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
   3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The trophies of the zip are added to those of the mode. Each dated collection of the zip follows the rules of a restore (EF-COL-11): one choice of the user covers the whole zip. A trophy of the zip with the start date of the dated collection in progress ends it, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete. The settings, the histories and the collections are taken into account at once, without a restart. The folder of the saves configured at the start of the application stays.
   4. **Scan**: the saves are scanned at once, whatever the zip holds, even after a failed write: the collections imported take what the saves hold.
   - **Refused, nothing written**:
@@ -2176,6 +2190,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
     The message names what runs.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
+  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It says nothing of them when the setting "Dated collections" is off, unless the user made a choice.
   - Each inspection, import and refusal is written to the log (EF-JRN-01).
 
 ## 5. Interface: screens
