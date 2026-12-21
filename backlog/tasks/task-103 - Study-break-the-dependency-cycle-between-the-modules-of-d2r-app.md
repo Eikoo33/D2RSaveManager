@@ -4,10 +4,11 @@ title: 'Study: break the dependency cycle between the modules of d2r-app'
 status: To Do
 assignee: []
 created_date: '2026-12-21T07:23:34Z'
-updated_date: '2026-12-21T07:23:53Z'
+updated_date: '2026-12-21T14:02:58Z'
 labels:
   - backend
   - docs
+milestone: m-11
 dependencies:
   - TASK-102
 type: spike
