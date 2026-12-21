@@ -128,7 +128,8 @@ ALL_ROWS = [
 ]
 
 CARD = """
-<aside class="fcard" style="top:{top}px" role="dialog" aria-label="Insight">
+<div class="cardcol" style="top:{top}px">
+<aside class="fcard" role="dialog" aria-label="Insight">
   <button class="ghost cclose" title="Close">✕</button>
   <div class="cwhere">
     <div><span class="k">Owner:</span> <span class="owner">Shared stash SC</span></div>
@@ -161,8 +162,18 @@ CARD = """
     <div class="sock-t">Socketed</div>
     <div class="sock">Ral Rune · Tir Rune · Tal Rune · Sol Rune</div>
   </div>
-  <div class="cfoot"><b>2 copies</b>, both in the open group on the left.</div>
 </aside>
+<section class="cblock favs">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favnone">In no list</span></h3>
+</section>
+<section class="cblock grow short">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="m-icon"><img src="img/poleaxe.png" alt=""></span><span class="n-runeword">Insight</span></span><span class="cblock-n">2 copies</span></h3>
+  <ul class="copies">
+    <li class=""><span class="owner">Ilda</span><span class="cplace">Mercenary</span></li>
+    <li class="self"><span class="owner">Shared stash SC</span><span class="cplace">Tab 1</span></li>
+  </ul>
+</section>
+</div>
 """
 
 EXAMPLES = ['harlequin', 'ber|jah', '"all resistances"', 'grand charm life', 'ethereal socketed', '-normal rune']
@@ -402,7 +413,7 @@ CARD_UNIQUE = """
 <section class="cblock favs">
   <h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favchips"><span class="favchip">Magic find</span></span></h3>
 </section>
-<section class="cblock grow">
+<section class="cblock grow short">
   <h3 class="cblock-h"><span class="cblock-t"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="cblock-n">4 copies</span></h3>
   <ul class="copies">
     <li class=""><span class="owner">Eikar</span><span class="cplace">Equipped — Head</span></li>
@@ -432,4 +443,16 @@ assert STAR_ROWS[sel].endswith('</div></div>')
 STAR_ROWS[sel] = STAR_ROWS[sel][:-len('</div>')].replace("irow child sel", "irow child sel menu-open") + MENU + '</div>'
 build('items-star.html', 'Items, the menu of the star open on a copy',
       page(QUERY, 12, 7, STAR_ROWS, CARD_UNIQUE,
+           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))
+
+# the same card with the item in ten favourite lists: the band gives their number, the chips wrap under it
+LISTS = ['Magic find', 'For Ilda', 'Trade and runes', 'Hardcore', 'Uber Tristram', 'Sorceress', 'To socket',
+         'Keep', 'Cow runs', 'Gifts']
+ONE = '<h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favchips"><span class="favchip">Magic find</span></span></h3>'
+MANY = ('<h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span>'
+        f'<span class="cblock-n">{len(LISTS)} lists</span></h3><div class="favchips">'
+        + ''.join(f'<span class="favchip">{e(n)}</span>' for n in LISTS) + '</div>')
+assert ONE in CARD_UNIQUE
+build('items-lists.html', 'Items, the card of an item that is in ten favourite lists',
+      page(QUERY, 12, 7, UNIQUE_ROWS, CARD_UNIQUE.replace('cblock favs', 'cblock favs many').replace(ONE, MANY),
            {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))
