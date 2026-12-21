@@ -76,8 +76,9 @@ body.t108 .content {
 .t108 .free-space .line.fits { gap: 4px 6px; }
 .t108 .owner .fits-help { margin: 0 0 4px; }
 .t108 .fit.none { opacity: 0.55; }
-.t108 .cols { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: flex-start; margin-top: 8px; }
-.t108 .col { display: grid; gap: 10px; }
+/* the space between the grids grows with the cells */
+.t108 .cols { display: flex; flex-wrap: wrap; gap: 10px max(16px, calc(var(--cell) * 0.9 - 6px)); align-items: flex-start; margin-top: 10px; }
+.t108 .col { display: grid; gap: max(12px, calc(var(--cell) * 0.6 - 4px)); }
 .t108 .grid-title { margin-bottom: 5px; }
 .t108 .grid-note { font-family: var(--body); letter-spacing: 0; font-weight: 400; color: var(--game-red); margin-left: 8px; font-size: 12.5px; }
 
@@ -168,15 +169,14 @@ body.t108 .content {
   .t108 .col { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; }
 }
 
-/* choice of the owner of a side, under its title slab: an active character, a mule or a shared stash; the one shown is gold */
+/* choice of the owner of a side, above its title slab: an active character, a mule or a shared stash; the one shown is gold */
 .t108 .pick {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 6px;
-  margin: 0 4px;
-  padding: 6px 10px;
+  margin: 4px 4px 0;
+  padding: 7px 10px 5px;
   background: var(--slab);
-  border-bottom: 1px solid var(--gold-deep);
 }
 .t108 .pick select { height: 28px; padding: 2px 8px; font-size: 13.5px; color: var(--ash); }
 .t108 .pick select.on { color: var(--gold-pale); border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
@@ -185,7 +185,8 @@ body.t108 .content {
   .t108 .pick { grid-template-columns: 220px 220px auto; justify-content: start; }
 }
 
-/* a low screen: smaller cells, so that the grids of an owner stay above the strip of the favourites */
-@media (max-height: 960px) and (min-width: 1301px) {
-  body.t108 { --cell: 24px; }
+/* the cells follow the window: as large as the height and the width of an owner allow, between 24 and 72 px.
+   An owner needs about 15 cells of height (inventory, stash, their gaps) and 19 of width (doll, grid, gap). */
+@media (min-width: 1301px) {
+  body.t108 { --cell: clamp(24px, min((100vh - 590px) / 15.5, (50vw - 250px) / 19.5), 72px); }
 }

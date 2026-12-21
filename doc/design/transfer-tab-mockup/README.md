@@ -28,10 +28,10 @@ Open `t108.html` in a browser to see the mockup. It loads nothing from the netwo
 | Middle | The buffer, between the two owners. |
 | Bottom | The favourites, in a strip on the whole width. |
 
-- **Choice of an owner.** Each side has three controls under its title, as in the application: the list of the active characters, the list of the mules and one button per shared stash. The control of the owner shown is gold.
+- **Choice of an owner.** Each side has three controls above its title, as in the application: the list of the active characters, the list of the mules and one button per shared stash. The control of the owner shown is gold.
 - **Favourites.** The title of the strip holds the choice of the list and the button "Put in the buffer". The entries are on one row. The row scrolls sideways when the list is long.
-- **Low screen.** The cells are smaller when the window is lower than 960 px, so that the grids stay above the strip.
-- **Wide screen.** The grids keep their size and stay in the middle of the window of their owner. The buffer grows up to 300 px.
+- **Size of the cells.** The cells follow the window, between 24 and 72 px: they are as large as the height and the width of an owner allow. The space between the grids grows with them.
+- **Buffer.** Its width follows the window, between 232 and 300 px.
 
 ## Rebuild and screenshots
 

@@ -577,8 +577,9 @@ body.t108 .content {
 .t108 .free-space .line.fits { gap: 4px 6px; }
 .t108 .owner .fits-help { margin: 0 0 4px; }
 .t108 .fit.none { opacity: 0.55; }
-.t108 .cols { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: flex-start; margin-top: 8px; }
-.t108 .col { display: grid; gap: 10px; }
+/* the space between the grids grows with the cells */
+.t108 .cols { display: flex; flex-wrap: wrap; gap: 10px max(16px, calc(var(--cell) * 0.9 - 6px)); align-items: flex-start; margin-top: 10px; }
+.t108 .col { display: grid; gap: max(12px, calc(var(--cell) * 0.6 - 4px)); }
 .t108 .grid-title { margin-bottom: 5px; }
 .t108 .grid-note { font-family: var(--body); letter-spacing: 0; font-weight: 400; color: var(--game-red); margin-left: 8px; font-size: 12.5px; }
 
@@ -669,15 +670,14 @@ body.t108 .content {
   .t108 .col { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; }
 }
 
-/* choice of the owner of a side, under its title slab: an active character, a mule or a shared stash; the one shown is gold */
+/* choice of the owner of a side, above its title slab: an active character, a mule or a shared stash; the one shown is gold */
 .t108 .pick {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 6px;
-  margin: 0 4px;
-  padding: 6px 10px;
+  margin: 4px 4px 0;
+  padding: 7px 10px 5px;
   background: var(--slab);
-  border-bottom: 1px solid var(--gold-deep);
 }
 .t108 .pick select { height: 28px; padding: 2px 8px; font-size: 13.5px; color: var(--ash); }
 .t108 .pick select.on { color: var(--gold-pale); border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
@@ -686,9 +686,10 @@ body.t108 .content {
   .t108 .pick { grid-template-columns: 220px 220px auto; justify-content: start; }
 }
 
-/* a low screen: smaller cells, so that the grids of an owner stay above the strip of the favourites */
-@media (max-height: 960px) and (min-width: 1301px) {
-  body.t108 { --cell: 24px; }
+/* the cells follow the window: as large as the height and the width of an owner allow, between 24 and 72 px.
+   An owner needs about 15 cells of height (inventory, stash, their gaps) and 19 of width (doll, grid, gap). */
+@media (min-width: 1301px) {
+  body.t108 { --cell: clamp(24px, min((100vh - 590px) / 15.5, (50vw - 250px) / 19.5), 72px); }
 }
 
 </style></head>
@@ -720,12 +721,12 @@ body.t108 .content {
   </div>
   <div class="content">
     <section class="win owner">
+      <div class="pick"><select class="on" aria-label="Active character"><option>Active character…</option><option selected>Eikar</option><option>Ilda</option><option>Lydia</option><option>Valhara</option></select><select class="" aria-label="Mule"><option selected>Mule…</option><option>Mule-OneHand</option><option>MuleItemIII</option><option>MuleItemV</option><option>MuleItemVI</option><option>TotoI</option></select><button class="small">Shared stash SC</button></div>
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
         <span class="oname" style="color:#ff4d4d">Eikar</span>
         <span class="osub">Warlock level 95</span>
       </h2>
-      <div class="pick"><select class="on" aria-label="Active character"><option>Active character…</option><option selected>Eikar</option><option>Ilda</option><option>Lydia</option><option>Valhara</option></select><select class="" aria-label="Mule"><option selected>Mule…</option><option>Mule-OneHand</option><option>MuleItemIII</option><option>MuleItemV</option><option>MuleItemVI</option><option>TotoI</option></select><button class="small">Shared stash SC</button></div>
       <div class="win-body">
         <div class="free-space"><div class="line"><strong>59 free cells out of 140</strong><span class="parts"><span>Inventory 22 / 40</span><span>Personal stash 37 / 100</span></span></div><div class="line fits"><span class="lead">Room left for:</span><span class="fit"><span class="shape" style="--w:1;--h:1"></span>1×1 <strong>59</strong></span><span class="fit"><span class="shape" style="--w:1;--h:2"></span>1×2 <strong>24</strong></span><span class="fit"><span class="shape" style="--w:1;--h:3"></span>1×3 <strong>11</strong></span><span class="fit"><span class="shape" style="--w:2;--h:1"></span>2×1 <strong>28</strong></span><span class="fit"><span class="shape" style="--w:2;--h:2"></span>2×2 <strong>11</strong></span><span class="fit"><span class="shape" style="--w:2;--h:3"></span>2×3 <strong>5</strong></span><span class="fit"><span class="shape" style="--w:2;--h:4"></span>2×4 <strong>3</strong></span></div></div>
         <div class="cols">
@@ -806,12 +807,12 @@ body.t108 .content {
     </section>
 
     <section class="win owner">
+      <div class="pick"><select class="" aria-label="Active character"><option selected>Active character…</option><option>Eikar</option><option>Ilda</option><option>Lydia</option><option>Valhara</option></select><select class="on" aria-label="Mule"><option>Mule…</option><option>Mule-OneHand</option><option>MuleItemIII</option><option selected>MuleItemV</option><option>MuleItemVI</option><option>TotoI</option></select><button class="small">Shared stash SC</button></div>
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#e0915c" src="img/barbarian.webp" alt="">
         <span class="oname" style="color:#e0915c">MuleItemV</span>
         <span class="osub">Barbarian level 1</span><span class="badge mule">Mule</span>
       </h2>
-      <div class="pick"><select class="" aria-label="Active character"><option selected>Active character…</option><option>Eikar</option><option>Ilda</option><option>Lydia</option><option>Valhara</option></select><select class="on" aria-label="Mule"><option>Mule…</option><option>Mule-OneHand</option><option>MuleItemIII</option><option selected>MuleItemV</option><option>MuleItemVI</option><option>TotoI</option></select><button class="small">Shared stash SC</button></div>
       <div class="win-body">
         
         <div class="free-space"><div class="line"><strong>19 free cells out of 140</strong><span class="parts"><span>Inventory 7 / 40</span><span>Personal stash 12 / 100</span></span></div><div class="line fits"><span class="lead">Room left for:</span><span class="fit"><span class="shape" style="--w:1;--h:1"></span>1×1 <strong>19</strong></span><span class="fit"><span class="shape" style="--w:1;--h:2"></span>1×2 <strong>2</strong></span><span class="fit"><span class="shape" style="--w:1;--h:3"></span>1×3 <strong>1</strong></span><span class="fit"><span class="shape" style="--w:2;--h:1"></span>2×1 <strong>7</strong></span><span class="fit none"><span class="shape" style="--w:2;--h:2"></span>2×2 <strong>0</strong></span><span class="fit none"><span class="shape" style="--w:2;--h:3"></span>2×3 <strong>0</strong></span><span class="fit none"><span class="shape" style="--w:2;--h:4"></span>2×4 <strong>0</strong></span></div></div>

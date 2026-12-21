@@ -287,12 +287,12 @@ def body(variant):
   </div>
   <div class="content">
     <section class="win owner">
+      {pick('Eikar', None)}
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
         <span class="oname" style="color:#ff4d4d">Eikar</span>
         <span class="osub">Warlock level 95</span>
       </h2>
-      {pick('Eikar', None)}
       <div class="win-body">
         {free_space(EIKAR_INV, EIKAR_STASH)}
         <div class="cols">
@@ -323,12 +323,12 @@ def body(variant):
     </section>
 
     <section class="win owner">
+      {pick(None, 'MuleItemV')}
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#e0915c" src="img/barbarian.webp" alt="">
         <span class="oname" style="color:#e0915c">MuleItemV</span>
         <span class="osub">Barbarian level 1</span><span class="badge mule">Mule</span>
       </h2>
-      {pick(None, 'MuleItemV')}
       <div class="win-body">
         {refusal}
         {free_space(MULE_INV, mule_stash, hover)}
