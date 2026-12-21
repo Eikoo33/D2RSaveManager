@@ -416,3 +416,20 @@ CARD_UNIQUE = """
 build('items-unique.html', 'Items, a search and the card of a copy of a unique',
       page(QUERY, 12, 7, UNIQUE_ROWS, CARD_UNIQUE,
            {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))
+
+# the same page with the menu of the star open on the chosen copy: one line per favourite list, ticked when the
+# item is in it, then the creation of a list
+MENU = """<div class="starmenu" role="menu" aria-label="Favourite lists">
+  <div class="starmenu-t"><span class="st">★</span> Favourite lists</div>
+  <label class="sm-row on"><input type="checkbox" checked> <span>Magic find</span><span class="sm-n">4 items</span></label>
+  <label class="sm-row"><input type="checkbox"> <span>For Ilda</span><span class="sm-n">3 items</span></label>
+  <label class="sm-row"><input type="checkbox"> <span>Trade and runes</span><span class="sm-n">12 items</span></label>
+  <div class="sm-new"><input type="text" placeholder="Name of the new list"><button class="small" disabled>Create</button></div>
+</div>"""
+sel = next(i for i, r in enumerate(UNIQUE_ROWS) if "irow child sel" in r)
+STAR_ROWS = list(UNIQUE_ROWS)
+assert STAR_ROWS[sel].endswith('</div></div>')
+STAR_ROWS[sel] = STAR_ROWS[sel][:-len('</div>')].replace("irow child sel", "irow child sel menu-open") + MENU + '</div>'
+build('items-star.html', 'Items, the menu of the star open on a copy',
+      page(QUERY, 12, 7, STAR_ROWS, CARD_UNIQUE,
+           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))

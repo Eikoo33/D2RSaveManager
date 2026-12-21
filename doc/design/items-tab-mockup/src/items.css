@@ -236,3 +236,25 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
   .irow { grid-template-columns: 36px minmax(170px, 1.15fr) minmax(0, 1.1fr) minmax(140px, 0.9fr) 68px; }
   .strip .help { margin-left: 0; flex-basis: 100%; }
 }
+
+/* menu of the star of a row: it opens under the star, one ticked line per favourite list that holds the item,
+   then the field that creates a list */
+.irow.menu-open { position: relative; z-index: 6; }
+.irow.menu-open .on-star { outline: 1px solid var(--gold); background: #2a2114; }
+.starmenu {
+  position: absolute; right: 6px; top: calc(100% - 5px); z-index: 7; width: 264px;
+  background: #0d0b0a; border: 1px solid var(--gold-deep); outline: 1px solid #000; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
+  font-size: 13.5px;
+}
+.starmenu-t {
+  padding: 6px 12px 5px; font-family: var(--display); letter-spacing: 0.06em; font-size: 13px; color: var(--gold-pale);
+  background: linear-gradient(#17130f, #0c0a09); border-bottom: 1px solid var(--gold-deep);
+}
+.starmenu-t .st { color: var(--gold); font-size: 11px; margin-right: 4px; }
+.sm-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; }
+.sm-row + .sm-row { border-top: 1px solid #191613; }
+.sm-row.on { color: var(--gold-pale); background: rgba(90, 70, 30, 0.22); box-shadow: inset 3px 0 0 var(--gold); }
+.sm-row input { accent-color: #b8934a; margin: 0; }
+.sm-n { margin-left: auto; font-size: 12px; color: var(--ash); }
+.sm-new { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 8px 10px 9px; border-top: 1px solid var(--gold-deep); background: #0a0908; }
+.sm-new input { height: 26px; padding: 2px 8px; font-size: 13px; }
