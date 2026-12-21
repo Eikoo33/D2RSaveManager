@@ -978,7 +978,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 - `collection` and `mark_collection_seen`: `CollectionService::view` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
-- `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `collection::backup_copies::list_copies`);
+- `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `SharedCollections::list_copies` of `collection::backup_copies`);
 - `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder;
 - `dated_overview`, `dated_view`, `trophy_view(started_at)`, `start_dated` and `delete_dated`: the dated collection of the mode shown and its trophies, through the functions of the facade `dated_collections`, `dated_collection`, `trophy`, `start_dated_collection` and `delete_dated_collection` ([rules-implementation.md](rules-implementation.md#dated-collections)).
 
@@ -1365,8 +1365,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 
 `backup_copies`:
 
-- `list_copies` lists the backups of the collection of a mode, in the dated folders. Each one is a `CollectionBackup`.
-- `list_copies` also reads the dated collection and the trophies kept in each backup.
+- `SharedCollections::list_copies` lists the backups of the collection of a mode, in the dated folders. Each one is a `CollectionBackup`.
+- It also reads the dated collection and the trophies kept in each backup. It tells whether one of these trophies ends the dated collection in progress, read from `KnownCollections`.
 - `SharedCollections::restore_copy` restores one of them (`CopyRestore`, `restore_refused_while_running`):
   1. the dated collection and the trophies of the backup are read, and decided by `dated_restore::decide` under the lock of `KnownCollections`;
   2. the current file is set aside in `set-aside/` of the data folder, and the dated collection in progress when it is replaced or ended by a trophy of the backup;

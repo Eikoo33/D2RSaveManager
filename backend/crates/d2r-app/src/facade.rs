@@ -27,8 +27,7 @@ use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::collection::backup_copies::{
-    CollectionCopyError, CopyRestore, list_copies as list_collection_copies,
-    restore_refused_while_running,
+    CollectionCopyError, CopyRestore, restore_refused_while_running,
 };
 use crate::collection::collection_service::{
     CollectionError, CollectionService, SharedCollections,
@@ -896,11 +895,7 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
         };
         let mode = self.snapshot_of(&settings).game_mode;
         let folders = dated_folders(&self.saves, &copies_dir, mode)?;
-        Ok(list_collection_copies(
-            &*self.collections.copies,
-            folders,
-            mode,
-        ))
+        Ok(self.collections.list_copies(folders, mode))
     }
 
     /// Refused while a copy, a deletion of a backup, an import or another restore runs, the

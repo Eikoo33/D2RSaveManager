@@ -1872,7 +1872,7 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | `collection()` | `GET /api/collection` | `CollectionService::view` |
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
-| `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `collection::backup_copies::list_copies` (see [Backups of a collection](#backups-of-a-collection)) |
+| `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `SharedCollections::list_copies` of `collection::backup_copies` (see [Backups of a collection](#backups-of-a-collection)) |
 | `restore_collection(day)` | `POST /api/collection/restore` | `SharedCollections::restore_copy` inside `RecordedBackups::unless_running`, or `restore_refused_while_running` |
 
 The facade holds the collections as a `collection::collection_service::SharedCollections`. It holds, behind an `Arc`:
@@ -1966,7 +1966,7 @@ Tests:
 | Crate | Module or type | What it does |
 |---|---|---|
 | `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first. Empty when the folder does not exist. Shared with `backup::copies::list_copies` of the restore of characters |
-| `d2r-app` | `collection::backup_copies::list_copies` | reads the `collection.json` of each dated folder (below) |
+| `d2r-app` | `collection::backup_copies` `SharedCollections::list_copies` | reads the `collection.json` of each dated folder (below) |
 | `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | restores a backup of the collection (below) |
 | `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while something else runs, logged with what runs: a backup (`BackupRunning`), a deletion of a backup (`BackupDeletionRunning`), the writes of an import (`DataImportRunning`), another restore (`CollectionRestoreRunning`) |
 | `d2r-app` | `collection::copy_store::CollectionCopyStore::set_aside` | copies the file of the collection of a mode as it is to a new file, never over an existing one. It creates the folders. `false` when the mode has no file |
@@ -1978,7 +1978,8 @@ Tests:
 - a readable backup of the collection gives a `CollectionBackup` with `startedAt` and `found`. `found` is `Collection::found` on the catalogue of the kind of game of the mode, as on the wall;
 - an unreadable backup of the collection gives `readable: false`;
 - a folder without the collection is left out;
-- `load_dated_copy` and `load_trophies_copy` give `datedStartedAt`, `datedUnreadable` and `trophies` (null when they cannot be read).
+- `load_dated_copy` and `load_trophies_copy` give `datedStartedAt`, `datedUnreadable` and `trophies` (null when they cannot be read);
+- `currentWonAsTrophy` compares the trophies of the backup with the start of the dated collection in progress (`dated_restore::has_trophy_of`, the rule of `decide`). That start is read once from `KnownCollections`, before the folders. The lock is released before the folders are read. A backup whose collection or trophies cannot be read gives `false`.
 
 `restore_copy`:
 

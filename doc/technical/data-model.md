@@ -904,7 +904,8 @@ CollectionCopy  { itemId, ownerType, ownerId, ownerName, ownerClass, folder, arc
 RecentFind      { key, name, foundAt, origin, source }
 ProgressPoint   { date, found }
 CollectionSeen  { seen }
-CollectionBackup   { day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies }
+CollectionBackup   { day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies,
+                     currentWonAsTrophy }
 CollectionRestoreRequest { day, dated? }
 CollectionRestored { day, startedAt, found, setAside, dated: DatedOutcome, datedSetAside, datedWonAsTrophy,
                      trophiesAdded }
@@ -1049,6 +1050,7 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `datedStartedAt` | integer or null | when the dated collection kept in this backup was started, in milliseconds since 1970. Null when it keeps none, or cannot read it |
 | `datedUnreadable` | boolean | true when the dated collection kept in this backup cannot be read. It is never put back |
 | `trophies` | integer or null | the trophies kept in this backup. 0 when it keeps none. Null when they cannot be read |
+| `currentWonAsTrophy` | boolean | a trophy kept in this backup has the start date of the dated collection in progress of the mode. That one was already won: the restore sets it aside and ends it, without a choice. False when the trophies or the collection of this backup cannot be read |
 
 **`CollectionRestoreRequest`**: the body of `POST /api/collection/restore`.
 

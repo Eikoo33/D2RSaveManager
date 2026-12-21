@@ -137,6 +137,7 @@ async fn the_copies_of_the_collection_are_listed() {
             dated_started_at: Some(Timestamp::from_millis(6)),
             dated_unreadable: false,
             trophies: Some(1),
+            current_won_as_trophy: true,
         },
         CollectionBackup {
             day: "20261215-ROTW".to_owned(),
@@ -147,6 +148,7 @@ async fn the_copies_of_the_collection_are_listed() {
             dated_started_at: None,
             dated_unreadable: true,
             trophies: None,
+            current_won_as_trophy: false,
         },
     ];
     let app = Arc::new(app);
@@ -157,10 +159,10 @@ async fn the_copies_of_the_collection_are_listed() {
             json!([
                 {"day": "20261216-ROTW", "date": "2026-12-16", "readable": true,
                     "startedAt": 5, "found": 12, "datedStartedAt": 6,
-                    "datedUnreadable": false, "trophies": 1},
+                    "datedUnreadable": false, "trophies": 1, "currentWonAsTrophy": true},
                 {"day": "20261215-ROTW", "date": "2026-12-15", "readable": false,
                     "startedAt": null, "found": null, "datedStartedAt": null,
-                    "datedUnreadable": true, "trophies": null}
+                    "datedUnreadable": true, "trophies": null, "currentWonAsTrophy": false}
             ])
         )
     );
@@ -729,6 +731,7 @@ async fn the_copies_and_their_restore_respect_the_contract() {
         dated_started_at: Some(Timestamp::from_millis(6)),
         dated_unreadable: false,
         trophies: Some(1),
+        current_won_as_trophy: false,
     }];
     let app = Arc::new(app);
     let (status, answer) = send(&app, "GET", "/api/collection/copies", None).await;

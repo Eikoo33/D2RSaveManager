@@ -8,7 +8,7 @@ use d2r_core::game_mode::GameKind::Warlock;
 use d2r_core::game_mode::GameMode;
 use tracing::Level;
 
-use super::{CollectionCopyError, CopyRestore, list_copies, restore_refused_while_running};
+use super::{CollectionCopyError, CopyRestore, restore_refused_while_running};
 use crate::backup::copies::DatedFolder;
 use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_service::SharedCollections;
@@ -98,7 +98,7 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
         folder(DAY, "2026-12-08"),
     ];
     assert_eq!(
-        list_copies(&store, folders, WARLOCK),
+        shared(&store).list_copies(folders, WARLOCK),
         [
             CollectionBackup {
                 day: "20261210-ROTW".to_owned(),
@@ -109,6 +109,7 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
                 dated_started_at: Some(Timestamp::from_millis(8)),
                 dated_unreadable: false,
                 trophies: Some(1),
+                current_won_as_trophy: false,
             },
             CollectionBackup {
                 day: "20261208-ROTW".to_owned(),
@@ -119,9 +120,60 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
                 dated_started_at: None,
                 dated_unreadable: true,
                 trophies: None,
+                current_won_as_trophy: false,
             },
         ]
     );
+}
+
+#[test]
+fn a_copy_says_when_one_of_its_trophies_ends_the_dated_collection_in_progress() {
+    let trophy = |millis| {
+        vec![Trophy::restore(
+            Timestamp::from_millis(millis),
+            Timestamp::from_millis(millis + 1),
+            BTreeMap::new(),
+        )]
+    };
+    let store = FakeCollectionStore::default()
+        .with_copy("copies\\20261210-ROTW\\collection.json", collection(7, 3))
+        .with_trophies_copy("copies\\20261210-ROTW\\collection-trophies.json", trophy(8))
+        .with_copy("copies\\20261209-ROTW\\collection.json", collection(7, 3))
+        .with_trophies_copy("copies\\20261209-ROTW\\collection-trophies.json", trophy(9))
+        .with_copy(COPY, collection(7, 3))
+        .unreadable_copy("copies\\20261208-ROTW\\collection-trophies.json", "bad")
+        // a copy that cannot be read is never restored: it ends nothing
+        .unreadable_copy("copies\\20261207-ROTW\\collection.json", "bad")
+        .with_trophies_copy("copies\\20261207-ROTW\\collection-trophies.json", trophy(8));
+    let in_progress = DatedCollection::start(
+        Timestamp::from_millis(8),
+        StartSnapshot::new([], RuneCounts::default()),
+    );
+    let dated = FakeDatedCollectionStore::default().with_dated(WARLOCK, in_progress);
+    let collections = SharedCollections::new(
+        Arc::new(store.clone()),
+        Arc::new(store.clone()),
+        Arc::new(dated),
+    );
+    let folders = vec![
+        folder("copies\\20261210-ROTW", "2026-12-10"),
+        folder("copies\\20261209-ROTW", "2026-12-09"),
+        folder(DAY, "2026-12-08"),
+        folder("copies\\20261207-ROTW", "2026-12-07"),
+    ];
+    let won: Vec<_> = collections
+        .list_copies(folders.clone(), WARLOCK)
+        .iter()
+        .map(|copy| copy.current_won_as_trophy)
+        .collect();
+    assert_eq!(won, [true, false, false, false]);
+    // no dated collection in progress: none is won
+    let won: Vec<_> = shared(&store)
+        .list_copies(folders, WARLOCK)
+        .iter()
+        .map(|copy| copy.current_won_as_trophy)
+        .collect();
+    assert_eq!(won, [false, false, false, false]);
 }
 
 /// The collections of `store`.

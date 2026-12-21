@@ -16,12 +16,15 @@ use crate::backup::restore::SET_ASIDE_DIR;
 use crate::collection::collection_service::{KnownDated, SharedCollections};
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::copy_store::CollectionCopyStore;
-use crate::collection::dated_restore::{DatedChoice, decide, log_dated_outcome, merged_trophies};
+use crate::collection::dated_restore::{
+    DatedChoice, decide, has_trophy_of, log_dated_outcome, merged_trophies,
+};
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::trophy::Trophy;
 use crate::models::collection::{CollectionBackup, CollectionRestored};
 use crate::save_store::SaveStoreError;
 use crate::time::clock::Clock;
+use crate::time::timestamp::Timestamp;
 
 /// Why the copies of a collection could not be listed, or one restored. Its `Display` is an
 /// English text for the logs.
@@ -78,13 +81,29 @@ pub enum CollectionCopyError {
     Store(#[from] SaveStoreError),
 }
 
-/// The copies of the collection of `mode` that `copies` reads in the dated folders `folders` of
-/// that mode, in their order, each with the dated collection and the trophies its backup holds:
-/// a folder without a copy of the collection is left out.
-pub fn list_copies(
+impl SharedCollections {
+    /// The copies of the collection of `mode` in the dated folders `folders` of that mode, in
+    /// their order, each with the dated collection and the trophies its backup holds: a folder
+    /// without a copy of the collection is left out.
+    pub fn list_copies(&self, folders: Vec<DatedFolder>, mode: GameMode) -> Vec<CollectionBackup> {
+        let in_progress = {
+            let mut known = self.known.lock().unwrap_or_else(PoisonError::into_inner);
+            match &known.dated_of(&*self.dated, mode).dated {
+                LoadedDatedCollection::Kept(dated) => Some(dated.started_at()),
+                LoadedDatedCollection::Absent | LoadedDatedCollection::Unreadable { .. } => None,
+            }
+        };
+        list_copies(&*self.copies, folders, mode, in_progress)
+    }
+}
+
+/// See [`SharedCollections::list_copies`], the copies read by `copies`, the dated collection in
+/// progress started at `in_progress` (none when there is none or when it cannot be read).
+fn list_copies(
     copies: &dyn CollectionCopyStore,
     folders: Vec<DatedFolder>,
     mode: GameMode,
+    in_progress: Option<Timestamp>,
 ) -> Vec<CollectionBackup> {
     let catalogue = Catalogue::game(mode.game_kind);
     folders
@@ -113,6 +132,13 @@ pub fn list_copies(
                     }
                 },
                 dated_unreadable: matches!(dated, LoadedDatedCollection::Unreadable { .. }),
+                // an unreadable copy is never restored: it ends nothing
+                current_won_as_trophy: match (&trophies, in_progress, started_at) {
+                    (Ok(trophies), Some(in_progress), Some(_)) => {
+                        has_trophy_of(trophies, in_progress)
+                    }
+                    _ => false,
+                },
                 trophies: trophies.ok().as_ref().map(Vec::len),
             })
         })

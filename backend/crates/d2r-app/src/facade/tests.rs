@@ -2615,6 +2615,7 @@ fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
                 dated_started_at: None,
                 dated_unreadable: false,
                 trophies: Some(0),
+                current_won_as_trophy: false,
             },
             CollectionBackup {
                 day: "20261215-ROTW".to_owned(),
@@ -2625,6 +2626,7 @@ fn the_copies_of_the_collection_of_the_mode_shown_are_listed_newest_first() {
                 dated_started_at: None,
                 dated_unreadable: false,
                 trophies: Some(0),
+                current_won_as_trophy: false,
             },
         ])
     );

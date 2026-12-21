@@ -124,7 +124,7 @@ pub fn decide(
 }
 
 /// Whether one of `trophies` started at `started_at`.
-fn has_trophy_of(trophies: &[Trophy], started_at: Timestamp) -> bool {
+pub(crate) fn has_trophy_of(trophies: &[Trophy], started_at: Timestamp) -> bool {
     trophies
         .iter()
         .any(|trophy| trophy.started_at() == started_at)

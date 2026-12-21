@@ -1181,7 +1181,8 @@ Details of the routes:
 - **List of the backups of the collection.** An unreadable backup is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when no backup holds the collection. Each backup also gives its dated collection and its trophies:
   - `datedStartedAt`: the start of the dated collection it keeps; `null` when it keeps none or cannot read it;
   - `datedUnreadable`: `true` when its dated collection cannot be read;
-  - `trophies`: the number of its trophies; `0` when it keeps none; `null` when they cannot be read.
+  - `trophies`: the number of its trophies; `0` when it keeps none; `null` when they cannot be read;
+  - `currentWonAsTrophy`: `true` when one of its trophies has the start date of the dated collection in progress. The restore of this backup then ends that one, without a choice. `false` when its trophies or its collection cannot be read.
 
 **The restore of a backup of the collection**, in this order:
 

@@ -208,6 +208,10 @@ pub struct CollectionBackup {
     pub dated_unreadable: bool,
     /// Number of trophies the backup holds; none when they cannot be read.
     pub trophies: Option<usize>,
+    /// A trophy of the backup has the start date of the dated collection in progress of its
+    /// mode: that one was already won, so the restore sets it aside and ends it, without a
+    /// choice.
+    pub current_won_as_trophy: bool,
 }
 
 /// What a restore of a backup of the collection, or an import of the data, did with the dated
@@ -418,10 +422,11 @@ mod tests {
             dated_started_at: Some(Timestamp::from_millis(6)),
             dated_unreadable: false,
             trophies: Some(2),
+            current_won_as_trophy: false,
         };
         assert_eq!(
             json(&readable),
-            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":true,"startedAt":5,"found":12,"datedStartedAt":6,"datedUnreadable":false,"trophies":2}"#
+            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":true,"startedAt":5,"found":12,"datedStartedAt":6,"datedUnreadable":false,"trophies":2,"currentWonAsTrophy":false}"#
         );
         let unreadable = CollectionBackup {
             readable: false,
@@ -434,7 +439,7 @@ mod tests {
         };
         assert_eq!(
             json(&unreadable),
-            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":false,"startedAt":null,"found":null,"datedStartedAt":null,"datedUnreadable":true,"trophies":null}"#
+            r#"{"day":"20261210-ROTW","date":"2026-12-10","readable":false,"startedAt":null,"found":null,"datedStartedAt":null,"datedUnreadable":true,"trophies":null,"currentWonAsTrophy":false}"#
         );
         let restored = CollectionRestored {
             day: "20261210-ROTW".to_owned(),

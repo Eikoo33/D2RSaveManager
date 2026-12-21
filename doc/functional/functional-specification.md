@@ -2007,7 +2007,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The history of the backups counts it like a file: copied, up to date or failed (EF-COP-03). When the backup of the collection fails, the backup of the saves ends with an error.
   - Nothing is written in the saves folder.
 
-- **EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown (EF-COL-10), newest first. Each one shows its day, when the collection was started and the number of entries found. When it cannot be read, it says so. It also shows when its dated collection was started, whether it cannot be read, and the number of its trophies. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
+- **EF-COL-11** Restore of a backup of the collection. The system lists the backups of the collection of the game mode shown (EF-COL-10), newest first. Each one shows its day, when the collection was started and the number of entries found. When it cannot be read, it says so. It also shows when its dated collection was started, whether it cannot be read, and the number of its trophies. It says when one of its trophies ends the dated collection in progress. The user can put one of them back as the collection of the mode shown. The interface asks a confirmation first.
 
   | Case | What happens |
   |---|---|
