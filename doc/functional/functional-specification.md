@@ -1970,7 +1970,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   Escape or the close button closes the detail.
 
 - **EF-COL-08** Statistics of the collection:
-  - the percentage found, for the whole collection, each category and each sub-group;
+  - the percentage found, for the whole collection, each category and each sub-group. It is rounded down, so 100 % only means everything is found. A group with finds never shows 0 %: below 1 %, it shows "< 1 %";
   - the 20 most recent finds of the Chronicle or of a scan, most recent first, with their date, origin and source. The finds found before the start are not listed there, but count everywhere else;
   - the progress over time: the number of entries found by the end of each day holding a find, local time, against the number of entries to find;
   - the number of new finds (EF-COL-04).
