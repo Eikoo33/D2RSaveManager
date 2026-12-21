@@ -247,15 +247,17 @@ CARD = '''<div class="tooltip float" role="dialog" aria-label="Andariel's Visage
 </div>'''
 
 
-MENU = '''<div class="owner-menu" role="listbox">
-  <div class="og">Active characters</div>
-  <div class="oo">Eikar</div><div class="oo">Ilda</div><div class="oo">Lydia</div><div class="oo">Valhara</div>
-  <div class="og">Mules</div>
-  <div class="oo">Mule-OneHand</div><div class="oo">MuleItemIII</div><div class="oo on">MuleItemV</div>
-  <div class="oo">MuleItemVI</div><div class="oo">TotoI</div>
-  <div class="og">Shared stashes</div>
-  <div class="oo">Shared stash SC</div>
-</div>'''
+def pick(active, mule):
+    """The choice of the owner of one side, as in the application: an active character, a mule or a shared stash."""
+    def sel(label, chosen, names):
+        opts = ''.join(f'<option{" selected" if n == chosen else ""}>{n}</option>' for n in names)
+        return (f'<select class="{"on" if chosen else ""}" aria-label="{label}">'
+                f'<option{"" if chosen else " selected"}>{label}…</option>{opts}</select>')
+    return ('<div class="pick">'
+            + sel('Active character', active, ['Eikar', 'Ilda', 'Lydia', 'Valhara'])
+            + sel('Mule', mule, ['Mule-OneHand', 'MuleItemIII', 'MuleItemV', 'MuleItemVI', 'TotoI'])
+            + '<button class="small">Shared stash SC</button></div>')
+
 
 
 def body(variant):
@@ -284,40 +286,13 @@ def body(variant):
     </div>
   </div>
   <div class="content">
-    <div class="side">
-      <section class="win buffer{'' if card else ' drop-zone'}">
-        <h2 class="win-title">Buffer (3)</h2>
-        <div class="win-body">
-          <p class="fits-help">Items set aside. They stay in their save until you drag them onto a grid.</p>
-          <ul class="entries">
-            {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Inventory')}
-            {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Inventory')}
-            {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Personal stash')}
-          </ul>
-          <p class="drop-hint">Drag an item here to put it in the buffer.</p>
-          <button class="small wide">Empty the buffer</button>
-        </div>
-      </section>
-      <section class="win favs">
-        <h2 class="win-title"><span class="fold">▾</span> Favourites</h2>
-        <div class="win-body">
-          <div class="fav-bar"><select><option>For Ilda</option></select><button class="small">Put in the buffer</button></div>
-          <ul class="entries">
-            {entry('bases/demonhead', "Andariel's Visage", 'unique', 'Ilda', 'Mercenary', False, 'hovered' if card else '')}
-            {entry('bases/sash', 'Arachnid Mesh', 'unique', 'MuleItemV' if card else 'Eikar', 'Personal stash' if card else 'Equipment — Belt', False)}
-            {entry('bases/plateboots', "Aldur's Advance", 'set', 'MuleItemV', 'Personal stash', False)}
-          </ul>
-          {fav_card}
-        </div>
-      </section>
-    </div>
-
     <section class="win owner">
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
-        <span class="oname" style="color:#ff4d4d">Eikar</span><span class="caret">▾</span>
+        <span class="oname" style="color:#ff4d4d">Eikar</span>
         <span class="osub">Warlock level 95</span>
       </h2>
+      {pick('Eikar', None)}
       <div class="win-body">
         {free_space(EIKAR_INV, EIKAR_STASH)}
         <div class="cols">
@@ -333,13 +308,27 @@ def body(variant):
       </div>
     </section>
 
+    <section class="win buffer{'' if card else ' drop-zone'}">
+      <h2 class="win-title">Buffer (3)</h2>
+      <div class="win-body">
+        <p class="fits-help">Items set aside. They stay in their save until you drag them onto a grid.</p>
+        <ul class="entries">
+          {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Inventory')}
+          {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Inventory')}
+          {entry('charms/smallcharm01', 'Amber Small Charm', 'magic', 'Eikar', 'Personal stash')}
+        </ul>
+        <p class="drop-hint">Drag an item here to put it in the buffer.</p>
+        <button class="small wide">Empty the buffer</button>
+      </div>
+    </section>
+
     <section class="win owner">
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#e0915c" src="img/barbarian.webp" alt="">
-        <span class="oname" style="color:#e0915c">MuleItemV</span><span class="caret">▾</span>
+        <span class="oname" style="color:#e0915c">MuleItemV</span>
         <span class="osub">Barbarian level 1</span><span class="badge mule">Mule</span>
-        {MENU if card else ''}
       </h2>
+      {pick(None, 'MuleItemV')}
       <div class="win-body">
         {refusal}
         {free_space(MULE_INV, mule_stash, hover)}
@@ -350,6 +339,20 @@ def body(variant):
             {grid('Personal stash', mule_stash, 10, 10, mule_stash_spots)}
           </div>
         </div>
+      </div>
+    </section>
+    <section class="win favs">
+      <h2 class="win-title"><span><span class="fold">▾</span> Favourites</span><div class="fav-bar"><select><option>For Ilda</option></select><button class="small">Put in the buffer</button></div></h2>
+      <div class="win-body">
+        <ul class="entries">
+          {entry('bases/demonhead', "Andariel's Visage", 'unique', 'Ilda', 'Mercenary', False, 'hovered' if card else '')}
+          {entry('bases/sash', 'Arachnid Mesh', 'unique', 'MuleItemV' if card else 'Eikar', 'Personal stash' if card else 'Equipment — Belt', False)}
+          {entry('bases/plateboots', "Aldur's Advance", 'set', 'MuleItemV', 'Personal stash', False)}
+          {entry('jewelry/ring2', 'Raven Frost', 'unique', 'Eikar', 'Personal stash', False)}
+          {entry('bases/gothicshield', 'Stormshield', 'unique', 'MuleItemV', 'Personal stash', False)}
+          {entry('charms/largecharm02', "Gheed's Fortune", 'unique', 'Eikar', 'Inventory', False)}
+        </ul>
+        {fav_card}
       </div>
     </section>
   </div>
