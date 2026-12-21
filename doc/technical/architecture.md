@@ -950,7 +950,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `Setup` | what configures the facade besides its adapters: the configured settings, the Windows profile, the home folder, the data folder, whether `GIT_SSH_COMMAND` is set |
 | the type aliases `Library`, `Game`, `Git`, `Scans`, `ScanSchedule`, `Copies`, `CopySchedule` | the use cases written over the adapter types of `Ports` |
 | `AppFacade` | the struct that holds the use cases |
-| `new` | builds the use cases, reads the settings and the histories, scans and schedules nothing |
+| `new` | builds the use cases and reads the settings and the histories. It scans nothing and schedules nothing |
 | `start_scans` | schedules the scans following the settings, then scans at once |
 | `start_backups` | schedules the backups following the settings, then backs up at once when the backup is active and asked at startup |
 | `snapshot_of` | the snapshot of the saves of given settings |
@@ -982,7 +982,7 @@ The functions and types these files hold besides the `impl`:
 |---|---|---|
 | `collection_commands.rs` | `collection_service` | builds the `CollectionService`. `dated_collections.rs` calls it too |
 | `data_commands.rs` | `data_import` | builds the `DataImport` |
-| `data_commands.rs` | `replacing_scan_history` | runs the write while no scan runs, when the zip holds the history of the scans |
+| `data_commands.rs` | `replacing_scan_history` | when the zip holds the history of the scans, runs the write while no scan runs |
 | `data_commands.rs` | `dated_written` | tells whether the import wrote or deleted the dated collection of a mode |
 | `data_commands.rs` | `Importing` | clears the flag of the import running when the import ends |
 | `dated_collections.rs` | `unless_dated_blocked` | refuses a start or a deletion while a backup or another work runs |
@@ -1040,7 +1040,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
 - `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `SharedCollections::list_copies` of `collection::backup_copies`);
 - `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder;
-- `dated_overview`, `dated_view`, `trophy_view(started_at)`, `start_dated` and `delete_dated`: the dated collection of the mode shown and its trophies, through the functions of the facade `dated_collections`, `dated_collection`, `trophy`, `start_dated_collection` and `delete_dated_collection`, in `facade/dated_collections.rs` ([rules-implementation.md](rules-implementation.md#dated-collections)).
+- `dated_overview`, `dated_view`, `trophy_view(started_at)`, `start_dated` and `delete_dated`: the dated collection of the mode shown and its trophies. They call the functions of the facade `dated_collections`, `dated_collection`, `trophy`, `start_dated_collection` and `delete_dated_collection`. These functions are in `facade/dated_collections.rs` ([rules-implementation.md](rules-implementation.md#dated-collections)).
 
 `DataCommands`:
 

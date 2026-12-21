@@ -1664,7 +1664,7 @@ The dated collections live in `d2r-app` `collection/`:
 
 `CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting [`datedCollections`](configuration.md#datedcollections). `SharedCollections::service(clock, dated_collections)` builds it. The facade and the step after each scan pass `Settings::dated_collections` each time.
 
-The facade gives the use cases of the mode shown as functions of `AppFacade`, in `facade/dated_collections.rs`:
+The facade gives the use cases of the mode shown as functions of `AppFacade`. These functions are in `facade/dated_collections.rs`:
 
 | Function | Use case |
 |---|---|
