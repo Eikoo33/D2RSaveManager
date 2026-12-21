@@ -427,7 +427,7 @@ The tab then shows the new dated collection. The start is refused in these cases
 | Case | What to do |
 |---|---|
 | a save of the mode cannot be read | the message names the save. Its items would count later as new finds, so the start waits until every save can be read |
-| no save of the mode is found | play a character of that mode first |
+| no save of the mode is found | the start needs at least one save of the mode |
 | a dated collection is in progress | complete it or delete it first |
 | a dated collection is complete, but not a trophy yet | wait for the next scan: it makes it a trophy |
 | a backup, a deletion of a backup, a restore of the collection or an import of the data runs | wait for its end; the message names what runs |
@@ -472,6 +472,7 @@ A dated collection complete at 100 % becomes a trophy. This happens at the scan 
 2. A confirmation names the game mode. It says that the finds and their dates will be lost, and that the global collection and the trophies do not change.
 3. Click **Delete**.
 
+- **Which collection it deletes:** the button deletes the dated collection in progress, whichever collection the list shows. It never deletes a trophy.
 - **After the deletion,** the tab says how many finds were lost and where the file was set aside. It shows the global collection again.
 - **The file is kept:** it goes to the `set-aside` folder of the data folder. The application never reads it back.
 - **A dated collection that cannot be read** can only be deleted. Its confirmation says so.
