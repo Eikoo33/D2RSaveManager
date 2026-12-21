@@ -2191,6 +2191,9 @@ The data of the application live in its data folder ([storage.md](../technical/s
      | each history | the scans or the backups, and whether it already exists |
      | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable) |
      | the trophies of a mode, without its dated collection | the game mode, when one of these trophies ends the dated collection in progress of that mode |
+     | the trophies of each mode | the game mode, the number of trophies of the zip, and how many of them are new for that mode |
+
+     A trophy is new when the mode has no trophy of the same start date. When the trophies of the mode cannot be read, every trophy of the zip counts as new. The import is then refused.
 
      For each dated collection, the inspection also says:
      - whether a trophy has its start date;
@@ -2224,7 +2227,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
     The message names what runs.
   - **A file that cannot be written** stops the import: the message names it and the files written before it. The application reads its data again from the disk.
-  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It says nothing of them when the setting "Dated collections" is off, unless the user made a choice. It stays on screen until the user closes it.
+  - **The message of the result** gives what was written. It then gives, for each game mode, what became of its dated collections, in the words of a restore (EF-COL-11). It also gives, for each game mode whose trophies the zip holds, the number of trophies added. It says nothing of them when the setting "Dated collections" is off, unless the user made a choice. It stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log (EF-JRN-01).
 
 ## 5. Interface: screens

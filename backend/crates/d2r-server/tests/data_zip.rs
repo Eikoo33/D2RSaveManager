@@ -216,6 +216,8 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
     );
     assert_eq!(inspection["favouriteLists"][0]["name"], "Runes");
     assert_eq!(inspection["favouriteLists"][0]["exists"], false);
+    // the data folder exported holds no trophies
+    assert_eq!(inspection["trophies"], json!([]));
 
     let (status, imported) = send(
         &importing,
@@ -235,6 +237,7 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
             "favouriteLists": 1,
             "histories": 1,
             "datedCollections": [],
+            "trophies": [],
         })
     );
     // the files as they are, but those the scan after the import writes again

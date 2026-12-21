@@ -37,6 +37,7 @@ use crate::models::collection::{CollectionState, DatedOutcome};
 use crate::models::data::{
     CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
     ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
+    ImportedTrophies, TrophiesImported,
 };
 use crate::time::clock::Clock;
 
@@ -146,12 +147,9 @@ impl CheckedImport {
     /// collections, in its order, then those of its trophies alone.
     fn dated_modes(&self) -> Vec<GameMode> {
         let mut modes: Vec<GameMode> = self.dated_collections().map(|(mode, _)| mode).collect();
-        for checked in &self.files {
-            if let (DataFile::Trophies(mode), CheckedContent::Trophies(_)) =
-                (&checked.file, &checked.content)
-                && !modes.contains(mode)
-            {
-                modes.push(*mode);
+        for (mode, _) in self.trophies() {
+            if !modes.contains(&mode) {
+                modes.push(mode);
             }
         }
         modes
@@ -168,15 +166,21 @@ impl CheckedImport {
 
     /// The trophies of `mode` that the zip holds, none when it holds no trophies of `mode`.
     fn trophies_of(&self, mode: GameMode) -> &[Trophy] {
+        self.trophies()
+            .find_map(|(of, trophies)| (of == mode).then_some(trophies))
+            .unwrap_or_default()
+    }
+
+    /// The trophies of the zip, each with its game mode, in its order.
+    fn trophies(&self) -> impl Iterator<Item = (GameMode, &[Trophy])> {
         self.files
             .iter()
-            .find_map(|checked| match (&checked.file, &checked.content) {
-                (DataFile::Trophies(of), CheckedContent::Trophies(trophies)) if *of == mode => {
-                    Some(trophies.as_slice())
+            .filter_map(|checked| match (&checked.file, &checked.content) {
+                (DataFile::Trophies(mode), CheckedContent::Trophies(trophies)) => {
+                    Some((*mode, trophies.as_slice()))
                 }
                 _ => None,
             })
-            .unwrap_or_default()
     }
 
     /// The collections of the zip, each with its game mode, in its order.
@@ -215,7 +219,7 @@ pub struct DataImport<'a> {
 /// What an import does with the trophies and the dated collections of the modes of its zip,
 /// decided before any write.
 struct DatedPlan {
-    /// The trophies of each mode whose trophies the zip holds: their number in place, and
+    /// The trophies of each mode whose trophies the zip holds: the number the zip adds, and
     /// those written.
     trophies: Vec<(GameMode, usize, Vec<Trophy>)>,
     /// What becomes of the dated collections of each mode whose dated collection or trophies
@@ -308,6 +312,17 @@ impl DataImport<'_> {
                 .dated_modes()
                 .into_iter()
                 .filter_map(|mode| self.compared(&import, mode))
+                .collect(),
+            trophies: import
+                .trophies()
+                .map(|(mode, brought)| {
+                    let kept = self.folder.trophies(mode).unwrap_or_default();
+                    ImportedTrophies {
+                        mode,
+                        trophies: brought.len(),
+                        trophies_added: merged_counting(kept, brought).1,
+                    }
+                })
                 .collect(),
         };
         tracing::info!(
@@ -444,9 +459,10 @@ impl DataImport<'_> {
         for (mode, decision, set_aside) in &plan.dated {
             log_dated_outcome(*mode, "the import", *decision, set_aside.as_deref());
         }
-        for (mode, before, after) in &plan.trophies {
+        for (mode, added, after) in &plan.trophies {
             tracing::info!(
-                "Trophies of {mode} merged by the import: {before} before, {} after",
+                "Trophies of {mode} merged by the import: {} before, {} after, {added} added",
+                after.len() - added,
                 after.len()
             );
         }
@@ -464,6 +480,14 @@ impl DataImport<'_> {
                     dated: decision.outcome,
                     set_aside,
                     won_as_trophy: decision.won_as_trophy,
+                })
+                .collect(),
+            trophies: plan
+                .trophies
+                .iter()
+                .map(|(mode, added, _)| TrophiesImported {
+                    mode: *mode,
+                    trophies_added: *added,
                 })
                 .collect(),
         };
@@ -490,13 +514,10 @@ impl DataImport<'_> {
         choice: Option<DatedChoice>,
     ) -> Result<DatedPlan, DataImportError> {
         let mut trophies = Vec::new();
-        for checked in &import.files {
-            if let (DataFile::Trophies(mode), CheckedContent::Trophies(imported)) =
-                (&checked.file, &checked.content)
-            {
-                let kept = self.trophies_in_place(*mode, &checked.file)?;
-                trophies.push((*mode, kept.len(), merged_trophies(kept, imported)));
-            }
+        for (mode, imported) in import.trophies() {
+            let kept = self.trophies_in_place(mode, &DataFile::Trophies(mode))?;
+            let (merged, added) = merged_counting(kept, imported);
+            trophies.push((mode, added, merged));
         }
         let mut dated = Vec::new();
         let mut conflicts = Vec::new();
@@ -602,6 +623,15 @@ fn stopped_after(
     }
 }
 
+/// The trophies `kept` with those of `brought` whose start date none has, and the number of
+/// trophies added.
+fn merged_counting(kept: Vec<Trophy>, brought: &[Trophy]) -> (Vec<Trophy>, usize) {
+    let before = kept.len();
+    let merged = merged_trophies(kept, brought);
+    let added = merged.len() - before;
+    (merged, added)
+}
+
 /// Number of finds of `collection` among the entries of the catalogue of `mode`, as the
 /// Collection tab counts them.
 fn found(collection: &Collection, mode: GameMode) -> usize {
@@ -661,6 +691,7 @@ mod tests {
     use crate::models::data::{
         CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
         ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
+        ImportedTrophies, TrophiesImported,
     };
     use crate::testing::clock::FakeClock;
     use crate::testing::collection_store::FakeCollectionStore;
@@ -817,6 +848,7 @@ mod tests {
                     },
                 ],
                 dated_collections: vec![],
+                trophies: vec![],
             })
         );
         assert_eq!(
@@ -1038,6 +1070,7 @@ mod tests {
                 favourite_lists: 1,
                 histories: 2,
                 dated_collections: vec![],
+                trophies: vec![],
             })
         );
         let written = |path: &str, bytes: &str| (path.to_owned(), bytes.as_bytes().to_vec());
@@ -1096,6 +1129,7 @@ mod tests {
                 favourite_lists: 1,
                 histories: 0,
                 dated_collections: vec![],
+                trophies: vec![],
             })
         );
         assert_eq!(
@@ -1160,7 +1194,8 @@ mod tests {
     fn the_trophies_of_a_zip_are_added_to_those_in_place_and_none_is_lost() {
         let store = FakeDatedCollectionStore::default()
             .with_trophy(WARLOCK, trophy(0, &["set:7"]))
-            .with_trophy(WARLOCK, trophy(5, &[]));
+            .with_trophy(WARLOCK, trophy(5, &[]))
+            .with_trophy(WARLOCK_HC, trophy(3, &[]));
         let folder = FakeDataFolder::default().with_dated_store(&store);
         let collections = FakeCollectionStore::default();
         let import = importer(&folder, &collections);
@@ -1181,6 +1216,12 @@ mod tests {
                 "trophies",
                 CheckedContent::Trophies(vec![trophy(2, &[])]),
             ),
+            (
+                DataFile::Trophies(WARLOCK_HC),
+                "trophies",
+                // already in place: none is added
+                CheckedContent::Trophies(vec![trophy(3, &[])]),
+            ),
         ]);
 
         let (result, logs) = captured(|| import.write(&checked, None));
@@ -1193,6 +1234,20 @@ mod tests {
                 favourite_lists: 0,
                 histories: 0,
                 dated_collections: outcome(DatedOutcome::Restored, None),
+                trophies: vec![
+                    TrophiesImported {
+                        mode: WARLOCK,
+                        trophies_added: 1,
+                    },
+                    TrophiesImported {
+                        mode: EXPANSION,
+                        trophies_added: 1,
+                    },
+                    TrophiesImported {
+                        mode: WARLOCK_HC,
+                        trophies_added: 0,
+                    },
+                ],
             })
         );
         // the dated collection is put back, as it is
@@ -1209,6 +1264,7 @@ mod tests {
             ])
         );
         assert_eq!(store.trophies(EXPANSION), Ok(vec![trophy(2, &[])]));
+        assert_eq!(store.trophies(WARLOCK_HC), Ok(vec![trophy(3, &[])]));
         let info = |text: &str| (Level::INFO, text.to_owned());
         assert_eq!(
             logs,
@@ -1216,11 +1272,18 @@ mod tests {
                 info("Dated collection of Reign of the Warlock, softcore put back from the import"),
                 info(
                     "Trophies of Reign of the Warlock, softcore merged by the import: 2 before, \
-                     3 after"
+                     3 after, 1 added"
                 ),
-                info("Trophies of Expansion, softcore merged by the import: 0 before, 1 after"),
                 info(
-                    "Data imported: 3 files (settings: no, collections: 0, favourite lists: 0, \
+                    "Trophies of Expansion, softcore merged by the import: 0 before, 1 after, 1 \
+                     added"
+                ),
+                info(
+                    "Trophies of Reign of the Warlock, hardcore merged by the import: 1 before, 1 \
+                     after, 0 added"
+                ),
+                info(
+                    "Data imported: 4 files (settings: no, collections: 0, favourite lists: 0, \
                      histories: 0)"
                 ),
             ]
@@ -1833,6 +1896,93 @@ mod tests {
                 compared(EXPANSION, 7, None, false, true, false),
                 compared(EXPANSION_HC, 60, None, false, false, false),
             ]
+        );
+    }
+
+    #[test]
+    fn the_inspection_counts_the_trophies_of_each_mode_and_those_the_import_adds() {
+        let store = FakeDatedCollectionStore::default()
+            .with_trophy(WARLOCK, trophy(0, &[]))
+            .with_trophy(WARLOCK_HC, trophy(5, &[]));
+        let folder = FakeDataFolder::default()
+            .with_dated_store(&store)
+            .checking(
+                b"some new",
+                Ok(CheckedContent::Trophies(vec![
+                    trophy(0, &["set:7"]),
+                    trophy(9, &[]),
+                    trophy(12, &[]),
+                ])),
+            )
+            .checking(
+                b"all new",
+                Ok(CheckedContent::Trophies(vec![trophy(2, &[])])),
+            )
+            .checking(
+                b"none new",
+                Ok(CheckedContent::Trophies(vec![trophy(5, &[])])),
+            );
+        let collections = FakeCollectionStore::default();
+        let import = importer(&folder, &collections);
+        let zip = zip(&[
+            ("settings.json", "{}"),
+            ("collection/expansion-trophies.json", "all new"),
+            ("collection/rotw-trophies.json", "some new"),
+            ("collection/rotw-hardcore-trophies.json", "none new"),
+        ]);
+
+        let inspection = import.inspect(&zip).expect("an export");
+
+        let counted = |mode, trophies, trophies_added| ImportedTrophies {
+            mode,
+            trophies,
+            trophies_added,
+        };
+        assert_eq!(
+            inspection.trophies,
+            [
+                counted(EXPANSION, 1, 1),
+                counted(WARLOCK, 3, 2),
+                counted(WARLOCK_HC, 1, 0),
+            ]
+        );
+        // trophies that end no dated collection add no entry there
+        assert_eq!(inspection.dated_collections, []);
+        assert_eq!(folder.written(), []);
+    }
+
+    #[test]
+    fn a_zip_without_trophies_counts_none() {
+        let folder = FakeDataFolder::default();
+        let collections = FakeCollectionStore::default();
+        let import = importer(&folder, &collections);
+        let inspection = import
+            .inspect(&zip(&[("settings.json", "{}")]))
+            .expect("an export");
+        assert_eq!(inspection.trophies, []);
+    }
+
+    #[test]
+    fn the_inspection_counts_trophies_in_place_that_cannot_be_read_as_none() {
+        let store = FakeDatedCollectionStore::default().unreadable_trophies(WARLOCK, "bad json");
+        let folder = FakeDataFolder::default().with_dated_store(&store).checking(
+            b"trophies",
+            Ok(CheckedContent::Trophies(vec![
+                trophy(0, &[]),
+                trophy(9, &[]),
+            ])),
+        );
+        let collections = FakeCollectionStore::default();
+        let import = importer(&folder, &collections);
+        let zip = zip(&[("collection/rotw-trophies.json", "trophies")]);
+        let inspection = import.inspect(&zip).expect("an export");
+        assert_eq!(
+            inspection.trophies,
+            [ImportedTrophies {
+                mode: WARLOCK,
+                trophies: 2,
+                trophies_added: 2,
+            }]
         );
     }
 

@@ -32,7 +32,7 @@ The JSON DTOs returned by the API.
 | `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
 | `models/dated_collections.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
-| `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `HistoryKind`, `DataImportResult`, `DatedImported` |
+| `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `ImportedTrophies`, `HistoryKind`, `DataImportResult`, `DatedImported`, `TrophiesImported` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
 | `backend/crates/d2r-http/src/router/collection.rs` | the answer when the novelties of a collection are cleared: `CollectionSeen` |
 | `backend/crates/d2r-http/src/views.rs` | none of its own. It declares five modules in `views/`, below. They hold the answers that the API does not serve as `d2r-app` models them |
@@ -1140,16 +1140,20 @@ DataImportInspection  { exportedAt, applicationVersion, settings,
                         collections: ImportedCollection[],
                         favouriteLists: ImportedFavouriteList[],
                         histories: ImportedHistory[],
-                        datedCollections: ImportedDatedCollection[] }
+                        datedCollections: ImportedDatedCollection[],
+                        trophies: ImportedTrophies[] }
 ImportedCollection    { mode: GameMode, startedAt, found, current: CurrentCollection }
 CurrentCollection     { state, startedAt, found }
 ImportedFavouriteList { mode: GameMode, name, exists }
 ImportedHistory       { history, exists }
 ImportedDatedCollection { mode: GameMode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy,
                           currentWonAsTrophy, choiceRequired }
+ImportedTrophies      { mode: GameMode, trophies, trophiesAdded }
 DataImportResult      { settings, collections, favouriteLists, histories,
-                        datedCollections: DatedImported[] }
+                        datedCollections: DatedImported[],
+                        trophies: TrophiesImported[] }
 DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrophy }
+TrophiesImported      { mode: GameMode, trophiesAdded }
 ```
 
 **`DataImportInspection`**: the answer of `POST /api/data/import/inspect`. It compares what the zip of an export holds with the data folder (`EF-DON-02`, see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
@@ -1163,6 +1167,7 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrop
 | `favouriteLists` | `ImportedFavouriteList[]` | the favourite lists of the zip |
 | `histories` | `ImportedHistory[]` | the histories of the zip |
 | `datedCollections` | `ImportedDatedCollection[]` | first, one entry per game mode that has a dated collection in the zip, in the order of the zip. Then one entry per game mode that has only trophies in the zip, when one of these trophies ends the dated collection in progress |
+| `trophies` | `ImportedTrophies[]` | one entry per game mode whose trophies the zip holds |
 
 **`ImportedCollection`**: a collection of the zip, and the collection of the same mode in the data folder. The import replaces that one.
 
@@ -1208,6 +1213,14 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrop
 | `currentWonAsTrophy` | boolean | a trophy of the zip has the start date of the dated collection in progress of that mode. That dated collection was already won. The import sets it aside and ends it, without a choice |
 | `choiceRequired` | boolean | another dated collection of that mode is in progress, readable or not. The import needs the choice of the user |
 
+**`ImportedTrophies`**: the trophies a zip brings for a game mode, compared with those of the data folder. A mode has an entry here even when its trophies end no dated collection.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode |
+| `trophies` | integer | the number of trophies of the zip for that mode |
+| `trophiesAdded` | integer | the number of them the import adds. A trophy is left out when the mode already has a trophy with its start date. When the trophies of the data folder cannot be read, they count as none. Every trophy of the zip then counts as added. The import itself is refused in that case |
+
 **`DataImportResult`**: the answer of `POST /api/data/import`, what the import replaced.
 
 | Field | Type | Meaning |
@@ -1217,6 +1230,7 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrop
 | `favouriteLists` | integer | the favourite lists written |
 | `histories` | integer | the histories replaced |
 | `datedCollections` | `DatedImported[]` | what became of each dated collection of the zip, in the order of the zip. Then one line for each mode where a trophy of the zip ended the dated collection in progress, when the zip holds no dated collection of that mode |
+| `trophies` | `TrophiesImported[]` | one line per game mode whose trophies the zip holds, in the order of the zip |
 
 **`DatedImported`**: what an import did with the dated collections of a mode: the one of the zip, and the one in progress.
 
@@ -1226,6 +1240,13 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrop
 | `dated` | `DatedOutcome` | what became of the dated collection of the zip (see `DatedOutcome` above). `none` when the zip holds none of that mode |
 | `setAside` | string or null | the full path of the set-aside file of the dated collection in progress. That file goes to `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when no dated collection was replaced nor ended, or when it had no file |
 | `wonAsTrophy` | boolean | a trophy of the zip has the start date of the dated collection in progress. That dated collection was already won. The import set it aside, then deleted it or replaced it with the one of the zip |
+
+**`TrophiesImported`**: the trophies an import added to those of a game mode.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `mode` | `GameMode` | its game mode |
+| `trophiesAdded` | integer | the number of trophies of the zip added to those of the mode, counted as `trophiesAdded` of `ImportedTrophies`. 0 when none was new |
 
 ### Error
 

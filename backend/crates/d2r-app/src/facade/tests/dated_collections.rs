@@ -28,6 +28,7 @@ use crate::data::data_import::DataImportError;
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{Application, BackupCommands, CollectionCommands, DataCommands, TrayFacade};
 use crate::models::collection::DatedOutcome;
+use crate::models::data::{ImportedTrophies, TrophiesImported};
 use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
@@ -244,11 +245,27 @@ fn a_dated_collection_that_an_imported_trophy_ended_is_forgotten_and_a_new_one_c
     let facade = fixture.facade();
     facade.start_dated_collection().expect("started");
     assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
+    let zip = zip(&[("collection/rotw-trophies.json", "trophies")]);
+    let inspection = facade.inspect_data_import(&zip).expect("inspected");
+    assert_eq!(
+        inspection.trophies,
+        [ImportedTrophies {
+            mode: GameMode::default(),
+            trophies: 1,
+            trophies_added: 1,
+        }]
+    );
 
     // a trophy of the zip has its start date: it was already won elsewhere
-    let imported = facade
-        .import_data(&zip(&[("collection/rotw-trophies.json", "trophies")]), None)
-        .expect("imported");
+    let imported = facade.import_data(&zip, None).expect("imported");
+
+    assert_eq!(
+        imported.trophies,
+        [TrophiesImported {
+            mode: GameMode::default(),
+            trophies_added: 1,
+        }]
+    );
 
     assert_eq!(
         imported

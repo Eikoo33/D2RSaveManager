@@ -561,8 +561,16 @@ The files of a game mode in the zip:
 The merge of the trophies, in `write`:
 
 1. Before any write, it reads the trophies of each mode of the zip with `DataFolder::trophies`. When they cannot be read, the import stops with `DataImportError::WriteFailed` and writes nothing. The reason is `the trophies in place cannot be read: <reason>`.
-2. `merged_trophies` adds each trophy of the zip when no trophy of the mode has its start date. It sorts the list by start date.
+2. `merged_trophies` adds each trophy of the zip when no trophy of the mode has its start date. It sorts the list by start date. `merged_counting` calls it and also gives the number of trophies added: the length of the merged list minus the number in place.
 3. `DataFolder::write_trophies` writes the merged list at the place of the file in the zip. It calls `DatedCollectionStore::save_trophies` of `JsonCollectionStore`.
+4. `DataImportResult.trophies` gives a `TrophiesImported` per trophies file of the zip, in its order. Its `trophiesAdded` is the number of step 2. It is 0 when no trophy was new.
+
+`inspect` counts the trophies the same way, without writing:
+
+- `CheckedImport::trophies` gives the trophies of the zip, mode by mode, in its order.
+- Each mode gives an `ImportedTrophies`. `trophies` is the number of trophies of the zip. `trophiesAdded` comes from `merged_counting`.
+- The trophies of the data folder that cannot be read count as none. Every trophy of the zip then counts as added, and `write` refuses the import.
+- A mode gets this entry even when its trophies end no dated collection.
 
 The dated collections, in `write(import, choice)`. `plan` runs the first steps before any write:
 
@@ -585,7 +593,7 @@ The dated collections, in `write(import, choice)`. `plan` runs the first steps b
 Logged at `INFO`, after the writes:
 
 - the outcome of each dated collection, by `log_dated_outcome` with `<from>` `the import` (see [Restore of a backup](#restore-of-a-backup));
-- `Trophies of <mode> merged by the import: <n> before, <m> after`.
+- `Trophies of <mode> merged by the import: <n> before, <m> after, <k> added`.
 
 **`DataCommands::import_data`** takes the locks in this order:
 

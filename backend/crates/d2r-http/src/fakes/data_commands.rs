@@ -43,6 +43,7 @@ impl Default for FakeData {
                 favourite_lists: Vec::new(),
                 histories: Vec::new(),
                 dated_collections: Vec::new(),
+                trophies: Vec::new(),
             }),
             import: Ok(DataImportResult {
                 settings: false,
@@ -50,6 +51,7 @@ impl Default for FakeData {
                 favourite_lists: 0,
                 histories: 0,
                 dated_collections: Vec::new(),
+                trophies: Vec::new(),
             }),
             received: Mutex::default(),
             choices: Mutex::default(),

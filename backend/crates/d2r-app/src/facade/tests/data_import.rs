@@ -154,6 +154,7 @@ fn an_import_replaces_the_files_then_the_settings_the_histories_and_the_collecti
             favourite_lists: 1,
             histories: 2,
             dated_collections: vec![],
+            trophies: vec![],
         })
     );
     assert_eq!(fixture.data.written().len(), 5);
