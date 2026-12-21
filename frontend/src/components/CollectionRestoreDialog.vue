@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { api, ApiError, type CollectionBackup, type CollectionView, type DatedChoice } from '../api'
 import {
   collection,
@@ -20,6 +20,8 @@ const props = defineProps<{ current: CollectionView }>()
 const emit = defineEmits<{ close: [] }>()
 
 const closeButton = ref<HTMLButtonElement | null>(null)
+/** premier bouton radio du choix entre deux collections datées : il prend le focus quand la question vient */
+const firstChoice = ref<HTMLInputElement | null>(null)
 const copies = ref<CollectionBackup[]>([])
 const loading = ref(true)
 /** lecture des copies refusée : le message de l'API */
@@ -49,10 +51,15 @@ function choiceNeeded(c: CollectionBackup): boolean {
   return d.dated.state !== 'none' && d.dated.startedAt !== c.datedStartedAt
 }
 
-/** demande laquelle des deux collections datées garder ; la restauration part sur « Restaurer » */
-function askChoice(c: CollectionBackup) {
+/**
+ * demande laquelle des deux collections datées garder ; la restauration part sur « Restaurer ». Le focus va à la
+ * question : elle se montre, et Échap ferme toujours la fenêtre
+ */
+async function askChoice(c: CollectionBackup) {
   datedChoice.value = null
   choosing.value = c
+  await nextTick()
+  firstChoice.value!.focus()
 }
 
 /** restaure la copie choisie, après une confirmation qui la compare à la collection actuelle */
@@ -69,7 +76,7 @@ async function choose(c: CollectionBackup) {
   }
   const ok = await confirmDialog(t('collection.restore.confirmTitle', { date }), message, t('restore.restore'))
   if (!ok) return
-  if (choiceNeeded(c)) askChoice(c)
+  if (choiceNeeded(c)) await askChoice(c)
   else await restore(c)
 }
 
@@ -94,8 +101,10 @@ async function restore(c: CollectionBackup, dated?: DatedChoice) {
     toast(said.join(' '))
     emit('close')
   } catch (e) {
-    // le backend demande le choix (réglage coupé, ou collection datée changée depuis sa lecture) : la question vient
-    if (e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED') askChoice(c)
+    // le backend demande le choix (réglage coupé, ou collection datée changée depuis sa lecture) : la question vient,
+    // sauf si le choix vient d'être envoyé (son message dit alors le refus)
+    const choiceRequired = e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED'
+    if (choiceRequired && dated === undefined) await askChoice(c)
     else restoreError.value = (e as Error).message
   } finally {
     restoring.value = false
@@ -151,7 +160,11 @@ onMounted(async () => {
         <p class="question">
           {{ t('collection.restore.choiceQuestion', { started: formatDate(choosing.datedStartedAt!) }) }}
         </p>
-        <label><input v-model="datedChoice" type="radio" value="keep" />{{ t('collection.restore.choiceKeep') }}</label>
+        <label>
+          <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{
+            t('collection.restore.choiceKeep')
+          }}
+        </label>
         <label>
           <input v-model="datedChoice" type="radio" value="replace" />{{ t('collection.restore.choiceReplace') }}
         </label>

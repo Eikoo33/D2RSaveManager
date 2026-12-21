@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import {
   ApiError,
   type DataImportInspection,
@@ -22,6 +22,8 @@ const props = defineProps<{ file: Blob; inspection: DataImportInspection }>()
 const emit = defineEmits<{ close: [] }>()
 
 const cancelButton = ref<HTMLButtonElement | null>(null)
+/** premier bouton radio du choix entre les collections datées : il prend le focus quand le backend demande le choix */
+const firstChoice = ref<HTMLInputElement | null>(null)
 /** un import est en cours */
 const importing = ref(false)
 /** import refusé : le message de l'API, effacé à l'essai suivant */
@@ -80,9 +82,14 @@ async function confirm() {
     toast(said.join(' '))
     emit('close')
   } catch (e) {
-    // le backend demande le choix : la question vient, rien n'a été écrit
-    if (e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED') choiceAsked.value = true
-    else importError.value = (e as Error).message
+    // le backend demande le choix : la question vient et prend le focus, rien n'a été écrit. Sauf si le choix vient
+    // d'être envoyé : son message dit alors le refus
+    const choiceRequired = e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED'
+    if (choiceRequired && choice === undefined) {
+      choiceAsked.value = true
+      await nextTick()
+      firstChoice.value!.focus()
+    } else importError.value = (e as Error).message
   } finally {
     importing.value = false
   }
@@ -156,7 +163,9 @@ onMounted(() => cancelButton.value!.focus())
       </section>
       <section v-if="choiceNeeded" class="dated-choice">
         <p class="question">{{ t('data.import.choiceQuestion') }}</p>
-        <label><input v-model="datedChoice" type="radio" value="keep" />{{ t('data.import.choiceKeep') }}</label>
+        <label>
+          <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{ t('data.import.choiceKeep') }}
+        </label>
         <label><input v-model="datedChoice" type="radio" value="replace" />{{ t('data.import.choiceReplace') }}</label>
       </section>
       <p v-if="importing" class="progress muted" role="status">{{ t('data.import.running') }}</p>

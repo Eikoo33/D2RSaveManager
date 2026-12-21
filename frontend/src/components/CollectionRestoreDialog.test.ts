@@ -419,6 +419,26 @@ describe('choix entre deux collections datées', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
+  it('la question prend le focus : Échap ferme toujours la fenêtre', async () => {
+    collection.dated = overview(OTHER_START)
+    vi.spyOn(api, 'restoreCollection')
+    const w = await chooseAndConfirm([datedCopy()])
+    expect(document.activeElement).toBe(w.get('.dated-choice input[value="keep"]').element)
+  })
+
+  it('choix envoyé, mais encore refusé : le message du backend, sans reposer la question', async () => {
+    collection.dated = overview(OTHER_START)
+    vi.spyOn(api, 'restoreCollection').mockRejectedValue(
+      new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose which dated collection to keep.'),
+    )
+    const w = await chooseAndConfirm([datedCopy()])
+    await w.get('.dated-choice input[value="keep"]').setValue()
+    await w.get('.dated-choice .restore-choice').trigger('click')
+    await flushPromises()
+    expect(w.find('.dated-choice').exists()).toBe(false)
+    expect(w.get('.restore-error.error-text').text()).toBe('Choose which dated collection to keep.')
+  })
+
   it('Annuler ne restaure rien et rend la liste', async () => {
     collection.dated = overview(OTHER_START)
     const restore = vi.spyOn(api, 'restoreCollection')

@@ -209,7 +209,6 @@ describe('collections datées du fichier', () => {
           dated({ mode: EXP_HC, currentStartedAt: OTHER_START, choiceRequired: true }),
           dated({ mode: { gameKind: 'rotw', hardcore: true }, currentUnreadable: true, choiceRequired: true }),
           dated({ mode: { gameKind: 'expansion', hardcore: false }, alreadyTrophy: true }),
-          dated({ currentStartedAt: DATED_START }),
         ],
       }),
     )
@@ -232,13 +231,13 @@ describe('collections datées du fichier', () => {
         `imported: started on ${formatDate(DATED_START)}`,
         'not put back: a trophy has its start date',
       ],
-      [
-        'Reign of the Warlock, Softcore',
-        `imported: started on ${formatDate(DATED_START)}`,
-        'replaces the one in progress, which has the same start date',
-      ],
     ])
     expect(w.find('.dated .won').exists()).toBe(false)
+  })
+
+  it('dit la collection datée en cours de même date de début remplacée', () => {
+    const w = open(inspection({ datedCollections: [dated({ currentStartedAt: DATED_START })] }))
+    expect(w.get('.dated li .fate').text()).toBe('replaces the one in progress, which has the same start date')
   })
 
   it('avertit que la collection datée en cours prend fin, même quand le fichier n’apporte que des trophées', () => {
@@ -332,6 +331,23 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     await flushPromises()
     expect(run).toHaveBeenLastCalledWith(ZIP, 'keep')
     expect(w.emitted('close')).toHaveLength(1)
+  })
+
+  it('la question demandée par le backend prend le focus', async () => {
+    vi.spyOn(api, 'importData').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose.'))
+    const w = open(inspection({ datedCollections: [dated()] }))
+    await w.get('.actions .danger').trigger('click')
+    await flushPromises()
+    expect(document.activeElement).toBe(w.get('.dated-choice input[value="keep"]').element)
+  })
+
+  it('choix envoyé, mais encore refusé : le message du backend', async () => {
+    vi.spyOn(api, 'importData').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose.'))
+    const w = open(CONFLICT)
+    await w.get('.dated-choice input[value="keep"]').setValue()
+    await w.get('.actions .danger').trigger('click')
+    await flushPromises()
+    expect(w.get('.import-error.error-text').text()).toBe('Choose.')
   })
 
   it('aucun choix demandé quand aucune collection datée en cours n’est en conflit', () => {
