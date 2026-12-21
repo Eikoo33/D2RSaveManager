@@ -168,10 +168,12 @@ CARD = """
 </section>
 <section class="cblock grow short">
   <h3 class="cblock-h"><span class="cblock-t"><span class="m-icon"><img src="img/poleaxe.png" alt=""></span><span class="n-runeword">Insight</span></span><span class="cblock-n">2 copies</span></h3>
+  <div class="cscroll">
   <ul class="copies">
     <li class=""><span class="owner">Ilda</span><span class="cplace">Mercenary</span></li>
     <li class="self"><span class="owner">Shared stash SC</span><span class="cplace">Tab 1</span></li>
   </ul>
+  </div>
 </section>
 </div>
 """
@@ -415,12 +417,14 @@ CARD_UNIQUE = """
 </section>
 <section class="cblock grow short">
   <h3 class="cblock-h"><span class="cblock-t"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="cblock-n">4 copies</span></h3>
+  <div class="cscroll">
   <ul class="copies">
     <li class=""><span class="owner">Eikar</span><span class="cplace">Equipped — Head</span></li>
     <li class=""><span class="owner">Shared stash SC</span><span class="cplace">Tab 1</span></li>
     <li class="self"><span class="owner">Shared stash SC</span><span class="cplace">Tab 5</span></li>
     <li class=""><span class="owner">Valhara</span><span class="cplace">Equipped — Head</span></li>
   </ul>
+  </div>
 </section>
 </div>
 """
