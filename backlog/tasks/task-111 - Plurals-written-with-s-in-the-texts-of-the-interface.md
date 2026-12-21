@@ -4,6 +4,7 @@ title: Plurals written with (s) in the texts of the interface
 status: To Do
 assignee: []
 created_date: '2026-12-21T12:29:00Z'
+updated_date: '2026-12-21T16:13:12Z'
 labels:
   - frontend
 milestone: m-11
@@ -34,3 +35,9 @@ Found while fixing the summary of a backup of the collection (TASK-86): about fi
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Also seen in the review of the Collection tab (TASK-107), en: collection.detail.copies (copy(ies)), collection.novelties (find(s)), the text of the finds lost (find(s) lost).
+<!-- SECTION:NOTES:END -->
