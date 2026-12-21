@@ -832,6 +832,7 @@ The two routes check the zip whole first, the same way, before anything is writt
    - A dated collection in progress that is replaced or ended is first copied to `set-aside/`, before the first write. When that fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`).
    - A dated collection ended is deleted after every file is written, unless the one of the zip is written in its place. When the deletion fails, the import stops (500 `DATA_IMPORT_WRITE_FAILED`, reason `the dated collection in progress cannot be deleted: …`).
    - `datedCollections` of the answer first has one line per dated collection of the zip. Each line gives its mode, its outcome (`dated`), the path where the dated collection in progress was set aside (`setAside`) and `wonAsTrophy`.
+   - `wonAsTrophy` is `true` when a trophy of the zip has the start date of the dated collection in progress. That one was already won, so the import ended it.
    - `datedCollections` then has a line with `dated: "none"` in one more case: a trophy of the zip ended the dated collection in progress of a mode, and the zip holds no dated collection of that mode.
 3. The application reads again the settings, the histories, the collections the zip held and the dated collections it wrote or deleted, even after a failure.
 4. The saves are scanned (trigger `CHANGE`), even after a failure. The scan completes the imported collections at once with what the saves hold. The answer comes after the scan.
@@ -1229,7 +1230,7 @@ The restore decides what becomes of the dated collection and the trophies of the
 | the backup brings trophies or a dated collection, and the trophies of the mode cannot be read | 500 `IO_ERROR`, nothing changed |
 | the backup holds no dated collection | `dated: "none"` |
 | its dated collection cannot be read | `dated: "unreadable"`; the rest is restored |
-| a trophy has its start date | `dated: "alreadyTrophy"` |
+| a trophy of the mode or of the backup has the start date of the dated collection of the backup | `dated: "alreadyTrophy"` |
 | no dated collection in progress | `dated: "restored"` |
 | the one in progress was already won (below) | `dated: "restored"`, without a choice |
 | the one in progress has the same start date | `dated: "replaced"` |

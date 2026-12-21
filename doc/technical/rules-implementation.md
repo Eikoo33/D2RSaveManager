@@ -1286,7 +1286,7 @@ The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collec
 | Type or field | What it holds |
 |---|---|
 | `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`) and the `datedCollections` setting. Its lock makes the changes one at a time |
-| `KnownCollections` | by `GameMode`: the collection (`LoadedCollection`) and whether its last write failed. The collection is first as `CollectionStore::load` gave it the first time it was asked, then as changed since. Also by `GameMode`, the dated collection as a `KnownDated`: the `LoadedDatedCollection`, whether its last write failed and whether its last keep as a trophy failed |
+| `KnownCollections` | by `GameMode`: the collection (`LoadedCollection`) and whether its last write failed. The collection is first as `CollectionStore::load` gave it the first time it was asked, then as changed since. Also by `GameMode`, the dated collection as a `KnownDated`: the `LoadedDatedCollection`, whether its last write failed and whether its last keep as a trophy failed. `KnownDated` also tells whether the last scan could not resume it (`resume_postponed`, see [The pause of a dated collection](#the-pause-of-a-dated-collection)) |
 
 - The store is read once per mode for the whole run of the application.
 - `record_scan`, `novelties` and `mark_seen` work on the copy in memory and write each change.
@@ -1869,8 +1869,13 @@ While the setting is false, `dated` is `Absent` and there is no trophy: the trop
 
 `DatedOverview::listing()` turns `DatedState` into `DatedCollectionState`:
 
-- `InProgress` with `ended_at` is `complete`;
-- else, `paused` is `paused`.
+| `DatedState` | `DatedCollectionState` | Dates and finds |
+|---|---|---|
+| `Absent` | `none` | no date, 0 found |
+| `InProgress` with `ended_at` | `complete` | its start, its end and its finds |
+| `InProgress` without `ended_at`, `paused` | `paused` | its start and its finds |
+| `InProgress` without `ended_at`, not `paused` | `inProgress` | its start and its finds |
+| `Unreadable` | `unreadable` | no date, 0 found |
 
 Unreadable trophies become an empty list, with `trophies_readable` false.
 

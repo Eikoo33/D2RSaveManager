@@ -5,9 +5,9 @@
 The application has **no database**.
 
 - **In memory.** The API serves an in-memory snapshot of the last scan, rebuilt from the saves.
-- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too. So do the dated collections deleted by the user, or ended by a restore or an import.
+- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too. So do the dated collections deleted by the user, or replaced or ended by a restore or an import.
 - **Kept between two launches**, in the **data folder**: the settings, the histories of the scans and of the backups, the logs and a few technical files.
-- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections). It also loses the dated collections deleted.
+- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections). It also loses the dated collections set aside: deleted by the user, or replaced or ended by a restore or an import.
 
 ## Data folder
 
@@ -395,7 +395,12 @@ flowchart TD
 
 **Restore of a backup.** A restore of a backup of the collection adds the trophies of the backup. It may also put back the dated collection of the backup. See "Restore of a backup" in [Collections](#collections) above. When a trophy of the backup has the start date of the dated collection in progress, `<mode>-dated.json` is set aside, then deleted or replaced.
 
-**Import of a zip.** An import may put back the dated collection of a mode only when the zip holds one. It adds the trophies of the zip to those of the mode. Like a restore, it can end a dated collection in progress that a trophy of the zip already won. It then sets that dated collection aside, and deletes or replaces it. See [Import of the data](#import-of-the-data).
+**Import of a zip.** An import may put back the dated collection of a mode only when the zip holds one. It adds the trophies of the zip to those of the mode. Like a restore, it sets the dated collection in progress aside in two cases:
+
+- the dated collection of the zip replaces it;
+- a trophy of the zip already won it. The import then deletes it, unless the one of the zip takes its place.
+
+See [Import of the data](#import-of-the-data).
 
 ## Versions set aside by a restore
 

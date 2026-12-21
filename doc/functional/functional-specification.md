@@ -2165,9 +2165,11 @@ The data of the application live in its data folder ([storage.md](../technical/s
   | Held | Left out |
   |---|---|
   | the settings | the buffers of the items to move |
-  | the collection of each game mode | the versions of characters set aside by a restore |
-  | the favourite lists of each game mode | the logs |
-  | the history of the scans and the history of the backups | the technical files of the data folder |
+  | the collection of each game mode | the versions set aside: characters, collections and dated collections |
+  | the dated collection of each game mode | the logs |
+  | the trophies of each game mode | the technical files of the data folder |
+  | the favourite lists of each game mode | |
+  | the history of the scans and the history of the backups | |
 
   - Each file is exported as it is, only when it exists. The export changes nothing.
   - When a file cannot be read, nothing is exported, and the error names the file.

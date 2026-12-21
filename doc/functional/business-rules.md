@@ -3081,7 +3081,7 @@ flowchart TD
 
 - The first scan of the application starts the collection of every mode whose saves it finds, shown or not.
 - A mode whose saves appear later gets its collection at the first scan that finds them.
-- A collection started before keeps its finds and their dates: it is the global collection of its mode.
+- A scan never starts a collection again once it is started. The collection keeps its finds and their dates.
 - Starting the collection of a mode never touches the collections of the other modes.
 - The take-over records no novelty (see [Novelties](#novelties)).
 - When every save of the mode was read, the collection keeps the number of each rune from its start (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
@@ -3380,7 +3380,7 @@ stateDiagram-v2
     Paused --> [*]: the user deletes it, the setting on
     InProgress --> Trophy: a scan finds the last entry of the catalogue
     InProgress --> [*]: the user deletes it
-    Trophy --> [*]: never deleted
+    note right of Trophy : final state. Kept for good, read-only, never deleted
 ```
 
 - A new dated collection starts only when none is in progress. The previous one must be complete, or deleted.
