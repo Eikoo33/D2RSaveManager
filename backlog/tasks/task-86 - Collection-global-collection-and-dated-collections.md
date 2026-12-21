@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T09:21:59Z'
+updated_date: '2026-12-21T09:51:19Z'
 labels:
   - backend
   - frontend
@@ -221,4 +221,10 @@ Open questions for the user:
 | 2026-12-21 | Increment 7c on worktree-t86-files (38b9224c, edf08934, 49eda845, 82525952): the three decisions of the user built; new fields datedWonAsTrophy, wonAsTrophy, currentWonAsTrophy; developer run: GATES OK, 3272 passed | developer |
 | 2026-12-21 | Choices of 7c accepted: two booleans instead of a new outcome value; only a brought trophy ends the dated collection in progress, never one the mode already holds; an unreadable dated collection in progress is never ended; when the brought dated collection cannot be read and a brought trophy has the start date of the one in progress, the one in progress is set aside and removed | developer, accepted by the orchestrator |
 | 2026-12-21 | Increment 7d started with the merge of the backend into the feature branch: the inspection of a zip announces, per mode, that the dated collection in progress will end, even when the zip brings only trophies; the service forgets every mode ended by an import, even when a later deletion fails | orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Backend increments 6b, 7b and 7c merged into the feature branch at 1eddd07b; increment 7d on it (94b00f2e, ade12bde, 54b5af1b, f96e20be, 5d14e87d): the inspection of a zip and the list of the backups say when trophies end the dated collection in progress (startedAt may be null in the inspection, currentWonAsTrophy on each backup); an import forgets a dated collection it deleted before a later failure; developer run: GATES OK, 3277 passed | developer |
+| 2026-12-21 | main (TASK-35, TASK-37) merged into the feature branch at 8463c401; runner Rust in progress on it | orchestrator |
+| 2026-12-21 | Increment 8b2 started from 8463c401; the front end is red until it lands (api.test.ts: the code DATED_COLLECTION_CHOICE_REQUIRED of the contract is unknown to api.ts) | orchestrator |
 <!-- SECTION:NOTES:END -->
