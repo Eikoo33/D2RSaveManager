@@ -478,7 +478,7 @@ A dated collection complete at 100 % becomes a trophy. This happens at the scan 
 4. Click **Delete**.
 
 - **Which collection it deletes:** the button shows only while the list shows the dated collection. It deletes that collection. It never deletes a trophy.
-- **After the deletion,** the tab says how many finds were lost and where the file was set aside. It shows the global collection again.
+- **After the deletion,** the tab says how many finds were lost and where the file was set aside. This message stays until you close it. The tab shows the global collection again.
 - **The file is kept:** it goes to the `set-aside` folder of the data folder. The application never reads it back.
 - **A dated collection that cannot be read** is not in the list. It can only be deleted. In that case, the button shows whatever the list shows. Its confirmation says so.
 - **A new dated collection** can then start.

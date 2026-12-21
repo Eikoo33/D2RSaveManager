@@ -333,4 +333,8 @@ li + li {
   justify-content: flex-end;
   gap: 8px;
 }
+/* un refus peut donner un chemin sans espace ni tiret : il passe à la ligne n'importe où, comme les toasts */
+.import-error {
+  overflow-wrap: anywhere;
+}
 </style>

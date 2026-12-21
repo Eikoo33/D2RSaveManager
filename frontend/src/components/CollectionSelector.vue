@@ -107,7 +107,8 @@ async function remove() {
       found === null
         ? t('collection.dated.deleted')
         : t('collection.dated.deletedFound', { found: formatNumber(found) })
-    toast(setAside ? `${done} ${t('collection.dated.setAside', { path: setAside })}` : done)
+    // il peut donner un chemin complet : il reste jusqu'à ce que l'utilisateur le ferme
+    toast(setAside ? `${done} ${t('collection.dated.setAside', { path: setAside })}` : done, 'ok', null)
   })
 }
 </script>

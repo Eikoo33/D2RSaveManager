@@ -543,6 +543,8 @@ Both buttons are disabled while a start or a deletion waits for its answer. The 
    - the finds lost (`collection.dated.deletedFound`), or `collection.dated.deleted` when they are unknown;
    - then where the file was set aside (`collection.dated.setAside`), when there was a file.
 
+   The toast stays until the user closes it (`toast` with `ms` null), with or without a path.
+
 ### Collection not started yet
 
 (`EF-COL-01`)
@@ -575,7 +577,7 @@ The global collection of a game mode starts by itself. The first scan that finds
 | `.extra .won` (same condition) | a warning: restoring this backup ends the dated collection in progress, since a trophy of the backup has its start date (`currentWonAsTrophy`) | `collection.restore.won` |
 | `.dated-choice` (only while a choice is asked, see below) | the choice between two dated collections, detailed under this table. Every `button.copy` is disabled meanwhile | `collection.restore.choiceQuestion`, `collection.restore.choiceKeep`, `collection.restore.choiceReplace`, `cancel`, `restore.restore` |
 | `.progress` (`role="status"`) | while a restore runs; every `button.copy` is disabled meanwhile | `collection.restore.running` |
-| `.restore-error.error-text` | the message of the last refused restore | none: the message of `ApiError` |
+| `.restore-error.error-text` | the message of the last refused restore. It wraps anywhere (`overflow-wrap: anywhere`), so a long path stays in the window | none: the message of `ApiError` |
 | "Close" button | closes the window; it takes the focus at opening, so that Escape closes it at once | `close` |
 
 Escape and a mousedown on the backdrop close the window too.
@@ -1360,7 +1362,7 @@ The window has two parts:
 | `.lists` (only when the file holds one) | one row per favourite list: `.mode`, `.name`, `.fate`: "replaces the existing list" (`exists`) or "new" | `data.import.lists`, `data.import.list.true`, `data.import.list.false` |
 | `.histories` (only when the file holds one) | one row per history: `.name` (scans or backups), `.fate`: "replaces the current history" or "new" | `data.import.histories`, `data.import.history.<history>`, `data.import.historyFate.true`, `data.import.historyFate.false` |
 | `.progress` (`role="status"`) | "Importing the data…", while the import runs; both buttons are disabled meanwhile | `data.import.running` |
-| `.import-error.error-text` | the message of the last refused import, cleared by the next try | none: the message of `ApiError` |
+| `.import-error.error-text` | the message of the last refused import, cleared by the next try. It wraps anywhere (`overflow-wrap: anywhere`), so a long path stays in the window | none: the message of `ApiError` |
 | `button.cancel` | "Cancel": closes without writing. It takes the focus at opening, without scrolling. So Enter does not start the import, and Escape closes at once | `cancel` |
 | `button.danger` | "Import": the import, `danger` since nothing is kept of what is replaced | `data.import.confirm` |
 
@@ -1771,7 +1773,13 @@ The reactive `store`:
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
 | `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`. `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
 
-`App` shows the toasts at the bottom right, in a `.toasts` area with `aria-live="polite"`. Each toast puts its text in `.text`. A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`. Two toasts stay until closed: the success of a restore of a backup of the collection, and the success of an import of the data. Both are long, with full paths.
+`App` shows the toasts at the bottom right, in a `.toasts` area with `aria-live="polite"`. Each toast puts its text in `.text`. A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`. Three toasts stay until closed:
+
+- the success of a restore of a backup of the collection;
+- the success of an import of the data;
+- the success of the deletion of a dated collection.
+
+They can hold full paths.
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 

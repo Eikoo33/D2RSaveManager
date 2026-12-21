@@ -2117,7 +2117,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The global collection, the trophies and the collections of the other modes do not change.
   - Each deletion, done, refused or failed, is written to the log (EF-JRN-01).
   - The Collection tab offers the deletion while the dated collection is in progress, paused or unreadable. It asks a danger confirmation first. The confirmation names the game mode shown. It says that the finds and their dates are lost, and that the global collection and the trophies do not change. For an unreadable dated collection, it also says that it cannot be read and that its file is set aside.
-  - After the deletion, the tab says how many finds were lost and where the file was set aside. It then shows the global collection.
+  - After the deletion, the tab says how many finds were lost and where the file was set aside. This message stays until the user closes it. The tab then shows the global collection.
   - The file set aside is named after the date and time of the deletion. When this name is already taken in the same second, the file gets a number, as at a restore (EF-COL-11). The deletion goes on.
 
 - **EF-COL-16** Turning the dated collections off. A setting turns the dated collections off. It is on by default.
