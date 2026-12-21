@@ -10,7 +10,7 @@ use d2r_core::placement::Refusal;
 use d2r_core::placement::equipment::EquipRefusal;
 use d2r_core::scan_labels::slot_name;
 use d2r_core::string_table::StringTable;
-use d2r_core::translations::{text, text_with};
+use d2r_core::translations::{text, text_counted, text_with};
 use d2r_core::uniques_and_sets::UniquesAndSets;
 
 use super::{
@@ -154,9 +154,10 @@ impl ToErrorReport for ItemMoveError {
                     .iter()
                     .map(|file| file.safety_copy.display().to_string())
                     .collect();
-                io_error(text_with(
+                io_error(text_counted(
                     language,
                     "error.itemMove.rollbackFailed",
+                    copies.len(),
                     &[("files", &copies.join(", "))],
                 ))
             }
@@ -831,20 +832,27 @@ mod tests {
             safety_copy: PathBuf::from(format!("{file}.bak")),
             reason: locked(file),
         };
-        let error = ItemMoveError::Rewrite(RewriteError::RollbackFailed {
-            file: PathBuf::from(r"C:\saves\Lydia.d2s"),
-            cause: locked(r"C:\saves\Lydia.d2s"),
-            not_restored: vec![
-                not_restored(r"C:\saves\Eikar.d2s"),
-                not_restored(r"C:\saves\Shared.d2i"),
-            ],
-        });
+        let error = |files: &[&str]| {
+            ItemMoveError::Rewrite(RewriteError::RollbackFailed {
+                file: PathBuf::from(r"C:\saves\Lydia.d2s"),
+                cause: locked(r"C:\saves\Lydia.d2s"),
+                not_restored: files.iter().map(|file| not_restored(file)).collect(),
+            })
+        };
         assert_eq!(
-            both(&error),
+            both(&error(&[r"C:\saves\Eikar.d2s", r"C:\saves\Shared.d2i"])),
             expected(
                 ErrorCode::IoError,
                 r"The move was interrupted and some saves keep their new content; their original is in their safety copy: C:\saves\Eikar.d2s.bak, C:\saves\Shared.d2i.bak",
                 r"Le déplacement a été interrompu et des sauvegardes gardent leur nouveau contenu ; leur original est dans leur copie de sécurité : C:\saves\Eikar.d2s.bak, C:\saves\Shared.d2i.bak",
+            )
+        );
+        assert_eq!(
+            both(&error(&[r"C:\saves\Eikar.d2s"])),
+            expected(
+                ErrorCode::IoError,
+                r"The move was interrupted and one save keeps its new content; its original is in its safety copy: C:\saves\Eikar.d2s.bak",
+                r"Le déplacement a été interrompu et une sauvegarde garde son nouveau contenu ; son original est dans sa copie de sécurité : C:\saves\Eikar.d2s.bak",
             )
         );
     }
