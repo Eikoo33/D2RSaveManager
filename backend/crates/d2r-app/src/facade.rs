@@ -29,7 +29,9 @@ use crate::favourites::favourite_items::refreshed;
 use crate::favourites::favourites_service::FavouritesService;
 use crate::favourites::favourites_store::FavouritesStore;
 use crate::folder_opener::FolderOpener;
+use crate::history::backup_history::BackupHistoryData;
 use crate::history::history_store::HistoryStore;
+use crate::history::scan_history::ScanHistoryData;
 use crate::item_move::buffer::BufferService;
 use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::move_service::MoveService;
@@ -75,7 +77,12 @@ pub trait Ports: 'static {
     /// The clock (shared by every use case).
     type Clock: Clock + Clone + Send + Sync + 'static;
     /// The files of the histories (shared by the scans and the copies).
-    type Histories: HistoryStore + Clone + Send + Sync + 'static;
+    type Histories: HistoryStore<ScanHistoryData>
+        + HistoryStore<BackupHistoryData>
+        + Clone
+        + Send
+        + Sync
+        + 'static;
     /// The file of the settings.
     type Settings: SettingsStore + Send + Sync + 'static;
     /// The processes of the system, where the game is looked for.

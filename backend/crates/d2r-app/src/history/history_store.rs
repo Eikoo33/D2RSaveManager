@@ -5,24 +5,16 @@ use std::io;
 
 use serde::Serialize;
 
-use crate::history::backup_history::BackupHistoryData;
-use crate::history::scan_history::ScanHistoryData;
 use crate::page_size::PageSize;
 
-/// Access to the files of the histories. Each history is read and written whole; an absent
-/// file is an empty history.
-pub trait HistoryStore {
-    /// The history of the scans, none if its file is absent; why it cannot be read otherwise.
-    fn load_scans(&self) -> Result<Option<ScanHistoryData>, String>;
+/// Access to the file of a history whose content is `T`. Each history is read and written
+/// whole; an absent file is an empty history.
+pub trait HistoryStore<T> {
+    /// The history, none if its file is absent; why it cannot be read otherwise.
+    fn load(&self) -> Result<Option<T>, String>;
 
-    /// Writes the history of the scans.
-    fn save_scans(&self, history: &ScanHistoryData) -> io::Result<()>;
-
-    /// The history of the copies, none if its file is absent; why it cannot be read otherwise.
-    fn load_backups(&self) -> Result<Option<BackupHistoryData>, String>;
-
-    /// Writes the history of the copies.
-    fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()>;
+    /// Writes the history.
+    fn save(&self, history: &T) -> io::Result<()>;
 }
 
 /// A page of a history: `items` from the most recent, `total` over all

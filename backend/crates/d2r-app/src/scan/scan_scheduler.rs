@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use crate::backup::game_process::GameProbe;
 use crate::history::history_store::HistoryStore;
+use crate::history::scan_history::ScanHistoryData;
 use crate::save_store::SaveStore;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
@@ -39,7 +40,9 @@ pub struct LibraryScans<S, C, H, T> {
     pub settings: Arc<AppSettings<T>>,
 }
 
-impl<S: SaveStore, C: Clock, H: HistoryStore, T: SettingsStore> Scans for LibraryScans<S, C, H, T> {
+impl<S: SaveStore, C: Clock, H: HistoryStore<ScanHistoryData>, T: SettingsStore> Scans
+    for LibraryScans<S, C, H, T>
+{
     fn refresh(&self, trigger: ScanTrigger) {
         self.scans.refresh(&self.scan_settings(), trigger);
     }

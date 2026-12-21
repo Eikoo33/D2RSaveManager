@@ -140,10 +140,10 @@ pub struct ScanHistory<H> {
     data: Guarded<ScanHistoryData>,
 }
 
-impl<H: HistoryStore> ScanHistory<H> {
+impl<H: HistoryStore<ScanHistoryData>> ScanHistory<H> {
     /// The history read from `store`; an unreadable history is logged and starts empty.
     pub fn new(store: H) -> Self {
-        let data = Guarded::loaded(store.load_scans(), "scans");
+        let data = Guarded::loaded(store.load(), "scans");
         ScanHistory { store, data }
     }
 
@@ -221,7 +221,7 @@ impl<H: HistoryStore> ScanHistory<H> {
         // without change, only the scans of ids above `id - HISTORY` (RG-BD-02), without going
         // below 0
         data.runs.retain(|run| run.changed || run.id + HISTORY > id);
-        if let Err(error) = self.store.save_scans(&data) {
+        if let Err(error) = self.store.save(&data) {
             tracing::warn!("Cannot write the history of the scans: {error}");
         }
     }
@@ -229,7 +229,7 @@ impl<H: HistoryStore> ScanHistory<H> {
     /// Reads the history from the store again, replacing the one in memory (after an import
     /// of the data); an unreadable history is logged and starts empty.
     pub fn reload(&self) {
-        self.data.reload(self.store.load_scans(), "scans");
+        self.data.reload(self.store.load(), "scans");
     }
 
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).

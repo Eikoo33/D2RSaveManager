@@ -37,20 +37,22 @@ impl JsonHistoryStore {
     }
 }
 
-impl HistoryStore for JsonHistoryStore {
-    fn load_scans(&self) -> Result<Option<ScanHistoryData>, String> {
+impl HistoryStore<ScanHistoryData> for JsonHistoryStore {
+    fn load(&self) -> Result<Option<ScanHistoryData>, String> {
         load(&self.file(SCANS))
     }
 
-    fn save_scans(&self, history: &ScanHistoryData) -> io::Result<()> {
+    fn save(&self, history: &ScanHistoryData) -> io::Result<()> {
         save(&self.file(SCANS), history).map(drop)
     }
+}
 
-    fn load_backups(&self) -> Result<Option<BackupHistoryData>, String> {
+impl HistoryStore<BackupHistoryData> for JsonHistoryStore {
+    fn load(&self) -> Result<Option<BackupHistoryData>, String> {
         load(&self.file(BACKUPS))
     }
 
-    fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()> {
+    fn save(&self, history: &BackupHistoryData) -> io::Result<()> {
         save(&self.file(BACKUPS), history).map(drop)
     }
 }
@@ -116,19 +118,25 @@ mod tests {
     fn absent_files_are_no_history() {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonHistoryStore::new(dir.path());
-        assert_eq!(store.load_scans(), Ok(None));
-        assert_eq!(store.load_backups(), Ok(None));
+        assert_eq!(HistoryStore::<ScanHistoryData>::load(&store), Ok(None));
+        assert_eq!(HistoryStore::<BackupHistoryData>::load(&store), Ok(None));
     }
 
     #[test]
     fn each_history_is_written_in_its_own_file_with_its_version_first_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonHistoryStore::new(dir.path());
-        store.save_scans(&scans()).expect("written");
-        assert_eq!(store.load_backups(), Ok(None));
-        store.save_backups(&backups()).expect("written");
-        assert_eq!(store.load_scans(), Ok(Some(scans())));
-        assert_eq!(store.load_backups(), Ok(Some(backups())));
+        HistoryStore::<ScanHistoryData>::save(&store, &scans()).expect("written");
+        assert_eq!(HistoryStore::<BackupHistoryData>::load(&store), Ok(None));
+        HistoryStore::<BackupHistoryData>::save(&store, &backups()).expect("written");
+        assert_eq!(
+            HistoryStore::<ScanHistoryData>::load(&store),
+            Ok(Some(scans()))
+        );
+        assert_eq!(
+            HistoryStore::<BackupHistoryData>::load(&store),
+            Ok(Some(backups()))
+        );
         let written = fs::read_to_string(file(&dir, "scans.json")).expect("read");
         assert!(
             written.starts_with(r#"{"version":1,"lastWritten":{"savesDir":"C:\\Saves","#),
@@ -150,11 +158,13 @@ mod tests {
     fn a_new_write_replaces_the_history() {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonHistoryStore::new(dir.path());
-        store.save_backups(&backups()).expect("written");
-        store
-            .save_backups(&BackupHistoryData::default())
+        HistoryStore::<BackupHistoryData>::save(&store, &backups()).expect("written");
+        HistoryStore::<BackupHistoryData>::save(&store, &BackupHistoryData::default())
             .expect("written");
-        assert_eq!(store.load_backups(), Ok(Some(BackupHistoryData::default())));
+        assert_eq!(
+            HistoryStore::<BackupHistoryData>::load(&store),
+            Ok(Some(BackupHistoryData::default()))
+        );
     }
 
     /// The reason why the history of the scans holding `content` cannot be read.
@@ -162,8 +172,7 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(dir.path().join("history")).expect("folder");
         fs::write(file(&dir, "scans.json"), content).expect("written");
-        let reason = JsonHistoryStore::new(dir.path())
-            .load_scans()
+        let reason = HistoryStore::<ScanHistoryData>::load(&JsonHistoryStore::new(dir.path()))
             .expect_err("unreadable");
         let prefix = format!("{}: ", file(&dir, "scans.json").display());
         assert!(reason.starts_with(&prefix), "{reason}");
@@ -188,8 +197,7 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(dir.path().join("history")).expect("folder");
         fs::write(file(&dir, "backups.json"), "{\"version\":1,\"runs\":7}").expect("written");
-        let reason = JsonHistoryStore::new(dir.path())
-            .load_backups()
+        let reason = HistoryStore::<BackupHistoryData>::load(&JsonHistoryStore::new(dir.path()))
             .expect_err("unreadable");
         assert!(
             reason.starts_with(&format!(
@@ -216,9 +224,11 @@ mod tests {
         )
         .expect("written");
         let store = JsonHistoryStore::new(dir.path());
-        let history = store.load_backups().expect("readable").expect("present");
+        let history = HistoryStore::<BackupHistoryData>::load(&store)
+            .expect("readable")
+            .expect("present");
         assert_eq!(history, backups());
-        store.save_backups(&history).expect("written");
+        HistoryStore::<BackupHistoryData>::save(&store, &history).expect("written");
         let rewritten = fs::read_to_string(file(&dir, "backups.json")).expect("read");
         assert!(
             rewritten.contains(r#""targetDirs":["D:\\Copies\\20261209"],"#),
@@ -232,8 +242,8 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         fs::write(dir.path().join("history"), "").expect("a file in the way");
         let store = JsonHistoryStore::new(dir.path());
-        assert!(store.save_scans(&scans()).is_err());
-        assert!(store.save_backups(&backups()).is_err());
+        assert!(HistoryStore::<ScanHistoryData>::save(&store, &scans()).is_err());
+        assert!(HistoryStore::<BackupHistoryData>::save(&store, &backups()).is_err());
     }
 
     #[test]
@@ -241,7 +251,7 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(file(&dir, "scans.json")).expect("a folder in the way");
         let store = JsonHistoryStore::new(dir.path());
-        assert!(store.save_scans(&scans()).is_err());
+        assert!(HistoryStore::<ScanHistoryData>::save(&store, &scans()).is_err());
         assert!(!file(&dir, "scans.json.tmp").exists());
         assert!(file(&dir, "scans.json").is_dir());
     }

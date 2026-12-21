@@ -80,8 +80,8 @@ impl FakeHistoryStore {
     }
 }
 
-impl HistoryStore for FakeHistoryStore {
-    fn load_scans(&self) -> Result<Option<ScanHistoryData>, String> {
+impl HistoryStore<ScanHistoryData> for FakeHistoryStore {
+    fn load(&self) -> Result<Option<ScanHistoryData>, String> {
         let state = self.state();
         match &state.unreadable {
             Some(reason) => Err(reason.clone()),
@@ -89,13 +89,15 @@ impl HistoryStore for FakeHistoryStore {
         }
     }
 
-    fn save_scans(&self, history: &ScanHistoryData) -> io::Result<()> {
+    fn save(&self, history: &ScanHistoryData) -> io::Result<()> {
         self.refused()?;
         self.state().scans = Some(history.clone());
         Ok(())
     }
+}
 
-    fn load_backups(&self) -> Result<Option<BackupHistoryData>, String> {
+impl HistoryStore<BackupHistoryData> for FakeHistoryStore {
+    fn load(&self) -> Result<Option<BackupHistoryData>, String> {
         let state = self.state();
         match &state.unreadable {
             Some(reason) => Err(reason.clone()),
@@ -103,7 +105,7 @@ impl HistoryStore for FakeHistoryStore {
         }
     }
 
-    fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()> {
+    fn save(&self, history: &BackupHistoryData) -> io::Result<()> {
         let hook = self.state().before_backup_save.take();
         if let Some(hook) = hook {
             hook();

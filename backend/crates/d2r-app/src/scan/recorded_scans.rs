@@ -6,7 +6,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
-use crate::history::scan_history::{ScanHistory, ScanRecord};
+use crate::history::scan_history::{ScanHistory, ScanHistoryData, ScanRecord};
 use crate::save_store::SaveStore;
 use crate::scan::library::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
 use crate::scan::snapshot::Snapshot;
@@ -27,7 +27,7 @@ pub struct RecordedScans<S, C, H> {
     recording: Mutex<()>,
 }
 
-impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
+impl<S: SaveStore, C: Clock, H: HistoryStore<ScanHistoryData>> RecordedScans<S, C, H> {
     /// The scans of `library`, recorded in the history read from `store`.
     pub fn new(library: Arc<SaveLibrary<S, C>>, store: H) -> Self {
         RecordedScans {

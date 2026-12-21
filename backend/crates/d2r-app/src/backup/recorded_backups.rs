@@ -6,7 +6,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
-use crate::history::backup_history::{BackupHistory, BackupRecord};
+use crate::history::backup_history::{BackupHistory, BackupHistoryData, BackupRecord};
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 
 /// A work done while no copy runs: no copy nor other such work runs meanwhile.
@@ -51,7 +51,7 @@ impl Drop for Held<'_> {
     }
 }
 
-impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
+impl<B: Backups, H: HistoryStore<BackupHistoryData>> RecordedBackups<B, H> {
     /// The copies of `backups`, recorded in the history read from `store`.
     pub fn new(backups: B, store: H) -> Self {
         RecordedBackups {
@@ -126,7 +126,7 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
     }
 }
 
-impl<B: Backups, H: HistoryStore> Backups for RecordedBackups<B, H> {
+impl<B: Backups, H: HistoryStore<BackupHistoryData>> Backups for RecordedBackups<B, H> {
     /// Copies the saves (`trigger`), then records the copy in the history; a refused copy is
     /// not recorded. The copy is seen running until it is recorded.
     fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
