@@ -5,6 +5,7 @@ pub(crate) mod cached_read;
 pub mod character_scan;
 mod homonyms;
 pub mod item_identities;
+pub mod item_identity;
 pub mod item_keys;
 pub mod item_search;
 pub mod library;

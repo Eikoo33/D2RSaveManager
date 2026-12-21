@@ -21,12 +21,11 @@ use super::tests::{
     EXPANSION, NOW, WARLOCK, chronicle_of, clock, described, find, held, snapshot, unique,
 };
 use super::{CollectionError, CollectionService, KnownCollections};
-use crate::collection::dated_collection::{DatedCollection, Pause, SeenInMode, SeenItem};
+use crate::collection::dated_collection::{DatedCollection, Pause, SeenInMode};
 use crate::collection::dated_service::{
     DatedCollectionError, DatedDeleted, DatedOverview, DatedState, TrophySummary,
 };
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
-use crate::collection::item_identity::ItemIdentity;
 use crate::collection::mode_collection::{
     Collection, Find, Origin, Recording, Sighting, chronicle_date,
 };
@@ -39,6 +38,8 @@ use crate::models::dated_collections::{
     TrophyEntry,
 };
 use crate::scan::item_identities::ItemIdentities;
+use crate::scan::item_identities::SeenItem;
+use crate::scan::item_identity::ItemIdentity;
 use crate::scan::mode_entries::ModeEntries;
 use crate::scan::snapshot::Snapshot;
 use crate::testing::clock::FakeClock;
