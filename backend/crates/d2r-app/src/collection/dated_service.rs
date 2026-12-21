@@ -11,7 +11,7 @@ use d2r_core::game_mode::GameMode;
 use thiserror::Error;
 
 use crate::backup::recorded_backups::ExclusiveWork;
-use crate::collection::backup_copies::set_aside_file;
+use crate::collection::backup_copies::set_aside_in_free_file;
 use crate::collection::collection_service::{
     CollectionError, CollectionService, KnownDated, Seen, chronicle_keys, held_entries, held_runes,
     recorded_runes,
@@ -320,7 +320,8 @@ impl CollectionService<'_> {
     }
 
     /// Deletes the dated collection of `mode`, readable or not, after its file is set aside in
-    /// the data folder `data_dir` (`set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`).
+    /// the data folder `data_dir` (`set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`,
+    /// numbered `-2`, `-3`… when that name is taken).
     /// The global collection and the other modes are unchanged. While the dated collections are
     /// turned off, only a dated collection that cannot be read is deleted.
     pub fn delete_dated(
@@ -350,8 +351,10 @@ impl CollectionService<'_> {
             LoadedDatedCollection::Unreadable { .. } => None,
         };
         let name = format!("dated-collection-{}", mode.backup_suffix());
-        let file = set_aside_file(data_dir, self.clock, &name);
-        let set_aside = match self.dated.set_aside_dated(mode, &file) {
+        let (file, copied) = set_aside_in_free_file(data_dir, self.clock, &name, &|file| {
+            self.dated.set_aside_dated(mode, file)
+        });
+        let set_aside = match copied {
             Ok(set_aside) => set_aside.then(|| file.display().to_string()),
             Err(error) => {
                 failed(format!(

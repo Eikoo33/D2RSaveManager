@@ -159,6 +159,9 @@ impl DatedCollectionStore for FakeDatedCollectionStore {
         if !state.dated.contains_key(&mode) && !state.unreadable_dated.contains_key(&mode) {
             return Ok(false);
         }
+        if state.set_aside.iter().any(|(_, file)| file == to) {
+            return Err(io::ErrorKind::AlreadyExists.into());
+        }
         state.set_aside.push((mode, to.to_path_buf()));
         Ok(true)
     }
@@ -202,6 +205,7 @@ impl DatedCollectionStore for FakeDatedCollectionStore {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
+    use std::io;
     use std::path::Path;
 
     use d2r_core::game_mode::{GameKind, GameMode};
@@ -323,20 +327,25 @@ mod tests {
         let store = FakeDatedCollectionStore::default()
             .with_dated(HARDCORE, dated(1))
             .unreadable_dated(GameMode::default(), "bad");
-        let to = Path::new("set-aside/a.json");
+        let (to, other_to) = (Path::new("set-aside/a.json"), Path::new("set-aside/b.json"));
         assert!(store.set_aside_dated(HARDCORE, to).expect("set aside"));
         assert!(
             store
-                .set_aside_dated(GameMode::default(), to)
+                .set_aside_dated(GameMode::default(), other_to)
                 .expect("set aside")
         );
         let none = GameMode::new(GameKind::Warlock, true);
         assert!(!store.set_aside_dated(none, to).expect("nothing"));
+        // a file already noted exists, whatever the mode
+        let error = store
+            .set_aside_dated(GameMode::default(), to)
+            .expect_err("exists");
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
         assert_eq!(
             store.set_aside_files(),
             [
                 (HARDCORE, to.to_path_buf()),
-                (GameMode::default(), to.to_path_buf())
+                (GameMode::default(), other_to.to_path_buf())
             ]
         );
         let refusing = store.refusing_set_aside();

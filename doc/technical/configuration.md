@@ -339,6 +339,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.
 - A refused or failed move names the item by its identifier (`Lydia#2`): its file may not have been read.
 - The previews of a move, and the files of the interface served by the backend, are not logged.
+- In the lines of the collections, `<file>` is the full path of the file set aside. It ends with `-2`, `-3`… when its name was already taken in that second ([storage.md](storage.md#versions-set-aside-by-a-restore)).
 
 What becomes of a dated collection brought back by a restore or an import: one line per case. `<from>` is `the backup <dated folder>` or `the import`.
 

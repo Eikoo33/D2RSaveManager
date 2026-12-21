@@ -245,14 +245,15 @@ pub struct CollectionRestored {
     /// Entries of the catalogue it holds as found.
     pub found: usize,
     /// The file the collection replaced was set aside in, its full path as Windows writes it
-    /// (`<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`); none when the
-    /// mode had no collection file.
+    /// (`<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`, numbered `-2`,
+    /// `-3`… when that name is taken); none when the mode had no collection file.
     pub set_aside: Option<String>,
     /// What became of the dated collection the backup holds.
     pub dated: DatedOutcome,
     /// The file the dated collection replaced was set aside in, its full path as Windows writes
-    /// it (`<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`); none when
-    /// no dated collection was replaced nor ended.
+    /// it (`<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`, numbered
+    /// `-2`, `-3`… when that name is taken); none when no dated collection was replaced nor
+    /// ended.
     pub dated_set_aside: Option<String>,
     /// A trophy of the backup has the start date of the dated collection in progress: it was
     /// already won, so it was set aside then removed, or replaced by the one of the backup.

@@ -261,7 +261,8 @@ impl CollectionCopyStore for FakeCollectionStore {
         Ok(COPY_SIZE)
     }
 
-    /// A collection held or unreadable has a file; the file set aside is only noted.
+    /// A collection held or unreadable has a file; the file set aside is only noted, and a
+    /// file already noted exists.
     fn set_aside(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
         let during = self.state().during_set_aside.take();
         if let Some(work) = during {
@@ -274,6 +275,9 @@ impl CollectionCopyStore for FakeCollectionStore {
         let has_file =
             state.collections.contains_key(&mode) || state.unreadable.contains_key(&mode);
         if has_file {
+            if state.set_aside.iter().any(|(_, file)| file == to) {
+                return Err(io::ErrorKind::AlreadyExists.into());
+            }
             state.set_aside.push((mode, to.to_path_buf()));
         }
         Ok(has_file)
@@ -284,6 +288,7 @@ impl CollectionCopyStore for FakeCollectionStore {
 mod tests {
     use d2r_core::game_mode::{GameKind, GameMode};
 
+    use std::io;
     use std::path::{Path, PathBuf};
 
     use std::collections::BTreeMap;
@@ -493,16 +498,25 @@ mod tests {
         let store = FakeCollectionStore::default()
             .with_collection(HARDCORE, started(1))
             .unreadable(GameMode::default(), "bad");
-        let to = Path::new("set-aside/a.json");
+        let (to, other_to) = (Path::new("set-aside/a.json"), Path::new("set-aside/b.json"));
         assert!(store.set_aside(HARDCORE, to).expect("set aside"));
-        assert!(store.set_aside(GameMode::default(), to).expect("set aside"));
+        assert!(
+            store
+                .set_aside(GameMode::default(), other_to)
+                .expect("set aside")
+        );
         let other = GameMode::new(GameKind::Warlock, true);
         assert!(!store.set_aside(other, to).expect("nothing"));
+        // a file already noted exists, whatever the mode
+        let error = store
+            .set_aside(GameMode::default(), to)
+            .expect_err("exists");
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
         assert_eq!(
             store.set_aside_files(),
             [
                 (HARDCORE, PathBuf::from("set-aside/a.json")),
-                (GameMode::default(), PathBuf::from("set-aside/a.json"))
+                (GameMode::default(), PathBuf::from("set-aside/b.json"))
             ]
         );
         let refusing = FakeCollectionStore::default().refusing_set_aside();
@@ -518,9 +532,16 @@ mod tests {
             // the store is free, and nothing is set aside yet
             assert_eq!(during.set_aside_files(), []);
         });
-        let to = Path::new("set-aside/a.json");
-        assert!(store.set_aside(HARDCORE, to).expect("set aside"));
-        assert!(store.set_aside(HARDCORE, to).expect("set aside"));
+        assert!(
+            store
+                .set_aside(HARDCORE, Path::new("a.json"))
+                .expect("set aside")
+        );
+        assert!(
+            store
+                .set_aside(HARDCORE, Path::new("b.json"))
+                .expect("set aside")
+        );
         assert_eq!(store.set_aside_files().len(), 2);
     }
 }

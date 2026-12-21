@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
+use std::time::Duration;
 
 use d2r_core::game_mode::{GameKind, GameMode};
 use tracing::Level;
@@ -438,7 +439,9 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
         .restore_collection("20261216-ROTW", None)
         .expect("restored");
     assert_eq!(
-        answers_rx.recv().expect("asked during the restore"),
+        answers_rx
+            .recv_timeout(Duration::from_secs(10))
+            .expect("asked during the restore"),
         refused_while(
             Some(ExclusiveWork::CollectionRestore),
             "a restore of the collection is running"

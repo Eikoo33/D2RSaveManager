@@ -570,7 +570,7 @@ The dated collections, in `write(import, choice)`. `plan` runs the first steps b
 2. For each mode, its trophies: the merged list of step 2, or `DataFolder::trophies` when the zip holds no trophies of that mode. When they cannot be read, the import stops with `WriteFailed`. Its path is the dated file.
 3. `decide(brought, DataFolder::dated(mode), trophies, trophies of the zip, choice)` gives its `DatedDecision`. `brought` is `Absent` when the zip holds no dated collection of that mode. The modes that need a choice and did not get one are gathered. A mode is left out when its decision is `None` without `won_as_trophy`.
 4. When at least one mode needs a choice, the import is refused with `DataImportError::DatedChoiceRequired { modes }`. Nothing is written.
-5. When the decision of a mode `sets_aside` (`Replaced`, or won as a trophy), `DataFolder::set_aside_dated` copies its file to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`. The name comes from `set_aside_file`. A failure is `WriteFailed`, with `written` empty.
+5. When the decision of a mode `sets_aside` (`Replaced`, or won as a trophy), `DataFolder::set_aside_dated` copies its file to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`. The name comes from `set_aside_in_free_file` ([Name of a collection set aside](#name-of-a-collection-set-aside)). A failure is `WriteFailed`, with `written` empty.
 6. The write loop skips a dated file whose decision does not `puts_back` (`Restored` or `Replaced`).
 7. After the loop, `DataFolder::delete_dated` deletes the dated collection of each mode whose decision `removes`. A failure is `WriteFailed`. Its path is the dated file. Its reason is `the dated collection in progress cannot be deleted: <error>`. By then, every file of the zip is written. Its field `deleted_dated` lists the modes whose dated collection was deleted before the failure.
 
@@ -1839,12 +1839,43 @@ Before these steps, `AppFacade::delete_dated_collection` refuses the deletion wh
 - `dated_service::refused_while_running` logs the refusal at `INFO`, as the other refusals of the start or of the deletion.
 - `idle` only checks: it registers no work. A restore or an import that starts just after waits for the lock of `KnownCollections`, held by the start and the deletion. A backup that starts just after copies the dated collection from its file, before or after the change.
 
-The file name comes from `backup_copies::set_aside_file(data_dir, clock, name)`, shared with the restore of a backup of the collection. `<suffix>` is `GameMode::backup_suffix`. `DatedDeleted` gives:
+The file name comes from `backup_copies::set_aside_in_free_file` ([Name of a collection set aside](#name-of-a-collection-set-aside)), shared with the restore of a backup of the collection. `<suffix>` is `GameMode::backup_suffix`. `DatedDeleted` gives:
 
 - the finds lost, none when the collection could not be read;
 - the file set aside, none when the collection had no file.
 
 The deletion is logged at `INFO`.
+
+### Name of a collection set aside
+
+`collection::backup_copies::set_aside_in_free_file(data_dir, clock, name, copy)` chooses the name and lets `copy` write the file. Its callers:
+
+| Caller | `name` | `copy` |
+|---|---|---|
+| `restore_copy`, the collection | `collection-<suffix>` | `CollectionCopyStore::set_aside` |
+| `restore_copy`, the dated collection | `dated-collection-<suffix>` | `DatedCollectionStore::set_aside_dated` |
+| `CollectionService::delete_dated` | `dated-collection-<suffix>` | `DatedCollectionStore::set_aside_dated` |
+| `DataImport::plan` | `dated-collection-<suffix>` | `DataFolder::set_aside_dated` |
+
+1. It reads the `Clock` once, in local time.
+2. It tries `<data folder>/set-aside/YYYYMMDD/<name>-HHMMSS.json`.
+3. When `copy` answers `io::ErrorKind::AlreadyExists`, it tries `<name>-HHMMSS-2.json`, then `-3`, and so on, up to `-100` (`LAST_NUMBER`).
+4. Any other answer ends the loop. It returns the file tried last with that answer.
+5. When `-100` exists too, it returns that file with the `AlreadyExists` refusal. So a store that always answers `AlreadyExists` cannot hang the action.
+
+```mermaid
+flowchart TD
+    A[Name: name-HHMMSS.json] --> C{copy}
+    C -- AlreadyExists, below -100 --> N[Next name: -2, -3…] --> C
+    C -- AlreadyExists at -100 --> E
+    C -- copied, or no file --> OK[The file tried last is answered and logged]
+    C -- other error --> E[Refused: NotSetAside, DatedNotSetAside or WriteFailed]
+```
+
+- The three ports create the file only if it does not exist yet. `JsonCollectionStore` opens it with `create_new`, and refuses an existing file with `AlreadyExists`. So the choice and the write cannot race, and no file is overwritten.
+- The fakes of `testing` answer `AlreadyExists` for a path already noted.
+- The path answered (`setAside`, `datedSetAside`) and the path logged are the file really written.
+- The folder of a character, in `backup::restore`, does not use it: `RestoreService::set_aside` refuses an existing folder with `SetAsideExists`.
 
 ### Reading the dated collections
 
@@ -2044,7 +2075,7 @@ Tests:
 3. It locks `KnownCollections`.
 4. When the backup brings trophies or a dated collection, it reads the trophies of the mode with `DatedCollectionStore::trophies`, under the lock. When they cannot be read, it refuses with `TrophiesUnreadable`. It merges them with `merged_trophies`.
 5. `decide(brought, dated in memory, merged trophies, trophies of the backup, request.dated)` gives the `DatedDecision`. The dated collection in memory is read only when the backup brings trophies or a dated collection. When the decision needs a choice and the request has none, it refuses with `DatedChoiceRequired`.
-6. It sets the current file aside with `CollectionCopyStore::set_aside(mode, file)`, to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json`, in the local time of the `Clock`. A failure is `NotSetAside`.
+6. It sets the current file aside with `CollectionCopyStore::set_aside(mode, file)`, to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json`, in the local time of the `Clock`. The name comes from `set_aside_in_free_file` ([Name of a collection set aside](#name-of-a-collection-set-aside)). A failure is `NotSetAside`.
 7. When the decision `sets_aside` (`Replaced`, or won as a trophy), it sets the dated collection aside with `DatedCollectionStore::set_aside_dated` to `dated-collection-<suffix>-HHMMSS.json`. A failure is `DatedNotSetAside`.
 8. It writes the trophies when at least one was added (`save_trophies`). Then:
    - for `Restored` or `Replaced`, it writes the dated collection (`save_dated`) and keeps it in memory (`KnownDated::read`);

@@ -253,6 +253,39 @@ fn the_dated_collection_of_the_backup_replaces_the_one_in_progress_once_set_asid
 }
 
 #[test]
+fn a_dated_collection_set_aside_in_the_same_second_as_another_takes_a_numbered_name() {
+    let mut stores = Stores::new();
+    stores.dated = stores.dated.clone().with_dated(WARLOCK, dated(40));
+    // a version already set aside in that second, as a deletion just before does
+    let taken = Path::new(DATED_SET_ASIDE);
+    assert!(
+        stores
+            .dated
+            .set_aside_dated(WARLOCK, taken)
+            .expect("set aside")
+    );
+    let collections = stores.shared();
+
+    let (restored, logs) = Stores::restored(&collections, Some(DatedChoice::Replace));
+
+    let numbered = DATED_SET_ASIDE.replace(".json", "-2.json");
+    let restored = restored.expect("restored");
+    assert_eq!(restored.dated_set_aside, Some(numbered.clone()));
+    assert_eq!(
+        stores.dated.set_aside_files(),
+        [taken, Path::new(&numbered)].map(|file| (WARLOCK, file.to_path_buf()))
+    );
+    assert_eq!(
+        stores.dated.load_dated(WARLOCK),
+        LoadedDatedCollection::Kept(dated(50))
+    );
+    assert!(logs.contains(&info(&format!(
+        "Dated collection of Reign of the Warlock, softcore replaced by the one of the backup \
+         20261208-ROTW; the one in progress set aside in {numbered}"
+    ))));
+}
+
+#[test]
 fn the_dated_collection_in_progress_is_kept_if_chosen_and_the_rest_is_restored() {
     let mut stores = Stores::new();
     stores.dated = stores.dated.clone().with_dated(WARLOCK, dated(40));

@@ -3575,6 +3575,26 @@ Sources:
 - choices of the user: the deletion and its confirmation, the deletion of an unreadable dated collection while the setting is off;
 - choices of the application: setting the file aside first, the refusal while another action runs.
 
+### Name of a collection set aside
+
+Three actions set a file of a collection aside in the data folder: the restore of a backup of the collection (`EF-COL-11`), the import of the data (`EF-DON-02`) and the deletion of a dated collection (`EF-COL-15`). The file goes to `set-aside\YYYYMMDD\`, named after the local time of the action. A choice of the user.
+
+| Case | Name of the file |
+|---|---|
+| no file of that name yet | `<name>-HHMMSS.json` |
+| the name is already taken, by an action in the same second | `<name>-HHMMSS-2.json`, then `-3`, and so on, up to `-100` |
+| the names up to `-100` are all taken | the action is refused, and nothing changes |
+
+- `<name>` is `collection-<suffix>` or `dated-collection-<suffix>`, with the suffix of the dated folders of the mode.
+- A file set aside is never overwritten.
+- A name already taken does not refuse the action, below 100 names in the same second.
+- The result and the log give the name really written.
+- The folder of a character set aside by the restore of a backup of the saves takes no number. It is refused when it already exists (see [The current character is set aside](#the-current-character-is-set-aside)).
+
+Sources:
+
+- choice of the user: the number added to a name already taken.
+
 ### The setting of the dated collections
 
 A setting turns the dated collections off (`EF-COL-16`). It is on by default. A choice of the user.

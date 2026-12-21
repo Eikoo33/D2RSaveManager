@@ -682,8 +682,8 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `collection/<mode>-trophies.json` | the trophies of a game mode; none before the first trophy |
 | `favourites/<mode>/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content), in one sub-folder per game mode: `rotw`, `rotw-hardcore`, `expansion`, `expansion-hardcore`. A list found directly in `favourites/`, where earlier versions wrote those of Reign of the Warlock softcore, is moved to `rotw` the next time these lists are used; when its name is already taken there, it becomes "<name> (2)" |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
-| `set-aside/YYYYMMDD/collection-<MODE>-HHMMSS.json` | each collection replaced by a restore from a backup |
-| `set-aside/YYYYMMDD/dated-collection-<MODE>-HHMMSS.json` | each dated collection you deleted, or that a restore or an import replaced or ended |
+| `set-aside/YYYYMMDD/collection-<MODE>-HHMMSS.json` | each collection replaced by a restore from a backup. A second one in the same second ends with `-2`, then `-3` |
+| `set-aside/YYYYMMDD/dated-collection-<MODE>-HHMMSS.json` | each dated collection you deleted, or that a restore or an import replaced or ended. A second one in the same second ends with `-2`, then `-3` |
 
 There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters and of your collections). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
