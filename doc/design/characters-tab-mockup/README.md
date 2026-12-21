@@ -34,4 +34,4 @@ One colour value comes from the game: the red `#ff4d4d`, used for the unmet requ
 
 Source Sans carries the reserved font name "Source". A subset or a modified version of it must take another name.
 
-The mockups of the other tabs have no fonts of their own. Their pages load the fonts of this folder. They lose their fonts when this folder moves.
+The other mockups of `doc/design/` have no fonts of their own. Their pages load the fonts of this folder. They lose their fonts when this folder moves.

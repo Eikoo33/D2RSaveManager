@@ -57,6 +57,10 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Mockup of the Transfer tab](design/transfer-tab-mockup/README.md) | the mockup kept as the reference of the new Transfer tab |
 | [Mockup of the Backups tab](design/backups-tab-mockup/README.md) | the mockup kept as the reference of the new Backups tab |
 | [Mockup of the Scans tab](design/scans-tab-mockup/README.md) | the mockup kept as the reference of the new Scans tab |
+| [Mockup of the Settings window](design/settings-window-mockup/README.md) | the mockup kept as the reference of the new Settings window |
+| [Mockup of the About window and of the new version notice](design/about-window-mockup/README.md) | the mockup kept as the reference of the new About window and of the new version notice |
+| [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | the mockup kept as the reference of the new Favourites sub-tab of the Transfer tab |
+| [Mockup of the character sheet](design/character-sheet-mockup/README.md) | the mockup kept as the reference of the new character sheet and of the shared stash sheet |
 | [Interface design](technical/ui-design.md) | colours and their meaning, typography, buttons, layout, interaction patterns |
 | [Interface design: character sheet](technical/ui-design-character-sheet.md) | the layout of the character sheet and of its tabs |
 

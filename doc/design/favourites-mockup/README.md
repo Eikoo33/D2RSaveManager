@@ -1,0 +1,50 @@
+# Mockup of the Favourites sub-tab
+
+This folder holds the mockup of the Favourites sub-tab of the Transfer tab in the graphic base of mockup E. The review of the sub-tab made it (Backlog task TASK-126). It is the model of its new layout (Backlog task TASK-129).
+
+The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
+
+## Files
+
+| File | What it shows |
+|---|---|
+| `t126.html`, `t126.png` | the list "Magic find" open at 1440 × 900: one entry not found, one duplicated identifier, the card of a hovered item, and the result of "Put in the buffer" |
+| `t126-star.html`, `t126-star.png` | the sub-tab opened by the star of an item: the lists of that item, a rename in progress, a search for items to add, and a removal that can be undone |
+| `t126-detail.png` | a close-up at scale 2 of the open list |
+| `narrow/t126-1100.png`, `narrow/t126-star-1100.png` | the two pages at 1100 px of width |
+| `src/` | the sources of the pages: the style sheets in layers, `t126.css` for this sub-tab, the script `build.py` that builds the pages, and the script `crop.py` that cuts a rectangle out of a PNG |
+| `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
+| `shot.sh` | the script that takes one screenshot with headless Edge |
+
+Open `t126.html` in a browser to see the mockup. It loads nothing from the network.
+
+## Rebuild and screenshots
+
+1. Run `python3 -B src/build.py`. It writes `t126.html` and `t126-star.html`. It also copies again into `img/` the item images it uses, from `frontend/src/assets/` of the repository.
+2. Run `./shot.sh <page> <png> <width> <height> [scale]` from WSL to retake a screenshot. For example `./shot.sh t126.html t126.png 1440 900`.
+3. The close-up is a screenshot of `t126.html` at scale 2, cut with `python3 -B src/crop.py <in.png> <out.png> <x0> <y0> <x1> <y1>`. The rectangle used was not recorded.
+
+The script keeps the Edge profile in the Windows temporary folder, outside the repository.
+
+## What is invented
+
+The rows are illustrative. The lists, their items, the owners and the messages are examples. No page reads a save.
+
+## Decisions
+
+The decisions on this mockup are in the notes of Backlog task TASK-126. Backlog task TASK-129 applies them.
+
+Nothing kept differs from the mockup. The mockup does not draw two things that were decided:
+
+- The confirmation for removing an entry that is not found.
+- The creation of a list under the filter of an item.
+
+## Fonts
+
+The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
+
+The build script writes this path into the pages. The pages lose their fonts when the folder of the Characters mockup moves.
+
+## Style layers
+
+`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.

@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TASK-127 mockup, character sheet: Quests and Waypoints, waypoints</title>
+<style>
+/* ---------- base: direction C "Quiet" (B and A are layered on top) ---------- */
+@font-face { font-family: 'Marcellus SC'; src: url(../characters-tab-mockup/fonts/marcellussc-MarcellusSC-Regular.ttf); }
+@font-face { font-family: 'Cinzel'; src: url(../characters-tab-mockup/fonts/cinzel-var.ttf); font-weight: 400 900; }
+@font-face { font-family: 'Source Sans 3'; src: url(../characters-tab-mockup/fonts/sourcesans3-var.ttf); font-weight: 200 900; }
+
+:root {
+  --abyss: #0b0a09;
+  --slab: #141210;
+  --stone: #1d1a17;
+  --stone-2: #26221d;
+  --text: #e9dcc0;
+  --ash: #bcb09a;
+  --gold: #c9a45c;
+  --gold-pale: #e3c98a;
+  --gold-deep: #6e5630;
+  --rule: #3a3127;
+  --sapphire: #3f6fc6;
+  --selected: #4d8dff;
+  --q-unique: #c8b07a;
+  --q-magic: #8484ff;
+  --spot-line: #2f7a3a;
+  --spot-bg: rgba(24, 92, 38, 0.45);
+  --cell: 28px;
+  --display: 'Marcellus SC', 'Cinzel', Georgia, serif;
+  --body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --track: 0.12em;
+  color-scheme: dark;
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--abyss);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; overflow: hidden; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+button, input, select { font: inherit; color: inherit; }
+img { display: block; }
+
+/* ---------- controls ---------- */
+button {
+  cursor: pointer;
+  background: var(--stone);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 5px 12px;
+  color: var(--text);
+}
+button:hover { border-color: var(--gold-deep); }
+button.small { padding: 3px 10px; font-size: 13px; }
+button:disabled { color: #8c826f; cursor: default; }
+button.ghost {
+  background: none;
+  border: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--ash);
+}
+button.ghost:hover { color: var(--gold-pale); }
+button.wide { width: 100%; }
+input[type='text'], select {
+  background: var(--abyss);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 5px 8px;
+  height: 31px;
+  min-width: 0;
+}
+input::placeholder { color: #9a8f7d; }
+input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; margin: 0; }
+
+/* ---------- display voice: window titles and tabs only ---------- */
+.brand h1, .tabs button, .subtabs button, .win-title, .group, .grid-title {
+  font-family: var(--display);
+  letter-spacing: var(--track);
+}
+.count { font-family: var(--body); letter-spacing: 0; color: var(--ash); }
+
+/* ---------- app frame ---------- */
+.app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+.top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  height: 76px;
+  background: var(--slab);
+  border-bottom: 1px solid var(--gold);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .logo { width: 30px; height: 30px; }
+.brand h1 { font-size: 19px; color: var(--gold-pale); letter-spacing: 0.06em; white-space: nowrap; }
+.tabs { display: flex; gap: 2px; align-self: stretch; }
+.tabs button {
+  background: none;
+  border: 0;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--ash);
+  position: relative;
+}
+.tabs button.on { color: var(--gold-pale); }
+.tabs button.on::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 3px;
+  background: var(--gold);
+}
+.spacer { flex: 1; }
+.mode { display: grid; grid-template-columns: auto; justify-items: end; gap: 2px; font-size: 12.5px; }
+.mode-shown { color: var(--gold-pale); display: flex; gap: 8px; }
+.mode-shown span + span::before, .stats span + span::before, .subline span + span::before,
+.facts span + span::before, .parts span + span::before, .file span::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 0.8em;
+  margin-right: 8px;
+  background: currentColor;
+  opacity: 0.45;
+  vertical-align: -0.05em;
+}
+.mode-pick { display: flex; gap: 4px; }
+.mode-pick select { height: 26px; padding: 2px 6px; font-size: 13px; }
+.mode-pick button { font-size: 12.5px; }
+.stats { color: var(--ash); display: flex; gap: 8px; }
+.icons { display: flex; gap: 2px; }
+
+.content {
+  display: grid;
+  grid-template-columns: 216px 280px minmax(0, 1fr) 280px;
+  min-height: 0;
+}
+.win { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--rule); }
+.win:last-child { border-right: 0; }
+.win-body { overflow: auto; flex: 1; min-height: 0; padding: 12px 14px; position: relative; }
+.win-title { font-size: 15px; color: var(--gold-pale); padding: 14px 14px 0; }
+
+/* ---------- sidebar ---------- */
+.sidebar .win-title { font-size: 13px; color: var(--gold); }
+.folders { list-style: none; margin: 0 0 14px; padding: 0; }
+.folders li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+.folders li.sub { padding-left: 18px; }
+.folders li.on { background: var(--stone); color: var(--gold-pale); box-shadow: inset 2px 0 0 var(--gold); }
+.folders svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; }
+.folders .label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folders .caret { color: var(--ash); font-size: 10px; }
+.folders .n { color: var(--ash); min-width: 1.5em; text-align: right; }
+.hint { color: var(--ash); font-size: 13px; margin: 14px 2px 0; }
+.hint strong { color: var(--text); font-weight: 600; }
+
+/* ---------- list ---------- */
+.list .win-title { font-size: 18px; }
+.filters { display: grid; grid-template-columns: 1fr 92px; gap: 6px; margin-bottom: 8px; }
+.filters input, .filters select:first-of-type { grid-column: 1 / -1; }
+.bulk { display: flex; gap: 6px; margin-bottom: 6px; }
+.group {
+  font-size: 13px;
+  color: var(--gold);
+  margin: 14px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.card {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px;
+  border-bottom: 1px solid #221e19;
+}
+.card.on { background: var(--stone); box-shadow: inset 2px 0 0 var(--gold); }
+.portrait { width: 44px; height: 44px; object-fit: cover; border: 1px solid var(--class); }
+.portrait.big { width: 76px; height: 76px; border-width: 2px; }
+.who { min-width: 0; }
+.card .name { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subline { display: flex; gap: 8px; color: var(--text); font-size: 13.5px; }
+.facts { display: flex; gap: 8px; color: var(--ash); font-size: 12.5px; }
+.date { color: var(--ash); font-size: 12.5px; white-space: nowrap; }
+
+/* ---------- sheet ---------- */
+.sheet .win-body { padding: 14px 14px; }
+.close { position: absolute; top: 10px; right: 10px; }
+.head { display: flex; gap: 14px; align-items: flex-start; padding-right: 30px; }
+.cname { font-size: 24px; font-weight: 600; line-height: 1.15; }
+.dir-a .cname, .dir-b .cname { font-family: var(--display); font-weight: 400; letter-spacing: 0.04em; }
+.id .subline { margin: 2px 0 6px; font-size: 14px; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ash); }
+.gold-line { padding: 1px 8px; border: 1px solid var(--rule); background: var(--stone); color: var(--ash); }
+.gold-line b { color: var(--gold-pale); font-weight: 600; }
+.badge.mule {
+  font-size: 12px;
+  padding: 1px 8px;
+  color: #9cc0ff;
+  border: 1px solid #3c5f9c;
+  background: rgba(63, 111, 198, 0.12);
+}
+.file { color: var(--ash); font-size: 12.5px; margin: 10px 0 12px; display: flex; gap: 8px; }
+.subtabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+.subtabs button {
+  background: none;
+  border: 0;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  color: var(--ash);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+}
+.subtabs button.on { color: var(--gold-pale); border-bottom-color: var(--gold); }
+
+.free-space { font-size: 13px; margin-bottom: 14px; display: grid; gap: 6px; }
+.free-space .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.free-space strong { font-weight: 600; color: var(--text); }
+.parts { color: var(--ash); display: flex; gap: 8px; }
+.fits .lead { color: var(--ash); }
+.fit { display: inline-flex; align-items: center; gap: 4px; color: var(--ash); padding: 1px 4px; }
+.fit strong { color: var(--text); }
+.fit.hover { background: var(--spot-bg); outline: 1px dashed var(--spot-line); color: var(--text); }
+.shape {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--w), 5px);
+  grid-template-rows: repeat(var(--h), 5px);
+  gap: 1px;
+  width: calc(var(--w) * 6px - 1px);
+  height: calc(var(--h) * 6px - 1px);
+  background:
+    linear-gradient(to right, transparent 5px, var(--slab) 5px) 0 0 / 6px 6px,
+    linear-gradient(to bottom, transparent 5px, var(--slab) 5px) 0 0 / 6px 6px,
+    var(--ash);
+  opacity: 0.8;
+}
+
+.grids { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.grid-title { font-size: 12.5px; color: var(--gold); margin-bottom: 6px; }
+.grid {
+  position: relative;
+  width: calc(var(--cols) * var(--cell) + 2px);
+  height: calc(var(--rows) * var(--cell) + 2px);
+  border: 1px solid #000;
+  background:
+    linear-gradient(to right, #2a251f 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    linear-gradient(to bottom, #2a251f 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    radial-gradient(circle at 50% 40%, #12100e 0 45%, #080706 100%) 0 0 / var(--cell) var(--cell),
+    #080706;
+  box-shadow: inset 0 2px 6px #000, 0 0 0 1px var(--rule);
+}
+.item, .spot {
+  position: absolute;
+  left: calc(var(--x) * var(--cell) + 1px);
+  top: calc(var(--y) * var(--cell) + 1px);
+  width: calc(var(--w, 2) * var(--cell) - 1px);
+  height: calc(var(--h, 2) * var(--cell) - 1px);
+}
+/* as in the app (ItemGrid .tile): 1 px border in the colour of the quality, dark plate; the shown item has the blue
+   outline and a blue plate. Radius 0 instead of 3 px. */
+.item { border: 1px solid color-mix(in srgb, currentColor 75%, transparent); background: rgba(30, 25, 19, 0.85); padding: 1px; }
+.item.q-normal { color: #e6e6e6; }
+.item.q-magic { color: var(--q-magic); }
+.item.q-rare { color: #f2e35a; }
+.item img { width: 100%; height: 100%; object-fit: contain; }
+.item.selected { outline: 2px solid var(--selected); outline-offset: -1px; background: rgba(24, 40, 78, 0.9); }
+.spot { background: var(--spot-bg); border: 2px dashed var(--spot-line); }
+
+/* ---------- item card ---------- */
+.card-col .win-body { padding: 16px 14px; }
+.tooltip {
+  background: rgba(6, 5, 5, 0.96);
+  padding: 14px 14px 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.picture { display: flex; justify-content: center; margin-bottom: 8px; }
+.picture img { width: 56px; height: 84px; object-fit: contain; }
+.tname { font-size: 17px; font-weight: 600; }
+.base { font-size: 15px; }
+.q-unique { color: var(--q-unique); }
+.meta { color: var(--ash); font-size: 13px; margin: 2px 0 8px; }
+.line { color: var(--text); }
+.line.unmet { color: #e8665c; }
+.props { color: var(--q-magic); margin-top: 8px; }
+.props div { color: #9a9aff; }
+
+/* ---------- narrow window (1100 to 1300 px) ---------- */
+@media (max-width: 1300px) {
+  body[class] .content { grid-template-columns: 200px 236px minmax(300px, 1fr) 224px; }
+  .top { gap: 10px; }
+  body[class] .tabs button { padding: 0 8px; font-size: 12.5px; }
+  .brand h1 { display: none; }
+  .folders li { font-size: 13px; gap: 7px; padding-left: 6px; padding-right: 6px; }
+  .folders li.sub { padding-left: 12px; }
+  .filters { grid-template-columns: 1fr; }
+}
+
+/* ---------- layer B "Gold line": flat near-black panels, gold double hairline, corner flourishes, title strips ---------- */
+.dir-b, .dir-a { --frame-gap: 8px; }
+.dir-b .content, .dir-a .content {
+  grid-template-columns: 224px 264px minmax(0, 1fr) 264px;
+  gap: var(--frame-gap);
+  padding: var(--frame-gap);
+  background: var(--abyss);
+}
+.dir-b .win, .dir-a .win {
+  position: relative;
+  border: 1px solid var(--gold);
+  background: var(--slab);
+  /* the second hairline, 3 px inside the first */
+  box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep);
+}
+.dir-b .win::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(0 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(90 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(270 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(180 12.0 12.0)'%3E%3Cpath d='M0.5 22V0.5H22' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M3.5 16V3.5H16' stroke='%238a6d3b' fill='none'/%3E%3Cpath d='M6.5 14c0-4.5 3-7.5 7.5-7.5' stroke='%23c9a45c' fill='none'/%3E%3Cpath d='M2 2h3.5v3.5H2z' fill='%23e3c98a'/%3E%3Ccircle cx='14.5' cy='6.5' r='1.3' fill='%23c9a45c'/%3E%3Ccircle cx='6.5' cy='14.5' r='1.3' fill='%23c9a45c'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left top, right top, left bottom, right bottom;
+}
+.dir-b .win-body, .dir-a .win-body { margin: 4px; }
+
+/* title strip: the "Stay Awhile and Listen" band */
+.dir-b .win-title, .dir-a .win-title {
+  margin: 4px 4px 0;
+  padding: 9px 10px 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gold-pale);
+  background: linear-gradient(#0f0d0b, #080706);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 -2px var(--gold-deep);
+}
+.dir-b .sidebar .win-title { font-size: 13px; }
+
+/* header: flat, one gold hairline pair */
+.dir-b .top { background: #0d0b0a; border-bottom: 1px solid var(--gold); }
+
+/* buttons: dark plates with one gold hairline */
+.dir-b button:not(.ghost):not([role='tab']) { background: #100e0c; border-color: var(--gold-deep); }
+.dir-b button:not(.ghost):not([role='tab']):hover { border-color: var(--gold); }
+.dir-b input[type='text'], .dir-b select { border-color: #4a3d2c; }
+
+/* the item card: a framed tooltip slab */
+.dir-b .tooltip { border: 1px solid var(--gold-deep); }
+.dir-b .card.on, .dir-b .folders li.on { background: #1c1813; }
+
+.dir-b .card-col .win-body, .dir-a .card-col .win-body { padding: 12px 10px; }
+.dir-b .sidebar .win-body, .dir-a .sidebar .win-body { padding: 12px 10px; }
+
+/* ---------- layer D: header of A over the windows of B (body classes "dir-b dir-d") ---------- */
+/* one display voice for the whole page: A's Cinzel 600, header and windows alike */
+.dir-d { --display: 'Cinzel', 'Marcellus SC', Georgia, serif; --track: 0.1em; }
+.dir-d .brand h1, .dir-d .tabs button, .dir-d .subtabs button, .dir-d .win-title, .dir-d .group, .dir-d .grid-title,
+.dir-d .cname { font-weight: 600; }
+
+/* header of A: flat dark stone plate (no grain behind text). Its lower edge is the same double line as the windows
+   of B: 1 px gold, 2 px of dark, 1 px deep gold (A had a grey stone bevel there) */
+.dir-d .top {
+  background: linear-gradient(#211d1a, #161412);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: inset 0 -2px 0 #0c0b0a, inset 0 -3px 0 var(--gold-deep);
+  height: 80px;
+  padding-bottom: 3px;
+}
+
+/* top tabs of A: stone slabs, the open one lit by a 1 px gold line, the weight of the window hairlines */
+.dir-d .tabs { gap: 4px; align-items: center; }
+.dir-d .tabs button {
+  height: 38px;
+  padding: 0 14px;
+  background: linear-gradient(#1f1c18, #141210);
+  border: 1px solid #000;
+  box-shadow: inset 0 1px 0 #3d3832, inset 0 0 0 2px #191612;
+}
+.dir-d .tabs button.on {
+  color: var(--gold-pale);
+  background: linear-gradient(#3a342d, #231f1b);
+  box-shadow: inset 0 1px 0 #6a6157, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold);
+}
+.dir-d .tabs button.on::after { display: none; }
+
+/* controls of A's header: slab "Switch", recessed selects */
+.dir-d .top button:not(.ghost) {
+  background: linear-gradient(#3a352f, #24201c 55%, #1b1815);
+  border: 1px solid #0b0a09;
+  box-shadow: inset 0 1px 0 #5c554d, inset 0 0 0 2px #1a1714, inset 0 0 0 3px #5a4a30;
+}
+.dir-d .top button:not(.ghost):disabled { color: #9a907e; }
+.dir-d .top select { background: #0a0908; border-color: #000; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #3a342e; }
+
+/* deep recessed wells of A */
+.dir-d .grid { box-shadow: inset 0 3px 8px #000, 0 0 0 1px #000, 0 0 0 2px #3f3933, 0 0 0 3px #000; }
+
+/* windows: those of B; the frame gap is the page background, no stone gutter */
+.dir-d .content { background: var(--abyss); }
+
+/* ---------- layer D2: D, with the main action ("+ New folder") as A's slab with two gem studs ---------- */
+.dir-d2 button.primary {
+  position: relative;
+  padding: 7px 24px;
+  background: linear-gradient(#3a352f, #24201c 55%, #1b1815);
+  border: 1px solid #0b0a09;
+  box-shadow: inset 0 1px 0 #5c554d, inset 0 0 0 2px #1a1714, inset 0 0 0 3px #5a4a30;
+  color: #efe2c6;
+}
+.dir-d2 button.primary:hover { box-shadow: inset 0 1px 0 #6c645b, inset 0 0 0 2px #1a1714, inset 0 0 0 3px var(--gold); }
+.dir-d2 button.primary::before, .dir-d2 button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #cfe0ff 0 12%, #5f8fe0 30%, #1d3a7a 70%, #0b1630);
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px #6b5a3a;
+}
+.dir-d2 button.primary::before { left: 6px; }
+.dir-d2 button.primary::after { right: 6px; }
+
+/* ---------- layer E: D2 with the layout decisions of the review ---------- */
+/* game red (colour code of red text, ÿc1): unmet requirements and the Warlock class colour */
+.dir-e { --game-red: #ff4d4d; }
+
+/* three columns: Locations at a fixed width that never shrinks, the list, the sheet (the card column is gone) */
+body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0, 1fr); }
+.dir-e .sidebar { width: 232px; min-width: 232px; }
+
+/* list: one line per character */
+.dir-e .card {
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.dir-e .card .portrait { width: 24px; height: 24px; }
+.dir-e .card .name { font-size: 14.5px; }
+.dir-e .card .lvl { color: var(--ash); font-size: 13px; }
+
+/* filters: a small label above each list */
+.dir-e .filters { align-items: end; grid-template-columns: 1fr 1fr; }
+.dir-e .field { display: grid; gap: 2px; }
+.dir-e .field span { font-size: 12px; color: var(--ash); }
+.dir-e .field select { width: 100%; }
+
+/* sheet: short "modified" line, the file name in its tooltip */
+.dir-e .file { margin: 8px 0 12px; }
+
+/* "Room left for": one visible help line */
+.dir-e .fits-help { margin: 0; font-size: 12.5px; color: var(--ash); }
+
+/* free spots of a hovered size: the thick dashed outline stays, the fill is very light */
+.dir-e .spot { background: rgba(60, 170, 80, 0.06); border: 2px dashed #3f9a4d; }
+
+/* grids stay side by side; the stash box anchors the floating card */
+.dir-e .gridbox { position: relative; }
+
+/* floating card: next to the item, as in the game. Rule: on the right of the grid that holds the item (on its left
+   when the right side has no room), top aligned with the top of that grid; when it would pass the bottom of the
+   window it moves up, never higher than the top of the sheet's tabs. It takes the width of its longest line. */
+.dir-e .tooltip.float {
+  position: absolute;
+  z-index: 5;
+  left: calc(100% + 12px);
+  top: 0;
+  width: max-content;
+  white-space: nowrap;
+  padding: 12px 18px 14px;
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.dir-e .line.unmet { color: var(--game-red); }
+
+@media (max-width: 1300px) {
+  body.dir-e .content { grid-template-columns: 232px 236px minmax(0, 1fr); }
+  .dir-e .tooltip.float { font-size: 13px; padding: 10px 12px 12px; left: calc(100% + 10px); }
+  .dir-e .tooltip.float .tname { font-size: 16px; }
+  .dir-e .folders li { font-size: 14px; padding-left: 8px; }
+  .dir-e .folders li.sub { padding-left: 18px; }
+  .dir-e .filters { grid-template-columns: 1fr 1fr; }
+  /* narrower sheet: the stash goes under the inventory, the card stays on the right of the stash */
+  .dir-e .grids { flex-direction: column; }
+}
+
+/* ---------- layer TASK-127: the sub-tabs of the character sheet and the sheet of a shared stash ---------- */
+.dir-e { --q-set: #5fd35f; --q-rare: #f2e35a; --blue: #8f8fff; --notice: #ffcc66; --panel: #100e0c; }
+.dir-e .subtabs { flex-wrap: nowrap; white-space: nowrap; }
+.dir-e .subtabs button { padding: 6px 12px; }
+.dir-e .subtabs .n { font-family: var(--body); letter-spacing: 0; color: var(--ash); font-size: 12px; margin-left: 4px; }
+.dir-e .badge.dead { font-size: 12px; padding: 1px 8px; color: var(--game-red); border: 1px solid #7a2a2a; }
+.q-set { color: var(--q-set); } .q-rare { color: var(--q-rare); } .q-magic { color: var(--q-magic); } .q-gold { color: var(--gold-pale); }
+.item.q-set { color: var(--q-set); } .item.q-unique { color: var(--q-unique); }
+.muted { color: var(--ash); }
+.help { margin: 0 0 10px; font-size: 12.5px; color: var(--ash); }
+.help .sw { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin: 0 4px 0 10px; border: 1px solid #7a2a2a; background: rgba(150, 24, 24, 0.6); }
+.help .sw.first { margin-left: 0; }
+
+/* a tab pane: the content, and a side window of fixed width */
+.pane { display: flex; gap: 16px; align-items: flex-start; }
+.pane-main { flex: 1; min-width: 0; }
+.side { flex: none; width: 250px; display: grid; gap: 10px; }
+.box { border: 1px solid var(--rule); background: var(--panel); padding: 9px 12px 11px; position: relative; }
+.box-title { font-family: var(--display); font-weight: 600; letter-spacing: var(--track); font-size: 12.5px; color: var(--gold); margin: 0 0 7px; display: flex; align-items: center; gap: 8px; }
+.box-title .count { font-weight: 400; }
+
+/* labelled toolbar: weapon set, filter, view switch */
+.bar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; margin-bottom: 10px; }
+.bar .field { display: grid; gap: 2px; }
+.bar .field > span { font-size: 12px; color: var(--ash); }
+.bar input[type='text'] { width: 220px; }
+.seg { display: inline-flex; }
+.seg button { padding: 4px 12px; font-size: 13px; background: #100e0c; border: 1px solid var(--gold-deep); color: var(--ash); margin-left: -1px; height: 31px; }
+.seg button.on { color: var(--gold-pale); background: #2a241d; border-color: var(--gold); position: relative; z-index: 1; }
+.seg .n { color: var(--ash); font-size: 12px; margin-left: 4px; }
+
+/* layout columns: dolls, inventory and cube, personal stash */
+.cols { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-start; }
+.col { display: grid; gap: 12px; }
+.gridbox { position: relative; }
+.grid-title { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.doll { position: relative; width: calc(var(--cols) * var(--cell)); height: calc(var(--rows) * var(--cell)); }
+.slot { position: absolute; left: calc(var(--x) * var(--cell)); top: calc(var(--y) * var(--cell)); width: calc(var(--w) * var(--cell) - 3px); height: calc(var(--h) * var(--cell) - 3px);
+  border: 1px solid #2f2922; background: #080706; box-shadow: inset 0 2px 5px #000; display: grid; place-items: center; }
+.tile { width: calc(var(--tw) * var(--cell) - 5px); height: calc(var(--th) * var(--cell) - 5px); border: 1px solid color-mix(in srgb, currentColor 75%, transparent); background: rgba(30, 25, 19, 0.85); padding: 1px; position: relative; }
+.tile img { width: 100%; height: 100%; object-fit: contain; }
+.tile.unusable, .item.unusable { background: rgba(150, 24, 24, 0.6); }
+.tile.selected { outline: 2px solid var(--selected); outline-offset: -1px; }
+.star { position: absolute; right: 1px; bottom: 0; font-size: 9px; line-height: 1; color: var(--gold-pale); }
+.dimmed .item:not(.match), .dimmed .tile:not(.match) { opacity: 0.22; }
+.item.match { box-shadow: 0 0 0 1px var(--gold-pale); }
+
+/* statistics */
+table.st, table.res { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.st th, table.res th { text-align: left; font-weight: 400; padding: 2px 0; }
+table.st td, table.res td { text-align: right; padding: 2px 0 2px 10px; white-space: nowrap; position: relative; }
+table.st thead th, table.res thead th { font-size: 11.5px; color: var(--ash); text-align: right; }
+table.st td.base, .res .base { color: var(--ash); }
+.res .base { font-size: 11.5px; }
+.res .max { display: block; font-size: 11px; color: var(--ash); line-height: 1.1; }
+.raised { color: var(--blue); } .lowered { color: var(--game-red); } .capped { color: var(--gold-pale); font-weight: 600; }
+.detailed { text-decoration: underline dotted; text-decoration-color: var(--ash); text-underline-offset: 3px; cursor: help; }
+tr.open th, tr.open td { background: #221d17; }
+.points { color: var(--gold-pale); font-weight: 600; }
+.sources { position: absolute; z-index: 6; right: -1px; top: calc(100% + 2px); background: rgba(6, 5, 5, 0.97); border: 1px solid var(--gold-deep); outline: 1px solid #000; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75); padding: 7px 10px; font-size: 12.5px; text-decoration: none; color: var(--text); font-weight: 400; }
+.sources.static { position: static; display: inline-block; box-shadow: none; outline: 0; margin-top: 4px; }
+.sources table { border-collapse: collapse; }
+.sources th { text-align: left; font-weight: 400; padding: 1px 16px 1px 0; white-space: nowrap; }
+.sources td { text-align: right; padding: 1px 0; }
+.sources tr.total th, .sources tr.total td { border-top: 1px solid var(--rule); font-weight: 600; padding-top: 3px; }
+.sources .lnk { text-decoration: underline; text-decoration-color: var(--gold-deep); text-underline-offset: 2px; cursor: pointer; }
+.sources .charm th, .sources .charm td { color: #6f8fe0; }
+.xp { max-width: 430px; font-size: 13px; margin-bottom: 12px; }
+.xp .track { height: 6px; border: 1px solid var(--rule); background: #080706; margin: 3px 0; }
+.xp .track i { display: block; height: 100%; background: var(--gold-deep); }
+.xp .t { font-size: 12px; color: var(--ash); }
+
+/* mercenary card and auras */
+.merc-name { font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--gold-pale); letter-spacing: 0.04em; }
+.merc-hire { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.sk { width: 32px; height: 32px; border: 1px solid var(--rule); }
+.aura { display: grid; grid-template-columns: 32px 1fr auto; gap: 2px 8px; align-items: center; padding: 4px 0; border-top: 1px solid #221e19; font-size: 13px; }
+.aura:first-of-type { border-top: 0; }
+.aura .from { grid-column: 2 / -1; font-size: 12px; color: var(--ash); }
+
+/* skill trees */
+.trees { display: flex; border: 1px solid var(--rule); background: var(--panel); width: max-content; }
+.tree { width: 190px; padding: 8px 2px 4px; }
+.tree + .tree { border-left: 1px solid var(--rule); }
+.tree h4 { margin: 0 0 6px; text-align: center; font-family: var(--display); font-weight: 600; letter-spacing: var(--track); font-size: 12px; color: var(--gold); }
+.tgrid { position: relative; width: 186px; height: 468px; }
+.tgrid svg { position: absolute; inset: 0; }
+.tgrid line { stroke: var(--gold-deep); stroke-width: 2; }
+.tgrid line.off { stroke: #3a352f; }
+.skill { position: absolute; width: 62px; height: 78px; left: calc((var(--c) - 1) * 62px); top: calc((var(--r) - 1) * 78px); text-align: center; }
+.skill img { width: 38px; height: 38px; margin: 2px auto 0; border: 1px solid #3a3127; background: #000; position: relative; }
+.skill.off img { filter: grayscale(0.6) brightness(0.45); }
+.skill.items img { filter: grayscale(0.35) brightness(0.72); }
+.skill.selected img { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.skill .lv { position: absolute; left: 39px; top: 27px; min-width: 18px; height: 16px; padding: 0 2px; font-size: 11px; font-weight: 600; line-height: 14px; background: #26221d; border: 1px solid var(--gold-deep); color: var(--text); z-index: 1; }
+.skill .lv.raised { color: var(--blue); }
+.skill.items .lv { border-style: dashed; }
+.skill .nm { display: block; font-size: 10px; line-height: 1.1; color: var(--text); margin-top: 2px; padding: 0 1px; background: var(--panel); position: relative; }
+.skill.off .nm { color: #8c826f; }
+.skill.selected .nm { color: var(--gold-pale); }
+
+/* key / value rows of a side window */
+.kv { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.kv th { text-align: left; font-weight: 400; color: var(--ash); padding: 3px 6px 3px 0; border-top: 1px solid #221e19; vertical-align: top; }
+.kv td { padding: 3px 0; border-top: 1px solid #221e19; text-align: right; }
+.kv.l td { text-align: left; }
+.kv tr:first-child th, .kv tr:first-child td { border-top: 0; }
+.kv tr.on th, .kv tr.on td { background: #221d17; }
+.kv tr.on th { box-shadow: inset 2px 0 0 var(--gold); padding-left: 6px; }
+.kv tr.total th, .kv tr.total td { font-weight: 600; color: var(--text); }
+.who { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.who img { width: 48px; height: 48px; border: 1px solid var(--rule); }
+.who b { display: block; font-family: var(--display); font-weight: 600; color: var(--gold-pale); font-size: 15px; letter-spacing: 0.04em; }
+.sub-title { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: var(--track); color: var(--gold); margin: 10px 0 2px; }
+
+/* quests and waypoints */
+.acts { column-count: 2; column-gap: 16px; }
+.act { break-inside: avoid; margin: 0 0 10px; border: 1px solid var(--rule); background: var(--panel); padding: 6px 10px 8px; }
+table.q { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+table.q th { text-align: left; font-weight: 400; padding: 1px 0; }
+table.q thead th { font-size: 11px; color: var(--ash); text-align: center; width: 54px; }
+table.q thead th:first-child { width: auto; text-align: left; font-family: var(--display); font-weight: 600; font-size: 12.5px; letter-spacing: var(--track); color: var(--gold); }
+table.q td { text-align: center; padding: 1px 0; white-space: nowrap; }
+table.q tbody tr { height: 24px; }
+table.q tbody th { display: flex; align-items: center; gap: 6px; line-height: 1.15; }
+table.q tbody th img { width: 20px; height: 20px; flex: none; }
+table.q tr.sel th, table.q tr.sel td { background: #221d17; }
+.done { color: #7d7466; } .started { color: var(--text); font-weight: 600; } .todo { color: var(--text); } .rw { color: var(--notice); margin-left: 3px; }
+.sumline { display: grid; grid-template-columns: 14px 1fr; gap: 0 4px; font-size: 12.5px; padding: 2px 0; }
+.sumline small { grid-column: 2; color: var(--ash); font-size: 11.5px; }
+.diff { font-family: var(--display); font-weight: 600; font-size: 11.5px; letter-spacing: var(--track); color: var(--gold); margin: 6px 0 1px; }
+.legend { font-size: 12.5px; color: var(--ash); display: grid; gap: 2px; }
+
+/* item list */
+.rows { max-width: 560px; }
+.grp { font-family: var(--display); font-weight: 600; letter-spacing: var(--track); font-size: 12.5px; color: var(--gold); margin: 10px 0 4px; padding-bottom: 3px; border-bottom: 1px solid var(--rule); display: flex; gap: 6px; align-items: baseline; }
+.grp:first-child { margin-top: 0; }
+.row { display: grid; grid-template-columns: 16px 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 3px 6px; border-bottom: 1px solid #221e19; position: relative; }
+.row img { width: 26px; height: 26px; object-fit: contain; }
+.row .nm { font-weight: 600; font-size: 13.5px; line-height: 1.2; }
+.row small { display: block; color: var(--ash); font-size: 12px; font-weight: 400; }
+.row .where { font-size: 12px; color: var(--ash); white-space: nowrap; }
+.row.on { background: #1c1813; outline: 1px solid var(--selected); }
+.win-foot { margin: 0 4px 4px; padding: 8px 14px; border-top: 1px solid var(--gold-deep); background: #0d0b0a; display: flex; gap: 8px; align-items: center; }
+.win-foot .sp { flex: 1; }
+.win-foot .note { font-size: 12.5px; color: var(--ash); }
+
+/* shared stash */
+.stash-grids { display: flex; flex-wrap: wrap; gap: 12px 15px; }
+.stash-grids { --cell: 23px; }
+.card.stash { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.card.stash svg { width: 20px; height: 20px; fill: none; stroke: var(--gold); stroke-width: 1.6; }
+
+@media (max-width: 1300px) {
+  .dir-e .subtabs button { padding: 6px 7px; font-size: 12px; letter-spacing: 0.04em; }
+  .pane { flex-wrap: wrap; }
+  .side { width: 100%; grid-template-columns: 1fr 1fr; align-items: start; }
+  .side.one { grid-template-columns: 1fr; }
+  .acts { column-count: 2; column-gap: 10px; }
+  table.q thead th { width: 42px; font-size: 10px; }
+  .dir-e .grids { flex-direction: row; }
+  .stash-grids { --cell: 26px; }
+  .dir-e .row .tooltip.float { left: auto !important; right: 8px; top: calc(100% + 4px) !important; }
+}
+
+.act.wp { padding: 4px 10px 5px; margin-bottom: 8px; }
+.act.wp table.q tbody tr { height: 21px; }
+.act.wp table.q { font-size: 12.5px; }
+.act.wp table.q thead th:not(:first-child) { width: 50px; }
+.act.wp table.q tbody th, .act.wp table.q td { padding: 0; line-height: 1.1; }
+
+</style></head>
+<body class="dir-b dir-d dir-d2 dir-e">
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="img/favicon.svg" alt="">
+      <h1>D2R Save Manager</h1>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="on">Characters</button>
+      <button role="tab">Items</button>
+      <button role="tab">Collection</button>
+      <button role="tab">Transfer</button>
+      <button role="tab">Backups</button>
+      <button role="tab">Scans</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="mode">
+      <div class="mode-shown"><span>Reign of the Warlock</span><span>Softcore</span></div>
+      <div class="mode-pick">
+        <select><option>Reign of the Warlock</option></select>
+        <select><option>Softcore</option></select>
+        <button class="small" disabled>Switch</button>
+      </div>
+      <div class="stats"><span>9 active</span><span>0 archived</span><span>459 items</span></div>
+    </div>
+    <div class="icons">
+      <button class="ghost" title="Rescan">⟳</button>
+      <button class="ghost" title="User guide">?</button>
+      <button class="ghost" title="Settings">⚙</button>
+      <button class="ghost" title="About">ⓘ</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="sidebar win">
+      <h2 class="win-title">Locations</h2>
+      <div class="win-body">
+        <ul class="folders">
+          <li class="on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 14M19 4L5 18M4 15l3 3M17 18l3-3"/></svg>
+            <span class="label">Active characters</span><span class="caret">▾</span><span class="n">9</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>
+            <span class="label">Played characters</span><span class="n">4</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14"/><path d="M4 11h16M10 14h4M8 6V3h8v3"/></svg>
+            <span class="label">Mules</span><span class="n">5</span>
+          </li>
+          <li class="sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12"/><path d="M3 13h18M10 13v3h4v-3M6 8l2-4h8l2 4"/></svg>
+            <span class="label">Shared stash</span><span class="n">1</span>
+          </li>
+        </ul>
+        <button class="primary wide">+ New folder</button>
+        <p class="hint">Drag characters onto a folder to archive them, or onto <strong>Active characters</strong> to give them back to the game.</p>
+      </div>
+    </aside>
+
+    <main class="list win">
+      <h2 class="win-title">Active characters</h2>
+      <div class="win-body">
+        <div class="filters">
+          <input type="text" placeholder="Filter by name…">
+          <select><option>All classes</option></select>
+          <label class="field"><span>Free space</span><select><option>any</option></select></label>
+          <label class="field"><span>Sort</span><select><option>Name</option></select></label>
+        </div>
+        <div class="bulk">
+          <button class="small">☑ Select all</button>
+          <button class="small">☐ Unselect all</button>
+        </div>
+        <h3 class="group">Played characters <span class="count">(4)</span></h3>
+        <div class="card on">
+          <img class="portrait" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
+          <span class="name" style="color:#ff4d4d">Eikar</span>
+          <span class="lvl">lvl 95</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Ilda</span>
+          <span class="lvl">lvl 91</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Lydia</span>
+          <span class="lvl">lvl 94</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Valhara</span>
+          <span class="lvl">lvl 90</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <h3 class="group">Mules <span class="count">(5)</span></h3>
+        <div class="card">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Mule-OneHand</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#f3e7c4" src="img/paladin.webp" alt="">
+          <span class="name" style="color:#f3e7c4">Mule-Runes</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#9bd17a" src="img/necromancer.webp" alt="">
+          <span class="name" style="color:#9bd17a">Mule-Sets</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
+          <span class="name" style="color:#6fa8ff">Mule-Charms</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+        <div class="card">
+          <img class="portrait" style="--class:#d9b04e" src="img/amazon.webp" alt="">
+          <span class="name" style="color:#d9b04e">Mule-Bows</span>
+          <span class="lvl">lvl 1</span>
+          <input type="checkbox" aria-label="Select">
+        </div>
+      </div>
+    </main>
+
+    <section class="sheet win">
+      <div class="win-body">
+        <button class="ghost close" title="Close">✕</button>
+        <div class="head">
+          <img class="portrait big" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
+          <div class="id">
+            <div class="cname" style="color:#ff4d4d">Eikar</div>
+            <div class="subline"><span>Warlock level 95</span><span>Reign of the Warlock</span></div>
+            <div class="badges">
+              <span class="gold-line">Gold on character: <b>123,191</b></span>
+              <span class="gold-line">Gold in personal stash: <b>2,500,000</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="file" title="Files: Eikar.d2s">modified 12/19/2026, 08:06 PM</div>
+        <nav class="subtabs" role="tablist"><button role="tab">Overview</button><button role="tab">Character</button><button role="tab">Mercenary</button><button role="tab">Skills</button><button role="tab" class=on>Quests and Waypoints</button><button role="tab">Items</button></nav>
+<div class="bar"><span class="seg"><button>Quests <span class="n">80 / 81</span></button><button class=on>Waypoints <span class="n">112 / 117</span></button></span>
+  <p class="help" style="margin:0 0 6px">What is done is dimmed. What is left stands out.</p></div>
+<div class="pane">
+  <div class="pane-main"><div class="acts"><div class="act wp"><table class="q"><thead><tr><th>Act I</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Rogue Encampment</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Cold Plains</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Stony Field</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Dark Wood</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Black Marsh</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Outer Cloister</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Jail Level 1</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Inner Cloister</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Catacombs Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act II</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Lut Gholein</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Sewers Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Dry Hills</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Halls of the Dead Level 2</th><td><span class="done">✔</span></td><td><span class=todo>○</span></td><td><span class="done">✔</span></td></tr><tr><th>Far Oasis</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Lost City</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Palace Cellar Level 1</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Arcane Sanctuary</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Canyon of the Magi</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act III</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Kurast Docks</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Spider Forest</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Great Marsh</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>Flayer Jungle</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>Lower Kurast</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Kurast Bazaar</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Upper Kurast</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Travincal</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Durance of Hate Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act IV</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>The Pandemonium Fortress</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>City of the Damned</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>River of Flame</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act V</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Harrogath</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Frigid Highlands</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Arreat Plateau</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Crystalline Passage</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Glacial Trail</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>Halls of Pain</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Frozen Tundra</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>The Ancients' Way</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Worldstone Keep Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div></div></div>
+  <aside class="side">
+<div class="box"><h4 class="box-title">Rewards to collect</h4>
+  <div class="diff">Normal</div><div class="sumline"><span class="rw" style="margin:0">★</span><span>Tools of the Trade</span><small>Charsi’s imbue available</small></div>
+  <div class="diff">Nightmare</div><div class="sumline"><span class="rw" style="margin:0">★</span><span>Tools of the Trade</span><small>Charsi’s imbue available</small></div>
+</div>
+<div class="box"><h4 class="box-title">Unfinished quests</h4>
+  <div class="diff">Nightmare</div><div class="sumline"><span>◐</span><span>Sisters' Burial Grounds</span></div>
+</div>
+<div class="box"><h4 class="box-title">Waypoints</h4>
+  <table class="kv"><tr><th>Normal</th><td>39 / 39</td></tr><tr><th>Nightmare</th><td>38 / 39</td></tr><tr><th>Hell</th><td>35 / 39</td></tr></table>
+</div>
+<div class="box"><h4 class="box-title">Legend</h4><div class="legend">
+  <span><span class="done">✔</span> Completed (waypoint: activated)</span><span>◐ Started</span><span>○ Not started (waypoint: not activated)</span><span><span class="rw" style="margin:0">★</span> Reward to collect</span></div>
+</div></aside>
+</div>
+      </div>
+    </section>
+  </div>
+</div>
+</body></html>

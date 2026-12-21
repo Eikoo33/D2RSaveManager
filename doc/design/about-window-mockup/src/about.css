@@ -1,0 +1,193 @@
+/* ---------- TASK-125: the About window and the new version notice on the graphic base of mockup E ---------- */
+.app.has-banner { grid-template-rows: auto auto 1fr; }
+a { color: var(--gold-pale); text-decoration: underline; text-decoration-color: var(--gold-deep); text-underline-offset: 3px; }
+.ext { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; flex: none; }
+
+/* ---------- new version banner: the turquoise of today, in the shapes of the base ---------- */
+.up-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 16px;
+  background: #0f3236;
+  color: #8fe3dc;
+  border-bottom: 1px solid #1d5b61;
+  font-size: 14.5px;
+}
+.up-banner strong { color: #d4f7f3; font-weight: 600; }
+.up-banner .up-now { color: #8fe3dc; }
+.up-banner .up-push { margin-left: auto; }
+.dir-b .up-banner button:not(.ghost) {
+  background: #0a2225;
+  border-color: #3d8f96;
+  color: #d4f7f3;
+  padding: 3px 12px;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dir-b .up-banner button.up-quiet { border-color: #1d5b61; color: #8fe3dc; }
+
+/* ---------- the dot on the header button while a newer version exists ---------- */
+.icons .ghost { position: relative; }
+.icons .ghost.has-news::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5fd6cc;
+  box-shadow: 0 0 0 2px #161412;
+}
+
+/* ---------- backdrop and window ---------- */
+.ab-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  display: grid;
+  place-items: center;
+  z-index: 90;
+}
+.dir-b .ab-win {
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  border-right: 1px solid var(--gold);
+  box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep), 0 18px 48px rgba(0, 0, 0, 0.85);
+}
+.dir-b .ab-win .win-title { font-size: 15px; }
+.dir-b .ab-win .win-body { padding: 18px 22px 6px; }
+
+/* who and which version: the first thing read */
+.ab-head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+.ab-head img { width: 64px; height: 64px; grid-row: 1 / span 2; }
+.ab-name { font-family: var(--display); font-weight: 600; letter-spacing: 0.06em; font-size: 21px; color: var(--gold-pale); align-self: end; }
+.ab-version { font-size: 17px; font-weight: 600; color: var(--text); align-self: start; }
+
+/* state of the version */
+.ab-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  background: var(--stone);
+  border: 1px solid var(--rule);
+  font-size: 14.5px;
+}
+.ab-state .ab-mark { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ab-state .ab-text { flex: 1; min-width: 0; }
+.ab-state .ab-sub { display: block; font-size: 12.5px; color: var(--ash); }
+.ab-state.ok .ab-mark { color: #7fce8a; }
+.ab-state.new { background: #0f3236; border-color: #1d5b61; color: #d4f7f3; box-shadow: inset 3px 0 0 #5fd6cc; }
+.ab-state.new .ab-mark { color: #5fd6cc; }
+.ab-state.new .ab-sub { color: #8fe3dc; }
+.ab-state.new a { color: #d4f7f3; text-decoration-color: #3d8f96; }
+.ab-state.unknown .ab-mark { color: var(--ash); }
+.ab-state.unknown { color: var(--ash); }
+.dir-b .ab-state button.primary { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+
+/* the links, one per line, each saying where it leads */
+.ab-group {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: var(--track);
+  font-size: 12.5px;
+  color: var(--gold);
+  margin: 18px 0 2px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+.ab-links { list-style: none; margin: 0; padding: 0; }
+.ab-links li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 6px 2px; border-bottom: 1px solid #221e19; }
+.ab-links li:last-child { border-bottom: 0; }
+.ab-links a { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; }
+.ab-links .ab-where { font-size: 12.5px; color: var(--ash); white-space: nowrap; }
+
+/* fixed foot */
+.ab-foot { display: flex; justify-content: flex-end; margin: 0 4px 4px; padding: 10px 18px 12px; border-top: 1px solid var(--rule); }
+
+/* ---------- close-up page of the header buttons ---------- */
+body.hd-page { height: auto; overflow: visible; padding: 14px 16px 18px; }
+.hd-page .hd-cap { font-size: 13px; color: var(--ash); margin: 14px 0 6px; }
+.hd-page .hd-cap:first-child { margin-top: 0; }
+.hd-page .hd-cap b { color: var(--gold-pale); font-weight: 600; }
+.hd-page .top { justify-content: flex-end; border: 1px solid var(--rule); border-bottom: 1px solid var(--gold); position: relative; }
+.hd-page .hd-today { height: 126px; border: 1px solid var(--rule); background: url(img/new-version.png) right top no-repeat; }
+/* proposal A: three buttons, the third is a Help menu that holds the guide and About */
+.dir-b .hd-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 14px;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ash);
+  position: relative;
+}
+.dir-b .hd-help.open { color: var(--gold-pale); border-color: var(--gold-deep); background: #100e0c; }
+.dir-b .hd-help.has-news::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5fd6cc;
+  box-shadow: 0 0 0 2px #161412;
+}
+.hd-menu {
+  position: absolute;
+  right: 16px;
+  top: 84px;
+  z-index: 5;
+  min-width: 250px;
+  background: var(--slab);
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+  padding: 4px;
+  font-size: 14.5px;
+}
+.hd-menu div { display: flex; justify-content: space-between; gap: 18px; padding: 6px 10px; }
+.hd-menu div + div { border-top: 1px solid #221e19; }
+.hd-menu .hd-new { color: #8fe3dc; }
+.hd-menu small { color: var(--ash); font-size: 12.5px; }
+.hd-space { height: 124px; }
+/* proposal B: the four buttons keep their sign and get a word */
+.hd-labelled { display: flex; gap: 4px; }
+.dir-b.dir-d .top .hd-labelled button:not(.ghost) {
+  box-shadow: none;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-width: 58px;
+  padding: 2px 6px;
+  background: none;
+  border: 0;
+  color: var(--ash);
+  position: relative;
+}
+.hd-labelled .g { font-size: 17px; line-height: 22px; }
+.hd-labelled .w { font-size: 12px; line-height: 15px; }
+.dir-b .hd-labelled button.has-news::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5fd6cc;
+  box-shadow: 0 0 0 2px #161412;
+}
+
+@media (max-width: 1300px) {
+  .up-banner { font-size: 14px; gap: 10px; padding: 6px 12px; }
+}

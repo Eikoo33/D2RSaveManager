@@ -1,0 +1,55 @@
+# Mockup of the Settings window
+
+This folder holds the mockup of the Settings window in the graphic base of mockup E. The review of the window made it (Backlog task TASK-124). It is the model of the new layout of the Settings window (Backlog task TASK-130).
+
+The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
+
+## Files
+
+| File | What it shows |
+|---|---|
+| `settings-general.html`, `settings-general.png` | the General tab at 1440 × 900: the settings in groups on two columns, two fields marked "changed", and the foot that names the changes not saved |
+| `settings-general-detail.html`, `settings-general-detail.png` | a close-up at scale 2 of the General tab |
+| `settings-log.html`, `settings-log.png` | the Log tab: the filters, the counts of errors and warnings, and the events with one error and one opened detail |
+| `settings-data.html`, `settings-data.png` | the Data tab: the export, the import and the place of the files |
+| `settings-data-import.html`, `settings-data-import.png` | the import window over the Data tab: the warning and the question on the dated collections at the top |
+| `narrow/settings-*-1100.png` | the four pages at 1100 px of width |
+| `src/` | the sources of the pages: the style sheets in layers, `t124.css` for this window, one `dlg-*.html` file per page, the script `build.py` that builds the pages, and the script `shot.sh` that takes one screenshot |
+| `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
+
+Open `settings-general.html` in a browser to see the mockup. It loads nothing from the network.
+
+## Rebuild and screenshots
+
+1. Run `python3 -B src/build.py`. It writes the four `settings-*.html` pages. `settings-general-detail.html` is written by hand: it shows `settings-general.html` in a moved frame.
+2. Run `src/shot.sh <page> <png> [width] [height] [scale]` from WSL to retake a screenshot. For example `src/shot.sh settings-general.html settings-general.png 1440 900`.
+3. The close-up is `src/shot.sh settings-general-detail.html settings-general-detail.png 1000 830 2`.
+
+The script keeps the Edge profile in the Windows temporary folder, outside the repository.
+
+## What is invented
+
+The content is illustrative. The values of the settings, the events of the log, the zip file and its collections are examples. No page reads the data folder.
+
+The application behind the window is the Characters tab of mockup E.
+
+## Decisions
+
+The decisions on this mockup are in the notes of Backlog task TASK-124. Backlog task TASK-130 applies them.
+
+The mockup does not draw two things that the user asked for:
+
+- The mockup shows no confirmation at closing.
+- The mockup shows no "show more" control in the log.
+
+The counts of the log are not buttons.
+
+## Fonts
+
+The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
+
+The build script writes this path into the pages. The pages lose their fonts when the folder of the Characters mockup moves.
+
+## Style layers
+
+`src/base.css`, `b.css`, `d.css`, `d2.css`, `e.css` and `svgs.py` are unchanged copies of the files of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `src/body-e-nocard.html` is an unchanged copy too. They stay here so that the mockup builds alone. `base.css` still names `fonts/`. The build script replaces it by the shared path.
