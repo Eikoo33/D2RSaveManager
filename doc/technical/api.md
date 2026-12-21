@@ -821,6 +821,14 @@ The two routes check the zip whole first, the same way, before anything is writt
 1. first, one entry per mode whose dated collection the zip holds, in the order of the zip;
 2. then, one entry per mode where the zip holds trophies but no dated collection, and one of these trophies ends the dated collection in progress. The entry then has `startedAt` null and `currentWonAsTrophy` true.
 
+Its `trophies` has one entry per mode whose trophies the zip holds, in the order of the zip:
+
+- `trophies` is the number of trophies of the zip for that mode.
+- `trophiesAdded` is the number of them the import adds. A trophy is left out when the mode already has a trophy with its start date.
+- The trophies of the data folder that cannot be read count as none. All the trophies of the zip then count as added. The import itself is refused in that case.
+
+A mode whose trophies end no dated collection has an entry in `trophies` and none in `datedCollections`. The API answers these entries even while the setting `datedCollections` is off.
+
 `import` writes the files and answers `DataImportResult`:
 
 1. The import is refused at once while another import runs. It is then refused while one of these runs: a backup of the saves, the deletion of a backup, or a restore of the collection.
@@ -834,6 +842,7 @@ The two routes check the zip whole first, the same way, before anything is writt
    - `datedCollections` of the answer first has one line per dated collection of the zip. Each line gives its mode, its outcome (`dated`), the path where the dated collection in progress was set aside (`setAside`) and `wonAsTrophy`.
    - `wonAsTrophy` is `true` when a trophy of the zip has the start date of the dated collection in progress. That one was already won, so the import ended it.
    - `datedCollections` then has a line with `dated: "none"` in one more case: a trophy of the zip ended the dated collection in progress of a mode, and the zip holds no dated collection of that mode.
+   - `trophies` of the answer has one line per mode whose trophies the zip holds, in the order of the zip. Its `trophiesAdded` is the number of trophies of the zip added to those of the mode. It is 0 when none was new.
 3. The application reads again the settings, the histories, the collections the zip held and the dated collections it wrote or deleted, even after a failure.
 4. The saves are scanned (trigger `CHANGE`), even after a failure. The scan completes the imported collections at once with what the saves hold. The answer comes after the scan.
 

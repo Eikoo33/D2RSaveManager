@@ -3341,7 +3341,7 @@ components:
       description: what the zip of an export holds, compared with the data folder
       type: object
       additionalProperties: false
-      required: [exportedAt, applicationVersion, settings, collections, favouriteLists, histories, datedCollections]
+      required: [exportedAt, applicationVersion, settings, collections, favouriteLists, histories, datedCollections, trophies]
       properties:
         exportedAt: { type: integer, format: int64, description: 'when the export was written (ms since 1970), from its manifest' }
         applicationVersion: { type: string, description: 'version of the application that wrote the export, from its manifest' }
@@ -3350,6 +3350,16 @@ components:
         favouriteLists: { type: array, items: { $ref: '#/components/schemas/ImportedFavouriteList' }, description: 'in the order of the zip' }
         histories: { type: array, items: { $ref: '#/components/schemas/ImportedHistory' }, description: 'in the order of the zip' }
         datedCollections: { type: array, items: { $ref: '#/components/schemas/ImportedDatedCollection' }, description: 'one entry per game mode whose dated collection the zip holds, in the order of the zip; then one per game mode whose trophies alone the zip holds, when one of them ends the dated collection in progress of that mode' }
+        trophies: { type: array, items: { $ref: '#/components/schemas/ImportedTrophies' }, description: 'one entry per game mode whose trophies the zip holds, in the order of the zip' }
+    ImportedTrophies:
+      description: the trophies a zip brings for a game mode, compared with those of the data folder
+      type: object
+      additionalProperties: false
+      required: [mode, trophies, trophiesAdded]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        trophies: { type: integer, format: int32, minimum: 0, description: 'number of trophies of the zip for that mode' }
+        trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'number of them the import adds: those whose start date no trophy of the mode has. Trophies of the data folder that cannot be read count as none, and the import is then refused' }
     ImportedDatedCollection:
       description: the dated collection a zip brings for a game mode, or what its trophies alone do there, compared with the dated collection in progress of that mode and with its trophies
       type: object
@@ -3403,13 +3413,22 @@ components:
       description: what an import replaced
       type: object
       additionalProperties: false
-      required: [settings, collections, favouriteLists, histories, datedCollections]
+      required: [settings, collections, favouriteLists, histories, datedCollections, trophies]
       properties:
         settings: { type: boolean, description: 'the settings were replaced' }
         collections: { type: integer, format: int32, minimum: 0, description: 'collections replaced' }
         favouriteLists: { type: integer, format: int32, minimum: 0, description: 'favourite lists written' }
         histories: { type: integer, format: int32, minimum: 0, description: 'histories replaced' }
         datedCollections: { type: array, items: { $ref: '#/components/schemas/DatedImported' }, description: 'what became of each dated collection of the zip, in the order of the zip; then one entry per mode whose dated collection in progress a trophy of the zip ended, the zip holding no dated collection of that mode (`dated` is then `none`)' }
+        trophies: { type: array, items: { $ref: '#/components/schemas/TrophiesImported' }, description: 'one entry per game mode whose trophies the zip holds, in the order of the zip' }
+    TrophiesImported:
+      description: the trophies an import added to those of a game mode
+      type: object
+      additionalProperties: false
+      required: [mode, trophiesAdded]
+      properties:
+        mode: { $ref: '#/components/schemas/GameMode' }
+        trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'number of trophies of the zip added to those of the mode; 0 when none was new' }
     DatedImported:
       description: what an import did with the dated collections of a mode, the one of the zip and the one in progress
       type: object

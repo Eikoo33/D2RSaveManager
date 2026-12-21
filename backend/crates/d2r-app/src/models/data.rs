@@ -26,6 +26,21 @@ pub struct DataImportInspection {
     pub histories: Vec<ImportedHistory>,
     /// The dated collections of the zip, in its order.
     pub dated_collections: Vec<ImportedDatedCollection>,
+    /// The trophies of the zip, one entry per game mode, in its order.
+    pub trophies: Vec<ImportedTrophies>,
+}
+
+/// The trophies of a game mode in the zip, compared with those of the data folder.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportedTrophies {
+    /// Their game mode.
+    pub mode: GameMode,
+    /// Number of trophies of the zip.
+    pub trophies: usize,
+    /// Number of them the import adds: those whose start date no trophy of the mode has. Trophies
+    /// of the data folder that cannot be read count as none: the import is then refused.
+    pub trophies_added: usize,
 }
 
 /// A dated collection of the zip, compared with the dated collection in progress of its mode.
@@ -127,6 +142,18 @@ pub struct DataImportResult {
     /// collection in progress that a trophy of the zip ended, the zip holding no dated
     /// collection of its mode.
     pub dated_collections: Vec<DatedImported>,
+    /// The trophies added for each game mode whose trophies the zip holds, in its order.
+    pub trophies: Vec<TrophiesImported>,
+}
+
+/// The trophies an import added to those of a game mode.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrophiesImported {
+    /// Their game mode.
+    pub mode: GameMode,
+    /// Number of trophies of the zip added to those of the mode; 0 when none was new.
+    pub trophies_added: usize,
 }
 
 /// What an import did with the dated collections of a game mode: the one of the zip, and the

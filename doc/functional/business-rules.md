@@ -997,6 +997,13 @@ The import reads a zip made by the export. It runs in two steps:
 1. The inspection shows what the zip holds and what it would replace. It writes nothing.
 2. The import, confirmed by the user, writes it.
 
+**The count of the trophies**, for each game mode whose trophies the zip holds:
+
+- the inspection gives the number of trophies of the zip and the number the import would add;
+- the result gives the number added. It is 0 when no trophy was new;
+- a trophy is added only when the mode has no trophy of the same start date, as at a restore;
+- when the trophies of the mode cannot be read, the inspection counts them as none. Every trophy of the zip then counts as new. The import itself is refused.
+
 **What is checked first**, the whole zip, before any file is written:
 
 | Check | Refused when |

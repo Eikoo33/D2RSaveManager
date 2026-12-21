@@ -14,6 +14,7 @@ use d2r_app::models::collection::{CollectionState, DatedOutcome};
 use d2r_app::models::data::{
     CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
     ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
+    ImportedTrophies, TrophiesImported,
 };
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::{GameKind, GameMode};
@@ -210,6 +211,11 @@ fn inspecting() -> FakeApp {
                 choice_required: false,
             },
         ],
+        trophies: vec![ImportedTrophies {
+            mode: GameMode::new(GameKind::Expansion, false),
+            trophies: 3,
+            trophies_added: 2,
+        }],
     });
     app.data.import = Ok(DataImportResult {
         settings: true,
@@ -223,6 +229,10 @@ fn inspecting() -> FakeApp {
                 "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json".to_owned(),
             ),
             won_as_trophy: true,
+        }],
+        trophies: vec![TrophiesImported {
+            mode: GameMode::new(GameKind::Expansion, false),
+            trophies_added: 2,
         }],
     });
     app
@@ -273,6 +283,11 @@ async fn the_zip_of_an_inspection_is_passed_on_and_its_answer_served() {
                 "currentWonAsTrophy": true,
                 "choiceRequired": false,
             }],
+            "trophies": [{
+                "mode": { "gameKind": "expansion", "hardcore": false },
+                "trophies": 3,
+                "trophiesAdded": 2,
+            }],
         })
     );
     assert_eq!(*app.data.received.lock().unwrap(), [zip]);
@@ -295,6 +310,10 @@ async fn the_zip_of_an_import_is_passed_on_and_what_it_replaced_served() {
                 "dated": "restored",
                 "setAside": "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json",
                 "wonAsTrophy": true,
+            }],
+            "trophies": [{
+                "mode": { "gameKind": "expansion", "hardcore": false },
+                "trophiesAdded": 2,
             }],
         })
     );
