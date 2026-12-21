@@ -10,14 +10,17 @@ use std::time::Duration;
 use d2r_core::game_mode::{GameKind, GameMode};
 use tracing::Level;
 
-use super::{COPIES, Facade, Fixture, T0, with_backups, with_collection_copies, with_lydia};
+use super::{
+    COPIES, EIKAR, Facade, Fixture, STASH, T0, with_backups, with_collection_copies, with_lydia,
+    zip,
+};
 use crate::backup::BackupTrigger;
 use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::dated_collection::DatedCollection;
 use crate::collection::dated_restore::DatedChoice;
 use crate::collection::dated_service::{
-    DatedAction, DatedBlocked, DatedCollectionError, DatedState,
+    DatedAction, DatedBlocked, DatedCollectionError, DatedOverview, DatedState,
 };
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::rune_counts::RuneCounts;
@@ -26,10 +29,16 @@ use crate::collection::trophy::Trophy;
 use crate::data::data_folder::{CheckedContent, DataFile};
 use crate::data::data_import::DataImportError;
 use crate::history::history_store::HistoryPageSize;
-use crate::inbound::{Application, BackupCommands, CollectionCommands, DataCommands, TrayFacade};
+use crate::inbound::{
+    Application, BackupCommands, CollectionCommands, DataCommands, SettingsCommands, TrayFacade,
+};
 use crate::models::collection::DatedOutcome;
 use crate::models::data::{ImportedTrophies, TrophiesImported};
+use crate::models::dated_collections::{DatedCollectionStarted, DatedCollectionState, TrophyEntry};
+use crate::scan::library::ScanTrigger;
+use crate::settings::SettingsUpdate;
 use crate::testing::data_folder::FakeDataFolder;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
@@ -83,14 +92,6 @@ fn dated(millis: i64) -> DatedCollection {
         Timestamp::from_millis(millis),
         StartSnapshot::new([], RuneCounts::default()),
     )
-}
-
-/// A zip of an export holding `entries` after its manifest.
-fn zip(entries: &[(&str, &str)]) -> Vec<u8> {
-    let manifest = FakeDataFolder::manifest_of("1.6.0", Timestamp::from_millis(T0));
-    let mut all = vec![("manifest.json", manifest.as_str())];
-    all.extend_from_slice(entries);
-    FakeDataFolder::zip_of(&all)
 }
 
 /// `fixture`, whose data folder writes the dated collection of a zip as [`dated`] of
@@ -523,4 +524,199 @@ fn a_dated_collection_restored_is_the_one_held_at_once_and_the_scans_keep_it() {
         panic!("no dated collection kept");
     };
     assert_eq!(kept.started_at(), Timestamp::from_millis(T0 - 5));
+}
+
+#[test]
+fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_following_the_setting() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    let mode = GameMode::default();
+    let dated = &fixture.dated_collections;
+    assert_eq!(
+        facade.dated_collection(),
+        Err(DatedCollectionError::NotFound)
+    );
+    // started now, over what the saves hold: nothing found yet
+    assert_eq!(
+        facade.start_dated_collection(),
+        Ok(Timestamp::from_millis(T0))
+    );
+    assert_eq!(
+        facade.dated_collections(),
+        DatedOverview {
+            enabled: true,
+            total: 676,
+            dated: DatedState::InProgress {
+                started_at: Timestamp::from_millis(T0),
+                found: 0,
+                paused: false,
+                ended_at: None,
+            },
+            trophies: Ok(Vec::new()),
+        }
+    );
+    assert_eq!(facade.dated_collection().map(|view| view.found), Ok(0));
+    assert_eq!(
+        facade.trophy(Timestamp::from_millis(T0)),
+        Err(DatedCollectionError::TrophyNotFound)
+    );
+    assert_eq!(dated.writes(), 1);
+
+    // a save that comes in: its items are new to the dated collection, whose novelties count
+    let _eikar = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Eikar.d2s", EIKAR);
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 2);
+    let found = facade.dated_collection().expect("in progress").found;
+    assert!(found > 0);
+    assert_eq!(facade.collection_novelties(mode), found);
+
+    // turned off: the scan made at once pauses it, the next ones record nothing in it, and
+    // the badge counts the global collection
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(false),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(dated.writes(), 3);
+    let LoadedDatedCollection::Kept(paused) = dated.load_dated(mode) else {
+        panic!("no dated collection");
+    };
+    assert!(paused.paused());
+    let _stash = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\ModernSharedStashSoftCoreV2.d2i", STASH);
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 3);
+    assert_eq!(
+        facade.collection_novelties(mode),
+        facade.collection().novelties
+    );
+    assert_eq!(
+        facade.delete_dated_collection(),
+        Err(DatedCollectionError::TurnedOff)
+    );
+
+    // turned on again: the scan made at once resumes it, the stash found in the pause counts
+    // for nothing
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(dated.writes(), 4);
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_eq!(facade.dated_collection().map(|view| view.found), Ok(found));
+    // the next scan records the finds of the Chronicle of the stash dated after the pause
+    // (the clock of the test stays at the start); an unchanged setting scans nothing more
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 5);
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
+    assert_eq!(dated.writes(), 5);
+
+    // deleted, after it is set aside in the data folder
+    let deleted = facade.delete_dated_collection().expect("deleted");
+    assert!(deleted.found.is_some_and(|lost| lost > found));
+    assert!(
+        deleted
+            .set_aside
+            .is_some_and(|path| path.starts_with("C:\\data\\set-aside\\")),
+    );
+    assert_eq!(dated.load_dated(mode), LoadedDatedCollection::Absent);
+}
+
+#[test]
+fn the_inbound_port_serves_the_dated_collections_of_the_mode_shown() {
+    let mut fixture = with_lydia("en");
+    let mode = GameMode::default();
+    let trophy = Trophy::restore(
+        Timestamp::from_millis(T0 - 10),
+        Timestamp::from_millis(T0 - 5),
+        BTreeMap::new(),
+    );
+    fixture.dated_collections = FakeDatedCollectionStore::default().with_trophy(mode, trophy);
+    let facade = fixture.facade();
+    let commands: &dyn CollectionCommands = &facade;
+    // the first scan, made before, logs its own lines
+    commands.collection();
+    let (started, logged) = captured(|| commands.start_dated());
+    assert_eq!(
+        started,
+        Ok(DatedCollectionStarted {
+            started_at: Timestamp::from_millis(T0)
+        })
+    );
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Dated collection of Reign of the Warlock, softcore started: 40 items in its snapshot"
+                .to_owned()
+        )]
+    );
+    let (refused, logged) = captured(|| commands.start_dated());
+    assert_eq!(refused, Err(DatedCollectionError::InProgress));
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Start of a dated collection of Reign of the Warlock, softcore refused: a dated \
+             collection is in progress"
+                .to_owned()
+        )]
+    );
+    let overview = commands.dated_overview();
+    assert_eq!(
+        (overview.enabled, overview.total, overview.dated.state),
+        (true, 676, DatedCollectionState::InProgress)
+    );
+    assert_eq!(
+        overview.trophies,
+        [TrophyEntry {
+            started_at: Timestamp::from_millis(T0 - 10),
+            ended_at: Timestamp::from_millis(T0 - 5),
+            found: 0,
+        }]
+    );
+    assert_eq!(
+        commands.dated_view().map(|view| view.started_at),
+        Ok(Some(Timestamp::from_millis(T0)))
+    );
+    assert_eq!(
+        commands
+            .trophy_view(Timestamp::from_millis(T0 - 10))
+            .map(|view| view.started_at),
+        Ok(Some(Timestamp::from_millis(T0 - 10)))
+    );
+    let (deleted, logged) = captured(|| commands.delete_dated());
+    let deleted = deleted.expect("deleted");
+    assert_eq!(deleted.found, Some(0));
+    assert_eq!(logged.len(), 1, "{logged:?}");
+    assert!(
+        logged[0].1.starts_with(
+            "Dated collection of Reign of the Warlock, softcore deleted: 0 finds lost; set aside \
+             in C:\\data\\set-aside\\"
+        ),
+        "{logged:?}"
+    );
+    assert!(
+        deleted
+            .set_aside
+            .is_some_and(|path| path.starts_with("C:\\data\\set-aside\\")),
+    );
+    assert_eq!(
+        commands.dated_overview().dated.state,
+        DatedCollectionState::None
+    );
 }

@@ -1,0 +1,126 @@
+//! The commands of the settings through the facade: each change applied, the scans it causes and its refusals.
+
+use d2r_core::game_mode::{GameKind, GameMode};
+
+use crate::history::history_store::HistoryPageSize;
+use crate::inbound::{Application, SettingsCommands};
+use crate::scan::library::ScanTrigger;
+use crate::settings::log_level::LogLevel;
+use crate::settings::{SettingsError, SettingsUpdate};
+
+use super::{Fixture, MINUTE, SECOND, T0, at, scan_settings, with_lydia};
+
+#[test]
+fn the_level_of_the_logs_is_applied_once_the_settings_are_read_then_after_each_change() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    assert_eq!(fixture.log_levels.applied(), [LogLevel::Info]);
+
+    let update = SettingsUpdate {
+        log_level: Some(LogLevel::Debug),
+        ..SettingsUpdate::default()
+    };
+    assert_eq!(
+        facade
+            .update_settings(&update)
+            .map(|s| s.settings.log_level),
+        Ok(LogLevel::Debug)
+    );
+
+    assert_eq!(
+        fixture.log_levels.applied(),
+        [LogLevel::Info, LogLevel::Debug]
+    );
+}
+
+#[test]
+fn a_new_scan_interval_reschedules_the_periodic_scan() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    facade.start_scans();
+    fixture.clock.set(T0 + SECOND);
+
+    let settings = facade
+        .update_settings(&SettingsUpdate {
+            scan_interval_minutes: Some(20),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    assert_eq!(settings.settings.scan_interval_minutes, 20);
+    assert_eq!(facade.next_scan_at(), at(T0 + SECOND + 20 * MINUTE));
+}
+
+#[test]
+fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
+    let facade = with_lydia("en").facade();
+    let hidden = facade.snapshot(&scan_settings(&facade));
+    facade
+        .update_settings(&SettingsUpdate {
+            show_misc_items: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let listed = facade.snapshot(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_ne!(listed.fingerprint, hidden.fingerprint);
+    // her key, her two tomes, her quiver and the twelve potions of her belt
+    assert_eq!(listed.items.len(), hidden.items.len() + 16);
+    assert_eq!(hidden.hidden_items["/Lydia"].len(), 4);
+    assert_eq!(listed.hidden_items["/Lydia"], []);
+}
+
+#[test]
+fn choosing_another_mode_scans_again_and_shows_it_even_without_saves() {
+    let facade = with_lydia("en").facade();
+    let warlock = facade.snapshot(&scan_settings(&facade));
+    let expansion = GameMode::new(GameKind::Expansion, true);
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(GameKind::Expansion),
+            hardcore: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let next = facade.snapshot(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_ne!(next.fingerprint, warlock.fingerprint);
+    // Lydia is the only save, of another mode: the mode chosen is shown, empty
+    assert_eq!(next.game_mode, expansion);
+    assert_eq!(next.game_modes, [GameMode::default()]);
+    assert!(next.characters.is_empty());
+}
+
+#[test]
+fn a_refused_setting_changes_nothing() {
+    let facade = Fixture::new().facade();
+    let refused = facade.update_settings(&SettingsUpdate {
+        scan_interval_minutes: Some(-1),
+        ..SettingsUpdate::default()
+    });
+    assert!(matches!(
+        refused,
+        Err(SettingsError::ScanIntervalOutOfRange { .. })
+    ));
+    assert_eq!(facade.settings().scan_interval_minutes, 10);
+}
+
+#[test]
+fn a_rescan_scans_with_the_manual_trigger() {
+    let facade = Fixture::new().facade();
+    facade.snapshot(&scan_settings(&facade));
+
+    facade.rescan(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
+    assert_eq!(
+        facade
+            .scan_page(0, HistoryPageSize::new(10).expect("a page size"))
+            .total,
+        2
+    );
+}

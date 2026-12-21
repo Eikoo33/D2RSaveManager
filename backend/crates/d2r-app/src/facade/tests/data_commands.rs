@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use tracing::Level;
 
-use super::{Fixture, LYDIA, MINUTE, SAVES, T0};
+use super::{Fixture, LYDIA, MINUTE, SAVES, T0, zip};
 use std::path::PathBuf;
 
 use crate::backup::restore_error::RestoreError;
@@ -29,14 +29,6 @@ use crate::settings::settings_store::StoredSettings;
 use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
-
-/// A zip of an export holding `entries` after its manifest.
-fn zip(entries: &[(&str, &str)]) -> Vec<u8> {
-    let manifest = FakeDataFolder::manifest_of("1.6.0", Timestamp::from_millis(T0));
-    let mut all = vec![("manifest.json", manifest.as_str())];
-    all.extend_from_slice(entries);
-    FakeDataFolder::zip_of(&all)
-}
 
 /// The collection of the zip, started an hour before [`T0`].
 fn imported_collection() -> Collection {
@@ -461,4 +453,18 @@ fn a_backup_is_not_deleted_while_an_import_writes() {
         )]
     );
     assert_eq!(fixture.trash.trashed(), Vec::<PathBuf>::new());
+}
+
+#[test]
+fn the_data_are_exported_from_the_data_folder_dated_by_the_clock() {
+    let mut fixture = Fixture::new();
+    fixture.data = FakeDataFolder::default().with_file(DataFile::Settings, b"{}");
+
+    let exported = fixture.facade().export_data().expect("exported");
+
+    assert_eq!(exported.name, "d2r-save-manager-data-20260615-100000.zip");
+    assert_eq!(
+        String::from_utf8(exported.bytes).expect("text"),
+        format!("manifest {} {T0}\nsettings.json", env!("CARGO_PKG_VERSION"))
+    );
 }
