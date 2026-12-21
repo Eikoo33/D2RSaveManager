@@ -1,10 +1,10 @@
 ---
 id: TASK-86
 title: 'Collection: global collection and dated collections'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T10:30:39Z'
+updated_date: '2026-12-21T13:43:52Z'
 labels:
   - backend
   - frontend
@@ -60,24 +60,24 @@ Open questions for the user:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The open questions of the description are answered by the user and recorded in the notes before any development
-- [ ] #2 Each game mode has one global collection, started without a choice screen by the take-over of what exists
-- [ ] #3 A dated collection counts only what is found after its start date, and nothing the saves held at that date
-- [ ] #4 A new dated collection is refused while another one is in progress and not complete, and allowed after its deletion
-- [ ] #5 The Collection tab lets the user switch between the global collection and the dated one
-- [ ] #6 The rules, the API, the storage and the user guide describe both kinds of collection
-- [ ] #7 The dated collection of the game mode shown is deleted from the Collection tab only after a danger confirmation that names the mode and says the finds and their dates are lost; the global collection and the collections of the other modes are unchanged (taken over from TASK-85)
-- [ ] #8 Deleting a dated collection that does not exist is refused with an error code; the deletion is logged at INFO in the collection category and a failed write at ERROR (taken over from TASK-85)
-- [ ] #9 No text of the interface says any more that a started collection cannot be reset (taken over from TASK-85)
-- [ ] #10 A setting turns the dated collections off: the interface then shows nothing about them, the dated collection in progress records nothing, and the user is warned of it when turning the setting off
+- [x] #2 Each game mode has one global collection, started without a choice screen by the take-over of what exists
+- [x] #3 A dated collection counts only what is found after its start date, and nothing the saves held at that date
+- [x] #4 A new dated collection is refused while another one is in progress and not complete, and allowed after its deletion
+- [x] #5 The Collection tab lets the user switch between the global collection and the dated one
+- [x] #6 The rules, the API, the storage and the user guide describe both kinds of collection
+- [x] #7 The dated collection of the game mode shown is deleted from the Collection tab only after a danger confirmation that names the mode and says the finds and their dates are lost; the global collection and the collections of the other modes are unchanged (taken over from TASK-85)
+- [x] #8 Deleting a dated collection that does not exist is refused with an error code; the deletion is logged at INFO in the collection category and a failed write at ERROR (taken over from TASK-85)
+- [x] #9 No text of the interface says any more that a started collection cannot be reset (taken over from TASK-85)
+- [x] #10 A setting turns the dated collections off: the interface then shows nothing about them, the dated collection in progress records nothing, and the user is warned of it when turning the setting off
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -101,7 +101,15 @@ Open questions for the user:
 | 4 | main | orchestrator | main merged into the feature branch (TASK-35, TASK-37) | 8463c401 | GATES OK, 3277 passed, 2 ignored | done |
 | 5 | 8b1 | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection and trophies; setting "Collections datées" in the Settings window with its warning; texts en / fr | a51bbc59 / cb5631cb | 105 files, 1855 tests, 100 %, build OK | done |
 | 5 | 8b2 | frontend-developer | Choice of the dated collection to keep at a restore of a backup and at an import of the data; lines of a backup and of a zip; result sentences; texts en / fr | 4b3d604e … c66b44cc / 13afcdb6 | 106 files, 1912 tests, 100 %, build OK | done |
-| 6 | 9 | frontend-developer, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed |  |  | in progress |
+| 6 | 9 | frontend-developer, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed; substance fixes found by the reviews | 1c4cb658 … e67517ed / 7add8735 | GATES OK, 3277 passed, 2 ignored; front end 106 files, 1912 tests, 100 %, build OK | done |
+| 7 | 10a | rust-developer | A file set aside whose name is taken in the same second gets a number, -2 to -100 (set_aside_in_free_file); restore, import and deletion share it | 7417794f / 171f646d | GATES OK, 3283 passed | done |
+| 7 | 10b | frontend-developer | Delete button only while the dated collection is shown (or unreadable); result messages of the restore and of the import kept until closed; import window opened at its top with fixed buttons | 9340752b / 0dec1f85 | 106 files, 1918 tests, 100 %, build OK | done |
+| 7 | 10c | frontend-developer | Four small defects: text of the Data tab, "< 1 %" for a group with finds, row of a backup, alignment of the button with the list | 8212c65b / d1710a3e | 106 files, 1935 tests, 100 %, build OK | done |
+| 7 | 10d | rust-developer | Numbered set-aside name in the contract, the golden files and the replay (d2r-replay) | 0b461978 / dea628c2 | GATES OK, 3285 passed | done |
+| 7 | 10e | rust-developer, frontend-developer | Trophy counts of the data import: inspection (trophies of the file, new ones) and result (trophies added), log line; block "Trophies" of the import window and sentence of the result | a1d76c65 / 61bd05a1, c1853db3 / ac7749d8 | GATES OK, 3288 passed, 2 ignored; front end 106 files, 1945 tests, 100 %, build OK | done |
+| 8 | 11 | frontend-developer, doc-reviewer | Seven screenshots of the guide retaken; ten checks in the browser; second wording review of the nine documents changed since increment 9 | 3bd6d8d9 / 350d4550; 7da38d48, ade94060, f4dc6d0c, 68498994 | images and documents only | done |
+| 8 | 12 | frontend-developer | Refusals of the import and of the restore wrap anywhere; message of the deletion of a dated collection kept until closed | 80d91d86 / 9f5a5ea1 | 106 files, 1945 tests, 100 %, build OK | done |
+| 8 | main | orchestrator | PDF of the guide regenerated (50 pages); main merged into the feature branch | b99b7987, e43028c1 | on e43028c1: GATES OK, 3288 passed, 2 ignored; front end 106 files, 1945 tests, 100 %, build OK | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -239,4 +247,41 @@ Open questions for the user:
 | 2026-12-21 | Increment 8b2 delivered on worktree-t86-front at c66b44cc (4b3d604e, d3e4963d, bb7ab437, d1c4424d, 89197b12, 6c62b0a4, c66b44cc): the choice of the dated collection to keep in the restore window and in the import window; developer run: 106 files, 1912 tests, 100 %, build OK; runner check in progress | orchestrator |
 | 2026-12-21 | Choices of 8b2 to show to the user: the question is a block with two radio buttons inside each window, after the existing confirmation; the result stays a toast of 4.5 s although it now holds paths and one sentence per mode; with the setting off, the question is still asked but nothing else about dated collections is said; layout not checked on screen | developer |
 | 2026-12-21 | For increment 9: collection-restore.png and data-import.png to retake; two new screenshots useful (the choice in the restore and in the import) | developer |
+
+End of the task (increments 9 to 12):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The delete button of the dated collection shows only while the list shows the dated collection, or when it is unreadable | user |
+| 2026-12-21 | A file set aside whose name is taken in the same second gets a number, -2 to -100; past it the action is refused; the limit is kept | user |
+| 2026-12-21 | The result messages of the restore and of the import stay until the user closes them | user |
+| 2026-12-21 | The import window opens at its top, its buttons fixed at the bottom | user |
+| 2026-12-21 | Small defects fixed: text of the Data tab, "< 1 %" for a group with finds, row of a backup, alignment of the button; the dates to the minute are not changed | user |
+| 2026-12-21 | The plurals written with "(s)" go to TASK-111; only the result sentence of the restore is fixed here | user |
+| 2026-12-21 | The import counts the trophies: those of the file and the new ones at the inspection, those added in the result | user |
+| 2026-12-21 | The block "Trophies" of the import is hidden while the setting is off; a mode with no trophy in the file has no row | orchestrator |
+| 2026-12-21 | The message of the deletion of a dated collection stays until closed too, as the two other messages that hold full paths | orchestrator |
+| 2026-12-21 | The refusals of the import and of the restore wrap anywhere, so a long path stays in the window | orchestrator |
+
+| Check | Result |
+| --- | --- |
+| Ten checks in the browser on a copy of the reference saves (increment 11) | all pass; review screenshots kept in the session scratchpad |
+| Rust runner on e43028c1 (feature branch with main merged) | GATES OK, 3288 passed, 2 ignored, openapi copies identical |
+| Front runner on e43028c1 | 106 files, 1945 tests, 100 % statements, branches and lines, gate without a gap, build OK |
+| Tree of the merge commit 7a61e657 on main | identical to e43028c1 |
+| groma scan and lint on main after the merge | scan: 12 created, 92 refreshed; lint: 34 findings, 30 accepted, 4 new, 0 stale lines |
+
+| Known limit, not fixed | Detail |
+| --- | --- |
+| Row of the import after a late choice | when a dated collection starts between the inspection and the click on Import, the row still says "put back" while the question below asks the choice; a fix needs a new text or an API change |
+| Separator alone at the end of a line | in the restore window, on a screen narrower than about 470 px |
+| Unreadable trophies at the inspection | every trophy of the zip is announced as new; the import itself is refused |
+| Trophies file rewritten | the import rewrites it even when no trophy is added |
+| Other plurals | "0 trouvés", "4 COPY(IES)", "find(s) lost": TASK-111 |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Each game mode has a global collection that starts by itself, and can have a dated collection that counts only what is found after its start. A complete dated collection becomes a trophy. The dated collection can be deleted (its file is set aside), turned off by a setting, and travels with the backups, the restore of a backup and the data export / import, with the choice of the user on a conflict. Verified by the runners on the merged result (GATES OK, 3288 Rust tests; 1945 front tests, 100 %, build OK) and by ten checks in the browser. Merge commit 7a61e657 on main; ships in release 1.7. Follow-ups: plurals in TASK-111; the known limits are listed in the notes.
+<!-- SECTION:FINAL_SUMMARY:END -->
