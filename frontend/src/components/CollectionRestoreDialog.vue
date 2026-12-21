@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { api, type CollectionBackup, type CollectionView } from '../api'
-import { collectionSummary, currentCollectionSummary, restoreCollection } from '../collection'
+import { computed, onMounted, ref } from 'vue'
+import { api, ApiError, type CollectionBackup, type CollectionView, type DatedChoice } from '../api'
+import {
+  collection,
+  collectionSummary,
+  currentCollectionSummary,
+  datedOutcomeSentences,
+  restoreCollection,
+} from '../collection'
 import { confirmDialog } from '../dialogs'
-import { formatDay, formatNumber, t } from '../i18n'
+import { formatDate, formatDay, formatNumber, t } from '../i18n'
 import { toast } from '../store'
 
 // Fenêtre « Restaurer une copie… » de l'onglet Collection : les copies de la collection du mode affiché gardées par les
@@ -22,6 +28,32 @@ const error = ref('')
 const restoring = ref(false)
 /** restauration refusée : le message de l'API, effacé à la restauration suivante */
 const restoreError = ref('')
+/**
+ * les collections datées se montrent, comme dans l'onglet : réglage actif et collection datée lue. Sinon, rien d'elles
+ * n'est dit des copies
+ */
+const datedShown = computed(() => collection.dated?.enabled === true)
+/** copie dont la restauration attend le choix entre sa collection datée et celle en cours ; null hors de ce choix */
+const choosing = ref<CollectionBackup | null>(null)
+/** collection datée gardée, choisie par l'utilisateur ; null tant qu'il n'a pas choisi */
+const datedChoice = ref<DatedChoice | null>(null)
+
+/**
+ * la copie `c` garde une autre collection datée que celle en cours, lue par l'onglet : la restauration demande laquelle
+ * garder. Pas quand un trophée de la copie finit celle en cours, ni quand celle de la copie est déjà un trophée
+ */
+function choiceNeeded(c: CollectionBackup): boolean {
+  const d = collection.dated
+  if (!d || c.datedStartedAt === null || c.currentWonAsTrophy) return false
+  if (d.trophies.some((trophy) => trophy.startedAt === c.datedStartedAt)) return false
+  return d.dated.state !== 'none' && d.dated.startedAt !== c.datedStartedAt
+}
+
+/** demande laquelle des deux collections datées garder ; la restauration part sur « Restaurer » */
+function askChoice(c: CollectionBackup) {
+  datedChoice.value = null
+  choosing.value = c
+}
 
 /** restaure la copie choisie, après une confirmation qui la compare à la collection actuelle */
 async function choose(c: CollectionBackup) {
@@ -37,15 +69,34 @@ async function choose(c: CollectionBackup) {
   }
   const ok = await confirmDialog(t('collection.restore.confirmTitle', { date }), message, t('restore.restore'))
   if (!ok) return
+  if (choiceNeeded(c)) askChoice(c)
+  else await restore(c)
+}
+
+/** restaure la copie `c`, avec le choix `dated` entre deux collections datées s'il a été demandé */
+async function restore(c: CollectionBackup, dated?: DatedChoice) {
+  const date = formatDay(c.date)
+  // dit ce qu'est devenue la collection datée quand elle se montre, ou quand l'utilisateur a choisi : lu avant la
+  // restauration, qui relit la collection datée
+  const tellDated = datedShown.value || dated !== undefined
+  choosing.value = null
   restoring.value = true
   restoreError.value = ''
   try {
-    const r = await restoreCollection(c.day)
-    const done = t('collection.restore.done', { date, found: formatNumber(r.found) })
-    toast(r.setAside ? `${done} ${t('collection.restore.setAside', { path: r.setAside })}` : done)
+    const r = await restoreCollection(c.day, dated)
+    const said = [t('collection.restore.done', { date, found: formatNumber(r.found) })]
+    if (r.setAside) said.push(t('collection.restore.setAside', { path: r.setAside }))
+    if (tellDated) {
+      said.push(...datedOutcomeSentences(r.dated, r.datedSetAside, r.datedWonAsTrophy))
+      const count = r.trophiesAdded
+      if (count > 0) said.push(t('collection.restore.trophiesAdded', { count: formatNumber(count) }))
+    }
+    toast(said.join(' '))
     emit('close')
   } catch (e) {
-    restoreError.value = (e as Error).message
+    // le backend demande le choix (réglage coupé, ou collection datée changée depuis sa lecture) : la question vient
+    if (e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED') askChoice(c)
+    else restoreError.value = (e as Error).message
   } finally {
     restoring.value = false
   }
@@ -74,13 +125,48 @@ onMounted(async () => {
       <p v-else-if="copies.length === 0" class="empty muted">{{ t('collection.restore.none') }}</p>
       <ul v-else class="copies">
         <li v-for="c in copies" :key="c.day">
-          <button type="button" class="copy" :disabled="!c.readable || restoring" @click="choose(c)">
+          <button type="button" class="copy" :disabled="!c.readable || restoring || !!choosing" @click="choose(c)">
             <span class="date">{{ formatDay(c.date) }}</span>
             <span v-if="c.readable" class="summary">{{ collectionSummary(c.startedAt!, c.found!) }}</span>
             <span v-else class="error-text">{{ t('collection.restore.unreadable') }}</span>
+            <span v-if="datedShown" class="extra">
+              <span v-if="c.datedUnreadable" class="dated error-text">{{
+                t('collection.restore.datedUnreadable')
+              }}</span>
+              <span v-else-if="c.datedStartedAt !== null" class="dated">{{
+                t('collection.restore.dated', { started: formatDate(c.datedStartedAt) })
+              }}</span>
+              <span v-if="c.trophies === null" class="trophies error-text">{{
+                t('collection.restore.trophiesUnreadable')
+              }}</span>
+              <span v-else-if="c.trophies > 0" class="trophies">{{
+                t('collection.restore.trophies', { count: formatNumber(c.trophies) })
+              }}</span>
+              <span v-if="c.currentWonAsTrophy" class="won">{{ t('collection.restore.won') }}</span>
+            </span>
           </button>
         </li>
       </ul>
+      <section v-if="choosing" class="dated-choice">
+        <p class="question">
+          {{ t('collection.restore.choiceQuestion', { started: formatDate(choosing.datedStartedAt!) }) }}
+        </p>
+        <label><input v-model="datedChoice" type="radio" value="keep" />{{ t('collection.restore.choiceKeep') }}</label>
+        <label>
+          <input v-model="datedChoice" type="radio" value="replace" />{{ t('collection.restore.choiceReplace') }}
+        </label>
+        <div class="actions">
+          <button type="button" class="cancel-choice" @click="choosing = null">{{ t('cancel') }}</button>
+          <button
+            type="button"
+            class="restore-choice"
+            :disabled="!datedChoice"
+            @click="restore(choosing, datedChoice!)"
+          >
+            {{ t('restore.restore') }}
+          </button>
+        </div>
+      </section>
       <p v-if="restoring" class="progress muted" role="status">{{ t('collection.restore.running') }}</p>
       <p v-if="restoreError" class="restore-error error-text">{{ restoreError }}</p>
       <div class="actions">
@@ -131,6 +217,7 @@ onMounted(async () => {
 .copies .copy {
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   padding: 9px 14px;
@@ -147,6 +234,38 @@ onMounted(async () => {
 }
 .summary {
   color: var(--muted);
+}
+/* sous la date : la collection datée et les trophées de la copie, sur une ligne à part */
+.extra {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.extra:empty {
+  display: none;
+}
+/* avertissement : jaune, comme les autres avertissements */
+.won {
+  flex-basis: 100%;
+  color: #ffcc66;
+}
+/* choix entre deux collections datées : un cadre sous la liste, un bouton radio par collection */
+.dated-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.dated-choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .actions {
   display: flex;

@@ -182,6 +182,17 @@ const messages = {
   'collection.restore.running': 'Restoring the collection…',
   'collection.restore.done': 'Collection of the backup of {date} restored: {found} found.',
   'collection.restore.setAside': 'The collection it replaced was set aside in {path}.',
+  'collection.restore.trophiesAdded': 'Trophies added: {count}.',
+  'collection.restore.dated': 'dated collection started on {started}',
+  'collection.restore.datedUnreadable': 'dated collection: cannot be read',
+  'collection.restore.trophies': 'trophies: {count}',
+  'collection.restore.trophiesUnreadable': 'trophies: cannot be read',
+  'collection.restore.won':
+    'Restoring it ends the dated collection in progress: a trophy of this backup has its start date.',
+  'collection.restore.choiceQuestion':
+    'This backup holds a dated collection started on {started}. Another dated collection is in progress. Which one do you keep?',
+  'collection.restore.choiceKeep': 'Keep the dated collection in progress',
+  'collection.restore.choiceReplace': 'Take the one of the backup. The one in progress is set aside.',
   'collection.choice.label': 'Collection shown',
   'collection.choice.global': 'Global collection',
   'collection.choice.dated': 'Dated collection, since {date}',

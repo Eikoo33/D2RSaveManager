@@ -183,6 +183,17 @@ const messages: Record<Key, string> = {
   'collection.restore.running': 'Restauration de la collection…',
   'collection.restore.done': 'Collection du backup du {date} restaurée : {found} trouvé(s).',
   'collection.restore.setAside': 'La collection remplacée a été mise de côté dans {path}.',
+  'collection.restore.trophiesAdded': 'Trophées ajoutés : {count}.',
+  'collection.restore.dated': 'collection datée commencée le {started}',
+  'collection.restore.datedUnreadable': 'collection datée : illisible',
+  'collection.restore.trophies': 'trophées : {count}',
+  'collection.restore.trophiesUnreadable': 'trophées : illisibles',
+  'collection.restore.won':
+    'Le restaurer termine la collection datée en cours : un trophée de ce backup a sa date de début.',
+  'collection.restore.choiceQuestion':
+    'Ce backup contient une collection datée commencée le {started}. Une autre collection datée est en cours. Laquelle gardez-vous ?',
+  'collection.restore.choiceKeep': 'Garder la collection datée en cours',
+  'collection.restore.choiceReplace': 'Prendre celle du backup. Celle en cours est mise de côté.',
   'collection.choice.label': 'Collection affichée',
   'collection.choice.global': 'Collection globale',
   'collection.choice.dated': 'Collection datée, depuis le {date}',
