@@ -125,6 +125,14 @@ beforeEach(() => {
   vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:/copies', settingsVersion: 1 } as BackupOverview)
   // la vue Collection, seule montée telle quelle : sa collection, sans nouveauté
   vi.spyOn(api, 'collection').mockResolvedValue(collectionView(0))
+  // réglage des collections datées coupé : rien d'elles ne se montre
+  vi.spyOn(api, 'datedCollections').mockResolvedValue({
+    enabled: false,
+    total: 688,
+    dated: { state: 'none', startedAt: null, endedAt: null, found: 0 },
+    trophies: [],
+    trophiesReadable: true,
+  })
   config.loaded = false
   config.settings = null
   config.backup = null

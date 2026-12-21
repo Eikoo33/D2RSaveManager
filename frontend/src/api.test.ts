@@ -292,6 +292,18 @@ describe('routes', () => {
       undefined,
     ],
     ['collection', () => api.collection(), 'GET', '/api/collection', undefined],
+    ['collection globale', () => api.collection({ which: 'global' }), 'GET', '/api/collection', undefined],
+    ['collection datée', () => api.collection({ which: 'dated' }), 'GET', '/api/collection?which=dated', undefined],
+    [
+      'trophée',
+      () => api.collection({ which: 'trophy', started: 1796083200000 }),
+      'GET',
+      '/api/collection?which=trophy&started=1796083200000',
+      undefined,
+    ],
+    ['datedCollections', () => api.datedCollections(), 'GET', '/api/collection/dated', undefined],
+    ['startDatedCollection', () => api.startDatedCollection(), 'POST', '/api/collection/dated', undefined],
+    ['deleteDatedCollection', () => api.deleteDatedCollection(), 'DELETE', '/api/collection/dated', undefined],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
     ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
     [
