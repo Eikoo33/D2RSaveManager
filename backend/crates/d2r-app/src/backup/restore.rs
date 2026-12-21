@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::extension;
 
-use crate::archive::Invalidate;
 use crate::backup::copies::day_dir;
 use crate::backup::mode_files::character_mode;
 use crate::backup::restore_error::RestoreError;
@@ -17,6 +16,7 @@ use crate::save_files::{
 };
 use crate::save_store::{SaveRewriter, SaveStoreError, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
+use crate::scan::library::Invalidate;
 use crate::storage_layout::SET_ASIDE_DIR;
 use crate::time::clock::Clock;
 
@@ -430,12 +430,12 @@ mod tests {
     use tracing::Level;
 
     use super::{RestoreRequest, RestoreService};
-    use crate::archive::Invalidate;
     use crate::backup::restore_error::RestoreError;
     use crate::game_process::GameProbe;
     use crate::models::restore::RestoreResult;
     use crate::save_store::{SaveStore, SaveStoreError};
     use crate::saves_write_lock::SavesWriteLock;
+    use crate::scan::library::Invalidate;
     use crate::testing::clock::FakeClock;
     use crate::testing::disk::FakeDisk;
     use crate::testing::log_capture::captured;

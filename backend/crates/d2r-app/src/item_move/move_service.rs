@@ -32,7 +32,6 @@ use d2r_save::stash::{StashTab, TabKind, read_d2i};
 use d2r_save::stash_graft::{self, StashGraftError};
 use thiserror::Error;
 
-use crate::archive::Invalidate;
 use crate::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
@@ -43,6 +42,7 @@ use crate::item_move::save_items::{
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_files::file_name;
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
+use crate::scan::library::Invalidate;
 use crate::scan::{MiscItems, is_ignored};
 
 /// Where the item goes in its destination character.
