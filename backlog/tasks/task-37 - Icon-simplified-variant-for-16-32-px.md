@@ -4,7 +4,7 @@ title: 'Icon: simplified variant for 16 / 32 px'
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:10Z'
-updated_date: '2026-12-21T08:09:58Z'
+updated_date: '2026-12-21T08:53:19Z'
 labels:
   - frontend
   - installer
@@ -73,4 +73,10 @@ The browser tab (favicon.svg) and the 16 and 32 px entries of the .ico show the 
 | --- | --- | --- |
 | 2026-12-21 | Second sheet (E flat flames, F with the gold arc, G original cropped, H gradient flames): candidate E chosen, one tracing per size (16, 24, 32 px), no arc at any size | user |
 | 2026-12-21 | The browser tab is served by PNG files of 16 and 32 px rendered from the tracings, since a browser prefers an SVG icon when both are declared | orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 2 at 5692e56a: favicon-16.svg, favicon-24.svg, favicon-32.svg; the tab declares only the PNG icons of 16 and 32 px; test indexHtml.test.ts | developer |
+| 2026-12-21 | Increment 3 at 6175da39: make_icon.py reads one drawing per size and writes the two .ico, tray-32.rgba and the tab PNGs in one run; 48, 64 and 256 px entries unchanged byte for byte; developer run: GATES OK | developer |
+| 2026-12-21 | CLAUDE.md pitfall of the icon updated on the branch at 1ce38162; runners in progress on 1ce38162 | orchestrator |
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T08:32:46Z'
+updated_date: '2026-12-21T08:53:19Z'
 labels:
   - backend
   - frontend
@@ -204,4 +204,13 @@ Open questions for the user:
 | 2026-12-21 | Contract of 6b: restore body gains dated (keep or replace); CollectionRestored gains dated (none, restored, kept, replaced, alreadyTrophy, unreadable), datedSetAside, trophiesAdded; CollectionBackup gains datedStartedAt, datedUnreadable, trophies; DataImportInspection and DataImportResult gain datedCollections per mode | developer |
 | 2026-12-21 | Transitional after 6b: the import route sends no choice yet, so a zip in conflict is refused; increment 7b adds the parameter dated=keep or replace, with the merge of 6b and 7 | orchestrator |
 | 2026-12-21 | Choices of 6b accepted: a dated collection in progress that cannot be read counts as a conflict (the choice is asked); same start date on both sides: replaced without a question, set aside first; order of the writes: set-asides, trophies, dated collection, global collection | developer, accepted by the orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Restore of a backup whose dated collection cannot be read: the global collection and the trophies are restored, the dated collection in progress is not touched, and the message says the one of the backup cannot be read | user |
+| 2026-12-21 | A backup or a zip brings a trophy whose start date is that of the dated collection in progress: the trophy is added, and the dated collection in progress, already won, is set aside then removed, so that a new one can start | user |
+| 2026-12-21 | While the setting is off, the deletion of an unreadable dated collection stays accepted by the API; the interface does not offer it | user |
+| 2026-12-21 | Increment 8b1 delivered on worktree-t86-front at a51bbc59 (4512fbc4, c3728eca, 2913daa9, 7fe3742c, a51bbc59); developer run: 105 files, 1855 tests, 100 %, build OK; runner check in progress | orchestrator |
+| 2026-12-21 | Choices of 8b1 to show to the user: the warning of the Settings window is shown at every untick, whatever the mode shown holds; a consultation of the tab clears the novelties the status counts, never on a trophy; an unreadable dated collection is not in the list; the texts en / fr of the selector and of the setting | developer |
+| 2026-12-21 | For increment 9: user-guide.md still says a started collection cannot be started again (section "Starting a collection"); screenshots to retake: collection-start.png (to remove), collection.png, settings.png, probably collection-restore.png and collection-entry.png | developer |
 <!-- SECTION:NOTES:END -->
