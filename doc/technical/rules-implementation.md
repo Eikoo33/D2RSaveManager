@@ -1772,7 +1772,7 @@ Before these steps, `AppFacade::delete_dated_collection` refuses the deletion wh
 
 - The start uses the same table. `DatedBlocked.action` (`DatedAction::Start` or `Deletion`) picks the message (`error_messages/dated_blocked.rs`).
 - `dated_service::refused_while_running` logs the refusal at `INFO`, as the other refusals of the start or of the deletion.
-- `idle` only checks: it registers no work. A work that starts just after waits for the lock of `KnownCollections`.
+- `idle` only checks: it registers no work. A restore or an import that starts just after waits for the lock of `KnownCollections`, held by the start and the deletion. A backup that starts just after copies the dated collection from its file, before or after the change.
 
 The file name comes from `backup_copies::set_aside_file(data_dir, clock, name)`, shared with the restore of a backup of the collection. `<suffix>` is `GameMode::backup_suffix`. `DatedDeleted` gives the finds lost (none when the collection could not be read) and the file set aside (none when the collection had no file). The deletion is logged at `INFO`.
 
@@ -1949,18 +1949,6 @@ Tests:
 9. It writes the collection of the backup with `CollectionStore::save`. A failure is `Unwritable`.
 10. It keeps this collection in memory as the `Started` collection of the mode. Nothing is left unsaved.
 
-`decide`:
-
-| Brought | In progress (`LoadedDatedCollection`) | Trophies | Outcome |
-|---|---|---|---|
-| none | any | any | `None` |
-| a dated collection | any | one with its start date | `AlreadyTrophy` |
-| a dated collection | `Absent` | none with its start date | `Restored` |
-| a dated collection | `Kept`, same start date | none with its start date | `Replaced` |
-| a dated collection | `Kept` with another start date, or `Unreadable` | none with its start date | `Kept` or `Replaced` as chosen; `ChoiceRequired` without a choice |
-
-A dated collection of the backup that cannot be read gives `Unreadable`.
-
 The API codes of `CollectionCopyError`:
 
 | Error | Code |
@@ -1999,3 +1987,25 @@ Tests:
 | `d2r-app` `facade/tests/data_import.rs` | no restore of the collection and no deletion of a backup while an import writes; no import while the collection is restored or a backup is deleted |
 | `d2r-infra` `json_collection_store.rs` | the file of a collection set aside as it is, readable or not, never over an existing file; a file that cannot be read or a folder that cannot be created leave nothing set aside |
 | golden files `collection-copies-none`, `error-collection-restore-*` | the list and two refusals through the assembled application |
+
+#### Dated collection and trophies of a backup
+
+`collection::dated_restore` holds the rules shared by the restore of a backup of the collection (`restore_copy`, steps 2 to 8 above) and the import of the data (`DataImport::plan`, see [Export and import of the data](#export-and-import-of-the-data)).
+
+`merged_trophies(kept, brought)` adds each trophy brought whose start date no trophy kept has, and sorts the list by start date.
+
+`decide(brought, in progress, trophies, choice)`, the trophies being those of the mode merged with those brought:
+
+| Brought | In progress (`LoadedDatedCollection`) | Trophies | Outcome |
+|---|---|---|---|
+| none | any | any | `None` |
+| a dated collection | any | one with its start date | `AlreadyTrophy` |
+| a dated collection | `Absent` | none with its start date | `Restored` |
+| a dated collection | `Kept`, same start date | none with its start date | `Replaced` |
+| a dated collection | `Kept` with another start date, or `Unreadable` | none with its start date | `Kept` or `Replaced` as chosen; `ChoiceRequired` without a choice |
+
+- A dated collection of a backup that cannot be read gives `Unreadable`, without calling `decide`.
+- `DatedChoice` is read from a request in lower case: `keep` or `replace`.
+- `log_dated_outcome(mode, from, outcome, set_aside)` logs the outcome at `INFO`. `None` and `Unreadable` log nothing there.
+- `DatedOutcome` is in `models/collection.rs`, as the answers of the restore and of the import give it.
+

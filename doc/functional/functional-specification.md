@@ -665,7 +665,7 @@ The interface is a web application, served on the user's machine by the backend,
 - **EF-COP-01** The system backs up the saves into one dated folder per game mode, `<backup folder>/YYYYMMDD-<mode>`.
   - The archives are included, the hidden folders excluded.
   - `YYYYMMDD` is the local date of the day. The folders and what goes into each are in `RG-MOD-10`.
-  - It also copies there the collection of each game mode whose collection is started (EF-COL-10).
+  - It also copies there the collection of each game mode whose collection is started, its dated collection and its trophies (EF-COL-10).
 
 - **EF-COP-02** Triggers, only if automatic backup is enabled and a folder is chosen:
   - at application startup;
@@ -1726,7 +1726,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
   | Expansion, softcore | `YYYYMMDD-EXPANSION` |
   | Expansion, hardcore | `YYYYMMDD-EXPANSION-HC` |
 
-  - Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection.
+  - Every backup, whatever triggers it, fills the folders of all the modes that have files, a started collection, a dated collection or trophies.
   - Where each content goes:
 
     | Content | Goes to |
@@ -1734,6 +1734,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
     | the files of a readable character | the folder of its mode, at the same place as in the saves |
     | a shared stash of the saves folder | the folder of its mode |
     | the collection of a mode | the top of the folder of its mode, as `collection.json` (EF-COL-10) |
+    | the dated collection and the trophies of a mode | the top of the folder of its mode, as `collection-dated.json` and `collection-trophies.json` (EF-COL-10) |
 
   - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
   - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.

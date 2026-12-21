@@ -1003,7 +1003,7 @@ The import reads a zip made by the export. It runs in two steps:
 |---|---|
 | the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated |
 | the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
-| the paths | a file is not one of those an export holds (the settings, a collection, a favourite list, a history), or is twice in the zip |
+| the paths | a file is not one of those an export holds (the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history), or is twice in the zip |
 | each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
 
 - The size is checked twice: first what the files declare, then what they really inflate to while they are read. A declared size may lie.
@@ -3627,12 +3627,12 @@ Each backup of the saves, whatever triggers it, also copies the collection of ea
 
 ```mermaid
 flowchart TD
-    A[Backup of the saves] --> B{Collection of the mode}
-    B -- not started --> N[Nothing]
+    A[Backup of the saves] --> B{Collection, dated collection<br/>or trophies of the mode}
+    B -- not started, or none --> N[Nothing]
     B -- unreadable --> W[Not copied, a warning in the log]
-    B -- started --> C{Backup of the day<br/>holds the same collection?}
+    B -- started, or some --> C{Backup of the day<br/>holds the same?}
     C -- yes --> U[Left as it is: counted unchanged]
-    C -- no --> D[collection.json written<br/>in the dated folder of the mode]
+    C -- no --> D[its file written<br/>in the dated folder of the mode]
     D -- written --> K[Counted copied]
     D -- refused --> F[Counted failed:<br/>the backup ends with an error]
 ```
