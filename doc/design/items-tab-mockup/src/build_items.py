@@ -350,7 +350,7 @@ CARD_SET = """
     <li class="member"><div class="m-head"><span class="m-icon"><img src="img/antlers.png" alt=""></span><span class="n-set m-name">Aldur's Stony Gaze</span><span class="m-base">Hunter's Guise</span></div><ul class="copies"><li class=""><span class="owner">TotoI</span><span class="cplace">Personal stash</span></li></ul></li>
     <li class="member missing"><div class="m-head"><span class="m-icon"><img src="img/fullplate.png" alt=""></span><span class="n-set m-name">Aldur's Deception</span><span class="m-base">Shadow Plate</span></div><div class="m-none">Not owned</div></li>
     <li class="member"><div class="m-head"><span class="m-icon"><img src="img/morningstar.png" alt=""></span><span class="n-set m-name">Aldur's Rhythm</span><span class="m-base">Jagged Star</span></div><ul class="copies"><li class=""><span class="owner">MuleItemVI</span><span class="cplace">Personal stash</span></li><li class=""><span class="owner">TotoI</span><span class="cplace">Inventory</span></li></ul></li>
-    <li class="member current"><div class="m-head"><span class="m-icon"><img src="img/lightplateboots.png" alt=""></span><span class="n-set m-name">Aldur's Advance</span><span class="m-base">Battle Boots</span></div><ul class="copies"><li class="self"><span class="owner">MuleItemV</span><span class="cplace">Personal stash</span><span class="here">shown</span></li></ul></li>
+    <li class="member current"><div class="m-head"><span class="m-icon"><img src="img/lightplateboots.png" alt=""></span><span class="n-set m-name">Aldur's Advance</span><span class="m-base">Battle Boots</span></div><ul class="copies"><li class="self"><span class="owner">MuleItemV</span><span class="cplace">Personal stash</span></li></ul></li>
   </ul>
 </section>
 </div>
@@ -407,7 +407,7 @@ CARD_UNIQUE = """
   <ul class="copies">
     <li class=""><span class="owner">Eikar</span><span class="cplace">Equipped — Head</span></li>
     <li class=""><span class="owner">Shared stash SC</span><span class="cplace">Tab 1</span></li>
-    <li class="self"><span class="owner">Shared stash SC</span><span class="cplace">Tab 5</span><span class="here">shown</span></li>
+    <li class="self"><span class="owner">Shared stash SC</span><span class="cplace">Tab 5</span></li>
     <li class=""><span class="owner">Valhara</span><span class="cplace">Equipped — Head</span></li>
   </ul>
 </section>
