@@ -631,7 +631,8 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 .irow.child { padding-left: 30px; box-shadow: inset 20px 0 0 var(--slab), inset 21px 0 0 var(--gold-deep); background: #100e0c; }
 .irow.child .iname { font-size: 14.5px; }
 /* selection: outline only */
-.irow.sel { outline: 2px solid var(--selected); outline-offset: -2px; }
+/* the chosen row is highlighted, as in the application: a warmer background and a gold bar on its left */
+.irow.sel { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
 
 .rfoot { display: flex; align-items: center; gap: 12px; padding: 7px 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ash); background: #0f0d0b; }
 .rfoot b { color: var(--text); font-weight: 600; }
@@ -668,39 +669,58 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 /* bonuses of the set, as in the card of the application: a title, then the lines in the colour of the sets */
 .fcard .set-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
 .fcard .set { color: var(--q-set); }
-/* under the description of a set item or of a unique, as in the application: the favourite lists of the item, then
-   the pieces of the set or the copies of the unique, with their places. The piece of the card has a green bar and
-   the copy of the card is gold. They sit in a block of their own under the card of the description. */
+/* column of the card of a set item or of a unique: three blocks, one under the other, each in its own frame.
+   1. the description; 2. the favourite lists of the item; 3. the pieces of the set or the copies of the unique, with
+   their places. Each block is as high as its content; the third one scrolls alone when the window is too low. */
 .cardcol { position: absolute; z-index: 5; right: 8px; bottom: 8px; width: 336px; display: flex; flex-direction: column; gap: 8px; }
 .cardcol .fcard { position: relative; right: auto; width: auto; flex: none; }
-/* second block of the column, apart from the description: the favourite lists and the pieces or the copies.
-   It takes the height left under the description and scrolls alone. */
-.fextra {
-  flex: 1 1 auto; min-height: 110px; overflow: auto; padding: 12px 0 0;
+.cblock {
+  flex: none; display: flex; flex-direction: column; min-height: 0;
   background: rgba(6, 5, 5, 0.97); border: 1px solid var(--gold-deep); outline: 1px solid #000;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
 }
-.favbox { margin: 0 14px 10px; padding: 6px 8px 7px; border: 1px solid var(--rule); text-align: center; font-size: 13px; }
-.favbox-t { font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
-.setp { margin: 0 14px 12px; padding: 9px 10px 10px; border: 1px solid var(--rule); font-size: 13px; }
-.copies-of { display: flex; align-items: center; gap: 7px; }
-.setp-head .n-unique { font-family: var(--display); letter-spacing: 0.05em; font-size: 15px; }
-.m-owners.copies { padding-left: 8px; border-left: 2px solid var(--gold-deep); }
-.setp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-.setp-head .n-set { font-family: var(--display); letter-spacing: 0.05em; font-size: 15px; }
-.setp-n { color: var(--ash); font-size: 12px; white-space: nowrap; }
-.setp-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-.setp-members > li { padding-left: 8px; border-left: 2px solid var(--rule); }
-.setp-members > li.current { border-left-color: var(--q-set); }
-.m-head { display: flex; align-items: center; gap: 7px; }
+.cblock.grow { flex: 0 1 auto; min-height: 96px; }
+.cblock.grow > ul { overflow: auto; }
+/* title band of a block: its name on the left, its count on the right */
+.cblock-h {
+  margin: 0; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 12px 6px; background: linear-gradient(#17130f, #0c0a09); border-bottom: 1px solid var(--gold-deep);
+  font-weight: 400;
+}
+.cblock-t { display: flex; align-items: center; gap: 7px; font-family: var(--display); letter-spacing: 0.06em; font-size: 14px; color: var(--gold-pale); }
+.cblock-t .st { color: var(--gold); font-size: 12px; }
+.cblock-t.n-set { color: var(--q-set); }
+.cblock-t .n-unique { color: var(--q-unique); }
+.cblock-n { font-size: 12px; color: var(--ash); white-space: nowrap; padding: 1px 7px; border: 1px solid var(--rule); background: #0a0908; }
+/* favourite lists: a single band, its title on the left and one chip per list on the right */
+.favchips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.cblock.favs .cblock-h { border-bottom: 0; padding: 6px 10px 6px 12px; }
+.favchip { padding: 2px 10px 3px; font-size: 13px; color: var(--gold-pale); background: #14110e; border: 1px solid var(--gold-deep); }
+/* copies: the owner on the left, the place on the right; the copy of the card is gold, with a bar and a mark */
+.copies { list-style: none; margin: 0; padding: 4px 0 6px; font-size: 13px; }
+.copies li { display: flex; align-items: baseline; gap: 8px; padding: 4px 12px; border-left: 3px solid transparent; }
+.copies li + li { border-top: 1px solid #191613; }
+.copies .owner { font-size: 13px; }
+.cplace { color: var(--ash); margin-left: auto; text-align: right; }
+.copies .self { border-left-color: var(--gold); background: rgba(90, 70, 30, 0.28); }
+.copies .self .owner, .copies .self .cplace { color: var(--gold-pale); font-weight: 600; }
+.here { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #1a1408; background: var(--gold); padding: 0 5px; }
+/* pieces of a set: its image, its name and its base, then its copies; the piece of the card has a green bar */
+.members { list-style: none; margin: 0; padding: 2px 0 4px; }
+.member { padding: 7px 0 3px; border-left: 3px solid transparent; }
+.member + .member { border-top: 1px solid var(--rule); }
+.member.current { border-left-color: var(--q-set); background: rgba(40, 90, 45, 0.13); }
+.member .copies { padding: 3px 0 2px; }
+.member .copies li { padding: 2px 12px 2px 40px; border-left: 0; }
+.member .copies li + li { border-top: 0; }
+.member .copies .self { background: none; }
+.member.missing .m-name { opacity: 0.6; }
+.m-head { display: flex; align-items: center; gap: 7px; padding: 0 12px 0 9px; }
 .m-icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; background: #080706; border: 1px solid #2c2620; }
 .m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
-.m-name { font-weight: 600; }
+.m-name { font-weight: 600; font-size: 13.5px; }
 .m-base { color: var(--ash); font-size: 12px; }
-.m-owners { list-style: none; margin: 2px 0 0; padding: 0; color: var(--ash); line-height: 1.45; }
-.m-owners .owner { font-size: 13px; color: var(--text); }
-.fcard .m-owners .self, .fcard .m-owners .self .owner { color: var(--gold); font-weight: 600; }
-.m-none { margin-top: 2px; color: var(--ash); font-size: 12px; font-style: italic; }
+.m-none { padding: 2px 12px 3px 40px; color: var(--ash); font-size: 12px; font-style: italic; }
 .cfoot { padding: 7px 14px 9px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ash); }
 .cfoot b { color: var(--text); font-weight: 600; }
 
@@ -847,18 +867,18 @@ body > .app { height: calc(100vh / var(--z)); }
     </div>
   </div>
 </aside>
-<aside class="fextra" aria-label="Favourite lists and copies">
-  <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
-  <section class="setp">
-    <div class="setp-head"><span class="copies-of"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="setp-n">4 copies</span></div>
-    <ul class="m-owners copies">
-      <li><span class="owner">Eikar</span> · Equipped — Head</li>
-      <li><span class="owner">Shared stash SC</span> · Tab 1</li>
-      <li class="self"><span class="owner">Shared stash SC</span> · Tab 5</li>
-      <li><span class="owner">Valhara</span> · Equipped — Head</li>
-    </ul>
-  </section>
-</aside>
+<section class="cblock favs">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favchips"><span class="favchip">Magic find</span></span></h3>
+</section>
+<section class="cblock grow">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="cblock-n">4 copies</span></h3>
+  <ul class="copies">
+    <li class=""><span class="owner">Eikar</span><span class="cplace">Equipped — Head</span></li>
+    <li class=""><span class="owner">Shared stash SC</span><span class="cplace">Tab 1</span></li>
+    <li class="self"><span class="owner">Shared stash SC</span><span class="cplace">Tab 5</span><span class="here">shown</span></li>
+    <li class=""><span class="owner">Valhara</span><span class="cplace">Equipped — Head</span></li>
+  </ul>
+</section>
 </div>
 
       </div>

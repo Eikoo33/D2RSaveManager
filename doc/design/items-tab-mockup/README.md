@@ -9,8 +9,8 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | File | What it shows |
 |---|---|
 | `items.html`, `items-1440.png` | a search with five terms, a group of copies open, and the card of one copy on the right, at 1440 × 900 |
-| `items-set.html`, `items-set-1440.png` | the same search with a set item chosen, at 1440 × 900. The column of the card has two blocks: the description, then a block of its own with the favourite lists of the item and the pieces of the set with the places of their copies. The second block scrolls alone |
-| `items-unique.html`, `items-unique-1440.png` | the same search with a copy of a unique chosen, at 1440 × 900. The second block shows the favourite lists of the item, then every copy of the unique with its place |
+| `items-set.html`, `items-set-1440.png` | the same search with a set item chosen, at 1440 × 900. The column of the card has three blocks, each in its own frame: the description, the favourite lists of the item, and the pieces of the set with the places of their copies. The third block scrolls alone when the window is too low |
+| `items-unique.html`, `items-unique-1440.png` | the same search with a copy of a unique chosen, at 1440 × 900. The third block lists every copy of the unique with its place, and marks the copy shown |
 | `items-1100.png` | the same page at 1100 px of width |
 | `items-all.html`, `items-all-1440.png` | the tab with no search and no item chosen, with the line "Show more" at the bottom, at 1440 × 900 |
 | `items-all-1100.png` | the same page at 1100 px of width |

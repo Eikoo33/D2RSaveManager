@@ -304,7 +304,7 @@ FOOT = ("<div class='rfoot'><span><b>150</b> of <b>420</b> rows shown</span><spa
         "<button class='small'>Show more (270 remaining)</button></div>")
 build('items-all.html', 'Items, no search', page('', 495, 420, ALL_ROWS, '', None, None, FOOT))
 
-# the same search with a set item chosen: under the description, the card lists the pieces of the set and where they are
+# the same search with a set item chosen: three blocks, the description, the favourite lists, the pieces of the set
 SET_ROWS = [row('lightplateboots', "Aldur's Advance", 'set', 'Battle Boots · Set', ('MuleItemV', 'Personal stash'),
                 marks=STAR, star='on', kind='sel')] + [r.replace("irow child sel'", "irow child'") for r in SEARCH_ROWS[1:]]
 CARD_SET = """
@@ -341,29 +341,25 @@ CARD_SET = """
     </div>
   </div>
 </aside>
-<aside class="fextra" aria-label="Favourite lists and copies">
-  <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
-  <section class="setp">
-    <div class="setp-head"><span class="n-set">Aldur's Watchtower</span><span class="setp-n">3 of 4 owned</span></div>
-    <ul class="setp-members">
-      <li><div class="m-head"><span class="m-icon"><img src="img/antlers.png" alt=""></span><span class="n-set m-name">Aldur's Stony Gaze</span><span class="m-base">Hunter's Guise</span></div>
-        <ul class="m-owners"><li><span class="owner">TotoI</span> · Personal stash</li></ul></li>
-      <li><div class="m-head"><span class="m-icon"><img src="img/fullplate.png" alt=""></span><span class="n-set m-name">Aldur's Deception</span><span class="m-base">Shadow Plate</span></div>
-        <div class="m-none">Not owned</div></li>
-      <li><div class="m-head"><span class="m-icon"><img src="img/morningstar.png" alt=""></span><span class="n-set m-name">Aldur's Rhythm</span><span class="m-base">Jagged Star</span></div>
-        <ul class="m-owners"><li><span class="owner">MuleItemVI</span> · Personal stash</li><li><span class="owner">TotoI</span> · Inventory</li></ul></li>
-      <li class="current"><div class="m-head"><span class="m-icon"><img src="img/lightplateboots.png" alt=""></span><span class="n-set m-name">Aldur's Advance</span><span class="m-base">Battle Boots</span></div>
-        <ul class="m-owners"><li class="self"><span class="owner">MuleItemV</span> · Personal stash</li></ul></li>
-    </ul>
-  </section>
-</aside>
+<section class="cblock favs">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favchips"><span class="favchip">Magic find</span></span></h3>
+</section>
+<section class="cblock grow">
+  <h3 class="cblock-h"><span class="cblock-t n-set">Aldur's Watchtower</span><span class="cblock-n">3 of 4 owned</span></h3>
+  <ul class="members">
+    <li class="member"><div class="m-head"><span class="m-icon"><img src="img/antlers.png" alt=""></span><span class="n-set m-name">Aldur's Stony Gaze</span><span class="m-base">Hunter's Guise</span></div><ul class="copies"><li class=""><span class="owner">TotoI</span><span class="cplace">Personal stash</span></li></ul></li>
+    <li class="member missing"><div class="m-head"><span class="m-icon"><img src="img/fullplate.png" alt=""></span><span class="n-set m-name">Aldur's Deception</span><span class="m-base">Shadow Plate</span></div><div class="m-none">Not owned</div></li>
+    <li class="member"><div class="m-head"><span class="m-icon"><img src="img/morningstar.png" alt=""></span><span class="n-set m-name">Aldur's Rhythm</span><span class="m-base">Jagged Star</span></div><ul class="copies"><li class=""><span class="owner">MuleItemVI</span><span class="cplace">Personal stash</span></li><li class=""><span class="owner">TotoI</span><span class="cplace">Inventory</span></li></ul></li>
+    <li class="member current"><div class="m-head"><span class="m-icon"><img src="img/lightplateboots.png" alt=""></span><span class="n-set m-name">Aldur's Advance</span><span class="m-base">Battle Boots</span></div><ul class="copies"><li class="self"><span class="owner">MuleItemV</span><span class="cplace">Personal stash</span><span class="here">shown</span></li></ul></li>
+  </ul>
+</section>
 </div>
 """
 build('items-set.html', 'Items, a search and the card of a set item',
       page(QUERY, 12, 7, SET_ROWS, CARD_SET,
            {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))
 
-# the same search with a copy of a unique chosen: under the description, the card lists every copy of the unique
+# the same search with a copy of a unique chosen: three blocks, the description, the favourite lists, the copies
 HQ = dict(img='cap', name='Shako', tone='base', sub='Harlequin Crest · Unique', kind='child')
 UNIQUE_ROWS = SEARCH_ROWS[:5] + [
     row('cap', 'Harlequin Crest', 'unique', 'Shako · Unique', kind='banner open', count=4, marks=STAR2,
@@ -403,18 +399,18 @@ CARD_UNIQUE = """
     </div>
   </div>
 </aside>
-<aside class="fextra" aria-label="Favourite lists and copies">
-  <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
-  <section class="setp">
-    <div class="setp-head"><span class="copies-of"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="setp-n">4 copies</span></div>
-    <ul class="m-owners copies">
-      <li><span class="owner">Eikar</span> · Equipped — Head</li>
-      <li><span class="owner">Shared stash SC</span> · Tab 1</li>
-      <li class="self"><span class="owner">Shared stash SC</span> · Tab 5</li>
-      <li><span class="owner">Valhara</span> · Equipped — Head</li>
-    </ul>
-  </section>
-</aside>
+<section class="cblock favs">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="st">★</span> Favourite lists</span><span class="favchips"><span class="favchip">Magic find</span></span></h3>
+</section>
+<section class="cblock grow">
+  <h3 class="cblock-h"><span class="cblock-t"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="cblock-n">4 copies</span></h3>
+  <ul class="copies">
+    <li class=""><span class="owner">Eikar</span><span class="cplace">Equipped — Head</span></li>
+    <li class=""><span class="owner">Shared stash SC</span><span class="cplace">Tab 1</span></li>
+    <li class="self"><span class="owner">Shared stash SC</span><span class="cplace">Tab 5</span><span class="here">shown</span></li>
+    <li class=""><span class="owner">Valhara</span><span class="cplace">Equipped — Head</span></li>
+  </ul>
+</section>
 </div>
 """
 build('items-unique.html', 'Items, a search and the card of a copy of a unique',
