@@ -1,10 +1,10 @@
 ---
 id: TASK-37
 title: 'Icon: simplified variant for 16 / 32 px'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-16T19:02:10Z'
-updated_date: '2026-12-21T08:53:19Z'
+updated_date: '2026-12-21T09:07:40Z'
 labels:
   - frontend
   - installer
@@ -24,21 +24,21 @@ The browser tab (favicon.svg) and the 16 and 32 px entries of the .ico show the 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The drawing of the small icon is chosen by the user among candidates shown at 16, 24 and 32 px
-- [ ] #2 The 16, 24 and 32 px entries of d2r-save-manager.ico show the simplified drawing; the 48, 64 and 256 px entries keep the detailed one
-- [ ] #3 The browser tab shows the simplified drawing; the logo of the header and the About window keep the detailed one
-- [ ] #4 The icon of the notification area (tray-32.rgba) shows the simplified drawing
-- [ ] #5 make_icon.py writes every file from the two drawings in one run, and the two copies of the .ico stay identical (build.sh)
-- [ ] #6 windows-installer.md, architecture.md, frontend.md and ui-design.md describe the two drawings and where each one is used
+- [x] #1 The drawing of the small icon is chosen by the user among candidates shown at 16, 24 and 32 px
+- [x] #2 The 16, 24 and 32 px entries of d2r-save-manager.ico show the simplified drawing; the 48, 64 and 256 px entries keep the detailed one
+- [x] #3 The browser tab shows the simplified drawing; the logo of the header and the About window keep the detailed one
+- [x] #4 The icon of the notification area (tray-32.rgba) shows the simplified drawing
+- [x] #5 make_icon.py writes every file from the two drawings in one run, and the two copies of the .ico stay identical (build.sh)
+- [x] #6 windows-installer.md, architecture.md, frontend.md and ui-design.md describe the two drawings and where each one is used
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -46,10 +46,10 @@ The browser tab (favicon.svg) and the 16 and 32 px entries of the .ico show the 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | Four candidate drawings and a comparison sheet at 16, 24 and 32 px, outside git; the user chooses | | | in progress |
-| 2 | 2 | frontend-developer | The chosen drawing as a file of the front end; the browser tab uses it | | | to do |
-| 2 | 3 | rust-developer | make_icon.py draws the small sizes and tray-32.rgba from the simplified drawing; .ico and tray icon regenerated | | | to do |
-| 3 | 4 | developers, doc-reviewer | Documents; user guide screenshots when the tab or the icon shows on them | | | to do |
+| 1 | 1 | frontend-developer | Two sheets of four candidate drawings at 16, 24 and 32 px, outside git; the user chose candidate E of the second sheet | none | | done |
+| 2 | 2 | frontend-developer | The three tracings of the drawing as files of the front end; the browser tab declares PNG icons of 16 and 32 px; test of index.html | 5692e56a | | done |
+| 2 | 3 | rust-developer | make_icon.py draws the small sizes from the simplified drawing and writes the two .ico, tray-32.rgba and the tab PNGs; icons regenerated | 6175da39 | on 1ce38162: Rust GATES OK, 3065 passed; front end 106 files, 1801 tests, 100 %, build OK | done |
+| 3 | 4 | orchestrator, doc-reviewer | CLAUDE.md pitfall, testing.md figures, wording review of the four documents | 1ce38162, f268b851, 080c4d73 / c99e4096 | documents only after the runners | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -79,4 +79,29 @@ The browser tab (favicon.svg) and the 16 and 32 px entries of the .ico show the 
 | 2026-12-21 | Increment 2 at 5692e56a: favicon-16.svg, favicon-24.svg, favicon-32.svg; the tab declares only the PNG icons of 16 and 32 px; test indexHtml.test.ts | developer |
 | 2026-12-21 | Increment 3 at 6175da39: make_icon.py reads one drawing per size and writes the two .ico, tray-32.rgba and the tab PNGs in one run; 48, 64 and 256 px entries unchanged byte for byte; developer run: GATES OK | developer |
 | 2026-12-21 | CLAUDE.md pitfall of the icon updated on the branch at 1ce38162; runners in progress on 1ce38162 | orchestrator |
+
+| Date | Check | Result |
+| --- | --- | --- |
+| 2026-12-21 | Front-end runner, first run on 1ce38162 | not conclusive: four test files did not start (worker start timeouts, machine loaded), no failing test; second run alone: green |
+| 2026-12-21 | Merged tree against 080c4d73, outside backlog/ | identical |
+| 2026-12-21 | groma scan after the merge | ok: created 0, refreshed 92, matched 0, findings 30 |
+| 2026-12-21 | groma lint (tools/groma_lint.py) | 30 findings, 30 accepted, 0 new, 0 stale lines |
+| 2026-12-21 | User guide | no screenshot shows the browser tab nor the Windows icon: guide and PDF unchanged |
+| 2026-12-21 | Not checked on screen: the icon of the notification area as Windows draws it (its bytes equal the 32 px entry of the .ico) | to look at with the next build |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The application icon has a simplified drawing for the small sizes, chosen by the user among eight candidates (candidate E: dark square, gold frame, flat flames, wooden chest, red gem), with one tracing per size (16, 24, 32 px).
+
+- The 16, 24 and 32 px entries of d2r-save-manager.ico use it; the 48, 64 and 256 px entries are unchanged byte for byte.
+- The browser tab shows it through two PNG files (16 and 32 px); the logo of the header and the About window keep the detailed favicon.svg.
+- The icon of the notification area (tray-32.rgba) uses it and is now written by make_icon.py, which writes every icon file in one run.
+
+Documents modified: windows-installer.md, architecture.md, frontend.md, ui-design.md, testing.md, CLAUDE.md. Runners green on the branch (Rust GATES OK, 3065 passed; front end 1801 tests, 100 %, build OK); only documents changed afterwards.
+
+Follow-up to look at: the notification-area icon was not seen on screen.
+
+Merge commit: c99e4096 on main. Ships in release 1.7.
+<!-- SECTION:FINAL_SUMMARY:END -->
