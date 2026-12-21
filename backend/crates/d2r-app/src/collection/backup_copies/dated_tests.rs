@@ -366,6 +366,28 @@ fn trophies_of_the_mode_that_cannot_be_read_refuse_a_restore_that_brings_trophie
         (restored.dated, restored.trophies_added),
         (DatedOutcome::None, 0)
     );
+
+    // a backup that brings a dated collection alone, or trophies alone, reads them
+    for collections in [
+        FakeCollectionStore::default()
+            .with_copy(COPY, Collection::start(Timestamp::from_millis(2)))
+            .with_dated_copy(DATED_COPY, dated(50)),
+        FakeCollectionStore::default()
+            .with_copy(COPY, Collection::start(Timestamp::from_millis(2)))
+            .with_trophies_copy(TROPHIES_COPY, vec![trophy(10)]),
+    ] {
+        let stores = Stores {
+            collections,
+            dated: FakeDatedCollectionStore::default().unreadable_trophies(WARLOCK, "bad json"),
+        };
+        let (restored, _) = Stores::restored(&stores.shared(), None);
+        assert_eq!(
+            restored,
+            Err(CollectionCopyError::TrophiesUnreadable(
+                "bad json".to_owned()
+            ))
+        );
+    }
 }
 
 #[test]

@@ -176,6 +176,37 @@ fn an_import_that_brings_another_dated_collection_follows_the_choice_of_the_user
 }
 
 #[test]
+fn an_import_reads_again_only_the_dated_collections_it_wrote() {
+    let fixture = importing_dated(with_lydia("en"), T0 - 5);
+    let facade = fixture.facade();
+    facade.start_dated_collection().expect("started");
+    // the store changed behind the back of the application: only a read would show it
+    fixture
+        .dated_collections
+        .save_dated(GameMode::default(), &dated(T0 - 9))
+        .expect("saved");
+
+    // the mode shown keeps its dated collection, the other mode gets the one of the zip
+    let imported = facade.import_data(
+        &zip(&[
+            ("collection/rotw-dated.json", "dated"),
+            ("collection/expansion-dated.json", "dated"),
+        ]),
+        Some(DatedChoice::Keep),
+    );
+
+    assert_eq!(
+        imported.map(|result| result
+            .dated_collections
+            .iter()
+            .map(|dated| dated.dated)
+            .collect::<Vec<_>>()),
+        Ok(vec![DatedOutcome::Kept, DatedOutcome::Restored])
+    );
+    assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
+}
+
+#[test]
 fn a_dated_collection_that_an_import_failed_to_write_is_not_read_again() {
     let mut fixture = importing_dated(with_lydia("en"), T0 - 5);
     fixture.data = fixture

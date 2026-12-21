@@ -972,7 +972,7 @@ impl<P: Ports> DataCommands for AppFacade<P> {
                     for mode in import.collection_modes() {
                         known.forget(mode);
                     }
-                    for mode in import.dated_modes() {
+                    for mode in GameMode::ALL {
                         if dated_written(&written, mode) {
                             known.forget_dated(mode);
                         }

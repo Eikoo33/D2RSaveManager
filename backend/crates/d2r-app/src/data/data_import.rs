@@ -124,11 +124,6 @@ impl CheckedImport {
         self.collections().map(|(mode, _)| mode)
     }
 
-    /// The game modes whose dated collection the zip holds.
-    pub fn dated_modes(&self) -> impl Iterator<Item = GameMode> + '_ {
-        self.dated_collections().map(|(mode, _)| mode)
-    }
-
     /// The dated collections of the zip, each with its game mode, in its order.
     fn dated_collections(&self) -> impl Iterator<Item = (GameMode, &DatedCollection)> {
         self.files
@@ -1444,7 +1439,8 @@ mod tests {
             .checking(b"rotw", Ok(CheckedContent::DatedCollection(dated(50))))
             .checking(b"hardcore", Ok(CheckedContent::DatedCollection(dated(60))))
             .checking(b"expansion", Ok(CheckedContent::DatedCollection(dated(7))))
-            .checking(b"same", Ok(CheckedContent::DatedCollection(dated(40))))
+            // the start date of a trophy of the zip, but of another mode
+            .checking(b"other", Ok(CheckedContent::DatedCollection(dated(60))))
             .checking(
                 b"trophies",
                 Ok(CheckedContent::Trophies(vec![trophy(60, &[])])),
@@ -1456,7 +1452,7 @@ mod tests {
             ("collection/rotw-hardcore-dated.json", "hardcore"),
             ("collection/rotw-hardcore-trophies.json", "trophies"),
             ("collection/expansion-dated.json", "expansion"),
-            ("collection/expansion-hardcore-dated.json", "same"),
+            ("collection/expansion-hardcore-dated.json", "other"),
         ]);
         let inspection = import.inspect(&zip).expect("an export");
         let compared = |mode,
@@ -1478,7 +1474,7 @@ mod tests {
                 compared(WARLOCK, 50, Some(40), false, false, true),
                 compared(WARLOCK_HC, 60, None, true, true, false),
                 compared(EXPANSION, 7, None, false, true, false),
-                compared(EXPANSION_HC, 40, None, false, false, false),
+                compared(EXPANSION_HC, 60, None, false, false, false),
             ]
         );
     }
