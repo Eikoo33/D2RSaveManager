@@ -64,16 +64,35 @@ pub fn text_with(language: Language, key: &str, values: &[(&str, &dyn Display)])
     result
 }
 
+/// Text of `key` for `count` things, as [`text_with`]: the singular text `<key>One` when
+/// `language` puts `count` in the singular, otherwise the plural text `key`.
+///
+/// # Panics
+///
+/// As [`text_with`], for the key it looks up.
+pub fn text_counted(
+    language: Language,
+    key: &str,
+    count: usize,
+    values: &[(&str, &dyn Display)],
+) -> String {
+    if language.is_singular(count) {
+        text_with(language, &format!("{key}One"), values)
+    } else {
+        text_with(language, key, values)
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
+    use std::collections::{BTreeSet, HashMap};
     use std::fmt;
     use std::path::Path;
 
     use serde::Deserialize;
     use serde::de::{Deserializer, MapAccess, Visitor};
 
-    use super::{file, text, text_with};
+    use super::{file, text, text_counted, text_with};
     use crate::language::Language::{self, En, Fr};
 
     /// The entries of a translation file, in the order of the file, duplicates included.
@@ -146,6 +165,15 @@ mod tests {
             }
         }
         None
+    }
+
+    /// The keys that `sources` pass to `text_counted`: the first literal after each call.
+    fn counted_keys(sources: &str) -> BTreeSet<&str> {
+        sources
+            .split("text_counted(")
+            .skip(1)
+            .map(|call| call.split('"').nth(1).expect("key of a counted text"))
+            .collect()
     }
 
     /// The sources of the crates (`crates/*/src`), except this file (its tests name keys).
@@ -222,9 +250,46 @@ mod tests {
     #[test]
     fn every_key_is_used_by_the_sources() {
         let sources = sources();
+        let counted = counted_keys(&sources);
         for (key, _) in entries(En) {
-            assert!(sources.contains(&format!("\"{key}\"")), "{key} unused");
+            // the singular `<key>One` of a counted text is used through its plural `<key>`
+            let used = key
+                .strip_suffix("One")
+                .filter(|plural| counted.contains(plural))
+                .unwrap_or(&key);
+            assert!(sources.contains(&format!("\"{used}\"")), "{key} unused");
         }
+    }
+
+    #[test]
+    fn a_counted_key_has_its_singular_with_the_same_parameters_in_every_language() {
+        let sources = sources();
+        let counted = counted_keys(&sources);
+        assert!(!counted.is_empty(), "no counted text found in the sources");
+        for language in Language::ALL {
+            let texts: HashMap<String, String> = entries(language).into_iter().collect();
+            for key in &counted {
+                // indexing panics when the plural or its singular `<key>One` is missing
+                let singular = format!("{key}One");
+                assert_eq!(
+                    parameters(&texts[&singular]),
+                    parameters(&texts[*key]),
+                    "{singular} {language:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_counted_key_is_the_first_literal_after_each_counted_call() {
+        let sources = "text(language, \"a.plain\");\n\
+                       text_counted(\n    language,\n    \"b.counted\",\n    files.len(),\n    \
+                       &[(\"files\", &files)],\n);\n\
+                       text_counted(language, \"c.counted\", 2, &[])";
+        assert_eq!(
+            counted_keys(sources),
+            BTreeSet::from(["b.counted", "c.counted"])
+        );
     }
 
     #[test]
@@ -286,6 +351,31 @@ mod tests {
         assert_eq!(
             text_with(En, "location.stashTab", &[("number", &"{number}")]),
             "Tab {number}"
+        );
+    }
+
+    #[test]
+    fn a_counted_text_is_singular_or_plural_by_the_rule_of_its_language() {
+        let end = |language, count| {
+            let text = text_counted(
+                language,
+                "error.data.importWriteFailed",
+                count,
+                &[("path", &"p"), ("reason", &"r"), ("written", &"w")],
+            );
+            text.split_once(". ").expect("two sentences").1.to_owned()
+        };
+        assert_eq!(
+            [(En, 0), (En, 1), (En, 2), (Fr, 0), (Fr, 1), (Fr, 2)]
+                .map(|(language, count)| end(language, count)),
+            [
+                "Files written before it: w.",
+                "File written before it: w.",
+                "Files written before it: w.",
+                "Fichier écrit avant lui : w.",
+                "Fichier écrit avant lui : w.",
+                "Fichiers écrits avant lui : w.",
+            ]
         );
     }
 
