@@ -832,8 +832,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
-| `DatedCollectionStore` | `collection::dated_store` | the dated collection of a game mode: `load_dated` (absent, kept, or unreadable with its reason), `save_dated`, `delete_dated`, `set_aside_dated`; its trophies: `trophies`, `add_trophy` | `JsonCollectionStore` |
-| `CollectionCopyStore` | `collection::copy_store` | the copies of a collection in the backups: `load_copy`, `save_copy`, `set_aside` (below) | `JsonCollectionStore` |
+| `DatedCollectionStore` | `collection::dated_store` | the dated collection of a game mode: `load_dated` (absent, kept, or unreadable with its reason), `save_dated`, `delete_dated`, `set_aside_dated`; its trophies: `trophies`, `save_trophies`, `add_trophy` | `JsonCollectionStore` |
+| `CollectionCopyStore` | `collection::copy_store` | the copies of the collections in the backups: the global collection, the dated collection and the trophies of a mode, and `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
@@ -857,6 +857,10 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 |---|---|
 | `load_copy` | reads a copy of a collection from a file of a backup, without a log |
 | `save_copy` | writes a copy, creates its folders, and gives its size |
+| `load_dated_copy` | reads a copy of a dated collection: absent, kept, or unreadable with its reason, without a log |
+| `save_dated_copy` | writes a copy of a dated collection, creates its folders, and gives its size |
+| `load_trophies_copy` | reads a copy of trophies, sorted by start date (none without a file), without a log |
+| `save_trophies_copy` | writes a copy of trophies, creates its folders, and gives its size |
 | `set_aside` | copies the file of the collection of a mode, as it is, to a new file of the data folder, before a restore |
 
 **`DataFolder`:**
@@ -870,6 +874,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `check` | checks a file with the reader of its kind |
 | `exists` | tells whether a file is on the disk |
 | `write` | replaces a file |
+| `trophies` | reads the trophies of a mode, for the import |
+| `write_trophies` | replaces the trophies of a mode with the merged list of the import |
 
 #### Root of d2r-app
 
@@ -906,12 +912,13 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - trash: `FakeTrash`, the fake of the port `Trash`. `during_next_send` runs a test action while the next path is sent to the Recycle Bin;
 - collection_store: `FakeCollectionStore`.
   - As the fake of `CollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes.
-  - As the fake of `CollectionCopyStore`: copies by file in memory, an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes.
+  - As the fake of `CollectionCopyStore`: copies by file in memory (of a collection, a dated collection or trophies), an unreadable copy, copies that cannot be written, each copy `COPY_SIZE` bytes.
 - dated_collection_store: `FakeDatedCollectionStore`, the fake of `DatedCollectionStore`: a dated collection and trophies per mode in memory, unreadable on demand, writes or deletions that fail on demand.
 - data_folder: `FakeDataFolder`.
   - The files of the data folder in memory, one unreadable on demand.
   - A zip written as text: the manifest and the paths of its files.
   - For the import: a zip of text read back, a check result per content, a write that fails on demand or runs a hook.
+  - Its trophies are those of a `FakeDatedCollectionStore` given to it (`with_dated_store`).
 
 **`AppFacade`.**
 
@@ -1066,8 +1073,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 | Module | What it does |
 |---|---|
-| `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode, with the copy of the collection of the mode (`SharedCollections`); the ports `BackupTarget`, `CommitSaves` |
-| `collection_copies` | `copy_collection`: the copy of the collection of a game mode into `collection.json` of its dated folder (below) |
+| `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode, with the copies of the collections of the mode (`SharedCollections`, and the `DatedCollectionStore` given by `with_dated_collections`); the ports `BackupTarget`, `CommitSaves` |
+| `collection_copies` | `copy_collection` and `copy_dated_collections`: the copies of the collections of a game mode into its dated folder (below) |
 | `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock (below) |
 | `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
 | `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
@@ -1084,9 +1091,10 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 **`collection_copies`.**
 
 - `copy_collection` copies the collection of a game mode, as the application holds it, into `collection.json` of its dated folder. It goes through the port `CollectionCopyStore`.
-- It copies nothing when the copy of the day is already that collection.
-- An unreadable collection is not copied.
-- `CollectionCopy` tells what it did. `COPY_FILE` names the file.
+- `copy_dated_collections` copies the dated collection and the trophies of the mode, read through the port `DatedCollectionStore`, into `collection-dated.json` and `collection-trophies.json`. A mode without a dated collection, or without a trophy, gets no such copy.
+- Each copy is skipped when the copy of the day is already up to date.
+- What cannot be read is not copied. It is logged as a `WARN`, like a copy that failed.
+- `CollectionCopy` tells what one copy did. `COPY_FILE`, `DATED_COPY_FILE` and `TROPHIES_COPY_FILE` name the files.
 
 **`recorded_backups`.**
 
@@ -1243,7 +1251,7 @@ The inventory export.
 
 #### data/
 
-The data of the data folder as a whole: the settings, the collections, the favourite lists and the histories (Backlog task TASK-88). It does no I/O: the files and the zip go through the port `DataFolder`. Its adapter is `d2r-infra` `data_folder`.
+The data of the data folder as a whole: the settings, the collections, the dated collections, the trophies, the favourite lists and the histories (Backlog task TASK-88). It does no I/O: the files and the zip go through the port `DataFolder`. Its adapter is `d2r-infra` `data_folder`.
 
 | Module | What it does |
 |---|---|
@@ -1255,7 +1263,7 @@ Types of `data_folder`:
 
 | Type | What it is |
 |---|---|
-| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`), with its `path` in the data folder and in the zip |
+| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`), with its `path` in the data folder and in the zip |
 | `DataFileBytes` | a file of the data folder and its bytes |
 | `UnreadableDataFile` | the path and the reason of a file that cannot be read |
 | `Manifest` | the version of the application and the date of an export |
@@ -1270,6 +1278,7 @@ Types of `data_folder`:
   3. each file, by `DataFolder::check`.
 - `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`).
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
+- The trophies of a mode are not replaced: `write` reads those in place first, adds those of the zip whose start date is new (`added_trophies`), and writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write.
 - `DataImportError`: the refusals and the failure.
 - The import is logged (category `data`).
 
@@ -1298,7 +1307,9 @@ flowchart TD
     Backups -- a deletion of a backup --> DeletionRunning[BACKUP_DELETION_RUNNING]
     Backups -- a restore of the collection --> RestoreRunning[COLLECTION_RESTORE_RUNNING]
     Backups -- no --> Locks[locks: scans, favourite lists, collections forgotten, settings]
-    Locks --> Write[DataImport::write: each file through a temporary file]
+    Locks --> Trophies{trophies in place readable?}
+    Trophies -- no --> NotWrittenTrophies[DATA_IMPORT_WRITE_FAILED, nothing written]
+    Trophies -- yes --> Write[DataImport::write: each file through a temporary file, trophies merged]
     Write --> Reload[settings, histories read again]
     Reload --> Schedule[scan and daily backup planned again]
     Schedule --> Scan[saves scanned, trigger CHANGE]
@@ -1416,6 +1427,7 @@ When a save of the mode could not be read, `SeenInMode.runes` is none. No rune i
 - The port `DatedCollectionStore` is apart from `CollectionStore`. The global collection keeps its port as it is. The dated collections have a life of their own: deleted by the user, turned into trophies.
 - `add_trophy` replaces a trophy of the same start date. It refuses trophies that cannot be read: they are never overwritten.
 - `set_aside_dated(mode, to)` copies the file of the dated collection, as it is, before the user deletes it.
+- `save_trophies` replaces the whole list of trophies of a mode. The import of the data writes the merged list with it.
 - `keep_as_trophy(store, mode, dated, failing)` turns a complete dated collection into a trophy. It adds the trophy, then deletes the dated collection. A stop between the two loses nothing, and doing it again adds no second trophy. A failure is logged as an `ERROR`, or as a `DEBUG` when the last try failed too (`failing`). Order of the writes: [storage.md](storage.md#dated-collections-and-trophies).
 
 `dated_service` holds the use cases of the dated collections, as methods of `CollectionService`:
@@ -1576,16 +1588,17 @@ The outbound adapters.
   - A file left at the root is logged once while the application runs (`left_at_root`).
 - **`JsonCollectionStore`.**
   - A file of `collection/` that cannot be read is logged and left untouched.
-  - It also stores the copies of the collections in the backups (`CollectionCopyStore`), in the same format. It reads them without a log.
+  - It also stores the copies of the collections in the backups (`CollectionCopyStore`): the global collection, the dated collection and the trophies, each in the format of its file. It reads them without a log.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
   - Its submodule `dated` serves the port `DatedCollectionStore`: the dated collection and the trophies of each mode. The finds are written as in the file of the global collection. Being a submodule, it logs in the category `collection`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
-  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;
+  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;
   - it writes the zip in memory, deflated, its `manifest.json` first.
 - **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
   - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;
   - it checks its manifest, and each file with the parser of its store;
-  - it writes a file through `json_file::replace`.
+  - it writes a file through `json_file::replace`;
+  - it reads and writes the trophies of a mode through `JsonCollectionStore`, for the merge of the import.
 - **`json_file`.** It is shared by `settings.json` and the files of `versioned_json`.
   - `load` reads a whole file and hands its text to the parser of its format. An absent file gives nothing. An error starts with the path of the file.
   - `replace` writes a file through a temporary file, then renames it. The import of the data uses it too.
@@ -1956,7 +1969,7 @@ flowchart LR
    2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
    4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied, when the saves were all read (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).
-   5. For each game mode, `backup::collection_copies::copy_collection` writes its started collection, as the application holds it, into `collection.json` of the dated folder of the mode through the port `CollectionCopyStore` (`JsonCollectionStore`), unless that copy is already the collection. A mode without files gets its dated folder this way (see [business-rules.md](../functional/business-rules.md#copies-of-a-collection)).
+   5. For each game mode, `backup::collection_copies::copy_collection` writes its started collection, as the application holds it, into `collection.json` of the dated folder of the mode through the port `CollectionCopyStore` (`JsonCollectionStore`), unless that copy is already the collection. `copy_dated_collections` then writes its dated collection and its trophies, when there are some, into `collection-dated.json` and `collection-trophies.json`. A mode without files gets its dated folder this way (see [business-rules.md](../functional/business-rules.md#copies-of-a-collection)).
    6. When the backup ended without error, `backup::kept_copies::remove_old_copies` deletes the dated folders beyond the number of backups kept in each group. It goes through `BackupTarget::delete_folder`, and never deletes a folder just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
    7. It returns a `BackupRun`.
 

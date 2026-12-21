@@ -10,6 +10,7 @@ use d2r_core::save_files::validate_windows_name;
 use thiserror::Error;
 
 use crate::collection::mode_collection::Collection;
+use crate::collection::trophy::Trophy;
 use crate::time::timestamp::Timestamp;
 
 /// A file of the data folder that an export of the data holds, named by its kind.
@@ -19,6 +20,10 @@ pub enum DataFile {
     Settings,
     /// `collection/<mode>.json`: the collection of a game mode.
     Collection(GameMode),
+    /// `collection/<mode>-dated.json`: the dated collection of a game mode.
+    DatedCollection(GameMode),
+    /// `collection/<mode>-trophies.json`: the trophies of a game mode.
+    Trophies(GameMode),
     /// `favourites/<mode>/<file>`: a favourite list of a game mode.
     FavouriteList {
         /// The game mode of the list.
@@ -37,7 +42,9 @@ impl DataFile {
     pub fn path(&self) -> String {
         match self {
             DataFile::Settings => "settings.json".to_owned(),
-            DataFile::Collection(mode) => format!("collection/{}.json", mode_folder(*mode)),
+            DataFile::Collection(mode) => collection_path(*mode, ""),
+            DataFile::DatedCollection(mode) => collection_path(*mode, DATED_SUFFIX),
+            DataFile::Trophies(mode) => collection_path(*mode, TROPHIES_SUFFIX),
             DataFile::FavouriteList { mode, file } => {
                 format!("{}/{file}", DataFile::favourites_folder(*mode))
             }
@@ -52,7 +59,7 @@ impl DataFile {
     pub fn parse(path: &str) -> Option<DataFile> {
         let file = match path.split('/').collect::<Vec<_>>()[..] {
             ["settings.json"] => DataFile::Settings,
-            ["collection", name] => DataFile::Collection(mode_of(name.strip_suffix(".json")?)?),
+            ["collection", name] => collection_file(name.strip_suffix(".json")?)?,
             ["favourites", folder, file] => DataFile::FavouriteList {
                 mode: mode_of(folder)?,
                 file: list_file(file)?.to_owned(),
@@ -69,6 +76,29 @@ impl DataFile {
     pub fn favourites_folder(mode: GameMode) -> String {
         format!("favourites/{}", mode_folder(mode))
     }
+}
+
+/// What follows the name of a game mode in the name of the file of its dated collection.
+const DATED_SUFFIX: &str = "-dated";
+
+/// What follows the name of a game mode in the name of the file of its trophies.
+const TROPHIES_SUFFIX: &str = "-trophies";
+
+/// The path of the file of the folder `collection` named after `mode` then `suffix`.
+fn collection_path(mode: GameMode, suffix: &str) -> String {
+    format!("collection/{}{suffix}.json", mode_folder(mode))
+}
+
+/// The file of the folder `collection` whose name, without `.json`, is `name`: the global
+/// collection, the dated collection or the trophies of a game mode.
+fn collection_file(name: &str) -> Option<DataFile> {
+    if let Some(mode) = mode_of(name) {
+        return Some(DataFile::Collection(mode));
+    }
+    if let Some(mode) = name.strip_suffix(DATED_SUFFIX) {
+        return mode_of(mode).map(DataFile::DatedCollection);
+    }
+    mode_of(name.strip_suffix(TROPHIES_SUFFIX)?).map(DataFile::Trophies)
 }
 
 /// The name of `mode` in the paths of the data folder: the key of its kind of game, followed
@@ -136,15 +166,17 @@ pub struct ZipEntry {
 pub enum CheckedContent {
     /// The collection of a game mode.
     Collection(Collection),
-    /// The settings, a favourite list or a history.
+    /// The trophies of a game mode, sorted by start date.
+    Trophies(Vec<Trophy>),
+    /// The settings, a dated collection, a favourite list or a history.
     Other,
 }
 
 /// The data folder, as the export and the import of the data read and write it.
 pub trait DataFolder {
     /// Every file of the data folder that an export holds, with its bytes as they are on the
-    /// disk: `settings.json`, the collection of each game mode, the favourite lists of each
-    /// game mode and the two histories, each only when it exists; the first one that cannot
+    /// disk: `settings.json`, the collection, the dated collection and the trophies of each
+    /// game mode, the favourite lists of each game mode and the two histories, each only when it exists; the first one that cannot
     /// be read otherwise.
     fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile>;
 
@@ -170,6 +202,14 @@ pub trait DataFolder {
     /// Writes `bytes` as `file`, its folders created, through a temporary file of its folder
     /// renamed over it.
     fn write(&self, file: &DataFile, bytes: &[u8]) -> io::Result<()>;
+
+    /// The trophies of `mode` in the data folder, sorted by start date, none when it has no
+    /// file of trophies; why they cannot be read otherwise.
+    fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String>;
+
+    /// Writes `trophies` as the trophies of `mode`, replacing those of the data folder, whole
+    /// or not at all.
+    fn write_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()>;
 }
 
 #[cfg(test)]
@@ -185,6 +225,8 @@ mod tests {
             DataFile::Settings,
             DataFile::Collection(GameMode::new(Warlock, false)),
             DataFile::Collection(GameMode::new(Expansion, true)),
+            DataFile::DatedCollection(GameMode::new(Warlock, false)),
+            DataFile::Trophies(GameMode::new(Expansion, true)),
             DataFile::FavouriteList {
                 mode: GameMode::new(Warlock, true),
                 file: "Runes.json".to_owned(),
@@ -203,6 +245,8 @@ mod tests {
                 "settings.json",
                 "collection/rotw.json",
                 "collection/expansion-hardcore.json",
+                "collection/rotw-dated.json",
+                "collection/expansion-hardcore-trophies.json",
                 "favourites/rotw-hardcore/Runes.json",
                 "favourites/expansion/Gloves.JSON",
                 "history/scans.json",
@@ -217,6 +261,10 @@ mod tests {
             DataFile::Settings,
             DataFile::Collection(GameMode::new(Warlock, false)),
             DataFile::Collection(GameMode::new(Expansion, true)),
+            DataFile::DatedCollection(GameMode::new(Warlock, true)),
+            DataFile::DatedCollection(GameMode::new(Expansion, false)),
+            DataFile::Trophies(GameMode::new(Warlock, false)),
+            DataFile::Trophies(GameMode::new(Expansion, true)),
             DataFile::FavouriteList {
                 mode: GameMode::new(Warlock, true),
                 file: "Runes.json".to_owned(),
@@ -248,6 +296,14 @@ mod tests {
             "collection/rotw.json.tmp",
             "collection/warlock.json",
             "collection/rotw/x.json",
+            "collection/rotw-dated.json.tmp",
+            "collection/-dated.json",
+            "collection/warlock-dated.json",
+            "collection/rotw-hardcore-dated-trophies.json",
+            "collection/rotw-trophies-dated.json",
+            "collection/rotw-Dated.json",
+            "collection/dated.json",
+            "collection/trophies.json",
             "collection\\rotw.json",
             "favourites/",
             "favourites/rotw/",

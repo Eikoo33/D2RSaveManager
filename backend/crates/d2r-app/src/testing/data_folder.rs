@@ -1,14 +1,20 @@
 //! Hand-written data folder for the tests: the files it holds, or the file that cannot be read,
 //! a zip that writes the manifest and the paths of its files as text, so that a test reads
 //! what was zipped, and for an import, a zip written as text, its entries separated by control characters, a manifest
-//! written as text, the checks the test chose and the writes, kept.
+//! written as text, the checks the test chose and the writes, kept; its trophies are those of a
+//! fake store of the dated collections.
 
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use d2r_core::game_mode::GameMode;
+
+use crate::collection::dated_store::DatedCollectionStore;
+use crate::collection::trophy::Trophy;
 use crate::data::data_folder::{
     CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
 };
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::time::timestamp::Timestamp;
 
 /// Before each entry of a fake zip.
@@ -31,6 +37,8 @@ struct State {
     failing_write: Option<(String, String)>,
     written: Vec<(String, Vec<u8>)>,
     after_write: Option<WriteHook>,
+    /// Where the trophies are read and written.
+    dated: FakeDatedCollectionStore,
 }
 
 /// A data folder in memory; its clones share it.
@@ -71,6 +79,12 @@ impl FakeDataFolder {
     /// The same folder, running `hook` after each write that succeeded.
     pub fn after_write(self, hook: impl Fn(&DataFile, &[u8]) + Send + 'static) -> Self {
         self.state().after_write = Some(Box::new(hook));
+        self
+    }
+
+    /// The same folder, whose trophies are those of `dated`.
+    pub fn with_dated_store(self, dated: &FakeDatedCollectionStore) -> Self {
+        self.state().dated = dated.clone();
         self
     }
 
@@ -171,5 +185,13 @@ impl DataFolder for FakeDataFolder {
             hook(file, bytes);
         }
         Ok(())
+    }
+
+    fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String> {
+        self.state().dated.trophies(mode)
+    }
+
+    fn write_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()> {
+        self.state().dated.save_trophies(mode, trophies)
     }
 }

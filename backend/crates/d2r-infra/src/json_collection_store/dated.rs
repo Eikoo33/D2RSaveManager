@@ -51,18 +51,15 @@ impl JsonCollectionStore {
 
 impl DatedCollectionStore for JsonCollectionStore {
     fn load_dated(&self, mode: GameMode) -> LoadedDatedCollection {
-        match read_versioned(&self.dated_file(mode), StoredDated::into_dated) {
-            Ok(Some(dated)) => LoadedDatedCollection::Kept(dated),
-            Ok(None) => LoadedDatedCollection::Absent,
-            Err(reason) => {
-                tracing::warn!("The dated collection of {mode} cannot be read: {reason}");
-                LoadedDatedCollection::Unreadable { reason }
-            }
+        let loaded = load_dated_file(&self.dated_file(mode));
+        if let LoadedDatedCollection::Unreadable { reason } = &loaded {
+            tracing::warn!("The dated collection of {mode} cannot be read: {reason}");
         }
+        loaded
     }
 
     fn save_dated(&self, mode: GameMode, dated: &DatedCollection) -> io::Result<()> {
-        versioned_json::save(&self.dated_file(mode), &StoredDated::of(dated)).map(drop)
+        save_dated_file(&self.dated_file(mode), dated).map(drop)
     }
 
     fn delete_dated(&self, mode: GameMode) -> io::Result<bool> {
@@ -86,22 +83,61 @@ impl DatedCollectionStore for JsonCollectionStore {
             })
     }
 
+    fn save_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()> {
+        save_trophies_file(&self.trophies_file(mode), trophies).map(drop)
+    }
+
     fn add_trophy(&self, mode: GameMode, trophy: &Trophy) -> io::Result<()> {
         let file = self.trophies_file(mode);
         let mut trophies = read_trophies(&file)
             .map_err(|reason| io::Error::other(format!("the trophies cannot be read: {reason}")))?;
         trophies.insert(trophy.started_at(), trophy.clone());
-        let stored = StoredTrophies {
-            trophies: trophies.values().map(StoredTrophy::of).collect(),
-        };
-        versioned_json::save(&file, &stored).map(drop)
+        let trophies: Vec<Trophy> = trophies.into_values().collect();
+        self.save_trophies(mode, &trophies)
     }
+}
+
+/// The dated collection of the file text `text`; why it cannot be read otherwise (not JSON,
+/// another version, other fields, a find written twice, an item that is not an identity).
+pub(crate) fn dated_of(text: &str) -> Result<DatedCollection, String> {
+    versioned_json::parse::<StoredDated>(text)?.into_dated()
+}
+
+/// The trophies of the file text `text`, sorted by start date; why they cannot be read
+/// otherwise (not JSON, another version, other fields, a start date or a find written twice).
+pub(crate) fn trophies_of(text: &str) -> Result<Vec<Trophy>, String> {
+    let trophies = versioned_json::parse::<StoredTrophies>(text)?.into_trophies()?;
+    Ok(trophies.into_values().collect())
+}
+
+/// The dated collection kept in `file`, as the store holds it. Logs nothing.
+pub(super) fn load_dated_file(file: &Path) -> LoadedDatedCollection {
+    match read_versioned(file, StoredDated::into_dated) {
+        Ok(Some(dated)) => LoadedDatedCollection::Kept(dated),
+        Ok(None) => LoadedDatedCollection::Absent,
+        Err(reason) => LoadedDatedCollection::Unreadable { reason },
+    }
+}
+
+/// Writes `dated` into `file`; the size of the file written, in bytes.
+pub(super) fn save_dated_file(file: &Path, dated: &DatedCollection) -> io::Result<u64> {
+    versioned_json::save(file, &StoredDated::of(dated))
 }
 
 /// The trophies kept in `file`, by start date, none when there is no file; why they cannot be
 /// read otherwise.
-fn read_trophies(file: &Path) -> Result<BTreeMap<Timestamp, Trophy>, String> {
+pub(super) fn read_trophies(file: &Path) -> Result<BTreeMap<Timestamp, Trophy>, String> {
     read_versioned(file, StoredTrophies::into_trophies).map(Option::unwrap_or_default)
+}
+
+/// Writes `trophies` into `file`, sorted by start date; the size of the file written, in bytes.
+pub(super) fn save_trophies_file(file: &Path, trophies: &[Trophy]) -> io::Result<u64> {
+    let mut trophies: Vec<&Trophy> = trophies.iter().collect();
+    trophies.sort_by_key(|trophy| trophy.started_at());
+    let stored = StoredTrophies {
+        trophies: trophies.into_iter().map(StoredTrophy::of).collect(),
+    };
+    versioned_json::save(file, &stored)
 }
 
 /// A dated collection as its file holds it.
@@ -261,6 +297,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
+    use d2r_app::collection::copy_store::CollectionCopyStore;
     use d2r_app::collection::dated_collection::DatedCollection;
     use d2r_app::collection::dated_store::{
         DatedCollectionStore, LoadedDatedCollection, keep_as_trophy,
@@ -638,6 +675,26 @@ mod tests {
     }
 
     #[test]
+    fn trophies_saved_replace_those_kept_sorted_by_start_date() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(trophies_file(&dir), "{").expect("an unreadable file");
+        let store = JsonCollectionStore::new(dir.path());
+        store
+            .save_trophies(WARLOCK, &[trophy(10), trophy(0)])
+            .expect("written");
+        assert_eq!(
+            fs::read_to_string(trophies_file(&dir)).expect("read"),
+            trophies_text([TROPHY_0, TROPHY_10])
+        );
+        store.save_trophies(WARLOCK, &[]).expect("written");
+        assert_eq!(store.trophies(WARLOCK), Ok(vec![]));
+        fs::remove_dir_all(folder(&dir)).expect("removed");
+        fs::write(folder(&dir), "").expect("a file in the way");
+        assert!(store.save_trophies(WARLOCK, &[trophy(0)]).is_err());
+    }
+
+    #[test]
     fn trophies_written_out_of_order_are_read_sorted() {
         let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(folder(&dir)).expect("folder");
@@ -720,6 +777,93 @@ mod tests {
         fs::write(folder(&dir), "").expect("a file in the way");
         let store = JsonCollectionStore::new(dir.path());
         assert!(store.add_trophy(WARLOCK, &trophy(0)).is_err());
+    }
+
+    #[test]
+    fn a_copy_of_a_dated_collection_is_written_in_its_format_and_read_back() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let file = dir
+            .path()
+            .join("20261210-ROTW")
+            .join("collection-dated.json");
+        let (loaded, logs) = captured(|| store.load_dated_copy(&file));
+        assert_eq!(loaded, LoadedDatedCollection::Absent);
+        let size = store.save_dated_copy(&file, &dated(None)).expect("written");
+        assert_eq!(fs::read_to_string(&file).expect("read"), WRITTEN);
+        assert_eq!(size, u64::try_from(WRITTEN.len()).expect("small"));
+        assert_eq!(
+            store.load_dated_copy(&file),
+            LoadedDatedCollection::Kept(dated(None))
+        );
+        // a copy is not the dated collection of a mode
+        assert_eq!(store.load_dated(WARLOCK), LoadedDatedCollection::Absent);
+        assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn a_copy_of_a_dated_collection_that_cannot_be_read_is_reported_without_a_log() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(dated_file(&dir), "{").expect("written");
+        let store = JsonCollectionStore::new(dir.path());
+        let (loaded, logs) = captured(|| store.load_dated_copy(&dated_file(&dir)));
+        assert_eq!(logs, []);
+        // the reason the dated collection of the mode, in the same file, gives
+        assert_eq!(loaded, store.load_dated(WARLOCK));
+        assert_ne!(loaded, LoadedDatedCollection::Absent);
+    }
+
+    #[test]
+    fn a_copy_of_trophies_is_written_in_their_format_and_read_back() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let file = dir
+            .path()
+            .join("20261210-ROTW")
+            .join("collection-trophies.json");
+        assert_eq!(store.load_trophies_copy(&file), Ok(vec![]));
+        let size = store
+            .save_trophies_copy(&file, &[trophy(10), trophy(0)])
+            .expect("written");
+        let text = trophies_text([TROPHY_0, TROPHY_10]);
+        assert_eq!(fs::read_to_string(&file).expect("read"), text);
+        assert_eq!(size, u64::try_from(text.len()).expect("small"));
+        let (loaded, logs) = captured(|| store.load_trophies_copy(&file));
+        assert_eq!(loaded, Ok(vec![trophy(0), trophy(10)]));
+        assert_eq!(logs, []);
+        assert_eq!(store.trophies(WARLOCK), Ok(vec![]));
+    }
+
+    #[test]
+    fn a_copy_of_trophies_that_cannot_be_read_is_reported_without_a_log() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(trophies_file(&dir), "[]").expect("written");
+        let store = JsonCollectionStore::new(dir.path());
+        let (loaded, logs) = captured(|| store.load_trophies_copy(&trophies_file(&dir)));
+        assert_eq!(logs, []);
+        // the reason the trophies of the mode, in the same file, give
+        assert_eq!(loaded, store.trophies(WARLOCK));
+        assert!(loaded.is_err());
+    }
+
+    #[test]
+    fn copies_of_a_dated_collection_and_of_trophies_that_cannot_be_written_are_refused() {
+        let dir = TempDir::new().expect("temporary folder");
+        let blocked = dir.path().join("blocked");
+        fs::write(&blocked, "").expect("a file in the way");
+        let store = JsonCollectionStore::new(dir.path());
+        assert!(
+            store
+                .save_dated_copy(&blocked.join("collection-dated.json"), &dated(None))
+                .is_err()
+        );
+        assert!(
+            store
+                .save_trophies_copy(&blocked.join("collection-trophies.json"), &[trophy(0)])
+                .is_err()
+        );
     }
 
     #[test]

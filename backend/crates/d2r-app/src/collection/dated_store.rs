@@ -47,6 +47,10 @@ pub trait DatedCollectionStore {
     /// The trophies of `mode`, sorted by start date; why they cannot be read otherwise.
     fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String>;
 
+    /// Writes `trophies` as the trophies of `mode`, replacing those kept, sorted by start
+    /// date; written whole or not at all. The caller gives one trophy per start date.
+    fn save_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()>;
+
     /// Adds `trophy` to the trophies of `mode`, written whole or not at all. A trophy of the
     /// same start date is replaced, so that adding it again changes nothing. Refused when the
     /// trophies kept cannot be read: they are never overwritten.

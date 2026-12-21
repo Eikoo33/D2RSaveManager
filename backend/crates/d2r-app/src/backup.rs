@@ -7,7 +7,9 @@
 //! the day of its mode: the newest one of its name in the saves ([`mode_files`]), whose files
 //! left in another folder of that folder by an earlier copy of the day are deleted once it is
 //! copied (`older_copies`). The started collection of each mode is copied into its dated folder
-//! too ([`collection_copies`]), which gives a mode without files a folder of its own. After a copy without error, the oldest dated folders of each mode
+//! too ([`collection_copies`]), with its dated collection and its trophies when the service has
+//! them ([`BackupService::with_dated_collections`]); this gives a mode without files a folder of
+//! its own. After a copy without error, the oldest dated folders of each mode
 //! are deleted, beyond the number of backups kept of the settings (`kept_copies`). The saves and
 //! the copies are read through the `SaveStore` port, the copies written and deleted through the
 //! `BackupTarget` port, whose adapters live in `d2r-infra`.
@@ -38,12 +40,15 @@ use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 
 use crate::backup::backup_scheduler::Backups;
-use crate::backup::collection_copies::{CollectionCopy, copy_collection};
+use crate::backup::collection_copies::{
+    CollectionCopy, CopyTarget, DatedCopies, copy_collection, copy_dated_collections,
+};
 use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::backup::kept_copies::remove_old_copies;
 use crate::backup::mode_files::files_by_mode;
 use crate::backup::older_copies::remove_older_copies;
 use crate::collection::collection_service::SharedCollections;
+use crate::collection::dated_store::DatedCollectionStore;
 use crate::save_store::{FileMetadata, SaveStore};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
@@ -226,6 +231,9 @@ pub struct BackupService<T, G, C, S, D> {
     writes: SavesWriteLock,
     /// The collections, whose copies go into the dated folders of their modes.
     collections: SharedCollections,
+    /// The dated collections and the trophies, whose copies go there too; none until they are
+    /// given ([`BackupService::with_dated_collections`]).
+    dated: Option<Arc<dyn DatedCollectionStore + Send + Sync>>,
 }
 
 impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
@@ -251,6 +259,20 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             exclusive: Mutex::new(()),
             writes,
             collections,
+            dated: None,
+        }
+    }
+
+    /// The same copies, with the copies of the dated collections and of the trophies of
+    /// `dated`.
+    #[must_use]
+    pub fn with_dated_collections(
+        self,
+        dated: Arc<dyn DatedCollectionStore + Send + Sync>,
+    ) -> Self {
+        BackupService {
+            dated: Some(dated),
+            ..self
         }
     }
 
@@ -296,6 +318,8 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                 .into_iter()
                 .for_each(|failure| report.add_failed(failure));
             let mut collections_copied = Vec::new();
+            let mut dated_copied = Vec::new();
+            let mut trophies_copied = Vec::new();
             for mode in GameMode::ALL {
                 let folder = dated_folder(&day, mode);
                 let target = copies.join(&folder);
@@ -315,29 +339,55 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                         );
                     }
                 }
-                let collection = copy_collection(
-                    &self.collections,
-                    &self.clock,
+                let to = CopyTarget {
                     mode,
-                    &target,
-                    &folder,
-                    &mut report,
-                );
-                if collection == CollectionCopy::Copied {
-                    collections_copied.push(mode.to_string());
+                    target: &target,
+                    folder: &folder,
+                };
+                let collection = copy_collection(&self.collections, &self.clock, &to, &mut report);
+                let dated = match &self.dated {
+                    Some(dated) => copy_dated_collections(
+                        &**dated,
+                        &*self.collections.copies,
+                        &to,
+                        &mut report,
+                    ),
+                    None => DatedCopies {
+                        dated: CollectionCopy::Nothing,
+                        trophies: CollectionCopy::Nothing,
+                    },
+                };
+                for (copy, copied) in [
+                    (collection, &mut collections_copied),
+                    (dated.dated, &mut dated_copied),
+                    (dated.trophies, &mut trophies_copied),
+                ] {
+                    if copy == CollectionCopy::Copied {
+                        copied.push(mode.to_string());
+                    }
                 }
-                if files.is_some() || collection.fills_folder() {
+                if files.is_some()
+                    || [collection, dated.dated, dated.trophies]
+                        .into_iter()
+                        .any(CollectionCopy::fills_folder)
+                {
                     created_folder |= !existed;
                     filled.push(target.display().to_string());
                     written.push(folder);
                 }
             }
-            if !collections_copied.is_empty() {
-                tracing::info!(
-                    "Collections copied by the backup ({}): {}",
-                    trigger.name(),
-                    collections_copied.join("; ")
-                );
+            for (what, copied) in [
+                ("Collections", collections_copied),
+                ("Dated collections", dated_copied),
+                ("Trophies", trophies_copied),
+            ] {
+                if !copied.is_empty() {
+                    tracing::info!(
+                        "{what} copied by the backup ({}): {}",
+                        trigger.name(),
+                        copied.join("; ")
+                    );
+                }
             }
             report.aborted.clone().or_else(|| {
                 report
@@ -533,6 +583,7 @@ pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
     use std::path::{Path, PathBuf};
     use std::sync::mpsc;
     use std::sync::{Arc, Mutex};
@@ -550,7 +601,11 @@ mod tests {
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
     use crate::collection::collection_service::SharedCollections;
+    use crate::collection::dated_collection::DatedCollection;
     use crate::collection::mode_collection::{Collection, Recording, Sighting};
+    use crate::collection::rune_counts::RuneCounts;
+    use crate::collection::start_snapshot::StartSnapshot;
+    use crate::collection::trophy::Trophy;
     use crate::save_store::FileMetadata;
     use crate::saves_write_lock::SavesWriteLock;
     use crate::settings::settings_store::StoredSettings;
@@ -1701,6 +1756,74 @@ mod tests {
                 )
             )
         );
+    }
+
+    #[test]
+    fn the_dated_collection_and_the_trophies_of_each_mode_are_copied_into_its_folder() {
+        let hardcore = GameMode::new(Expansion, true);
+        let started = Timestamp::from_millis(5);
+        let dated = FakeDatedCollectionStore::default()
+            .with_dated(
+                WARLOCK,
+                DatedCollection::start(started, StartSnapshot::new([], RuneCounts::default())),
+            )
+            .with_trophy(
+                hardcore,
+                Trophy::restore(started, Timestamp::from_millis(9), BTreeMap::new()),
+            );
+        let store = FakeCollectionStore::default().with_collection(WARLOCK, a_collection(1));
+        let target = FakeBackupTarget::default();
+        let service =
+            backups_with(&saves(), &target, &store).with_dated_collections(Arc::new(dated.clone()));
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        let run = run.expect("run");
+        // the hardcore mode has nothing but its trophies: they give it its folder
+        assert_eq!(
+            run.target_dirs,
+            [WARLOCK_DAY.to_owned(), EXPANSION_HC_DAY.to_owned()]
+        );
+        assert_eq!(run.copied_files, 4);
+        assert_eq!(
+            run.copied_names.as_deref(),
+            Some(
+                "Lydia.d2s\n20261210-ROTW/collection.json\n20261210-ROTW/collection-dated.json\n\
+                 20261210-EXPANSION-HC/collection-trophies.json"
+            )
+        );
+        assert_eq!(
+            store.copy_files(),
+            [
+                PathBuf::from("C:\\copies\\20261210-EXPANSION-HC\\collection-trophies.json"),
+                PathBuf::from("C:\\copies\\20261210-ROTW\\collection-dated.json"),
+                PathBuf::from(WARLOCK_COPY),
+            ]
+        );
+        assert_eq!(
+            logs[..3],
+            [
+                (
+                    Level::INFO,
+                    "Collections copied by the backup (MANUAL): Reign of the Warlock, softcore"
+                        .to_owned()
+                ),
+                (
+                    Level::INFO,
+                    "Dated collections copied by the backup (MANUAL): Reign of the Warlock, \
+                     softcore"
+                        .to_owned()
+                ),
+                (
+                    Level::INFO,
+                    "Trophies copied by the backup (MANUAL): Expansion, hardcore".to_owned()
+                ),
+            ]
+        );
+        // a second backup of the day finds the copies of the collections up to date
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        let run = run.expect("run");
+        assert_eq!(run.copied_names.as_deref(), Some("Lydia.d2s"));
+        assert_eq!(run.unchanged_files, 3);
+        assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
     #[test]

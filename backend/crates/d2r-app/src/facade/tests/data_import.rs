@@ -97,7 +97,9 @@ fn importing(mut fixture: Fixture) -> Fixture {
                     runs: vec![copy_record(41)],
                 });
             }
-            DataFile::FavouriteList { .. } => {}
+            DataFile::FavouriteList { .. }
+            | DataFile::DatedCollection(_)
+            | DataFile::Trophies(_) => {}
         });
     fixture
 }
