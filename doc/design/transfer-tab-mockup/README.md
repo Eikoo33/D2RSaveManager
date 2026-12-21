@@ -9,20 +9,35 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | File | What it shows |
 |---|---|
 | `t108.html`, `t108.png` | the tab with one item picked and a refused drop: the reason is shown at the top of the target panel, at 1440 × 900 |
-| `t108-card.html`, `t108-card.png` | the card of a hovered favourite, the open list of the owners, and the message of the last move with its "Undo" button, at 1440 × 900 |
+| `t108-card.html`, `t108-card.png` | the card of a hovered favourite and the message of the last move with its "Undo" button, at 1440 × 900 |
 | `t108-detail.png` | a close-up at scale 2 of the target panel of `t108.html` |
 | `narrow/t108-1100.png`, `narrow/t108-card-1100.png` | the two pages at 1100 px of width |
+| `wide/t108-1920.png`, `wide/t108-2560.png`, `wide/t108-3840.png` | `t108.html` at 1920 × 1080, 2560 × 1440 and 3840 × 2160 |
+| `wide/t108-card-1920.png`, `wide/t108-card-2560.png`, `wide/t108-card-3840.png` | `t108-card.html` at the same three sizes |
 | `src/` | the sources of the pages: the style sheets in layers, `t108.css` for this tab, the script `build.py` that builds the pages, and the script `crop.py` that cuts a rectangle out of a PNG |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |
 | `shot.sh` | the script that takes one screenshot with headless Edge |
 
 Open `t108.html` in a browser to see the mockup. It loads nothing from the network.
 
+## Layout
+
+| Place | What it holds |
+|---|---|
+| Left and right | One owner on each side. |
+| Middle | The buffer, between the two owners. |
+| Bottom | The favourites, in a strip on the whole width. |
+
+- **Choice of an owner.** Each side has three controls above its title, as in the application: the list of the active characters, the list of the mules and one button per shared stash. The control of the owner shown is gold.
+- **Favourites.** The title of the strip holds the choice of the list and the button "Put in the buffer". The entries are on one row. The row scrolls sideways when the list is long.
+- **Size of the cells.** The cells follow the window, between 24 and 72 px: they are as large as the height and the width of an owner allow. The space between the grids grows with them.
+- **Buffer.** Its width follows the window, between 232 and 300 px.
+
 ## Rebuild and screenshots
 
 1. Run `python3 -B src/build.py`. It writes `t108.html` and `t108-card.html`. It also copies the item images it uses into `img/` again. It takes them from `frontend/src/assets/` of the repository.
 2. Run `./shot.sh <page> <png> <width> <height> [scale]` from WSL to retake a screenshot. For example `./shot.sh t108.html t108.png 1440 900`.
-3. The close-up is a screenshot of `t108.html` at scale 2. Cut it with `python3 -B src/crop.py <in.png> <out.png> <x0> <y0> <x1> <y1>`. The rectangle used was not recorded.
+3. The close-up is a screenshot of `t108.html` at scale 2 (`./shot.sh t108.html t108-detail.png 1440 900 2`). Cut it with `python3 -B src/crop.py t108-detail.png t108-detail.png 1684 262 2868 1504`.
 
 The script keeps the Edge profile in the Windows temporary folder, outside the repository.
 

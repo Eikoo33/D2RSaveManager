@@ -525,13 +525,21 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .t108 .sel-count { font-weight: 600; color: var(--gold-pale); margin-right: 4px; white-space: nowrap; }
 .t108 .selection button { white-space: nowrap; }
 
-/* three columns: the side column (buffer, favourites) at a fixed width, then the two owners */
-body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr); }
-.t108 .side { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--frame-gap); min-height: 0; }
-.t108 .side .win-body { padding: 10px 10px 12px; }
-.t108 .side .fits-help { margin-bottom: 8px; }
-.t108 .win.favs .win-body { overflow: visible; }
+/* an owner on each side, the buffer between them; the favourites in a strip under the three, on the whole width */
+body.t108 .content {
+  grid-template-columns: minmax(0, 1fr) clamp(232px, 16vw, 300px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.t108 .win.buffer .win-body { padding: 10px 10px 12px; }
+.t108 .win.buffer .fits-help { margin-bottom: 8px; }
+.t108 .win.favs { grid-column: 1 / -1; }
+.t108 .win.favs .win-body { overflow: visible; padding: 8px 12px 10px; }
+/* its title slab holds the choice of the list and its button; its entries are one row, scrolled sideways when they are many */
+.t108 .win.favs .win-title { display: flex; align-items: center; gap: 14px; text-align: left; padding: 5px 14px; }
+.t108 .win.favs .entries { grid-auto-flow: column; grid-auto-columns: minmax(200px, 250px); justify-content: start; gap: 6px; overflow-x: auto; }
 .t108 .fold { font-family: var(--body); font-size: 14px; color: var(--ash); margin-right: 4px; }
+/* the grids of an owner stay together in the middle of its window when the screen is wide */
+.t108 .owner .cols { justify-content: center; }
 
 /* entries of the buffer and of the favourites panel: image, name, owner, place */
 .t108 .entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -556,13 +564,12 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
 .t108 button.ghost.x { width: 24px; height: 24px; font-size: 13px; }
 .t108 .drop-hint { margin: 8px 0; padding: 7px 8px; font-size: 12.5px; color: var(--ash); text-align: center; border: 1px dashed #4a3d2c; }
 .t108 .buffer.drop-zone .drop-hint { color: var(--text); }
-.t108 .fav-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-bottom: 8px; }
+.t108 .fav-bar { display: grid; grid-template-columns: 170px auto; gap: 6px; font-family: var(--body); letter-spacing: 0; font-weight: 400; text-transform: none; }
 
 /* an owner window: its title slab names the owner and opens the list of owners */
 .t108 .owner-title { display: flex; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; padding: 6px 12px; }
 .t108 .owner-title .portrait { width: 30px; height: 30px; }
 .t108 .oname { font-size: 17px; letter-spacing: 0.06em; }
-.t108 .owner-title .caret { font-family: var(--body); color: var(--gold); font-size: 15px; margin-left: -4px; }
 .t108 .osub { font-family: var(--body); letter-spacing: 0; font-weight: 400; font-size: 13.5px; color: var(--text); }
 .t108 .owner-title .badge.mule { font-family: var(--body); letter-spacing: 0; font-weight: 400; }
 .t108 .owner .win-body { padding: 10px 14px 12px; }
@@ -570,8 +577,9 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
 .t108 .free-space .line.fits { gap: 4px 6px; }
 .t108 .owner .fits-help { margin: 0 0 4px; }
 .t108 .fit.none { opacity: 0.55; }
-.t108 .cols { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: flex-start; margin-top: 8px; }
-.t108 .col { display: grid; gap: 10px; }
+/* the space between the grids grows with the cells */
+.t108 .cols { display: flex; flex-wrap: wrap; gap: 10px max(16px, calc(var(--cell) * 0.9 - 6px)); align-items: flex-start; margin-top: 10px; }
+.t108 .col { display: grid; gap: max(12px, calc(var(--cell) * 0.6 - 4px)); }
 .t108 .grid-title { margin-bottom: 5px; }
 .t108 .grid-note { font-family: var(--body); letter-spacing: 0; font-weight: 400; color: var(--game-red); margin-left: 8px; font-size: 12.5px; }
 
@@ -625,18 +633,18 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
 }
 .t108 .slot .item { position: relative; left: auto; top: auto; width: 100%; height: 100%; }
 
-/* floating card: on the right of the hovered entry of the side column */
+/* floating card: above the hovered entry of the strip of the favourites */
 .t108 .win.favs { z-index: 6; }
-.t108 .win.favs .tooltip.float { left: calc(100% + 14px); top: -262px; font-size: 13.5px; line-height: 1.42; }
+.t108 .win.favs .tooltip.float { left: 12px; top: auto; bottom: calc(100% + 52px); font-size: 13.5px; line-height: 1.42; }
 .t108 .tooltip .picture img { width: 56px; height: 56px; }
 .t108 .favbox { margin-top: 10px; padding: 6px 8px; border: 1px solid var(--rule); color: var(--text); }
 .t108 .favbox-title { font-family: var(--display); letter-spacing: var(--track); font-size: 11.5px; color: var(--gold); text-transform: uppercase; }
 
-/* toast of the last move, with the proposed "Undo" */
+/* toast of the last move, with the proposed "Undo": above the strip of the favourites */
 .t108 .toast {
   position: fixed;
   right: 26px;
-  bottom: 24px;
+  bottom: 162px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -648,14 +656,13 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
 }
 
 @media (max-width: 1300px) {
-  body.t108 .content { grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1fr); }
+  body.t108 .content { grid-template-columns: minmax(0, 1fr) 212px minmax(0, 1fr); }
   .t108 { --cell: 26px; }
   .t108 .strip .help { order: 3; flex-basis: 100%; }
   .t108 .strip { padding-bottom: 2px; }
   .t108 .owner-title { gap: 8px; }
   .t108 .oname { font-size: 15px; }
   .t108 .fits .fit { padding: 1px 2px; }
-  .t108 .win.favs .tooltip.float { top: -300px; }
 }
 @media (max-width: 1300px) {
   .t108 .ename { font-size: 13px; }
@@ -663,16 +670,31 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
   .t108 .col { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; }
 }
 
-/* list of the owners, opened from the title slab: the three groups of the "Move to..." window */
-.t108 .owner-title { position: relative; }
-.t108 .owner-menu {
-  position: absolute; left: 48px; top: calc(100% - 4px); z-index: 8; min-width: 210px; padding: 4px 0 6px;
-  font-family: var(--body); letter-spacing: 0; font-weight: 400; font-size: 14px; color: var(--text);
-  background: #0d0b0a; border: 1px solid var(--gold-deep); outline: 1px solid #000; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+/* choice of the owner of a side, above its title slab: an active character, a mule or a shared stash; the one shown is gold */
+.t108 .pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 6px;
+  margin: 4px 4px 0;
+  padding: 8px 10px;
+  background: #080706;
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 -2px var(--gold-deep);
 }
-.t108 .og { padding: 6px 12px 2px; font-size: 12px; color: var(--gold); }
-.t108 .oo { padding: 2px 12px 2px 22px; }
-.t108 .oo.on { background: #1c1813; box-shadow: inset 2px 0 0 var(--gold); color: var(--gold-pale); }
+.t108 .pick select { height: 28px; padding: 2px 8px; font-size: 13.5px; color: var(--ash); }
+.t108 .pick select.on { color: var(--gold-pale); border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
+.t108 .pick button { white-space: nowrap; }
+/* the title of the owner is a slab of its own under the choice: a gap and its own top line set them apart */
+.t108 .pick + .owner-title { margin-top: 6px; border-top: 1px solid var(--gold-deep); background: linear-gradient(#17130f, #0c0a09); }
+@media (min-width: 1700px) {
+  .t108 .pick { grid-template-columns: 220px 220px auto; justify-content: start; }
+}
+
+/* the cells follow the window: as large as the height and the width of an owner allow, between 24 and 72 px.
+   An owner needs about 15 cells of height (inventory, stash, their gaps) and 19 of width (doll, grid, gap). */
+@media (min-width: 1301px) {
+  body.t108 { --cell: clamp(24px, min((100vh - 590px) / 15.5, (50vw - 250px) / 19.5), 72px); }
+}
 
 </style></head>
 <body class="dir-b dir-d dir-d2 dir-e t108">
@@ -702,38 +724,11 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
     </div>
   </div>
   <div class="content">
-    <div class="side">
-      <section class="win buffer drop-zone">
-        <h2 class="win-title">Buffer (3)</h2>
-        <div class="win-body">
-          <p class="fits-help">Items set aside. They stay in their save until you drag them onto a grid.</p>
-          <ul class="entries">
-            <li class="entry "><span class="thumb"><img src="img/smallcharm01.png" alt=""></span><span class="what"><span class="ename q-magic">Amber Small Charm</span><span class="eowner">Eikar</span><span class="eplace">Inventory</span></span><button class="ghost x" title="Remove from the buffer">✕</button></li>
-            <li class="entry "><span class="thumb"><img src="img/smallcharm01.png" alt=""></span><span class="what"><span class="ename q-magic">Amber Small Charm</span><span class="eowner">Eikar</span><span class="eplace">Inventory</span></span><button class="ghost x" title="Remove from the buffer">✕</button></li>
-            <li class="entry "><span class="thumb"><img src="img/smallcharm01.png" alt=""></span><span class="what"><span class="ename q-magic">Amber Small Charm</span><span class="eowner">Eikar</span><span class="eplace">Personal stash</span></span><button class="ghost x" title="Remove from the buffer">✕</button></li>
-          </ul>
-          <p class="drop-hint">Drag an item here to put it in the buffer.</p>
-          <button class="small wide">Empty the buffer</button>
-        </div>
-      </section>
-      <section class="win favs">
-        <h2 class="win-title"><span class="fold">▾</span> Favourites</h2>
-        <div class="win-body">
-          <div class="fav-bar"><select><option>For Ilda</option></select><button class="small">Put in the buffer</button></div>
-          <ul class="entries">
-            <li class="entry "><span class="thumb"><img src="img/demonhead.png" alt=""></span><span class="what"><span class="ename q-unique">Andariel's Visage</span><span class="eowner">Ilda</span><span class="eplace">Mercenary</span></span></li>
-            <li class="entry "><span class="thumb"><img src="img/sash.png" alt=""></span><span class="what"><span class="ename q-unique">Arachnid Mesh</span><span class="eowner">Eikar</span><span class="eplace">Equipment — Belt</span></span></li>
-            <li class="entry "><span class="thumb"><img src="img/plateboots.png" alt=""></span><span class="what"><span class="ename q-set">Aldur's Advance</span><span class="eowner">MuleItemV</span><span class="eplace">Personal stash</span></span></li>
-          </ul>
-          
-        </div>
-      </section>
-    </div>
-
     <section class="win owner">
+      <div class="pick"><select class="on" aria-label="Active character"><option>Active character…</option><option selected>Eikar</option><option>Ilda</option><option>Lydia</option><option>Valhara</option></select><select class="" aria-label="Mule"><option selected>Mule…</option><option>Mule-OneHand</option><option>MuleItemIII</option><option>MuleItemV</option><option>MuleItemVI</option><option>TotoI</option></select><button class="small">Shared stash SC</button></div>
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#ff4d4d" src="img/warlock.webp" alt="">
-        <span class="oname" style="color:#ff4d4d">Eikar</span><span class="caret">▾</span>
+        <span class="oname" style="color:#ff4d4d">Eikar</span>
         <span class="osub">Warlock level 95</span>
       </h2>
       <div class="win-body">
@@ -801,12 +796,26 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
       </div>
     </section>
 
+    <section class="win buffer drop-zone">
+      <h2 class="win-title">Buffer (3)</h2>
+      <div class="win-body">
+        <p class="fits-help">Items set aside. They stay in their save until you drag them onto a grid.</p>
+        <ul class="entries">
+          <li class="entry "><span class="thumb"><img src="img/smallcharm01.png" alt=""></span><span class="what"><span class="ename q-magic">Amber Small Charm</span><span class="eowner">Eikar</span><span class="eplace">Inventory</span></span><button class="ghost x" title="Remove from the buffer">✕</button></li>
+          <li class="entry "><span class="thumb"><img src="img/smallcharm01.png" alt=""></span><span class="what"><span class="ename q-magic">Amber Small Charm</span><span class="eowner">Eikar</span><span class="eplace">Inventory</span></span><button class="ghost x" title="Remove from the buffer">✕</button></li>
+          <li class="entry "><span class="thumb"><img src="img/smallcharm01.png" alt=""></span><span class="what"><span class="ename q-magic">Amber Small Charm</span><span class="eowner">Eikar</span><span class="eplace">Personal stash</span></span><button class="ghost x" title="Remove from the buffer">✕</button></li>
+        </ul>
+        <p class="drop-hint">Drag an item here to put it in the buffer.</p>
+        <button class="small wide">Empty the buffer</button>
+      </div>
+    </section>
+
     <section class="win owner">
+      <div class="pick"><select class="" aria-label="Active character"><option selected>Active character…</option><option>Eikar</option><option>Ilda</option><option>Lydia</option><option>Valhara</option></select><select class="on" aria-label="Mule"><option>Mule…</option><option>Mule-OneHand</option><option>MuleItemIII</option><option selected>MuleItemV</option><option>MuleItemVI</option><option>TotoI</option></select><button class="small">Shared stash SC</button></div>
       <h2 class="win-title owner-title">
         <img class="portrait" style="--class:#e0915c" src="img/barbarian.webp" alt="">
-        <span class="oname" style="color:#e0915c">MuleItemV</span><span class="caret">▾</span>
+        <span class="oname" style="color:#e0915c">MuleItemV</span>
         <span class="osub">Barbarian level 1</span><span class="badge mule">Mule</span>
-        
       </h2>
       <div class="win-body">
         <p class="drop-result"><b>Gheed's Fortune:</b> Only one charm of this kind per inventory: this character already has “Gheed's Fortune”.<button class="ghost x" title="Close">✕</button></p>
@@ -853,6 +862,20 @@ body.t108 .content { grid-template-columns: 264px minmax(0, 1fr) minmax(0, 1fr);
 </div></div>
           </div>
         </div>
+      </div>
+    </section>
+    <section class="win favs">
+      <h2 class="win-title"><span><span class="fold">▾</span> Favourites</span><div class="fav-bar"><select><option>For Ilda</option></select><button class="small">Put in the buffer</button></div></h2>
+      <div class="win-body">
+        <ul class="entries">
+          <li class="entry "><span class="thumb"><img src="img/demonhead.png" alt=""></span><span class="what"><span class="ename q-unique">Andariel's Visage</span><span class="eowner">Ilda</span><span class="eplace">Mercenary</span></span></li>
+          <li class="entry "><span class="thumb"><img src="img/sash.png" alt=""></span><span class="what"><span class="ename q-unique">Arachnid Mesh</span><span class="eowner">Eikar</span><span class="eplace">Equipment — Belt</span></span></li>
+          <li class="entry "><span class="thumb"><img src="img/plateboots.png" alt=""></span><span class="what"><span class="ename q-set">Aldur's Advance</span><span class="eowner">MuleItemV</span><span class="eplace">Personal stash</span></span></li>
+          <li class="entry "><span class="thumb"><img src="img/ring2.png" alt=""></span><span class="what"><span class="ename q-unique">Raven Frost</span><span class="eowner">Eikar</span><span class="eplace">Personal stash</span></span></li>
+          <li class="entry "><span class="thumb"><img src="img/gothicshield.png" alt=""></span><span class="what"><span class="ename q-unique">Stormshield</span><span class="eowner">MuleItemV</span><span class="eplace">Personal stash</span></span></li>
+          <li class="entry "><span class="thumb"><img src="img/largecharm02.png" alt=""></span><span class="what"><span class="ename q-unique">Gheed's Fortune</span><span class="eowner">Eikar</span><span class="eplace">Inventory</span></span></li>
+        </ul>
+        
       </div>
     </section>
   </div>
