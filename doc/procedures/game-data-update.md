@@ -1446,6 +1446,11 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
   - A patch may change one kind of game only. Read the patch notes before copying a value into both folders.
   - The rows must stay matched: a row moved in one set only changes the meaning of the identifiers saved in the other.
 - **One codec folder serves several versions**: replacing `codec/105/` also changes how the application reads saves of 104 and 105. If a width changed, keep the old files for the old versions ([new-save-format.md](new-save-format.md)).
+- **A new refusal of the API is reported by its domain.**
+  - Its code is a variant of `ErrorCode` (`backend/crates/d2r-app/src/error_messages.rs`).
+  - Its code and its message come from the `ToErrorReport` impl of its error.
+  - That impl lives in the folder of the domain that defines the error, in a file `<topic>_error_reports.rs`. Example: `ItemMoveError` in `item_move/move_error_reports.rs`.
+  - Its text goes into `en.json` and `fr.json`, and its tests sit next to the impl.
 - **`descval` is not read**: the strings carry the value. A new string without `%` shows no value through the default arm.
 - **Per-level stats are found by their name** (`perlevel` in `Stat`).
 - **A missing string shows its key**, not an error: look for raw keys (`Mod…`, `str…`) in the golden diff and on the screen.

@@ -5,9 +5,11 @@
 use d2r_core::language::Language;
 use d2r_core::translations::text_with;
 
-use super::item_move::{dead_hardcore_character, source_key};
-use super::read_error_message;
-use super::{ErrorCode, ErrorReport, ToErrorReport, error, io_error, not_found, owned};
+use super::move_error_reports::{dead_hardcore_character, source_key};
+use crate::error_messages::read_error_message;
+use crate::error_messages::{
+    ErrorCode, ErrorReport, ToErrorReport, error, io_error, not_found, owned,
+};
 use crate::item_move::buffer::BufferError;
 
 impl ToErrorReport for BufferError {
@@ -66,7 +68,7 @@ mod tests {
     use d2r_save::error::ReadError;
     use d2r_save::item::Mode;
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::item_move::buffer::BufferError;
     use crate::item_move::move_service::RefusedSource;
     use crate::save_store::SaveStoreError;

@@ -5,10 +5,12 @@ use d2r_core::language::Language;
 
 use d2r_core::translations::text_with;
 
-use super::{ErrorCode, ErrorReport, ToErrorReport, error, io_error, owned, store_message};
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_service::CollectionError;
 use crate::collection::dated_service::DatedCollectionError;
+use crate::error_messages::{
+    ErrorCode, ErrorReport, ToErrorReport, error, io_error, owned, store_message,
+};
 
 impl ToErrorReport for CollectionError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
@@ -129,10 +131,10 @@ mod tests {
 
     use std::path::PathBuf;
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::collection::backup_copies::CollectionCopyError;
     use crate::collection::collection_service::CollectionError;
     use crate::collection::dated_service::{DatedAction, DatedBlocked, DatedCollectionError};
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::exclusive_work::ExclusiveWork;
     use crate::save_store::SaveStoreError;
 

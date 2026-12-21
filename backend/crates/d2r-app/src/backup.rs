@@ -13,6 +13,7 @@
 //! the copies are read through the `SaveStore` port, the copies written and deleted through the
 //! `BackupTarget` port, whose adapters live in `d2r-infra`.
 
+mod backup_error_reports;
 pub mod backup_history;
 pub mod backup_scheduler;
 pub mod collection_copies;
@@ -25,6 +26,7 @@ mod older_copies;
 pub mod recorded_backups;
 pub mod restore;
 pub mod restore_error;
+mod restore_error_reports;
 pub mod trash;
 
 use std::path::{Path, PathBuf};

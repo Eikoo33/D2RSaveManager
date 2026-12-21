@@ -8,9 +8,11 @@
 //! the items are in `scan` (`item_id`, `item_key`, `numbered_items`).
 
 pub mod buffer;
+mod buffer_error_reports;
 pub mod buffer_store;
 pub mod buffer_view;
 pub mod move_answer;
+mod move_error_reports;
 pub(crate) mod move_log;
 pub mod move_request;
 pub mod move_service;

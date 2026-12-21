@@ -17,10 +17,12 @@
 //! - `start_snapshot`: what the saves of a mode held when a dated collection started;
 
 pub mod backup_copies;
+mod collection_error_reports;
 pub mod collection_service;
 pub mod collection_store;
 pub(crate) mod collection_view;
 pub mod copy_store;
+mod dated_blocked_error_reports;
 pub mod dated_collection;
 pub mod dated_restore;
 pub mod dated_service;

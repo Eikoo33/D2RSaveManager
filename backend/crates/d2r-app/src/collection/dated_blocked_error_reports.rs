@@ -3,8 +3,8 @@
 
 use d2r_core::language::Language;
 
-use super::{ErrorCode, ErrorReport, ToErrorReport, error, owned};
 use crate::collection::dated_service::{DatedAction, DatedBlocked};
+use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport, error, owned};
 use crate::exclusive_work::ExclusiveWork;
 
 impl ToErrorReport for DatedBlocked {
@@ -51,8 +51,8 @@ impl ToErrorReport for DatedBlocked {
 mod tests {
     use d2r_core::language::Language::{En, Fr};
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::collection::dated_service::{DatedAction, DatedBlocked};
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::exclusive_work::ExclusiveWork;
 
     /// The messages of `action` refused while `running` runs, in English and in French.

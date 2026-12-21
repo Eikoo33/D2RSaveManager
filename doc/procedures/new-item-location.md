@@ -175,7 +175,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `item_move/move_service.rs` | `verify_rewrite`, `verify_stash_rewrite` | refuse a rewritten file unless it reads back with exactly the expected items |
 | `item_move/move_service.rs` | `RefusedSource` | a place an item cannot be moved from |
 | `item_move/reference_key.rs`, `buffer.rs` | — | the buffer reference key: `…|character|…`, `mercenary`, `tab<index>` |
-| `error_messages.rs`, `error_messages/item_move.rs` | — | the texts of `Section`, of `RefusedSource`, of `InvalidMoveRequest::Place` / `Slot` |
+| `error_messages.rs`, `item_move/move_error_reports.rs` | — | the texts of `Section`, of `RefusedSource`, of `InvalidMoveRequest::Place` / `Slot` |
 | `models/items.rs` | `ItemRecord.location`, `location_label`, `x`, `y`; `OccupiedCells` | the location fields served by the API |
 | `models/saves.rs` | `StashInfo`, `CharacterDetail.hidden_cells`, `hidden_items` | the tabs of a stash, and the hidden cells and items of a character |
 
@@ -450,7 +450,7 @@ First ask the user, and record the answers in `business-rules.md`:
       Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Write the test first, in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).
    2. `scan/numbered_items.rs` `stash_items`: the **same** arm, so that the numbers match the scan. Add:
       - a new `Origin` variant and its `list()`;
-      - `movable` (`item_move/save_items.rs`): a new `RefusedSource` variant if it cannot leave, with its text in `error_messages/item_move.rs` `source_key` and both translation files;
+      - `movable` (`item_move/save_items.rs`): a new `RefusedSource` variant if it cannot leave, with its text in `item_move/move_error_reports.rs` `source_key` and both translation files;
       - `listed(kind)`.
 
       Test in the `tests` module of `numbered_items.rs`. It compares `stash_items` with the scan of the reference stash.
@@ -566,7 +566,7 @@ First ask the user:
       Test: `slot_name(13, …)` gives the new name, not `?`.
 4. **`d2r-app`**:
    - `item_move/move_request.rs`: nothing in the code (`Slot::from_number` follows `Slot::ALL`). Its test `an_equipment_slot_is_one_of_the_character_or_of_its_mercenary` and the refusal of slot 13 move to the new bound.
-   - `error_messages/item_move.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
+   - `item_move/move_error_reports.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
    - `scan/character_scan.rs`: nothing, since the scan serves hidden equipped items for any `Equipped(_)`. Add a test with an item on the new slot if a reference save has one.
 5. **Contract**:
    - `MoveDestination.slot` and the slot of the series item: `maximum: 12` → new maximum, and the descriptions "1 head … 12 left swap hand";
@@ -608,7 +608,7 @@ First ask the user:
    - `placement.rs`: a `Grid` constant.
    - `placement/occupancy.rs` `character_occupancy`:
      - an arm;
-     - a rule like `has_cube` if the game opens the page only under a condition, then a refusal like [`NO_CUBE`](../technical/api.md#no-cube) ("The character has no Horadric Cube.").
+     - a rule like `has_cube` if the game opens the page only under a condition, then a refusal like [`NO_CUBE`](../technical/api.md#no-cube) ("The character has no Horadric Cube."). Its code is a variant of `ErrorCode` (`d2r-app/src/error_messages.rs`). Its text is in `item_move/move_error_reports.rs`.
    - `placement/attributes.rs`: decide whether charms on that page are active. `charm_of_the_inventory` tests `page == Some(0)` only.
    - `placement/limited_charms.rs`: the "one unique per inventory" rule looks at `Location::Inventory` only. Decide with the user.
 3. **`d2r-app`**:
@@ -743,6 +743,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | **Hidden items** | A new grid must be in `is_grid` (`character_scan.rs`) or the `StashTab(_)` filter of `stash_scan.rs`. Otherwise its hidden potions take no cell in the layout, and a move may be previewed onto them. `check_hidden` refuses a hidden item to any `.d2i`, which covers a new stash tab. |
 | **Two languages** | A location label is in the **interface** language (`languages.ui`, `Owner.ui`, `t()`), not the item language. |
 | **Translations** | A backend label goes into `en.json` and `fr.json` (same keys, sorted, used as a literal). A front-end key goes into `locales/en.ts`, and is typed in `locales/fr.ts`. |
+| **Refusals** | A new refusal of the move has its code in `ErrorCode` (`d2r-app/src/error_messages.rs`). Its message is in `item_move/move_error_reports.rs`, with its tests. See [game-data-update.md](game-data-update.md#pitfalls). |
 | **Lints** | `unreachable_pub`: a new helper not leaving its crate is `pub(crate)`. `clippy::cast_possible_truncation`: read bits with `read_bits_u8::<N>`, convert with `u8::try_from`, as `place` does for a cell. |
 | **Coverage** | The `TabKind::Unknown` and `Location::Other` arms must stay covered. A new arm needs its own test. Add it also to the exhaustive tests that list every `Location`: the `placement/occupancy.rs` tests list them for `NotAGrid`. |
 | **Golden key order** | A key added to a golden JSON written by a test goes in its alphabetical place: `cargo test --workspace` turns `preserve_order` on, cargo-mutants does not. |

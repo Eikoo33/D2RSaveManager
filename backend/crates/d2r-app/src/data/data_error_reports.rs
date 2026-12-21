@@ -5,9 +5,9 @@
 use d2r_core::language::Language;
 use d2r_core::translations::{text, text_with};
 
-use super::{ErrorCode, ErrorReport, ToErrorReport, error};
 use crate::data::data_folder::UnreadableDataFile;
 use crate::data::data_import::DataImportError;
+use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport, error};
 
 impl ToErrorReport for UnreadableDataFile {
     fn to_error_report(&self, language: Language) -> ErrorReport {
@@ -96,9 +96,9 @@ mod tests {
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{En, Fr};
 
-    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::data::data_folder::UnreadableDataFile;
     use crate::data::data_import::DataImportError;
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
 
     #[test]
     fn a_file_that_cannot_be_read_fails_the_export_with_its_own_code_and_its_path() {

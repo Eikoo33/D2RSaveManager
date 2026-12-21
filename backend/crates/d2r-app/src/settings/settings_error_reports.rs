@@ -1,0 +1,275 @@
+//! Messages of the refused settings: `BAD_REQUEST`, or `SETTINGS_CHANGED` for a change
+//! prepared on settings that changed since.
+
+use std::fmt::Display;
+
+use d2r_core::game_mode::GameKind;
+use d2r_core::language::Language;
+use d2r_core::translations::text_with;
+
+use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport, bad_request, error, owned};
+use crate::settings::SettingsError;
+use crate::settings::log_level::LogLevel;
+
+impl ToErrorReport for SettingsError {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
+        let with_max = |key, max: &dyn Display| text_with(language, key, &[("max", max)]);
+        let message = match self {
+            SettingsError::LiveScanOutOfRange { max } => {
+                with_max("error.settings.liveScanOutOfRange", max)
+            }
+            SettingsError::InvalidMuleRegex { description } => text_with(
+                language,
+                "error.settings.invalidMuleRegex",
+                &[("description", description)],
+            ),
+            SettingsError::ScanIntervalOutOfRange { max } => {
+                with_max("error.settings.scanIntervalOutOfRange", max)
+            }
+            SettingsError::BackupIntervalOutOfRange { max } => {
+                with_max("error.settings.backupIntervalOutOfRange", max)
+            }
+            SettingsError::NegativeKeptCopies => {
+                owned(language, "error.settings.negativeKeptCopies")
+            }
+            SettingsError::InvalidDailyTime { time } => text_with(
+                language,
+                "error.settings.invalidDailyTime",
+                &[("time", time)],
+            ),
+            SettingsError::InvalidGitMessage { max } => {
+                with_max("error.settings.invalidGitMessage", max)
+            }
+            SettingsError::MissingBackupDir => owned(language, "error.settings.missingBackupDir"),
+            SettingsError::RelativeBackupDir => owned(language, "error.settings.relativeBackupDir"),
+            SettingsError::BackupDirInsideSaves => {
+                owned(language, "error.settings.backupDirInsideSaves")
+            }
+            SettingsError::UnknownLanguage { value } => text_with(
+                language,
+                "error.settings.unknownLanguage",
+                &[("value", value), ("codes", &Language::accepted_keys())],
+            ),
+            SettingsError::UnknownLogLevel { value } => text_with(
+                language,
+                "error.settings.unknownLogLevel",
+                &[("value", value), ("values", &LogLevel::accepted_keys())],
+            ),
+            SettingsError::UnknownGameKind { value } => text_with(
+                language,
+                "error.settings.unknownGameKind",
+                &[("value", value), ("values", &GameKind::accepted_keys())],
+            ),
+            SettingsError::GameModeLocked => owned(language, "error.settings.gameModeLocked"),
+            SettingsError::SettingsChanged { .. } => {
+                return error(
+                    ErrorCode::SettingsChanged,
+                    owned(language, "error.settings.changed"),
+                );
+            }
+        };
+        bad_request(message)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::language::Language::{self, En, Fr};
+    use serde_json::Value;
+
+    use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
+    use crate::settings::{MAX_GIT_MESSAGE, MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, SettingsError};
+
+    /// The golden error file `name` of both languages, as `(language, file text)`.
+    macro_rules! golden {
+        ($name:literal) => {
+            [
+                (
+                    En,
+                    include_str!(concat!(
+                        "../../../../testdata/golden/api/en/",
+                        $name,
+                        ".json"
+                    )),
+                ),
+                (
+                    Fr,
+                    include_str!(concat!(
+                        "../../../../testdata/golden/api/fr/",
+                        $name,
+                        ".json"
+                    )),
+                ),
+            ]
+        };
+    }
+
+    /// Checks that `error` reports, in each language, the code and the message of the body
+    /// of the golden file (its HTTP status is checked by `d2r-http`).
+    fn assert_golden(error: &impl ToErrorReport, files: [(Language, &str); 2]) {
+        for (language, text) in files {
+            let golden: Value = serde_json::from_str(text).expect("golden file");
+            let body = &golden["response"]["body"];
+            let report = error.to_error_report(language);
+            assert_eq!(
+                (
+                    serde_json::to_value(report.code).expect("serializable"),
+                    Value::from(report.message),
+                ),
+                (body["code"].clone(), body["message"].clone()),
+                "{language:?}"
+            );
+        }
+    }
+
+    /// The error in English and in French.
+    fn both(error: &impl ToErrorReport) -> [ErrorReport; 2] {
+        [En, Fr].map(|language| error.to_error_report(language))
+    }
+
+    /// `code` with the English then the French message.
+    fn expected(code: ErrorCode, english: &str, french: &str) -> [ErrorReport; 2] {
+        [english, french].map(|message| ErrorReport {
+            code,
+            message: message.to_owned(),
+        })
+    }
+
+    #[test]
+    fn the_refused_settings_are_bad_requests() {
+        let cases = [
+            (
+                SettingsError::LiveScanOutOfRange {
+                    max: MAX_LIVE_SECONDS,
+                },
+                golden!("error-settings-live-out-of-range"),
+            ),
+            (
+                SettingsError::ScanIntervalOutOfRange {
+                    max: MAX_SCAN_INTERVAL,
+                },
+                golden!("error-settings-interval-out-of-range"),
+            ),
+            (
+                SettingsError::BackupIntervalOutOfRange {
+                    max: MAX_SCAN_INTERVAL,
+                },
+                golden!("error-backup-interval-out-of-range"),
+            ),
+            (
+                SettingsError::NegativeKeptCopies,
+                golden!("error-backup-kept-copies-negative"),
+            ),
+            (
+                SettingsError::InvalidDailyTime {
+                    time: "25:00".to_owned(),
+                },
+                golden!("error-backup-daily-time"),
+            ),
+            (
+                SettingsError::InvalidGitMessage {
+                    max: MAX_GIT_MESSAGE,
+                },
+                golden!("error-backup-git-message-multiline"),
+            ),
+            (
+                SettingsError::MissingBackupDir,
+                golden!("error-backup-enabled-without-dir"),
+            ),
+            (
+                SettingsError::RelativeBackupDir,
+                golden!("error-backup-relative-dir"),
+            ),
+            (
+                SettingsError::BackupDirInsideSaves,
+                golden!("error-backup-dir-inside-saves"),
+            ),
+        ];
+        for (error, files) in cases {
+            assert_golden(&error, files);
+        }
+    }
+
+    #[test]
+    fn an_invalid_mule_pattern_keeps_the_description_of_the_regex_crate() {
+        let error = SettingsError::InvalidMuleRegex {
+            description: "regex parse error".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Invalid mule pattern: regex parse error",
+                "Motif des mules invalide : regex parse error",
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_language_is_a_bad_request_naming_it_and_the_accepted_codes() {
+        let error = SettingsError::UnknownLanguage {
+            value: "de".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown language: de (accepted codes: en, fr)",
+                "Langue inconnue : de (codes acceptés : en, fr)",
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_log_level_is_a_bad_request_naming_it_and_the_accepted_values() {
+        let error = SettingsError::UnknownLogLevel {
+            value: "trace".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown log level: trace (accepted values: error, warn, info, debug)",
+                "Niveau de journal inconnu : trace (valeurs acceptées : error, warn, info, debug)",
+            )
+        );
+    }
+
+    #[test]
+    fn a_change_of_a_locked_game_mode_is_a_bad_request() {
+        assert_eq!(
+            both(&SettingsError::GameModeLocked),
+            expected(
+                ErrorCode::BadRequest,
+                "The game mode is locked: unlock it in the settings before changing it",
+                "Le mode de jeu est verrouillé : déverrouillez-le dans les réglages avant de le \
+                 changer",
+            )
+        );
+    }
+
+    #[test]
+    fn a_change_made_on_settings_changed_since_is_a_conflict_of_its_own() {
+        let error = SettingsError::SettingsChanged {
+            sent: 0,
+            current: 1,
+        };
+        assert_golden(&error, golden!("error-settings-changed"));
+        assert_golden(&error, golden!("error-backup-settings-changed"));
+    }
+
+    #[test]
+    fn an_unknown_game_kind_is_a_bad_request_naming_it_and_the_accepted_values() {
+        let error = SettingsError::UnknownGameKind {
+            value: "lod".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown game kind: lod (accepted values: expansion, rotw)",
+                "Type de partie inconnu : lod (valeurs acceptées : expansion, rotw)",
+            )
+        );
+    }
+}

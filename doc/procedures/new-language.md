@@ -90,7 +90,7 @@ The game's string files have one column per game locale. The application reads `
 |---|---|---|
 | `d2r-save` | nothing: a save holds no text in a language; a character's name is kept as is | — |
 | `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` |
-| `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs` (tests) |
+| `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs`, `src/scan/scan_error_reports.rs`, `src/settings/settings_error_reports.rs`, `src/backup/backup_error_reports.rs`, `src/archive/archive_error_reports.rs` (tests) |
 | `d2r-infra` | nothing: `settings.json` and `history/scans.json` write `Language::key()` / serde | — |
 | `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
 | `d2r-server` | nothing: properties accept any string; the tray menu reads the translations | — |
@@ -203,7 +203,7 @@ flowchart LR
 1. **Tests first**, in the `tests` module of `language.rs`:
    - extend `the_key_of_a_language_is_its_lower_case_name` (`De.key() == "de"`);
    - extend `the_accepted_keys_are_those_of_every_language_in_order` (`"en, fr, de"`);
-   - replace the example `de` of the unknown codes by one that stays unknown: here, and in the tests of `d2r-app` `settings.rs` and `error_messages.rs`, and of `d2r-http` `settings_update.rs`;
+   - replace the example `de` of the unknown codes by one that stays unknown: here, and in the tests of `d2r-app` `settings.rs` and `settings/settings_error_reports.rs`, and of `d2r-http` `settings_update.rs`;
    - the other tests loop over `Language::ALL`.
 2. **Code**: the variant, `ALL` and `key`:
    ```rust
@@ -356,7 +356,15 @@ The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates
 
 The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
 
-One place to extend by hand: the `golden!` macro and `assert_golden` of `backend/crates/d2r-app/src/error_messages.rs`. They take `[(Language, &str); 2]`: make it 3, with the `api/de/` file.
+One thing to extend by hand: the `golden!` macro and `assert_golden` of the tests of `d2r-app`. Each of these files has its own copy:
+
+- `backend/crates/d2r-app/src/error_messages.rs`;
+- `backend/crates/d2r-app/src/scan/scan_error_reports.rs`;
+- `backend/crates/d2r-app/src/settings/settings_error_reports.rs`;
+- `backend/crates/d2r-app/src/backup/backup_error_reports.rs`;
+- `backend/crates/d2r-app/src/archive/archive_error_reports.rs`.
+
+They take `[(Language, &str); 2]`: make it 3, with the `api/de/` file.
 
 Then:
 
