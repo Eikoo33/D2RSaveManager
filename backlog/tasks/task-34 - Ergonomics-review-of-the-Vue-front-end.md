@@ -4,7 +4,7 @@ title: Ergonomics review of the Vue front end
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:02Z'
-updated_date: '2026-12-21T11:08:25Z'
+updated_date: '2026-12-21T11:22:36Z'
 labels:
   - frontend
 dependencies: []
@@ -26,7 +26,7 @@ User's idea (2026-12-08), before a possible Tauri desktop client: journeys, read
 | 1 | 1 | frontend-developer | Three static mockups of the Characters tab in a look inspired by D2R (A carved, B gold line, C quiet), outside git; the user chooses the graphic direction | none | | done |
 | 1 | 1b | frontend-developer | Mockups D and D2: the header of A on the windows of B, without the carved outer frame; D2 has the main action as a slab with gems | none | | done |
 | 2 | 2 | orchestrator, frontend-developer | Review of the readability and of the journeys of the Characters tab: 14 numbered findings, each decided by the user | none | | done |
-| 2 | 2b | frontend-developer | Mockup E: D2 with the decisions of the review | none | | in progress |
+| 2 | 2b | frontend-developer | Mockup E: D2 with the decisions of the review; kept by the user | none | | done |
 | 3 | 3 | to define | The direction and the decisions kept become Backlog tasks | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -63,4 +63,10 @@ User's idea (2026-12-08), before a possible Tauri desktop client: journeys, read
 | 2026-12-21 | Finding 11, the reds under the contrast goal: the red of the game is used | user |
 | 2026-12-21 | Finding 14, the "Locations" sidebar: a fixed width that never shrinks | user |
 | 2026-12-21 | Fonts of the mockups: Cinzel for the titles, Source Sans 3 for the text and the numbers, both under the OFL | developer, to be accepted by the user |
+
+| Date | Decision on mockup E | By |
+| --- | --- | --- |
+| 2026-12-21 | Mockup E is kept as the base of the Characters tab: D2 with the decisions of the review | user |
+| 2026-12-21 | The floating item card opens next to the clicked item, as in the game, even when it covers the other grid | user |
+| 2026-12-21 | The red of the game is #ff4d4d (R 255, G 77, B 77), the red of the game's colour table given by the D2R Data Guide; the HD profile of the game gives a red of R 252. Its contrast is 5.4 to 6.2:1 on the backgrounds of the mockup, under the goal of 7:1, accepted since the user asked for the red of the game | user for the choice, orchestrator for the value |
 <!-- SECTION:NOTES:END -->
