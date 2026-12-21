@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-21T09:51:19Z'
+updated_date: '2026-12-21T10:25:59Z'
 labels:
   - backend
   - frontend
@@ -227,4 +227,11 @@ Open questions for the user:
 | 2026-12-21 | Backend increments 6b, 7b and 7c merged into the feature branch at 1eddd07b; increment 7d on it (94b00f2e, ade12bde, 54b5af1b, f96e20be, 5d14e87d): the inspection of a zip and the list of the backups say when trophies end the dated collection in progress (startedAt may be null in the inspection, currentWonAsTrophy on each backup); an import forgets a dated collection it deleted before a later failure; developer run: GATES OK, 3277 passed | developer |
 | 2026-12-21 | main (TASK-35, TASK-37) merged into the feature branch at 8463c401; runner Rust in progress on it | orchestrator |
 | 2026-12-21 | Increment 8b2 started from 8463c401; the front end is red until it lands (api.test.ts: the code DATED_COLLECTION_CHOICE_REQUIRED of the contract is unknown to api.ts) | orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | Feature branch verified by the Rust runner at 8463c401: GATES OK, 3277 passed, 2 ignored | orchestrator |
+| 2026-12-21 | Increment 8b2 delivered on worktree-t86-front at c66b44cc (4b3d604e, d3e4963d, bb7ab437, d1c4424d, 89197b12, 6c62b0a4, c66b44cc): the choice of the dated collection to keep in the restore window and in the import window; developer run: 106 files, 1912 tests, 100 %, build OK; runner check in progress | orchestrator |
+| 2026-12-21 | Choices of 8b2 to show to the user: the question is a block with two radio buttons inside each window, after the existing confirmation; the result stays a toast of 4.5 s although it now holds paths and one sentence per mode; with the setting off, the question is still asked but nothing else about dated collections is said; layout not checked on screen | developer |
+| 2026-12-21 | For increment 9: collection-restore.png and data-import.png to retake; two new screenshots useful (the choice in the restore and in the import) | developer |
 <!-- SECTION:NOTES:END -->
