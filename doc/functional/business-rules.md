@@ -3582,11 +3582,12 @@ Three actions set a file of a collection aside in the data folder: the restore o
 | Case | Name of the file |
 |---|---|
 | no file of that name yet | `<name>-HHMMSS.json` |
-| the name is already taken, by an action in the same second | `<name>-HHMMSS-2.json`, then `-3`, and so on |
+| the name is already taken, by an action in the same second | `<name>-HHMMSS-2.json`, then `-3`, and so on, up to `-100` |
+| the names up to `-100` are all taken | the action is refused, and nothing changes |
 
 - `<name>` is `collection-<suffix>` or `dated-collection-<suffix>`, with the suffix of the dated folders of the mode.
 - A file set aside is never overwritten.
-- A name already taken never refuses the action.
+- A name already taken does not refuse the action, below 100 names in the same second.
 - The result and the log give the name really written.
 - The folder of a character set aside by the restore of a backup of the saves takes no number. It is refused when it already exists (see [The current character is set aside](#the-current-character-is-set-aside)).
 

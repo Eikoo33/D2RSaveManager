@@ -2058,6 +2058,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
   - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore. The application never reads it back.
   - A file set aside is never overwritten. When its name is already taken in the same second, the new file gets a number: `-2`, then `-3`, and so on. The restore goes on. The message gives the name really written.
+  - The numbers stop at `-100`. Past it, the restore is refused, and nothing changes.
   - A mode without a collection gets the backup of the collection. Nothing is set aside.
   - No save is written: the restore is allowed while the game runs.
   - Each restore, done or refused, is written to the log (EF-JRN-01).
