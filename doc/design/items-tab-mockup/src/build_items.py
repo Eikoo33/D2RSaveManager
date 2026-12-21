@@ -308,7 +308,8 @@ build('items-all.html', 'Items, no search', page('', 495, 420, ALL_ROWS, '', Non
 SET_ROWS = [row('lightplateboots', "Aldur's Advance", 'set', 'Battle Boots · Set', ('MuleItemV', 'Personal stash'),
                 marks=STAR, star='on', kind='sel')] + [r.replace("irow child sel'", "irow child'") for r in SEARCH_ROWS[1:]]
 CARD_SET = """
-<aside class="fcard tall" style="top:84px" role="dialog" aria-label="Aldur's Advance">
+<div class="cardcol" style="top:84px">
+<aside class="fcard" role="dialog" aria-label="Aldur's Advance">
   <button class="ghost cclose" title="Close">✕</button>
   <div class="cwhere">
     <div><span class="k">Owner:</span> <span class="owner">MuleItemV</span></div>
@@ -339,6 +340,8 @@ CARD_SET = """
       <div>+15 to Dexterity (4 items)</div>
     </div>
   </div>
+</aside>
+<aside class="fextra" aria-label="Favourite lists and copies">
   <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
   <section class="setp">
     <div class="setp-head"><span class="n-set">Aldur's Watchtower</span><span class="setp-n">3 of 4 owned</span></div>
@@ -354,6 +357,7 @@ CARD_SET = """
     </ul>
   </section>
 </aside>
+</div>
 """
 build('items-set.html', 'Items, a search and the card of a set item',
       page(QUERY, 12, 7, SET_ROWS, CARD_SET,
@@ -373,7 +377,8 @@ UNIQUE_ROWS = SEARCH_ROWS[:5] + [
         owners=link('Ilda') + ', ' + link('Shared stash SC')),
 ]
 CARD_UNIQUE = """
-<aside class="fcard tall" style="top:84px" role="dialog" aria-label="Harlequin Crest">
+<div class="cardcol" style="top:84px">
+<aside class="fcard" role="dialog" aria-label="Harlequin Crest">
   <button class="ghost cclose" title="Close">✕</button>
   <div class="cwhere">
     <div><span class="k">Owner:</span> <span class="owner">Shared stash SC</span></div>
@@ -397,6 +402,8 @@ CARD_UNIQUE = """
       <div>50% Better Chance of Getting Magic Items</div>
     </div>
   </div>
+</aside>
+<aside class="fextra" aria-label="Favourite lists and copies">
   <div class="favbox"><div class="favbox-t">★ Favourite lists</div><div>Magic find</div></div>
   <section class="setp">
     <div class="setp-head"><span class="copies-of"><span class="m-icon"><img src="img/cap.png" alt=""></span><span class="n-unique">Harlequin Crest</span></span><span class="setp-n">4 copies</span></div>
@@ -408,6 +415,7 @@ CARD_UNIQUE = """
     </ul>
   </section>
 </aside>
+</div>
 """
 build('items-unique.html', 'Items, a search and the card of a copy of a unique',
       page(QUERY, 12, 7, UNIQUE_ROWS, CARD_UNIQUE,
