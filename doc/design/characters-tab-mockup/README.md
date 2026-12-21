@@ -18,6 +18,8 @@ The mockup is a static page. It is not part of the application, and nothing buil
 
 Open `e.html` in a browser to see the mockup. It loads nothing from the network.
 
+The tick box of a character shows only while the pointer is on its row, with the keyboard focus, or once ticked. The pages draw the row of Ilda under the pointer.
+
 ## What the mockup takes from the game
 
 The mockup follows the spirit of the interfaces of Diablo II: Resurrected. Every drawing is original: the frames, the corner flourishes, the slabs and the gems are drawn for this project. No texture, frame nor font of the game is copied.

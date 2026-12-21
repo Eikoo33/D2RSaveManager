@@ -499,6 +499,12 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
   .dir-e .grids { flex-direction: column; }
 }
 
+/* the tick box of a row shows only under the pointer, with the keyboard focus, or once ticked; its place is kept */
+.dir-e .card > input[type='checkbox'] { opacity: 0; }
+.dir-e .card:hover > input[type='checkbox'], .dir-e .card.hover > input[type='checkbox'],
+.dir-e .card > input[type='checkbox']:checked, .dir-e .card > input[type='checkbox']:focus-visible { opacity: 1; }
+.dir-e .card.hover { background: #1c1813; }
+
 /* ---------- layer TASK-127: the sub-tabs of the character sheet and the sheet of a shared stash ---------- */
 .dir-e { --q-set: #5fd35f; --q-rare: #f2e35a; --blue: #8f8fff; --notice: #ffcc66; --panel: #100e0c; }
 .dir-e .subtabs { flex-wrap: nowrap; white-space: nowrap; }
@@ -766,6 +772,12 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .items-pane .fcard .line.unmet { color: var(--error, #e05a4a); }
 @media (max-width: 1250px) { .items-pane .cardcol { width: 300px; } }
 
+/* the tick box of an item row shows only under the pointer, with the keyboard focus, or once ticked */
+.row > input[type='checkbox'] { opacity: 0; }
+.row:hover > input[type='checkbox'], .row.hover > input[type='checkbox'],
+.row > input[type='checkbox']:checked, .row > input[type='checkbox']:focus-visible { opacity: 1; }
+.row.hover { background: #1c1813; }
+
 /* ---------- screen layer: the page grows with the window ----------
    Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
    The application keeps the height of the window, so its height is divided by the same factor. */
@@ -859,7 +871,7 @@ body > .app { height: calc(100vh / var(--z)); }
           <span class="lvl">lvl 95</span>
           <input type="checkbox" aria-label="Select">
         </div>
-        <div class="card">
+        <div class="card hover">
           <img class="portrait" style="--class:#6fa8ff" src="img/sorceress.webp" alt="">
           <span class="name" style="color:#6fa8ff">Ilda</span>
           <span class="lvl">lvl 91</span>
@@ -932,8 +944,8 @@ body > .app { height: calc(100vh / var(--z)); }
   <p class="help" style="margin:0 0 6px">Tick items to move them. Click a row to see the item and where it sits.</p></div>
 <div class="rows"><h3 class="grp">Equipment <span class="count">(9)</span></h3><div class="row"><input type="checkbox" aria-label="Select for moving"><img src="img/warstaff.png" alt="">
 <span class="nm q-unique">Ondal's Wisdom<small>Elder Staff</small></span><span class="where">Right hand</span></div><div class="row on"><input type="checkbox" aria-label="Select for moving"><img src="img/cap.png" alt="">
-<span class="nm q-unique">Harlequin Crest ★<small>Shako</small></span><span class="where">Head</span></div><div class="row"><input type="checkbox" aria-label="Select for moving"><img src="img/amu1.png" alt="">
-<span class="nm q-unique">Mara's Kaleidoscope<small>Amulet</small></span><span class="where">Amulet</span></div><div class="row"><input type="checkbox" aria-label="Select for moving"><img src="img/tome.png" alt="">
+<span class="nm q-unique">Harlequin Crest ★<small>Shako</small></span><span class="where">Head</span></div><div class="row hover"><input type="checkbox" aria-label="Select for moving"><img src="img/amu1.png" alt="">
+<span class="nm q-unique">Mara's Kaleidoscope<small>Amulet</small></span><span class="where">Amulet</span><!-- hover --></div><div class="row"><input type="checkbox" aria-label="Select for moving"><img src="img/tome.png" alt="">
 <span class="nm q-unique">Measured Wrath<small>Grimoire</small></span><span class="where">Left hand</span></div><div class="row"><input type="checkbox" aria-label="Select for moving"><img src="img/chaingloves.png" alt="">
 <span class="nm q-unique">Magefist<small>Light Gauntlets</small></span><span class="where">Gloves</span></div><div class="row"><input type="checkbox" aria-label="Select for moving"><img src="img/ring1.png" alt="">
 <span class="nm q-unique">The Stone of Jordan<small>Ring</small></span><span class="where">Right ring</span></div><div class="row"><input type="checkbox" aria-label="Select for moving"><img src="img/sash.png" alt="">

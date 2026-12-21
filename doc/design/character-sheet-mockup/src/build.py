@@ -347,7 +347,7 @@ def quests(view):
 
 # ---------------------------------------------------------------- Items
 def row(img, name, sub, q, where='', on=False, extra=''):
-    return f'''<div class="row{" on" if on else ""}"><input type="checkbox" aria-label="Select for moving"><img src="img/{img}.png" alt="">
+    return f'''<div class="row{" on" if on else ""}{" hover" if "hover" in extra else ""}"><input type="checkbox" aria-label="Select for moving"><img src="img/{img}.png" alt="">
 <span class="nm q-{q}">{name}<small>{sub}</small></span><span class="where">{where}</span>{extra}</div>'''
 
 
@@ -396,7 +396,7 @@ def items():
     rows = ['<h3 class="grp">Equipment <span class="count">(9)</span></h3>',
             row('warstaff', "Ondal's Wisdom", 'Elder Staff', 'unique', 'Right hand'),
             row('cap', 'Harlequin Crest ★', 'Shako', 'unique', 'Head', True),
-            row('amu1', "Mara's Kaleidoscope", 'Amulet', 'unique', 'Amulet'),
+            row('amu1', "Mara's Kaleidoscope", 'Amulet', 'unique', 'Amulet', extra='<!-- hover -->'),
             row('tome', 'Measured Wrath', 'Grimoire', 'unique', 'Left hand'),
             row('chaingloves', 'Magefist', 'Light Gauntlets', 'unique', 'Gloves'),
             row('ring1', 'The Stone of Jordan', 'Ring', 'unique', 'Right ring'),

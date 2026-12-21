@@ -62,3 +62,9 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
   /* narrower sheet: the stash goes under the inventory, the card stays on the right of the stash */
   .dir-e .grids { flex-direction: column; }
 }
+
+/* the tick box of a row shows only under the pointer, with the keyboard focus, or once ticked; its place is kept */
+.dir-e .card > input[type='checkbox'] { opacity: 0; }
+.dir-e .card:hover > input[type='checkbox'], .dir-e .card.hover > input[type='checkbox'],
+.dir-e .card > input[type='checkbox']:checked, .dir-e .card > input[type='checkbox']:focus-visible { opacity: 1; }
+.dir-e .card.hover { background: #1c1813; }

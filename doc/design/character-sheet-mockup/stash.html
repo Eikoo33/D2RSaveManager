@@ -499,6 +499,12 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
   .dir-e .grids { flex-direction: column; }
 }
 
+/* the tick box of a row shows only under the pointer, with the keyboard focus, or once ticked; its place is kept */
+.dir-e .card > input[type='checkbox'] { opacity: 0; }
+.dir-e .card:hover > input[type='checkbox'], .dir-e .card.hover > input[type='checkbox'],
+.dir-e .card > input[type='checkbox']:checked, .dir-e .card > input[type='checkbox']:focus-visible { opacity: 1; }
+.dir-e .card.hover { background: #1c1813; }
+
 /* ---------- layer TASK-127: the sub-tabs of the character sheet and the sheet of a shared stash ---------- */
 .dir-e { --q-set: #5fd35f; --q-rare: #f2e35a; --blue: #8f8fff; --notice: #ffcc66; --panel: #100e0c; }
 .dir-e .subtabs { flex-wrap: nowrap; white-space: nowrap; }
@@ -765,6 +771,12 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
 .items-pane .fcard .line.unmet { color: var(--error, #e05a4a); }
 @media (max-width: 1250px) { .items-pane .cardcol { width: 300px; } }
+
+/* the tick box of an item row shows only under the pointer, with the keyboard focus, or once ticked */
+.row > input[type='checkbox'] { opacity: 0; }
+.row:hover > input[type='checkbox'], .row.hover > input[type='checkbox'],
+.row > input[type='checkbox']:checked, .row > input[type='checkbox']:focus-visible { opacity: 1; }
+.row.hover { background: #1c1813; }
 
 /* ---------- screen layer: the page grows with the window ----------
    Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.

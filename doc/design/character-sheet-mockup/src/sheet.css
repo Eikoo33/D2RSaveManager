@@ -264,3 +264,9 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
 .items-pane .fcard .line.unmet { color: var(--error, #e05a4a); }
 @media (max-width: 1250px) { .items-pane .cardcol { width: 300px; } }
+
+/* the tick box of an item row shows only under the pointer, with the keyboard focus, or once ticked */
+.row > input[type='checkbox'] { opacity: 0; }
+.row:hover > input[type='checkbox'], .row.hover > input[type='checkbox'],
+.row > input[type='checkbox']:checked, .row > input[type='checkbox']:focus-visible { opacity: 1; }
+.row.hover { background: #1c1813; }
