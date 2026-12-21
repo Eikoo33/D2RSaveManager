@@ -962,6 +962,9 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `git_sync` | builds the `GitSync` of the git repository of the saves |
 | `recorded_backups` | builds the `RecordedBackups` and reads the history of the backups |
 | `copy_schedule` | builds the `BackupScheduler` |
+| `archive_service` | builds the `ArchiveService`, which archives the characters |
+| `restore_service` | builds the `RestoreService`, which restores the backups |
+| `move_service` | builds the `MoveService`, which moves the items between the saves |
 | `start_scans` | schedules the scans following the settings, then scans at once |
 | `start_backups` | schedules the backups following the settings, then backs up at once when the backup is active and asked at startup |
 | `snapshot_of` | the snapshot of the saves of given settings |

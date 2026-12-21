@@ -356,6 +356,45 @@ fn copy_schedule<P: Ports>(shared: &Shared<P>, copies: &Copies<P>) -> CopySchedu
     )
 }
 
+/// The archiving of the characters, which writes the saves under the lock of the writes.
+fn archive_service<P: Ports>(
+    shared: &Shared<P>,
+) -> ArchiveService<P::Saves, Game<P>, Arc<Library<P>>> {
+    ArchiveService::new(
+        shared.saves.clone(),
+        shared.game.clone(),
+        shared.library.clone(),
+        shared.writes.clone(),
+    )
+}
+
+/// The restore of the backups, which sets aside in the data folder the characters it replaces.
+fn restore_service<P: Ports>(
+    shared: &Shared<P>,
+    setup: &Setup,
+) -> RestoreService<P::Saves, Game<P>, P::Clock, Arc<Library<P>>> {
+    RestoreService::new(
+        shared.saves.clone(),
+        shared.game.clone(),
+        shared.clock.clone(),
+        shared.library.clone(),
+        shared.writes.clone(),
+        setup.data_dir.clone(),
+    )
+}
+
+/// The move of the items between the saves.
+fn move_service<P: Ports>(
+    shared: &Shared<P>,
+) -> MoveService<P::Saves, Game<P>, P::Saves, Arc<Library<P>>> {
+    MoveService::new(
+        shared.saves.clone(),
+        shared.game.clone(),
+        shared.saves.clone(),
+        shared.library.clone(),
+    )
+}
+
 /// The use cases of the application over the adapters of `P`, behind its inbound ports.
 pub struct AppFacade<P: Ports> {
     settings: Arc<AppSettings<P::Settings>>,
@@ -428,6 +467,9 @@ impl<P: Ports> AppFacade<P> {
             adapters.histories,
         );
         let copy_schedule = copy_schedule(&shared, &copies);
+        let archive = archive_service(&shared);
+        let restore = restore_service(&shared, setup);
+        let moves = move_service(&shared);
         let Shared {
             settings,
             saves,
@@ -438,21 +480,9 @@ impl<P: Ports> AppFacade<P> {
         } = shared;
         AppFacade {
             backups: BackupSnapshots::new(saves.clone(), clock.clone()),
-            archive: ArchiveService::new(
-                saves.clone(),
-                game.clone(),
-                library.clone(),
-                writes.clone(),
-            ),
-            restore: RestoreService::new(
-                saves.clone(),
-                game.clone(),
-                clock.clone(),
-                library.clone(),
-                writes.clone(),
-                setup.data_dir.clone(),
-            ),
-            moves: MoveService::new(saves.clone(), game.clone(), saves.clone(), library.clone()),
+            archive,
+            restore,
+            moves,
             export: InventoryExport::new(adapters.csv, adapters.xlsx, clock.clone()),
             scans,
             scan_schedule,
