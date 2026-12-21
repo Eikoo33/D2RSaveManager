@@ -665,7 +665,7 @@ The interface is a web application, served on the user's machine by the backend,
 - **EF-COP-01** The system backs up the saves into one dated folder per game mode, `<backup folder>/YYYYMMDD-<mode>`.
   - The archives are included, the hidden folders excluded.
   - `YYYYMMDD` is the local date of the day. The folders and what goes into each are in `RG-MOD-10`.
-  - It also copies there the collection of each game mode whose collection is started, its dated collection and its trophies (EF-COL-10).
+  - It also copies there the collection of each game mode whose collection is started. It copies the dated collection and the trophies of each mode too (EF-COL-10).
 
 - **EF-COP-02** Triggers, only if automatic backup is enabled and a folder is chosen:
   - at application startup;
@@ -1633,7 +1633,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a restore of a collection refused (EF-COL-11): the backup holds no collection, its collection cannot be read, or a backup of the saves, a deletion of a backup, an import or another restore is running | information |
   | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
   | the trophies a restore added, and what became of the dated collection of the backup: put back, replaced with where the one in progress was set aside, kept, or already a trophy (EF-COL-11) | information |
-  | a dated collection in progress ended by a restore or an import, because a trophy it brings has its start date, with where it was set aside (EF-COL-11, EF-DON-02) | information |
+  | a dated collection in progress ended because a trophy brought by a restore or an import has its start date, with where it was set aside (EF-COL-11, EF-DON-02) | information |
   | a dated collection or trophies of a backup that cannot be read, so not brought back (EF-COL-11) | warning |
   | a restore of a collection refused: the backup holds another dated collection and no choice was made, or the trophies of the mode cannot be read (EF-COL-11) | information |
   | a restore of a collection that fails: the dated collection in progress cannot be set aside or deleted, or the trophies or the dated collection cannot be written (EF-COL-11) | error |
@@ -2036,8 +2036,12 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - A dated collection in progress that is replaced or removed is first set aside in the data folder. When that fails, nothing is changed.
   - The dated collection put back can be chosen in the tab at once (EF-COL-17). A dated collection removed is no longer listed.
-  - **The choice.** After the confirmation, the window asks which dated collection to keep when the backup holds another one than the one in progress. It shows the start date of the one of the backup. The user picks one of two answers: keep the one in progress, or take the one of the backup (the one in progress is set aside first). "Restore" stays disabled until an answer is picked. "Cancel" sends nothing. When the application still asks for the choice, the same question comes, then the restore is sent again.
-  - **The message of the result** gives the day of the backup and the finds restored, and where the collection replaced was set aside. It then says what became of the dated collections:
+  - **The choice.** The backup can hold another dated collection than the one in progress. Then, after the confirmation, the window asks which one to keep. It shows the start date of the one of the backup. The user picks one of two answers:
+    - keep the one in progress;
+    - take the one of the backup. The one in progress is set aside first.
+
+    "Restore" stays disabled until an answer is picked. "Cancel" sends nothing. When the application still asks for the choice, the same question comes, then the restore is sent again.
+  - **The message of the result** gives the day of the backup, the finds restored and where the collection replaced was set aside. It then says what became of the dated collections:
 
     | Case | The message says |
     |---|---|
@@ -2069,7 +2073,9 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | no save of the mode is found | refused |
   | otherwise | started now, with nothing found |
 
-  - The Collection tab offers the start while the mode has no dated collection. It asks a confirmation first. The confirmation says what a dated collection is: it counts only what is found from now on, nothing the saves hold today, and it becomes a trophy when complete.
+  - The Collection tab offers the start while the mode has no dated collection. It asks a confirmation first. The confirmation says what a dated collection is:
+    - it counts only what is found from now on, nothing the saves hold today;
+    - it becomes a trophy when complete.
   - Once started, the tab shows the dated collection at once.
   - A refusal is shown in the tab, with its reason.
 
@@ -2111,11 +2117,16 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - After the deletion, the tab says how many finds were lost and where the file was set aside. It then shows the global collection.
 
 - **EF-COL-16** Turning the dated collections off. A setting turns the dated collections off. It is on by default.
-  - When the user turns the setting off, the interface warns before saving: the dated collection in progress and the trophies are kept, nothing counts until the setting is on again, and what is found meanwhile never counts. Cancelled, nothing is saved.
+  - When the user turns the setting off, the interface warns before saving. The warning says that:
+    - the dated collection in progress and the trophies are kept;
+    - nothing counts until the setting is on again;
+    - what is found meanwhile never counts.
+
+    When the user cancels, nothing is saved.
   - While the setting is off, the Collection tab shows nothing about the dated collections: no list, no button, no trophy, no message. It shows the global collection.
   - Turning the setting off scans at once. That scan pauses the dated collection in progress of each mode. The pause survives a restart.
-  - Off, the dated collection in progress and the trophies are kept as they are. The scans record nothing in them, and nothing is deleted. The number of new finds is the one of the global collection.
-  - Off, starting a dated collection is refused. Deleting one is refused too, unless it cannot be read (EF-COL-15).
+  - While the setting is off, the dated collection in progress and the trophies are kept as they are. The scans record nothing in them, and nothing is deleted. The number of new finds is the one of the global collection.
+  - While the setting is off, starting a dated collection is refused. Deleting one is refused too, unless it cannot be read (EF-COL-15).
   - Turning the setting on again scans at once. The first scan that reads every save of the mode resumes its dated collection:
 
     | Found during the pause | Counts |
@@ -2126,7 +2137,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | a find of the Chronicle dated in the pause | never, even later |
 
   - While a save of the mode cannot be read, the dated collection stays paused. The resume waits for a scan that reads every save.
-  - Turning the setting off or on, each pause and each resume are written to the log (EF-JRN-01).
+  - The log records each change of the setting, each pause and each resume (EF-JRN-01).
 
 - **EF-COL-17** Choice of the collection shown. The Collection tab shows the global collection by default. A list at the top of the tab switches to the dated collection or to a trophy. The wall, the statistics and the detail are the same for all three.
 
@@ -2140,7 +2151,9 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | trophy | its start date, end date and duration | its wall, read-only |
 
   - Without a dated collection that can be shown and without a trophy, there is no list. Only the start of a dated collection is offered (EF-COL-12).
-  - The tab shows the global collection again when the game mode shown changes, and when the collection chosen is gone: deleted, made a trophy, or turned off.
+  - The tab shows the global collection again when:
+    - the game mode shown changes;
+    - the collection chosen is gone: deleted, made a trophy, or turned off.
   - After each scan, the list and the collection shown are read again.
 
 ### 4.21 Export and import of the data
@@ -2170,12 +2183,26 @@ The data of the application live in its data folder ([storage.md](../technical/s
      | each collection | its game mode, its start date and its finds, next to the collection of that mode on this machine (not started, started with its date and finds, or unreadable) |
      | each favourite list | its game mode, its name, and whether a list of that name already exists |
      | each history | the scans or the backups, and whether it already exists |
-     | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable); whether a trophy has its start date; whether a trophy of the zip ends the one in progress; whether the user must choose which one to keep |
+     | each dated collection | its game mode and its start date, next to the dated collection in progress of that mode (none, started with its date, or unreadable) |
      | the trophies of a mode, without its dated collection | the game mode, when one of these trophies ends the dated collection in progress of that mode |
 
+     For each dated collection, the inspection also says:
+     - whether a trophy has its start date;
+     - whether a trophy of the zip ends the one in progress;
+     - whether the user must choose which one to keep.
+
      When the setting "Dated collections" is off, the dated collections and the trophies are not shown.
-  2. **Confirmation**: the user confirms the replacement. When a dated collection of the zip is in conflict with the one in progress, the user first picks one answer for the whole zip: keep those in progress, or take those of the zip (those in progress are set aside first). "Import" stays disabled until an answer is picked. This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
-  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept. The trophies of the zip are added to those of the mode. Each dated collection of the zip follows the rules of a restore (EF-COL-11): one choice of the user covers the whole zip. A trophy of the zip with the start date of the dated collection in progress ends it, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete. The settings, the histories and the collections are taken into account at once, without a restart. The folder of the saves configured at the start of the application stays.
+  2. **Confirmation**: the user confirms the replacement. A dated collection of the zip can be in conflict with the one in progress. Then the user first picks one answer for the whole zip:
+     - keep those in progress;
+     - take those of the zip. Those in progress are set aside first.
+
+     "Import" stays disabled until an answer is picked. This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
+  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept.
+     - The trophies of the zip are added to those of the mode.
+     - Each dated collection of the zip follows the rules of a restore (EF-COL-11). One choice of the user covers the whole zip.
+     - A trophy of the zip can have the start date of the dated collection in progress. It then ends that dated collection, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete.
+
+     The settings, the histories and the collections are taken into account at once, without a restart. The folder of the saves configured at the start of the application stays.
   4. **Scan**: the saves are scanned at once, whatever the zip holds, even after a failed write: the collections imported take what the saves hold.
   - **Refused, nothing written**:
     - a file that is not an export of the application;
