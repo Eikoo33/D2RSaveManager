@@ -208,7 +208,7 @@ backend/
     d2r-infra/    outbound adapters                                                → d2r-infra modules
     d2r-http/     inbound HTTP adapter (axum Router)                               → d2r-http modules
     d2r-server/   assembly and life cycle                                          → d2r-server modules
-      icons/                  d2r-save-manager.ico, tray-32.rgba
+      icons/                  d2r-save-manager.ico, tray-32.rgba (written by installer/windows/make_icon.py)
     d2r-replay/   test bench of the API golden files                               → d2r-replay and xtask
   xtask/          development tasks                                                → d2r-replay and xtask
 
@@ -279,6 +279,9 @@ frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
 frontend/public/user-guide.pdf   the user guide as a PDF, generated and committed, served at /user-guide.pdf
+frontend/public/favicon.svg      the detailed drawing of the application icon (see frontend.md, Application icon)
+frontend/public/favicon-16.svg, favicon-24.svg, favicon-32.svg  the simplified drawing, one tracing per size
+frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, written by installer/windows/make_icon.py
 
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
@@ -1648,7 +1651,8 @@ Assembly and life cycle.
 | `src/main.rs` | `d2r-server.exe` |
 | `src/bin/d2r-save-manager.rs` | `d2r-save-manager.exe`, no console |
 | `build.rs` + `resources.rc` | the icon embedded in both executables, through embed-resource |
-| `icons/` | `d2r-save-manager.ico`, `tray-32.rgba` |
+| `icons/d2r-save-manager.ico` | the icon of both executables, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
+| `icons/tray-32.rgba` | the icon of the notification area: the simplified drawing at 32 × 32, raw RGBA, rows top to bottom. `make_icon.py` writes it |
 
 **`services`.**
 

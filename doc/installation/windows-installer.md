@@ -456,12 +456,33 @@ The setup has its own `AppId`, different from that of the Java backend's setup. 
 
 ### Icon of the setup
 
-`installer/windows/make_icon.py` (Python standard library and headless Edge, from WSL):
+`installer/windows/make_icon.py` renders the application icon from its SVG drawings. It runs from WSL with the Python standard library and headless Edge. The drawings are in `frontend/public/`:
 
-1. renders `frontend/public/favicon.svg` into a multi-size `.ico`;
-2. writes **both** copies, `installer/windows/d2r-save-manager.ico` and `backend/crates/d2r-server/icons/d2r-save-manager.ico`.
+| Sizes | Drawing | Source |
+|---|---|---|
+| 16, 24 and 32 px | simplified, one tracing per size | `favicon-16.svg`, `favicon-24.svg`, `favicon-32.svg` |
+| 48, 64 and 256 px | detailed | `favicon.svg` |
 
-`build.sh` stops if `cmp` finds them different.
+The script works in four steps:
+
+1. Headless Edge draws every size from its source, in a single screenshot.
+2. The script crops each size from that screenshot.
+3. It writes the multi-size `.ico` **twice**:
+   - `installer/windows/d2r-save-manager.ico`: the icon of the setup;
+   - `backend/crates/d2r-server/icons/d2r-save-manager.ico`: the icon of the executables.
+4. It writes the other files cropped from the same screenshot:
+   - `backend/crates/d2r-server/icons/tray-32.rgba`: the icon of the notification area, the 32 px image as raw RGBA;
+   - `frontend/public/favicon-16.png` and `favicon-32.png`: the icons of the browser tab.
+
+Run it again whenever one of the four SVG files changes:
+
+```bash
+python3 installer/windows/make_icon.py
+```
+
+Then commit every file it writes.
+
+`build.sh` stops if `cmp` finds the two `.ico` copies different.
 
 ### Release
 
