@@ -541,6 +541,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 | `d2r-app` | `RecordedScans::replacing_history`, `RecordedBackups::reload_history` | read the history of the scans and that of the backups again from their files |
 | `d2r-infra` | `data_folder` (`FsDataFolder`) | reads and checks the zip of an import, then writes its files (below) |
 | `d2r-http` | `router/data.rs` | `GET /api/data/export`, the zip as a download; `POST /api/data/import/inspect` and `POST /api/data/import`, the zip as the body, limited to 64 MiB |
+| `d2r-http` | `router/data.rs` (`ImportParams`, `dated_choice`) | reads the query parameter `dated` of the import into a `DatedChoice`, after the body is checked: `keep`, `replace`, or none when absent or empty |
 | `d2r-http` | `router/body.rs` (`zip_body`) | reads the body of an import: declared `application/zip`, not empty |
 
 **`DataImport`**:
@@ -614,6 +615,7 @@ Then:
 | an import while a backup of the collection is restored | `DataImportError::CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
 | an import: another dated collection in progress, no choice | `DataImportError::DatedChoiceRequired` | `DATED_COLLECTION_CHOICE_REQUIRED` (409) |
 | a body of an import that is missing, not `application/zip`, or larger than 64 MiB | `BodyError` | `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413) |
+| an import whose `dated` is neither `keep` nor `replace` | `InvalidParameter` of `d2r-http` (`ParameterType::DatedChoice`) | `BAD_REQUEST` (400) |
 
 An import is not an export when it has:
 

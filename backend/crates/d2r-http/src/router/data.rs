@@ -5,10 +5,21 @@
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use axum::response::{IntoResponse, Response};
 
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::models::data::{DataImportInspection, DataImportResult};
+use serde::Deserialize;
 
 use super::{Failure, app_error};
+use crate::params::{InvalidParameter, ParameterType, Query};
 use crate::ports::ApiState;
+
+/// Parameters of `POST /api/data/import`.
+#[derive(Deserialize)]
+pub(super) struct ImportParams {
+    /// What the user chose when the zip holds another dated collection than the one in
+    /// progress: `keep` or `replace`; absent or empty, no choice.
+    dated: Option<String>,
+}
 
 /// Largest zip an import reads, in bytes: 64 MiB.
 pub(super) const IMPORT_LIMIT: usize = 64 * 1024 * 1024;
@@ -20,17 +31,38 @@ const ZIP: &str = "application/zip";
 /// folder.
 pub(super) fn inspect_import(
     state: &ApiState,
+    (): (),
     zip: &[u8],
 ) -> Result<DataImportInspection, Failure> {
     let inspection = state.app.inspect_data_import(zip);
     inspection.map_err(|error| app_error(&error, &state.app.settings()))
 }
 
-/// `POST /api/data/import`: the zip of the body imported, and what it replaced. The choice of
-/// the user about a dated collection in conflict is not passed yet: such an import is refused.
-pub(super) fn import(state: &ApiState, zip: &[u8]) -> Result<DataImportResult, Failure> {
-    let imported = state.app.import_data(zip, None);
-    imported.map_err(|error| app_error(&error, &state.app.settings()))
+/// `POST /api/data/import?dated=`: the zip of the body imported, and what it replaced. `dated`
+/// passes on the choice of the user about a dated collection in conflict.
+pub(super) fn import(
+    state: &ApiState,
+    Query(params): Query<ImportParams>,
+    zip: &[u8],
+) -> Result<DataImportResult, Failure> {
+    let settings = || state.app.settings();
+    let dated = dated_choice(params.dated).map_err(|error| app_error(&error, &settings()))?;
+    let imported = state.app.import_data(zip, dated);
+    imported.map_err(|error| app_error(&error, &settings()))
+}
+
+/// The choice that `dated` names, none when absent or empty, or its refusal.
+fn dated_choice(dated: Option<String>) -> Result<Option<DatedChoice>, InvalidParameter> {
+    match dated.as_deref() {
+        None | Some("") => Ok(None),
+        Some("keep") => Ok(Some(DatedChoice::Keep)),
+        Some("replace") => Ok(Some(DatedChoice::Replace)),
+        Some(value) => Err(InvalidParameter {
+            name: "dated",
+            value: value.to_owned(),
+            expected: ParameterType::DatedChoice,
+        }),
+    }
 }
 
 /// `GET /api/data/export`: the zip of the data of the data folder, sent as an attachment

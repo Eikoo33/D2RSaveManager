@@ -23,6 +23,8 @@ pub(crate) struct FakeData {
     pub import: Result<DataImportResult, DataImportError>,
     /// The zips received by the inspections and the imports, in order.
     pub received: Mutex<Vec<Vec<u8>>>,
+    /// The choices of the dated collection received by the imports, in order.
+    pub choices: Mutex<Vec<Option<DatedChoice>>>,
 }
 
 impl Default for FakeData {
@@ -50,6 +52,7 @@ impl Default for FakeData {
                 dated_collections: Vec::new(),
             }),
             received: Mutex::default(),
+            choices: Mutex::default(),
         }
     }
 }
@@ -71,13 +74,13 @@ impl DataCommands for FakeApp {
         self.data.inspection.clone()
     }
 
-    /// The choice of the dated collection is not passed by the route yet.
     fn import_data(
         &self,
         zip: &[u8],
-        _: Option<DatedChoice>,
+        dated: Option<DatedChoice>,
     ) -> Result<DataImportResult, DataImportError> {
         self.data.receive(zip);
+        self.data.choices.lock().expect("choices").push(dated);
         self.data.import.clone()
     }
 }

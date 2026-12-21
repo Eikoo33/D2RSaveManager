@@ -178,6 +178,7 @@
   "error.notFound.unique": "Unique item not found: {id}",
   "error.parameter.booleanExpected": "true or false expected",
   "error.parameter.collectionExpected": "global, dated or trophy expected",
+  "error.parameter.datedChoiceExpected": "keep or replace expected",
   "error.parameter.exportFormatExpected": "csv, json or xlsx expected",
   "error.parameter.integerExpected": "integer expected",
   "error.parameter.integerFromExpected": "integer from {min} expected",

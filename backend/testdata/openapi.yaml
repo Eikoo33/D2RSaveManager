@@ -1482,15 +1482,21 @@ paths:
         data folder, through a temporary file renamed over it, in the order of the zip. The trophies of a mode are not
         replaced: those of the zip are added to those of the mode, one per start date, and trophies of the data folder
         that cannot be read stop the import before its first write. A dated collection of the zip follows the rules of
-        `POST /collection/restore`: put back, not put back when a trophy has its start date, or replaced. Another dated
-        collection in progress, readable or not, refuses the import before any write (409
-        `DATED_COLLECTION_CHOICE_REQUIRED`), as no choice of the user is received yet. A dated collection replaced is
+        `POST /collection/restore`: put back, not put back when a trophy has its start date, or replaced. When another
+        dated collection is in progress, readable or not, the parameter `dated` gives the choice of the user. Without
+        it, the import is refused before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). A dated collection replaced is
         first copied aside to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` of the data folder; when that
         fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`). The files of the data folder that
         the zip does not hold are kept; nothing is deleted, and the files replaced are not copied. The settings, the
         histories and the collections of the zip are then read again by the application, even after a write that failed,
         and the saves are scanned (trigger `CHANGE`) before the answer.
         Refused while a backup of the saves or another import runs.
+      parameters:
+        - name: dated
+          in: query
+          required: false
+          description: 'the choice of the user when the zip holds another dated collection than the one in progress of its mode, the same for every mode in that case: `keep` keeps the one in progress, `replace` puts back the one of the zip; absent or empty: no choice; read only in that conflict; any other value is refused (400 `BAD_REQUEST`)'
+          schema: { type: string, enum: [keep, replace, ''] }
       requestBody:
         required: true
         description: the zip of an export, as `GET /data/export` writes it
@@ -1509,13 +1515,14 @@ paths:
             zip, more than 10,000 entries or 256 MiB once inflated, no `manifest.json` as its first entry, a manifest of another format or of a version other than 1, an entry
             that is no file of the data folder, a folder entry, an entry twice), the message giving the reason; or a file of
             the zip refused by the reader of its kind (`DATA_IMPORT_UNREADABLE_FILE`, a newer version of its format
-            included), the message naming its path and the reason. Nothing is written.
+            included), the message naming its path and the reason; or a value of `dated` other than `keep` or `replace`
+            (`BAD_REQUEST`). Nothing is written.
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [MALFORMED_BODY, DATA_IMPORT_NOT_AN_EXPORT, DATA_IMPORT_UNREADABLE_FILE] } }
+                  - properties: { code: { enum: [BAD_REQUEST, MALFORMED_BODY, DATA_IMPORT_NOT_AN_EXPORT, DATA_IMPORT_UNREADABLE_FILE] } }
         '409':
           description: |
             The zip holds another dated collection than the one in progress (`DATED_COLLECTION_CHOICE_REQUIRED`), or

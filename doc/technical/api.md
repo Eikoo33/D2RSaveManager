@@ -177,7 +177,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/collection/restore` | `{ day, dated? }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup, and brings back its dated collection and its trophies |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
-| POST | `/data/import` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again |
+| POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again; `dated` (`keep` or `replace`) chooses between two dated collections |
 | GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download, see below. `format` is required: `csv`, `json` or `xlsx` |
@@ -779,6 +779,20 @@ The body:
 - is the zip itself, `Content-Type: application/zip` (case and parameters ignored);
 - may reach 64 MB, 67,108,864 bytes, a limit of these two routes only (the other bodies: 2 MB).
 
+`import` takes one query parameter, `dated`. It gives the choice of the user when the zip holds another dated collection than the one in progress:
+
+| `dated` | Choice |
+|---|---|
+| absent or empty | none: such a zip is refused (409 `DATED_COLLECTION_CHOICE_REQUIRED`) |
+| `keep` | the dated collection in progress is kept |
+| `replace` | the dated collection of the zip replaces it, set aside first |
+| any other value | refused (400 `BAD_REQUEST`), nothing written |
+
+- The same choice applies to every mode in that case.
+- It is read only in that conflict.
+- The body is checked first: a request without a zip answers `MALFORMED_BODY`, whatever `dated` is.
+- `inspect` ignores `dated`.
+
 The two routes check the zip whole first, the same way, before anything is written:
 
 1. the zip:
@@ -796,7 +810,7 @@ The two routes check the zip whole first, the same way, before anything is writt
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
    - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
-   - Each dated collection of the zip follows the rules of the restore of a backup of the collection (see [Collection](#collection)). Without a choice, another dated collection in progress refuses the import before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). The route sends no choice yet. A dated collection put back is written; one kept or already a trophy is not.
+   - Each dated collection of the zip follows the rules of the restore of a backup of the collection (see [Collection](#collection)). Without a choice, another dated collection in progress refuses the import before any write (409 `DATED_COLLECTION_CHOICE_REQUIRED`). A dated collection put back is written; one kept or already a trophy is not.
    - A dated collection in progress that is replaced is first copied to `set-aside/`, before the first write. When that fails, nothing is written (500 `DATA_IMPORT_WRITE_FAILED`).
    - `datedCollections` of the answer gives, for each dated collection of the zip, its mode, its outcome (`dated`) and the path where the one it replaced was set aside (`setAside`).
 3. The application reads again the settings, the histories, the collections the zip held and the dated collections it wrote, even after a failure.
@@ -809,6 +823,7 @@ Errors, in the single format:
 | no zip (empty body) | 400 | `MALFORMED_BODY` | `Missing zip body` / `Corps zip absent` |
 | a body without Content-Type or of another type | 415 | `UNSUPPORTED_MEDIA_TYPE` | `Unsupported content type: the body must be a zip (application/zip)` / `Type de contenu non pris en charge : le corps doit être un zip (application/zip)`, header `Accept: application/zip` |
 | a body larger than 64 MB | 413 | `PAYLOAD_TOO_LARGE` | `Request body too large (limit: 64 MB)` / `Corps de requête trop volumineux (limite : 64 Mo)` |
+| `import`: `dated` neither `keep` nor `replace` | 400 | `BAD_REQUEST` | `Invalid value of dated: 'both' (keep or replace expected)` / `Valeur invalide pour dated : « both » (keep ou replace attendu)` |
 | not an export (steps 1 to 3) | 400 | `DATA_IMPORT_NOT_AN_EXPORT` | `This file is not an export of the data of D2R Save Manager ({reason}).` / `Ce fichier n'est pas un export des données de D2R Save Manager ({reason}).` |
 | a file refused by its reader (step 4) | 400 | `DATA_IMPORT_UNREADABLE_FILE` | `The data were not imported: the file {path} of the export cannot be read ({reason}). Nothing was written.` / `Les données n'ont pas été importées : le fichier {path} de l'export ne peut pas être lu ({reason}). Rien n'a été écrit.` |
 | `import` while another import runs | 409 | `DATA_IMPORT_RUNNING` | `An import of the data is already running.` / `Un import des données est déjà en cours.` |
@@ -823,7 +838,7 @@ Errors, in the single format:
 Tests:
 
 - the golden files `error-data-import-inspect-missing-zip` and `error-data-import-missing-zip` send each route without a body (`MALFORMED_BODY`), because a golden exchange sends JSON only;
-- the router tests (`d2r-http` `router/data`) check the zip passed on, its own limit, the refusals of the body and of the application, against the contract, with a fake application;
+- the router tests (`d2r-http` `router/data`) check the zip passed on, its own limit, the choice `dated` passed on or refused, the refusals of the body and of the application, against the contract, with a fake application;
 - `d2r-app` `data::data_import` checks the use case with a fake data folder;
 - the facade tests (`facade/tests/data_import.rs`) check the locks and what is read again;
 - `d2r-infra` `data_folder` checks, on a temporary data folder: the zip read and its bounds (with small bounds, a zip written as a stream included), the manifest, the check of each kind and the write;

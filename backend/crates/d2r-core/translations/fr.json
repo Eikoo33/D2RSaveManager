@@ -178,6 +178,7 @@
   "error.notFound.unique": "Objet unique introuvable : {id}",
   "error.parameter.booleanExpected": "true ou false attendu",
   "error.parameter.collectionExpected": "global, dated ou trophy attendu",
+  "error.parameter.datedChoiceExpected": "keep ou replace attendu",
   "error.parameter.exportFormatExpected": "csv, json ou xlsx attendu",
   "error.parameter.integerExpected": "nombre entier attendu",
   "error.parameter.integerFromExpected": "nombre entier à partir de {min} attendu",
