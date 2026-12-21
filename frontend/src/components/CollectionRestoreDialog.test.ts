@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type CollectionBackup, type CollectionView as View, type Status } from '../api'
+import { api, ApiError, type CollectionBackup, type CollectionRestored, type CollectionView as View, type Status } from '../api'
 import { collection } from '../collection'
 import { dialog } from '../dialogs'
 import { formatDate, formatDay } from '../i18n'
@@ -16,6 +16,10 @@ const copy = (date: string, found: number): CollectionBackup => ({
   readable: true,
   startedAt: STARTED,
   found,
+  datedStartedAt: null,
+  datedUnreadable: false,
+  trophies: 0,
+  currentWonAsTrophy: false,
 })
 
 /** copie illisible de la collection */
@@ -25,6 +29,10 @@ const unreadable = (date: string): CollectionBackup => ({
   readable: false,
   startedAt: null,
   found: null,
+  datedStartedAt: null,
+  datedUnreadable: false,
+  trophies: 0,
+  currentWonAsTrophy: false,
 })
 
 /** collection actuelle du mode affiché */
@@ -141,7 +149,16 @@ describe('CollectionRestoreDialog', () => {
 })
 
 describe('restauration d’une copie', () => {
-  const RESTORED = { day: '20261219-ROTW', startedAt: STARTED, found: 52, setAside: 'C:\\data\\set-aside\\c.json' }
+  const RESTORED: CollectionRestored = {
+    day: '20261219-ROTW',
+    startedAt: STARTED,
+    found: 52,
+    setAside: 'C:\\data\\set-aside\\c.json',
+    dated: 'none',
+    datedSetAside: null,
+    datedWonAsTrophy: false,
+    trophiesAdded: 0,
+  }
 
   /** attend la boîte de confirmation et y répond */
   async function answer(ok: boolean) {

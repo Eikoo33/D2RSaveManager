@@ -14,7 +14,13 @@ import { lang } from './i18n'
 import { store } from './store'
 
 const ZIP = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'application/zip' })
-const RESULT: DataImportResult = { settings: true, collections: 2, favouriteLists: 1, histories: 2 }
+const RESULT: DataImportResult = {
+  settings: true,
+  collections: 2,
+  favouriteLists: 1,
+  histories: 2,
+  datedCollections: [],
+}
 const IMPORTED = { language: 'fr', settingsVersion: 4 } as Settings
 
 /** réglages et statut que le backend répond après l'import */

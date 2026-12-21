@@ -38,6 +38,7 @@ function inspection(over: Partial<DataImportInspection> = {}): DataImportInspect
     collections: [],
     favouriteLists: [],
     histories: [],
+    datedCollections: [],
     ...over,
   }
 }
@@ -182,7 +183,13 @@ describe('fermeture sans import', () => {
 })
 
 describe('import', () => {
-  const RESULT: DataImportResult = { settings: true, collections: 2, favouriteLists: 1, histories: 0 }
+  const RESULT: DataImportResult = {
+    settings: true,
+    collections: 2,
+    favouriteLists: 1,
+    histories: 0,
+    datedCollections: [],
+  }
 
   it('Importer (danger) envoie le même fichier ; réussi, un toast donne les nombres, la fenêtre se ferme', async () => {
     const run = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)

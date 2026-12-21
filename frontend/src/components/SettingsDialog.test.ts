@@ -468,6 +468,7 @@ describe('onglets', () => {
       collections: [],
       favouriteLists: [],
       histories: [],
+      datedCollections: [],
     })
     const w = await open()
     await tabs(w)[2].trigger('click')

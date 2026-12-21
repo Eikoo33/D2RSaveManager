@@ -1127,7 +1127,27 @@ export interface CollectionBackup {
   startedAt: number | null
   /** entrées trouvées de la collection copiée ; null si la copie est illisible */
   found: number | null
+  /** début de la collection datée gardée par la copie ; null si elle n'en garde pas, ou si elle est illisible */
+  datedStartedAt: number | null
+  /** la collection datée gardée par la copie est illisible : elle n'est pas remise en place */
+  datedUnreadable: boolean
+  /** trophées gardés par la copie ; null s'ils sont illisibles */
+  trophies: number | null
+  /** un trophée de la copie a la date de début de la collection datée en cours : la restaurer finit celle-ci */
+  currentWonAsTrophy: boolean
 }
+
+/**
+ * choix de l'utilisateur entre deux collections datées, à la restauration d'une copie ou à l'import d'un zip : garder
+ * celle en cours, ou la remplacer par celle apportée (celle en cours est mise de côté d'abord)
+ */
+export type DatedChoice = 'keep' | 'replace'
+
+/**
+ * ce qu'est devenue la collection datée apportée par une restauration ou un import : aucune à apporter, remise en
+ * place, celle en cours gardée (choix), celle en cours remplacée, déjà un trophée, ou illisible
+ */
+export type DatedOutcome = 'none' | 'restored' | 'kept' | 'replaced' | 'alreadyTrophy' | 'unreadable'
 
 /** collection restaurée depuis une copie (`POST /api/collection/restore`) */
 export interface CollectionRestored {
@@ -1136,6 +1156,14 @@ export interface CollectionRestored {
   found: number
   /** chemin complet du fichier de la collection remplacée, mis de côté ; null si le mode n'en avait pas */
   setAside: string | null
+  /** ce qu'est devenue la collection datée de la copie */
+  dated: DatedOutcome
+  /** chemin complet du fichier de la collection datée en cours, remplacée ou finie, mis de côté ; null sinon */
+  datedSetAside: string | null
+  /** un trophée de la copie a la date de début de la collection datée en cours : déjà gagnée, elle est finie */
+  datedWonAsTrophy: boolean
+  /** trophées de la copie ajoutés à ceux du mode */
+  trophiesAdded: number
 }
 
 /**
@@ -1226,6 +1254,36 @@ export interface DataImportInspection {
   collections: ImportedCollection[]
   favouriteLists: ImportedFavouriteList[]
   histories: ImportedHistory[]
+  datedCollections: ImportedDatedCollection[]
+}
+
+/**
+ * collection datée d'un mode apportée par un zip d'import, ou ce que ses trophées seuls y font, comparée à la collection
+ * datée en cours du mode et à ses trophées ; dates en millisecondes
+ */
+export interface ImportedDatedCollection {
+  mode: GameMode
+  /** début de la collection datée du zip ; null si le zip n'apporte que des trophées, dont un finit celle en cours */
+  startedAt: number | null
+  /** début de la collection datée en cours ; null s'il n'y en a pas, ou si elle est illisible */
+  currentStartedAt: number | null
+  currentUnreadable: boolean
+  /** un trophée du mode ou du zip a sa date de début : elle n'est pas remise en place */
+  alreadyTrophy: boolean
+  /** un trophée du zip a la date de début de la collection datée en cours : déjà gagnée, l'import la finit */
+  currentWonAsTrophy: boolean
+  /** une autre collection datée est en cours, lisible ou non : l'import demande le choix de l'utilisateur */
+  choiceRequired: boolean
+}
+
+/** ce qu'un import a fait des collections datées d'un mode */
+export interface DatedImported {
+  mode: GameMode
+  dated: DatedOutcome
+  /** chemin complet du fichier de la collection datée en cours, remplacée ou finie, mis de côté ; null sinon */
+  setAside: string | null
+  /** un trophée du zip a la date de début de la collection datée en cours : déjà gagnée, elle est finie */
+  wonAsTrophy: boolean
 }
 
 /** ce qu'un import a écrit (`POST /api/data/import`) */
@@ -1234,6 +1292,7 @@ export interface DataImportResult {
   collections: number
   favouriteLists: number
   histories: number
+  datedCollections: DatedImported[]
 }
 
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
@@ -1307,6 +1366,7 @@ export const API_ERROR_CODES = [
   'COLLECTION_COPY_NOT_FOUND',
   'COLLECTION_COPY_UNREADABLE',
   'DATED_COLLECTIONS_TURNED_OFF',
+  'DATED_COLLECTION_CHOICE_REQUIRED',
   'DATED_COLLECTION_IN_PROGRESS',
   'DATED_COLLECTION_NOT_TROPHY_YET',
   'DATED_COLLECTION_UNREADABLE_SAVE',
@@ -1506,8 +1566,12 @@ export const api = {
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
   /** copies de la collection du mode affiché gardées par les copies quotidiennes, la plus récente d'abord */
   collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
-  /** remplace la collection du mode affiché par sa copie du dossier daté `day` ; l'actuelle est mise de côté */
-  restoreCollection: (day: string) => request<CollectionRestored>('POST', '/api/collection/restore', { day }),
+  /**
+   * remplace la collection du mode affiché par sa copie du dossier daté `day` ; l'actuelle est mise de côté. `dated` :
+   * le choix de l'utilisateur quand la copie garde une autre collection datée que celle en cours
+   */
+  restoreCollection: (day: string, dated?: DatedChoice) =>
+    request<CollectionRestored>('POST', '/api/collection/restore', { day, dated }),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)
@@ -1527,5 +1591,6 @@ export const api = {
   /** ce que contient un zip d'export et ce qu'il remplacerait ; rien n'est écrit */
   inspectDataImport: (zip: Blob) => request<DataImportInspection>('POST', '/api/data/import/inspect', zip),
   /** importe un zip d'export : ses fichiers remplacent ceux de l'application, sans copie de ce qu'ils remplacent */
-  importData: (zip: Blob) => request<DataImportResult>('POST', '/api/data/import', zip),
+  importData: (zip: Blob, dated?: DatedChoice) =>
+    request<DataImportResult>('POST', dated ? `/api/data/import?dated=${dated}` : '/api/data/import', zip),
 }

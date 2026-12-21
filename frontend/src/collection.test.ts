@@ -1,7 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, KeepAlive, ref } from 'vue'
-import { api, ApiError, type CollectionView, type DatedCollections, type Status } from './api'
+import { api, ApiError, type CollectionRestored, type CollectionView, type DatedCollections, type Status } from './api'
 import {
   collection,
   chooseCollection,
@@ -109,7 +109,16 @@ describe('lecture de la collection', () => {
 })
 
 describe("restauration d'une copie", () => {
-  const restored = { day: '20261219-ROTW', startedAt: Date.UTC(2026, 10, 1), found: 12, setAside: null }
+  const restored: CollectionRestored = {
+    day: '20261219-ROTW',
+    startedAt: Date.UTC(2026, 10, 1),
+    found: 12,
+    setAside: null,
+    dated: 'none',
+    datedSetAside: null,
+    datedWonAsTrophy: false,
+    trophiesAdded: 0,
+  }
 
   it("restaure la copie du jour donné, puis consulte la collection restaurée : ses nouveautés sont vues", async () => {
     const restore = vi.spyOn(api, 'restoreCollection').mockResolvedValue(restored)
