@@ -5,8 +5,8 @@ use d2r_core::scan_labels::Location;
 
 use crate::inbound::{Application, BufferCommands};
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::item_key::ItemKey;
 
 use super::{
     EXPANSION_HC, STASH, choose_mode, lydia_without, scan_settings, unknown_item, venom_grip,

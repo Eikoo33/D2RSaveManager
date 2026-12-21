@@ -244,9 +244,9 @@ mod tests {
     use d2r_save::item_position::{Placement, StoragePage};
 
     use super::{MoveAnswer, MoveWarning, SeriesItemAnswer, WarningKind};
-    use crate::item_move::item_id::OwnerId;
     use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, Target};
     use crate::models::items::ContentHash;
+    use crate::scan::item_id::OwnerId;
 
     /// A move of an item of hash `0xab` to `target` of `/Eikar`, at `placement`, with
     /// `warnings`, answered in `language`.

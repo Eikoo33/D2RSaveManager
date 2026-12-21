@@ -13,8 +13,8 @@ use super::{
     EIKAR, Game, LYDIA, STASH, SaveFile, TOTO, equip, execute, execute_with, grid, hash, item,
     item_range, owner, rewriter,
 };
-use crate::item_move::item_id::ItemId;
 use crate::item_move::move_service::{Destination, Target};
+use crate::scan::item_id::ItemId;
 use crate::testing::log_capture::captured;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::saves;

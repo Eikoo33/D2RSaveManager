@@ -11,8 +11,8 @@ use crate::favourites::favourites_view::{
     BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
 };
 use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
-use crate::item_move::item_key::ItemKey;
 use crate::models::items::ItemRecord;
+use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::snapshot::Snapshot;
 
@@ -232,11 +232,11 @@ mod tests {
         BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
     };
     use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
-    use crate::item_move::item_id::{ItemId, OwnerId};
-    use crate::item_move::item_key::ItemKey;
     use crate::item_move::move_service::RefusedSource;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_id::{ItemId, OwnerId};
     use crate::scan::item_identities::ItemIdentities;
+    use crate::scan::item_key::ItemKey;
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;

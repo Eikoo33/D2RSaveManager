@@ -6,8 +6,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::item_key::ItemKey;
 
 /// The keys of the items of a scan.
 #[derive(Debug, Default, PartialEq)]
@@ -118,8 +118,8 @@ pub(crate) fn number_of(id: &str, identifiers: &[Option<u32>]) -> usize {
 #[cfg(test)]
 mod tests {
     use super::ItemKeys;
-    use crate::item_move::item_id::{ItemId, OwnerId};
-    use crate::item_move::item_key::ItemKey;
+    use crate::scan::item_id::{ItemId, OwnerId};
+    use crate::scan::item_key::ItemKey;
 
     fn owner(name: &str) -> OwnerId {
         OwnerId {

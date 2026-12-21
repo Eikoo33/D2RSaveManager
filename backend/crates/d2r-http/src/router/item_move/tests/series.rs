@@ -5,11 +5,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use d2r_app::error_messages::ToErrorReport;
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::{
     ItemMoveError, MovePreview, SeriesMove, SeriesPreview, Target,
 };
 use d2r_app::save_store::SaveStoreError;
+use d2r_app::scan::item_key::ItemKey;
 use d2r_core::language::Language;
 use d2r_core::placement::Cell;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};

@@ -68,7 +68,7 @@ The code of the item move lies in three crates, from the use case down to the by
 Backlog task TASK-49.
 
 - `d2r-save` `Item::identifier` reads the 32 bits.
-- `d2r-app` `item_move::item_key::ItemKey` is the item id of the API.
+- `d2r-app` `scan::item_key::ItemKey` is the item id of the API.
 - `scan::item_keys::ItemKeys` gives the ids of a scan.
 - The facade resolves an id through the snapshot of the last scan.
 
@@ -244,7 +244,7 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
   - the saves of the other modes give their `ModeEntries` for the collection ([The modes not shown](#the-modes-not-shown)).
 - **Homonyms on every mode**: `scan/homonyms.rs` `mark_homonyms`, fed by `scan_saves_and_characters`.
 - **Count of a folder**: `ReadFolder::info` builds `FolderInfo.characterCount` and `holdsOtherModes`. See also `Snapshot::holds_only_other_modes`.
-- **Shared stash of an archive folder**: `Walk::read_folder` ignores it and logs it once through `SaveCache::newly_ignored`. `save_items::owner_file` only finds a stash in the saves folder.
+- **Shared stash of an archive folder**: `Walk::read_folder` ignores it and logs it once through `SaveCache::newly_ignored`. `item_move::save_items::owner_file` only finds a stash in the saves folder.
 - **Refusals of the move**: `item_move::move_service` checks them in `check_modes`, `save_mode` and `check_alive`. The errors are `ItemMoveError::DifferentGameMode` and `ItemMoveError::DeadHardcoreCharacter`.
 - **Refusals of the buffer**: `item_move::buffer` checks them with `ReadSave::is_of_mode`. The error is `BufferError::DeadHardcoreCharacter`.
 - **Buffer and favourite lists per mode**:
@@ -1420,8 +1420,8 @@ Tests:
 | `all` | the `ItemIdentity` of every complete item, socketed items included at every depth. Hidden and ignored items count. A compact item has no identity |
 | `held` | one `SeenItem` per catalogue entry held by a complete item: its key (`Catalogue::key_of_saved`) and the identity of the item. A hidden or ignored item holds no entry, socketed items included |
 
-- A character gives the items of `character_items`: its own, those of its mercenary, its corpses and its golem.
-- A shared stash gives the items of `stash_items`: those of its normal tabs and of its materials tab.
+- A character gives the items of `numbered_items::character_items`: its own, those of its mercenary, its corpses and its golem.
+- A shared stash gives the items of `numbered_items::stash_items`: those of its normal tabs and of its materials tab.
 - The move buffer holds references to items that stay in their saves. Its items are therefore already in `all`.
 - A rune is compact. It enters the dated collection only through the numbers of runes.
 

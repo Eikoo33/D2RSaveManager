@@ -20,9 +20,9 @@ use super::{
     grid_location, save_kind,
 };
 use crate::game_process::GameProbe;
-use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::save_store::SaveStore;
 use crate::scan::MiscItems;
+use crate::scan::item_id::{ItemId, OwnerId};
 
 impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     /// Whether each move of `moves` to the save of `owner`, in the saves folder `saves_dir`,

@@ -17,12 +17,12 @@ use d2r_app::backup::{BackupRun, BackupTrigger};
 use d2r_app::item_move::buffer::{
     BufferEntry, BufferListing, ListedItem, RemovalReason, RemovedReference, UnverifiedReference,
 };
-use d2r_app::item_move::item_id::ItemId;
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
 use d2r_app::models::restore::BackupCopy;
 use d2r_app::models::saves::{CarryConflict, CharacterInfo, FolderInfo, StashInfo};
 use d2r_app::save_store::{SaveError, SaveStoreError};
+use d2r_app::scan::item_id::ItemId;
+use d2r_app::scan::item_key::ItemKey;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::scan_history::{FileChange, ScanDetail, ScanRecord};

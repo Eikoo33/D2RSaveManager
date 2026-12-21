@@ -147,9 +147,9 @@ mod tests {
         Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
         DataCommands, FavouritesCommands, LogCommands, RestoreCommands, TrayFacade,
     };
-    use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::logs::recent_logs::LogQuery;
     use d2r_app::models::collection::CollectionState;
+    use d2r_app::scan::item_key::ItemKey;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::testing::folder_opener::FakeFolderOpener;

@@ -6,7 +6,7 @@ use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
 use crate::favourites::favourites_view::{FavouritesBufferResult, FavouritesView};
 use crate::inbound::FavouritesCommands;
 use crate::item_move::buffer_view::BufferView;
-use crate::item_move::item_key::ItemKey;
+use crate::scan::item_key::ItemKey;
 use crate::scan::snapshot::Snapshot;
 
 use super::{AppFacade, Ports};

@@ -9,10 +9,10 @@ use d2r_save::error::ReadError;
 use d2r_save::stash::{StashTab, read_d2i};
 
 use crate::error_chain::ErrorChain;
-use crate::item_move::save_items::{NumberedItem, character_items, stash_items};
 use crate::save_files::file_name;
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::is_ignored;
+use crate::scan::numbered_items::{NumberedItem, character_items, stash_items};
 use crate::scan::parse_cache::{ParseCache, ReadFile};
 use crate::time::clock::Clock;
 use crate::time::local_time::DateTime;

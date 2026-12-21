@@ -33,16 +33,15 @@ use d2r_save::stash_graft::{self, StashGraftError};
 use thiserror::Error;
 
 use crate::game_process::GameProbe;
-use crate::item_move::item_id::{ItemId, OwnerId};
-use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_log;
-use crate::item_move::save_items::{
-    Origin, OwnerFileError, character_items, is_stash, owner_file, stash_items,
-};
+use crate::item_move::save_items::{OwnerFileError, is_stash, movable, owner_file};
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_files::file_name;
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
+use crate::scan::item_id::{ItemId, OwnerId};
+use crate::scan::item_key::ItemKey;
 use crate::scan::library::Invalidate;
+use crate::scan::numbered_items::{Origin, character_items, stash_items};
 use crate::scan::{MiscItems, is_ignored};
 
 /// Where the item goes in its destination character.
@@ -790,7 +789,7 @@ impl Save {
         let found = numbered
             .get(item.number)
             .ok_or_else(|| ItemMoveError::ItemNotFound(item.clone()))?;
-        found.movable().map_err(ItemMoveError::SourceNotAllowed)?;
+        movable(found).map_err(ItemMoveError::SourceNotAllowed)?;
         let list = match found.origin.list().expect("a movable item lies in a list") {
             BufferList::Character => ItemList::Character(ListKind::Character),
             BufferList::Mercenary => ItemList::Character(ListKind::Mercenary),

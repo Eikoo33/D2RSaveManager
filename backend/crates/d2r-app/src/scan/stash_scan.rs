@@ -315,11 +315,11 @@ mod tests {
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
-    use crate::item_move::save_items::stash_items;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{OccupiedCells, StashInfo};
     use crate::save_store::{SaveError, SaveStore, SaveStoreError};
     use crate::scan::item_keys::{ItemKeys, number_of};
+    use crate::scan::numbered_items::stash_items;
     use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;

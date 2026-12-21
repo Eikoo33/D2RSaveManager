@@ -12,9 +12,9 @@ use d2r_app::favourites::favourites_view::{
     BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
 };
 use d2r_app::item_move::buffer::BufferError;
-use d2r_app::item_move::item_id::{ItemId, OwnerId};
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::models::items::OwnerKind;
+use d2r_app::scan::item_id::{ItemId, OwnerId};
+use d2r_app::scan::item_key::ItemKey;
 use d2r_core::language::Language;
 use d2r_core::save_files::WindowsNameError;
 use serde_json::{Value, json};

@@ -9,7 +9,7 @@ use d2r_app::favourites::favourites_view::{
 };
 use d2r_app::inbound::FavouritesCommands;
 use d2r_app::item_move::buffer_view::BufferView;
-use d2r_app::item_move::item_key::ItemKey;
+use d2r_app::scan::item_key::ItemKey;
 
 use super::FakeApp;
 

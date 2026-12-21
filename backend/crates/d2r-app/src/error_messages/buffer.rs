@@ -68,9 +68,9 @@ mod tests {
 
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::item_move::buffer::BufferError;
-    use crate::item_move::item_id::OwnerId;
     use crate::item_move::move_service::RefusedSource;
     use crate::save_store::SaveStoreError;
+    use crate::scan::item_id::OwnerId;
 
     /// The error in English and in French.
     fn both(error: &BufferError) -> [ErrorReport; 2] {

@@ -4,7 +4,7 @@
 
 use crate::favourites::favourites_service::FavouritesError;
 use crate::favourites::favourites_view::{FavouritesBufferResult, FavouritesView};
-use crate::item_move::item_key::ItemKey;
+use crate::scan::item_key::ItemKey;
 
 /// The favourite lists, as their inbound adapters command them.
 pub trait FavouritesCommands {

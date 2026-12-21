@@ -2,9 +2,9 @@
 //! regardless of case, in the active characters and in archive folders, or in several archive
 //! folders.
 
-use crate::item_move::item_id::OwnerId;
 use crate::models::saves::CharacterInfo;
 use crate::save_files::eq_ignore_case;
+use crate::scan::item_id::OwnerId;
 
 /// Gives each of `characters` the other folders that hold a character of the same name
 /// (`CharacterInfo.homonym_folders`), found among `every_character`, the characters of every
@@ -24,8 +24,8 @@ pub(crate) fn mark_homonyms(characters: &mut [CharacterInfo], every_character: &
 #[cfg(test)]
 mod tests {
     use super::mark_homonyms;
-    use crate::item_move::item_id::OwnerId;
     use crate::models::saves::CharacterInfo;
+    use crate::scan::item_id::OwnerId;
     use crate::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind;
 

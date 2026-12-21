@@ -15,8 +15,8 @@ use crate::inbound::{
     Application, BufferCommands, FavouritesCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer_view::BufferView;
-use crate::item_move::item_key::ItemKey;
 use crate::models::items::OwnerKind;
+use crate::scan::item_key::ItemKey;
 use crate::settings::SettingsUpdate;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::favourites_store::FakeFavouritesStore;
