@@ -1,5 +1,5 @@
-//! Hand-written `tracing` subscriber for the tests: records the level and the message of each
-//! event logged by a closure on the current thread.
+//! Hand-written `tracing` subscriber for the tests: records the level, the target and the
+//! message of each event logged by a closure on the current thread.
 
 use std::fmt::Debug;
 use std::sync::{Arc, LazyLock, Mutex};
@@ -12,9 +12,12 @@ use tracing::{Dispatch, Event, Level, Metadata, Subscriber};
 /// Level and message of a logged event.
 pub type Logged = (Level, String);
 
+/// Level, target (the module that logged it) and message of a logged event.
+pub type Targeted = (Level, &'static str, String);
+
 /// Subscriber that keeps every event.
 struct Capture {
-    events: Arc<Mutex<Vec<Logged>>>,
+    events: Arc<Mutex<Vec<Targeted>>>,
 }
 
 impl Subscriber for Capture {
@@ -33,10 +36,11 @@ impl Subscriber for Capture {
     fn event(&self, event: &Event<'_>) {
         let mut message = Message(String::new());
         event.record(&mut message);
-        self.events
-            .lock()
-            .expect("events")
-            .push((*event.metadata().level(), message.0));
+        self.events.lock().expect("events").push((
+            *event.metadata().level(),
+            event.metadata().target(),
+            message.0,
+        ));
     }
 
     fn enter(&self, _: &Id) {}
@@ -62,6 +66,17 @@ static SECOND_DISPATCHER: LazyLock<Dispatch> =
 
 /// Runs `action` and returns its result with the events it logged, in order.
 pub fn captured<T>(action: impl FnOnce() -> T) -> (T, Vec<Logged>) {
+    let (result, events) = captured_with_targets(action);
+    let events = events
+        .into_iter()
+        .map(|(level, _, message)| (level, message))
+        .collect();
+    (result, events)
+}
+
+/// Runs `action` and returns its result with the events it logged, in order, each with its
+/// target.
+pub fn captured_with_targets<T>(action: impl FnOnce() -> T) -> (T, Vec<Targeted>) {
     LazyLock::force(&SECOND_DISPATCHER);
     let events = Arc::new(Mutex::new(Vec::new()));
     let capture = Capture {
@@ -76,7 +91,7 @@ pub fn captured<T>(action: impl FnOnce() -> T) -> (T, Vec<Logged>) {
 mod tests {
     use tracing::Level;
 
-    use super::captured;
+    use super::{captured, captured_with_targets};
 
     #[test]
     fn the_events_are_captured_in_order_and_the_spans_ignored() {
@@ -93,6 +108,19 @@ mod tests {
                 (Level::WARN, "first 1".to_owned()),
                 (Level::DEBUG, "second".to_owned())
             ]
+        );
+    }
+
+    #[test]
+    fn each_event_is_captured_with_its_target() {
+        let ((), events) = captured_with_targets(|| tracing::info!("found"));
+        assert_eq!(
+            events,
+            [(
+                Level::INFO,
+                "d2r_app::testing::log_capture::tests",
+                "found".to_owned()
+            )]
         );
     }
 }

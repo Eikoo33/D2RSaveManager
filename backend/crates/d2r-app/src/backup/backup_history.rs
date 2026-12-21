@@ -82,8 +82,9 @@ mod tests {
     use super::{BackupHistory, BackupHistoryData, BackupRecord};
     use crate::backup::{BackupRun, BackupTrigger};
     use crate::history::history_store::HistoryPageSize;
+    use crate::logs::log_line::category;
     use crate::testing::history_store::FakeHistoryStore;
-    use crate::testing::log_capture::captured;
+    use crate::testing::log_capture::{captured, captured_with_targets};
     use crate::time::timestamp::Timestamp;
 
     /// A copy started at `started_at` that copied nothing.
@@ -240,6 +241,14 @@ mod tests {
             )]
         );
         assert_eq!(history.last().map(|r| r.id), Some(1));
+    }
+
+    #[test]
+    fn a_history_that_cannot_be_written_is_logged_in_the_category_of_the_histories() {
+        let history = history_of(FakeHistoryStore::default().unwritable());
+        let ((), logs) = captured_with_targets(|| history.record(&run(10)));
+        let categories: Vec<_> = logs.iter().map(|(_, target, _)| category(target)).collect();
+        assert_eq!(categories, ["history"]);
     }
 
     #[test]

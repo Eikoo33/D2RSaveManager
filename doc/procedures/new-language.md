@@ -140,7 +140,7 @@ Read from the code (2026-12-17).
 
 **Scan history after a downgrade.** Case: `history/scans.json` written by a newer version that knows the code, read by an older one.
 
-- `ScanRecord.language` / `item_language` are deserialised as `Language` (`backend/crates/d2r-app/src/history/scan_history.rs`).
+- `ScanRecord.language` / `item_language` are deserialised as `Language` (`backend/crates/d2r-app/src/scan/scan_history.rs`).
 - An unknown value makes the file unreadable.
 - `Guarded::loaded` (`history/guarded.rs`) logs a warning and **starts the history empty**.
 - Result: the scan history is lost on a downgrade. The file is rewritten at the next scan.
