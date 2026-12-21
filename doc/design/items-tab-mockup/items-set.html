@@ -668,6 +668,39 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 /* bonuses of the set, as in the card of the application: a title, then the lines in the colour of the sets */
 .fcard .set-t { margin-top: 7px; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ash); }
 .fcard .set { color: var(--q-set); }
+/* pieces of the set: a window of its own on the left of the card of a set item, as the set panel of the application.
+   Each piece lists the places of its copies; the piece of the card has a green bar, the copy of the card is gold. */
+.setp {
+  position: absolute;
+  z-index: 5;
+  right: 352px;
+  width: 300px;
+  padding: 10px 14px 12px;
+  font-size: 13px;
+  background: rgba(6, 5, 5, 0.97);
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid #000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+.has-set .irow { margin-right: 668px; }
+.has-set .irow > .props { display: none; }
+.has-set .irow.child > .props { display: flex; grid-column: 2 / 4; grid-row: 2; }
+.has-set .irow.child > .props .bdg { display: none; }
+.setp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.setp-head .n-set { font-family: var(--display); letter-spacing: 0.05em; font-size: 15px; }
+.setp-n { color: var(--ash); font-size: 12px; white-space: nowrap; }
+.setp-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.setp-members > li { padding-left: 8px; border-left: 2px solid var(--rule); }
+.setp-members > li.current { border-left-color: var(--q-set); }
+.m-head { display: flex; align-items: center; gap: 7px; }
+.m-icon { width: 24px; height: 24px; flex: none; display: grid; place-items: center; background: #080706; border: 1px solid #2c2620; }
+.m-icon img { max-width: 20px; max-height: 20px; object-fit: contain; }
+.m-name { font-weight: 600; }
+.m-base { color: var(--ash); font-size: 12px; }
+.m-owners { list-style: none; margin: 2px 0 0; padding: 0; color: var(--ash); line-height: 1.45; }
+.m-owners .owner { font-size: 13px; color: var(--text); }
+.m-owners .self, .m-owners .self .owner { color: var(--gold-pale); font-weight: 600; }
+.m-none { margin-top: 2px; color: var(--ash); font-size: 12px; font-style: italic; }
 .cfoot { padding: 7px 14px 9px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--ash); }
 .cfoot b { color: var(--text); font-weight: 600; }
 
@@ -765,7 +798,7 @@ body > .app { height: calc(100vh / var(--z)); }
 
     <main class="results-win win">
       <h2 class="win-title">Items</h2>
-      <div class="rbody has-card">
+      <div class="rbody has-card has-set">
         <div class="rbar">
           <div class="total"><b>12</b> item(s) <span class="rows">· 7 rows</span></div>
           <div class="spacer"></div>
@@ -817,6 +850,19 @@ body > .app { height: calc(100vh / var(--z)); }
     </div>
   </div>
   <div class="cfoot"><b>1 copy</b>. In the favourite list “Magic find”.</div>
+</aside>
+<aside class="setp" style="top:84px" aria-label="Aldur's Watchtower">
+    <div class="setp-head"><span class="n-set">Aldur's Watchtower</span><span class="setp-n">3 of 4 owned</span></div>
+    <ul class="setp-members">
+      <li><div class="m-head"><span class="m-icon"><img src="img/antlers.png" alt=""></span><span class="n-set m-name">Aldur's Stony Gaze</span><span class="m-base">Hunter's Guise</span></div>
+        <ul class="m-owners"><li><span class="owner">TotoI</span> · Personal stash</li></ul></li>
+      <li><div class="m-head"><span class="m-icon"><img src="img/fullplate.png" alt=""></span><span class="n-set m-name">Aldur's Deception</span><span class="m-base">Shadow Plate</span></div>
+        <div class="m-none">Not owned</div></li>
+      <li><div class="m-head"><span class="m-icon"><img src="img/morningstar.png" alt=""></span><span class="n-set m-name">Aldur's Rhythm</span><span class="m-base">Jagged Star</span></div>
+        <ul class="m-owners"><li><span class="owner">MuleItemVI</span> · Personal stash</li><li><span class="owner">TotoI</span> · Inventory</li></ul></li>
+      <li class="current"><div class="m-head"><span class="m-icon"><img src="img/lightplateboots.png" alt=""></span><span class="n-set m-name">Aldur's Advance</span><span class="m-base">Battle Boots</span></div>
+        <ul class="m-owners"><li class="self"><span class="owner">MuleItemV</span> · Personal stash</li></ul></li>
+    </ul>
 </aside>
 
       </div>

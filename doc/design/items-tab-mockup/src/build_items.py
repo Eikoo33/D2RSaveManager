@@ -185,7 +185,7 @@ def chips(values, counts):
     return ''.join(out)
 
 
-def page(query, total, rows_total, rows, card, qcounts, tcounts, foot):
+def page(query, total, rows_total, rows, card, qcounts, tcounts, foot, with_set=False):
     ex = ''.join(f"<button class='small'>{e(x)}</button>" for x in EXAMPLES)
     value = f' value="{e(query)}"' if query else ''
     clear = '<button class="ghost clear" title="Clear">✕</button>' if query else ''
@@ -263,7 +263,7 @@ def page(query, total, rows_total, rows, card, qcounts, tcounts, foot):
 
     <main class="results-win win">
       <h2 class="win-title">Items</h2>
-      <div class="rbody{' has-card' if card else ''}">
+      <div class="rbody{' has-card' if card else ''}{' has-set' if with_set else ''}">
         <div class="rbar">
           <div class="total"><b>{total}</b> item(s) <span class="rows">· {rows_total} rows</span></div>
           <div class="spacer"></div>
@@ -304,7 +304,7 @@ FOOT = ("<div class='rfoot'><span><b>150</b> of <b>420</b> rows shown</span><spa
         "<button class='small'>Show more (270 remaining)</button></div>")
 build('items-all.html', 'Items, no search', page('', 495, 420, ALL_ROWS, '', None, None, FOOT))
 
-# the same search with a set item chosen: its card ends with the bonuses of the set
+# the same search with a set item chosen: its card shows the bonuses of the set, then where each piece of the set is
 SET_ROWS = [row('lightplateboots', "Aldur's Advance", 'set', 'Battle Boots · Set', ('MuleItemV', 'Personal stash'),
                 marks=STAR, star='on', kind='sel')] + [r.replace("irow child sel'", "irow child'") for r in SEARCH_ROWS[1:]]
 CARD_SET = """
@@ -341,7 +341,20 @@ CARD_SET = """
   </div>
   <div class="cfoot"><b>1 copy</b>. In the favourite list “Magic find”.</div>
 </aside>
+<aside class="setp" style="top:84px" aria-label="Aldur's Watchtower">
+    <div class="setp-head"><span class="n-set">Aldur's Watchtower</span><span class="setp-n">3 of 4 owned</span></div>
+    <ul class="setp-members">
+      <li><div class="m-head"><span class="m-icon"><img src="img/antlers.png" alt=""></span><span class="n-set m-name">Aldur's Stony Gaze</span><span class="m-base">Hunter's Guise</span></div>
+        <ul class="m-owners"><li><span class="owner">TotoI</span> · Personal stash</li></ul></li>
+      <li><div class="m-head"><span class="m-icon"><img src="img/fullplate.png" alt=""></span><span class="n-set m-name">Aldur's Deception</span><span class="m-base">Shadow Plate</span></div>
+        <div class="m-none">Not owned</div></li>
+      <li><div class="m-head"><span class="m-icon"><img src="img/morningstar.png" alt=""></span><span class="n-set m-name">Aldur's Rhythm</span><span class="m-base">Jagged Star</span></div>
+        <ul class="m-owners"><li><span class="owner">MuleItemVI</span> · Personal stash</li><li><span class="owner">TotoI</span> · Inventory</li></ul></li>
+      <li class="current"><div class="m-head"><span class="m-icon"><img src="img/lightplateboots.png" alt=""></span><span class="n-set m-name">Aldur's Advance</span><span class="m-base">Battle Boots</span></div>
+        <ul class="m-owners"><li class="self"><span class="owner">MuleItemV</span> · Personal stash</li></ul></li>
+    </ul>
+</aside>
 """
 build('items-set.html', 'Items, a search and the card of a set item',
       page(QUERY, 12, 7, SET_ROWS, CARD_SET,
-           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, ''))
+           {'Unique': 4, 'Set': 4, 'Runeword': 3, 'Normal': 1}, {'Runes': 1, 'Helms': 6, 'Boots': 1, 'Weapons': 4}, '', with_set=True))
