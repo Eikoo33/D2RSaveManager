@@ -1,10 +1,10 @@
 ---
 id: TASK-111
 title: Plurals written with (s) in the texts of the interface
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T12:29:00Z'
-updated_date: '2026-12-21T16:13:12Z'
+updated_date: '2026-12-21T17:20:09Z'
 labels:
   - frontend
 milestone: m-11
@@ -35,6 +35,16 @@ Found while fixing the summary of a backup of the collection (TASK-86): about fi
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | frontend-developer | each text with a bracket plural gets a singular key (One) and a plural key, in en and fr; test over every dictionary that no text holds a bracket plural; tests at 0, 1 and several | | | In progress |
+| 1 | 2 | rust-developer | test of d2r_core::translations: no backend text holds a bracket plural (none today) | | | In progress |
+| 2 | 3 | general-purpose, doc-reviewer | frontend.md and user guide quote the new texts; screenshots and PDF if a text shown changes | | | To do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
