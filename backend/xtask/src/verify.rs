@@ -1,12 +1,17 @@
-//! Sequence of the quality gates of `cargo xtask verify`: format, lints, tests, coverage
-//! compared to its ledger, mutations compared to their ledger, licenses.
+//! Sequence of the quality gates of `cargo xtask verify`: layers of the modules of `d2r-app`
+//! compared to their ledger, format, lints, tests, coverage compared to its ledger, mutations
+//! compared to their ledger, licenses.
 
 use std::fs;
 use std::path::Path;
 
+use crate::layers::{self, Layers};
 use crate::ledger::{self, Ledger};
 use crate::{coverage, mutations};
 
+const APP_SOURCES: &str = "crates/d2r-app/src";
+const LAYERS_FILE: &str = "quality/app-layers.txt";
+const LAYERS_LEDGER: &str = "quality/app-layers-ledger.txt";
 const TOOLCHAIN_FILE: &str = "rust-toolchain-coverage.toml";
 const COVERAGE_LEDGER: &str = "quality/coverage-ledger.txt";
 const MUTANTS_LEDGER: &str = "quality/mutants-survivors.txt";
@@ -34,7 +39,7 @@ pub enum Scope {
 }
 
 /// Runs the gates of `scope` in order and returns the gaps found (empty if everything is
-/// compliant). A failing tool stops the verification; coverage and mutation gaps do not.
+/// compliant). A failing tool stops the verification; layer, coverage and mutation gaps do not.
 pub fn verify(root: &Path, runner: &mut dyn Runner, scope: Scope) -> Vec<String> {
     let mut gaps = Vec::new();
     if let Err(error) = gates(root, runner, scope, &mut gaps) {
@@ -50,6 +55,7 @@ fn gates(
     scope: Scope,
     gaps: &mut Vec<String>,
 ) -> Result<(), String> {
+    gaps.extend(layer_gaps(root));
     tool(runner, "fmt", &["--all", "--check"])?;
     tool(
         runner,
@@ -162,6 +168,42 @@ fn coverage_toolchain(root: &Path) -> Result<String, String> {
         .ok_or_else(|| format!("{TOOLCHAIN_FILE}: missing line channel = \"…\""))
 }
 
+/// Gaps of the layers of the top-level modules of `d2r-app`, as `layers: ` messages: the
+/// errors of the layers, then the links compared to their ledger, an unlisted link followed by
+/// its detail. An unreadable layers file or source folder is a gap of its own.
+fn layer_gaps(root: &Path) -> Vec<String> {
+    let layers = match fs::read_to_string(root.join(LAYERS_FILE))
+        .map_err(|error| error.to_string())
+        .and_then(|text| Layers::parse(&text))
+    {
+        Ok(layers) => layers,
+        Err(error) => return vec![format!("layers: {LAYERS_FILE}: {error}")],
+    };
+    let files = match layers::read_sources(&root.join(APP_SOURCES)) {
+        Ok(files) => files,
+        Err(error) => return vec![format!("layers: {APP_SOURCES} unreadable ({error})")],
+    };
+    let judgement = layers::judge(&layers, &files);
+    let keys: Vec<String> = judgement.gaps.iter().map(|gap| gap.key.clone()).collect();
+    let ledger_messages = compare_to_ledger(root, LAYERS_LEDGER, &keys)
+        .into_iter()
+        .map(|message| {
+            let detail = message
+                .strip_prefix(ledger::UNLISTED_GAP)
+                .and_then(|key| judgement.gaps.iter().find(|gap| gap.key == key))
+                .map(layers::LinkGap::detail)
+                .unwrap_or_default();
+            format!("{message}{detail}")
+        });
+    judgement
+        .errors
+        .iter()
+        .cloned()
+        .chain(ledger_messages)
+        .map(|message| format!("layers: {message}"))
+        .collect()
+}
+
 /// Messages of `ledger::compare` for the `relative` ledger, or the error reading it
 /// (missing or unreadable file), which is a gap that does not stop the verification.
 fn compare_to_ledger(root: &Path, relative: &str, found: &[String]) -> Vec<String> {
@@ -174,6 +216,8 @@ fn compare_to_ledger(root: &Path, relative: &str, found: &[String]) -> Vec<Strin
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
     use crate::fakes::{TOOLCHAIN, Workspace, mutation_report};
 
     fn strings(values: &[&str]) -> Vec<String> {
@@ -495,5 +539,118 @@ mod tests {
         workspace.runner.set_output("deny", false, "");
         assert_eq!(workspace.verify(), ["cargo deny failed"]);
         assert_eq!(workspace.runner.subcommands(), ALL);
+    }
+
+    #[test]
+    fn a_layer_gap_is_reported_with_its_detail_without_stopping() {
+        let mut workspace = Workspace::new();
+        workspace.write("crates/d2r-app/src/time.rs", "use crate::scan::Snapshot;\n");
+        workspace.write(
+            "crates/d2r-app/src/time/clock.rs",
+            "use crate::scan::Clock;\n",
+        );
+        workspace.write("crates/d2r-app/src/time/notes.md", "crate::unknown::X\n");
+        assert_eq!(
+            workspace.verify(),
+            [
+                "layers: gap missing from the ledger: time -> scan (layers 0 -> 1, cited by time.rs, time/clock.rs)"
+            ]
+        );
+        assert_eq!(workspace.runner.subcommands(), ALL);
+    }
+
+    #[test]
+    fn a_layer_gap_listed_in_its_ledger_is_compliant() {
+        let mut workspace = Workspace::new();
+        workspace.write("crates/d2r-app/src/time.rs", "use crate::scan::Snapshot;\n");
+        workspace.write(
+            "quality/app-layers-ledger.txt",
+            "time -> scan | Snapshot, removed by TASK-1\n",
+        );
+        assert_eq!(workspace.verify(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_stale_layers_ledger_line_is_reported() {
+        let mut workspace = Workspace::new();
+        workspace.write(
+            "quality/app-layers-ledger.txt",
+            "time -> scan | Snapshot, removed by TASK-1\n",
+        );
+        assert_eq!(
+            workspace.verify(),
+            ["layers: stale ledger line (to remove): time -> scan"]
+        );
+    }
+
+    #[test]
+    fn the_errors_of_the_layers_are_reported() {
+        let mut workspace = Workspace::new();
+        workspace.write("quality/app-layers.txt", "time | 0\n");
+        assert_eq!(
+            workspace.verify(),
+            ["layers: module \"scan\" is missing from the layers file"]
+        );
+    }
+
+    #[test]
+    fn the_layers_gate_runs_first_and_does_not_stop_the_others() {
+        let mut workspace = Workspace::new();
+        workspace.write("quality/app-layers.txt", "time | 0\n");
+        workspace.runner.set_output("fmt", false, "");
+        assert_eq!(
+            workspace.verify(),
+            [
+                "layers: module \"scan\" is missing from the layers file",
+                "cargo fmt failed"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_missing_layers_file_is_an_error() {
+        let mut workspace = Workspace::new();
+        workspace.remove("quality/app-layers.txt");
+        assert_ledger_error_without_stop(&mut workspace, &["layers: quality/app-layers.txt: "]);
+    }
+
+    #[test]
+    fn an_invalid_layers_file_is_an_error() {
+        let mut workspace = Workspace::new();
+        workspace.write("quality/app-layers.txt", "time | 0\ntime | 1\n");
+        assert_ledger_error_without_stop(
+            &mut workspace,
+            &["layers: quality/app-layers.txt: line 2: module \"time\" listed twice"],
+        );
+    }
+
+    #[test]
+    fn a_missing_layers_ledger_is_an_error() {
+        let mut workspace = Workspace::new();
+        workspace.remove("quality/app-layers-ledger.txt");
+        assert_ledger_error_without_stop(
+            &mut workspace,
+            &["layers: quality/app-layers-ledger.txt: "],
+        );
+    }
+
+    #[test]
+    fn an_unreadable_source_folder_is_an_error() {
+        let mut workspace = Workspace::new();
+        fs::remove_dir_all(workspace.root().join("crates/d2r-app/src")).unwrap();
+        assert_ledger_error_without_stop(
+            &mut workspace,
+            &["layers: crates/d2r-app/src unreadable ("],
+        );
+    }
+
+    #[test]
+    fn without_mutants_the_layer_gaps_are_still_reported() {
+        let mut workspace = Workspace::new();
+        workspace.write("crates/d2r-app/src/time.rs", "use crate::scan::Snapshot;\n");
+        assert_eq!(
+            workspace.verify_without_mutants(),
+            ["layers: gap missing from the ledger: time -> scan (layers 0 -> 1, cited by time.rs)"]
+        );
     }
 }

@@ -66,7 +66,7 @@ How the application is built.
 Build, run and test.
 
 - [Development](doc/development/development.md): Rust on Windows through `cargo.exe` from WSL, commands, running on a copy of the saves, screenshots of the user guide, `cargo xtask measure` / `compare`, the links of the identifiers (`tools/doc_links.py`), `groma lint` without the accepted findings (`tools/groma_lint.py`), CI and release.
-- [Test strategy](doc/development/testing.md): TDD, coverage gates (`cargo llvm-cov`, Vitest) and mutation gates (`cargo-mutants`), `cargo xtask verify`, gap ledgers (empty), test conventions, orchestrated agents (Opus developers, Haiku 5.5 runners).
+- [Test strategy](doc/development/testing.md): TDD, coverage gates (`cargo llvm-cov`, Vitest) and mutation gates (`cargo-mutants`), gate on the layers of the modules of `d2r-app`, `cargo xtask verify`, gap ledgers (empty), test conventions, orchestrated agents (Opus developers, Haiku 5.5 runners).
 - [Release procedure](doc/development/release.md): versions and tags, the `release.sh` script (mechanical steps), documentation, version bump, full check by the runners, commit / tag / push, following `release.yml`, what to do if it fails, after the release.
 - [Writing the documentation](doc/development/documentation.md): the three levels of documents (business, functional, technical), the form (lists, tables, sub-sections, diagrams), the keywords to explain, what the documentation does not hold (authors and dates of decisions, history, increment labels), the links from a requirement identifier, an error code of the API or a key of `settings.json` to its definition and the script that keeps them (`tools/doc_links.py`), the checks before a commit.
 

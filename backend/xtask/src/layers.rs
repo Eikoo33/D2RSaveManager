@@ -2,8 +2,10 @@
 //! of a strictly lower layer.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
 
-use crate::ledger::{self, Ledger, SEPARATOR};
+use crate::ledger::SEPARATOR;
 
 /// Layer of each top-level module, read from the layers file: one `module | layer` line per
 /// module, blank lines and `#…` lines ignored.
@@ -84,22 +86,26 @@ pub struct Judgement {
     pub errors: Vec<String>,
 }
 
-impl Judgement {
-    /// The errors, then the messages of [`ledger::compare`] between the gaps and `ledger`, an
-    /// unlisted gap followed by its [`LinkGap::detail`].
-    pub fn compare(&self, ledger: &Ledger) -> Vec<String> {
-        let keys: Vec<String> = self.gaps.iter().map(|gap| gap.key.clone()).collect();
-        let mut messages = self.errors.clone();
-        for message in ledger::compare(&keys, ledger) {
-            let detail = message
-                .strip_prefix(ledger::UNLISTED_GAP)
-                .and_then(|key| self.gaps.iter().find(|gap| gap.key == key))
-                .map(LinkGap::detail)
-                .unwrap_or_default();
-            messages.push(format!("{message}{detail}"));
+/// The `.rs` files under `src`, the folder of the sources of the crate, at any depth.
+pub fn read_sources(src: &Path) -> std::io::Result<Vec<SourceFile>> {
+    let mut files = Vec::new();
+    read_folder(src, "", &mut files)?;
+    Ok(files)
+}
+
+/// Adds the `.rs` files under `folder`, whose path relative to `src` is `prefix`.
+fn read_folder(folder: &Path, prefix: &str, files: &mut Vec<SourceFile>) -> std::io::Result<()> {
+    for entry in fs::read_dir(folder)? {
+        let entry = entry?;
+        let path = format!("{prefix}{}", entry.file_name().to_string_lossy());
+        if entry.file_type()?.is_dir() {
+            read_folder(&entry.path(), &format!("{path}/"), files)?;
+        } else if path.ends_with(".rs") {
+            let text = fs::read_to_string(entry.path())?;
+            files.push(SourceFile { path, text });
         }
-        messages
     }
+    Ok(())
 }
 
 /// Judges the links between the top-level modules of the crate whose `files` are given: the
@@ -819,25 +825,5 @@ let r = ('\u{22}',"crate::r"); let s = (b'"',"crate::s"); crate::t::f();
     fn the_detail_of_a_gap_gives_its_layers_and_files() {
         let detail = gap("scan -> item_move", 1, 2, &["scan/a.rs", "scan/b.rs"]).detail();
         assert_eq!(detail, " (layers 1 -> 2, cited by scan/a.rs, scan/b.rs)");
-    }
-
-    #[test]
-    fn the_comparison_gives_the_errors_then_the_ledger_messages() {
-        let judgement = Judgement {
-            gaps: vec![
-                gap("scan -> item_move", 1, 2, &["scan/a.rs"]),
-                gap("time -> scan", 0, 1, &["time.rs"]),
-            ],
-            errors: vec!["module \"x\" is missing from the layers file".to_string()],
-        };
-        let ledger = Ledger::parse("time -> scan | known\nscan -> data | gone\n").unwrap();
-        assert_eq!(
-            judgement.compare(&ledger),
-            [
-                "module \"x\" is missing from the layers file",
-                "gap missing from the ledger: scan -> item_move (layers 1 -> 2, cited by scan/a.rs)",
-                "stale ledger line (to remove): scan -> data",
-            ]
-        );
     }
 }

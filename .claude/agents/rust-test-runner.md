@@ -28,7 +28,7 @@ env PATH="/mnt/c/Users/Alexandre/.cargo/bin:/mnt/c/Program Files/Git/cmd:$WINPAT
 - **Rouge** (le nouveau test doit échouer) : `cargo.exe test -p <crate> <filtre>`. Succès de l'étape = le test compile et échoue, **sur une assertion** ou un `todo!()` annoncé par l'orchestrateur (pas une erreur de compilation ni une panique sans rapport).
 - **Vert** : la même commande, puis `cargo.exe test --workspace`. Succès = 0 échec.
 - **Refactorisation / barrières d'un incrément** (cas par défaut) : deux commandes, mutations limitées aux lignes changées.
-  1. `cargo.exe xtask verify --without-mutants` : format, clippy, tests, couverture des lignes et des branches, `cargo deny`. Succès = code de sortie 0 et `GATES OK`.
+  1. `cargo.exe xtask verify --without-mutants` : couches des modules de `d2r-app` (lignes `layers:`), format, clippy, tests, couverture des lignes et des branches, `cargo deny`. Succès = code de sortie 0 et `GATES OK`.
   2. Mutations du diff, depuis la racine du dépôt puis `backend/` :
      ```bash
      T=/mnt/c/Users/Alexandre/AppData/Local/Temp/d2r-mutants; mkdir -p $T

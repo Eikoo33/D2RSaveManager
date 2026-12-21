@@ -1,0 +1,47 @@
+# Layers of the top-level modules of d2r-app (layers gate of `cargo xtask verify`).
+# A module may only cite (`crate::…` paths outside test code) a module of a strictly lower
+# layer; any other link is a gap, compared to quality/app-layers-ledger.txt.
+# Format: `module | layer`, the module being a top-level module of crates/d2r-app/src, the
+# layer a number (0 is the lowest).
+# Exact set: a module of d2r-app missing from this file fails, and so does a listed module
+# without source file.
+# Limit: string literals are not scanned, so a path written in an attribute string, such as
+# `#[serde(with = "crate::time::millis")]`, is not seen as a link.
+
+time | 0
+page_size | 0
+error_chain | 0
+saves_write_lock | 0
+folder_opener | 0
+exclusive_work | 0
+storage_layout | 0
+
+save_store | 1
+history | 1
+game_process | 1
+
+error_messages | 2
+save_files | 2
+
+settings | 3
+
+models | 4
+
+scan | 5
+logs | 5
+
+archive | 6
+collection | 6
+export | 6
+
+item_move | 7
+backup | 7
+data | 7
+
+favourites | 8
+
+inbound | 9
+
+facade | 10
+
+testing | 11

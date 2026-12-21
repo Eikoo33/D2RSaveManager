@@ -180,7 +180,8 @@ backend/
   Cargo.toml                workspace: version, edition 2024, licence, unsafe_code = forbid, profile `mutants`
   rust-toolchain.toml       stable toolchain; rust-toolchain-coverage.toml: pinned nightly for the coverage only
   deny.toml, about.toml, about.hbs   allowed licences (cargo deny), licence notice of the installer (cargo about)
-  quality/                  ledgers of the gates (coverage-ledger.txt, mutants-survivors.txt), see testing.md
+  quality/                  ledgers of the gates (coverage-ledger.txt, mutants-survivors.txt, app-layers-ledger.txt) and
+                            layers of the modules of d2r-app (app-layers.txt), see testing.md
   .cargo/config.toml        alias `cargo xtask` (run --package xtask)
   .cargo/mutants.toml       mutation scope of cargo-mutants
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
@@ -826,6 +827,30 @@ For each unique and set item found, the Chronicle of a shared stash saves a 16-b
 ### d2r-app modules
 
 Use cases and ports, one folder per domain. A parent file such as `scan.rs` holds the use case and declares the submodules of its folder.
+
+#### Layers of the modules
+
+A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r-app/src`. Each one has a layer. A module may only cite a module of a strictly lower layer, through a `crate::` path outside test code. A link between two modules of the same layer is refused too.
+
+| Layer | Modules |
+|---|---|
+| 0 | `time`, `page_size`, `error_chain`, `saves_write_lock`, `folder_opener`, `exclusive_work`, `storage_layout` |
+| 1 | `save_store`, `history`, `game_process` |
+| 2 | `error_messages`, `save_files` |
+| 3 | `settings` |
+| 4 | `models` |
+| 5 | `scan`, `logs` |
+| 6 | `archive`, `collection`, `export` |
+| 7 | `item_move`, `backup`, `data` |
+| 8 | `favourites` |
+| 9 | `inbound` |
+| 10 | `facade` |
+| 11 | `testing` |
+
+- The source of truth is `backend/quality/app-layers.txt`. This table copies it.
+- The sub-sections below say what each module does.
+- The layers gate of `cargo xtask verify` checks the rule. It is described in [testing.md](../development/testing.md#step-1-layers-of-the-modules-of-d2r-app).
+- A new top-level module gets its line in that file and its place in this table.
 
 #### Ports of d2r-app
 
@@ -1924,7 +1949,8 @@ Assembly and life cycle.
 |---|---|---|
 | `d2r-replay` | (crate) | test bench of the API golden files: replay against a `Router`, normalisations; also used by `cargo xtask compare` |
 | `d2r-replay` | `index` | the golden requests, in their order |
-| `xtask` | `verify` | the gates: fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
+| `xtask` | `verify` | the gates: layers of the modules of `d2r-app`, fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
+| `xtask` | `layers` | the reading of the layers gate: the layers file (`Layers`), the `crate::` paths of the sources of `d2r-app`, the links that do not go to a strictly lower layer (`judge`) |
 | `xtask` | `mutants` / `mutants-check` | the CI shards of the mutation run |
 | `xtask` | `measure` | start-up, scans, memory |
 | `xtask` | `compare` | two servers compared; `--writes`, `--exhaustive` |
