@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "code": "BAD_REQUEST",
-      "message": "Choisis un dossier pour les copies",
+      "message": "Choisis un dossier pour les backups",
       "timestamp": "<TIMESTAMP>"
     }
   }

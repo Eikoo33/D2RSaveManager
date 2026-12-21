@@ -101,8 +101,8 @@ mod tests {
             both(&CollectionCopyError::NotFound { day: day() }),
             expected(
                 ErrorCode::CollectionCopyNotFound,
-                "The backup 20261208-ROTW holds no copy of the collection.",
-                "La copie 20261208-ROTW ne contient pas la collection.",
+                "The backup 20261208-ROTW does not hold the collection.",
+                "Le backup 20261208-ROTW ne contient pas la collection.",
             )
         );
         assert_eq!(
@@ -114,7 +114,7 @@ mod tests {
                 ErrorCode::CollectionCopyUnreadable,
                 "The collection kept in the backup 20261208-ROTW cannot be read: it is not \
                  restored.",
-                "La collection gardée dans la copie 20261208-ROTW est illisible : elle n'est pas \
+                "La collection gardée dans le backup 20261208-ROTW est illisible : elle n'est pas \
                  restaurée.",
             )
         );
@@ -123,7 +123,7 @@ mod tests {
             expected(
                 ErrorCode::BackupRunning,
                 "A backup is running: wait for its end before restoring the collection.",
-                "Une copie est en cours : attendez sa fin avant de restaurer la collection.",
+                "Un backup est en cours : attendez sa fin avant de restaurer la collection.",
             )
         );
         assert_eq!(
@@ -131,7 +131,7 @@ mod tests {
             expected(
                 ErrorCode::BackupDeletionRunning,
                 "A backup deletion is running: wait for its end before restoring the collection.",
-                "Une suppression de copie est en cours : attendez sa fin avant de restaurer la \
+                "Une suppression de backup est en cours : attendez sa fin avant de restaurer la \
                  collection.",
             )
         );

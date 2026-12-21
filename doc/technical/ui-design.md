@@ -65,7 +65,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.10 Collection tab: collection not started yet](#710-collection-tab-collection-not-started-yet)
   - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
   - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
-  - [7.13 Collection tab: restore of a copy (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-copy-collectionrestoredialog)
+  - [7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)](#713-collection-tab-restore-of-a-backup-collectionrestoredialog)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -552,7 +552,7 @@ All are files of `frontend/src/components/`.
 | `FavouritesView` | the Favourites sub-tab |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
-| `CollectionRestoreDialog` | the window "Restore a copy…" of the Collection tab: the copies of the collection kept by the backups |
+| `CollectionRestoreDialog` | the window "Restore a backup…" of the Collection tab: the backups of the collection |
 
 The recurring blocks are described in section 7.9.
 
@@ -945,7 +945,7 @@ All the dialogs share:
 | About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 | centred |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 | centred |
 | *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 | centred |
-| Restore of a copy of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | `min(520px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
+| Restore of a backup of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | `min(520px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
 
 Position of the Settings window:
 
@@ -1802,53 +1802,53 @@ A missing tile opens nothing: its only information, its name, is already on the 
   4. or "No copy left in the saves." in `--muted`.
 - The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
 
-### 7.13 Collection tab: restore of a copy (`CollectionRestoreDialog`)
+### 7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)
 
 The way back after a loss of the collection (`EF-COL-11`).
 
 #### Button of the tab
 
-- "Restore a copy…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
-- Shown in every state of the collection read: started, not started, unreadable. An unreadable or lost collection is exactly the case where a copy helps.
-- Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the copy with it.
+- "Restore a backup…": a framed text button, `small`, on the right of the header of the card, at the height of the title. The title and the introduction keep the rest of the width (gap 14).
+- Shown in every state of the collection read: started, not started, unreadable. A backup helps precisely when the collection is unreadable or lost.
+- Hidden while nothing is read, and when the last read failed. The window needs the collection read, to compare the backup with it.
 
-#### Window of the copies
+#### Window of the backups
 
 It shares the common frame of the dialogs (section 7.6). Top → bottom:
 
-1. the title "Restore a copy of the collection";
-2. the introduction, `--muted`: what a copy is;
+1. the title "Restore a backup of the collection";
+2. the introduction, `--muted`: what a backup of the collection is;
 3. one of:
    - "Loading…", `--muted`;
    - the message of a refused read, `.error-text`;
-   - when there is no copy, one `--muted` sentence: no backup holds a copy yet, and each save backup makes one;
-   - the list of the copies;
+   - when no backup holds the collection, one `--muted` sentence. It says that no backup holds the collection yet, and that each save backup copies it;
+   - the list of the backups of the collection;
 4. while a restore runs, "Restoring the collection…", `--muted`, `role="status"`;
 5. the message of a refused restore, `.error-text`. The window stays open;
 6. "Close", framed, on the right. It has the focus at opening.
 
-The list of the copies takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7):
+The list of the backups takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7):
 
 - a framed block: `--border`, `--radius`, `--panel` background;
-- one row per copy;
+- one row per backup;
 - rows separated by a `--border` line.
 
 | Row | Look |
 |---|---|
-| readable copy | a button over the whole row, without frame, padding 9 × 14. The date on the left, "started on …, N found" in `--muted` on the right. Hover gives `--panel-3` and turns the date gold |
-| unreadable copy | the date, then "cannot be read" in `.error-text`. The button is disabled, dimmed by the global disabled opacity. It has no hover: it cannot be chosen |
+| readable backup of the collection | a button over the whole row, without frame, padding 9 × 14. The date on the left, "started on …, N found" in `--muted` on the right. Hover gives `--panel-3` and turns the date gold |
+| unreadable backup of the collection | the date, then "cannot be read" in `.error-text`. The button is disabled, dimmed by the global disabled opacity. It has no hover: it cannot be chosen |
 | while a restore runs | every row disabled, so that a second restore cannot be sent |
 
 #### Confirmation
 
-Choosing a copy opens the confirmation dialog (`DialogHost`, section 9), above the window:
+Choosing a backup opens the confirmation dialog (`DialogHost`, section 9), above the window:
 
 - the title names the date of the backup;
 - the text compares both collections:
-  - the copy: start, finds;
+  - the backup of the collection: start, finds;
   - then the current one: start and finds, or "not started", or "cannot be read";
 - the text also says that the current collection is set aside in the data folder, not deleted;
-- when the copy holds fewer finds than the current collection, one more sentence says so, with both numbers. It starts with "Warning:";
+- when the backup holds fewer finds than the current collection, one more sentence says so, with both numbers. It starts with "Warning:";
 - the confirm button is "Restore", `primary`, not `danger`. As for the restore of a character, nothing is destroyed: the collection replaced is set aside.
 
 #### Outcome
@@ -1857,7 +1857,7 @@ Choosing a copy opens the confirmation dialog (`DialogHost`, section 9), above t
   - a success toast (section 9) names the backup restored and its number of finds;
   - when a collection was replaced, the toast then gives the full path where it was set aside;
   - the window closes, and the tab shows the collection restored.
-- **Refusal**: the message stays in the window, under the list. The copies can be chosen again.
+- **Refusal**: the message stays in the window, under the list. The backups can be chosen again.
 
 ## 8. Images and icons
 
@@ -1897,7 +1897,7 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 | `DialogHost`: confirmation, alert | 100 | over a backdrop. The "Cancel" button is framed |
 | Settings | 90 | under them |
 | *(item move)* "Move to…" | 90 | under them, so that the alert of a running game shows above it. A click on its backdrop closes it |
-| Restore of a copy of the collection | 90 | under them, so that its confirmation shows above it. A click on its backdrop closes it |
+| Restore of a backup of the collection | 90 | under them, so that its confirmation shows above it. A click on its backdrop closes it |
 | Import of the data | 95 | inside the Settings window, above it. Escape and a click on its backdrop close it alone |
 
 ### Toasts

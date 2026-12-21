@@ -40,7 +40,7 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
   set-aside/
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
-      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its copies (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
+      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its backups (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
       dated-collection-<suffix>-HHMMSS.json   the dated collection of a game mode deleted by the user
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
@@ -243,12 +243,12 @@ Example:
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
-| the restore of one of its copies (below) | copied as it is to `set-aside/`, then written with the copy |
-| a backup of the saves | read (the first time), never written; its copy written into the backup folder (below) |
+| the restore of a backup of the collection (below) | copied as it is to `set-aside/`, then replaced by the backup |
+| a backup of the saves | read (the first time) and copied into the backup folder (below), never written |
 
 - A file repaired by hand while the application runs is read at the next start of the application.
 
-**Copies in the backups.** Each backup of the saves copies the collections of each mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+**Backups of the collections.** Each backup of the saves copies the collections of each mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
 
 ```
 <backup folder>/
@@ -261,15 +261,15 @@ Example:
 - Each file has the format of the file it copies: `collection/<mode>.json`, `collection/<mode>-dated.json` or `collection/<mode>-trophies.json` (see [Dated collections and trophies](#dated-collections-and-trophies)). So the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
 - Each file is written through a temporary file of the dated folder (`.tmp`), then renamed.
 - Each file is rewritten only when what it copies differs from it.
-- What cannot be read never replaces its copy. The copy of the day stays as it is.
-- Each file counts as one file of the backup: copied, unchanged or failed. A failed copy makes the backup fail.
+- What cannot be read never replaces its file in the backup. The backup of the day keeps it as it is.
+- Each file counts as one file of the backup: copied, unchanged or failed. A file that fails makes the backup fail.
 - A mode with nothing but a dated collection or trophies gets its dated folder too.
 
-**Restore of a copy.** The user can put a copy back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+**Restore of a backup.** The user can restore a backup of the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
 
-1. A copy that cannot be read is never restored.
+1. A backup of the collection that cannot be read is never restored.
 2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.
-3. The copy is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
+3. The backup of the collection is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
 
 ## Dated collections and trophies
 
@@ -379,7 +379,7 @@ flowchart TD
 - A stop between two writes loses nothing: the complete dated collection is still on the disk.
 - Doing it again adds no second trophy, since the trophy of the same start date is replaced.
 
-**Copies in the backups.** Each backup copies the dated collection and the trophies of each mode into its dated folder, next to the copy of the global collection: see "Copies in the backups" in [Collections](#collections) above.
+**Backups of the collections.** Each backup copies the dated collection and the trophies of each mode into its dated folder, next to the backup of the global collection: see "Backups of the collections" in [Collections](#collections) above.
 
 **Import of a zip.** An import replaces the dated collection of a mode only when the zip holds one. It adds the trophies of the zip to those of the mode: see [Import of the data](#import-of-the-data).
 
@@ -390,7 +390,7 @@ flowchart TD
 | Entry | What it holds | Written by |
 |---|---|---|
 | `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
-| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its copies, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its backups, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
 | `dated-collection-<suffix>-HHMMSS.json` (`EF-COL-15`) | the file of the dated collection of a game mode deleted by the user, as it was, readable or not | `d2r-app` `collection::dated_service`, through `JsonCollectionStore` of `d2r-infra` |
 
 - `<suffix>` is the suffix of the dated folders of the mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`.

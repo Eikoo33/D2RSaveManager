@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T21:18:00Z'
+updated_date: '2026-12-21T07:00:52Z'
 labels:
   - backend
   - frontend
@@ -68,6 +68,7 @@ Open questions for the user:
 - [ ] #7 The dated collection of the game mode shown is deleted from the Collection tab only after a danger confirmation that names the mode and says the finds and their dates are lost; the global collection and the collections of the other modes are unchanged (taken over from TASK-85)
 - [ ] #8 Deleting a dated collection that does not exist is refused with an error code; the deletion is logged at INFO in the collection category and a failed write at ERROR (taken over from TASK-85)
 - [ ] #9 No text of the interface says any more that a started collection cannot be reset (taken over from TASK-85)
+- [ ] #10 A setting turns the dated collections off: the interface then shows nothing about them, the dated collection in progress records nothing, and the user is warned of it when turning the setting off
 <!-- AC:END -->
 
 ## Definition of Done
@@ -78,6 +79,24 @@ Open questions for the user:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | Domain, pure: identity of an item, start snapshot, dated collection (items outside the snapshot, runes picked up, Chronicle finds dated after the start, complete at 100 %) | 76094564 | GATES OK, 3089 passed | done |
+| 1 | 2 | rust-developer | Global collection started without a choice by the take-over at the first scan that finds saves of the mode; start route and choice removed | 1999d52b / c30cf401 | GATES OK, 3059 passed | done |
+| 2 | 3 | rust-developer | The scan carries the identity of every item of each mode (ItemIdentities, mode shown and modes not shown) | 4072ae38 / 87910771 | GATES OK, 3095 passed | done |
+| 2 | 4 | rust-developer | Storage: port DatedCollectionStore, files <mode>-dated.json and <mode>-trophies.json, Trophy, keep_as_trophy | 2327ad16 / aa14db12 | on the merged branch aa14db12: GATES OK, 3119 passed | done |
+| 2 | 8a | frontend-developer | Collection tab without the start screen; message of a mode without saves | 2883ea19 / c4231bc5 | 104 files, 1778 tests, 100 %, build OK (also on aa14db12) | done |
+| 3 | 5 | rust-developer | Setting that turns the dated collections off; use cases: start, record at each scan, completion into a trophy, deletion with the file set aside, novelties, readings for the routes; logs; business rules | | | in progress |
+| 3 | 6a | rust-developer | Each backup copies the dated collection and the trophies; the data zip exports and imports them (trophies merged) | | | in progress |
+| 4 | 6b | rust-developer | Restore of a backup: dated collection replaced only when the backup holds one, trophies added; the service forgets what it holds in memory after a restore or an import | | | to do |
+| 4 | 7 | rust-developer | View and routes: which collection is shown (global, dated, a trophy), list for the selector, start, deletion; error codes and messages en / fr, contract, golden files | | | to do |
+| 5 | 8b | frontend-developer | Collection tab: selector, start and deletion of the dated collection with the danger confirmation, trophies read-only, unreadable dated collection; setting in the Settings window with its warning; texts en / fr | | | to do |
+| 6 | 9 | developers, doc-reviewer | Documents: front-end documents, user guide with its screenshots and PDF (collection-entry.png included); wording review of every document changed | | | to do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -106,4 +125,62 @@ Open questions for the user:
 | 2026-12-20 | The collection already started of a mode becomes its global collection, with its finds and dates; a mode without one gets its global collection automatically at the first scan that finds saves of it, by take-over, without novelties | user |
 | 2026-12-20 | The copy at each backup and the data zip of TASK-88 cover the global collection, the dated one in progress and the trophies; the restore of a copy puts back the whole of the mode | user |
 | 2026-12-20 | Development starts after TASK-88 is merged into main | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | An item whose identifier is in the start snapshot never counts, whatever it became: a runeword made after the start in a base that existed at the start does not count | user |
+| 2026-12-20 | A find of the Chronicle dated after the start enters the dated collection, even when the item is no longer in the saves; a find dated before the start never counts | user |
+| 2026-12-20 | The start of a dated collection is refused while a save of the mode cannot be read; the message names the save | user |
+| 2026-12-20 | A trophy is read-only and can never be deleted | user |
+| 2026-12-20 | Consequence of the two rules above: a runeword made in an old base enters the dated collection only through the Chronicle, when the Chronicle dates its first find after the start | orchestrator |
+| 2026-12-20 | The start snapshot keeps the identifier of every item of the mode, catalogue entry or not, socketed items included, so that a base cannot count once it becomes a runeword | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | A setting of the Settings window turns the dated collections off: nothing about them is then shown in the interface (no selector, no button, no trophy). Enabled by default | user |
+| 2026-12-20 | When the setting is turned off, the dated collection in progress and the trophies are kept and frozen: the dated collection records nothing until the setting is turned on again. The user is warned of it when turning the setting off | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | Restore of a backup that holds no dated collection: the dated collection in progress is kept. When the backup holds one, it replaces the one in progress, which is set aside first | user (second sentence: orchestrator) |
+| 2026-12-20 | The trophies of a restored backup or of an imported zip are added to those of the mode; a trophy with the same start date is not doubled; no trophy is ever lost | user |
+| 2026-12-20 | Import of a zip without a dated collection: the dated collection in progress is kept, as every file the zip does not hold | user |
+| 2026-12-20 | An unreadable dated collection can be deleted from the Collection tab after a confirmation; its file is set aside first | user |
+| 2026-12-20 | The end date of a dated collection is the date of the scan that finds its last entry | developer, accepted by the orchestrator |
+| 2026-12-20 | Storage: collection/<mode>-dated.json and collection/<mode>-trophies.json next to the file of the global collection, which is unchanged; a port of its own (DatedCollectionStore); a complete collection becomes a trophy by: written complete, trophy added, dated file deleted | developer, accepted by the orchestrator |
+| 2026-12-20 | The move buffer only keeps references: its items stay in their save and are in the start snapshot like the others | developer (finding) |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | What is found while the setting is off is lost for the dated collection: at the reactivation, everything the saves hold joins the start snapshot, and nothing of the pause counts (items, runes, Chronicle finds dated in the pause) | user |
+| 2026-12-21 | Restore of a backup that holds a dated collection while another one is in progress: the application asks the user which one to keep | user |
+| 2026-12-21 | A dated collection brought back by a restore or an import whose start date is that of a trophy already won is not put back; the message says so | user |
+| 2026-12-21 | Unreadable trophies file: an import with trophies is refused before any write; a complete dated collection stays as it is and becomes a trophy once the file is repaired or removed by hand; the Collection tab says the trophies cannot be read | user |
+| 2026-12-21 | Increment 6a verified alone: GATES OK, 3138 passed; not wired yet into the real backups (increment 6b) | orchestrator |
+
+| Date | State when the work stopped | By |
+| --- | --- | --- |
+| 2026-12-21 | Branch feature/dated-collections at aa14db12: increments 1, 2, 3, 4 and 8a merged and verified (Rust GATES OK, 3119 passed; front end 1778 tests, 100 %) | orchestrator |
+| 2026-12-21 | Branch worktree-t86-files at d90138c4: increment 6a, verified alone (GATES OK, 3138 passed), not merged, not wired into the real backups (BackupService::with_dated_collections is not called by the facade) | orchestrator |
+| 2026-12-21 | Branch worktree-t86-service: increment 5, commits 3219b497 (setting), 69dfa133 (use cases), fb8633d7 (documents), not verified by the runner; the pause rule (what is found while the setting is off is lost) was being written by the developer, uncommitted in the worktree /mnt/c/dev/D2RSaveManager-wt/t86a when the work stopped | orchestrator |
+| 2026-12-21 | To do when the work resumes: finish and verify increment 5, merge it then 6a into the feature branch (conflict expected in facade/tests/data_import.rs and on CollectionCopy::NotStarted renamed Nothing), runner on the result; then 6b (restore of a backup with the question to the user, same-start trophy never overwritten, wiring of the backups, a facade test that a backup writes the three files, the double WARN of an unreadable file removed, in-memory dated collection forgotten after an import or a restore), 7, 8b, 9 | orchestrator |
+| 2026-12-21 | Still to ask the user: the inspection of a zip before an import does not say that the dated collection in progress will be replaced | orchestrator |
+| 2026-12-21 | For increment 9: collection-start.png, its section of the guide and its cell of the README gallery go; architecture.md still describes the removed start screen (near its line 1709); collection-entry.png shows the old button text; the list of what increment 2 removed is to be shown to the user | orchestrator |
+
+| Date | State when the work stopped (replaces the lines above on increment 5) | By |
+| --- | --- | --- |
+| 2026-12-21 | Increment 5 finished and verified alone on worktree-t86-service at 8e4499c9 (commits 3219b497, 69dfa133, fb8633d7, 0ddb8e07, 8e4499c9): GATES OK, 3172 passed, 2 ignored; golden: settings.json gains datedCollections only; pushed; not merged into the feature branch yet | orchestrator |
+| 2026-12-21 | The pause starts at the first scan made with the setting off; a change of the setting runs a scan at once (trigger CHANGE), added by the developer: to validate with the user | developer |
+| 2026-12-21 | Open points of increment 5 for the next increments: the Chronicle dates to the minute (a find in the minute of a pause edge may fall on the wrong side); the start is refused while a complete collection is not a trophy yet; the trophies are read whatever the setting (increment 7 hides them); the start and the deletion do not go through copies.unless_running (increment 6b); the label of the setting in configuration.md is provisional; facade methods for increment 7: start_dated_collection, delete_dated_collection, dated_collections, dated_collection, trophy; errors DatedCollectionError | developer |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | main (TASK-100 included) is merged into the feature branch before increments 6b, 7, 8b and 9, as a merge of its own with its own runner pass | user |
+| 2026-12-21 | A change of the setting of the dated collections runs a scan at once: validated | user |
+| 2026-12-21 | Import of a zip that holds a dated collection while another one is in progress: the application asks the user which one to keep, as for the restore of a backup | user |
+| 2026-12-21 | Label of the setting in the Settings window: "Collections datées" / "Dated collections", a checkbox, checked by default | user |
+| 2026-12-21 | Increments 5 and 6a merged into feature/dated-collections at 8a4cb066 (conflicts in collection_copies.rs, json_collection_store.rs and architecture.md resolved by the developer; his run: 3191 passed, 2 ignored) | orchestrator |
+| 2026-12-21 | Finding of the merge, for increment 6b: after an import that replaces the dated collection, the service still holds the old one in memory (forget_dated is called by no use case) and the next scan may write it over the imported one | developer |
+| 2026-12-21 | Finding of the merge, for increment 6b: storage.md says nothing else than the start of a pause writes the dated files while the setting is off, but the import writes them whatever the setting | developer |
+| 2026-12-21 | Finding of the merge: a backup copies the dated collection and the trophies from the files, the global collection from what the service holds in memory | developer |
 <!-- SECTION:NOTES:END -->

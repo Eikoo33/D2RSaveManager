@@ -45,15 +45,15 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
 | `BACKUP_RUNNING` | 409 | a backup to delete, a collection to restore, or the data to import, while a backup runs | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
 | `BACKUP_DELETION_RUNNING` | 409 | another backup to delete, a collection to restore, or the data to import, while a backup is deleted | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
-| `COLLECTION_RESTORE_RUNNING` | 409 | a backup to delete, another collection to restore, or the data to import, while a copy of the collection is restored | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
+| `COLLECTION_RESTORE_RUNNING` | 409 | a backup to delete, another collection to restore, or the data to import, while a collection is restored | `RG-RST-08`, `EF-COL-11`, `EF-DON-02` |
 | `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
 | `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
 | codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
 | `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were | `RG-DEP-13` |
 | codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
-| `COLLECTION_COPY_NOT_FOUND` | 404 | no copy of the collection of the game mode shown in the backup named: see [Collection](#collection) | `EF-COL-11` |
-| `COLLECTION_COPY_UNREADABLE` | 409 | the copy of the collection in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
+| `COLLECTION_COPY_NOT_FOUND` | 404 | the backup named does not hold the collection of the game mode shown: see [Collection](#collection) | `EF-COL-11` |
+| `COLLECTION_COPY_UNREADABLE` | 409 | the collection kept in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
 | `DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | `EF-DON-01` |
 | `DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | `EF-DON-02` |
 | `DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | `EF-DON-02` |
@@ -170,8 +170,8 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
 | GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
-| GET | `/collection/copies` | `CollectionBackup[]`: the copies of the collection of the mode shown kept by the backups, newest first |
-| POST | `/collection/restore` | `{ day }` → `CollectionRestored`: replaces the collection of the mode shown by its copy in a backup |
+| GET | `/collection/copies` | `CollectionBackup[]`: the backups of the collection of the mode shown, newest first |
+| POST | `/collection/restore` | `{ day }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
 | POST | `/data/import` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again |
@@ -665,7 +665,7 @@ The response is `RestoreResult { name, folder, replaced, setAside, files }`. `se
 | 409 | `BACKUP_RUNNING` | a backup runs: wait for its end | `A backup is running: wait for its end before deleting a backup.` |
 | 409 | `BACKUP_DELETION_RUNNING` | another backup is being deleted: wait for its end | `A backup deletion is running: wait for its end before deleting a backup.` |
 | 409 | `DATA_IMPORT_RUNNING` | an import of the data writes: wait for its end | `An import of the data is running: wait for its end before deleting a backup.` |
-| 409 | `COLLECTION_RESTORE_RUNNING` | a copy of the collection is restored: wait for its end | `A restore of the collection is running: wait for its end before deleting a backup.` |
+| 409 | `COLLECTION_RESTORE_RUNNING` | a collection is being restored: wait for its end | `A restore of the collection is running: wait for its end before deleting a backup.` |
 | 500 | `IO_ERROR` | the Recycle Bin refused the folder | `The backup {day} could not be sent to the Recycle Bin: {reason}` |
 
 Errors of these routes. They have no code of their own, except the four refusals of the deletion while something else runs:
@@ -676,7 +676,7 @@ Errors of these routes. They have no code of their own, except the four refusals
 | 400 | `BAD_REQUEST` | an invalid folder name | | `RG-RST-07` |
 | 400 | `MISSING_PARAMETER` | without `name` (query of `/character`, body of `/restore`) | | |
 | 400 | `MALFORMED_BODY` | a refused body | | |
-| 404 | `NOT_FOUND` | an unknown day, or one that is not a valid date | `No backup of the day 20261301` / `Aucune copie du jour 20261301` | `RG-RST-07` |
+| 404 | `NOT_FOUND` | an unknown day, or one that is not a valid date | `No backup of the day 20261301` / `Aucun backup du jour 20261301` | `RG-RST-07` |
 | 404 | `NOT_FOUND` | a character missing from that place of the backup | `No save of Nope at this place of the backup of the day 20260101` | `RG-RST-07` |
 | 404 | `NOT_FOUND` | the saves folder | | |
 | 409 | `GAME_RUNNING` | D2R.exe runs. The restore cannot be forced | | `RG-RST-01` |
@@ -704,9 +704,9 @@ Errors of these routes:
 
 | Status | Code | When | Message |
 |---|---|---|---|
-| 400 | `BAD_REQUEST` | no backup folder set (both routes) | `No backup folder configured` / `Aucun dossier de copie n'est configuré` |
-| 404 | `NOT_FOUND` | the backup folder does not exist on the disk (`/backup/open-folder`) | `Backup folder not found: <folder>` / `Dossier de copie introuvable : <folder>` |
-| 404 | `NOT_FOUND` | a day that is not a backup listed for the game mode shown: unknown, not a valid date, of another mode, without a mode, or any other name (`/backup/copies/{day}/open-folder`) | `No backup of the day {day}` / `Aucune copie du jour {day}` |
+| 400 | `BAD_REQUEST` | no backup folder set (both routes) | `No backup folder configured` / `Aucun dossier de backup n'est configuré` |
+| 404 | `NOT_FOUND` | the backup folder does not exist on the disk (`/backup/open-folder`) | `Backup folder not found: <folder>` / `Dossier de backup introuvable : <folder>` |
+| 404 | `NOT_FOUND` | a day that is not a backup listed for the game mode shown: unknown, not a valid date, of another mode, without a mode, or any other name (`/backup/copies/{day}/open-folder`) | `No backup of the day {day}` / `Aucun backup du jour {day}` |
 
 ### Inventory export
 
@@ -789,7 +789,7 @@ The two routes check the zip whole first, the same way, before anything is writt
 
 `inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. `import` writes the files and answers `DataImportResult`:
 
-1. The import is refused at once while another import runs. It is then refused while a backup of the saves, the deletion of a backup or a restore of a copy of the collection runs.
+1. The import is refused at once while another import runs. It is then refused while one of these runs: a backup of the saves, the deletion of a backup, or a restore of the collection.
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
    - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
@@ -806,9 +806,9 @@ Errors, in the single format:
 | not an export (steps 1 to 3) | 400 | `DATA_IMPORT_NOT_AN_EXPORT` | `This file is not an export of the data of D2R Save Manager ({reason}).` / `Ce fichier n'est pas un export des données de D2R Save Manager ({reason}).` |
 | a file refused by its reader (step 4) | 400 | `DATA_IMPORT_UNREADABLE_FILE` | `The data were not imported: the file {path} of the export cannot be read ({reason}). Nothing was written.` / `Les données n'ont pas été importées : le fichier {path} de l'export ne peut pas être lu ({reason}). Rien n'a été écrit.` |
 | `import` while another import runs | 409 | `DATA_IMPORT_RUNNING` | `An import of the data is already running.` / `Un import des données est déjà en cours.` |
-| `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Une copie est en cours : attendez sa fin avant d'importer les données.` |
-| `import` while a backup is deleted | 409 | `BACKUP_DELETION_RUNNING` | `A backup deletion is running: wait for its end before importing the data.` / `Une suppression de copie est en cours : attendez sa fin avant d'importer les données.` |
-| `import` while a copy of the collection is restored | 409 | `COLLECTION_RESTORE_RUNNING` | `A restore of the collection is running: wait for its end before importing the data.` / `Une restauration de la collection est en cours : attendez sa fin avant d'importer les données.` |
+| `import` while a backup of the saves runs | 409 | `BACKUP_RUNNING` | `A backup is running: wait for its end before importing the data.` / `Un backup est en cours : attendez sa fin avant d'importer les données.` |
+| `import` while a backup is deleted | 409 | `BACKUP_DELETION_RUNNING` | `A backup deletion is running: wait for its end before importing the data.` / `Une suppression de backup est en cours : attendez sa fin avant d'importer les données.` |
+| `import` while a collection is restored | 409 | `COLLECTION_RESTORE_RUNNING` | `A restore of the collection is running: wait for its end before importing the data.` / `Une restauration de la collection est en cours : attendez sa fin avant d'importer les données.` |
 | `import`: a file that cannot be written, or trophies of the data folder that cannot be read (`{reason}`: `the trophies in place cannot be read: …`) | 500 | `DATA_IMPORT_WRITE_FAILED` | `The import of the data stopped: the file {path} could not be written ({reason}). Files written before it: {written}.` / `L'import des données s'est arrêté : le fichier {path} n'a pas pu être écrit ({reason}). Fichiers écrits avant lui : {written}.`; when it was the first: `… No file was written.` / `… Aucun fichier n'a été écrit.` |
 
 `{reason}` is an English text of the reader or of the disk (`invalid Zip archive`, `unsupported version 2`, `the zip holds no manifest.json`, `collection/ is no file of the data folder`, `the zip holds more than 10000 entries`, `the zip inflates to more than 268435456 bytes`). `{path}` is the path of the file in the zip and in the data folder.
@@ -930,7 +930,7 @@ Messages and order of some refusals:
 
 #### Lock and tests
 
-- The execution holds the write lock of the saves, as archiving, the copy and the git commit do.
+- The execution holds the write lock of the saves, as archiving, the backup and the git commit do.
 - The golden files record 20 previews and refusals: 10 previews, single and series, and 10 refusals. They also record one successful move (`item-move`), just before `rescan`.
 - No golden file records `HIDDEN_ITEM_TO_SHARED_STASH` nor `HIDDEN_ITEM_NOT_BUFFERABLE`. The service tests (`d2r-app` `move_service/tests/potions.rs`, `buffer`, `facade`) and the router tests check them.
 
@@ -1135,7 +1135,7 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 - The routes write no save: they are served while D2R runs.
 - The collections are read once per mode from the data folder, then kept in memory. The routes and the step after each scan share the same copy.
 - No route starts a collection. Each mode has one global collection. The first scan that finds saves of the mode starts it by the take-over of what exists (`EF-COL-01`, `EF-COL-02`). Until then, `GET /collection` answers `state` `notStarted`.
-- The copies of a collection are the `collection.json` files a backup writes at the top of the dated folders of its mode (`<backup folder>/YYYYMMDD-<suffix>`, `EF-COL-10`).
+- A backup writes a `collection.json` file at the top of the dated folders of its mode (`<backup folder>/YYYYMMDD-<suffix>`, `EF-COL-10`). These files are the backups of a collection.
 
 **The routes:**
 
@@ -1144,26 +1144,26 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing |
 | `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more, in the collection and in the dated collection in progress (`EF-COL-04`). `seen` is the sum of the two |
 | `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, read from memory. See below for the dated collection |
-| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding a copy of the collection, newest first (`EF-COL-11`) |
-| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | the collection of the mode shown replaced by the copy of that dated folder, after the current file is set aside (`EF-COL-11`) |
+| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding the collection, newest first (`EF-COL-11`) |
+| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | sets the current file aside, then replaces the collection of the mode shown by the one kept in that dated folder (`EF-COL-11`) |
 
 Details of the routes:
 
 - **Novelties cleared.** `seen` is the number cleared. It is 0 when there was none or when the collection is not started, and nothing is written then.
 - **`collectionNovelties`.** It is 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead (`EF-COL-16`).
-- **List of the copies.** A copy that cannot be read is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when it holds no copy.
+- **List of the backups of the collection.** An unreadable backup is listed with `readable: false`. The list is `[]` when no backup folder is set, when it does not exist or when no backup holds the collection.
 
-**The restore of a copy**, in this order:
+**The restore of a backup of the collection**, in this order:
 
 1. Refused while something else runs, the code naming it:
    - a backup of the saves (`BACKUP_RUNNING`);
    - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
    - the writes of an import of the data (`DATA_IMPORT_RUNNING`);
-   - another restore of a copy of the collection (`COLLECTION_RESTORE_RUNNING`).
-2. Refused when the dated folder of the mode shown has no copy, or does not exist, or no backup folder is set (`COLLECTION_COPY_NOT_FOUND`).
-3. Refused when the copy cannot be read (`COLLECTION_COPY_UNREADABLE`): an unreadable copy is never restored.
+   - another restore of the collection (`COLLECTION_RESTORE_RUNNING`).
+2. Refused when the dated folder of the mode shown does not hold the collection, or does not exist, or no backup folder is set (`COLLECTION_COPY_NOT_FOUND`).
+3. Refused when the backup of the collection cannot be read (`COLLECTION_COPY_UNREADABLE`). An unreadable backup is never restored.
 4. The current file of the collection, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing is changed (`IO_ERROR`). A mode without a collection file sets nothing aside: `setAside` is `null`.
-5. The copy is written as the collection of the mode, then kept in memory. `GET /collection` and `collectionNovelties` show it at once. The next scans record their finds into it.
+5. The backup of the collection is written as the collection of the mode, then kept in memory. `GET /collection` and `collectionNovelties` show it at once. The next scans record their finds into it.
 
 The API asks no confirmation. The interface asks it before the request.
 
@@ -1174,14 +1174,14 @@ The API asks no confirmation. The interface asks it before the request.
 | 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body, no body included | as for every route |
 | 500 | `IO_ERROR` | the collection cannot be written (novelties cleared, restore) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
 | 400 | `MISSING_PARAMETER` | restore: `day` absent or null | `Missing parameter: day` / `Paramètre manquant : day` |
-| 404 | `COLLECTION_COPY_NOT_FOUND` | restore: no copy of the collection in that dated folder of the mode shown | `The backup 20260101-ROTW holds no copy of the collection.` / `La copie 20260101-ROTW ne contient pas la collection.` |
-| 409 | `COLLECTION_COPY_UNREADABLE` | restore: the copy cannot be read | `The collection kept in the backup 20260101-ROTW cannot be read: it is not restored.` / `La collection gardée dans la copie 20260101-ROTW est illisible : elle n'est pas restaurée.` |
-| 409 | `BACKUP_RUNNING` | restore: a backup of the saves runs | `A backup is running: wait for its end before restoring the collection.` / `Une copie est en cours : attendez sa fin avant de restaurer la collection.` |
-| 409 | `BACKUP_DELETION_RUNNING` | restore: a backup is being deleted | `A backup deletion is running: wait for its end before restoring the collection.` / `Une suppression de copie est en cours : attendez sa fin avant de restaurer la collection.` |
+| 404 | `COLLECTION_COPY_NOT_FOUND` | restore: that dated folder of the mode shown does not hold the collection | `The backup 20260101-ROTW does not hold the collection.` / `Le backup 20260101-ROTW ne contient pas la collection.` |
+| 409 | `COLLECTION_COPY_UNREADABLE` | restore: the backup of the collection cannot be read | `The collection kept in the backup 20260101-ROTW cannot be read: it is not restored.` / `La collection gardée dans le backup 20260101-ROTW est illisible : elle n'est pas restaurée.` |
+| 409 | `BACKUP_RUNNING` | restore: a backup of the saves runs | `A backup is running: wait for its end before restoring the collection.` / `Un backup est en cours : attendez sa fin avant de restaurer la collection.` |
+| 409 | `BACKUP_DELETION_RUNNING` | restore: a backup is being deleted | `A backup deletion is running: wait for its end before restoring the collection.` / `Une suppression de backup est en cours : attendez sa fin avant de restaurer la collection.` |
 | 409 | `DATA_IMPORT_RUNNING` | restore: an import of the data writes | `An import of the data is running: wait for its end before restoring the collection.` / `Un import des données est en cours : attendez sa fin avant de restaurer la collection.` |
-| 409 | `COLLECTION_RESTORE_RUNNING` | restore: another copy of the collection is being restored | `A restore of the collection is already running.` / `Une restauration de la collection est déjà en cours.` |
+| 409 | `COLLECTION_RESTORE_RUNNING` | restore: another restore of the collection runs | `A restore of the collection is already running.` / `Une restauration de la collection est déjà en cours.` |
 | 500 | `IO_ERROR` | restore: the current collection cannot be set aside, nothing changed | `The current collection could not be set aside: nothing was changed.` / `La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.` |
-| 500 | `IO_ERROR` | list of the copies: the backup folder cannot be read | the error of the disk, as for the backups |
+| 500 | `IO_ERROR` | list of the backups of the collection: the backup folder cannot be read | the error of the disk, as for the backups |
 
 The use case logs the reason of a failed read or write, and every restore done or refused (see [configuration.md](configuration.md#what-the-logs-record)). The route logs nothing more, except a backup folder that cannot be listed: the route of the list logs it.
 
@@ -1189,5 +1189,5 @@ The golden files record 5 exchanges of the collection, between `favourites-buffe
 
 - the collection taken over by the first scan of the reference saves (558 found of 676);
 - its novelties cleared;
-- the list of its copies (`[]`: the backup of the replay holds none);
-- the restores refused for a missing `day` and for a backup without a copy.
+- the list of its backups (`[]`: the backup of the replay holds none);
+- the restores refused for a missing `day` and for a backup without the collection.

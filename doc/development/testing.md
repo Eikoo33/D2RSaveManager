@@ -149,7 +149,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 1798, in 105 files | 100% | empty |
+| Front end | 1799, in 105 files | 100% | empty |
 | Rust backend | 3065 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -218,9 +218,9 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 |---|---|---|---|
 | `backup_target` | `BackupTarget`, the files of the save backup | a backup folder where nothing is written: every copy and deletion is noted, with refusals on demand | the backup, the dated backups kept, and the deletion of the older copy of a character and of the oldest dated backups |
 | `clock` | `Clock`, the time and the time zone | a clock whose each reading advances the time by a fixed step | dates, durations and timers |
-| `collection_store` | `CollectionStore` and `CollectionCopyStore`, the collections and their copies | the collection of each game mode and its copies, held in memory, unreadable or unwritable on demand, with the number of reads and writes | the collection, its copies in the dated backups and the import of the data |
+| `collection_store` | `CollectionStore` and `CollectionCopyStore`, the collections and their backups | the collection of each game mode and its backups, held in memory, unreadable or unwritable on demand, with the number of reads and writes | the collection, its backups in the dated backups and the import of the data |
 | `data_folder` | `DataFolder`, the data folder read by the export and written by the import | the files of the folder held in memory, with a zip written as text | what the export zips, and what the import checks and writes |
-| `disk` | `SaveStore`, `SaveWriter` and `SaveRewriter`, the save files | a disk held in memory, with the refusals of a real disk on demand | the archive, the restore, the backup copies and the writes of the item move |
+| `disk` | `SaveStore`, `SaveWriter` and `SaveRewriter`, the save files | a disk held in memory, with the refusals of a real disk on demand | the archive, the restore, the files a backup copies and the writes of the item move |
 | `save_store` | `SaveStore`, the reading of the save files | the saves folder held in memory; `GatedStore` stops a scan until the test releases it | the scan, its cache and its concurrency |
 | `settings_store` | `SettingsStore`, the settings file | the settings file, a value in memory; every write is kept | the use cases that read or save the settings |
 | `history_store` | `HistoryStore`, the files of the histories | the histories, unreadable or unwritable on demand | the histories of the scans and of the backups |

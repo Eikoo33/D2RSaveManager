@@ -204,7 +204,7 @@ fn a_copy_missing_or_unreadable_is_refused_and_changes_nothing() {
     let refused_not_found = (
         Level::INFO,
         "Restore of the collection of Reign of the Warlock, softcore from the backup \
-         20261208-ROTW refused: no copy of the collection in it"
+         20261208-ROTW refused: it does not hold the collection"
             .to_owned(),
     );
     // no dated folder
@@ -230,7 +230,7 @@ fn a_copy_missing_or_unreadable_is_refused_and_changes_nothing() {
         [(
             Level::INFO,
             "Restore of the collection of Reign of the Warlock, softcore from the backup \
-             20261208-ROTW refused: the copy cannot be read: bad json"
+             20261208-ROTW refused: the collection kept in it cannot be read: bad json"
                 .to_owned()
         )]
     );
@@ -360,8 +360,8 @@ fn the_refusals_have_an_english_text_for_the_logs() {
     assert_eq!(
         texts,
         [
-            "no copy of the collection in the backup 20261208-ROTW",
-            "the copy of the collection in the backup 20261208-ROTW cannot be read: bad",
+            "the backup 20261208-ROTW does not hold the collection",
+            "the collection kept in the backup 20261208-ROTW cannot be read: bad",
             "a backup is running",
             "an import of the data is running",
             "a restore of the collection is running",

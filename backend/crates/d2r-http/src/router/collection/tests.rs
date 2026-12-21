@@ -237,7 +237,7 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
             },
             404,
             "COLLECTION_COPY_NOT_FOUND",
-            "La copie 20261216-ROTW ne contient pas la collection.",
+            "Le backup 20261216-ROTW ne contient pas la collection.",
         ),
         (
             || CollectionCopyError::Unreadable {
@@ -246,20 +246,20 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
             },
             409,
             "COLLECTION_COPY_UNREADABLE",
-            "La collection gardée dans la copie 20261216-ROTW est illisible : elle n'est pas \
+            "La collection gardée dans le backup 20261216-ROTW est illisible : elle n'est pas \
              restaurée.",
         ),
         (
             || CollectionCopyError::BackupRunning,
             409,
             "BACKUP_RUNNING",
-            "Une copie est en cours : attendez sa fin avant de restaurer la collection.",
+            "Un backup est en cours : attendez sa fin avant de restaurer la collection.",
         ),
         (
             || CollectionCopyError::BackupDeletionRunning,
             409,
             "BACKUP_DELETION_RUNNING",
-            "Une suppression de copie est en cours : attendez sa fin avant de restaurer la \
+            "Une suppression de backup est en cours : attendez sa fin avant de restaurer la \
              collection.",
         ),
         (

@@ -220,12 +220,12 @@ mod tests {
             tray.texts(),
             TrayTexts {
                 open: "Ouvrir D2R Save Manager",
-                backup_now: "Sauvegarder maintenant",
+                backup_now: "Faire un backup maintenant",
                 rescan: "Rescanner",
                 open_logs: "Ouvrir le dossier des journaux",
                 quit: "Quitter",
                 game: "Jeu lancé",
-                last_copy: "Dernière copie : 2026-01-01 14:05 (échec)".to_owned(),
+                last_copy: "Dernier backup : 2026-01-01 14:05 (échec)".to_owned(),
             }
         );
 
@@ -235,7 +235,7 @@ mod tests {
         let texts = idle.texts();
         assert_eq!(
             (texts.game, texts.last_copy.as_str()),
-            ("Jeu non lancé", "Aucune copie")
+            ("Jeu non lancé", "Aucun backup")
         );
     }
 

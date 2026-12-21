@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Aucune copie du jour 20260102-ROTW",
+      "message": "Aucun backup du jour 20260102-ROTW",
       "timestamp": "<TIMESTAMP>"
     }
   }

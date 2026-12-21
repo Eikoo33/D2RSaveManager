@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "code": "COLLECTION_COPY_NOT_FOUND",
-      "message": "La copie 20260101-ROTW ne contient pas la collection.",
+      "message": "Le backup 20260101-ROTW ne contient pas la collection.",
       "timestamp": "<TIMESTAMP>"
     }
   }

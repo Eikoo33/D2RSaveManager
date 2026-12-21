@@ -30,13 +30,14 @@ const defaultGitMessage = computed(() => overview.value?.defaultGitMessage ?? ''
 const gitMessage = ref('')
 /** dernier message de commit reçu de la configuration : le champ qui le contient encore n'a pas été modifié */
 const receivedGitMessage = ref('')
+/** exemple du message git : le déclencheur y est écrit comme dans le message du backend (« Manuelle » en français) */
 const gitMessageExample = computed(() => {
   const d = new Date()
   const p = (n: number) => String(n).padStart(2, '0')
   return (gitMessage.value.trim() || defaultGitMessage.value)
     .replaceAll('{date}', `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`)
     .replaceAll('{time}', `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`)
-    .replaceAll('{trigger}', t('backup.trigger.MANUAL'))
+    .replaceAll('{trigger}', t('backup.gitMessageExampleTrigger'))
 })
 /** chemin de la clé SSH privée du push, vide = ssh de la machine */
 const gitSshKey = ref('')
