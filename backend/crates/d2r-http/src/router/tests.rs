@@ -12,9 +12,8 @@ use std::time::Duration;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{ALLOW, CONTENT_TYPE};
+use d2r_app::backup::backup_history::BackupRecord;
 use d2r_app::backup::{BackupRun, BackupTrigger};
-use d2r_app::history::backup_history::BackupRecord;
-use d2r_app::history::scan_history::{FileChange, ScanDetail, ScanRecord};
 use d2r_app::item_move::buffer::{
     BufferEntry, BufferListing, ListedItem, RemovalReason, RemovedReference, UnverifiedReference,
 };
@@ -26,6 +25,7 @@ use d2r_app::models::saves::{CarryConflict, CharacterInfo, FolderInfo, StashInfo
 use d2r_app::save_store::{SaveError, SaveStoreError};
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
+use d2r_app::scan::scan_history::{FileChange, ScanDetail, ScanRecord};
 use d2r_app::scan::search_index::{IndexedItem, ItemPageSize, ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};

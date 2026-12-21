@@ -1,7 +1,7 @@
 //! Use cases (scan, list, search, export, archive, back up, configure), the inbound ports their
 //! adapters use (`inbound`), the facade that wires the use cases behind them (`facade`) and the
 //! outbound ports (traits) they need: `SaveStore`,
-//! `HistoryStore` (histories of the scans and of the copies, in files), `GameProcess`, `Clock`,
+//! `HistoryStore<T>` (a history of the scans or of the copies, in a file), `GameProcess`, `Clock`,
 //! `GitClient`, `SettingsStore`, `BackupTarget`, `FolderOpener`, `CollectionStore`. Also holds the typed business errors and their
 //! messages; their presentation (HTTP status, API DTOs, JSON dates) belongs to `d2r-http`.
 

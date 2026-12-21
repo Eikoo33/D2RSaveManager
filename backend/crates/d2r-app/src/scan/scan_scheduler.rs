@@ -16,6 +16,7 @@ use crate::history::history_store::HistoryStore;
 use crate::save_store::SaveStore;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
+use crate::scan::scan_history::ScanHistoryData;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, Settings, SettingsError, SettingsUpdate, VersionedSettings};
 use crate::time::clock::Clock;
@@ -39,7 +40,9 @@ pub struct LibraryScans<S, C, H, T> {
     pub settings: Arc<AppSettings<T>>,
 }
 
-impl<S: SaveStore, C: Clock, H: HistoryStore, T: SettingsStore> Scans for LibraryScans<S, C, H, T> {
+impl<S: SaveStore, C: Clock, H: HistoryStore<ScanHistoryData>, T: SettingsStore> Scans
+    for LibraryScans<S, C, H, T>
+{
     fn refresh(&self, trigger: ScanTrigger) {
         self.scans.refresh(&self.scan_settings(), trigger);
     }

@@ -13,6 +13,7 @@ pub mod mode_entries;
 pub mod parse_cache;
 pub mod read_queries;
 pub mod recorded_scans;
+pub mod scan_history;
 pub mod scan_scheduler;
 pub mod search_index;
 pub mod snapshot;

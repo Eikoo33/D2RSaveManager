@@ -196,9 +196,9 @@ backend/
       src/ (root)             facade, inbound ports, save files, save store, folder opener and game process ports, archive, models,
                               write lock, errors, exclusive works, storage layout, testing
       src/facade/             the facade, one file per inbound port it implements, and its tests
-      src/scan/               scan, snapshot, library, reads and search
-      src/backup/             backup, restore, git
-      src/history/            scan and backup histories
+      src/scan/               scan, snapshot, library, reads and search, history of the scans
+      src/backup/             backup, restore, git, history of the backups
+      src/history/            what the histories share: their port, their page
       src/item_move/          item move and move buffer, and their API DTOs
       src/export/             inventory export
       src/favourites/         favourite lists and their API DTOs
@@ -829,7 +829,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `SaveWriter` | `save_store` | moves an entry, creates and deletes a folder, `copy_new_file` (below); never overwrites | `FsSaveStore` |
 | `SaveRewriter` | `save_store` | copies, writes, replaces and deletes a file, overwriting: for the item move, and to delete the files a restore copied when it is undone | `FsSaveStore` |
 | `SettingsStore` | `settings::settings_store` | the file of the settings, `settings.json` | `JsonSettingsStore` |
-| `HistoryStore` | `history::history_store` | the files of the scan and backup histories | `JsonHistoryStore` |
+| `HistoryStore<T>` | `history::history_store` | the file of a history, `T` its content: `ScanHistoryData` or `BackupHistoryData` | `JsonHistoryStore` |
 | `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
 | `GameProbe` | `game_process` | looks for the game process | `ProcessProbe` |
 | `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
@@ -1139,6 +1139,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller. `Invalidate`: the port through which a service that changed the saves makes the library forget its snapshot |
 | `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists, then the record of the collections)", under its own `recording` lock |
 | `scan_scheduler` | the schedule of the scans |
+| `scan_history` | the history of the scans |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
 | `item_search` | the item search: facets, groups, sort, pages |
@@ -1159,6 +1160,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode, with the backups of the collections of the mode (`SharedCollections`: the global collection from memory, the dated collection and the trophies from its `DatedCollectionStore`); the ports `BackupTarget`, `CommitSaves` |
 | `collection_copies` | `copy_collection` and `copy_dated_collections`: the backups of the collections of a game mode into its dated folder (below) |
 | `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock (below) |
+| `backup_history` | the history of the backups |
 | `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
 | `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
 | `kept_copies` | `remove_old_copies`: after a backup without error, deletes for good the dated folders of each group (game mode, or no mode) beyond the number of backups kept |
@@ -1222,14 +1224,12 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 | Module | What it does |
 |---|---|
-| `history_store` | the port; `RunPage` and `page_of`, the page of a history (page from 0, size a `HistoryPageSize`; a page beyond the last one is empty) |
+| `history_store` | the generic port `HistoryStore<T>`; `RunPage` and `page_of`, the page of a history (page from 0, size a `HistoryPageSize`; a page beyond the last one is empty) |
 | `guarded` | `Guarded<D>`, private to the crate (below) |
-| `scan_history` | the history of the scans |
-| `backup_history` | the history of the backups |
 
 - `Guarded<D>` holds the content of a history, read once from the store. An absent one is empty. An unreadable one is logged and empty.
 - It sits behind a lock. The lock stays usable after a thread panicked while holding it.
-- `scan_history` and `backup_history` each keep their own records, numbering, retention and store calls over a `Guarded`.
+- `scan::scan_history` and `backup::backup_history` each keep their own records, numbering, retention and store calls over a `Guarded`.
 
 #### item_move/
 
@@ -1675,6 +1675,8 @@ A module of `d2r-infra` takes the category of the module of `d2r-app` whose port
 | `fs_backup_target`, `game_probe` | `backup` |
 | `git_process` | `git` |
 | `data_folder` | `data` |
+
+Two modules of `d2r-app` keep the category `history` outside the folder `history`: `scan::scan_history` and `backup::backup_history`. Their rows come before those of `scan` and `backup`, because the first module that matches gives the category.
 
 A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
 

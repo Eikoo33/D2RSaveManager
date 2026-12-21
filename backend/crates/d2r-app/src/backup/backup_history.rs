@@ -33,10 +33,10 @@ pub struct BackupHistory<H> {
     data: Guarded<BackupHistoryData>,
 }
 
-impl<H: HistoryStore> BackupHistory<H> {
+impl<H: HistoryStore<BackupHistoryData>> BackupHistory<H> {
     /// The history read from `store`; an unreadable history is logged and starts empty.
     pub fn new(store: H) -> Self {
-        let data = Guarded::loaded(store.load_backups(), "backups");
+        let data = Guarded::loaded(store.load(), "backups");
         BackupHistory { store, data }
     }
 
@@ -51,7 +51,7 @@ impl<H: HistoryStore> BackupHistory<H> {
         });
         // the 500 most recent: ids above `id - HISTORY`, without going below 0
         data.runs.retain(|record| record.id + HISTORY > id);
-        if let Err(error) = self.store.save_backups(&data) {
+        if let Err(error) = self.store.save(&data) {
             tracing::warn!("Cannot write the history of the backups: {error}");
         }
     }
@@ -59,7 +59,7 @@ impl<H: HistoryStore> BackupHistory<H> {
     /// Reads the history from the store again, replacing the one in memory (after an import
     /// of the data); an unreadable history is logged and starts empty.
     pub fn reload(&self) {
-        self.data.reload(self.store.load_backups(), "backups");
+        self.data.reload(self.store.load(), "backups");
     }
 
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
@@ -82,8 +82,9 @@ mod tests {
     use super::{BackupHistory, BackupHistoryData, BackupRecord};
     use crate::backup::{BackupRun, BackupTrigger};
     use crate::history::history_store::HistoryPageSize;
+    use crate::logs::log_line::category;
     use crate::testing::history_store::FakeHistoryStore;
-    use crate::testing::log_capture::captured;
+    use crate::testing::log_capture::{captured, captured_with_targets};
     use crate::time::timestamp::Timestamp;
 
     /// A copy started at `started_at` that copied nothing.
@@ -240,6 +241,14 @@ mod tests {
             )]
         );
         assert_eq!(history.last().map(|r| r.id), Some(1));
+    }
+
+    #[test]
+    fn a_history_that_cannot_be_written_is_logged_in_the_category_of_the_histories() {
+        let history = history_of(FakeHistoryStore::default().unwritable());
+        let ((), logs) = captured_with_targets(|| history.record(&run(10)));
+        let categories: Vec<_> = logs.iter().map(|(_, target, _)| category(target)).collect();
+        assert_eq!(categories, ["history"]);
     }
 
     #[test]

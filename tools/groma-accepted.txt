@@ -6,7 +6,7 @@ backend/crates/d2r-app/src/backup/copies.rs deletion_refused_while_running + bac
 backend/crates/d2r-app/src/export/rows.rs cell + backend/crates/d2r-app/src/settings.rs daily_time_text | one line, two unrelated texts (export cell, time of the daily copy)
 backend/crates/d2r-app/src/facade/jobs.rs next_at + backend/crates/d2r-app/src/facade/jobs.rs run_if_due | two questions asked of the same four jobs
 backend/crates/d2r-app/src/favourites/favourites_service.rs add + backend/crates/d2r-app/src/favourites/favourites_service.rs remove | opposite operations, each with its own rule
-backend/crates/d2r-app/src/history/backup_history.rs page + backend/crates/d2r-app/src/history/scan_history.rs page | one line, two histories of different types
+backend/crates/d2r-app/src/backup/backup_history.rs page + backend/crates/d2r-app/src/scan/scan_history.rs page | one line, two histories of different types
 backend/crates/d2r-app/src/item_move/move_service.rs lists_of + backend/crates/d2r-app/src/item_move/move_service.rs tabs_of + backend/crates/d2r-app/src/item_move/move_service.rs item_bytes | three short readings of different structures
 backend/crates/d2r-app/src/item_move/reference_key.rs decimal + backend/crates/d2r-infra/src/xlsx_writer.rs unsigned_integer | four lines in two crates with no link between them
 backend/crates/d2r-app/src/models/items.rs serialize + backend/crates/d2r-infra/src/json_move_buffer_store.rs serialize | one line; the format of the API and that of a file may change apart

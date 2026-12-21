@@ -19,10 +19,12 @@ use crate::time::local_time::DateTime;
 /// target of the event, or one of its parents, gives it; [`OTHER_CATEGORY`] for any other
 /// target. An adapter of `d2r_infra` takes the category of the module of `d2r_app` whose port
 /// it serves.
-pub const CATEGORIES: [(&str, &str); 21] = [
+pub const CATEGORIES: [(&str, &str); 23] = [
+    ("d2r_app::scan::scan_history", "history"),
     ("d2r_app::scan", "scan"),
     ("d2r_app::backup::git_sync", "git"),
     ("d2r_infra::git_process", "git"),
+    ("d2r_app::backup::backup_history", "history"),
     ("d2r_app::backup", "backup"),
     ("d2r_infra::fs_backup_target", "backup"),
     ("d2r_infra::game_probe", "backup"),
@@ -192,6 +194,8 @@ mod tests {
         for (target, expected) in [
             ("d2r_app::scan", "scan"),
             ("d2r_app::scan::library", "scan"),
+            ("d2r_app::scan::scan_history", "history"),
+            ("d2r_app::backup::backup_history", "history"),
             ("d2r_app::backup::git_sync", "git"),
             ("d2r_infra::git_process", "git"),
             ("d2r_app::backup", "backup"),

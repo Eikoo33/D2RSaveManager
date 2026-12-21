@@ -48,7 +48,7 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
 
 ## History files
 
-`d2r-infra` `JsonHistoryStore` writes the histories. It is the adapter of the port `HistoryStore` of `d2r-app`: the trait through which the use cases read and write the histories.
+`d2r-infra` `JsonHistoryStore` writes the histories. It is the adapter of the port `HistoryStore<T>` of `d2r-app`, once for each history: the trait through which the use cases read and write a history.
 
 **Format.**
 

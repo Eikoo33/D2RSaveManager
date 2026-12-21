@@ -9,6 +9,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use crate::archive::ArchiveService;
+use crate::backup::backup_history::BackupHistoryData;
 use crate::backup::backup_scheduler::BackupScheduler;
 use crate::backup::copies::BackupSnapshots;
 use crate::backup::git_sync::{GitClient, GitSync};
@@ -40,6 +41,7 @@ use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::MiscItems;
 use crate::scan::library::{SaveLibrary, ScanSettings};
 use crate::scan::recorded_scans::RecordedScans;
+use crate::scan::scan_history::ScanHistoryData;
 use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler};
 use crate::scan::snapshot::Snapshot;
 use crate::settings::log_level::LogLevelSwitch;
@@ -75,7 +77,12 @@ pub trait Ports: 'static {
     /// The clock (shared by every use case).
     type Clock: Clock + Clone + Send + Sync + 'static;
     /// The files of the histories (shared by the scans and the copies).
-    type Histories: HistoryStore + Clone + Send + Sync + 'static;
+    type Histories: HistoryStore<ScanHistoryData>
+        + HistoryStore<BackupHistoryData>
+        + Clone
+        + Send
+        + Sync
+        + 'static;
     /// The file of the settings.
     type Settings: SettingsStore + Send + Sync + 'static;
     /// The processes of the system, where the game is looked for.

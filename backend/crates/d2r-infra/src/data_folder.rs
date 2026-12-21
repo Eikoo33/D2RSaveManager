@@ -12,14 +12,14 @@ use std::fs;
 use std::io::{self, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
 
+use d2r_app::backup::backup_history::BackupHistoryData;
 use d2r_app::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use d2r_app::collection::trophy::Trophy;
 use d2r_app::data::data_folder::{
     CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
 };
 use d2r_app::favourites::favourite_list::FavouriteList;
-use d2r_app::history::backup_history::BackupHistoryData;
-use d2r_app::history::scan_history::ScanHistoryData;
+use d2r_app::scan::scan_history::ScanHistoryData;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
 use serde::{Deserialize, Serialize};
@@ -303,14 +303,14 @@ mod tests {
     use std::os::windows::fs::OpenOptionsExt;
     use std::path::Path;
 
+    use d2r_app::backup::backup_history::BackupHistoryData;
     use d2r_app::collection::dated_store::LoadedDatedCollection;
     use d2r_app::collection::mode_collection::{Collection, Recording, Sighting};
     use d2r_app::collection::trophy::Trophy;
     use d2r_app::data::data_folder::{
         CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
     };
-    use d2r_app::history::backup_history::BackupHistoryData;
-    use d2r_app::history::scan_history::ScanHistoryData;
+    use d2r_app::scan::scan_history::ScanHistoryData;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;

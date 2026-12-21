@@ -150,7 +150,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 1953, in 106 files | 100% | empty |
-| Rust backend | 3290 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
+| Rust backend | 3293 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -223,7 +223,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | `disk` | `SaveStore`, `SaveWriter` and `SaveRewriter`, the save files | a disk held in memory, with the refusals of a real disk on demand | the archive, the restore, the files a backup copies and the writes of the item move |
 | `save_store` | `SaveStore`, the reading of the save files | the saves folder held in memory; `GatedStore` stops a scan until the test releases it | the scan, its cache and its concurrency |
 | `settings_store` | `SettingsStore`, the settings file | the settings file, a value in memory; every write is kept | the use cases that read or save the settings |
-| `history_store` | `HistoryStore`, the files of the histories | the histories, unreadable or unwritable on demand | the histories of the scans and of the backups |
+| `history_store` | `HistoryStore<T>`, the file of a history, for each of the two histories | the histories, unreadable or unwritable on demand | the histories of the scans and of the backups |
 | `favourites_store` | `FavouritesStore`, the favourite lists | the favourite lists, held in memory | the favourite lists of each game mode |
 | `folder_opener` | `FolderOpener`, the opening of a folder for the user | an opener that opens no window and notes every folder | the requests that open a folder |
 | `log_files` | `LogFiles`, the log files | the current and the rolled log files, their lines held in memory | the reading of the recent logs |
@@ -240,6 +240,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - the icon on `tray/fakes.rs`, fakes of the ports of its menu;
   - `xtask` on `fakes.rs`.
 - Logs are checked with `testing::log_capture`, a hand-written `tracing` subscriber, mutated like the code.
+  - `captured` gives the level and the message of each event.
+  - `captured_with_targets` also gives its target, the module that logged it. A test of a log category uses it.
 
 #### Concurrency tests
 
