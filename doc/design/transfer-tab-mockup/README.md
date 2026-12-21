@@ -30,8 +30,9 @@ Open `t108.html` in a browser to see the mockup. It loads nothing from the netwo
 
 - **Choice of an owner.** Each side has three controls above its title, as in the application: the list of the active characters, the list of the mules and one button per shared stash. The control of the owner shown is gold.
 - **Favourites.** The title of the strip holds the choice of the list and the button "Put in the buffer". The entries are on one row. The row scrolls sideways when the list is long.
-- **Size of the cells.** The cells follow the window, between 24 and 72 px: they are as large as the height and the width of an owner allow. The space between the grids grows with them.
-- **Buffer.** Its width follows the window, between 232 and 300 px. It has the same two bands as an owner, at the same heights: its title beside the choice of the owner, and its note beside the name of the owner. The gold lines of the three windows run level.
+- **Size of the cells.** The cells follow the window, between 24 and 110 px: they are as large as the height and the width of an owner allow. The space between the grids grows with them.
+- **Size of the texts.** The texts grow with the window, step by step. The factor is 1 under 1800 px of width, then 1.15, 1.3, 1.45, 1.7, and 2 from 3600 px. It applies to everything that is not a grid of cells.
+- **Buffer.** Its width follows the window, between 232 and 300 px, times the factor of the texts. It has the same two bands as an owner, at the same heights: its title beside the choice of the owner, and its note beside the name of the owner. The gold lines of the three windows run level.
 
 ## Rebuild and screenshots
 

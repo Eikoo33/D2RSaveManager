@@ -527,7 +527,7 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 
 /* an owner on each side, the buffer between them; the favourites in a strip under the three, on the whole width */
 body.t108 .content {
-  grid-template-columns: minmax(0, 1fr) clamp(232px, 16vw, 300px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) calc(clamp(232px, 16vw, 300px) * var(--z)) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
 }
 .t108 .win.buffer .win-body { padding: 10px 10px 12px; }
@@ -689,10 +689,10 @@ body.t108 .content {
   .t108 .pick { grid-template-columns: 220px 220px auto; justify-content: start; }
 }
 
-/* the cells follow the window: as large as the height and the width of an owner allow, between 24 and 72 px.
+/* the cells follow the window: as large as the height and the width of an owner allow, between 24 and 110 px.
    An owner needs about 15 cells of height (inventory, stash, their gaps) and 19 of width (doll, grid, gap). */
 @media (min-width: 1301px) {
-  body.t108 { --cell: clamp(24px, min((100vh - 590px) / 15.5, (50vw - 250px) / 19.5), 72px); }
+  body.t108 { --cell: clamp(24px, min((100vh - 590px * var(--z)) / 15.5, (50vw - 250px * var(--z)) / 19.5), 110px); }
 }
 
 /* the buffer has the same two bands as an owner, at the same heights: its title beside the choice of the owner,
@@ -713,6 +713,18 @@ body.t108 .content {
   border-bottom: 1px solid var(--gold);
   box-shadow: 0 3px 0 -2px var(--gold-deep);
 }
+
+/* the texts grow with the window, step by step: everything that is not a grid of cells is enlarged by --z
+   (header, strip, bands, lines above the grids, titles of the grids, buffer, favourites, messages) */
+body.t108 { --z: 1; }
+@media (min-width: 1800px) and (min-height: 1000px) { body.t108 { --z: 1.15; } }
+@media (min-width: 2200px) and (min-height: 1200px) { body.t108 { --z: 1.3; } }
+@media (min-width: 2500px) and (min-height: 1400px) { body.t108 { --z: 1.45; } }
+@media (min-width: 3000px) and (min-height: 1700px) { body.t108 { --z: 1.7; } }
+@media (min-width: 3600px) and (min-height: 2000px) { body.t108 { --z: 2; } }
+.t108 .top, .t108 .strip, .t108 .win-title, .t108 .pick, .t108 .buffer-note, .t108 .win.buffer .win-body,
+.t108 .win.favs .win-body, .t108 .free-space, .t108 .owner .fits-help, .t108 .drop-result, .t108 .grid-title,
+.t108 .toast, .t108 .tooltip { zoom: var(--z); }
 
 </style></head>
 <body class="dir-b dir-d dir-d2 dir-e t108">
