@@ -1145,7 +1145,7 @@ ImportedCollection    { mode: GameMode, startedAt, found, current: CurrentCollec
 CurrentCollection     { state, startedAt, found }
 ImportedFavouriteList { mode: GameMode, name, exists }
 ImportedHistory       { history, exists }
-ImportedDatedCollection { mode: GameMode, startedAt?, currentStartedAt, currentUnreadable, alreadyTrophy,
+ImportedDatedCollection { mode: GameMode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy,
                           currentWonAsTrophy, choiceRequired }
 DataImportResult      { settings, collections, favouriteLists, histories,
                         datedCollections: DatedImported[] }
