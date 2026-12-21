@@ -4,6 +4,7 @@ title: Backups tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:04:35Z'
+updated_date: '2026-12-21T17:13:23Z'
 labels:
   - frontend
   - docs
@@ -33,6 +34,7 @@ Review of the readability and of the journeys of the Backups tab (TASK-109): 14 
 - [ ] #9 In a disabled block only the controls are dimmed: its labels and its reason line stay readable; the Git block stays whole
 - [ ] #10 A history row with failures writes their cause on a second line, in the game red
 - [ ] #11 The history and the dated backups are visible on the same screen
+- [ ] #12 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
 <!-- AC:END -->
 
 ## Definition of Done

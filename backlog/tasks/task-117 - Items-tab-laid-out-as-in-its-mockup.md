@@ -4,6 +4,7 @@ title: Items tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:06:57Z'
+updated_date: '2026-12-21T17:13:22Z'
 labels:
   - frontend
   - docs
@@ -37,6 +38,7 @@ Review of the readability and of the journeys of the Items tab (TASK-106): 14 fi
 - [ ] #13 The filter block All / Active / Archived no longer carries the word used for the place of an item
 - [ ] #14 Opening a group selects no copy: the card opens only on a click on a copy
 - [ ] #15 The syntax help of the search field is written at a readable size; an example button still replaces the search
+- [ ] #16 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
 <!-- AC:END -->
 
 ## Definition of Done
