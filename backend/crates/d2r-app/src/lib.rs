@@ -11,6 +11,7 @@ pub mod collection;
 pub mod data;
 pub mod error_chain;
 pub mod error_messages;
+pub mod exclusive_work;
 pub mod export;
 pub mod facade;
 pub mod favourites;
@@ -27,6 +28,7 @@ pub mod save_store;
 pub mod saves_write_lock;
 pub mod scan;
 pub mod settings;
+pub mod storage_layout;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 pub mod time;

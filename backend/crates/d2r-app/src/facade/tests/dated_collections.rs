@@ -15,7 +15,6 @@ use super::{
     zip,
 };
 use crate::backup::BackupTrigger;
-use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::dated_collection::DatedCollection;
 use crate::collection::dated_restore::DatedChoice;
@@ -28,6 +27,7 @@ use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
 use crate::data::data_folder::{CheckedContent, DataFile};
 use crate::data::data_import::DataImportError;
+use crate::exclusive_work::ExclusiveWork;
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{
     Application, BackupCommands, CollectionCommands, DataCommands, SettingsCommands, TrayFacade,

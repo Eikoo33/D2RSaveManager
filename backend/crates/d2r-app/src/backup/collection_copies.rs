@@ -20,18 +20,11 @@ use d2r_core::game_mode::GameMode;
 use crate::backup::{CopyFailure, CopyReport};
 use crate::collection::collection_service::SharedCollections;
 use crate::collection::collection_store::LoadedCollection;
-use crate::collection::copy_store::CollectionCopyStore;
+use crate::collection::copy_store::{
+    COPY_FILE, CollectionCopyStore, DATED_COPY_FILE, TROPHIES_COPY_FILE,
+};
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::time::clock::Clock;
-
-/// Name of the copy of the collection in a dated folder.
-pub const COPY_FILE: &str = "collection.json";
-
-/// Name of the copy of the dated collection in a dated folder.
-pub const DATED_COPY_FILE: &str = "collection-dated.json";
-
-/// Name of the copy of the trophies in a dated folder.
-pub const TROPHIES_COPY_FILE: &str = "collection-trophies.json";
 
 /// What the copy of one collection file of a mode did.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

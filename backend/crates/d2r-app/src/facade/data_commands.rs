@@ -6,13 +6,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use d2r_core::game_mode::GameMode;
 
-use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::dated_restore::DatedChoice;
 use crate::data::data_export::{DataExportFile, export_data};
 use crate::data::data_folder::{DataFile, UnreadableDataFile};
 use crate::data::data_import::{
     CheckedImport, DataImport, DataImportError, refused, refused_while_running,
 };
+use crate::exclusive_work::ExclusiveWork;
 use crate::inbound::DataCommands;
 use crate::models::collection::DatedOutcome;
 use crate::models::data::{DataImportInspection, DataImportResult};

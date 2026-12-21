@@ -14,6 +14,15 @@ use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::mode_collection::Collection;
 use crate::collection::trophy::Trophy;
 
+/// Name of the copy of the collection in a dated folder.
+pub const COPY_FILE: &str = "collection.json";
+
+/// Name of the copy of the dated collection in a dated folder.
+pub const DATED_COPY_FILE: &str = "collection-dated.json";
+
+/// Name of the copy of the trophies in a dated folder.
+pub const TROPHIES_COPY_FILE: &str = "collection-trophies.json";
+
 /// Reading and writing of the copies of the collections.
 pub trait CollectionCopyStore {
     /// The copy of a collection kept in the file `file`: `NotStarted` when there is no such

@@ -22,7 +22,6 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::base_name;
 use thiserror::Error;
 
-use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::backup_copies::set_aside_in_free_file;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::dated_collection::DatedCollection;
@@ -33,6 +32,7 @@ use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::mode_collection::Collection;
 use crate::collection::trophy::Trophy;
 use crate::data::data_folder::{CheckedContent, DataFile, DataFolder, Manifest};
+use crate::exclusive_work::ExclusiveWork;
 use crate::models::collection::{CollectionState, DatedOutcome};
 use crate::models::data::{
     CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
@@ -671,7 +671,6 @@ mod tests {
     use super::{
         CheckedFile, CheckedImport, DataImport, DataImportError, refused, refused_while_running,
     };
-    use crate::backup::recorded_backups::ExclusiveWork;
     use crate::collection::dated_collection::DatedCollection;
     use crate::collection::dated_restore::DatedChoice;
     use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
@@ -680,6 +679,7 @@ mod tests {
     use crate::collection::start_snapshot::StartSnapshot;
     use crate::collection::trophy::Trophy;
     use crate::data::data_folder::{CheckedContent, DataFile, Manifest};
+    use crate::exclusive_work::ExclusiveWork;
     use crate::models::collection::{CollectionState, DatedOutcome};
     use crate::models::data::{
         CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
