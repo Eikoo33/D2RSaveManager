@@ -4,6 +4,7 @@ title: 'Refactor: split the application facade of d2r-app by domain, after an an
 status: To Do
 assignee: []
 created_date: '2026-12-21T07:23:09Z'
+updated_date: '2026-12-21T07:23:53Z'
 labels:
   - backend
   - docs
@@ -48,3 +49,11 @@ Open questions, to ask the user when the task is launched:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The goal is a code that is easy to maintain: modules with clear borders, a change that stays in its domain, files a person can read. Separate crates are not a goal in themselves | user |
+<!-- SECTION:NOTES:END -->

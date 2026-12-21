@@ -4,6 +4,7 @@ title: 'Study: break the dependency cycle between the modules of d2r-app'
 status: To Do
 assignee: []
 created_date: '2026-12-21T07:23:34Z'
+updated_date: '2026-12-21T07:23:53Z'
 labels:
   - backend
   - docs
@@ -57,3 +58,13 @@ Open questions, to ask the user when the task is launched:
 - [ ] #2 Each refactoring kept by the user is a Backlog task of its own, with its acceptance criteria
 - [ ] #3 No code changed by this task
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | The goal is a code that is easy to maintain: modules with clear borders, a change that stays in its domain, files a person can read. Separate crates are not a goal in themselves | user |
+
+| 2026-12-21 | Consequence for open question 2: the study aims at clean borders inside d2r-app first; separate crates are only looked at if they make the code easier to maintain | orchestrator |
+<!-- SECTION:NOTES:END -->
