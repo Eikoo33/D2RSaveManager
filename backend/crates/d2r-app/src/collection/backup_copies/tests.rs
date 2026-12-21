@@ -168,6 +168,7 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
             set_aside: Some(SET_ASIDE.to_owned()),
             dated: DatedOutcome::None,
             dated_set_aside: None,
+            dated_won_as_trophy: false,
             trophies_added: 0,
         })
     );

@@ -199,7 +199,7 @@ impl DataFolder for FsDataFolder {
     }
 
     /// Read and written by the store of the dated collections and the trophies, as the next
-    /// three.
+    /// four.
     fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String> {
         JsonCollectionStore::new(&self.dir).trophies(mode)
     }
@@ -214,6 +214,10 @@ impl DataFolder for FsDataFolder {
 
     fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
         JsonCollectionStore::new(&self.dir).set_aside_dated(mode, to)
+    }
+
+    fn delete_dated(&self, mode: GameMode) -> io::Result<bool> {
+        JsonCollectionStore::new(&self.dir).delete_dated(mode)
     }
 }
 
@@ -718,7 +722,7 @@ mod tests {
     }
 
     #[test]
-    fn the_dated_collection_is_read_and_set_aside_from_the_folder_of_the_collections() {
+    fn the_dated_collection_is_read_set_aside_and_deleted_from_the_folder_of_the_collections() {
         let (dir, folder) = folder();
         assert_eq!(folder.dated(WARLOCK), LoadedDatedCollection::Absent);
         let to = dir.path().join("set-aside/dated.json");
@@ -735,6 +739,11 @@ mod tests {
             LoadedDatedCollection::Kept(json_collection_store::dated_of(text).expect("read"))
         );
         assert!(folder.set_aside_dated(WARLOCK, &to).expect("set aside"));
+        assert_eq!(fs::read(&to).expect("read"), text.as_bytes());
+        assert!(folder.delete_dated(WARLOCK).expect("deleted"));
+        assert!(!dir.path().join("collection/rotw-dated.json").exists());
+        assert!(!folder.delete_dated(WARLOCK).expect("nothing to delete"));
+        // the file set aside stays
         assert_eq!(fs::read(&to).expect("read"), text.as_bytes());
     }
 

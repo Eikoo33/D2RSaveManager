@@ -5,10 +5,13 @@
 //! - the trophies of a game mode, added to those in place;
 //! - the dated collection of a game mode, put back, kept or replaced as
 //!   [`crate::collection::dated_restore::decide`] says: when another one is in progress, the
-//!   user chooses, one choice for the whole zip. The one replaced is set aside first.
+//!   user chooses, one choice for the whole zip. The one replaced is set aside first;
+//! - the dated collection in progress of a game mode, ended when a trophy of the zip has its
+//!   start date: it was already won, so it is set aside, then deleted unless the one of the zip
+//!   is written in its place.
 //!
-//! The import never deletes a file, and makes no other copy of the files it replaces: a file
-//! the zip does not hold is kept, the dated collection of a mode included. The locks and the
+//! The import deletes no other file, and makes no other copy of the files it replaces: a file
+//! the zip does not hold is kept. The locks and the
 //! reload of what the application keeps in memory are the facade's (see [`crate::facade`]).
 
 use std::collections::HashSet;
@@ -24,7 +27,7 @@ use crate::collection::backup_copies::set_aside_file;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::dated_collection::DatedCollection;
 use crate::collection::dated_restore::{
-    ChoiceRequired, DatedChoice, decide, log_dated_outcome, merged_trophies,
+    ChoiceRequired, DatedChoice, DatedDecision, decide, log_dated_outcome, merged_trophies,
 };
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::mode_collection::Collection;
@@ -136,6 +139,15 @@ impl CheckedImport {
             })
     }
 
+    /// The dated collection of `mode` that the zip holds, absent when it holds none.
+    fn dated_of(&self, mode: GameMode) -> LoadedDatedCollection {
+        self.dated_collections()
+            .find(|(of, _)| *of == mode)
+            .map_or(LoadedDatedCollection::Absent, |(_, dated)| {
+                LoadedDatedCollection::Kept(dated.clone())
+            })
+    }
+
     /// The trophies of `mode` that the zip holds, none when it holds no trophies of `mode`.
     fn trophies_of(&self, mode: GameMode) -> &[Trophy] {
         self.files
@@ -188,9 +200,9 @@ struct DatedPlan {
     /// The trophies of each mode whose trophies the zip holds: their number in place, and
     /// those written.
     trophies: Vec<(GameMode, usize, Vec<Trophy>)>,
-    /// What becomes of each dated collection of the zip, with the file the one replaced is set
-    /// aside in.
-    dated: Vec<(GameMode, DatedOutcome, Option<String>)>,
+    /// What becomes of the dated collections of each mode whose dated collection or trophies
+    /// the zip holds, when something does, with the file the one in progress is set aside in.
+    dated: Vec<(GameMode, DatedDecision, Option<String>)>,
 }
 
 impl DataImport<'_> {
@@ -298,7 +310,14 @@ impl DataImport<'_> {
         let current = self.folder.dated(mode);
         let kept = self.folder.trophies(mode).unwrap_or_default();
         let trophies = merged_trophies(kept, import.trophies_of(mode));
-        let decided = decide(Some(dated), &current, &trophies, None);
+        let brought = LoadedDatedCollection::Kept(dated.clone());
+        let decided = decide(
+            &brought,
+            &current,
+            &trophies,
+            import.trophies_of(mode),
+            None,
+        );
         ImportedDatedCollection {
             mode,
             started_at: dated.started_at(),
@@ -307,7 +326,9 @@ impl DataImport<'_> {
                 LoadedDatedCollection::Absent | LoadedDatedCollection::Unreadable { .. } => None,
             },
             current_unreadable: matches!(current, LoadedDatedCollection::Unreadable { .. }),
-            already_trophy: decided == Ok(DatedOutcome::AlreadyTrophy),
+            already_trophy: decided
+                .is_ok_and(|decision| decision.outcome == DatedOutcome::AlreadyTrophy),
+            current_won_as_trophy: decided.is_ok_and(|decision| decision.won_as_trophy),
             choice_required: decided == Err(ChoiceRequired),
         }
     }
@@ -339,7 +360,9 @@ impl DataImport<'_> {
     /// - the trophies: those of the zip are added to those in place ([`merged_trophies`]);
     /// - the dated collections: each is written only when [`decide`] puts it back, after the one
     ///   in progress is set aside when it replaces it. `choice` is the user's, for every mode
-    ///   in conflict.
+    ///   in conflict;
+    /// - a dated collection in progress that a trophy of the zip has won is set aside, then
+    ///   deleted once every file is written, unless the one of the zip is written in its place.
     ///
     /// Refused before any write when a mode is in conflict without a choice. Stops before any
     /// write when trophies in place cannot be read or a dated collection cannot be set aside,
@@ -374,14 +397,29 @@ impl DataImport<'_> {
             }
             written.push(path);
         }
+        // once the trophies are written: the dated collections already won are deleted
+        for (mode, ..) in plan
+            .dated
+            .iter()
+            .filter(|(_, decision, _)| decision.removes())
+        {
+            if let Err(error) = self.folder.delete_dated(*mode) {
+                let reason = format!("the dated collection in progress cannot be deleted: {error}");
+                return Err(stopped(
+                    DataFile::DatedCollection(*mode).path(),
+                    reason,
+                    written,
+                ));
+            }
+        }
         for (mode, before, after) in &replaced {
             tracing::info!(
                 "Collection of {mode} replaced by the import: {} before, {after} finds after",
                 finds_before(before)
             );
         }
-        for (mode, outcome, set_aside) in &plan.dated {
-            log_dated_outcome(*mode, "the import", *outcome, set_aside.as_deref());
+        for (mode, decision, set_aside) in &plan.dated {
+            log_dated_outcome(*mode, "the import", *decision, set_aside.as_deref());
         }
         for (mode, before, after) in &plan.trophies {
             tracing::info!(
@@ -398,10 +436,11 @@ impl DataImport<'_> {
             dated_collections: plan
                 .dated
                 .into_iter()
-                .map(|(mode, dated, set_aside)| DatedImported {
+                .map(|(mode, decision, set_aside)| DatedImported {
                     mode,
-                    dated,
+                    dated: decision.outcome,
                     set_aside,
+                    won_as_trophy: decision.won_as_trophy,
                 })
                 .collect(),
         };
@@ -435,15 +474,32 @@ impl DataImport<'_> {
                 trophies.push((*mode, kept.len(), merged_trophies(kept, imported)));
             }
         }
+        // the modes of the dated collections of the zip, then those of its trophies alone
+        let mut modes: Vec<GameMode> = import.dated_collections().map(|(mode, _)| mode).collect();
+        for (mode, ..) in &trophies {
+            if !modes.contains(mode) {
+                modes.push(*mode);
+            }
+        }
         let mut dated = Vec::new();
         let mut conflicts = Vec::new();
-        for (mode, brought) in import.dated_collections() {
+        for mode in modes {
             let merged = match trophies.iter().find(|(of, ..)| *of == mode) {
                 Some((_, _, merged)) => merged.clone(),
                 None => self.trophies_in_place(mode, &DataFile::DatedCollection(mode))?,
             };
-            match decide(Some(brought), &self.folder.dated(mode), &merged, choice) {
-                Ok(outcome) => dated.push((mode, outcome, None)),
+            let brought = import.dated_of(mode);
+            let current = self.folder.dated(mode);
+            match decide(
+                &brought,
+                &current,
+                &merged,
+                import.trophies_of(mode),
+                choice,
+            ) {
+                Ok(decision)
+                    if decision.outcome == DatedOutcome::None && !decision.won_as_trophy => {}
+                Ok(decision) => dated.push((mode, decision, None)),
                 Err(ChoiceRequired) => conflicts.push(mode),
             }
         }
@@ -452,8 +508,8 @@ impl DataImport<'_> {
                 modes: conflicts,
             }));
         }
-        for (mode, outcome, set_aside) in &mut dated {
-            if *outcome != DatedOutcome::Replaced {
+        for (mode, decision, set_aside) in &mut dated {
+            if !decision.sets_aside() {
                 continue;
             }
             let name = format!("dated-collection-{}", mode.backup_suffix());
@@ -493,9 +549,9 @@ impl DataImport<'_> {
 impl DatedPlan {
     /// Whether the dated collection of `mode` in the zip is written.
     fn puts_back(&self, mode: GameMode) -> bool {
-        self.dated.iter().any(|(of, outcome, _)| {
-            *of == mode && matches!(outcome, DatedOutcome::Restored | DatedOutcome::Replaced)
-        })
+        self.dated
+            .iter()
+            .any(|(of, decision, _)| *of == mode && decision.puts_back())
     }
 }
 
@@ -1262,6 +1318,7 @@ mod tests {
             mode: WARLOCK,
             dated,
             set_aside: set_aside.map(str::to_owned),
+            won_as_trophy: false,
         }]
     }
 
@@ -1363,11 +1420,13 @@ mod tests {
                     mode: EXPANSION,
                     dated: DatedOutcome::Kept,
                     set_aside: None,
+                    won_as_trophy: false,
                 },
                 DatedImported {
                     mode: WARLOCK,
                     dated: DatedOutcome::Restored,
                     set_aside: None,
+                    won_as_trophy: false,
                 },
             ])
         );
@@ -1428,6 +1487,200 @@ mod tests {
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
+    /// A checked import of the settings, then the dated collection `brought` of Reign of the
+    /// Warlock unless none, then its trophies started at 10 and 40.
+    fn winning_import(brought: Option<i64>) -> CheckedImport {
+        let mut files = vec![(DataFile::Settings, "settings", CheckedContent::Other)];
+        if let Some(start) = brought {
+            files.push((
+                DataFile::DatedCollection(WARLOCK),
+                "dated",
+                CheckedContent::DatedCollection(dated(start)),
+            ));
+        }
+        files.push((
+            DataFile::Trophies(WARLOCK),
+            "trophies",
+            CheckedContent::Trophies(vec![trophy(10, &[]), trophy(40, &[])]),
+        ));
+        checked(files)
+    }
+
+    /// What became of the dated collections of Reign of the Warlock, the one in progress won
+    /// as a trophy and set aside.
+    fn won(dated: DatedOutcome) -> Vec<DatedImported> {
+        vec![DatedImported {
+            mode: WARLOCK,
+            dated,
+            set_aside: Some(DATED_SET_ASIDE.to_owned()),
+            won_as_trophy: true,
+        }]
+    }
+
+    /// The log of the end of the dated collection in progress, won as a trophy of the zip.
+    fn ended() -> (Level, String) {
+        (
+            Level::INFO,
+            format!(
+                "Dated collection of Reign of the Warlock, softcore in progress ended: a trophy \
+                 of the import has its start date; the one in progress set aside in \
+                 {DATED_SET_ASIDE}"
+            ),
+        )
+    }
+
+    #[test]
+    fn a_trophy_of_the_zip_ends_the_dated_collection_in_progress_it_already_won() {
+        // the zip holds no dated collection, or the same one: none is put back
+        for (brought, outcome, written) in [
+            (None, DatedOutcome::None, vec!["settings.json"]),
+            (Some(40), DatedOutcome::AlreadyTrophy, vec!["settings.json"]),
+        ] {
+            let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
+
+            // no choice is asked: the one in progress is already a trophy
+            let (result, files, logs) = imported_dated(&store, &winning_import(brought), None);
+
+            assert_eq!(
+                result.map(|result| result.dated_collections),
+                Ok(won(outcome))
+            );
+            assert_eq!(files, written);
+            assert_eq!(
+                store.set_aside_files(),
+                [(WARLOCK, PathBuf::from(DATED_SET_ASIDE))]
+            );
+            assert_eq!(store.load_dated(WARLOCK), LoadedDatedCollection::Absent);
+            assert_eq!(
+                store.trophies(WARLOCK),
+                Ok(vec![trophy(10, &[]), trophy(40, &[])])
+            );
+            assert!(logs.contains(&ended()), "{logs:?}");
+        }
+    }
+
+    #[test]
+    fn a_dated_collection_of_the_zip_takes_the_place_of_the_one_in_progress_it_ended() {
+        let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
+
+        let (result, written, logs) = imported_dated(&store, &winning_import(Some(50)), None);
+
+        assert_eq!(
+            result.map(|result| result.dated_collections),
+            Ok(won(DatedOutcome::Restored))
+        );
+        assert_eq!(written, ["settings.json", "collection/rotw-dated.json"]);
+        assert_eq!(
+            store.set_aside_files(),
+            [(WARLOCK, PathBuf::from(DATED_SET_ASIDE))]
+        );
+        assert!(logs.contains(&ended()), "{logs:?}");
+        assert!(
+            logs.contains(&(
+                Level::INFO,
+                "Dated collection of Reign of the Warlock, softcore put back from the import"
+                    .to_owned()
+            ))
+        );
+    }
+
+    #[test]
+    fn trophies_of_the_zip_that_end_no_dated_collection_say_nothing_of_it() {
+        // the one in progress started at 30: no trophy of the zip has its start date
+        let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(30));
+        let (result, _, _) = imported_dated(&store, &winning_import(None), None);
+        assert_eq!(result.map(|result| result.dated_collections), Ok(vec![]));
+        assert_eq!(
+            store.load_dated(WARLOCK),
+            LoadedDatedCollection::Kept(dated(30))
+        );
+        assert_eq!(store.set_aside_files(), []);
+    }
+
+    #[test]
+    fn a_dated_collection_already_won_that_cannot_be_set_aside_stops_the_import_before_any_write() {
+        let store = FakeDatedCollectionStore::default()
+            .with_dated(WARLOCK, dated(40))
+            .refusing_set_aside();
+        let (result, written, _) = imported_dated(&store, &winning_import(None), None);
+        assert_eq!(
+            result,
+            Err(DataImportError::WriteFailed {
+                path: "collection/rotw-dated.json".to_owned(),
+                reason: format!(
+                    "the dated collection in progress cannot be set aside in {DATED_SET_ASIDE}: \
+                     access denied"
+                ),
+                written: vec![],
+            })
+        );
+        assert_eq!(written, Vec::<String>::new());
+        assert_eq!(store.trophies(WARLOCK), Ok(vec![]));
+    }
+
+    #[test]
+    fn a_dated_collection_already_won_that_cannot_be_deleted_stops_the_import_at_the_end() {
+        let store = FakeDatedCollectionStore::default()
+            .with_dated(WARLOCK, dated(40))
+            .undeletable();
+        let (result, _, logs) = imported_dated(&store, &winning_import(None), None);
+        let written = vec![
+            "settings.json".to_owned(),
+            "collection/rotw-trophies.json".to_owned(),
+        ];
+        assert_eq!(
+            result,
+            Err(DataImportError::WriteFailed {
+                path: "collection/rotw-dated.json".to_owned(),
+                reason: "the dated collection in progress cannot be deleted: file in use"
+                    .to_owned(),
+                written,
+            })
+        );
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        // the trophies are written, the one in progress stays
+        assert_eq!(
+            store.trophies(WARLOCK),
+            Ok(vec![trophy(10, &[]), trophy(40, &[])])
+        );
+        assert_eq!(
+            store.load_dated(WARLOCK),
+            LoadedDatedCollection::Kept(dated(40))
+        );
+    }
+
+    #[test]
+    fn the_inspection_says_when_a_trophy_of_the_zip_ends_the_dated_collection_in_progress() {
+        let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
+        let folder = FakeDataFolder::default()
+            .with_dated_store(&store)
+            .checking(b"rotw", Ok(CheckedContent::DatedCollection(dated(50))))
+            .checking(
+                b"trophies",
+                Ok(CheckedContent::Trophies(vec![trophy(40, &[])])),
+            );
+        let collections = FakeCollectionStore::default();
+        let import = importer(&folder, &collections);
+        let zip = zip(&[
+            ("collection/rotw-dated.json", "rotw"),
+            ("collection/rotw-trophies.json", "trophies"),
+        ]);
+        let inspection = import.inspect(&zip).expect("an export");
+        assert_eq!(
+            inspection.dated_collections,
+            [ImportedDatedCollection {
+                mode: WARLOCK,
+                started_at: at(50),
+                current_started_at: Some(at(40)),
+                current_unreadable: false,
+                already_trophy: false,
+                current_won_as_trophy: true,
+                choice_required: false,
+            }]
+        );
+        assert_eq!(folder.written(), []);
+    }
+
     #[test]
     fn the_dated_collections_of_a_zip_are_compared_with_those_in_progress() {
         let store = FakeDatedCollectionStore::default()
@@ -1466,6 +1719,7 @@ mod tests {
             current_started_at: current_started_at.map(at),
             current_unreadable,
             already_trophy,
+            current_won_as_trophy: false,
             choice_required,
         };
         assert_eq!(

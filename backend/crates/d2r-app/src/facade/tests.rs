@@ -2664,6 +2664,7 @@ fn a_copy_restored_is_the_collection_of_the_mode_shown_at_once_and_the_scans_go_
             ),
             dated: DatedOutcome::None,
             dated_set_aside: None,
+            dated_won_as_trophy: false,
             trophies_added: 0,
         }
     );

@@ -3350,13 +3350,14 @@ components:
       description: a dated collection of the zip, compared with the dated collection in progress of its mode and with its trophies
       type: object
       additionalProperties: false
-      required: [mode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy, choiceRequired]
+      required: [mode, startedAt, currentStartedAt, currentUnreadable, alreadyTrophy, currentWonAsTrophy, choiceRequired]
       properties:
         mode: { $ref: '#/components/schemas/GameMode' }
         startedAt: { type: integer, format: int64, description: 'when it was started (ms since 1970)' }
         currentStartedAt: { type: [integer, 'null'], format: int64, description: 'when the dated collection in progress of its mode was started (ms since 1970); null when there is none or when it cannot be read' }
         currentUnreadable: { type: boolean, description: 'the dated collection in progress of its mode cannot be read' }
         alreadyTrophy: { type: boolean, description: 'a trophy of its mode, in the data folder or in the zip, has its start date: it is not put back' }
+        currentWonAsTrophy: { type: boolean, description: 'a trophy of the zip has the start date of the dated collection in progress of its mode: that one was already won, so the import sets it aside and ends it, without a choice' }
         choiceRequired: { type: boolean, description: 'another dated collection of its mode is in progress, readable or not: the import needs the choice of the user' }
     ImportedCollection:
       description: a collection of the zip, and the one of its mode in the data folder that the import replaces
@@ -3404,21 +3405,22 @@ components:
         collections: { type: integer, format: int32, minimum: 0, description: 'collections replaced' }
         favouriteLists: { type: integer, format: int32, minimum: 0, description: 'favourite lists written' }
         histories: { type: integer, format: int32, minimum: 0, description: 'histories replaced' }
-        datedCollections: { type: array, items: { $ref: '#/components/schemas/DatedImported' }, description: 'what became of each dated collection of the zip, in the order of the zip' }
+        datedCollections: { type: array, items: { $ref: '#/components/schemas/DatedImported' }, description: 'what became of each dated collection of the zip, in the order of the zip; then one entry per mode whose dated collection in progress a trophy of the zip ended, the zip holding no dated collection of that mode (`dated` is then `none`)' }
     DatedImported:
-      description: what an import did with a dated collection of the zip
+      description: what an import did with the dated collections of a mode, the one of the zip and the one in progress
       type: object
       additionalProperties: false
-      required: [mode, dated, setAside]
+      required: [mode, dated, setAside, wonAsTrophy]
       properties:
         mode: { $ref: '#/components/schemas/GameMode' }
         dated: { $ref: '#/components/schemas/DatedOutcome' }
-        setAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when none was replaced' }
+        setAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when none was replaced nor ended, or when it had no file' }
+        wonAsTrophy: { type: boolean, description: 'a trophy of the zip has the start date of the dated collection in progress: it was already won, so it was set aside, then deleted or replaced by the one of the zip' }
     DatedOutcome:
       description: |
         What became of a dated collection brought back by a restore or an import:
         - `none`: there was none to bring back;
-        - `restored`: put back, as none was in progress;
+        - `restored`: put back, as none was in progress, or the one in progress was already won as a trophy;
         - `kept`: the one in progress was kept, as the user chose;
         - `replaced`: it replaced the one in progress, set aside first;
         - `alreadyTrophy`: not put back, as a trophy has its start date;
@@ -3449,14 +3451,15 @@ components:
     CollectionRestored:
       type: object
       additionalProperties: false
-      required: [day, startedAt, found, setAside, dated, datedSetAside, trophiesAdded]
+      required: [day, startedAt, found, setAside, dated, datedSetAside, datedWonAsTrophy, trophiesAdded]
       properties:
         day: { type: string, description: 'dated folder of the backup of the collection restored' }
         startedAt: { type: integer, format: int64, description: 'when the collection restored was started (ms since 1970)' }
         found: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue it holds as found' }
         setAside: { type: [string, 'null'], description: 'full path of the file the collection replaced, set aside in `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json`; null when the mode had no collection file' }
         dated: { $ref: '#/components/schemas/DatedOutcome' }
-        datedSetAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when none was replaced' }
+        datedSetAside: { type: [string, 'null'], description: 'full path of the file the dated collection in progress was set aside in, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`; null when none was replaced nor ended, or when it had no file' }
+        datedWonAsTrophy: { type: boolean, description: 'a trophy of the backup has the start date of the dated collection in progress: it was already won, so it was set aside, then deleted or replaced by the one of the backup' }
         trophiesAdded: { type: integer, format: int32, minimum: 0, description: 'trophies of the backup added to those of the mode, those with a start date already there left out' }
     DatedCollections:
       description: the dated collection of the game mode shown and its trophies; nothing while the dated collections are turned off

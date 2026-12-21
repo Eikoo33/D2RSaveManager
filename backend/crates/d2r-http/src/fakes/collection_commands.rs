@@ -210,6 +210,7 @@ impl CollectionCommands for FakeApp {
             set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
             dated: outcome,
             dated_set_aside,
+            dated_won_as_trophy: false,
             trophies_added,
         };
         self.collections

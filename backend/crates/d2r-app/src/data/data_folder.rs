@@ -223,6 +223,10 @@ pub trait DataFolder {
     /// new file `to`, creating its folders; refused when `to` exists. Whether there was a file
     /// to copy.
     fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool>;
+
+    /// Deletes the file of the dated collection of `mode`, readable or not. Whether there was
+    /// one.
+    fn delete_dated(&self, mode: GameMode) -> io::Result<bool>;
 }
 
 #[cfg(test)]

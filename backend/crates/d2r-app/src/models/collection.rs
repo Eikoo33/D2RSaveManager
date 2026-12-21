@@ -217,7 +217,7 @@ pub struct CollectionBackup {
 pub enum DatedOutcome {
     /// Nothing brought: the dated collection in progress, if any, stays.
     None,
-    /// Put back: none was in progress.
+    /// Put back: none was in progress, or the one in progress was already won as a trophy.
     Restored,
     /// The one in progress is kept, as the user chose.
     Kept,
@@ -248,8 +248,11 @@ pub struct CollectionRestored {
     pub dated: DatedOutcome,
     /// The file the dated collection replaced was set aside in, its full path as Windows writes
     /// it (`<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`); none when
-    /// no dated collection was replaced.
+    /// no dated collection was replaced nor ended.
     pub dated_set_aside: Option<String>,
+    /// A trophy of the backup has the start date of the dated collection in progress: it was
+    /// already won, so it was set aside then removed, or replaced by the one of the backup.
+    pub dated_won_as_trophy: bool,
     /// Number of trophies of the backup added to those of the mode.
     pub trophies_added: usize,
 }
@@ -440,11 +443,12 @@ mod tests {
             set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
             dated: DatedOutcome::AlreadyTrophy,
             dated_set_aside: None,
+            dated_won_as_trophy: true,
             trophies_added: 2,
         };
         assert_eq!(
             json(&restored),
-            r#"{"day":"20261210-ROTW","startedAt":5,"found":12,"setAside":"C:\\data\\set-aside\\20261216\\collection-ROTW-143012.json","dated":"alreadyTrophy","datedSetAside":null,"trophiesAdded":2}"#
+            r#"{"day":"20261210-ROTW","startedAt":5,"found":12,"setAside":"C:\\data\\set-aside\\20261216\\collection-ROTW-143012.json","dated":"alreadyTrophy","datedSetAside":null,"datedWonAsTrophy":true,"trophiesAdded":2}"#
         );
     }
 }

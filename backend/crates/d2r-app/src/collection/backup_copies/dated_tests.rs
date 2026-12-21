@@ -158,6 +158,7 @@ fn the_dated_collection_and_the_trophies_of_the_backup_are_put_back_when_the_mod
             set_aside: Some(SET_ASIDE.to_owned()),
             dated: DatedOutcome::Restored,
             dated_set_aside: None,
+            dated_won_as_trophy: false,
             trophies_added: 2,
         })
     );
@@ -562,4 +563,183 @@ fn trophies_or_a_dated_collection_that_cannot_be_written_stop_the_restore() {
         Err(CollectionCopyError::Unwritable("disk full".to_owned()))
     );
     assert_eq!(held(&collections), in_progress(50));
+}
+
+/// The log of the end of the dated collection in progress, won as a trophy of the backup.
+fn ended(set_aside: &str) -> Logged {
+    info(&format!(
+        "Dated collection of Reign of the Warlock, softcore in progress ended: a trophy of the \
+         backup 20261208-ROTW has its start date; the one in progress set aside in {set_aside}"
+    ))
+}
+
+/// The stores of a mode whose dated collection in progress started at `current`, and of a
+/// backup holding the trophies started at 10 and 20 and the dated collection `brought`.
+fn winning(current: i64, brought: LoadedDatedCollection) -> Stores {
+    let mut collections = FakeCollectionStore::default()
+        .with_collection(WARLOCK, Collection::start(Timestamp::from_millis(1)))
+        .with_copy(COPY, Collection::start(Timestamp::from_millis(2)))
+        .with_trophies_copy(TROPHIES_COPY, vec![trophy(10), trophy(20)]);
+    collections = match brought {
+        LoadedDatedCollection::Absent => collections,
+        LoadedDatedCollection::Kept(dated) => collections.with_dated_copy(DATED_COPY, dated),
+        LoadedDatedCollection::Unreadable { reason } => {
+            collections.unreadable_copy(DATED_COPY, &reason)
+        }
+    };
+    Stores {
+        collections,
+        dated: FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(current)),
+    }
+}
+
+#[test]
+fn a_trophy_of_the_backup_ends_the_dated_collection_in_progress_it_already_won() {
+    let unreadable = LoadedDatedCollection::Unreadable {
+        reason: "bad json".to_owned(),
+    };
+    // nothing brought, one that cannot be read, or the same one: none is put back
+    for (brought, outcome) in [
+        (LoadedDatedCollection::Absent, DatedOutcome::None),
+        (unreadable, DatedOutcome::Unreadable),
+        (
+            LoadedDatedCollection::Kept(dated(20)),
+            DatedOutcome::AlreadyTrophy,
+        ),
+    ] {
+        let stores = winning(20, brought);
+        let collections = stores.shared();
+        assert_eq!(held(&collections), in_progress(20));
+
+        // no choice is asked: the one in progress is already a trophy
+        let (restored, logs) = Stores::restored(&collections, None);
+
+        let restored = restored.expect("restored");
+        assert_eq!(
+            (
+                restored.dated,
+                restored.dated_set_aside.as_deref(),
+                restored.dated_won_as_trophy,
+                restored.trophies_added
+            ),
+            (outcome, Some(DATED_SET_ASIDE), true, 2)
+        );
+        assert_eq!(
+            stores.dated.set_aside_files(),
+            [(WARLOCK, PathBuf::from(DATED_SET_ASIDE))]
+        );
+        assert_eq!(
+            stores.dated.load_dated(WARLOCK),
+            LoadedDatedCollection::Absent
+        );
+        assert_eq!(held(&collections), DatedState::Absent);
+        assert_eq!(
+            stores.dated.trophies(WARLOCK),
+            Ok(vec![trophy(10), trophy(20)])
+        );
+        assert_eq!(
+            stores.collections.collection(WARLOCK),
+            Some(Collection::start(Timestamp::from_millis(2)))
+        );
+        assert!(logs.contains(&ended(DATED_SET_ASIDE)), "{logs:?}");
+    }
+}
+
+#[test]
+fn a_dated_collection_of_the_backup_takes_the_place_of_the_one_in_progress_it_ended() {
+    let stores = winning(10, LoadedDatedCollection::Kept(dated(50)));
+    let collections = stores.shared();
+
+    let (restored, logs) = Stores::restored(&collections, None);
+
+    let restored = restored.expect("restored");
+    assert_eq!(
+        (
+            restored.dated,
+            restored.dated_set_aside.as_deref(),
+            restored.dated_won_as_trophy
+        ),
+        (DatedOutcome::Restored, Some(DATED_SET_ASIDE), true)
+    );
+    assert_eq!(
+        stores.dated.set_aside_files(),
+        [(WARLOCK, PathBuf::from(DATED_SET_ASIDE))]
+    );
+    assert_eq!(
+        stores.dated.load_dated(WARLOCK),
+        LoadedDatedCollection::Kept(dated(50))
+    );
+    assert_eq!(held(&collections), in_progress(50));
+    assert_eq!(
+        logs,
+        [
+            info(
+                "Trophies of Reign of the Warlock, softcore restored from the backup \
+                 20261208-ROTW: 2 added"
+            ),
+            ended(DATED_SET_ASIDE),
+            info(
+                "Dated collection of Reign of the Warlock, softcore put back from the backup \
+                 20261208-ROTW"
+            ),
+            collection_restored(),
+        ]
+    );
+}
+
+#[test]
+fn a_dated_collection_already_won_that_cannot_be_set_aside_stops_the_restore() {
+    let mut stores = winning(10, LoadedDatedCollection::Absent);
+    stores.dated = stores.dated.clone().refusing_set_aside();
+    let collections = stores.shared();
+
+    let (restored, _) = Stores::restored(&collections, None);
+
+    assert_eq!(
+        restored,
+        Err(CollectionCopyError::DatedNotSetAside(
+            "access denied".to_owned()
+        ))
+    );
+    assert_eq!(stores.dated.writes(), 0);
+    assert_eq!(stores.dated.trophies(WARLOCK), Ok(vec![]));
+    assert_eq!(held(&collections), in_progress(10));
+    assert_eq!(
+        stores.collections.collection(WARLOCK),
+        Some(Collection::start(Timestamp::from_millis(1)))
+    );
+}
+
+#[test]
+fn a_dated_collection_already_won_that_cannot_be_deleted_stops_the_restore() {
+    let mut stores = winning(10, LoadedDatedCollection::Absent);
+    stores.dated = stores.dated.clone().undeletable();
+    let collections = stores.shared();
+
+    let (restored, logs) = Stores::restored(&collections, None);
+
+    assert_eq!(
+        restored,
+        Err(CollectionCopyError::Unwritable("file in use".to_owned()))
+    );
+    assert_eq!(
+        logs.last(),
+        Some(&(
+            Level::ERROR,
+            "Restore of the collection of Reign of the Warlock, softcore from the backup \
+             20261208-ROTW failed: the dated collection in progress cannot be deleted: file in \
+             use"
+            .to_owned()
+        ))
+    );
+    // the trophies are written, the one in progress stays, the collection is not restored
+    assert_eq!(
+        stores.dated.trophies(WARLOCK),
+        Ok(vec![trophy(10), trophy(20)])
+    );
+    assert_eq!(held(&collections), in_progress(10));
+    assert_eq!(
+        stores.collections.collection(WARLOCK),
+        Some(Collection::start(Timestamp::from_millis(1)))
+    );
 }

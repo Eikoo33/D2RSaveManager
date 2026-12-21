@@ -204,4 +204,9 @@ impl DataFolder for FakeDataFolder {
         let dated = self.state().dated.clone();
         dated.set_aside_dated(mode, to)
     }
+
+    fn delete_dated(&self, mode: GameMode) -> io::Result<bool> {
+        let dated = self.state().dated.clone();
+        dated.delete_dated(mode)
+    }
 }

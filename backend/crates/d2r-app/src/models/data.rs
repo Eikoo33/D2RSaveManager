@@ -43,6 +43,9 @@ pub struct ImportedDatedCollection {
     pub current_unreadable: bool,
     /// A trophy of its mode or of the zip has its start date: it is not put back.
     pub already_trophy: bool,
+    /// A trophy of the zip has the start date of the dated collection in progress of its mode:
+    /// that one was already won, so the import sets it aside and ends it, without a choice.
+    pub current_won_as_trophy: bool,
     /// Another dated collection of its mode is in progress, readable or not: the import needs
     /// the choice of the user.
     pub choice_required: bool,
@@ -120,19 +123,25 @@ pub struct DataImportResult {
     pub favourite_lists: usize,
     /// Number of histories replaced.
     pub histories: usize,
-    /// What became of each dated collection of the zip, in its order.
+    /// What became of each dated collection of the zip, in its order, then of each dated
+    /// collection in progress that a trophy of the zip ended, the zip holding no dated
+    /// collection of its mode.
     pub dated_collections: Vec<DatedImported>,
 }
 
-/// What an import did with a dated collection of the zip.
+/// What an import did with the dated collections of a game mode: the one of the zip, and the
+/// one in progress.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DatedImported {
     /// Its game mode.
     pub mode: GameMode,
-    /// What became of it.
+    /// What became of the dated collection of the zip; `none` when the zip holds none.
     pub dated: DatedOutcome,
-    /// The file the dated collection it replaced was set aside in, its full path as Windows
-    /// writes it; none when none was replaced.
+    /// The file the dated collection in progress was set aside in, its full path as Windows
+    /// writes it; none when none was replaced nor ended.
     pub set_aside: Option<String>,
+    /// A trophy of the zip has the start date of the dated collection in progress: it was
+    /// already won, so it was set aside then removed, or replaced by the one of the zip.
+    pub won_as_trophy: bool,
 }

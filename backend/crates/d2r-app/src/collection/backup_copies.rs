@@ -16,13 +16,10 @@ use crate::backup::restore::SET_ASIDE_DIR;
 use crate::collection::collection_service::{KnownDated, SharedCollections};
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::copy_store::CollectionCopyStore;
-use crate::collection::dated_collection::DatedCollection;
-use crate::collection::dated_restore::{
-    ChoiceRequired, DatedChoice, decide, log_dated_outcome, merged_trophies,
-};
+use crate::collection::dated_restore::{DatedChoice, decide, log_dated_outcome, merged_trophies};
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::trophy::Trophy;
-use crate::models::collection::{CollectionBackup, CollectionRestored, DatedOutcome};
+use crate::models::collection::{CollectionBackup, CollectionRestored};
 use crate::save_store::SaveStoreError;
 use crate::time::clock::Clock;
 
@@ -162,7 +159,10 @@ impl SharedCollections {
     /// - its trophies are added to those of the mode ([`merged_trophies`]);
     /// - its dated collection is put back, kept or replaced as [`decide`] says. When another
     ///   one is in progress and the user did not choose (`restore.dated`), the restore is
-    ///   refused before any write.
+    ///   refused before any write;
+    /// - the dated collection in progress is ended when one of its trophies has its start date:
+    ///   it was already won, so it is set aside, then removed unless the one of the backup is
+    ///   written in its place.
     ///
     /// Refused when there is no copy of the collection or when it cannot be read, and when the
     /// trophies of the mode cannot be read while the backup brings trophies or a dated
@@ -170,7 +170,8 @@ impl SharedCollections {
     /// put back. What is replaced is first copied to `<data folder>/set-aside/YYYYMMDD/`
     /// (`collection-<suffix>-HHMMSS.json`, `dated-collection-<suffix>-HHMMSS.json`, local date
     /// and time of `clock`); when it cannot be, nothing changes. The trophies are written
-    /// first, then the dated collection, then the collection.
+    /// first, then the dated collection (or the one in progress is deleted), then the
+    /// collection.
     pub fn restore_copy(
         &self,
         clock: &dyn Clock,
@@ -234,17 +235,24 @@ impl SharedCollections {
         let kept_count = kept_trophies.len();
         let trophies = merged_trophies(kept_trophies, &brought.trophies);
         let trophies_added = trophies.len() - kept_count;
-        let outcome = match &brought.dated {
-            None => DatedOutcome::Unreadable,
-            Some(dated) => {
-                let current = &known.dated_of(&*self.dated, mode).dated;
-                match decide(dated.as_ref(), current, &trophies, choice) {
-                    Ok(outcome) => outcome,
-                    Err(ChoiceRequired) => {
-                        return refused(CollectionCopyError::DatedChoiceRequired);
-                    }
-                }
-            }
+        let decided = {
+            let nothing = LoadedDatedCollection::Absent;
+            // the one in progress matters only when something is brought
+            let current = if brought.brings() {
+                &known.dated_of(&*self.dated, mode).dated
+            } else {
+                &nothing
+            };
+            decide(
+                &brought.dated,
+                current,
+                &trophies,
+                &brought.trophies,
+                choice,
+            )
+        };
+        let Ok(decision) = decided else {
+            return refused(CollectionCopyError::DatedChoiceRequired);
         };
         let catalogue = Catalogue::game(mode.game_kind);
         let kept = known.of(&*self.store, mode);
@@ -267,7 +275,7 @@ impl SharedCollections {
                 return Err(CollectionCopyError::NotSetAside(error.to_string()));
             }
         };
-        let dated_set_aside = if outcome == DatedOutcome::Replaced {
+        let dated_set_aside = if decision.sets_aside() {
             let name = format!("dated-collection-{}", mode.backup_suffix());
             let file = set_aside_file(data_dir, clock, &name);
             match self.dated.set_aside_dated(mode, &file) {
@@ -292,20 +300,26 @@ impl SharedCollections {
                 "Trophies of {mode} restored from the backup {day}: {trophies_added} added"
             );
         }
-        if let (Some(Some(dated)), DatedOutcome::Restored | DatedOutcome::Replaced) =
-            (brought.dated, outcome)
-        {
+        if let (LoadedDatedCollection::Kept(dated), true) = (brought.dated, decision.puts_back()) {
             if let Err(error) = self.dated.save_dated(mode, &dated) {
                 failed(format!("the dated collection cannot be written: {error}"));
                 return Err(CollectionCopyError::Unwritable(error.to_string()));
             }
             *known.dated_of(&*self.dated, mode) =
                 KnownDated::read(LoadedDatedCollection::Kept(dated));
+        } else if decision.removes() {
+            if let Err(error) = self.dated.delete_dated(mode) {
+                failed(format!(
+                    "the dated collection in progress cannot be deleted: {error}"
+                ));
+                return Err(CollectionCopyError::Unwritable(error.to_string()));
+            }
+            *known.dated_of(&*self.dated, mode) = KnownDated::read(LoadedDatedCollection::Absent);
         }
         log_dated_outcome(
             mode,
             &format!("the backup {day}"),
-            outcome,
+            decision,
             dated_set_aside.as_deref(),
         );
         if let Err(error) = self.store.save(mode, &copy) {
@@ -330,8 +344,9 @@ impl SharedCollections {
             started_at,
             found,
             set_aside,
-            dated: outcome,
+            dated: decision.outcome,
             dated_set_aside,
+            dated_won_as_trophy: decision.won_as_trophy,
             trophies_added,
         })
     }
@@ -339,17 +354,13 @@ impl SharedCollections {
     /// The dated collection and the trophies of `mode` that the backup `day` holds in its
     /// dated folder `folder`. What cannot be read is logged and not brought.
     fn brought_dated(&self, mode: GameMode, day: &str, folder: &Path) -> Brought {
-        let dated = match self.copies.load_dated_copy(&folder.join(DATED_COPY_FILE)) {
-            LoadedDatedCollection::Absent => Some(None),
-            LoadedDatedCollection::Kept(dated) => Some(Some(dated)),
-            LoadedDatedCollection::Unreadable { reason } => {
-                tracing::warn!(
-                    "The dated collection kept in the backup {day} cannot be read, it is not \
-                     put back for {mode}: {reason}"
-                );
-                None
-            }
-        };
+        let dated = self.copies.load_dated_copy(&folder.join(DATED_COPY_FILE));
+        if let LoadedDatedCollection::Unreadable { reason } = &dated {
+            tracing::warn!(
+                "The dated collection kept in the backup {day} cannot be read, it is not put \
+                 back for {mode}: {reason}"
+            );
+        }
         let trophies = self
             .copies
             .load_trophies_copy(&folder.join(TROPHIES_COPY_FILE))
@@ -366,8 +377,8 @@ impl SharedCollections {
 
 /// What a backup holds of the dated collections of a mode, besides its collection.
 struct Brought {
-    /// Its dated collection, none inside when it holds none; none when it cannot be read.
-    dated: Option<Option<DatedCollection>>,
+    /// Its dated collection, absent when it holds none.
+    dated: LoadedDatedCollection,
     /// Its trophies, none when it holds none or when they cannot be read.
     trophies: Vec<Trophy>,
 }
@@ -375,7 +386,7 @@ struct Brought {
 impl Brought {
     /// Whether it brings a dated collection or trophies.
     fn brings(&self) -> bool {
-        matches!(self.dated, Some(Some(_))) || !self.trophies.is_empty()
+        matches!(self.dated, LoadedDatedCollection::Kept(_)) || !self.trophies.is_empty()
     }
 }
 

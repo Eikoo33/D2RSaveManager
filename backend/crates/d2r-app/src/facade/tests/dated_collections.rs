@@ -233,6 +233,75 @@ fn a_dated_collection_that_an_import_failed_to_write_is_not_read_again() {
     assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
 }
 
+#[test]
+fn a_dated_collection_that_an_imported_trophy_ended_is_forgotten_and_a_new_one_can_start() {
+    let mut fixture = with_lydia("en");
+    let store = fixture.dated_collections.clone();
+    fixture.data = FakeDataFolder::default()
+        .with_dated_store(&store)
+        .checking(b"trophies", Ok(CheckedContent::Trophies(vec![trophy(T0)])));
+    let facade = fixture.facade();
+    facade.start_dated_collection().expect("started");
+    assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
+
+    // a trophy of the zip has its start date: it was already won elsewhere
+    let imported = facade
+        .import_data(&zip(&[("collection/rotw-trophies.json", "trophies")]), None)
+        .expect("imported");
+
+    assert_eq!(
+        imported
+            .dated_collections
+            .iter()
+            .map(|dated| (dated.dated, dated.won_as_trophy))
+            .collect::<Vec<_>>(),
+        [(DatedOutcome::None, true)]
+    );
+    // forgotten at once, and the scan after the import does not bring it back
+    assert_eq!(held_since(&facade), None);
+    facade.rescan_now();
+    assert_eq!(held_since(&facade), None);
+    assert_eq!(
+        store.load_dated(GameMode::default()),
+        LoadedDatedCollection::Absent
+    );
+    assert_eq!(store.trophies(GameMode::default()), Ok(vec![trophy(T0)]));
+    // a new one can start
+    assert!(facade.start_dated_collection().is_ok());
+}
+
+#[test]
+fn a_dated_collection_that_a_restored_trophy_ended_is_forgotten_and_a_new_one_can_start() {
+    let mut fixture = with_collection_copies();
+    fixture.collections = fixture.collections.clone().with_trophies_copy(
+        "C:\\D2R\\copies\\20261216-ROTW\\collection-trophies.json",
+        vec![trophy(T0 - 9)],
+    );
+    fixture.dated_collections = fixture
+        .dated_collections
+        .clone()
+        .with_dated(GameMode::default(), dated(T0 - 9));
+    let facade = fixture.facade();
+    assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0 - 9)));
+
+    let restored = facade
+        .restore_collection("20261216-ROTW", None)
+        .expect("restored");
+
+    assert_eq!(
+        (restored.dated, restored.dated_won_as_trophy),
+        (DatedOutcome::None, true)
+    );
+    assert_eq!(held_since(&facade), None);
+    facade.rescan_now();
+    assert_eq!(held_since(&facade), None);
+    assert_eq!(
+        fixture.dated_collections.load_dated(GameMode::default()),
+        LoadedDatedCollection::Absent
+    );
+    assert!(facade.start_dated_collection().is_ok());
+}
+
 /// What the start and the deletion of the dated collection of the mode shown answer, and what
 /// they log, asked from `facade`.
 fn start_and_delete(facade: &Facade) -> Answers {

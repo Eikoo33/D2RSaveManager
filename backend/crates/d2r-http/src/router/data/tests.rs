@@ -196,6 +196,7 @@ fn inspecting() -> FakeApp {
             current_started_at: Some(Timestamp::from_millis(1_767_225_660_000)),
             current_unreadable: false,
             already_trophy: false,
+            current_won_as_trophy: false,
             choice_required: true,
         }],
     });
@@ -206,10 +207,11 @@ fn inspecting() -> FakeApp {
         histories: 1,
         dated_collections: vec![DatedImported {
             mode: GameMode::new(GameKind::Warlock, false),
-            dated: DatedOutcome::Replaced,
+            dated: DatedOutcome::Restored,
             set_aside: Some(
                 "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json".to_owned(),
             ),
+            won_as_trophy: true,
         }],
     });
     app
@@ -249,6 +251,7 @@ async fn the_zip_of_an_inspection_is_passed_on_and_its_answer_served() {
                 "currentStartedAt": 1_767_225_660_000_i64,
                 "currentUnreadable": false,
                 "alreadyTrophy": false,
+                "currentWonAsTrophy": false,
                 "choiceRequired": true,
             }],
         })
@@ -270,8 +273,9 @@ async fn the_zip_of_an_import_is_passed_on_and_what_it_replaced_served() {
             "histories": 1,
             "datedCollections": [{
                 "mode": { "gameKind": "rotw", "hardcore": false },
-                "dated": "replaced",
+                "dated": "restored",
                 "setAside": "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json",
+                "wonAsTrophy": true,
             }],
         })
     );

@@ -203,7 +203,8 @@ async fn a_copy_is_restored_by_its_day() {
             200,
             json!({"day": "20261216-ROTW", "startedAt": 5, "found": 12,
                 "setAside": r"C:\data\set-aside\20261216\collection-ROTW-143012.json",
-                "dated": "none", "datedSetAside": null, "trophiesAdded": 0})
+                "dated": "none", "datedSetAside": null, "datedWonAsTrophy": false,
+                "trophiesAdded": 0})
         )
     );
     let (status, _) = send(
