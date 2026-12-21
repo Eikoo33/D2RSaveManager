@@ -2056,8 +2056,9 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
   | Toast | Stays |
   |---|---|
-  | most toasts | 4.5 s |
+  | a toast, by default | 4.5 s |
   | error | 7 s |
+  | some information toasts | their own time, for example 2 s after a reload of the saves |
   | success of a restore of a backup of the collection (section 7.13) | until the user closes it |
   | success of an import of the data (section 7.6) | until the user closes it |
 
