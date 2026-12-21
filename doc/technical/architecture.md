@@ -195,7 +195,7 @@ backend/
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
       src/ (root)             facade, inbound ports, save files, save store and folder opener ports, archive, models, write lock, errors, testing
       src/facade/             the facade, one file per inbound port it implements, and its tests
-      src/scan/               scan, snapshot, library, reads and search
+      src/scan/               scan, snapshot, library, reads and search, item ids and numbering
       src/backup/             backup, restore, git, game process
       src/history/            scan and backup histories
       src/item_move/          item move and move buffer
@@ -1125,6 +1125,9 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | Module | What it does |
 |---|---|
 | `scan.rs` (parent) | `item_hash`: the `contentHash` of a record; `MiscItems` and `is_hidden` (below); `occupied_cells` |
+| `item_id` | `ItemId`, `OwnerId`: an owner `<folder>/<name>`, and an item by its order number `<folder>/<name>#<n>`; read by `parse`, written by `Display` |
+| `item_key` | `ItemKey`, the item id of the API (TASK-49); read by `parse`, written by `Display` (forms below) |
+| `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
 | `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
@@ -1142,6 +1145,9 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
 | `item_search` | the item search: facets, groups, sort, pages |
 
+- **`numbered_items`.**
+  - `character_items` / `stash_items`: the items numbered as by the scan, with their `Origin`. The move and the buffer use them too.
+  - `NumberedItem::listed`: the place in the format of `ItemRecord`.
 - **`MiscItems`.**
   - `MiscItems::of` reads the settings.
   - `MiscItems::hides` a code of a miscellaneous item (`ItemBase.misc_item`) while they are hidden. The scan, the move and the buffer share this one rule.
@@ -1150,6 +1156,14 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
   - It fills `CharacterInfo.homonym_folders` with the other folders holding a save of the same name, regardless of case.
   - `SaveLibrary::refresh_locked` calls it after `scan_saves`. `scan_saves` also scans the characters of a dated backup: they keep an empty list.
 - **`snapshot`.** It also holds the hidden items and cells of each character and shared stash, and the carry conflicts and statistics of each character, by its identifier. `read_queries::character` and `read_queries::stash` give them back.
+
+**`ItemKey` forms:**
+
+| Form | Example |
+|---|---|
+| `Game` | `1a2b3c4d` |
+| `Duplicate` | `<folder>/<name>#1a2b3c4d` |
+| `Compact` | `<folder>/<name>#<n>` |
 
 #### backup/
 
@@ -1238,8 +1252,6 @@ The item move.
 | Module | What it does |
 |---|---|
 | `save_rewrite` | `rewrite_saves`: one or more saves rewritten all or nothing (below); `RewriteError` |
-| `item_id` | `ItemId`, `OwnerId`: an owner `<folder>/<name>`, and an item by its order number `<folder>/<name>#<n>`; read by `parse`, written by `Display` |
-| `item_key` | `ItemKey`, the item id of the API (TASK-49); read by `parse`, written by `Display` (forms below) |
 | `reference_key` | the key of a buffer reference in the API, `<folder>/<file>\|<list>\|<start>-<end>\|<identifier>\|<hash>`, and its reading |
 | `move_request` | a move as the API asks it (below) |
 | `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer of a game mode |
@@ -1256,14 +1268,6 @@ The item move.
 
 If a rename fails, the files already replaced are put back from their `.bak`.
 
-**`ItemKey` forms:**
-
-| Form | Example |
-|---|---|
-| `Game` | `1a2b3c4d` |
-| `Duplicate` | `<folder>/<name>#1a2b3c4d` |
-| `Compact` | `<folder>/<name>#<n>` |
-
 **`move_request`.**
 
 - The destination is read from `owner`, `place`, `slot`, `cell` (`parse_destination`).
@@ -1274,9 +1278,7 @@ If a rename fails, the files already replaced are put back from their `.bak`.
 **`save_items`.**
 
 - `owner_file`: the file of an owner, case ignored.
-- `character_items` / `stash_items`: the items numbered as by the scan, with their `Origin`.
-- `NumberedItem::movable`: the check of an allowed source.
-- `NumberedItem::listed`: the place in the format of `ItemRecord`.
+- `movable`: the check of an allowed source, for an item numbered by `scan::numbered_items`.
 
 **`BufferService`.**
 
