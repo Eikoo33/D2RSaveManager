@@ -363,7 +363,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 29 pages, 3.9 MB on 2026-12-17.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 50 pages, 5.5 MB.
 
 ## Updating the game data after a D2R patch
 
