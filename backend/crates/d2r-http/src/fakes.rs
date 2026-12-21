@@ -155,6 +155,7 @@ impl FakeApp {
                 live_scan_seconds: 0,
                 mule_regex: "^(Mule|Toto)".to_owned(),
                 show_misc_items: false,
+                dated_collections: true,
                 log_level: LogLevel::Info,
                 game_mode: GameMode::default(),
                 game_mode_locked: false,

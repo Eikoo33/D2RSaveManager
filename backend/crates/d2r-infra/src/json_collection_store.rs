@@ -124,22 +124,26 @@ impl CollectionCopyStore for JsonCollectionStore {
         Self::save_file(file, collection)
     }
 
-    /// A partial file set aside is removed after a failure.
     fn set_aside(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
-        let file = self.file(mode);
-        if !file.exists() {
-            return Ok(false);
-        }
-        fs::create_dir_all(to.parent().unwrap_or(Path::new("")))?;
-        let mut target = OpenOptions::new().write(true).create_new(true).open(to)?;
-        File::open(&file)
-            .and_then(|mut source| io::copy(&mut source, &mut target))
-            .inspect_err(|_| {
-                drop(target);
-                let _ = fs::remove_file(to);
-            })?;
-        Ok(true)
+        set_aside(&self.file(mode), to)
     }
+}
+
+/// Copies `file`, as it is, to the new file `to`, creating its folders; refused when `to`
+/// exists. Whether there was a file to copy. A partial copy is removed after a failure.
+fn set_aside(file: &Path, to: &Path) -> io::Result<bool> {
+    if !file.exists() {
+        return Ok(false);
+    }
+    fs::create_dir_all(to.parent().unwrap_or(Path::new("")))?;
+    let mut target = OpenOptions::new().write(true).create_new(true).open(to)?;
+    File::open(file)
+        .and_then(|mut source| io::copy(&mut source, &mut target))
+        .inspect_err(|_| {
+            drop(target);
+            let _ = fs::remove_file(to);
+        })?;
+    Ok(true)
 }
 
 /// A collection as its file holds it.

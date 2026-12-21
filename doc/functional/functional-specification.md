@@ -1608,6 +1608,18 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a collection that a scan cannot write, the first time | error |
   | a collection that the following scans still cannot write, until a write succeeds again | debug |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
+  | a dated collection started, with the number of items kept at its start (EF-COL-12) | information |
+  | a start of a dated collection refused (EF-COL-12) | information |
+  | the new finds a scan records in a dated collection, and a rune taken as made in the Horadric Cube (EF-COL-13) | information |
+  | a dated collection that a scan cannot write, the first time; then while it still cannot (EF-COL-13) | error; debug |
+  | a dated collection kept as a trophy (EF-COL-14) | information |
+  | a complete dated collection that cannot be kept as a trophy, the first time; then while it still cannot (EF-COL-14) | error; debug |
+  | a dated collection deleted, with the finds lost and where it was set aside (EF-COL-15) | information |
+  | a deletion of a dated collection refused (EF-COL-15) | information |
+  | a deletion of a dated collection that fails (EF-COL-15) | error |
+  | the dated collections turned off or on (EF-COL-16) | information |
+  | a dated collection paused, then resumed with the number of items added to its start (EF-COL-16) | information |
+  | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits (EF-COL-16) | information; debug |
   | an export of the data, with its number of files and its size (EF-DON-01) | information |
   | an export of the data that fails on a file that cannot be read | error |
   | an import of the data inspected, with its number of files and the version that exported it (EF-DON-02) | information |
@@ -2003,6 +2015,63 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - A mode without a collection gets the copy, nothing is set aside.
   - No save is written: the restore is allowed while the game runs.
   - Each restore, done or refused, is written to the log (EF-JRN-01).
+
+- **EF-COL-12** Start of a dated collection. Besides its global collection, each game mode can have one dated collection in progress. It counts only what is found after its start (rules: [business-rules.md](business-rules.md#dated-collections)). The user starts the dated collection of the mode shown. The application keeps what the saves of the mode hold at that moment: every item and the number of each rune. Nothing of it ever counts.
+
+  | Case | What happens |
+  |---|---|
+  | the dated collections are turned off (EF-COL-16) | refused |
+  | a dated collection of the mode is in progress, readable or not | refused: it must be complete or deleted first |
+  | a save of the mode cannot be read | refused: the refusal names the save |
+  | no save of the mode is found | refused |
+  | otherwise | started now, with nothing found |
+
+- **EF-COL-13** Finds of a dated collection. After each scan, the dated collection in progress of each game mode, shown or not, records what is new since its start:
+  1. the finds of the Chronicle dated from its start, even when the item is no longer in the saves;
+  2. the items that the saves did not hold at its start;
+  3. the runes picked up since the last scan, as for the global collection (EF-COL-09).
+
+  | Case | Counts |
+  |---|---|
+  | an item held at the start, moved to another character | no |
+  | an item held at the start that became a runeword | no, unless the Chronicle dates its first find after the start |
+  | a new item found after the start | yes |
+  | a rune held at the start | no |
+
+  - Each new find is new for the user. While a dated collection is in progress, the number of new finds of the mode is the one of the dated collection. Consulting the collection clears the novelties of both collections.
+  - A dated collection that cannot be read records nothing. It is never overwritten.
+  - When the dated collection cannot be written, the next scan writes it again. Nothing is lost.
+
+- **EF-COL-14** Trophies. A dated collection complete at 100 % becomes a trophy. A trophy keeps its start date, its end date and its finds. It is read-only and never deleted. The end date is the date of the scan that finds the last entry. A new dated collection can then start.
+  - When the trophies cannot be read, the complete dated collection stays as it is. Nothing is lost. It becomes a trophy at the first scan after the trophies can be read again.
+
+- **EF-COL-15** Deletion of a dated collection. The user can delete the dated collection of the mode shown, readable or not.
+
+  | Case | What happens |
+  |---|---|
+  | the dated collections are turned off (EF-COL-16) | refused |
+  | the mode has no dated collection | refused |
+  | the dated collection cannot be set aside | refused, nothing is changed |
+  | otherwise | its file is set aside in the data folder, then deleted. Its finds and their dates are lost |
+
+  - The global collection, the trophies and the collections of the other modes do not change.
+  - Each deletion, done, refused or failed, is written to the log (EF-JRN-01).
+
+- **EF-COL-16** Turning the dated collections off. A setting turns the dated collections off. It is on by default.
+  - When the user turns the setting off, the interface warns: nothing counts until the setting is on again, and what is found meanwhile never counts.
+  - Turning the setting off scans at once. That scan pauses the dated collection in progress of each mode. The pause survives a restart.
+  - Off, the dated collection in progress and the trophies are kept as they are. The scans record nothing in them, and nothing is deleted. The number of new finds is the one of the global collection.
+  - Turning the setting on again scans at once. The first scan that reads every save of the mode resumes its dated collection:
+
+    | Found during the pause | Counts |
+    |---|---|
+    | an item still in the saves | never: it joins the items held at the start |
+    | an item sold or dropped during the pause | never |
+    | a rune picked up during the pause | never |
+    | a find of the Chronicle dated in the pause | never, even later |
+
+  - While a save of the mode cannot be read, the dated collection stays paused. The resume waits for a scan that reads every save.
+  - Turning the setting off or on, each pause and each resume are written to the log (EF-JRN-01).
 
 ### 4.21 Export and import of the data
 

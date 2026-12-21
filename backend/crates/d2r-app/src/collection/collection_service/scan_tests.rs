@@ -18,6 +18,7 @@ use crate::collection::mode_collection::{Collection, Find, Origin, chronicle_dat
 use crate::scan::snapshot::Snapshot;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
@@ -28,6 +29,7 @@ pub(super) const SECOND_SCAN: i64 = NOW + 120_000;
 /// The store of the collections, and what the services over it share.
 pub(super) struct Fixture {
     pub(super) store: FakeCollectionStore,
+    pub(super) dated: FakeDatedCollectionStore,
     clock: FakeClock,
     known: Mutex<KnownCollections>,
 }
@@ -37,6 +39,7 @@ impl Fixture {
     pub(super) fn new(store: FakeCollectionStore) -> Self {
         Fixture {
             store,
+            dated: FakeDatedCollectionStore::default(),
             clock: clock(),
             known: Mutex::default(),
         }
@@ -50,8 +53,10 @@ impl Fixture {
     fn service(&self) -> CollectionService<'_> {
         CollectionService {
             store: &self.store,
+            dated: &self.dated,
             clock: &self.clock,
             known: &self.known,
+            dated_collections: true,
         }
     }
 

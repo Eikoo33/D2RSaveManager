@@ -1171,7 +1171,7 @@ paths:
     post:
       operationId: markCollectionSeen
       tags: [collection]
-      summary: The user has seen the collection of the game mode shown, none of its finds is a novelty any more
+      summary: The user has seen the collection of the game mode shown, none of its finds is a novelty any more, nor those of its dated collection
       description: |
         Written only when there were novelties; a collection not started has none. The body, if any, is ignored.
       responses:
@@ -1756,12 +1756,12 @@ components:
         liveScan: { type: boolean, description: "continuous scan active (game running)" }
         version: { type: string, description: 'version of the application (1.2.0)' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
-        collectionNovelties: { type: integer, format: int32, minimum: 0, description: 'finds of the collection of the mode shown not seen by the user yet; 0 when it is not started or unreadable' }
+        collectionNovelties: { type: integer, format: int32, minimum: 0, description: 'finds of the collection of the mode shown not seen by the user yet; 0 when it is not started or unreadable. When datedCollections is on and a readable dated collection is in progress, the finds of the dated collection instead' }
     Settings:
       type: object
       additionalProperties: false
-      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel,
-                 gameKind, hardcore, gameModeLocked, settingsVersion]
+      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems,
+                 datedCollections, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1770,6 +1770,7 @@ components:
         muleRegex: { type: string }
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
+        datedCollections: { type: boolean, description: 'the dated collections are used (true by default); false, the dated collection in progress is paused and the trophies are kept as they are: the scans record nothing in them, and what is found meanwhile never counts. A change of the value scans the saves at once' }
         logLevel: { $ref: '#/components/schemas/LogLevel' }
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }
@@ -1818,6 +1819,7 @@ components:
         muleRegex: { type: [string, 'null'], description: "regular expression (Rust `regex` syntax: no lookaround nor back-reference), case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: [boolean, 'null'] }
+        datedCollections: { type: [boolean, 'null'] }
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         gameKind: { type: [string, 'null'], enum: [expansion, rotw, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
@@ -3155,7 +3157,7 @@ components:
       additionalProperties: false
       required: [seen]
       properties:
-        seen: { type: integer, format: int32, minimum: 0, description: 'novelties cleared; 0 when there was none or the collection is not started' }
+        seen: { type: integer, format: int32, minimum: 0, description: 'novelties cleared, those of the collection plus those of the dated collection in progress; 0 when there was none or the collection is not started' }
     DataImportInspection:
       description: what the zip of an export holds, compared with the data folder
       type: object

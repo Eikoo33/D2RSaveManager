@@ -24,6 +24,8 @@ use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTrigger};
 use crate::collection::backup_copies::CollectionCopyError;
+use crate::collection::dated_service::{DatedCollectionError, DatedOverview, DatedState};
+use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::mode_collection::{Collection, Origin, Recording, Sighting};
 use crate::collection::rune_counts::RuneCounts;
 use crate::data::data_folder::DataFile;
@@ -59,6 +61,7 @@ use crate::testing::backup_target::FakeBackupTarget;
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::data_folder::FakeDataFolder;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::folder_opener::FakeFolderOpener;
@@ -156,6 +159,7 @@ impl Ports for FakePorts {
     type MoveBuffer = FakeMoveBufferStore;
     type Favourites = FakeFavouritesStore;
     type Collections = FakeCollectionStore;
+    type DatedCollections = FakeDatedCollectionStore;
     type Data = FakeDataFolder;
     type LogLevels = FakeLogLevels;
     type LogFiles = FakeLogFiles;
@@ -178,6 +182,7 @@ struct Fixture {
     buffer: FakeMoveBufferStore,
     favourites: FakeFavouritesStore,
     collections: FakeCollectionStore,
+    dated_collections: FakeDatedCollectionStore,
     data: FakeDataFolder,
     settings: FakeSettingsStore,
     git: FakeGit,
@@ -205,6 +210,7 @@ impl Fixture {
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             collections: FakeCollectionStore::default(),
+            dated_collections: FakeDatedCollectionStore::default(),
             data: FakeDataFolder::default(),
             settings: FakeSettingsStore::empty(),
             git: FakeGit::default(),
@@ -238,6 +244,7 @@ impl Fixture {
                 move_buffer: self.buffer.clone(),
                 favourites: self.favourites.clone(),
                 collections: self.collections.clone(),
+                dated_collections: self.dated_collections.clone(),
                 data: self.data.clone(),
                 log_levels: self.log_levels.clone(),
                 log_files: self.log_files.clone(),
@@ -1527,6 +1534,112 @@ fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode
     // the collection of each mode read once from the store, then kept in memory
     assert_eq!(fixture.collections.loads(), GameMode::ALL.len());
     assert_eq!(fixture.collections.writes(), 3);
+}
+
+#[test]
+fn the_dated_collection_of_the_mode_shown_starts_records_and_is_deleted_following_the_setting() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    let mode = GameMode::default();
+    let dated = &fixture.dated_collections;
+    assert_eq!(
+        facade.dated_collection(),
+        Err(DatedCollectionError::NotFound)
+    );
+    // started now, over what the saves hold: nothing found yet
+    assert_eq!(
+        facade.start_dated_collection(),
+        Ok(Timestamp::from_millis(T0))
+    );
+    assert_eq!(
+        facade.dated_collections(),
+        DatedOverview {
+            dated: DatedState::InProgress {
+                started_at: Timestamp::from_millis(T0),
+                found: 0,
+            },
+            trophies: Ok(Vec::new()),
+        }
+    );
+    assert_eq!(facade.dated_collection().map(|view| view.found), Ok(0));
+    assert_eq!(
+        facade.trophy(Timestamp::from_millis(T0)),
+        Err(DatedCollectionError::TrophyNotFound)
+    );
+    assert_eq!(dated.writes(), 1);
+
+    // a save that comes in: its items are new to the dated collection, whose novelties count
+    let _eikar = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Eikar.d2s", EIKAR);
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 2);
+    let found = facade.dated_collection().expect("in progress").found;
+    assert!(found > 0);
+    assert_eq!(facade.collection_novelties(mode), found);
+
+    // turned off: the scan made at once pauses it, the next ones record nothing in it, and
+    // the badge counts the global collection
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(false),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(dated.writes(), 3);
+    let LoadedDatedCollection::Kept(paused) = dated.load_dated(mode) else {
+        panic!("no dated collection");
+    };
+    assert!(paused.paused());
+    let _stash = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\ModernSharedStashSoftCoreV2.d2i", STASH);
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 3);
+    assert_eq!(
+        facade.collection_novelties(mode),
+        facade.collection().novelties
+    );
+    assert_eq!(
+        facade.delete_dated_collection(),
+        Err(DatedCollectionError::TurnedOff)
+    );
+
+    // turned on again: the scan made at once resumes it, the stash found in the pause counts
+    // for nothing
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(dated.writes(), 4);
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_eq!(facade.dated_collection().map(|view| view.found), Ok(found));
+    // the next scan records the finds of the Chronicle of the stash dated after the pause
+    // (the clock of the test stays at the start); an unchanged setting scans nothing more
+    facade.rescan_now();
+    assert_eq!(dated.writes(), 5);
+    facade
+        .update_settings(&SettingsUpdate {
+            dated_collections: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
+    assert_eq!(dated.writes(), 5);
+
+    // deleted, after it is set aside in the data folder
+    let deleted = facade.delete_dated_collection().expect("deleted");
+    assert!(deleted.found.is_some_and(|lost| lost > found));
+    assert!(
+        deleted
+            .set_aside
+            .is_some_and(|path| path.starts_with("C:\\data\\set-aside\\")),
+    );
+    assert_eq!(dated.load_dated(mode), LoadedDatedCollection::Absent);
 }
 
 #[test]

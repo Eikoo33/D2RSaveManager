@@ -4,6 +4,7 @@
 //! user, turned into trophies).
 
 use std::io;
+use std::path::Path;
 
 use d2r_core::game_mode::GameMode;
 
@@ -38,6 +39,11 @@ pub trait DatedCollectionStore {
     /// Deletes the dated collection of `mode`, readable or not. Whether there was one.
     fn delete_dated(&self, mode: GameMode) -> io::Result<bool>;
 
+    /// Copies the file of the dated collection of `mode`, as it is (readable or not), to the
+    /// new file `to`, creating its folders; refused when `to` exists. Whether there was a file
+    /// to copy.
+    fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool>;
+
     /// The trophies of `mode`, sorted by start date; why they cannot be read otherwise.
     fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String>;
 
@@ -53,11 +59,13 @@ pub trait DatedCollectionStore {
 /// The complete collection is written first by the scan that completes it. The trophy is
 /// added next, then the dated collection is deleted. A stop between two writes loses nothing:
 /// the complete collection is still kept, and doing this again adds no second trophy. A
-/// failure is logged; the dated collection is then kept.
+/// failure is logged as an error, unless the last try failed too (`failing`); the dated
+/// collection is then kept.
 pub fn keep_as_trophy(
     store: &dyn DatedCollectionStore,
     mode: GameMode,
     dated: &DatedCollection,
+    failing: bool,
 ) -> io::Result<bool> {
     let Some(trophy) = Trophy::of(dated) else {
         return Ok(false);
@@ -67,10 +75,16 @@ pub fn keep_as_trophy(
         .and_then(|()| store.delete_dated(mode))
         .map(|_| true)
         .inspect_err(|error| {
-            tracing::error!(
-                "The dated collection of {mode} cannot be kept as a trophy, it is kept as it \
-                 is: {error}"
-            );
+            if failing {
+                tracing::debug!(
+                    "The dated collection of {mode} still cannot be kept as a trophy: {error}"
+                );
+            } else {
+                tracing::error!(
+                    "The dated collection of {mode} cannot be kept as a trophy, it is kept as \
+                     it is: {error}"
+                );
+            }
         })
 }
 
@@ -138,7 +152,7 @@ mod tests {
         let store = FakeDatedCollectionStore::default()
             .with_dated(WARLOCK, complete(0))
             .with_trophy(WARLOCK, trophy(&complete(-100)));
-        let (kept, logs) = captured(|| keep_as_trophy(&store, WARLOCK, &complete(0)));
+        let (kept, logs) = captured(|| keep_as_trophy(&store, WARLOCK, &complete(0), false));
         assert!(kept.expect("kept"));
         assert_eq!(logs, []);
         assert_eq!(store.load_dated(WARLOCK), LoadedDatedCollection::Absent);
@@ -151,7 +165,7 @@ mod tests {
     #[test]
     fn a_dated_collection_in_progress_is_left_as_it_is() {
         let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(0, 3));
-        assert!(!keep_as_trophy(&store, WARLOCK, &dated(0, 3)).expect("nothing"));
+        assert!(!keep_as_trophy(&store, WARLOCK, &dated(0, 3), false).expect("nothing"));
         assert_eq!(
             store.load_dated(WARLOCK),
             LoadedDatedCollection::Kept(dated(0, 3))
@@ -164,7 +178,7 @@ mod tests {
         let store = FakeDatedCollectionStore::default()
             .with_dated(WARLOCK, complete(0))
             .unreadable_trophies(WARLOCK, "bad json");
-        let (kept, logs) = captured(|| keep_as_trophy(&store, WARLOCK, &complete(0)));
+        let (kept, logs) = captured(|| keep_as_trophy(&store, WARLOCK, &complete(0), false));
         assert!(kept.is_err());
         assert_eq!(
             logs,
@@ -182,11 +196,29 @@ mod tests {
     }
 
     #[test]
+    fn a_failure_that_lasts_is_logged_for_debugging_only() {
+        let store = FakeDatedCollectionStore::default()
+            .with_dated(WARLOCK, complete(0))
+            .unreadable_trophies(WARLOCK, "bad json");
+        let (kept, logs) = captured(|| keep_as_trophy(&store, WARLOCK, &complete(0), true));
+        assert!(kept.is_err());
+        assert_eq!(
+            logs,
+            [(
+                Level::DEBUG,
+                "The dated collection of Reign of the Warlock, softcore still cannot be kept as \
+                 a trophy: the trophies cannot be read: bad json"
+                    .to_owned()
+            )]
+        );
+    }
+
+    #[test]
     fn a_stop_before_the_deletion_loses_nothing_and_adds_no_second_trophy() {
         let store = FakeDatedCollectionStore::default()
             .with_dated(WARLOCK, complete(0))
             .undeletable();
-        let (kept, logs) = captured(|| keep_as_trophy(&store, WARLOCK, &complete(0)));
+        let (kept, logs) = captured(|| keep_as_trophy(&store, WARLOCK, &complete(0), false));
         assert!(kept.is_err());
         assert_eq!(
             logs,
@@ -205,7 +237,7 @@ mod tests {
         );
         // done again: one trophy, and no dated collection left
         store.make_deletable();
-        assert!(keep_as_trophy(&store, WARLOCK, &complete(0)).expect("kept"));
+        assert!(keep_as_trophy(&store, WARLOCK, &complete(0), false).expect("kept"));
         assert_eq!(store.trophies(WARLOCK), Ok(vec![trophy(&complete(0))]));
         assert_eq!(store.load_dated(WARLOCK), LoadedDatedCollection::Absent);
     }

@@ -832,7 +832,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
-| `DatedCollectionStore` | `collection::dated_store` | the dated collection of a game mode: `load_dated` (absent, kept, or unreadable with its reason), `save_dated`, `delete_dated`; its trophies: `trophies`, `add_trophy` | `JsonCollectionStore` |
+| `DatedCollectionStore` | `collection::dated_store` | the dated collection of a game mode: `load_dated` (absent, kept, or unreadable with its reason), `save_dated`, `delete_dated`, `set_aside_dated`; its trophies: `trophies`, `add_trophy` | `JsonCollectionStore` |
 | `CollectionCopyStore` | `collection::copy_store` | the copies of a collection in the backups: `load_copy`, `save_copy`, `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
@@ -915,7 +915,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 **`AppFacade`.**
 
-- It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store, the favourites store, the collections store and the data folder included.
+- It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store, the favourites store, the collections store, the store of the dated collections (`Ports::DatedCollections`) and the data folder included.
 - It implements every inbound port.
 - It owns one `BackupSnapshots`: the snapshot of the last backup read, apart from the library.
 - It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
@@ -975,7 +975,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - `inspect_data_import`: what a zip holds next to the data folder;
 - `import_data`: the zip written, under the locks of the import, then the settings, the histories and the collections read again (`data::data_import`).
 
-The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it holds the store of the collections, the store of their copies and `KnownCollections`. The facade shares it with the step after each scan (`record_scan`) and with `BackupService`. So the routes, the scans and the backups work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
+The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it holds the store of the collections, the store of their copies, the store of the dated collections and `KnownCollections`. The facade shares it with the step after each scan (`record_scan`) and with `BackupService`. So the routes, the scans and the backups work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
 
 **API DTOs** (`models.rs` + `models/`):
 
@@ -1327,6 +1327,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
 | `trophy` | `Trophy`, a dated collection complete at 100 %, read-only (below) |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection`, and `keep_as_trophy` (below) |
+| `dated_service` | the use cases of the dated collections, as methods of `CollectionService`, and `DatedCollectionError` (below) |
 
 `RuneGain::MadeInCube` is a rune made in the Horadric Cube from the runes lost just below, runes upgraded in a row included.
 
@@ -1343,10 +1344,10 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 
 | Function or type | What it does |
 |---|---|
-| `record_scan` | for every mode, starts its global collection by take-over when the scan found its saves and it has none, or records the finds of the scan in it (below) |
+| `record_scan` | for every mode, starts its global collection by take-over when the scan found its saves and it has none, or records the finds of the scan in it (below); then records in its dated collection (`record_dated`) |
 | `take_over` | the global collection of a mode, filled with its Chronicles and the items the scan saw (socketed items included), without novelties |
-| `novelties` | counts the novelties of a mode |
-| `mark_seen` | clears them |
+| `novelties` | counts the novelties of a mode: those of its dated collection while the setting `datedCollections` is on and it can be read, otherwise those of its global collection |
+| `mark_seen` | clears those of the global collection, then those of the dated collection while the setting is on |
 | `current` | gives the collection of a mode as it is held, for the copy at each backup |
 | `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
 | `CollectionError` | why a collection could not be changed |
@@ -1356,7 +1357,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
   - It records a rune only when it was picked up, not made in the Horadric Cube.
   - It keeps the numbers of runes of a scan that read every save.
 - The routes reach `CollectionService` through `CollectionCommands`.
-- `SharedCollections` holds the two stores and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock)` gives a `CollectionService` over them.
+- `SharedCollections` holds the three stores (`CollectionStore`, `CollectionCopyStore`, `DatedCollectionStore`) and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock, dated_collections)` gives a `CollectionService` over them, the setting `datedCollections` with it.
+- `KnownCollections` holds the global collection and the dated collection of each mode, each read once from its store. `forget(mode)` and `forget_dated(mode)` make the next use read them again.
 
 `collection_view` builds a `CollectionView` (`models/collection.rs`) from the catalogue of the mode, its collection and the items of the snapshot. The view holds:
 
@@ -1385,18 +1387,19 @@ The rules: [Collection](rules-implementation.md#collection).
 - A compact item, such as a rune, has no identity.
 - As text, an identity is `id:` and 8 hexadecimal digits, or `content:` and 16 hexadecimal digits (`Display`, `FromStr`).
 
-`StartSnapshot` holds the identity of every item of the mode at the start, catalogue entry or not, socketed items included. It also holds the number of each rune (`RuneCounts`). `holds(identity)` says whether an item was there at the start. `identities()` gives them back sorted, for the store.
+`StartSnapshot` holds the identity of every item of the mode at the start, catalogue entry or not, socketed items included. It also holds the number of each rune (`RuneCounts`). `holds(identity)` says whether an item was there at the start. `identities()` gives them back sorted, for the store. `add(identities)` adds the items a resume finds.
 
 `DatedCollection` wraps a `Collection` and its `StartSnapshot`:
 
 - `start(at, snapshot)` starts it with nothing found. The runes of the snapshot are the numbers of its last recorded scan.
 - `record(seen, catalogue)` records what a scan saw (`SeenInMode`: its date, the finds of the Chronicles, the `SeenItem`s, the numbers of runes). Every new find is a novelty. It returns `DatedRecorded`: new finds, finds updated by the Chronicle, numbers of runes replaced, collection completed.
 - `ended_at()` is the date of the scan that found the last entry of the catalogue. A complete collection records nothing more: it is a trophy.
-- `restore(collection, snapshot, ended_at)` gives back the dated collection a store kept. `snapshot()` gives its `StartSnapshot`.
+- `pause(at)` pauses it while the dated collections are off: it records nothing then. `resume(at, identities, runes)` ends the pause: the items held join the snapshot, and the runes held become the numbers kept. `pauses()` gives the pauses (`Pause`: `from`, and `to` once resumed).
+- `restore(collection, snapshot, ended_at, pauses)` gives back the dated collection a store kept. `snapshot()` gives its `StartSnapshot`.
 
 `record` takes, in order:
 
-1. the finds of the Chronicles dated from the start; an older one never counts;
+1. the finds of the Chronicles dated from the start and out of every pause; another one never counts;
 2. the entries of the items whose identity the snapshot does not hold; an item of the snapshot never counts, even when it became a runeword;
 3. the runes picked up, by `RuneCounts::gains` against the numbers of the last recorded scan. A rune made in the Horadric Cube does not count.
 
@@ -1405,14 +1408,28 @@ When a save of the mode could not be read, `SeenInMode.runes` is none. No rune i
 `Trophy` is a dated collection complete at 100 %:
 
 - `Trophy::of(dated)` gives the trophy of a complete `DatedCollection`, none while it is in progress.
-- It keeps the start date, the end date and the finds. It drops the snapshot and the numbers of runes.
+- It keeps the start date, the end date and the finds. It drops the snapshot, the numbers of runes and the pauses.
 - `restore(started_at, ended_at, finds)` gives back the trophy a store kept.
 
 `dated_store`:
 
 - The port `DatedCollectionStore` is apart from `CollectionStore`. The global collection keeps its port as it is. The dated collections have a life of their own: deleted by the user, turned into trophies.
 - `add_trophy` replaces a trophy of the same start date. It refuses trophies that cannot be read: they are never overwritten.
-- `keep_as_trophy(store, mode, dated)` turns a complete dated collection into a trophy. It adds the trophy, then deletes the dated collection. A stop between the two loses nothing, and doing it again adds no second trophy. A failure is logged as an `ERROR`. Order of the writes: [storage.md](storage.md#dated-collections-and-trophies).
+- `set_aside_dated(mode, to)` copies the file of the dated collection, as it is, before the user deletes it.
+- `keep_as_trophy(store, mode, dated, failing)` turns a complete dated collection into a trophy. It adds the trophy, then deletes the dated collection. A stop between the two loses nothing, and doing it again adds no second trophy. A failure is logged as an `ERROR`, or as a `DEBUG` when the last try failed too (`failing`). Order of the writes: [storage.md](storage.md#dated-collections-and-trophies).
+
+`dated_service` holds the use cases of the dated collections, as methods of `CollectionService`:
+
+| Function or type | What it does |
+|---|---|
+| `start_dated` | starts the dated collection of the mode of a snapshot |
+| `record_dated` | records what a scan saw in the dated collection of a mode, writes it, and keeps it as a trophy once complete; pauses it while the setting is off, and resumes it at the first scan that reads every save once it is on; called by `record_scan` |
+| `delete_dated` | sets the dated collection of a mode aside in the data folder, then deletes it |
+| `dated_overview` | the dated collection of a mode (`DatedState`) and its trophies (`TrophySummary`) |
+| `dated_view`, `trophy_view` | the `CollectionView` of the dated collection or of a trophy, built by `collection_view` |
+| `DatedCollectionError` | why a dated collection could not be started, deleted or shown |
+
+The facade gives them for the mode shown: `start_dated_collection`, `delete_dated_collection`, `dated_collections`, `dated_collection`, `trophy`. The rules: [Dated collections](rules-implementation.md#dated-collections).
 
 #### favourites/
 
@@ -1816,7 +1833,7 @@ flowchart LR
   identities --> snapshot
   others --> snapshot
   snapshot --> history["ScanHistory::record: history/scans.json"]
-  history --> after["step after the scans: refresh of the favourite lists, then finds of the collection of every mode"]
+  history --> after["step after the scans: refresh of the favourite lists, then finds of the collection and of the dated collection of every mode"]
   snapshot --> front["front end: polls /api/status, reloads on a new revision"]
 ```
 
@@ -1910,6 +1927,8 @@ flowchart LR
    - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
      1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
      2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. A mode whose saves the scan found (`Snapshot.game_modes`) and that has no collection gets its global collection by take-over. Only a changed collection is written. Nothing is written for an unreadable collection, nor for a mode without saves nor collection. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
+
+        Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). When the `datedCollections` setting is off, it pauses the dated collection in progress instead. When the setting is on again, it resumes a paused one. A change of the setting from the interface scans at once (`ScanTrigger::Change`). A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
 
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.

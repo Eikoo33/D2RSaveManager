@@ -35,6 +35,8 @@ use crate::collection::collection_service::{
 };
 use crate::collection::collection_store::CollectionStore;
 use crate::collection::copy_store::CollectionCopyStore;
+use crate::collection::dated_service::{DatedCollectionError, DatedDeleted, DatedOverview};
+use crate::collection::dated_store::DatedCollectionStore;
 use crate::data::data_export::{DataExportFile, export_data};
 use crate::data::data_folder::DataFile;
 use crate::data::data_folder::{DataFolder, UnreadableDataFile};
@@ -121,6 +123,8 @@ pub trait Ports: 'static {
     type Favourites: FavouritesStore + Send + Sync + 'static;
     /// The files of the collections.
     type Collections: CollectionStore + CollectionCopyStore + Send + Sync + 'static;
+    /// The files of the dated collections and of the trophies.
+    type DatedCollections: DatedCollectionStore + Send + Sync + 'static;
     /// The data folder as a whole, for the export and the import of the data.
     type Data: DataFolder + Send + Sync + 'static;
     /// The switch of the level of the logs.
@@ -159,6 +163,8 @@ pub struct Adapters<P: Ports> {
     pub favourites: P::Favourites,
     /// The files of the collections.
     pub collections: P::Collections,
+    /// The files of the dated collections and of the trophies.
+    pub dated_collections: P::DatedCollections,
     /// The data folder as a whole.
     pub data: P::Data,
     /// The switch of the level of the logs.
@@ -285,6 +291,7 @@ impl<P: Ports> AppFacade<P> {
             move_buffer,
             favourites,
             collections,
+            dated_collections,
             data,
             log_levels,
             log_files,
@@ -306,8 +313,12 @@ impl<P: Ports> AppFacade<P> {
         // time, or is started by the take-over of what exists; neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
         let collections = Arc::new(collections);
-        let collections = SharedCollections::new(collections.clone(), collections);
-        let recorded_collections = (collections.clone(), clock.clone());
+        let collections = SharedCollections::new(
+            collections.clone(),
+            collections,
+            Arc::new(dated_collections),
+        );
+        let recorded_collections = (collections.clone(), clock.clone(), settings.clone());
         let scans = Arc::new(
             RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
                 move |snapshot| {
@@ -318,8 +329,10 @@ impl<P: Ports> AppFacade<P> {
                         writing,
                     }
                     .refresh(&|lists| refreshed(lists, snapshot));
-                    let (collections, clock) = &recorded_collections;
-                    collections.service(clock).record_scan(snapshot);
+                    let (collections, clock, settings) = &recorded_collections;
+                    collections
+                        .service(clock, settings.current().dated_collections)
+                        .record_scan(snapshot);
                 },
             ),
         );
@@ -461,7 +474,8 @@ impl<P: Ports> AppFacade<P> {
     /// The use cases of the collections, over their files and the collections known in
     /// memory.
     fn collection_service(&self) -> CollectionService<'_> {
-        self.collections.service(&self.clock)
+        self.collections
+            .service(&self.clock, self.settings.current().dated_collections)
     }
 
     /// The import of the data, over the data folder and the files of the collections.
@@ -539,8 +553,16 @@ impl<P: Ports> Jobs for AppFacade<P> {
 }
 
 impl<P: Ports> SettingsCommands for AppFacade<P> {
+    /// A change of the setting of the dated collections scans at once: the pause of the dated
+    /// collections starts, or their resume comes, at the change.
     fn update_settings(&self, update: &SettingsUpdate) -> Result<VersionedSettings, SettingsError> {
-        update_settings(&self.settings, &self.scan_schedule, update)
+        let was_on = self.settings.current().dated_collections;
+        let versioned = update_settings(&self.settings, &self.scan_schedule, update)?;
+        if versioned.settings.dated_collections != was_on {
+            self.scans
+                .refresh(&ScanSettings::of(&versioned.settings), ScanTrigger::Change);
+        }
+        Ok(versioned)
     }
 
     fn rescan(&self, settings: &ScanSettings) {
@@ -768,6 +790,41 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
                 names,
             })
         })
+    }
+}
+
+/// The dated collections of the mode shown (Backlog task TASK-86). Increment 7 of the task
+/// gives them to the routes, through the inbound port of the collections.
+impl<P: Ports> AppFacade<P> {
+    /// Starts the dated collection of the mode shown, over the saves as the scan reads them
+    /// now; its start date.
+    pub fn start_dated_collection(&self) -> Result<Timestamp, DatedCollectionError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        self.collection_service().start_dated(&snapshot)
+    }
+
+    /// Deletes the dated collection of the mode shown, set aside first in the data folder.
+    pub fn delete_dated_collection(&self) -> Result<DatedDeleted, DatedCollectionError> {
+        let mode = self.settings.current().game_mode;
+        self.collection_service().delete_dated(mode, &self.data_dir)
+    }
+
+    /// The dated collection in progress of the mode shown and its trophies.
+    pub fn dated_collections(&self) -> DatedOverview {
+        let mode = self.settings.current().game_mode;
+        self.collection_service().dated_overview(mode)
+    }
+
+    /// The view of the dated collection of the mode shown.
+    pub fn dated_collection(&self) -> Result<CollectionView, DatedCollectionError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        self.collection_service().dated_view(&snapshot)
+    }
+
+    /// The view of the trophy of the mode shown started at `started_at`.
+    pub fn trophy(&self, started_at: Timestamp) -> Result<CollectionView, DatedCollectionError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        self.collection_service().trophy_view(&snapshot, started_at)
     }
 }
 

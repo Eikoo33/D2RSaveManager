@@ -33,6 +33,14 @@ impl StartSnapshot {
         &self.runes
     }
 
+    /// Adds the items of identities `identities` to the snapshot; how many it did not hold.
+    pub fn add(&mut self, identities: impl IntoIterator<Item = ItemIdentity>) -> usize {
+        identities
+            .into_iter()
+            .filter(|identity| self.identities.insert(*identity))
+            .count()
+    }
+
     /// The identity of each item held at the start, sorted, each once.
     pub fn identities(&self) -> impl Iterator<Item = ItemIdentity> + '_ {
         self.identities.iter().copied()
@@ -85,6 +93,15 @@ mod tests {
             snapshot.identities().collect::<Vec<_>>(),
             [id(0x12), id(0xCAFE), ItemIdentity::Content(0xAB)]
         );
+    }
+
+    #[test]
+    fn the_items_added_to_the_snapshot_are_held_and_counted_once() {
+        let mut snapshot = StartSnapshot::new([id(1)], RuneCounts::default());
+        assert_eq!(snapshot.add([id(1), id(2), id(3), id(2)]), 2);
+        assert!(snapshot.holds(id(2)));
+        assert!(snapshot.holds(id(3)));
+        assert_eq!(snapshot.identities().count(), 3);
     }
 
     #[test]

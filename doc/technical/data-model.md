@@ -643,7 +643,7 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan, version, gameMode, gameModes: GameMode[], settingsVersion, collectionNovelties }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                  showMiscItems, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
+                  showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
 GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
@@ -657,11 +657,12 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
-| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. Read from memory, so that the interface can poll it cheaply |
+| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings. 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings. In a change request: the number the client read them at (optional) |
 | `Settings` | `gameKind`, `hardcore` | the game mode chosen. `rotw` and false by default |
 | `Settings` | `gameModeLocked` | the game mode cannot be changed while true. False by default |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
+| `Settings` | `datedCollections` | the dated collections are used. True by default. When false, the dated collection in progress is paused and the trophies are kept as they are. The scans record nothing in them, and what is found meanwhile never counts |
 | `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |
@@ -1025,7 +1026,7 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `seen` | integer | the novelties cleared. 0 when there was none or when the collection is not started |
+| `seen` | integer | the novelties cleared, those of the collection plus those of the dated collection in progress. 0 when there was none or when the collection is not started |
 
 **`CollectionBackup`**: a copy of the collection of the mode shown. A backup writes it at the top of its dated folder (`collection.json`). It is an element of the answer of `GET /api/collection/copies`, newest first.
 
