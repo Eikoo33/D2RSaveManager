@@ -1,10 +1,10 @@
 ---
 id: TASK-103
 title: 'Study: break the dependency cycle between the modules of d2r-app'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T07:23:34Z'
-updated_date: '2026-12-21T14:02:58Z'
+updated_date: '2026-12-21T17:18:31Z'
 labels:
   - backend
   - docs
@@ -68,4 +68,10 @@ Open questions, to ask the user when the task is launched:
 | 2026-12-21 | The goal is a code that is easy to maintain: modules with clear borders, a change that stays in its domain, files a person can read. Separate crates are not a goal in themselves | user |
 
 | 2026-12-21 | Consequence for open question 2: the study aims at clean borders inside d2r-app first; separate crates are only looked at if they make the code easier to maintain | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | Goal: clean borders between the modules inside d2r-app; the study says for each cut whether it opens the way to a separate crate later. No crate is created by the follow-up tasks | user |
+| 2026-12-21 | A check that keeps the cycle from coming back: the study compares the forms (test, gate of xtask verify) and their cost; the user decides on its proposal | user |
+| 2026-12-21 | Milestone of the follow-up tasks: decided after the study, on its estimates | user |
 <!-- SECTION:NOTES:END -->
