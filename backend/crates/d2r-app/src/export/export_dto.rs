@@ -2,7 +2,7 @@
 
 use serde::Serialize;
 
-use crate::models::items::ItemRecord;
+use crate::scan::items_dto::ItemRecord;
 
 /// A sheet of the JSON export: the items of one kind.
 #[derive(Debug, PartialEq, Serialize)]
@@ -18,7 +18,7 @@ pub struct ExportSheet<'a> {
 #[cfg(test)]
 mod tests {
     use super::ExportSheet;
-    use crate::models::items::tests::rune;
+    use crate::scan::items_dto::tests::rune;
 
     #[test]
     fn a_sheet_of_the_export_is_written_with_the_names_of_the_api() {

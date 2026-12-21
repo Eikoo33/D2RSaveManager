@@ -141,6 +141,7 @@ mod tests {
 
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
+    use d2r_app::collection::collection_dto::CollectionState;
     use d2r_app::game_process::GameProbe;
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
@@ -148,7 +149,6 @@ mod tests {
         DataCommands, FavouritesCommands, LogCommands, RestoreCommands, TrayFacade,
     };
     use d2r_app::logs::recent_logs::LogQuery;
-    use d2r_app::models::collection::CollectionState;
     use d2r_app::scan::item_key::ItemKey;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;

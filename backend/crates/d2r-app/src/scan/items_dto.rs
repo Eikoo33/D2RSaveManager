@@ -110,7 +110,7 @@ pub struct Facet {
 }
 
 #[cfg(test)]
-pub(super) mod tests {
+pub(crate) mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;

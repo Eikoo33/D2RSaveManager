@@ -4,18 +4,18 @@
 use std::sync::Mutex;
 
 use d2r_app::collection::backup_copies::CollectionCopyError;
-use d2r_app::collection::collection_service::CollectionError;
-use d2r_app::collection::dated_restore::DatedChoice;
-use d2r_app::collection::dated_service::DatedCollectionError;
-use d2r_app::inbound::CollectionCommands;
-use d2r_app::models::collection::{
+use d2r_app::collection::collection_dto::{
     CollectionBackup, CollectionRestored, CollectionState, CollectionView, DatedOutcome,
     OriginLabels,
 };
-use d2r_app::models::dated_collections::{
+use d2r_app::collection::collection_service::CollectionError;
+use d2r_app::collection::dated_collections_dto::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollectionState, DatedCollectionSummary,
     DatedCollections,
 };
+use d2r_app::collection::dated_restore::DatedChoice;
+use d2r_app::collection::dated_service::DatedCollectionError;
+use d2r_app::inbound::CollectionCommands;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
 

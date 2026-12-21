@@ -100,7 +100,7 @@ graph TD
 - **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists, export of the data of the data folder (`data`).
 - **Domain of its own**: the collection of a game mode (`collection`).
 - **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
-- **API DTOs**: module `models`. The DTOs of the item move, the buffer and the favourite lists are in `item_move` and `favourites`.
+- **API DTOs**: in the folder of their domain, in files named `<topic>_dto`. The DTOs of the item move and the buffer are in `move_answer` and `buffer_view` of `item_move`. Those of the favourite lists are in `favourites_view` of `favourites`.
 - **Typed errors** and their en / fr texts.
 - **Module `testing`**, for the tests of the other crates: hand-written fakes and `log_capture`, behind the `testing` feature.
 
@@ -110,7 +110,7 @@ graph TD
   - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
   - Any other inbound adapter would call the same use cases.
   - The assembly holds no logic either. The facade of `d2r-app` sequences the use cases (a scan, then its history). Its tests use the fakes of the ports.
-- **The API DTOs live in `d2r-app`** (`models`, `item_move`, `favourites`).
+- **The API DTOs live in `d2r-app`**, each in the folder of its domain.
   - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.
   - These views are:
     - status: `read_queries::snapshot_status` builds its counts and its revision;
@@ -200,19 +200,20 @@ backend/
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
-      src/ (root)             facade, inbound ports, save files, save store, folder opener and game process ports, archive, models,
+      src/ (root)             facade, inbound ports, save files, save store, folder opener and game process ports,
                               write lock, errors, exclusive works, storage layout, testing
       src/facade/             the facade, one file per inbound port it implements, and its tests
-      src/scan/               scan, snapshot, library, reads and search, history of the scans, item ids and numbering
-      src/backup/             backup, restore, git, history of the backups
+      src/scan/               scan, snapshot, library, reads and search, history of the scans, item ids and numbering, and their API DTOs
+      src/archive/            archive of the characters: its API DTO and the texts of its errors
+      src/backup/             backup, restore, git, history of the backups, and their API DTOs
       src/history/            what the histories share: their port, their page
       src/item_move/          item move and move buffer, and their API DTOs
-      src/export/             inventory export
+      src/export/             inventory export and its API DTO
       src/favourites/         favourite lists and their API DTOs
-      src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port
-      src/data/               export and import of the data of the data folder
+      src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port, and their API DTOs
+      src/data/               export and import of the data of the data folder, and the API DTOs of the import
       src/settings/           settings
-      src/logs/               format of the log lines, reading of the logs
+      src/logs/               format of the log lines, reading of the logs and its API DTOs
       src/time/               clock, instants and durations
     d2r-infra/    outbound adapters                                                → d2r-infra modules
     d2r-http/     inbound HTTP adapter (axum Router)                               → d2r-http modules
@@ -927,8 +928,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | `inbound.rs` + `inbound/` | the inbound ports (below) |
 | `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
 | `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)); `SaveError`, why a save could not be read: its file (`Store`) or its content (`Format`) |
-| `archive` + `archive/archive_error_reports.rs` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted. `archive_error_reports`: the code and the en / fr text of each `ArchiveError` |
-| `models.rs` + `models/` | API DTOs (below) |
+| `archive` + `archive/archive_dto.rs`, `archive/archive_error_reports.rs` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted. `archive_dto`: the API DTO `MoveResult`, a character moved by the archiving. `archive_error_reports`: the code and the en / fr text of each `ArchiveError` |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`, the number of rows of a page (below) |
 | `exclusive_work` | `ExclusiveWork`, the kinds of work done while no backup runs: `BackupDeletion`, `CollectionRestore`, `DataImport` (see `recorded_backups` of [backup/](#backup)) |
@@ -1100,51 +1100,6 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 
 The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it holds the store of the collections, the store of their backups, the store of the dated collections and `KnownCollections`. The facade shares it with the step after each scan (`record_scan`) and with `BackupService`. So the routes, the scans and the backups work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
 
-**API DTOs** (`models.rs` + `models/`; those of the item move and the buffer are in [item_move/](#item_move), those of the favourite lists in [favourites/](#favourites)):
-
-| Module | DTOs |
-|---|---|
-| `saves` | characters, shared stashes, their occupied cells, folders |
-| `items` | the items found by the search |
-| `sets_and_uniques` | sets and unique items, with the copies owned of each one |
-| `statistics` | the statistics (below) |
-| `quests` | `QuestAct`, `QuestLine`, `WaypointLine` (below) |
-| `skills` | `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
-| `archive` | the result of the archiving of a character |
-| `restore` | `BackupCopy`: a dated backup; `RestoreResult`: a restored character |
-| `export` | `ExportSheet`: a sheet of the JSON export, which borrows its items |
-| `data` | `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
-| `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, the backup of the collection in a dated folder, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
-| `dated_collections` | `DatedCollections`, the dated collection of the mode shown (`DatedCollectionSummary`, its `DatedCollectionState`) and its trophies (`TrophyEntry`); `DatedCollectionStarted` and `DatedCollectionDeleted`, the answers of a start and of a deletion ([data-model.md](data-model.md#collection)) |
-
-`models/statistics`:
-
-| Type | What it is |
-|---|---|
-| `CharacterStats`, `MercenaryStats`, `StatValues` | the statistics of `CharacterDetail`, made from those of `d2r_core::statistics` |
-| `MercenaryDefense` | the defense of the mercenary, its sources named like the detail |
-| `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of the mercenary (`MercenaryStats.damage`), made from those of `d2r_core::statistics::damage` by `DamageLine::new`, their sources named like the detail |
-| `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
-
-- `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` / `dexterity` are used by the damage only.
-- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
-- `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
-
-`models/quests`:
-
-- `QuestAct`, `QuestLine`, `WaypointLine`: the quests and waypoints of `CharacterDetail.quests`, by act.
-- Made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_core::quest_names` and `quest_status::QuestStatus` (served as is).
-- Named in the interface language. Stored by the scan in `Snapshot.quests`.
-
-`models/skills`:
-
-- The skill trees of `CharacterDetail.skills`, and the skill bonuses of the items by weapon set, named and sorted by `SkillNames`.
-- `SkillNames`: skill and tree names in the item language. The tree and skill targets are in the item language.
-- `SourceNames::name` names the source as a `SourceLine`. It is the same `SourceNames` as the statistics, in the same language.
-- Made by `SkillTrees::new` from the class tree of `SkillsAndClasses::class_skill_tree` and the `CharacterSkills` of `d2r_core::statistics::skills::character_skills`, for weapon sets I and II.
-- The icon of a skill from items comes from `SkillsAndClasses::skill_icon`.
-- Stored by the scan in `Snapshot.skills`.
-
 **`SavesWriteLock`.**
 
 - One in-memory lock. The facade creates it and shares it, by clones, with every service that writes the saves.
@@ -1178,6 +1133,12 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
 | `item_search` | the item search: facets, groups, sort, pages |
+| `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
+| `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
+| `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
+| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine` (below) |
+| `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
+| `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
 - **`numbered_items`.**
   - `character_items` / `stash_items`: the items numbered as by the scan, with their `Origin`. The move and the buffer use them too.
@@ -1199,6 +1160,34 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `Duplicate` | `<folder>/<name>#1a2b3c4d` |
 | `Compact` | `<folder>/<name>#<n>` |
 
+`statistics_dto`:
+
+| Type | What it is |
+|---|---|
+| `CharacterStats`, `MercenaryStats`, `StatValues` | the statistics of `CharacterDetail`, made from those of `d2r_core::statistics` |
+| `MercenaryDefense` | the defense of the mercenary, its sources named like the detail |
+| `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of the mercenary (`MercenaryStats.damage`), made from those of `d2r_core::statistics::damage` by `DamageLine::new`, their sources named like the detail |
+| `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
+
+- `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` / `dexterity` are used by the damage only.
+- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
+- `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
+
+`quests_dto`:
+
+- `QuestAct`, `QuestLine`, `WaypointLine`: the quests and waypoints of `CharacterDetail.quests`, by act.
+- Made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_core::quest_names` and `quest_status::QuestStatus` (served as is).
+- Named in the interface language. Stored by the scan in `Snapshot.quests`.
+
+`skills_dto`:
+
+- The skill trees of `CharacterDetail.skills`, and the skill bonuses of the items by weapon set, named and sorted by `SkillNames`.
+- `SkillNames`: skill and tree names in the item language. The tree and skill targets are in the item language.
+- `SourceNames::name` names the source as a `SourceLine`. It is the same `SourceNames` as the statistics, in the same language.
+- Made by `SkillTrees::new` from the class tree of `SkillsAndClasses::class_skill_tree` and the `CharacterSkills` of `d2r_core::statistics::skills::character_skills`, for weapon sets I and II.
+- The icon of a skill from items comes from `SkillsAndClasses::skill_icon`.
+- Stored by the scan in `Snapshot.skills`.
+
 #### backup/
 
 | Module | What it does |
@@ -1214,6 +1203,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `copies` | the dated backups (below) |
 | `explorer` | `open_in_explorer`: opens a folder of the backups found, through the `FolderOpener` port, and logs it (`INFO`). A refused folder is logged (`INFO`) and not opened |
 | `restore` | `RestoreService` (below) |
+| `restore_dto` | the API DTOs of the restore. `BackupCopy`: a dated backup; `RestoreResult`: a restored character |
 | `restore_error` | `RestoreError` (below) |
 | `restore_error_reports` | the code and the en / fr text of each `RestoreError` |
 | `backup_error_reports` | the code and the en / fr text of `BackupError` |
@@ -1371,6 +1361,7 @@ The inventory export.
 | `grouping` | `group`: the indexed items sorted into the sheets, in their order, exclusions dropped, empty sheets absent; `json_sheets`: the sheets of the JSON export |
 | `format` | `ExportFormat`: key, extension, media type, `parse`. Its refusal `UnknownExportFormat` only carries the value; the route names the `format` parameter |
 | `inventory` | `InventoryExport<Z, X, C>`: the two writers and the clock. `export` gives the `ExportFile` of a format: dated name, media type, bytes of the writer or sheets of the JSON; `tables`, `file_name` |
+| `export_dto` | the API DTO `ExportSheet`: a sheet of the JSON export, which borrows its items |
 | `export_error_reports` | the code and the en / fr text of `ExportWriteError` |
 
 #### data/
@@ -1382,6 +1373,7 @@ The data of the data folder as a whole: the settings, the collections, the dated
 | `data_folder` | the port `DataFolder` and the types of the files (below) |
 | `data_export` | `export_data(folder, clock)`: the files of the data folder zipped with a manifest dated by the clock (below) |
 | `data_import` | `DataImport`, over the ports `DataFolder` and `CollectionStore` (below) |
+| `data_dto` | the API DTOs of the import: `DataImportInspection`, the inspection of an import (`ImportedCollection` with its `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`), and `DataImportResult` ([data-model.md](data-model.md#import-of-the-data)) |
 | `data_error_reports` | the code and the en / fr text of `UnreadableDataFile` and of each `DataImportError` |
 
 Types of `data_folder`:
@@ -1401,7 +1393,7 @@ Types of `data_folder`:
   1. the manifest first;
   2. each path, through `DataFile::parse`;
   3. each file, by `DataFolder::check`.
-- `inspect` compares it with the data folder (`DataImportInspection`, `models/data.rs`). For the dated collections, it uses the same modes and the same `decide` as `write`, without a choice. For the trophies of each mode, it gives their number and the number the import adds (`ImportedTrophies`).
+- `inspect` compares it with the data folder (`DataImportInspection`, `data_dto`). For the dated collections, it uses the same modes and the same `decide` as `write`, without a choice. For the trophies of each mode, it gives their number and the number the import adds (`ImportedTrophies`).
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
 - The trophies of a mode are merged, not replaced. `write` first reads the trophies in place. It adds the trophies of the zip whose start date is new (`merged_trophies`). It writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write. `merged_counting` gives the merged list and the number added, for `inspect` and `write` alike. The result gives that number per mode (`TrophiesImported`).
 - Before any write, `write(import, choice)` decides the dated collections of each mode of the zip (`plan`). It uses `collection::dated_restore::decide`. The modes are those of its dated collections, then those of its trophies alone (`CheckedImport::dated_modes`). Then:
@@ -1470,11 +1462,13 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `backup_copies` | the backups of the collection of a mode, in the dated folders, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
+| `collection_dto` | the API DTOs of the Collection tab. `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s; `CollectionBackup`, the backup of the collection in a dated folder, and `CollectionRestored`, the answer of its restore ([data-model.md](data-model.md#collection)) |
 | `start_snapshot` | `StartSnapshot`, what the saves of a mode held when a dated collection started (below) |
 | `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
 | `trophy` | `Trophy`, a dated collection complete at 100 %, read-only (below) |
 | `dated_store` | the port `DatedCollectionStore`, `LoadedDatedCollection`, and `keep_as_trophy` (below) |
 | `dated_service` | the use cases of the dated collections, as methods of `CollectionService`, and `DatedCollectionError` (below) |
+| `dated_collections_dto` | the API DTOs of the dated collections. `DatedCollections`, the dated collection of the mode shown (`DatedCollectionSummary`, its `DatedCollectionState`) and its trophies (`TrophyEntry`); `DatedCollectionStarted` and `DatedCollectionDeleted`, the answers of a start and of a deletion ([data-model.md](data-model.md#collection)) |
 | `dated_restore` | what becomes of a dated collection and of trophies brought back by a restore or an import: `DatedChoice`, `decide`, `merged_trophies`, `log_dated_outcome` (below) |
 | `collection_error_reports` | the code and the en / fr text of each `CollectionError`, `DatedCollectionError` and `CollectionCopyError` |
 | `dated_blocked_error_reports` | the code and the en / fr text of a `DatedBlocked`: the code of what runs |
@@ -1514,7 +1508,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 - `SharedCollections` holds the three stores (`CollectionStore`, `CollectionCopyStore`, `DatedCollectionStore`) and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock, dated_collections)` gives a `CollectionService` over them. It also gives it the setting [`datedCollections`](configuration.md#datedcollections).
 - `KnownCollections` holds the global collection and the dated collection of each mode, each read once from its store. `forget(mode)` and `forget_dated(mode)` make the next use read them again.
 
-`collection_view` builds a `CollectionView` (`models/collection.rs`) from the catalogue of the mode, its collection and the items of the snapshot. The view holds:
+`collection_view` builds a `CollectionView` (`collection_dto`) from the catalogue of the mode, its collection and the items of the snapshot. The view holds:
 
 - the wall, in four categories and their sub-groups;
 - the state and the copies of each entry;
@@ -1693,6 +1687,7 @@ The format of the log lines and the reading of the logs ([`EF-JRN-01`](../functi
 | `log_line` | the single source of the format of a line (below) |
 | `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
 | `log_files` | the port `LogFiles` |
+| `logs_dto` | the API DTOs of the logs: `RecentLogs` and its `LogEntry` |
 
 `log_line`:
 

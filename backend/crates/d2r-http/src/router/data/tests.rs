@@ -7,15 +7,15 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{ACCEPT, CONTENT_DISPOSITION, CONTENT_TYPE};
+use d2r_app::collection::collection_dto::{CollectionState, DatedOutcome};
 use d2r_app::collection::dated_restore::DatedChoice;
-use d2r_app::data::data_folder::UnreadableDataFile;
-use d2r_app::data::data_import::DataImportError;
-use d2r_app::models::collection::{CollectionState, DatedOutcome};
-use d2r_app::models::data::{
+use d2r_app::data::data_dto::{
     CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
     ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
     ImportedTrophies, TrophiesImported,
 };
+use d2r_app::data::data_folder::UnreadableDataFile;
+use d2r_app::data::data_import::DataImportError;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::{GameKind, GameMode};
 use serde_json::{Value, json};

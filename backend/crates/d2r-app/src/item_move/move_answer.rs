@@ -14,7 +14,7 @@ use crate::error_messages::{ErrorReport, ToErrorReport};
 use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, Target, grid_location,
 };
-use crate::models::items::ContentHash;
+use crate::scan::items_dto::ContentHash;
 
 /// A possible (or done) move, as the API answers it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -245,8 +245,8 @@ mod tests {
 
     use super::{MoveAnswer, MoveWarning, SeriesItemAnswer, WarningKind};
     use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, Target};
-    use crate::models::items::ContentHash;
     use crate::scan::item_id::OwnerId;
+    use crate::scan::items_dto::ContentHash;
 
     /// A move of an item of hash `0xab` to `target` of `/Eikar`, at `placement`, with
     /// `warnings`, answered in `language`.

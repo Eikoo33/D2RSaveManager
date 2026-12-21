@@ -10,6 +10,7 @@ use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::GameMode;
 use thiserror::Error;
 
+use crate::collection::collection_dto::{CollectionBackup, CollectionRestored};
 use crate::collection::collection_service::{KnownDated, SharedCollections};
 use crate::collection::collection_store::LoadedCollection;
 use crate::collection::copy_store::CollectionCopyStore;
@@ -20,7 +21,6 @@ use crate::collection::dated_restore::{
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::trophy::Trophy;
 use crate::exclusive_work::ExclusiveWork;
-use crate::models::collection::{CollectionBackup, CollectionRestored};
 use crate::save_store::SaveStoreError;
 use crate::storage_layout::DatedFolder;
 use crate::storage_layout::SET_ASIDE_DIR;

@@ -213,7 +213,7 @@ mod tests {
     use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 
     use d2r_app::logs::log_line::{ReadLine, read_line};
-    use d2r_app::models::logs::LogEntry;
+    use d2r_app::logs::logs_dto::LogEntry;
 
     use super::{LogClock, LogFile, dispatch, masked};
     use tempfile::TempDir;

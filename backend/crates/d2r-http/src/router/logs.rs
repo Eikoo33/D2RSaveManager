@@ -1,8 +1,8 @@
 //! The routes of the logs: the last entries of the log files, filtered by level and by
 //! category, and the folder of the logs opened in the file explorer.
 
+use d2r_app::logs::logs_dto::RecentLogs;
 use d2r_app::logs::recent_logs::{LogLineCount, LogQuery};
-use d2r_app::models::logs::RecentLogs;
 use d2r_app::settings::log_level::LogLevel;
 use serde::Deserialize;
 

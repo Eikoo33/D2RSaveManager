@@ -1,8 +1,10 @@
 //! Archiving of the characters: all the files of a
 //! character move together between the root of the saves (seen by the game) and the archive
 //! folders (ignored by the game), and the archive folders are created, renamed and deleted.
-//! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`).
+//! No file is ever overwritten nor deleted (`RG-ARC-01` to `RG-ARC-05`). The API DTO of a moved
+//! character is in [`archive_dto`].
 
+pub mod archive_dto;
 mod archive_error_reports;
 
 use std::path::{Path, PathBuf};
@@ -10,9 +12,9 @@ use std::path::{Path, PathBuf};
 use d2r_core::save_files::{FolderNameError, base_name, extension, validate_folder_name};
 use thiserror::Error;
 
+use crate::archive::archive_dto::MoveResult;
 use crate::error_chain::ErrorChain;
 use crate::game_process::GameProbe;
-use crate::models::archive::MoveResult;
 use crate::save_files::{character_files, eq_ignore_case, exists, file_name, resolve_folder};
 use crate::save_store::{SaveStoreError, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
@@ -410,8 +412,8 @@ mod tests {
     use d2r_core::save_files::FolderNameError;
 
     use super::{ArchiveError, ArchiveService, CharacterRef};
+    use crate::archive::archive_dto::MoveResult;
     use crate::game_process::GameProbe;
-    use crate::models::archive::MoveResult;
     use crate::save_store::SaveStoreError;
     use crate::saves_write_lock::SavesWriteLock;
     use crate::scan::library::{Invalidate, SaveLibrary, ScanSettings, ScanTrigger};

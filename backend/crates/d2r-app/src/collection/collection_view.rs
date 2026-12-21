@@ -15,14 +15,14 @@ use d2r_core::search::normalize;
 use d2r_core::string_table::StringTable;
 use d2r_core::translations::text;
 
-use crate::collection::collection_service::with_socketed;
-use crate::collection::collection_store::LoadedCollection;
-use crate::collection::mode_collection::{Collection, Find, Origin};
-use crate::models::collection::{
+use crate::collection::collection_dto::{
     CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView, EntryFind,
     EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
 };
-use crate::models::sets_and_uniques::SetOwner;
+use crate::collection::collection_service::with_socketed;
+use crate::collection::collection_store::LoadedCollection;
+use crate::collection::mode_collection::{Collection, Find, Origin};
+use crate::scan::sets_and_uniques_dto::SetOwner;
 use crate::scan::snapshot::Snapshot;
 use crate::time::clock::Clock;
 

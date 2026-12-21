@@ -15,7 +15,7 @@ use d2r_core::statistics::skills::{
 use d2r_core::string_table::StringTable;
 use serde::Serialize;
 
-use crate::models::statistics::{NamedSource, SourceKind, SourceLine, SourceNames};
+use crate::scan::statistics_dto::{NamedSource, SourceKind, SourceLine, SourceNames};
 
 /// The skills of a character: the three trees of its class, then the skills its items give
 /// outside its class. Both empty when its save could not be read.
@@ -320,7 +320,7 @@ mod tests {
     use super::{
         ItemSkillLine, SkillBonus, SkillBonusKind, SkillCell, SkillNames, SkillTree, SkillTrees,
     };
-    use crate::models::statistics::{SourceKind, SourceLine, SourceNames};
+    use crate::scan::statistics_dto::{SourceKind, SourceLine, SourceNames};
 
     /// A line of `kind` of `value`, of the item of name and id `item`, if any.
     fn line(kind: SourceKind, item: Option<(&str, &str)>, value: i64) -> SourceLine {

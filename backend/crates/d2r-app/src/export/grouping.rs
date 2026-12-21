@@ -3,9 +3,9 @@
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 
+use crate::export::export_dto::ExportSheet;
 use crate::export::sheet::Sheet;
-use crate::models::export::ExportSheet;
-use crate::models::items::ItemRecord;
+use crate::scan::items_dto::ItemRecord;
 
 /// The sheets of `items`, items of saves of the kind of game `kind`, in the order of
 /// [`Sheet::ALL`], each with its items in the order of `items`; a sheet without items is
@@ -57,9 +57,9 @@ mod tests {
     use d2r_save::item::{Item, QualityData};
 
     use super::{group, json_sheets};
+    use crate::export::export_dto::ExportSheet;
     use crate::export::sheet::Sheet;
-    use crate::models::export::ExportSheet;
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
 
     /// Row of no unique and no set item: the item keeps the name of its base.
     const NO_ROW: u16 = 4095;

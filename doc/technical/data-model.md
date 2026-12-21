@@ -16,20 +16,19 @@ The JSON DTOs returned by the API.
 | File | DTOs |
 |---|---|
 | `backend/crates/d2r-core/src/describe/described_item.rs` | `DescribedItem` |
-| `backend/crates/d2r-app/src/models.rs` | none of its own. It declares one module per domain in `models/`, below. Each module holds the DTOs of its domain, without logic |
-| `models/saves.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
-| `models/quests.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
-| `models/skills.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
-| `models/statistics.rs` | `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage` |
-| `models/items.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
-| `models/sets_and_uniques.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
-| `models/archive.rs` | `MoveResult` |
-| `models/logs.rs` | `RecentLogs`, `LogEntry` |
-| `models/restore.rs` | `BackupCopy`, `RestoreResult` |
-| `models/export.rs` | `ExportSheet` |
-| `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
-| `models/dated_collections.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
-| `models/data.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `ImportedTrophies`, `HistoryKind`, `DataImportResult`, `DatedImported`, `TrophiesImported` |
+| `backend/crates/d2r-app/src/scan/saves_dto.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
+| `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
+| `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
+| `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage` |
+| `backend/crates/d2r-app/src/scan/items_dto.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
+| `backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
+| `backend/crates/d2r-app/src/archive/archive_dto.rs` | `MoveResult` |
+| `backend/crates/d2r-app/src/logs/logs_dto.rs` | `RecentLogs`, `LogEntry` |
+| `backend/crates/d2r-app/src/backup/restore_dto.rs` | `BackupCopy`, `RestoreResult` |
+| `backend/crates/d2r-app/src/export/export_dto.rs` | `ExportSheet` |
+| `backend/crates/d2r-app/src/collection/collection_dto.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
+| `backend/crates/d2r-app/src/collection/dated_collections_dto.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
+| `backend/crates/d2r-app/src/data/data_dto.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `ImportedTrophies`, `HistoryKind`, `DataImportResult`, `DatedImported`, `TrophiesImported` |
 | `backend/crates/d2r-app/src/item_move/move_answer.rs` | `MovePreview` (`MoveAnswer`), `MoveSeriesPreview` (`SeriesAnswer`, one `SeriesItemAnswer` per item), `MoveWarning` |
 | `backend/crates/d2r-app/src/item_move/buffer_view.rs` | `BufferView`, `BufferedItem`, `RemovedBufferItem` (`RemovedItem`), `UnverifiedBufferItem` (`UnverifiedItem`) |
 | `backend/crates/d2r-app/src/favourites/favourites_view.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |

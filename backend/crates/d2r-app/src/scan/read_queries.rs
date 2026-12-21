@@ -8,10 +8,10 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::search::normalize;
 
-use crate::models::items::ItemRecord;
-use crate::models::saves::{CharacterDetail, CharacterInfo, StashDetail};
-use crate::models::sets_and_uniques::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
 use crate::save_files::eq_ignore_case;
+use crate::scan::items_dto::ItemRecord;
+use crate::scan::saves_dto::{CharacterDetail, CharacterInfo, StashDetail};
+use crate::scan::sets_and_uniques_dto::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
 use crate::scan::snapshot::Snapshot;
 
 /// What a read query did not find.
@@ -284,22 +284,22 @@ mod tests {
         NotFound, SnapshotStatus, character, characters, owner_items, runeword_info, set_info,
         snapshot_status, stash, unique_info,
     };
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-    use crate::models::quests::QuestAct;
-    use crate::models::saves::{
+    use crate::scan::item_identities::ItemIdentities;
+    use crate::scan::item_keys::ItemKeys;
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::quests_dto::QuestAct;
+    use crate::scan::saves_dto::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
         OccupiedCells, StashDetail,
     };
-    use crate::models::sets_and_uniques::SetOwner;
-    use crate::models::skills::{SkillTree, SkillTrees};
-    use crate::models::statistics::{
+    use crate::scan::search_index::IndexedItem;
+    use crate::scan::sets_and_uniques_dto::SetOwner;
+    use crate::scan::skills_dto::{SkillTree, SkillTrees};
+    use crate::scan::snapshot::Snapshot;
+    use crate::scan::statistics_dto::{
         CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
         StatValues,
     };
-    use crate::scan::item_identities::ItemIdentities;
-    use crate::scan::item_keys::ItemKeys;
-    use crate::scan::search_index::IndexedItem;
-    use crate::scan::snapshot::Snapshot;
     use crate::scan::{Languages, MiscItems};
     use crate::time::timestamp::Timestamp;
 

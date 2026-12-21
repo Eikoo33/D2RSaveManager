@@ -6,7 +6,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use d2r_core::game_mode::GameMode;
 
+use crate::collection::collection_dto::DatedOutcome;
 use crate::collection::dated_restore::DatedChoice;
+use crate::data::data_dto::{DataImportInspection, DataImportResult};
 use crate::data::data_export::{DataExportFile, export_data};
 use crate::data::data_folder::{DataFile, UnreadableDataFile};
 use crate::data::data_import::{
@@ -14,8 +16,6 @@ use crate::data::data_import::{
 };
 use crate::exclusive_work::ExclusiveWork;
 use crate::inbound::DataCommands;
-use crate::models::collection::DatedOutcome;
-use crate::models::data::{DataImportInspection, DataImportResult};
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::scan_scheduler::follow_settings;
 

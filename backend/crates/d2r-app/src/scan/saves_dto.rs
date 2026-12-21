@@ -8,11 +8,11 @@ use d2r_core::statistics::SkillLevel;
 use d2r_core::statistics::skills::CharacterSkill;
 use serde::Serialize;
 
-use crate::models::items::ItemRecord;
-use crate::models::quests::QuestAct;
-use crate::models::skills::{SkillNames, SkillTrees};
-use crate::models::statistics::{CharacterStats, MercenaryStats, SourceLine};
 use crate::save_store::SaveError;
+use crate::scan::items_dto::ItemRecord;
+use crate::scan::quests_dto::QuestAct;
+use crate::scan::skills_dto::{SkillNames, SkillTrees};
+use crate::scan::statistics_dto::{CharacterStats, MercenaryStats, SourceLine};
 use crate::time::timestamp::Timestamp;
 
 /// A character, as listed.
@@ -350,10 +350,10 @@ mod tests {
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, FolderInfo,
         MercenaryAura, MercenaryInfo, OccupiedCells, StashInfo,
     };
-    use crate::models::items::tests::rune;
-    use crate::models::skills::{SkillNames, SkillTrees};
-    use crate::models::statistics::{CharacterStats, SourceKind, SourceLine, SourceNames};
     use crate::save_store::{SaveError, SaveStoreError};
+    use crate::scan::items_dto::tests::rune;
+    use crate::scan::skills_dto::{SkillNames, SkillTrees};
+    use crate::scan::statistics_dto::{CharacterStats, SourceKind, SourceLine, SourceNames};
     use crate::time::timestamp::Timestamp;
 
     fn info(error: Option<SaveError>) -> CharacterInfo {

@@ -12,7 +12,7 @@ use serde::Serialize;
 
 use crate::item_move::buffer::{BufferEntry, BufferListing, RemovalReason, RemovedReference};
 use crate::item_move::reference_key::reference_key;
-use crate::models::items::ContentHash;
+use crate::scan::items_dto::ContentHash;
 
 /// The buffer, as the API answers it.
 #[derive(Clone, Debug, PartialEq, Serialize)]

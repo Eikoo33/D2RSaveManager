@@ -4,7 +4,7 @@ use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::language::Language;
 use d2r_core::translations;
 
-use crate::models::items::ItemRecord;
+use crate::scan::items_dto::ItemRecord;
 
 /// Keys of the headers, in the order of the columns.
 const HEADERS: [&str; 14] = [
@@ -92,7 +92,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{headers, row};
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
 
     /// Record of a Hand Axe held by Azula, whose description is given by `describe`.
     fn record(describe: impl FnOnce(&mut DescribedItem)) -> ItemRecord {

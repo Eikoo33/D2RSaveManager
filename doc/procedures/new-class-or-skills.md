@@ -136,7 +136,7 @@ A new class is always appended at the end.
 | `d2r-save` | the codec tables, when the patch widens the class parameter of stat 83 or adds stats | `donnees/codec/105/itemstatcost.txt`, `itemtypes.txt` |
 | `d2r-core` | class arrays, game tables, tree mapping, description of class modifiers, class-specific hand rules, mercenary kinds | `src/skills_and_classes.rs`, `donnees/excel/<kind of game>/*.txt`, `donnees/strings/*.json`, `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenaries.rs`, `src/statistics/skills.rs` |
 | `d2r-app` | nothing for a new class or new skills of a 3-tree class: the DTOs carry the identifier, names and lists built by `d2r-core` | — |
-| `d2r-app` | a **fourth tree** needs `SkillTrees::new` (`(1..=3)`) | `src/models/skills.rs` |
+| `d2r-app` | a **fourth tree** needs `SkillTrees::new` (`(1..=3)`) | `src/scan/skills_dto.rs` |
 | `d2r-app` | a new mercenary kind may need a text | `d2r-core/translations/en.json` / `fr.json` |
 | `d2r-infra`, `d2r-http`, `d2r-server` | nothing | — |
 
@@ -196,7 +196,7 @@ Where the `"?"` class name appears:
 
 What the empty skill list gives:
 
-- `SkillTrees::new` (`d2r-app/src/models/skills.rs`) still builds **three trees named "?" with no skill**;
+- `SkillTrees::new` (`d2r-app/src/scan/skills_dto.rs`) still builds **three trees named "?" with no skill**;
 - the points invested are ignored;
 - `bonuses` keeps only `allSkills`: the other kinds need the class or its skills.
 
@@ -230,7 +230,7 @@ The panic of stat 83, not checked by a run:
 | Case | Code | Result |
 |---|---|---|
 | Class with **more than 30 skills** | `character.rs`, `read_skills` reads `min(skill_count, 30)` bytes and skips the rest. `statistics/skills.rs`, `character_skills` zips the tree with the 30 points | the skills after the 30th (by identifier) are **silently missing** from the tree and from the levels |
-| A skill whose `SkillPage` is 4 | `models/skills.rs`, `SkillTrees::new` builds pages 1 to 3 only | the skill is missing from the Skills tab; its level is still computed |
+| A skill whose `SkillPage` is 4 | `scan/skills_dto.rs`, `SkillTrees::new` builds pages 1 to 3 only | the skill is missing from the Skills tab; its level is still computed |
 
 ### Game version byte
 
@@ -448,7 +448,7 @@ What to change, by place:
   - `TREE_KEYS` becomes `[[&str; 4]; N]` (or a per-class slice);
   - `ClassDef.skill_tabs` and `parse_classes` read `StrSkillTab4`;
   - the `SkillTreeCell.page` doc ("1 to 3").
-- **`d2r-app/src/models/skills.rs`**:
+- **`d2r-app/src/scan/skills_dto.rs`**:
   - `SkillTrees::new` builds `(1..=3)` pages: take the number of pages of the class instead;
   - the doc comments of `SkillTrees.trees`, `SkillTree`, `SkillCell.row` / `column` ("1 to 6", "1 to 3").
 - **`statistics/skills.rs`**: `SkillBonusKind::Tree { page }` filters `u8::try_from(stat.layer - 8 * class_id)` to 0..=2. Widen it.
@@ -457,7 +457,7 @@ What to change, by place:
   - `SkillsSummary.vue` (one line per tree already comes from the data);
   - `ui-design.md`.
 - **Tests**:
-  - `models/skills.rs` `tests` (`trees_of`), `SkillTreesPanel.test.ts`, `SkillsSummary.test.ts`;
+  - `scan/skills_dto.rs` `tests` (`trees_of`), `SkillTreesPanel.test.ts`, `SkillsSummary.test.ts`;
   - the golden API responses of a character of that class.
 
 ### 9. Mercenary types (`d2r-core/src/mercenaries.rs`, `placement/equipment.rs`)

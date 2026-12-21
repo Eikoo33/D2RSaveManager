@@ -11,9 +11,9 @@
 use d2r_core::game_mode::GameMode;
 use serde::Deserialize;
 
+use crate::collection::collection_dto::DatedOutcome;
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::trophy::Trophy;
-use crate::models::collection::DatedOutcome;
 use crate::time::timestamp::Timestamp;
 
 /// What the user chose when a backup or a zip brings another dated collection than the one in
@@ -205,12 +205,12 @@ mod tests {
     use super::{
         ChoiceRequired, DatedChoice, DatedDecision, decide, log_dated_outcome, merged_trophies,
     };
+    use crate::collection::collection_dto::DatedOutcome;
     use crate::collection::dated_collection::DatedCollection;
     use crate::collection::dated_store::LoadedDatedCollection;
     use crate::collection::rune_counts::RuneCounts;
     use crate::collection::start_snapshot::StartSnapshot;
     use crate::collection::trophy::Trophy;
-    use crate::models::collection::DatedOutcome;
     use crate::testing::log_capture::captured;
     use crate::time::timestamp::Timestamp;
 

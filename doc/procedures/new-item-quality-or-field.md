@@ -601,7 +601,7 @@ For **B2 and beyond**, keep the value:
 
 | Use | Where | What to do |
 |---|---|---|
-| **API DTOs** | `ItemRecord` (`d2r-app/src/models/items.rs`) | nothing; see below |
+| **API DTOs** | `ItemRecord` (`d2r-app/src/scan/items_dto.rs`) | nothing; see below |
 | **Search text** (B4) | `scan/search_index.rs` `append_item` | see below |
 | **Filter** (B4) | `ItemQuery`, `ItemParams`, `items()` | see below |
 | **Export** | `export/rows.rs` | see below |

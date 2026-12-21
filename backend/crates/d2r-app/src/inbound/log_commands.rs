@@ -1,7 +1,7 @@
 //! The commands of the logs: `GET /api/logs` and `POST /api/logs/open-folder`.
 
+use crate::logs::logs_dto::RecentLogs;
 use crate::logs::recent_logs::LogQuery;
-use crate::models::logs::RecentLogs;
 
 /// The commands of the logs, as the routes send them.
 pub trait LogCommands {

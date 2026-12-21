@@ -11,7 +11,8 @@
 //! without files a folder of its own. After a copy without error, the oldest dated folders of each mode
 //! are deleted, beyond the number of backups kept of the settings (`kept_copies`). The saves and
 //! the copies are read through the `SaveStore` port, the copies written and deleted through the
-//! `BackupTarget` port, whose adapters live in `d2r-infra`.
+//! `BackupTarget` port, whose adapters live in `d2r-infra`. The API DTOs of the dated backups and
+//! of the restore are in [`restore_dto`].
 
 mod backup_error_reports;
 pub mod backup_history;
@@ -25,6 +26,7 @@ pub mod mode_files;
 mod older_copies;
 pub mod recorded_backups;
 pub mod restore;
+pub mod restore_dto;
 pub mod restore_error;
 mod restore_error_reports;
 pub mod trash;

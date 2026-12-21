@@ -858,7 +858,7 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 |---|---|---|---|
 | search results | `d2r-app` | `scan/item_search.rs` `group_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
 | box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies of a runeword of a category (below) |
-| box of the copies | `d2r-app` | `models/sets_and_uniques.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
+| box of the copies | `d2r-app` | `scan/sets_and_uniques_dto.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
 | route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is [`MISSING_PARAMETER`](api.md#missing-parameter) (400) |
 | no copy | `d2r-app` | `read_queries::NotFound::Runeword` | [`NOT_FOUND`](api.md#not-found) (404), text `error.notFound.runeword` |
 
@@ -1526,7 +1526,7 @@ The read model is `CollectionService::view(&Snapshot) -> CollectionView` of `d2r
 2. It reads the collection of `Snapshot.game_mode` from memory. The store is read only the first time the mode is asked.
 3. It gives the collection to `collection_view(&LoadedCollection, &Snapshot, &dyn Clock)` of `collection/collection_view.rs`.
 
-It writes nothing and records nothing. The DTOs are in `models/collection.rs` (see [data-model.md](data-model.md#collection)).
+It writes nothing and records nothing. The DTOs are in `collection/collection_dto.rs` (see [data-model.md](data-model.md#collection)).
 
 | `LoadedCollection` | `CollectionView` |
 |---|---|
@@ -1640,7 +1640,7 @@ Tests:
 | File | What it checks |
 |---|---|
 | `collection/collection_service/view_tests.rs` | built snapshots: not started (totals of both catalogues), unreadable, the tree of the wall and its order, a missing entry with its picture, owned and no longer owned with their copies (socketed ones included), the find with its origin and source, the two languages, the counts and a find outside the catalogue, the 20 last finds and those found before left out of them, the progress in two time zones, the view read from memory without writing; the reference saves after their take-over |
-| `models/collection.rs` | the JSON names of every DTO |
+| `collection/collection_dto.rs` | the JSON names of every DTO |
 
 ### Dated collections
 
@@ -2173,5 +2173,5 @@ What the restore and the import do with a `DatedDecision`:
 - A trophy already kept by the mode never sets `won_as_trophy`: only a trophy brought does.
 - `DatedChoice` is read from a request in lower case: `keep` or `replace`.
 - `log_dated_outcome(mode, from, decision, set_aside)` logs at `INFO`: first the end of the one in progress when `won_as_trophy`, then the outcome. `None` and `Unreadable` log no outcome line.
-- `DatedOutcome` is in `models/collection.rs`, as the answers of the restore and of the import give it. `won_as_trophy` is `datedWonAsTrophy` of `CollectionRestored`, `wonAsTrophy` of `DatedImported` and `currentWonAsTrophy` of `ImportedDatedCollection`.
+- `DatedOutcome` is in `collection/collection_dto.rs`, as the answers of the restore and of the import give it. `won_as_trophy` is `datedWonAsTrophy` of `CollectionRestored`, `wonAsTrophy` of `DatedImported` and `currentWonAsTrophy` of `ImportedDatedCollection`.
 

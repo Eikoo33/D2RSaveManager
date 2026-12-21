@@ -1,5 +1,14 @@
 //! What the scans of the characters and of the shared stashes share: their languages and
 //! miscellaneous items, and the records of the items of an owner.
+//!
+//! The API DTOs filled from a scan are in the files `<topic>_dto`:
+//!
+//! - [`items_dto`]: the items, their pages of results and their facets;
+//! - [`quests_dto`]: the quests and waypoints of a character;
+//! - [`saves_dto`]: the characters, the shared stashes and the folders;
+//! - [`sets_and_uniques_dto`]: the sets, the unique items and the runewords, with their copies;
+//! - [`skills_dto`]: the skill trees of a character;
+//! - [`statistics_dto`]: the statistics of a character and of its mercenary.
 
 pub(crate) mod cached_read;
 pub mod character_scan;
@@ -10,18 +19,24 @@ pub mod item_identity;
 pub mod item_key;
 pub mod item_keys;
 pub mod item_search;
+pub mod items_dto;
 pub mod library;
 pub mod mode_entries;
 pub(crate) mod numbered_items;
 pub mod parse_cache;
+pub mod quests_dto;
 pub mod read_queries;
 pub mod recorded_scans;
+pub mod saves_dto;
 mod scan_error_reports;
 pub mod scan_history;
 pub mod scan_scheduler;
 pub mod search_index;
+pub mod sets_and_uniques_dto;
+pub mod skills_dto;
 pub mod snapshot;
 pub mod stash_scan;
+pub mod statistics_dto;
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;
@@ -32,11 +47,11 @@ use d2r_core::move_buffer::content_hash;
 use d2r_core::scan_labels::Location;
 use d2r_save::item::{Item, Mode};
 
-use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
-use crate::models::saves::OccupiedCells;
 use crate::scan::item_id::{ItemId, OwnerId};
 use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
+use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+use crate::scan::saves_dto::OccupiedCells;
 use crate::settings::Settings;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.
@@ -219,9 +234,9 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{MiscItems, Owner, is_hidden};
-    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::item_id::OwnerId;
     use crate::scan::item_keys::ItemKeys;
+    use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
 
     /// Record of an item of base `code`, in the inventory of a character.
     fn record(code: &str) -> ItemRecord {
