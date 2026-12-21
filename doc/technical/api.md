@@ -879,7 +879,7 @@ Tests:
 - the golden files `error-data-import-inspect-missing-zip` and `error-data-import-missing-zip` send each route without a body ([`MALFORMED_BODY`](#malformed-body)), because a golden exchange sends JSON only;
 - the router tests (`d2r-http` `router/data`) check the zip passed on, its own limit, the choice `dated` passed on or refused, the refusals of the body and of the application, against the contract, with a fake application;
 - `d2r-app` `data::data_import` checks the use case with a fake data folder;
-- the facade tests (`facade/tests/data_import.rs`) check the locks and what is read again;
+- the facade tests (`facade/tests/data_commands.rs`) check the locks and what is read again;
 - `d2r-infra` `data_folder` checks, on a temporary data folder: the zip read and its bounds (with small bounds, a zip written as a stream included), the manifest, the check of each kind and the write;
 - `d2r-server` `tests/data_zip.rs` imports the export of one data folder into another.
 

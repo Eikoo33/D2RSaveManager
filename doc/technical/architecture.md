@@ -194,6 +194,7 @@ backend/
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
       src/ (root)             facade, inbound ports, save store and folder opener ports, archive, models, write lock, errors, testing
+      src/facade/             the facade, one file per inbound port it implements, and its tests
       src/scan/               scan, snapshot, library, reads and search
       src/backup/             backup, restore, git, game process
       src/history/            scan and backup histories
@@ -890,7 +891,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 | Module | What it does |
 |---|---|
-| `facade.rs` + `facade/tests.rs` | `AppFacade`, the application facade (below) |
+| `facade.rs` + `facade/` | `AppFacade`, the application facade, split into one file per inbound port (below) |
 | `inbound.rs` + `inbound/` | the inbound ports (below) |
 | `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)) |
 | `archive` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted |
@@ -938,6 +939,61 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - `copies_dir` gives the backup folder of the current settings, trimmed by `local_path` and made absolute by `absolute`. `BackupService::run` builds the folder where it writes the backups the same way. A blank folder is refused (`NoBackupFolder`).
 - `existing_copies_dir` also refuses a backup folder that the `SaveStore` does not find (`BackupDirNotFound`). It answers `Application::backup_dir_exists` (`dirExists` of `GET /api/backup`) and `open_backup_folder`.
 
+**Files of the facade** (`facade.rs` + `facade/`). The facade is split by inbound port. Each file of `facade/` holds the `impl` of one port for `AppFacade`, except `dated_collections.rs`. The private functions that only this port uses are in the same file.
+
+`facade.rs` keeps what these files share:
+
+| Item of `facade.rs` | What it is |
+|---|---|
+| `Ports` | the outbound ports of the application, as one set of adapter types |
+| `Adapters` | the adapters of these ports |
+| `Setup` | what configures the facade besides its adapters: the configured settings, the Windows profile, the home folder, the data folder, whether `GIT_SSH_COMMAND` is set |
+| the type aliases `Library`, `Game`, `Git`, `Scans`, `ScanSchedule`, `Copies`, `CopySchedule` | the use cases written over the adapter types of `Ports` |
+| `AppFacade` | the struct that holds the use cases |
+| `new` | builds the use cases, reads the settings and the histories, scans and schedules nothing |
+| `start_scans` | schedules the scans following the settings, then scans at once |
+| `start_backups` | schedules the backups following the settings, then backs up at once when the backup is active and asked at startup |
+| `snapshot_of` | the snapshot of the saves of given settings |
+| `with_buffer` | runs a work with the `BufferService` of the mode shown, the current settings and their snapshot |
+| `copies_dir`, `existing_copies_dir` | the backup folder of the settings (above) |
+
+The files of `facade/`:
+
+| File | What it implements | What it is for |
+|---|---|---|
+| `application.rs` | `Application` | the reads of the routes: the settings, the snapshot of the saves, the state of the scans and of the backups, the histories, the game, the git repository, the export of the inventory |
+| `archive_commands.rs` | `ArchiveCommands` | the characters moved between folders, the archive folders created, renamed and deleted |
+| `backup_commands.rs` | `BackupCommands` | the backup settings changed, the daily backup planned again, a backup run |
+| `buffer_commands.rs` | `BufferCommands` | the move buffer: an item added or removed, the buffer listed and cleared |
+| `collection_commands.rs` | `CollectionCommands` | the collection of the mode shown, its novelties, its backups and their restore, its dated collection |
+| `data_commands.rs` | `DataCommands` | the data folder exported, a zip of the data inspected and imported |
+| `dated_collections.rs` | no port: public functions of `AppFacade` | the dated collection of the mode shown started, deleted and read. `CollectionCommands` calls these functions |
+| `favourites_commands.rs` | `FavouritesCommands` | the favourite lists of the mode shown changed and put in the move buffer |
+| `jobs.rs` | `Jobs` | the jobs the schedulers run: when a job is due next, and its run once it is due |
+| `log_commands.rs` | `LogCommands` | the last events of the logs read, the folder of the logs opened |
+| `move_commands.rs` | `MoveCommands` | a move or a series of moves previewed, a move executed |
+| `restore_commands.rs` | `RestoreCommands` | the backups of the mode shown read, restored, deleted and opened in the Explorer |
+| `settings_commands.rs` | `SettingsCommands` | the settings changed, the saves scanned again |
+| `tray.rs` | `TrayFacade` | what the menu of the icon reads and runs |
+
+The functions and types these files hold besides the `impl`:
+
+| File | Item | What it does |
+|---|---|---|
+| `collection_commands.rs` | `collection_service` | builds the `CollectionService`. `dated_collections.rs` calls it too |
+| `data_commands.rs` | `data_import` | builds the `DataImport` |
+| `data_commands.rs` | `replacing_scan_history` | runs the write while no scan runs, when the zip holds the history of the scans |
+| `data_commands.rs` | `dated_written` | tells whether the import wrote or deleted the dated collection of a mode |
+| `data_commands.rs` | `Importing` | clears the flag of the import running when the import ends |
+| `dated_collections.rs` | `unless_dated_blocked` | refuses a start or a deletion while a backup or another work runs |
+| `favourites_commands.rs` | `favourite_lists` | builds the `FavouritesService` |
+| `favourites_commands.rs` | `changed_favourites` | makes a change, then answers every list |
+| `move_commands.rs` | `resolve` | finds the item an `ItemKey` names in the snapshot |
+| `restore_commands.rs` | `backup_dir` | finds the folder of the backup of a day in the mode shown |
+| `restore_commands.rs` | `backup_snapshot` | reads the snapshot of that backup |
+
+The tests follow the same split. `facade/tests.rs` holds the fixtures and the functions the tests share. `facade/tests/` holds the tests, one file per file of `facade/`, under the same name.
+
 **Inbound ports** (`inbound.rs` + `inbound/`):
 
 | Port | Adapter | What it does |
@@ -984,7 +1040,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
 - `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `SharedCollections::list_copies` of `collection::backup_copies`);
 - `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder;
-- `dated_overview`, `dated_view`, `trophy_view(started_at)`, `start_dated` and `delete_dated`: the dated collection of the mode shown and its trophies, through the functions of the facade `dated_collections`, `dated_collection`, `trophy`, `start_dated_collection` and `delete_dated_collection` ([rules-implementation.md](rules-implementation.md#dated-collections)).
+- `dated_overview`, `dated_view`, `trophy_view(started_at)`, `start_dated` and `delete_dated`: the dated collection of the mode shown and its trophies, through the functions of the facade `dated_collections`, `dated_collection`, `trophy`, `start_dated_collection` and `delete_dated_collection`, in `facade/dated_collections.rs` ([rules-implementation.md](rules-implementation.md#dated-collections)).
 
 `DataCommands`:
 
@@ -1299,7 +1355,7 @@ Types of `data_folder`:
 - `DataImportError`: the refusals and the failure.
 - The import is logged (category `data`).
 
-The facade (`facade.rs`, `DataCommands::import_data`) holds the import together with the rest of the application:
+The facade (`facade/data_commands.rs`, `DataCommands::import_data`) holds the import together with the rest of the application:
 
 1. the flag of the import running (`AtomicBool`): a second import is refused;
 2. the lock of the backups (`RecordedBackups::unless_running`): the import is refused while a backup, a deletion of a backup or a restore of the collection runs. No backup starts before the end;
