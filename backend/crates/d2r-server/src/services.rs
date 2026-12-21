@@ -5,10 +5,10 @@
 use std::marker::PhantomData;
 use std::sync::Arc;
 
-use d2r_app::backup::game_process::GameProbe;
 use d2r_app::backup::trash::Trash;
 use d2r_app::facade::{Adapters, AppFacade, Ports, Setup};
 use d2r_app::folder_opener::FolderOpener;
+use d2r_app::game_process::GameProbe;
 use d2r_app::logs::logs_folder;
 use d2r_app::time::clock::Clock;
 use d2r_infra::csv_zip_writer::CsvZipWriter;
@@ -141,7 +141,7 @@ mod tests {
 
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
-    use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::game_process::GameProbe;
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,

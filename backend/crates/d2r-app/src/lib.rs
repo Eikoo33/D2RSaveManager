@@ -15,6 +15,7 @@ pub mod export;
 pub mod facade;
 pub mod favourites;
 pub mod folder_opener;
+pub mod game_process;
 pub mod history;
 pub mod inbound;
 pub mod item_move;

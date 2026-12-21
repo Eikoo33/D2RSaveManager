@@ -19,7 +19,7 @@ use super::{
     ItemMoveError, MoveService, Save, SeriesMove, SeriesPreview, Target, check_alive,
     grid_location, save_kind,
 };
-use crate::backup::game_process::GameProbe;
+use crate::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::save_store::SaveStore;
 use crate::scan::MiscItems;

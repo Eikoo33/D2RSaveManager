@@ -9,7 +9,7 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
-use d2r_app::backup::game_process::GameProbe;
+use d2r_app::game_process::GameProbe;
 use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::testing::trash::FakeTrash;
 use d2r_http::ports::ApiState;
