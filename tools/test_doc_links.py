@@ -421,6 +421,31 @@ class Main(Repository):
         self.assertIn("functional-specification.md", errors.getvalue())
 
 
+class MainWithContexts(Repository):
+    def family(self, *contexts):
+        return Family(name="word", identifier=r"[a-z]+", document="README.md", closed=True, contexts=contexts)
+
+    def test_a_context_that_names_a_heading_or_a_document_that_exists_is_fine(self):
+        self.write("README.md", "# Title\n\n```\n## Not a heading\n```\n\n### Settings\n\ntext\n")
+        self.families = (self.family("README.md", "README.md#Settings", "README.md#Title", SPEC),)
+        self.assertEqual(self.run_main(), (0, "0 problems\n"))
+
+    def test_a_context_whose_heading_or_document_is_gone_is_reported(self):
+        self.write("README.md", "# Title\n\n```\n## Not a heading\n```\n\n### Settings of the API\n")
+        self.families = (self.family("README.md#Settings", "README.md#Not a heading", "doc/gone.md", "doc/gone.md#Settings"),)
+        self.assertEqual(
+            self.run_main("--fix"),
+            (
+                1,
+                'README.md:1: no heading "Not a heading": a context of the word family in tools/doc_links.py names it\n'
+                'README.md:1: no heading "Settings": a context of the word family in tools/doc_links.py names it\n'
+                "doc/gone.md:1: no such document: a context of the word family in tools/doc_links.py names it\n"
+                "doc/gone.md:1: no such document: a context of the word family in tools/doc_links.py names it\n"
+                "4 problems\n",
+            ),
+        )
+
+
 class MainWithAListedFamily(Repository):
     def setUp(self):
         super().setUp()

@@ -136,7 +136,14 @@ The properties `d2r.*` and the variables `D2R_*` are not identifiers of these fa
 
 ### A new requirement
 
-A new requirement is written without its anchor. The script adds it.
+A new requirement is written without its anchor. The script adds it when it runs with `--fix`.
+
+The script recognises a requirement only in this form:
+
+- the line starts with `- `, without indentation;
+- the bold identifier follows at once.
+
+An indented item is not a definition. The script reads it as a citation.
 
 ### A new error code
 
@@ -156,7 +163,7 @@ The check reports a code of the contract without anchor. It also reports an anch
 
 ### A new setting key
 
-The store of the settings reads the keys of `settings.json`. This store is `JsonSettingsStore`, in `d2r-infra`. Each key it reads has one definition. The definition is the row of the key in the table "Settings editable in the interface" of `configuration.md`.
+The store of the settings reads the keys of `settings.json`. This store is `JsonSettingsStore`, in `d2r-infra`. Each key it reads has one definition. The definition is the row of the key in the table of `configuration.md`. The heading of that table is "Settings editable in the interface (`settings.json`)".
 
 1. Add the row of the key to that table.
 2. Write the anchor just before the key, in the Key cell.
@@ -167,29 +174,70 @@ The check reports a key of the store without anchor. It also reports an anchor w
 
 ### A key that also names something else
 
-Some keys are also the name of a field of another DTO of the API, or a word of the game. `gameKind` is a setting, and a field of a character. Such a key is ambiguous. The script holds the list of the ambiguous keys. This list is `ambiguous`, in the family `SETTING_KEYS`.
+Some keys are also the name of a field of another DTO of the API, or a word of the game. `gameKind` is a setting, and a field of a character. Such a key is ambiguous.
 
-| Where an ambiguous key is written | What the script does |
+The script holds the list of the ambiguous keys. This list is `ambiguous`, in the family `SETTING_KEYS`. It holds eight keys:
+
+| Ambiguous key | What else it names |
 |---|---|
-| `configuration.md`, `windows-installer.md`, `installer-manual-test.md` | it links the key: these documents only speak of the settings |
-| the section "Settings" of `api.md` | it links the key: the fields of that section are the settings |
-| a table row whose first cell is `Settings`, the DTO of the settings | it links the key |
-| next to the word "setting" or "settings" | it links the key |
-| next to the file name `settings.json` | it links the key |
-| in a list of code spans that touches one of these | it links every key of the list |
-| anywhere else | it leaves the key alone and reports nothing |
-
-Examples of what stands next to the key:
-
-- "the setting", then the key;
-- the key, then "setting";
-- "the settings", then two keys joined by "and";
-- the file name, then the key in parentheses;
-- the key, then "in" or "of" and the file name.
+| `savesDir` | a field of the status and of a scan of the history |
+| `language` | a field of the status and of a scan of the history, a module of `d2r-core` |
+| `itemLanguage` | a field of the status and of a scan of the history |
+| `muleRegex` | a field of the status, a function of the front end |
+| `scanIntervalMinutes` | a field of the status |
+| `datedCollections` | a field of the inspection and of the result of an import |
+| `gameKind` | a field of a character, of a shared stash and of a game mode |
+| `hardcore` | a field of a character, of a shared stash and of a game mode, a word of a file name |
 
 The other keys are linked wherever they stand alone in a code span.
 
-To link an ambiguous key that the script leaves alone, write the link by hand, or add the word "setting" next to it. A new key that also names a field of another DTO goes into the list of the ambiguous keys.
+#### Where an ambiguous key is always linked
+
+The script links every ambiguous key in these places. They are the `contexts` of the family `SETTING_KEYS`.
+
+| Context | Why |
+|---|---|
+| `configuration.md` | the document only speaks of the settings |
+| `windows-installer.md` | the document only speaks of the settings |
+| `installer-manual-test.md` | the document only speaks of the settings |
+| the section "Settings" of `api.md`, with its sub-sections | the fields of that section are the settings |
+
+A new document that only speaks of the settings is added to `contexts` in the script. Otherwise its ambiguous keys stay without link.
+
+The context of `api.md` is the exact heading "Settings". The check reports a context whose document or heading no longer exists. So a renamed heading is reported. The fix is to write the new heading in `contexts`.
+
+#### Where an ambiguous key is linked by its neighbours
+
+Elsewhere, the script links an ambiguous key only when the text next to it says it is the setting. Only spaces stand between the key and that text. Upper and lower case do not matter.
+
+| What stands next to the key | Example |
+|---|---|
+| "setting" or "settings" just before the key | ``the setting `gameKind` `` |
+| the same word followed by a colon | ``two settings: `language` `` |
+| the same word, then an opening parenthesis | ``its settings (`language`)`` |
+| "setting" or "settings" just after the key | ``the `datedCollections` setting`` |
+| `settings.json`, then the key in parentheses | ``written in `settings.json` (`gameKind`)`` |
+| `settings.json`, then "is", then the key | ``its key in `settings.json` is `datedCollections` `` |
+| the key, then "in", "of" or "from", then `settings.json` | ``the value of `gameKind` in `settings.json` `` |
+| the key, then "line" or "lines", then "in", "of" or "from", then `settings.json` | ``the `hardcore` line of `settings.json` `` |
+| a first table cell `Settings`, then the key at the start of the next cell | ``\| `Settings` \| `gameKind` \| the mode \|`` |
+
+A list of code spans counts as one key. The script links every ambiguous key of the list when one end of the list touches one of the texts above.
+
+| What joins two code spans of a list | Example |
+|---|---|
+| a comma | ``the settings `gameKind`, `hardcore` `` |
+| "and", "or" or "then", with or without a comma before | ``the `gameKind` and `hardcore` settings`` |
+| a slash between spaces | ``the settings `language` / `itemLanguage` `` |
+
+Anything else between two code spans breaks the list. A parenthesis after a key breaks it too.
+
+Anywhere else, the script leaves the ambiguous key alone and reports nothing.
+
+#### What the writer does
+
+- To link an ambiguous key that the script leaves alone, write the link by hand. Or add the word "setting" next to the key.
+- A new key that also names a field of another DTO goes into the list `ambiguous`.
 
 ### The citations
 
@@ -207,6 +255,9 @@ The identifier stays as it is in these places:
 - a fenced code block and a Mermaid diagram, so a JSON example is never changed;
 - a code span that holds more than the identifier;
 - the text of a link to another place, for example an entry of a table of contents;
+- the content of an HTML `<a>…</a>` element;
+- an HTML comment;
+- the alt text of an image;
 - a family of requirements written with a wildcard, such as `EF-COF-*`.
 
 The script recognises an error code or a setting key only in a code span. A word of the same shape that is not defined is not an identifier. The script ignores such a word. Examples:
@@ -226,6 +277,9 @@ The script leaves a link written by hand around an error code or a setting key a
 |---|---|
 | `python3 tools/doc_links.py` | lists the problems as `file:line: message` and changes no file |
 | `python3 tools/doc_links.py --fix` | adds the missing anchors and links, then lists the problems it cannot fix |
+| `python3 tools/doc_links.py --root <folder>` | works on another copy of the repository than the one of the script. `--fix` can be added |
+
+The last line of the output is the count of the problems: `N problems`.
 
 The check reports these problems:
 
@@ -237,7 +291,8 @@ The check reports these problems:
 | an anchor whose `id` does not match the identifier that follows it | yes |
 | a requirement cited but never defined | no |
 | a link to the anchor of a requirement that does not exist | no |
-| a link to the anchor of an error code or of a key that is no longer defined | no |
+| a link to the anchor of an error code or of a key that is no longer defined. The check sees it only when the text of the link is the code span of that identifier | no |
+| a context of an ambiguous key whose document or heading no longer exists | no |
 | an identifier defined twice | no |
 | an error code of the contract, or a key of the store, without definition | no |
 | an error code or a key defined that its list does not hold | no |

@@ -148,9 +148,9 @@ SETTING_KEYS = Family(
 FAMILIES = (REQUIREMENTS, API_CODES, SETTING_KEYS)
 
 
-def prose_lines(text):
+def lines_and_headings(text):
     """(index, line without its line ending, line ending, titles of the headings above it) of every line outside a
-    fenced code block and a heading."""
+    fenced code block. For a heading, the line and its ending are None, and the last title is its own."""
     fence, titles = None, {}
     for index, line in enumerate(text.split("\n")):
         body = line.removesuffix("\r")
@@ -163,8 +163,29 @@ def prose_lines(text):
         elif HEADING.match(body):
             level = len(body.lstrip()) - len(body.lstrip().lstrip("#"))
             titles = {**{above: title for above, title in titles.items() if above < level}, level: body.strip().strip("#").strip()}
+            yield index, None, None, tuple(titles.values())
         else:
             yield index, body, line[len(body) :], tuple(titles.values())
+
+
+def prose_lines(text):
+    """The lines outside a fenced code block and a heading."""
+    return (line for line in lines_and_headings(text) if line[1] is not None)
+
+
+def missing_contexts(family, root, names):
+    """The contexts of the family that name a document, or a heading of a document, that does not exist."""
+    problems = []
+    for context in sorted(family.contexts):
+        document, _, heading = context.partition("#")
+        reason = None
+        if document not in names:
+            reason = "no such document"
+        elif heading and not any(line is None and titles[-1] == heading for _, line, _, titles in lines_and_headings(read(root, document))):
+            reason = f'no heading "{heading}"'
+        if reason:
+            problems.append((document, 1, f"{reason}: a context of the {family.name} family in tools/doc_links.py names it"))
+    return problems
 
 
 def definitions(family, text):
@@ -225,6 +246,8 @@ def scan(path, text, defined):
                 problems.append((number, f"the anchor #{fragment} does not exist in {family.document}"))
 
     def plain(number, part):
+        if all(family.closed for family in families):
+            return part
         return citation.sub(lambda match: cited(number, match[0], match[0]) or match[0], part)
 
     def token(number, match):
@@ -328,6 +351,7 @@ def main(arguments=None, families=FAMILIES):
                     if identifier not in listed
                 ]
             problems += [(family.document, line, message) for line, message in found]
+            problems += missing_contexts(family, root, documents(root))
         for name in documents(root):
             text = read(root, name)
             fixed, found = scan(name, text, defined)
