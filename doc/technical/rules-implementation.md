@@ -6,7 +6,7 @@ Where each rule of [business-rules.md](../functional/business-rules.md) is reali
 
 ## Archiving
 
-- **Game running** (`RG-ARC-04`): `GameProcess` reads the Windows process list through `sysinfo`. The move is made anyway when `force` is used.
+- **Game running** ([`RG-ARC-04`](../functional/functional-specification.md#rg-arc-04)): `GameProcess` reads the Windows process list through `sysinfo`. The move is made anyway when `force` is used.
 
 ## Archive folders
 
@@ -17,12 +17,12 @@ Where each rule of [business-rules.md](../functional/business-rules.md) is reali
 
 ## Miscellaneous items
 
-Feature "hidden consumables". Requirement: `RG-OBJ-01`.
+Feature "hidden consumables". Requirement: [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01).
 
 | Rule | Crate | Module, type or field | What it does |
 |---|---|---|---|
 | Which items | `d2r-core` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
-| Setting | | `showMiscItems` | the setting "Show miscellaneous items in the item lists" |
+| Setting | | [`showMiscItems`](configuration.md#showmiscitems) | the setting "Show miscellaneous items in the item lists" |
 | Setting | `d2r-app` | `scan::MiscItems::Hidden` / `MiscItems::Listed` | the setting as the scan reads it: off, on |
 | Hiding | `d2r-app` | `scan::is_hidden` | keeps them out of `items`, of the search index, of the counts and of the export |
 | Cells | | `hiddenCells` of `CharacterDetail` and `StashDetail` | the cells the hidden items take |
@@ -39,7 +39,7 @@ Feature "hidden consumables". Requirement: `RG-OBJ-01`.
 |---|---|---|
 | `d2r-app` | `export` | the export of the inventory: every indexed item, sorted into sheets |
 
-- The export reads the items of the snapshot, so the hidden items are left out while the setting `showMiscItems` hides them.
+- The export reads the items of the snapshot, so the hidden items are left out while the setting [`showMiscItems`](configuration.md#showmiscitems) hides them.
 - `Sheet::of` gives the sheet of an item. It gives none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`): they are never exported.
 
 ## Item move
@@ -55,7 +55,7 @@ The code of the item move lies in three crates, from the use case down to the by
 | `d2r-app` | `saves_write_lock` | `SavesWriteLock`, the lock of the writes of the saves |
 | `d2r-core` | `placement` | the free space of a grid (whether an item fits on a cell, and the first free place in the game's order), and the body slots |
 | `d2r-core` | `move_buffer` | what a reference of the buffer records, and how it finds its item again in the saves |
-| `d2r-core` | `placement::packing::pack` | the bounded search of a place for a series, when an item still gets `NO_ROOM` |
+| `d2r-core` | `placement::packing::pack` | the bounded search of a place for a series, when an item still gets [`NO_ROOM`](api.md#no-room) |
 | `d2r-core` | `move_buffer::ItemReference` | a reference of the buffer: file, list, byte range, 32-bit identifier, fingerprint, name |
 | `d2r-core` | `move_buffer::content_hash` | the fingerprint of an item, served as `contentHash` |
 | `d2r-save` | `item_position` | the change of the position of an item in its bytes, nothing else |
@@ -85,8 +85,8 @@ The order number `n` counts every item of the file, hidden items included.
 
 ### Compact items
 
-- Moving out of its own save: `COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`.
-- Into the buffer: `COMPACT_ITEM_NOT_BUFFERABLE`.
+- Moving out of its own save: [`COMPACT_ITEM_STAYS_IN_FILE`](api.md#compact-item-stays-in-file), `move_service::check_compact`.
+- Into the buffer: [`COMPACT_ITEM_NOT_BUFFERABLE`](api.md#compact-item-not-bufferable).
 
 ### Check order
 
@@ -98,37 +98,37 @@ The messages are in the interface language. Warnings never refuse a move in the 
 
 | Code | Status | Cause | Requirement |
 | --- | --- | --- | --- |
-| `GAME_RUNNING` | 409 | D2R.exe runs: every preview and move, never forced | `RG-DEP-10` |
-| `SOURCE_NOT_ALLOWED` | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | `RG-DEP-03` |
-| `CUBE_LEAVES_CHARACTER` | 409 | the Horadric Cube goes to another character or to a shared stash | `RG-DEP-01` |
-| `CUBE_INTO_ITSELF` | 409 | the Horadric Cube goes into the cube | `RG-DEP-01` |
-| `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | a hidden item goes to a shared stash | `RG-DEP-18` |
-| `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | a hidden item put in the buffer | `RG-DEP-18` |
-| `COMPACT_ITEM_STAYS_IN_FILE` | 409 | a compact item goes to another save | `RG-DEP-19` |
-| `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | a compact item put in the buffer | `RG-DEP-19` |
-| `VERSION_MISMATCH` | 409 | the two saves are of different versions | `RG-DEP-09` |
-| `NO_CUBE` | 409 | a move into the cube of a character that has none | `RG-DEP-04` |
-| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | the inventory already holds a unique of the same `carry1` group | `RG-DEP-02` |
-| `UNKNOWN_SIZE` | 409 | the size of the item is unknown | `RG-DEP-05` |
-| `NO_ROOM` | 409 | no free place for the item in the grid | `RG-DEP-05` |
-| `CELL_REFUSED` | 409 | the item does not fit on the chosen cell | `RG-DEP-05` |
-| `EQUIP_REFUSED` | 409 | the slot or the wearer does not take the item | `RG-DEP-06`, `RG-DEP-07` |
-| `ITEM_CHANGED` | 409 | the item changed since it was shown (fingerprint), or, for the buffer, since the last scan (game identifier) | `RG-DEP-11` |
-| `ALREADY_IN_BUFFER` | 409 | the item is already in the buffer | `RG-DEP-15` |
-| `SAVE_UNREADABLE` | 409 | a save cannot be read entirely | `RG-DEP-16` |
-| `NOT_FOUND` | 404 | owner, item, stash tab, archive folder | |
-| `BAD_REQUEST` | 400 | a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier | |
-| `MOVE_FAILED` | 500 | graft impossible or read-back check failed, nothing written | `RG-DEP-13` |
-| `IO_ERROR` | 500 | the rewrite failed, and the saves are put back | `RG-DEP-13` |
+| [`GAME_RUNNING`](api.md#game-running) | 409 | D2R.exe runs: every preview and move, never forced | [`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10) |
+| [`SOURCE_NOT_ALLOWED`](api.md#source-not-allowed) | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) |
+| [`CUBE_LEAVES_CHARACTER`](api.md#cube-leaves-character) | 409 | the Horadric Cube goes to another character or to a shared stash | [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) |
+| [`CUBE_INTO_ITSELF`](api.md#cube-into-itself) | 409 | the Horadric Cube goes into the cube | [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01) |
+| [`HIDDEN_ITEM_TO_SHARED_STASH`](api.md#hidden-item-to-shared-stash) | 409 | a hidden item goes to a shared stash | [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18) |
+| [`HIDDEN_ITEM_NOT_BUFFERABLE`](api.md#hidden-item-not-bufferable) | 409 | a hidden item put in the buffer | [`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18) |
+| [`COMPACT_ITEM_STAYS_IN_FILE`](api.md#compact-item-stays-in-file) | 409 | a compact item goes to another save | [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| [`COMPACT_ITEM_NOT_BUFFERABLE`](api.md#compact-item-not-bufferable) | 409 | a compact item put in the buffer | [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19) |
+| [`VERSION_MISMATCH`](api.md#version-mismatch) | 409 | the two saves are of different versions | [`RG-DEP-09`](../functional/functional-specification.md#rg-dep-09) |
+| [`NO_CUBE`](api.md#no-cube) | 409 | a move into the cube of a character that has none | [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) |
+| [`UNIQUE_CHARM_ALREADY_IN_INVENTORY`](api.md#unique-charm-already-in-inventory) | 409 | the inventory already holds a unique of the same `carry1` group | [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02) |
+| [`UNKNOWN_SIZE`](api.md#unknown-size) | 409 | the size of the item is unknown | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| [`NO_ROOM`](api.md#no-room) | 409 | no free place for the item in the grid | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| [`CELL_REFUSED`](api.md#cell-refused) | 409 | the item does not fit on the chosen cell | [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) |
+| [`EQUIP_REFUSED`](api.md#equip-refused) | 409 | the slot or the wearer does not take the item | [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06), [`RG-DEP-07`](../functional/functional-specification.md#rg-dep-07) |
+| [`ITEM_CHANGED`](api.md#item-changed) | 409 | the item changed since it was shown (fingerprint), or, for the buffer, since the last scan (game identifier) | [`RG-DEP-11`](../functional/functional-specification.md#rg-dep-11) |
+| [`ALREADY_IN_BUFFER`](api.md#already-in-buffer) | 409 | the item is already in the buffer | [`RG-DEP-15`](../functional/functional-specification.md#rg-dep-15) |
+| [`SAVE_UNREADABLE`](api.md#save-unreadable) | 409 | a save cannot be read entirely | [`RG-DEP-16`](../functional/functional-specification.md#rg-dep-16) |
+| [`NOT_FOUND`](api.md#not-found) | 404 | owner, item, stash tab, archive folder | |
+| [`BAD_REQUEST`](api.md#bad-request) | 400 | a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier | |
+| [`MOVE_FAILED`](api.md#move-failed) | 500 | graft impossible or read-back check failed, nothing written | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13) |
+| [`IO_ERROR`](api.md#io-error) | 500 | the rewrite failed, and the saves are put back | [`RG-DEP-13`](../functional/functional-specification.md#rg-dep-13) |
 
-The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
+The codes from [`GAME_RUNNING`](api.md#game-running) to [`SAVE_UNREADABLE`](api.md#save-unreadable) are all 409.
 
 ### All or nothing and read-back
 
 | Step | Where |
 |---|---|
-| the read-back of each rewritten save, before any write | `MoveService::execute` (a failure is `MOVE_FAILED`) |
-| the `.bak` copies, the `.tmp` files, the renames, the saves put back after a failed rename | `item_move::save_rewrite::rewrite_saves` (a failure is `IO_ERROR`) |
+| the read-back of each rewritten save, before any write | `MoveService::execute` (a failure is [`MOVE_FAILED`](api.md#move-failed)) |
+| the `.bak` copies, the `.tmp` files, the renames, the saves put back after a failed rename | `item_move::save_rewrite::rewrite_saves` (a failure is [`IO_ERROR`](api.md#io-error)) |
 | the snapshot of the saves dropped after the rewrite, even a failed one | `MoveService::execute` invalidates the library (`SaveLibrary`) |
 
 ### One write at a time
@@ -154,7 +154,7 @@ The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
 |---|---|---|
 | placing order of the series | front end | `ItemMoveDialog` `inPlacingOrder` (sort key `placingKey`) |
 | bounded search | `d2r-core` | `placement::packing::pack`; its limit of 10 000 placements is `STEP_LIMIT` |
-| the search run for a grid where an item got `NO_ROOM`, with the cells of the rearrangements counted as free | `d2r-app` | `move_service::series`, `repack` |
+| the search run for a grid where an item got [`NO_ROOM`](api.md#no-room), with the cells of the rearrangements counted as free | `d2r-app` | `move_service::series`, `repack` |
 
 ### Buffer
 
@@ -162,9 +162,9 @@ The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
 |---|---|
 | where the references are kept | `move-buffer-<mode>.json` of the data folder ([storage.md](storage.md#move-buffer)) |
 | adding an item | `BufferService::add_item`, route `POST /api/buffer` |
-| an item whose save changed since the scan | refusal `ITEM_CHANGED`, checked first |
-| a source the move refuses | refusal `SOURCE_NOT_ALLOWED` |
-| a duplicate | refusal `ALREADY_IN_BUFFER`, 409 |
+| an item whose save changed since the scan | refusal [`ITEM_CHANGED`](api.md#item-changed), checked first |
+| a source the move refuses | refusal [`SOURCE_NOT_ALLOWED`](api.md#source-not-allowed) |
+| a duplicate | refusal [`ALREADY_IN_BUFFER`](api.md#already-in-buffer), 409 |
 | reading the buffer | `BufferService::list`, which reads the saves again, not the snapshot |
 
 ### Fingerprint
@@ -179,19 +179,19 @@ The API serves it as `ItemRecord.contentHash` and `MovePreview.contentHash`.
 
 ### Horadric Cube
 
-Requirement: `RG-DEP-01`. The cube is the base `box`.
+Requirement: [`RG-DEP-01`](../functional/functional-specification.md#rg-dep-01). The cube is the base `box`.
 
 | Refusal | Code |
 | --- | --- |
-| to another character or to a shared stash | `CUBE_LEAVES_CHARACTER` |
-| into the cube | `CUBE_INTO_ITSELF` |
-| to the equipment or the mercenary, which already refuse it | `EQUIP_REFUSED` |
+| to another character or to a shared stash | [`CUBE_LEAVES_CHARACTER`](api.md#cube-leaves-character) |
+| into the cube | [`CUBE_INTO_ITSELF`](api.md#cube-into-itself) |
+| to the equipment or the mercenary, which already refuse it | [`EQUIP_REFUSED`](api.md#equip-refused) |
 
 ### One unique per `carry1` group per inventory
 
-Requirement: `RG-DEP-02`.
+Requirement: [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02).
 
-- **Refusal**: `UNIQUE_CHARM_ALREADY_IN_INVENTORY`.
+- **Refusal**: [`UNIQUE_CHARM_ALREADY_IN_INVENTORY`](api.md#unique-charm-already-in-inventory).
 - **Report of an inventory that holds several uniques of one group**: `GET /api/character` gives `inventoryCarryConflicts`, computed by `d2r-core` `placement::limited_charms::inventory_conflicts`.
   - It holds one entry per group held more than once.
   - Each entry gives the `ItemRecord.id` of its items, in their order in the save.
@@ -208,8 +208,8 @@ Requirement: `RG-DEP-02`.
 | Rule | In the code and the API |
 |---|---|
 | An entry is a game identifier | the key of the entry is the identifier written in 8 lower-case hexadecimal digits (`FavouriteItem.id`) |
-| A compact item cannot be a favourite | refusal `COMPACT_ITEM_NOT_FAVOURITE` |
-| A hidden item cannot be a favourite | refusal `HIDDEN_ITEM_NOT_FAVOURITE` |
+| A compact item cannot be a favourite | refusal [`COMPACT_ITEM_NOT_FAVOURITE`](api.md#compact-item-not-favourite) |
+| A hidden item cannot be a favourite | refusal [`HIDDEN_ITEM_NOT_FAVOURITE`](api.md#hidden-item-not-favourite) |
 | Several copies of an entry | each copy carries `ItemRecord.duplicateId`. The order of the scan is the order of the indexed items of the snapshot |
 | Refresh after each scan | `RecordedScans::after_each_scan`. The field `lastSeen` holds the last known location |
 | A list put in the buffer | one write through `BufferService::add_items`. The answer reports `alreadyInBuffer`, `notFound` and `firstCopyOnly` |
@@ -229,10 +229,10 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 - **Mode of a shared stash**: `GameMode::of_shared_stash(file_name)`.
 - **Order of the modes**: `GameMode::ALL` puts Reign of the Warlock first, and softcore before hardcore. `GameMode::in_order` gives the modes found, in that order.
 - **The mode chosen, which is the mode shown**:
-  - the settings `gameKind` and `hardcore` hold it (`Settings.game_mode` of `d2r-app`);
+  - the settings [`gameKind`](configuration.md#gamekind) and [`hardcore`](configuration.md#hardcore) hold it (`Settings.game_mode` of `d2r-app`);
   - `settings::game_kind_update` checks them;
   - `GameMode::default` (Reign of the Warlock softcore) applies when the file of the settings names no mode.
-- **The lock**: the setting `gameModeLocked`. `AppSettings::update` refuses a change with `SettingsError::GameModeLocked`.
+- **The lock**: the setting [`gameModeLocked`](configuration.md#gamemodelocked). `AppSettings::update` refuses a change with `SettingsError::GameModeLocked`.
 - **The mode as an input of the scan**:
   - `ScanSettings.game_mode` of `d2r-app` `scan/library.rs` is part of the fingerprint;
   - `Snapshot.game_mode` is the mode shown: the one of the settings, even without saves;
@@ -259,12 +259,12 @@ API codes of the refusals:
 
 | Rule | Code | Status |
 |---|---|---|
-| move between two modes | `DIFFERENT_GAME_MODE` | 409 |
-| dead hardcore character, in a move or an addition to the buffer | `DEAD_HARDCORE_CHARACTER` | 409 |
-| item of a save of another mode put into the buffer | `NOT_FOUND` | 404 |
-| deletion of a folder holding saves of other modes only | `FOLDER_HOLDS_OTHER_MODES` | 409 |
-| unknown kind of game (`classic` included), change of a locked mode | `BAD_REQUEST` | 400 |
-| Classic character named by a move or an addition to the buffer | `NOT_FOUND` | 404 |
+| move between two modes | [`DIFFERENT_GAME_MODE`](api.md#different-game-mode) | 409 |
+| dead hardcore character, in a move or an addition to the buffer | [`DEAD_HARDCORE_CHARACTER`](api.md#dead-hardcore-character) | 409 |
+| item of a save of another mode put into the buffer | [`NOT_FOUND`](api.md#not-found) | 404 |
+| deletion of a folder holding saves of other modes only | [`FOLDER_HOLDS_OTHER_MODES`](api.md#folder-holds-other-modes) | 409 |
+| unknown kind of game (`classic` included), change of a locked mode | [`BAD_REQUEST`](api.md#bad-request) | 400 |
+| Classic character named by a move or an addition to the buffer | [`NOT_FOUND`](api.md#not-found) | 404 |
 
 Order of the checks of a move:
 
@@ -280,7 +280,7 @@ Order of the checks of a move:
 
 ## Mules
 
-The mule pattern is the setting `muleRegex`.
+The mule pattern is the setting [`muleRegex`](configuration.md#muleregex).
 
 ## Saves backup
 
@@ -290,15 +290,15 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup::mode_files::files_by_mode` | the files a backup copies, per game mode (below) |
 | `d2r-app` | `backup::mode_files::KeptCharacter` | a character a backup copies: its name, its folder and its files |
 | `d2r-app` | `backup::older_copies::remove_older_copies` | removes the older copy of each character in the dated folder of the day (below) |
-| `d2r-app` | `backup::kept_copies::remove_old_copies` | the backups kept (`RG-COP-08`): deletes the oldest dated folders (below) |
-| `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user (`EF-RST-04`, below) |
+| `d2r-app` | `backup::kept_copies::remove_old_copies` | the backups kept ([`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)): deletes the oldest dated folders (below) |
+| `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), below) |
 | `d2r-app` | `RecordedBackups::unless_running` | runs a work of an `ExclusiveWork` kind while no backup and no other work runs (below) |
-| `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup (`RG-RST-08`), logged with what runs: see the table below |
+| `d2r-app` | `backup::copies::deletion_refused_while_running` | the refusal of a deletion of a backup ([`RG-RST-08`](../functional/functional-specification.md#rg-rst-08)), logged with what runs: see the table below |
 | `d2r-app` | `backup::collection_copies::copy_collection` | the backup of the collection of each started mode into its dated folder ([Backups of a collection](#backups-of-a-collection)) |
 | `d2r-app` | `backup::collection_copies::copy_dated_collections` | the backup of the dated collection and of the trophies of each mode into its dated folder ([Backups of a collection](#backups-of-a-collection)) |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
-| `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
+| `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored ([`DIFFERENT_GAME_MODE`](api.md#different-game-mode), 409) |
 | `d2r-app` | `BackupService` | runs a backup. It holds a lock during a backup, so backups do not overlap |
 | `d2r-app` | `backup::BackupTrigger` | the trigger of a backup: `name` gives its code, `label` its text in a language |
 
@@ -327,10 +327,10 @@ A `.bak` or a `.tmp` of the item move is never one of them. A name can be found 
 
 **`delete_copy`**:
 
-1. It checks `day` like `day_dir` does (`NOT_FOUND`, 404).
+1. It checks `day` like `day_dir` does ([`NOT_FOUND`](api.md#not-found), 404).
 2. It sends the folder to the Recycle Bin through the port `backup::trash::Trash`. The adapter is `d2r-infra` `recycle_bin::RecycleBin`, built on the crate `trash`.
 
-A refusal of the Recycle Bin is `RestoreError::NotTrashed` (`IO_ERROR`, 500).
+A refusal of the Recycle Bin is `RestoreError::NotTrashed` ([`IO_ERROR`](api.md#io-error), 500).
 
 **`unless_running`**:
 
@@ -343,10 +343,10 @@ The refusals of the works of `RecordedBackups::unless_running`, by what runs:
 
 | What runs | Deletion of a backup | Restore of a backup of the collection | Import of the data |
 |---|---|---|---|
-| a backup of the saves | `RestoreError::BackupRunning`, `BACKUP_RUNNING` | `CollectionCopyError::BackupRunning`, `BACKUP_RUNNING` | `DataImportError::BackupRunning`, `BACKUP_RUNNING` |
-| a deletion of a backup | `RestoreError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` | `CollectionCopyError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` | `DataImportError::BackupDeletionRunning`, `BACKUP_DELETION_RUNNING` |
-| the writes of an import | `RestoreError::DataImportRunning`, `DATA_IMPORT_RUNNING` | `CollectionCopyError::DataImportRunning`, `DATA_IMPORT_RUNNING` | refused before, by the flag of the import: `DataImportError::ImportRunning`, `DATA_IMPORT_RUNNING` |
-| a restore of a backup of the collection | `RestoreError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `CollectionCopyError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` | `DataImportError::CollectionRestoreRunning`, `COLLECTION_RESTORE_RUNNING` |
+| a backup of the saves | `RestoreError::BackupRunning`, [`BACKUP_RUNNING`](api.md#backup-running) | `CollectionCopyError::BackupRunning`, [`BACKUP_RUNNING`](api.md#backup-running) | `DataImportError::BackupRunning`, [`BACKUP_RUNNING`](api.md#backup-running) |
+| a deletion of a backup | `RestoreError::BackupDeletionRunning`, [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running) | `CollectionCopyError::BackupDeletionRunning`, [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running) | `DataImportError::BackupDeletionRunning`, [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running) |
+| the writes of an import | `RestoreError::DataImportRunning`, [`DATA_IMPORT_RUNNING`](api.md#data-import-running) | `CollectionCopyError::DataImportRunning`, [`DATA_IMPORT_RUNNING`](api.md#data-import-running) | refused before, by the flag of the import: `DataImportError::ImportRunning`, [`DATA_IMPORT_RUNNING`](api.md#data-import-running) |
+| a restore of a backup of the collection | `RestoreError::CollectionRestoreRunning`, [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running) | `CollectionCopyError::CollectionRestoreRunning`, [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running) | `DataImportError::CollectionRestoreRunning`, [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running) |
 
 All these codes answer 409. A backup asked while a work runs is never refused: it waits for the end of the work.
 
@@ -389,13 +389,13 @@ The keys of the backup settings in `settings.json` (details: [configuration.md](
 
 | Setting of the business rules | Key |
 |---|---|
-| automatic backup enabled | `backupEnabled` |
-| backup at startup | `backupOnStartup` |
-| time of the daily backup | `backupDailyTime` |
-| git after each backup | `backupGit` |
-| template of the commit message | `backupGitMessage` |
-| SSH key | `backupGitSshKey` |
-| number of backups kept per game mode (`EF-COP-04`) | `backupKeptCopies` |
+| automatic backup enabled | [`backupEnabled`](configuration.md#backupenabled) |
+| backup at startup | [`backupOnStartup`](configuration.md#backuponstartup) |
+| time of the daily backup | [`backupDailyTime`](configuration.md#backupdailytime) |
+| git after each backup | [`backupGit`](configuration.md#backupgit) |
+| template of the commit message | [`backupGitMessage`](configuration.md#backupgitmessage) |
+| SSH key | [`backupGitSshKey`](configuration.md#backupgitsshkey) |
+| number of backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)) | [`backupKeptCopies`](configuration.md#backupkeptcopies) |
 
 The daily time is normalised to `HH:mm` whether it comes from the interface, from `settings.json` or from the configuration.
 
@@ -453,7 +453,7 @@ The paths given to `add`, `diff` and `commit` are always `. ":(exclude,icase)*.b
 
 ### SSH
 
-| Setting `backupGitSshKey` | `GIT_SSH_COMMAND` |
+| Setting [`backupGitSshKey`](configuration.md#backupgitsshkey) | `GIT_SSH_COMMAND` |
 |---|---|
 | empty | for the push: `ssh -o BatchMode=yes`, unless the user chose their own ssh (below) |
 | set | for every git process: `ssh -i '<key>' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile='<data folder>/known_hosts'` |
@@ -496,18 +496,18 @@ The checks run in this order. The first refusal stops the restore, before any wr
 
 | # | Refusal | Where | Error | API code |
 |---|---|---|---|---|
-| 1 | no backup folder in the settings | `AppFacade::restore_character` | `NoBackupFolder` | `BAD_REQUEST` (400) |
-| 2 | `D2R.exe` runs | `RestoreService::restore`, the lock of the writes held | `GameRunning` | `GAME_RUNNING` (409) |
-| 3 | the day is not `YYYYMMDD-<suffix of the mode shown>` with a valid date, or its folder does not exist | `day_dir` | `BackupNotFound` | `NOT_FOUND` (404) |
-| 4 | the folder name in the backup breaks the rules | `scan::save_files::resolve_folder` | `FolderName` | `BAD_REQUEST` (400) |
-| 5 | no `.d2s` of the name at that place of the backup | `RestoreService::sources` | `CharacterNotFound` | `NOT_FOUND` (404) |
-| 6 | that save cannot be read from the disk | `RestoreService::sources` | `Store` | `IO_ERROR` (500) |
-| 7 | that save is not of the mode shown, or cannot be decoded (`mode_files::character_mode`) | `RestoreService::sources` | `DifferentGameMode` | `DIFFERENT_GAME_MODE` (409) |
-| 8 | the saves folder is not found | `RestoreService::plan` | `SavesDirNotFound` | `NOT_FOUND` (404) |
-| 9 | more than one character of that name in the saves | `RestoreService::plan` | `SeveralCharacters` | `FILE_EXISTS` (409, the code of a name conflict) |
-| 10 | no character of that name in the saves, and the folder name breaks the rules for the target folder | `resolve_folder` | `FolderName` | `BAD_REQUEST` (400) |
-| 11 | the set-aside folder is already there | `RestoreService::set_aside` | `SetAsideExists` | `FILE_EXISTS` (409) |
-| 12 | a file would be overwritten | `RestoreService::plan` | `FileExists` | `FILE_EXISTS` (409) |
+| 1 | no backup folder in the settings | `AppFacade::restore_character` | `NoBackupFolder` | [`BAD_REQUEST`](api.md#bad-request) (400) |
+| 2 | `D2R.exe` runs | `RestoreService::restore`, the lock of the writes held | `GameRunning` | [`GAME_RUNNING`](api.md#game-running) (409) |
+| 3 | the day is not `YYYYMMDD-<suffix of the mode shown>` with a valid date, or its folder does not exist | `day_dir` | `BackupNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
+| 4 | the folder name in the backup breaks the rules | `scan::save_files::resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
+| 5 | no `.d2s` of the name at that place of the backup | `RestoreService::sources` | `CharacterNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
+| 6 | that save cannot be read from the disk | `RestoreService::sources` | `Store` | [`IO_ERROR`](api.md#io-error) (500) |
+| 7 | that save is not of the mode shown, or cannot be decoded (`mode_files::character_mode`) | `RestoreService::sources` | `DifferentGameMode` | [`DIFFERENT_GAME_MODE`](api.md#different-game-mode) (409) |
+| 8 | the saves folder is not found | `RestoreService::plan` | `SavesDirNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
+| 9 | more than one character of that name in the saves | `RestoreService::plan` | `SeveralCharacters` | [`FILE_EXISTS`](api.md#file-exists) (409, the code of a name conflict) |
+| 10 | no character of that name in the saves, and the folder name breaks the rules for the target folder | `resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
+| 11 | the set-aside folder is already there | `RestoreService::set_aside` | `SetAsideExists` | [`FILE_EXISTS`](api.md#file-exists) (409) |
+| 12 | a file would be overwritten | `RestoreService::plan` | `FileExists` | [`FILE_EXISTS`](api.md#file-exists) (409) |
 
 The refusal 7 is logged (`INFO`): `Restore of <name> from the backup <day> refused: its save is not of the game mode shown (<mode>)`.
 
@@ -515,9 +515,9 @@ The failures of the writes, after every check:
 
 | Failure | Error | API code |
 |---|---|---|
-| a set-aside copy differs from its original | `SetAsideCopyDiffers` | `IO_ERROR` (500) |
-| a write failed, the writes undone | `Interrupted` | `IO_ERROR` (500) |
-| a write failed, a set-aside copy kept | `InterruptedSetAsideKept` | `IO_ERROR` (500) |
+| a set-aside copy differs from its original | `SetAsideCopyDiffers` | [`IO_ERROR`](api.md#io-error) (500) |
+| a write failed, the writes undone | `Interrupted` | [`IO_ERROR`](api.md#io-error) (500) |
+| a write failed, a set-aside copy kept | `InterruptedSetAsideKept` | [`IO_ERROR`](api.md#io-error) (500) |
 
 The result gives the path of the set-aside folder in the field `setAside`.
 
@@ -621,17 +621,17 @@ Then:
 
 | Refusal | Error | API code |
 |---|---|---|
-| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read | `UnreadableDataFile` | `DATA_EXPORT_FAILED` (500) |
-| an import that is not an export (below) | `DataImportError::NotAnExport` | `DATA_IMPORT_NOT_AN_EXPORT` (400) |
-| an import: a file its reader refuses | `DataImportError::UnreadableFile` | `DATA_IMPORT_UNREADABLE_FILE` (400) |
-| an import: a file that cannot be written | `DataImportError::WriteFailed` | `DATA_IMPORT_WRITE_FAILED` (500) |
-| an import while another runs | `DataImportError::ImportRunning` | `DATA_IMPORT_RUNNING` (409) |
-| an import while a save backup runs | `DataImportError::BackupRunning` | `BACKUP_RUNNING` (409) |
-| an import while a backup is deleted | `DataImportError::BackupDeletionRunning` | `BACKUP_DELETION_RUNNING` (409) |
-| an import while a backup of the collection is restored | `DataImportError::CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
-| an import: another dated collection in progress, no choice | `DataImportError::DatedChoiceRequired` | `DATED_COLLECTION_CHOICE_REQUIRED` (409) |
-| a body of an import that is missing, not `application/zip`, or larger than 64 MiB | `BodyError` | `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413) |
-| an import whose `dated` is neither `keep` nor `replace` | `InvalidParameter` of `d2r-http` (`ParameterType::DatedChoice`) | `BAD_REQUEST` (400) |
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read | `UnreadableDataFile` | [`DATA_EXPORT_FAILED`](api.md#data-export-failed) (500) |
+| an import that is not an export (below) | `DataImportError::NotAnExport` | [`DATA_IMPORT_NOT_AN_EXPORT`](api.md#data-import-not-an-export) (400) |
+| an import: a file its reader refuses | `DataImportError::UnreadableFile` | [`DATA_IMPORT_UNREADABLE_FILE`](api.md#data-import-unreadable-file) (400) |
+| an import: a file that cannot be written | `DataImportError::WriteFailed` | [`DATA_IMPORT_WRITE_FAILED`](api.md#data-import-write-failed) (500) |
+| an import while another runs | `DataImportError::ImportRunning` | [`DATA_IMPORT_RUNNING`](api.md#data-import-running) (409) |
+| an import while a save backup runs | `DataImportError::BackupRunning` | [`BACKUP_RUNNING`](api.md#backup-running) (409) |
+| an import while a backup is deleted | `DataImportError::BackupDeletionRunning` | [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running) (409) |
+| an import while a backup of the collection is restored | `DataImportError::CollectionRestoreRunning` | [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running) (409) |
+| an import: another dated collection in progress, no choice | `DataImportError::DatedChoiceRequired` | [`DATED_COLLECTION_CHOICE_REQUIRED`](api.md#dated-collection-choice-required) (409) |
+| a body of an import that is missing, not `application/zip`, or larger than 64 MiB | `BodyError` | [`MALFORMED_BODY`](api.md#malformed-body) (400), [`UNSUPPORTED_MEDIA_TYPE`](api.md#unsupported-media-type) (415), [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large) (413) |
+| an import whose `dated` is neither `keep` nor `replace` | `InvalidParameter` of `d2r-http` (`ParameterType::DatedChoice`) | [`BAD_REQUEST`](api.md#bad-request) (400) |
 
 An import is not an export when it has:
 
@@ -689,7 +689,7 @@ Where the rules come from, in the repository:
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
-| Grids | | `UNKNOWN_SIZE` | the API code of the refusal to move an item of unknown size |
+| Grids | | [`UNKNOWN_SIZE`](api.md#unknown-size) | the API code of the refusal to move an item of unknown size |
 | Where an item lies | `d2r-save` | `item` | reads the mode, the page, the body slot and the cell of an item |
 | Where an item lies | `d2r-core` | `scan_labels::character_location` | turns them into the location of the item |
 | Equipment slots | `d2r-core` | `placement::equipment` | the slots that take a type; served as `DescribedItem.equipSlots` |
@@ -777,8 +777,8 @@ The rule: [Item of a base unknown to its kind of game](../functional/business-ru
 | Description of an ignored item | `d2r-app` | `scan::describer_of` | describes an ignored item with the tables of Reign of the Warlock |
 | Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | the ignored items leave `items`. Their cells in a grid or a normal tab go to `hiddenCells`. They never go to `hiddenItems` |
 | Collection of the modes not shown | `d2r-app` | `ModeEntries::add_item` of `scan::mode_entries` | an ignored item and its socketed items hold no entry |
-| Move | `d2r-app` | `check_listed` of `item_move::move_service` | an ignored item is `ItemMoveError::ItemNotFound` (`NOT_FOUND`, 404), in a single move and in a series |
-| Buffer | `d2r-app` | `BufferService::add_item` | an ignored item is `BufferError::NoSuchItem` (`NOT_FOUND`, 404) |
+| Move | `d2r-app` | `check_listed` of `item_move::move_service` | an ignored item is `ItemMoveError::ItemNotFound` ([`NOT_FOUND`](api.md#not-found), 404), in a single move and in a series |
+| Buffer | `d2r-app` | `BufferService::add_item` | an ignored item is `BufferError::NoSuchItem` ([`NOT_FOUND`](api.md#not-found), 404) |
 | Cells of a grid | `d2r-core` | `occupancy` of `placement::occupancy` | an occupant takes the size of its base in the tables of its kind, else in those of Reign of the Warlock, else one cell |
 | Log | `d2r-app` | `Analysis::ignored_items` of `scan::cached_read` | each ignored item, when its save is read (`WARN`) |
 | Active items | `d2r-core` | `known` of `placement::attributes` | only an item that the tables of the kind know can be active. So an ignored item gives no statistics and no skills. It raises no other requirement. It is never in `CharacterStats.unusableItems` nor `MercenaryStats.unusableItems` |
@@ -818,7 +818,7 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
 | Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
 | Horadric Cube | | `hasCube` | the field that says a character has a cube grid |
-| Horadric Cube | | `NO_CUBE` | the API code of a move to a cube that is not there |
+| Horadric Cube | | [`NO_CUBE`](api.md#no-cube) | the API code of a move to a cube that is not there |
 | One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
 | Shared stashes | `d2r-save` | `stash` | reads a `.d2i` |
 | Shared stashes | `d2r-save` | `TAB_SIZE_OFFSET` | the offset of the size of a tab |
@@ -833,12 +833,12 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 
 | Refusal | API code | HTTP | Where it is checked |
 |---|---|---|---|
-| a hidden item moved to a shared stash | `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | `d2r-app` `move_service::check_hidden` (below) |
-| a potion worn | `EQUIP_REFUSED` | | the equipment check |
-| a hidden item put in the buffer | `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | `BufferService::add_item`, after the check of the source |
+| a hidden item moved to a shared stash | [`HIDDEN_ITEM_TO_SHARED_STASH`](api.md#hidden-item-to-shared-stash) | 409 | `d2r-app` `move_service::check_hidden` (below) |
+| a potion worn | [`EQUIP_REFUSED`](api.md#equip-refused) | | the equipment check |
+| a hidden item put in the buffer | [`HIDDEN_ITEM_NOT_BUFFERABLE`](api.md#hidden-item-not-bufferable) | 409 | `BufferService::add_item`, after the check of the source |
 
 - `check_hidden` runs after the Horadric Cube rules, and before the version and the place. It runs in the preview, in the execution and for each item of a series.
-- In the buffer, an item of the belt stays `SOURCE_NOT_ALLOWED`: the check of the source comes first.
+- In the buffer, an item of the belt stays [`SOURCE_NOT_ALLOWED`](api.md#source-not-allowed): the check of the source comes first.
 - A reference added while the items were listed stays in the buffer, because `BufferService::list` reads the saves again, not the snapshot.
 - The facade reads the setting and passes it to the move and the buffer (`MiscItems::of`).
 - `MiscItems::hides` recognises a hidden item, with the rule of the scan.
@@ -859,8 +859,8 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 | search results | `d2r-app` | `scan/item_search.rs` `group_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
 | box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies of a runeword of a category (below) |
 | box of the copies | `d2r-app` | `models/sets_and_uniques.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
-| route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is `MISSING_PARAMETER` (400) |
-| no copy | `d2r-app` | `read_queries::NotFound::Runeword` | `NOT_FOUND` (404), text `error.notFound.runeword` |
+| route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is [`MISSING_PARAMETER`](api.md#missing-parameter) (400) |
+| no copy | `d2r-app` | `read_queries::NotFound::Runeword` | [`NOT_FOUND`](api.md#not-found) (404), text `error.notFound.runeword` |
 
 The key of the row of a runeword is `runeword:<normalized name>:<category key>`, such as `runeword:spirit:shld`. `search::normalize` writes the name in lower case, without accents.
 
@@ -902,8 +902,8 @@ The statistics of a character are computed once per weapon set. `statistics::cha
 | Crate | Module or function | What it does |
 |---|---|---|
 | `d2r-core` | `statistics` | the statistics of a wearer as the character sheet of the game shows them, and their detail by source |
-| `d2r-core` | `statistics::character_statistics` | the statistics of a character, served as `CharacterDetail.stats` (`EF-PERS-08`) |
-| `d2r-core` | `statistics::mercenary_statistics` | the statistics of a mercenary, served as `CharacterDetail.mercenaryStats` (`EF-PERS-09`) |
+| `d2r-core` | `statistics::character_statistics` | the statistics of a character, served as `CharacterDetail.stats` ([`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08)) |
+| `d2r-core` | `statistics::mercenary_statistics` | the statistics of a mercenary, served as `CharacterDetail.mercenaryStats` ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)) |
 | `d2r-core` | `placement::attributes` | the active items of a wearer and their statistics |
 | `d2r-core` | `placement::attributes::character_totals` / `mercenary_totals` | the totals of every statistic over the active items (`StatTotals`) |
 | `d2r-core` | `statistics::character_breakdown` / `mercenary_breakdown` | the detail of a value by source (`Breakdown`) |
@@ -1216,7 +1216,7 @@ The use case is `CollectionService` of `d2r-app` `collection/collection_service.
 
 | Type or function | What it does |
 |---|---|
-| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`, below) and the `datedCollections` setting |
+| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`, below) and the [`datedCollections`](configuration.md#datedcollections) setting |
 | `CollectionService::record_scan(&Snapshot)` | for each mode, starts its collection or records the finds of the scan in it |
 | `CollectionService::take_over(&Seen)` | the global collection of a mode, started at `clock.now()` and filled by the take-over (below) |
 | `Snapshot.game_modes` | the modes of all the saves the scan found, every folder included. A mode has saves when it is in this list |
@@ -1238,7 +1238,7 @@ The API answers only one refusal of `CollectionService`: that of `mark_seen` (`e
 
 | `CollectionError` | Code | Message (en / fr) |
 |---|---|---|
-| `Unwritable` | `IO_ERROR` (500) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+| `Unwritable` | [`IO_ERROR`](api.md#io-error) (500) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
 
 The reason of a failed write stays in the logs.
 
@@ -1274,13 +1274,13 @@ What the snapshot carries for it:
 
 The Chronicle comes from the tabs the parse cache keeps (`ReadFile<Vec<StashTab>>`). No file is read again.
 
-`Snapshot.items` holds the listed items only. No hidden miscellaneous item is in the catalogue, so the setting `showMiscItems` does not change the take-over.
+`Snapshot.items` holds the listed items only. No hidden miscellaneous item is in the catalogue, so the setting [`showMiscItems`](configuration.md#showmiscitems) does not change the take-over.
 
 Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with `showMiscItems`; the other modes are taken over with none, shown or not |
+| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with [`showMiscItems`](configuration.md#showmiscitems); the other modes are taken over with none, shown or not |
 | `collection/collection_service/scan_tests.rs`, `other_mode_tests.rs` | the start at the first scan that finds saves of a mode, shown or not, without novelties and with the numbers of runes; no start for a mode without saves; a start that cannot be written, kept and written at the next scan |
 | `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
@@ -1293,7 +1293,7 @@ The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collec
 
 | Type or field | What it holds |
 |---|---|
-| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`) and the `datedCollections` setting. Its lock makes the changes one at a time |
+| `CollectionService { store, dated, clock, known, dated_collections }` | the store of the collections (`CollectionStore`), the store of the dated collections (`DatedCollectionStore`), the clock that dates the start (`Clock`), the collections known in memory (`&Mutex<KnownCollections>`) and the [`datedCollections`](configuration.md#datedcollections) setting. Its lock makes the changes one at a time |
 | `KnownCollections` | by `GameMode`: the collection (`LoadedCollection`) and whether its last write failed. The collection is first as `CollectionStore::load` gave it the first time it was asked, then as changed since. Also by `GameMode`, the dated collection as a `KnownDated`: the `LoadedDatedCollection`, whether its last write failed and whether its last keep as a trophy failed. `KnownDated` also tells whether the last scan could not resume it (`resume_postponed`, see [The pause of a dated collection](#the-pause-of-a-dated-collection)) |
 
 - The store is read once per mode for the whole run of the application.
@@ -1661,7 +1661,7 @@ The dated collections live in `d2r-app` `collection/`:
 - whether its last try to become a trophy failed (`trophy_failing`);
 - whether the last scan could not resume it (`resume_postponed`).
 
-`CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting `datedCollections`. `SharedCollections::service(clock, dated_collections)` builds it. The facade and the step after each scan pass `Settings::dated_collections` each time.
+`CollectionService` reaches the dated collections through its field `dated` (port `DatedCollectionStore`). Its field `dated_collections` is the setting [`datedCollections`](configuration.md#datedcollections). `SharedCollections::service(clock, dated_collections)` builds it. The facade and the step after each scan pass `Settings::dated_collections` each time.
 
 The facade gives the use cases of the mode shown as functions of `AppFacade`:
 
@@ -1687,25 +1687,25 @@ The routes of `d2r-http` `router/collection.rs` call them (see [api.md](api.md#c
 
 | Route | Method | Error codes |
 |---|---|---|
-| `GET /api/collection?which=dated` | `dated_view()` | `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND` |
-| `GET /api/collection?which=trophy&started=` | `trophy_view(started_at)` | `DATED_COLLECTIONS_TURNED_OFF`, `TROPHY_NOT_FOUND`, `TROPHIES_UNREADABLE` |
+| `GET /api/collection?which=dated` | `dated_view()` | [`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off), [`DATED_COLLECTION_NOT_FOUND`](api.md#dated-collection-not-found) |
+| `GET /api/collection?which=trophy&started=` | `trophy_view(started_at)` | [`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off), [`TROPHY_NOT_FOUND`](api.md#trophy-not-found), [`TROPHIES_UNREADABLE`](api.md#trophies-unreadable) |
 | `GET /api/collection/dated` | `dated_overview()` | none |
-| `POST /api/collection/dated` | `start_dated()` | `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `DATA_IMPORT_RUNNING`, `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_IN_PROGRESS`, `DATED_COLLECTION_NOT_TROPHY_YET`, `DATED_COLLECTION_UNREADABLE_SAVE`, `DATED_COLLECTION_NO_SAVES`, `IO_ERROR` |
-| `DELETE /api/collection/dated` | `delete_dated()` | `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `DATA_IMPORT_RUNNING`, `DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND`, `IO_ERROR` |
+| `POST /api/collection/dated` | `start_dated()` | [`BACKUP_RUNNING`](api.md#backup-running), [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running), [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running), [`DATA_IMPORT_RUNNING`](api.md#data-import-running), [`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off), [`DATED_COLLECTION_IN_PROGRESS`](api.md#dated-collection-in-progress), [`DATED_COLLECTION_NOT_TROPHY_YET`](api.md#dated-collection-not-trophy-yet), [`DATED_COLLECTION_UNREADABLE_SAVE`](api.md#dated-collection-unreadable-save), [`DATED_COLLECTION_NO_SAVES`](api.md#dated-collection-no-saves), [`IO_ERROR`](api.md#io-error) |
+| `DELETE /api/collection/dated` | `delete_dated()` | [`BACKUP_RUNNING`](api.md#backup-running), [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running), [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running), [`DATA_IMPORT_RUNNING`](api.md#data-import-running), [`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off), [`DATED_COLLECTION_NOT_FOUND`](api.md#dated-collection-not-found), [`IO_ERROR`](api.md#io-error) |
 
 `error_messages/collection.rs` maps each `DatedCollectionError` to its code and message:
 
 | `DatedCollectionError` | Code |
 |---|---|
-| `TurnedOff` | `DATED_COLLECTIONS_TURNED_OFF` |
-| `InProgress` | `DATED_COLLECTION_IN_PROGRESS` |
-| `NotTrophyYet` | `DATED_COLLECTION_NOT_TROPHY_YET` |
-| `UnreadableSave { save }` | `DATED_COLLECTION_UNREADABLE_SAVE`, the message naming `save` |
-| `NoSaves` | `DATED_COLLECTION_NO_SAVES` |
-| `NotFound` | `DATED_COLLECTION_NOT_FOUND` |
-| `TrophyNotFound` | `TROPHY_NOT_FOUND` |
-| `TrophiesUnreadable(reason)` | `TROPHIES_UNREADABLE`, without the reason |
-| `NotSetAside(reason)`, `NotDeleted(reason)`, `Unwritable(reason)` | `IO_ERROR`, without the reason |
+| `TurnedOff` | [`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off) |
+| `InProgress` | [`DATED_COLLECTION_IN_PROGRESS`](api.md#dated-collection-in-progress) |
+| `NotTrophyYet` | [`DATED_COLLECTION_NOT_TROPHY_YET`](api.md#dated-collection-not-trophy-yet) |
+| `UnreadableSave { save }` | [`DATED_COLLECTION_UNREADABLE_SAVE`](api.md#dated-collection-unreadable-save), the message naming `save` |
+| `NoSaves` | [`DATED_COLLECTION_NO_SAVES`](api.md#dated-collection-no-saves) |
+| `NotFound` | [`DATED_COLLECTION_NOT_FOUND`](api.md#dated-collection-not-found) |
+| `TrophyNotFound` | [`TROPHY_NOT_FOUND`](api.md#trophy-not-found) |
+| `TrophiesUnreadable(reason)` | [`TROPHIES_UNREADABLE`](api.md#trophies-unreadable), without the reason |
+| `NotSetAside(reason)`, `NotDeleted(reason)`, `Unwritable(reason)` | [`IO_ERROR`](api.md#io-error), without the reason |
 | `Blocked(blocked)` | the code of what runs, given by the report of `DatedBlocked` (`error_messages/dated_blocked.rs`) |
 
 The use cases log the refusals and the failures of a start or a deletion. The routes answer them without logging them again (`ApiError::unlogged`).
@@ -1838,10 +1838,10 @@ Before these steps, `AppFacade::delete_dated_collection` refuses the deletion wh
 
 | What runs (`RecordedBackups::idle`) | Error | API code |
 |---|---|---|
-| a backup of the saves | `DatedCollectionError::Blocked(DatedBlocked { running: None })` | `BACKUP_RUNNING` (409) |
-| a deletion of a backup | `Blocked`, `running: Some(BackupDeletion)` | `BACKUP_DELETION_RUNNING` (409) |
-| a restore of a backup of the collection | `Blocked`, `running: Some(CollectionRestore)` | `COLLECTION_RESTORE_RUNNING` (409) |
-| an import of the data | `Blocked`, `running: Some(DataImport)` | `DATA_IMPORT_RUNNING` (409) |
+| a backup of the saves | `DatedCollectionError::Blocked(DatedBlocked { running: None })` | [`BACKUP_RUNNING`](api.md#backup-running) (409) |
+| a deletion of a backup | `Blocked`, `running: Some(BackupDeletion)` | [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running) (409) |
+| a restore of a backup of the collection | `Blocked`, `running: Some(CollectionRestore)` | [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running) (409) |
+| an import of the data | `Blocked`, `running: Some(DataImport)` | [`DATA_IMPORT_RUNNING`](api.md#data-import-running) (409) |
 
 - The start uses the same table. `DatedBlocked.action` (`DatedAction::Start` or `Deletion`) picks the message (`error_messages/dated_blocked.rs`).
 - `dated_service::refused_while_running` logs the refusal at `INFO`, as the other refusals of the start or of the deletion.
@@ -1920,7 +1920,7 @@ Unreadable trophies become an empty list, with `trophies_readable` false.
 
 ### The setting of the dated collections
 
-The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`. Its key in `settings.json` is `datedCollections`, `true` by default.
+The setting is `Settings::dated_collections` of `d2r-app` `settings.rs`. Its key in `settings.json` is [`datedCollections`](configuration.md#datedcollections), `true` by default.
 
 - `AppSettings::update` logs at `INFO` when it changes.
 - When the value changes, `SettingsCommands::update_settings` of `AppFacade` scans at once (`ScanTrigger::Change`). So the pause starts, and the resume comes, at the change.
@@ -1983,8 +1983,8 @@ The step after each scan and `BackupService` share it. So the routes, the scans 
 
 | Body | Value | Result |
 |---|---|---|
-| `{ day }` of the restore | `day` absent or null | `MISSING_PARAMETER` |
-| `{ day }` of the restore | another type | `MALFORMED_BODY` |
+| `{ day }` of the restore | `day` absent or null | [`MISSING_PARAMETER`](api.md#missing-parameter) |
+| `{ day }` of the restore | another type | [`MALFORMED_BODY`](api.md#malformed-body) |
 
 How the errors are answered:
 
@@ -2097,14 +2097,14 @@ The API codes of `CollectionCopyError`:
 
 | Error | Code |
 |---|---|
-| `NotFound` | `COLLECTION_COPY_NOT_FOUND` (404) |
-| `Unreadable` | `COLLECTION_COPY_UNREADABLE` (409) |
-| `BackupRunning` | `BACKUP_RUNNING` (409) |
-| `BackupDeletionRunning` | `BACKUP_DELETION_RUNNING` (409) |
-| `DataImportRunning` | `DATA_IMPORT_RUNNING` (409) |
-| `CollectionRestoreRunning` | `COLLECTION_RESTORE_RUNNING` (409) |
-| `DatedChoiceRequired` | `DATED_COLLECTION_CHOICE_REQUIRED` (409) |
-| `NotSetAside`, `DatedNotSetAside`, `Unwritable`, `TrophiesUnreadable` and `Store` | `IO_ERROR` (500), each with its own message |
+| `NotFound` | [`COLLECTION_COPY_NOT_FOUND`](api.md#collection-copy-not-found) (404) |
+| `Unreadable` | [`COLLECTION_COPY_UNREADABLE`](api.md#collection-copy-unreadable) (409) |
+| `BackupRunning` | [`BACKUP_RUNNING`](api.md#backup-running) (409) |
+| `BackupDeletionRunning` | [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running) (409) |
+| `DataImportRunning` | [`DATA_IMPORT_RUNNING`](api.md#data-import-running) (409) |
+| `CollectionRestoreRunning` | [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running) (409) |
+| `DatedChoiceRequired` | [`DATED_COLLECTION_CHOICE_REQUIRED`](api.md#dated-collection-choice-required) (409) |
+| `NotSetAside`, `DatedNotSetAside`, `Unwritable`, `TrophiesUnreadable` and `Store` | [`IO_ERROR`](api.md#io-error) (500), each with its own message |
 
 Logs (category `collection`):
 

@@ -468,7 +468,7 @@ File `backend/crates/d2r-save/src/item.rs`.
 ### A4. `d2r-app`: search, sort, export
 
 1. **Facet and sort order**: `QUALITY_ORDER`, in `backend/crates/d2r-app/src/scan/item_search.rs`. Its type, `[&str; N]`, holds its size. Insert `"mythic"` where the game ranks it. Test: extend `the_items_are_sorted_by_owner_quality_or_level_then_by_name` and the facet tests (helper `facet(key, label, count)`).
-2. **Export sheet**: `export/sheet.rs`, `Sheet::of`. Without change, the new quality goes into "Normal" (`_ => Sheet::Normal`). This is a functional choice. Ask the user, then record the answer in `RG-EXP-02`. A sheet of its own needs:
+2. **Export sheet**: `export/sheet.rs`, `Sheet::of`. Without change, the new quality goes into "Normal" (`_ => Sheet::Normal`). This is a functional choice. Ask the user, then record the answer in [`RG-EXP-02`](../functional/functional-specification.md#rg-exp-02). A sheet of its own needs:
    - a `Sheet` variant;
    - its place in `Sheet::ALL` (the order of the sheets);
    - `key()` and `label()`;
@@ -696,7 +696,7 @@ For **B2 and beyond**, keep the value:
 | Document | What to write |
 |---|---|
 | `doc/functional/business-rules.md` | the rules of the new quality or field, each with its source (table and column, or "deduced from the game"): name, required level, colour, how it is saved (widths, version) |
-| `doc/functional/functional-specification.md` | `EF-OBJ-01` (list of qualities, "name according to quality"), `RG-EXP-02` (sheet of the quality), any new requirement for a shown field or filter (`EF-` / `RG-`, without renumbering the others) |
+| `doc/functional/functional-specification.md` | [`EF-OBJ-01`](../functional/functional-specification.md#ef-obj-01) (list of qualities, "name according to quality"), [`RG-EXP-02`](../functional/functional-specification.md#rg-exp-02) (sheet of the quality), any new requirement for a shown field or filter (`EF-` / `RG-`, without renumbering the others) |
 | `doc/technical/data-model.md` | the `quality` list of `DescribedItem`, the sheet list, a new field of `DescribedItem` / `FavouriteItem` |
 | `doc/technical/api.md` | a new filter parameter of `GET /items`, a new grouping key |
 | `doc/technical/openapi.yaml` (×2) | see [Contract](#contract-and-golden-files) |
@@ -720,7 +720,7 @@ For **B2 and beyond**, keep the value:
 | **Translations of the backend** | `en.json` and `fr.json` have the same keys and `{parameters}`, with the keys sorted. Each key is written as a literal in `crates/*/src`. Otherwise the `translations` tests fail. |
 | **Contract** | `Quality`, `QualityFacetKey`, the export sheet enum and the closed objects must follow the code. The two copies of `openapi.yaml` must stay identical. |
 | **Golden key order** | Alphabetical for the files written by the tests. Review the whole diff. |
-| **Hidden items** (`showMiscItems`: the setting that lists the miscellaneous items, `RG-OBJ-01`) | A new field shown in the lists must also be right on the hidden items served in `hiddenItems` for the layouts. The hidden items are not searched nor counted. |
+| **Hidden items** ([`showMiscItems`](../technical/configuration.md#showmiscitems): the setting that lists the miscellaneous items, [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | A new field shown in the lists must also be right on the hidden items served in `hiddenItems` for the layouts. The hidden items are not searched nor counted. |
 | **Compact items** | They have no quality and few fields. Do not read for them a field that only complete items have. |
 | **Lints** | `unreachable_pub`: a helper that stays in the crate is `pub(crate)`. `clippy::cast_possible_truncation`: no truncating `as`, use `read_bits_u8::<N>` / `read_bits_u16::<N>`. |
 | **Coverage** | 100 % lines and branches. A new `match` arm with no test fails the gate. Never add a `DEBT` line to a ledger. |

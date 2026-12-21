@@ -65,7 +65,7 @@ cd frontend && npm run test:coverage  # + coverage and gate (coverage-ledger.txt
 cd frontend && npm run build          # vue-tsc --noEmit then vite build (frontend/dist/)
 ```
 
-Validation reference (`ENF-08`): in the real saves, 89 characters and 3,412 items are read without error. This measurement is not the one of the reference figures in [Measuring a real scan](#measuring-a-real-scan).
+Validation reference ([`ENF-08`](../functional/functional-specification.md#enf-08)): in the real saves, 89 characters and 3,412 items are read without error. This measurement is not the one of the reference figures in [Measuring a real scan](#measuring-a-real-scan).
 
 **Golden files**: after an intended change of the API or of a description, this command regenerates `backend/testdata/golden/`:
 
@@ -187,7 +187,7 @@ The test `backend/crates/d2r-infra/tests/measure_store_queries.rs` is ignored by
 - The decorator counts the calls of each method of the `SaveStore` port. Through this port, the application lists, inspects and reads the saves.
 - The test then prints a table of these calls for the cases below.
 
-1. A cold scan, a warm scan, and a quick fingerprint that finds no change. The quick fingerprint (`refresh_if_changed`) is the check made every `liveScanSeconds` seconds while the game runs (see [architecture.md](../technical/architecture.md)).
+1. A cold scan, a warm scan, and a quick fingerprint that finds no change. The quick fingerprint (`refresh_if_changed`) is the check made every [`liveScanSeconds`](../technical/configuration.md#livescanseconds) seconds while the game runs (see [architecture.md](../technical/architecture.md)).
 2. The two lookups that the other readers of the saves folder are built on:
    - the listing of the archive folders (`is_archive_folder`, used by the restore and the buffer);
    - the files of the first active character (`character_files`, used by the restore and the lookup of an item's owner file).
@@ -368,6 +368,18 @@ What the script `scripts/user-guide-pdf.mjs` does:
 ## Updating the game data after a D2R patch
 
 Manual procedure: [doc/procedures/game-data-update.md](../procedures/game-data-update.md) (sources of the game tables, what a new item, stat or save format does today, steps).
+
+## Links of the identifiers
+
+`tools/doc_links.py` checks that every requirement identifier, every error code of the API and every key of `settings.json` cited in `README.md`, `llm.md` and `doc/` is a link to its definition. The rule is in [documentation.md](documentation.md#links-of-the-identifiers).
+
+```bash
+python3 tools/doc_links.py                # the check; exit code 0: no problem; 1: see the output; 2: a file could not be read
+python3 tools/doc_links.py --fix          # adds the missing anchors and links, then lists what it cannot fix
+python3 -m unittest discover tools        # the tests of the script
+```
+
+Run `--fix` after a change of the documentation that cites or adds a requirement, an error code or a setting key. A new error code first gets its anchor by hand in `api.md`. A new setting key gets its anchor by hand in `configuration.md`. `release.sh prepare` runs the check.
 
 ## Groma findings
 

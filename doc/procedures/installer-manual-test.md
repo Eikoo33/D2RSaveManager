@@ -6,9 +6,9 @@ This procedure checks the Windows setup by hand. The script of the setup is `ins
 
 What the installer does is in [windows-installer.md](../installation/windows-installer.md). What the user sees is in the [functional specification](../functional/functional-specification.md):
 
-- `EF-INS-01` to `EF-INS-04` and `RG-INS-01` to `RG-INS-03`: installation and data folder;
-- `EF-INS-05`: game mode;
-- `ENF-05`: operation.
+- [`EF-INS-01`](../functional/functional-specification.md#ef-ins-01) to [`EF-INS-04`](../functional/functional-specification.md#ef-ins-04) and [`RG-INS-01`](../functional/functional-specification.md#rg-ins-01) to [`RG-INS-03`](../functional/functional-specification.md#rg-ins-03): installation and data folder;
+- [`EF-INS-05`](../functional/functional-specification.md#ef-ins-05): game mode;
+- [`ENF-05`](../functional/functional-specification.md#enf-05): operation.
 
 Each case below names the requirement it checks.
 
@@ -104,7 +104,7 @@ Each value is refused on Next with its message, and the wizard stays on the page
 **Expected**
 
 1. The interface opens in the browser on `http://127.0.0.1:18080/`, in French.
-2. `settings.json` holds `savesDir`, `language` = `fr`, `itemLanguage` = `en`, `scanIntervalMinutes` = `5`, `liveScanSeconds` = `3` and `muleRegex`, with the values typed. It also holds the two keys of the game mode (see [Part 6](#part-6-game-mode)).
+2. `settings.json` holds [`savesDir`](../technical/configuration.md#savesdir), [`language`](../technical/configuration.md#language) = `fr`, [`itemLanguage`](../technical/configuration.md#itemlanguage) = `en`, [`scanIntervalMinutes`](../technical/configuration.md#scanintervalminutes) = `5`, [`liveScanSeconds`](../technical/configuration.md#livescanseconds) = `3` and [`muleRegex`](../technical/configuration.md#muleregex), with the values typed. It also holds the two keys of the game mode (see [Part 6](#part-6-game-mode)).
 3. The Run value `D2RSaveManager` holds `--d2r.port=18080` and `--d2r.web-dir`, without `--open` and without `--d2r.settings-file`.
 4. The Start menu has the shortcut of the application and the shortcut of its uninstallation.
 5. The icon of the application is in the notification area.
@@ -537,7 +537,7 @@ Start with the application installed in `D:\D2RData\app`, on the data folder `D:
 
 ## Part 6: game mode
 
-The setup asks the game mode and writes it only while `settings.json` does not hold it (`EF-INS-05`). The two keys are `gameKind` (`"rotw"` or `"expansion"`) and `hardcore` (`true` or `false`).
+The setup asks the game mode and writes it only while `settings.json` does not hold it ([`EF-INS-05`](../functional/functional-specification.md#ef-ins-05)). The two keys are [`gameKind`](../technical/configuration.md#gamekind) (`"rotw"` or `"expansion"`) and [`hardcore`](../technical/configuration.md#hardcore) (`true` or `false`).
 
 To prepare a `settings.json` by hand:
 
@@ -569,7 +569,7 @@ Start from the clean state. Run the case four times, once per row.
 
 ### Case 6.2: update, the mode is already in the settings (`EF-INS-05`)
 
-Start from the end of case 6.1 run a. In the application, switch to Expansion · Hardcore with the selectors of the header. Note the three lines `gameKind`, `hardcore` and `gameModeLocked` of `settings.json`.
+Start from the end of case 6.1 run a. In the application, switch to Expansion · Hardcore with the selectors of the header. Note the three lines [`gameKind`](../technical/configuration.md#gamekind), [`hardcore`](../technical/configuration.md#hardcore) and [`gameModeLocked`](../technical/configuration.md#gamemodelocked) of `settings.json`.
 
 **Steps**
 
@@ -584,7 +584,7 @@ Start from the end of case 6.1 run a. In the application, switch to Expansion ·
 
 ### Case 6.3: settings written before the game modes (`EF-INS-05`)
 
-Start with the application installed. Quit it, and remove the lines `gameKind`, `hardcore` and `gameModeLocked` from `settings.json`.
+Start with the application installed. Quit it, and remove the lines [`gameKind`](../technical/configuration.md#gamekind), [`hardcore`](../technical/configuration.md#hardcore) and [`gameModeLocked`](../technical/configuration.md#gamemodelocked) from `settings.json`.
 
 **Steps**
 
@@ -602,7 +602,7 @@ Start with the application installed. Quit it. Run the case twice, each from a `
 
 | Run | `settings.json` prepared | Chosen on the page | Expected |
 |---|---|---|---|
-| a | the line `"gameKind" : "expansion"`, no `hardcore` line | Reign of the Warlock, Hardcore | the page is shown. `gameKind` is still `"expansion"`, and `"hardcore" : true` is added |
+| a | the line `"gameKind" : "expansion"`, no [`hardcore`](../technical/configuration.md#hardcore) line | Reign of the Warlock, Hardcore | the page is shown. [`gameKind`](../technical/configuration.md#gamekind) is still `"expansion"`, and `"hardcore" : true` is added |
 | b | the lines `"gameKind" : "warlock"` and `"hardcore" : true` | nothing | the page is not shown. Both lines are unchanged. The application starts on Reign of the Warlock · Hardcore |
 
 ### Case 6.5: the page follows the data folder chosen (`EF-INS-05`, `EF-INS-02`)

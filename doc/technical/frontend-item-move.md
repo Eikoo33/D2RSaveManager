@@ -88,7 +88,7 @@ It holds, in order:
 1. the count (`pick.count` / `pick.countOne`);
 2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
 3. a framed `small` button "Move to…" (`move.to`), which opens `ItemMoveDialog` with the picked items;
-4. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, `EF-FAV-06`). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
+4. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06)). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
 
 "Add to a list…" opens `FavouriteListMenu` under it, without `checked`:
 
@@ -158,7 +158,7 @@ An excluded item:
 - loses its place chosen by dragging;
 - when it already lies in the chosen place, is drawn there as an item of the place, not as arriving.
 
-With no item included, the window asks no preview. The server refuses an empty series with `BAD_REQUEST`, the API code of an invalid request. Nothing arrives and "Move" stays unavailable.
+With no item included, the window asks no preview. The server refuses an empty series with [`BAD_REQUEST`](api.md#bad-request), the API code of an invalid request. Nothing arrives and "Move" stays unavailable.
 
 A refused item, or one with warnings, has its tile **greyed** (`li.blocked`), with its **reason under it**:
 
@@ -206,9 +206,9 @@ Dragging in the layout preview:
 ### Messages
 
 - Text is shown only for an item refused or warned, under its tile. There is no separate list of messages.
-- `GAME_RUNNING` is the refusal because D2R is running. Any other failure of the whole preview refuses each included item with its message.
+- [`GAME_RUNNING`](api.md#game-running) is the refusal because D2R is running. Any other failure of the whole preview refuses each included item with its message.
 - An unreadable owner gives `.layout-error.error-text`.
-- A `GAME_RUNNING` answer opens an alert (`alertDialog`, `role="alertdialog"`, a single OK button). The move cannot be forced.
+- A [`GAME_RUNNING`](api.md#game-running) answer opens an alert (`alertDialog`, `role="alertdialog"`, a single OK button). The move cannot be forced.
 - A failure to read the owners (`api.characters` / `api.stashes`) is shown as a lasting `.load-error.error-text`, with the text of the error. No destination is offered then.
 
 ### Movable items and the "Move" button
@@ -219,7 +219,7 @@ An **included** item is **movable** when its preview is accepted **without warni
 |---|---|
 | **at least one** included item is movable, and no series is running or stopped | available |
 | no movable item | unavailable |
-| after a `GAME_RUNNING` during the series | available again, to retry once the game is closed |
+| after a [`GAME_RUNNING`](api.md#game-running) during the series | available again, to retry once the game is closed |
 
 While only part of the **included** items is movable, a warning `.partial` sits under the layout preview. Its text is yellow (`#ffcc66`), with a 3 px yellow bar on the left. It holds two lines:
 
@@ -281,7 +281,7 @@ Every item drawn in the preview is draggable: arriving or already at the place, 
 
 The tab "Transfer" / "Transfert" (id `transfer`, kept like the others) comes after Items.
 
-The tab is `TransferView` (TASK-26), with two sub-tabs (`EF-FAV-01`):
+The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01)):
 
 | Sub-tab | Component | i18n key |
 |---|---|---|
@@ -424,7 +424,7 @@ Each drop is checked by `api.previewItemMove`.
 | accepted without warning | `api.moveItem` with the `contentHash`, then the toast `itemMove.doneOne`, `unpick`, `changed()`, and both panels are read again |
 | warnings | nothing moves. `.drop-result` says "{name} not moved:" / "Objet non déplacé : {name}" (`moveView.notMoved`), followed by the warnings |
 | refusal | `itemMove.refused` (`.refused.error-text`) |
-| `GAME_RUNNING` | the alert opens. The move cannot be forced |
+| [`GAME_RUNNING`](api.md#game-running) | the alert opens. The move cannot be forced |
 
 - A drop without a dragged item, or after `dragend`, is ignored.
 
@@ -487,7 +487,7 @@ How the card follows the item:
 
 ## Carry-limit warnings
 
-(item move; `RG-DEP-02`; `CarryConflicts`, key `itemMove.carryConflict`)
+(item move; [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02); `CarryConflicts`, key `itemMove.carryConflict`)
 
 `api.character` returns `inventoryCarryConflicts`, always present:
 
@@ -549,7 +549,7 @@ Other buttons with a `title`:
 
 ## Compact items and duplicated identifiers
 
-(Backlog task TASK-49, `RG-DEP-19`)
+(Backlog task TASK-49, [`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19))
 
 The fields are `ItemRecord.compact`, `ItemRecord.duplicateId` and `BufferedItem.duplicateId`. The item id stays an opaque string.
 
@@ -713,7 +713,7 @@ An entry dropped on a cell or slot:
 
 ## Favourite lists
 
-(Backlog task TASK-26, `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`)
+(Backlog task TASK-26, [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06), [`RG-FAV-01`](../functional/functional-specification.md#rg-fav-01) to [`RG-FAV-07`](../functional/functional-specification.md#rg-fav-07))
 
 | File or component | What it does |
 |---|---|
@@ -823,7 +823,7 @@ It does not read the lists itself: the view around it calls `followFavourites()`
 
 ### Buttons of an item row
 
-(`EF-FAV-03`)
+([`EF-FAV-03`](../functional/functional-specification.md#ef-fav-03))
 
 #### `ItemFavourites`
 
@@ -894,7 +894,7 @@ All three watch it with `immediate`, so a request made before a view was mounted
 
 ### Favourites sub-tab
 
-(`FavouritesView`, `EF-FAV-02`)
+(`FavouritesView`, [`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02))
 
 The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + var(--panel-frame))`, gap 16). It scrolls as a whole. With `.centred-page` (TASK-26), its content is centred and 1180 px wide at most.
 
@@ -1021,7 +1021,7 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 
 ### Favourites panel
 
-(`FavouritesPanel`, `EF-FAV-04`)
+(`FavouritesPanel`, [`EF-FAV-04`](../functional/functional-specification.md#ef-fav-04))
 
 #### Head and state
 

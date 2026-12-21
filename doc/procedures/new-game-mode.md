@@ -133,7 +133,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
    - `game_kind_update` accepts every key of `GameKind::ALL`;
    - the scan, the move, the buffer and the favourite lists take the mode as a value;
    - for the collection, the scan gathers a `ModeEntries` for each mode of `GameMode::ALL` it does not show (`scan_saves_and_characters` of `scan/snapshot.rs`). The new modes get theirs by themselves.
-3. Add a test of a move between the new kind and another one in `item_move/move_service/tests/game_modes.rs`, on the new reference saves. The move must be refused with `DIFFERENT_GAME_MODE` (the API code of a move between two modes).
+3. Add a test of a move between the new kind and another one in `item_move/move_service/tests/game_modes.rs`, on the new reference saves. The move must be refused with [`DIFFERENT_GAME_MODE`](../technical/api.md#different-game-mode) (the API code of a move between two modes).
 
 ### 5. `d2r-infra`: nothing to write
 
@@ -164,7 +164,7 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 6. **Header comment**: the values named for `/GAMEKIND=`.
 7. **Documents**:
    - `windows-installer.md`: the table of the page and the parameter `/GAMEKIND`;
-   - `EF-INS-05` of the functional specification;
+   - [`EF-INS-05`](../functional/functional-specification.md#ef-ins-05) of the functional specification;
    - the cases of part 6 of [installer-manual-test.md](installer-manual-test.md). Then follow that procedure on a test account.
 
 ### 9. Checks
@@ -182,10 +182,10 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 |---|---|
 | `doc/functional/business-rules.md` ("Game modes") | the table of the kinds, the mode of a save, the order of the modes, the personal stash |
 | `doc/technical/rules-implementation.md` ("Game modes") | the keys of `GameKind` |
-| `doc/functional/functional-specification.md` (`EF-MOD-01`, `RG-MOD-01`, `RG-MOD-03`, `RG-MOD-10`) | the kinds offered, the order |
+| `doc/functional/functional-specification.md` ([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01), [`RG-MOD-03`](../functional/functional-specification.md#rg-mod-03), [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10)) | the kinds offered, the order |
 | `doc/technical/api.md`, `data-model.md`, `openapi.yaml` | the values of `gameKind` |
 | `doc/technical/storage.md` | the files of the buffer and the folders of the favourite lists |
-| `doc/technical/configuration.md` | the values of the setting `gameKind` |
+| `doc/technical/configuration.md` | the values of the setting [`gameKind`](../technical/configuration.md#gamekind) |
 | `doc/functional/user-guide.md` | the section "Game modes", and its screenshots if the header changes |
 | `backend/testdata/golden/README.md`, `doc/development/testing.md` | the reference saves and the figures |
 | this procedure | the tables "today" |
@@ -194,7 +194,7 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 
 | Pitfall | Why |
 |---|---|
-| **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` (`gameKind`). It names the buffer files and the folders of the favourite lists. A renamed key loses them. See the take-overs below the table |
+| **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` ([`gameKind`](../technical/configuration.md#gamekind)). It names the buffer files and the folders of the favourite lists. A renamed key loses them. See the take-overs below the table |
 | **Never rename a backup suffix** | the dated folders already written carry it. A renamed suffix hides them from the Restore sub-tab |
 | **Do not move the files without a suffix** | `move-buffer.json` of an older version and the lists at the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes. See the code below the table |
 | **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version. No item moves from it to a save of a known mode |
@@ -204,7 +204,7 @@ The key of Reign of the Warlock is `rotw`. The code still reads its old key, `wa
 
 | Take-over | Old data read | What the code does |
 |---|---|---|
-| `OLD_WARLOCK_KEY`, read by `apply` of `d2r-app` `settings.rs` | the value `warlock` of `gameKind` in `settings.json` | reads it as Reign of the Warlock and logs it at `INFO` (see [What the logs record](../technical/configuration.md#what-the-logs-record)). The next save of the settings writes `rotw` |
+| `OLD_WARLOCK_KEY`, read by `apply` of `d2r-app` `settings.rs` | the value `warlock` of [`gameKind`](../technical/configuration.md#gamekind) in `settings.json` | reads it as Reign of the Warlock and logs it at `INFO` (see [What the logs record](../technical/configuration.md#what-the-logs-record)). The next save of the settings writes `rotw` |
 | `JsonMoveBufferStore::old_files`, and `remove_replaced` of `d2r-infra` `json_move_buffer_store.rs` | `move-buffer-warlock.json`, `move-buffer-warlock-hardcore.json` | reads the old file while the mode has no file of its own. Deletes it after the first write of the new file |
 | `moved` of `d2r-infra` `json_favourites_store.rs`, called by `JsonFavouritesStore::folder_of` | the folder `favourites/warlock-hardcore/` | renames it to `favourites/rotw-hardcore/` at its first use, when that folder does not exist yet |
 

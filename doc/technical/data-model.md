@@ -85,7 +85,7 @@ An item as the game describes it, in a given language.
 | `category` | the category of the item, see the table below |
 | `quality` | `inferior`, `normal`, `superior`, `magic`, `set`, `rare`, `unique`, `crafted`, `tempered` or `unknown`. "runeword" is a facet and filter key, not a quality |
 | `tier` | `normal`, `exceptional` or `elite`. Null for a base without a tier (charms, rings…) |
-| `strengthReq`, `dexterityReq` | the required strength and dexterity (`RG-OBJ-03`). Null without requirement |
+| `strengthReq`, `dexterityReq` | the required strength and dexterity ([`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03)). Null without requirement |
 | `requiredClass` | the class the type of the base is restricted to. `id` as `CharacterInfo.classId` (0 Amazon … 7 Warlock), `name` in the item language. Null when every class can use it |
 | `properties` | the lines as displayed in the game: the stats of the item, of its runeword and of its socketed items (gems, runes, jewels), merged |
 | `badges` | the statistics shown as icons in the item lists, see [Badge](#badge). Absent when there is none |
@@ -113,7 +113,7 @@ The values of `category` are item type codes of the game. Each category covers a
 | `boot` | boots |
 | `belt` | belt |
 | `weap` | weapon. The throwing potions are `weap` |
-| `poti` | potion. Listed only while `showMiscItems` is true, otherwise only in `hiddenItems` |
+| `poti` | potion. Listed only while [`showMiscItems`](configuration.md#showmiscitems) is true, otherwise only in `hiddenItems` |
 | `misc` | miscellaneous |
 
 ### Badge
@@ -158,7 +158,7 @@ An item of the saves, where it lies.
 | `location` | see the values below |
 | `x`, `y` | see the meaning below |
 | `contentHash` | the fingerprint of the bytes of the item in its file, without its position. 16 lower-case hexadecimal digits (FNV-1a 64-bit). The item move checks it and refuses an item modified since it was listed |
-| `compact` | a compact item of the game, with no game identifier: runes, gems, potions, scrolls, quest items, gold, ear… It moves only inside its own save (`RG-DEP-19`) |
+| `compact` | a compact item of the game, with no game identifier: runes, gems, potions, scrolls, quest items, gold, ear… It moves only inside its own save ([`RG-DEP-19`](../functional/functional-specification.md#rg-dep-19)) |
 | `duplicateId` | several items of the saves of the scan hold its game identifier |
 
 ### Forms of `id`
@@ -217,9 +217,9 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 | Field | Meaning |
 |---|---|
 | `classId`, `className`, `level`, `error` | an unreadable file gives `classId` -1, `className` "?", `level` 0, and `error` set |
-| `hasCube` | true when a Horadric Cube (code `box`) is in the inventory or the personal stash. It is the rule of the `NO_CUBE` refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
-| `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `rotw` (3). `null` when its file cannot be read or its game version is unknown. With `hardcore`, it gives its game mode (`RG-MOD-01`) |
-| `homonymFolders` | the OTHER folders of the saves that hold a save of the same name, regardless of case (Backlog task TASK-50, `RG-ARC-06`). The active characters (`""`) come first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
+| `hasCube` | true when a Horadric Cube (code `box`) is in the inventory or the personal stash. It is the rule of the [`NO_CUBE`](api.md#no-cube) refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
+| `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `rotw` (3). `null` when its file cannot be read or its game version is unknown. With `hardcore`, it gives its game mode ([`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01)) |
+| `homonymFolders` | the OTHER folders of the saves that hold a save of the same name, regardless of case (Backlog task TASK-50, [`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)). The active characters (`""`) come first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
 
 ```ts
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
@@ -231,24 +231,24 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | Field | Meaning |
 |---|---|
 | `hiddenItems` | see below |
-| `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group (`RG-DEP-02`). Otherwise one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
+| `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group ([`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02)). Otherwise one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
 | `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read. Also null when its level is outside 1 to 99, in a save the game does not write |
-| `stats` | the statistics of the character (`EF-PERS-08`). When its save could not be read: every value is 0, except vitality, energy, mana and stamina, which are null. Resistances are `[0, 0, 0]`, maxResistances 0, and every list of `equippedSources` is empty |
-| `mercenaryStats` | the statistics of its mercenary (`EF-PERS-09`). Null without a mercenary, or when its type is not in the column `Id` of `hireling.txt` (the mercenary table of the game) |
-| `mercenary` | the identity of its mercenary (mercenary information, `EF-PERS-10`). Null without a mercenary, or with a type unknown to `hireling.txt` |
-| `quests` | its quests and waypoints, for the five acts in order (`RG-QUE-01`). Names are in the interface language. `[]` when its save could not be read. The quests and waypoints sections come before the items, so a save read far enough to give a character always gives them |
+| `stats` | the statistics of the character ([`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08)). When its save could not be read: every value is 0, except vitality, energy, mana and stamina, which are null. Resistances are `[0, 0, 0]`, maxResistances 0, and every list of `equippedSources` is empty |
+| `mercenaryStats` | the statistics of its mercenary ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). Null without a mercenary, or when its type is not in the column `Id` of `hireling.txt` (the mercenary table of the game) |
+| `mercenary` | the identity of its mercenary (mercenary information, [`EF-PERS-10`](../functional/functional-specification.md#ef-pers-10)). Null without a mercenary, or with a type unknown to `hireling.txt` |
+| `quests` | its quests and waypoints, for the five acts in order ([`RG-QUE-01`](../functional/functional-specification.md#rg-que-01)). Names are in the interface language. `[]` when its save could not be read. The quests and waypoints sections come before the items, so a save read far enough to give a character always gives them |
 | `skills` | its skill trees and the skills its items give outside its class. `{ trees: [], itemSkills: [], bonuses: [[], []] }` when its save could not be read, because a file cut in the skills section is unreadable as a whole. For a class unknown to the game, three trees named "?" without skills |
 
-`hiddenItems` are the hidden items, that is the miscellaneous items while `showMiscItems` is false:
+`hiddenItems` are the hidden items, that is the miscellaneous items while [`showMiscItems`](configuration.md#showmiscitems) is false:
 
 - those of the inventory, personal stash, cube and equipment; not those of the belt, the cursor or stored elsewhere;
 - as full records: id, `contentHash`, location, x / y, item in the item language;
 - for the layouts only: never in `items`, never searched nor counted (`itemCount`);
 - the cells of those of the grids are in `hiddenCells`;
-- empty while `showMiscItems` is true;
-- a potion moves by its id like any item, never to a shared stash nor into the buffer (`RG-DEP-18`).
+- empty while [`showMiscItems`](configuration.md#showmiscitems) is true;
+- a potion moves by its id like any item, never to a shared stash nor into the buffer ([`RG-DEP-18`](../functional/functional-specification.md#rg-dep-18)).
 
-`hiddenCells` also holds the cells of the items the scan ignores, whatever `showMiscItems`. Such an item has a base unknown to the kind of game of its save (`RG-OBJ-07`). It is neither in `items` nor in `hiddenItems`.
+`hiddenCells` also holds the cells of the items the scan ignores, whatever [`showMiscItems`](configuration.md#showmiscitems). Such an item has a base unknown to the kind of game of its save ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)). It is neither in `items` nor in `hiddenItems`.
 
 ```ts
 CharacterExperience { experience, levelExperience, nextLevelExperience: number | null }
@@ -264,7 +264,7 @@ CharacterExperience { experience, levelExperience, nextLevelExperience: number |
 CarryConflict   { itemIds: string[] }
 ```
 
-`itemIds` are the `ItemRecord.id` of the inventory items that share a `carry1` group. There are 2 or more, in their order in the save. The groups come in the order of their first item. Computed by `d2r-core` `placement::limited_charms::inventory_conflicts`, which finds the groups held more than once. An item the scan ignores (`RG-OBJ-07`) is never there.
+`itemIds` are the `ItemRecord.id` of the inventory items that share a `carry1` group. There are 2 or more, in their order in the save. The groups come in the order of their first item. Computed by `d2r-core` `placement::limited_charms::inventory_conflicts`, which finds the groups held more than once. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there.
 
 ```ts
 OccupiedCells   { code, location: "inventory"|"stash"|"cube"|"stash-tab-<n>", x, y, width, height }
@@ -381,7 +381,7 @@ WaypointLine    { name: string, active: boolean[3] }
 | `QuestLine` | `id` | the stable key `a<act>q<n>` (`a1q1` … `a5q6`, save order) |
 | `QuestLine` | `name` | the title of `quests.json`, key `qstsa<act>q<n>` |
 | `QuestLine` | `difficulties` | Normal, Nightmare, Hell |
-| `QuestStatus` | `state`, `reward` | the state of a quest in a difficulty, and its reward not collected yet. `d2r-core` `quest_status` reads them from its saved word (`RG-QUE-01`). Bits in business-rules.md, "Quests and waypoints" |
+| `QuestStatus` | `state`, `reward` | the state of a quest in a difficulty, and its reward not collected yet. `d2r-core` `quest_status` reads them from its saved word ([`RG-QUE-01`](../functional/functional-specification.md#rg-que-01)). Bits in business-rules.md, "Quests and waypoints" |
 | `WaypointLine` | `name` | the area name (`levels.json`) |
 | `WaypointLine` | `active` | in Normal, Nightmare, Hell |
 
@@ -395,9 +395,9 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | Field | Meaning |
 |---|---|
 | `base` | the values of the save, without the items |
-| `equipped` | two values with the active items (`RG-PERS-01`): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
+| `equipped` | two values with the active items ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
 | `equippedSources` | the detail by source of each, parallel to `equipped` |
-| `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements (`RG-PERS-01`). `[]` when everything counts. An item the scan ignores (`RG-OBJ-07`) is never there. Computed by `d2r-core` `placement::attributes::character_unusable` |
+| `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)). `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::character_unusable` |
 
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
@@ -412,7 +412,7 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
 | `equippedSources` | its detail by source |
 | `defense` | see `MercenaryDefense` |
 | `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
-| `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores (`RG-OBJ-07`) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
+| `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
 
 ```ts
 MercenaryDefense { base, withItems, sources: SourceLine[] }
@@ -440,8 +440,8 @@ Rules: [Statistics of a wearer](../functional/business-rules.md#statistics-of-a-
 | Field | Meaning |
 |---|---|
 | `vitality`, `energy`, `mana`, `stamina` | null for a mercenary |
-| `life`, `mana`, `stamina` | the maximum (`RG-PERS-04`) |
-| `resistances` | each resistance in Normal, Nightmare and Hell, with Anya's scrolls, the penalty of the difficulty and the cap applied (`RG-PERS-02`, [Resistances](../functional/business-rules.md#resistances)) |
+| `life`, `mana`, `stamina` | the maximum ([`RG-PERS-04`](../functional/functional-specification.md#rg-pers-04)) |
+| `resistances` | each resistance in Normal, Nightmare and Hell, with Anya's scrolls, the penalty of the difficulty and the cap applied ([`RG-PERS-02`](../functional/functional-specification.md#rg-pers-02), [Resistances](../functional/business-rules.md#resistances)) |
 | `maxResistances` | the maximum resistances, capped ([Resistances](../functional/business-rules.md#resistances)) |
 | the speeds (`attackSpeed`, `castRate`, `hitRecovery`, `runWalk`, `blockRate`), the find (`magicFind`, `goldFind`) and `damageReducedPercent` | in percent |
 | `damageReduced`, `magicDamageReduced` | in points |
@@ -595,7 +595,7 @@ For `runes`, `gems` and `materials`: a stack of the materials tab counts its qua
 
 - `items`: the listed items;
 - `hiddenItems` / `hiddenCells`: the hidden items of the normal tabs with their cells (`stash-tab-<n>`), for the layouts only;
-- `hiddenCells` also holds the cells of the items the scan ignores (`RG-OBJ-07`);
+- `hiddenCells` also holds the cells of the items the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07));
 - those of the materials tab are neither listed nor served;
 - empty lists for an unknown stash.
 
@@ -613,7 +613,7 @@ ExportSheet     { sheet, label, items: ItemRecord[] }
 | Type | Field | Meaning |
 |---|---|---|
 | `ItemPage` | `codes` | the base types of the chosen category. Bases with the same name form one entry. Its key is their codes joined by ",". Empty without a category |
-| `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>:<category key of the base>` (such as `runeword:spirit:shld`; `RG-OBJ-06`) or `item:<id>` |
+| `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>:<category key of the base>` (such as `runeword:spirit:shld`; [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) or `item:<id>` |
 | `ExportSheet` | `sheet` | `uniques`, `sets`, `runewords`, `rares`, `tempered`, `crafted`, `magic`, `normal`, `charms` or `materials` |
 | `ExportSheet` | `label` | the label of the sheet in the interface language |
 | `ExportSheet` | `items` | as the item search returns them. At least one |
@@ -635,7 +635,7 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 | `RunewordInfo` | `name` | the name of the runeword in the item language, that of its first copy |
 | `RunewordInfo` | `category` | the category key of the base of its copies: `weap`, `tors`, `helm` or `shld` (`DescribedItem.category`) |
 | `RunewordInfo` | `categoryLabel` | the label of that category, that of its first copy (`DescribedItem.categoryLabel`) |
-| `RunewordInfo` | `owners` | the copies made in a base of that category, at least one. Active owners come first, then by owner name without accents nor capitals (`RG-OBJ-06`) |
+| `RunewordInfo` | `owners` | the copies made in a base of that category, at least one. Active owners come first, then by owner name without accents nor capitals ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) |
 
 ### State and settings
 
@@ -658,13 +658,13 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameMode` | the game mode shown. It is always the mode of the settings, even when that mode has no save |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
-| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the `datedCollections` setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
+| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`). 0 when the collection is not started or cannot be read. When the [`datedCollections`](configuration.md#datedcollections) setting is on and a readable dated collection is in progress, it counts the novelties of the dated collection instead. Read from memory, so that the interface can poll it cheaply |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings. 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings. In a change request: the number the client read them at (optional) |
-| `Settings` | `gameKind`, `hardcore` | the game mode chosen. `rotw` and false by default |
-| `Settings` | `gameModeLocked` | the game mode cannot be changed while true. False by default |
-| `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
-| `Settings` | `datedCollections` | the dated collections are used. True by default. When false, the dated collection in progress pauses and the trophies stay as they are. The scans record nothing in them. What is found meanwhile never counts |
-| `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
+| `Settings` | [`gameKind`](configuration.md#gamekind), [`hardcore`](configuration.md#hardcore) | the game mode chosen. `rotw` and false by default |
+| `Settings` | [`gameModeLocked`](configuration.md#gamemodelocked) | the game mode cannot be changed while true. False by default |
+| `Settings` | [`showMiscItems`](configuration.md#showmiscitems) | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
+| `Settings` | [`datedCollections`](configuration.md#datedcollections) | the dated collections are used. True by default. When false, the dated collection in progress pauses and the trophies stay as they are. The scans record nothing in them. What is found meanwhile never counts |
+| `Settings` | [`logLevel`](configuration.md#loglevel) | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
 | `RecentLogs` | `categories` | every category the application writes, sorted |
 | `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`). A text, not a date of the API |
@@ -766,7 +766,7 @@ RestoreRequest  { folder?, name }
 | `RestoreResult` | `setAside` | full path, in the data folder: `"C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012"`. Null when there was none |
 | `RestoreResult` | `files` | the names of the restored files |
 | `RestoreRequest` | `folder` | in the body of `POST /api/backup/copies/{day}/restore`: the archive folder of the character in the dated backup. Absent, empty or only spaces: the character is at the top of the dated backup, where the active characters are. It also sets the destination when no current character has that name: the files then go to the folder of the same name in the saves folder, created if missing, or to the top of the saves folder when `folder` is empty. When a current character has that name, the files go to its folder, whatever `folder` says |
-| `RestoreRequest` | `name` | required. `MISSING_PARAMETER` without it |
+| `RestoreRequest` | `name` | required. [`MISSING_PARAMETER`](api.md#missing-parameter) without it |
 
 ### Character move
 
@@ -805,7 +805,7 @@ MoveWarning     { kind, message, required, actual, base }
 | `MoveSeriesPreview` | `error` | why it is refused: code and message of the single preview |
 | `MoveWarning` | `kind` | `class`, `level`, `strength` or `dexterity` |
 | `MoveWarning` | `required`, `actual` | null for the class |
-| `MoveWarning` | `actual` | strength / dexterity: the effective value of the wearer, base + active items (`RG-DEP-08`) |
+| `MoveWarning` | `actual` | strength / dexterity: the effective value of the wearer, base + active items ([`RG-DEP-08`](../functional/functional-specification.md#rg-dep-08)) |
 | `MoveWarning` | `base` | strength / dexterity: without the items. Null for class and level |
 
 ### Move buffer
@@ -1056,8 +1056,8 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 
 | Field | Type | Meaning |
 |---|---|---|
-| `day` | string | the dated folder of the backup to restore (`CollectionBackup.day`). Absent or null is refused with `MISSING_PARAMETER` |
-| `dated` | string or null, optional | the choice of the user when the backup holds another dated collection than the one in progress. `keep` keeps the one in progress. `replace` puts back the one of the backup. Absent or null means no choice. Another value is refused with `MALFORMED_BODY` |
+| `day` | string | the dated folder of the backup to restore (`CollectionBackup.day`). Absent or null is refused with [`MISSING_PARAMETER`](api.md#missing-parameter) |
+| `dated` | string or null, optional | the choice of the user when the backup holds another dated collection than the one in progress. `keep` keeps the one in progress. `replace` puts back the one of the backup. Absent or null means no choice. Another value is refused with [`MALFORMED_BODY`](api.md#malformed-body) |
 
 **`CollectionRestored`**: the answer of `POST /api/collection/restore`.
 
@@ -1083,11 +1083,11 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `alreadyTrophy` | not put back: a trophy has its start date |
 | `unreadable` | not put back: it cannot be read |
 
-**`DatedCollections`**: the answer of `GET /api/collection/dated`. It holds the dated collection of the game mode shown and its trophies (Backlog task TASK-86, `EF-COL-12` to `EF-COL-16`). The selector of the Collection tab needs nothing more. Rules in [business-rules.md](../functional/business-rules.md#dated-collections).
+**`DatedCollections`**: the answer of `GET /api/collection/dated`. It holds the dated collection of the game mode shown and its trophies (Backlog task TASK-86, [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16)). The selector of the Collection tab needs nothing more. Rules in [business-rules.md](../functional/business-rules.md#dated-collections).
 
 | Field | Type | Meaning |
 |---|---|---|
-| `enabled` | boolean | the setting `datedCollections`. When false, `dated.state` is `none` and `trophies` is empty |
+| `enabled` | boolean | the setting [`datedCollections`](configuration.md#datedcollections). When false, `dated.state` is `none` and `trophies` is empty |
 | `total` | integer | entries of the catalogue of the mode. This is the 100 % of a dated collection and of a trophy |
 | `dated` | `DatedCollectionSummary` | the dated collection of the mode |
 | `trophies` | `TrophyEntry[]` | the trophies, sorted by start date. Empty when they cannot be read |
@@ -1156,7 +1156,7 @@ DatedImported         { mode: GameMode, dated: DatedOutcome, setAside, wonAsTrop
 TrophiesImported      { mode: GameMode, trophiesAdded }
 ```
 
-**`DataImportInspection`**: the answer of `POST /api/data/import/inspect`. It compares what the zip of an export holds with the data folder (`EF-DON-02`, see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
+**`DataImportInspection`**: the answer of `POST /api/data/import/inspect`. It compares what the zip of an export holds with the data folder ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02), see [api.md](api.md#import-of-the-data)). Each list follows the order of the zip.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1256,7 +1256,7 @@ Error           { code, message, timestamp }
 
 | Field | Meaning |
 |---|---|
-| `code` | an application code, or a code of the HTTP layer: `ROUTE_NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405, `Allow` header), `MALFORMED_BODY` (400), `UNSUPPORTED_MEDIA_TYPE` (415, `Accept` header), `MISSING_PARAMETER` (400), `PAYLOAD_TOO_LARGE` (413, body over 2 MB) |
+| `code` | an application code, or a code of the HTTP layer: [`ROUTE_NOT_FOUND`](api.md#route-not-found) (404), [`METHOD_NOT_ALLOWED`](api.md#method-not-allowed) (405, `Allow` header), [`MALFORMED_BODY`](api.md#malformed-body) (400), [`UNSUPPORTED_MEDIA_TYPE`](api.md#unsupported-media-type) (415, `Accept` header), [`MISSING_PARAMETER`](api.md#missing-parameter) (400), [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large) (413, body over 2 MB) |
 | `message` | in the interface language |
 | `timestamp` | when it was answered: RFC 3339 UTC with milliseconds |
 

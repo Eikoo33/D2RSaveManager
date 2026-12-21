@@ -65,7 +65,7 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
 
 | File | Content | Retention |
 |---|---|---|
-| `history/scans.json` | `lastWritten`, `signatures`, `runs`: see below | the scans with changes are all kept; among those without changes, only those within the last 2,000 numbers (`RG-BD-02`) |
+| `history/scans.json` | `lastWritten`, `signatures`, `runs`: see below | the scans with changes are all kept; among those without changes, only those within the last 2,000 numbers ([`RG-BD-02`](../functional/functional-specification.md#rg-bd-02)) |
 | `history/backups.json` | `runs`: one record per backup, from the oldest; see below | the last 500 |
 
 The fields of `history/scans.json`:
@@ -100,7 +100,7 @@ A record of a backup holds its number and its run:
 
 **Detail of a scan.** It compares the scan with the `signatures` of the previous one. It details each save that is new, modified (another signature) or gone.
 
-Every save counts as `REWRITTEN` (`fullRewrite`, `RG-LANG-01`) when:
+Every save counts as `REWRITTEN` (`fullRewrite`, [`RG-LANG-01`](../functional/functional-specification.md#rg-lang-01)) when:
 
 - the saves folder, one of the two languages or the build differs from `lastWritten`. The build is `scan_history::BUILD`, `1-<version of the workspace>`;
 - or `scans.json` is missing or unreadable.
@@ -265,7 +265,7 @@ Example:
 - Each file counts as one file of the backup: copied, unchanged or failed. A file that fails makes the backup fail.
 - A mode with nothing but a dated collection or trophies gets its dated folder too.
 
-**Restore of a backup.** The user can restore a backup of the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
+**Restore of a backup.** The user can restore a backup of the collection of the mode shown ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11), rules: [business-rules.md](../functional/business-rules.md#backups-of-a-collection)):
 
 1. A backup of the collection that cannot be read is never restored.
 2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.
@@ -323,11 +323,11 @@ Next to the global collection, the folder `collection/` holds two more files per
 - The snapshot can hold thousands of identities. Writing the same collection again gives the same file.
 - A resume adds to `items` the identities the saves hold at that moment. It also replaces `runeCounts` of the collection (see [business-rules.md](../functional/business-rules.md#the-pause-of-a-dated-collection)).
 
-Each pause of `pauses` (`EF-COL-16`):
+Each pause of `pauses` ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)):
 
 | Field | Meaning |
 |---|---|
-| `from` | the first scan made with the setting `datedCollections` off, in milliseconds since 1970 (UTC) |
+| `from` | the first scan made with the setting [`datedCollections`](configuration.md#datedcollections) off, in milliseconds since 1970 (UTC) |
 | `to` | the scan that resumed the dated collection. Absent while the pause lasts |
 
 - Only the last pause can be without `to`.
@@ -367,8 +367,8 @@ Example:
 - Each reason is preceded by the path of the file.
 - The reading logs it as a warning. It never rewrites the file.
 - A trophy is never added to trophies that cannot be read.
-- The user can delete the dated collection, readable or not (`EF-COL-15`). Its file is first copied as it is to `set-aside/` (see [Versions set aside](#versions-set-aside-by-a-restore)), then deleted. A trophy is never deleted.
-- While the setting `datedCollections` is `false`, the scans write only the start of a pause, once, into `<mode>-dated.json`. A restore of a backup of the collection and an import of the data still write these files. A dated collection that cannot be read can still be deleted.
+- The user can delete the dated collection, readable or not ([`EF-COL-15`](../functional/functional-specification.md#ef-col-15)). Its file is first copied as it is to `set-aside/` (see [Versions set aside](#versions-set-aside-by-a-restore)), then deleted. A trophy is never deleted.
+- While the setting [`datedCollections`](configuration.md#datedcollections) is `false`, the scans write only the start of a pause, once, into `<mode>-dated.json`. A restore of a backup of the collection and an import of the data still write these files. A dated collection that cannot be read can still be deleted.
 - A complete dated collection waits while its trophies cannot be read. It is kept as it is. It becomes a trophy at the first scan after the file of the trophies can be read again.
 
 **From a dated collection to a trophy.** A dated collection complete at 100 % becomes a trophy. The writes come in this order (`collection::dated_store::keep_as_trophy` of `d2r-app`):
@@ -413,16 +413,16 @@ The entries:
 
 | Entry | What it holds | Written by |
 |---|---|---|
-| `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
-| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its backups, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
-| `dated-collection-<suffix>-HHMMSS.json` (`EF-COL-15`) | the file of the dated collection of a game mode deleted by the user, as it was, readable or not | `d2r-app` `collection::dated_service`, through `JsonCollectionStore` of `d2r-infra` |
-| `dated-collection-<suffix>-HHMMSS.json` (`EF-COL-11`, `EF-DON-02`) | the file of the dated collection in progress of a game mode, as it was, readable or not. The dated collection of a backup or of a zip replaced it, or a trophy of the backup or of the zip with its start date ended it | `d2r-app` `collection::backup_copies` and `data::data_import`, through `JsonCollectionStore` of `d2r-infra` (`FsDataFolder` for an import) |
+| `<Name>-HHMMSS/` ([`RG-RST-04`](../functional/functional-specification.md#rg-rst-04)) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
+| `collection-<suffix>-HHMMSS.json` ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)) | the file of the collection of a game mode replaced by the restore of one of its backups, as it was, readable or not | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+| `dated-collection-<suffix>-HHMMSS.json` ([`EF-COL-15`](../functional/functional-specification.md#ef-col-15)) | the file of the dated collection of a game mode deleted by the user, as it was, readable or not | `d2r-app` `collection::dated_service`, through `JsonCollectionStore` of `d2r-infra` |
+| `dated-collection-<suffix>-HHMMSS.json` ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02)) | the file of the dated collection in progress of a game mode, as it was, readable or not. The dated collection of a backup or of a zip replaced it, or a trophy of the backup or of the zip with its start date ended it | `d2r-app` `collection::backup_copies` and `data::data_import`, through `JsonCollectionStore` of `d2r-infra` (`FsDataFolder` for an import) |
 
 - `<suffix>` is the suffix of the dated folders of the mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`.
 - A mode without a collection file sets nothing aside.
 - A file is never overwritten. When its name is already taken in that second, the file takes a number: `-HHMMSS-2.json`, then `-3`, and so on. The restore, the import or the deletion goes on. The answer and the log give the name really written.
 - Each name is tried in turn, up to `-100`. Past it, the action is refused. A file is created only if it does not exist yet, so two writes never take the same name ([rules-implementation.md](rules-implementation.md#name-of-a-collection-set-aside)).
-- A character folder `<Name>-HHMMSS/` takes no number. When it is already there, the restore of the character is refused (`RG-RST-04`).
+- A character folder `<Name>-HHMMSS/` takes no number. When it is already there, the restore of the character is refused ([`RG-RST-04`](../functional/functional-specification.md#rg-rst-04)).
 - The folder is created at the first write of one of these files.
 - The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand.
 - The uninstaller deletes it with the rest of the data folder only when the user accepts.
@@ -515,7 +515,7 @@ Each entry:
 
 ### Refresh after each scan
 
-(`RG-FAV-01`)
+([`RG-FAV-01`](../functional/functional-specification.md#rg-fav-01))
 
 1. The snapshot and `lastSeen` are taken when the item is added.
 2. Each scan that finds the item takes them again from the first copy of the item, in scan order.
@@ -573,7 +573,7 @@ Such a file is logged as a warning (`The favourite list <file> cannot be read, i
 | Case | What happens |
 |---|---|
 | a missing folder | no list, without a warning |
-| a folder that cannot be listed | `IO_ERROR` (500) |
+| a folder that cannot be listed | [`IO_ERROR`](api.md#io-error) (500) |
 
 ### Deleting a list
 
@@ -584,7 +584,7 @@ Deleting a list deletes its file. The items stay in their saves.
 `logs/d2r-save-manager.log`, a single file for the whole application:
 
 - text lines: date and time, level, category, message (format, categories and levels in [configuration.md](configuration.md#logs));
-- events from the level of the setting `logLevel` (`info` by default), in local time, in English;
+- events from the level of the setting [`logLevel`](configuration.md#loglevel) (`info` by default), in local time, in English;
 - also written to the console of `d2r-server.exe`;
 - the folder of the Windows user written `%USERPROFILE%`;
 - beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;
@@ -600,7 +600,7 @@ Deleting a list deletes its file. The items stay in their saves.
 
 ## Export of the data
 
-The data of the data folder can be exported as a zip (`EF-DON-01`, route `GET /api/data/export`, see [api.md](api.md#export-of-the-data)). `d2r-infra` `FsDataFolder` reads the files and writes the zip. It is the adapter of the port `DataFolder` of `d2r-app`: the trait through which the export reads the data folder as a whole.
+The data of the data folder can be exported as a zip ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01), route `GET /api/data/export`, see [api.md](api.md#export-of-the-data)). `d2r-infra` `FsDataFolder` reads the files and writes the zip. It is the adapter of the port `DataFolder` of `d2r-app`: the trait through which the export reads the data folder as a whole.
 
 **What the zip holds**, at the root of the zip:
 
@@ -641,7 +641,7 @@ Example: `{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.
 
 ## Import of the data
 
-The zip of an export can be imported into the data folder (`EF-DON-02`, routes `POST /api/data/import/inspect` and `POST /api/data/import`, see [api.md](api.md#import-of-the-data)). `d2r-infra` `FsDataFolder` reads the zip, its manifest and each file, and writes the files.
+The zip of an export can be imported into the data folder ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02), routes `POST /api/data/import/inspect` and `POST /api/data/import`, see [api.md](api.md#import-of-the-data)). `d2r-infra` `FsDataFolder` reads the zip, its manifest and each file, and writes the files.
 
 **What is checked first**, the whole zip, before anything is written:
 
@@ -691,5 +691,5 @@ The favourite lists are read from their files at each use. The saves are then sc
 
 ## What is not stored
 
-- **Parsed saves**: the cache of the parsed files stays in memory. It is rebuilt at each start-up (about 40 ms for 91 files). Only the saves whose date or size changed are re-read during a run (`EF-SCAN-06`).
+- **Parsed saves**: the cache of the parsed files stays in memory. It is rebuilt at each start-up (about 40 ms for 91 files). Only the saves whose date or size changed are re-read during a run ([`EF-SCAN-06`](../functional/functional-specification.md#ef-scan-06)).
 - **Content of the scans** (characters, stashes, items): never stored; the API works on the in-memory snapshot.

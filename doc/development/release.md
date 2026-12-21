@@ -34,6 +34,7 @@ How a version of D2R Save Manager is published, from the request to the GitHub r
 
 - The documentation of the version is step 1: README title and history, version history entry, release note, Backlog tasks of the milestone set to Done. It is written beforehand, from the commits. The script checks it but does not write it.
 - It needs the `backlog` CLI (Backlog.md) on the `PATH`.
+- It needs `python3` for `tools/doc_links.py`, the check of the links of the identifiers.
 
 ```bash
 ./release.sh X.Y [options]                       # the whole release, then the next beta (options of the commands below)
@@ -53,6 +54,7 @@ It refuses:
 - a version history without `## X.Y`;
 - a README whose title is not `# D2R Save Manager — vX.Y`;
 - a README whose history does not start with `### X.Y`, or keeps more than three versions;
+- an identifier of the documentation that is not a link to its definition, an error code of the contract that `api.md` does not define, or a key of `settings.json` that `configuration.md` does not define. `python3 tools/doc_links.py` lists the problems (see [documentation.md](documentation.md#links-of-the-identifiers));
 - a missing Backlog milestone `X.Y` (a patch release `X.Y.Z` may have none);
 - a task of that milestone that is not Done. The tasks are listed.
 

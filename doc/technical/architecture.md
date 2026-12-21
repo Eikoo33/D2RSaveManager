@@ -118,7 +118,7 @@ graph TD
     - the character and stash views, whose error becomes a text in the interface language.
   - Every body is a typed `Serialize` struct, no hand-built `serde_json::Value`.
 - **The language is a parameter, not a global state.** Each use case receives the languages (`Languages { ui, items }`) as an argument.
-- **The `showMiscItems` setting is a parameter too.** This setting lists or hides the miscellaneous items. It is passed as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`).
+- **The [`showMiscItems`](configuration.md#showmiscitems) setting is a parameter too.** This setting lists or hides the miscellaneous items. It is passed as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`).
   - It is an input of the scan, like the languages: `ScanSettings`, and `ScanView { languages, misc_items }` for the scan of one character or shared stash.
   - It is an input of the item move: `MoveService::preview` / `preview_series` / `execute` take it after the saves folder.
   - It is an input of the buffer: `BufferService.misc_items`.
@@ -287,6 +287,7 @@ frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, wr
 
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
+                    doc_links.py: links from the identifiers of the documentation (requirements, API error codes, keys of settings.json) to their definitions, and its tests (see development.md)
 ```
 
 ### d2r-save modules
@@ -421,8 +422,8 @@ The pure domain.
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
 | `properties` | `properties.txt`: the stats of a property: [below](#properties) |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
-| `quest_status` | the state of a quest and its reward not collected yet, `RG-QUE-01`: [below](#quest_status) |
-| `statistics` | the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: [below](#statistics) |
+| `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
+| `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
@@ -467,8 +468,8 @@ Embedded tables of `donnees/`:
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
-| `required_level` | the complete required level of the game, `RG-OBJ-02` |
-| `required_attributes` | the required strength and dexterity of the game, `RG-OBJ-03`, read by the describer and by `placement::equipment` |
+| `required_level` | the complete required level of the game, [`RG-OBJ-02`](../functional/functional-specification.md#rg-obj-02) |
+| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer and by `placement::equipment` |
 
 #### save_files
 
@@ -490,8 +491,8 @@ The free space, the equipment and the attributes of the item move.
 | `occupancy` | `character_occupancy`, `stash_occupancy` | the grid and the taken rectangles of a location (below) |
 | `occupancy` | `item_size` | the size of an item, from `inv_width` / `inv_height` of the tables |
 | `occupancy` | `is_cube` | the item is a Horadric Cube (`box`, its base code) |
-| `occupancy` | `has_cube` | a Horadric Cube in the inventory or the personal stash: the single rule of the `hasCube` field of the scan and of the `NO_CUBE` refusal of the move |
-| `limited_charms` | `inventory_already_holds` | the unique of the same `carry1` group already held, the rule of the `UNIQUE_CHARM_ALREADY_IN_INVENTORY` refusal (below) |
+| `occupancy` | `has_cube` | a Horadric Cube in the inventory or the personal stash: the single rule of the `hasCube` field of the scan and of the [`NO_CUBE`](api.md#no-cube) refusal of the move |
+| `limited_charms` | `inventory_already_holds` | the unique of the same `carry1` group already held, the rule of the [`UNIQUE_CHARM_ALREADY_IN_INVENTORY`](api.md#unique-charm-already-in-inventory) refusal (below) |
 | `limited_charms` | `inventory_conflicts` | the `carry1` groups an inventory already holds more than once (below). Both functions leave out an item when the tables of the kind do not know its base or the base of one of its socketed items |
 | `equipment` | `first_free_slot`, `required_class_id`, `check_equip` | the equipment checks (below) |
 | `attributes` | totals, attributes, unusable items | the stats of the active items (below) |
@@ -675,7 +676,7 @@ The bits of the word, as constants:
 
 #### statistics
 
-The statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`.
+The statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09).
 
 The skill statistics of the items read here (`itemstatcost.txt`):
 
@@ -1173,7 +1174,7 @@ The item move.
 | `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer of a game mode |
 | `save_items` | shared by the move and the buffer (below) |
 | `buffer` | `BufferService` (below) |
-| `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes `IO_ERROR` and `MOVE_FAILED`), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
+| `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes [`IO_ERROR`](api.md#io-error) and [`MOVE_FAILED`](api.md#move-failed)), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
 | `move_service` + `move_service/series.rs`, `move_service/tests.rs`, `move_service/tests/stash.rs`, `move_service/tests/series.rs`, `move_service/tests/limited_charms.rs`, `move_service/tests/potions.rs` | `MoveService` (below); `ItemMoveError` |
 
 **`rewrite_saves`**, for each save:
@@ -1385,7 +1386,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 |---|---|
 | `record_scan` | for every mode, records the finds of the scan in its global collection, or starts it by take-over when the scan found its saves and it has none (below). Then records in its dated collection (`record_dated`) |
 | `take_over` | the global collection of a mode, filled with its Chronicles and the items the scan saw (socketed items included), without novelties |
-| `novelties` | counts the novelties of a mode: those of its dated collection while the setting `datedCollections` is on and it can be read, otherwise those of its global collection |
+| `novelties` | counts the novelties of a mode: those of its dated collection while the setting [`datedCollections`](configuration.md#datedcollections) is on and it can be read, otherwise those of its global collection |
 | `mark_seen` | clears those of the global collection, then those of the dated collection while the setting is on |
 | `current` | gives the collection of a mode as it is held, to back it up with the saves |
 | `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
@@ -1396,7 +1397,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
   - It records a rune only when it was picked up, not made in the Horadric Cube.
   - It keeps the numbers of runes of a scan that read every save.
 - The routes reach `CollectionService` through `CollectionCommands`.
-- `SharedCollections` holds the three stores (`CollectionStore`, `CollectionCopyStore`, `DatedCollectionStore`) and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock, dated_collections)` gives a `CollectionService` over them. It also gives it the setting `datedCollections`.
+- `SharedCollections` holds the three stores (`CollectionStore`, `CollectionCopyStore`, `DatedCollectionStore`) and `KnownCollections`. The facade, the step after each scan and `BackupService` share it. `service(clock, dated_collections)` gives a `CollectionService` over them. It also gives it the setting [`datedCollections`](configuration.md#datedcollections).
 - `KnownCollections` holds the global collection and the dated collection of each mode, each read once from its store. `forget(mode)` and `forget_dated(mode)` make the next use read them again.
 
 `collection_view` builds a `CollectionView` (`models/collection.rs`) from the catalogue of the mode, its collection and the items of the snapshot. The view holds:
@@ -1568,7 +1569,7 @@ The favourite lists (Backlog task TASK-26).
 
 #### logs/
 
-The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-04`). The lines themselves are written by `d2r-server` `logging`.
+The format of the log lines and the reading of the logs ([`EF-JRN-01`](../functional/functional-specification.md#ef-jrn-01) to [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04)). The lines themselves are written by `d2r-server` `logging`.
 
 | Module | What it does |
 |---|---|
@@ -1712,24 +1713,24 @@ The inbound HTTP adapter (axum `Router`).
 | `contract` | the OpenAPI validator, test-only feature. `error_codes` reads the codes of the `ErrorCode` schema. `cited_error_codes` reads the codes that a response cites |
 | `fakes` | `FakeApp` and fakes of the command traits, tests only |
 
-The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `params`):
+The refusals of the HTTP layer itself (`HttpErrorCode`, and [`BAD_REQUEST`](api.md#bad-request) of `params`):
 
 | Code | Status | When |
 |---|---|---|
-| `ROUTE_NOT_FOUND` | 404 | unknown route |
-| `METHOD_NOT_ALLOWED` | 405 | method not allowed |
-| `MALFORMED_BODY` | 400 | malformed body |
-| `UNSUPPORTED_MEDIA_TYPE` | 415 | body that is not JSON |
-| `PAYLOAD_TOO_LARGE` | 413 | body over the limit |
-| `MISSING_PARAMETER` | 400 | a missing required parameter, named |
-| `BAD_REQUEST` | 400 | a wrongly typed query parameter |
+| [`ROUTE_NOT_FOUND`](api.md#route-not-found) | 404 | unknown route |
+| [`METHOD_NOT_ALLOWED`](api.md#method-not-allowed) | 405 | method not allowed |
+| [`MALFORMED_BODY`](api.md#malformed-body) | 400 | malformed body |
+| [`UNSUPPORTED_MEDIA_TYPE`](api.md#unsupported-media-type) | 415 | body that is not JSON |
+| [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large) | 413 | body over the limit |
+| [`MISSING_PARAMETER`](api.md#missing-parameter) | 400 | a missing required parameter, named |
+| [`BAD_REQUEST`](api.md#bad-request) | 400 | a wrongly typed query parameter |
 
 **Restore routes.**
 
 - `GET /api/backup/copies`, `/api/backup/copies/{day}/characters` and `/character`;
 - `POST /api/backup/copies/{day}/restore`;
 - `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder` and `POST /api/backup/copies/{day}/open-folder`, commands answered 204 without a body (`without_answer`);
-- `name` missing is answered `MISSING_PARAMETER`.
+- `name` missing is answered [`MISSING_PARAMETER`](api.md#missing-parameter).
 
 **`without_answer`.** A command answered 204 without a body may also be refused. The refusal is answered like those of the other routes.
 
@@ -1746,14 +1747,14 @@ The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `pa
 - `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`;
 - `POST /api/favourites/{name}/buffer`.
 
-Every list is answered after each command, even while D2R runs. Missing body fields are answered `MISSING_PARAMETER`. A 500 is logged once: `Favourite lists action failed: …`.
+Every list is answered after each command, even while D2R runs. Missing body fields are answered [`MISSING_PARAMETER`](api.md#missing-parameter). A 500 is logged once: `Favourite lists action failed: …`.
 
-**Item move routes.** Missing fields of the body are answered `MISSING_PARAMETER` with their JSON path. A single log line per 500: `Item move failed: …`.
+**Item move routes.** Missing fields of the body are answered [`MISSING_PARAMETER`](api.md#missing-parameter) with their JSON path. A single log line per 500: `Item move failed: …`.
 
 **`params`.**
 
 - `Query<T>` reads a struct with serde. Repeated texts are joined by commas.
-- A refusal is answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value.
+- A refusal is answered before the handler: [`MISSING_PARAMETER`](api.md#missing-parameter) naming the parameter, [`BAD_REQUEST`](api.md#bad-request) for a wrongly typed value.
 - Its error `InvalidParameter` / `ParameterType` and its en / fr text are defined here.
 - `in_range` checks an integer against an `IntegerRange`: a least value, and a greatest one or none.
   - It refuses a value outside the range with the same `InvalidParameter`, of type `ParameterType::IntegerIn`, which names the range.
@@ -1775,7 +1776,7 @@ Every handler returns its typed struct, serialised once by the router.
 
 - The error bodies are `{ code, message, timestamp }`, the time added when answering (`ApiError::body`).
 - `ApiError::logging_failure`: the single refusal of the routes of the buffer, the favourite lists and the item move. A failure of the server is logged once: the context of its route, followed by the technical detail of its error (`ErrorChain`).
-- `HttpErrorCode`: the codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`.
+- `HttpErrorCode`: the codes of the HTTP layer's own refusals: [`ROUTE_NOT_FOUND`](api.md#route-not-found), [`METHOD_NOT_ALLOWED`](api.md#method-not-allowed), [`MALFORMED_BODY`](api.md#malformed-body), [`UNSUPPORTED_MEDIA_TYPE`](api.md#unsupported-media-type), [`MISSING_PARAMETER`](api.md#missing-parameter), [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large).
 - `ErrorCode` of `d2r-app` and `HttpErrorCode` are declared through the macro `listed_codes!`. It adds `ALL` for the tests only. `ALL` is the list of their variants. It cannot forget a variant.
 
 ### d2r-server modules
@@ -1933,14 +1934,14 @@ flowchart LR
    - It reads the root, then its direct subfolders that are archive folders, sorted by lower-case name (code-point order).
    - An archive folder (`scan::save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
    - Only the `.d2s` and `.d2i` are read.
-2. **Read through the cache** (`EF-SCAN-06`). Each save goes through `scan::cached_read`.
+2. **Read through the cache** ([`EF-SCAN-06`](../functional/functional-specification.md#ef-scan-06)). Each save goes through `scan::cached_read`.
    - The in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged. A file moved between two scans is found again by its name, date and size.
    - Otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i`.
    - Each re-read save gives a log line: INFO, DEBUG during a cold scan, WARN if unreadable.
    - Each scan ends with a summary: files re-read, taken from the cache.
 3. **Describe.** `character_scan` and `stash_scan` describe each item with `d2r_core::describe`, in the **item language**. Locations, tabs and class names are in the **interface language**.
    - **Tables of each kind.** Each save is described with the tables of its kind of game (`ItemDescriber::game(kind)`). A character takes the kind of its game version (`GameKind::describing`). A shared stash takes the kind of its file name. The kind comes from the save itself, so the parse cache and the fingerprint do not depend on it ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)).
-   - **Hidden items.** While the `showMiscItems` setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
+   - **Hidden items.** While the [`showMiscItems`](configuration.md#showmiscitems) setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
      - the miscellaneous items (`scan::is_hidden`) are removed from the lists, the search index and the counts;
      - the hidden items of a character (inventory, personal stash, cube, equipment) and of the normal tabs of a shared stash stay as records, for the layouts only. They go into `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner);
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
@@ -1954,7 +1955,7 @@ flowchart LR
      - the map from each `ItemKey` to its `ItemId`.
 
      `ItemKeys::key` names each record (`ItemRecord.id`, `compact`, `duplicateId`). The facade resolves an `ItemKey` received by the move and the buffer through `ItemKeys::item`.
-   - **Homonyms** (`RG-ARC-06`). Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`) before publishing the snapshot.
+   - **Homonyms** ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)). Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`) before publishing the snapshot.
    - **Modes not shown.** Only the saves of the mode shown, and the characters whose mode is unknown, are described. The saves of each other mode are already read. Without describing their items, they give a `scan::mode_entries::ModeEntries` for the collection of that mode:
      - the keys of the collection catalogue their items hold (`Catalogue::key_of_saved`), with how many of each;
      - the Chronicles of their shared stashes;
@@ -1986,15 +1987,15 @@ flowchart LR
    - A read whose snapshot is still valid gets it at once, even while a scan runs.
    - A read without a valid snapshot waits for the scan in progress and shares it (concurrent accesses share a single scan).
    - `invalidate` waits for the scan in progress, so a scan started before an archiving cannot publish a stale snapshot over the invalidation.
-5. **Triggers** (`EF-SCAN-04`, `EF-SCAN-05`, `RG-LANG-01`):
+5. **Triggers** ([`EF-SCAN-04`](../functional/functional-specification.md#ef-scan-04), [`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05), [`RG-LANG-01`](../functional/functional-specification.md#rg-lang-01)):
 
    | Trigger | When |
    |---|---|
    | `STARTUP` | at start |
    | `SCHEDULED` | every `scanIntervalMinutes` (10 by default, 0 = disabled); the next run one interval after the end of the previous one |
    | `MANUAL` | `POST /api/rescan`, icon menu |
-   | `CHANGE` | archiving, change of folder, of language or of `showMiscItems`: the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
-   | `LIVE` | game running: every `liveScanSeconds` s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
+   | `CHANGE` | archiving, change of folder, of language or of [`showMiscItems`](configuration.md#showmiscitems): the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
+   | `LIVE` | game running: every [`liveScanSeconds`](configuration.md#livescanseconds) s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
 
    - **Quick fingerprint** (`scan::snapshot::quick_fingerprint`): the fingerprint a scan would give the saves folder, computed without opening any save.
      - It lists the root and its archive folders, as the walk of step 1 does.
@@ -2020,12 +2021,12 @@ flowchart LR
      1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
      2. the finds of the collection of every mode (TASK-25, TASK-84): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. It reads the mode shown from the described items, each other mode from its `ModeEntries`. A mode whose saves the scan found (`Snapshot.game_modes`) and that has no collection gets its global collection by take-over. Only a changed collection is written. Nothing is written for an unreadable collection, nor for a mode without saves nor collection. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
 
-        Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). When the `datedCollections` setting is off, it pauses the dated collection in progress instead. When the setting is on again, it resumes a paused one. A change of the setting from the interface scans at once (`ScanTrigger::Change`). A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
+        Right after the global collection of a mode, `record_dated` records its dated collection (Backlog task TASK-86). When the [`datedCollections`](configuration.md#datedcollections) setting is off, it pauses the dated collection in progress instead. When the setting is on again, it resumes a paused one. A change of the setting from the interface scans at once (`ScanTrigger::Change`). A collection that becomes complete is kept as a trophy (see [rules-implementation.md](rules-implementation.md#finds-of-a-dated-collection-after-a-scan)).
 
      Neither part returns an error, so neither stops the other.
    - The library knows neither the history, nor the favourites, nor the collections.
    - The step takes the `writing` lock of the lists. The favourites commands take it only after they got their snapshot, so the two never wait for each other in reverse order.
-7. **Front end** (`EF-SCAN-07`, `ENF-03`). It polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes.
+7. **Front end** ([`EF-SCAN-07`](../functional/functional-specification.md#ef-scan-07), [`ENF-03`](../functional/functional-specification.md#enf-03)). It polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes.
 
 ## Backup of the saves
 
@@ -2033,9 +2034,9 @@ flowchart LR
 
    | Trigger | When |
    |---|---|
-   | `STARTUP` | at start, if `backupOnStartup` |
+   | `STARTUP` | at start, if [`backupOnStartup`](configuration.md#backuponstartup) |
    | `GAME_START`, `GAME` (every N minutes), `GAME_STOP` | while the game interval is > 0: the game is checked every 15 s after the end of the previous check |
-   | daily | at `backupDailyTime` (local time); the next date computed after each run, and rescheduled on each `PUT /api/backup` |
+   | daily | at [`backupDailyTime`](configuration.md#backupdailytime) (local time); the next date computed after each run, and rescheduled on each `PUT /api/backup` |
    | `MANUAL` | button, icon menu: runs even when disabled, but needs a folder |
 
    Nothing automatic runs while the backup is not active (enabled and a folder set).
@@ -2096,7 +2097,7 @@ flowchart LR
 
   So the browser revalidates the entry page at each opening, with `last-modified`. It never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
 
-  A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 `ROUTE_NOT_FOUND`. That answer and every other answer of the API carry no `Cache-Control`.
+  A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 [`ROUTE_NOT_FOUND`](api.md#route-not-found). That answer and every other answer of the API carry no `Cache-Control`.
 - **Facade.** The router only depends on the `Application` facade (plus the command traits). Two types implement it:
   - `d2r_app::facade::AppFacade`, built by `d2r-server` `services` over the real outbound adapters;
   - a hand-written fake, `FakeApp`, in the router tests.

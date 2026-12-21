@@ -63,6 +63,7 @@ fi
 export PATH
 command -v cargo.exe >/dev/null || die "cargo.exe not found (install rustup under Windows)"
 command -v node >/dev/null || die "Node.js not found"
+command -v python3 >/dev/null || die "python3 not found (tools/doc_links.py needs it)"
 command -v backlog >/dev/null || die "backlog not found (the Backlog.md CLI, npm install -g backlog.md)"
 
 cd "$ROOT"
@@ -215,6 +216,7 @@ prepare() {
   history="$(sed -n '/^## Version history/,/^## /p' README.md | grep '^### ' || true)"
   [ "$(head -1 <<<"$history")" = "### $TAG" ] || die "README.md: the version history does not start with \"### $TAG\""
   [ "$(wc -l <<<"$history")" -le 3 ] || die "README.md: the version history keeps the last three versions only"
+  python3 tools/doc_links.py || die "the links of the identifiers of the documentation are not in step: see the lines above (python3 tools/doc_links.py --fix adds the missing links; an error code or a setting key gets its anchor by hand, see doc/development/documentation.md)"
   check_milestone
 
   set_version "$VERSION"

@@ -626,7 +626,7 @@ How each case shows today (read from the code):
 | What the patch changes | What the application does | How it shows |
 |---|---|---|
 | **New save format version** (106 or later) | Read with the tables of `105/` (details below) | Depends on what moved (details below) |
-| **New item base** (code unknown to `armor.txt` / `weapons.txt` / `misc.txt` of the codec) | `UnknownItem`; the item list that holds it fails, with the lists after it (details below) | Error of the file in the Scans tab ("Item 'xyz' unreadable (bit …): Unknown item: 'xyz'"); the other saves are read (`EF-SCAN-03`) |
+| **New item base** (code unknown to `armor.txt` / `weapons.txt` / `misc.txt` of the codec) | `UnknownItem`; the item list that holds it fails, with the lists after it (details below) | Error of the file in the Scans tab ("Item 'xyz' unreadable (bit …): Unknown item: 'xyz'"); the other saves are read ([`EF-SCAN-03`](../functional/functional-specification.md#ef-scan-03)) |
 | **New stat** (identifier unknown to `itemstatcost.txt` of the codec), or a stat whose item width (`Save Bits`, `Save Add`, `Save Param Bits`) changed | `UnknownStat`, or a misalignment that fails a little further; the item list fails as above | Error of the file ("Item '…' unreadable (bit …): Unknown stat: 512") |
 | **New unique, set item, set or runeword** (row unknown to the tables of `d2r-core`) | No error; the item is named by its base | Wrong name (the base's), no set bonuses for an unknown set, required level from the base only, image of the base |
 | **New stat with a known description function, but its string key missing** from `strings/` | The key is shown instead of the text | A property line showing the raw key (`ModStr9z`) |
@@ -1112,7 +1112,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
    - The `105/` folder serves every version from 104 on.
    - If the patch changed a width an older save of the same version relies on, it needs a new folder and a version split ([new-save-format.md](new-save-format.md)).
 3. **Name**: the `namestr` key of the base goes into `strings/item-names.json`. Otherwise the card shows the key.
-4. **Hidden items** (`RG-OBJ-01`).
+4. **Hidden items** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
    - A base whose type descends from one of these types is hidden automatically (`MISC_ITEM_TYPES`, `d2r-core/src/codec_tables.rs`):
 
      | Type code | Name in `itemtypes.txt` |
@@ -1419,7 +1419,7 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 | `README.md` | always | "Sources and licences": the source commits and dates; the game version the tables come from |
 | `backend/crates/*/donnees/LICENSE-*.txt` | the source's notice names a commit | the commit |
 | `doc/functional/business-rules.md` | a table source or commit changed; a rule taken from a table changed or was added (new `descfunc`, new hidden item, new paired stat) | the rule with its source (table and column, or "D2R behaviour") |
-| `doc/functional/functional-specification.md` | a visible behaviour changed (a new kind of hidden item, `RG-OBJ-01`) | the requirement |
+| `doc/functional/functional-specification.md` | a visible behaviour changed (a new kind of hidden item, [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | the requirement |
 | `doc/technical/architecture.md` | a module or a file added to `d2r-core` / `d2r-save` | the tree and the table |
 | `doc/development/testing.md` | tests added or changed (once the checks are green) | "Current state" |
 | `doc/functional/user-guide.md` (and its PDF) | a supported version or a known limitation changed | "Limitations"; regenerate `frontend/public/user-guide.pdf` |
@@ -1453,7 +1453,7 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
   - the game strings feed the item language (`itemLanguage`), not the interface language;
   - check the card with the item language in English, then in French;
   - a new `translations/*.json` text needs both files, same keys, sorted.
-- **Hidden items** (`RG-OBJ-01`): a new misc or quest base is hidden or listed according to its type and `REAL_QUEST_ITEMS`. Check it with `showMiscItems` (the setting that lists the hidden items) off and on.
+- **Hidden items** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)): a new misc or quest base is hidden or listed according to its type and `REAL_QUEST_ITEMS`. Check it with [`showMiscItems`](../technical/configuration.md#showmiscitems) (the setting that lists the hidden items) off and on.
 - **Badges** follow the stat identifiers of `itemstatcost.txt`: a renumbered stat changes or removes an icon (`describe/badges.rs`).
 - **Golden files**:
   - the stats golden file adds no case by itself;

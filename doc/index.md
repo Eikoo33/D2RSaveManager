@@ -62,7 +62,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Development](development/development.md) | building and running, on Windows and from WSL, running on a copy of the saves, tools |
 | [Test strategy](development/testing.md) | test-driven development, coverage and mutation gates, test conventions, current figures |
 | [Release procedure](development/release.md) | the steps of a release and the `release.sh` script |
-| [Writing the documentation](development/documentation.md) | the rules every document follows |
+| [Writing the documentation](development/documentation.md) | the rules every document follows, the links of the identifiers to their definitions |
 
 ## Installation
 

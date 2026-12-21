@@ -244,11 +244,11 @@ This section comes from reading the code, not from a run. [api.md](../technical/
 
 | Code | Meaning |
 |---|---|
-| `SOURCE_NOT_ALLOWED` | the move does not take the item from where it lies |
-| `CELL_REFUSED` | the item does not fit on that cell |
-| `MOVE_FAILED` | the write or its read-back failed, files left as they were |
-| `BAD_REQUEST` | invalid request |
-| `NOT_FOUND` | unknown item, owner or tab |
+| [`SOURCE_NOT_ALLOWED`](../technical/api.md#source-not-allowed) | the move does not take the item from where it lies |
+| [`CELL_REFUSED`](../technical/api.md#cell-refused) | the item does not fit on that cell |
+| [`MOVE_FAILED`](../technical/api.md#move-failed) | the write or its read-back failed, files left as they were |
+| [`BAD_REQUEST`](../technical/api.md#bad-request) | invalid request |
+| [`NOT_FOUND`](../technical/api.md#not-found) | unknown item, owner or tab |
 
 ### Tab type byte other than 0, 1, 2
 
@@ -259,7 +259,7 @@ Backend:
 - The scan adds its gold (`d2r-app/src/scan/stash_scan.rs`, `readable`), then skips it (`stash_scan.rs`). Its items are **neither listed, numbered nor counted**.
 - `StashInfo.error` does not report a read error of its list: the `continue` skips it.
 - `save_items::stash_items` skips it too (`d2r-app/src/item_move/save_items.rs`), so numbering stays consistent.
-- A move into or out of the same stash still verifies every tab after the graft. If that tab's list does not read back without error, every move of that stash is refused (`MOVE_FAILED`, `move_service.rs`, `verify_stash_rewrite`).
+- A move into or out of the same stash still verifies every tab after the graft. If that tab's list does not read back without error, every move of that stash is refused ([`MOVE_FAILED`](../technical/api.md#move-failed), `move_service.rs`, `verify_stash_rewrite`).
 
 Front end: nothing shown. `tabCount` and `normalTabs` do not count it.
 
@@ -268,7 +268,7 @@ Front end: nothing shown. `tabCount` and `normalTabs` do not count it.
 Backend:
 
 - `character_location` gives `Location::Other` (`d2r-core/src/scan_labels.rs`), label "Other".
-- `NumberedItem::movable` refuses it (`RefusedSource::Elsewhere`, `save_items.rs`, API `SOURCE_NOT_ALLOWED`).
+- `NumberedItem::movable` refuses it (`RefusedSource::Elsewhere`, `save_items.rs`, API [`SOURCE_NOT_ALLOWED`](../technical/api.md#source-not-allowed)).
 - Its cells take no room in any grid: `character_occupancy` filters by location.
 
 Front end:
@@ -295,7 +295,7 @@ Backend:
 - Not active: `worn_in_use` only takes slots 1 to 3, 6 to 10 and the hands (`d2r-core/src/placement/attributes.rs`). Its stats count in no statistic.
 - It can leave: `movable` accepts any equipped item.
 - No move can target it:
-  - `Slot::from_number` refuses it (`move_request.rs`, `BAD_REQUEST`, text `error.itemMove.request.slot`);
+  - `Slot::from_number` refuses it (`move_request.rs`, [`BAD_REQUEST`](../technical/api.md#bad-request), text `error.itemMove.request.slot`);
   - `place_item` refuses it (`item_position.rs`);
   - the contract has `maximum: 12`.
 
@@ -312,7 +312,7 @@ Backend:
 - Listed at its place, no error.
 - `Rect` (`placement.rs`) is the rectangle of cells an item takes, as read from the save. It may overflow the grid ("damaged save"). The cells it covers inside the grid count as taken.
 - It can be moved.
-- A move to a cell past the grid is refused: `check_cell` → `CELL_REFUSED`, text `error.itemMove.cell.outsideGrid`.
+- A move to a cell past the grid is refused: `check_cell` → [`CELL_REFUSED`](../technical/api.md#cell-refused), text `error.itemMove.cell.outsideGrid`.
 - Any value over 15 is refused by `place_item` (`LAST_CELL`).
 
 Front end:
@@ -356,7 +356,7 @@ Front end: nothing shown.
 Backend:
 
 - Read and numbered `stash-tab-1` … `stash-tab-n`, with no limit.
-- The preview refuses a destination `stash-tab-n` beyond the stash (`ItemMoveError::NoSuchTab`, `NOT_FOUND`, text `error.itemMove.noSuchTab`).
+- The preview refuses a destination `stash-tab-n` beyond the stash (`ItemMoveError::NoSuchTab`, [`NOT_FOUND`](../technical/api.md#not-found), text `error.itemMove.noSuchTab`).
 
 Front end:
 
@@ -509,7 +509,7 @@ First ask the user, and record the answers in `business-rules.md`:
 
    The size may depend on the save, e.g. only for an expansion character, or by game version. Then the constant becomes a function of the `Character`, or of the tab header. Change `character_occupancy` / `stash_occupancy` to match, and pass them what they need.
 2. **`d2r-save`**: nothing while columns and rows stay ≤ 15 (`LAST_CELL`). Past that, the item layout changes ([new-save-format.md](new-save-format.md)).
-3. **`d2r-app`**: nothing in the code, since the move uses `Grid` through the occupancy. Some series tests in `item_move/move_service/tests/series.rs` fill a grid (`NO_ROOM`: no free place for the item). Update them to the new capacity.
+3. **`d2r-app`**: nothing in the code, since the move uses `Grid` through the occupancy. Some series tests in `item_move/move_service/tests/series.rs` fill a grid ([`NO_ROOM`](../technical/api.md#no-room): no free place for the item). Update them to the new capacity.
 4. **Contract**: nothing (no grid size in the API).
 5. **Front end**, all four places, tests first:
 
@@ -518,7 +518,7 @@ First ask the user, and record the answers in `business-rules.md`:
    | `CharacterLayout.vue` | the calls `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)`, `grid('stash', …, 10, 10)` | `CharacterLayout.test.ts`: number of cells |
    | `StashDetail.vue`, `OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` | `StashDetail.test.ts`, `OwnerPanel.test.ts` |
    | `ItemMoveDialog.vue` | `GRID_SIZES`; a `stash-tab-<n>` takes the fallback `[10, 10]` | `ItemMoveDialog.test.ts` |
-   | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, `RG-MULE-01` |
+   | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) |
 
    If the proportions no longer fit:
    - change the CSS of the layout columns: `CharacterLayout.vue` `columnStyle` and `panelWidth`, `StashDetail.vue` `@container stash-sheet`;
@@ -528,7 +528,7 @@ First ask the user, and record the answers in `business-rules.md`:
    - `data-model.md`: `ItemRecord`, "Meaning of `x` / `y`";
    - `architecture.md`: `placement`, sizes listed;
    - `CLAUDE.md` "Item positions";
-   - `functional-specification.md`: `EF-COF-*` "10 × 10 grids", `RG-MULE-01`;
+   - `functional-specification.md`: `EF-COF-*` "10 × 10 grids", [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01);
    - the user guide and its screenshots.
 
 ### Case D: a new equipment slot
@@ -590,7 +590,7 @@ First ask the user:
 7. **Documents**:
    - `data-model.md` slot table;
    - `business-rules.md` "Equipment slots", "Active items", "Where an item lies" (1 to 12);
-   - `functional-specification.md` (`RG-DEP-06`);
+   - `functional-specification.md` ([`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06));
    - `api.md`, if a parameter description changes;
    - `CLAUDE.md` "Item positions" (the slot list);
    - `ui-design.md`, for the doll;
@@ -608,7 +608,7 @@ First ask the user:
    - `placement.rs`: a `Grid` constant.
    - `placement/occupancy.rs` `character_occupancy`:
      - an arm;
-     - a rule like `has_cube` if the game opens the page only under a condition, then a refusal like `NO_CUBE` ("The character has no Horadric Cube.").
+     - a rule like `has_cube` if the game opens the page only under a condition, then a refusal like [`NO_CUBE`](../technical/api.md#no-cube) ("The character has no Horadric Cube.").
    - `placement/attributes.rs`: decide whether charms on that page are active. `charm_of_the_inventory` tests `page == Some(0)` only.
    - `placement/limited_charms.rs`: the "one unique per inventory" rule looks at `Location::Inventory` only. Decide with the user.
 3. **`d2r-app`**:
@@ -616,7 +616,7 @@ First ask the user:
    | File | Name | Change |
    |---|---|---|
    | `scan/character_scan.rs` | `is_grid` | add the location, so that the hidden cells and hidden items of that grid are served for the layout |
-   | `item_move/save_items.rs` | `movable` | add it to `(Mode::Stored, Location::Inventory \| Location::Cube \| Location::Stash)`, otherwise it stays `SOURCE_NOT_ALLOWED` |
+   | `item_move/save_items.rs` | `movable` | add it to `(Mode::Stored, Location::Inventory \| Location::Cube \| Location::Stash)`, otherwise it stays [`SOURCE_NOT_ALLOWED`](../technical/api.md#source-not-allowed) |
    | `item_move/move_request.rs` | `place_kind` | its key → `Place::Grid(StoragePage::<New>)` |
    | `item_move/move_service.rs` | `grid_location`, `Save::place` | the page number (third copy) |
    | `item_move/move_service.rs` | `place_in_grid` | its conditions |
@@ -638,13 +638,13 @@ First ask the user:
    | `CharacterDetail.vue` | `ORDER`: **mandatory**. A key outside `ORDER` is dropped from the list |
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
-   | `freeSpace.ts` | `GRIDS`, if it counts in the free room of mules (`RG-MULE-01`; ask the user) |
+   | `freeSpace.ts` | `GRIDS`, if it counts in the free room of mules ([`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01); ask the user) |
    | i18n | `group.<key>` (used by `locationLabel` and `groupLabel`) and `layout.<key>` |
 
    Tests in `CharacterLayout.test.ts`, `CharacterDetail.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
 6. **Documents**:
    - `business-rules.md` "Where an item lies" (pages), "Grids", the item move destinations;
-   - `functional-specification.md` (`RG-DEP-03`, `RG-DEP-04`, `EF-PERS-*`);
+   - `functional-specification.md` ([`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03), [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04), `EF-PERS-*`);
    - `data-model.md`: values of `location`;
    - `architecture.md`;
    - `CLAUDE.md` "Item positions";
@@ -715,7 +715,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | Document | What to write |
 |---|---|
 | [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items", "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
-| [functional-specification.md](../functional/functional-specification.md) | `EF-COF-*` (stash tabs, layout), `EF-PERS-*` (character layout), `RG-DEP-03` / `RG-DEP-04` / `RG-DEP-05` / `RG-DEP-06` (sources, destinations, grids, slots), `RG-MULE-01` (free room), `EF-SCAN-02` (formats) |
+| [functional-specification.md](../functional/functional-specification.md) | `EF-COF-*` (stash tabs, layout), `EF-PERS-*` (character layout), [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) / [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) / [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) / [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06) (sources, destinations, grids, slots), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) (free room), [`EF-SCAN-02`](../functional/functional-specification.md#ef-scan-02) (formats) |
 | [data-model.md](../technical/data-model.md) | values of `location`, meaning of `x` / `y`, slot table, `OccupiedCells`, `StashInfo`, `MoveDestination` |
 | [api.md](../technical/api.md) | the move destinations and their errors; `StashInfo` fields of `/stashes` |
 | `openapi.yaml` (both copies) | see [Contract and golden files](#contract-and-golden-files) |

@@ -49,7 +49,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 
 ## Characters tab
 
-(`EF-PERS-01` to `EF-PERS-04`, `EF-PERS-07`, `EF-COF-01`, `EF-ARC-02`)
+([`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-04`](../functional/functional-specification.md#ef-pers-04), [`EF-PERS-07`](../functional/functional-specification.md#ef-pers-07), [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02))
 
 ### Left-hand menu
 
@@ -64,7 +64,7 @@ The ✕ of an archive folder is disabled in two cases. Its `title` says which:
 | Case | `title` |
 |---|---|
 | the folder lists characters (`characterCount > 0`) | "Only an empty folder can be deleted" |
-| the folder holds saves of other game modes only (`FolderInfo.holdsOtherModes`, `RG-MOD-06`) | `folder.deleteOtherModes`, "This folder holds saves of other game modes" |
+| the folder holds saves of other game modes only (`FolderInfo.holdsOtherModes`, [`RG-MOD-06`](../functional/functional-specification.md#rg-mod-06)) | `folder.deleteOtherModes`, "This folder holds saves of other game modes" |
 
 It collapses. It scrolls on its own when there are many folders, so the page does not grow. Characters can be dropped onto it by drag and drop.
 
@@ -87,7 +87,7 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 - The parent decides what the events do.
 - Without `selectable` nor `draggable`, the card is read-only: no checkbox, `draggable="false"`. This is the variant used for a backup.
 - The stash cards stay in `CharactersView`, with a copy of the card styles.
-- A hardcore character carries a `HardcoreBanner` in the top right corner of its card (`EF-MOD-04`), see [Hardcore banner](#hardcore-banner). On such a card the checkbox stands to the left of the banner.
+- A hardcore character carries a `HardcoreBanner` in the top right corner of its card ([`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04)), see [Hardcore banner](#hardcore-banner). On such a card the checkbox stands to the left of the banner.
 
 ### Content of the cards
 
@@ -158,7 +158,7 @@ When a sheet is open, the list moves to a 300 px column and the sheet takes the 
 
 ### Room search on mules
 
-(`EF-MULE-04`)
+([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04))
 
 The "Room for" selector (`SizeSelect`, value `spaceSize`) keeps only the mules that have room for an item size. It is hidden in the Played characters view.
 
@@ -199,7 +199,7 @@ Described in [frontend-item-move.md](frontend-item-move.md#compact-items-and-dup
 
 ## Character present in several folders
 
-(Backlog task TASK-50, `RG-ARC-06`)
+(Backlog task TASK-50, [`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06))
 
 `CharacterInfo.homonymFolders` lists the other folders that hold a character of the same name. `''` stands for the active characters.
 
@@ -220,7 +220,7 @@ Described in [frontend-item-move.md](frontend-item-move.md#favourite-lists).
 
 ## Shared stash
 
-(`StashDetail`, `EF-COF-02` to `EF-COF-04`)
+(`StashDetail`, [`EF-COF-02`](../functional/functional-specification.md#ef-cof-02) to [`EF-COF-04`](../functional/functional-specification.md#ef-cof-04))
 
 ### Header of the stash sheet
 
@@ -266,13 +266,13 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 - None is collapsed by default.
 - Their state is kept in `localStorage`, under its own key `d2r.collapsedGroups.stash`.
 - As on the character sheet, a search expands every group, and the item asked for by another screen opens its group without remembering it.
-- The up / down arrows move the selection (`EF-COF-05`). The whole sheet (`section.detail`) listens to them with `onKey` of `useListKeys`. It walks through `navigable`: the items of the expanded groups, in the displayed order.
+- The up / down arrows move the selection ([`EF-COF-05`](../functional/functional-specification.md#ef-cof-05)). The whole sheet (`section.detail`) listens to them with `onKey` of `useListKeys`. It walks through `navigable`: the items of the expanded groups, in the displayed order.
 - The stacks of the special tabs are left out of `navigable`, since a click does not select them either.
 - Both sheets share the collapsed-groups logic: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search. Only the wall of the collection uses its `setCollapsed`, which replaces every folded group at once.
 
 ## Items tab
 
-(`EF-RECH-01` to `EF-RECH-06`, `EF-OBJ-03`, `EF-OBJ-04`)
+([`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-06`](../functional/functional-specification.md#ef-rech-06), [`EF-OBJ-03`](../functional/functional-specification.md#ef-obj-03), [`EF-OBJ-04`](../functional/functional-specification.md#ef-obj-04))
 
 ### Search and filters
 
@@ -340,7 +340,7 @@ The copy shown on the card (`itemId`) is marked `self`.
 
 ### Inventory export
 
-(`ExportMenu`, `EF-EXP-01`)
+(`ExportMenu`, [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01))
 
 - A framed **Full export** button (`Export complet` in French, key `items.export`), at the end of the toolbar, after the sort, with the hint `items.exportHint`.
 - `white-space: nowrap`, so that the label stays on one line.
@@ -369,11 +369,11 @@ The "Restore a backup…" button shows as soon as the global collection is read,
 - when the last read failed;
 - while the dated collection or a trophy is shown.
 
-The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup (`EF-COL-11`).
+The restore is offered from the global collection only. It still brings back the dated collection and the trophies of the backup ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)).
 
 ### State of the collection
 
-(`collection.ts`, `EF-COL-04`, `EF-COL-05`)
+(`collection.ts`, [`EF-COL-04`](../functional/functional-specification.md#ef-col-04), [`EF-COL-05`](../functional/functional-specification.md#ef-col-05))
 
 The view never calls the API itself: it goes through `collection.ts`, in the style of `favourites.ts`.
 
@@ -409,7 +409,7 @@ Its exports:
   2. **consults** the collection, as `followCollection()` does: the tab shows it, so its novelties are cleared;
   3. returns the `CollectionRestored`.
 
-  A refusal (`COLLECTION_COPY_NOT_FOUND`, `COLLECTION_COPY_UNREADABLE`, `DATED_COLLECTION_CHOICE_REQUIRED`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) is thrown, without a new read.
+  A refusal ([`COLLECTION_COPY_NOT_FOUND`](api.md#collection-copy-not-found), [`COLLECTION_COPY_UNREADABLE`](api.md#collection-copy-unreadable), [`DATED_COLLECTION_CHOICE_REQUIRED`](api.md#dated-collection-choice-required), [`BACKUP_RUNNING`](api.md#backup-running), [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running), [`DATA_IMPORT_RUNNING`](api.md#data-import-running), [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running), [`IO_ERROR`](api.md#io-error)) is thrown, without a new read.
 - `markCollectionSeen()`:
   1. sends `POST /api/collection/seen` (`api.markCollectionSeen()`);
   2. sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status.
@@ -437,7 +437,7 @@ The restore window (`CollectionRestoreDialog`) and the import window (`DataImpor
 1. It reads the dated collection and the trophies of the mode shown (`api.datedCollections()`) into `dated`. A failure sets `dated` to null. The tab then shows nothing about them, and shows the global collection.
 2. It falls back to the global collection when the one chosen cannot be shown (table below).
 3. It reads the collection chosen (`loadCollection()`).
-4. A dated collection or a trophy refused because it is gone (`DATED_COLLECTIONS_TURNED_OFF`, `DATED_COLLECTION_NOT_FOUND`, `TROPHY_NOT_FOUND`) starts a new consultation on the global collection. The global collection is never refused with these codes, so this does not loop.
+4. A dated collection or a trophy refused because it is gone ([`DATED_COLLECTIONS_TURNED_OFF`](api.md#dated-collections-turned-off), [`DATED_COLLECTION_NOT_FOUND`](api.md#dated-collection-not-found), [`TROPHY_NOT_FOUND`](api.md#trophy-not-found)) starts a new consultation on the global collection. The global collection is never refused with these codes, so this does not loop.
 5. When the read succeeded, it clears the novelties with `markCollectionSeen()`. It does so when the view has some (`novelties > 0`), or when the status counts some (`collectionNovelties > 0`). The status counts those of the dated collection in progress. The global collection shown may have none of them, and the clearing covers both collections. It never clears them for a trophy: a trophy is read-only.
 
 ```mermaid
@@ -492,7 +492,7 @@ The same view shows the dated collection and a trophy. The backend answers them 
 
 ### Dated collection and trophies
 
-(`CollectionSelector`, `EF-COL-12` to `EF-COL-17`)
+(`CollectionSelector`, [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-17`](../functional/functional-specification.md#ef-col-17))
 
 `CollectionSelector` sits under the header of the card. It reads `collection.dated` and `collection.choice`, and goes through `collection.ts` for every action. It shows nothing while `dated` is null, and nothing while the setting is off (`enabled` false).
 
@@ -547,7 +547,7 @@ Both buttons are disabled while a start or a deletion waits for its answer. The 
 
 ### Collection not started yet
 
-(`EF-COL-01`)
+([`EF-COL-01`](../functional/functional-specification.md#ef-col-01))
 
 The global collection of a game mode starts by itself. The first scan that finds saves of the mode starts it. So the state `notStarted` means that no scan has found a save of the mode shown yet. `CollectionView` then shows a message and what there is to find. It offers no button to start the global collection. Only a dated collection starts on request, see [Dated collection and trophies](#dated-collection-and-trophies).
 
@@ -558,7 +558,7 @@ The global collection of a game mode starts by itself. The first scan that finds
 
 ### Restore of a backup of the collection
 
-(`CollectionRestoreDialog`, `EF-COL-11`)
+(`CollectionRestoreDialog`, [`EF-COL-11`](../functional/functional-specification.md#ef-col-11))
 
 `CollectionView` mounts the window while it is open. Its prop `current` is the `CollectionView` read by the tab (`collection.view`): the collection the backup would replace. It emits `close`.
 
@@ -615,7 +615,7 @@ A click on a readable backup of the collection runs these steps:
 | Outcome | What the user sees |
 |---|---|
 | success | a success toast, made of the sentences below, in this order. It stays until the user closes it (`toast` with `ms` null). The window closes. The tab shows the collection read again, and its selector follows the dated collection and the trophies read again |
-| refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | the backend needs the choice: the setting is off, or the dated collection changed since the tab read it. The window shows `.dated-choice`, then sends the choice like at step 2. No `.restore-error` |
+| refusal [`DATED_COLLECTION_CHOICE_REQUIRED`](api.md#dated-collection-choice-required), no choice sent | the backend needs the choice: the setting is off, or the dated collection changed since the tab read it. The window shows `.dated-choice`, then sends the choice like at step 2. No `.restore-error` |
 | any other refusal | the message in `.restore-error`. The window stays open and the backups can be chosen again |
 
 | Sentence of the success toast | When | Key |
@@ -645,7 +645,7 @@ flowchart TD
 
 ### Statistics of the collection
 
-(`CollectionStats`, `CollectionBar`, `CollectionProgressChart`, `collectionChart.ts`, `EF-COL-08`)
+(`CollectionStats`, `CollectionBar`, `CollectionProgressChart`, `collectionChart.ts`, [`EF-COL-08`](../functional/functional-specification.md#ef-col-08))
 
 `CollectionStats` (prop `view`: the `CollectionView` read) shows the statistics of a started collection, above the wall. It has three panels (`.panel`):
 
@@ -725,7 +725,7 @@ The points of `chartPoints`:
 
 ### Wall of the collection
 
-(`CollectionWall`, `EF-COL-05`, `EF-COL-06`; look in [ui-design.md](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail))
+(`CollectionWall`, [`EF-COL-05`](../functional/functional-specification.md#ef-col-05), [`EF-COL-06`](../functional/functional-specification.md#ef-col-06); look in [ui-design.md](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail))
 
 In the `started` state, `CollectionView` shows `CollectionWall` under the statistics, with the view read (`collection.view`).
 
@@ -821,7 +821,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 
 ### Detail of a found entry
 
-(`CollectionEntryDetail`, `EF-COL-06`, `EF-COL-07`)
+(`CollectionEntryDetail`, [`EF-COL-06`](../functional/functional-specification.md#ef-col-06), [`EF-COL-07`](../functional/functional-specification.md#ef-col-07))
 
 | Element | Content | Key |
 |---|---|---|
@@ -872,7 +872,7 @@ So a runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) gives o
 
 ## Restore sub-tab of the Backups tab
 
-(`BackupRestore`, restore from a backup; `EF-RST-01` to `EF-RST-04`, `RG-RST-*`; keys `restore.*`)
+(`BackupRestore`, restore from a backup; [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), `RG-RST-*`; keys `restore.*`)
 
 Three levels in one panel, none remembered:
 
@@ -888,7 +888,7 @@ flowchart LR
 
 The sub-tab reads `api.backupCopies()` on mount, and again each time it is shown again (`onActivated` after the first mount). So a backup made or a backup folder set meanwhile in Settings appears. There is no polling.
 
-- The backend only gives the dated backups of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open backup and its sheet are closed and the list is read again.
+- The backend only gives the dated backups of the game mode shown ([`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10)). When the mode shown changes (`store.status.gameMode`), the open backup and its sheet are closed and the list is read again.
 - A dated backup is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
 
 It shows a framed list, one row `.copy-row` per dated backup, in the order received (newest first). The row holds:
@@ -903,12 +903,12 @@ It shows a framed list, one row `.copy-row` per dated backup, in the order recei
 |---|---|
 | reading | "Loading…" |
 | refused read | the API message in `.error-text` |
-| refused with `BAD_REQUEST` (no backup folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings sub-tab.") |
+| refused with [`BAD_REQUEST`](api.md#bad-request) (no backup folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings sub-tab.") |
 | no backup | `restore.none` (`.empty`); in a mode shown without any save, `noSaveInMode` instead (see [Mode shown without any save](#mode-shown-without-any-save)) |
 
 #### Header: open the backup folder
 
-(`EF-RST-03`, Backlog task TASK-79)
+([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03), Backlog task TASK-79)
 
 Above the list (whatever its state: reading, refused, empty), the header `.restore-head` holds the framed text button `button.open-folder`, "Open the backup folder" (`restore.openFolder`). It opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`).
 
@@ -928,7 +928,7 @@ A refused action on a folder (opening from the header or from the 📂 of a date
 
 #### Delete a backup
 
-(`EF-RST-04`, `RG-RST-08`, Backlog task TASK-77)
+([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08), Backlog task TASK-77)
 
 The 🗑 of a dated backup opens a `confirmDialog`:
 
@@ -940,7 +940,7 @@ The 🗑 of a dated backup opens a `confirmDialog`:
 |---|---|
 | refused | nothing: no call, the list is not read again |
 | accepted | `api.deleteBackupCopy(day)`, then the list of backups is read again (`loadCopies`) |
-| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `DATA_IMPORT_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`, and the list is not read again |
+| accepted, then refused by the backend ([`NOT_FOUND`](api.md#not-found), [`BAD_REQUEST`](api.md#bad-request), [`BACKUP_RUNNING`](api.md#backup-running), [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running), [`DATA_IMPORT_RUNNING`](api.md#data-import-running), [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running), [`IO_ERROR`](api.md#io-error)) | the API message in `p.action-error.error-text`, and the list is not read again |
 
 ### Characters of a backup
 
@@ -987,7 +987,7 @@ Outcome:
 | Outcome | Display |
 |---|---|
 | success | two lines under the banner, then `changed()` (`store.revision` + status), as after an archiving, so that the views of the saves read them again |
-| failure (game running, several characters of that name, file left, interrupted…) | the API message in `.error-text` under the banner, and no refresh. `GAME_RUNNING` is not forced (`RG-RST-01`) |
+| failure (game running, several characters of that name, file left, interrupted…) | the API message in `.error-text` under the banner, and no refresh. [`GAME_RUNNING`](api.md#game-running) is not forced ([`RG-RST-01`](../functional/functional-specification.md#rg-rst-01)) |
 
 The two lines of a success:
 
@@ -998,7 +998,7 @@ Both lines are cleared when another character is opened.
 
 ## Settings sub-tab of the Backups tab
 
-(`BackupSettings`; `EF-COP-02` to `EF-COP-04`, `EF-GIT-02`, `EF-GIT-03`, `RG-GIT-01`)
+(`BackupSettings`; [`EF-COP-02`](../functional/functional-specification.md#ef-cop-02) to [`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`EF-GIT-02`](../functional/functional-specification.md#ef-git-02), [`EF-GIT-03`](../functional/functional-specification.md#ef-git-03), [`RG-GIT-01`](../functional/functional-specification.md#rg-git-01))
 
 ### Form
 
@@ -1013,7 +1013,7 @@ At the top right: the next backup during the game, the next daily backup, or "di
 
 ### Backups kept
 
-(`EF-COP-04`, `RG-COP-08`, Backlog task TASK-77)
+([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), Backlog task TASK-77)
 
 The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`). It stands outside the greyed-out "When" and "Git" blocks: the deletion also follows **Back up now**, so the field stays editable while automatic backup is not ticked.
 
@@ -1081,7 +1081,7 @@ A git error after **Back up now** is also shown as a toast.
 
 ## Scans tab
 
-(`ScansView`, `EF-SCAN-04`, `EF-SCAN-05`, `EF-SCAN-08`)
+(`ScansView`, [`EF-SCAN-04`](../functional/functional-specification.md#ef-scan-04), [`EF-SCAN-05`](../functional/functional-specification.md#ef-scan-05), [`EF-SCAN-08`](../functional/functional-specification.md#ef-scan-08))
 
 The tab holds:
 
@@ -1155,7 +1155,7 @@ The scan interval is not in ⚙ Settings: `SettingsDialog` points to the Scans t
 
 ### Configuration kept by the front end
 
-(`config.ts`, `EF-REG-03`)
+(`config.ts`, [`EF-REG-03`](../functional/functional-specification.md#ef-reg-03))
 
 The front end reads the settings once and keeps them in `config`, a reactive state of `config.ts`:
 
@@ -1187,7 +1187,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker` | the `Settings` answered and their version. When the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
 | `saveBackup(patch)` | `BackupSettings` | the backup settings answered and their version |
 
-**A save refused with `SETTINGS_CHANGED`** (`settingsChanged(e)` recognises it):
+**A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed)** (`settingsChanged(e)` recognises it):
 
 1. `config.ts` reads the configuration again;
 2. the error goes on to the form;
@@ -1202,7 +1202,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | Settings window | it is filled again entirely: a value typed and not saved is replaced |
 | Scans tab | it is filled again only when the scan interval or the live scan changed |
 | `BackupSettings` | filled once, when it is mounted or when the configuration arrives. Afterwards only the commit message follows, and only if it was not edited |
-| `GameModePicker`, `LogPanel` | they read `gameModeLocked` and `logLevel` in `config.settings` |
+| `GameModePicker`, `LogPanel` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
 
 ### Tabs
 
@@ -1232,20 +1232,20 @@ The window has three tabs:
 | item language | one `<option>` per entry of `LANGUAGES` |
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
 | log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`, see below |
-| checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
-| checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the `gameModeLocked` setting: "Lock the game mode" (`EF-MOD-03`). The window sends neither `gameKind` nor `hardcore` |
-| checkbox `settings.datedCollections` (`input.dated`, hint `settings.datedCollectionsHint` under it) | bound to the `datedCollections` setting (`true` by default, and until the settings are read): "Dated collections" (`EF-COL-16`) |
+| checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the [`showMiscItems`](configuration.md#showmiscitems) setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
+| checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the [`gameModeLocked`](configuration.md#gamemodelocked) setting: "Lock the game mode" ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)). The window sends neither `gameKind` nor `hardcore` |
+| checkbox `settings.datedCollections` (`input.dated`, hint `settings.datedCollectionsHint` under it) | bound to the [`datedCollections`](configuration.md#datedcollections) setting (`true` by default, and until the settings are read): "Dated collections" ([`EF-COL-16`](../functional/functional-specification.md#ef-col-16)) |
 
 The log level field:
 
-- is bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`);
+- is bound to the [`logLevel`](configuration.md#loglevel) setting, `info` until the settings are read ([`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02));
 - has a hint that gives the hierarchy of the levels (Error > Warning > Information > Debug).
 
 For the miscellaneous items, the backend filters the item lists through the scan. The front end only sends the setting.
 
 ### Buttons of the dialog
 
-- **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with `SETTINGS_CHANGED` leaves the window open, filled with the settings read again.
+- **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed) leaves the window open, filled with the settings read again.
 - **Turning the dated collections off.** When the setting kept is on and the box is unticked, Save first asks a confirmation (`confirmDialog`). Keys `settings.datedCollectionsOffTitle`, `settings.datedCollectionsOffText`, `settings.datedCollectionsOff`. It says that:
   - the dated collection in progress and the trophies are kept;
   - nothing is recorded in them while the setting is off;
@@ -1261,13 +1261,13 @@ For the miscellaneous items, the backend filters the item lists through the scan
 
 ### Log tab
 
-(`LogPanel`, `EF-JRN-03`, `EF-JRN-04`)
+(`LogPanel`, [`EF-JRN-03`](../functional/functional-specification.md#ef-jrn-03), [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04))
 
 | Part | What it does |
 |---|---|
 | filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; see below |
 | hierarchy (`log.hierarchy`, `p.hierarchy.faint`) | one line under the filters: "Levels, from the most to the least serious: Error > Warning > Information > Debug." |
-| level written (`log.writtenLevel`, `p.written.faint`) | "Level written at present: Information": the `logLevel` setting, shown only once the settings are read |
+| level written (`log.writtenLevel`, `p.written.faint`) | "Level written at present: Information": the [`logLevel`](configuration.md#loglevel) setting, shown only once the settings are read |
 | filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
 | "Refresh" (`log.refresh`) | reads the log again |
 | "Open the logs folder" (`log.openFolder`) | `api.openLogFolder()` (`POST /api/logs/open-folder`); a failure is shown as an error toast, a success shows nothing |
@@ -1283,7 +1283,7 @@ The "Minimum level" filter:
 How the panel works:
 
 - **Loading.** The panel calls `api.logs(filter)` (`GET /api/logs`) when it is mounted, when a filter changes and on Refresh.
-  - The level written is the `logLevel` of the configuration kept (`config.settings`).
+  - The level written is the [`logLevel`](configuration.md#loglevel) of the configuration kept (`config.settings`).
   - While the settings are not read, the lines still show, without the level written and without marks on the entries. No error message is added.
   - Each reading folds the details again.
   - The parameter `lines` is not sent: the backend answers its 200 last events.
@@ -1400,9 +1400,9 @@ The setting is read from `config.settings` when the window opens. An import can 
 | Outcome of the import | What the user sees |
 |---|---|
 | success | a success toast, detailed under this table. The toast stays until the user closes it (`toast` with `ms` null). The window closes |
-| refusal `DATED_COLLECTION_CHOICE_REQUIRED`, no choice sent | a dated collection started since the inspection. The window shows `.dated-choice`, and its first radio button takes the focus. "Import" waits for the choice, then sends it. No `.import-error`. Nothing is read again |
-| refusal `DATA_IMPORT_WRITE_FAILED` (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
-| any other refusal (`DATA_IMPORT_NOT_AN_EXPORT`, `DATA_IMPORT_UNREADABLE_FILE`, `DATA_IMPORT_RUNNING`, `BACKUP_RUNNING`, `BACKUP_DELETION_RUNNING`, `COLLECTION_RESTORE_RUNNING`, `PAYLOAD_TOO_LARGE`…) | the message in `.import-error`. The window stays open. Nothing is read again |
+| refusal [`DATED_COLLECTION_CHOICE_REQUIRED`](api.md#dated-collection-choice-required), no choice sent | a dated collection started since the inspection. The window shows `.dated-choice`, and its first radio button takes the focus. "Import" waits for the choice, then sends it. No `.import-error`. Nothing is read again |
+| refusal [`DATA_IMPORT_WRITE_FAILED`](api.md#data-import-write-failed) (some files may have been written) | the message in `.import-error`. The window stays open. The front end reads everything again, as after a success |
+| any other refusal ([`DATA_IMPORT_NOT_AN_EXPORT`](api.md#data-import-not-an-export), [`DATA_IMPORT_UNREADABLE_FILE`](api.md#data-import-unreadable-file), [`DATA_IMPORT_RUNNING`](api.md#data-import-running), [`BACKUP_RUNNING`](api.md#backup-running), [`BACKUP_DELETION_RUNNING`](api.md#backup-deletion-running), [`COLLECTION_RESTORE_RUNNING`](api.md#collection-restore-running), [`PAYLOAD_TOO_LARGE`](api.md#payload-too-large)…) | the message in `.import-error`. The window stays open. Nothing is read again |
 
 The success toast `data.import.done` holds, in this order:
 
@@ -1433,7 +1433,7 @@ How the groups are built:
 
 ## About
 
-(`AboutDialog`, `EF-ETAT-03`)
+(`AboutDialog`, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03))
 
 The ⓘ button of the header opens a window.
 
@@ -1463,7 +1463,7 @@ Escape and a click on the backdrop close it too.
 
 ## New version
 
-(`UpdateBanner`, `updateCheck.ts`, `EF-ETAT-04`)
+(`UpdateBanner`, `updateCheck.ts`, [`EF-ETAT-04`](../functional/functional-specification.md#ef-etat-04))
 
 ### When it checks
 
@@ -1499,7 +1499,7 @@ The ✕ hides the banner and stores the version in `localStorage` (`d2r.dismisse
 
 ## Navigation
 
-(`EF-NAV-01`, `EF-NAV-02`)
+([`EF-NAV-01`](../functional/functional-specification.md#ef-nav-01), [`EF-NAV-02`](../functional/functional-specification.md#ef-nav-02))
 
 - Every owner name is an `OwnerLink`: a clickable character or shared stash name that opens its sheet.
 - In the read-only sheet of a backup, it is plain text, with its `plain` prop (see the [backup mode](frontend-character-sheet.md#backup-mode) of the character sheet).
@@ -1528,9 +1528,9 @@ It is used by:
 
 ## Header
 
-(`App.vue`, `EF-ETAT-01`, `EF-ETAT-02`)
+(`App.vue`, [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02))
 
-The header carries ⟳ (rescan), ⚙ (settings), ⓘ (about, `EF-ETAT-03`) and the "?" of the user guide.
+The header carries ⟳ (rescan), ⚙ (settings), ⓘ (about, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03)) and the "?" of the user guide.
 
 ### Tabs
 
@@ -1568,7 +1568,7 @@ The "?" is a link, not a button:
 
 ### Game mode
 
-(`EF-MOD-01` to `EF-MOD-03`)
+([`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01) to [`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03))
 
 The block `.mode` of the header, shown once the status is read, holds three lines:
 
@@ -1589,7 +1589,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 - The status is the reference: after a switch, the selectors take the mode of `status.gameMode`, even when it is not the mode asked.
 - When the status shows another mode than the one asked, an info toast (7 s) names both: `gameMode.notShown`, "Expansion, Hardcore could not be shown: Reign of the Warlock, Softcore is shown instead." / « Expansion, Hardcore n'a pas pu être affiché : Reign of the Warlock, Softcore est affiché à la place. ». A mode asked and shown, even without any save, gives no message.
 - The selectors follow the mode shown each time it changes.
-- The lock: `GameModePicker` reads `gameModeLocked` in the configuration kept (`config.settings`). The selectors and the button are rendered only when it is `false`: nothing before the settings are read. A save of the Settings window replaces the configuration kept, so the header follows at once.
+- The lock: `GameModePicker` reads [`gameModeLocked`](configuration.md#gamemodelocked) in the configuration kept (`config.settings`). The selectors and the button are rendered only when it is `false`: nothing before the settings are read. A save of the Settings window replaces the configuration kept, so the header follows at once.
 
 #### Mode shown without any save
 
@@ -1621,7 +1621,7 @@ The other empty texts stay, since they are right in an empty mode:
 
 ### Hardcore banner
 
-(`HardcoreBanner.vue`, `EF-MOD-04`)
+(`HardcoreBanner.vue`, [`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04))
 
 An inline SVG (`viewBox 0 0 24 34`): a red banner torn at the bottom, with a white skull. It is `role="img"`. Its `aria-label` and `<title>` are `t('hardcore')`.
 
@@ -1644,7 +1644,7 @@ It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
 
 ## Error messages
 
-(`ENF-06`)
+([`ENF-06`](../functional/functional-specification.md#enf-06))
 
 - The text of an error takes the global class `.error-text`, which applies the variable `--error` of `style.css`.
 - Do not redefine a local red for an error message.
@@ -1872,7 +1872,7 @@ Every error of the backend, application and HTTP layer alike, has the body `ApiE
 
 ## i18n
 
-(`EF-LANG-01`)
+([`EF-LANG-01`](../functional/functional-specification.md#ef-lang-01))
 
 ### Two functions
 
@@ -1931,7 +1931,7 @@ Nothing else in the front end depends on the language:
 
 1. Copy `locales/fr.ts` to `locales/<code>.ts` and translate it: name, locale, messages, examples, units.
 2. Add `<code>` to `LANGUAGES`.
-3. The backend needs its own changes too: a `Language` variant, a translation file, a column of the game string tables. It only accepts `en` / `fr` in its settings (`language`, `itemLanguage`, see [configuration.md](configuration.md)).
+3. The backend needs its own changes too: a `Language` variant, a translation file, a column of the game string tables. It only accepts `en` / `fr` in its settings ([`language`](configuration.md#language), [`itemLanguage`](configuration.md#itemlanguage), see [configuration.md](configuration.md)).
 
 The whole procedure, step by step: [new-language.md](../procedures/new-language.md).
 

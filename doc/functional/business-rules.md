@@ -8,15 +8,15 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 
 | Rule | Requirement |
 | --- | --- |
-| A character `Name` is the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together. | `RG-ARC-01` |
-| The `.fltr` files stay in place. | `RG-ARC-01` |
-| No overwriting: a name conflict blocks the whole operation. | `RG-ARC-02` |
-| All checks take place before the first move, with rollback on error. | `RG-ARC-03` |
-| The move is refused if D2R.exe is running, unless the user forces it. | `RG-ARC-04` |
+| A character `Name` is the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together. | [`RG-ARC-01`](functional-specification.md#rg-arc-01) |
+| The `.fltr` files stay in place. | [`RG-ARC-01`](functional-specification.md#rg-arc-01) |
+| No overwriting: a name conflict blocks the whole operation. | [`RG-ARC-02`](functional-specification.md#rg-arc-02) |
+| All checks take place before the first move, with rollback on error. | [`RG-ARC-03`](functional-specification.md#rg-arc-03) |
+| The move is refused if D2R.exe is running, unless the user forces it. | [`RG-ARC-04`](functional-specification.md#rg-arc-04) |
 
 ## Archive folders
 
-(`EF-ARC-01`, `RG-ARC-05`)
+([`EF-ARC-01`](functional-specification.md#ef-arc-01), [`RG-ARC-05`](functional-specification.md#rg-arc-05))
 
 - They are the direct subfolders of the saves folder, with Windows-compatible names.
 - Only an empty folder can be deleted.
@@ -24,7 +24,7 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 
 ## Miscellaneous items
 
-(`RG-OBJ-01`)
+([`RG-OBJ-01`](functional-specification.md#rg-obj-01))
 
 ### Which items are miscellaneous
 
@@ -82,13 +82,13 @@ These 14 items have the type `ques` (Quest) in the game. The other items of type
 | Worldstone Shards | `xa1` to `xa5` |
 | materials of the Ancients | `ua1` to `ua5`, `um1` to `um6` |
 
-What the application does with them: `RG-OBJ-01` of the [functional specification](functional-specification.md#45-item-description).
+What the application does with them: [`RG-OBJ-01`](functional-specification.md#rg-obj-01) of the [functional specification](functional-specification.md#45-item-description).
 
 ## Inventory export
 
 ### What is exported
 
-(`RG-EXP-01`)
+([`RG-EXP-01`](functional-specification.md#rg-exp-01))
 
 Every indexed item is exported, archived owners included, whatever the search.
 
@@ -96,7 +96,7 @@ Every indexed item is exported, archived owners included, whatever the search.
 
 | Items | Left out |
 |---|---|
-| the hidden items (`RG-OBJ-01`) | while the setting hides them |
+| the hidden items ([`RG-OBJ-01`](functional-specification.md#rg-obj-01)) | while the setting hides them |
 | the potions | always, whatever the setting |
 | the throwing potions: the items whose type is, or derives from, `tpot` (Missile Potion in `itemtypes.txt`) | always, whatever the setting |
 
@@ -115,7 +115,7 @@ The last three are named potions, but they are not potions for the game: their t
 
 ### Order of recognition
 
-(`RG-EXP-02`)
+([`RG-EXP-02`](functional-specification.md#rg-exp-02))
 
 1. A runeword is recognised first.
 2. Then a charm, by its category.
@@ -123,14 +123,14 @@ The last three are named potions, but they are not potions for the game: their t
 
 ### Rows and format
 
-- **Rows** (`RG-EXP-03`, `RG-EXP-04`): 14 columns, in the interface language for the labels and in the item language for the item texts.
+- **Rows** ([`RG-EXP-03`](functional-specification.md#rg-exp-03), [`RG-EXP-04`](functional-specification.md#rg-exp-04)): 14 columns, in the interface language for the labels and in the item language for the item texts.
 - **Format**: an unknown format is refused before any scan.
 
 ## Item move
 
 (Backlog task TASK-8)
 
-- **User-visible rules**: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`.
+- **User-visible rules**: [`EF-DEP-01`](functional-specification.md#ef-dep-01) to [`EF-DEP-06`](functional-specification.md#ef-dep-06), [`RG-DEP-01`](functional-specification.md#rg-dep-01) to [`RG-DEP-19`](functional-specification.md#rg-dep-19).
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move): one line per module with what it does, and the API code of each refusal.
 
 The whole path of a move, each step detailed in the sections below:
@@ -173,7 +173,7 @@ How these names are written: [Implementation, Item id](../technical/rules-implem
 
 ### Compact items
 
-(`RG-DEP-19`)
+([`RG-DEP-19`](functional-specification.md#rg-dep-19))
 
 Deduced from the game. The bases whose column `compactsave` of `misc.txt` is 1 are saved in the short form of the game: with the compact flag, and without identifier. Version 105 has 109 of them:
 
@@ -191,7 +191,7 @@ Two rules:
 
 ### A move, never a copy
 
-(`EF-DEP-01`, `RG-DEP-13`)
+([`EF-DEP-01`](functional-specification.md#ef-dep-01), [`RG-DEP-13`](functional-specification.md#rg-dep-13))
 
 - The item leaves its source and appears at its destination, in one write.
 - It never exists twice.
@@ -211,34 +211,34 @@ The move is not a full writer. It never encodes a save again from what it read. 
 
 Two consequences:
 
-- Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are (`RG-DEP-14`).
+- Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are ([`RG-DEP-14`](functional-specification.md#rg-dep-14)).
 - The graft refuses an item on the ground. Its position is longer: 16 bits per coordinate.
 
 ### Check order
 
 A move and a preview check, in this order:
 
-1. the game is not running (`RG-DEP-10`);
-2. the source save can be read (`RG-DEP-16`);
+1. the game is not running ([`RG-DEP-10`](functional-specification.md#rg-dep-10));
+2. the source save can be read ([`RG-DEP-16`](functional-specification.md#rg-dep-16));
 3. the item is found in it;
-4. the source is a place the move takes (`RG-DEP-03`);
-5. the destination save can be read (`RG-DEP-16`);
-6. the Horadric Cube rules (`RG-DEP-01`);
-7. the compact item rule (`RG-DEP-19`);
-8. the hidden item rule (`RG-DEP-18`);
-9. the two saves have the same version (`RG-DEP-09`);
+4. the source is a place the move takes ([`RG-DEP-03`](functional-specification.md#rg-dep-03));
+5. the destination save can be read ([`RG-DEP-16`](functional-specification.md#rg-dep-16));
+6. the Horadric Cube rules ([`RG-DEP-01`](functional-specification.md#rg-dep-01));
+7. the compact item rule ([`RG-DEP-19`](functional-specification.md#rg-dep-19));
+8. the hidden item rule ([`RG-DEP-18`](functional-specification.md#rg-dep-18));
+9. the two saves have the same version ([`RG-DEP-09`](functional-specification.md#rg-dep-09));
 10. then the place:
-    - the character has a cube, for a move into the cube (`RG-DEP-04`);
-    - one unique per `carry1` group in an inventory (`RG-DEP-02`). `carry1` is a column of `uniqueitems.txt`. It gives a group of uniques, and an inventory holds one unique of each group at most (see [One unique per inventory](#one-unique-per-inventory));
-    - the size of the item is known (`RG-DEP-05`);
-    - the chosen cell, or else the first free cell (`RG-DEP-05`);
-    - or, for the equipment, the equipment rules and their warnings (`RG-DEP-06` to `RG-DEP-08`).
+    - the character has a cube, for a move into the cube ([`RG-DEP-04`](functional-specification.md#rg-dep-04));
+    - one unique per `carry1` group in an inventory ([`RG-DEP-02`](functional-specification.md#rg-dep-02)). `carry1` is a column of `uniqueitems.txt`. It gives a group of uniques, and an inventory holds one unique of each group at most (see [One unique per inventory](#one-unique-per-inventory));
+    - the size of the item is known ([`RG-DEP-05`](functional-specification.md#rg-dep-05));
+    - the chosen cell, or else the first free cell ([`RG-DEP-05`](functional-specification.md#rg-dep-05));
+    - or, for the equipment, the equipment rules and their warnings ([`RG-DEP-06`](functional-specification.md#rg-dep-06) to [`RG-DEP-08`](functional-specification.md#rg-dep-08)).
 
-The execution then checks that the item has not changed since it was shown: it compares its [fingerprint](#fingerprint) (`RG-DEP-11`). Only then does it graft. A preview writes nothing.
+The execution then checks that the item has not changed since it was shown: it compares its [fingerprint](#fingerprint) ([`RG-DEP-11`](functional-specification.md#rg-dep-11)). Only then does it graft. A preview writes nothing.
 
 ### Game running
 
-(`RG-DEP-10`)
+([`RG-DEP-10`](functional-specification.md#rg-dep-10))
 
 - While the game runs, every preview, series preview and move is refused.
 - This refusal can never be forced.
@@ -246,15 +246,15 @@ The execution then checks that the item has not changed since it was shown: it c
 
 ### Refusals and their API codes
 
-- A refusal gives its reason only, in the interface language. The interface names the item in front of it (`RG-DEP-17`).
-- Warnings (class, level, strength, dexterity) never refuse a move by themselves. The interface does not move an item that has some (`RG-DEP-08`).
-- A failed move writes nothing, or puts the saves back (`RG-DEP-13`).
+- A refusal gives its reason only, in the interface language. The interface names the item in front of it ([`RG-DEP-17`](functional-specification.md#rg-dep-17)).
+- Warnings (class, level, strength, dexterity) never refuse a move by themselves. The interface does not move an item that has some ([`RG-DEP-08`](functional-specification.md#rg-dep-08)).
+- A failed move writes nothing, or puts the saves back ([`RG-DEP-13`](functional-specification.md#rg-dep-13)).
 
 The API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#refusals-and-their-api-codes).
 
 ### All or nothing and read-back
 
-(`RG-DEP-13`)
+([`RG-DEP-13`](functional-specification.md#rg-dep-13))
 
 1. The move reads each rewritten save again in memory, before it writes anything. Each list must hold exactly the expected bytes. This covers every tab of a `.d2i`, the materials and chronicle tabs included. Otherwise the move fails, and nothing is written.
 2. Each save is copied to `<file name>.bak`, overwriting the previous copy.
@@ -269,7 +269,7 @@ Also:
 
 ### One write at a time
 
-(`RG-DEP-13`, `RG-COP-05`)
+([`RG-DEP-13`](functional-specification.md#rg-dep-13), [`RG-COP-05`](functional-specification.md#rg-cop-05))
 
 A single lock covers the writes of the saves. These take it:
 
@@ -282,7 +282,7 @@ So a backup never sees an item twice, or not at all, between the two renames of 
 
 ### Series
 
-(`RG-DEP-11`, `RG-DEP-12`)
+([`RG-DEP-11`](functional-specification.md#rg-dep-11), [`RG-DEP-12`](functional-specification.md#rg-dep-12))
 
 - The preview of a series places the items in the order received. It places each accepted item on a simulated destination, which the next items see.
 - A refused item takes no room.
@@ -290,7 +290,7 @@ So a backup never sees an item twice, or not at all, between the two renames of 
 - After each move, it finds the next item again by its [fingerprint](#fingerprint).
 - An item of the destination save first leaves its own cells.
 
-**Limited uniques in a series** (`RG-DEP-02`, see [One unique per inventory](#one-unique-per-inventory)):
+**Limited uniques in a series** ([`RG-DEP-02`](functional-specification.md#rg-dep-02), see [One unique per inventory](#one-unique-per-inventory)):
 
 - a limited unique placed in the inventory by an earlier item of the series counts for the next ones: a second Gheed's Fortune, or a second renewed sunder charm, is refused;
 - one moved out of the inventory by an earlier item no longer counts.
@@ -322,7 +322,7 @@ A choice of the application, not a rule of the game.
 
 ### Buffer
 
-(`RG-DEP-15`)
+([`RG-DEP-15`](functional-specification.md#rg-dep-15))
 
 The buffer holds references only, never the items. A reference records:
 
@@ -338,7 +338,7 @@ The references are kept in a file of the data folder ([storage.md](../technical/
 **Adding an item.** The application reads the file again, at the number the last scan gave the item.
 
 1. **Item changed.** This check comes before any other check of the item. The item must still have the game identifier the scan saw. Otherwise it is refused: the save changed since the scan. The item is not looked for elsewhere in the file. From a favourite list, it is reported as not found, and the others are added.
-2. **Source.** The sources the move refuses are refused (`RG-DEP-03`).
+2. **Source.** The sources the move refuses are refused ([`RG-DEP-03`](functional-specification.md#rg-dep-03)).
 3. **Duplicate.** An item already in the buffer is refused. For an item with an identifier, that is the same identifier in a file of the same name. For an item without identifier, it is the same place of the same file.
 
 **Reading the buffer.** At each read, a reference is looked for in its file, then in the file of the same name of the other folders: the root, then the archive folders by name.
@@ -366,7 +366,7 @@ flowchart TD
 
 ### Fingerprint
 
-(`RG-DEP-11`, `RG-DEP-15`)
+([`RG-DEP-11`](functional-specification.md#rg-dep-11), [`RG-DEP-15`](functional-specification.md#rg-dep-15))
 
 The fingerprint of an item is a 64-bit hash of its bytes, its socketed items included. The hash counts the position bits (35 to 52) as zeros. So an item only moved in the game is not seen as modified.
 
@@ -376,7 +376,7 @@ The fingerprint of an item is a 64-bit hash of its bytes, its socketed items inc
 
 A favourite list is a named list of precise items, kept by the application.
 
-- **User-visible rules**: `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`.
+- **User-visible rules**: [`EF-FAV-01`](functional-specification.md#ef-fav-01) to [`EF-FAV-06`](functional-specification.md#ef-fav-06), [`RG-FAV-01`](functional-specification.md#rg-fav-01) to [`RG-FAV-07`](functional-specification.md#rg-fav-07).
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#favourite-lists).
 
 ### An entry is a game identifier
@@ -386,7 +386,7 @@ Each entry of a list is keyed by a game identifier. The game gives this 32-bit i
 What follows from it:
 
 - an item moved, in the game or by the application, stays the same entry;
-- an item traded away or destroyed is not found any more, but stays in its list (`RG-FAV-03`).
+- an item traded away or destroyed is not found any more, but stays in its list ([`RG-FAV-03`](functional-specification.md#rg-fav-03)).
 
 An entry is only a reference:
 
@@ -401,7 +401,7 @@ Source: deduced from the game (the identifier never changes while the item lives
 | Item | Why |
 |---|---|
 | a compact item: a base whose column `compactsave` of `misc.txt` is 1 (see [Compact items](#compact-items)) | it has no game identifier, so a list could not find it again |
-| a hidden item: a miscellaneous item (`RG-OBJ-01`) while the setting "Show miscellaneous items in the item lists" is off | like the buffer |
+| a hidden item: a miscellaneous item ([`RG-OBJ-01`](functional-specification.md#rg-obj-01)) while the setting "Show miscellaneous items in the item lists" is off | like the buffer |
 
 Source: deduced from the game.
 
@@ -475,7 +475,7 @@ The application adds the first copy of each entry to the current buffer, in the 
 |---|---|---|
 | its copy is already in the buffer | skipped | as already in the buffer |
 | it has no copy | nothing is added | as not found |
-| the buffer refuses its copy, for example a source the move does not take (`RG-DEP-03`) or a save that cannot be read | nothing is added | as not found, the reason not detailed |
+| the buffer refuses its copy, for example a source the move does not take ([`RG-DEP-03`](functional-specification.md#rg-dep-03)) or a save that cannot be read | nothing is added | as not found, the reason not detailed |
 | it has several copies | the first one in scan order is added | as first copy only |
 
 Around the action:
@@ -513,7 +513,7 @@ Names and case:
 
 (Backlog task TASK-76)
 
-- **User-visible rules**: `EF-MOD-01` to `EF-MOD-04`, `RG-MOD-01` to `RG-MOD-10`.
+- **User-visible rules**: [`EF-MOD-01`](functional-specification.md#ef-mod-01) to [`EF-MOD-04`](functional-specification.md#ef-mod-04), [`RG-MOD-01`](functional-specification.md#rg-mod-01) to [`RG-MOD-10`](functional-specification.md#rg-mod-10).
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#game-modes).
 
 The game keeps its characters in separate modes. A game mode is a kind of game, and softcore or hardcore. The application supports four modes:
@@ -634,11 +634,11 @@ What a backup copies:
 
 - Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection. A mode without any file nor started collection gets no folder.
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
-- A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept), `RG-COP-08`).
+- A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept), [`RG-COP-08`](functional-specification.md#rg-cop-08)).
 
 ### One copy of a character per backup of the day
 
-In the dated folder of the day of a mode, a character has a single copy, the most recent one (`RG-COP-07`). A character is recognised by its name, whatever the case.
+In the dated folder of the day of a mode, a character has a single copy, the most recent one ([`RG-COP-07`](functional-specification.md#rg-cop-07)). A character is recognised by its name, whatever the case.
 
 **Which character is copied.** When the saves hold the same name in several folders of one mode (the active characters and an archive folder):
 
@@ -649,7 +649,7 @@ In the dated folder of the day of a mode, a character has a single copy, the mos
 
 The files of the other characters of that name are not copied. The choice is made in each mode on its own: two characters of the same name in two modes go to two dated folders.
 
-**What is removed.** After the copy of a mode, the backup looks at each character copied. Its files may also lie in another folder of the dated folder of the day. The backup removes them: the files of the character (`RG-ARC-01`), nothing else.
+**What is removed.** After the copy of a mode, the backup looks at each character copied. Its files may also lie in another folder of the dated folder of the day. The backup removes them: the files of the character ([`RG-ARC-01`](functional-specification.md#rg-arc-01)), nothing else.
 
 | Situation | Result |
 |---|---|
@@ -665,7 +665,7 @@ The files of the other characters of that name are not copied. The choice is mad
 
 ### Backups kept
 
-After each backup that ends without error, only the most recent dated folders are kept (`RG-COP-08`, `EF-COP-04`). The number of backups kept is a setting, 10 by default:
+After each backup that ends without error, only the most recent dated folders are kept ([`RG-COP-08`](functional-specification.md#rg-cop-08), [`EF-COP-04`](functional-specification.md#ef-cop-04)). The number of backups kept is a setting, 10 by default:
 
 | Group | Kept |
 |---|---|
@@ -681,7 +681,7 @@ After each backup that ends without error, only the most recent dated folders ar
 
 ### Deleting a backup
 
-The user can delete a dated backup of the mode shown, one at a time (`EF-RST-04`, `RG-RST-08`):
+The user can delete a dated backup of the mode shown, one at a time ([`EF-RST-04`](functional-specification.md#ef-rst-04), [`RG-RST-08`](functional-specification.md#rg-rst-08)):
 
 - the folder goes to the Windows Recycle Bin, from where it can be put back;
 - only a backup the restore lists can be deleted. A folder of another mode, a folder without a mode or a folder that is not a date is refused as unknown;
@@ -702,7 +702,7 @@ The user can delete a dated backup of the mode shown, one at a time (`EF-RST-04`
 
 ## Mules
 
-A mule is a character whose name matches the mule pattern, a regular expression set in the settings (`EF-MULE-01`):
+A mule is a character whose name matches the mule pattern, a regular expression set in the settings ([`EF-MULE-01`](functional-specification.md#ef-mule-01)):
 
 - the comparison ignores the case;
 - the default pattern is `^(Mule|Toto)`;
@@ -714,13 +714,13 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 ### What is copied
 
-- The backup copies the whole saves folder, archive subfolders included, to `<backup folder>/YYYYMMDD-<mode>`. `YYYYMMDD` is today's local date. There is one folder per game mode (`EF-COP-01`, [Backups per mode](#backups-per-mode)).
-- The collection of each mode whose collection is started is copied into the folder of its mode ([Backups of a collection](#backups-of-a-collection), `EF-COL-10`).
-- A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
-- The copy keeps the original date of the file (`RG-COP-01`).
-- A file that has disappeared from the saves stays in the day's backup (`RG-COP-02`). A backup removes only:
-  - the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-07`);
-  - the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept), `RG-COP-08`).
+- The backup copies the whole saves folder, archive subfolders included, to `<backup folder>/YYYYMMDD-<mode>`. `YYYYMMDD` is today's local date. There is one folder per game mode ([`EF-COP-01`](functional-specification.md#ef-cop-01), [Backups per mode](#backups-per-mode)).
+- The collection of each mode whose collection is started is copied into the folder of its mode ([Backups of a collection](#backups-of-a-collection), [`EF-COL-10`](functional-specification.md#ef-col-10)).
+- A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second ([`RG-COP-01`](functional-specification.md#rg-cop-01)).
+- The copy keeps the original date of the file ([`RG-COP-01`](functional-specification.md#rg-cop-01)).
+- A file that has disappeared from the saves stays in the day's backup ([`RG-COP-02`](functional-specification.md#rg-cop-02)). A backup removes only:
+  - the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), [`RG-COP-07`](functional-specification.md#rg-cop-07));
+  - the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept), [`RG-COP-08`](functional-specification.md#rg-cop-08)).
 
 ### What is left out
 
@@ -728,13 +728,13 @@ Neither copied by the backup nor committed by git:
 
 | Left out | Requirement |
 |---|---|
-| hidden folders (`.git`…) | `EF-COP-01` |
-| the safety copies (`*.bak`) and the temporary files (`*.tmp`) of the item move, whatever the case of their extension | `RG-COP-05` |
-| the versions set aside by a restore: they are in the data folder, outside the saves | `RG-COP-06`, `RG-RST-04` |
+| hidden folders (`.git`…) | [`EF-COP-01`](functional-specification.md#ef-cop-01) |
+| the safety copies (`*.bak`) and the temporary files (`*.tmp`) of the item move, whatever the case of their extension | [`RG-COP-05`](functional-specification.md#rg-cop-05) |
+| the versions set aside by a restore: they are in the data folder, outside the saves | [`RG-COP-06`](functional-specification.md#rg-cop-06), [`RG-RST-04`](functional-specification.md#rg-rst-04) |
 
 ### No truncated file
 
-(`RG-COP-03`)
+([`RG-COP-03`](functional-specification.md#rg-cop-03))
 
 1. The file is copied to `<file>.d2rtmp`.
 2. The `.d2rtmp` is renamed to the file.
@@ -743,13 +743,13 @@ If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be delet
 
 ### Folders and paths
 
-- An entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace. The trim removes no-break spaces and keeps control characters. The setting keeps the text as entered (`RG-REG-02`).
-- The backup folder is absolute. It is never inside the saves folder, because the scan would see archive folders there. A folder that breaks this rule is refused when the settings are saved, and the rule is checked again at every backup (`RG-COP-04`).
-- Backups do not overlap (`RG-COP-04`).
+- An entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace. The trim removes no-break spaces and keeps control characters. The setting keeps the text as entered ([`RG-REG-02`](functional-specification.md#rg-reg-02)).
+- The backup folder is absolute. It is never inside the saves folder, because the scan would see archive folders there. A folder that breaks this rule is refused when the settings are saved, and the rule is checked again at every backup ([`RG-COP-04`](functional-specification.md#rg-cop-04)).
+- Backups do not overlap ([`RG-COP-04`](functional-specification.md#rg-cop-04)).
 
 ### Triggers
 
-(`EF-COP-02`)
+([`EF-COP-02`](functional-specification.md#ef-cop-02))
 
 | Trigger | When |
 |---|---|
@@ -768,7 +768,7 @@ The codes of the triggers and the setting keys: [Implementation, Saves backup](.
 
 ## Git of the saves
 
-(`EF-GIT-01`, `EF-GIT-03`, `RG-GIT-01`)
+([`EF-GIT-01`](functional-specification.md#ef-git-01), [`EF-GIT-03`](functional-specification.md#ef-git-03), [`RG-GIT-01`](functional-specification.md#rg-git-01))
 
 After a backup, the application can commit the saves folder into the user's git repository and push it.
 
@@ -797,7 +797,7 @@ flowchart TD
     F -- no --> H[End]
 ```
 
-- Only the saves folder is committed, without the safety copies and the temporary files of the item move (`RG-COP-05`).
+- Only the saves folder is committed, without the safety copies and the temporary files of the item move ([`RG-COP-05`](functional-specification.md#rg-cop-05)).
 - The `.gitignore` and the configuration of the repository are never touched.
 - A `.bak` already tracked keeps its last committed version.
 - Because the push looks at the commits ahead, a push that failed is tried again after the next backup.
@@ -876,18 +876,18 @@ The codes of the results and the line of the log: [Implementation, Git of the sa
 
 ## Restore from a backup
 
-(Backlog task TASK-14; `EF-RST-01`, `RG-RST-01` to `RG-RST-07`, `RG-RST-05` withdrawn)
+(Backlog task TASK-14; [`EF-RST-01`](functional-specification.md#ef-rst-01), [`RG-RST-01`](functional-specification.md#rg-rst-01) to [`RG-RST-07`](functional-specification.md#rg-rst-07), [`RG-RST-05`](functional-specification.md#rg-rst-05) withdrawn)
 
 Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#restore-from-a-backup).
 
 ### What is restored
 
-(`EF-RST-01`)
+([`EF-RST-01`](functional-specification.md#ef-rst-01))
 
-- One character of a dated backup of the mode shown (`<backup folder>/YYYYMMDD-<mode>`, see [Backups per mode](#backups-per-mode)), with all its files (`RG-ARC-01`). Its files are the regular files of its name with a character extension, `.d2s` among them.
+- One character of a dated backup of the mode shown (`<backup folder>/YYYYMMDD-<mode>`, see [Backups per mode](#backups-per-mode)), with all its files ([`RG-ARC-01`](functional-specification.md#rg-arc-01)). Its files are the regular files of its name with a character extension, `.d2s` among them.
 - The character is taken at the top of the backup or in one of its archive folders.
 - The shared stash is not restored.
-- The backup is only read (`RG-RST-06`, `RG-COP-02`).
+- The backup is only read ([`RG-RST-06`](functional-specification.md#rg-rst-06), [`RG-COP-02`](functional-specification.md#rg-cop-02)).
 
 ### Check order
 
@@ -895,9 +895,9 @@ Nothing is written before every check has passed.
 
 | # | Check | Refused when |
 |---|---|---|
-| 1 | the game | `D2R.exe` runs. Never forced (`RG-RST-01`) |
+| 1 | the game | `D2R.exe` runs. Never forced ([`RG-RST-01`](functional-specification.md#rg-rst-01)) |
 | 2 | the dated folder | its name is not a valid date written `YYYYMMDD` in ASCII digits, then `-` and the suffix of the mode shown. Or its folder does not exist. So a folder `YYYYMMDD` without a suffix, or of another mode, is refused |
-| 3 | the folder name | it breaks the rules of an archive folder name (`RG-ARC-05`) |
+| 3 | the folder name | it breaks the rules of an archive folder name ([`RG-ARC-05`](functional-specification.md#rg-arc-05)) |
 | 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup. Or that save cannot be read, or is not of the mode shown |
 | 5 | the saves folder | it is not found |
 | 6 | the characters of that name in the saves | there is more than one (see [Where the character is restored](#where-the-character-is-restored)) |
@@ -910,13 +910,13 @@ The application looks for the characters of that name at the top of the saves an
 
 | Found | What happens | Requirement |
 |---|---|---|
-| more than one | refused as a name conflict, like an active homonym of the archiving. The message names their folders: the active characters first, then the archive folders by name | `RG-RST-03` |
-| exactly one | the target folder is the folder where it is | `RG-RST-02` |
-| none | the target folder is the folder the character had in the backup, created if missing (to confirm by use) | `RG-RST-02` |
+| more than one | refused as a name conflict, like an active homonym of the archiving. The message names their folders: the active characters first, then the archive folders by name | [`RG-RST-03`](functional-specification.md#rg-rst-03) |
+| exactly one | the target folder is the folder where it is | [`RG-RST-02`](functional-specification.md#rg-rst-02) |
+| none | the target folder is the folder the character had in the backup, created if missing (to confirm by use) | [`RG-RST-02`](functional-specification.md#rg-rst-02) |
 
 ### The current character is set aside
 
-(`RG-RST-04`)
+([`RG-RST-04`](functional-specification.md#rg-rst-04))
 
 All the files of the current character go into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`:
 
@@ -937,14 +937,14 @@ Nothing deletes these versions, except the user, or the uninstaller when the use
 
 ### No overwriting
 
-(`RG-RST-06`)
+([`RG-RST-06`](functional-specification.md#rg-rst-06))
 
 - The restore is refused, before any write, when a file of the target folder is named like a file of the backup and is not one of the current character's. Examples: a key file left without its save, a folder of that name.
 - The copy itself never overwrites: it writes `<to>.tmp`, then renames it, keeping the original date.
 
 ### Writes, all or nothing
 
-(`RG-RST-07`)
+([`RG-RST-07`](functional-specification.md#rg-rst-07))
 
 The writes are made in this order:
 
@@ -973,7 +973,7 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 
 ## Export and import of the data
 
-(Backlog task TASK-88; `EF-DON-01`, `EF-DON-02`)
+(Backlog task TASK-88; [`EF-DON-01`](functional-specification.md#ef-don-01), [`EF-DON-02`](functional-specification.md#ef-don-02))
 
 Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#export-and-import-of-the-data). Content of the zip and its manifest: [storage.md](../technical/storage.md#export-of-the-data). What an import writes: [storage.md](../technical/storage.md#import-of-the-data).
 
@@ -1076,7 +1076,7 @@ flowchart TD
 
 ## Settings priority order
 
-(`RG-REG-01`)
+([`RG-REG-01`](functional-specification.md#rg-reg-01))
 
 | Setting | Priority, the first that has a value wins |
 |---|---|
@@ -1093,7 +1093,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 ### Monster names
 
-(`EF-OBJ-01`)
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
 
 Some properties name a monster. They are the statistics whose description function is 22 or 23. The description function is the column `descfunc` of `itemstatcost.txt`. Among these statistics is the statistic 155 "Reanimate as".
 
@@ -1104,7 +1104,7 @@ Some properties name a monster. They are the statistics whose description functi
 
 ### Properties of an item with its socketed items
 
-(`EF-OBJ-01`; source: D2R behaviour)
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01); source: D2R behaviour)
 
 The properties of an item are merged into one list, from four origins:
 
@@ -1122,7 +1122,7 @@ The properties of an item are merged into one list, from four origins:
 
 ### Status icons of the statistics
 
-(`EF-OBJ-04`)
+([`EF-OBJ-04`](functional-specification.md#ef-obj-04))
 
 The icons come from the statistics of `itemstatcost.txt`.
 
@@ -1157,7 +1157,7 @@ The icon of a skill tab (statistic 188) is shown only on a grand charm (`cm3`).
 
 ### Required level
 
-(`RG-OBJ-02`)
+([`RG-OBJ-02`](functional-specification.md#rg-obj-02))
 
 The required level is the game's own. Source: the rule of the game function `ITEMS_GetRequiredLevel`, as reconstructed by the project D2MOO.
 
@@ -1184,7 +1184,7 @@ The affixes are read in `magicprefix.txt`, `magicsuffix.txt` and `automagic.txt`
 
 ### Required strength and dexterity
 
-(`RG-OBJ-03`; source: following the game)
+([`RG-OBJ-03`](functional-specification.md#rg-obj-03); source: following the game)
 
 The same computation gives the required strength and the required dexterity.
 
@@ -1206,11 +1206,11 @@ Examples checked against the game:
 | The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | yes | 104 / 79, not 107 / 81 |
 
 - 0 is shown as no requirement.
-- The strength and dexterity warnings of the move use the same values (`RG-DEP-08`, see [Requirements](#requirements)).
+- The strength and dexterity warnings of the move use the same values ([`RG-DEP-08`](functional-specification.md#rg-dep-08), see [Requirements](#requirements)).
 
 ### Required class
 
-(`RG-OBJ-03`)
+([`RG-OBJ-03`](functional-specification.md#rg-obj-03))
 
 The required class of an item is the class its type is restricted to: the column `Class` of `itemtypes.txt`, on the type of its base.
 
@@ -1455,10 +1455,10 @@ The armour types, in the order of `armor.txt`. The column `Class` of the type (s
 | normal tab of a shared stash | 10 × 10 |
 
 - An item covers `invwidth` × `invheight` cells from its top left cell. Columns and rows are counted from 0.
-- The first free cell is searched column by column from the left, top to bottom in each column (`RG-DEP-05`). The code gives this as the game's order. It was not checked in the game.
-- Hidden items, never listed, still take their cells (`RG-OBJ-01`, `RG-MULE-01`).
+- The first free cell is searched column by column from the left, top to bottom in each column ([`RG-DEP-05`](functional-specification.md#rg-dep-05)). The code gives this as the game's order. It was not checked in the game.
+- Hidden items, never listed, still take their cells ([`RG-OBJ-01`](functional-specification.md#rg-obj-01), [`RG-MULE-01`](functional-specification.md#rg-mule-01)).
 - An item whose base is unknown or of size 0 takes one cell where it lies, and cannot be moved (a choice of the application).
-- The free room of mules packs each size from the top left corner (`RG-MULE-01`).
+- The free room of mules packs each size from the top left corner ([`RG-MULE-01`](functional-specification.md#rg-mule-01)).
 
 ### Where an item lies
 
@@ -1510,7 +1510,7 @@ The values of `location` and the slot numbers served by the API: [data-model.md]
 
 ### Equipment slots
 
-(`RG-DEP-06`)
+([`RG-DEP-06`](functional-specification.md#rg-dep-06))
 
 The slots that take a type are those whose code is in the columns `BodyLoc1` or `BodyLoc2` of `itemtypes.txt`:
 
@@ -1548,7 +1548,7 @@ When no slot is both free and accepted, the item is refused:
 
 ### Hands
 
-(`RG-DEP-06`; source: D2R behaviour, with the columns of the bases and the types above)
+([`RG-DEP-06`](functional-specification.md#rg-dep-06); source: D2R behaviour, with the columns of the bases and the types above)
 
 | Case | Rule |
 |---|---|
@@ -1565,7 +1565,7 @@ When no slot is both free and accepted, the item is refused:
 
 ### Class items
 
-(`RG-DEP-07`, `RG-DEP-08`)
+([`RG-DEP-07`](functional-specification.md#rg-dep-07), [`RG-DEP-08`](functional-specification.md#rg-dep-08))
 
 An item whose type is restricted to a class (column `Class` of `itemtypes.txt`), equipped on another class:
 
@@ -1576,11 +1576,11 @@ An item whose type is restricted to a class (column `Class` of `itemtypes.txt`),
 
 ### Requirements
 
-(`RG-DEP-08`)
+([`RG-DEP-08`](functional-specification.md#rg-dep-08))
 
 **What an item requires.**
 
-- The required level is the game's complete rule (`RG-OBJ-02`, see [Required level](#required-level)).
+- The required level is the game's complete rule ([`RG-OBJ-02`](functional-specification.md#rg-obj-02), see [Required level](#required-level)).
 - The required strength and dexterity are the complete requirements of the item: the values of its description. They count the percent, then 10 less when ethereal, then the highest with its socketed items (see [Required strength and dexterity](#required-strength-and-dexterity)). The rule is written in a single place. The warnings carry that value.
 
 **What the wearer has.** As the game does (D2R behaviour), the move compares the requirements with the **effective** strength and dexterity of the wearer:
@@ -1787,7 +1787,7 @@ These follow this rule:
 
 | Requirement of the item | Condition | Source in the game |
 | --- | --- | --- |
-| its **complete required level** (`RG-OBJ-02`) | at most the level of the wearer | |
+| its **complete required level** ([`RG-OBJ-02`](functional-specification.md#rg-obj-02)) | at most the level of the wearer | |
 | its **class** | that of the character, and for a mercenary its equivalent class | `itemtypes.txt` `Class`; `hireling.txt`: the rogue the amazon, the barbarian the barbarian, none for the others |
 | its **complete required strength and dexterity** (the values of its card) | at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus | |
 
@@ -1884,7 +1884,7 @@ The base values come from the save for the character, and from [Mercenaries](#me
 
 #### Life, mana and stamina
 
-(`RG-PERS-04`)
+([`RG-PERS-04`](functional-specification.md#rg-pers-04))
 
 The maximum is the sum of four parts, summed with their fractions, then rounded down once:
 
@@ -1900,7 +1900,7 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 
 #### Resistances
 
-(`RG-PERS-02`)
+([`RG-PERS-02`](functional-specification.md#rg-pers-02))
 
 A resistance is computed in this order:
 
@@ -1951,7 +1951,7 @@ The texts are strings of the game, in `item-modifiers.json`. The column `descstr
 
 #### Detail by source
 
-(`RG-PERS-05`; "Detail by source" and "Detail of a derived value" of Backlog task TASK-4)
+([`RG-PERS-05`](functional-specification.md#rg-pers-05); "Detail by source" and "Detail of a derived value" of Backlog task TASK-4)
 
 Each statistic with items (each weapon set of the character, and the mercenary) is split into parts that add up exactly to its value. A part is a source and a value.
 
@@ -2001,7 +2001,7 @@ The damages of the mercenary with the items it wears.
 
 - One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison, magic.
 - Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
-- The auras and the skills are not counted (`RG-PERS-03`).
+- The auras and the skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
 
 Every rule below is **deduced from the game**, unless a table is named. The source is the D2 mechanics as the community documents them: Arreat Summit, Amazon Basin. Each rule is to be checked against the mercenary panel of the game.
 
@@ -2089,7 +2089,7 @@ Not done, limits of the application:
 
 - no floor at 0 for the attributes, life, mana and stamina;
 - the damage reduced in percent is not capped at 50;
-- the skills and auras are not counted (`RG-PERS-03`).
+- the skills and auras are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
 
 ### Experience of a character
 
@@ -2143,7 +2143,7 @@ The level is served with the statistics of the mercenary, for the requirements o
 
 #### What each kind wears
 
-(`RG-DEP-07`)
+([`RG-DEP-07`](functional-specification.md#rg-dep-07))
 
 This is not in the game data. Source: **outside sources** (Maxroll, Amazon Basin, DiabloBytes).
 
@@ -2165,9 +2165,9 @@ In the formulas, `Level` is the level of that row.
 
 | Value | Formula | Unit of the `…/Lvl` column | Rounding |
 |---|---|---|---|
-| strength (`RG-DEP-08`) | `Str` + `Str/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
-| dexterity (`RG-DEP-08`) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
-| life (`EF-PERS-09`) | `HP` + `HP/Lvl` × (L − `Level`) | whole points | none |
+| strength ([`RG-DEP-08`](functional-specification.md#rg-dep-08)) | `Str` + `Str/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
+| dexterity ([`RG-DEP-08`](functional-specification.md#rg-dep-08)) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
+| life ([`EF-PERS-09`](functional-specification.md#ef-pers-09)) | `HP` + `HP/Lvl` × (L − `Level`) | whole points | none |
 | minimum and maximum damage | `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8 | eighths | down |
 | each resistance | `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4, the same for `ResistCold`, `ResistLightning`, `ResistPoison` | quarters | down: a **hypothesis** |
 
@@ -2184,7 +2184,7 @@ What supports each formula:
 
 ### Mercenary identity
 
-(`EF-PERS-10`)
+([`EF-PERS-10`](functional-specification.md#ef-pers-10))
 
 What the application shows of who the mercenary is.
 
@@ -2262,7 +2262,7 @@ The level is 0 when the mercenary has no `Skill2` skill known to `skills.txt`. O
 **With its items.** The base, plus the bonuses of:
 
 - the items it wears: their own statistics, their runeword, their socketed items, the runes and gems in their sockets;
-- the set bonuses they make active: own and whole set, as for its statistics (`EF-PERS-09`).
+- the set bonuses they make active: own and whole set, as for its statistics ([`EF-PERS-09`](functional-specification.md#ef-pers-09)).
 
 | Bonus of an item | Counts? |
 |---|---|
@@ -2322,8 +2322,8 @@ Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity
 |---|---|
 | the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
 | `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
-| the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | `RG-PERS-03` |
-| the auras (Defiance…) and the skills | `RG-PERS-03` |
+| the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the auras (Defiance…) and the skills | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
 
 #### Detail
 
@@ -2349,13 +2349,13 @@ Example, Ilda's mercenary (level 90), as in the game:
 
 (base code `box`; source: D2R behaviour)
 
-- The game opens a cube only from the inventory or the personal stash. So a character has a cube grid only when a `box` lies there (`RG-DEP-04`).
-- The cube stays with its character. This is a choice of the application, not a rule of the game (`RG-DEP-01`).
-- The cube is not a miscellaneous item (`RG-OBJ-01`): the full export includes it, in "Runes, gems and materials" (`RG-EXP-01`).
+- The game opens a cube only from the inventory or the personal stash. So a character has a cube grid only when a `box` lies there ([`RG-DEP-04`](functional-specification.md#rg-dep-04)).
+- The cube stays with its character. This is a choice of the application, not a rule of the game ([`RG-DEP-01`](functional-specification.md#rg-dep-01)).
+- The cube is not a miscellaneous item ([`RG-OBJ-01`](functional-specification.md#rg-obj-01)): the full export includes it, in "Runes, gems and materials" ([`RG-EXP-01`](functional-specification.md#rg-exp-01)).
 
 ### One unique per inventory
 
-(`RG-DEP-02`; source: `uniqueitems.txt`, column `carry1`)
+([`RG-DEP-02`](functional-specification.md#rg-dep-02); source: `uniqueitems.txt`, column `carry1`)
 
 The column `carry1` is a group number, not a flag. The inventory holds at most one unique of each non-empty group.
 
@@ -2394,8 +2394,8 @@ The group is read by the row of the unique (its column `*ID`), never by its name
 **Materials tab.**
 
 - It holds stacks: a quantity per item (runes, gems, other materials).
-- It is shown as three tabs by category, empty stacks ignored (`EF-COF-03`).
-- Its stacks cannot be moved (`RG-DEP-03`).
+- It is shown as three tabs by category, empty stacks ignored ([`EF-COF-03`](functional-specification.md#ef-cof-03)).
+- Its stacks cannot be moved ([`RG-DEP-03`](functional-specification.md#rg-dep-03)).
 
 **Stack size, by version of the save.**
 
@@ -2407,9 +2407,9 @@ The group is read by the row of the unique (its column `*ID`), never by its name
 
 ### Hidden items
 
-(see [Miscellaneous items](#miscellaneous-items), `RG-OBJ-01`)
+(see [Miscellaneous items](#miscellaneous-items), [`RG-OBJ-01`](functional-specification.md#rg-obj-01))
 
-- The hidden items of the grids and the equipment of a character, and of the normal tabs of a shared stash, are moved from the layouts (`RG-DEP-18`).
+- The hidden items of the grids and the equipment of a character, and of the normal tabs of a shared stash, are moved from the layouts ([`RG-DEP-18`](functional-specification.md#rg-dep-18)).
 - Their identifier follows the same scheme as every item (see [Item id](#item-id)): a compact one is named by its save and its order number in the file, hidden items counted.
 
 While the setting "Show miscellaneous items in the item lists" is off:
@@ -2430,15 +2430,15 @@ While the setting "Show miscellaneous items in the item lists" is off:
 (source: save format)
 
 - They follow their parent in the list and belong to its bytes.
-- They are described with it (`EF-OBJ-01`), their bonuses added to its properties (see [Properties of an item with its socketed items](#properties-of-an-item-with-its-socketed-items)).
-- They move with it, and are never named nor looked for alone (`RG-DEP-03`, `RG-DEP-15`).
+- They are described with it ([`EF-OBJ-01`](functional-specification.md#ef-obj-01)), their bonuses added to its properties (see [Properties of an item with its socketed items](#properties-of-an-item-with-its-socketed-items)).
+- They move with it, and are never named nor looked for alone ([`RG-DEP-03`](functional-specification.md#rg-dep-03), [`RG-DEP-15`](functional-specification.md#rg-dep-15)).
 - The number of sockets is the statistic 194 of `itemstatcost.txt`.
 
 ### Copies of a runeword
 
 (source: `runes.txt`, columns `itype1` to `itype6`; `itemtypes.txt`, columns `Equiv1` and `Equiv2`; the grouping is a choice of the application)
 
-A runeword is made in a base. The item type of that base descends from one of the item types allowed by the row of the runeword in `runes.txt`, columns `itype1` to `itype6`. The application gathers the copies of a runeword by two things (`RG-OBJ-06`):
+A runeword is made in a base. The item type of that base descends from one of the item types allowed by the row of the runeword in `runes.txt`, columns `itype1` to `itype6`. The application gathers the copies of a runeword by two things ([`RG-OBJ-06`](functional-specification.md#rg-obj-06)):
 
 1. the name of the runeword;
 2. the category of the base it is made in (see [Item types](#item-types)): weapon, body armour, helm or shield.
@@ -2450,7 +2450,7 @@ A runeword is made in a base. The item type of that base descends from one of th
 
 - The category is that of the item type of the base, never deduced from a name.
 - The game makes no such difference: it is a choice of the application, so that the copies listed together are interchangeable.
-- The grouping serves the box of the copies under the card of a runeword (`EF-OBJ-06`) and the rows of the search results (`EF-RECH-05`).
+- The grouping serves the box of the copies under the card of a runeword ([`EF-OBJ-06`](functional-specification.md#ef-obj-06)) and the rows of the search results ([`EF-RECH-05`](functional-specification.md#ef-rech-05)).
 
 Five runewords of the game allow bases of two categories. Every other runeword allows one:
 
@@ -2472,12 +2472,12 @@ Exile allows the item type `pala` (paladin items). This type descends from no ca
 
 - A complete item carries a 32-bit unique identifier, after its number of socketed items.
 - A compact item and an item bought from the player have none.
-- The buffer uses it to find an item again (`RG-DEP-15`).
+- The buffer uses it to find an item again ([`RG-DEP-15`](functional-specification.md#rg-dep-15)).
 
 **Ethereal.**
 
-- The ethereal flag does not change the required level (`RG-OBJ-02`).
-- It lowers the required strength and dexterity by 10, in the description (`RG-OBJ-03`) as in the move warnings, which use the same values (`RG-DEP-08`).
+- The ethereal flag does not change the required level ([`RG-OBJ-02`](functional-specification.md#rg-obj-02)).
+- It lowers the required strength and dexterity by 10, in the description ([`RG-OBJ-03`](functional-specification.md#rg-obj-03)) as in the move warnings, which use the same values ([`RG-DEP-08`](functional-specification.md#rg-dep-08)).
 
 ### Read error in an item list
 
@@ -2487,7 +2487,7 @@ An item that cannot be read (unknown base or statistic, end of the file…) make
 
 | File | What is kept | What is lost |
 |---|---|---|
-| a character file (`.d2s`), whose lists are read in order: character, corpses, mercenary, iron golem | the lists before the error. The error is kept with the save, as a partial read (`EF-SCAN-03`) | the failing list and those after it |
+| a character file (`.d2s`), whose lists are read in order: character, corpses, mercenary, iron golem | the lists before the error. The error is kept with the save, as a partial read ([`EF-SCAN-03`](functional-specification.md#ef-scan-03)) | the failing list and those after it |
 | a shared stash (`.d2i`), whose tabs are each read on their own | the other tabs | the items of the tab whose list fails. The tab keeps its error |
 
 An unknown quality is not an error by itself: the item has no data specific to the quality.
@@ -2498,7 +2498,7 @@ An unknown quality is not an error by itself: the item has no data specific to t
 
 - Character files (`.d2s`) of versions 97 to 105 are read.
 - Each tab of a shared stash (`.d2i`) has its own version.
-- An item moves only between saves, or tabs, of the same version (`EF-SCAN-02`, `RG-DEP-09`; a choice of the application).
+- An item moves only between saves, or tabs, of the same version ([`EF-SCAN-02`](functional-specification.md#ef-scan-02), [`RG-DEP-09`](functional-specification.md#rg-dep-09); a choice of the application).
 
 ## Quests and waypoints
 
@@ -2537,7 +2537,7 @@ Each quest of each difficulty is a little-endian 16-bit word of the quests secti
 
 ### Quest state
 
-(`RG-QUE-01`; to be confirmed in the game)
+([`RG-QUE-01`](functional-specification.md#rg-que-01); to be confirmed in the game)
 
 | Word | State |
 |---|---|
@@ -2547,7 +2547,7 @@ Each quest of each difficulty is a little-endian 16-bit word of the quests secti
 
 ### Reward not collected yet
 
-(`RG-QUE-01`; to be confirmed in the game)
+([`RG-QUE-01`](functional-specification.md#rg-que-01); to be confirmed in the game)
 
 A quest whose bit 1 is set and bit 0 clear has a reward to collect:
 
@@ -2564,7 +2564,7 @@ Otherwise, no reward. Akara's respecialisation is not shown (no source).
 
 ### What each quest gives
 
-(`RG-QUE-02`; **deduced from the game, to be checked by the user**)
+([`RG-QUE-02`](functional-specification.md#rg-que-02); **deduced from the game, to be checked by the user**)
 
 Shown in the detail of a chosen quest.
 
@@ -2813,7 +2813,7 @@ The auras that the items the mercenary wears give when equipped, by the same rul
 - the levels of a same aura are summed;
 - the detail has one line per item.
 
-The items are those that count for its statistics: an item whose requirements it does not meet gives none (`RG-PERS-01`).
+The items are those that count for its statistics: an item whose requirements it does not meet gives none ([`RG-PERS-01`](functional-specification.md#rg-pers-01)).
 
 Its own aura, the variant of an act 2 mercenary, is not one of them.
 
@@ -3400,7 +3400,7 @@ Sources: choices of the user.
 
 ### Start of a dated collection
 
-The user starts the dated collection of the game mode shown (`EF-COL-12`). A choice of the user.
+The user starts the dated collection of the game mode shown ([`EF-COL-12`](functional-specification.md#ef-col-12)). A choice of the user.
 
 | Case | What happens |
 |---|---|
@@ -3503,7 +3503,7 @@ Sources: choices of the user.
 
 ### Finds of a dated collection after a scan
 
-After each scan, the dated collection of each game mode, shown or not, records what the scan saw of that mode (`EF-COL-13`). It records after the global collection of the mode. A choice of the application.
+After each scan, the dated collection of each game mode, shown or not, records what the scan saw of that mode ([`EF-COL-13`](functional-specification.md#ef-col-13)). It records after the global collection of the mode. A choice of the application.
 
 | The dated collection of the mode | What a scan does |
 |---|---|
@@ -3525,7 +3525,7 @@ Sources: choices of the application.
 
 ### End of a dated collection: the trophy
 
-A dated collection complete at 100 % becomes a trophy (`EF-COL-14`). A choice of the user.
+A dated collection complete at 100 % becomes a trophy ([`EF-COL-14`](functional-specification.md#ef-col-14)). A choice of the user.
 
 - The end date is the date of the scan that finds the last entry of the catalogue.
 - A trophy keeps its start date, its end date and its finds. It does not keep the start snapshot, the numbers of runes nor the pauses.
@@ -3562,7 +3562,7 @@ Sources: the badge of the dated collection is a choice of the user. The rest are
 
 ### Deletion of a dated collection
 
-The user can delete the dated collection of the game mode shown, readable or not (`EF-COL-15`). A choice of the user.
+The user can delete the dated collection of the game mode shown, readable or not ([`EF-COL-15`](functional-specification.md#ef-col-15)). A choice of the user.
 
 | Case | What happens |
 |---|---|
@@ -3589,9 +3589,9 @@ Sources:
 
 Three actions set a file of a collection aside in the data folder:
 
-- the restore of a backup of the collection (`EF-COL-11`);
-- the import of the data (`EF-DON-02`);
-- the deletion of a dated collection (`EF-COL-15`).
+- the restore of a backup of the collection ([`EF-COL-11`](functional-specification.md#ef-col-11));
+- the import of the data ([`EF-DON-02`](functional-specification.md#ef-don-02));
+- the deletion of a dated collection ([`EF-COL-15`](functional-specification.md#ef-col-15)).
 
 The file goes to `set-aside\YYYYMMDD\`. Its name comes from the local time of the action. A choice of the user.
 
@@ -3613,7 +3613,7 @@ Sources:
 
 ### The setting of the dated collections
 
-A setting turns the dated collections off (`EF-COL-16`). It is on by default. A choice of the user.
+A setting turns the dated collections off ([`EF-COL-16`](functional-specification.md#ef-col-16)). It is on by default. A choice of the user.
 
 | The setting | What happens |
 |---|---|
@@ -3640,7 +3640,7 @@ Sources: the setting and what it keeps: choices of the user.
 
 ### The pause of a dated collection
 
-While the setting is off, the dated collection in progress of each mode is paused. What is found during a pause never counts (`EF-COL-16`). A choice of the user.
+While the setting is off, the dated collection in progress of each mode is paused. What is found during a pause never counts ([`EF-COL-16`](functional-specification.md#ef-col-16)). A choice of the user.
 
 1. **The pause starts** at the first scan made with the setting off. Turning the setting off runs that scan at once. The start of the pause is kept in the file of the dated collection, so it survives a restart of the application.
 2. **During the pause**, the scans record nothing in the dated collection.
@@ -3675,7 +3675,7 @@ Sources: the pause and what it loses are choices of the user. The resume waits f
 
 ### Backups of a collection
 
-Each backup of the saves, whatever triggers it, also copies the collection of each game mode into the dated folder of that mode in the backup folder (`EF-COL-10`). A choice of the application.
+Each backup of the saves, whatever triggers it, also copies the collection of each game mode into the dated folder of that mode in the backup folder ([`EF-COL-10`](functional-specification.md#ef-col-10)). A choice of the application.
 
 ```mermaid
 flowchart TD
@@ -3710,13 +3710,13 @@ The backup also copies the dated collection and the trophies of each mode, next 
 - A mode has one backup of its collection per day. It is deleted with its dated folder when the oldest backups are removed ([Backups kept](#backups-kept)).
 - In the history of the backups, the collection counts like a file: copied, unchanged or failed.
 - A collection that fails to be copied makes the backup fail, like a file that cannot be copied. That backup then removes no older backup.
-- Nothing is written in the saves folder: the backup folder is never inside it (`RG-COP-04`).
+- Nothing is written in the saves folder: the backup folder is never inside it ([`RG-COP-04`](functional-specification.md#rg-cop-04)).
 - A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
 - `collection.json`, `collection-dated.json` and `collection-trophies.json` are never taken for a character, a shared stash nor an archive folder.
 
 #### Restore of a backup
 
-The user can restore the collection of the mode shown from a backup (`EF-COL-11`). A choice of the application.
+The user can restore the collection of the mode shown from a backup ([`EF-COL-11`](functional-specification.md#ef-col-11)). A choice of the application.
 
 ```mermaid
 flowchart TD
@@ -3754,12 +3754,12 @@ flowchart TD
 - The restore replaces the whole collection with the one of the backup: its start date, its finds, their dates and sources, and the numbers of runes.
 - The finds recorded since the backup are lost from the collection. The version set aside keeps them.
 - The novelties are those of the backup: the finds not yet seen when the backup copied the collection.
-- The next scan records as novelties, as usual, what the saves hold and the backup does not (`EF-COL-03`).
+- The next scan records as novelties, as usual, what the saves hold and the backup does not ([`EF-COL-03`](functional-specification.md#ef-col-03)).
 - The restore only takes the backup of the mode shown. It never reads the dated folders of the other modes.
 
 #### Dated collection and trophies of a backup
 
-A backup of the collection also holds the dated collection and the trophies of its mode, when the mode had some. A restore brings them back with the collection (`EF-COL-11`). An import of the data follows the same rules for each dated collection and each list of trophies of its zip (`EF-DON-02`). A choice of the user.
+A backup of the collection also holds the dated collection and the trophies of its mode, when the mode had some. A restore brings them back with the collection ([`EF-COL-11`](functional-specification.md#ef-col-11)). An import of the data follows the same rules for each dated collection and each list of trophies of its zip ([`EF-DON-02`](functional-specification.md#ef-don-02)). A choice of the user.
 
 **The trophies** of the backup are added to those of the mode:
 
