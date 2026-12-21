@@ -9,23 +9,22 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemReference;
 
-use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
-use crate::backup::backup_scheduler::{BackupScheduler, Backups};
+use crate::archive::ArchiveService;
+use crate::backup::backup_scheduler::BackupScheduler;
 use crate::backup::copies::{
     BackupSnapshots, dated_folders, day_dir, delete_copy, deletion_refused_while_running,
     list_copies,
 };
 use crate::backup::explorer::open_in_explorer;
 use crate::backup::game_process::{GameProbe, GameProcess};
-use crate::backup::git_sync::{GitClient, GitRepo, GitSync};
+use crate::backup::git_sync::{GitClient, GitSync};
 use crate::backup::recorded_backups::{ExclusiveWork, RecordedBackups};
 use crate::backup::restore::{RestoreRequest, RestoreService};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
-use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
+use crate::backup::{BackupService, BackupTarget};
 use crate::collection::backup_copies::{
     CollectionCopyError, CopyRestore, restore_refused_while_running,
 };
@@ -46,20 +45,16 @@ use crate::data::data_folder::{DataFolder, UnreadableDataFile};
 use crate::data::data_import::{
     CheckedImport, DataImport, DataImportError, refused, refused_while_running,
 };
-use crate::export::format::ExportFormat;
-use crate::export::inventory::{ExportFile, InventoryExport};
-use crate::export::table::{ExportWriteError, TableWriter};
+use crate::export::inventory::InventoryExport;
+use crate::export::table::TableWriter;
 use crate::favourites::favourite_items::{entry, put_in_buffer, refreshed, view};
 use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
 use crate::favourites::favourites_store::FavouritesStore;
 use crate::folder_opener::FolderOpener;
-use crate::history::backup_history::BackupRecord;
-use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
-use crate::history::scan_history::ScanRecord;
+use crate::history::history_store::HistoryStore;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands, DataCommands,
-    FavouritesCommands, Job, Jobs, LastCopy, LogCommands, MoveCommands, RestoreCommands,
-    SettingsCommands, TrayFacade,
+    BufferCommands, CollectionCommands, DataCommands, FavouritesCommands, MoveCommands,
+    RestoreCommands,
 };
 use crate::item_move::buffer::{BufferError, BufferListing, BufferService, ScannedItem};
 use crate::item_move::buffer_store::MoveBufferStore;
@@ -70,8 +65,6 @@ use crate::item_move::move_service::{
 };
 use crate::logs::log_files::LogFiles;
 use crate::logs::logs_folder;
-use crate::logs::recent_logs::{LogQuery, recent_logs};
-use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
 use crate::models::collection::{
     CollectionBackup, CollectionRestored, CollectionView, DatedOutcome,
@@ -81,7 +74,6 @@ use crate::models::dated_collections::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
 };
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
-use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::models::saves::{CharacterDetail, CharacterInfo};
 use crate::save_store::{SaveRewriter, SaveStore, SaveWriter};
@@ -90,16 +82,23 @@ use crate::scan::MiscItems;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use crate::scan::read_queries;
 use crate::scan::recorded_scans::RecordedScans;
-use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, follow_settings, update_settings};
+use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, follow_settings};
 use crate::scan::snapshot::Snapshot;
 use crate::settings::log_level::LogLevelSwitch;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{
-    AppSettings, BackupUpdate, ConfiguredSettings, Settings, SettingsError, SettingsUpdate,
-    VersionedSettings, absolute, detect_saves_dir, local_path,
+    AppSettings, ConfiguredSettings, Settings, absolute, detect_saves_dir, local_path,
 };
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
+
+mod application;
+mod archive_commands;
+mod backup_commands;
+mod jobs;
+mod log_commands;
+mod settings_commands;
+mod tray;
 
 #[cfg(test)]
 mod tests;
@@ -538,62 +537,6 @@ impl<P: Ports> AppFacade<P> {
     }
 }
 
-impl<P: Ports> Jobs for AppFacade<P> {
-    fn now(&self) -> Timestamp {
-        self.clock.now()
-    }
-
-    fn next_at(&self, job: Job) -> Option<Timestamp> {
-        match job {
-            Job::Scan => self.scan_schedule.next_run(),
-            Job::LiveScan => self.scan_schedule.next_live_check(),
-            Job::DailyBackup => self.copy_schedule.next_daily_at(),
-            Job::GameBackup => self.copy_schedule.next_game_check(),
-        }
-    }
-
-    fn run_if_due(&self, job: Job) {
-        match job {
-            Job::Scan => self.scan_schedule.scan_if_due(),
-            Job::LiveScan => self.scan_schedule.live_check_if_due(),
-            Job::DailyBackup => self.copy_schedule.daily_if_due(),
-            Job::GameBackup => self.copy_schedule.game_check_if_due(),
-        }
-    }
-}
-
-impl<P: Ports> SettingsCommands for AppFacade<P> {
-    /// A change of the setting of the dated collections scans at once: the pause of the dated
-    /// collections starts, or their resume comes, at the change.
-    fn update_settings(&self, update: &SettingsUpdate) -> Result<VersionedSettings, SettingsError> {
-        let was_on = self.settings.current().dated_collections;
-        let versioned = update_settings(&self.settings, &self.scan_schedule, update)?;
-        if versioned.settings.dated_collections != was_on {
-            self.scans
-                .refresh(&ScanSettings::of(&versioned.settings), ScanTrigger::Change);
-        }
-        Ok(versioned)
-    }
-
-    fn rescan(&self, settings: &ScanSettings) {
-        self.scans.refresh(settings, ScanTrigger::Manual);
-    }
-}
-
-impl<P: Ports> BackupCommands for AppFacade<P> {
-    fn update_backup(&self, update: &BackupUpdate) -> Result<(), SettingsError> {
-        self.settings.update_backup(update)
-    }
-
-    fn reschedule_daily_backup(&self) {
-        self.copy_schedule.reschedule_daily();
-    }
-
-    fn run_backup(&self, trigger: BackupTrigger) -> Result<(), BackupError> {
-        self.copies.run(trigger).map(|_| ())
-    }
-}
-
 /// The item named by `key` in `snapshot`, refused if it names none.
 fn resolve<'a>(snapshot: &'a Snapshot, key: &ItemKey) -> Result<&'a ItemId, ItemMoveError> {
     snapshot
@@ -713,42 +656,6 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
         let settings = self.settings.current();
         let dir = self.backup_dir(&settings, day).map(|(dir, _)| dir);
         open_in_explorer(&self.folders, dir)
-    }
-}
-
-impl<P: Ports> ArchiveCommands for AppFacade<P> {
-    fn move_characters(
-        &self,
-        saves_dir: &Path,
-        characters: &[CharacterRef],
-        target: &str,
-        create_target: bool,
-        force: bool,
-    ) -> Result<Vec<MoveResult>, ArchiveError> {
-        self.archive
-            .move_characters(saves_dir, characters, target, create_target, force)
-    }
-
-    fn create_folder(&self, saves_dir: &Path, name: Option<&str>) -> Result<(), ArchiveError> {
-        self.archive.create_folder(saves_dir, name)
-    }
-
-    fn rename_folder(
-        &self,
-        saves_dir: &Path,
-        name: &str,
-        new_name: Option<&str>,
-        force: bool,
-    ) -> Result<(), ArchiveError> {
-        self.archive.rename_folder(saves_dir, name, new_name, force)
-    }
-
-    fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
-        let other_modes_only = self
-            .snapshot_of(&self.settings.current())
-            .holds_only_other_modes(name);
-        self.archive
-            .delete_folder(saves_dir, name, other_modes_only)
     }
 }
 
@@ -1095,116 +1002,5 @@ impl<P: Ports> MoveCommands for AppFacade<P> {
             item_hash,
             destination,
         )
-    }
-}
-
-impl<P: Ports> LogCommands for AppFacade<P> {
-    fn recent_logs(&self, query: &LogQuery) -> RecentLogs {
-        recent_logs(&self.log_files, query)
-    }
-
-    fn open_logs_folder(&self) {
-        self.folders.open(&self.logs_folder);
-    }
-}
-
-impl<P: Ports> Application for AppFacade<P> {
-    fn versioned_settings(&self) -> VersionedSettings {
-        self.settings.versioned()
-    }
-
-    fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot> {
-        self.scans.snapshot(settings)
-    }
-
-    fn last_scan_trigger(&self) -> Option<ScanTrigger> {
-        self.library.last_trigger()
-    }
-
-    fn next_scan_at(&self) -> Option<Timestamp> {
-        self.scan_schedule.next_run()
-    }
-
-    fn is_live_scan(&self) -> bool {
-        self.scan_schedule.is_live()
-    }
-
-    fn scan_page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
-        self.scans.page(page, size)
-    }
-
-    /// Running until the copy is in the history: a copy no longer seen running is the
-    /// [`Application::last_backup`] read afterwards.
-    fn is_backup_running(&self) -> bool {
-        self.copies.is_running()
-    }
-
-    fn backup_page(&self, page: u32, size: HistoryPageSize) -> RunPage<BackupRecord> {
-        self.copies.page(page, size)
-    }
-
-    fn last_backup(&self) -> Option<BackupRecord> {
-        self.copies.last()
-    }
-
-    fn next_daily_backup_at(&self) -> Option<Timestamp> {
-        self.copy_schedule.next_daily_at()
-    }
-
-    fn next_game_backup_at(&self) -> Option<Timestamp> {
-        self.copy_schedule.next_game_at()
-    }
-
-    fn backup_dir_exists(&self, settings: &Settings) -> bool {
-        existing_copies_dir(&self.saves, settings).is_ok()
-    }
-
-    fn git_repo(&self, dir: &Path) -> GitRepo {
-        self.git.detect_cached(dir)
-    }
-
-    fn is_game_running(&self) -> bool {
-        self.game.is_running()
-    }
-
-    fn now(&self) -> Timestamp {
-        self.clock.now()
-    }
-
-    fn export_inventory<'a>(
-        &self,
-        snapshot: &'a Snapshot,
-        format: ExportFormat,
-    ) -> Result<ExportFile<'a>, ExportWriteError> {
-        self.export.export(snapshot, format)
-    }
-}
-
-impl<P: Ports> TrayFacade for AppFacade<P> {
-    fn game_running(&self) -> bool {
-        self.game.is_running()
-    }
-
-    fn last_copy(&self) -> Option<LastCopy> {
-        self.copies.last().map(|last| LastCopy {
-            at: self.clock.local_date_time(last.run.started_at),
-            failed: last.run.error.is_some(),
-        })
-    }
-
-    fn interface_language(&self) -> Language {
-        self.settings.current().language
-    }
-
-    fn backup_now(&self) -> Result<(), BackupError> {
-        self.run_backup(BackupTrigger::Manual)
-    }
-
-    fn open_logs_folder(&self) {
-        LogCommands::open_logs_folder(self);
-    }
-
-    fn rescan_now(&self) {
-        self.rescan(&ScanSettings::of(&self.settings.current()));
     }
 }
