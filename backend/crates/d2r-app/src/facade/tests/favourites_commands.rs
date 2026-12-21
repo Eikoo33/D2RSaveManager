@@ -206,6 +206,27 @@ fn a_collection_that_cannot_be_written_does_not_stop_the_refresh_of_the_favourit
 }
 
 #[test]
+fn each_scan_refreshes_the_favourite_lists_before_it_records_the_collection() {
+    let mut fixture = with_lydia("en");
+    fixture.favourites = FakeFavouritesStore::default().unlistable("locked");
+    let facade = fixture.facade();
+
+    let (_, logged) = captured(|| facade.snapshot(&scan_settings(&facade)));
+
+    let position = |start: &str| {
+        logged
+            .iter()
+            .position(|(_, message)| message.starts_with(start))
+            .unwrap_or_else(|| panic!("{start}: {logged:?}"))
+    };
+    assert!(
+        position("The favourite lists cannot be refreshed")
+            < position("Global collection of Reign of the Warlock, softcore started by take-over"),
+        "{logged:?}"
+    );
+}
+
+#[test]
 fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     let mut fixture = with_lydia("en");
     fixture.disk = fixture
