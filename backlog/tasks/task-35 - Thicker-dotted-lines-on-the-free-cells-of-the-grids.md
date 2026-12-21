@@ -4,7 +4,7 @@ title: Thicker dotted lines on the free cells of the grids
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:05Z'
-updated_date: '2026-12-21T07:33:14Z'
+updated_date: '2026-12-21T07:42:51Z'
 labels:
   - frontend
 milestone: m-10
@@ -59,4 +59,9 @@ Open questions, to ask the user when the task is launched:
 | 2026-12-21 | Task launched in parallel with TASK-86 and TASK-37, on the branch feature/thicker-free-spots | user |
 | 2026-12-21 | Finding: the dark green dotted cells of the screenshot are the free spots of a mule (.spot of ItemGrid.vue, 1 px dashed #2f7a3a), shown only while a size is hovered; it is the only place concerned. Open question 2 and the reading "always shown" are closed by it | orchestrator |
 | 2026-12-21 | 2 px tried first, to be validated by the user on a screenshot; milestone 1.7 like the other tasks launched today, to confirm | orchestrator |
+
+| Date | Decision or finding | By |
+| --- | --- | --- |
+| 2026-12-21 | 2 px validated on the screenshots, the double dotted line between two neighbouring spots included | user |
+| 2026-12-21 | No screenshot of the user guide shows the free spots (mule-space.png has no hovered size): nothing to retake | developer |
 <!-- SECTION:NOTES:END -->
