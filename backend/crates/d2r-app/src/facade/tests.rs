@@ -2765,7 +2765,9 @@ fn a_backup_is_not_deleted_nor_another_copy_restored_while_a_collection_is_resto
 
     assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 
-    let ((deleted, restored), logs) = answers_rx.recv().expect("asked during the restore");
+    let ((deleted, restored), logs) = answers_rx
+        .recv_timeout(Duration::from_secs(10))
+        .expect("asked during the restore");
     assert_eq!(deleted, Err(RestoreError::CollectionRestoreRunning));
     assert_eq!(restored, Err(CollectionCopyError::CollectionRestoreRunning));
     assert_eq!(

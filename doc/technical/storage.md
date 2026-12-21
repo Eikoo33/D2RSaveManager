@@ -40,8 +40,8 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
   set-aside/
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
-      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its backups (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
-      dated-collection-<suffix>-HHMMSS.json   the dated collection of a game mode deleted by the user, or replaced or ended by a restore or an import
+      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its backups (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC); -HHMMSS-2.json, -3… when the name is taken
+      dated-collection-<suffix>-HHMMSS.json   the dated collection of a game mode deleted by the user, or replaced or ended by a restore or an import; -HHMMSS-2.json, -3… when the name is taken
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
 ```
@@ -420,7 +420,9 @@ The entries:
 
 - `<suffix>` is the suffix of the dated folders of the mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`.
 - A mode without a collection file sets nothing aside.
-- A file of that name already there is never overwritten. The restore, the import or the deletion is then refused.
+- A file is never overwritten. When its name is already taken in that second, the file takes a number: `-HHMMSS-2.json`, then `-3`, and so on. The restore, the import or the deletion goes on. The answer and the log give the name really written.
+- Each name is tried in turn, up to `-100`. Past it, the action is refused. A file is created only if it does not exist yet, so two writes never take the same name ([rules-implementation.md](rules-implementation.md#name-of-a-collection-set-aside)).
+- A character folder `<Name>-HHMMSS/` takes no number. When it is already there, the restore of the character is refused (`RG-RST-04`).
 - The folder is created at the first write of one of these files.
 - The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand.
 - The uninstaller deletes it with the rest of the data folder only when the user accepts.
@@ -667,7 +669,7 @@ The parsers check each file as follows:
 
 - A zip without a dated collection keeps the dated collection of the mode, unless a trophy of the zip has its start date.
 - A dated collection of the zip follows the rules of a restore: put back, kept or replaced (see [business-rules.md](../functional/business-rules.md#dated-collection-and-trophies-of-a-backup)). The current one is read from `<mode>-dated.json`.
-- When the zip replaces the dated collection in progress, or a trophy of the zip ends it, the import first copies it to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`. All these copies are made before the first write. When one fails, nothing is written.
+- When the zip replaces the dated collection in progress, or a trophy of the zip ends it, the import first copies it to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` (numbered when the name is taken, [below](#versions-set-aside-by-a-restore)). All these copies are made before the first write. When one fails, nothing is written.
 - When a trophy of the zip ends the dated collection in progress, the import deletes it after it writes every file of the zip. It does not delete it when the dated collection of the zip is written in its place.
 - A trophy of the zip is added only when the mode has no trophy of the same start date. So no trophy is doubled, and no trophy of the mode is lost.
 - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.

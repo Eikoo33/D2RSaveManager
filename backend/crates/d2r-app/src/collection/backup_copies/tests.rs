@@ -1,14 +1,17 @@
 //! The copies of a collection listed and restored, over a fake store of the collections.
 
 use std::collections::BTreeMap;
+use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use d2r_core::game_mode::GameKind::Warlock;
 use d2r_core::game_mode::GameMode;
 use tracing::Level;
 
-use super::{CollectionCopyError, CopyRestore, restore_refused_while_running};
+use super::{
+    CollectionCopyError, CopyRestore, restore_refused_while_running, set_aside_in_free_file,
+};
 use crate::backup::copies::DatedFolder;
 use crate::backup::recorded_backups::ExclusiveWork;
 use crate::collection::collection_service::SharedCollections;
@@ -244,6 +247,83 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
                  aside in {SET_ASIDE}"
             )
         )]
+    );
+}
+
+#[test]
+fn collections_replaced_in_the_same_second_are_set_aside_under_numbered_names() {
+    let store = FakeCollectionStore::default()
+        .with_collection(WARLOCK, collection(1, 5))
+        .with_copy(COPY, collection(2, 3));
+    let collections = shared(&store);
+    let clock = clock();
+    collections
+        .restore_copy(&clock, restore(true))
+        .expect("the first restored");
+    let numbered = |number: u32| SET_ASIDE.replace(".json", &format!("-{number}.json"));
+    for number in [2, 3] {
+        let (restored, logs) = captured(|| collections.restore_copy(&clock, restore(true)));
+        assert_eq!(
+            restored.expect("restored").set_aside,
+            Some(numbered(number))
+        );
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                format!(
+                    "Collection of Reign of the Warlock, softcore restored from the backup \
+                     20261208-ROTW: 3 finds before, 3 finds after; the collection replaced set \
+                     aside in {}",
+                    numbered(number)
+                )
+            )]
+        );
+    }
+    assert_eq!(
+        store.set_aside_files(),
+        [SET_ASIDE.to_owned(), numbered(2), numbered(3)].map(|file| (WARLOCK, file.into()))
+    );
+}
+
+#[test]
+fn the_names_of_a_second_stop_at_the_hundredth_with_the_refusal_of_the_store() {
+    let tried = Mutex::new(Vec::new());
+    let (file, copied) =
+        set_aside_in_free_file(Path::new(DATA), &clock(), "collection-ROTW", &|file| {
+            let mut tried = tried.lock().expect("tried");
+            // a test that fails rather than a loop that never ends
+            assert!(tried.len() < 100, "a 101st name tried: {}", file.display());
+            tried.push(file.to_path_buf());
+            Err(io::ErrorKind::AlreadyExists.into())
+        });
+    let last = SET_ASIDE.replace(".json", "-100.json");
+    assert_eq!(file, PathBuf::from(&last));
+    assert_eq!(
+        copied.expect_err("refused").kind(),
+        io::ErrorKind::AlreadyExists
+    );
+    let tried = tried.into_inner().expect("tried");
+    assert_eq!(tried.len(), 100);
+    assert_eq!(tried[0], PathBuf::from(SET_ASIDE));
+    assert_eq!(tried[99], PathBuf::from(last));
+}
+
+#[test]
+fn a_refusal_of_the_store_other_than_an_existing_file_tries_no_other_name() {
+    let tried = Mutex::new(Vec::new());
+    let (file, copied) =
+        set_aside_in_free_file(Path::new(DATA), &clock(), "collection-ROTW", &|file| {
+            let mut tried = tried.lock().expect("tried");
+            assert!(tried.is_empty(), "another name tried: {}", file.display());
+            tried.push(file.to_path_buf());
+            Err(io::Error::other("data disk full"))
+        });
+    assert_eq!(file, PathBuf::from(SET_ASIDE));
+    assert_eq!(copied.expect_err("refused").to_string(), "data disk full");
+    assert_eq!(
+        tried.into_inner().expect("tried"),
+        [PathBuf::from(SET_ASIDE)]
     );
 }
 

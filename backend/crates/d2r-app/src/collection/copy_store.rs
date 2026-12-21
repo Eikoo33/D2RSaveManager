@@ -41,7 +41,8 @@ pub trait CollectionCopyStore {
     fn save_trophies_copy(&self, file: &Path, trophies: &[Trophy]) -> io::Result<u64>;
 
     /// Copies the file of the collection of `mode`, as it is (readable or not), to the new
-    /// file `to`, creating its folders; refused when `to` exists. Whether there was a file to
+    /// file `to`, creating its folders; refused with
+    /// `io::ErrorKind::AlreadyExists` when `to` exists. Whether there was a file to
     /// copy: none when the collection of `mode` has no file.
     fn set_aside(&self, mode: GameMode, to: &Path) -> io::Result<bool>;
 }

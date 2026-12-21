@@ -79,8 +79,8 @@ pub struct DatedCollectionDeleted {
     /// Its finds of the catalogue, lost; none when it could not be read.
     pub found: Option<usize>,
     /// The file it was set aside in, its full path as Windows writes it
-    /// (`<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`); none when
-    /// it had no file.
+    /// (`<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`, numbered
+    /// `-2`, `-3`… when that name is taken); none when it had no file.
     pub set_aside: Option<String>,
 }
 

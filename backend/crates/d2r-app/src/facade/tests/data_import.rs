@@ -3,6 +3,7 @@
 //! copy of the collection runs, and what is refused while it writes.
 
 use std::sync::{Arc, Mutex, mpsc};
+use std::time::Duration;
 
 use tracing::Level;
 
@@ -385,7 +386,9 @@ fn an_import_is_refused_while_a_copy_of_the_collection_is_restored() {
 
     assert!(facade.restore_collection("20261216-ROTW", None).is_ok());
 
-    let (answer, logs) = refused_rx.recv().expect("asked during the restore");
+    let (answer, logs) = refused_rx
+        .recv_timeout(Duration::from_secs(10))
+        .expect("asked during the restore");
     assert_eq!(answer, Err(DataImportError::CollectionRestoreRunning));
     assert_eq!(
         logs,

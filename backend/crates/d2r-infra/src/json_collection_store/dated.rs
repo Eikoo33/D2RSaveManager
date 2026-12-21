@@ -293,6 +293,7 @@ impl StoredTrophies {
 mod tests {
     use std::collections::BTreeMap;
     use std::fs;
+    use std::io;
     use std::num::NonZeroU32;
     use std::path::PathBuf;
 
@@ -579,8 +580,11 @@ mod tests {
         assert!(store.set_aside_dated(WARLOCK, &to).expect("set aside"));
         assert_eq!(fs::read_to_string(&to).expect("read"), "{");
         assert_eq!(fs::read_to_string(dated_file(&dir)).expect("kept"), "{");
-        // a file already there is never replaced
-        assert!(store.set_aside_dated(WARLOCK, &to).is_err());
+        // a file already there is never replaced: the copy is refused as existing
+        fs::write(dated_file(&dir), "[").expect("written");
+        let error = store.set_aside_dated(WARLOCK, &to).expect_err("exists");
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read_to_string(&to).expect("read"), "{");
     }
 
     #[test]

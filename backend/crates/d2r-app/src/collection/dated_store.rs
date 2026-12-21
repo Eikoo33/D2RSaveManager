@@ -40,7 +40,8 @@ pub trait DatedCollectionStore {
     fn delete_dated(&self, mode: GameMode) -> io::Result<bool>;
 
     /// Copies the file of the dated collection of `mode`, as it is (readable or not), to the
-    /// new file `to`, creating its folders; refused when `to` exists. Whether there was a file
+    /// new file `to`, creating its folders; refused with
+    /// `io::ErrorKind::AlreadyExists` when `to` exists. Whether there was a file
     /// to copy.
     fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool>;
 

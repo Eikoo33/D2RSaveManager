@@ -2,6 +2,7 @@
 //! dated folders, `backup::collection_copies`): listed, and one of them restored in place of
 //! the collection of its mode. The collection replaced is set aside in the data folder first.
 
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::PoisonError;
 
@@ -195,7 +196,8 @@ impl SharedCollections {
     /// collection. A dated collection or trophies of the backup that cannot be read are not
     /// put back. What is replaced is first copied to `<data folder>/set-aside/YYYYMMDD/`
     /// (`collection-<suffix>-HHMMSS.json`, `dated-collection-<suffix>-HHMMSS.json`, local date
-    /// and time of `clock`); when it cannot be, nothing changes. The trophies are written
+    /// and time of `clock`, numbered `-2`, `-3`… when that name is taken); when it cannot be,
+    /// nothing changes. The trophies are written
     /// first, then the dated collection (or the one in progress is deleted), then the
     /// collection.
     pub fn restore_copy(
@@ -290,8 +292,10 @@ impl SharedCollections {
             LoadedCollection::Unreadable { .. } => "unreadable".to_owned(),
         };
         let name = format!("collection-{}", mode.backup_suffix());
-        let file = set_aside_file(data_dir, clock, &name);
-        let set_aside = match self.copies.set_aside(mode, &file) {
+        let (file, copied) = set_aside_in_free_file(data_dir, clock, &name, &|file| {
+            self.copies.set_aside(mode, file)
+        });
+        let set_aside = match copied {
             Ok(set_aside) => set_aside.then(|| file.display().to_string()),
             Err(error) => {
                 failed(format!(
@@ -303,8 +307,10 @@ impl SharedCollections {
         };
         let dated_set_aside = if decision.sets_aside() {
             let name = format!("dated-collection-{}", mode.backup_suffix());
-            let file = set_aside_file(data_dir, clock, &name);
-            match self.dated.set_aside_dated(mode, &file) {
+            let (file, copied) = set_aside_in_free_file(data_dir, clock, &name, &|file| {
+                self.dated.set_aside_dated(mode, file)
+            });
+            match copied {
                 Ok(set_aside) => set_aside.then(|| file.display().to_string()),
                 Err(error) => {
                     failed(format!(
@@ -416,18 +422,37 @@ impl Brought {
     }
 }
 
-/// Where the file of a collection named `name` (`collection-ROTW`), replaced or deleted now
-/// as `clock` dates it, is set aside in the data folder `data_dir`:
-/// `set-aside/YYYYMMDD/<name>-HHMMSS.json`, at the local date and time of now.
-pub(crate) fn set_aside_file(data_dir: &Path, clock: &dyn Clock, name: &str) -> PathBuf {
+/// The last number a file set aside in a given second can take: past it, the refusal of the
+/// store is answered, so that a store always answering that the file exists stops the loop.
+const LAST_NUMBER: u32 = 100;
+
+/// Sets aside with `copy` the file of a collection named `name` (`collection-ROTW`), replaced
+/// or deleted now as `clock` dates it, in the data folder `data_dir`:
+/// `set-aside/YYYYMMDD/<name>-HHMMSS.json`, at the local date and time of now. While `copy`
+/// answers that the file exists, the next name is tried: `<name>-HHMMSS-2.json`, then `-3`…
+/// up to `-100` ([`LAST_NUMBER`]). The file tried last, with what `copy` answered for it.
+pub(crate) fn set_aside_in_free_file(
+    data_dir: &Path,
+    clock: &dyn Clock,
+    name: &str,
+    copy: &dyn Fn(&Path) -> io::Result<bool>,
+) -> (PathBuf, io::Result<bool>) {
     let now = clock.local_date_time(clock.now());
-    data_dir
+    let folder = data_dir
         .join(SET_ASIDE_DIR)
-        .join(format!("{:04}{:02}{:02}", now.year, now.month, now.day))
-        .join(format!(
-            "{name}-{:02}{:02}{:02}.json",
-            now.hour, now.minute, now.second
-        ))
+        .join(format!("{:04}{:02}{:02}", now.year, now.month, now.day));
+    let stem = format!("{name}-{:02}{:02}{:02}", now.hour, now.minute, now.second);
+    let mut file = folder.join(format!("{stem}.json"));
+    for number in 2..=LAST_NUMBER {
+        match copy(&file) {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                file = folder.join(format!("{stem}-{number}.json"));
+            }
+            copied => return (file, copied),
+        }
+    }
+    let copied = copy(&file);
+    (file, copied)
 }
 
 #[cfg(test)]

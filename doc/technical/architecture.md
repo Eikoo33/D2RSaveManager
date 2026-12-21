@@ -1376,6 +1376,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
   3. the trophies added and the dated collection put back are written and kept in memory. A dated collection in progress that is ended and not replaced is deleted and forgotten in memory;
   4. then the backup of the collection is written and kept in memory.
 - `CollectionCopyError`.
+- `set_aside_in_free_file` chooses the name of a file set aside, numbered when the name is taken. The restore, the deletion of a dated collection and the import of the data use it ([rules-implementation.md](rules-implementation.md#name-of-a-collection-set-aside)).
 - Rules: [rules-implementation.md](rules-implementation.md#restore-of-a-backup).
 
 `CollectionService` works over the collections kept in memory (`KnownCollections`). They are read once per mode from the store, under one lock shared by every change.

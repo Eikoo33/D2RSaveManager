@@ -23,7 +23,7 @@ use d2r_core::save_files::base_name;
 use thiserror::Error;
 
 use crate::backup::recorded_backups::ExclusiveWork;
-use crate::collection::backup_copies::set_aside_file;
+use crate::collection::backup_copies::set_aside_in_free_file;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::dated_collection::DatedCollection;
 use crate::collection::dated_restore::{
@@ -482,7 +482,8 @@ impl DataImport<'_> {
     /// What the import of `import` does with the trophies and the dated collections of its
     /// modes, as the user chose (`choice`), decided before any write: the trophies in place
     /// are read, the outcome of each dated collection decided, and each dated collection
-    /// replaced set aside in `<data folder>/set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`.
+    /// replaced set aside in `<data folder>/set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`
+    /// (numbered `-2`, `-3`… when that name is taken).
     fn plan(
         &self,
         import: &CheckedImport,
@@ -529,8 +530,11 @@ impl DataImport<'_> {
                 continue;
             }
             let name = format!("dated-collection-{}", mode.backup_suffix());
-            let file = set_aside_file(self.data_dir, self.clock, &name);
-            match self.folder.set_aside_dated(*mode, &file) {
+            let (file, copied) =
+                set_aside_in_free_file(self.data_dir, self.clock, &name, &|file| {
+                    self.folder.set_aside_dated(*mode, file)
+                });
+            match copied {
                 Ok(done) => *set_aside = done.then(|| file.display().to_string()),
                 Err(error) => {
                     let reason = format!(
@@ -1425,6 +1429,33 @@ mod tests {
         );
         assert_eq!(written, ["settings.json"]);
         assert_eq!(store.set_aside_files(), []);
+    }
+
+    #[test]
+    fn a_dated_collection_set_aside_in_the_same_second_as_another_takes_a_numbered_name() {
+        let store = FakeDatedCollectionStore::default().with_dated(WARLOCK, dated(40));
+        // a version already set aside in that second, as a deletion just before does
+        let taken = Path::new(DATED_SET_ASIDE);
+        assert!(store.set_aside_dated(WARLOCK, taken).expect("set aside"));
+        let (result, written, logs) =
+            imported_dated(&store, &dated_import(vec![]), Some(DatedChoice::Replace));
+        let numbered = DATED_SET_ASIDE.replace(".json", "-2.json");
+        assert_eq!(
+            result.map(|result| result.dated_collections),
+            Ok(outcome(DatedOutcome::Replaced, Some(&numbered)))
+        );
+        assert_eq!(written, ["settings.json", "collection/rotw-dated.json"]);
+        assert_eq!(
+            store.set_aside_files(),
+            [taken, Path::new(&numbered)].map(|file| (WARLOCK, file.to_path_buf()))
+        );
+        assert!(logs.contains(&(
+            Level::INFO,
+            format!(
+                "Dated collection of Reign of the Warlock, softcore replaced by the one of the \
+                 import; the one in progress set aside in {numbered}"
+            )
+        )));
     }
 
     #[test]

@@ -917,6 +917,39 @@ fn the_dated_collection_of_a_mode_is_set_aside_then_deleted_alone() {
 }
 
 #[test]
+fn dated_collections_deleted_in_the_same_second_are_set_aside_under_numbered_names() {
+    let fixture =
+        Fixture::new(FakeDatedCollectionStore::default().with_dated(EXPANSION, started()));
+    delete(&fixture, true).0.expect("the first deleted");
+    let numbered = |number: u32| DATED_SET_ASIDE.replace(".json", &format!("-{number}.json"));
+    for number in [2, 3] {
+        fixture
+            .service(true)
+            .start_dated(&expansion())
+            .expect("started again");
+        let (deleted, logged) = delete(&fixture, true);
+        assert_eq!(
+            deleted,
+            Ok(DatedDeleted {
+                found: Some(0),
+                set_aside: Some(numbered(number)),
+            })
+        );
+        assert_eq!(
+            logged,
+            info(&format!(
+                "Dated collection of Expansion, softcore deleted: 0 finds lost; set aside in {}",
+                numbered(number)
+            ))
+        );
+    }
+    assert_eq!(
+        fixture.dated.set_aside_files(),
+        [DATED_SET_ASIDE.to_owned(), numbered(2), numbered(3)].map(|file| (EXPANSION, file.into()))
+    );
+}
+
+#[test]
 fn an_unreadable_dated_collection_is_deleted_too() {
     let fixture =
         Fixture::new(FakeDatedCollectionStore::default().unreadable_dated(EXPANSION, "bad json"));
