@@ -60,6 +60,16 @@ beforeEach(() => {
   dialog.current = null
   collection.view = null
   collection.error = null
+  collection.choice = { which: 'global' }
+  collection.dated = null
+  // réglage des collections datées coupé : rien d'elles ne se montre
+  vi.spyOn(api, 'datedCollections').mockResolvedValue({
+    enabled: false,
+    total: 688,
+    dated: { state: 'none', startedAt: null, endedAt: null, found: 0 },
+    trophies: [],
+    trophiesReadable: true,
+  })
 })
 
 describe('CollectionRestoreDialog', () => {

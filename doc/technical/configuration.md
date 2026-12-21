@@ -107,7 +107,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 | ⚙ Settings | "Mule pattern" | `muleRegex` | the pattern of the names of the mules |
 | ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property |
 | ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property |
-| ⚙ Settings | its box comes with the Collection tab of Backlog task TASK-86 | `datedCollections` | whether the dated collections are used; `true` by default, no property |
+| ⚙ Settings | "Dated collections" ("Collections datées" in French) | `datedCollections` | whether the dated collections are used; `true` by default, no property. Unticking it asks a confirmation before the save (`EF-COL-16`) |
 | ⚙ Settings | "Lock the game mode" | `gameModeLocked` | while `true`, the game mode shown cannot be changed; `false` by default, no property |
 | header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property |
 | header | the selector "Softcore" / "Hardcore" | `hardcore` | whether the mode chosen is hardcore; `false` by default, no property |

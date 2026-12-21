@@ -63,6 +63,11 @@ export interface Settings {
   liveScanSeconds: number
   /** objets divers (potions, tomes, parchemins, clés, munitions, oreilles, objets de quête) listés, cherchés et comptés */
   showMiscItems: boolean
+  /**
+   * collections datées utilisées (vrai par défaut) ; coupées, la collection datée en cours est en pause et rien n'y est
+   * enregistré
+   */
+  datedCollections: boolean
   /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
   logLevel: LogLevel
   /** mode choisi (type de partie), celui que le statut affiche (`Status.gameMode`) */
@@ -1133,6 +1138,55 @@ export interface CollectionRestored {
   setAside: string | null
 }
 
+/**
+ * collection montrée par l'onglet Collection (`which` de `GET /api/collection`) : la globale, la collection datée en
+ * cours, ou un trophée nommé par sa date de début (`TrophyEntry.startedAt`)
+ */
+export type CollectionChoice = { which: 'global' } | { which: 'dated' } | { which: 'trophy'; started: number }
+
+/**
+ * état de la collection datée d'un mode : aucune, en cours, en pause (réglage coupé), complète (trophée au prochain
+ * scan) ou illisible (elle ne peut que se supprimer)
+ */
+export type DatedCollectionState = 'none' | 'inProgress' | 'paused' | 'complete' | 'unreadable'
+
+/** collection datée du mode affiché ; dates en millisecondes */
+export interface DatedCollectionSummary {
+  state: DatedCollectionState
+  /** null pour `none` et `unreadable` */
+  startedAt: number | null
+  /** null sauf `complete` */
+  endedAt: number | null
+  found: number
+}
+
+/** trophée : une collection datée complète, en lecture seule ; dates en millisecondes */
+export interface TrophyEntry {
+  startedAt: number
+  endedAt: number
+  found: number
+}
+
+/** collection datée du mode affiché et ses trophées (`GET /api/collection/dated`), pour le sélecteur de l'onglet */
+export interface DatedCollections {
+  /** réglage `datedCollections` ; faux : `dated.state` vaut `none` et `trophies` est vide */
+  enabled: boolean
+  /** entrées du catalogue du mode : les 100 % d'une collection datée */
+  total: number
+  dated: DatedCollectionSummary
+  /** triés par date de début ; vide s'ils sont illisibles */
+  trophies: TrophyEntry[]
+  trophiesReadable: boolean
+}
+
+/** collection datée supprimée (`DELETE /api/collection/dated`) */
+export interface DatedCollectionDeleted {
+  /** trouvailles perdues ; null si elle était illisible */
+  found: number | null
+  /** chemin complet du fichier mis de côté ; null si elle n'avait pas de fichier */
+  setAside: string | null
+}
+
 /** collection actuelle d'un mode, comparée à celle d'un zip d'import ; début et trouvailles null hors `started` */
 export interface CurrentCollection {
   state: 'notStarted' | 'started' | 'unreadable'
@@ -1252,6 +1306,14 @@ export const API_ERROR_CODES = [
   'COLLECTION_RESTORE_RUNNING',
   'COLLECTION_COPY_NOT_FOUND',
   'COLLECTION_COPY_UNREADABLE',
+  'DATED_COLLECTIONS_TURNED_OFF',
+  'DATED_COLLECTION_IN_PROGRESS',
+  'DATED_COLLECTION_NOT_TROPHY_YET',
+  'DATED_COLLECTION_UNREADABLE_SAVE',
+  'DATED_COLLECTION_NO_SAVES',
+  'DATED_COLLECTION_NOT_FOUND',
+  'TROPHY_NOT_FOUND',
+  'TROPHIES_UNREADABLE',
   'ROUTE_NOT_FOUND',
   'METHOD_NOT_ALLOWED',
   'MALFORMED_BODY',
@@ -1313,6 +1375,12 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 }
 
 const enc = encodeURIComponent
+
+/** paramètres de `GET /api/collection` : aucun pour la collection globale */
+function collectionQuery(choice: CollectionChoice): string {
+  if (choice.which === 'global') return ''
+  return choice.which === 'dated' ? '?which=dated' : `?which=trophy&started=${choice.started}`
+}
 
 /** formats d'export de l'inventaire (`GET /api/items/export`) : CSV (zip d'un fichier par feuille), JSON, Excel */
 export const EXPORT_FORMATS = ['csv', 'json', 'xlsx'] as const
@@ -1425,8 +1493,15 @@ export const api = {
   favouritesToBuffer: (list: string) =>
     request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`),
 
-  /** collection du mode affiché */
-  collection: () => request<CollectionView>('GET', '/api/collection'),
+  /** collection du mode affiché : la globale par défaut, sa collection datée ou l'un de ses trophées */
+  collection: (choice: CollectionChoice = { which: 'global' }) =>
+    request<CollectionView>('GET', `/api/collection${collectionQuery(choice)}`),
+  /** collection datée du mode affiché et ses trophées */
+  datedCollections: () => request<DatedCollections>('GET', '/api/collection/dated'),
+  /** commence la collection datée du mode affiché, maintenant */
+  startDatedCollection: () => request<{ startedAt: number }>('POST', '/api/collection/dated'),
+  /** supprime la collection datée du mode affiché, après l'avoir mise de côté */
+  deleteDatedCollection: () => request<DatedCollectionDeleted>('DELETE', '/api/collection/dated'),
   /** efface les nouveautés de la collection du mode affiché ; renvoie leur nombre */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
   /** copies de la collection du mode affiché gardées par les copies quotidiennes, la plus récente d'abord */

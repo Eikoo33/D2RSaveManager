@@ -122,6 +122,13 @@ const messages: Record<Key, string> = {
   'settings.gameModeLocked': 'Verrouiller le mode de jeu',
   'settings.gameModeLockedHint':
     "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
+  'settings.datedCollections': 'Collections datées',
+  'settings.datedCollectionsHint':
+    "Une collection datée compte seulement ce qui est trouvé après son début. Quand ce réglage est désactivé, rien n'y est enregistré.",
+  'settings.datedCollectionsOffTitle': 'Désactiver les collections datées ?',
+  'settings.datedCollectionsOffText':
+    "La collection datée en cours et les trophées sont gardés. Rien n'y est enregistré tant que le réglage est désactivé. Ce que vous trouvez pendant ce temps ne comptera jamais, même après les avoir réactivées.",
+  'settings.datedCollectionsOff': 'Désactiver',
   'settings.logLevel': 'Niveau des journaux',
   'settings.logLevelHint':
     'Les événements de ce niveau et des niveaux plus graves sont écrits ' +
@@ -176,6 +183,32 @@ const messages: Record<Key, string> = {
   'collection.restore.running': 'Restauration de la collection…',
   'collection.restore.done': 'Collection du backup du {date} restaurée : {found} trouvé(s).',
   'collection.restore.setAside': 'La collection remplacée a été mise de côté dans {path}.',
+  'collection.choice.label': 'Collection affichée',
+  'collection.choice.global': 'Collection globale',
+  'collection.choice.dated': 'Collection datée, depuis le {date}',
+  'collection.choice.paused': '{label} (en pause)',
+  'collection.choice.complete': '{label} (complète)',
+  'collection.choice.trophy': 'Trophée : du {start} au {end} ({duration})',
+  'collection.dated.complete': 'La collection datée est complète. Elle devient un trophée au prochain scan.',
+  'collection.dated.paused':
+    'La collection datée est en pause. Elle reprend au prochain scan qui lit toutes les sauvegardes. Ce qui a été trouvé pendant la pause ne compte pas.',
+  'collection.dated.unreadable': 'La collection datée est illisible. Elle peut seulement être supprimée.',
+  'collection.dated.trophiesUnreadable': 'Les trophées sont illisibles.',
+  'collection.dated.start': 'Nouvelle collection datée',
+  'collection.dated.startTitle': 'Commencer une collection datée ?',
+  'collection.dated.startText':
+    "Une collection datée compte seulement ce que vous trouvez à partir de maintenant. Rien de ce que les sauvegardes contiennent aujourd'hui ne compte. Une fois complète, elle devient un trophée.",
+  'collection.dated.startOk': 'Commencer',
+  'collection.dated.delete': 'Supprimer la collection datée',
+  'collection.dated.deleteTitle': 'Supprimer la collection datée de {mode} ?',
+  'collection.dated.deleteText':
+    'Ses trouvailles et leurs dates seront perdues. Son fichier est mis de côté dans le dossier de données. La collection globale et les trophées ne changent pas.',
+  'collection.dated.deleteUnreadableText':
+    'Elle est illisible. Son fichier est mis de côté dans le dossier de données, puis supprimé. Ses trouvailles et leurs dates seront perdues. La collection globale et les trophées ne changent pas.',
+  'collection.dated.deleteOk': 'Supprimer',
+  'collection.dated.deleted': 'Collection datée supprimée.',
+  'collection.dated.deletedFound': 'Collection datée supprimée : {found} trouvaille(s) perdue(s).',
+  'collection.dated.setAside': 'Son fichier a été mis de côté dans {path}.',
   'collection.stats.count': '{found} / {total}',
   'collection.stats.lastFinds': 'Dernières trouvailles',
   'collection.stats.noFinds': "Aucune trouvaille pour l'instant.",
@@ -718,9 +751,13 @@ const messages: Record<Key, string> = {
   'stats.source.penalty': 'Pénalité de difficulté',
   'stats.source.cap': 'Plafond',
   'stats.source.total': 'Total',
-  // durées (formatDuration) : sous la seconde, puis en secondes
+  // durées : sous la seconde, puis en secondes (formatDuration) ; en jours et heures (formatDays)
   'duration.ms': '{n} ms',
   'duration.s': '{n} s',
+  'duration.underHour': "moins d'une heure",
+  'duration.h': '{h} h',
+  'duration.d': '{d} j',
+  'duration.dh': '{d} j {h} h',
   'mercenary.auras': 'Auras',
   'mercenary.kindLine': '{kind} · Acte {act} · {difficulty}',
   'experience.level': 'Niveau {n}',

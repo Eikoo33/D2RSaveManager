@@ -4,6 +4,7 @@ import {
   formatBytes,
   formatDate,
   formatDay,
+  formatDays,
   formatDuration,
   formatNumber,
   itemLang,
@@ -177,6 +178,20 @@ describe('formats', () => {
     expect(formatDuration(2440)).toBe('2,4 s')
     settings('en')
     expect(formatDuration(2440)).toBe('2.4 s')
+  })
+
+  it('écrit une longue durée en jours et en heures entières, arrondie vers le bas', () => {
+    const hour = 3_600_000
+    settings('en')
+    expect(formatDays(hour - 1)).toBe('less than an hour')
+    expect(formatDays(hour)).toBe('1 h')
+    expect(formatDays(23 * hour + hour - 1)).toBe('23 h')
+    expect(formatDays(24 * hour)).toBe('1 d')
+    expect(formatDays(3 * 24 * hour + 5 * hour + 59 * 60_000)).toBe('3 d 5 h')
+    settings('fr')
+    expect(formatDays(0)).toBe("moins d'une heure")
+    expect(formatDays(2 * 24 * hour)).toBe('2 j')
+    expect(formatDays(1200 * 24 * hour + hour)).toBe('1\u202f200 j 1 h')
   })
 
   it('prend les unités de durée dans le dictionnaire de la langue', () => {
