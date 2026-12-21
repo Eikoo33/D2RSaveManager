@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:36Z'
-updated_date: '2026-12-21T21:17:26Z'
+updated_date: '2026-12-21T21:23:43Z'
 labels:
   - backend
   - docs
@@ -13,6 +13,36 @@ milestone: m-11
 dependencies:
   - TASK-132
   - TASK-135
+modified_files:
+  - backend/crates/d2r-app/src/archive.rs
+  - backend/crates/d2r-app/src/archive/archive_error_reports.rs
+  - backend/crates/d2r-app/src/backup.rs
+  - backend/crates/d2r-app/src/backup/backup_error_reports.rs
+  - backend/crates/d2r-app/src/backup/restore_error_reports.rs
+  - backend/crates/d2r-app/src/collection.rs
+  - backend/crates/d2r-app/src/collection/collection_error_reports.rs
+  - backend/crates/d2r-app/src/collection/dated_blocked_error_reports.rs
+  - backend/crates/d2r-app/src/data.rs
+  - backend/crates/d2r-app/src/data/data_error_reports.rs
+  - backend/crates/d2r-app/src/error_messages.rs
+  - backend/crates/d2r-app/src/export.rs
+  - backend/crates/d2r-app/src/export/export_error_reports.rs
+  - backend/crates/d2r-app/src/favourites.rs
+  - backend/crates/d2r-app/src/favourites/favourites_error_reports.rs
+  - backend/crates/d2r-app/src/item_move.rs
+  - backend/crates/d2r-app/src/item_move/buffer_error_reports.rs
+  - backend/crates/d2r-app/src/item_move/move_error_reports.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/scan_error_reports.rs
+  - backend/crates/d2r-app/src/settings.rs
+  - backend/crates/d2r-app/src/settings/settings_error_reports.rs
+  - doc/development/testing.md
+  - doc/procedures/game-data-update.md
+  - doc/procedures/new-game-mode.md
+  - doc/procedures/new-item-location.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
 type: refactor
 ordinal: 148000
 ---

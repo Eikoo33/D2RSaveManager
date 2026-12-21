@@ -5,12 +5,29 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:57:59Z'
-updated_date: '2026-12-21T21:20:50Z'
+updated_date: '2026-12-21T21:23:44Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies: []
+modified_files:
+  - .claude/agents/rust-test-runner.md
+  - CLAUDE.md
+  - backend/quality/app-layers-ledger.txt
+  - backend/quality/app-layers.txt
+  - backend/xtask/src/fakes.rs
+  - backend/xtask/src/layers.rs
+  - backend/xtask/src/lib.rs
+  - backend/xtask/src/verify.rs
+  - doc/development/development.md
+  - doc/development/testing.md
+  - doc/index.md
+  - doc/procedures/game-data-update.md
+  - doc/procedures/new-item-location.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - llm.md
 type: refactor
 ordinal: 140000
 ---

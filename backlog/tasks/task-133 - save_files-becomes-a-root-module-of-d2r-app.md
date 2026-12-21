@@ -5,13 +5,40 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:04Z'
-updated_date: '2026-12-21T21:17:07Z'
+updated_date: '2026-12-21T21:23:36Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/archive.rs
+  - backend/crates/d2r-app/src/backup/copies.rs
+  - backend/crates/d2r-app/src/backup/kept_copies.rs
+  - backend/crates/d2r-app/src/backup/mode_files.rs
+  - backend/crates/d2r-app/src/backup/older_copies.rs
+  - backend/crates/d2r-app/src/backup/restore.rs
+  - backend/crates/d2r-app/src/error_messages/item_move.rs
+  - backend/crates/d2r-app/src/item_move/buffer.rs
+  - backend/crates/d2r-app/src/item_move/move_service.rs
+  - backend/crates/d2r-app/src/item_move/save_items.rs
+  - backend/crates/d2r-app/src/lib.rs
+  - backend/crates/d2r-app/src/save_files.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/cached_read.rs
+  - backend/crates/d2r-app/src/scan/character_scan.rs
+  - backend/crates/d2r-app/src/scan/homonyms.rs
+  - backend/crates/d2r-app/src/scan/read_queries.rs
+  - backend/crates/d2r-app/src/scan/snapshot.rs
+  - backend/crates/d2r-app/src/scan/stash_scan.rs
+  - backend/crates/d2r-app/src/settings.rs
+  - backend/crates/d2r-app/src/testing/disk.rs
+  - backend/crates/d2r-infra/tests/measure_store_queries.rs
+  - backend/crates/d2r-server/src/logging.rs
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
+  - tools/groma-accepted.txt
 type: refactor
 ordinal: 141000
 ---

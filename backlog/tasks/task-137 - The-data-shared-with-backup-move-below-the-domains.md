@@ -5,13 +5,36 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:22Z'
-updated_date: '2026-12-21T21:17:12Z'
+updated_date: '2026-12-21T21:23:39Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/backup/collection_copies.rs
+  - backend/crates/d2r-app/src/backup/copies.rs
+  - backend/crates/d2r-app/src/backup/recorded_backups.rs
+  - backend/crates/d2r-app/src/backup/restore.rs
+  - backend/crates/d2r-app/src/collection/backup_copies.rs
+  - backend/crates/d2r-app/src/collection/backup_copies/tests.rs
+  - backend/crates/d2r-app/src/collection/collection_service/dated_tests.rs
+  - backend/crates/d2r-app/src/collection/copy_store.rs
+  - backend/crates/d2r-app/src/collection/dated_service.rs
+  - backend/crates/d2r-app/src/data/data_import.rs
+  - backend/crates/d2r-app/src/error_messages/collection.rs
+  - backend/crates/d2r-app/src/error_messages/dated_blocked.rs
+  - backend/crates/d2r-app/src/exclusive_work.rs
+  - backend/crates/d2r-app/src/facade/collection_commands.rs
+  - backend/crates/d2r-app/src/facade/data_commands.rs
+  - backend/crates/d2r-app/src/facade/restore_commands.rs
+  - backend/crates/d2r-app/src/facade/tests/dated_collections.rs
+  - backend/crates/d2r-app/src/lib.rs
+  - backend/crates/d2r-app/src/storage_layout.rs
+  - backend/crates/d2r-http/src/router/collection/tests.rs
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
 type: refactor
 ordinal: 145000
 ---

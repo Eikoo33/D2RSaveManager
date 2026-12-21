@@ -5,13 +5,20 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:45Z'
-updated_date: '2026-12-21T21:17:18Z'
+updated_date: '2026-12-21T21:25:43Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/archive.rs
+  - backend/crates/d2r-app/src/backup/restore.rs
+  - backend/crates/d2r-app/src/item_move/move_service.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests.rs
+  - backend/crates/d2r-app/src/scan/library.rs
+  - doc/technical/architecture.md
 type: refactor
 ordinal: 150000
 ---
@@ -46,3 +53,11 @@ Part of the removal of the dependency cycle between the modules of d2r-app (stud
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | rust-developer | Invalidate and its three impls move from archive.rs to scan/library.rs | ad48e605 / 05b37bc9 | GATES OK in its worktree (cargo xtask verify --without-mutants), same test names, golden files unchanged | merged into feature/app-module-layers |
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-21 | item_move goes from layer 7 to layer 6: it cites nothing above scan (layer 5), and archive, collection and export neither cite it nor are cited by it. Runner: GATES OK, 3336 tests, no layers message | orchestrator |
+<!-- SECTION:NOTES:END -->

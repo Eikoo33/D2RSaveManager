@@ -5,13 +5,28 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:18Z'
-updated_date: '2026-12-21T21:17:11Z'
+updated_date: '2026-12-21T21:23:39Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/collection.rs
+  - backend/crates/d2r-app/src/collection/collection_service/dated_tests.rs
+  - backend/crates/d2r-app/src/collection/dated_collection.rs
+  - backend/crates/d2r-app/src/collection/dated_store.rs
+  - backend/crates/d2r-app/src/collection/start_snapshot.rs
+  - backend/crates/d2r-app/src/collection/trophy.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/item_identities.rs
+  - backend/crates/d2r-app/src/scan/item_identity.rs
+  - backend/crates/d2r-app/src/scan/mode_entries.rs
+  - backend/crates/d2r-app/src/scan/snapshot.rs
+  - backend/crates/d2r-infra/src/json_collection_store/dated.rs
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
 type: refactor
 ordinal: 144000
 ---

@@ -5,13 +5,36 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:41Z'
-updated_date: '2026-12-21T21:17:29Z'
+updated_date: '2026-12-21T21:23:41Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - CLAUDE.md
+  - backend/crates/d2r-app/src/error_messages/item_move.rs
+  - backend/crates/d2r-app/src/facade/favourites_commands.rs
+  - backend/crates/d2r-app/src/facade/tests/favourites_commands.rs
+  - backend/crates/d2r-app/src/favourites.rs
+  - backend/crates/d2r-app/src/favourites/favourite_items.rs
+  - backend/crates/d2r-app/src/favourites/favourites_view.rs
+  - backend/crates/d2r-app/src/inbound/favourites_commands.rs
+  - backend/crates/d2r-app/src/item_move.rs
+  - backend/crates/d2r-app/src/item_move/buffer_view.rs
+  - backend/crates/d2r-app/src/item_move/move_answer.rs
+  - backend/crates/d2r-app/src/models.rs
+  - backend/crates/d2r-http/src/fakes/favourites_commands.rs
+  - backend/crates/d2r-http/src/router/buffer.rs
+  - backend/crates/d2r-http/src/router/favourites.rs
+  - backend/crates/d2r-http/src/router/favourites/tests.rs
+  - backend/crates/d2r-http/src/router/item_move.rs
+  - doc/procedures/game-data-update.md
+  - doc/procedures/new-class-or-skills.md
+  - doc/procedures/new-item-quality-or-field.md
+  - doc/technical/architecture.md
+  - doc/technical/data-model.md
 type: refactor
 ordinal: 149000
 ---

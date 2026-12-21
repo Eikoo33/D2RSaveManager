@@ -5,13 +5,68 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:27Z'
-updated_date: '2026-12-21T21:17:13Z'
+updated_date: '2026-12-21T21:23:42Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/error_messages/buffer.rs
+  - backend/crates/d2r-app/src/error_messages/item_move.rs
+  - backend/crates/d2r-app/src/facade/buffer_commands.rs
+  - backend/crates/d2r-app/src/facade/favourites_commands.rs
+  - backend/crates/d2r-app/src/facade/move_commands.rs
+  - backend/crates/d2r-app/src/facade/tests.rs
+  - backend/crates/d2r-app/src/facade/tests/buffer_commands.rs
+  - backend/crates/d2r-app/src/facade/tests/favourites_commands.rs
+  - backend/crates/d2r-app/src/facade/tests/move_commands.rs
+  - backend/crates/d2r-app/src/favourites/favourite_items.rs
+  - backend/crates/d2r-app/src/inbound/buffer_commands.rs
+  - backend/crates/d2r-app/src/inbound/favourites_commands.rs
+  - backend/crates/d2r-app/src/inbound/move_commands.rs
+  - backend/crates/d2r-app/src/item_move.rs
+  - backend/crates/d2r-app/src/item_move/buffer.rs
+  - backend/crates/d2r-app/src/item_move/move_log.rs
+  - backend/crates/d2r-app/src/item_move/move_request.rs
+  - backend/crates/d2r-app/src/item_move/move_service.rs
+  - backend/crates/d2r-app/src/item_move/move_service/series.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/game_modes.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/limited_charms.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/logs.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/potions.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/series.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/stash.rs
+  - backend/crates/d2r-app/src/item_move/save_items.rs
+  - backend/crates/d2r-app/src/models/buffer.rs
+  - backend/crates/d2r-app/src/models/item_move.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/cached_read.rs
+  - backend/crates/d2r-app/src/scan/homonyms.rs
+  - backend/crates/d2r-app/src/scan/item_id.rs
+  - backend/crates/d2r-app/src/scan/item_identities.rs
+  - backend/crates/d2r-app/src/scan/item_key.rs
+  - backend/crates/d2r-app/src/scan/item_keys.rs
+  - backend/crates/d2r-app/src/scan/numbered_items.rs
+  - backend/crates/d2r-app/src/scan/snapshot.rs
+  - backend/crates/d2r-app/src/scan/stash_scan.rs
+  - backend/crates/d2r-http/src/fakes/buffer_commands.rs
+  - backend/crates/d2r-http/src/fakes/favourites_commands.rs
+  - backend/crates/d2r-http/src/fakes/move_commands.rs
+  - backend/crates/d2r-http/src/router/buffer/tests.rs
+  - backend/crates/d2r-http/src/router/favourites/tests.rs
+  - backend/crates/d2r-http/src/router/item_move.rs
+  - backend/crates/d2r-http/src/router/item_move/tests.rs
+  - backend/crates/d2r-http/src/router/item_move/tests/series.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-server/src/services.rs
+  - doc/procedures/new-item-location.md
+  - doc/procedures/new-item-type.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - doc/technical/rules-implementation.md
 type: refactor
 ordinal: 146000
 ---

@@ -5,13 +5,41 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-21T17:58:31Z'
-updated_date: '2026-12-21T21:17:32Z'
+updated_date: '2026-12-21T21:23:40Z'
 labels:
   - backend
   - docs
 milestone: m-11
 dependencies:
   - TASK-132
+modified_files:
+  - backend/crates/d2r-app/src/backup.rs
+  - backend/crates/d2r-app/src/backup/backup_history.rs
+  - backend/crates/d2r-app/src/backup/recorded_backups.rs
+  - backend/crates/d2r-app/src/facade.rs
+  - backend/crates/d2r-app/src/facade/application.rs
+  - backend/crates/d2r-app/src/facade/tests/data_commands.rs
+  - backend/crates/d2r-app/src/history.rs
+  - backend/crates/d2r-app/src/history/history_store.rs
+  - backend/crates/d2r-app/src/inbound.rs
+  - backend/crates/d2r-app/src/lib.rs
+  - backend/crates/d2r-app/src/logs/log_line.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/recorded_scans.rs
+  - backend/crates/d2r-app/src/scan/scan_history.rs
+  - backend/crates/d2r-app/src/scan/scan_scheduler.rs
+  - backend/crates/d2r-app/src/testing/history_store.rs
+  - backend/crates/d2r-app/src/testing/log_capture.rs
+  - backend/crates/d2r-http/src/fakes.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-http/src/views/history.rs
+  - backend/crates/d2r-infra/src/data_folder.rs
+  - backend/crates/d2r-infra/src/json_history_store.rs
+  - doc/development/testing.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
+  - doc/technical/storage.md
+  - tools/groma-accepted.txt
 type: refactor
 ordinal: 147000
 ---
