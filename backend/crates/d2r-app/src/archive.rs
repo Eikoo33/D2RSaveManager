@@ -12,10 +12,10 @@ use thiserror::Error;
 use crate::backup::game_process::GameProbe;
 use crate::error_chain::ErrorChain;
 use crate::models::archive::MoveResult;
+use crate::save_files::{character_files, eq_ignore_case, exists, file_name, resolve_folder};
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::SaveLibrary;
-use crate::scan::save_files::{character_files, eq_ignore_case, exists, file_name, resolve_folder};
 use crate::time::clock::Clock;
 
 /// A character to move: its folder (none or blank for the active characters) and its name.

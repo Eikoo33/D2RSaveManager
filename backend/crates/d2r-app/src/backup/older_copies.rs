@@ -11,8 +11,8 @@ use d2r_core::save_files::may_be_archive_folder;
 
 use crate::backup::BackupTarget;
 use crate::backup::mode_files::{KeptCharacter, is_file_of};
+use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::{EntryKind, ListedEntry, SaveStore};
-use crate::scan::save_files::{eq_ignore_case, file_name};
 
 /// Deletes, through `target`, from the dated folder `day` (read through `store`), the files of
 /// each of `characters` found in a folder of `day` other than its own: the top of `day` and its

@@ -8,9 +8,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use d2r_app::save_files::{character_files, is_archive_folder};
 use d2r_app::save_store::{FileMetadata, ListedEntry, SaveStore, SaveStoreError};
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
-use d2r_app::scan::save_files::{character_files, is_archive_folder};
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;

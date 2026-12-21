@@ -12,8 +12,8 @@ use d2r_core::save_files::{base_name, extension, is_character_extension, may_be_
 use d2r_save::character::read_d2s_without_items;
 
 use crate::backup::CopyFailure;
+use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::{EntryKind, SaveStore, SaveStoreError};
-use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::time::timestamp::Timestamp;
 
 /// The files of one mode, relative to the saves folder.

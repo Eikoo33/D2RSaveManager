@@ -12,11 +12,11 @@ use crate::backup::mode_files::character_mode;
 use crate::backup::restore_error::RestoreError;
 use crate::error_chain::ErrorChain;
 use crate::models::restore::RestoreResult;
-use crate::save_store::{SaveRewriter, SaveStoreError, SaveWriter};
-use crate::saves_write_lock::SavesWriteLock;
-use crate::scan::save_files::{
+use crate::save_files::{
     character_files, eq_ignore_case, exists, file_name, is_archive_folder, resolve_folder,
 };
+use crate::save_store::{SaveRewriter, SaveStoreError, SaveWriter};
+use crate::saves_write_lock::SavesWriteLock;
 use crate::time::clock::Clock;
 
 /// Folder of the data folder where a restore sets the replaced characters aside.

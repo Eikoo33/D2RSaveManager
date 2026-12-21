@@ -30,10 +30,10 @@ use crate::item_move::move_service::RefusedSource;
 use crate::item_move::save_items::{
     NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
+use crate::save_files::{file_name, is_archive_folder};
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::character_scan::description_level;
 use crate::scan::item_keys::ItemKeys;
-use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::stash_scan::STASH_LEVEL;
 use crate::scan::{MiscItems, is_ignored};
 

@@ -499,7 +499,7 @@ The checks run in this order. The first refusal stops the restore, before any wr
 | 1 | no backup folder in the settings | `AppFacade::restore_character` | `NoBackupFolder` | [`BAD_REQUEST`](api.md#bad-request) (400) |
 | 2 | `D2R.exe` runs | `RestoreService::restore`, the lock of the writes held | `GameRunning` | [`GAME_RUNNING`](api.md#game-running) (409) |
 | 3 | the day is not `YYYYMMDD-<suffix of the mode shown>` with a valid date, or its folder does not exist | `day_dir` | `BackupNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
-| 4 | the folder name in the backup breaks the rules | `scan::save_files::resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
+| 4 | the folder name in the backup breaks the rules | `save_files::resolve_folder` | `FolderName` | [`BAD_REQUEST`](api.md#bad-request) (400) |
 | 5 | no `.d2s` of the name at that place of the backup | `RestoreService::sources` | `CharacterNotFound` | [`NOT_FOUND`](api.md#not-found) (404) |
 | 6 | that save cannot be read from the disk | `RestoreService::sources` | `Store` | [`IO_ERROR`](api.md#io-error) (500) |
 | 7 | that save is not of the mode shown, or cannot be decoded (`mode_files::character_mode`) | `RestoreService::sources` | `DifferentGameMode` | [`DIFFERENT_GAME_MODE`](api.md#different-game-mode) (409) |

@@ -5,10 +5,10 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use crate::save_files::eq_ignore_case;
 use crate::save_store::{
     EntryKind, FileMetadata, ListedEntry, SaveRewriter, SaveStore, SaveStoreError, SaveWriter,
 };
-use crate::scan::save_files::eq_ignore_case;
 use crate::time::timestamp::Timestamp;
 
 /// Files (their content) and folders (no content), by path.

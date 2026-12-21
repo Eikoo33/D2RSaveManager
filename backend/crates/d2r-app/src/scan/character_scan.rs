@@ -32,8 +32,8 @@ use crate::models::skills::{SkillNames, SkillTrees};
 use crate::models::statistics::{
     CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
 };
+use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::FileMetadata;
-use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{
     Languages, Owner, SaveError, ScanView, describer_of, is_hidden, is_ignored, item_hash,
     occupied_cells, position,
