@@ -4,8 +4,6 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use d2r_core::game_mode::GameMode;
-
 use crate::backup::copies::{day_dir, delete_copy, deletion_refused_while_running, list_copies};
 use crate::backup::explorer::open_in_explorer;
 use crate::backup::restore::RestoreRequest;
@@ -22,31 +20,22 @@ use crate::settings::Settings;
 use super::{AppFacade, Ports, copies_dir, existing_copies_dir};
 
 impl<P: Ports> AppFacade<P> {
-    /// The snapshot of the backup `day` of the folder of the copies of the settings, in their
-    /// languages and with their miscellaneous items, read in the mode shown: a
-    /// backup of another mode is not found.
+    /// The snapshot of the backup `day`, read with the languages, the miscellaneous items and
+    /// the mode of the settings. A backup of another mode is not found.
     fn backup_snapshot(&self, day: &str) -> Result<Arc<Snapshot>, RestoreError> {
         let settings = self.settings.current();
-        let (dir, mode) = self.backup_dir(&settings, day)?;
+        let dir = self.backup_dir(&settings, day)?;
         Ok(self.backups.snapshot(&ScanSettings {
             saves_dir: dir,
-            game_mode: mode,
             ..ScanSettings::of(&settings)
         }))
     }
 
-    /// The folder of the backup `day` of the folder of the copies of `settings`, and the mode
-    /// shown, whose backups alone are found.
-    fn backup_dir(
-        &self,
-        settings: &Settings,
-        day: &str,
-    ) -> Result<(PathBuf, GameMode), RestoreError> {
+    /// The folder of the backup `day`, in the folder of the copies of `settings`. Only the
+    /// backups of the mode shown are found.
+    fn backup_dir(&self, settings: &Settings, day: &str) -> Result<PathBuf, RestoreError> {
         let mode = self.snapshot_of(settings).game_mode;
-        Ok((
-            day_dir(&self.saves, &copies_dir(settings)?, day, mode)?,
-            mode,
-        ))
+        day_dir(&self.saves, &copies_dir(settings)?, day, mode)
     }
 }
 
@@ -113,7 +102,7 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
     /// A backup of the mode shown.
     fn open_backup_copy_folder(&self, day: &str) -> Result<(), RestoreError> {
         let settings = self.settings.current();
-        let dir = self.backup_dir(&settings, day).map(|(dir, _)| dir);
+        let dir = self.backup_dir(&settings, day);
         open_in_explorer(&self.folders, dir)
     }
 }
