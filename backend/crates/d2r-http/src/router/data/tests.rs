@@ -9,10 +9,10 @@ use axum::http::Request;
 use axum::http::header::{ACCEPT, CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::data::data_folder::UnreadableDataFile;
 use d2r_app::data::data_import::DataImportError;
-use d2r_app::models::collection::CollectionState;
+use d2r_app::models::collection::{CollectionState, DatedOutcome};
 use d2r_app::models::data::{
-    CurrentCollection, DataImportInspection, DataImportResult, HistoryKind, ImportedCollection,
-    ImportedFavouriteList, ImportedHistory,
+    CurrentCollection, DataImportInspection, DataImportResult, DatedImported, HistoryKind,
+    ImportedCollection, ImportedDatedCollection, ImportedFavouriteList, ImportedHistory,
 };
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::{GameKind, GameMode};
@@ -189,12 +189,27 @@ fn inspecting() -> FakeApp {
             history: HistoryKind::Backups,
             exists: false,
         }],
+        dated_collections: vec![ImportedDatedCollection {
+            mode: GameMode::new(GameKind::Warlock, false),
+            started_at: Timestamp::from_millis(1_767_225_600_000),
+            current_started_at: Some(Timestamp::from_millis(1_767_225_660_000)),
+            current_unreadable: false,
+            already_trophy: false,
+            choice_required: true,
+        }],
     });
     app.data.import = Ok(DataImportResult {
         settings: true,
         collections: 1,
         favourite_lists: 2,
         histories: 1,
+        dated_collections: vec![DatedImported {
+            mode: GameMode::new(GameKind::Warlock, false),
+            dated: DatedOutcome::Replaced,
+            set_aside: Some(
+                "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json".to_owned(),
+            ),
+        }],
     });
     app
 }
@@ -227,6 +242,14 @@ async fn the_zip_of_an_inspection_is_passed_on_and_its_answer_served() {
                 "exists": true,
             }],
             "histories": [{ "history": "backups", "exists": false }],
+            "datedCollections": [{
+                "mode": { "gameKind": "rotw", "hardcore": false },
+                "startedAt": 1_767_225_600_000_i64,
+                "currentStartedAt": 1_767_225_660_000_i64,
+                "currentUnreadable": false,
+                "alreadyTrophy": false,
+                "choiceRequired": true,
+            }],
         })
     );
     assert_eq!(*app.data.received.lock().unwrap(), [zip]);
@@ -239,7 +262,17 @@ async fn the_zip_of_an_import_is_passed_on_and_what_it_replaced_served() {
     assert_eq!(answer.status, 200);
     assert_eq!(
         answer.body,
-        json!({ "settings": true, "collections": 1, "favouriteLists": 2, "histories": 1 })
+        json!({
+            "settings": true,
+            "collections": 1,
+            "favouriteLists": 2,
+            "histories": 1,
+            "datedCollections": [{
+                "mode": { "gameKind": "rotw", "hardcore": false },
+                "dated": "replaced",
+                "setAside": "C:\\data\\set-aside\\20261210\\dated-collection-ROTW-003000.json",
+            }],
+        })
     );
     assert_eq!(*app.data.received.lock().unwrap(), [zip_of(10)]);
 }

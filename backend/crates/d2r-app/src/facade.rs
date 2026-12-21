@@ -35,6 +35,7 @@ use crate::collection::collection_service::{
 };
 use crate::collection::collection_store::CollectionStore;
 use crate::collection::copy_store::CollectionCopyStore;
+use crate::collection::dated_restore::DatedChoice;
 use crate::collection::dated_service::{
     DatedAction, DatedCollectionError, DatedDeleted, DatedOverview,
     refused_while_running as dated_refused_while_running,
@@ -73,7 +74,9 @@ use crate::logs::logs_folder;
 use crate::logs::recent_logs::{LogQuery, recent_logs};
 use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
-use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
+use crate::models::collection::{
+    CollectionBackup, CollectionRestored, CollectionView, DatedOutcome,
+};
 use crate::models::data::{DataImportInspection, DataImportResult};
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::logs::RecentLogs;
@@ -486,6 +489,8 @@ impl<P: Ports> AppFacade<P> {
         DataImport {
             folder: &self.data,
             collections: &*self.collections.store,
+            clock: &self.clock,
+            data_dir: &self.data_dir,
         }
     }
 
@@ -593,6 +598,20 @@ fn resolve<'a>(snapshot: &'a Snapshot, key: &ItemKey) -> Result<&'a ItemId, Item
         .item_keys
         .item(key)
         .ok_or_else(|| ItemMoveError::UnknownItem(key.clone()))
+}
+
+/// Whether the import that ended with `written` wrote the dated collection of `mode`.
+fn dated_written(written: &Result<DataImportResult, DataImportError>, mode: GameMode) -> bool {
+    match written {
+        Ok(result) => result.dated_collections.iter().any(|dated| {
+            dated.mode == mode
+                && matches!(dated.dated, DatedOutcome::Restored | DatedOutcome::Replaced)
+        }),
+        Err(DataImportError::WriteFailed { written, .. }) => {
+            written.contains(&DataFile::DatedCollection(mode).path())
+        }
+        Err(_) => false,
+    }
 }
 
 /// The folder of the copies of `settings`, refused when none is set.
@@ -874,7 +893,11 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
 
     /// Refused while a copy, a deletion of a backup, an import or another restore runs, the
     /// refusal naming it. A copy asked during the restore waits for its end.
-    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+    fn restore_collection(
+        &self,
+        day: &str,
+        dated: Option<DatedChoice>,
+    ) -> Result<CollectionRestored, CollectionCopyError> {
         let settings = self.settings.current();
         let mode = self.snapshot_of(&settings).game_mode;
         self.copies
@@ -889,6 +912,7 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
                         day,
                         folder: folder.as_deref(),
                         data_dir: &self.data_dir,
+                        dated,
                     },
                 )
             })
@@ -913,7 +937,11 @@ impl<P: Ports> DataCommands for AppFacade<P> {
     /// under those locks, even after a write that failed: the memory follows the disk. The
     /// saves are then scanned (`Change`), so that the collections imported are completed at
     /// once by what the saves hold.
-    fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError> {
+    fn import_data(
+        &self,
+        zip: &[u8],
+        dated: Option<DatedChoice>,
+    ) -> Result<DataImportResult, DataImportError> {
         if self.importing.swap(true, Ordering::SeqCst) {
             return Err(refused(DataImportError::ImportRunning));
         }
@@ -935,15 +963,18 @@ impl<P: Ports> DataCommands for AppFacade<P> {
                         .lock()
                         .unwrap_or_else(PoisonError::into_inner);
                     let written = if import.holds(&DataFile::Settings) {
-                        self.settings.reloaded_after(|| use_case.write(&import))
+                        self.settings
+                            .reloaded_after(|| use_case.write(&import, dated))
                     } else {
-                        use_case.write(&import)
+                        use_case.write(&import, dated)
                     };
                     for mode in import.collection_modes() {
                         known.forget(mode);
                     }
                     for mode in import.dated_modes() {
-                        known.forget_dated(mode);
+                        if dated_written(&written, mode) {
+                            known.forget_dated(mode);
+                        }
                     }
                     written
                 });
@@ -953,6 +984,10 @@ impl<P: Ports> DataCommands for AppFacade<P> {
                 written
             })
             .map_err(refused_while_running)?;
+        if let Err(DataImportError::DatedChoiceRequired { .. }) = written {
+            // refused before any write: nothing to read again nor to scan
+            return written;
+        }
         let current = self.settings.current();
         if import.holds(&DataFile::Settings) {
             follow_settings(&self.scan_schedule, &previous, &current);

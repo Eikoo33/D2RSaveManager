@@ -12,7 +12,9 @@ use tracing::Level;
 use super::{COPIES, Facade, Fixture, T0, with_backups, with_collection_copies, with_lydia};
 use crate::backup::BackupTrigger;
 use crate::backup::recorded_backups::ExclusiveWork;
+use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::dated_collection::DatedCollection;
+use crate::collection::dated_restore::DatedChoice;
 use crate::collection::dated_service::{
     DatedAction, DatedBlocked, DatedCollectionError, DatedState,
 };
@@ -20,8 +22,11 @@ use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection
 use crate::collection::rune_counts::RuneCounts;
 use crate::collection::start_snapshot::StartSnapshot;
 use crate::collection::trophy::Trophy;
-use crate::data::data_folder::DataFile;
-use crate::inbound::{BackupCommands, CollectionCommands, DataCommands, TrayFacade};
+use crate::data::data_folder::{CheckedContent, DataFile};
+use crate::data::data_import::DataImportError;
+use crate::history::history_store::HistoryPageSize;
+use crate::inbound::{Application, BackupCommands, CollectionCommands, DataCommands, TrayFacade};
+use crate::models::collection::DatedOutcome;
 use crate::testing::data_folder::FakeDataFolder;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
@@ -92,6 +97,10 @@ fn importing_dated(mut fixture: Fixture, imported: i64) -> Fixture {
     let store = fixture.dated_collections.clone();
     fixture.data = FakeDataFolder::default()
         .with_dated_store(&store)
+        .checking(
+            b"dated",
+            Ok(CheckedContent::DatedCollection(dated(imported))),
+        )
         .after_write(move |file, _| {
             if let DataFile::DatedCollection(mode) = file {
                 store.save_dated(*mode, &dated(imported)).expect("saved");
@@ -108,14 +117,11 @@ fn a_dated_collection_imported_is_the_one_held_at_once_and_the_scans_keep_it() {
     assert_eq!(facade.dated_collections().dated, DatedState::Absent);
 
     facade
-        .import_data(&zip(&[("collection/rotw-dated.json", "dated")]))
+        .import_data(&zip(&[("collection/rotw-dated.json", "dated")]), None)
         .expect("imported");
 
     // the scan after the import records the items of Lydia in it: its snapshot is empty
-    let started_at = |facade: &Facade| match facade.dated_collections().dated {
-        DatedState::InProgress { started_at, .. } => Some(started_at),
-        DatedState::Absent | DatedState::Unreadable => None,
-    };
+    let started_at = held_since;
     assert_eq!(started_at(&facade), Some(Timestamp::from_millis(T0 - 5)));
     facade.rescan_now();
     assert_eq!(started_at(&facade), Some(Timestamp::from_millis(T0 - 5)));
@@ -125,6 +131,75 @@ fn a_dated_collection_imported_is_the_one_held_at_once_and_the_scans_keep_it() {
         panic!("no dated collection kept");
     };
     assert_eq!(kept.started_at(), Timestamp::from_millis(T0 - 5));
+}
+
+/// The start of the dated collection held by `facade`, if one is held.
+fn held_since(facade: &Facade) -> Option<Timestamp> {
+    match facade.dated_collections().dated {
+        DatedState::InProgress { started_at, .. } => Some(started_at),
+        DatedState::Absent | DatedState::Unreadable => None,
+    }
+}
+
+#[test]
+fn an_import_that_brings_another_dated_collection_follows_the_choice_of_the_user() {
+    let fixture = importing_dated(with_lydia("en"), T0 - 5);
+    let facade = fixture.facade();
+    facade.start_dated_collection().expect("started");
+    let size = HistoryPageSize::new(20).expect("a page size");
+    let scans = facade.scan_page(0, size).total;
+    let import = || zip(&[("collection/rotw-dated.json", "dated")]);
+
+    // without a choice: refused before any write, and nothing scanned again
+    assert_eq!(
+        facade.import_data(&import(), None),
+        Err(DataImportError::DatedChoiceRequired {
+            modes: vec![GameMode::default()]
+        })
+    );
+    assert_eq!(facade.scan_page(0, size).total, scans);
+    assert!(fixture.data.written().is_empty());
+    // kept: the one in progress stays the one held
+    let kept = facade.import_data(&import(), Some(DatedChoice::Keep));
+    assert_eq!(
+        kept.map(|result| result.dated_collections[0].dated),
+        Ok(DatedOutcome::Kept)
+    );
+    assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
+    // replaced: the one of the zip is held at once
+    let replaced = facade.import_data(&import(), Some(DatedChoice::Replace));
+    assert_eq!(
+        replaced.map(|result| result.dated_collections[0].dated),
+        Ok(DatedOutcome::Replaced)
+    );
+    assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0 - 5)));
+}
+
+#[test]
+fn a_dated_collection_that_an_import_failed_to_write_is_not_read_again() {
+    let mut fixture = importing_dated(with_lydia("en"), T0 - 5);
+    fixture.data = fixture
+        .data
+        .clone()
+        .failing_write("collection/rotw-dated.json", "disk full");
+    let facade = fixture.facade();
+    facade.start_dated_collection().expect("started");
+    // the store changed behind the back of the application: only a read would show it
+    fixture
+        .dated_collections
+        .save_dated(GameMode::default(), &dated(T0 - 9))
+        .expect("saved");
+
+    let imported = facade.import_data(
+        &zip(&[("collection/rotw-dated.json", "dated")]),
+        Some(DatedChoice::Replace),
+    );
+
+    assert!(
+        matches!(imported, Err(DataImportError::WriteFailed { .. })),
+        "{imported:?}"
+    );
+    assert_eq!(held_since(&facade), Some(Timestamp::from_millis(T0)));
 }
 
 /// What the start and the deletion of the dated collection of the mode shown answer, and what
@@ -194,7 +269,7 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
         sent.send(start_and_delete(&during)).expect("test waiting");
     });
     facade
-        .restore_collection("20261216-ROTW")
+        .restore_collection("20261216-ROTW", None)
         .expect("restored");
     assert_eq!(
         answers_rx.recv().expect("asked during the restore"),
@@ -212,7 +287,7 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
     });
     // a zip without settings: their lock is held while they are written
     facade
-        .import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]))
+        .import_data(&zip(&[("favourites/rotw/Runes.json", "{}")]), None)
         .expect("imported");
     assert_eq!(
         answers_rx.recv().expect("asked during the import"),
@@ -225,4 +300,41 @@ fn a_dated_collection_is_neither_started_nor_deleted_while_a_backup_or_a_work_ru
     // once nothing runs
     assert!(facade.start_dated_collection().is_ok());
     assert!(facade.delete_dated_collection().is_ok());
+}
+
+#[test]
+fn a_dated_collection_restored_is_the_one_held_at_once_and_the_scans_keep_it() {
+    let mut fixture = with_collection_copies();
+    fixture.collections = fixture.collections.clone().with_dated_copy(
+        "C:\\D2R\\copies\\20261216-ROTW\\collection-dated.json",
+        dated(T0 - 5),
+    );
+    fixture.dated_collections = fixture
+        .dated_collections
+        .clone()
+        .with_dated(GameMode::default(), dated(T0 - 9));
+    let facade = fixture.facade();
+    let started_at = held_since;
+    // the one in progress is held before the restore
+    assert_eq!(started_at(&facade), Some(Timestamp::from_millis(T0 - 9)));
+    assert_eq!(
+        facade.restore_collection("20261216-ROTW", None),
+        Err(CollectionCopyError::DatedChoiceRequired)
+    );
+
+    let restored = facade
+        .restore_collection("20261216-ROTW", Some(DatedChoice::Replace))
+        .expect("restored");
+
+    assert_eq!(restored.dated, DatedOutcome::Replaced);
+    assert_eq!(started_at(&facade), Some(Timestamp::from_millis(T0 - 5)));
+    // the scan records the items of Lydia in it, and writes it: its snapshot is empty
+    facade.rescan_now();
+    assert_eq!(started_at(&facade), Some(Timestamp::from_millis(T0 - 5)));
+    let LoadedDatedCollection::Kept(kept) =
+        fixture.dated_collections.load_dated(GameMode::default())
+    else {
+        panic!("no dated collection kept");
+    };
+    assert_eq!(kept.started_at(), Timestamp::from_millis(T0 - 5));
 }

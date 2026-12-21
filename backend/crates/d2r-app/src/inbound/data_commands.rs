@@ -1,6 +1,7 @@
 //! The commands of the data of the data folder: `GET /api/data/export`,
 //! `POST /api/data/import/inspect` and `POST /api/data/import`.
 
+use crate::collection::dated_restore::DatedChoice;
 use crate::data::data_export::DataExportFile;
 use crate::data::data_folder::UnreadableDataFile;
 use crate::data::data_import::DataImportError;
@@ -19,7 +20,12 @@ pub trait DataCommands {
 
     /// Imports the zip of an export `zip`: checked whole, then each of its files written over
     /// the one of the data folder, then the settings, the histories and the collections it
-    /// held read again. Refused while a backup, another import or a restore of the collection
-    /// runs.
-    fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError>;
+    /// held read again. A dated collection of the zip is put back, kept or replaced as the
+    /// user chose (`dated`) when another one is in progress. Refused while a backup, another
+    /// import or a restore of the collection runs, and without a choice when one is needed.
+    fn import_data(
+        &self,
+        zip: &[u8],
+        dated: Option<DatedChoice>,
+    ) -> Result<DataImportResult, DataImportError>;
 }

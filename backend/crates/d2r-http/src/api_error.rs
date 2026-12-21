@@ -182,7 +182,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::BackupDeletionRunning
         | ErrorCode::DataImportRunning
         | ErrorCode::CollectionRestoreRunning
-        | ErrorCode::CollectionCopyUnreadable => StatusCode::CONFLICT,
+        | ErrorCode::CollectionCopyUnreadable
+        | ErrorCode::DatedCollectionChoiceRequired => StatusCode::CONFLICT,
     }
 }
 
@@ -206,7 +207,7 @@ mod tests {
     use crate::contract::Contract;
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 43] = [
+    const STATUSES: [(ErrorCode, u16); 44] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -250,6 +251,7 @@ mod tests {
         (ErrorCode::CollectionRestoreRunning, 409),
         (ErrorCode::CollectionCopyNotFound, 404),
         (ErrorCode::CollectionCopyUnreadable, 409),
+        (ErrorCode::DatedCollectionChoiceRequired, 409),
     ];
 
     #[test]

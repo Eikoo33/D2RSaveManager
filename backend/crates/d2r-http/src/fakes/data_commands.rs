@@ -3,6 +3,7 @@
 
 use std::sync::Mutex;
 
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::data::data_export::DataExportFile;
 use d2r_app::data::data_folder::UnreadableDataFile;
 use d2r_app::data::data_import::DataImportError;
@@ -39,12 +40,14 @@ impl Default for FakeData {
                 collections: Vec::new(),
                 favourite_lists: Vec::new(),
                 histories: Vec::new(),
+                dated_collections: Vec::new(),
             }),
             import: Ok(DataImportResult {
                 settings: false,
                 collections: 0,
                 favourite_lists: 0,
                 histories: 0,
+                dated_collections: Vec::new(),
             }),
             received: Mutex::default(),
         }
@@ -68,7 +71,12 @@ impl DataCommands for FakeApp {
         self.data.inspection.clone()
     }
 
-    fn import_data(&self, zip: &[u8]) -> Result<DataImportResult, DataImportError> {
+    /// The choice of the dated collection is not passed by the route yet.
+    fn import_data(
+        &self,
+        zip: &[u8],
+        _: Option<DatedChoice>,
+    ) -> Result<DataImportResult, DataImportError> {
         self.data.receive(zip);
         self.data.import.clone()
     }

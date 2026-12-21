@@ -5,9 +5,11 @@ use std::sync::Mutex;
 
 use d2r_app::collection::backup_copies::CollectionCopyError;
 use d2r_app::collection::collection_service::CollectionError;
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::inbound::CollectionCommands;
 use d2r_app::models::collection::{
-    CollectionBackup, CollectionRestored, CollectionState, CollectionView, OriginLabels,
+    CollectionBackup, CollectionRestored, CollectionState, CollectionView, DatedOutcome,
+    OriginLabels,
 };
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
@@ -21,7 +23,7 @@ pub(crate) enum CollectionCommand {
     MarkSeen,
     Novelties(GameMode),
     Copies,
-    Restore(String),
+    Restore(String, Option<DatedChoice>),
 }
 
 /// The answers of the collections, and the commands they received.
@@ -135,14 +137,21 @@ impl CollectionCommands for FakeApp {
     }
 
     /// The copy restored started at 5 with 12 finds, the collection replaced set aside.
-    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+    fn restore_collection(
+        &self,
+        day: &str,
+        dated: Option<DatedChoice>,
+    ) -> Result<CollectionRestored, CollectionCopyError> {
         let restored = CollectionRestored {
             day: day.to_owned(),
             started_at: Timestamp::from_millis(5),
             found: 12,
             set_aside: Some(r"C:\data\set-aside\20261216\collection-ROTW-143012.json".to_owned()),
+            dated: DatedOutcome::None,
+            dated_set_aside: None,
+            trophies_added: 0,
         };
         self.collections
-            .copy_command(CollectionCommand::Restore(day.to_owned()), restored)
+            .copy_command(CollectionCommand::Restore(day.to_owned(), dated), restored)
     }
 }

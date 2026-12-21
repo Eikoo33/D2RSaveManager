@@ -8,6 +8,7 @@ use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::collection::backup_copies::CollectionCopyError;
 use d2r_app::collection::collection_service::CollectionError;
+use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::models::collection::CollectionBackup;
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::time::timestamp::Timestamp;
@@ -128,6 +129,9 @@ async fn the_copies_of_the_collection_are_listed() {
             readable: true,
             started_at: Some(Timestamp::from_millis(5)),
             found: Some(12),
+            dated_started_at: Some(Timestamp::from_millis(6)),
+            dated_unreadable: false,
+            trophies: Some(1),
         },
         CollectionBackup {
             day: "20261215-ROTW".to_owned(),
@@ -135,6 +139,9 @@ async fn the_copies_of_the_collection_are_listed() {
             readable: false,
             started_at: None,
             found: None,
+            dated_started_at: None,
+            dated_unreadable: true,
+            trophies: None,
         },
     ];
     let app = Arc::new(app);
@@ -144,9 +151,11 @@ async fn the_copies_of_the_collection_are_listed() {
             200,
             json!([
                 {"day": "20261216-ROTW", "date": "2026-12-16", "readable": true,
-                    "startedAt": 5, "found": 12},
+                    "startedAt": 5, "found": 12, "datedStartedAt": 6,
+                    "datedUnreadable": false, "trophies": 1},
                 {"day": "20261215-ROTW", "date": "2026-12-15", "readable": false,
-                    "startedAt": null, "found": null}
+                    "startedAt": null, "found": null, "datedStartedAt": null,
+                    "datedUnreadable": true, "trophies": null}
             ])
         )
     );
@@ -188,12 +197,24 @@ async fn a_copy_is_restored_by_its_day() {
         (
             200,
             json!({"day": "20261216-ROTW", "startedAt": 5, "found": 12,
-                "setAside": r"C:\data\set-aside\20261216\collection-ROTW-143012.json"})
+                "setAside": r"C:\data\set-aside\20261216\collection-ROTW-143012.json",
+                "dated": "none", "datedSetAside": null, "trophiesAdded": 0})
         )
     );
+    let (status, _) = send(
+        &app,
+        "POST",
+        "/api/collection/restore",
+        Some(r#"{"day":"20261215-ROTW","dated":"replace"}"#),
+    )
+    .await;
+    assert_eq!(status, 200);
     assert_eq!(
         received(&app),
-        [CollectionCommand::Restore("20261216-ROTW".to_owned())]
+        [
+            CollectionCommand::Restore("20261216-ROTW".to_owned(), None),
+            CollectionCommand::Restore("20261215-ROTW".to_owned(), Some(DatedChoice::Replace))
+        ]
     );
 }
 
@@ -210,7 +231,11 @@ async fn a_restore_without_a_day_is_refused_before_any_command() {
             "{body}"
         );
     }
-    for body in [Some(r#"{"day":1}"#), None] {
+    for body in [
+        Some(r#"{"day":1}"#),
+        Some(r#"{"day":"20261216-ROTW","dated":"maybe"}"#),
+        None,
+    ] {
         let (status, answer) = send(&app, "POST", "/api/collection/restore", body).await;
         assert_eq!(
             (status, &answer["code"]),
@@ -300,7 +325,7 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
         assert_eq!(logged, [], "{code}");
         assert_eq!(
             received(&app),
-            [CollectionCommand::Restore(day())],
+            [CollectionCommand::Restore(day(), None)],
             "{code}"
         );
     }

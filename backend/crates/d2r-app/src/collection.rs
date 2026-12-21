@@ -23,6 +23,7 @@ pub mod collection_store;
 pub(crate) mod collection_view;
 pub mod copy_store;
 pub mod dated_collection;
+pub mod dated_restore;
 pub mod dated_service;
 pub mod dated_store;
 pub mod item_identity;

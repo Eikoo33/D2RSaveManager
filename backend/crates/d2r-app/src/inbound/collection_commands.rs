@@ -6,6 +6,7 @@ use d2r_core::game_mode::GameMode;
 
 use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_service::CollectionError;
+use crate::collection::dated_restore::DatedChoice;
 use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
 
 /// The collections, as their inbound adapters command them.
@@ -28,8 +29,14 @@ pub trait CollectionCommands {
     fn collection_copies(&self) -> Result<Vec<CollectionBackup>, CollectionCopyError>;
 
     /// Replaces the collection of the mode shown by its copy in the backup `day`, the current
-    /// one set aside in the data folder first. Refused while a backup, the writes of an import
-    /// or another restore run, for a copy unknown or unreadable, and when the current one
-    /// cannot be set aside or the copy written.
-    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError>;
+    /// one set aside in the data folder first, then puts back the trophies and the dated
+    /// collection of the backup, the dated collection as the user chose (`dated`) when another
+    /// one is in progress. Refused while a backup, the writes of an import or another restore
+    /// run, for a copy unknown or unreadable, without a choice when one is needed, and when
+    /// what is replaced cannot be set aside or the copy written.
+    fn restore_collection(
+        &self,
+        day: &str,
+        dated: Option<DatedChoice>,
+    ) -> Result<CollectionRestored, CollectionCopyError>;
 }

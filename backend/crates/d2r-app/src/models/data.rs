@@ -4,7 +4,7 @@
 use d2r_core::game_mode::GameMode;
 use serde::Serialize;
 
-use crate::models::collection::CollectionState;
+use crate::models::collection::{CollectionState, DatedOutcome};
 use crate::time::timestamp::Timestamp;
 
 /// What a zip of an export holds, compared with the data folder (`POST
@@ -24,6 +24,28 @@ pub struct DataImportInspection {
     pub favourite_lists: Vec<ImportedFavouriteList>,
     /// The histories of the zip, in its order.
     pub histories: Vec<ImportedHistory>,
+    /// The dated collections of the zip, in its order.
+    pub dated_collections: Vec<ImportedDatedCollection>,
+}
+
+/// A dated collection of the zip, compared with the dated collection in progress of its mode.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportedDatedCollection {
+    /// Its game mode.
+    pub mode: GameMode,
+    /// When it was started.
+    pub started_at: Timestamp,
+    /// When the dated collection in progress of its mode was started; none when there is none
+    /// or when it cannot be read.
+    pub current_started_at: Option<Timestamp>,
+    /// The dated collection in progress of its mode cannot be read.
+    pub current_unreadable: bool,
+    /// A trophy of its mode or of the zip has its start date: it is not put back.
+    pub already_trophy: bool,
+    /// Another dated collection of its mode is in progress, readable or not: the import needs
+    /// the choice of the user.
+    pub choice_required: bool,
 }
 
 /// A collection of the zip, and the one of its mode in the data folder that it would replace.
@@ -85,8 +107,9 @@ pub enum HistoryKind {
     Backups,
 }
 
-/// What an import replaced (`POST /api/data/import`): the number of files of each kind.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+/// What an import replaced (`POST /api/data/import`): the number of files of each kind, and what
+/// became of each dated collection of the zip.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DataImportResult {
     /// The settings were replaced.
@@ -97,4 +120,19 @@ pub struct DataImportResult {
     pub favourite_lists: usize,
     /// Number of histories replaced.
     pub histories: usize,
+    /// What became of each dated collection of the zip, in its order.
+    pub dated_collections: Vec<DatedImported>,
+}
+
+/// What an import did with a dated collection of the zip.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DatedImported {
+    /// Its game mode.
+    pub mode: GameMode,
+    /// What became of it.
+    pub dated: DatedOutcome,
+    /// The file the dated collection it replaced was set aside in, its full path as Windows
+    /// writes it; none when none was replaced.
+    pub set_aside: Option<String>,
 }

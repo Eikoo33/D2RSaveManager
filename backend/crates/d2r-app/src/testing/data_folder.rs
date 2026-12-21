@@ -1,15 +1,16 @@
 //! Hand-written data folder for the tests: the files it holds, or the file that cannot be read,
 //! a zip that writes the manifest and the paths of its files as text, so that a test reads
 //! what was zipped, and for an import, a zip written as text, its entries separated by control characters, a manifest
-//! written as text, the checks the test chose and the writes, kept; its trophies are those of a
-//! fake store of the dated collections.
+//! written as text, the checks the test chose and the writes, kept; its dated collections and
+//! its trophies are those of a fake store of the dated collections.
 
 use std::io;
+use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use d2r_core::game_mode::GameMode;
 
-use crate::collection::dated_store::DatedCollectionStore;
+use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::trophy::Trophy;
 use crate::data::data_folder::{
     CheckedContent, DataFile, DataFileBytes, DataFolder, Manifest, UnreadableDataFile, ZipEntry,
@@ -193,5 +194,14 @@ impl DataFolder for FakeDataFolder {
 
     fn write_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()> {
         self.state().dated.save_trophies(mode, trophies)
+    }
+
+    fn dated(&self, mode: GameMode) -> LoadedDatedCollection {
+        self.state().dated.load_dated(mode)
+    }
+
+    fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        let dated = self.state().dated.clone();
+        dated.set_aside_dated(mode, to)
     }
 }

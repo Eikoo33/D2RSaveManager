@@ -53,6 +53,13 @@ impl ToErrorReport for CollectionCopyError {
             CollectionCopyError::Unwritable(_) => {
                 io_error(owned(language, "error.collection.unwritable"))
             }
+            CollectionCopyError::DatedChoiceRequired => error(
+                ErrorCode::DatedCollectionChoiceRequired,
+                owned(language, "error.collection.datedChoiceRequired"),
+            ),
+            CollectionCopyError::TrophiesUnreadable(_) => {
+                io_error(owned(language, "error.collection.trophiesUnreadable"))
+            }
             CollectionCopyError::Store(failure) => io_error(store_message(failure)),
         }
     }
@@ -156,6 +163,20 @@ mod tests {
     }
 
     #[test]
+    fn a_restore_without_the_choice_of_the_dated_collection_is_refused_with_its_own_code() {
+        assert_eq!(
+            both(&CollectionCopyError::DatedChoiceRequired),
+            expected(
+                ErrorCode::DatedCollectionChoiceRequired,
+                "The backup holds another dated collection than the one in progress: choose \
+                 which one to keep.",
+                "Le backup contient une autre collection datée que celle en cours : choisissez \
+                 celle à garder.",
+            )
+        );
+    }
+
+    #[test]
     fn a_restore_that_cannot_write_is_a_disk_error_without_its_reason() {
         assert_eq!(
             both(&CollectionCopyError::NotSetAside("disk full".to_owned())),
@@ -171,6 +192,17 @@ mod tests {
                 ErrorCode::IoError,
                 "The collection could not be written.",
                 "La collection n'a pas pu être écrite.",
+            )
+        );
+        assert_eq!(
+            both(&CollectionCopyError::TrophiesUnreadable(
+                "bad json".to_owned()
+            )),
+            expected(
+                ErrorCode::IoError,
+                "The trophies of this game mode cannot be read: the collection was not restored.",
+                "Les trophées de ce mode de jeu sont illisibles : la collection n'a pas été \
+                 restaurée.",
             )
         );
         let unlistable = SaveStoreError::Unlistable {

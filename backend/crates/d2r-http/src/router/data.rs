@@ -26,9 +26,10 @@ pub(super) fn inspect_import(
     inspection.map_err(|error| app_error(&error, &state.app.settings()))
 }
 
-/// `POST /api/data/import`: the zip of the body imported, and what it replaced.
+/// `POST /api/data/import`: the zip of the body imported, and what it replaced. The choice of
+/// the user about a dated collection in conflict is not passed yet: such an import is refused.
 pub(super) fn import(state: &ApiState, zip: &[u8]) -> Result<DataImportResult, Failure> {
-    let imported = state.app.import_data(zip);
+    let imported = state.app.import_data(zip, None);
     imported.map_err(|error| app_error(&error, &state.app.settings()))
 }
 

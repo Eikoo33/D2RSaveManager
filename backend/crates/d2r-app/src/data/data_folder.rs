@@ -4,11 +4,14 @@
 //! adapter lives in `d2r-infra`.
 
 use std::io;
+use std::path::Path;
 
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::validate_windows_name;
 use thiserror::Error;
 
+use crate::collection::dated_collection::DatedCollection;
+use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::mode_collection::Collection;
 use crate::collection::trophy::Trophy;
 use crate::time::timestamp::Timestamp;
@@ -166,9 +169,11 @@ pub struct ZipEntry {
 pub enum CheckedContent {
     /// The collection of a game mode.
     Collection(Collection),
+    /// The dated collection of a game mode.
+    DatedCollection(DatedCollection),
     /// The trophies of a game mode, sorted by start date.
     Trophies(Vec<Trophy>),
-    /// The settings, a dated collection, a favourite list or a history.
+    /// The settings, a favourite list or a history.
     Other,
 }
 
@@ -210,6 +215,14 @@ pub trait DataFolder {
     /// Writes `trophies` as the trophies of `mode`, replacing those of the data folder, whole
     /// or not at all.
     fn write_trophies(&self, mode: GameMode, trophies: &[Trophy]) -> io::Result<()>;
+
+    /// The dated collection of `mode` in the data folder.
+    fn dated(&self, mode: GameMode) -> LoadedDatedCollection;
+
+    /// Copies the file of the dated collection of `mode`, as it is (readable or not), to the
+    /// new file `to`, creating its folders; refused when `to` exists. Whether there was a file
+    /// to copy.
+    fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool>;
 }
 
 #[cfg(test)]

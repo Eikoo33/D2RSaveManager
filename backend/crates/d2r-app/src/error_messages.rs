@@ -131,6 +131,9 @@ pub enum ErrorCode {
     CollectionCopyNotFound,
     /// The copy of the collection cannot be read: it is never restored.
     CollectionCopyUnreadable,
+    /// The backup or the zip holds another dated collection than the one in progress, and the
+    /// user did not choose which one is kept.
+    DatedCollectionChoiceRequired,
 }
 }
 
