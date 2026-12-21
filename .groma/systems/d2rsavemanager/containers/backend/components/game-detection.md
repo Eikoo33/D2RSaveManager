@@ -7,7 +7,7 @@ groma:
   parent: backend
   code:
     - scanner: rust
-      file: backend/crates/d2r-app/src/backup/game_process.rs
+      file: backend/crates/d2r-app/src/game_process.rs
   technology: Rust, crate d2r-app
 description: 'Tells whether Diablo II: Resurrected is running'
 ---

@@ -20,6 +20,11 @@ groma:
       file: backend/crates/d2r-app/src/export/sheet.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/export/table.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/export/export_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/export/export_error_reports.rs
+      symbol: to_error_report
   technology: Rust, crate d2r-app
 description: 'Exports the items into sheets: CSV zip, Excel or JSON'
 ---

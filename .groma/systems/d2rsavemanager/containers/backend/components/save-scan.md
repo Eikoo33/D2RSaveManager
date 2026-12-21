@@ -26,6 +26,11 @@ groma:
       file: backend/crates/d2r-app/src/scan/recorded_scans.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/mode_entries.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/scan_error_reports.rs
+      symbol: to_error_report
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/scan_history.rs
   technology: Rust, crate d2r-app
 description: Reads the saves folder into an immutable snapshot
 ---

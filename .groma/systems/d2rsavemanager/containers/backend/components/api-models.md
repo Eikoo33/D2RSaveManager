@@ -1,21 +1,30 @@
 ---
 type: C4 Component
-title: API data model
+title: Scan data model
 status: stable
 groma:
   id: api-models
   parent: backend
   code:
     - scanner: rust
-      file: backend/crates/d2r-app/src/models.rs
+      file: backend/crates/d2r-app/src/scan/items_dto.rs
+      symbol: serialize
     - scanner: rust
-      file: backend/crates/d2r-app/src/models/quests.rs
+      file: backend/crates/d2r-app/src/scan/quests_dto.rs
       symbol: all
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/saves_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/skills_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/statistics_dto.rs
   technology: Rust, crate d2r-app, serde
-description: Data transfer objects served by the API
+description: Data transfer objects the scan fills
 ---
 
-The serialisable structures the API returns: characters and their detail (layout, statistics, mercenary, quests, skills tab with its trees, out-of-class skills and item bonuses), shared stashes, item records, sets and uniques, archive results, export sheets, move previews, the buffer view, the favourite lists with their copies and the collection view (counts, wall, last finds, progress). They are built from the snapshot and the domain results in the requested languages.
+The serialisable structures the reads of the scan return: characters and their detail (layout, statistics, mercenary, quests, skills tab with its trees, out-of-class skills and item bonuses), shared stashes, item records, sets and uniques. They are built from the snapshot in the requested languages. The structures of the other domains (archive, export, move, buffer, favourites, collection, backups, data, logs) belong to the component of their domain.
 
 ## Relationships
 
