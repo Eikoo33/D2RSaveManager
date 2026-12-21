@@ -1278,8 +1278,9 @@ paths:
         folder, then deleted; when either fails, it stays (500 `IO_ERROR`). Its finds are lost. The global collection,
         the trophies and the other modes do not change. A trophy is never deleted. The API asks no confirmation. Refused
         first while a backup of the saves, the deletion of a backup, a restore of the collection or an import of the
-        data runs (409, the code naming it). Then refused while the dated collections are turned off (409), and when
-        the mode has none (404).
+        data runs (409, the code naming it). Then refused while the dated collections are turned off (409), unless the
+        dated collection cannot be read: that one is deleted with the setting off too. Refused when the mode has none
+        (404, or 409 while the setting is off).
       responses:
         '200':
           description: The dated collection deleted
@@ -1301,7 +1302,8 @@ paths:
             - the deletion of a backup (`BACKUP_DELETION_RUNNING`);
             - a restore of a backup of the collection (`COLLECTION_RESTORE_RUNNING`);
             - an import of the data (`DATA_IMPORT_RUNNING`).
-            Or the dated collections are turned off (`DATED_COLLECTIONS_TURNED_OFF`).
+            Or the dated collections are turned off and the dated collection can be read, or there is none
+            (`DATED_COLLECTIONS_TURNED_OFF`). A dated collection that cannot be read is deleted with the setting off.
           content:
             application/json:
               schema:
@@ -1805,7 +1807,7 @@ components:
         - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
         - DATA_IMPORT_RUNNING # 409: an import of the data is running, so another import, a deletion of a backup and a restore of the collection are refused
         - COLLECTION_RESTORE_RUNNING # 409: a restore of a backup of the collection is running, so an import, a deletion of a backup and another restore are refused
-        - DATED_COLLECTIONS_TURNED_OFF # 409: the setting datedCollections is off, so no dated collection nor trophy is shown, started or deleted
+        - DATED_COLLECTIONS_TURNED_OFF # 409: the setting datedCollections is off, so no dated collection nor trophy is shown, started or deleted (except a dated collection that cannot be read, deleted)
         - DATED_COLLECTION_IN_PROGRESS # 409: a dated collection of the game mode shown is in progress, readable or not, so none starts
         - DATED_COLLECTION_NOT_TROPHY_YET # 409: the dated collection of the game mode shown is complete but not a trophy yet, so none starts
         - DATED_COLLECTION_UNREADABLE_SAVE # 409: a save of the game mode shown cannot be read, so no dated collection starts

@@ -574,6 +574,18 @@ async fn the_answers_of_the_dated_collections_respect_the_contract() {
         let (status, body) = send(&app, method, &format!("{path}{query}"), None).await;
         check(method, path, params, status, &body);
     }
+    // a dated collection that could not be read, deleted (the setting on or off)
+    let mut unreadable = FakeApp::new();
+    unreadable.collections.deleted_found = None;
+    let (status, body) = send(
+        &Arc::new(unreadable),
+        "DELETE",
+        "/api/collection/dated",
+        None,
+    )
+    .await;
+    assert_eq!((status, &body["found"]), (200, &Value::Null));
+    check("DELETE", "/api/collection/dated", json!({}), status, &body);
     let refused = app_with(None, Language::En);
     let trophy = || json!({"which": "trophy", "started": "1"});
     let cases = [

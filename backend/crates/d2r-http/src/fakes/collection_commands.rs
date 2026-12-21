@@ -54,6 +54,9 @@ pub(crate) struct FakeCollections {
     pub dated_refusal: Mutex<Option<DatedCollectionError>>,
     /// The dated collections listed, made anew at each read.
     pub overview: fn() -> DatedCollections,
+    /// The finds lost by the next deletion of the dated collection, none when it could not be
+    /// read.
+    pub deleted_found: Option<usize>,
     /// Each command received.
     pub received: Mutex<Vec<CollectionCommand>>,
 }
@@ -70,6 +73,7 @@ impl Default for FakeCollections {
             copies: Vec::new(),
             dated_refusal: Mutex::default(),
             overview: no_dated_collection,
+            deleted_found: Some(12),
             received: Mutex::default(),
         }
     }
@@ -242,10 +246,10 @@ impl CollectionCommands for FakeApp {
             .dated_command(CollectionCommand::StartDated, started)
     }
 
-    /// 12 finds lost, set aside in the data folder.
+    /// The finds of `deleted_found` lost, set aside in the data folder.
     fn delete_dated(&self) -> Result<DatedCollectionDeleted, DatedCollectionError> {
         let deleted = DatedCollectionDeleted {
-            found: Some(12),
+            found: self.collections.deleted_found,
             set_aside: Some(
                 r"C:\data\set-aside\20261216\dated-collection-ROTW-143012.json".to_owned(),
             ),

@@ -321,7 +321,8 @@ impl CollectionService<'_> {
 
     /// Deletes the dated collection of `mode`, readable or not, after its file is set aside in
     /// the data folder `data_dir` (`set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json`).
-    /// The global collection and the other modes are unchanged.
+    /// The global collection and the other modes are unchanged. While the dated collections are
+    /// turned off, only a dated collection that cannot be read is deleted.
     pub fn delete_dated(
         &self,
         mode: GameMode,
@@ -331,14 +332,16 @@ impl CollectionService<'_> {
             tracing::info!("Deletion of the dated collection of {mode} refused: {error}");
             Err(error)
         };
-        if !self.dated_collections {
-            return refused(DatedCollectionError::TurnedOff);
-        }
         let failed = |what: String| {
             tracing::error!("Deletion of the dated collection of {mode} failed: {what}");
         };
         let mut known = self.known();
         let kept = known.dated_of(self.dated, mode);
+        // while turned off, only one that cannot be read can be deleted
+        let unreadable = matches!(kept.dated, LoadedDatedCollection::Unreadable { .. });
+        if !self.dated_collections && !unreadable {
+            return refused(DatedCollectionError::TurnedOff);
+        }
         let found = match &kept.dated {
             LoadedDatedCollection::Absent => return refused(DatedCollectionError::NotFound),
             LoadedDatedCollection::Kept(dated) => {
