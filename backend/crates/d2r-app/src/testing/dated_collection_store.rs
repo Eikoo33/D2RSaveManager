@@ -2,7 +2,7 @@
 //! per game mode, a dated collection or trophies that cannot be read on demand, and writes or
 //! deletions that fail on demand.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -22,6 +22,7 @@ struct State {
     unreadable_trophies: HashMap<GameMode, String>,
     unwritable: bool,
     undeletable: bool,
+    undeletable_modes: HashSet<GameMode>,
     set_aside: Vec<(GameMode, PathBuf)>,
     set_aside_refused: bool,
     writes: usize,
@@ -82,6 +83,12 @@ impl FakeDatedCollectionStore {
         self
     }
 
+    /// A store whose dated collection of `mode` cannot be deleted.
+    pub fn undeletable_for(self, mode: GameMode) -> Self {
+        self.state().undeletable_modes.insert(mode);
+        self
+    }
+
     /// The dated collections can be deleted again.
     pub fn make_deletable(&self) {
         self.state().undeletable = false;
@@ -137,7 +144,7 @@ impl DatedCollectionStore for FakeDatedCollectionStore {
 
     fn delete_dated(&self, mode: GameMode) -> io::Result<bool> {
         let mut state = self.state();
-        if state.undeletable {
+        if state.undeletable || state.undeletable_modes.contains(&mode) {
             return Err(io::Error::other("file in use"));
         }
         let unreadable = state.unreadable_dated.remove(&mode).is_some();
@@ -298,6 +305,17 @@ mod tests {
         assert_eq!(error.to_string(), "file in use");
         store.make_deletable();
         assert!(store.delete_dated(HARDCORE).expect("deleted"));
+    }
+
+    #[test]
+    fn a_store_undeletable_for_one_mode_deletes_the_others() {
+        let store = FakeDatedCollectionStore::default()
+            .with_dated(HARDCORE, dated(1))
+            .with_dated(GameMode::default(), dated(2))
+            .undeletable_for(HARDCORE);
+        let error = store.delete_dated(HARDCORE).expect_err("refused");
+        assert_eq!(error.to_string(), "file in use");
+        assert!(store.delete_dated(GameMode::default()).expect("deleted"));
     }
 
     #[test]

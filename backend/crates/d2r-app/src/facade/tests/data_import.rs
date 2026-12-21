@@ -231,6 +231,7 @@ fn a_write_that_fails_midway_reloads_what_was_written() {
             ]
             .map(str::to_owned)
             .to_vec(),
+            deleted_dated: vec![],
         })
     );
     assert!(

@@ -352,6 +352,7 @@ async fn each_refusal_of_an_import_is_answered_with_its_code() {
                 path: "settings.json".to_owned(),
                 reason: "disk full".to_owned(),
                 written: Vec::new(),
+                deleted_dated: vec![],
             },
             500,
             "DATA_IMPORT_WRITE_FAILED",

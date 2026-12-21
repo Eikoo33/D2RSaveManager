@@ -70,6 +70,9 @@ pub enum DataImportError {
         reason: String,
         /// The paths of the files written before it, in order.
         written: Vec<String>,
+        /// The game modes whose dated collection in progress, ended by a trophy of the zip,
+        /// was deleted before it.
+        deleted_dated: Vec<GameMode>,
     },
     /// Another import is running.
     #[error("another import of the data is running")]
@@ -398,6 +401,7 @@ impl DataImport<'_> {
             written.push(path);
         }
         // once the trophies are written: the dated collections already won are deleted
+        let mut deleted_dated = Vec::new();
         for (mode, ..) in plan
             .dated
             .iter()
@@ -405,12 +409,10 @@ impl DataImport<'_> {
         {
             if let Err(error) = self.folder.delete_dated(*mode) {
                 let reason = format!("the dated collection in progress cannot be deleted: {error}");
-                return Err(stopped(
-                    DataFile::DatedCollection(*mode).path(),
-                    reason,
-                    written,
-                ));
+                let path = DataFile::DatedCollection(*mode).path();
+                return Err(stopped_after(path, reason, written, deleted_dated));
             }
+            deleted_dated.push(*mode);
         }
         for (mode, before, after) in &replaced {
             tracing::info!(
@@ -558,6 +560,17 @@ impl DatedPlan {
 /// The import stopped at the file `path`, which cannot be written for `reason`, after the files
 /// `written`; logged as an error.
 fn stopped(path: String, reason: String, written: Vec<String>) -> DataImportError {
+    stopped_after(path, reason, written, Vec::new())
+}
+
+/// See [`stopped`], after the dated collections in progress of the modes `deleted_dated` were
+/// deleted.
+fn stopped_after(
+    path: String,
+    reason: String,
+    written: Vec<String>,
+    deleted_dated: Vec<GameMode>,
+) -> DataImportError {
     tracing::error!(
         "The data import stopped: the file {path} cannot be written: {reason}; files written \
          before: {}",
@@ -567,6 +580,7 @@ fn stopped(path: String, reason: String, written: Vec<String>) -> DataImportErro
         path,
         reason,
         written,
+        deleted_dated,
     }
 }
 
@@ -1100,6 +1114,7 @@ mod tests {
                     "settings.json".to_owned(),
                     "favourites/rotw/Runes.json".to_owned()
                 ],
+                deleted_dated: vec![],
             })
         );
         assert_eq!(
@@ -1217,6 +1232,7 @@ mod tests {
                 path: "collection/rotw-trophies.json".to_owned(),
                 reason: "the trophies in place cannot be read: bad json".to_owned(),
                 written: vec![],
+                deleted_dated: vec![],
             })
         );
         assert_eq!(
@@ -1256,6 +1272,7 @@ mod tests {
                 path: "collection/rotw-trophies.json".to_owned(),
                 reason: "disk full".to_owned(),
                 written: vec!["settings.json".to_owned()],
+                deleted_dated: vec![],
             })
         );
         assert_eq!(logs.len(), 1, "{logs:?}");
@@ -1460,6 +1477,7 @@ mod tests {
                 path: "collection/rotw-dated.json".to_owned(),
                 reason: "the trophies in place cannot be read: bad json".to_owned(),
                 written: vec![],
+                deleted_dated: vec![],
             })
         );
         assert_eq!(written, Vec::<String>::new());
@@ -1481,6 +1499,7 @@ mod tests {
                      access denied"
                 ),
                 written: vec![],
+                deleted_dated: vec![],
             })
         );
         assert_eq!(written, Vec::<String>::new());
@@ -1612,6 +1631,7 @@ mod tests {
                      access denied"
                 ),
                 written: vec![],
+                deleted_dated: vec![],
             })
         );
         assert_eq!(written, Vec::<String>::new());
@@ -1635,6 +1655,7 @@ mod tests {
                 reason: "the dated collection in progress cannot be deleted: file in use"
                     .to_owned(),
                 written,
+                deleted_dated: vec![],
             })
         );
         assert_eq!(logs.len(), 1, "{logs:?}");

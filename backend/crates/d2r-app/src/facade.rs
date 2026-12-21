@@ -614,8 +614,13 @@ fn dated_written(written: &Result<DataImportResult, DataImportError>, mode: Game
                 dated.won_as_trophy
                     || matches!(dated.dated, DatedOutcome::Restored | DatedOutcome::Replaced)
             }),
-        Err(DataImportError::WriteFailed { written, .. }) => {
+        Err(DataImportError::WriteFailed {
+            written,
+            deleted_dated,
+            ..
+        }) => {
             written.contains(&DataFile::DatedCollection(mode).path())
+                || deleted_dated.contains(&mode)
         }
         Err(_) => false,
     }

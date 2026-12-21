@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
 
-use d2r_core::game_mode::GameMode;
+use d2r_core::game_mode::{GameKind, GameMode};
 use tracing::Level;
 
 use super::{COPIES, Facade, Fixture, T0, with_backups, with_collection_copies, with_lydia};
@@ -268,6 +268,46 @@ fn a_dated_collection_that_an_imported_trophy_ended_is_forgotten_and_a_new_one_c
     assert_eq!(store.trophies(GameMode::default()), Ok(vec![trophy(T0)]));
     // a new one can start
     assert!(facade.start_dated_collection().is_ok());
+}
+
+#[test]
+fn a_dated_collection_an_import_ended_is_forgotten_even_when_the_next_deletion_fails() {
+    let expansion = GameMode::new(GameKind::Expansion, false);
+    let mut fixture = with_lydia("en");
+    fixture.dated_collections = fixture
+        .dated_collections
+        .clone()
+        .with_dated(expansion, dated(T0 - 3))
+        .undeletable_for(expansion);
+    let store = fixture.dated_collections.clone();
+    fixture.data = FakeDataFolder::default()
+        .with_dated_store(&store)
+        .checking(b"shown", Ok(CheckedContent::Trophies(vec![trophy(T0)])))
+        .checking(b"other", Ok(CheckedContent::Trophies(vec![trophy(T0 - 3)])));
+    let facade = fixture.facade();
+    facade.start_dated_collection().expect("started");
+
+    // both dated collections in progress were won elsewhere: the second one cannot be deleted
+    let imported = facade.import_data(
+        &zip(&[
+            ("collection/rotw-trophies.json", "shown"),
+            ("collection/expansion-trophies.json", "other"),
+        ]),
+        None,
+    );
+
+    assert!(
+        matches!(imported, Err(DataImportError::WriteFailed { .. })),
+        "{imported:?}"
+    );
+    // the first one was deleted: it is forgotten, and no scan writes it back
+    assert_eq!(held_since(&facade), None);
+    facade.rescan_now();
+    assert_eq!(held_since(&facade), None);
+    assert_eq!(
+        store.load_dated(GameMode::default()),
+        LoadedDatedCollection::Absent
+    );
 }
 
 #[test]

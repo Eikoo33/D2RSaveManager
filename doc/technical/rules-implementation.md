@@ -572,7 +572,7 @@ The dated collections, in `write(import, choice)`, through `plan` before any wri
 4. When at least one mode needs a choice, the import is refused with `DataImportError::DatedChoiceRequired { modes }`, nothing written.
 5. Each mode whose decision `sets_aside` (`Replaced`, or won as a trophy) has its file copied with `DataFolder::set_aside_dated` to `set-aside/YYYYMMDD/dated-collection-<suffix>-HHMMSS.json` (`set_aside_file`). A failure is `WriteFailed` with `written` empty.
 6. The write loop skips a dated file whose decision does not `puts_back` (`Restored` or `Replaced`).
-7. After the loop, each mode whose decision `removes` has its dated collection deleted with `DataFolder::delete_dated`. A failure is `WriteFailed`: path the dated file, reason `the dated collection in progress cannot be deleted: <error>`, every file of the zip written.
+7. After the loop, each mode whose decision `removes` has its dated collection deleted with `DataFolder::delete_dated`. A failure is `WriteFailed`: path the dated file, reason `the dated collection in progress cannot be deleted: <error>`, every file of the zip written. Its field `deleted_dated` lists the modes whose dated collection was deleted before the failure.
 
 `DataImportResult.dated_collections` gives each mode of step 3 with its outcome, its file set aside and `wonAsTrophy`. `inspect` gives `ImportedDatedCollection` for each dated collection of the zip: the same `decide` without a choice, the trophies of the data folder that cannot be read counted as none. `currentWonAsTrophy` is `won_as_trophy` of that decision. A mode whose trophies alone are in the zip has no line there.
 
@@ -587,7 +587,7 @@ Logged at `INFO`, after the writes:
 2. the backups (`RecordedBackups::unless_running`);
 3. the recording of the scans (`RecordedScans::replacing_history`);
 4. the writes of the favourite lists;
-5. the known collections (`KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written or deleted: `facade::dated_written`);
+5. the known collections (`KnownCollections::forget`, and `forget_dated` for each mode whose dated collection was written or deleted: `facade::dated_written`). After a `WriteFailed`, it reads `written` and `deleted_dated`. So a dated collection deleted before a later deletion failed is forgotten too, and no scan writes it back;
 6. the settings (`AppSettings::reloaded_after`).
 
 `DatedChoiceRequired` returns at once, after the locks: nothing is read again and the saves are not scanned.

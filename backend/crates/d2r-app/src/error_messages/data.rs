@@ -41,6 +41,7 @@ impl ToErrorReport for DataImportError {
                 path,
                 reason,
                 written,
+                ..
             } if written.is_empty() => error(
                 ErrorCode::DataImportWriteFailed,
                 text_with(
@@ -53,6 +54,7 @@ impl ToErrorReport for DataImportError {
                 path,
                 reason,
                 written,
+                ..
             } => error(
                 ErrorCode::DataImportWriteFailed,
                 text_with(
@@ -124,6 +126,7 @@ mod tests {
             path: "history/scans.json".to_owned(),
             reason: "disk full".to_owned(),
             written: written.iter().map(|path| (*path).to_owned()).collect(),
+            deleted_dated: vec![],
         };
         let cases = [
             (
