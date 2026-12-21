@@ -1,10 +1,10 @@
 ---
 id: TASK-116
 title: 'Refactor: AppFacade::new cut into smaller builders'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T15:24:26Z'
-updated_date: '2026-12-21T15:32:19Z'
+updated_date: '2026-12-21T16:06:13Z'
 labels:
   - backend
 milestone: m-11
