@@ -323,6 +323,16 @@ describe('card of an item docked beside a list', () => {
     expect(sources.itemRow).not.toContain('@media')
   })
 
+  it('keeps the buttons of a row in a last column of fixed width, never cut since a menu hangs from it', () => {
+    expect(rule('itemRow', '.row-buttons')).toMatch(/flex: 0 0 \d+px;/)
+    expect(rule('itemRow', '.row-buttons')).toContain('justify-content: flex-end;')
+    expect(rule('itemRow', '.row-buttons')).not.toContain('overflow')
+  })
+
+  it('allows the words of the status marks, by the width of their column', () => {
+    expect(rule('itemRow', '.col-props')).toContain('container: badge-words / inline-size;')
+  })
+
   it('leaves the width of the card to the shared rules in the Items tab', () => {
     expect(rule('ItemsView', '.layout')).toContain('grid-template-columns: 264px minmax(0, 1fr);')
     expect(sources.ItemsView).not.toContain('@media')

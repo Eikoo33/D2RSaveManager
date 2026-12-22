@@ -19,19 +19,25 @@ beforeEach(() => {
   store.navigate = null
 })
 
-const show = (props: { selected?: boolean; child?: boolean } = {}) =>
+const show = (props: { record?: ItemRecord; selected?: boolean; child?: boolean } = {}) =>
   mount(ItemResultRow, { props: { record: RECORD, ...props }, global: { stubs: ['ItemBadges', 'ItemTypeIcon'] } })
 
 describe('row of a result', () => {
-  it('holds the row, then the buffer button and the favourite buttons beside it, never inside', () => {
+  /** last class of each child of an element */
+  const children = (e: Element) => [...e.children].map((c) => c.classList[c.classList.length - 1])
+
+  it('holds the row, then the column of the buffer and favourite buttons beside it, never inside', () => {
     const w = show()
     expect(w.classes()).toEqual(['result'])
-    expect([...w.element.children].map((c) => c.classList[c.classList.length - 1])).toEqual([
-      'row',
-      'buffer-toggle',
-      'favourite-buttons',
-    ])
+    expect(children(w.element)).toEqual(['row', 'row-buttons'])
+    expect(children(w.get('.row-buttons').element)).toEqual(['buffer-toggle', 'favourite-buttons'])
     expect(w.find('.row button').exists()).toBe(false)
+  })
+
+  it('keeps the column of the buttons when the item cannot go into the buffer', () => {
+    const w = show({ record: { ...RECORD, compact: true } })
+    expect(children(w.element)).toEqual(['row', 'row-buttons'])
+    expect(children(w.get('.row-buttons').element)).toEqual(['favourite-buttons'])
   })
 
   it.each([

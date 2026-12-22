@@ -786,6 +786,18 @@ describe('search', () => {
       expect(w.findAll('.row.child')).toHaveLength(0)
     })
 
+    it('the banner has the same column of buttons as a result, empty', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      const results = w.findAll('.list > .result')
+      expect(results.map((r) => [...r.element.children].map((c) => c.classList[0]))).toEqual([
+        ['row', 'row-buttons'],
+        ['row', 'row-buttons'],
+      ])
+      expect(results[0].get('.row').classes()).toContain('group-row')
+      expect(results[0].get('.row-buttons').element.children).toHaveLength(0)
+    })
+
     it('a click opens the group and selects the first copy; a second click closes it', async () => {
       items.mockResolvedValue(page([GROUP, [rec('x')]]))
       const w = await view()
@@ -1219,7 +1231,7 @@ describe('search', () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')], [rec('s1', { name: 'Spirit' }), rec('s2')]]))
       const w = await view()
       expect(api.favourites).toHaveBeenCalledOnce()
-      const last = result(w, 'Shako')!.element.lastElementChild!
+      const last = result(w, 'Shako')!.get('.row-buttons').element.lastElementChild!
       expect(last.classList.contains('favourite-buttons')).toBe(true)
       expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
       expect(buttons(w, 'Shako').find('.star').attributes('title')).toBe('In: Build')

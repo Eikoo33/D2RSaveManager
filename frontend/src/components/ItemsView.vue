@@ -223,38 +223,40 @@ followFavourites()
         <div ref="listEl" class="list scroll" tabindex="-1">
           <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
-            <button
-              v-if="isGroup(g)"
-              class="row group-row"
-              :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
-              :aria-expanded="expanded.has(g.key)"
-              @click="toggleGroup(g)"
-            >
-              <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
-              <div class="col-name">
-                <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
-                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
-                  >{{ g.items[0].item.name }}
-                  <BufferMark :item-id="g.items.map((r) => r.id)" />
-                  <FavouriteMark :item-id="g.items.map((r) => r.id)" />
-                  <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
+            <div v-if="isGroup(g)" class="result">
+              <button
+                class="row group-row"
+                :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
+                :aria-expanded="expanded.has(g.key)"
+                @click="toggleGroup(g)"
+              >
+                <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
+                <div class="col-name">
+                  <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
+                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
+                    >{{ g.items[0].item.name }}
+                    <BufferMark :item-id="g.items.map((r) => r.id)" />
+                    <FavouriteMark :item-id="g.items.map((r) => r.id)" />
+                    <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
+                  </div>
+                  <div class="faint small">
+                    {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                  </div>
                 </div>
-                <div class="faint small">
-                  {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                <div class="col-props" />
+                <div class="col-owner">
+                  <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
+                  <div class="faint small owners-summary">
+                    <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
+                      <template v-if="i">, </template>
+                      <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
+                    </template>
+                    <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
+                  </div>
                 </div>
-              </div>
-              <div class="col-props" />
-              <div class="col-owner">
-                <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
-                <div class="faint small owners-summary">
-                <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
-                  <template v-if="i">, </template>
-                  <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
-                </template>
-                <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
-              </div>
-              </div>
-            </button>
+              </button>
+              <div class="row-buttons" />
+            </div>
             <ItemResultRow
               v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
               :key="r.id"
@@ -340,8 +342,7 @@ followFavourites()
 .spacer {
   flex: 1;
 }
-.group-row:hover,
-.group-row.open {
+.result:has(> .group-row.open) {
   background: var(--panel-2);
 }
 /* chevron of the banner, drawn: the character "▾" fell small on the baseline and read as a comma once rotated */

@@ -703,7 +703,7 @@ describe('words of the status marks', () => {
 describe('marks of the item shown and of the item picked', () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel))'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel))'
   const child = '#app .result:has(> .row.child.sel)'
   const owners = [
     'ItemGrid',
