@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-22T18:42:47Z'
+updated_date: '2026-12-22T20:40:26Z'
 labels:
   - backend
   - frontend
@@ -121,4 +121,24 @@ Ideas of other elements proposed by the orchestrator (2026-12-22), none decided 
 
 Limit to keep in mind: the game writes its saves only at times, so the overlay shows the state of the last save, not the present instant (element 11 makes it visible).
 Advice of the orchestrator for a first version: 1, 8, 11, 12 and 13; then 3, 4 and 7 as views of the same bar.
+
+Scope of a first version of the overlay (2026-12-22). Interactive mockup, private to the user: https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf (row "V1 retenue"). It extends doc/design/overlay-mockup/.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The first version holds three functions: the search with the card of an item, "Do I already have it?", and the free room of the mules | user |
+| 2026-12-22 | The other functions drawn in the mockup are left out of the first version: runes and runewords, Collection view, favourite lists, buffer, pinned card, settings | user (consequence of the choice above) |
+
+Drawing choices of the V1 mockup, still to be validated by the user:
+
+| Part | Choice |
+|---|---|
+| Views | Two tabs under the field: Search and Mule room. The field stays visible in both |
+| "Do I already have it?" | One line above the results, for a unique or a set item: the number of copies, or "you never found it" from the Collection |
+| Link between the functions | A button of this line opens Mule room at the size of the item |
+| Copies in the card | The list of the copies compares two values of each copy, the best one in green. A click on a copy shows its card |
+| Mule room | The seven sizes of EF-MULE-04, then the mules from the most room to the least, with the grid of the inventory and of the stash and the places where the item fits |
+| Freshness | The time of the last reading of the saves is always shown at the bottom |
+
+Point to check on the user's machine: the game may show the life bar of an enemy at the top centre of the screen. The open band would cover it. The full mockup has a left / centre / right setting for this.
 <!-- SECTION:NOTES:END -->
