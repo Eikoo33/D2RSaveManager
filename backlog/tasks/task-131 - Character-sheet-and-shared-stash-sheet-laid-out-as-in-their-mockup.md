@@ -4,7 +4,7 @@ title: Character sheet and shared stash sheet laid out as in their mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:48:03Z'
-updated_date: '2026-12-22T00:15:56Z'
+updated_date: '2026-12-22T00:26:51Z'
 labels:
   - frontend
   - docs
@@ -58,4 +58,8 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Items sub-tab: the card of the item is a column docked at the right of the list, with square frames, the favourite lists and the copies, like the Items tab | user |
 | 2026-12-22 | Archived character: badge Archived in <folder> and a main button Back to active characters (page archived) | user |
 | 2026-12-22 | The help line of the layouts starts with the word Legend | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Quests and Waypoints: the choice of the view is the selector of the Collection wall (label Show, joined buttons with their count, the open one gold), a shared component | user |
 <!-- SECTION:NOTES:END -->

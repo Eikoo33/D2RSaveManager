@@ -4,7 +4,7 @@ title: Backups tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:04:35Z'
-updated_date: '2026-12-22T00:20:28Z'
+updated_date: '2026-12-22T00:26:50Z'
 labels:
   - frontend
   - docs
@@ -59,4 +59,8 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-22 | Accepted: an open backup lists its characters by folder inside the Restore window, as simple rows, with the way back to the backups (page backups-restore). The window grows and the history shrinks. Still not drawn: where the read-only sheet of the character opens | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The read-only sheet of a character of a backup opens in a window over the tab, at the size of the sheet (not a window that fills the screen), with the day of the backup, the mark Read only and the main button Restore (page backups-restore-sheet) | user |
 <!-- SECTION:NOTES:END -->
