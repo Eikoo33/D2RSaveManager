@@ -216,14 +216,6 @@ watch(
 </template>
 
 <style scoped>
-/* over the four windows, which BackupView hides */
-.backup-sheet {
-  position: absolute;
-  inset: 0;
-  visibility: visible;
-  display: flex;
-  flex-direction: column;
-}
 /* the backups, or the characters of one of them: the part that scrolls in the window */
 .page {
   padding: 14px 16px 18px;

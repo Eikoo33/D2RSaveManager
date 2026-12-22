@@ -41,8 +41,12 @@ beforeEach(() => {
 })
 
 /** the window opened on Lydia (active) in the backup of December 16 */
-const sheetOpen = (character = LYDIA) =>
-  mount(BackupSheet, { props: { character, copy: COPY }, global: { stubs: { CharacterDetail } }, attachTo: document.body })
+const sheetOpen = () =>
+  mount(BackupSheet, {
+    props: { character: LYDIA, copy: COPY },
+    global: { stubs: { CharacterDetail } },
+    attachTo: document.body,
+  })
 type W = ReturnType<typeof sheetOpen>
 
 describe('sheet of a character of a backup', () => {
