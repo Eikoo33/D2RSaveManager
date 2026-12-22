@@ -4,15 +4,25 @@ import type { BackupSettings } from '../api'
 import { backups, keepOverview } from '../backups'
 import { store, toast, toastError } from '../store'
 import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
-import { t } from '../i18n'
+import { confirmDialog } from '../dialogs'
+import { t, tCount } from '../i18n'
 
 // Settings window of the Backups tab: the settings of the copy of the saves into a dated folder per mode.
+
+// ------------------------------------------------------------------ introduction
+// folded behind one line, choice remembered in the browser
+const INTRO_KEY = 'backupIntro'
+const introOpen = ref(localStorage.getItem(INTRO_KEY) === 'open')
+function toggleIntro() {
+  introOpen.value = !introOpen.value
+  localStorage.setItem(INTRO_KEY, introOpen.value ? 'open' : 'closed')
+}
 
 // ------------------------------------------------------------------ state
 const overview = computed(() => backups.overview)
 
-// backup form: filled from the kept configuration; when it is read again later (another language saved), only an
-// unmodified commit message follows it
+// backup form: filled from the kept configuration. When it is read again later (another language saved, settings changed
+// elsewhere), a form without change follows it; of a modified form, only an unmodified commit message does
 const enabled = ref(false)
 const dir = ref('')
 const onStartup = ref(true)
@@ -25,8 +35,6 @@ const git = ref(false)
 /** template of the default commit message, served by the backend in the language of the interface */
 const defaultGitMessage = computed(() => overview.value?.defaultGitMessage ?? '')
 const gitMessage = ref('')
-/** last commit message received from the configuration: the field that still holds it has not been modified */
-const receivedGitMessage = ref('')
 /** example of the git message: the trigger is written as in the message of the backend (« Manuelle » in French) */
 const gitMessageExample = computed(() => {
   const d = new Date()
@@ -51,6 +59,23 @@ const dailyMinute = computed({
 })
 const savingBackup = ref(false)
 
+/** settings as the form sends them */
+const typed = computed(() => ({
+  enabled: enabled.value,
+  dir: dir.value.trim(),
+  onStartup: onStartup.value,
+  gameIntervalMinutes: Number(gameInterval.value) || 0,
+  dailyTime: dailyOn.value ? dailyTime.value : '',
+  git: git.value,
+  gitMessage: gitMessage.value.trim(),
+  gitSshKey: gitSshKey.value.trim(),
+  keptCopies: Number(keptCopies.value) || 0,
+}))
+/** the same settings when the form was filled, null until then */
+const received = ref<typeof typed.value | null>(null)
+/** the form holds changes that are not saved */
+const modified = computed(() => !!received.value && JSON.stringify(typed.value) !== JSON.stringify(received.value))
+
 /**
  * suffix of the folder of a mode (`ROTW`, `EXPANSION-HC`…): the one of the mode shown, Reign of the Warlock without a
  * status
@@ -71,8 +96,6 @@ const sep = computed(() => (dir.value.includes('\\') || /^[A-Za-z]:/.test(dir.va
 const example = computed(() => `${dir.value.replace(/[\\/]+$/, '') || '…'}${sep.value}${today.value}`)
 
 // ------------------------------------------------------------------ loading
-/** true once the form is filled: a configuration read afterwards only changes the unmodified message */
-let formFilled = false
 function fillBackupForm(o: BackupSettings) {
   enabled.value = o.enabled
   dir.value = o.dir
@@ -83,24 +106,23 @@ function fillBackupForm(o: BackupSettings) {
   if (o.dailyTime) dailyTime.value = o.dailyTime.padStart(5, '0')
   git.value = o.git
   gitMessage.value = o.gitMessage
-  receivedGitMessage.value = o.gitMessage
   gitSshKey.value = o.gitSshKey
-  formFilled = true
+  received.value = typed.value
 }
 
-/** the message field follows the configuration read again, unless the user modified it */
-function followGitMessage(o: BackupSettings) {
-  if (gitMessage.value === receivedGitMessage.value) gitMessage.value = o.gitMessage
-  receivedGitMessage.value = o.gitMessage
+/** the message field of a modified form follows the configuration read again, unless the user modified it */
+function followGitMessage(last: typeof typed.value, o: BackupSettings) {
+  if (typed.value.gitMessage === last.gitMessage) gitMessage.value = o.gitMessage
+  received.value = { ...last, gitMessage: o.gitMessage }
 }
 
 // kept configuration: fills the form as soon as it is read (on mount, or later if the backend was stopped when the
-// interface loaded), then only makes the message follow it
+// interface loaded), then follows it as long as nothing is modified
 watch(
   () => config.backup,
   (b) => {
     if (!b) return
-    if (formFilled) followGitMessage(b)
+    if (modified.value) followGitMessage(received.value!, b)
     else fillBackupForm(b)
   },
   { immediate: true },
@@ -116,28 +138,31 @@ const gitRepoLine = computed(() => {
   return `${line} · ${r.upstream ? t('backup.gitUpstream', { upstream: r.upstream }) : t('backup.gitNoUpstream')}`
 })
 const gitUsable = computed(() => !!overview.value?.gitRepo?.repo)
-/** green if the repository is usable, red if git is missing or in error, grey otherwise (not in a repository) */
+/** green if the repository is usable, red if git is missing or in error, plain text otherwise (not in a repository) */
 const gitRepoClass = computed(() => {
   const r = overview.value?.gitRepo
   if (gitUsable.value) return 'ok'
-  return r && (!r.gitFound || r.error) ? 'error-text' : 'faint'
+  return r && (!r.gitFound || r.error) ? 'error-text' : ''
 })
 
 // ------------------------------------------------------------------ actions
+/**
+ * asks first when fewer dated backups will be kept (0 keeps them all): the next backup deletes the others for good.
+ * The number compared is the one of the kept configuration, which another page may have changed
+ */
+async function confirmKeptCopies(): Promise<boolean> {
+  const before = config.backup!.keptCopies
+  const after = typed.value.keptCopies
+  if (after === 0 || (before !== 0 && after >= before)) return true
+  const text = tCount('backup.keepFewerText', after, { n: after })
+  return confirmDialog(t('backup.keepFewerTitle'), text, t('backup.save'), true)
+}
+
 async function saveBackup() {
+  if (!(await confirmKeptCopies())) return
   savingBackup.value = true
   try {
-    const o = await saveBackupSettings({
-      enabled: enabled.value,
-      dir: dir.value.trim(),
-      onStartup: onStartup.value,
-      gameIntervalMinutes: Number(gameInterval.value) || 0,
-      dailyTime: dailyOn.value ? dailyTime.value : '',
-      git: git.value,
-      gitMessage: gitMessage.value.trim(),
-      gitSshKey: gitSshKey.value.trim(),
-      keptCopies: Number(keptCopies.value) || 0,
-    })
+    const o = await saveBackupSettings(typed.value)
     keepOverview(o)
     fillBackupForm(o)
     toast(t('backup.saved'))
@@ -156,33 +181,40 @@ async function saveBackup() {
   <section class="settings window">
     <h2 class="window-title">{{ t('backup.tab.settings') }}</h2>
     <div class="window-body">
-      <header class="card-head">
-        <p class="intro muted">{{ t('backup.intro') }}</p>
+      <header class="intro-head">
+        <button type="button" class="link intro-line" :aria-expanded="introOpen" @click="toggleIntro">
+          {{ t('backup.introLine') }}
+        </button>
+        <p v-if="introOpen" class="intro muted">{{ t('backup.intro') }}</p>
       </header>
 
-      <form class="form" @submit.prevent="saveBackup">
+      <form id="backup-settings-form" class="form" @submit.prevent="saveBackup">
         <label class="check main">
           <input v-model="enabled" type="checkbox" />
           <span>{{ t('backup.enabled') }}</span>
         </label>
 
-        <label class="field">
-          <span class="label">{{ t('backup.dir') }}</span>
+        <label class="form-field">
+          <span class="field-label">{{ t('backup.dir') }}</span>
           <input v-model="dir" type="text" spellcheck="false" placeholder="D:\D2R Backups" />
-          <small class="faint">
+          <small class="field-hint">
             {{ t('backup.dirHint') }} <code>{{ example }}</code>.
           </small>
         </label>
 
-        <!-- outside the greyed frames: the immediate copy also deletes the oldest copies -->
-        <label class="field kept">
-          <span class="label">{{ t('backup.keptCopies') }}</span>
+        <!-- outside the disabled blocks: the immediate copy also deletes the oldest copies -->
+        <label class="form-field kept">
+          <span class="field-label">{{ t('backup.keptCopies') }}</span>
           <input v-model.number="keptCopies" type="number" min="0" step="1" class="num" />
-          <small class="faint">{{ t('backup.keptCopiesHint') }}</small>
+          <small class="field-hint">
+            {{ t('backup.keptCopiesHint') }} <strong>{{ t('backup.keptCopiesDeleted') }}</strong>
+            {{ t('backup.keptCopiesAll') }}
+          </small>
         </label>
 
-        <fieldset class="when" :disabled="!enabled">
-          <legend class="label">{{ t('backup.when') }}</legend>
+        <fieldset class="block" :disabled="!enabled">
+          <legend class="group-title">{{ t('backup.when') }}</legend>
+          <small v-if="!enabled" class="block-off field-hint">{{ t('backup.automaticOff') }}</small>
           <label class="check">
             <input v-model="onStartup" type="checkbox" />
             <span>{{ t('backup.onStartup') }}</span>
@@ -191,14 +223,14 @@ async function saveBackup() {
             <span>{{ t('backup.game') }}</span>
             <input v-model.number="gameInterval" type="number" min="0" max="1440" step="1" class="num" />
             <span>{{ t('backup.gameAfter') }}</span>
-            <small class="faint">{{ t('backup.gameHint') }}</small>
           </div>
+          <small class="field-hint">{{ t('backup.gameHint') }}</small>
           <div class="line">
             <label class="check">
               <input v-model="dailyOn" type="checkbox" />
               <span>{{ t('backup.daily') }}</span>
             </label>
-            <span class="time" :class="{ off: !dailyOn }">
+            <span class="time">
               <select v-model="dailyHour" :disabled="!dailyOn" :aria-label="t('backup.hour')">
                 <option v-for="h in HOURS" :key="h" :value="h">{{ h }}</option>
               </select>
@@ -207,21 +239,21 @@ async function saveBackup() {
                 <option v-for="m in MINUTES" :key="m" :value="m">{{ m }}</option>
               </select>
             </span>
-            <small class="faint">{{ t('backup.dailyHint') }}</small>
+            <small class="field-hint">{{ t('backup.dailyHint') }}</small>
           </div>
         </fieldset>
 
-        <!-- git follows the checkbox of the automatic copy: greyed while it is not checked -->
-        <fieldset class="when" :disabled="!enabled">
-          <legend class="label">{{ t('backup.git') }}</legend>
+        <!-- git follows the checkbox of the automatic backup: disabled while it is not checked -->
+        <fieldset class="block" :disabled="!enabled">
+          <legend class="group-title">{{ t('backup.git') }}</legend>
+          <small v-if="!enabled" class="block-off field-hint">{{ t('backup.automaticOff') }}</small>
           <label class="check">
             <input v-model="git" type="checkbox" :disabled="!gitUsable && !git" />
             <span>{{ t('backup.gitEnabled') }}</span>
           </label>
-          <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
           <small class="git-repo" :class="gitRepoClass">{{ gitRepoLine }}</small>
-          <label class="field" :class="{ off: !git }">
-            <span class="label">{{ t('backup.gitMessage') }}</span>
+          <label class="form-field">
+            <span class="field-label">{{ t('backup.gitMessage') }}</span>
             <span class="msg-line">
               <input
                 v-model="gitMessage"
@@ -240,10 +272,10 @@ async function saveBackup() {
                 {{ t('backup.gitMessageReset') }}
               </button>
             </span>
-            <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
+            <small class="field-hint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
           </label>
-          <label class="field ssh-key" :class="{ off: !git }">
-            <span class="label">{{ t('backup.gitSshKey') }}</span>
+          <label class="form-field ssh-key">
+            <span class="field-label">{{ t('backup.gitSshKey') }}</span>
             <input
               v-model="gitSshKey"
               type="text"
@@ -251,49 +283,56 @@ async function saveBackup() {
               :disabled="!git"
               :placeholder="t('backup.gitSshKeyPlaceholder')"
             />
-            <small class="faint">{{ t('backup.gitSshKeyHint') }}</small>
+            <small class="field-hint">{{ t('backup.gitSshKeyHint') }}</small>
           </label>
-          <small class="faint">{{ t('backup.gitHint') }}</small>
+          <small class="field-hint">{{ t('backup.gitHint') }}</small>
         </fieldset>
-
-        <div class="actions">
-          <button type="submit" class="primary" :disabled="savingBackup">
-            {{ t('backup.save') }}
-          </button>
-        </div>
       </form>
+    </div>
+    <div class="window-foot">
+      <span v-if="modified" class="unsaved">{{ t('backup.unsaved') }}</span>
+      <!-- outside the form, which scrolls: the button names it -->
+      <button type="submit" form="backup-settings-form" class="primary" :disabled="!modified || savingBackup">
+        {{ t('backup.save') }}
+      </button>
     </div>
   </section>
 </template>
 
 <style scoped>
 .window-body {
-  padding: 14px 16px 18px;
+  padding: 10px 16px;
 }
-.card-head {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+@container settings-page (width <= 1300px) {
+  .window-body {
+    padding: 10px 12px;
+  }
+}
+/* line that unfolds the introduction, with the chevron of the foldable titles */
+.intro-line {
+  color: var(--muted);
+  font-size: 13px;
+}
+.intro-line::before {
+  content: '▾';
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s;
+}
+.intro-line[aria-expanded='false']::before {
+  transform: rotate(-90deg);
 }
 .intro {
-  margin: 0;
-  max-width: 720px;
+  margin: 6px 0 0;
   font-size: 13px;
 }
 .form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 0 0;
+  gap: 7px;
+  padding-top: 8px;
   /* a long path wraps: it never widens the window */
   overflow-wrap: anywhere;
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.label {
-  color: var(--muted);
 }
 .check {
   display: inline-flex;
@@ -303,48 +342,50 @@ async function saveBackup() {
 }
 .check.main {
   font-weight: 600;
+  font-size: 15px;
 }
 .check input {
+  flex: none;
   accent-color: var(--gold);
   width: 15px;
   height: 15px;
 }
-.when {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 14px 12px;
-  margin: 0;
-  /* a fieldset is otherwise never narrower than its content */
-  min-width: 0;
+/* group of settings under its title, without a frame */
+.block {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  /* a fieldset is otherwise never narrower than its content */
+  min-width: 0;
 }
-.when:disabled {
-  opacity: 0.5;
+.group-title {
+  width: 100%;
+  margin-bottom: 7px;
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--gold);
 }
-.when legend {
-  padding: 0 6px;
+/* of a disabled block or field, only the controls are dimmed (the buttons are in style.css): the texts stay readable */
+:is(input, select):disabled {
+  opacity: 0.45;
 }
 .line {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-}
-.line small {
-  margin-left: 6px;
+  gap: 5px 8px;
 }
 .num {
-  width: 80px;
+  width: 64px;
 }
 .time {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.time.off {
-  opacity: 0.5;
 }
 .time select {
   padding: 5px 6px;
@@ -353,20 +394,9 @@ async function saveBackup() {
 code {
   font-size: 11.5px;
 }
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.ok {
-  color: var(--ok);
-}
-.field.off {
-  opacity: 0.6;
-}
 .msg-line {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 .msg-line input {
   flex: 1;
@@ -376,6 +406,24 @@ code {
   white-space: nowrap;
 }
 .git-repo {
-  word-break: break-all;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.git-repo:not(.ok, .error-text) {
+  font-weight: 600;
+}
+.ok {
+  color: var(--ok);
+}
+/* mark of the changes not saved: at the left of the foot, it wraps in a narrow window */
+.unsaved {
+  flex: 1;
+  min-width: 0;
+  color: var(--gold-pale);
+}
+.unsaved::before {
+  content: '●';
+  margin-right: 8px;
+  color: var(--gold);
 }
 </style>

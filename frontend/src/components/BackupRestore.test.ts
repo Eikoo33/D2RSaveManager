@@ -16,6 +16,9 @@ import { backups, keepOverview, newBackups } from '../backups'
 import { dialog } from '../dialogs'
 import { store } from '../store'
 import BackupRestore from './BackupRestore.vue'
+import BinIcon from './BinIcon.vue'
+import CharacterRow from './CharacterRow.vue'
+import FolderIcon from './FolderIcon.vue'
 
 enableAutoUnmount(afterEach)
 
@@ -104,6 +107,43 @@ describe('list of the backups', () => {
       ['Wednesday, December 16, 2026', '3 characters'],
       ['Tuesday, December 1, 2026', '1 character'],
     ])
+  })
+
+  it('marks each backup as one that opens, before its folder and its bin', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const w = await view()
+    const marks = w.findAll('button.copy > .go')
+    expect(marks.map((m) => [m.text(), m.attributes('aria-hidden')])).toEqual([
+      ['›', 'true'],
+      ['›', 'true'],
+    ])
+  })
+
+  it('writes the game mode shown and the help line above the backups', async () => {
+    store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: false } }
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const w = await view()
+    expect(w.find('.window-title').text()).toBe('Restore')
+    expect(w.findAll('.mode-line span').map((s) => s.text())).toEqual(['Reign of the Warlock', 'Softcore'])
+    expect(w.find('.help').text()).toBe('Click a backup to see its characters and restore one.')
+  })
+
+  it('writes the help line in French', async () => {
+    store.status = statusIn('fr')
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const w = await view()
+    expect(w.find('.help').text()).toBe('Cliquez sur un backup pour voir ses personnages et en restaurer un.')
+  })
+
+  it('without a backup to open, writes no help line', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue([])
+    expect((await view()).find('.help').exists()).toBe(false)
+  })
+
+  it('names no game mode as long as the status is not read', async () => {
+    store.status = null
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    expect((await view()).find('.mode-line').exists()).toBe(false)
   })
 
   it('dates the backups in the language of the interface', async () => {
@@ -249,22 +289,52 @@ async function backupOpen(characters: CharacterInfo[] = [AZULA, MULE, LYDIA, OLD
 const sections = (w: Awaited<ReturnType<typeof view>>) =>
   w
     .findAll('.section')
-    .map((s) => [text(s.find('.section-title').text()), s.findAll('.card .name').map((n) => n.text())])
+    .map((s) => [text(s.find('.section-title').text()), s.findAll('.character .name').map((n) => n.text())])
 
 describe('characters of a backup', () => {
-  it('a click on a backup shows its characters as cards, the active ones then each archive folder', async () => {
+  it('a click on a backup shows its characters as rows, the active ones then each archive folder', async () => {
     const { w, read } = await backupOpen()
     expect(read).toHaveBeenCalledWith('20261216-ROTW')
-    expect(w.find('h2').text()).toBe('Backup of Wednesday, December 16, 2026')
+    expect(w.find('.copy-day').text()).toBe('Backup of Wednesday, December 16, 2026')
     expect(w.findAll('.copy')).toHaveLength(0)
     expect(sections(w)).toEqual([
       ['Active characters (2)', ['Azula', 'Lydia']],
       ['Anciens (1)', ['Vieux']],
       ['Mules (1)', ['Rune']],
     ])
-    // read-only cards: no box to check, no drag
-    expect(w.find('.card input[type="checkbox"]').exists()).toBe(false)
-    expect(w.find('.card').attributes('draggable')).toBe('false')
+    // rows of the Characters tab; read-only: no drag (style.test.ts checks that their box is hidden)
+    const rows = w.findAllComponents(CharacterRow)
+    expect(rows.map((c) => text(c.text()))).toHaveLength(4)
+    expect(text(rows[1].text())).toBe('LydiaSorceresslvl 90')
+    expect(rows.map((c) => c.attributes('draggable'))).toEqual(['false', 'false', 'false', 'false'])
+    expect(w.findAll('.character > .go').map((m) => [m.text(), m.attributes('aria-hidden')])).toEqual(
+      Array(4).fill(['›', 'true']),
+    )
+  })
+
+  it('stays in the Restore window: title and game mode, then the way back, the day and a help line', async () => {
+    const { w } = await backupOpen()
+    expect(w.findAll('.window')).toHaveLength(1)
+    expect(w.find('.window-title').text()).toBe('Restore')
+    expect(w.findAll('.mode-line span').map((s) => s.text())).toEqual(['Expansion', 'Softcore'])
+    expect(w.find('.copy-head button.back').exists()).toBe(true)
+    expect(w.find('.help').text()).toBe('Click a character to see its sheet as it was that day, and restore it.')
+  })
+
+  it('writes the help line of the characters in French', async () => {
+    store.status = statusIn('fr')
+    const { w } = await backupOpen()
+    expect(w.find('.help').text()).toBe('Cliquez sur un personnage pour voir sa fiche de ce jour-là et le restaurer.')
+  })
+
+  it('opens at the top of the characters, whatever the scroll of the list of the backups', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    vi.spyOn(api, 'backupCharacters').mockResolvedValue([AZULA])
+    const w = await view()
+    w.find('.window-body').element.scrollTop = 120
+    await w.findAll('.copy')[1].trigger('click')
+    await flushPromises()
+    expect(w.find('.window-body').element.scrollTop).toBe(0)
   })
 
   it('without an active character, only the archive folders', async () => {
@@ -275,6 +345,7 @@ describe('characters of a backup', () => {
   it('a backup without characters: a message', async () => {
     const { w } = await backupOpen([])
     expect(w.find('.empty').text()).toBe('No character in this backup.')
+    expect(w.find('.help').exists()).toBe(false)
   })
 
   it('while reading: “Loading…”', async () => {
@@ -282,7 +353,7 @@ describe('characters of a backup', () => {
     vi.spyOn(api, 'backupCharacters').mockReturnValue(new Promise(() => {}))
     const w = await view()
     await w.findAll('.copy')[1].trigger('click')
-    expect(w.find('h2').text()).toBe('Backup of Tuesday, December 1, 2026')
+    expect(w.find('.copy-day').text()).toBe('Backup of Tuesday, December 1, 2026')
     expect(w.find('.empty').text()).toBe('Loading…')
   })
 
@@ -346,11 +417,11 @@ describe('late answers of a backup that was left', () => {
     await flushPromises()
     a.resolve([AZULA, LYDIA])
     await flushPromises()
-    expect(w.find('h2').text()).toBe('Backup of Tuesday, December 1, 2026')
+    expect(w.find('.copy-day').text()).toBe('Backup of Tuesday, December 1, 2026')
     expect(sections(w)).toEqual([['Mules (1)', ['Rune']]])
     // the restore takes the version shown: the one of the backup of December 1
     const restore = vi.mocked(api.restoreCharacter)
-    await w.findAll('.card')[0].trigger('click')
+    await w.findAll('.character')[0].trigger('click')
     await w.find('.backup-banner button.restore').trigger('click')
     dialog.current!.resolve('ok')
     await flushPromises()
@@ -383,11 +454,11 @@ describe('late answers of a backup that was left', () => {
 describe('sheet of a character of the backup', () => {
   async function sheetOpen() {
     const opened = await backupOpen()
-    await opened.w.findAll('.card')[1].trigger('click')
+    await opened.w.findAll('.character')[1].trigger('click')
     return opened
   }
 
-  it('a click on a card opens its read-only sheet, under the banner of the backup', async () => {
+  it('a click on a row opens its read-only sheet, under the banner of the backup', async () => {
     const { w } = await sheetOpen()
     const detail = w.findComponent({ name: 'CharacterDetail' })
     expect(detail.props()).toMatchObject({ character: LYDIA, backupDay: '20261216-ROTW', folders: [] })
@@ -395,7 +466,7 @@ describe('sheet of a character of the backup', () => {
     expect(w.find('.section').exists()).toBe(false)
   })
 
-  it('“Characters of the backup” goes back to the cards of the backup, without reading them again', async () => {
+  it('“Characters of the backup” goes back to the characters of the backup, without reading them again', async () => {
     const { w, read } = await sheetOpen()
     const back = w.find('button.back')
     expect(back.text()).toBe('← Characters of the backup')
@@ -406,7 +477,7 @@ describe('sheet of a character of the backup', () => {
     expect(read).toHaveBeenCalledTimes(1)
   })
 
-  it('closing the sheet (✕) also goes back to the cards', async () => {
+  it('closing the sheet (✕) also goes back to the characters', async () => {
     const { w } = await sheetOpen()
     w.findComponent({ name: 'CharacterDetail' }).vm.$emit('close')
     await flushPromises()
@@ -445,7 +516,7 @@ describe('change of the game mode shown', () => {
 
   it('also closes the open sheet of a character of the backup', async () => {
     const { w } = await backupOpen()
-    await w.findAll('.card')[1].trigger('click')
+    await w.findAll('.character')[1].trigger('click')
     await switchToRotw()
     expect(w.findComponent({ name: 'CharacterDetail' }).exists()).toBe(false)
     expect(w.find('.backup-banner').exists()).toBe(false)
@@ -480,7 +551,7 @@ describe('restore', () => {
   /** sheet of Lydia (active) opened from the backup of December 16 */
   async function sheetOpen() {
     const opened = await backupOpen()
-    await opened.w.findAll('.card')[1].trigger('click')
+    await opened.w.findAll('.character')[1].trigger('click')
     return opened.w
   }
 
@@ -655,20 +726,22 @@ describe('restore', () => {
     const w = await sheetOpen()
     await restoreConfirmed(w)
     await w.find('button.back').trigger('click')
-    await w.findAll('.card')[0].trigger('click')
+    await w.findAll('.character')[0].trigger('click')
     expect(w.find('.error-text').exists()).toBe(false)
   })
 })
 
 describe('folder of a backup', () => {
-  it('each dated backup has its 📂 button that opens its folder, without opening the backup', async () => {
+  it('each dated backup has its folder button that opens its folder, without opening the backup', async () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const read = vi.spyOn(api, 'backupCharacters')
     const open = vi.spyOn(api, 'openBackupCopyFolder').mockResolvedValue(undefined)
     const w = await view()
     const buttons = w.findAll('.copy-row button.open-copy-folder')
     expect(buttons).toHaveLength(2)
-    expect(buttons[1].text()).toBe('📂')
+    // a folder drawn in the colour of the button
+    expect(buttons[1].text()).toBe('')
+    expect(buttons[1].findComponent(FolderIcon).exists()).toBe(true)
     expect(buttons[1].classes()).toContain('ghost')
     expect(buttons[1].attributes('title')).toBe('Open the folder of the backup of Tuesday, December 1, 2026')
     expect(buttons[1].attributes('aria-label')).toBe('Open the folder of the backup of Tuesday, December 1, 2026')
@@ -699,12 +772,13 @@ describe('deletion of a backup', () => {
   }
   const deleteButtons = (w: Awaited<ReturnType<typeof view>>) => w.findAll('.copy-row button.delete-copy')
 
-  it('each dated backup has its 🗑 button, icon only, that names the date', async () => {
+  it('each dated backup has its bin button, icon only, that names the date', async () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
     const buttons = deleteButtons(w)
     expect(buttons).toHaveLength(2)
-    expect(buttons[0].text()).toBe('🗑')
+    expect(buttons[0].text()).toBe('')
+    expect(buttons[0].findComponent(BinIcon).exists()).toBe(true)
     expect(buttons[0].classes()).toContain('ghost')
     expect(buttons[0].attributes('title')).toBe('Delete the backup of Wednesday, December 16, 2026')
     expect(buttons[0].attributes('aria-label')).toBe('Delete the backup of Wednesday, December 16, 2026')

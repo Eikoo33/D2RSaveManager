@@ -341,6 +341,8 @@ const messages: Record<Key, string> = {
   'restore.deleteText':
     'Le backup du {date} est envoyé à la corbeille de Windows, d’où vous pouvez le remettre à la main. Ses personnages ne peuvent plus être restaurés depuis cette liste.',
   'restore.delete': 'Supprimer',
+  'restore.help': 'Cliquez sur un backup pour voir ses personnages et en restaurer un.',
+  'restore.helpCharacters': 'Cliquez sur un personnage pour voir sa fiche de ce jour-là et le restaurer.',
   'restore.none':
     'Aucun backup pour le moment : les backups datés apparaissent ici après le premier backup des sauvegardes.',
   'restore.backupOf': 'Backup du {date}',
@@ -355,13 +357,21 @@ const messages: Record<Key, string> = {
   'restore.setAside': 'Le personnage remplacé a été mis de côté dans {path}.',
   'restore.notReplaced': "Aucun personnage actuel n'a été remplacé.",
   'backup.title': 'Backup des sauvegardes',
+  'backup.introLine': 'Comment fonctionnent les backups',
   'backup.intro': "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans le backup du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. Au-delà du nombre de backups gardés, les plus anciens backups datés de chaque mode de jeu sont supprimés.",
   'backup.enabled': 'Faire un backup des sauvegardes automatiquement',
   'backup.dir': 'Dossier des backups',
   'backup.dirHint': 'Chemin absolu, en dehors du dossier des sauvegardes. Chaque backup va dans',
   'backup.keptCopies': 'Backups datés gardés par mode de jeu',
   'backup.keptCopiesHint':
-    'Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille). 0 = garder tous les backups.',
+    'Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre.',
+  'backup.keptCopiesDeleted': 'Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille).',
+  'backup.keptCopiesAll': '0 = garder tous les backups.',
+  'backup.keepFewerTitle': 'Garder moins de backups datés ?',
+  'backup.keepFewerText':
+    'Chaque mode de jeu gardera ses {n} backups datés les plus récents. Les plus anciens seront supprimés définitivement au prochain backup. Ils ne passeront pas par la corbeille.',
+  'backup.keepFewerTextOne':
+    'Chaque mode de jeu gardera {n} backup daté, le plus récent. Les plus anciens seront supprimés définitivement au prochain backup. Ils ne passeront pas par la corbeille.',
   'backup.when': 'Quand',
   'backup.onStartup': "Au démarrage de l'application",
   'backup.game': 'Pendant le jeu : au lancement, toutes les',
@@ -372,6 +382,7 @@ const messages: Record<Key, string> = {
   'backup.hour': 'Heure',
   'backup.minute': 'Minute',
   'backup.save': 'Enregistrer',
+  'backup.unsaved': 'Modifications non enregistrées',
   'backup.saved': 'Réglages des backups enregistrés',
   'backup.runNow': 'Faire un backup maintenant',
   'backup.running': 'Backup en cours…',
@@ -394,7 +405,7 @@ const messages: Record<Key, string> = {
   'backup.files': 'Fichiers copiés',
   'backup.git': 'Git',
   'backup.gitEnabled': 'Après chaque backup, commit et push du dossier des sauvegardes du jeu',
-  'backup.gitOff': 'Seulement avec le backup automatique activé (case en haut).',
+  'backup.automaticOff': 'Les backups automatiques sont désactivés.',
   'backup.gitMessage': 'Message du commit',
   'backup.gitMessageHint': '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. Exemple : {example}',
   'backup.gitMessageExampleTrigger': 'Manuelle',

@@ -382,7 +382,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
     ['BufferPanel', '.head'],
     ['FavouritesPanel', '.head'],
     ['FavouritesView', '.entries-head'],
-    ['BackupRestore', '.head'],
   ])('centres the title of %s in a strip that also holds a button', (component, row) => {
     expect(template(component)).toContain(`<div class="${row.slice(1)} title-strip">`)
     expect(rule(scoped(component), row)).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
@@ -755,6 +754,15 @@ describe('page of the backups', () => {
     expect(rule(narrow('BackupView'), '.top-row')).toContain('grid-template-columns: 256px minmax(0, 1fr);')
     // the label of a fact, then its value under it: both do not fit on one line of 256 px
     expect(rule(narrow('BackupState'), '.state-facts')).toContain('grid-template-columns: minmax(0, 1fr);')
+  })
+
+  it('draws the actions of a dated backup at the contrast of the text, and keeps its mark at every width', () => {
+    expect(rule(scoped('BackupRestore'), '.copy-row .ghost')).toContain('color: var(--text);')
+    expect(scoped('BackupRestore')).not.toMatch(/\.go[^}]*display: none/)
+  })
+
+  it('hides the box of the characters of a backup, which cannot be selected', () => {
+    expect(rule(scoped('BackupRestore'), '.character-row :deep(.check)')).toContain('display: none;')
   })
 
   it('hides the four windows behind the sheet of a character, which covers the page', () => {
