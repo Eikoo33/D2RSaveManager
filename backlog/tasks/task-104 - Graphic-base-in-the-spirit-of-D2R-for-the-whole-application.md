@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: Done
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T15:33:15Z'
+updated_date: '2026-12-22T15:46:08Z'
 labels:
   - frontend
   - docs
@@ -14,24 +14,21 @@ references:
   - doc/design/characters-tab-mockup/README.md
 modified_files:
   - .claude/agents/frontend-developer.md
+  - .claude/agents/rust-developer.md
+  - .claude/agents/rust-test-runner.md
   - CLAUDE.md
   - README.md
-  - doc/design/common/README.md
-  - doc/design/transfer-tab-mockup/README.md
-  - doc/design/transfer-tab-mockup/src/build.py
-  - doc/design/transfer-tab-mockup/src/t108.css
-  - doc/design/transfer-tab-mockup/t108-card.html
-  - doc/design/transfer-tab-mockup/t108-marks-a-detail-tick.png
-  - doc/design/transfer-tab-mockup/t108-marks-a-detail.png
-  - doc/design/transfer-tab-mockup/t108-marks-a.html
-  - doc/design/transfer-tab-mockup/t108-marks-a.png
-  - doc/design/transfer-tab-mockup/t108-marks-b-detail-tick.png
-  - doc/design/transfer-tab-mockup/t108-marks-b-detail.png
-  - doc/design/transfer-tab-mockup/t108-marks-b.html
-  - doc/design/transfer-tab-mockup/t108-marks-b.png
-  - doc/design/transfer-tab-mockup/t108.html
+  - doc/development/testing.md
+  - doc/functional/functional-specification.md
+  - doc/functional/user-guide.md
   - doc/installation/windows-installer.md
   - doc/procedures/installer-manual-test.md
+  - doc/technical/architecture.md
+  - doc/technical/frontend-character-sheet.md
+  - doc/technical/frontend-item-move.md
+  - doc/technical/frontend.md
+  - doc/technical/ui-design-character-sheet.md
+  - doc/technical/ui-design.md
   - frontend/src/App.test.ts
   - frontend/src/App.vue
   - frontend/src/assets/fonts/cinzel-OFL.txt
@@ -40,6 +37,7 @@ modified_files:
   - frontend/src/assets/fonts/sourcesans3-var.ttf
   - frontend/src/assets/frame.svg
   - frontend/src/assets/gold.png
+  - frontend/src/bufferPlace.ts
   - frontend/src/classIcons.test.ts
   - frontend/src/classIcons.ts
   - frontend/src/collectionWall.test.ts
@@ -59,6 +57,7 @@ modified_files:
   - frontend/src/components/CharactersView.test.ts
   - frontend/src/components/CharactersView.vue
   - frontend/src/components/CollectionBar.vue
+  - frontend/src/components/CollectionEntryDetail.test.ts
   - frontend/src/components/CollectionEntryDetail.vue
   - frontend/src/components/CollectionRestoreDialog.vue
   - frontend/src/components/CollectionStats.vue
@@ -68,6 +67,7 @@ modified_files:
   - frontend/src/components/CollectionWall.test.ts
   - frontend/src/components/CollectionWall.vue
   - frontend/src/components/CopiesPanel.vue
+  - frontend/src/components/CopyList.vue
   - frontend/src/components/DataImportDialog.test.ts
   - frontend/src/components/DataImportDialog.vue
   - frontend/src/components/DialogHost.test.ts
@@ -78,6 +78,7 @@ modified_files:
   - frontend/src/components/ExportMenu.vue
   - frontend/src/components/FavouriteListMenu.vue
   - frontend/src/components/FavouritesPanel.vue
+  - frontend/src/components/FavouritesView.test.ts
   - frontend/src/components/FavouritesView.vue
   - frontend/src/components/FolderSidebar.test.ts
   - frontend/src/components/FolderSidebar.vue
@@ -86,11 +87,17 @@ modified_files:
   - frontend/src/components/GoldLine.vue
   - frontend/src/components/ItemBadges.test.ts
   - frontend/src/components/ItemBadges.vue
+  - frontend/src/components/ItemCardColumn.test.ts
+  - frontend/src/components/ItemCardColumn.vue
+  - frontend/src/components/ItemFavouriteLists.test.ts
   - frontend/src/components/ItemFavouriteLists.vue
   - frontend/src/components/ItemGrid.test.ts
   - frontend/src/components/ItemGrid.vue
   - frontend/src/components/ItemMoveDialog.vue
+  - frontend/src/components/ItemSize.test.ts
+  - frontend/src/components/ItemSize.vue
   - frontend/src/components/ItemTile.vue
+  - frontend/src/components/ItemTooltip.test.ts
   - frontend/src/components/ItemTooltip.vue
   - frontend/src/components/ItemTypeIcon.vue
   - frontend/src/components/ItemsView.test.ts
@@ -110,10 +117,14 @@ modified_files:
   - frontend/src/components/PopWindow.vue
   - frontend/src/components/QuestDetails.vue
   - frontend/src/components/QuestsPanel.vue
+  - frontend/src/components/RunewordPanel.test.ts
+  - frontend/src/components/RunewordPanel.vue
   - frontend/src/components/ScansView.vue
+  - frontend/src/components/SetPanel.test.ts
   - frontend/src/components/SetPanel.vue
   - frontend/src/components/SettingsDialog.test.ts
   - frontend/src/components/SettingsDialog.vue
+  - frontend/src/components/SizeSelect.test.ts
   - frontend/src/components/SizeSelect.vue
   - frontend/src/components/SkillDetails.vue
   - frontend/src/components/SkillTreesPanel.test.ts
@@ -122,12 +133,19 @@ modified_files:
   - frontend/src/components/StashDetail.vue
   - frontend/src/components/StatSources.vue
   - frontend/src/components/TransferView.vue
+  - frontend/src/components/UniquePanel.test.ts
+  - frontend/src/components/UniquePanel.vue
   - frontend/src/components/ViewSelector.test.ts
   - frontend/src/components/ViewSelector.vue
   - frontend/src/dialogs.ts
+  - frontend/src/draggableCard.test.ts
+  - frontend/src/draggableCard.ts
+  - frontend/src/focusTrap.test.ts
+  - frontend/src/focusTrap.ts
   - frontend/src/localStyles.test.ts
   - frontend/src/locales/en.ts
   - frontend/src/locales/fr.ts
+  - frontend/src/screen.test.ts
   - frontend/src/style.css
   - frontend/src/style.test.ts
   - frontend/src/weaponSets.ts
