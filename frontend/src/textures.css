@@ -3,8 +3,8 @@
    - The files of assets/textures are twice as fine as the size they are drawn at: they stay sharp when the page grows
      by 1.45 (--z). A tile has a size in px, that never follows the window.
    - A veil over a tile only darkens it: no text loses contrast.
-   - Stays flat what holds texts too dark for a texture (panels, filters, choices) and what opens over the page (dialogs,
-     menus, messages).
+   - Two kinds of surface stay flat: what holds texts too dark for a texture (panels, filters, choices) and what opens
+     over the page (dialogs, menus, messages).
    - #app in a selector makes the rule win over the scoped ones of the components, as in style.css */
 :root {
   /* plate of a button: the veil over its stone, from top to bottom, and its relief. Only its states change them */
@@ -59,8 +59,10 @@
     0 0,
     -230px -180px;
 }
-/* its open row: a dark veil through which the metal shows. A row that receives a drop keeps its gold */
-.window.side li:is(.active, .on):not(.drop) {
+/* its open row (place, favourite list): a dark veil through which the metal shows. A row that receives a drop keeps its
+   gold */
+.sidebar.window.side li.active:not(.drop),
+.window.side .lists li.on {
   background: rgba(0, 0, 0, 0.42);
 }
 #app .gold-line {
@@ -141,10 +143,11 @@
 
 /* grid of items: one stone slot per cell. The slot follows the width of its cell, 18 to 34 px, for a file of 64 px */
 #app .grid.cells {
+  --slot: calc(100% / var(--cols)) calc(100% / var(--rows));
   background:
-    linear-gradient(to right, var(--black) 1px, transparent 1px) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows)),
-    linear-gradient(to bottom, var(--black) 1px, transparent 1px) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows)),
-    var(--well) url('./assets/textures/cell-slot.png') 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows));
+    linear-gradient(to right, var(--black) 1px, transparent 1px) 0 0 / var(--slot),
+    linear-gradient(to bottom, var(--black) 1px, transparent 1px) 0 0 / var(--slot),
+    var(--well) url('./assets/textures/cell-slot.png') 0 0 / var(--slot);
 }
 
 /* floating card of an item or of a collection entry: very dark stone. Docked in its page, it stays flat */

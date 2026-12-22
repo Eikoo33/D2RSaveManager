@@ -1,4 +1,6 @@
+import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import ViewSelector from './components/ViewSelector.vue'
 import main from './main.ts?raw'
 import base from './style.css?raw'
 import css from './textures.css?raw'
@@ -38,7 +40,7 @@ const paint = (element: Element) =>
     .map(({ body }) => body)
     .join('\n')
 
-/** sample put in the page; the element to check carries the attribute `data-it`, without it the page itself is checked */
+/** sample put in the page; the element to check carries the attribute `data-it`; without it, it is the page itself */
 const sample = (html: string) => {
   document.body.innerHTML = `<div id="app"><div class="app">${html}</div></div>`
   return document.querySelector('[data-it]') ?? document.querySelector('.app')!
@@ -65,11 +67,13 @@ describe('tiles of the texture layer', () => {
   })
 
   it('draws every tile at a size in px, but the band, as high as its title, and the slot, as wide as its cell', () => {
-    const sized = [...layer.matchAll(/textures\/([\w-]+)\.\w+'\)[^,;]*?\/ ([^,;]+?)(?: (?:repeat-x|padding-box|content-box))*[,;]/g)]
+    const sized = [
+      ...layer.matchAll(/textures\/([\w-]+)\.\w+'\)[^,;]*?\/ ([^,;]+?)(?: (?:repeat-x|padding-box|content-box))*[,;]/g),
+    ]
     const sizes = [...new Set(sized.map(([, tile, size]) => `${tile}: ${size}`))].sort()
     expect(sizes).toEqual([
       'band-ornament: auto 100%',
-      'cell-slot: calc(100% / var(--cols)) calc(100% / var(--rows))',
+      'cell-slot: var(--slot)',
       'gold-trim: 128px 2px',
       'gold-trim: 128px 3px',
       'metal-worn: 512px 512px',
@@ -77,6 +81,7 @@ describe('tiles of the texture layer', () => {
       'stone-page: 512px 512px',
       'stone-window: 768px 768px',
     ])
+    expect(layer).toContain('--slot: calc(100% / var(--cols)) calc(100% / var(--rows));')
     expect(sized).toHaveLength(layer.split('url(').length - 1)
   })
 })
@@ -90,7 +95,7 @@ describe('textured elements', () => {
     ['a side window', '<aside class="sidebar window side" data-it></aside>', 'metal-worn'],
     ['the title of a window', '<div class="window"><h2 class="window-title" data-it></h2></div>', 'band-ornament'],
     ['a title with buttons', '<div class="window"><div class="title-strip" data-it></div></div>', 'gold-trim'],
-    ['the title of a card block', '<div class="card-block"><div class="card-band" data-it></div></div>', 'band-ornament'],
+    ['the title of a card block', '<div class="card-band" data-it></div>', 'band-ornament'],
     ['a button', '<button data-it></button>', 'stone-button'],
     ['a small button', '<button class="small" data-it></button>', 'stone-button'],
     ['a link framed as a button', '<a class="button" data-it></a>', 'stone-button'],
@@ -109,7 +114,7 @@ describe('textured elements', () => {
   })
 
   it.each([
-    ['a tab of the header', '<header class="top"><nav class="tabs"><button role="tab" data-it></button></nav></header>'],
+    ['a tab of the header', '<header class="top"><nav><button role="tab" data-it></button></nav></header>'],
     ['a secondary tab', '<div class="subtabs"><button role="tab" aria-selected="true" data-it></button></div>'],
     ['an icon button', '<button class="ghost small" data-it></button>'],
     ['an icon link', '<a class="ghost" data-it></a>'],
@@ -125,6 +130,10 @@ describe('textured elements', () => {
     ['a dialog', '<div class="dialog" data-it></div>'],
     ['the title of a dialog', '<div class="dialog"><h3 class="dialog-title" data-it></h3></div>'],
     ['a panel in a window', '<div class="window"><div class="panel" data-it></div></div>'],
+    [
+      'a row of a list opened from a side window',
+      '<div class="window side"><ul class="options floats"><li class="active" data-it></li></ul></div>',
+    ],
     ['a menu', '<ul class="options floats" data-it></ul>'],
     ['a message of the last action', '<div class="toast floats" data-it></div>'],
     ['a card docked in its page', '<div class="card-column"><div class="card-block" data-it></div></div>'],
@@ -132,6 +141,17 @@ describe('textured elements', () => {
     ['a list to choose from', '<select data-it></select>'],
   ])('leaves %s without texture', (_name, html) => {
     expect(paint(sample(html))).toBe('')
+  })
+
+  it('leaves flat the choices of the real view selector', () => {
+    const app = sample('')
+    const selector = mount(ViewSelector, {
+      props: { label: 'View', options: [{ value: 'a', label: 'A' }], modelValue: 'a' },
+      attachTo: app,
+    })
+    expect(app.contains(selector.element)).toBe(true)
+    expect(paint(selector.get('button').element)).toBe('')
+    selector.unmount()
   })
 
   // a flat button of a component says so in its scoped style; the plate of the layer would cover it
@@ -150,6 +170,45 @@ describe('textured elements', () => {
     }
     expect(checked).toBeGreaterThan(10)
     expect(plated).toEqual([])
+  })
+})
+
+/** declarations of the rule of the layer whose selector is exactly `selector` */
+const rule = (selector: string) => rules.find((r) => r.selector === selector)?.body ?? ''
+
+describe('states and sizes of the textured elements', () => {
+  it('sinks a pressed button: darker stone, a shade instead of the light of its edges', () => {
+    const pressed = rule('#app :is(button, a.button):active:not(:disabled)')
+    expect(pressed).toContain('--plate-top: rgba(0, 0, 0, 0.5);')
+    expect(pressed).toMatch(/--plate-relief: inset 0 2px 5px 1px var\(--black\)/)
+    expect(pressed).not.toContain('255, 255, 255')
+    expect(rule('#app button.primary:active:not(:disabled)')).toContain('inset 0 3px 6px var(--black)')
+    // the pressed look comes after the hovered one, that a pressed button also has
+    expect(layer.indexOf(':active:not(:disabled)')).toBeGreaterThan(layer.indexOf(':hover:not(:disabled)'))
+  })
+
+  it('keeps the height of a title and of a divider: the padding takes the place of the line', () => {
+    expect(base).toContain('padding: 9px 10px 8px;')
+    expect(rule('.window > :is(.window-title, .title-strip)')).toMatch(/padding-bottom: 9px;\s*border-bottom: 0;/)
+    expect(base).toMatch(/\.section-title \{[^}]*padding-bottom: 4px;[^}]*border-bottom: 1px solid/)
+    expect(rule('.section-title')).toMatch(/padding-bottom: 5px;\s*border-bottom: 0;/)
+  })
+
+  it('lays the gold line and the gem of an open secondary tab on the gold strip', () => {
+    const open = ".subtabs button[role='tab'][aria-selected='true']"
+    expect(rule(`${open}::before`)).toContain('bottom: 1px;')
+    expect(rule(`${open}::after`)).toContain('bottom: -2px;')
+  })
+
+  it('replaces the double line of the header, that would cover its gold strip', () => {
+    expect(rule('#app > .app > .top')).toContain('box-shadow: none;')
+  })
+
+  it.each([
+    ['the open place', '<aside class="sidebar window side"><ul><li class="active" data-it></li></ul></aside>'],
+    ['the open favourite list', '<div class="window side"><ul class="lists"><li class="on" data-it></li></ul></div>'],
+  ])('darkens the metal under %s', (_name, html) => {
+    expect(paint(sample(html))).toContain('background: rgba(0, 0, 0, 0.42);')
   })
 })
 
