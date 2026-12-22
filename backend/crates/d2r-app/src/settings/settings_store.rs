@@ -33,6 +33,8 @@ pub struct StoredSettings {
     pub hardcore: Option<bool>,
     /// `gameModeLocked`.
     pub game_mode_locked: Option<bool>,
+    /// `maxFloatingCards`, a number brought to an `i32`.
+    pub max_floating_cards: Option<i32>,
     /// `backupEnabled`.
     pub backup_enabled: Option<bool>,
     /// `backupDir`.

@@ -491,6 +491,7 @@ fn settings_view(VersionedSettings { settings, version }: VersionedSettings) -> 
         game_kind: settings.game_mode.game_kind,
         hardcore: settings.game_mode.hardcore,
         game_mode_locked: settings.game_mode_locked,
+        max_floating_cards: settings.max_floating_cards,
         settings_version: version,
     }
 }

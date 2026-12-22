@@ -159,6 +159,7 @@ impl FakeApp {
                 log_level: LogLevel::Info,
                 game_mode: GameMode::default(),
                 game_mode_locked: false,
+                max_floating_cards: 10,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),
