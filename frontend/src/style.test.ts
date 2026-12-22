@@ -679,6 +679,27 @@ describe('name of an owner', () => {
   })
 })
 
+describe('words of the status marks', () => {
+  const style = scoped('ItemBadges')
+  /** content of the query of the container `badge-words` from `width` */
+  const from = (width: number) =>
+    style.split(`@container badge-words (width >= ${width}px) {`)[1]?.split('\n}')[0] ?? ''
+
+  it('are hidden, unless a parent is a container named badge-words', () => {
+    expect(rule(style, '.words')).toContain('display: none;')
+  })
+
+  it('show from 200 px for one or two marks, from 360 px for more', () => {
+    expect(rule(from(200), '.item-badges:not(:has(> :nth-child(3))) .words')).toContain('display: inline;')
+    expect(rule(from(360), '.words')).toContain('display: inline;')
+  })
+
+  it('never break inside a mark, and take the colour of the mark, or the main text colour on the lit row', () => {
+    expect(rule(style, '.words')).toContain('white-space: nowrap;')
+    expect(rule(style, '.words')).toContain('color: var(--badge-color, currentColor);')
+  })
+})
+
 describe('marks of the item shown and of the item picked', () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
