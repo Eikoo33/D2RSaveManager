@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-22T18:08:28Z'
+updated_date: '2026-12-22T18:09:49Z'
 labels:
   - backend
   - frontend
@@ -84,4 +84,15 @@ First opinion: feasible as a separate always-on-top window, most likely a small 
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-22 | The overlay uses only the backend of the project. It shows no data from outside the save files: nothing read from the game process, its memory, its window or its network | user |
+
+Interface the user has in mind (2026-12-22, first sketch in words, to draw as a mockup before any code):
+
+| Step | What shows |
+|---|---|
+| At rest | a small band at the top of the screen, not over its whole width, with a down-arrow icon |
+| Click on the arrow | the band grows and shows a search field |
+| Typing in the field | a small list of the items found appears under the field |
+| Click on a row of the list | a small card of the item appears, independent of the band |
+
+This answers three open points of the description: the overlay is always visible as a small band (not only on a shortcut), its place is the top of the screen, and it shows the search, a short list and the card of an item. Still open: whether the band can be moved or hidden, a keyboard shortcut to open it, how the card closes and whether several cards can stay open, what the list shows per row (name, owner, place), and whether it can put an item in the buffer.
 <!-- SECTION:NOTES:END -->
