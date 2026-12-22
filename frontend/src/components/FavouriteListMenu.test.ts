@@ -88,6 +88,28 @@ describe('menu of the favourite lists', () => {
     expect(w.emitted('escape')).toHaveLength(1)
   })
 
+  // Tab goes on to the page, where focusTrap.ts listens to it
+  it('keeps every key but Tab from what holds the menu; the up and down arrows do nothing', () => {
+    const w = show()
+    const received: string[] = []
+    const listen = (e: KeyboardEvent) => received.push(e.key)
+    document.body.addEventListener('keydown', listen)
+    const press = (key: string) =>
+      w
+        .get('input[type="text"]')
+        .element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    // false: the browser does nothing with the key, neither scrolls the list behind
+    expect(['ArrowUp', 'ArrowDown', 'Enter', ' ', 'Escape'].map(press)).toEqual([false, false, true, true, true])
+    expect(received).toEqual([])
+    press('Tab')
+    expect(received).toEqual(['Tab'])
+    document.body.removeEventListener('keydown', listen)
+  })
+
+  it('takes the focus itself on a click on its band, rather than leaving it to the list behind', () => {
+    expect(show().attributes('tabindex')).toBe('-1')
+  })
+
   it.each([
     ['a ticked line', { checked: [] }, 'input[type="checkbox"]'],
     ['a button', {}, 'button[role="menuitem"]'],

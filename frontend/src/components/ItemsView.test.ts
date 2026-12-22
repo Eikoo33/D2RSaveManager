@@ -1311,6 +1311,26 @@ describe('search', () => {
       expect(w.find('.row.sel').exists()).toBe(false)
     })
 
+    it('keeps the keys typed in this menu away from the results; Escape closes it alone, back to its star', async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      const w = await view(document.body)
+      await w.findAll('.list .row')[0].trigger('click')
+      const selected = () => text(w.get('.row.sel .item-name').text())
+      const star = buttons(w, 'Cap').get<HTMLElement>('.star')
+      star.element.focus()
+      await star.trigger('click')
+      for (const target of ['input[type="checkbox"]', '.create-form input']) {
+        for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
+          await buttons(w, 'Cap').get(`.menu ${target}`).trigger('keydown', { key })
+          expect([target, key, selected()]).toEqual([target, key, 'Cap'])
+        }
+      }
+      await buttons(w, 'Cap').get('.create-form input').trigger('keydown', { key: 'Escape' })
+      expect(w.find('[role="menu"]').exists()).toBe(false)
+      expect(document.activeElement).toBe(star.element)
+      expect(selected()).toBe('Cap')
+    })
+
     it('adds the item to the checked list', async () => {
       items.mockResolvedValue(page([[rec('Cap')]]))
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
