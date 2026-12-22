@@ -4,7 +4,7 @@ title: Textures of variant B in the graphic base of the application
 status: In Progress
 assignee: []
 created_date: '2026-12-22T20:32:48Z'
-updated_date: '2026-12-22T21:18:25Z'
+updated_date: '2026-12-22T23:55:30Z'
 labels:
   - frontend
   - docs
@@ -64,4 +64,6 @@ Bring the look of variant B of the textured mockup (doc/design/textured-mockup/t
 | 2026-12-22 | The stone stays as dark as the mockup | user |
 | 2026-12-22 | The textures are a separate style layer (textures.css after style.css), so that the branches of the layout tasks, which change style.css, merge without conflict | orchestrator |
 | 2026-12-22 | A surface with text that the mockup did not measure (toast, dialog, menu, table, field) stays flat and dark | orchestrator |
+
+State saved on 2026-12-23: the work of this task validated so far is merged into main (local, not pushed), its branch is at the tip of main and its worktree removed. Front runner on main content: 3136 tests in 131 files, 100% lines and branches; Rust GATES OK, 3349 tests. Left before Done: the documents of the task, their wording review, the screenshots compared with the mockup, the tables of this record.
 <!-- SECTION:NOTES:END -->

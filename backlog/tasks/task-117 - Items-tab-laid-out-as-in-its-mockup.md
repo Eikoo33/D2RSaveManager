@@ -4,7 +4,7 @@ title: Items tab laid out as in its mockup
 status: In Progress
 assignee: []
 created_date: '2026-12-21T16:06:57Z'
-updated_date: '2026-12-22T19:33:35Z'
+updated_date: '2026-12-22T23:55:30Z'
 labels:
   - frontend
   - docs
@@ -119,4 +119,6 @@ Decisions (2026-12-22):
 | The branch holds the closable card of TASK-105 (c83f030b), the same commit on both branches | developer |
 
 Still to ask the user: the table of the words of the marks and its two widths; the texts 'Clear the search' and 'Remove this filter'; whether the focus goes back to the row after the cross of the card; the dead-code candidates (key items.pick, rules .preview-window and .preview of ItemsView.vue, event open of FavouriteButtons).
+
+State saved on 2026-12-23: the work of this task validated so far is merged into main (local, not pushed), its branch is at the tip of main and its worktree removed. Front runner on main content: 3136 tests in 131 files, 100% lines and branches; Rust GATES OK, 3349 tests. Left before Done: the documents of the task, their wording review, the screenshots compared with the mockup, the tables of this record.
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: Characters tab laid out as in mockup E
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:53Z'
-updated_date: '2026-12-22T19:33:11Z'
+updated_date: '2026-12-22T23:55:31Z'
 labels:
   - frontend
   - docs
@@ -113,4 +113,8 @@ Decisions (2026-12-22):
 | Another item chosen after a move of the card: the place is computed again and the move forgotten | developer, to show to the user |
 
 Still to ask the user: the mark of a dead character (sign with a tip, or a text chip); the dead-code candidates (key detail.files, prop open and rule .card.open of CharacterCard).
+
+State saved on 2026-12-23: the work of this task validated so far is merged into main (local, not pushed), its branch is at the tip of main and its worktree removed. Front runner on main content: 3136 tests in 131 files, 100% lines and branches; Rust GATES OK, 3349 tests. Left before Done: the documents of the task, their wording review, the screenshots compared with the mockup, the tables of this record.
+
+| 2026-12-23 | The block of the favourite lists is not shown under the card of an item in no list (docked and floating card), as EF-FAV-03 says; commit e53d3b48, merge 717ab91f | user |
 <!-- SECTION:NOTES:END -->
