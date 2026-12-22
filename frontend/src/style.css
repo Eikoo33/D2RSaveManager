@@ -97,8 +97,11 @@
   background: var(--bg);
 }
 
+/* every part that scrolls shows a thin gold bar */
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-deep) #0a0908;
 }
 
 body {
@@ -142,13 +145,14 @@ select {
   color: inherit;
 }
 
-/* a link shown as a framed button (a.button, About window) follows the same rules as button */
+/* text button: a dark plate with one gold hairline. A link shown as a framed button (a.button, About window) follows
+   the same rules as button */
 button,
 a.button {
   cursor: pointer;
-  border: 1px solid var(--border-strong);
-  background: var(--panel-3);
-  border-radius: 6px;
+  border: 1px solid var(--gold-deep);
+  background: #100e0c;
+  border-radius: var(--radius);
   padding: 6px 12px;
   transition:
     background 0.15s,
@@ -166,8 +170,8 @@ a.button {
 
 button:hover:not(:disabled),
 a.button:hover {
-  border-color: var(--gold-dim);
-  background: #30271e;
+  border-color: var(--gold);
+  background: #1c1813;
 }
 
 button:focus-visible,
@@ -184,19 +188,91 @@ button:disabled {
   cursor: default;
 }
 
+/* main button: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each end. An original
+   drawing in CSS: no image, no texture of the game */
 button.primary {
-  background: linear-gradient(#8a5a26, #6b431b);
-  border-color: #b07a3a;
-  color: #fff4e0;
+  position: relative;
+  padding: 8px 34px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#4b4741, #34312c 48%, #262320) padding-box,
+    linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d) border-box;
+  box-shadow:
+    inset 0 0 0 1px #0a0908,
+    inset 0 0 0 2px rgba(233, 198, 109, 0.38),
+    inset 0 10px 12px -8px rgba(255, 255, 255, 0.12);
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  color: #f6ecd4;
+  text-shadow: 0 1px 0 #000;
+  letter-spacing: 0.05em;
 }
 
 button.primary:hover:not(:disabled) {
-  background: linear-gradient(#9c6830, #7a4d20);
+  border-color: transparent;
+  background:
+    linear-gradient(#57524b, #3b3732 48%, #2b2824) padding-box,
+    linear-gradient(135deg, #fff0b4, #c08a36 28%, #ffe08a 50%, #94661f 74%, #f0cb6e) border-box;
+  box-shadow:
+    inset 0 0 0 1px #0a0908,
+    inset 0 0 0 2px rgba(255, 224, 138, 0.6),
+    inset 0 10px 12px -8px rgba(255, 255, 255, 0.18);
 }
 
+button.primary::before,
+button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #eaf3ff 0 10%, #7fb4ff 24%, #2f6fd6 52%, #123a86 78%, #07183c);
+  box-shadow:
+    0 0 0 1px #0a0908,
+    0 0 0 3px #d8b35a,
+    0 0 0 4px #5a3d12,
+    0 0 7px 2px rgba(70, 130, 255, 0.35);
+}
+
+button.primary::before {
+  left: 10px;
+}
+
+button.primary::after {
+  right: 10px;
+}
+
+/* the cut corners also cut the outline drawn outside the button: the one of the focus is inside its frame */
+button.primary:focus-visible {
+  outline-color: var(--gold-pale);
+  outline-offset: -7px;
+}
+
+button.primary:disabled {
+  opacity: 1;
+  filter: grayscale(0.7) brightness(0.75);
+}
+
+/* button of an action that cannot be undone from the window: a red frame, no gem */
 button.danger {
-  border-color: #7a2e28;
-  color: #ffb3ab;
+  border-color: #8a332d;
+  background: #1c0f0d;
+  color: #ffb3ad;
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: var(--red);
+  background: #2a1512;
 }
 
 /* link shown as an icon button (the "?" of the user guide) */
@@ -204,7 +280,7 @@ a.ghost {
   display: inline-block;
   line-height: normal;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 6px 12px;
   text-decoration: none;
   transition:
@@ -297,6 +373,11 @@ input::placeholder {
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow);
+}
+
+/* the main button is taller than the others: each one keeps its height */
+.dialog .actions {
+  align-items: center;
 }
 
 /* frame of the panels and of the dialogs: two gold hairlines and a flourish at each corner, a single image cut in 9
@@ -479,7 +560,6 @@ input::placeholder {
 
 .scroll {
   overflow: auto;
-  scrollbar-color: var(--border-strong) transparent;
 }
 
 .empty {

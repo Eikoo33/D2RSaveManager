@@ -236,3 +236,55 @@ describe('frames of the panels and of the dialogs', () => {
     expect(rule(scoped('QuestsPanel'), 'table')).not.toMatch(/border:|background|padding/)
   })
 })
+
+describe('buttons', () => {
+  it('draws a text button as a dark square plate with one gold hairline', () => {
+    const plate = rule(css, 'button,\na.button')
+    expect(plate).toContain('background: #100e0c;')
+    expect(plate).toContain('border: 1px solid var(--gold-deep);')
+    expect(plate).toContain('border-radius: var(--radius);')
+    expect(rule(css, 'button:hover:not(:disabled),\na.button:hover')).toContain('border-color: var(--gold);')
+  })
+
+  it('draws the main button as a plate in a bevelled gold frame with cut corners', () => {
+    const main = rule(css, 'button.primary')
+    expect(main).toMatch(/linear-gradient\([^;]*padding-box,[^;]*linear-gradient\([^;]*border-box;/)
+    expect(main).toContain('clip-path: polygon(')
+    expect(main).not.toContain('url(')
+  })
+
+  it('sets a blue gem at each end of the main button, and only there', () => {
+    expect(rule(css, 'button.primary::before,\nbutton.primary::after')).toContain('radial-gradient(')
+    expect(rule(css, 'button.primary::before')).toContain('left: 10px;')
+    expect(rule(css, 'button.primary::after')).toContain('right: 10px;')
+    expect(css).not.toMatch(/button(\.danger)?::(before|after)/)
+  })
+
+  // the cut corners cut what is drawn outside the button, its focus outline included
+  it('keeps the keyboard focus of the main button visible, inside its frame', () => {
+    expect(rule(css, 'button.primary:focus-visible')).toMatch(/outline-offset: -\d+px;/)
+  })
+
+  it('keeps the other buttons of a dialog at their own height next to the main button, which is taller', () => {
+    expect(rule(css, '.dialog .actions')).toContain('align-items: center;')
+  })
+
+  it('gives a dangerous button a red frame, also when hovered', () => {
+    expect(rule(css, 'button.danger')).toContain('border-color: #8a332d;')
+    expect(rule(css, 'button.danger:hover:not(:disabled)')).toContain('border-color: var(--red);')
+  })
+})
+
+describe('scroll bars', () => {
+  it('shows a thin gold bar on every part that scrolls', () => {
+    const all = rule(css, '*')
+    expect(all).toContain('scrollbar-width: thin;')
+    expect(all).toContain('scrollbar-color: var(--gold-deep) #0a0908;')
+  })
+
+  it('leaves no other colour of scroll bar', () => {
+    for (const source of [css, ...Object.values(components)]) {
+      expect(source.match(/scrollbar-(color|width):/g) ?? []).toHaveLength(source === css ? 2 : 0)
+    }
+  })
+})
