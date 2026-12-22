@@ -1110,7 +1110,7 @@ The `summary` is a grid of five columns:
 2. the failures (`backup.failed`, `backup.failedOne`, in `.error-text`), when `failedFiles` is not 0;
 3. the git badge (`.badge.git`, `gitLabel`: nothing to commit, commit, pushed, push failed, error), with the git message as its `title`.
 
-A run that failed as a whole has an `error`. It counts no file, copied or up to date. Its result holds the git badge alone.
+A run that failed as a whole has an `error`. It counts no file, copied or up to date. Its result holds "Failed" (`backup.runFailed`, in `.error-text`), then the git badge.
 
 **Causes of the failures.** Under these columns, the `summary` holds one `span.history-cause` per cause of `causes(run)`. Each one is on its own line of the grid, from the third column. The backend serves at most 50 causes, then a last one "…" (see [data-model.md](data-model.md)).
 

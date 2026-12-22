@@ -402,6 +402,7 @@ const messages: Record<Key, string> = {
   'backup.nothingOne': 'Aucun changement ({n} fichier à jour)',
   'backup.failed': '{n} échecs',
   'backup.failedOne': '{n} échec',
+  'backup.runFailed': 'Échec',
   'backup.newFolder': 'nouveau dossier',
   'backup.files': 'Fichiers copiés',
   'backup.git': 'Git',

@@ -400,6 +400,7 @@ const messages = {
   'backup.nothingOne': 'No change ({n} file up to date)',
   'backup.failed': '{n} failures',
   'backup.failedOne': '{n} failure',
+  'backup.runFailed': 'Failed',
   'backup.newFolder': 'new folder',
   'backup.files': 'Copied files',
   'backup.git': 'Git',
