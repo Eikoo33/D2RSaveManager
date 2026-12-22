@@ -12,6 +12,7 @@ import { openFavourites, store, toast } from './store'
 import { config } from './config'
 import { formatDate } from './i18n'
 import App from './App.vue'
+import source from './App.vue?raw'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import CollectionView from './components/CollectionView.vue'
@@ -219,11 +220,23 @@ describe('header', () => {
     vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 1 } as Settings)
     const w = await open()
     expect(w.get('.mode').classes()).toContain('locked')
-    expect(w.get('.mode-shown svg.padlock').attributes('aria-hidden')).toBe('true')
+    expect(w.get('.mode-shown .padlock svg').attributes('aria-hidden')).toBe('true')
     config.settings = { gameModeLocked: false } as Settings
     await flushPromises()
     expect(w.get('.mode').classes()).not.toContain('locked')
     expect(w.find('.padlock').exists()).toBe(false)
+  })
+
+  it.each([
+    ['en', 'The game mode is locked. Unlock it in the settings.'],
+    ['fr', 'Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres.'],
+  ] as const)('locked mode: the padlock tells in %s where to unlock it, and is no button', async (language, tip) => {
+    vi.mocked(api.status).mockResolvedValue(status({ language }))
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 1 } as Settings)
+    const padlock = (await open()).get('.mode-shown .padlock')
+    // on an HTML element: a browser shows no tip for the title attribute of an svg
+    expect(padlock.element.tagName).toBe('SPAN')
+    expect(padlock.attributes()).toMatchObject({ role: 'img', title: tip, 'aria-label': tip })
   })
 
   it('shows no padlock while the settings are not read', async () => {
@@ -281,6 +294,24 @@ describe('header', () => {
     const guide = w.get('header a.ghost')
     expect(guide.attributes('title')).toBe('Guide utilisateur (PDF, en anglais)')
     expect(guide.attributes('aria-label')).toBe('Guide utilisateur (PDF, en anglais)')
+  })
+})
+
+describe('header in a narrow window', () => {
+  /** rules of the scoped style that apply up to `width` px */
+  const upTo = (width: number) => source.split(`@media (max-width: ${width}px) {`)[1]?.split('\n}')[0]
+
+  it('up to 1560 px, takes the title off the screen, still read by a screen reader next to the logo', () => {
+    const title = /\.brand h1 \{([^}]*)\}/.exec(upTo(1560) ?? '')?.[1]
+    expect(title).toContain('position: absolute;')
+    expect(title).toContain('width: 1px;')
+    expect(title).toContain('clip-path: inset(50%);')
+    expect(source).not.toMatch(/h1 \{\s*display: none/)
+  })
+
+  it('keeps the size of the tabs down to 1300 px', () => {
+    expect(upTo(1560)).not.toContain('.tabs')
+    expect(upTo(1300)).toContain('--tab-inset: 7px;')
   })
 })
 
