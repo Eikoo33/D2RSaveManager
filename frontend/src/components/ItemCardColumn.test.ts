@@ -137,8 +137,49 @@ describe('card of an item, docked or floating', () => {
     expect(column().get('.card-column').classes()).toEqual(['card-column'])
   })
 
+  it('is closed by the button of its band when it is docked in a page that listens to the closing', async () => {
+    const onClose = vi.fn()
+    const w = column({ place: record(), onClose })
+    expect(w.get('.where').classes()).toEqual(['where', 'closable'])
+    await w.get('.where button.close').trigger('click')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('floats when its page says so', () => {
     expect(column({ floating: true }).get('.card-column').classes()).toEqual(['card-column', 'floating'])
+  })
+})
+
+describe('floating card of an item, a dialog', () => {
+  it('is named to assistive technology when it floats', () => {
+    const card = column({ place: record(), floating: true }).get('.card-column')
+    expect(card.attributes('role')).toBe('dialog')
+    expect(card.attributes('aria-label')).toBe('Item card')
+  })
+
+  it('is closed by the button of its band, which does not start a move', async () => {
+    const onClose = vi.fn()
+    const w = column({ place: record(), floating: true, onClose })
+    const close = w.get('.where button.ghost.close')
+    expect(close.text()).toBe('✕')
+    expect(close.attributes()).toMatchObject({ type: 'button', title: 'Close', 'aria-label': 'Close' })
+    await close.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    expect(w.get('.card-column').classes()).not.toContain('dragging')
+    await close.trigger('click')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    ['floating', { floating: true }],
+    ['docked', {}],
+  ])('has no close button when it is %s and its page does not listen to the closing', (_, props) => {
+    expect(column({ place: record(), ...props }).find('button.close').exists()).toBe(false)
+  })
+
+  it('is a plain part of its page when it is docked', () => {
+    const card = column({ place: record() }).get('.card-column')
+    expect(card.attributes('role')).toBeUndefined()
+    expect(card.attributes('aria-label')).toBeUndefined()
   })
 })
 

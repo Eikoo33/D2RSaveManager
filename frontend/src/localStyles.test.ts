@@ -275,7 +275,11 @@ describe('card of an item, a column of blocks', () => {
     },
   )
 
-  it('never cuts nor scrolls the description', () => {
+  it('keeps its close button in the corner of its band, docked or floating', () => {
+    expect(rule('ItemCardColumn', '.where.closable')).toContain('position: relative;')
+  })
+
+  it('never cuts nor scrolls the description, unless the column is as high as a list (.card-beside)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
     expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
   })
@@ -283,7 +287,46 @@ describe('card of an item, a column of blocks', () => {
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
     expect(shared('.card-block .type-icon.small')).toContain('height: 26px !important;')
   })
+})
 
+describe('card of an item docked beside a list', () => {
+  /** body of a rule of `text`; its selector is at the start of a line, indented or not */
+  const body = (text: string, selector: string) =>
+    text.replace(/\n +/g, '\n').split(`\n${selector} {`)[1]?.split('}')[0] ?? ''
+  const narrow = '@container card-beside (width <= 1002px) {'
+
+  it('gives the list the width that the card leaves, over the height of the window', () => {
+    expect(body(css, '.card-beside')).toContain('container: card-beside / inline-size;')
+    expect(body(css, '.card-beside')).toContain('min-height: 0;')
+    expect(body(css, '.card-beside > :first-child')).toMatch(/flex: 1;\s*min-width: 0;/)
+  })
+
+  it('is 336 px wide, 306 px in a narrow window', () => {
+    expect(body(css, '.card-beside > .card-column')).toMatch(/flex: none;\s*box-sizing: content-box;\s*width: 336px;/)
+    expect(body(css.split(narrow)[1], '.card-beside > .card-column')).toContain('width: 306px;')
+  })
+
+  it('takes the height of the favourite lists and of the copies before the one of the description', () => {
+    const block = body(css, '.card-beside > .card-column > .card-block')
+    // one line of favourite lists is 38 px high: lower, the block would scroll for nothing
+    expect(block).toMatch(/flex: 0 1000 auto;\s*min-height: 38px;\s*overflow-y: auto;/)
+    expect(body(css, '.card-beside > .card-column > .description')).toMatch(/flex-shrink: 1;\s*min-height: 160px;/)
+    // the copies scroll under their title
+    expect(body(css, '.card-beside > .card-column > .card-block > ul')).toMatch(/min-height: 0;\s*overflow-y: auto;/)
+    expect(body(css, '.card-beside > .card-column .card-band')).toContain('flex: none;')
+  })
+
+  it('hides the status marks of the rows in a narrow window, only while a card is open', () => {
+    expect(body(sources.itemRow.split(narrow)[1], '.card-beside:has(> .card-column) .col-props')).toContain(
+      'display: none;',
+    )
+    expect(sources.itemRow).not.toContain('@media')
+  })
+
+  it('leaves the width of the card to the shared rules in the Items tab', () => {
+    expect(rule('ItemsView', '.layout')).toContain('grid-template-columns: 264px minmax(0, 1fr);')
+    expect(sources.ItemsView).not.toContain('@media')
+  })
 })
 
 describe('shared style sheet', () => {

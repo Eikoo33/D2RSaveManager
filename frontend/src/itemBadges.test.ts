@@ -8,14 +8,14 @@ function item(over: Partial<DescribedItem> = {}): DescribedItem {
   return { code: 'cm1', ethereal: false, sockets: 0, socketed: [], properties: [], ...over } as DescribedItem
 }
 
-/** ce que montre chaque badge : clé, texte, infobulle */
+/** what each badge shows: key, text, tooltip */
 const shown = (it: DescribedItem) => itemBadges(it).map((b) => [b.key, b.text, b.title])
 
-/** un badge envoyé par le backend pour la propriété d'indice `property` */
+/** a badge sent by the backend for the property of index `property` */
 const stat = (s: ItemStatBadge['stat'], property: number, value: number, more: Partial<ItemStatBadge> = {}) =>
   ({ stat: s, property, value, ...more }) as ItemStatBadge
 
-/** dessins des icônes de statistiques, à l'identique de ceux d'avant TASK-59 */
+/** drawings of the icons of the statistics */
 const PATHS: Record<string, string[]> = {
   'res-fire': [
     'M8 14.5 c-3 0 -4.5 -2 -4.5 -4.5 c0 -2.5 2 -3.5 2.5 -6 c1 1 1.5 2 1.5 3 c0.8 -0.6 1.3 -1.8 1.2 -3.5 c2 1.5 3.8 4 3.8 6.5 c0 2.5 -1.5 4.5 -4.5 4.5 Z',
@@ -84,18 +84,19 @@ const PATHS: Record<string, string[]> = {
   ],
   fhr: ['M13 8 a5 5 0 1 1 -1.5 -3.6', 'M11.8 1.6 V4.6 H14.8', 'M8.6 4.8 L6.8 8.2 H9.2 L7.4 11.4'],
   gold: ['M3 5 a5 2 0 1 0 10 0 a5 2 0 1 0 -10 0 Z', 'M3 5 V8 a5 2 0 0 0 10 0 V5', 'M3 8 V11 a5 2 0 0 0 10 0 V8'],
-  mf: ['M7 1.5 L8.4 5.6 L12.5 7 L8.4 8.4 L7 12.5 L5.6 8.4 L1.5 7 L5.6 5.6 Z', 'M12.5 10.5 V14.5 M10.5 12.5 H14.5'],}
+  mf: ['M7 1.5 L8.4 5.6 L12.5 7 L8.4 8.4 L7 12.5 L5.6 8.4 L1.5 7 L5.6 5.6 Z', 'M12.5 10.5 V14.5 M10.5 12.5 H14.5'],
+}
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('objet éthéré et châsses', () => {
-  it("n'affiche rien pour un objet sans badge, même si une propriété ressemble à une statistique", () => {
+describe('ethereal item and sockets', () => {
+  it('shows nothing for an item without badge, even if a property looks like a statistic', () => {
     expect(itemBadges(item({ properties: ['+20% Enhanced Damage', 'Fire Resist +11%'] }))).toEqual([])
   })
 
-  it("montre l'état éthéré et le nombre de châsses, dans la langue de l'interface", () => {
+  it('shows the ethereal state and the number of sockets, in the language of the interface', () => {
     const sock = item({ code: 'hax', ethereal: true, sockets: 3, socketed: [item(), item()] })
     expect(shown(sock)).toEqual([
       ['ethereal', undefined, 'Ethereal'],
@@ -108,21 +109,21 @@ describe('objet éthéré et châsses', () => {
     ])
   })
 
-  it('accorde « remplie » au singulier quand une seule châsse est remplie', () => {
+  it('writes "remplie" in the singular when a single socket is filled', () => {
     store.status = { language: 'fr' } as Status
     expect(shown(item({ code: 'hax', sockets: 4, socketed: [item()] }))).toEqual([
       ['sockets', '4', '4 châsses (1 remplie)'],
     ])
   })
 
-  it("met « châsse » au singulier quand l'objet n'en a qu'une", () => {
+  it('writes "socket" in the singular when the item has only one', () => {
     const one = item({ code: 'rin', sockets: 1, socketed: [item()] })
     expect(shown(one)).toEqual([['sockets', '1', '1 socket (1 filled)']])
     store.status = { language: 'fr' } as Status
     expect(shown(one)).toEqual([['sockets', '1', '1 châsse (1 remplie)']])
   })
 
-  it('met aussi « remplie » au singulier pour 0 en français, pas en anglais', () => {
+  it('writes "remplie" in the singular for 0 in French too, not in English', () => {
     const empty = item({ code: 'hax', sockets: 4, socketed: [] })
     expect(shown(empty)).toEqual([['sockets', '4', '4 sockets (0 filled)']])
     store.status = { language: 'fr' } as Status
@@ -130,8 +131,26 @@ describe('objet éthéré et châsses', () => {
   })
 })
 
-describe('statistiques envoyées par le backend', () => {
-  // propriétés dans une langue que le front ne connaît pas : seul le badge du backend compte
+describe('words of the ethereal state and of the sockets', () => {
+  const written = (it: DescribedItem) => itemBadges(it).map((b) => b.words)
+
+  it('names the ethereal state and the sockets in the language of the interface', () => {
+    const sock = item({ code: 'hax', ethereal: true, sockets: 3 })
+    expect(written(sock)).toEqual(['Ethereal', 'sockets'])
+    store.status = { language: 'fr' } as Status
+    expect(written(sock)).toEqual(['Éthéré', 'châsses'])
+  })
+
+  it('writes a single socket in the singular', () => {
+    const one = item({ code: 'hax', sockets: 1 })
+    expect(written(one)).toEqual(['socket'])
+    store.status = { language: 'fr' } as Status
+    expect(written(one)).toEqual(['châsse'])
+  })
+})
+
+describe('statistics sent by the backend', () => {
+  // properties in a language the front end does not know: only the badge of the backend counts
   const properties = [
     'Feuerwiderstand +11%',
     'Kältewiderstand +12%',
@@ -180,7 +199,7 @@ describe('statistiques envoyées par le backend', () => {
     ],
   })
 
-  it('donne à chaque statistique sa clé et son nombre mis en forme, avec sa ligne pour infobulle', () => {
+  it('gives each statistic its key and its formatted number, with its line as a tooltip', () => {
     expect(shown(charm)).toEqual(
       [
         ['res-fire', '11%'],
@@ -207,7 +226,7 @@ describe('statistiques envoyées par le backend', () => {
     )
   })
 
-  it('garde à chaque statistique sa teinte, ses remplissages et son dessin', () => {
+  it('keeps the tint, the fills and the drawing of each statistic', () => {
     expect(itemBadges(charm).map((b) => [b.key, b.color, b.fills ?? null])).toEqual([
       ['res-fire', '#ff7a45', null],
       ['res-cold', '#7cc7ff', null],
@@ -233,15 +252,44 @@ describe('statistiques envoyées par le backend', () => {
     expect(Object.fromEntries(itemBadges(charm).map((b) => [b.key, b.paths]))).toEqual(PATHS)
   })
 
-  it('affiche les dégâts de poison totaux, ou leur plage', () => {
+  it('says each statistic in short words, in the language of the interface', () => {
+    const words = [
+      ['res-fire', 'fire resist', 'rés. feu'],
+      ['res-cold', 'cold resist', 'rés. froid'],
+      ['res-lightning', 'lightning resist', 'rés. foudre'],
+      ['res-poison', 'poison resist', 'rés. poison'],
+      ['res-all', 'all resist', 'toutes rés.'],
+      ['mindmg', 'min damage', 'dégâts min.'],
+      ['maxdmg', 'max damage', 'dégâts max.'],
+      ['ed', 'enhanced damage', 'dégâts améliorés'],
+      ['ias', 'faster attack', "vitesse d'attaque"],
+      ['fcr', 'faster cast', 'vitesse de sort'],
+      ['life', 'life', 'vie'],
+      ['mana', 'mana', 'mana'],
+      ['manakill', 'mana per kill', 'mana par victime'],
+      ['lifeleech', 'life leech', 'vol de vie'],
+      ['manaleech', 'mana leech', 'vol de mana'],
+      ['frw', 'faster run/walk', 'marche/course'],
+      ['poison', 'poison damage', 'dégâts de poison'],
+      ['fhr', 'faster recovery', 'récupération'],
+      ['gold', 'gold find', "découverte d'or"],
+      ['mf', 'magic find', 'découverte magique'],
+    ]
+    const written = () => itemBadges(charm).map((b) => [b.key, b.words])
+    expect(written()).toEqual(words.map(([key, en]) => [key, en]))
+    store.status = { language: 'fr' } as Status
+    expect(written()).toEqual(words.map(([key, , fr]) => [key, fr]))
+  })
+
+  it('shows the total poison damage, or its range', () => {
     const text = (badge: ItemStatBadge) => itemBadges(item({ properties: ['x'], badges: [badge] }))[0].text
     expect(text(stat('poisonDamage', 0, 51))).toBe('+51')
     expect(text(stat('poisonDamage', 0, 10, { max: 20 }))).toBe('10-20')
   })
 })
 
-describe('compétences des charmes géants', () => {
-  it('remplace la classe par son icône et sa couleur, la ligne entière en infobulle', () => {
+describe('skills of the grand charms', () => {
+  it('replaces the class by its icon and its colour, with the whole line as a tooltip', () => {
     const [badge] = itemBadges(
       item({
         code: 'cm3',
@@ -256,9 +304,11 @@ describe('compétences des charmes géants', () => {
     expect(badge.image).toBe(CLASS_IMAGE[1])
     expect(badge.image?.endsWith('/sorceress.webp')).toBe(true)
     expect(badge.paths).toEqual([])
+    // its text is already in words
+    expect(badge.words).toBeUndefined()
   })
 
-  it("prend la couleur de la classe envoyée, quelle que soit la langue de l'objet", () => {
+  it('takes the colour of the class sent, whatever the language of the item', () => {
     const [badge] = itemBadges(
       item({
         properties: ['+1 Fluch-Fertigkeiten (Nur Totenbeschwörer)'],
@@ -268,7 +318,7 @@ describe('compétences des charmes géants', () => {
     expect([badge.key, badge.text, badge.color]).toEqual(['skilltab', '+1 Fluch-Fertigkeiten', CLASS_COLOR[2]])
   })
 
-  it("garde la ligne entière quand la classe n'a pas d'image connue", () => {
+  it('keeps the whole line when the class has no known image', () => {
     const [badge] = itemBadges(
       item({
         properties: ['+1 to Odd Skills (Pirate Only)'],
@@ -284,8 +334,8 @@ describe('compétences des charmes géants', () => {
   })
 })
 
-describe('ordre des icônes', () => {
-  it("garde l'ordre des badges du backend, puis l'état éthéré et les châsses", () => {
+describe('order of the icons', () => {
+  it('keeps the order of the badges of the backend, then the ethereal state and the sockets', () => {
     const charm = item({
       code: 'cm3',
       ethereal: true,

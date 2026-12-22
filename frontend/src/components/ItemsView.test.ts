@@ -227,7 +227,7 @@ describe('search', () => {
   const rows = (w: W) => w.findAll('.list .row').map(names)
   /** owner and location (or number of copies and owners), separated by “|” */
   const owner = (row: ReturnType<W['get']>) => row.findAll('.col-owner > div').map((d) => text(d.text())).join(' | ')
-  const preview = (w: W) => w.findAll('.preview .where > div').map((d) => text(d.text()))
+  const preview = (w: W) => w.findAll('.results .card-column .where > div').map((d) => text(d.text()))
 
   describe('when it opens', () => {
     it('runs the default search and puts the cursor in the search field', async () => {
@@ -251,9 +251,6 @@ describe('search', () => {
       expect(text(w.get('.toolbar > div').text())).toBe('0 items')
       expect(w.get('.list .empty').text()).toBe('No item matches the search.')
       expect(w.find('.more').exists()).toBe(false)
-      expect(w.get('.preview .empty').text()).toBe(
-        'Select an item to see its full description.Arrow keys ↑ ↓ to navigate.',
-      )
     })
     it.each([
       ['en', ['0 items', '1 item', '2 items']],
@@ -544,7 +541,7 @@ describe('search', () => {
 
       await r[1].trigger('click')
       expect(preview(w)).toEqual(['Owner: Lydia', 'Location: Cube', 'Inventory size: 1 × 1 cells', 'Archived in “old”'])
-      expect(w.get('.preview .where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
+      expect(w.get('.where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
     })
 
     it('keeps the selected item after a new search if it is still found, otherwise clears it', async () => {
@@ -560,7 +557,26 @@ describe('search', () => {
       store.revision++
       await flushPromises()
       expect(w.find('item-tooltip-stub').exists()).toBe(false)
-      expect(w.find('.preview .empty').exists()).toBe(true)
+      expect(w.find('.card-column').exists()).toBe(false)
+    })
+
+    it('has no column until an item is chosen, then docks the card at the right of the rows', async () => {
+      items.mockResolvedValue(page([[rec('a')]]))
+      const w = await view()
+      const beside = () => [...w.get('.results > .card-beside').element.children].map((e) => e.classList[0])
+      expect(beside()).toEqual(['list'])
+      await w.get('.list .row').trigger('click')
+      expect(beside()).toEqual(['list', 'card-column'])
+      expect(w.get('.card-column').classes()).toEqual(['card-column'])
+    })
+
+    it('✕ closes the card and clears the selection', async () => {
+      items.mockResolvedValue(page([[rec('a')]]))
+      const w = await view()
+      await w.get('.list .row').trigger('click')
+      await w.get('.card-column button.close').trigger('click')
+      expect(w.find('.card-column').exists()).toBe(false)
+      expect(w.get('.list .row').classes('sel')).toBe(false)
     })
   })
 
