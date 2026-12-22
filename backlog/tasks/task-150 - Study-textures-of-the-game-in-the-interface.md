@@ -4,7 +4,7 @@ title: 'Study: textures of the game in the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-22T19:40:36Z'
-updated_date: '2026-12-22T20:27:35Z'
+updated_date: '2026-12-22T20:32:02Z'
 labels:
   - frontend
   - docs
@@ -78,4 +78,6 @@ Decisions:
 | 2026-12-22 | The tabs of the header and the secondary tabs stay without plate: plain small capitals, gold line and gem of the open tab. Mockup updated (5aa65fd7) | user |
 
 Questions still open for the user: sources accepted; credit in the About window; ornament band drawn or kept; lighter stone; textures into the application or not.
+
+| 2026-12-22 | The updated mockup of variant B (textured-b-1440.png, 5aa65fd7) is approved as the target look | user |
 <!-- SECTION:NOTES:END -->
