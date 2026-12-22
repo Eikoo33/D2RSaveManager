@@ -25,7 +25,9 @@ The tick box of a character shows only while the pointer is on its row, with the
 
 ## What the mockup takes from the game
 
-The mockup follows the spirit of the interfaces of Diablo II: Resurrected. Every drawing is original: the frames, the corner flourishes, the slabs and the gems are drawn for this project. No texture, frame nor font of the game is copied.
+The mockup follows the spirit of the interfaces of Diablo II: Resurrected. The frames, the corner flourishes, the slabs and the gems are drawn for this project. No font of the game is copied.
+
+One picture comes from the game: the gold button `img/gold.png`, shown before the gold of a character. Pictures and textures of the game may be used in the graphic base (Backlog task TASK-104).
 
 One colour value comes from the game: the red `#ff4d4d`, used for the unmet requirements and for the Warlock class.
 

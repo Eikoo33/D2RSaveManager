@@ -735,14 +735,20 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .mode.locked .mode-shown { font-size: 15px; align-items: center; }
 .mode.locked .padlock { width: 13px; height: 13px; fill: none; stroke: var(--gold); stroke-width: 1.5; }
 
-/* ---------- window of a question (confirm, alert, prompt): a small window over a dark veil, with the square frame
-   of the panels. The question is the first line, the explanation follows, the buttons are at the bottom right. ---------- */
-.dlg-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); display: grid; place-items: center; z-index: 90; }
-.dir-b .win.dlg {
-  width: min(500px, calc(100vw / var(--z, 1) - 32px));
+/* ---------- window that opens over a page (Settings, About, a question, the sheet of a backup): a dark veil over the
+   page, then a window with the square frame of the panels and a deep shadow. Its width is the variable --pop-w.
+   The veil centres the window it holds. ---------- */
+.pop-veil { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); display: grid; place-items: center; z-index: 90; }
+.dir-b .win.pop {
+  width: min(var(--pop-w, 500px), calc(100vw / var(--z, 1) - 32px));
+  max-height: calc(100vh / var(--z, 1) - 32px);
   border-right: 1px solid var(--gold);
   box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep), 0 18px 48px rgba(0, 0, 0, 0.85);
 }
+.dir-b .win.pop .win-title { font-size: 15px; }
+
+/* ---------- window of a question (confirm, alert, prompt): the question is the first line, the explanation follows,
+   the buttons are at the bottom right. ---------- */
 .dir-b .win.dlg .win-body { padding: 20px 24px 8px; }
 .dlg-q { margin: 0 0 10px; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--gold-pale); }
 .dlg-text { margin: 0 0 14px; line-height: 1.5; color: var(--ash); }
@@ -839,21 +845,8 @@ a { color: var(--gold-pale); text-decoration: underline; text-decoration-color: 
 }
 
 /* ---------- backdrop and window ---------- */
-.ab-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.62);
-  display: grid;
-  place-items: center;
-  z-index: 90;
-}
-.dir-b .ab-win {
-  width: min(540px, calc(100vw / var(--z, 1) - 32px));
-  max-height: calc(100vh / var(--z, 1) - 32px);
-  border-right: 1px solid var(--gold);
-  box-shadow: inset 0 0 0 3px var(--slab), inset 0 0 0 4px var(--gold-deep), 0 18px 48px rgba(0, 0, 0, 0.85);
-}
-.dir-b .ab-win .win-title { font-size: 15px; }
+/* the veil and the frame are the shared window of components.css (.pop-veil, .win.pop) */
+.dir-b .ab-win { --pop-w: 540px; }
 .dir-b .ab-win .win-body { padding: 18px 22px 6px; }
 
 /* who and which version: the first thing read */
@@ -1217,8 +1210,8 @@ body > .app { height: calc(100vh / var(--z)); }
 
   </div>
 </div>
-<div class="ab-backdrop">
-  <div class="ab-win win" role="dialog" aria-modal="true">
+<div class="pop-veil">
+  <div class="ab-win pop win" role="dialog" aria-modal="true">
     <h2 class="win-title">About</h2>
     <div class="win-body">
       <div class="ab-head">

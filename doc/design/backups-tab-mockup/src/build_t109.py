@@ -97,7 +97,7 @@ def build():
     # third page: a character of the backup is open, its read-only sheet in a large window over the tab.
     # The sheet is the page restore-sheet.html of the character sheet mockup.
     page = html[:start] + restore_list() + html[end:]
-    window = ('<div class="dlg-backdrop"><div class="sheet-win" role="dialog" aria-modal="true">'
+    window = ('<div class="pop-veil"><div class="sheet-win" role="dialog" aria-modal="true">'
               '<iframe src="../character-sheet-mockup/restore-sheet.html" title="Eikar, backup of Saturday, December 19, 2026"></iframe></div></div>\n')
     assert page.count('<!-- /BODY -->') == 1
     out = os.path.join(HERE, '..', 'backups-restore-sheet.html')

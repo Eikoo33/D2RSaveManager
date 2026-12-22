@@ -11,13 +11,13 @@ base = base.replace('url(fonts/', 'url(../characters-tab-mockup/fonts/').replace
 # the header as the application writes it (en.ts): rescan
 assert base.count('title="Rescan"') == 1
 base = base.replace('title="Rescan"', 'title="Reload saves"')
-for style in ['.dlg-backdrop', '.droplist', '.tip {']:
+for style in ['.pop-veil', '.droplist', '.tip {']:
     assert style in base, f'rebuild the Characters mockup first: {style} is missing'
 
 
 def question(title, text, buttons, field='', role='dialog'):
     """The window of DialogHost.vue: the title, the message, the field of a prompt, then the buttons."""
-    return (f'<div class="dlg-backdrop">\n  <form class="dlg win" role="{role}" aria-modal="true">\n    <div class="win-body">\n'
+    return (f'<div class="pop-veil">\n  <form class="dlg pop win" role="{role}" aria-modal="true">\n    <div class="win-body">\n'
             f'      <h3 class="dlg-q">{title}</h3>\n      <p class="dlg-text">{text}</p>\n{field}    </div>\n'
             f'    <div class="dlg-foot">{buttons}</div>\n  </form>\n</div>\n')
 

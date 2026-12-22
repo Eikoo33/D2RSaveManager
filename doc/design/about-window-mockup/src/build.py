@@ -45,8 +45,8 @@ STATES = {
 
 def dialog(state):
     version, block = STATES[state]
-    return f'''<div class="ab-backdrop">
-  <div class="ab-win win" role="dialog" aria-modal="true">
+    return f'''<div class="pop-veil">
+  <div class="ab-win pop win" role="dialog" aria-modal="true">
     <h2 class="win-title">About</h2>
     <div class="win-body">
       <div class="ab-head">
