@@ -46,6 +46,7 @@ const space = computed(() => freeSpace(props.items, props.hidden))
         {{ f.w }}×{{ f.h }} <strong>{{ f.n }}</strong>
       </span>
     </div>
+    <p class="fits-help muted">{{ t('mule.fitsHelp') }}</p>
   </div>
 </template>
 
@@ -70,6 +71,10 @@ const space = computed(() => freeSpace(props.items, props.hidden))
 .fits {
   font-size: 12px;
   gap: 12px;
+}
+.fits-help {
+  margin: 0;
+  font-size: 12.5px;
 }
 .fit {
   display: inline-flex;

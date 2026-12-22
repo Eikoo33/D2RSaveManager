@@ -210,6 +210,7 @@ describe('fonts', () => {
 
   it.each([
     ['CharacterCard', 'character.name'],
+    ['CharacterRow', 'character.name'],
     ['CharacterDetail', 'r.item.name'],
     ['CollectionEntryDetail', 'entry.name'],
     ['ItemTooltip', 'item.name'],
@@ -629,6 +630,62 @@ describe('sheet in a narrow window', () => {
     expect(rule(sheet, '.body > .list')).toContain('grid-row: 2;')
     expect(rule(narrow, '.body > .preview-column')).toMatch(/grid-column: 1;\s*grid-row: 3;/)
     expect(rule(narrow, '.body:not(.full)')).toContain('grid-template-rows: auto var(--list-min-height) auto;')
+  })
+})
+
+describe('narrow list of the characters beside an open sheet', () => {
+  const view = scoped('CharactersView')
+
+  it('gives the list the width of the mockup, and the locations their fixed 240px', () => {
+    expect(rule(view, '.layout')).toContain('--list-width: 264px;')
+    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr) auto;')
+    expect(rule(view, '.layout.has-drawer')).toContain(
+      'grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);',
+    )
+    expect(view).toMatch(/@media \(max-width: 1300px\) \{\s*\.layout \{\s*--list-width: 236px;/)
+  })
+
+  it('keeps 300px for the cards of the shared stashes, at every width', () => {
+    expect(rule(view, '.layout.stash-view')).toContain('--list-width: 300px;')
+  })
+
+  it('puts the two labelled filters side by side, never narrower than their values', () => {
+    const field = rule(view, '.layout.has-drawer .form-field')!
+    expect(field).toContain('flex: 1 1 0;')
+    expect(field).not.toContain('min-width')
+    // a track in minmax(0, 1fr) would let the field shrink under its longest value
+    expect(rule(view, '.form-field')).toContain('grid-template-columns: 1fr;')
+    expect(rule(view, '.toolbar')).toContain('align-items: flex-end;')
+    // height of a select, even with the tallest shape (2×4)
+    expect(rule(scoped('SizeSelect'), '.trigger')).toMatch(/min-height: 36px;\s*padding: 5px 10px;/)
+    expect(rule(view, '.layout.has-drawer .toolbar > :is(input, select)')).toContain('flex: 1 1 100%;')
+  })
+
+  it('tightens the two labelled filters in a narrow window, so that they stay side by side', () => {
+    const narrow = view.split('@media (max-width: 1300px) {')[1]!
+    expect(narrow).toMatch(
+      /\.form-field select,\s*\.layout.has-drawer .form-field :deep\(.trigger\) \{\s*gap: 6px;\s*padding-inline: 4px;/,
+    )
+  })
+
+  it('hides the class of a row, instead of cutting it to a letter or two, where 4 letters do not fit', () => {
+    const row = scoped('CharacterRow')
+    expect(rule(row, '.class')).toContain('container: row-class / inline-size;')
+    const narrow = row.split('@container row-class (width < 42px) {')[1]?.split('\n}')[0] ?? ''
+    // transparent and not removed: a screen reader still reads it
+    expect(rule(narrow, '.class-name')).toContain('opacity: 0;')
+    // the gap before the class is inside it: without room for the class, the name takes the gap too
+    expect(rule(row, '.class')).toContain('margin-left: -8px;')
+    expect(rule(row, '.class-name')).toContain('padding-left: 8px;')
+  })
+
+  it('keeps a character on one line: the class is cut before the name, the level never', () => {
+    const row = scoped('CharacterRow')
+    expect(rule(row, '.name,\n.class-name')).toContain('white-space: nowrap;')
+    expect(rule(row, '.name')).not.toContain('flex')
+    expect(rule(row, '.class')).toContain('flex: 1 1 0;')
+    expect(rule(row, '.level')).toContain('flex: none;')
+    expect(rule(row, '.portrait')).toMatch(/width: 24px;\s*height: 24px;/)
   })
 })
 

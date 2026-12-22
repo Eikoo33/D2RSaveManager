@@ -1,10 +1,10 @@
 ---
 id: TASK-105
 title: Characters tab laid out as in mockup E
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:53Z'
-updated_date: '2026-12-22T15:55:55Z'
+updated_date: '2026-12-22T19:33:11Z'
 labels:
   - frontend
   - docs
@@ -48,6 +48,22 @@ Review of the readability and of the journeys of the Characters tab (TASK-34): 1
 - [ ] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | 4 | frontend-developer | Sheet: line 'modified {date}', help line under the free room | e500e1c6 / into the branch | PASS, 2681 tests | Done |
+| 1 | 5 | frontend-developer | Closable floating card: cross, role dialog, close event | c83f030b / into the branch | PASS, 2685 tests | Done |
+| 2 | 1, 2, 9 | frontend-developer | CharacterRow, rows only beside an open sheet, list 264 / 236 px, room count before the level | 01977293 / 13d4a67e | PASS, 2725 tests | Done |
+| 2 | 6 | frontend-developer | floatingPlace.ts: place of a floating card at its opening | 2d8ffd5d / 13d4a67e | PASS, 2725 tests | Done |
+| 3 | 7 | frontend-developer | Overview: right column removed, the item card floats beside the grid of the item | 6d00eb92, ffa21431 / d313a37a | PASS, 2750 tests | Done |
+| 4 | 11 | frontend-developer | Several floating cards: pin, Escape closes the card focused last, limit read from the settings | running | - | In progress |
+| 4 | 11b | rust-developer | Setting maxFloatingCards, in settings.json only (10 by default) | running | - | In progress |
+| - | 3 | frontend-developer | Filters: label above Free space and Sort, short values; class of a long name cut on the row | - | - | To do |
+| - | 8, 10 | - | Documents (ui-design.md, frontend.md, frontend-character-sheet.md, functional-specification.md, configuration.md, storage.md, api.md, data-model.md, testing.md), wording review, screenshots against the mockup | - | - | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -78,4 +94,23 @@ Decisions of 2026-12-22 at the launch of the layout tasks:
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-22 | Open point of the description closed: the class is written on the line of a character, in small after the name (the line is more loaded than mockup E) | user |
+
+Decisions (2026-12-22):
+
+| Decision | By |
+|---|---|
+| Each green layout task is merged into main and pushed, its branch deleted, without asking again; the user guide is entirely in TASK-147 | user |
+| The class is written in small on the row, after the name | user |
+| Marks on the row: the alerts only (dead, partial read, namesakes); Mule, Ladder, RotW and the Hardcore banner leave the row | user |
+| The count of a room search goes before the level on the row | user |
+| No sheet open: the list keeps the full width in rich cards (CharacterCard as today); sheet open: narrow list, one row per character. CharacterCard and the drawer behaviour stay | user |
+| Band of the item card on the sheet: owner, place, size | user |
+| Overview: no room reserved at the right of the grids; the card covers the neighbouring grids | user |
+| Several floating cards at once: a pin in the band keeps a card open, the next click then opens another one; Escape closes the card focused last; each card has its cross | user |
+| This holds for every floating card (Overview, Transfer, Favourites); the Items tab keeps its docked card. Base and Overview in this task, Transfer in TASK-119, Favourites in TASK-129 | user, split by the orchestrator |
+| Maximum number of cards: 10, a setting of settings.json only, never shown in the interface; key named maxFloatingCards | user, name by the orchestrator |
+| The task therefore changes the backend and the API (one setting served), against its first description | orchestrator |
+| Another item chosen after a move of the card: the place is computed again and the move forgotten | developer, to show to the user |
+
+Still to ask the user: the mark of a dead character (sign with a tip, or a text chip); the dead-code candidates (key detail.files, prop open and rule .card.open of CharacterCard).
 <!-- SECTION:NOTES:END -->

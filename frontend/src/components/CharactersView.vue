@@ -13,6 +13,7 @@ import { noSaveInMode } from '../gameMode'
 import SizeSelect from './SizeSelect.vue'
 import FolderBadge from './FolderBadge.vue'
 import CharacterCard from './CharacterCard.vue'
+import CharacterRow from './CharacterRow.vue'
 
 const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
@@ -62,7 +63,7 @@ async function loadSpaces(list: CharacterInfo[]) {
     spaceLoading.value = false
   }
 }
-/** shape of the chosen size, for the badge of the cards */
+/** shape of the chosen size, for the badge of the cards and of the rows */
 const shapeStyle = computed(() => {
   const [w, h] = spaceSize.value.split('x').map(Number)
   return { '--w': w, '--h': h }
@@ -127,7 +128,7 @@ async function applyNavigation() {
   focus.value = nav.itemId ? { itemId: nav.itemId, seq: ++focusSeq } : null
   if (c) {
     await nextTick()
-    document.querySelector('.card.open')?.scrollIntoView({ block: 'nearest' })
+    document.querySelector('.character-row.open')?.scrollIntoView({ block: 'nearest' })
   }
 }
 watch(() => store.navigate, applyNavigation)
@@ -250,13 +251,16 @@ function toggle(c: CharacterInfo, e: MouseEvent) {
 }
 let lastClicked: string | null = null
 
-/** click on a card: Ctrl or Shift ticks it (a range with Shift) without opening the sheet, otherwise the sheet opens */
+/**
+ * click on a card or a row: Ctrl or Shift ticks it (a range with Shift) without opening the sheet, otherwise the sheet
+ * opens
+ */
 function onCardClick(c: CharacterInfo, e: MouseEvent) {
   if (e.ctrlKey || e.shiftKey) toggle(c, e)
   else openCharacter(c)
 }
 
-/** selects all the cards shown (filters respected) */
+/** selects all the characters shown (filters respected) */
 function selectAll() {
   selection.value = new Set(ordered.value.map((c) => c.id))
 }
@@ -264,7 +268,7 @@ function selectAll() {
 function unselectAll() {
   selection.value = new Set()
 }
-/** all the cards shown are already selected (or there is none) */
+/** all the characters shown are already selected (or there is none) */
 const allSelected = computed(() => ordered.value.every((c) => selection.value.has(c.id)))
 
 function onDragStart(c: CharacterInfo, e: DragEvent) {
@@ -367,12 +371,18 @@ function onMoved() {
           <option :value="-1">{{ t('chars.allClasses') }}</option>
           <option v-for="k in classes" :key="k.id" :value="k.id">{{ k.name }} ({{ k.count }})</option>
         </select>
-        <SizeSelect v-if="folderMules.length > 0 && kindFilter !== 'played'" v-model="spaceSize" />
-        <select v-model="sort" :title="t('chars.sort')" :disabled="!!spaceSize">
-          <option value="name">{{ t('sort.name') }}</option>
-          <option value="level">{{ t('sort.level') }}</option>
-          <option value="date">{{ t('sort.date') }}</option>
-        </select>
+        <div v-if="folderMules.length > 0 && kindFilter !== 'played'" class="form-field">
+          <label id="free-space-label" class="field-label" for="free-space">{{ t('chars.spaceLabel') }}</label>
+          <SizeSelect id="free-space" v-model="spaceSize" label-id="free-space-label" />
+        </div>
+        <label class="form-field">
+          <span class="field-label">{{ t('chars.sort') }}</span>
+          <select v-model="sort" :title="t('chars.sort')" :disabled="!!spaceSize">
+            <option value="name">{{ t('sort.name') }}</option>
+            <option value="level">{{ t('sort.level') }}</option>
+            <option value="date">{{ t('sort.date') }}</option>
+          </select>
+        </label>
         <div class="select-actions">
           <button class="small" :disabled="allSelected" @click="selectAll">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -413,13 +423,14 @@ function onMoved() {
           <h3 v-if="sec.title" class="section-title">
             {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
           </h3>
-          <div class="grid">
-            <CharacterCard
+          <!-- cards over the full width; one line per character beside an open sheet -->
+          <div :class="opened ? 'rows' : 'grid'">
+            <component
+              :is="opened ? CharacterRow : CharacterCard"
               v-for="c in sec.items"
               :key="c.id"
+              v-bind="opened ? {} : { selectable: true, draggable: true }"
               :character="c"
-              selectable
-              draggable
               :selected="selection.has(c.id)"
               :open="opened?.id === c.id"
               @dragstart="onDragStart(c, $event)"
@@ -437,9 +448,11 @@ function onMoved() {
                 <span class="shape" :style="shapeStyle" aria-hidden="true">
                   <span v-for="i in shapeCells" :key="i" class="cell" />
                 </span>
-                {{ tCount('chars.spaceBadge', spaceFor(c)!, { n: spaceFor(c)! }) }}
+                {{
+                  opened ? formatNumber(spaceFor(c)!) : tCount('chars.spaceBadge', spaceFor(c)!, { n: spaceFor(c)! })
+                }}
               </span>
-            </CharacterCard>
+            </component>
           </div>
         </section>
       </div>
@@ -456,15 +469,21 @@ function onMoved() {
 
 <style scoped>
 .layout {
+  /* list beside an open sheet: one line per character */
+  --list-width: 264px;
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) auto;
   height: 100%;
   min-height: 0;
   padding: var(--window-gap);
 }
-/* open sheet (character or stash): the list becomes a single narrow column of 300px, the sheet takes the rest */
+/* the shared stashes keep their cards beside an open sheet: they need more width */
+.layout.stash-view {
+  --list-width: 300px;
+}
+/* open sheet (character or stash): the list becomes a single narrow column, the sheet takes the rest */
 .layout.has-drawer {
-  grid-template-columns: 240px calc(300px + var(--window-gap)) minmax(0, 1fr);
+  grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);
 }
 /* gap between two windows: a margin, so that no gap is left on the right while no sheet is open */
 .main,
@@ -479,12 +498,34 @@ function onMoved() {
 }
 .toolbar {
   display: flex;
-  align-items: center;
+  /* the controls on one line, whether they have a label above them or not */
+  align-items: flex-end;
   gap: 10px;
   padding: 12px 14px 8px;
   flex-wrap: wrap;
 }
-/* the two selection buttons are never separated by the line wrap */
+/* filter with its label above; its column follows its longest value, which is never cut */
+.form-field {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.field-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* open sheet (narrow list): the name and the class on a line each, then the two labelled filters side by side */
+.layout.has-drawer .toolbar {
+  column-gap: 6px;
+}
+.layout.has-drawer .toolbar > :is(input, select) {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.layout.has-drawer .form-field {
+  flex: 1 1 0;
+}
+/* the two selection buttons are never separated by the line wrap of the toolbar */
 .select-actions {
   display: flex;
   gap: 10px;
@@ -498,9 +539,15 @@ function onMoved() {
   padding: 7px 10px;
   white-space: nowrap;
 }
-/* open sheet (narrow list): they take their own line, under the filters, aligned to the left */
+/* open sheet (narrow list): they take their own line, under the filters, aligned to the left; tighter, and one under
+   the other rather than out of the window when their labels are too long */
 .layout.has-drawer .select-actions {
-  flex-basis: 100%;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.layout.has-drawer .select-actions button {
+  padding-inline: 6px;
 }
 select.on {
   border-color: var(--gold);
@@ -521,6 +568,10 @@ select.on {
     max-height 0.18s,
     padding 0.18s,
     border-color 0.18s;
+}
+/* the destination list shrinks with the window of the list */
+.selection-bar > .move {
+  min-width: 0;
 }
 .selection-bar.show {
   max-height: 60px;
@@ -627,6 +678,11 @@ select.on {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* on a row, the room goes to the name */
+.rows .badge.space {
+  flex: none;
+  padding-inline: 4px;
+}
 /* shape of the item, cell by cell (as in the free space panel of a mule) */
 .badge.space .shape {
   display: inline-grid;
@@ -665,5 +721,17 @@ select.on {
 .slide-leave-to {
   transform: translateX(30px);
   opacity: 0;
+}
+/* narrow window */
+@media (max-width: 1300px) {
+  .layout {
+    --list-width: 236px;
+  }
+  /* the longest values of the two labelled filters fit side by side only with tighter fields */
+  .layout.has-drawer .form-field select,
+  .layout.has-drawer .form-field :deep(.trigger) {
+    gap: 6px;
+    padding-inline: 4px;
+  }
 }
 </style>

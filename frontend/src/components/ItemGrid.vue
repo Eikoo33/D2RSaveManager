@@ -131,6 +131,7 @@ const footprint = computed(() => {
       :class="[tileTone(r), { sel: r.id === selectedId, picked: picked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
       :style="placed(r)"
       :title="r.item.name"
+      :data-item-id="r.id"
       :aria-pressed="picked(r.id)"
       :aria-current="r.id === selectedId || undefined"
       :draggable="movable"

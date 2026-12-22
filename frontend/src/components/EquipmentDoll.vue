@@ -131,6 +131,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
         class="tile"
         :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword, slotItem(slot)!.item.category), { sel: slotItem(slot)!.id === selectedId, picked: picked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
         :title="slotItem(slot)!.item.name"
+        :data-item-id="slotItem(slot)!.id"
         :style="tileSize(slot, slotItem(slot)!)"
         :aria-pressed="picked(slotItem(slot)!.id)"
         :aria-current="slotItem(slot)!.id === selectedId || undefined"

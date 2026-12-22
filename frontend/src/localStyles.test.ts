@@ -230,9 +230,21 @@ describe('elements that float', () => {
     expect(shared('.grip')).toContain('touch-action: none;')
   })
 
-  it.each(['MoveView', 'FavouritesView'])('draws the card moved over the windows of %s above their frames', (view) => {
+  it.each([
+    ['MoveView', '.item-card'],
+    ['FavouritesView', '.item-card'],
+    ['CharacterDetail', '.item-cards'],
+  ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {
     expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)
-    expect(rule(view, '.item-card')).toContain('z-index: 5;')
+    expect(rule(view, selector)).toContain('z-index: 5;')
+  })
+
+  it('places the card of the Overview from the body of the sheet, at the width of the mockup', () => {
+    expect(rule('CharacterDetail', '.body')).toContain('position: relative;')
+    expect(rule('CharacterDetail', '.item-cards')).toMatch(/position: absolute;[^}]*top: 0;[^}]*left: 0;/)
+    expect(rule('CharacterDetail', '.item-card')).toMatch(/position: absolute;[^}]*width: 300px;/)
+    // the grids take the room of the right column
+    expect(rule('CharacterDetail', '.body.whole')).toContain('grid-template-columns: minmax(0, 1fr);')
   })
 
   it('squares the frame of a collection entry docked in its page', () => {

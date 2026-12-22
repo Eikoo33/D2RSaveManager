@@ -24,6 +24,8 @@ import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
 import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
+import { useFloatingCards } from '../floatingCards'
+import { rereadItem } from '../rereadItem'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import MoveMenu from './MoveMenu.vue'
@@ -107,7 +109,41 @@ const weaponSet = ref(0)
 const loading = ref(false)
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
-const selected = ref<ItemRecord | null>(null)
+/** what the floating cards of the Overview are measured from: the tab bar, the body that places them, the layout */
+const bar = ref<HTMLElement | null>(null)
+const body = ref<HTMLElement | null>(null)
+const layout = ref<InstanceType<typeof CharacterLayout> | null>(null)
+/**
+ * floating cards of the Overview, beside the grid or the doll that holds their item, otherwise beside the whole layout
+ * (an item that it does not draw: belt, weapon set not shown…)
+ */
+const {
+  cards,
+  front,
+  open: openCard,
+  closeUnpinned,
+  hold: holdCards,
+  refresh: refreshCards,
+  bind: bindCard,
+} = useFloatingCards<ItemRecord>({
+  origin: () => body.value!,
+  bar: () => bar.value!,
+  opener: (id) => {
+    const tiles = (layout.value!.$el as HTMLElement).querySelectorAll<HTMLElement>('.tile')
+    return [...tiles].find((tile) => tile.dataset.itemId === id)
+  },
+  anchor: (tile) => tile?.closest('.grid') ?? layout.value!.$el,
+  // a tab of the sheet keeps the chosen item, which every tab shares
+  keep: '.tile, .subtabs',
+})
+/**
+ * chosen item, shared by every tab: the one of the card focused last. Choosing an item opens its card, shown floating
+ * on the Overview and docked elsewhere; choosing none leaves the pinned cards
+ */
+const selected = computed<ItemRecord | null>({
+  get: () => front.value && front.value.item,
+  set: (r) => (r ? openCard(r) : closeUnpinned()),
+})
 /** free spots hovered in the free space strip, shown in green in the layout */
 const highlight = ref<Spot[]>([])
 const filter = ref('')
@@ -123,6 +159,7 @@ const read = (folder: string, name: string) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
 async function load() {
+  holdCards()
   loading.value = true
   try {
     const res = await read(props.character.folder, props.character.name)
@@ -136,8 +173,10 @@ async function load() {
     experience.value = res.experience
     quests.value = res.quests
     skills.value = res.skills
-    selected.value = null
-    if (!readOnly) prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
+    const all = [...res.items, ...res.hiddenItems]
+    // the cards of another character all close: none of their items is its own
+    refreshCards((r) => rereadItem(r, all))
+    if (!readOnly) prunePicks(props.character.id, all)
   } catch (e) {
     toastError(e)
   } finally {
@@ -281,11 +320,11 @@ const listEl = ref<HTMLElement | null>(null)
 const onKey = useListKeys(() => navigable.value, selected, listEl, '.item.sel')
 
 /**
- * wearer of the selected item: the mercenary for its items (without a class; none without its statistics), otherwise
- * the character with the weapon set shown
+ * wearer of an item: the mercenary for its items (without a class; none without its statistics), otherwise the
+ * character with the weapon set shown
  */
-const wearer = computed<Wearer | undefined>(() => {
-  if (selected.value!.location === 'mercenary') {
+function wearerOf(r: ItemRecord): Wearer | undefined {
+  if (r.location === 'mercenary') {
     const m = mercenaryStats.value
     if (!m) return undefined
     return { level: m.level, strength: m.equipped.strength, dexterity: m.equipped.dexterity, classId: null }
@@ -297,7 +336,7 @@ const wearer = computed<Wearer | undefined>(() => {
     dexterity: set.dexterity,
     classId: props.character.classId,
   }
-})
+}
 
 /** aura chosen in the panel of the mercenary's auras (null: back): the chosen item no longer is */
 function chooseAura(skill: string | null) {
@@ -387,12 +426,13 @@ async function restore() {
     <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
     <CarryConflicts :conflicts="carryConflicts" :items="items" />
 
-    <div class="files faint">
-      {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
+    <!-- one short line: the files of the character are in its tooltip -->
+    <div class="files faint" :title="t('detail.fileList', { files: character.files.join(', ') })">
+      {{ t('detail.modified', { date: formatDate(character.lastModified) }) }}
     </div>
 
     <!-- tab bar, across the whole sheet -->
-    <div class="subtabs" role="tablist">
+    <div ref="bar" class="subtabs" role="tablist">
       <button
         v-for="k in tabs"
         :key="k"
@@ -406,8 +446,8 @@ async function restore() {
     </div>
 
     <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
-         under the tab -->
-    <div class="body">
+         under the tab. The Overview has one column: the cards of its items float beside the grids -->
+    <div ref="body" class="body" :class="{ whole: shownTab === 'overview' }">
       <div class="tabs-column">
         <!-- bar of the selection of items to move: above the tab, whatever it is -->
         <MoveSelectionBar v-if="!readOnly" />
@@ -489,6 +529,7 @@ async function restore() {
         <div v-else-if="shownTab === 'overview'" class="tab-panel" role="tabpanel">
           <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
           <CharacterLayout
+            ref="layout"
             :name="character.name"
             :items="items"
             :hidden="hiddenCells"
@@ -626,7 +667,21 @@ async function restore() {
           </section>
         </div>
       </div>
-      <div class="preview-column">
+      <!-- not while the sheet is read: the layout beside which they float is not there -->
+      <div v-if="shownTab === 'overview' && !loading" class="item-cards">
+        <ItemCardColumn
+          v-for="card in cards"
+          :key="card.item.id"
+          class="item-card"
+          :item="card.item.item"
+          :item-id="card.item.id"
+          :place="card.item"
+          :wearer="wearerOf(card.item)"
+          :read-only="readOnly"
+          v-bind="bindCard(card)"
+        />
+      </div>
+      <div v-if="shownTab !== 'overview'" class="preview-column">
         <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary,
              never the card of an item; on the mercenary tab, the chosen aura; elsewhere, the card of the chosen
              item -->
@@ -663,7 +718,7 @@ async function restore() {
             v-else-if="selected"
             :item="selected.item"
             :item-id="selected.id"
-            :wearer="wearer"
+            :wearer="wearerOf(selected)"
             :read-only="readOnly"
             size
           />
@@ -761,6 +816,8 @@ h2 {
   margin: 0;
 }
 .body {
+  /* the floating cards count their place from here */
+  position: relative;
   --preview-width: 360px;
   --column-gap: 32px;
   /* all the free height of the sheet, never less than its content (the list counting for --list-min-height): in a
@@ -771,6 +828,25 @@ h2 {
      height, has a bounded width like the preview of the Items tab */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
+}
+/* Overview: no right column, the grids take its room */
+.body.whole {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* floating cards of the Overview, above the grids and below the menus and the windows: an empty box in the corner of
+   the body. The place and the order of each card are computed (floatingCards.ts) */
+.item-cards {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+}
+.item-card {
+  position: absolute;
+  width: 300px;
+}
+.item-card:focus {
+  outline: none;
 }
 /* from top to bottom: selection bar, panel of the tab (which takes the rest of the height) */
 .tabs-column {
@@ -1007,6 +1083,11 @@ h2 {
    first one like two wrapped columns (vertical gap of .stats-columns) */
 .stats-row {
   margin-top: 12px;
+}
+@media (max-width: 1300px) {
+  .item-card {
+    width: 268px;
+  }
 }
 @media (max-width: 1200px) {
   .body {

@@ -1940,7 +1940,7 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems,
-                 datedCollections, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion]
+                 datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards, settingsVersion]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1954,6 +1954,7 @@ components:
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
+        maxFloatingCards: { type: integer, format: int32, minimum: 1, description: 'highest number of item cards shown at once (10 by default); set only in the file settings.json, never by this API' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
@@ -2003,6 +2004,7 @@ components:
         gameKind: { type: [string, 'null'], enum: [expansion, rotw, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
         gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
+        maxFloatingCards: { type: [integer, 'null'], format: int32, description: 'accepted and ignored, so that the settings read can be sent back whole: the value is set only in the file settings.json' }
         settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
     ScanRun:
       type: object

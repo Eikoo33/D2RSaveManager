@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 
 /** part of the window where the element can be seen: what scrolls or cuts its content around it limits it */
-function visibleRoom(el: HTMLElement) {
+export function visibleRoom(el: HTMLElement) {
   const room = { left: 0, top: 0, right: innerWidth, bottom: innerHeight }
   for (let around = el.parentElement; around; around = around.parentElement) {
     if (!/auto|scroll|hidden|clip/.test(getComputedStyle(around).overflow)) continue
@@ -14,17 +14,26 @@ function visibleRoom(el: HTMLElement) {
   return room
 }
 
+/** zoom of the page around the element: the window measures after it, a style counts before it; older browsers: 1 */
+export const cssZoom = (el: Element) => el.currentCSSZoom || 1
+
+/** translation from the place that the page gives to the card, null as long as it has not been moved */
+export type Offset = { x: number; y: number } | null
+
 /**
  * Floating card that the pointer moves by its top band; `card` is the template ref of the card, `floating` tells
  * whether it floats (a card docked in its page does not move). The band calls `startDrag` on `pointerdown`, the card
  * takes `style` (its translation) and tells `dragging` while it is moved. It stops at the edges of the window, and of
  * the part of the page that scrolls around it, which would cut its band. It keeps its place until it is closed; a
- * window made smaller brings it back inside, and so does `keepInside`, to call when the content of the card changes.
+ * window made smaller brings it back inside, and so does `keepInside`, to call when the content of the card changes. A
+ * page that takes the card away and shows it again keeps its move in `offset`.
  * Pointer only: there is no keyboard way.
  */
-export function useDraggableCard(card: Ref<HTMLElement | null>, floating: () => boolean) {
-  /** translation from the place that the page gives to the card, null as long as it has not been moved */
-  const offset = ref<{ x: number; y: number } | null>(null)
+export function useDraggableCard(
+  card: Ref<HTMLElement | null>,
+  floating: () => boolean,
+  offset: Ref<Offset> = ref(null),
+) {
   const dragging = ref(false)
   const style = computed(() => offset.value && { transform: `translate(${offset.value.x}px, ${offset.value.y}px)` })
 
@@ -34,8 +43,7 @@ export function useDraggableCard(card: Ref<HTMLElement | null>, floating: () => 
     const box = el.getBoundingClientRect()
     const room = visibleRoom(el)
     const from = offset.value ?? { x: 0, y: 0 }
-    // the translation is counted before the zoom of the page, the pointer after it; an older browser has no such field
-    const zoom = el.currentCSSZoom || 1
+    const zoom = cssZoom(el)
     // the left and top edges win: a card taller than its room keeps its band in view
     const kept = (distance: number, before: number, after: number) =>
       Math.max(-before, Math.min(distance, after)) / zoom
@@ -70,7 +78,10 @@ export function useDraggableCard(card: Ref<HTMLElement | null>, floating: () => 
   function keepInside() {
     if (offset.value) mover()(0, 0)
   }
-  onMounted(() => window.addEventListener('resize', keepInside))
+  onMounted(() => {
+    keepInside()
+    window.addEventListener('resize', keepInside)
+  })
   onBeforeUnmount(() => window.removeEventListener('resize', keepInside))
 
   return { dragging, style, startDrag, keepInside }

@@ -1,0 +1,195 @@
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowReactive,
+  shallowRef,
+  type Ref,
+  type StyleValue,
+  type VNode,
+} from 'vue'
+import { config } from './config'
+import type { Offset } from './draggableCard'
+import { floatingPlace, measureFloating, type Place } from './floatingPlace'
+
+/** card open on a page: its item, whatever the page shows, told apart by its id */
+export interface FloatingCard<T> {
+  item: T
+  /** stays when another item is chosen, and on a click outside */
+  pinned: boolean
+  /** the higher, the more recently the card had the focus */
+  rank: number
+  /** place where the card has opened */
+  place: Place
+  /** move by its band since then */
+  offset: Ref<Offset>
+  /** drawn when its page was read again: it is drawn again at the same place */
+  held: boolean
+}
+
+/** what the cards need from their page */
+export interface CardsPage {
+  /** positioned element that places the cards */
+  origin: () => Element
+  /** the cards never open above the top of this element */
+  bar?: () => Element
+  /** element that opens the card of this item: it gets the focus back; none when the page does not draw it */
+  opener: (id: string) => HTMLElement | null | undefined
+  /** element beside which the card opens, from the one that opens it */
+  anchor: (opener: HTMLElement | null | undefined) => Element
+  /** selector of what can be clicked outside the cards without closing them: what opens a card, at least */
+  keep: string
+}
+
+/** gap between a card and its anchor, in px */
+const GAP = 10
+
+/**
+ * Floating item cards of a page, several at the same time. A click on an item calls `open`, which replaces the card not
+ * pinned that was opened last; the pinned ones stay. Beyond the number of cards of the settings, the oldest one closes.
+ * The page draws `cards` with `v-for`, keyed by the id of the item, in `ItemCardColumn` with `v-bind="bind(card)"`.
+ * `front` is the card that had the focus last: it is drawn above the others and Escape closes it. A click outside
+ * closes the cards that are not pinned. A page that no longer draws its cards keeps them open, and finds them again as
+ * they were; meanwhile neither Escape nor a click closes them. A page that reads its items again calls `hold` before,
+ * then `refresh`: the cards of the items still there stay as they were.
+ */
+export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
+  /** open cards, the oldest one first */
+  const cards = shallowRef<FloatingCard<T>[]>([])
+  /** elements of the cards that the page draws */
+  const drawn = new Map<FloatingCard<T>, HTMLElement>()
+  /** card that had the focus when the page was read again */
+  let focused: FloatingCard<T> | undefined
+  let lastRank = 0
+  const front = computed(() =>
+    cards.value.reduce<FloatingCard<T> | null>((top, c) => (top && top.rank > c.rank ? top : c), null),
+  )
+  const lastUnpinned = () => cards.value.filter((c) => !c.pinned).at(-1)
+
+  function bringToFront(card: FloatingCard<T>) {
+    if (card !== front.value) card.rank = ++lastRank
+  }
+
+  /** opens the card of an item, or brings it to the front with the focus when it is already open */
+  function open(item: T) {
+    const already = cards.value.find((c) => c.item.id === item.id)
+    if (already) {
+      bringToFront(already)
+      drawn.get(already)?.focus({ preventScroll: true })
+      return
+    }
+    const replaced = lastUnpinned()
+    const card = shallowReactive<FloatingCard<T>>({
+      item,
+      pinned: false,
+      rank: ++lastRank,
+      place: { left: '0px', top: '0px' },
+      offset: ref(null),
+      held: false,
+    })
+    const limit = config.settings?.maxFloatingCards ?? 10
+    cards.value = [...cards.value.filter((c) => c !== replaced), card].slice(-limit)
+  }
+
+  /** closes a card, what has opened it has the focus again */
+  function close(card: FloatingCard<T>) {
+    page.opener(card.item.id)?.focus({ preventScroll: true })
+    cards.value = cards.value.filter((c) => c !== card)
+  }
+  function closeUnpinned() {
+    cards.value = cards.value.filter((c) => c.pinned)
+  }
+
+  /** before a new read of the items, which takes the cards away: remembers the drawn cards and the focused one */
+  function hold() {
+    // already away for a read that has not ended
+    if (!drawn.size) return
+    for (const card of drawn.keys()) card.held = true
+    focused = [...drawn].find(([, el]) => el.contains(document.activeElement))?.[0]
+  }
+  /** after a new read of the items: each card shows its item as `find` gives it now, or closes when it gives none */
+  function refresh(find: (item: T) => T | undefined) {
+    cards.value = cards.value.filter((card) => {
+      const item = find(card.item)
+      if (item) card.item = item
+      return item
+    })
+  }
+
+  /**
+   * Card just drawn: placed beside its anchor, unless it had been moved before the page took it away, or it is back
+   * after a new read. It takes the focus from what has opened it, not from the control that shows it again; after a new
+   * read, the card that had the focus has it again, unless something else took it meanwhile.
+   */
+  function onDrawn(card: FloatingCard<T>, el: HTMLElement) {
+    const opener = page.opener(card.item.id)
+    if (!card.offset.value && !card.held) {
+      const taken = cards.value.filter((c) => drawn.has(c) && !c.offset.value).map((c) => c.place)
+      const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
+      card.place = floatingPlace({ ...measures, gap: GAP, taken })
+    }
+    card.held = false
+    drawn.set(card, el)
+    const giver = card === focused ? document.body : opener
+    if (giver && giver === document.activeElement) el.focus({ preventScroll: true })
+    if (card === focused) focused = undefined
+  }
+
+  /** attributes and listeners of the `ItemCardColumn` that shows a card */
+  function bind(card: FloatingCard<T>) {
+    const toFront = () => bringToFront(card)
+    const zIndex = cards.value.filter((c) => c.rank <= card.rank).length
+    return {
+      floating: true,
+      tabindex: -1,
+      style: { ...card.place, zIndex } as StyleValue,
+      offset: card.offset,
+      pinned: card.pinned,
+      onPin: () => {
+        card.pinned = !card.pinned
+      },
+      onClose: () => close(card),
+      onFocusin: toFront,
+      onMousedown: toFront,
+      onVnodeMounted: (node: VNode) => onDrawn(card, node.el as HTMLElement),
+      onVnodeBeforeUnmount: () => {
+        drawn.delete(card)
+      },
+    }
+  }
+
+  /** Escape closes the front card, unless it closes a window or a menu above the page */
+  function onEscape(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || !drawn.size || (e.target as Element).closest('[aria-modal], .floats')) return
+    close(front.value!)
+  }
+
+  const isOutside = (e: MouseEvent) => !(e.target as Element).closest(`.card-column.floating, ${page.keep}`)
+  /**
+   * Click outside the cards: a control that has been clicked keeps the focus. The press counts as much as the click: a
+   * text selected in a card can end outside.
+   */
+  let pressedOutside = false
+  function onPress(e: MouseEvent) {
+    pressedOutside = isOutside(e)
+  }
+  function onPageClick(e: MouseEvent) {
+    const last = lastUnpinned()
+    if (!drawn.size || !last || !pressedOutside || !isOutside(e)) return
+    if (document.activeElement === document.body) close(last)
+    closeUnpinned()
+  }
+  onMounted(() => {
+    document.addEventListener('keydown', onEscape)
+    document.addEventListener('mousedown', onPress)
+    document.addEventListener('click', onPageClick)
+  })
+  onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onEscape)
+    document.removeEventListener('mousedown', onPress)
+    document.removeEventListener('click', onPageClick)
+  })
+
+  return { cards, front, open, closeUnpinned, hold, refresh, bind }
+}

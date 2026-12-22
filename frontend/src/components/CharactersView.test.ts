@@ -13,6 +13,8 @@ import {
 import { store } from '../store'
 import { config } from '../config'
 import CharactersView from './CharactersView.vue'
+import CharacterCard from './CharacterCard.vue'
+import CharacterRow from './CharacterRow.vue'
 import FolderBadge from './FolderBadge.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -75,10 +77,12 @@ async function view() {
 }
 type W = Awaited<ReturnType<typeof view>>
 
+/** a character of the list: a card, or a row beside an open sheet */
+const ENTRY = 'article:is(.card, .character-row)'
 const button = (w: W, label: string) => w.findAll('.toolbar button').find((b) => b.text() === label)!
 const checked = (w: W) =>
   w
-    .findAll('article.card')
+    .findAll(ENTRY)
     .filter((a) => (a.get('input[type="checkbox"]').element as HTMLInputElement).checked)
     .map((a) => a.get('.name').text())
 
@@ -273,8 +277,8 @@ describe('Characters tab', () => {
   }
   type P = Awaited<ReturnType<typeof page>>
   const text = (s: string) => s.replace(/\s+/g, ' ').trim()
-  const names = (w: P) => w.findAll('article.card .name').map((n) => n.text())
-  const card = (w: P, name: string) => w.findAll('article.card').find((a) => a.get('.name').text() === name)!
+  const names = (w: P) => w.findAll(`${ENTRY} .name`).map((n) => n.text())
+  const card = (w: P, name: string) => w.findAll(ENTRY).find((a) => a.get('.name').text() === name)!
   const tags = (w: P, name: string) => card(w, name).findAll('.tags .badge').map((b) => text(b.text()))
   const empty = (w: P) => text(w.get('.grid-wrap .empty').text())
   const sidebar = (w: P) => w.getComponent(FolderSidebar)
@@ -447,6 +451,55 @@ describe('Characters tab', () => {
     })
   })
 
+  describe('rows beside an open sheet', () => {
+    const rows = (w: P) => w.findAllComponents(CharacterRow).map((r) => r.props('character').name)
+    const cards = (w: P) => w.findAllComponents(CharacterCard).map((c) => c.props('character').name)
+
+    it('opening a sheet turns the cards into rows, closing it brings the cards back', async () => {
+      const w = await page()
+      expect(cards(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
+      expect(rows(w)).toEqual([])
+
+      await card(w, 'Brutus').trigger('click')
+      expect(cards(w)).toEqual([])
+      expect(rows(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
+      expect(w.findAll('.character-row.open .name').map((n) => n.text())).toEqual(['Brutus'])
+
+      w.getComponent(CharacterDetail).vm.$emit('close')
+      await flushPromises()
+      expect(cards(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
+      expect(rows(w)).toEqual([])
+    })
+
+    it('a click on another row opens its sheet; Ctrl and Shift tick the rows without opening them', async () => {
+      const w = await page()
+      await card(w, 'Azula').trigger('click')
+      await card(w, 'Azula').trigger('click', { ctrlKey: true })
+      await card(w, 'Cyra').trigger('click', { shiftKey: true })
+      expect(checked(w)).toEqual(['Azula', 'Brutus', 'Cyra'])
+      expect(w.getComponent(CharacterDetail).props('character').name).toBe('Azula')
+
+      await card(w, 'Brutus').get('input[type="checkbox"]').trigger('click')
+      expect(checked(w)).toEqual(['Azula', 'Cyra'])
+      expect(w.findAll('.character-row.selected .name').map((n) => n.text())).toEqual(['Azula', 'Cyra'])
+
+      await card(w, 'Cyra').trigger('click')
+      expect(w.getComponent(CharacterDetail).props('character').name).toBe('Cyra')
+      expect(checked(w)).toEqual(['Azula', 'Cyra'])
+    })
+
+    it('a row is dragged to a folder, with the whole selection when it is part of it', async () => {
+      const w = await page()
+      await card(w, 'Azula').trigger('click')
+      await card(w, 'Azula').trigger('click', { ctrlKey: true })
+      await card(w, 'Cyra').trigger('click', { ctrlKey: true })
+      expect(card(w, 'Cyra').attributes('draggable')).toBe('true')
+      const setData = vi.fn()
+      await card(w, 'Cyra').trigger('dragstart', { dataTransfer: { setData } })
+      expect(setData).toHaveBeenCalledWith('text/plain', 'Azula, Cyra')
+    })
+  })
+
   describe('filters and sort', () => {
     beforeEach(() => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
@@ -465,6 +518,17 @@ describe('Characters tab', () => {
       expect(names(w)).toEqual(['Azula', 'Brutus', 'Élodie'])
       await sortSelect(w).setValue('date')
       expect(names(w)).toEqual(['Élodie', 'Brutus', 'Azula'])
+    })
+
+    it.each([
+      ['en', 'Sort', ['Name', 'Level', 'Last played']],
+      ['fr', 'Trier', ['Nom', 'Niveau', 'Dernière partie']],
+    ] as const)('writes a label above the sort list, tied to it, full values (%s)', async (language, label, all) => {
+      store.status = { ...store.status!, language }
+      const w = await page()
+      const field = w.get('.toolbar label.form-field')
+      expect(field.get('.field-label').text()).toBe(label)
+      expect(field.findAll('select option').map((o) => o.text())).toEqual(all)
     })
 
     it('filters by name, whatever the accents and the case', async () => {
@@ -763,6 +827,36 @@ describe('Characters tab', () => {
       await flushPromises()
       expect(text(one.text())).toBe('1 place libre')
       expect(one.attributes('title')).toBe('On peut encore y ranger 1 objet 2×2 (inventaire et coffre personnel)')
+    })
+
+    it('beside an open sheet, writes the number of spots alone before the level, next to the shape', async () => {
+      const w = await page()
+      await size(w, '2x2')
+      await card(w, 'MuleB').trigger('click')
+      expect(names(w)).toEqual(['MuleB', 'MuleD', 'MuleA'])
+      const badge = card(w, 'MuleB').get('.badge.space')
+      expect(text(badge.text())).toBe('3')
+      expect(badge.attributes('title')).toBe('3 more 2×2 items fit (inventory and personal stash)')
+      expect(badge.findAll('.shape .cell')).toHaveLength(4)
+      expect(badge.element.nextElementSibling!.textContent).toBe('lvl 80')
+    })
+
+    it.each([
+      ['en', 'Free space'],
+      ['fr', 'Place libre'],
+    ] as const)('writes a label above the list of the sizes, tied to it, before the sort list (%s)', async (language, text) => {
+      store.status = { ...store.status!, language }
+      const w = await page()
+      const fields = w.findAll('.toolbar .form-field')
+      expect(fields).toHaveLength(2)
+      const label = fields[0].get('label.field-label')
+      expect(label.text()).toBe(text)
+      const list = fields[0].getComponent(SizeSelect)
+      expect(list.props('id')).toBe(label.attributes('for'))
+      expect(list.props('labelId')).toBe(label.attributes('id'))
+
+      await select(w, PLAYED_VIEW)
+      expect(w.findAll('.toolbar .form-field')).toHaveLength(1)
     })
 
     it('shows "Loading…" while the sheets are read', async () => {
