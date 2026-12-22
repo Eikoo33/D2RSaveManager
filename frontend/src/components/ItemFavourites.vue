@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { ItemRecord } from '../api'
 import { createFavouriteList, favourites, listsOf, toggleFavourite } from '../favourites'
-import { openFavourites } from '../store'
 import FavouriteButtons from './FavouriteButtons.vue'
 
 /**
@@ -16,7 +15,6 @@ defineProps<{ item: ItemRecord }>()
     :in-lists="listsOf(item.id)"
     :lists="favourites.lists"
     :disabled="item.compact"
-    @open="openFavourites(item.id)"
     @toggle="(list, on) => toggleFavourite(list, item, on)"
     @create="(name) => createFavouriteList(name, item)"
   />
