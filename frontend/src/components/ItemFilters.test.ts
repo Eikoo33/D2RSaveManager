@@ -32,6 +32,8 @@ const show = (filters: Partial<typeof NO_FILTER> = {}, facets: ItemPage | null =
   mount(ItemFilters, { props: { filters: { ...NO_FILTER, ...filters }, facets }, attachTo: document.body })
 type W = ReturnType<typeof show>
 const chip = (w: W, label: string) => w.findAll('.chip').find((c) => c.text().startsWith(label))!
+/** body of a rule of the style of the component */
+const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0]
 
 describe('search window', () => {
   it('puts the cursor in the search field when it opens', () => {
@@ -61,7 +63,7 @@ describe('search window', () => {
 
   it('leaves out the qualities, the types and the owners until the first results', () => {
     const w = show({}, null)
-    expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Location', 'Options'])
+    expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Saves', 'Options'])
     expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All'])
     w.unmount()
   })
@@ -85,11 +87,36 @@ describe('search window', () => {
     w.unmount()
   })
 
-  it('asks for the reset of the filters', async () => {
-    const w = show({ q: 'ber' })
-    await w.get('.filters > button').trigger('click')
-    expect(w.emitted('reset')).toHaveLength(1)
-    expect(w.emitted('change')).toBeUndefined()
+  it('has no button to reset the filters: the one of the results bar is the only one', () => {
+    const w = show({ q: 'ber', quality: 'unique' })
+    expect(w.findAll('button').map((b) => b.text())).not.toContain('Reset filters')
+    w.unmount()
+  })
+})
+
+describe('layout of the window', () => {
+  it('scrolls the filters alone, between the search field and the export', () => {
+    const w = show()
+    expect([...w.get('.filters-window').element.children].map((e) => e.className)).toEqual([
+      'window-title',
+      'search-field',
+      'filters scroll',
+      'export-foot',
+    ])
+    expect(rule('.filters')).toContain('flex: 1;')
+    expect(rule('.filters')).toContain('min-height: 0;')
+    for (const fixed of ['.search-field', '.export-foot']) expect(rule(fixed)).toContain('flex: none;')
+    w.unmount()
+  })
+
+  it.each([
+    ['en', 'Full export', 'Export the whole inventory, whatever the search'],
+    ['fr', 'Export complet', "Exporter tout l'inventaire, quelle que soit la recherche"],
+  ] as const)('explains the export under its button (%s)', (language, label, hint) => {
+    store.status = { ...store.status!, language }
+    const w = show()
+    expect(w.get('.export-foot button.export').text()).toBe(label)
+    expect(w.get('.export-foot > p').text()).toBe(hint)
     w.unmount()
   })
 })
@@ -243,10 +270,42 @@ describe('values without item', () => {
   })
 })
 
-describe('look of the filters', () => {
-  /** body of a rule of the style of the component */
-  const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0]
+describe('name of the block All / Active / Archived', () => {
+  it.each([
+    ['en', 'Saves'],
+    ['fr', 'Sauvegardes'],
+  ] as const)('is the one of the saves (%s)', (language, name) => {
+    store.status = { ...store.status!, language }
+    const w = show()
+    expect(w.get('.block-title').text()).toBe(name)
+    expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe(name)
+    w.unmount()
+  })
+})
 
+describe('help of the search', () => {
+  it.each([
+    ['en', ['Words = AND ·', '| = OR ·', '-word excludes ·', '"…" exact phrase.', 'Accents ignored.']],
+    ['fr', ['Mots = ET ·', '| = OU ·', '-mot exclut ·', '"…" expression exacte.', 'Accents ignorés.']],
+  ] as const)('gives one rule per unbroken piece of text (%s)', (language, rules) => {
+    store.status = { ...store.status!, language }
+    const w = show()
+    expect(w.findAll('.help > span').map((r) => r.text())).toEqual(rules)
+    expect(w.get('.help').text()).toBe(rules.join(' '))
+    expect(w.findAll('.help kbd')).toHaveLength(3)
+    w.unmount()
+  })
+
+  it('draws the help like the mockup: readable text, signs framed in the font of the text', () => {
+    expect(rule('.help')).toContain('font-size: 12.5px;')
+    expect(rule('.help')).toContain('color: var(--muted);')
+    // the text comes from v-html: only :deep reaches it
+    expect(rule('.help :deep(span)')).toContain('white-space: nowrap;')
+    expect(rule('.help :deep(kbd)')).toContain('font: 12px/1 var(--body);')
+  })
+})
+
+describe('look of the filters', () => {
   it.each([
     ['en', 'Clear the search'],
     ['fr', 'Vider la recherche'],

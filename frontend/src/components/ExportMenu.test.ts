@@ -3,14 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Status } from '../api'
 import { store } from '../store'
 import ExportMenu from './ExportMenu.vue'
+import source from './ExportMenu.vue?raw'
 
-/** menu attaché au document (clics à l'extérieur) */
+/** menu attached to the document (clicks outside) */
 const menu = () => mount(ExportMenu, { attachTo: document.body })
 type W = ReturnType<typeof menu>
 
 const trigger = (w: W) => w.get('button.export')
 const list = (w: W) => w.find('[role="menu"]')
-/** libellé, adresse et attribut download de chaque format proposé */
+/** label, address and download attribute of each format offered */
 const formats = (w: W) =>
   list(w)
     .findAll('a[role="menuitem"]')
@@ -22,8 +23,8 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe("export de l'inventaire", () => {
-  it("montre un bouton texte encadré, fermé, dont l'info-bulle dit que la recherche est ignorée", () => {
+describe('export of the inventory', () => {
+  it('shows a framed text button, closed, whose tooltip says that the search is ignored', () => {
     const button = trigger(menu())
     expect(button.text()).toBe('Full export')
     expect(button.classes()).toEqual(['export'])
@@ -33,7 +34,7 @@ describe("export de l'inventaire", () => {
     expect(button.attributes('disabled')).toBeUndefined()
   })
 
-  it('propose sous le bouton un lien de téléchargement par format, nommé par le backend', async () => {
+  it('offers one download link per format, named by the backend', async () => {
     const w = menu()
     expect(list(w).exists()).toBe(false)
     await trigger(w).trigger('click')
@@ -45,7 +46,15 @@ describe("export de l'inventaire", () => {
     ])
   })
 
-  it("se ferme une fois le format choisi, sans empêcher la navigation qui télécharge le fichier", async () => {
+  it('opens upward, over the whole width of its button', () => {
+    const list = source.split('\n.options {')[1].split('}')[0]
+    expect(list).toContain('bottom: calc(100% + 4px);')
+    expect(list).toContain('inset-inline: 0;')
+    expect(list).not.toContain('top:')
+    expect(source.split('\n.export {')[1].split('}')[0]).toContain('flex: 1;')
+  })
+
+  it('closes once the format is chosen, without preventing the navigation that downloads the file', async () => {
     const w = menu()
     await trigger(w).trigger('click')
     const click = new MouseEvent('click', { bubbles: true, cancelable: true })
@@ -56,7 +65,7 @@ describe("export de l'inventaire", () => {
     expect(trigger(w).attributes('aria-expanded')).toBe('false')
   })
 
-  it('se ferme par un second clic sur le bouton, par Échap ou par un clic ailleurs dans la page', async () => {
+  it('closes on a second click on the button, on Escape or on a click elsewhere in the page', async () => {
     const w = menu()
     await trigger(w).trigger('click')
     await trigger(w).trigger('click')
@@ -78,7 +87,7 @@ describe("export de l'inventaire", () => {
     outside.remove()
   })
 
-  it("cesse d'écouter les clics de la page quand le menu disparaît, ouvert", async () => {
+  it('stops listening to the clicks of the page when the menu disappears, open', async () => {
     const add = vi.spyOn(document, 'addEventListener')
     const remove = vi.spyOn(document, 'removeEventListener')
     const w = menu()
@@ -88,7 +97,7 @@ describe("export de l'inventaire", () => {
     expect(remove).toHaveBeenCalledWith('mousedown', listener)
   })
 
-  it("parle la langue de l'interface", async () => {
+  it('speaks the language of the interface', async () => {
     store.status = { language: 'fr' } as Status
     const w = menu()
     expect(trigger(w).text()).toBe('Export complet')

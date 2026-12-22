@@ -846,8 +846,9 @@ const messages = {
   'items.searchLabel': 'Search',
   'items.clearSearch': 'Clear the search',
   'items.help':
-    'Words = AND · <kbd>|</kbd> = OR · <kbd>-word</kbd> excludes · <kbd>"…"</kbd> exact phrase. Accents ignored.',
-  'items.location': 'Location',
+    '<span>Words = AND ·</span> <span><kbd>|</kbd> = OR ·</span> <span><kbd>-word</kbd> excludes ·</span> ' +
+    '<span><kbd>"…"</kbd> exact phrase.</span> <span>Accents ignored.</span>',
+  'items.location': 'Saves',
   'items.all': 'All',
   'items.active': 'Active',
   'items.archived': 'Archived',

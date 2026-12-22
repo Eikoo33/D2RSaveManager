@@ -3,19 +3,20 @@ import { computed, onMounted, ref } from 'vue'
 import type { Facet, ItemPage } from '../api'
 import { itemLang, LANGUAGES, t } from '../i18n'
 import { type ItemFilterValues, sameValue, SUB_TYPE_CATEGORY, useReferenceValues, withReference } from '../itemFilters'
+import ExportMenu from './ExportMenu.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ViewSelector from './ViewSelector.vue'
 
 /**
- * Search window of the Items tab: the text, its help and its examples, then the filters. The parent keeps the values:
- * each change is sent alone, with its new value.
+ * Search window of the Items tab: the text, then its help, its examples and the filters, which scroll alone, then the
+ * export. The parent keeps the values: each change is sent alone, with its new value.
  */
 const props = defineProps<{
   filters: ItemFilterValues
   /** values offered by the last results; none before the first ones */
   facets: Pick<ItemPage, 'qualities' | 'categories' | 'codes' | 'owners'> | null
 }>()
-const emit = defineEmits<{ change: [change: Partial<ItemFilterValues>]; reset: [] }>()
+const emit = defineEmits<{ change: [change: Partial<ItemFilterValues>] }>()
 
 /** a filter as the model of its field */
 const field = <K extends keyof ItemFilterValues>(name: K) =>
@@ -38,7 +39,7 @@ function clearSearch() {
   searchInput.value!.focus()
 }
 
-/** views of the location filter */
+/** views of the filter of the saves */
 const scopes = computed(() =>
   (['all', 'active', 'archived'] as const).map((value) => ({ value, label: t(`items.${value}`) })),
 )
@@ -73,27 +74,27 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 <template>
   <aside class="filters-window window">
     <h2 class="window-title">{{ t('items.searchLabel') }}</h2>
+    <div class="search-field">
+      <input
+        ref="searchInput"
+        v-model="q"
+        type="search"
+        :placeholder="t('items.search')"
+        :aria-label="t('items.searchLabel')"
+      />
+      <button
+        v-if="q"
+        class="ghost"
+        :title="t('items.clearSearch')"
+        :aria-label="t('items.clearSearch')"
+        @click="clearSearch"
+      >
+        ✕
+      </button>
+    </div>
     <div class="filters scroll">
-      <div class="search">
-        <div class="search-field">
-          <input
-            ref="searchInput"
-            v-model="q"
-            type="search"
-            :placeholder="t('items.search')"
-            :aria-label="t('items.searchLabel')"
-          />
-          <button
-            v-if="q"
-            class="ghost"
-            :title="t('items.clearSearch')"
-            :aria-label="t('items.clearSearch')"
-            @click="clearSearch"
-          >
-            ✕
-          </button>
-        </div>
-        <div class="help faint" v-html="t('items.help')" />
+      <div>
+        <div class="help" v-html="t('items.help')" />
         <div class="examples">
           <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="q = ex">{{ ex }}</button>
         </div>
@@ -173,7 +174,11 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
           </label>
         </div>
       </div>
-      <button @click="emit('reset')">{{ t('items.reset') }}</button>
+    </div>
+
+    <div class="export-foot">
+      <ExportMenu />
+      <p>{{ t('items.exportHint') }}</p>
     </div>
   </aside>
 </template>
@@ -182,13 +187,15 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .filters {
   flex: 1;
   min-height: 0;
-  padding: 14px 10px;
+  padding: 6px 10px 14px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 .search-field {
   position: relative;
+  flex: none;
+  margin: 14px 10px 0;
 }
 .search-field input {
   width: 100%;
@@ -206,8 +213,20 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   transform: translateY(-50%);
 }
 .help {
-  font-size: 11.5px;
-  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* the text comes from v-html, so :deep reaches it; a line never breaks inside a rule */
+.help :deep(span) {
+  white-space: nowrap;
+}
+.help :deep(kbd) {
+  font: 12px/1 var(--body);
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
 }
 .examples {
   display: flex;
@@ -281,5 +300,19 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .small {
   font-size: 12px;
+}
+/* foot of the window, under the filters that scroll */
+.export-foot {
+  flex: none;
+  display: grid;
+  gap: 4px;
+  margin: 0 10px;
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--border);
+}
+.export-foot p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 </style>

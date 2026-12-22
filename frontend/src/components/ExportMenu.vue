@@ -5,7 +5,7 @@ import { useDropdown } from '../dropdown'
 import { t } from '../i18n'
 
 /**
- * "Full export" button of the Items tab and menu of the formats, under the button (like the list of SizeSelect).
+ * "Full export" button at the bottom of the search window, and menu of the formats, which opens above the button.
  * Each format is a download link: the browser follows the URL and the backend names the file.
  * The export holds the whole inventory, whatever the search and the filters: the button is always active.
  */
@@ -36,19 +36,19 @@ const { open, show, close } = useDropdown(root)
 <style scoped>
 .export-menu {
   position: relative;
-  display: inline-flex;
+  display: flex;
 }
-/* short label next to a field: always on one line */
+/* as wide as the window, its label on one line */
 .export {
+  flex: 1;
   white-space: nowrap;
 }
-/* same list as the one of SizeSelect, aligned with the right edge of the button (end of the toolbar) */
+/* same list as the one of SizeSelect, but above the button (bottom of the window) and as wide as it */
 .options {
   position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
+  bottom: calc(100% + 4px);
+  inset-inline: 0;
   z-index: 30;
-  min-width: 100%;
   margin: 0;
   padding: 4px;
   list-style: none;

@@ -47,28 +47,26 @@ beforeEach(() => {
 })
 
 describe('text buttons of the filters', () => {
-  it('the search examples and “Reset” are framed (not “ghost”)', async () => {
+  it('the search examples are framed (not “ghost”)', async () => {
     const w = mount(ItemsView)
     await flushPromises()
     const examples = w.findAll('.examples button')
     expect(examples.map((b) => b.text())).toEqual(LANGUAGES.en.searchExamples)
     for (const b of examples) expect(b.classes()).toEqual(['small'])
-    const reset = w.findAll('.filters > button').at(-1)!
-    expect(reset.text()).toBe('Reset filters')
-    expect(reset.classes()).not.toContain('ghost')
   })
 })
 
 describe('export of the inventory', () => {
-  it('puts the “Full export” button in the toolbar, active even when the search finds nothing', async () => {
+  it('puts the “Full export” button in the search window only, active even when the search finds nothing', async () => {
     const w = mount(ItemsView)
     await flushPromises()
     expect(w.get('.empty').text()).toBe('No item matches the search.')
-    const button = w.get('.toolbar button.export')
+    expect(w.findAll('button.export')).toHaveLength(1)
+    const button = w.get('.filters-window button.export')
     expect(button.text()).toBe('Full export')
     expect(button.attributes('disabled')).toBeUndefined()
     await button.trigger('click')
-    expect(w.findAll('.toolbar a[download]').map((a) => a.attributes('href'))).toEqual([
+    expect(w.findAll('.filters-window a[download]').map((a) => a.attributes('href'))).toEqual([
       '/api/items/export?format=csv',
       '/api/items/export?format=json',
       '/api/items/export?format=xlsx',
@@ -244,7 +242,7 @@ describe('search', () => {
       const w = await view()
       expect(text(w.get('.toolbar > div').text())).toBe('… items · searching…')
       expect(w.find('.list .empty').exists()).toBe(false)
-      expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Location', 'Options'])
+      expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Saves', 'Options'])
       expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All'])
     })
 
@@ -326,9 +324,9 @@ describe('search', () => {
       items.mockImplementation(async () => ({ ...FACETS, entries: [] }))
     })
 
-    it('chooses the location of the items', async () => {
+    it('chooses the saves searched', async () => {
       const w = await view()
-      expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe('Location')
+      expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe('Saves')
       const seg = w.findAll('.filters [role="group"] button')
       expect(seg.map((b) => b.text())).toEqual(['All', 'Active', 'Archived'])
       expect(seg.map((b) => b.classes('on'))).toEqual([true, false, false])
@@ -457,7 +455,7 @@ describe('search', () => {
       expect(lastQuery()).toMatchObject({ q: 'rune', scope: 'archived', quality: 'unique', ethereal: true })
       expect(lastQuery()).toMatchObject({ buffered: true })
 
-      await w.findAll('.filters > button').at(-1)!.trigger('click')
+      await w.get('.filter-strip .active > button').trigger('click')
       await vi.advanceTimersByTimeAsync(220)
       expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
       vi.useRealTimers()
@@ -519,7 +517,7 @@ describe('search', () => {
       expect(strip(w)).toMatch(/^Filters: /)
       expect(chipTexts(w)).toEqual([
         'Search shako ✕',
-        'Location Active ✕',
+        'Saves Active ✕',
         'Quality Unique ✕',
         'Type Charms ✕',
         'Type Small Charm ✕',
@@ -557,7 +555,7 @@ describe('search', () => {
       const left: Record<string, unknown> = { ...all }
       for (const [label, name] of [
         ['Search', 'q'],
-        ['Location', 'scope'],
+        ['Saves', 'scope'],
         ['Quality', 'quality'],
         ['Type Small', 'code'],
         ['Ethereal', 'ethereal'],
