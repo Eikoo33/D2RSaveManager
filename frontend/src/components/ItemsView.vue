@@ -168,101 +168,103 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 
 <template>
   <div class="layout" @keydown="onKey">
-    <aside class="filters scroll">
-      <div class="search">
-        <input
-          ref="searchInput"
-          v-model="query.q"
-          type="search"
-          :placeholder="t('items.search')"
-          :aria-label="t('items.searchLabel')"
-        />
-        <div class="help faint" v-html="t('items.help')" />
-        <div class="examples">
-          <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="query.q = ex">{{ ex }}</button>
+    <aside class="filters-window window">
+      <div class="filters scroll">
+        <div class="search">
+          <input
+            ref="searchInput"
+            v-model="query.q"
+            type="search"
+            :placeholder="t('items.search')"
+            :aria-label="t('items.searchLabel')"
+          />
+          <div class="help faint" v-html="t('items.help')" />
+          <div class="examples">
+            <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="query.q = ex">{{ ex }}</button>
+          </div>
         </div>
-      </div>
 
-      <div class="block">
-        <div class="block-title">{{ t('items.location') }}</div>
-        <div class="seg">
-          <button :class="{ on: query.scope === 'all' }" @click="query.scope = 'all'">{{ t('items.all') }}</button>
-          <button :class="{ on: query.scope === 'active' }" @click="query.scope = 'active'">{{ t('items.active') }}</button>
-          <button :class="{ on: query.scope === 'archived' }" @click="query.scope = 'archived'">{{ t('items.archived') }}</button>
+        <div class="block">
+          <div class="block-title">{{ t('items.location') }}</div>
+          <div class="seg">
+            <button :class="{ on: query.scope === 'all' }" @click="query.scope = 'all'">{{ t('items.all') }}</button>
+            <button :class="{ on: query.scope === 'active' }" @click="query.scope = 'active'">{{ t('items.active') }}</button>
+            <button :class="{ on: query.scope === 'archived' }" @click="query.scope = 'archived'">{{ t('items.archived') }}</button>
+          </div>
         </div>
-      </div>
 
-      <div v-if="result" class="block">
-        <div class="block-title">{{ t('items.quality') }}</div>
-        <div class="chips">
-          <button
-            v-for="f in result.qualities"
-            :key="f.key"
-            class="chip"
-            :class="[{ on: query.quality === f.key }, f.key === 'runeword' ? 'q-runeword' : 'q-' + f.key]"
-            @click="toggleFacet('quality', f.key)"
-          >
-            {{ f.label }} <span class="n">{{ f.count }}</span>
-          </button>
+        <div v-if="result" class="block">
+          <div class="block-title">{{ t('items.quality') }}</div>
+          <div class="chips">
+            <button
+              v-for="f in result.qualities"
+              :key="f.key"
+              class="chip"
+              :class="[{ on: query.quality === f.key }, f.key === 'runeword' ? 'q-runeword' : 'q-' + f.key]"
+              @click="toggleFacet('quality', f.key)"
+            >
+              {{ f.label }} <span class="n">{{ f.count }}</span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div v-if="result" class="block">
-        <div class="block-title">{{ t('items.type') }}</div>
-        <div class="chips">
-          <button
-            v-for="f in result.categories"
-            :key="f.key"
-            class="chip"
-            :class="{ on: query.category === f.key }"
-            @click="toggleFacet('category', f.key)"
-          >
-            {{ f.label }} <span class="n">{{ f.count }}</span>
-          </button>
+        <div v-if="result" class="block">
+          <div class="block-title">{{ t('items.type') }}</div>
+          <div class="chips">
+            <button
+              v-for="f in result.categories"
+              :key="f.key"
+              class="chip"
+              :class="{ on: query.category === f.key }"
+              @click="toggleFacet('category', f.key)"
+            >
+              {{ f.label }} <span class="n">{{ f.count }}</span>
+            </button>
+          </div>
+          <div v-if="SUB_TYPE_CATEGORIES.has(query.category) && result.codes?.length" class="chips sub-types">
+            <button
+              v-for="f in result.codes"
+              :key="f.key"
+              class="chip"
+              :class="{ on: query.code === f.key }"
+              @click="toggleFacet('code', f.key)"
+            >
+              <ItemTypeIcon
+                :code="f.key.split(',')[0]"
+                :category="query.category"
+                :category-label="f.label"
+                quality="normal"
+                small
+              />
+              {{ f.label }} <span class="n">{{ f.count }}</span>
+            </button>
+          </div>
         </div>
-        <div v-if="SUB_TYPE_CATEGORIES.has(query.category) && result.codes?.length" class="chips sub-types">
-          <button
-            v-for="f in result.codes"
-            :key="f.key"
-            class="chip"
-            :class="{ on: query.code === f.key }"
-            @click="toggleFacet('code', f.key)"
-          >
-            <ItemTypeIcon
-              :code="f.key.split(',')[0]"
-              :category="query.category"
-              :category-label="f.label"
-              quality="normal"
-              small
-            />
-            {{ f.label }} <span class="n">{{ f.count }}</span>
-          </button>
-        </div>
-      </div>
 
-      <div class="block">
-        <div class="block-title">{{ t('items.options') }}</div>
-        <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
-        <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
-        <label class="opt">
-          {{ t('items.minSockets') }}
-          <select v-model="query.minSockets">
-            <option value="">—</option>
-            <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
-          </select>
-        </label>
-        <label class="opt">
-          {{ t('items.owner') }}
-          <select v-model="query.owner" class="owner">
-            <option value="">{{ t('items.all') }}</option>
-            <option v-for="o in result?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
-          </select>
-        </label>
+        <div class="block">
+          <div class="block-title">{{ t('items.options') }}</div>
+          <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
+          <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
+          <label class="opt">
+            {{ t('items.minSockets') }}
+            <select v-model="query.minSockets">
+              <option value="">—</option>
+              <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </label>
+          <label class="opt">
+            {{ t('items.owner') }}
+            <select v-model="query.owner" class="owner">
+              <option value="">{{ t('items.all') }}</option>
+              <option v-for="o in result?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
+            </select>
+          </label>
+        </div>
+        <button @click="reset">{{ t('items.reset') }}</button>
       </div>
-      <button @click="reset">{{ t('items.reset') }}</button>
     </aside>
 
-    <main class="results">
+    <main class="results window">
       <div class="toolbar">
         <div>
           <b>{{ result?.total ?? '…' }}</b> {{ result ? tCount('items.count', result.total) : t('items.count') }}
@@ -351,35 +353,37 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
       </div>
     </main>
 
-    <aside class="preview scroll">
-      <template v-if="selected">
-        <ItemTooltip :item="selected.item" />
-        <div class="where">
-          <div>
-            <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}
-            <OwnerLink
-              :owner-type="selected.ownerType"
-              :owner-id="selected.ownerId"
-              :name="selected.ownerName"
-              :item-id="selected.id"
-            />
-            <span v-if="selected.ownerClass" class="faint">{{ ' ' }}({{ selected.ownerClass }})</span>
+    <aside class="preview-window window">
+      <div class="preview scroll">
+        <template v-if="selected">
+          <ItemTooltip :item="selected.item" />
+          <div class="where">
+            <div>
+              <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}
+              <OwnerLink
+                :owner-type="selected.ownerType"
+                :owner-id="selected.ownerId"
+                :name="selected.ownerName"
+                :item-id="selected.id"
+              />
+              <span v-if="selected.ownerClass" class="faint">{{ ' ' }}({{ selected.ownerClass }})</span>
+            </div>
+            <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ selected.locationLabel }}</div>
+            <div v-if="selected.item.invWidth && selected.item.invHeight">
+              <span class="muted">{{ t('items.sizeLabel') }}</span>
+              {{ t('items.sizeValue', { w: selected.item.invWidth, h: selected.item.invHeight }) }}
+            </div>
+            <div v-if="selected.archived">
+              <FolderBadge>{{ t('items.archivedIn', { folder: selected.folder }) }}</FolderBadge>
+            </div>
           </div>
-          <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ selected.locationLabel }}</div>
-          <div v-if="selected.item.invWidth && selected.item.invHeight">
-            <span class="muted">{{ t('items.sizeLabel') }}</span>
-            {{ t('items.sizeValue', { w: selected.item.invWidth, h: selected.item.invHeight }) }}
-          </div>
-          <div v-if="selected.archived">
-            <FolderBadge>{{ t('items.archivedIn', { folder: selected.folder }) }}</FolderBadge>
-          </div>
-        </div>
-        <ItemFavouriteLists :item-id="selected.id" />
-        <SetPanel :item="selected.item" :item-id="selected.id" />
-        <UniquePanel :item="selected.item" :item-id="selected.id" />
-        <RunewordPanel :item="selected.item" :item-id="selected.id" />
-      </template>
-      <div v-else class="empty faint" v-html="t('items.pick')" />
+          <ItemFavouriteLists :item-id="selected.id" />
+          <SetPanel :item="selected.item" :item-id="selected.id" />
+          <UniquePanel :item="selected.item" :item-id="selected.id" />
+          <RunewordPanel :item="selected.item" :item-id="selected.id" />
+        </template>
+        <div v-else class="empty faint" v-html="t('items.pick')" />
+      </div>
     </aside>
   </div>
 </template>
@@ -388,16 +392,18 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .layout {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr) 360px;
+  gap: var(--window-gap);
   height: 100%;
   min-height: 0;
+  padding: var(--window-gap);
 }
 .filters {
-  border-right: 1px solid var(--border);
-  padding: 14px;
+  flex: 1;
+  min-height: 0;
+  padding: 14px 10px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: var(--panel);
 }
 .search input {
   width: 100%;
@@ -477,12 +483,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .owner {
   max-width: 180px;
-}
-.results {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
 }
 .toolbar {
   display: flex;
@@ -588,14 +588,14 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   padding: 16px;
   text-align: center;
 }
-/* The panel takes the height of its content, without exceeding the window (it then scrolls) */
-.preview {
+/* the window of the card takes the height of its content, without exceeding the tab: the card then scrolls in it */
+.preview-window {
   align-self: start;
-  margin: 12px;
-  max-height: calc(100% - 24px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
+  max-height: 100%;
+}
+.preview {
+  min-height: 0;
+  padding: 12px;
 }
 .where {
   margin-top: 12px;

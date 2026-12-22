@@ -78,8 +78,10 @@
 
   --radius: 0;
   --radius-float: 12px;
-  /* width taken by the frame of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
+  /* width taken by the border and the padding of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
   --panel-frame: 26px;
+  /* gap between two windows of a page, and around them */
+  --window-gap: 8px;
   /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps
      this height and the whole sheet scrolls (.detail.scroll) to reach it */
   --list-min-height: 300px;
@@ -124,6 +126,7 @@ h3 {
 h1,
 h2,
 h3,
+.window-title,
 .panel-title {
   font-family: var(--display);
   font-weight: 600;
@@ -132,6 +135,7 @@ h3,
 /* count next to a title ("Equipment (10)"): the font of the numbers */
 :is(h1, h2, h3, .title, .panel-title, .group-title, .subgroup-title) .faint {
   font-family: var(--body);
+  letter-spacing: normal;
 }
 
 /* chevron of a foldable title: "▾" is missing from Cinzel, Source Sans 3 has it */
@@ -365,20 +369,70 @@ input::placeholder {
   color: var(--faint);
 }
 
-/* framed panel: buffer, card of the Transfer tab, panels of equipment, statistics, grids and tabs of the shared stash;
-   a width set on its content adds --panel-frame to it */
+/* block inside a window (statistics, skill trees, quests…): a thin border, its title on the left (.panel-title); a
+   width set on its content adds --panel-frame to it. A grid of items has no border at all, only its title */
 .panel {
   padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
 }
 
-/* window that opens over a page (Settings, About, a question…); each one gives its width and its gap. --dialog-pad:
-   its padding, that the title strip takes back */
+/* window: a column or a big block of a tab (.window), or a box that opens over the page (.dialog: Settings, About, a
+   question…; each one gives its width and its gap). It has the gold frame, never what it holds: two gold hairlines and
+   a flourish at each corner, a single image cut in 9 slices, drawn by a pseudo-element over the 1 px border.
+   The frame would scroll away with the content: a window never scrolls, its content does (.window-body, .dialog-body).
+   --window-pad: its padding, 4 px (the inside of the frame) or more; the title strip takes it back */
+.window,
 .dialog {
-  --dialog-pad: 20px;
-  padding: var(--dialog-pad);
+  position: relative;
   display: flex;
   flex-direction: column;
+  padding: var(--window-pad);
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+}
+.window {
+  --window-pad: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+.dialog {
+  --window-pad: 20px;
   box-shadow: var(--shadow);
+}
+.window::before,
+.dialog::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: -1px;
+  border: 24px solid transparent;
+  border-image: url('./assets/frame.svg') 24;
+  pointer-events: none;
+}
+
+/* part of a window that scrolls inside its frame */
+.window-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+/* the same in a dialog that can be taller than the page: its scroll bar is against the frame; its blocks keep the gap
+   of the dialog and their height */
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+  overflow: auto;
+  /* 4 px under the last button: room for its focus outline */
+  margin: 0 calc(4px - var(--window-pad)) -4px;
+  padding: 0 calc(var(--window-pad) - 4px) 4px;
+}
+.dialog-body > * {
+  flex-shrink: 0;
 }
 
 /* the main button is taller than the others: each one keeps its height */
@@ -386,62 +440,48 @@ input::placeholder {
   align-items: center;
 }
 
-/* frame of the panels and of the dialogs: two gold hairlines and a flourish at each corner, a single image cut in 9
-   slices. A pseudo-element draws it over the 1 px border, which keeps the size of the frame */
-.panel,
-.dialog {
-  position: relative;
-  background: var(--panel);
-  border: 1px solid var(--gold);
-  border-radius: var(--radius);
+/* page of a tab that is a single window, centred, as high as the tab */
+.window-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--page-width);
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: var(--window-gap) 22px;
 }
-.panel::before,
-.dialog::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border: 24px solid transparent;
-  border-image: url('./assets/frame.svg') 24;
-  pointer-events: none;
-}
-/* window that scrolls as a whole: a pseudo-element would scroll away with the content, the image of its own border
-   stays around the visible part */
-.dialog.scrolling {
-  border-image: url('./assets/frame.svg') 24 / 24px;
-}
-.dialog.scrolling::before {
-  content: none;
+.window-page > .window {
+  flex: 1;
 }
 
-/* title strip of a panel or of a dialog, between the inner hairlines: the negative margins take back the padding, down
-   to the 4 px of the frame. .title-strip: title row with a button (buffer, favourites panel) */
-.panel > .panel-title,
-.panel > .title-strip,
+/* title strip of a window, between the inner hairlines: the negative margins take back the padding, down to the 4 px of
+   the frame. .title-strip: row that holds the title and a button (buffer, favourites, backup to restore) */
+.window > .window-title,
+.window > .title-strip,
 .dialog > .dialog-title {
-  margin: -6px -8px 8px;
-  padding: 7px 10px 6px;
+  flex: none;
+  margin: calc(4px - var(--window-pad)) calc(4px - var(--window-pad)) 0;
+  padding: 9px 10px 8px;
   text-align: center;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  overflow-wrap: anywhere;
   color: var(--gold-pale);
   background: linear-gradient(#0f0d0b, #080706);
   border-bottom: 1px solid var(--gold);
   box-shadow: 0 3px 0 -2px var(--gold-deep);
 }
-.dialog > .dialog-title {
-  margin: calc(4px - var(--dialog-pad)) calc(4px - var(--dialog-pad)) 0;
-  padding: 9px 10px 8px;
-  font-size: 15px;
-  letter-spacing: 0.1em;
+.title-strip > :is(h2, h3, .panel-title) {
+  margin: 0;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
-/* the corners of a window that scrolls are under its content: its strip lets them show */
-.dialog.scrolling > .dialog-title {
-  background: none;
-}
-.panel > .panel-title,
-.panel > .title-strip > .panel-title {
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  text-transform: none;
-  color: var(--gold-pale);
+/* the buttons of the strip keep the text of the other buttons, on one line: a long title wraps */
+.title-strip > button {
+  letter-spacing: normal;
+  white-space: nowrap;
 }
 
 /* grid of item tiles (ItemTile in li): the columns widen to fill the full width (fixed tracks left an empty strip on
@@ -467,14 +507,22 @@ input::placeholder {
 .tile-grid > li:hover {
   background: var(--panel-3);
 }
-/* title of a panel, outside the strip of a framed panel (list of the favourite lists of an item): margins reset for an
-   h4, title font set by the rule of h1, h2, h3 */
+/* title of an inner block (panel, grid of items, favourite lists of an item): plain small capitals in gold, its count
+   in the font of the numbers; margins reset for an h4, title font set by the rule of h1, h2, h3 */
 .panel-title {
-  margin: 0 0 5px;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+/* title of a part of a window (group of characters, history): the same capitals, on a thin line */
+.section-title {
+  margin: 4px 0 8px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  border-bottom: 1px solid var(--border);
 }
 
 .badge {

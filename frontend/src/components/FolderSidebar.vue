@@ -95,107 +95,95 @@ async function remove(f: FolderInfo) {
 </script>
 
 <template>
-  <aside class="sidebar scroll">
-    <div class="section-title">{{ t('sidebar.title') }}</div>
-    <ul>
-      <template v-for="f in folders" :key="f.name">
-      <li
-        :class="{ active: isActiveEntry(f), drop: dropTarget === f.name }"
-        :aria-expanded="f.active ? !folded : undefined"
-        @click="onEntryClick(f)"
-        @dragenter.prevent="onDragEnter(f.name, $event)"
-        @dragover.prevent
-        @dragleave="onDragLeave"
-        @drop.prevent="onDrop(f.name, $event)"
-      >
-        <svg v-if="f.active" class="icon" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M4 16 L15 5 M15 5 h-4 M15 5 v4 M16 16 L5 5 M5 5 h4 M5 5 v4" />
-        </svg>
-        <FolderIcon v-else class="icon" />
-        <span class="label">{{ f.label }}</span>
-        <span v-if="f.active" class="fold" :class="{ folded }" :title="folded ? t('sidebar.expand') : t('sidebar.collapse')">▾</span>
-        <span class="count">{{ f.characterCount }}</span>
-        <span v-if="!f.active" class="tools" @click.stop>
-          <button class="ghost small" :title="t('folder.rename')" @click="rename(f)">✎</button>
-          <button
-            class="ghost small"
-            :disabled="f.characterCount > 0 || f.holdsOtherModes"
-            :title="
-              f.characterCount > 0
-                ? t('folder.deleteOnlyEmpty')
-                : f.holdsOtherModes
-                  ? t('folder.deleteOtherModes')
-                  : t('folder.delete')
-            "
-            @click="remove(f)"
-          >
-            ✕
-          </button>
-        </span>
-      </li>
-      <template v-if="f.active && kindCounts && !folded">
+  <aside class="sidebar window">
+    <div class="window-title">{{ t('sidebar.title') }}</div>
+    <div class="window-body">
+      <ul>
+        <template v-for="f in folders" :key="f.name">
         <li
-          v-for="k in [
-            { view: PLAYED_VIEW, label: t('chars.played'), count: kindCounts.played },
-            { view: MULES_VIEW, label: t('chars.mules'), count: kindCounts.mules },
-          ]"
-          :key="k.view"
-          class="sub-entry"
-          :class="{ active: selected === k.view, drop: dropTarget === k.view }"
-          @click="emit('select', k.view)"
-          @dragenter.prevent="onDragEnter(k.view, $event)"
+          :class="{ active: isActiveEntry(f), drop: dropTarget === f.name }"
+          :aria-expanded="f.active ? !folded : undefined"
+          @click="onEntryClick(f)"
+          @dragenter.prevent="onDragEnter(f.name, $event)"
           @dragover.prevent
           @dragleave="onDragLeave"
           @drop.prevent="onDrop(f.name, $event)"
         >
-          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
-            <path v-if="k.view === PLAYED_VIEW" d="M10 3.5 a3 3 0 1 1 0 6 a3 3 0 1 1 0 -6 Z M4 16.5 C4 12.5 6.5 11 10 11 C13.5 11 16 12.5 16 16.5 Z" />
-            <path v-else d="M3.5 7.5 h13 v8.5 h-13 Z M3.5 7.5 L6 4 h8 l2.5 3.5 M8 10.5 h4" />
+          <svg v-if="f.active" class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 16 L15 5 M15 5 h-4 M15 5 v4 M16 16 L5 5 M5 5 h4 M5 5 v4" />
           </svg>
-          <span class="label">{{ k.label }}</span>
-          <span class="count">{{ k.count }}</span>
+          <FolderIcon v-else class="icon" />
+          <span class="label">{{ f.label }}</span>
+          <span v-if="f.active" class="fold" :class="{ folded }" :title="folded ? t('sidebar.expand') : t('sidebar.collapse')">▾</span>
+          <span class="count">{{ f.characterCount }}</span>
+          <span v-if="!f.active" class="tools" @click.stop>
+            <button class="ghost small" :title="t('folder.rename')" @click="rename(f)">✎</button>
+            <button
+              class="ghost small"
+              :disabled="f.characterCount > 0 || f.holdsOtherModes"
+              :title="
+                f.characterCount > 0
+                  ? t('folder.deleteOnlyEmpty')
+                  : f.holdsOtherModes
+                    ? t('folder.deleteOtherModes')
+                    : t('folder.delete')
+              "
+              @click="remove(f)"
+            >
+              ✕
+            </button>
+          </span>
         </li>
-      </template>
-      <li
-        v-if="f.active && !folded"
-        class="sub-entry root"
-        :class="{ active: selected === STASH_VIEW }"
-        @click="emit('select', STASH_VIEW)"
-      >
-        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M3 9 C3 5.5 6 4.5 10 4.5 C14 4.5 17 5.5 17 9 Z M3 9 h14 v6.5 h-14 Z M9 8 h2 v3 h-2 Z" />
-        </svg>
-        <span class="label">{{ t('stash.tab') }}</span>
-        <span class="count">{{ stashCount }}</span>
-      </li>
-      </template>
-    </ul>
-    <button class="new" @click="createFolder">{{ t('sidebar.new') }}</button>
-    <p class="hint faint" v-html="t('sidebar.hint')" />
+        <template v-if="f.active && kindCounts && !folded">
+          <li
+            v-for="k in [
+              { view: PLAYED_VIEW, label: t('chars.played'), count: kindCounts.played },
+              { view: MULES_VIEW, label: t('chars.mules'), count: kindCounts.mules },
+            ]"
+            :key="k.view"
+            class="sub-entry"
+            :class="{ active: selected === k.view, drop: dropTarget === k.view }"
+            @click="emit('select', k.view)"
+            @dragenter.prevent="onDragEnter(k.view, $event)"
+            @dragover.prevent
+            @dragleave="onDragLeave"
+            @drop.prevent="onDrop(f.name, $event)"
+          >
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path v-if="k.view === PLAYED_VIEW" d="M10 3.5 a3 3 0 1 1 0 6 a3 3 0 1 1 0 -6 Z M4 16.5 C4 12.5 6.5 11 10 11 C13.5 11 16 12.5 16 16.5 Z" />
+              <path v-else d="M3.5 7.5 h13 v8.5 h-13 Z M3.5 7.5 L6 4 h8 l2.5 3.5 M8 10.5 h4" />
+            </svg>
+            <span class="label">{{ k.label }}</span>
+            <span class="count">{{ k.count }}</span>
+          </li>
+        </template>
+        <li
+          v-if="f.active && !folded"
+          class="sub-entry root"
+          :class="{ active: selected === STASH_VIEW }"
+          @click="emit('select', STASH_VIEW)"
+        >
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 9 C3 5.5 6 4.5 10 4.5 C14 4.5 17 5.5 17 9 Z M3 9 h14 v6.5 h-14 Z M9 8 h2 v3 h-2 Z" />
+          </svg>
+          <span class="label">{{ t('stash.tab') }}</span>
+          <span class="count">{{ stashCount }}</span>
+        </li>
+        </template>
+      </ul>
+      <button class="new" @click="createFolder">{{ t('sidebar.new') }}</button>
+      <p class="hint faint" v-html="t('sidebar.hint')" />
+    </div>
   </aside>
 </template>
 
 <style scoped>
-.sidebar {
+/* many folders: the menu scrolls on its own, within the height of the tab */
+.window-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 10px;
-  border-right: 1px solid var(--border);
-  background: color-mix(in srgb, var(--panel) 70%, transparent);
-  min-width: 0;
-  /* many folders: the menu scrolls on its own, within the height of the tab */
-  min-height: 0;
-  overflow-y: auto;
-}
-.section-title {
-  font-family: var(--display);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--faint);
-  padding: 0 8px;
+  padding: 12px 6px;
 }
 ul {
   list-style: none;

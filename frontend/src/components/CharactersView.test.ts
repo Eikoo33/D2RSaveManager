@@ -22,7 +22,7 @@ import StashDetail from './StashDetail.vue'
 import GameModePicker from './GameModePicker.vue'
 import { characterStats } from '../statValues.fixture'
 
-// une vue restée montée réagirait aux changements de store (nouveau scan, navigation) des tests suivants
+// a view left mounted would react to the store changes (new scan, navigation) of the next tests
 enableAutoUnmount(afterEach)
 
 function character(name: string, over: Partial<CharacterInfo> = {}): CharacterInfo {
@@ -58,7 +58,7 @@ const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
 const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3, holdsOtherModes: false }]
 
 beforeEach(() => {
-  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  // mode shown that has saves (an empty mode is tested apart)
   store.status = { language: 'en', muleRegex: '', gameMode: ROTW, gameModes: [ROTW] } as Status
   store.revision = 0
   store.navigate = null
@@ -82,8 +82,8 @@ const checked = (w: W) =>
     .filter((a) => (a.get('input[type="checkbox"]').element as HTMLInputElement).checked)
     .map((a) => a.get('.name').text())
 
-describe('sélection des personnages', () => {
-  it('« Select all » coche toutes les cartes affichées, sans rien cocher avant', async () => {
+describe('selection of the characters', () => {
+  it('"Select all" ticks every card shown, with nothing ticked before', async () => {
     const w = await view()
     expect(checked(w)).toEqual([])
     expect(button(w, 'Unselect all').attributes('disabled')).toBeDefined()
@@ -99,7 +99,7 @@ describe('sélection des personnages', () => {
   it.each([
     ['en', ['0 selected', '1 selected', '2 selected']],
     ['fr', ['0 sélectionné', '1 sélectionné', '2 sélectionnés']],
-  ] as const)('accorde le nombre de personnages cochés en %s', async (language, texts) => {
+  ] as const)('agrees the number of ticked characters in %s', async (language, texts) => {
     store.status = { ...store.status!, language }
     const w = await view()
     const shown = [w.get('.selection-bar > span').text()]
@@ -110,20 +110,20 @@ describe('sélection des personnages', () => {
     expect(shown).toEqual(texts)
   })
 
-  it('les deux boutons de sélection restent ensemble dans le conteneur .select-actions de la barre', async () => {
+  it('the two selection buttons stay together in the .select-actions container of the bar', async () => {
     const w = await view()
     const actions = w.findAll('.toolbar .select-actions')
     expect(actions).toHaveLength(1)
     expect(actions[0].findAll('button').map((b) => b.text())).toEqual(['Select all', 'Unselect all'])
   })
 
-  it('en français, les boutons de sélection sont « Tout cocher » et « Tout décocher »', async () => {
+  it('in French, the selection buttons are « Tout cocher » and « Tout décocher »', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await view()
     expect(w.findAll('.select-actions button').map((b) => b.text())).toEqual(['Tout cocher', 'Tout décocher'])
   })
 
-  it('les boutons de sélection sont encadrés (pas « ghost ») et portent une icône décorative', async () => {
+  it('the selection buttons are framed (not "ghost") and carry a decorative icon', async () => {
     const w = await view()
     for (const b of w.findAll('.select-actions button')) {
       expect(b.classes()).not.toContain('ghost')
@@ -131,7 +131,7 @@ describe('sélection des personnages', () => {
     }
   })
 
-  it('« Select all » respecte le filtre de nom', async () => {
+  it('"Select all" follows the name filter', async () => {
     const w = await view()
     await w.get('input[type="search"]').setValue('y')
 
@@ -142,7 +142,7 @@ describe('sélection des personnages', () => {
     expect(checked(w)).toEqual(['Cyra'])
   })
 
-  it('« Unselect all » vide la sélection', async () => {
+  it('"Unselect all" empties the selection', async () => {
     const w = await view()
     await w.findAll('article.card input[type="checkbox"]')[1].trigger('click')
     expect(checked(w)).toEqual(['Brutus'])
@@ -154,7 +154,7 @@ describe('sélection des personnages', () => {
     expect(button(w, 'Unselect all').attributes('disabled')).toBeDefined()
   })
 
-  it('« Select all » est désactivé quand aucune carte n’est affichée', async () => {
+  it('"Select all" is disabled when no card is shown', async () => {
     vi.spyOn(api, 'characters').mockResolvedValue([])
     const w = await view()
 
@@ -162,7 +162,7 @@ describe('sélection des personnages', () => {
     expect(button(w, 'Unselect all').attributes('disabled')).toBeDefined()
   })
 
-  it('la barre de sélection ne porte plus de bouton bascule', async () => {
+  it('the selection bar has no toggle button any more', async () => {
     const w = await view()
     await button(w, 'Select all').trigger('click')
 
@@ -171,8 +171,8 @@ describe('sélection des personnages', () => {
   })
 })
 
-describe('vue des coffres partagés', () => {
-  it('pose la classe stash-view sur la mise en page en vue coffres, et seulement là', async () => {
+describe('view of the shared stashes', () => {
+  it('sets the stash-view class on the layout in the view of the stashes, and only there', async () => {
     const w = await view()
     expect(w.get('.layout').classes()).not.toContain('stash-view')
     w.getComponent(FolderSidebar).vm.$emit('select', STASH_VIEW)
@@ -181,7 +181,7 @@ describe('vue des coffres partagés', () => {
   })
 })
 
-describe('cartes des coffres partagés', () => {
+describe('cards of the shared stashes', () => {
   function stash(over: Partial<StashInfo> = {}): StashInfo {
     return {
       id: '/SharedStashSoftCoreV2.d2i',
@@ -213,7 +213,7 @@ describe('cartes des coffres partagés', () => {
     return w.get('article.card.stash')
   }
 
-  it('affiche quantités et or en pastilles, uniques, sets et mots runiques en couleur de qualité', async () => {
+  it('shows quantities and gold as badges, uniques, sets and runewords in the colour of their quality', async () => {
     const card = await stashCard(
       stash({ runes: 1234, gems: 5, materials: 7, uniques: 12, sets: 3, runewords: 2, gold: 2500000 }),
     )
@@ -232,7 +232,7 @@ describe('cartes des coffres partagés', () => {
     expect(badges[5].classes()).toContain('q-runeword')
   })
 
-  it('n\'affiche aucune pastille pour une quantité nulle', async () => {
+  it('shows no badge for a zero quantity', async () => {
     const card = await stashCard(stash())
     expect(card.findAll('.tags .badge')).toHaveLength(0)
   })
@@ -265,7 +265,7 @@ function stashInfo(over: Partial<StashInfo> = {}): StashInfo {
   }
 }
 
-describe('onglet Characters', () => {
+describe('Characters tab', () => {
   async function page(attachTo?: HTMLElement) {
     const w = mount(CharactersView, { global: { stubs: STUBS }, attachTo })
     await flushPromises()
@@ -284,7 +284,7 @@ describe('onglet Characters', () => {
   }
   const classSelect = (w: P) => w.get('.toolbar select[title="Filter by class"]')
   const sortSelect = (w: P) => w.get('.toolbar select[title="Sort"]')
-  /** choisit une classe dans le filtre (valeur numérique : on passe par l'option, comme le navigateur) */
+  /** chooses a class in the filter (numeric value: through the option, like the browser) */
   const filterClass = async (w: P, classId: number) => {
     const el = classSelect(w).element as HTMLSelectElement
     el.selectedIndex = [...el.options].findIndex((o) => o.value === String(classId))
@@ -295,43 +295,43 @@ describe('onglet Characters', () => {
     store.status = { language: 'en', muleRegex: '^Mule' } as Status
   }
 
-  describe('chargement', () => {
-    it('affiche « Loading… » et le titre par défaut tant que les listes ne sont pas lues', async () => {
+  describe('loading', () => {
+    it('shows "Loading…" and the default title until the lists are read', async () => {
       vi.spyOn(api, 'folders').mockReturnValue(new Promise(() => {}))
       const w = await page()
-      expect(w.get('.toolbar h2').text()).toBe('Characters')
+      expect(w.get('.main > h2.window-title').text()).toBe('Characters')
       expect(empty(w)).toBe('Loading…')
       expect(sidebar(w).props('kindCounts')).toBeNull()
     })
 
-    it("affiche l'erreur de lecture", async () => {
+    it('shows the reading error', async () => {
       vi.spyOn(api, 'characters').mockRejectedValue(new Error('backend injoignable'))
       const w = await page()
       expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'backend injoignable']])
       expect(empty(w)).toBe('No character in this folder.')
     })
 
-    it('titre le dossier actif par son libellé ; sans personnage, « No character in this folder. »', async () => {
+    it('titles the active folder by its label; without a character, "No character in this folder."', async () => {
       characters([])
       const w = await page()
-      expect(w.get('.toolbar h2').text()).toBe('Saves')
+      expect(w.get('.main > h2.window-title').text()).toBe('Saves')
       expect(w.find('.toolbar .badge.archived').exists()).toBe(false)
       expect(empty(w)).toBe('No character in this folder.')
     })
 
-    it("un dossier d'archive est signalé invisible du jeu et invite à y glisser des personnages", async () => {
+    it('an archive folder is marked as invisible to the game and invites to drag characters into it', async () => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       characters([])
       const w = await page()
       await select(w, 'old')
-      expect(w.get('.toolbar h2').text()).toBe('old')
+      expect(w.get('.main > h2.window-title').text()).toBe('old')
       const badge = w.get('.toolbar').getComponent(FolderBadge)
       expect(badge.text()).toBe('hidden from the game')
       expect(badge.attributes('title')).toBe('The game does not see these characters')
       expect(empty(w)).toBe('No character in this folder. Drag characters here from “Active characters”.')
     })
 
-    it('mode affiché sans aucune sauvegarde : le dit, dossier actif comme dossier d’archive', async () => {
+    it('mode shown without any save: says so, for the active folder as for an archive folder', async () => {
       store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true }, gameModes: [] }
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       characters([])
@@ -341,7 +341,7 @@ describe('onglet Characters', () => {
       expect(empty(w)).toBe('No save in Reign of the Warlock, Hardcore. Drag characters here from “Active characters”.')
     })
 
-    it('après un nouveau scan, garde la sélection et la fiche ouverte des personnages encore là', async () => {
+    it('after a new scan, keeps the selection and the open sheet of the characters still there', async () => {
       characters([character('Azula'), character('Brutus')])
       const w = await page()
       await w.findAll('article.card input[type="checkbox"]')[0].trigger('click')
@@ -360,13 +360,13 @@ describe('onglet Characters', () => {
       expect(w.findComponent(CharacterDetail).exists()).toBe(false)
     })
 
-    it("ferme sans erreur la fiche d'un personnage absent du mode choisi par les sélecteurs de l'en-tête", async () => {
+    it('closes without an error the sheet of a character missing from the mode chosen in the header', async () => {
       const rotw = { gameKind: 'rotw', hardcore: false } as const
       const expansion = { gameKind: 'expansion', hardcore: false } as const
       store.status = { language: 'en', muleRegex: '', gameMode: rotw } as Status
       characters([character('Azula', { gameKind: 'rotw' })])
       const w = await page()
-      // configuration gardée : mode non verrouillé, interface en anglais
+      // settings kept: mode not locked, interface in English
       const settings = { language: 'en', gameModeLocked: false } as Settings
       config.settings = settings
       const picker = mount(GameModePicker)
@@ -374,7 +374,7 @@ describe('onglet Characters', () => {
       await card(w, 'Azula').trigger('click')
       expect(w.findComponent(CharacterDetail).exists()).toBe(true)
 
-      // le backend relit les sauvegardes du mode Expansion : Azula n'y est pas
+      // the backend reads the saves of the Expansion mode again: Azula is not there
       vi.spyOn(api, 'saveSettings').mockResolvedValue(settings)
       vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: expansion } as Status)
       characters([character('Cid', { gameKind: 'expansion' })])
@@ -386,7 +386,7 @@ describe('onglet Characters', () => {
       expect(store.toasts).toEqual([])
     })
 
-    it("revient au dossier actif quand le dossier affiché n'existe plus", async () => {
+    it('goes back to the active folder when the folder shown no longer exists', async () => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       characters([character('Azula'), character('Olga', { folder: 'old', archived: true })])
       const w = await page()
@@ -395,13 +395,13 @@ describe('onglet Characters', () => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS])
       store.revision++
       await flushPromises()
-      expect(w.get('.toolbar h2').text()).toBe('Saves')
+      expect(w.get('.main > h2.window-title').text()).toBe('Saves')
       expect(sidebar(w).props('selected')).toBe('')
     })
   })
 
-  describe('cartes', () => {
-    it('portent le portrait, le nom en couleur de la classe, la classe, le niveau, les badges et la date', async () => {
+  describe('cards', () => {
+    it('carry the portrait, the name in the colour of the class, the class, the level, the badges and the date', async () => {
       characters([
         character('Azula', { classId: 0, className: 'Amazon', level: 90, hardcore: true, dead: true, lastModified: 1 }),
         character('Brutus', { classId: 4, className: 'Barbarian', ladder: true, gameVersion: 3, itemCount: 1 }),
@@ -424,12 +424,12 @@ describe('onglet Characters', () => {
       expect(tags(w, 'Cyra')).toEqual(['⚠ partial read', '3 items'])
       expect(card(w, 'Cyra').get('.badge.warn').attributes('title')).toBe('fin de fichier')
 
-      // classe inconnue : pas de portrait, un « ? » à la place de l'abréviation
+      // unknown class: no portrait, a "?" in the place of the abbreviation
       expect(card(w, 'Zed').find('img').exists()).toBe(false)
       expect(card(w, 'Zed').get('div.avatar').text()).toBe('?')
     })
 
-    it("un clic ouvre la fiche du personnage, que son bouton ✕ referme ; la case à cocher ne l'ouvre pas", async () => {
+    it('a click opens the sheet of the character, closed by its ✕ button; the checkbox does not open it', async () => {
       const w = await page()
       await card(w, 'Brutus').get('input[type="checkbox"]').trigger('click')
       expect(w.find('.drawer').exists()).toBe(false)
@@ -447,7 +447,7 @@ describe('onglet Characters', () => {
     })
   })
 
-  describe('filtres et tri', () => {
+  describe('filters and sort', () => {
     beforeEach(() => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       characters([
@@ -458,7 +458,7 @@ describe('onglet Characters', () => {
       ])
     })
 
-    it('trie par nom, par niveau (puis nom) ou par date', async () => {
+    it('sorts by name, by level (then name) or by date', async () => {
       const w = await page()
       expect(names(w)).toEqual(['Azula', 'Brutus', 'Élodie'])
       await sortSelect(w).setValue('level')
@@ -467,7 +467,7 @@ describe('onglet Characters', () => {
       expect(names(w)).toEqual(['Élodie', 'Brutus', 'Azula'])
     })
 
-    it('filtre par nom sans tenir compte des accents ni de la casse', async () => {
+    it('filters by name, whatever the accents and the case', async () => {
       const w = await page()
       await w.get('input[type="search"]').setValue('  ELO ')
       expect(names(w)).toEqual(['Élodie'])
@@ -475,7 +475,7 @@ describe('onglet Characters', () => {
       expect(empty(w)).toBe('No character matches.')
     })
 
-    it('filtre par classe : toutes les classes des sauvegardes, comptées dans le dossier affiché', async () => {
+    it('filters by class: every class of the saves, counted in the folder shown', async () => {
       const w = await page()
       const options = classSelect(w).findAll('option')
       expect(options.map((o) => o.text())).toEqual(['All classes', 'Amazon (1)', 'Sorceress (2)', 'Barbarian (0)'])
@@ -500,7 +500,7 @@ describe('onglet Characters', () => {
       expect(names(w)).toEqual(['Olga'])
     })
 
-    it("dans un dossier d'archive, n'invite pas à glisser des personnages quand un filtre est posé", async () => {
+    it('in an archive folder, does not invite to drag characters while a filter is set', async () => {
       const w = await page()
       await select(w, 'old')
       await w.get('input[type="search"]').setValue('xyz')
@@ -510,7 +510,7 @@ describe('onglet Characters', () => {
       expect(empty(w)).toBe('No character matches.')
     })
 
-    it("changer de dossier vide la sélection et ferme la fiche", async () => {
+    it('changing the folder empties the selection and closes the sheet', async () => {
       const w = await page()
       await card(w, 'Azula').get('input[type="checkbox"]').trigger('click')
       await card(w, 'Azula').trigger('click')
@@ -520,8 +520,8 @@ describe('onglet Characters', () => {
     })
   })
 
-  describe('sélection', () => {
-    it('Maj-clic coche la plage depuis la dernière case cliquée, dans les deux sens', async () => {
+  describe('selection', () => {
+    it('Shift-click ticks the range from the last clicked checkbox, in both directions', async () => {
       characters(['A', 'B', 'C', 'D', 'E'].map((n) => character(n)))
       const w = await page()
       const box = (n: string) => card(w, n).get('input[type="checkbox"]')
@@ -530,13 +530,13 @@ describe('onglet Characters', () => {
       expect(checked(w)).toEqual(['B', 'C', 'D'])
       await box('A').trigger('click', { shiftKey: true })
       expect(checked(w)).toEqual(['A', 'B', 'C', 'D'])
-      // Maj-clic sur la case cliquée en dernier : simple bascule
+      // Shift-click on the last clicked checkbox: a plain toggle
       await box('A').trigger('click', { shiftKey: true })
       expect(checked(w)).toEqual(['B', 'C', 'D'])
       expect(w.get('.selection-bar').classes()).toContain('show')
     })
 
-    it('les cases apparaissent au survol de leur carte, et toutes dès que la sélection est non vide', async () => {
+    it('the checkboxes appear when their card is hovered, and all of them once the selection is not empty', async () => {
       const w = await page()
       const cards = w.findAll('article.card')
       expect(cards.every((a) => a.classes('hover-check-host'))).toBe(true)
@@ -548,7 +548,7 @@ describe('onglet Characters', () => {
       expect(w.get('.grid-wrap').classes()).not.toContain('checking')
     })
 
-    it('Ctrl-clic sur une carte la coche ou la décoche sans ouvrir sa fiche ; un clic simple ouvre la fiche', async () => {
+    it('Ctrl-click on a card ticks or unticks it without opening its sheet; a plain click opens the sheet', async () => {
       const w = await page()
       await card(w, 'Brutus').trigger('click', { ctrlKey: true })
       expect(checked(w)).toEqual(['Brutus'])
@@ -558,10 +558,10 @@ describe('onglet Characters', () => {
       expect(w.find('.drawer').exists()).toBe(false)
       await card(w, 'Azula').trigger('click')
       expect(checked(w)).toEqual([])
-      expect(w.find('.drawer').exists()).toBe(true)
+      expect(w.get('.drawer').classes()).toContain('window')
     })
 
-    it('Maj-clic sur le corps de la carte étend la plage comme sur la case, sans ouvrir la fiche', async () => {
+    it('Shift-click on the body of the card extends the range like on the checkbox, without opening the sheet', async () => {
       characters(['A', 'B', 'C', 'D'].map((n) => character(n)))
       const w = await page()
       await card(w, 'A').trigger('click', { ctrlKey: true })
@@ -570,7 +570,7 @@ describe('onglet Characters', () => {
       expect(w.find('.drawer').exists()).toBe(false)
     })
 
-    it('la barre de sélection déplace les personnages cochés, puis vide la sélection', async () => {
+    it('the selection bar moves the ticked characters, then empties the selection', async () => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       const w = await page()
       expect(w.get('.selection-bar').classes()).not.toContain('show')
@@ -590,13 +590,13 @@ describe('onglet Characters', () => {
     })
   })
 
-  describe('glisser-déposer', () => {
+  describe('drag and drop', () => {
     function dataTransfer() {
       const data: Record<string, string> = {}
       return { data, effectAllowed: 'none', setData: (k: string, v: string) => (data[k] = v) }
     }
 
-    it("glisse le personnage saisi, ou toute la sélection s'il en fait partie", async () => {
+    it('drags the grabbed character, or the whole selection when it is part of it', async () => {
       const w = await page()
       let dt = dataTransfer()
       await card(w, 'Brutus').trigger('dragstart', { dataTransfer: dt })
@@ -620,7 +620,7 @@ describe('onglet Characters', () => {
     })
   })
 
-  describe('personnages joués et mules', () => {
+  describe('played characters and mules', () => {
     beforeEach(() => {
       mules()
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
@@ -634,7 +634,7 @@ describe('onglet Characters', () => {
     })
     const sectionTitles = (w: P) => w.findAll('main .section-title').map((h) => text(h.text()))
 
-    it('le dossier actif sépare les personnages joués des mules ; badge Mule', async () => {
+    it('the active folder separates the played characters from the mules; Mule badge', async () => {
       const w = await page()
       expect(sectionTitles(w)).toEqual(['Played characters (2)', 'Mules (1)'])
       expect(names(w)).toEqual(['Azula', 'Brutus', 'MuleOne'])
@@ -643,53 +643,53 @@ describe('onglet Characters', () => {
       expect(sidebar(w).props('selected')).toBe('')
     })
 
-    it('sans mule, seule la section des personnages joués est affichée', async () => {
+    it('without a mule, only the section of the played characters is shown', async () => {
       characters([character('Azula')])
       const w = await page()
       expect(sectionTitles(w)).toEqual(['Played characters (1)'])
     })
 
-    it("un dossier d'archive reste une seule liste", async () => {
+    it('an archive folder stays a single list', async () => {
       const w = await page()
       await select(w, 'old')
       expect(sectionTitles(w)).toEqual([])
       expect(names(w)).toEqual(['MuleOld', 'Olga'])
     })
 
-    it('sans motif de mules, une seule liste et pas de compteurs pour le menu', async () => {
+    it('without a mule pattern, a single list and no counts for the menu', async () => {
       store.status = { language: 'en', muleRegex: '' } as Status
       const w = await page()
       expect(sectionTitles(w)).toEqual([])
       expect(sidebar(w).props('kindCounts')).toBeNull()
     })
 
-    it('les vues « Played characters » et « Mules » filtrent le dossier actif, sans titre de section', async () => {
+    it('the "Played characters" and "Mules" views filter the active folder, without a section title', async () => {
       const w = await page()
       await select(w, 'old')
       await select(w, PLAYED_VIEW)
-      expect(w.get('.toolbar h2').text()).toBe('Played characters')
+      expect(w.get('.main > h2.window-title').text()).toBe('Played characters')
       expect(sidebar(w).props('selected')).toBe(PLAYED_VIEW)
       expect(sectionTitles(w)).toEqual([])
       expect(names(w)).toEqual(['Azula', 'Brutus'])
 
       await select(w, MULES_VIEW)
-      expect(w.get('.toolbar h2').text()).toBe('Mules')
+      expect(w.get('.main > h2.window-title').text()).toBe('Mules')
       expect(sidebar(w).props('selected')).toBe(MULES_VIEW)
       expect(names(w)).toEqual(['MuleOne'])
 
       await select(w, '')
-      expect(w.get('.toolbar h2').text()).toBe('Saves')
+      expect(w.get('.main > h2.window-title').text()).toBe('Saves')
       expect(sectionTitles(w)).toEqual(['Played characters (2)', 'Mules (1)'])
     })
 
-    it('une vue sans personnage affiche « No character matches. »', async () => {
+    it('a view without a character shows "No character matches."', async () => {
       characters([character('Azula')])
       const w = await page()
       await select(w, MULES_VIEW)
       expect(empty(w)).toBe('No character matches.')
     })
 
-    it('changer de vue vide la sélection', async () => {
+    it('changing the view empties the selection', async () => {
       const w = await page()
       await card(w, 'Azula').get('input[type="checkbox"]').trigger('click')
       await select(w, PLAYED_VIEW)
@@ -697,8 +697,8 @@ describe('onglet Characters', () => {
     })
   })
 
-  describe('place libre sur les mules', () => {
-    /** cases cachées : inventaire plein, coffre plein sauf un trou de `holes` emplacements 2×2 dans le bas */
+  describe('free space on the mules', () => {
+    /** hidden cells: inventory full, stash full except a hole of `holes` 2×2 spots at the bottom */
     function fullBut(holes: number): OccupiedCells[] {
       return [
         { location: 'inventory', x: 0, y: 0, width: 10, height: 4 },
@@ -737,7 +737,7 @@ describe('onglet Characters', () => {
       await flushPromises()
     }
 
-    it("montre les mules où la taille tient encore, les plus libres d'abord, avec leur nombre de places", async () => {
+    it('shows the mules where the size still fits, the freest first, with their number of spots', async () => {
       const w = await page()
       expect(w.getComponent(SizeSelect).props('modelValue')).toBe('')
       expect(detail).not.toHaveBeenCalled()
@@ -765,20 +765,20 @@ describe('onglet Characters', () => {
       expect(one.attributes('title')).toBe('On peut encore y ranger 1 objet 2×2 (inventaire et coffre personnel)')
     })
 
-    it('affiche « Loading… » pendant la lecture des fiches', async () => {
+    it('shows "Loading…" while the sheets are read', async () => {
       detail.mockReturnValue(new Promise(() => {}))
       const w = await page()
       await size(w, '2x2')
       expect(empty(w)).toBe('Loading…')
     })
 
-    it("signale qu'aucune mule n'a de place", async () => {
+    it('says that no mule has room', async () => {
       const w = await page()
       await size(w, '2x4')
       expect(empty(w)).toBe('No mule has room for a 2×4 item.')
     })
 
-    it("garde les fiches lues jusqu'au prochain scan", async () => {
+    it('keeps the sheets read until the next scan', async () => {
       const w = await page()
       await size(w, '2x2')
       await size(w, '1x1')
@@ -789,7 +789,7 @@ describe('onglet Characters', () => {
       expect(detail).toHaveBeenCalledTimes(8)
     })
 
-    it('ne lit que les mules de la classe filtrée', async () => {
+    it('only reads the mules of the filtered class', async () => {
       const w = await page()
       await filterClass(w, 4)
       await size(w, '2x2')
@@ -797,7 +797,7 @@ describe('onglet Characters', () => {
       expect(names(w)).toEqual(['MuleD'])
     })
 
-    it("affiche l'erreur de lecture d'une fiche", async () => {
+    it('shows the reading error of a sheet', async () => {
       detail.mockRejectedValue(new Error('fiche illisible'))
       const w = await page()
       await size(w, '2x2')
@@ -805,7 +805,7 @@ describe('onglet Characters', () => {
       expect(empty(w)).toBe('No mule has room for a 2×2 item.')
     })
 
-    it("s'arrête dans la vue des personnages joués, et n'est pas proposée sans mule", async () => {
+    it('stops in the view of the played characters, and is not offered without a mule', async () => {
       const w = await page()
       await size(w, '2x2')
       await select(w, PLAYED_VIEW)
@@ -821,12 +821,12 @@ describe('onglet Characters', () => {
     })
   })
 
-  describe('coffres partagés', () => {
-    it('affiche « Loading… » puis « No shared stash found. »', async () => {
+  describe('shared stashes', () => {
+    it('shows "Loading…" then "No shared stash found."', async () => {
       vi.spyOn(api, 'folders').mockReturnValue(new Promise(() => {}))
       let w = await page()
       await select(w, STASH_VIEW)
-      expect(w.get('.toolbar h2').text()).toBe('Shared stash')
+      expect(w.get('.main > h2.window-title').text()).toBe('Shared stash')
       expect(empty(w)).toBe('Loading…')
       w.unmount()
 
@@ -836,14 +836,14 @@ describe('onglet Characters', () => {
       expect(empty(w)).toBe('No shared stash found.')
     })
 
-    it('mode affiché sans aucune sauvegarde : le dit en nommant le mode', async () => {
+    it('mode shown without any save: says so and names the mode', async () => {
       store.status = { ...store.status!, gameMode: { gameKind: 'expansion', hardcore: true }, gameModes: [] }
       const w = await page()
       await select(w, STASH_VIEW)
       expect(empty(w)).toBe('No save in Expansion, Hardcore.')
     })
 
-    it('liste les coffres par nom, avec leurs badges, sans badge de dossier', async () => {
+    it('lists the stashes by name, with their badges, without a folder badge', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([
         stashInfo({ id: '/z', name: 'Zeta', tabCount: 1, itemCount: 1 }),
         stashInfo({ id: '/h', name: 'Hardcore', error: 'tronqué', lastModified: 1 }),
@@ -865,7 +865,7 @@ describe('onglet Characters', () => {
       expect(w.find('.grid-wrap .empty').exists()).toBe(false)
     })
 
-    it("un clic ouvre la fiche du coffre, que son bouton ✕ referme ; elle suit le coffre après un scan", async () => {
+    it('a click opens the sheet of the stash, closed by its ✕ button; it follows the stash after a scan', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
       const w = await page()
       await select(w, STASH_VIEW)
@@ -885,7 +885,7 @@ describe('onglet Characters', () => {
       expect(card(w, 'Softcore').classes()).not.toContain('open')
     })
 
-    it('ferme la fiche du coffre disparu après un scan', async () => {
+    it('closes the sheet of a stash gone after a scan', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
       const w = await page()
       await select(w, STASH_VIEW)
@@ -898,14 +898,14 @@ describe('onglet Characters', () => {
     })
   })
 
-  describe('navigation depuis un autre écran', () => {
+  describe('navigation from another screen', () => {
     beforeEach(() => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
       characters([character('Azula'), character('Olga', { folder: 'old', archived: true })])
     })
 
-    it("ouvre la fiche d'un personnage dans son dossier, filtres effacés, sur l'objet demandé", async () => {
+    it('opens the sheet of a character in its folder, filters cleared, on the requested item', async () => {
       Element.prototype.scrollIntoView = vi.fn()
       const w = await page(document.body)
       await w.get('input[type="search"]').setValue('zzz')
@@ -925,7 +925,7 @@ describe('onglet Characters', () => {
       expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[0]).toBe(card(w, 'Olga').element)
     })
 
-    it("ouvre la fiche d'un coffre partagé, sans objet à sélectionner", async () => {
+    it('opens the sheet of a shared stash, without an item to select', async () => {
       const w = await page()
       store.navigate = { kind: 'stash', id: '/SharedStashSoftCoreV2.d2i' }
       await flushPromises()
@@ -933,7 +933,7 @@ describe('onglet Characters', () => {
       expect(w.getComponent(StashDetail).props()).toEqual({ stash: stashInfo(), focus: null })
     })
 
-    it("attend la fin du chargement des listes", async () => {
+    it('waits until the lists are loaded', async () => {
       let resolve!: (v: FolderInfo[]) => void
       vi.spyOn(api, 'folders').mockReturnValue(new Promise((r) => (resolve = r)))
       store.navigate = { kind: 'character', id: '/Azula' }
@@ -945,7 +945,7 @@ describe('onglet Characters', () => {
       expect(w.getComponent(CharacterDetail).props('character')).toMatchObject({ name: 'Azula' })
     })
 
-    it('ignore une fiche introuvable', async () => {
+    it('ignores a sheet that cannot be found', async () => {
       const w = await page()
       store.navigate = { kind: 'character', id: '/Inconnu' }
       await flushPromises()
@@ -956,7 +956,7 @@ describe('onglet Characters', () => {
       expect(sidebar(w).props('selected')).toBe('')
     })
 
-    it('une seconde navigation vers le même objet relance sa sélection', async () => {
+    it('a second navigation to the same item selects it again', async () => {
       const w = await page()
       store.navigate = { kind: 'character', id: '/Azula', itemId: 'i1' }
       await flushPromises()
@@ -968,21 +968,21 @@ describe('onglet Characters', () => {
   })
 })
 
-describe("pastilles d'état des cartes de personnage", () => {
+describe('state badges of the character cards', () => {
   const tags = (w: W) => w.get('article.card').findAll('.tags .badge')
 
   beforeEach(() => {
     vi.mocked(api.characters).mockResolvedValue([character('Azula', { hardcore: true, ladder: true, gameVersion: 3 })])
   })
 
-  it('en anglais, le bandeau « Hardcore », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
+  it('in English, the "Hardcore" banner, "Ladder" and "RotW" with the full name in a tooltip', async () => {
     const w = await view()
     expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Hardcore')
     expect(tags(w).map((b) => b.text())).toEqual(['Ladder', 'RotW', '3 items'])
     expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
   })
 
-  it('en français, les termes du jeu « Extrême » et « Tournoi » ; RotW reste un nom propre', async () => {
+  it('in French, the terms of the game « Extrême » and « Tournoi »; RotW stays a proper noun', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await view()
     expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Extrême')

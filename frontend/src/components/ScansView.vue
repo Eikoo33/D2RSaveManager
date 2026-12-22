@@ -124,97 +124,97 @@ function triggerLabel(trigger: string): string {
 </script>
 
 <template>
-  <div class="scans-view scroll">
-    <div class="page">
+  <div class="scans-view">
+    <div class="window-page">
       <!-- ============================================================ scans -->
-      <section class="card">
-        <header class="card-head">
-          <div>
-            <h2>{{ t('scans.title') }}</h2>
+      <section class="card window">
+        <h2 class="window-title">{{ t('scans.title') }}</h2>
+        <div class="window-body">
+          <header class="card-head">
             <p class="intro muted">{{ t('scans.intro') }}</p>
-          </div>
-          <div class="state">
-            <span v-for="line in scanStatus" :key="line" class="state-line">{{ line }}</span>
-          </div>
-        </header>
+            <div class="state">
+              <span v-for="line in scanStatus" :key="line" class="state-line">{{ line }}</span>
+            </div>
+          </header>
 
-        <form class="form" @submit.prevent="saveScans">
-          <div class="line">
-            <span>{{ t('scans.interval') }}</span>
-            <input v-model.number="scanInterval" type="number" min="0" max="1440" step="1" class="num" />
-            <span>{{ t('settings.minutesUnit') }}</span>
-            <small class="faint">{{ t('scans.intervalHint') }}</small>
-          </div>
-          <div class="line">
-            <span>{{ t('scans.live') }}</span>
-            <input v-model.number="liveSeconds" type="number" min="0" max="3600" step="1" class="num" />
-            <span>{{ t('scans.seconds') }}</span>
-            <small class="faint">{{ t('scans.liveHint') }}</small>
-          </div>
-          <div class="actions">
-            <button type="button" :disabled="scanning" @click="scanNow">
-              {{ t('scans.runNow') }}
-            </button>
-            <button type="submit" class="primary" :disabled="savingScans">
-              {{ t('settings.save') }}
-            </button>
-          </div>
-        </form>
+          <form class="form" @submit.prevent="saveScans">
+            <div class="line">
+              <span>{{ t('scans.interval') }}</span>
+              <input v-model.number="scanInterval" type="number" min="0" max="1440" step="1" class="num" />
+              <span>{{ t('settings.minutesUnit') }}</span>
+              <small class="faint">{{ t('scans.intervalHint') }}</small>
+            </div>
+            <div class="line">
+              <span>{{ t('scans.live') }}</span>
+              <input v-model.number="liveSeconds" type="number" min="0" max="3600" step="1" class="num" />
+              <span>{{ t('scans.seconds') }}</span>
+              <small class="faint">{{ t('scans.liveHint') }}</small>
+            </div>
+            <div class="actions">
+              <button type="button" :disabled="scanning" @click="scanNow">
+                {{ t('scans.runNow') }}
+              </button>
+              <button type="submit" class="primary" :disabled="savingScans">
+                {{ t('settings.save') }}
+              </button>
+            </div>
+          </form>
 
-        <h3 class="list-title">{{ t('scans.history') }}</h3>
-        <div v-if="!scans?.items.length" class="list-empty faint">
-          {{ t('scans.historyEmpty') }}
-        </div>
-        <ol v-else class="runs">
-          <li v-for="s in scans.items" :key="s.id" class="run" :class="{ idle: !s.changed, error: s.errorCount }">
-            <details>
-              <summary class="row">
-                <span class="when-col">{{ formatDate(instantMs(s.startedAt)) }}</span>
-                <span class="badge trig" :class="s.triggerType.toLowerCase()">{{ triggerLabel(s.triggerType) }}</span>
-                <span class="target muted">
-                  {{ tCount('count.characters', s.characterCount, { n: s.characterCount }) }} ·
-                  {{ tCount('count.stashes', s.stashCount, { n: s.stashCount }) }} ·
-                  {{ tCount('count.items', s.itemCount, { n: formatNumber(s.itemCount) }) }}
-                </span>
-                <span class="result">
-                  <span v-if="s.changed" class="ok"
-                    >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},
-                    {{ tCount('scans.removed', s.removedFiles, { removed: s.removedFiles }) }}</span
-                  >
-                  <span v-else class="faint">{{ t('scans.unchanged') }}</span>
-                  <span v-if="s.errorCount" class="error-text">
-                    · {{ tCount('scans.errors', s.errorCount, { n: s.errorCount }) }}</span
-                  >
-                </span>
-                <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
-              </summary>
-              <div class="files">
-                <div class="files-title faint">
-                  {{ tCount('scans.reparsed', s.reparsedFiles, { reparsed: s.reparsedFiles }) }},
-                  {{ tCount('scans.cached', s.cachedFiles, { cached: s.cachedFiles }) }}
-                  <template v-if="s.fullRewrite"> · {{ t('scans.fullRewrite') }}</template>
-                  · <code>{{ s.savesDir }}</code>
+          <h3 class="section-title list-title">{{ t('scans.history') }}</h3>
+          <div v-if="!scans?.items.length" class="list-empty faint">
+            {{ t('scans.historyEmpty') }}
+          </div>
+          <ol v-else class="runs">
+            <li v-for="s in scans.items" :key="s.id" class="run" :class="{ idle: !s.changed, error: s.errorCount }">
+              <details>
+                <summary class="row">
+                  <span class="when-col">{{ formatDate(instantMs(s.startedAt)) }}</span>
+                  <span class="badge trig" :class="s.triggerType.toLowerCase()">{{ triggerLabel(s.triggerType) }}</span>
+                  <span class="target muted">
+                    {{ tCount('count.characters', s.characterCount, { n: s.characterCount }) }} ·
+                    {{ tCount('count.stashes', s.stashCount, { n: s.stashCount }) }} ·
+                    {{ tCount('count.items', s.itemCount, { n: formatNumber(s.itemCount) }) }}
+                  </span>
+                  <span class="result">
+                    <span v-if="s.changed" class="ok"
+                      >{{ tCount('scans.written', s.writtenFiles, { written: s.writtenFiles }) }},
+                      {{ tCount('scans.removed', s.removedFiles, { removed: s.removedFiles }) }}</span
+                    >
+                    <span v-else class="faint">{{ t('scans.unchanged') }}</span>
+                    <span v-if="s.errorCount" class="error-text">
+                      · {{ tCount('scans.errors', s.errorCount, { n: s.errorCount }) }}</span
+                    >
+                  </span>
+                  <span class="dur faint">{{ formatDuration(s.durationMs) }}</span>
+                </summary>
+                <div class="files">
+                  <div class="files-title faint">
+                    {{ tCount('scans.reparsed', s.reparsedFiles, { reparsed: s.reparsedFiles }) }},
+                    {{ tCount('scans.cached', s.cachedFiles, { cached: s.cachedFiles }) }}
+                    <template v-if="s.fullRewrite"> · {{ t('scans.fullRewrite') }}</template>
+                    · <code>{{ s.savesDir }}</code>
+                  </div>
+                  <ul v-if="s.details">
+                    <li v-for="(d, i) in detailLines(s.details)" :key="i" :class="d.status.toLowerCase()">
+                      <span v-if="d.status" class="status">{{ statusLabel(d.status) }}</span>
+                      <code>{{ d.owner }}</code>
+                      <span v-if="d.message" class="error-text"> — {{ d.message }}</span>
+                    </li>
+                  </ul>
+                  <div v-else class="faint">{{ t('scans.noFileChange') }}</div>
                 </div>
-                <ul v-if="s.details">
-                  <li v-for="(d, i) in detailLines(s.details)" :key="i" :class="d.status.toLowerCase()">
-                    <span v-if="d.status" class="status">{{ statusLabel(d.status) }}</span>
-                    <code>{{ d.owner }}</code>
-                    <span v-if="d.message" class="error-text"> — {{ d.message }}</span>
-                  </li>
-                </ul>
-                <div v-else class="faint">{{ t('scans.noFileChange') }}</div>
-              </div>
-            </details>
-          </li>
-        </ol>
-        <HistoryPager
-          v-if="scans && scans.total > 0"
-          :total="scans.total"
-          :page="scans.page"
-          :size="size"
-          @update:page="setPage"
-          @update:size="setSize"
-        />
+              </details>
+            </li>
+          </ol>
+          <HistoryPager
+            v-if="scans && scans.total > 0"
+            :total="scans.total"
+            :page="scans.page"
+            :size="size"
+            @update:page="setPage"
+            @update:size="setSize"
+          />
+        </div>
       </section>
     </div>
   </div>
@@ -224,17 +224,8 @@ function triggerLabel(trigger: string): string {
 .scans-view {
   height: 100%;
 }
-.page {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 20px 22px 40px;
-  display: grid;
-  gap: 22px;
-}
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 18px 20px;
+.window-body {
+  padding: 14px 16px 18px;
 }
 .card-head {
   display: flex;
@@ -244,12 +235,8 @@ function triggerLabel(trigger: string): string {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
-.card-head h2 {
-  font-size: 18px;
-  color: var(--gold);
-}
 .intro {
-  margin: 6px 0 0;
+  margin: 0;
   max-width: 720px;
   font-size: 13px;
 }
@@ -289,17 +276,12 @@ function triggerLabel(trigger: string): string {
   gap: 8px;
 }
 .list-title {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 16px 0 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  margin-top: 16px;
 }
 .runs {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
 }
 .run {
   border-bottom: 1px solid var(--border);

@@ -19,41 +19,41 @@ const restoring = ref(false)
 </script>
 
 <template>
-  <div class="collection-view scroll">
-    <div class="page">
-      <section class="card">
-        <header class="card-head">
-          <div>
-            <h2>{{ t('tab.collection') }}</h2>
+  <div class="collection-view">
+    <div class="window-page">
+      <section class="card window">
+        <h2 class="window-title">{{ t('tab.collection') }}</h2>
+        <div class="window-body">
+          <header class="card-head">
             <p class="intro muted">{{ t('collection.intro') }}</p>
-          </div>
-          <button
-            v-if="collection.choice.which === 'global' && collection.view && !collection.error"
-            type="button"
-            class="restore-copy small"
-            @click="restoring = true"
-          >
-            {{ t('collection.restore.open') }}
-          </button>
-        </header>
-        <CollectionSelector />
-        <!-- a reading failure goes before the collection read earlier (maybe of another mode) -->
-        <p v-if="collection.error" class="error-text">{{ collection.error }}</p>
-        <p v-else-if="!collection.view" class="loading muted">{{ t('loading') }}</p>
-        <p v-else-if="collection.view.state === 'unreadable'" class="error-text">{{ t('collection.unreadable') }}</p>
-        <!-- no scan has found a save of the mode yet: the collection will start at the first one that does -->
-        <template v-else-if="collection.view.state === 'notStarted'">
-          <p class="state">{{ t('collection.notStarted') }}</p>
-          <ul class="to-find">
-            <li v-for="c in collection.view.categories" :key="c.key">
-              {{ t('collection.toFind', { label: c.label, n: formatNumber(c.total) }) }}
-            </li>
-          </ul>
-        </template>
-        <template v-else>
-          <CollectionStats :view="collection.view" />
-          <CollectionWall :view="collection.view" />
-        </template>
+            <button
+              v-if="collection.choice.which === 'global' && collection.view && !collection.error"
+              type="button"
+              class="restore-copy small"
+              @click="restoring = true"
+            >
+              {{ t('collection.restore.open') }}
+            </button>
+          </header>
+          <CollectionSelector />
+          <!-- a reading failure goes before the collection read earlier (maybe of another mode) -->
+          <p v-if="collection.error" class="error-text">{{ collection.error }}</p>
+          <p v-else-if="!collection.view" class="loading muted">{{ t('loading') }}</p>
+          <p v-else-if="collection.view.state === 'unreadable'" class="error-text">{{ t('collection.unreadable') }}</p>
+          <!-- no scan has found a save of the mode yet: the collection will start at the first one that does -->
+          <template v-else-if="collection.view.state === 'notStarted'">
+            <p class="state">{{ t('collection.notStarted') }}</p>
+            <ul class="to-find">
+              <li v-for="c in collection.view.categories" :key="c.key">
+                {{ t('collection.toFind', { label: c.label, n: formatNumber(c.total) }) }}
+              </li>
+            </ul>
+          </template>
+          <template v-else>
+            <CollectionStats :view="collection.view" />
+            <CollectionWall :view="collection.view" />
+          </template>
+        </div>
       </section>
     </div>
     <!-- opened by the button, which is only shown once the collection is read -->
@@ -65,18 +65,10 @@ const restoring = ref(false)
 .collection-view {
   height: 100%;
 }
-.page {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 20px 22px 40px;
+.window-body {
+  padding: 14px 16px 18px;
 }
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-}
-/* header: the title and its sentence on the left, "Restore a backup…" on the right */
+/* header: the sentence of the tab on the left, "Restore a backup…" on the right */
 .card-head {
   display: flex;
   justify-content: space-between;
@@ -86,16 +78,12 @@ const restoring = ref(false)
 .card-head button {
   flex: none;
 }
-.card-head h2 {
-  font-size: 18px;
-  color: var(--gold);
-}
 .intro {
-  margin: 6px 0 0;
+  margin: 0;
   max-width: 720px;
   font-size: 13px;
 }
-.card > p,
+.window-body > p,
 .to-find {
   margin: 14px 0 0;
 }

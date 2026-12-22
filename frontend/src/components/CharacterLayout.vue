@@ -62,26 +62,23 @@ const emit = defineEmits<{
  */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
-/** frame of a panel (padding and border, `--panel-frame` of style.css), added to the width of its cells */
-const FRAME = 'var(--panel-frame)'
-const framed = (px: number) => `calc(${px}px + ${FRAME})`
 /**
  * width of a column by the number of columns of cells of its first panel (the next ones take their share of it): cells
- * of the same size from one panel to the other. The column starts from the width of the frame and grows by its cells.
+ * of the same size from one panel to the other. The column starts from nothing and grows by its cells.
  * With drag and drop (Transfer tab), fixed width at the largest cell size: the columns wrap without shrinking.
  */
 const columnStyle = (cols: number) =>
   props.movable
-    ? { flexShrink: 0, flexBasis: framed(cols * MAX_CELL_PX) }
+    ? { flexShrink: 0, flexBasis: `${cols * MAX_CELL_PX}px` }
     : {
         flexGrow: cols,
-        flexBasis: FRAME,
-        minWidth: framed(cols * MIN_CELL_PX),
-        maxWidth: framed(cols * MAX_CELL_PX),
+        flexBasis: '0px',
+        minWidth: `${cols * MIN_CELL_PX}px`,
+        maxWidth: `${cols * MAX_CELL_PX}px`,
       }
-/** share of the panel in its column, frame excluded: `cols` columns of cells out of the `first` of the first panel */
+/** share of the panel in its column: `cols` columns of cells out of the `first` of the first panel */
 const panelWidth = (cols: number, first: number) => ({
-  width: `calc((100% - ${FRAME}) * ${cols} / ${first} + ${FRAME})`,
+  width: `calc(100% * ${cols} / ${first})`,
 })
 /**
  * weapon set shown: 0 = main (I), 1 = secondary (II); followed by the sheet of the character (`v-model`), for the
@@ -150,7 +147,7 @@ const columns = computed(() => {
 <template>
   <div class="layout-panels">
     <div v-for="col in columns" :key="col[0].key" class="column" :style="columnStyle(col[0].cols)">
-      <section v-for="p in col" :key="p.key" class="panel" :style="panelWidth(p.cols, col[0].cols)">
+      <section v-for="p in col" :key="p.key" class="grid-block" :style="panelWidth(p.cols, col[0].cols)">
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
@@ -249,20 +246,21 @@ const columns = computed(() => {
   gap: 12px;
   min-width: 0;
 }
-/* panel title (.panel-title of style.css): the one of the equipment leaves the right of its strip to the choice of the
-   weapon set, placed in the panel; the one of the cube fits in three cells */
+/* a grid and its title, without a frame. The title of the equipment (.panel-title of style.css) leaves its right to the
+   choice of the weapon set; the one of the cube, wider than its three cells, goes past them on one line */
+.grid-block {
+  position: relative;
+}
 .panel-title:has(.swap) {
   padding-right: 62px;
 }
 .panel-title.narrow {
-  padding-inline: 0;
-  font-size: 11px;
-  letter-spacing: 0;
+  white-space: nowrap;
 }
 .swap {
   position: absolute;
-  top: 9px;
-  right: 12px;
+  top: -2px;
+  right: 0;
   display: inline-flex;
   gap: 4px;
 }

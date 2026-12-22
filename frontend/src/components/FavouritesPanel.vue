@@ -62,7 +62,7 @@ async function toBuffer() {
 </script>
 
 <template>
-  <section class="favourites-panel panel">
+  <section class="favourites-panel window">
     <div class="head title-strip">
       <button
         type="button"
@@ -122,9 +122,12 @@ async function toBuffer() {
 
 <style scoped>
 .favourites-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  --window-pad: 12px;
+  gap: 10px;
+}
+/* folded: the strip alone, down to the frame */
+.favourites-panel:not(:has(> .body)) {
+  padding-bottom: 4px;
 }
 /* ▸ / ▾ on the left of the title, on one line */
 .head {

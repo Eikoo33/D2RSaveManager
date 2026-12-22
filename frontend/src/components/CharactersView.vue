@@ -308,10 +308,8 @@ function onMoved() {
       @select="selectEntry"
     />
 
-    <main v-if="stashView" class="main">
-      <div class="toolbar">
-        <h2>{{ t('stash.section') }}</h2>
-      </div>
+    <main v-if="stashView" class="main window">
+      <h2 class="window-title">{{ t('stash.section') }}</h2>
       <div class="grid-wrap scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
         <div v-else-if="sortedStashes.length === 0" class="empty">{{ noSaveInMode ?? t('stash.none') }}</div>
@@ -350,13 +348,20 @@ function onMoved() {
       </div>
     </main>
 
-    <main v-else class="main">
+    <main v-else class="main window">
+      <h2 class="window-title">
+        {{
+          sidebarSelection === PLAYED_VIEW
+            ? t('chars.played')
+            : sidebarSelection === MULES_VIEW
+              ? t('chars.mules')
+              : (currentFolder?.label ?? t('chars.title'))
+        }}
+      </h2>
       <div class="toolbar">
-        <h2>{{ sidebarSelection === PLAYED_VIEW ? t('chars.played') : sidebarSelection === MULES_VIEW ? t('chars.mules') : (currentFolder?.label ?? t('chars.title')) }}</h2>
         <FolderBadge v-if="currentFolder && !currentFolder.active" :title="t('chars.invisibleHint')">
           {{ t('chars.invisible') }}
         </FolderBadge>
-        <div class="spacer" />
         <input v-model="filter" type="search" :placeholder="t('chars.filter')" />
         <select v-model="classFilter" :title="t('chars.classFilter')" :class="{ on: classFilter >= 0 }">
           <option :value="-1">{{ t('chars.allClasses') }}</option>
@@ -441,7 +446,7 @@ function onMoved() {
     </main>
 
     <Transition name="slide">
-      <aside v-if="opened || openedStash" class="drawer">
+      <aside v-if="opened || openedStash" class="drawer window">
         <CharacterDetail v-if="opened" :character="opened" :folders="folders" :focus="focus" @close="opened = null" />
         <StashDetail v-else :stash="openedStash!" :focus="focus" @close="openedStash = null" />
       </aside>
@@ -455,10 +460,16 @@ function onMoved() {
   grid-template-columns: 240px minmax(0, 1fr) auto;
   height: 100%;
   min-height: 0;
+  padding: var(--window-gap);
 }
 /* open sheet (character or stash): the list becomes a single narrow column of 300px, the sheet takes the rest */
 .layout.has-drawer {
-  grid-template-columns: 240px 300px minmax(0, 1fr);
+  grid-template-columns: 240px calc(300px + var(--window-gap)) minmax(0, 1fr);
+}
+/* gap between two windows: a margin, so that no gap is left on the right while no sheet is open */
+.main,
+.drawer {
+  margin-left: var(--window-gap);
 }
 .layout.has-drawer .drawer {
   width: auto;
@@ -466,21 +477,12 @@ function onMoved() {
 .layout.has-drawer .grid {
   grid-template-columns: minmax(0, 1fr);
 }
-.main {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-}
 .toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 18px 8px;
+  padding: 12px 14px 8px;
   flex-wrap: wrap;
-}
-.toolbar h2 {
-  font-size: 20px;
 }
 /* the two selection buttons are never separated by the line wrap */
 .select-actions {
@@ -500,9 +502,6 @@ function onMoved() {
 .layout.has-drawer .select-actions {
   flex-basis: 100%;
 }
-.spacer {
-  flex: 1;
-}
 select.on {
   border-color: var(--gold);
   color: var(--gold);
@@ -511,7 +510,7 @@ select.on {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 18px;
+  margin: 0 14px;
   padding: 0 12px;
   max-height: 0;
   overflow: hidden;
@@ -559,20 +558,10 @@ select.on {
 .grid-wrap {
   flex: 1;
   min-height: 0;
-  padding: 10px 18px 24px;
+  padding: 10px 14px 24px;
 }
 .section + .section {
   margin-top: 18px;
-}
-.section-title {
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin: 4px 0 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border);
 }
 .grid {
   display: grid;
@@ -665,12 +654,6 @@ select.on {
   /* only used while closing: the layout leaves has-drawer at once and the sheet that goes out falls into the auto
      column, where its max-content width (panels of the layout at 100vw) would crush the list */
   width: min(720px, 55vw);
-  min-width: 0;
-  border-left: 1px solid var(--border);
-  background: color-mix(in srgb, var(--panel) 97%, transparent);
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
 }
 .slide-enter-active,
 .slide-leave-active {

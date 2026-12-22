@@ -1,0 +1,112 @@
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Component } from 'vue'
+import { api, type FavouriteItem, type Status } from './api'
+import BackupRestore from './components/BackupRestore.vue'
+import BackupSettings from './components/BackupSettings.vue'
+import CharactersView from './components/CharactersView.vue'
+import CollectionView from './components/CollectionView.vue'
+import FavouritesView from './components/FavouritesView.vue'
+import ItemsView from './components/ItemsView.vue'
+import MoveView from './components/MoveView.vue'
+import ScansView from './components/ScansView.vue'
+import { favourites } from './favourites'
+import { store } from './store'
+
+/**
+ * Windows of each tab: the gold frame (class `window`) belongs to the columns and the big blocks of the page, never to
+ * what they hold. A window shows its title in a strip when its column has a title.
+ */
+
+let wrapper: VueWrapper | undefined
+
+/** the view of a tab, while every reading is pending */
+const show = (view: Component) => (wrapper = mount(view, { attachTo: document.body }))
+
+/** the windows of a view, in the order of the page: the name of the block, then the title of its strip */
+const windows = (w: VueWrapper) =>
+  w
+    .findAll('.window')
+    .map((f) => [
+      f.classes().find((c) => c !== 'window'),
+      f.find('.window-title, .title-strip :is(h2, h3, .panel-title)').exists()
+        ? f.get('.window-title, .title-strip :is(h2, h3, .panel-title)').text()
+        : null,
+    ])
+
+beforeEach(() => {
+  store.status = {
+    language: 'en',
+    muleRegex: '',
+    gameMode: { gameKind: 'rotw', hardcore: false },
+    gameModes: [{ gameKind: 'rotw', hardcore: false }],
+  } as Status
+  localStorage.clear()
+  for (const name of Object.keys(api) as (keyof typeof api)[]) {
+    if (typeof api[name] === 'function') vi.spyOn(api, name as 'status').mockReturnValue(new Promise(() => {}))
+  }
+})
+
+afterEach(() => {
+  wrapper?.unmount()
+  wrapper = undefined
+  favourites.lists = []
+  store.status = null
+  vi.restoreAllMocks()
+})
+
+describe('windows of the tabs', () => {
+  it('frames the locations and the list of the Characters tab', () => {
+    expect(windows(show(CharactersView))).toEqual([
+      ['sidebar', 'Locations'],
+      ['main', 'Characters'],
+    ])
+  })
+
+  it('frames the search, the results and the card of the Items tab, which have no title', () => {
+    expect(windows(show(ItemsView))).toEqual([
+      ['filters-window', null],
+      ['results', null],
+      ['preview-window', null],
+    ])
+  })
+
+  it.each([
+    ['Collection', CollectionView, 'Collection'],
+    ['Backups', BackupSettings, 'Backup of the saves'],
+    ['Scans', ScansView, 'Scans of the saves'],
+  ])('frames the page of the %s tab as one window', (_tab, view, title) => {
+    expect(windows(show(view))).toEqual([['card', title]])
+  })
+
+  it('frames the list of the backups to restore', () => {
+    expect(windows(show(BackupRestore))).toEqual([['page-window', null]])
+  })
+
+  it('frames the buffer, the favourites and the two owners of the Transfer tab, not the card of an item', () => {
+    expect(windows(show(MoveView))).toEqual([
+      ['buffer-panel', 'Buffer (0)'],
+      ['favourites-panel', 'Favourites'],
+      ['owner-panel', null],
+      ['owner-panel', null],
+    ])
+  })
+
+  it('frames the lists and the chosen list of the favourites, not the card of an item', async () => {
+    const w = show(FavouritesView)
+    favourites.lists = [{ name: 'Build', entries: [] as FavouriteItem[] }]
+    await flushPromises()
+    expect(windows(w)).toEqual([
+      ['lists-column', 'Favourite lists'],
+      ['entries-column', 'Build'],
+    ])
+  })
+
+  it('never puts a window inside a window', async () => {
+    for (const view of [CharactersView, ItemsView, CollectionView, BackupSettings, ScansView, MoveView]) {
+      const w = show(view)
+      expect(w.find('.window .window').exists()).toBe(false)
+      w.unmount()
+    }
+  })
+})

@@ -26,17 +26,17 @@ import MoveSelectionBar from './MoveSelectionBar.vue'
 import OwnerPanel from './OwnerPanel.vue'
 
 /**
- * Onglet Transfert : deux propriétaires côte à côte. Un objet glissé sur une case ou un emplacement, d'un panneau à
- * l'autre ou dans le même, est d'abord vérifié par l'aperçu ; il n'est déplacé que si l'aperçu l'accepte sans
- * avertissement, sinon la raison est affichée. Le jeu lancé ouvre une alerte, sans moyen de forcer. Le panneau du
- * tampon reçoit les objets glissés dessus ; un objet du tampon déposé sur une case y est déplacé de même, puis retiré
- * du tampon. Le panneau des favoris, sous le tampon, met une liste dans le tampon. Une colonne à droite de l'onglet
- * montre la fiche du dernier objet survolé : du tampon, d'une grille, ou le premier exemplaire d'un favori.
+ * Transfer tab: two owners side by side. An item dragged onto a cell or a slot, from one panel to the other or inside
+ * the same one, is first checked by the preview; it is moved only when the preview accepts it without a warning,
+ * otherwise the reason is shown. A running game opens an alert, without a way to force the move. The panel of the
+ * buffer takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
+ * removed from the buffer. The panel of the favourites, under the buffer, puts a list in the buffer. A column on the
+ * right of the tab shows the card of the last hovered item: of the buffer, of a grid, or the first copy of a favourite.
  */
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
 const loadError = ref<string | null>(null)
-/** objet saisi : id d'API, empreinte, nom, sa place actuelle, et sa référence s'il vient du tampon */
+/** dragged item: API id, fingerprint, name, its current place, and its reference when it comes from the buffer */
 interface Dragged {
   id: string
   contentHash: string
@@ -47,27 +47,27 @@ interface Dragged {
   y: number
   reference?: string
 }
-/** objet saisi, jusqu'au dépôt ou à l'abandon du glisser */
+/** dragged item, until it is dropped or the dragging is given up */
 const dragged = ref<Dragged | null>(null)
 const place = ({ ownerId, location, x, y }: ItemRecord | BufferedItem) => ({ ownerId, location, x, y })
 const fromOwner = (r: ItemRecord) =>
   (dragged.value = { id: r.id, contentHash: r.contentHash, name: r.item.name, ...place(r) })
 const fromBuffer = (e: BufferedItem) =>
   (dragged.value = { id: e.itemId, contentHash: e.contentHash, name: e.name, reference: e.reference, ...place(e) })
-/** la destination est la place actuelle de l'objet saisi : même propriétaire, même place, même case ou emplacement */
+/** the destination is the current place of the dragged item: same owner, same place, same cell or slot */
 const isHere = (r: Dragged, dest: MoveDestination) =>
   dest.owner === r.ownerId && dest.place === r.location && isOwnSpot(dest, r)
-/** dernier dépôt non déplacé : avertissements de l'aperçu, ou refus qui nomme l'objet */
+/** last drop that moved nothing: warnings of the preview, or refusal that names the item */
 const warned = ref<{ name: string; warnings: string[] } | null>(null)
 const refusal = ref<string | null>(null)
 
-/** objets lus de chaque panneau, gauche puis droite */
+/** items read by each panel, left then right */
 const ownerItems = ref<ItemRecord[][]>([[], []])
 /**
- * objet survolé : l'id d'un objet d'un panneau, la référence d'un objet du tampon, ou l'identifiant du jeu d'un favori
+  * hovered item: the id of an item of a panel, the reference of an item of the buffer, or the game id of a favourite
  */
 type HoverKey = { id: string } | { reference: string } | { favourite: string }
-/** dernier objet survolé, dont la fiche est montrée */
+/** last hovered item, whose card is shown */
 const hoveredKey = ref<HoverKey | null>(null)
 const hovered = computed<{ id: string; item: DescribedItem } | undefined>(() => {
   const k = hoveredKey.value
@@ -79,12 +79,12 @@ const hovered = computed<{ id: string; item: DescribedItem } | undefined>(() => 
   }
   return favourites.lists.flatMap((l) => l.entries).find((e) => e.id === k.favourite)?.copies[0]
 })
-// l'objet survolé quitte son propriétaire (relecture, autre propriétaire) ou le tampon, ou le favori n'a plus
-// d'exemplaire : sa fiche aussi, même s'il y revient
+// the hovered item leaves its owner (new reading, other owner) or the buffer, or the favourite has no copy left: its
+// card goes too, even if it comes back
 watch(hovered, (item) => {
   if (!item) hoveredKey.value = null
 })
-/** survol d'une tuile : sa fiche, sauf pendant un glisser */
+/** hovering of a tile: its card, except while an item is dragged */
 function hover(key: HoverKey) {
   if (!itemDrag.item) hoveredKey.value = key
 }
@@ -102,13 +102,13 @@ watch(() => store.revision, loadOwners)
 
 const ownerName = (id: string) => [...characters.value, ...stashes.value].find((o) => o.id === id)!.name
 
-/** objet saisi, oublié au dépôt */
+/** dragged item, forgotten once dropped */
 function take() {
   const r = dragged.value
   dragged.value = null
   return r
 }
-/** efface le message du dépôt précédent */
+/** clears the message of the previous drop */
 function clearResult() {
   warned.value = null
   refusal.value = null
@@ -116,8 +116,8 @@ function clearResult() {
 
 async function drop(dest: MoveDestination) {
   const r = take()
-  // dépôt qui ne vient pas d'un objet saisi ici (un fichier, un texte), ou sur sa propre place : rien du tout, le
-  // message du dépôt précédent reste
+  // drop that does not come from an item dragged here (a file, a text), or on its own place: nothing at all, the
+    // message of the previous drop stays
   if (!r || isHere(r, dest)) return
   clearResult()
   try {
@@ -129,10 +129,10 @@ async function drop(dest: MoveDestination) {
     await api.moveItem(r.id, r.contentHash, dest)
     unpick(r.id)
     try {
-      // retiré du tampon avant de tout relire : sinon la relecture le signalerait disparu
+      // removed from the buffer before everything is read again: otherwise the reading would report it gone
       if (r.reference) await takeOutOfBuffer(r.reference)
     } finally {
-      // déplacé même si le retrait du tampon échoue (son refus est alors affiché)
+      // moved even when the removal from the buffer fails (its refusal is then shown)
       changed()
       toast(t('itemMove.doneOne', { name: r.name, owner: ownerName(dest.owner) }))
     }
@@ -142,7 +142,7 @@ async function drop(dest: MoveDestination) {
   }
 }
 
-/** dépôt sur le panneau du tampon : l'objet saisi dans un panneau y entre, un objet du tampon y reste */
+/** drop on the panel of the buffer: the item dragged from a panel enters it, an item of the buffer stays there */
 async function putDragged() {
   const r = take()
   clearResult()
@@ -156,7 +156,7 @@ async function putDragged() {
     <div class="main">
       <p class="help muted">{{ t('moveView.help') }}</p>
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
-      <!-- le mode affiché n'a aucune sauvegarde : aucun propriétaire à choisir, les panneaux restent vides -->
+      <!-- the mode shown has no save: no owner to choose, the panels stay empty -->
       <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
       <MoveSelectionBar />
       <div v-if="warned || refusal" class="drop-result">
@@ -189,7 +189,7 @@ async function putDragged() {
         />
       </div>
     </div>
-    <aside class="item-card panel">
+    <aside class="item-card">
       <ItemTooltip v-if="hovered" :item="hovered.item" />
       <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
       <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
@@ -198,8 +198,8 @@ async function putDragged() {
 </template>
 
 <style scoped>
-/* l'onglet défile en entier (c'est le conteneur de défilement) : à gauche tout son contenu, à droite la colonne de
-   la fiche */
+/* the whole tab scrolls (it is the scroll container): on the left all its content, on the right the column of the
+   card */
 .move-view {
   height: 100%;
   overflow: auto;
@@ -222,28 +222,19 @@ p {
   padding-left: 18px;
   color: #ffcc66;
 }
-/* la colonne de la fiche s'arrête sous son contenu et reste en vue, en haut, pendant que l'onglet défile */
+/* the column of the card stops under its content and stays in view, at the top, while the tab scrolls */
 .item-card {
   align-self: start;
   position: sticky;
   top: 0;
 }
-/* les deux propriétaires côte à côte, séparés par un trait vertical au milieu de l'écart (24 px de chaque côté) qui
-   descend jusqu'au bas du plus haut des deux */
+/* the two owners side by side, each in its window, both as high as the taller one */
 .panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  gap: var(--window-gap);
 }
-.panels > :first-child {
-  padding-right: 24px;
-}
-.panels > :last-child {
-  align-self: stretch;
-  padding-left: 24px;
-  border-left: 1px solid var(--border-strong);
-}
-/* pendant un glisser, les tuiles laissent passer le dépôt jusqu'aux cases et emplacements dessous */
+/* while an item is dragged, the tiles let the drop through to the cells and the slots under them */
 .move-view.dragging :deep(.tile) {
   pointer-events: none;
 }
