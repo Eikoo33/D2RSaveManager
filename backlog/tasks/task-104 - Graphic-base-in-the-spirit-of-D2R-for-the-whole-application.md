@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T14:59:00Z'
+updated_date: '2026-12-22T14:59:10Z'
 labels:
   - frontend
   - docs
@@ -362,4 +362,6 @@ Checks of the acceptance criteria (branch feature/graphic-base at 8337b2d7):
 | 15 (was 16) | screenshots at 1920, 2560 and 3840 px of width on the final build |
 
 Not verified: a real mouse drag of an item under the page zoom; the frame fix in the user's own Firefox (checked in headless Firefox only); the native lists of the selectors under zoom. Rust: cargo xtask verify --without-mutants GATES OK, 3338 passed, no backend source changed.
+
+Correction of the evidence table above: its rows use the numbers of the original list (1 to 15). The rows labelled 13, 14 and 15 are the original criteria 13 (shared components), 14 (floating card) and 15 (growth with the screen); ignore the "was" labels. Since criterion 8 left, the original 9 to 15 are numbered 8 to 14.
 <!-- SECTION:NOTES:END -->
