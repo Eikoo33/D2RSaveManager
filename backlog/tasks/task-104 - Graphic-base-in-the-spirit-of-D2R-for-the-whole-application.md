@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T08:07:11Z'
+updated_date: '2026-12-22T08:13:05Z'
 labels:
   - frontend
   - docs
@@ -119,6 +119,8 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), by groups of components with disjoint files | | | to do |
 | 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | | | to do |
 | 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, same gold frame and background, gold tick on a picked item only, kept inside the grid | | | to do |
+| 2b | 18 | frontend-developer | Correction asked by the user on the first screenshot: the gold frame and the title strip go to the windows of the page, as the mockups draw them (the columns of a tab: Locations, list, sheet; three or four per screen, class win of the mockups), not to each inner panel. The grids of a sheet lose their frame and their strip: a plain small-capitals title above a recessed grid | | | to do, after wave 2 |
+| 2b | 19 | frontend-developer | Header: under about 1560 px of width the title D2R Save Manager leaves and the logo stays alone (today under 1300 px), so that the header stays on one line; tip on the padlock of the locked game mode, in English and in French | | | to do, after wave 2 |
 | 3 | 8 | frontend-developer | Shared window that opens over a page, wired in Settings and About | | | to do |
 | 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), wired in DialogHost | | | to do |
 | 3 | 10 | frontend-developer | Choice among views with their counts, wired where such a choice exists today | | | to do |
@@ -179,4 +181,12 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | The gem and the gold line of the open tab are one shared rule on button[role=tab]; the four sub-tab bars use the class subtabs and lose their local copies | developer, to be accepted by the user |
 | 2026-12-22 | Open, to ask on the first screenshot of the application: the header on two lines at 1440 px in French with the badge of the new finds; the tip of the locked game mode (new texts); how much Cinzel; the names still in Georgia | orchestrator |
 | 2026-12-22 | Dead-code candidate, not removed: the class on of the tabs styles nothing any more, only tests use it | developer |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Seen by the user on the first screenshot of the application (sheet.png): this is not the design of the mockups. Increment 2 framed every inner panel (each grid of a sheet got the double hairline and a title strip). In the mockups the frame belongs to the windows of the page (three or four per screen) and the grids inside have a plain title. Corrected by increment 18 | user |
+| 2026-12-22 | Header too wide at 1440 px in French: under about 1560 px the title leaves and the logo stays alone; the tabs keep the sizes of the mockup | user |
+| 2026-12-22 | Locked game mode: a tip on the padlock. English: The game mode is locked. Unlock it in the settings. French: Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres. | user |
+| 2026-12-22 | The list of the collection restore window that cannot be scrolled is a bug of its own: TASK-146, created on main, milestone 1.8 | user |
+| 2026-12-22 | Fonts: the names of items and of characters follow the mockup (Source Sans 3, not Georgia), and Cinzel stays where the mockup puts it. To be confirmed by the user on the screenshots after wave 2 | orchestrator |
 <!-- SECTION:NOTES:END -->

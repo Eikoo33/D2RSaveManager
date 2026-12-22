@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 import type { DescribedItem, ItemStatBadge, Status } from '../api'
 import { CLASS_COLOR, CLASS_IMAGE } from '../classIcons'
 import { store } from '../store'
@@ -9,7 +9,7 @@ function item(over: Partial<DescribedItem> = {}): DescribedItem {
   return { code: 'cm1', ethereal: false, sockets: 0, socketed: [], properties: [], ...over } as DescribedItem
 }
 
-/** un badge envoyé par le backend pour la propriété d'indice `property` */
+/** a badge sent by the backend for the property of index `property` */
 const stat = (s: ItemStatBadge['stat'], property: number, value: number, more: Partial<ItemStatBadge> = {}) =>
   ({ stat: s, property, value, ...more }) as ItemStatBadge
 
@@ -19,13 +19,13 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe("icônes d'état d'un objet", () => {
-  it("n'affiche aucune icône pour un objet ordinaire", () => {
+describe('status icons of an item', () => {
+  it('shows no icon for an ordinary item', () => {
     const w = mount(ItemBadges, { props: { item: item({ code: 'hax' }) } })
     expect(w.get('.item-badges').findAll('.item-badge')).toHaveLength(0)
   })
 
-  it("dessine l'état éthéré en trait seul, sans teinte ni texte, avec son nom pour les lecteurs d'écran", () => {
+  it('draws the ethereal state as a stroke alone, without tint nor text, with its name for screen readers', () => {
     const [b] = badges(item({ code: 'hax', ethereal: true }))
     expect(b.classes()).toEqual(['item-badge', 'badge-ethereal'])
     expect(b.attributes('title')).toBe('Ethereal')
@@ -42,22 +42,23 @@ describe("icônes d'état d'un objet", () => {
     expect(paths.map((p) => p.attributes('style'))).toEqual([undefined, undefined])
   })
 
-  it("affiche le nombre de châsses à côté de l'icône, en français aussi", () => {
+  it('shows the number of sockets next to the icon, in French too', () => {
     store.status = { language: 'fr' } as Status
     const [b] = badges(item({ code: 'hax', sockets: 4, socketed: [item(), item()] }))
     expect(b.get('.text').text()).toBe('4')
     expect(b.attributes('title')).toBe('4 châsses (2 remplies)')
   })
 
-  it('teinte une résistance de la couleur de son élément, icône et bordure', () => {
+  it('tints a resistance with the colour of its element, icon and border', () => {
     const [b] = badges(item({ properties: ['Feuerwiderstand +11%'], badges: [stat('fireResist', 0, 11)] }))
     expect(b.classes()).toContain('badge-res-fire')
-    expect(b.attributes('style')).toBe('color: #ff7a45; border-color: #ff7a4566;')
+    expect(b.attributes('style')).toBe('color: #ff7a45;')
+    expect(b.classes()).toContain('tinted')
     expect(b.get('.text').text()).toBe('11%')
     expect(b.findAll('svg path').map((p) => p.attributes('style'))).toEqual([undefined])
   })
 
-  it('remplit les quarts du disque des toutes résistances, mais pas son cercle', () => {
+  it('fills the quarters of the disc of all resistances, but not its circle', () => {
     const [b] = badges(item({ properties: ['Alle Widerstände +5'], badges: [stat('allResist', 0, 5)] }))
     expect(b.get('.text').text()).toBe('5%')
     expect(b.findAll('svg path').map((p) => p.attributes('style'))).toEqual([
@@ -69,7 +70,7 @@ describe("icônes d'état d'un objet", () => {
     ])
   })
 
-  it("montre l'icône de la classe d'un grand charme de compétences, bordée de sa couleur, à la place du tracé", () => {
+  it('shows the class icon of a grand charm of skills, bordered with its colour, instead of the drawing', () => {
     const [b] = badges(
       item({
         code: 'cm3',
@@ -78,8 +79,9 @@ describe("icônes d'état d'un objet", () => {
       }),
     )
     expect(b.classes()).toContain('badge-skilltab')
-    // l'image porte la teinte : le badge garde ses couleurs
+    // the image carries the tint: the badge keeps its own colours
     expect(b.attributes('style')).toBeUndefined()
+    expect(b.classes()).not.toContain('tinted')
     const img = b.get('img.class-icon')
     expect(img.attributes('src')).toBe(CLASS_IMAGE[1])
     expect(img.attributes('alt')).toBe('')
@@ -89,7 +91,23 @@ describe("icônes d'état d'un objet", () => {
     expect(b.attributes('title')).toBe('+1 to Fire Skills (Sorceress Only)')
   })
 
-  it("n'affiche que le texte d'un grand charme de compétences dont la classe est inconnue", () => {
+  // the red of the Warlock is a variable: no hexadecimal alpha can be appended to it
+  it('tints a badge with a colour given by a variable, its border derived from the text', () => {
+    const image = CLASS_IMAGE[7]
+    onTestFinished(() => void (CLASS_IMAGE[7] = image))
+    CLASS_IMAGE[7] = undefined
+    const [b] = badges(
+      item({
+        code: 'cm3',
+        properties: ['+1 to Chaos Skills (Warlock Only)'],
+        badges: [stat('skillTab', 0, 1, { classId: 7, text: '+1 to Chaos Skills' })],
+      }),
+    )
+    expect(b.attributes('style')).toBe('color: var(--game-red);')
+    expect(b.classes()).toContain('tinted')
+  })
+
+  it('shows only the text of a grand charm of skills whose class is unknown', () => {
     const [b] = badges(
       item({
         code: 'cm3',

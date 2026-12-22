@@ -52,7 +52,7 @@
   --selected: #4d8dff;
   --blue: #6a8fd8;
   /* charm source of the compositions (statistics, skills): dark blue, distinct from --blue (level raised by the items)
-     and from --q-magic; contrast 4.2:1 on the background of the tooltips, 3.9:1 on --panel, 3.6:1 on --panel-2 */
+     and from --q-magic; contrast 4.1:1 on the background of the tooltips, 3.9:1 on --panel, 3.6:1 on --panel-2 */
   --charm: #4a6fc4;
   /* damage by type, colours of the game (mercenary screen, item cards) */
   --dmg-fire: #ff5a4a;
@@ -77,6 +77,7 @@
   --q-inferior: #8d8d8d;
 
   --radius: 0;
+  --radius-float: 12px;
   /* width taken by the frame of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
   --panel-frame: 26px;
   /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps
@@ -109,7 +110,7 @@ body {
   min-height: 100vh;
   background:
     radial-gradient(1200px 600px at 10% -10%, rgba(140, 60, 30, 0.12), transparent 60%),
-    radial-gradient(900px 500px at 110% 10%, rgba(212, 173, 98, 0.06), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, color-mix(in srgb, var(--gold) 6%, transparent), transparent 60%),
     var(--bg);
 }
 
@@ -348,7 +349,7 @@ input[type='number'],
 select {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 6px 10px;
 }
 
@@ -461,7 +462,7 @@ input::placeholder {
   gap: 8px;
   padding: 4px 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-float);
 }
 .tile-grid > li:hover {
   background: var(--panel-3);
@@ -482,7 +483,6 @@ input::placeholder {
   gap: 4px;
   font-size: 11.5px;
   padding: 1px 7px;
-  border-radius: 999px;
   border: 1px solid var(--border);
   color: var(--muted);
   background: var(--panel-2);
@@ -496,8 +496,8 @@ input::placeholder {
 }
 
 .badge.archived {
-  color: #e5c88f;
-  border-color: #5e4a2b;
+  color: var(--gold-pale);
+  border-color: var(--gold-deep);
 }
 
 .badge.mule {
@@ -556,10 +556,10 @@ input::placeholder {
 .q-inferior {
   color: var(--q-inferior);
 }
-/* name of an item in a list (Items tab, favourites, item search): bold serif, so that the colour of its quality reads
-   (a unique, almost white in a thin stroke) */
+/* name of an item in a list (Items tab, favourites, item search): semi-bold, so that the colour of its quality reads (a
+   unique, almost white in a thin stroke) */
 .item-name {
-  font-family: Georgia, serif;
+  font-family: var(--body);
   font-weight: 600;
 }
 
@@ -579,7 +579,6 @@ kbd {
   padding: 0 5px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: 4px;
   background: var(--panel-2);
 }
 

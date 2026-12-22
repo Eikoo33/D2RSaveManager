@@ -99,9 +99,8 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
 .set-panel {
   margin-top: 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
   padding: 10px 12px;
-  background: rgba(8, 7, 6, 0.5);
+  background: color-mix(in srgb, var(--bg) 50%, transparent);
   font-size: 13px;
 }
 .title {
