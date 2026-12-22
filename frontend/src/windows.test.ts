@@ -116,7 +116,7 @@ describe('windows of the tabs', () => {
     expect(sides(CharactersView)).toEqual(['sidebar', 'main'])
     expect(sides(ItemsView)).toEqual(['filters-window'])
     expect(sides(FavouritesView)).toEqual(['lists-column'])
-    for (const view of [CollectionView, BackupSettings, ScansView, MoveView]) expect(sides(view)).toEqual([])
+    for (const view of [CollectionView, BackupView, ScansView, MoveView]) expect(sides(view)).toEqual([])
   })
 
   it('never puts a window inside a window', async () => {
