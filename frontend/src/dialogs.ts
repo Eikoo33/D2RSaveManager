@@ -4,6 +4,8 @@ import { changed, toast, toastError } from './store'
 import { t, tCount } from './i18n'
 
 export interface DialogState {
+  /** its own number: a question that replaces another one opens a new window */
+  id: number
   kind: 'confirm' | 'prompt' | 'alert'
   title: string
   message: string
@@ -16,10 +18,13 @@ export interface DialogState {
 
 export const dialog = reactive({ current: null as DialogState | null })
 
-function open(d: Omit<DialogState, 'resolve'>): Promise<string | null> {
+let lastId = 0
+
+function open(d: Omit<DialogState, 'id' | 'resolve'>): Promise<string | null> {
   return new Promise((resolve) => {
     dialog.current = {
       ...d,
+      id: ++lastId,
       resolve: (v) => {
         dialog.current = null
         resolve(v)
@@ -37,7 +42,7 @@ export async function confirmDialog(
   return (await open({ kind: 'confirm', title, message, okLabel, danger, value: '', placeholder: '' })) !== null
 }
 
-/** Avertissement à un seul bouton : se résout quand l'utilisateur l'a fermé. */
+/** warning with a single button: resolves once the user has closed it */
 export async function alertDialog(title: string, message: string): Promise<void> {
   await open({ kind: 'alert', title, message, okLabel: t('ok'), danger: false, value: '', placeholder: '' })
 }
@@ -46,15 +51,12 @@ export function promptDialog(title: string, message: string, value = '', okLabel
   return open({ kind: 'prompt', title, message, okLabel, danger: false, value, placeholder })
 }
 
-/** Nom d'une place des sauvegardes : les personnages actifs, ou un dossier d'archive cité. */
+/** name of a place of the saves: the active characters, or an archive folder in quotes */
 export function folderLabel(folder: string) {
   return folder === '' ? t('activeCharacters') : t('folder.quoted', { name: folder })
 }
 
-/**
- * Déplace des personnages ; si le jeu est lancé, propose de forcer.
- * Renvoie true si le déplacement a eu lieu.
- */
+/** moves characters; when the game is running, offers to force the move. Returns true if the move took place */
 export async function moveCharacters(refs: CharacterRef[], target: string, createTarget = false): Promise<boolean> {
   const movable = refs.filter((r) => r.folder !== target)
   if (movable.length === 0) return false
@@ -90,7 +92,7 @@ export async function moveCharacters(refs: CharacterRef[], target: string, creat
   }
 }
 
-/** Demande un nom puis crée un dossier d'archive ; renvoie son nom. */
+/** asks for a name, then creates an archive folder; returns its name */
 export async function createFolderInteractive(): Promise<string | null> {
   const name = await promptDialog(
     t('folder.newTitle'),
