@@ -2147,10 +2147,8 @@ The whole application grows with the window. `style.css` sets the variable `--z`
 | 1800 × 900 px | 1.15 |
 | 2200 × 1100 px | 1.3 |
 | 2500 × 1250 px | 1.45 |
-| 3000 × 1500 px | 1.7 |
-| 3600 × 1900 px | 2 |
 
-Each step needs both the width and the height. The steps are media queries on `:root`.
+Each step needs both the width and the height. The steps are media queries on `:root`. No step goes above 1.45.
 
 What a component must know:
 

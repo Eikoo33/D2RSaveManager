@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 2679, in 117 files | 100% | empty |
+| Front end | 2680, in 117 files | 100% | empty |
 | Rust backend | 3338 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -435,7 +435,7 @@ The lists of these tests are exact sets, like the ledgers:
 | the six components that open a `PopWindow` | `style.test.ts` | the dialogs |
 | the five tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
 | the windows of each view | `windows.test.ts` | per view, the name of each window and the title of its strip |
-| the steps of the zoom | `screen.test.ts` | width, height and zoom of each step |
+| the steps of the zoom | `screen.test.ts` | width, height and zoom of each step. No step above 1.45 |
 
 `style.test.ts` also computes the contrast of the texts. It reads the colours from the variables of `:root` in `style.css`. It applies the formula of WCAG 2. It checks six backgrounds: `--bg`, `--panel`, `--panel-2`, `--panel-3`, `--well` and `--chosen-bg`.
 

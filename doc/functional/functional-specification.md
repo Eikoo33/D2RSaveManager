@@ -857,11 +857,10 @@ The interface is a web application, served on the user's machine by the backend,
   | 1800 px wide and 900 px high | 115% |
   | 2200 px wide and 1100 px high | 130% |
   | 2500 px wide and 1250 px high | 145% |
-  | 3000 px wide and 1500 px high | 170% |
-  | 3600 px wide and 1900 px high | 200% |
 
   - A step needs both its width and its height.
   - The largest step the window reaches applies.
+  - The interface never grows beyond 145%, even on a 4K screen.
   - Below the first step, the interface keeps its normal size.
   - A maximised browser reaches the first step on a 1920 × 1080 screen.
 
