@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T07:52:25Z'
+updated_date: '2026-12-22T08:07:11Z'
 labels:
   - frontend
   - docs
@@ -35,15 +35,25 @@ modified_files:
   - frontend/src/assets/fonts/cinzel-var.ttf
   - frontend/src/assets/fonts/sourcesans3-OFL.txt
   - frontend/src/assets/fonts/sourcesans3-var.ttf
+  - frontend/src/assets/frame.svg
   - frontend/src/classIcons.test.ts
   - frontend/src/classIcons.ts
+  - frontend/src/components/AboutDialog.vue
   - frontend/src/components/BackupSettings.vue
   - frontend/src/components/BackupView.vue
+  - frontend/src/components/BufferPanel.vue
   - frontend/src/components/CharacterDetail.vue
+  - frontend/src/components/CharacterLayout.vue
   - frontend/src/components/CollectionEntryDetail.vue
+  - frontend/src/components/CollectionRestoreDialog.vue
   - frontend/src/components/CollectionWall.vue
   - frontend/src/components/CopiesPanel.vue
+  - frontend/src/components/DataImportDialog.test.ts
+  - frontend/src/components/DataImportDialog.vue
+  - frontend/src/components/DialogHost.vue
+  - frontend/src/components/FavouritesPanel.vue
   - frontend/src/components/FolderSidebar.vue
+  - frontend/src/components/ItemMoveDialog.vue
   - frontend/src/components/ItemTooltip.vue
   - frontend/src/components/ItemsView.vue
   - frontend/src/components/QuestDetails.vue
@@ -103,8 +113,8 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | 1 | frontend-developer | Variables of style.css from mockup E (common/base.css, e.css): colours, radius 0, game red #ff4d4d; fonts Cinzel and Source Sans 3 shipped with their OFL text, tabular figures, no font loaded from the network; comments of the touched files translated | 25110613 / 90b54c43 | green: 107 files, 2047 tests, 100% lines and branches, build passes | done |
-| 1 | 2 | frontend-developer | Frame of the panels and of the dialogs: gold double hairline, corner flourish without extra markup, centred title strip (common/b.css) | | | to do |
-| 1 | 3 | frontend-developer | Buttons: gold bevelled main button with gems, red-framed dangerous button, gold hairline text buttons, ghost icon buttons; thin gold scroll bars (components.css, d2.css) | | | to do |
+| 1 | 2 | frontend-developer | Frame of the panels and of the dialogs: gold double hairline, corner flourish without extra markup, centred title strip (common/b.css), one image frame.svg | f7c3e92d / f568f3b5 | green on the result merged with increment 4: 107 files, 2097 tests, 100% lines and branches, build passes | done |
+| 1 | 3 | frontend-developer | Buttons: gold bevelled main button with gems, red-framed dangerous button, gold hairline text buttons, ghost icon buttons; thin gold scroll bars (components.css, d2.css); tabs left out of the plate | 6f88b7c4, 5dc27d5b, 5c7dc48e / f568f3b5 | same run | done |
 | 1 | 4 | frontend-developer | Header: plain text tabs, gold open tab with its line and blue gem, same gem on the open sub-tab, double hairline under the header, look of the locked game mode (d.css, components.css); comments and test names of the touched files translated | d474bf5f / e6b3f43b | green: 107 files, 2064 tests, 100% lines and branches, build passes | done |
 | 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), by groups of components with disjoint files | | | to do |
 | 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | | | to do |
