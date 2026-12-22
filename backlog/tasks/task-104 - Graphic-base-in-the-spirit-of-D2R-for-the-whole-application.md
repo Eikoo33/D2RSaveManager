@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T09:20:28Z'
+updated_date: '2026-12-22T09:44:59Z'
 labels:
   - frontend
   - docs
@@ -45,6 +45,7 @@ modified_files:
   - frontend/src/components/BackupSettings.vue
   - frontend/src/components/BackupView.vue
   - frontend/src/components/BufferPanel.vue
+  - frontend/src/components/CarryConflicts.vue
   - frontend/src/components/CharacterCard.vue
   - frontend/src/components/CharacterDetail.vue
   - frontend/src/components/CharacterLayout.test.ts
@@ -104,7 +105,6 @@ modified_files:
   - frontend/src/components/StatSources.vue
   - frontend/src/components/TransferView.vue
   - frontend/src/localStyles.test.ts
-  - frontend/src/localStylesB.test.ts
   - frontend/src/locales/en.ts
   - frontend/src/locales/fr.ts
   - frontend/src/style.css
@@ -165,7 +165,7 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, same gold frame and background, gold tick on a picked item only, kept inside the grid, bottom left corner (component PickMark) | 5be88d10 / 955f1527 | same run | done |
 | 2b | 18 | frontend-developer | Correction asked by the user on the first screenshot: the gold frame and the title strip go to the windows of the page, as the mockups draw them (the columns of a tab: Locations, list, sheet; three or four per screen, class win of the mockups), not to each inner panel. The grids of a sheet lose their frame and their strip: a plain small-capitals title above a recessed grid; shared classes window and dialog, test windows.test.ts | 3f90fe50, c68a1f40 / cfce63b3 | green on the result merged with increment 19: 110 files, 2328 tests, 100% lines and branches, build passes | done |
 | 2b | 19 | frontend-developer | Header: under about 1560 px of width the title D2R Save Manager leaves and the logo stays alone (today under 1300 px), so that the header stays on one line; tip on the padlock of the locked game mode, in English and in French (threshold 1560 px, key gameMode.locked) | 0c85b24a / fc4eb9cd | green: 109 files, 2303 tests, 100% lines and branches, build passes | done |
-| 2b | 20 | frontend-developer | Consolidation of the cleaning: one guard test for every component, the files of the grids and marks under it (names still in Georgia, literal colours), variables --ok and --warn, guard of the tick on a read-only sheet, threshold of the title raised to 1600 px, sub-tabs of the sheet on one line at 1440 px | | | to do |
+| 2b | 20 | frontend-developer | Consolidation of the cleaning: one guard test for every component, the files of the grids and marks under it (names still in Georgia, literal colours), variables --ok and --warn, guard of the tick on a read-only sheet, threshold of the title raised to 1600 px, sub-tabs of the sheet at the sizes of the mockup (one line needs the bar across the whole sheet: left to TASK-105) | 44b16433 to 37b667c9 / c551e85f | green: 109 files, 2422 tests, 100% lines and branches, build passes | done |
 | 3 | 8 | frontend-developer | Shared window that opens over a page, wired in Settings and About | | | to do |
 | 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), wired in DialogHost | | | to do |
 | 3 | 10 | frontend-developer | Choice among views with their counts, wired where such a choice exists today | | | to do |
@@ -246,4 +246,11 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | The frame is carried by the shared classes window and dialog; panel is a thin box. Each tab frames the blocks it has today; where the mockup has more or fewer windows (Items 2 for 3, Collection 3 for 1, Favourites 3 for 2, Scans 2 for 1), the layout tasks settle it | developer, to be accepted by the user |
 | 2026-12-22 | Side effect: the long list of the collection restore window now scrolls (the defect of TASK-146), checked by the developer at 500 px of height | developer |
 | 2026-12-22 | Header: between 1300 and 1344 px the French header still wraps in its widest state, as before the task; open question to the user (tabs tighter from 1345 px) | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | A read-only sheet of a backup shows no pick on its tiles: the items of a backup have the ids of the live ones, so the tick, the gold frame and the pressed state could appear there (shown by two tests) | developer |
+| 2026-12-22 | Shared variables for the repeated colours: ok, warn, chosen-bg, spot-line, spot-bg, veil, well, mark-bg; a test refuses a literal written in three components or more | developer |
+| 2026-12-22 | Title of the header hidden up to 1600 px, to keep a margin over the 1560 px measured in French | orchestrator |
+| 2026-12-22 | Sub-tabs of the sheet: at the sizes of the mockup they still take two lines at 1440 px, because their bar sits in the left column of the sheet (410 px for 533 px in English, 660 px in French). One line needs the bar across the whole sheet, as the mockup draws it: a layout change proposed for TASK-105, to be confirmed by the user | orchestrator |
 <!-- SECTION:NOTES:END -->
