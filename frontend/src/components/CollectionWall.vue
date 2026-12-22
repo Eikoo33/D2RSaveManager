@@ -9,10 +9,10 @@ import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionTile from './CollectionTile.vue'
 
 /**
- * Mur de la collection commencée : l'arbre de `view.categories` rendu tel que le backend le donne, à toute profondeur
- * (un titre par groupe, ses nombres et son pourcentage, puis ses tuiles), un filtre, et le détail de l'entrée trouvée
- * ouverte, dans une colonne à droite. Les groupes repliés sont mémorisés dans le navigateur
- * (`d2r.collapsedGroups.collection`, par chemin de clés).
+ * Wall of the started collection: the tree of `view.categories` rendered as the backend gives it, at any depth (a title
+ * per group, its counts and its percentage, then its tiles), a filter, and the detail of the opened found entry, in a
+ * column on the right. The folded groups are remembered in the browser (`d2r.collapsedGroups.collection`, by path of
+ * keys).
  */
 const props = defineProps<{ view: CollectionView }>()
 
@@ -25,10 +25,10 @@ const { isCollapsed, toggle, setCollapsed } = useCollapsedGroups(
   () => false,
 )
 
-/** chemin de clés d'un groupe (`uniques/weapons/elite`), unique dans l'arbre */
+/** path of keys of a group (`uniques/weapons/elite`), unique in the tree */
 const pathOf = (parent: string, group: CollectionGroup) => (parent ? `${parent}/${group.key}` : group.key)
 
-/** chemins de clés de tous les groupes de l'arbre reçu, à toute profondeur, quel que soit le filtre */
+/** paths of keys of all the groups of the tree received, at any depth, whatever the filter */
 const allPaths = computed(() => {
   const out: string[] = []
   const walk = (groups: CollectionGroup[], parent: string) => {
@@ -43,8 +43,8 @@ const allPaths = computed(() => {
 })
 
 /**
- * nombre du titre d'un groupe : ce que montre le filtre (trouvés, manquants ou plus possédés) sur le total du groupe ;
- * le texte affiché, sans le mot, et le `title` du titre, qui le nomme (survol, lecteur d'écran)
+ * count in the title of a group: what the filter shows (found, missing or no longer owned) out of the total of the
+ * group; the text shown, without the word, and the `title` of the title, which names it (hover, screen reader)
  */
 const count = (g: CollectionGroup) => {
   const { kind, count } = groupCount(g, filter.value)
@@ -53,17 +53,17 @@ const count = (g: CollectionGroup) => {
   return { text: t('collection.wall.count', params), title: t(`collection.wall.countTitle.${kind}`, params) }
 }
 
-/** une ligne du mur : un groupe, sa profondeur et son chemin de clés (`uniques/weapons/elite`), unique dans l'arbre */
+/** a row of the wall: a group, its depth and its path of keys (`uniques/weapons/elite`), unique in the tree */
 interface Row {
   group: CollectionGroup
   depth: number
   path: string
   collapsed: boolean
-  /** nombre du titre, selon le filtre */
+  /** count of the title, according to the filter */
   count: { text: string; title: string }
 }
 
-/** groupes gardés par le filtre, à plat dans l'ordre de l'arbre ; les descendants d'un groupe replié n'y sont pas */
+/** groups kept by the filter, flat in the order of the tree; the descendants of a folded group are not in it */
 const rows = computed(() => {
   const out: Row[] = []
   const walk = (groups: CollectionGroup[], depth: number, parent: string) => {
@@ -78,10 +78,10 @@ const rows = computed(() => {
   return out
 })
 
-/** entrée trouvée dont le détail est ouvert, retrouvée dans chaque vue relue ; fermé si elle n'y est plus trouvée */
+/** found entry whose detail is open, looked up in each view read again; closed if it is no longer found there */
 const shownKey = ref<string | null>(null)
 const shown = computed(() => (shownKey.value === null ? null : findFound(props.view.categories, shownKey.value)))
-/** tuile qui a ouvert le détail : elle reprend le focus à la fermeture */
+/** tile that opened the detail: it takes the focus back on closing */
 let opener: HTMLElement | null = null
 const detail = useTemplateRef<InstanceType<typeof CollectionEntryDetail>>('detail')
 
@@ -183,7 +183,7 @@ async function close() {
 .wall {
   margin-top: 16px;
 }
-/* filtre : contrôle segmenté, comme celui de l'emplacement de l'onglet Objets */
+/* filter: segmented control, like the one of the location of the Items tab */
 .seg {
   display: inline-flex;
 }
@@ -201,7 +201,7 @@ async function close() {
   border-color: var(--gold-dim);
   color: var(--gold);
 }
-/* le détail ouvert prend une colonne à droite, collée en haut pendant que le mur défile */
+/* the open detail takes a column on the right, stuck at the top while the wall scrolls */
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -239,19 +239,20 @@ async function close() {
   font-weight: 600;
 }
 .depth-0 > .group-head {
-  font-family: Georgia, serif;
+  font-family: var(--display);
+  font-weight: 600;
   font-size: 16px;
   color: var(--gold);
 }
 .depth-2 > .group-head {
   font-size: 13px;
 }
-/* niveau (Normal, Exceptionnel, Élite) : subordonné à son type */
+/* level (Normal, Exceptional, Elite): subordinate to its type */
 .depth-3 > .group-head {
   font-size: 12px;
   color: var(--muted);
 }
-/* en-tête repliable : sans cadre, comme une bannière de groupe de l'onglet Objets */
+/* foldable header: without a frame, like a group banner of the Items tab */
 .fold {
   display: inline-flex;
   align-items: center;
@@ -282,7 +283,7 @@ async function close() {
   transform: rotate(-90deg);
 }
 .count {
-  font-family: system-ui, sans-serif;
+  font-family: var(--body);
   font-size: 12px;
   font-weight: normal;
   color: var(--muted);
@@ -290,11 +291,11 @@ async function close() {
 .tiles {
   display: flex;
   flex-wrap: wrap;
-  /* 10 px entre les rangées : la pastille « Nouveau » dépasse de 7 px en haut de sa tuile */
+  /* 10 px between the rows: the "New" badge sticks out 7 px above its tile */
   gap: 10px 6px;
   margin: 6px 0 4px 22px;
 }
-/* ligne du filtre, suivi des deux icônes « tout déplier » et « tout replier » */
+/* row of the filter, followed by the two icons "unfold all" and "fold all" */
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -306,7 +307,7 @@ async function close() {
   align-items: center;
   gap: 2px;
 }
-/* même trait que le chevron des titres de groupe, dans la couleur du bouton (atténuée, plus claire au survol) */
+/* same stroke as the chevron of the group titles, in the colour of the button (muted, lighter on hover) */
 .fold-all button {
   display: inline-flex;
   padding: 3px 5px;

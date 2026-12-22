@@ -25,17 +25,17 @@ import { noSaveInMode } from '../gameMode'
 
 const PAGE_SIZE = 150
 
-/** filtres sans valeur : l'état de départ, que « Réinitialiser les filtres » rétablit (le tri reste) */
+/** filters without a value: the starting state, which "Reset the filters" restores (the sort stays) */
 const NO_FILTER = {
   q: '',
   category: '',
-  /** code de base dans la catégorie (cm1, cm2, cm3 pour les charmes) */
+  /** base code within the category (cm1, cm2, cm3 for the charms) */
   code: '',
   quality: '',
   scope: 'all' as 'all' | 'active' | 'archived',
   owner: '',
   ethereal: false,
-  /** seulement les objets du tampon de déplacement */
+  /** only the items of the move buffer */
   buffered: false,
   minSockets: '' as '' | number,
 }
@@ -44,7 +44,7 @@ const query = reactive({ ...NO_FILTER, sort: 'name' })
 
 const result = ref<ItemPage | null>(null)
 const entries = ref<ItemGroup[]>([])
-/** groupes dépliés (clé de groupe) */
+/** unfolded groups (group key) */
 const expanded = ref(new Set<string>())
 const page = ref(0)
 const loading = ref(false)
@@ -92,7 +92,7 @@ watch(
   () => search(),
 )
 watch(() => store.revision, () => search())
-// « Dans le tampon uniquement » : un objet qui entre dans le tampon ou en sort change les résultats
+// "In the buffer only": an item that enters or leaves the buffer changes the results
 watch(
   () => moveBuffer.entries.map((e) => e.itemId).join('|'),
   () => {
@@ -109,9 +109,9 @@ function toggleFacet(kind: 'category' | 'quality' | 'code', key: string) {
   query[kind] = query[kind] === key ? '' : key
 }
 
-/** catégories qui proposent un filtre par type de base (taille des charmes) */
+/** categories that offer a filter by base type (size of the charms) */
 const SUB_TYPE_CATEGORIES = new Set(['char'])
-// changer de catégorie efface le type de base, en une seule recherche
+// changing the category clears the base type, in a single search
 watch(
   () => query.category,
   () => {
@@ -124,7 +124,7 @@ function reset() {
   Object.assign(query, NO_FILTER)
 }
 
-/** un bandeau regroupe les exemplaires d'un même unique / objet de set ; un clic l'ouvre ou le ferme */
+/** a banner groups the copies of the same unique / set item; a click opens or closes it */
 function toggleGroup(g: ItemGroup) {
   const next = new Set(expanded.value)
   if (next.delete(g.key)) {
@@ -136,31 +136,31 @@ function toggleGroup(g: ItemGroup) {
   expanded.value = next
 }
 const isGroup = (g: ItemGroup) => g.items.length > 1
-/** type de base du bandeau, seulement s'il est commun à tous les exemplaires (un mot runique peut changer de base) */
+/** base type of the banner, only if all the copies share it (a runeword can have different bases) */
 function bannerBase(g: ItemGroup): string {
   const first = g.items[0].item
   if (first.baseName === first.name) return ''
   return g.items.every((r) => r.item.baseName === first.baseName) ? first.baseName : ''
 }
 const groupSelected = (g: ItemGroup) => !!selected.value && g.items.some((r) => r.id === selected.value!.id)
-/** propriétaires d'un groupe, sans doublons, pour le résumé du bandeau (les 3 premiers, puis « +N ») */
+/** owners of a group, without duplicates, for the summary of the banner (the first 3, then "+N") */
 function ownersSummary(g: ItemGroup) {
   const seen = new Map<string, ItemRecord>()
   for (const r of g.items) if (!seen.has(r.ownerId)) seen.set(r.ownerId, r)
   const owners = [...seen.values()]
   return { shown: owners.slice(0, 3), more: Math.max(0, owners.length - 3) }
 }
-/** lignes sélectionnables visibles, pour la navigation au clavier */
+/** visible selectable rows, for the keyboard navigation */
 const navigable = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
 )
 
-/** flèches du clavier sur les résultats ; les listes déroulantes de l'onglet gardent les leurs */
+/** keyboard arrows on the results; the drop-down lists of the tab keep their own */
 const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel')
 
-// bouton et marque du tampon sur chaque résultat
+// buffer button and mark on each result
 followBuffer()
-// boutons des favoris (★ et +) sur chaque résultat
+// favourite buttons (★ and +) on each result
 followFavourites()
 
 const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
@@ -415,7 +415,9 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   margin-top: 6px;
 }
 .block-title {
+  font-family: var(--display);
   font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--faint);
@@ -517,8 +519,8 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   background: transparent;
   padding: 8px 16px;
 }
-/* résultat : la ligne, puis le bouton du tampon à droite, à 16 px du bord pour que la barre de défilement
-   ne le recouvre pas ; le fond (survol, copie, sélection) est celui du résultat entier, bouton compris */
+/* result: the row, then the buffer button on the right, 16 px from the edge so that the scrollbar does not cover it;
+   the background (hover, copy, selection) is the one of the whole result, button included */
 .result {
   display: flex;
   align-items: center;
@@ -551,8 +553,8 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   background: #2a2118;
   box-shadow: inset 3px 0 0 var(--gold);
 }
-/* chevron du bandeau, dessiné : le caractère « ▾ », absent de Georgia, tombait petit sur la ligne de base et se lisait
-   comme une virgule une fois tourné */
+/* chevron of the banner, drawn: the character "▾", missing from Georgia, fell small on the baseline and read as a comma
+   once rotated */
 .chevron {
   width: 14px;
   height: 14px;
@@ -599,7 +601,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   padding: 16px;
   text-align: center;
 }
-/* Le panneau prend la hauteur de son contenu, sans dépasser la fenêtre (il défile alors) */
+/* The panel takes the height of its content, without exceeding the window (it then scrolls) */
 .preview {
   align-self: start;
   margin: 12px;

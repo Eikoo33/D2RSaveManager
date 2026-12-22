@@ -29,35 +29,35 @@ import FavouriteMark from './FavouriteMark.vue'
 
 const props = defineProps<{
   stash: StashInfo
-  /** objet à sélectionner (navigation depuis un autre écran) : son onglet est ouvert */
+  /** item to select (navigation from another screen): its tab is opened */
   focus?: { itemId: string; seq: number } | null
 }>()
 const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
-/** objets cachés des onglets normaux : dans le layout seulement, jamais dans la liste ni les comptes */
+/** hidden items of the normal tabs: in the layout only, never in the list nor the counts */
 const hiddenItems = ref<ItemRecord[]>([])
-/** cases des onglets normaux prises par les objets cachés */
+/** cells of the normal tabs taken by the hidden items */
 const hiddenCells = ref<OccupiedCells[]>([])
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
 const filter = ref('')
-/** '' = tous les onglets, sinon la clé d'emplacement ("stash-tab-1"…) */
+/** '' = all the tabs, otherwise the location key ("stash-tab-1"…) */
 const tab = ref('')
 
-// groupes repliés de la liste, retenus à part de ceux de la fiche de personnage ; aucun par défaut
+// folded groups of the list, remembered separately from those of the character sheet; none by default
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
   () => 'd2r.collapsedGroups.stash',
   () => [],
   () => !!filter.value.trim(),
 )
 
-// bouton et marque du tampon sur chaque ligne
+// buffer button and mark on each row
 followBuffer()
-// boutons des favoris (★ et +) sur chaque ligne
+// favourite buttons (★ and +) on each row
 followFavourites()
 
-/** change d'onglet (clic de l'utilisateur) : l'objet sélectionné est désélectionné */
+/** changes the tab (click of the user): the selected item is deselected */
 function selectTab(key: string) {
   if (tab.value === key) return
   tab.value = key
@@ -81,7 +81,7 @@ async function load() {
   }
 }
 
-// le parent remplace l'objet coffre à chaque rechargement
+// the parent replaces the stash object on each reload
 watch(() => props.stash, load, { immediate: true })
 watch(
   () => props.stash.id,
@@ -92,7 +92,7 @@ watch(
   },
 )
 
-/** ouvre l'onglet de l'objet demandé, le sélectionne et l'amène à l'écran */
+/** opens the tab of the requested item, selects it and scrolls it into view */
 let appliedFocus = 0
 function applyFocus() {
   const f = props.focus
@@ -103,29 +103,29 @@ function applyFocus() {
   filter.value = ''
   tab.value = r.location
   forceOpen(r.location)
-  // les piles des onglets Runes / Gems / Materials ne se sélectionnent pas
+  // the stacks of the Runes / Gems / Materials tabs cannot be selected
   if (!isSpecial(r.location)) selected.value = r
   void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
 }
 watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
 
-/** vrai si un objet de ce coffre est choisi : toutes les cases de la liste restent alors visibles */
+/** true if an item of this stash is chosen: all the checkboxes of the list then stay visible */
 const checking = computed(() => items.value.some((r) => isPicked(r.id)))
 
-/** Ctrl+clic sur un objet de la liste (tous déplaçables) : le choisit ou le retire sans l'afficher ; sinon l'affiche */
+/** Ctrl+click on an item of the list (all movable): chooses it or removes it without showing it; otherwise shows it */
 function clickItem(e: MouseEvent, r: ItemRecord) {
   if (e.ctrlKey) togglePick(r)
   else selected.value = r
 }
 
-// onglets spéciaux de l'onglet matériaux (Reign of the Warlock), après les onglets classiques
+// special tabs of the materials tab (Reign of the Warlock), after the classic tabs
 const SPECIAL_TABS = ['stash-runes', 'stash-gems', 'stash-materials']
 const SPECIAL_KEYS = ['stash.runes', 'stash.gems', 'stash.materials'] as const
 const isSpecial = (location: string) => SPECIAL_TABS.includes(location)
 const NORMAL_TAB = /^stash-tab-(\d+)$/
 const isNormal = (location: string) => NORMAL_TAB.test(location)
-/** ordre des onglets : normaux par numéro, puis Runes / Gems / Materials, puis les emplacements inconnus */
+/** order of the tabs: normal ones by number, then Runes / Gems / Materials, then the unknown locations */
 const tabOrder = (location: string) => {
   if (isSpecial(location)) return 1000 + SPECIAL_TABS.indexOf(location)
   const normal = NORMAL_TAB.exec(location)
@@ -134,11 +134,13 @@ const tabOrder = (location: string) => {
 
 const stackIcon = itemIcon
 
-/** onglet Runes / Gems / Materials seul : pas d'aperçu, la liste prend toute la largeur */
+/** Runes / Gems / Materials tab alone: no preview, the list takes the full width */
 const specialOnly = computed(() => isSpecial(tab.value))
 
-/** disposition des onglets normaux (grilles de 10 × 10) : l'onglet choisi, ou tous ; rien pour Runes / Gems / Materials
- *  ni pour un emplacement inconnu */
+/**
+ * layout of the normal tabs (grids of 10 × 10): the chosen tab, or all; nothing for Runes / Gems / Materials nor for an
+ * unknown location
+ */
 const STASH_COLS = 10
 const STASH_ROWS = 10
 const layoutOpen = ref(localStorage.getItem('stashLayout') !== 'closed')
@@ -160,11 +162,11 @@ const layoutTabs = computed(() =>
     }),
 )
 
-// ordre du jeu : runes r01 (El) → r33 (Zod) ; gemmes par type puis qualité (ébréchée → parfaite)
+// order of the game: runes r01 (El) → r33 (Zod); gems by type then quality (chipped → perfect)
 const GEM_TYPES = ['v', 'y', 'b', 'g', 'r', 'w']
 const GEM_GRADES = ['c', 'f', 's', 'l', 'p']
 const SKULLS = ['skc', 'skf', 'sku', 'skl', 'skz']
-// matériaux, dans l'ordre d'affichage, par sous-catégorie
+// materials, in display order, by sub-category
 const MATERIALS: Record<string, string[]> = {
   keys: ['pk1', 'pk2', 'pk3'],
   organs: ['mbr', 'dhn', 'bey'],
@@ -181,19 +183,19 @@ const GEM_TYPE_KEYS: Record<string, string> = {
   r: 'ruby',
   w: 'diamond',
 }
-/** ordre des sous-catégories : gemmes par type, puis familles de matériaux */
+/** order of the sub-categories: gems by type, then families of materials */
 const SUBGROUP_ORDER = [...Object.values(GEM_TYPE_KEYS), 'skull', ...Object.keys(MATERIALS), 'other']
 
 function stackOrder(code: string): number {
   if (/^r\d\d$/.test(code)) return Number(code.slice(1))
   if (SKULLS.includes(code)) return 700 + SKULLS.indexOf(code)
-  if (code === 'gzv') return 100 + 3 // améthyste sans défaut
+  if (code === 'gzv') return 100 + 3 // flawless amethyst
   if (/^g[cfslp][vybgrw]$/.test(code)) return 100 * (GEM_TYPES.indexOf(code[2]) + 1) + GEM_GRADES.indexOf(code[1])
   const m = MATERIAL_ORDER.indexOf(code)
   return m >= 0 ? 1000 + m : 10000
 }
 
-/** sous-catégorie d'une pile (null pour les runes, affichées sans sous-catégorie) */
+/** sub-category of a stack (null for the runes, shown without a sub-category) */
 function subgroupOf(code: string): string | null {
   if (/^r\d\d$/.test(code)) return null
   if (SKULLS.includes(code)) return 'skull'
@@ -227,8 +229,10 @@ function subgroups(list: Stack[]): Subgroup[] {
     }))
 }
 
-/** onglets dans l'ordre, avec leur nombre d'objets ; les onglets normaux vides sont gardés pour suivre la numérotation du
- *  jeu ; un objet d'un emplacement non prévu (onglet au-delà de normalTabs, emplacement inconnu) a son propre onglet */
+/**
+ * tabs in order, with their number of items; the empty normal tabs are kept to follow the numbering of the game; an
+ * item of an unexpected location (tab beyond normalTabs, unknown location) has its own tab
+ */
 const tabs = computed(() => {
   const map = new Map<string, { key: string; label: string; count: number }>()
   for (let n = 1; n <= props.stash.normalTabs; n++) {
@@ -267,14 +271,14 @@ const groups = computed(() => {
     .filter((g) => g.items.length > 0)
 })
 
-/** résumé d'un onglet de piles (runes, gemmes, matériaux) : nombre de types et quantité totale */
+/** summary of a tab of stacks (runes, gems, materials): number of types and total quantity */
 const stackSummary = (types: number, total: number) =>
   tCount('stash.stackSummary', types, { types, total: formatNumber(total) })
 
-/** objets sélectionnables des groupes dépliés, dans l'ordre affiché (les piles des onglets spéciaux ne le sont pas) */
+/** selectable items of the unfolded groups, in the order shown (the stacks of the special tabs are not selectable) */
 const navigable = () => groups.value.flatMap((g) => (g.special || isCollapsed(g.key) ? [] : g.items))
 const listEl = ref<HTMLElement | null>(null)
-/** flèches haut / bas, écoutées sur toute la fiche, filtre compris */
+/** up / down arrows, listened to on the whole sheet, filter included */
 const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
 </script>
 
@@ -313,9 +317,9 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
 
     <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
 
-    <!-- fiche assez large : deux colonnes de haut en bas, à gauche le layout puis la liste, à droite la fiche de
-         l'objet ; sinon le layout occupe toute la largeur au-dessus, la liste et la fiche de l'objet côte à côte
-         dessous -->
+    <!-- sheet wide enough: two columns from top to bottom, on the left the layout then the list, on the right the card
+         of the item; otherwise the layout takes the full width above, the list and the card of the item side by side
+         below -->
     <div class="body" :class="{ full: specialOnly }">
       <div v-if="layoutTabs.length" class="layout">
         <button type="button" class="layout-title" :class="{ folded: !layoutOpen }" :aria-expanded="layoutOpen" @click="toggleLayout">
@@ -375,7 +379,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
             class="row hover-check-host"
             :class="{ picked: isPicked(r.id) }"
           >
-            <!-- tous les objets des onglets normaux peuvent être déplacés -->
+            <!-- all the items of the normal tabs can be moved -->
             <input
               type="checkbox"
               class="pick hover-check"
@@ -421,9 +425,9 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
 </template>
 
 <style scoped>
-/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête : la fiche de
-   l'objet, collée en haut, ne dépasse jamais la partie visible (cqh), et la largeur de son contenu, celle de .body,
-   choisit la disposition du layout (@container stash-sheet) */
+/* the whole sheet scrolls when it is taller than the window; query container: the card of the item, stuck at the top,
+   never exceeds the visible part (cqh), and the width of its content, the one of .body, chooses the arrangement of the
+   layout (@container stash-sheet) */
 .detail {
   display: flex;
   flex-direction: column;
@@ -507,7 +511,8 @@ h2 {
   padding: 2px 0;
   margin: 0 0 6px;
   cursor: pointer;
-  font-family: inherit;
+  font-family: var(--display);
+  font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -520,7 +525,7 @@ h2 {
 .layout-title.folded .chevron {
   transform: rotate(-90deg);
 }
-/* onglets côte à côte, cases de même taille ; un seul onglet : largeur limitée */
+/* tabs side by side, cells of the same size; a single tab: limited width */
 .layout-grids {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -530,7 +535,7 @@ h2 {
 .layout-grids.single {
   grid-template-columns: minmax(0, 340px);
 }
-/* fiche étroite : le layout sur toute la largeur au-dessus, la liste et la fiche de l'objet côte à côte dessous */
+/* narrow sheet: the layout over the full width above, the list and the card of the item side by side below */
 .body > .layout {
   grid-column: 1 / -1;
   grid-row: 1;
@@ -543,11 +548,11 @@ h2 {
   grid-column: 2;
   grid-row: 2;
 }
-/* fiche assez large pour deux grilles d'onglets à gauche de la fiche de l'objet : 2 × 190 px + 12 px d'écart
-   (.layout-grids) + 14 px (column-gap de .body) + 360 px (--preview-width) = 766 px ; le layout puis la liste dans
-   la colonne de gauche, la fiche de l'objet à droite, sur toute la hauteur, dès le haut. Même seuil avec un seul
-   onglet, pour que la disposition ne change pas en passant d'un onglet à tous ; sous 1200 px de fenêtre (fiche de
-   l'objet de 300 px), le tiroir n'atteint jamais cette largeur */
+/* sheet wide enough for two grids of tabs on the left of the card of the item: 2 × 190 px + 12 px of gap
+   (.layout-grids) + 14 px (column-gap of .body) + 360 px (--preview-width) = 766 px; the layout then the list in the
+   left column, the card of the item on the right, over the full height, from the top. Same threshold with a single tab,
+   so that the arrangement does not change when going from one tab to all; under a window of 1200 px (item card of 300
+   px), the drawer never reaches this width */
 @container stash-sheet (width >= 766px) {
   .body > .layout {
     grid-column: 1;
@@ -563,7 +568,8 @@ h2 {
   padding: 0;
   margin-bottom: 4px;
   cursor: pointer;
-  font-family: inherit;
+  font-family: var(--display);
+  font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -574,11 +580,11 @@ h2 {
 }
 .body {
   --preview-width: 360px;
-  /* toute la hauteur libre de la fiche, jamais moins que son contenu (la liste comptant pour --list-min-height) :
-     dans une fenêtre trop basse, c'est la fiche entière qui défile */
+  /* all the free height of the sheet, never less than its content (the list counting for --list-min-height): in a
+     window that is too low, the whole sheet scrolls */
   flex: 1 0 auto;
   display: grid;
-  /* la liste prend la place, la fiche de l'objet a la largeur de celle de la fiche de personnage */
+  /* the list takes the room, the card of the item has the width of the one of the character sheet */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   grid-template-rows: auto minmax(var(--list-min-height), 1fr);
   column-gap: 14px;
@@ -586,8 +592,8 @@ h2 {
 .body.full {
   grid-template-columns: minmax(0, 1fr);
 }
-/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est celle de sa rangée,
-   jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute la liste */
+/* 12 px on the right: the scrollbar does not touch the buffer button; its height is the one of its row, never the one
+   of its content (contain: size), otherwise the sheet would grow by the whole list */
 .list {
   contain: size;
   min-height: 0;
@@ -606,7 +612,8 @@ h2 {
   padding: 2px 0;
   cursor: pointer;
   text-align: left;
-  font-family: inherit;
+  font-family: var(--display);
+  font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -646,7 +653,7 @@ h2 {
   flex: none;
   max-width: 45%;
 }
-/* la ligne entière (case, objet, bouton du tampon) porte le cadre : survol, sélection, objet coché */
+/* the whole row (checkbox, item, buffer button) carries the frame: hover, selection, checked item */
 .row {
   display: flex;
   align-items: center;
@@ -661,7 +668,7 @@ h2 {
   border: 0;
   background: transparent;
 }
-/* case de sélection, ou sa place vide pour garder les lignes alignées */
+/* selection checkbox, or its empty place to keep the rows aligned */
 .pick {
   flex: none;
   width: 16px;
@@ -686,7 +693,8 @@ h2 {
   margin-bottom: 10px;
 }
 .subgroup-title {
-  font-family: Georgia, serif;
+  font-family: var(--display);
+  font-weight: 600;
   font-size: 13.5px;
   color: var(--gold);
   margin: 2px 0 5px;
@@ -729,8 +737,8 @@ h2 {
   color: var(--gold);
   font-variant-numeric: tabular-nums;
 }
-/* la colonne de la fiche de l'objet prend la hauteur de ses rangées sans les agrandir (contain: size) ; la fiche y
-   colle en haut de la partie visible quand la fiche entière défile, et défile en elle-même si elle est plus longue */
+/* the column of the item card takes the height of its rows without enlarging them (contain: size); the card sticks to
+   the top of the visible part when the whole sheet scrolls, and scrolls in itself if it is longer */
 .preview-column {
   contain: size;
   min-height: 0;
