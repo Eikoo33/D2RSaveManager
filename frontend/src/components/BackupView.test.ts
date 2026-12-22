@@ -196,7 +196,7 @@ describe('sheet of a character of a backup', () => {
     await flushPromises()
     await w.get('.restore .copy').trigger('click')
     await flushPromises()
-    await w.get('.restore .card').trigger('click')
+    await w.get('.restore .character').trigger('click')
     expect(w.find('.backup-sheet .backup-banner').exists()).toBe(true)
     expect(w.find('.window .backup-sheet').exists()).toBe(false)
     await w.get('.backup-sheet button.back').trigger('click')

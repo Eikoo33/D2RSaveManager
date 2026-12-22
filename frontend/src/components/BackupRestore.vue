@@ -9,8 +9,8 @@ import { locale, t, tCount } from '../i18n'
 import { changed, store } from '../store'
 import { noSaveInMode } from '../gameMode'
 import BinIcon from './BinIcon.vue'
-import CharacterCard from './CharacterCard.vue'
 import CharacterDetail from './CharacterDetail.vue'
+import CharacterRow from './CharacterRow.vue'
 import FolderIcon from './FolderIcon.vue'
 
 const copies = ref<BackupCopy[]>([])
@@ -207,71 +207,74 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
       <CharacterDetail :character="opened" :backup-day="copy.day" :folders="[]" @close="opened = null" />
     </div>
   </div>
-  <!-- characters of the backup -->
-  <section v-else-if="copy" class="restore window">
-    <div class="head title-strip">
-      <button type="button" class="back small" @click="copy = null">← {{ t('restore.backToCopies') }}</button>
-      <h2>{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</h2>
-    </div>
-    <div class="page window-body">
-      <div v-if="charactersLoading" class="empty">{{ t('loading') }}</div>
-      <p v-else-if="charactersError" class="error-text">{{ charactersError }}</p>
-      <div v-else-if="characters.length === 0" class="empty">{{ t('restore.noCharacters') }}</div>
-      <section v-for="sec in sections" :key="sec.folder" class="section">
-        <h3 class="section-title">
-          {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
-        </h3>
-        <div class="grid">
-          <CharacterCard v-for="c in sec.items" :key="c.id" :character="c" @click="openCharacter(c)" />
-        </div>
-      </section>
-    </div>
-  </section>
-  <!-- dated backups -->
   <section v-else class="restore window">
     <h2 class="window-title">{{ t('backup.tab.restore') }}</h2>
-    <div class="page window-body">
+    <!-- a new element for each content: it starts at the top -->
+    <div :key="copy?.day" class="page window-body">
       <p v-if="store.status" class="mode-line">
         <span>{{ t(`gameMode.kind.${store.status.gameMode.gameKind}`) }}</span>
         <span>{{ t(`gameMode.hardcore.${store.status.gameMode.hardcore}`) }}</span>
       </p>
-      <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
-      <div v-if="loading" class="empty">{{ t('loading') }}</div>
-      <template v-else-if="error">
-        <p class="error-text">{{ error }}</p>
-        <p v-if="noFolder" class="hint muted">{{ t('restore.noFolder') }}</p>
-      </template>
-      <div v-else-if="copies.length === 0" class="empty">{{ noSaveInMode ?? t('restore.none') }}</div>
-      <template v-else>
-        <p class="help field-hint">{{ t('restore.help') }}</p>
-        <div v-for="c in copies" :key="c.day" class="copy-row">
-          <button type="button" class="copy" @click="openCopy(c)">
-            <span class="date">{{ formatDay(c.date) }}</span>
-            <span class="count muted">{{
-              tCount('count.characters', c.characterCount, { n: c.characterCount })
-            }}</span>
-            <!-- the row opens -->
-            <span class="go" aria-hidden="true">›</span>
-          </button>
-          <button
-            type="button"
-            class="ghost open-copy-folder"
-            :title="t('restore.openCopyFolder', { date: formatDay(c.date) })"
-            :aria-label="t('restore.openCopyFolder', { date: formatDay(c.date) })"
-            @click="act(() => api.openBackupCopyFolder(c.day))"
-          >
-            <FolderIcon class="icon" />
-          </button>
-          <button
-            type="button"
-            class="ghost delete-copy"
-            :title="t('restore.deleteCopy', { date: formatDay(c.date) })"
-            :aria-label="t('restore.deleteCopy', { date: formatDay(c.date) })"
-            @click="deleteCopy(c)"
-          >
-            <BinIcon class="icon" />
-          </button>
+      <!-- characters of the open backup, by folder -->
+      <template v-if="copy">
+        <div class="copy-head">
+          <button type="button" class="back small" @click="copy = null">← {{ t('restore.backToCopies') }}</button>
+          <h3 class="copy-day">{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</h3>
         </div>
+        <div v-if="charactersLoading" class="empty">{{ t('loading') }}</div>
+        <p v-else-if="charactersError" class="error-text">{{ charactersError }}</p>
+        <div v-else-if="characters.length === 0" class="empty">{{ t('restore.noCharacters') }}</div>
+        <p v-else class="help field-hint">{{ t('restore.helpCharacters') }}</p>
+        <section v-for="sec in sections" :key="sec.folder" class="section">
+          <h3 class="section-title">
+            {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
+          </h3>
+          <div v-for="c in sec.items" :key="c.id" class="character" @click="openCharacter(c)">
+            <CharacterRow :character="c" draggable="false" />
+            <span class="go" aria-hidden="true">›</span>
+          </div>
+        </section>
+      </template>
+      <!-- dated backups -->
+      <template v-else>
+        <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
+        <div v-if="loading" class="empty">{{ t('loading') }}</div>
+        <template v-else-if="error">
+          <p class="error-text">{{ error }}</p>
+          <p v-if="noFolder" class="hint muted">{{ t('restore.noFolder') }}</p>
+        </template>
+        <div v-else-if="copies.length === 0" class="empty">{{ noSaveInMode ?? t('restore.none') }}</div>
+        <template v-else>
+          <p class="help field-hint">{{ t('restore.help') }}</p>
+          <div v-for="c in copies" :key="c.day" class="copy-row">
+            <button type="button" class="copy" @click="openCopy(c)">
+              <span class="date">{{ formatDay(c.date) }}</span>
+              <span class="count muted">{{
+                tCount('count.characters', c.characterCount, { n: c.characterCount })
+              }}</span>
+              <!-- the row opens -->
+              <span class="go" aria-hidden="true">›</span>
+            </button>
+            <button
+              type="button"
+              class="ghost open-copy-folder"
+              :title="t('restore.openCopyFolder', { date: formatDay(c.date) })"
+              :aria-label="t('restore.openCopyFolder', { date: formatDay(c.date) })"
+              @click="act(() => api.openBackupCopyFolder(c.day))"
+            >
+              <FolderIcon class="icon" />
+            </button>
+            <button
+              type="button"
+              class="ghost delete-copy"
+              :title="t('restore.deleteCopy', { date: formatDay(c.date) })"
+              :aria-label="t('restore.deleteCopy', { date: formatDay(c.date) })"
+              @click="deleteCopy(c)"
+            >
+              <BinIcon class="icon" />
+            </button>
+          </div>
+        </template>
       </template>
     </div>
   </section>
@@ -392,23 +395,48 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
     width: 28px;
   }
 }
-.head {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+/* open backup: the way back, then its day */
+.copy-head {
+  display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  margin: 6px 0;
 }
-.head .back {
-  justify-self: start;
+.copy-head .back {
+  flex: none;
 }
-/* groups of cards: those of the Characters tab */
-.section + .section {
-  margin-top: 18px;
+.copy-day {
+  min-width: 0;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+  color: var(--gold-pale);
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 10px;
+.section {
+  margin-top: 12px;
+}
+.section .section-title {
+  margin-bottom: 0;
+}
+/* a character of the backup: its row of the Characters tab, then the mark that says it opens. Nothing is selected here:
+   the box of the row is hidden */
+.character {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.character:hover {
+  background: var(--panel-2);
+}
+.character > .character-row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.character-row :deep(.check) {
+  display: none;
 }
 /* banner of the backup above the sheet: the warm background of the selection bar, the date in gold */
 .backup-banner {

@@ -342,6 +342,7 @@ const messages: Record<Key, string> = {
     'Le backup du {date} est envoyé à la corbeille de Windows, d’où vous pouvez le remettre à la main. Ses personnages ne peuvent plus être restaurés depuis cette liste.',
   'restore.delete': 'Supprimer',
   'restore.help': 'Cliquez sur un backup pour voir ses personnages et en restaurer un.',
+  'restore.helpCharacters': 'Cliquez sur un personnage pour voir sa fiche de ce jour-là et le restaurer.',
   'restore.none':
     'Aucun backup pour le moment : les backups datés apparaissent ici après le premier backup des sauvegardes.',
   'restore.backupOf': 'Backup du {date}',
