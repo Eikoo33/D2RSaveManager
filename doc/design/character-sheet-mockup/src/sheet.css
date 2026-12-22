@@ -119,7 +119,7 @@ tr.open th, tr.open td { background: #221d17; }
 
 /* quests and waypoints */
 .acts { column-count: 2; column-gap: 16px; }
-.act { break-inside: avoid; margin: 0 0 10px; border: 1px solid var(--rule); background: var(--panel); padding: 6px 10px 8px; }
+.act { break-inside: avoid; margin: 0 0 6px; border: 1px solid var(--rule); background: var(--panel); padding: 4px 10px 4px; }
 table.q { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
 table.q th { text-align: left; font-weight: 400; padding: 1px 0; }
 table.q thead th { font-size: 11px; color: var(--ash); text-align: center; width: 54px; }
@@ -166,8 +166,10 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
   .dir-e .row .tooltip.float { left: auto !important; right: 8px; top: calc(100% + 4px) !important; }
 }
 
-.act.wp { padding: 4px 10px 5px; margin-bottom: 8px; }
-.act.wp table.q tbody tr { height: 21px; }
+.act.wp { padding: 3px 10px 3px; margin-bottom: 6px; }
+.act.wp table.q tbody tr { height: 20px; }
+/* a waypoint name stays on one line: a long one ends with an ellipsis */
+.act.wp table.q tbody th { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .act.wp table.q { font-size: 12.5px; }
 .act.wp table.q thead th:not(:first-child) { width: 50px; }
 .act.wp table.q tbody th, .act.wp table.q td { padding: 0; line-height: 1.1; }
@@ -188,3 +190,7 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .dir-e .badge.archived { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 8px; color: var(--gold-pale); border: 1px solid var(--gold-deep); background: rgba(201, 164, 92, 0.1); }
 .dir-e .badge.archived svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; }
 .dir-e .head .back { margin-left: auto; align-self: flex-start; max-width: 40%; white-space: normal; }
+
+/* the sheet alone, shown in a window of the Backups mockup: it fills its page */
+.backup-sheet { position: fixed; inset: 0; display: flex; }
+.backup-sheet > .sheet { flex: 1; min-width: 0; }

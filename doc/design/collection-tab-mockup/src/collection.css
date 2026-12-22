@@ -57,14 +57,6 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
 .c-toolbar { margin: 4px 4px 0; padding: 12px 12px 0; }
 .c-wall .win-body { padding: 0 12px 14px; }
 .c-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; }
-.c-field { display: grid; gap: 2px; }
-.c-field > span { font-size: 12px; color: var(--ash); }
-.c-seg { display: inline-flex; }
-.c-seg button { margin-left: -1px; white-space: nowrap; height: 31px; }
-.c-seg button:first-child { margin-left: 0; }
-.c-seg button b { font-weight: 400; color: var(--ash); margin-left: 4px; }
-.c-seg button.on { position: relative; z-index: 1; background: #2a2118 !important; border-color: var(--gold) !important; color: var(--gold-pale); }
-.c-seg button.on b { color: var(--gold); }
 .c-tools input[type='text'] { width: 170px; }
 .c-fold { display: inline-flex; gap: 6px; margin-left: auto; }
 .c-fold button { height: 31px; white-space: nowrap; }

@@ -38,6 +38,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 | Open list of a selector | `.droplist`, with `.drop-open` on its field: a floating rounded list. The current choice (`.on`) is gold with a tick, the row under the pointer (`.hover`) is lit | Questions, open lists and tips |
 | Tip of an icon button | `.tip`, with `.tip-open` on its button: a small rounded label under the button | Questions, open lists and tips |
 | Title of a legend row | `.legend-t`: the word Legend before the samples of a legend row, so that the squares read as samples and not as boxes to tick | Collection, character sheet |
+| Choice among views with their counts | `.c-field`, `.c-seg`: a label above, joined buttons, each with its count. The open one is gold, its count too | Collection, character sheet (Quests and Waypoints) |
 | Moving a floating card | `.cardcol.movable`, `.cardcol.dragging`: the top band of the card is the handle. Press it and drag. The card stops at the edges of the window. The card of a collection entry (`.c-card.movable`) moves the same way, by its head, which carries the same grip mark | Characters, Transfer, Favourites, Collection |
 | Card of an item in a list | `.entry`, `.entry .thumb`, `.drop-hint`: rounded corners for the entries of the buffer, of the favourites strip and of a favourite list, and for the zone where an item is dropped | Transfer, Favourites |
 | Copies of an item | `.cblock .copies`, `.cscroll`: one short line per copy, the copy shown in gold | Items, character sheet |

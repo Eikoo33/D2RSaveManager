@@ -774,6 +774,17 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
    samples, not as boxes to tick. Used by the wall of the Collection and by the layouts of a sheet. ---------- */
 .legend-t { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
 
+/* ---------- choice among a few views, with the count of each: a label above, joined buttons, the open one gold with
+   a gold count. Used by the filter of the Collection wall and by the Quests and Waypoints views of a sheet. ---------- */
+.c-field { display: grid; gap: 2px; }
+.c-field > span { font-size: 12px; color: var(--ash); }
+.c-seg { display: inline-flex; }
+.c-seg button { margin-left: -1px; white-space: nowrap; height: 31px; }
+.c-seg button:first-child { margin-left: 0; }
+.c-seg button b { font-weight: 400; color: var(--ash); margin-left: 4px; }
+.c-seg button.on { position: relative; z-index: 1; background: #2a2118 !important; border-color: var(--gold) !important; color: var(--gold-pale); }
+.c-seg button.on b { color: var(--gold); }
+
 /* ---------- layer TASK-127: the sub-tabs of the character sheet and the sheet of a shared stash ---------- */
 .dir-e { --q-set: #5fd35f; --q-rare: #f2e35a; --blue: #8f8fff; --notice: #ffcc66; --panel: #100e0c; }
 .dir-e .subtabs { flex-wrap: nowrap; white-space: nowrap; }
@@ -895,7 +906,7 @@ tr.open th, tr.open td { background: #221d17; }
 
 /* quests and waypoints */
 .acts { column-count: 2; column-gap: 16px; }
-.act { break-inside: avoid; margin: 0 0 10px; border: 1px solid var(--rule); background: var(--panel); padding: 6px 10px 8px; }
+.act { break-inside: avoid; margin: 0 0 6px; border: 1px solid var(--rule); background: var(--panel); padding: 4px 10px 4px; }
 table.q { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
 table.q th { text-align: left; font-weight: 400; padding: 1px 0; }
 table.q thead th { font-size: 11px; color: var(--ash); text-align: center; width: 54px; }
@@ -942,8 +953,10 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
   .dir-e .row .tooltip.float { left: auto !important; right: 8px; top: calc(100% + 4px) !important; }
 }
 
-.act.wp { padding: 4px 10px 5px; margin-bottom: 8px; }
-.act.wp table.q tbody tr { height: 21px; }
+.act.wp { padding: 3px 10px 3px; margin-bottom: 6px; }
+.act.wp table.q tbody tr { height: 20px; }
+/* a waypoint name stays on one line: a long one ends with an ellipsis */
+.act.wp table.q tbody th { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .act.wp table.q { font-size: 12.5px; }
 .act.wp table.q thead th:not(:first-child) { width: 50px; }
 .act.wp table.q tbody th, .act.wp table.q td { padding: 0; line-height: 1.1; }
@@ -964,6 +977,10 @@ table.q tr.sel th, table.q tr.sel td { background: #221d17; }
 .dir-e .badge.archived { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 8px; color: var(--gold-pale); border: 1px solid var(--gold-deep); background: rgba(201, 164, 92, 0.1); }
 .dir-e .badge.archived svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; }
 .dir-e .head .back { margin-left: auto; align-self: flex-start; max-width: 40%; white-space: normal; }
+
+/* the sheet alone, shown in a window of the Backups mockup: it fills its page */
+.backup-sheet { position: fixed; inset: 0; display: flex; }
+.backup-sheet > .sheet { flex: 1; min-width: 0; }
 
 /* ---------- screen layer: the page grows with the window ----------
    Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
@@ -1127,7 +1144,7 @@ body > .app { height: calc(100vh / var(--z)); }
         </div>
         <div class="file" title="Files: Eikar.d2s">modified 12/19/2026, 08:06 PM</div>
         <nav class="subtabs" role="tablist"><button role="tab">Overview</button><button role="tab">Character</button><button role="tab">Mercenary</button><button role="tab">Skills</button><button role="tab" class=on>Quests and Waypoints</button><button role="tab">Items</button></nav>
-<div class="bar"><span class="seg"><button>Quests <span class="n">80 / 81</span></button><button class=on>Waypoints <span class="n">112 / 117</span></button></span>
+<div class="bar"><div class="c-field"><span>Show</span><div class="c-seg" role="group"><button class="small">Quests<b>80 / 81</b></button><button class="small on">Waypoints<b>112 / 117</b></button></div></div>
   <p class="help" style="margin:0 0 6px">What is done is dimmed. What is left stands out.</p></div>
 <div class="pane">
   <div class="pane-main"><div class="acts"><div class="act wp"><table class="q"><thead><tr><th>Act I</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Rogue Encampment</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Cold Plains</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Stony Field</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Dark Wood</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Black Marsh</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Outer Cloister</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Jail Level 1</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Inner Cloister</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Catacombs Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act II</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Lut Gholein</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Sewers Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Dry Hills</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Halls of the Dead Level 2</th><td><span class="done">✔</span></td><td><span class=todo>○</span></td><td><span class="done">✔</span></td></tr><tr><th>Far Oasis</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Lost City</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Palace Cellar Level 1</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Arcane Sanctuary</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Canyon of the Magi</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act III</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Kurast Docks</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Spider Forest</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Great Marsh</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>Flayer Jungle</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>Lower Kurast</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Kurast Bazaar</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Upper Kurast</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Travincal</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Durance of Hate Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act IV</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>The Pandemonium Fortress</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>City of the Damned</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>River of Flame</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div><div class="act wp"><table class="q"><thead><tr><th>Act V</th><th>Normal</th><th>Nightmare</th><th>Hell</th></tr></thead><tbody><tr><th>Harrogath</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Frigid Highlands</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Arreat Plateau</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Crystalline Passage</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Glacial Trail</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>Halls of Pain</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Frozen Tundra</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class=todo>○</span></td></tr><tr><th>The Ancients' Way</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr><tr><th>Worldstone Keep Level 2</th><td><span class="done">✔</span></td><td><span class="done">✔</span></td><td><span class="done">✔</span></td></tr></tbody></table></div></div></div>

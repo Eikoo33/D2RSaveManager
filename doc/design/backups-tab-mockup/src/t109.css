@@ -157,3 +157,7 @@ body.t109 .content { grid-template-columns: minmax(0, 1fr) 488px; }
   .t109 .run .cause { grid-column: 1 / -1; padding-left: 14px; }
   .t109 .settings .win-body { padding: 10px 12px; }
 }
+
+/* the read-only sheet of a character of a backup: a window over the tab, at the size of the sheet */
+.t109 .sheet-win { width: min(900px, calc(100vw / var(--z, 1) - 48px)); height: min(730px, calc(100vh / var(--z, 1) - 48px)); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85); }
+.t109 .sheet-win iframe { display: block; width: 100%; height: 100%; border: 0; }

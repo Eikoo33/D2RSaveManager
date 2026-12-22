@@ -272,3 +272,14 @@
 /* ---------- title of a legend row: the word Legend before the samples, so that the small squares and marks read as
    samples, not as boxes to tick. Used by the wall of the Collection and by the layouts of a sheet. ---------- */
 .legend-t { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
+
+/* ---------- choice among a few views, with the count of each: a label above, joined buttons, the open one gold with
+   a gold count. Used by the filter of the Collection wall and by the Quests and Waypoints views of a sheet. ---------- */
+.c-field { display: grid; gap: 2px; }
+.c-field > span { font-size: 12px; color: var(--ash); }
+.c-seg { display: inline-flex; }
+.c-seg button { margin-left: -1px; white-space: nowrap; height: 31px; }
+.c-seg button:first-child { margin-left: 0; }
+.c-seg button b { font-weight: 400; color: var(--ash); margin-left: 4px; }
+.c-seg button.on { position: relative; z-index: 1; background: #2a2118 !important; border-color: var(--gold) !important; color: var(--gold-pale); }
+.c-seg button.on b { color: var(--gold); }

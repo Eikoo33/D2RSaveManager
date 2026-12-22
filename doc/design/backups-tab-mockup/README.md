@@ -10,6 +10,7 @@ The mockup is a static page. It is not part of the application, and nothing buil
 |---|---|
 | `backups.html`, `backups-1440.png` | the tab at 1440 × 900: the state of the last backup, the Restore window, the History window with one failed run, and the Settings window on the right |
 | `backups-restore.html`, `backups-restore-1440.png` | a dated backup is open in the Restore window: the way back to the backups, the day, then its characters, one group per folder |
+| `backups-restore-sheet.html`, `backups-restore-sheet-1440.png` | a character of the backup is open: its read-only sheet in a window over the tab, at the size of the sheet, with the day of the backup, the mark Read only and the button Restore. The sheet is the page `restore-sheet.html` of the character sheet mockup, shown in a frame |
 | `backups-1440x1080.png` | the same page at 1440 × 1080 |
 | `backups-1100.png` | the same page at 1100 × 800 |
 | `backups-detail.png` | a close-up at scale 2 of the top of the page |

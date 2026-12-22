@@ -51,6 +51,8 @@ FOLDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H
 # an archived character: the badge names its folder, the main button puts it back in play
 ARCHIVED_BADGE = f'<span class="badge archived">{FOLDER}Archived in Retired</span>'
 BACK = '<button class="primary back">Back to active characters</button>'
+BACKUP_BADGE = f'<span class="badge archived">{FOLDER}Backup of Saturday, December 19, 2026</span><span class="badge archived">Read only</span>'
+RESTORE = '<button class="primary back">Restore</button>'
 
 
 def archived_frame():
@@ -150,7 +152,7 @@ def equipment(worn, sel=None, card=''):
 
 
 # ---------------------------------------------------------------- Overview
-def overview(archived=False):
+def overview(archived=False, backup=False):
     m = ''
     inv = [it('tome-blue', 0, 0, 1, 2), it('tome-red', 1, 0, 1, 2), it('horadric_cube', 0, 2, 2, 2),
            it('smallcharm01', 2, 0, 1, 1, 'magic', m), it('smallcharm02', 3, 0, 1, 1, 'magic', m), it('smallcharm01', 4, 0, 1, 1, 'magic', m),
@@ -171,6 +173,8 @@ def overview(archived=False):
   <div class="col">{grid('Inventory', 12, 10, 4, inv)}{grid('Horadric Cube', 0, 3, 4, [])}</div>
   <div class="col">{grid('Personal stash', 8, 10, 10, st)}</div>
 </div>'''
+    if backup:  # the sheet alone, as a dated backup holds it: read only, with the button that restores it
+        return '<div class="backup-sheet">' + sheet(EIKAR, 'Overview', body, badges=BACKUP_BADGE, back=RESTORE) + '</div>'
     if archived:
         return archived_frame() + sheet(ZANYA, 'Overview', body, badges=ARCHIVED_BADGE, back=BACK) + END
     return frame('Eikar') + sheet(EIKAR, 'Overview', body) + END
@@ -379,7 +383,7 @@ def quests(view):
 <div class="box"><h4 class="box-title">Legend</h4><div class="legend">
   <span><span class="done">✔</span> Completed (waypoint: activated)</span><span>◐ Started</span><span>○ Not started (waypoint: not activated)</span><span><span class="rw" style="margin:0">★</span> Reward to collect</span></div>
 </div></aside>'''
-    body = f'''<div class="bar"><span class="seg"><button{" class=on" if view == "q" else ""}>Quests <span class="n">80 / 81</span></button><button{" class=on" if view == "w" else ""}>Waypoints <span class="n">112 / 117</span></button></span>
+    body = f'''<div class="bar"><div class="c-field"><span>Show</span><div class="c-seg" role="group"><button class="small{" on" if view == "q" else ""}">Quests<b>80 / 81</b></button><button class="small{" on" if view == "w" else ""}">Waypoints<b>112 / 117</b></button></div></div>
   <p class="help" style="margin:0 0 6px">{"Click a quest to see what it gives. " if view == "q" else ""}What is done is dimmed. What is left stands out.</p></div>
 <div class="pane">
   <div class="pane-main"><div class="acts">{''.join(acts)}</div></div>
@@ -501,9 +505,9 @@ def stash():
 
 
 PAGES = {'overview': overview, 'character': character, 'mercenary': mercenary, 'skills': skills, 'quests': lambda: quests('q'),
-         'waypoints': lambda: quests('w'), 'items': items, 'stash': stash, 'archived': lambda: overview(True)}
+         'waypoints': lambda: quests('w'), 'items': items, 'stash': stash, 'archived': lambda: overview(True), 'restore-sheet': lambda: overview(backup=True)}
 TITLES = {'overview': 'Overview', 'character': 'Character', 'mercenary': 'Mercenary', 'skills': 'Skills', 'quests': 'Quests and Waypoints, quests',
-          'waypoints': 'Quests and Waypoints, waypoints', 'items': 'Items', 'stash': 'Shared stash', 'archived': 'Overview of an archived character'}
+          'waypoints': 'Quests and Waypoints, waypoints', 'items': 'Items', 'stash': 'Shared stash', 'archived': 'Overview of an archived character', 'restore-sheet': 'Overview of a character of a dated backup, shown inside the Backups mockup'}
 for k, f in PAGES.items():
     html = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-127 mockup, character sheet: {TITLES[k]}</title>\n<style>\n{CSS}\n</style></head>\n'
             f'<body class="dir-b dir-d dir-d2 dir-e">\n{f()}</body></html>\n')

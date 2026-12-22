@@ -56,7 +56,7 @@ def runs_html():
 
 
 BACKUP_CHARACTERS = [
-    ('Active characters', [('Eikar', 'Warlock', 95, ''), ('Ilda', 'Sorceress', 91, 'hover'), ('Lydia', 'Paladin', 94, ''),
+    ('Active characters', [('Eikar', 'Warlock', 95, 'hover'), ('Ilda', 'Sorceress', 91, ''), ('Lydia', 'Paladin', 94, ''),
                            ('Valhara', 'Amazon', 90, ''), ('Mule-OneHand', 'Sorceress', 1, ''), ('Mule-Runes', 'Barbarian', 1, '')]),
     ('Retired', [('Baltazar', 'Necromancer', 92, ''), ('Zanya', 'Amazon', 88, ''), ('Mule-Helmets', 'Druid', 1, '')]),
 ]
@@ -93,6 +93,15 @@ def build():
     start, end = html.index('<p class="hint">Click a backup'), html.index('</ul>', html.index('<ul class="copies">')) + 5
     out = os.path.join(HERE, '..', 'backups-restore.html')
     open(out, 'w', encoding='utf-8', newline='\n').write(html[:start] + restore_list() + html[end:])
+    print('built', os.path.normpath(out))
+    # third page: a character of the backup is open, its read-only sheet in a large window over the tab.
+    # The sheet is the page restore-sheet.html of the character sheet mockup.
+    page = html[:start] + restore_list() + html[end:]
+    window = ('<div class="dlg-backdrop"><div class="sheet-win" role="dialog" aria-modal="true">'
+              '<iframe src="../character-sheet-mockup/restore-sheet.html" title="Eikar, backup of Saturday, December 19, 2026"></iframe></div></div>\n')
+    assert page.count('<!-- /BODY -->') == 1
+    out = os.path.join(HERE, '..', 'backups-restore-sheet.html')
+    open(out, 'w', encoding='utf-8', newline='\n').write(page.replace('<!-- /BODY -->', window + '<!-- /BODY -->'))
     print('built', os.path.normpath(out))
 
 
