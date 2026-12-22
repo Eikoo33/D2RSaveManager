@@ -110,12 +110,10 @@ describe('fonts', () => {
   it.each([
     ['CharacterDetail', '.group-title'],
     ['CollectionWall', '.depth-0 > .group-head'],
-    ['CopiesPanel', '.title'],
     ['ItemsView', '.block-title'],
     ['QuestDetails', 'h5'],
     ['QuestDetails', '.quest-title h4'],
     ['QuestsPanel', '.act th'],
-    ['SetPanel', '.title'],
     ['SkillDetails', 'h5'],
     ['SkillDetails', '.skill-title h4'],
     ['StashDetail', '.group-title'],

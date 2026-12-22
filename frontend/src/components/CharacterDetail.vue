@@ -18,18 +18,14 @@ import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import { moveCharacters } from '../dialogs'
-import ItemFavouriteLists from './ItemFavouriteLists.vue'
-import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
-import ItemSize from './ItemSize.vue'
+import ItemCardColumn from './ItemCardColumn.vue'
+import type { Wearer } from './ItemTooltip.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
 import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
-import SetPanel from './SetPanel.vue'
-import UniquePanel from './UniquePanel.vue'
-import RunewordPanel from './RunewordPanel.vue'
 import MoveMenu from './MoveMenu.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
@@ -653,15 +649,15 @@ async function restore() {
             @back="selectedAura = null"
             @pick="selectItem"
           />
-          <template v-else-if="selected">
-            <ItemTooltip :item="selected.item" :wearer="wearer" />
-            <ItemSize :item="selected.item" />
-            <ItemFavouriteLists v-if="!readOnly" :item-id="selected.id" />
-            <!-- sets and copies of the uniques: those of the saves, without a link to them for a backup copy -->
-            <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
-            <UniquePanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
-            <RunewordPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
-          </template>
+          <!-- on a backup copy, the sets and the copies are those of the saves, without a link to them -->
+          <ItemCardColumn
+            v-else-if="selected"
+            :item="selected.item"
+            :item-id="selected.id"
+            :wearer="wearer"
+            :read-only="readOnly"
+            size
+          />
           <!-- invitation to choose an item -->
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>

@@ -10,17 +10,17 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe("taille d'un objet dans l'inventaire", () => {
-  it('affiche la largeur et la hauteur en cases', () => {
+describe('size of an item in the inventory', () => {
+  it('shows the width and the height in cells', () => {
     expect(mount(ItemSize, { props: { item: item(2, 3) } }).text()).toBe('Inventory size: 2 × 3 cells')
   })
 
-  it("s'affiche dans la langue de l'interface", () => {
+  it('is shown in the language of the interface', () => {
     store.status = { language: 'fr' } as Status
     expect(mount(ItemSize, { props: { item: item(1, 1) } }).text()).toBe("Taille dans l'inventaire : 1 × 1 cases")
   })
 
-  it("n'affiche rien si une dimension est inconnue", () => {
+  it('shows nothing when a dimension is unknown', () => {
     expect(mount(ItemSize, { props: { item: item(null, 3) } }).find('.item-size').exists()).toBe(false)
     expect(mount(ItemSize, { props: { item: item(2, null) } }).find('.item-size').exists()).toBe(false)
   })
