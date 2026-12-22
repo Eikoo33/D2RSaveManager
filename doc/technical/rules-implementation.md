@@ -2029,7 +2029,7 @@ The port `CollectionCopyStore`:
 | `Unreadable` | a `WARN`, nothing copied |
 | equal to the backup of the collection that `load_copy` reads | counted `CopyReport::add_unchanged` |
 | otherwise, written | `save_copy` writes `<dated folder>/collection.json` (`COPY_FILE`), counted `add_copied` with the name `<dated folder name>/collection.json` and its size |
-| otherwise, the write failed | counted `add_failed` (a `CopyFailure`, the error of the run), with a `WARN` |
+| otherwise, the write failed | counted `add_failed` (a `CopyFailure`, one of the causes of failure of the run), with a `WARN` |
 
 Then it calls `copy_dated_collections`. It follows the same table for two more files:
 
