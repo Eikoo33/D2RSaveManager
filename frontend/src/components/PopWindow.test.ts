@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import PopWindow from './PopWindow.vue'
 
 /** opens a window 500 px wide with one button in its foot */
-const open = (props: object = {}, slots: object = {}, attrs: object = {}) =>
+const open = (props: object = {}, slots: object = {}, attrs: Record<string, unknown> = {}) =>
   mount(PopWindow, {
     props: { width: 500, ...props },
     slots: { default: '<p class="content">Text</p>', foot: '<button autofocus>Close</button>', ...slots },

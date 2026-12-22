@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { type Status } from '../api'
 import { store } from '../store'
 import AboutDialog from './AboutDialog.vue'
-// même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
+// same resolution as the src of the template: '/favicon.svg' in the build, its content inlined under Vitest
 import favicon from '/favicon.svg'
 
 const open = () => mount(AboutDialog, { attachTo: document.body })
@@ -14,8 +14,8 @@ beforeEach(() => {
   store.status = { language: 'en', version: '1.2.0' } as Status
 })
 
-describe('à propos', () => {
-  it('affiche le nom, la version, la licence, les liens du dépôt et la mention des composants tiers', () => {
+describe('about', () => {
+  it('shows the name, the version, the licence, the links of the repository and the note on the third parties', () => {
     const w = open()
     expect(w.get('h3').text()).toBe('About')
     const logo = w.get('header img')
@@ -39,7 +39,7 @@ describe('à propos', () => {
         'noopener',
       ],
     ])
-    // liens présentés en boutons encadrés compacts, avec une marque de lien externe décorative
+    // links shown as small framed buttons, with a decorative mark of an external link
     for (const a of w.findAll('a')) {
       expect(a.classes()).toEqual(expect.arrayContaining(['button', 'small']))
       expect(a.get('.external').attributes('aria-hidden')).toBe('true')
@@ -49,14 +49,14 @@ describe('à propos', () => {
     )
   })
 
-  it('sans statut (backend injoignable), ne montre pas de version', () => {
+  it('shows no version without a status (backend unreachable)', () => {
     store.status = null
     const w = open()
     expect(w.get('.name').text()).toBe('D2R Save Manager')
     expect(w.find('.version').exists()).toBe(false)
   })
 
-  it('se ferme par son bouton Fermer, encadré, qui a le focus à l’ouverture', async () => {
+  it('closes with its framed Close button, which has the focus when the window opens', async () => {
     const w = open()
     await flushPromises()
     const close = w.get('.actions button')
@@ -67,7 +67,7 @@ describe('à propos', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('se ferme par Échap ou un clic sur le fond, pas par un clic dans la fenêtre', async () => {
+  it('closes with Escape or a click on the veil, not with a click in the window', async () => {
     const w = open()
     await w.get('.dialog').trigger('mousedown')
     expect(w.emitted('close')).toBeUndefined()
@@ -76,7 +76,7 @@ describe('à propos', () => {
     expect(w.emitted('close')).toHaveLength(2)
   })
 
-  it('affiche ses textes en français', () => {
+  it('shows its texts in French', () => {
     store.status = { language: 'fr', version: '1.2.0' } as Status
     const w = open()
     expect(w.get('h3').text()).toBe('À propos')

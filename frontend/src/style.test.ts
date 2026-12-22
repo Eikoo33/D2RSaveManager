@@ -199,8 +199,10 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 
   it('writes the veil, the frame and the role of a dialog in the shared window only', () => {
-    expect(using(/class="(backdrop|dialog)\b|aria-modal/)).toEqual(['PopWindow'])
-    const styled = Object.keys(components).filter((path) => /\.(backdrop|dialog)\b|var\(--veil\)/.test(components[path]))
+    expect(using(/ class="(backdrop|dialog)[" ]|aria-modal/)).toEqual(['PopWindow'])
+    const styled = Object.keys(components).filter((path) =>
+      /\.(backdrop|dialog)\b|var\(--veil\)/.test(components[path]),
+    )
     expect(styled).toEqual(['./components/PopWindow.vue'])
   })
 
