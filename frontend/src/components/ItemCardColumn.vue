@@ -17,7 +17,7 @@ import UniquePanel from './UniquePanel.vue'
  * Card of an item, wherever the application shows one: a column of three blocks, each in its frame.
  * 1. the description, the last block to scroll; above it a band with the owner, the place and the size of the item
  *    (`place`), or its size alone (`size`), or no band. On a read-only sheet, the owner is not a link;
- * 2. the favourite lists that hold the item, or that no list does, except on a read-only sheet;
+ * 2. the favourite lists that hold the item: no block when no list does, nor on a read-only sheet;
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
  * floats, and its band becomes the grip that moves the card. A floating card is a dialog. The band has a ✕ when the

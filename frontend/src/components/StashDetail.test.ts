@@ -238,6 +238,9 @@ describe('sheet of the shared stash', () => {
     })
 
     it('keeps the list during a new reading, and the selected item if it is still there', async () => {
+      vi.mocked(api.favourites).mockResolvedValue({
+        lists: [{ name: 'Build', entries: [{ id: 'g', copies: [{ id: 'Épée' }] }] }],
+      } as never)
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
       let resolve!: (v: StashContent) => void
@@ -250,7 +253,7 @@ describe('sheet of the shared stash', () => {
       expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Épée')
       // the block of the favourite lists comes after the line of the size
       const size = w.getComponent({ name: 'ItemSize' }).element
-      const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+      const lists = w.get('.item-favourite-lists').element
       expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 

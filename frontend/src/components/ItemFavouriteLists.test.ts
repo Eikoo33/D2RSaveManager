@@ -51,12 +51,19 @@ describe('block of the favourite lists of an item, under its description', () =>
     expect(w.findAll('li').map((li) => li.text())).toEqual(['Runes', 'Sorc'])
   })
 
-  it('stays there for an item in no list, and says so in its title band', () => {
+  it('shows nothing for an item in no list, appears with its first list and disappears with its last one', async () => {
     favourites.lists = [list('Runes', 'a')]
-    const box = mount(ItemFavouriteLists, { props: { itemId: 'z' } }).get('section.item-favourite-lists')
-    expect(box.get('.title').text()).toBe('★ Favourite lists')
-    expect(box.get('.card-band > .faint').text()).toBe('In no list')
-    expect(box.find('ul').exists()).toBe(false)
+    const w = mount(ItemFavouriteLists, { props: { itemId: 'z' } })
+    const shown = () => w.find('section.item-favourite-lists').exists()
+    expect(shown()).toBe(false)
+    expect(w.text()).toBe('')
+    favourites.lists = [list('Runes', 'a', 'z')]
+    await w.vm.$nextTick()
+    expect(shown()).toBe(true)
+    expect(w.findAll('li').map((li) => li.text())).toEqual(['Runes'])
+    favourites.lists = [list('Runes', 'a')]
+    await w.vm.$nextTick()
+    expect(shown()).toBe(false)
   })
 
   it('has its title in the language of the interface', () => {

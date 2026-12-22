@@ -94,6 +94,16 @@ describe('card of an item, a column of blocks', () => {
     expect(w.getComponent({ name: 'UniquePanel' }).props('readOnly')).toBe(true)
   })
 
+  it.each([
+    ['docked', {}],
+    ['floating', { floating: true }],
+  ])('leaves no trace of the favourite lists for an item in no list, when it is %s', (_, props) => {
+    favourites.lists = []
+    const w = column({ item: described({ uniqueId: 248 }), ...props })
+    expect(blocks(w)).toEqual([['description'], ['copies-panel', 'unique-panel']])
+    expect(w.get('.card-column').element.children).toHaveLength(2)
+  })
+
   it('marks the requirements that the wearer does not meet', () => {
     const w = column({ wearer: { level: 1, strength: 10, dexterity: 10 } })
     expect(w.get('.line.unmet').text()).toBe('Required Strength: 50')
