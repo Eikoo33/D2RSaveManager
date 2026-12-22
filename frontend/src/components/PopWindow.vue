@@ -46,7 +46,7 @@ function onEscape(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="backdrop" :class="{ top, above }" @mousedown.self="emit('close')" @keydown.esc="onEscape">
+  <div class="backdrop" :class="{ 'at-top': top, above }" @mousedown.self="emit('close')" @keydown.esc="onEscape">
     <component
       :is="tag"
       ref="box"
@@ -83,11 +83,12 @@ function onEscape(e: KeyboardEvent) {
   width: min(var(--pop-w), calc(var(--screen-width) - 32px));
   max-height: calc(var(--screen-height) - 32px);
 }
-.backdrop.top {
+/* not `top`: the scoped style of App (its header) reaches the root of this component */
+.backdrop.at-top {
   align-items: start;
 }
 /* same gap at the top and, at most, at the bottom */
-.top > .dialog {
+.at-top > .dialog {
   --edge: 112px;
   margin-top: var(--edge);
   max-height: calc(var(--screen-height) - 2 * var(--edge));

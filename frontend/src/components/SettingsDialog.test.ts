@@ -421,7 +421,7 @@ describe('tabs', () => {
     const w = await open()
     expect(document.activeElement).toBe(document.body)
     expect(w.get('.dialog').attributes('role')).toBeUndefined()
-    expect(w.get('.backdrop').classes()).toContain('top')
+    expect(w.get('.backdrop').classes()).toContain('at-top')
   })
 
   it('names them in French', async () => {
