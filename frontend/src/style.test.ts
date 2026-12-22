@@ -140,10 +140,12 @@ describe('fonts', () => {
 })
 
 describe('frame of the windows of the page and of the dialogs', () => {
-  const dialogs = Object.keys(components)
-    .filter((path) => /class="dialog"/.test(components[path]))
-    .map((path) => path.split('/').pop()!.replace('.vue', ''))
-    .sort()
+  /** components whose template matches `pattern` */
+  const using = (pattern: RegExp) =>
+    Object.keys(components)
+      .map((path) => path.split('/').pop()!.replace('.vue', ''))
+      .filter((component) => components[`./components/${component}.vue`] && pattern.test(template(component)))
+      .sort()
 
   it('draws the frame of every window and dialog with a pseudo-element, over a gold border', () => {
     const box = rule(css, '.window,\n.dialog')
@@ -185,8 +187,8 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(frame.trim()).toMatch(/<\/svg>$/)
   })
 
-  it('lists the dialogs of the application', () => {
-    expect(dialogs).toEqual([
+  it('opens every dialog in the shared window', () => {
+    expect(using(/<PopWindow\b/)).toEqual([
       'AboutDialog',
       'CollectionRestoreDialog',
       'DataImportDialog',
@@ -196,19 +198,27 @@ describe('frame of the windows of the page and of the dialogs', () => {
     ])
   })
 
-  it.each(dialogs)('leaves the shared frame to %s', (component) => {
-    expect(rule(scoped(component), '.dialog')).not.toMatch(/border|background|box-shadow|position/)
+  it('writes the veil, the frame and the role of a dialog in the shared window only', () => {
+    expect(using(/class="(backdrop|dialog)\b|aria-modal/)).toEqual(['PopWindow'])
+    const styled = Object.keys(components).filter((path) => /\.(backdrop|dialog)\b|var\(--veil\)/.test(components[path]))
+    expect(styled).toEqual(['./components/PopWindow.vue'])
   })
 
   // the frame is drawn in the box of the window: it would scroll away with its content
-  it.each(dialogs)('never scrolls the frame of %s', (component) => {
-    expect(rule(scoped(component), '.dialog')).not.toContain('overflow')
+  it('scrolls the content of a dialog inside its frame, never the frame', () => {
+    expect(rule(scoped('PopWindow'), '.dialog')).not.toMatch(/overflow|border|background|box-shadow|position/)
+    expect(rule(scoped('PopWindow'), '.dialog-body')).toContain('overflow: auto;')
+    expect(rule(scoped('PopWindow'), '.dialog-body')).toContain('min-height: 0;')
+    expect(rule(scoped('PopWindow'), '.dialog-foot')).toContain('flex: none;')
   })
 
-  it.each(['CollectionRestoreDialog', 'ItemMoveDialog'])('scrolls the content of %s inside its frame', (component) => {
-    expect(template(component)).toMatch(/<h3 class="dialog-title">[^\n]*\n\s*<div class="dialog-body">/)
-    expect(rule(css, '.dialog-body')).toContain('overflow: auto;')
-    expect(rule(css, '.dialog-body')).toContain('min-height: 0;')
+  it('limits a dialog to the page', () => {
+    expect(rule(scoped('PopWindow'), '.dialog')).toContain('width: min(var(--pop-w), calc(100vw - 32px));')
+    expect(rule(scoped('PopWindow'), '.dialog')).toContain('max-height: calc(100vh - 32px);')
+  })
+
+  it('gives a dialog a deep shadow', () => {
+    expect(rule(css, '.dialog')).toContain('box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);')
   })
 
   it('never makes a window of the page scroll by itself: its content does, inside the frame', () => {
@@ -226,10 +236,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(strip).toContain('text-align: center;')
     expect(strip).toContain('color: var(--gold-pale);')
     expect(strip).toContain('border-bottom: 1px solid var(--gold);')
-  })
-
-  it.each(dialogs.filter((component) => component !== 'DialogHost'))('puts the title of %s in a strip', (component) => {
-    expect(template(component)).toMatch(/class="dialog[^>]*>\s*<h3 class="dialog-title">/)
   })
 
   it('writes a question as the first line of its window, without a strip', () => {
@@ -325,7 +331,7 @@ describe('buttons', () => {
   })
 
   it('keeps the other buttons of a dialog at their own height next to the main button, which is taller', () => {
-    expect(rule(css, '.dialog .actions')).toContain('align-items: center;')
+    expect(rule(scoped('PopWindow'), '.actions')).toContain('align-items: center;')
   })
 
   it('gives a dangerous button a red frame, also when hovered', () => {
