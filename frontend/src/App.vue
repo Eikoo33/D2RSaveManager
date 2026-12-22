@@ -396,8 +396,8 @@ onUnmounted(() => clearTimeout(poll))
   transform: translateY(8px);
 }
 /* the logo alone: with its title, the header needs up to 1560 px to stay on one line (French, new finds, game
-   running). The title only leaves the screen: a screen reader still reads it */
-@media (max-width: 1560px) {
+   running), plus a margin. The title only leaves the screen: a screen reader still reads it */
+@media (max-width: 1600px) {
   .brand h1 {
     position: absolute;
     width: 1px;
