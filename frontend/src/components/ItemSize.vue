@@ -2,7 +2,7 @@
 import type { DescribedItem } from '../api'
 import { t } from '../i18n'
 
-/** Taille de l'objet dans l'inventaire, affichée sous sa fiche. */
+/** Size of the item in the inventory, in the top band of its card (`ItemCardColumn`). */
 defineProps<{ item: DescribedItem }>()
 </script>
 
@@ -12,10 +12,3 @@ defineProps<{ item: DescribedItem }>()
     {{ t('items.sizeValue', { w: item.invWidth, h: item.invHeight }) }}
   </div>
 </template>
-
-<style scoped>
-.item-size {
-  margin-top: 8px;
-  font-size: 13px;
-}
-</style>

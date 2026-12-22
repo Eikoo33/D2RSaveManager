@@ -6,8 +6,8 @@ import CopiesPanel from './CopiesPanel.vue'
 import { useCopiesLoading } from '../copiesLoading'
 
 /**
- * Tous les exemplaires de l'objet unique affiché, et où ils se trouvent (personnages et coffres, actifs et archivés).
- * Avec `readOnly` (fiche en lecture seule d'une copie de sauvegarde), les propriétaires en simple texte, sans lien.
+ * Every copy of the unique item shown, and where it is (characters and stashes, active and archived). With `readOnly`
+ * (read-only sheet of a backup copy), the owners as plain text, without a link.
  */
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 

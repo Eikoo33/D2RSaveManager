@@ -40,7 +40,7 @@ function create() {
 </script>
 
 <template>
-  <div ref="menu" class="menu" role="menu" @keydown.esc="emit('escape')">
+  <div ref="menu" class="menu floats" role="menu" @keydown.esc="emit('escape')">
     <template v-if="checked">
       <label v-for="list in lists" :key="list" role="menuitemcheckbox" :aria-checked="checked.includes(list)">
         <input
@@ -74,7 +74,7 @@ function create() {
 </template>
 
 <style scoped>
-/* same frame as the lists of SizeSelect and ExportMenu, under the button, aligned with its right edge */
+/* the frame is the one of what floats (.floats of style.css); under the button, aligned with its right edge */
 .menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -85,10 +85,6 @@ function create() {
   gap: 2px;
   min-width: 180px;
   padding: 4px;
-  background: var(--panel);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-float);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .menu label,
 .menu .list,
@@ -107,7 +103,8 @@ function create() {
 .menu .list:focus-visible,
 .menu .new:hover,
 .menu .new:focus-visible {
-  background: var(--panel-3);
+  background: var(--chosen-bg);
+  color: var(--gold-pale);
 }
 .create-form {
   display: flex;

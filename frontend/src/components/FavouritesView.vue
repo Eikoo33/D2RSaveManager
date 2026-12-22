@@ -17,8 +17,7 @@ import { notFoundText, recordPlace } from '../ownerLabel'
 import { qualityClass, store } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
-import ItemFavouriteLists from './ItemFavouriteLists.vue'
-import ItemTooltip from './ItemTooltip.vue'
+import ItemCardColumn from './ItemCardColumn.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
@@ -248,8 +247,7 @@ function hover(e: FavouriteItem) {
       </div>
     </section>
     <aside class="item-card">
-      <ItemTooltip v-if="hovered" :item="hovered.item" />
-      <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
+      <ItemCardColumn v-if="hovered" :item="hovered.item" :item-id="hovered.id" :copies="false" floating />
       <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
     </aside>
   </div>

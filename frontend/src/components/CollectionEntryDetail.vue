@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import type { CollectionCopy, CollectionEntry, FindOrigin } from '../api'
 import { entryTone, groupCopies } from '../collectionWall'
 import { formatDate, t, tCount } from '../i18n'
+import { useDraggableCard } from '../draggableCard'
 import FolderBadge from './FolderBadge.vue'
 import OwnerLink from './OwnerLink.vue'
 
@@ -10,12 +11,15 @@ import OwnerLink from './OwnerLink.vue'
  * Detail of a found entry of the collection wall: its find (date, origin, source), then where its copies are according
  * to the last scan, those socketed in the same item on one line followed by "×n" (`groupCopies`). Each line opens the
  * sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel takes the
- * focus (`tabindex="-1"`); ✕ emits `close`.
+ * focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is rounded and moves
+ * by its head.
  */
-const props = defineProps<{ entry: CollectionEntry; originLabels: Record<FindOrigin, string> }>()
+const props = defineProps<{ entry: CollectionEntry; originLabels: Record<FindOrigin, string>; floating?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const titleId = useId()
+const card = ref<HTMLElement | null>(null)
+const { dragging, style, startDrag } = useDraggableCard(card, () => props.floating)
 const find = computed(() => props.entry.find!)
 const lines = computed(() => groupCopies(props.entry.copies))
 
@@ -25,8 +29,15 @@ const place = (c: CollectionCopy) =>
 </script>
 
 <template>
-  <section class="entry-detail" tabindex="-1" :aria-labelledby="titleId">
-    <header class="head">
+  <section
+    ref="card"
+    class="entry-detail"
+    :class="{ floats: floating, dragging }"
+    :style="style"
+    tabindex="-1"
+    :aria-labelledby="titleId"
+  >
+    <header class="head" :class="{ grip: floating }" @pointerdown="startDrag">
       <h3 :id="titleId" :class="entryTone(entry.key)">{{ entry.name }}</h3>
       <button class="ghost close" type="button" :title="t('close')" :aria-label="t('close')" @click="emit('close')">
         ✕
@@ -70,13 +81,19 @@ const place = (c: CollectionCopy) =>
 </template>
 
 <style scoped>
-/* card of a collection entry: rounded like every floating card */
 .entry-detail {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-float);
-  padding: 14px 16px;
-  background: color-mix(in srgb, var(--bg) 50%, transparent);
-  font-size: 13px;
+  padding: 12px 16px 14px;
+  font-size: 13.5px;
+}
+/* docked in its page: the square frame of the panels; floating, the look of .floats (style.css) */
+.entry-detail:not(.floats) {
+  border: 1px solid var(--gold-deep);
+  background: var(--well);
+}
+/* the mark of the grip is in the padding of the card */
+.head.grip::before {
+  top: -4px;
+  left: -10px;
 }
 .entry-detail:focus-visible {
   outline: 2px solid var(--gold);
@@ -90,7 +107,8 @@ const place = (c: CollectionCopy) =>
 }
 h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 17px;
+  line-height: 1.2;
 }
 .facts {
   margin: 10px 0 0;
@@ -119,7 +137,7 @@ dd {
   list-style: none;
   margin: 0;
   padding: 0 0 0 8px;
-  border-left: 2px solid var(--border-strong);
+  border-left: 2px solid var(--gold-deep);
   display: grid;
   gap: 4px;
   font-size: 12.5px;

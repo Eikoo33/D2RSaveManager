@@ -89,7 +89,7 @@ function onListKey(e: KeyboardEvent) {
     <ul
       v-if="open"
       ref="list"
-      class="options"
+      class="options floats"
       role="listbox"
       tabindex="-1"
       :aria-activedescendant="`size-opt-${active}`"
@@ -154,27 +154,29 @@ function onListKey(e: KeyboardEvent) {
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: var(--panel);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-float);
-  box-shadow: var(--shadow);
-  outline: none;
 }
 .options li {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 5px 8px;
+  position: relative;
+  padding: 6px 30px 6px 10px;
   border-radius: 6px;
   white-space: nowrap;
   cursor: pointer;
 }
 .options li.active {
-  background: var(--panel-3);
+  background: var(--chosen-bg);
+  color: var(--gold-pale);
 }
 .options li.selected {
   color: var(--gold);
+}
+.options li.selected::after {
+  content: '✓';
+  position: absolute;
+  right: 10px;
 }
 /* shape of the item, cell by cell (as in the free space strip of a mule) */
 .shape {
