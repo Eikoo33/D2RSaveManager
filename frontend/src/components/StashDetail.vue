@@ -8,6 +8,7 @@ import { normalizeSearchText } from '../searchText'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
+import GoldLine from './GoldLine.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
@@ -293,7 +294,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
         </div>
         <div class="badges">
           <span class="badge">{{ stash.file }}</span>
-          <span class="badge">{{ t('stash.gold', { gold: formatNumber(stash.gold) }) }}</span>
+          <GoldLine place="stash" :amount="stash.gold" />
         </div>
       </div>
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
