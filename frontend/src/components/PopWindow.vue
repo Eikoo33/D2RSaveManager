@@ -20,8 +20,7 @@ const props = withDefaults(
     title?: string
     /** `form`: the window is a form, submitted by a button of its foot */
     tag?: 'div' | 'form'
-    /** null: the window announces no role */
-    role?: 'dialog' | 'alertdialog' | null
+    role?: 'dialog' | 'alertdialog'
     /** inside another window: Escape closes this one only */
     nested?: boolean
     /** above the other windows */
@@ -66,7 +65,7 @@ function onEscape(e: KeyboardEvent) {
       class="dialog"
       tabindex="-1"
       :role="role"
-      :aria-modal="role && 'true'"
+      aria-modal="true"
       :aria-labelledby="title && titleId"
       :style="{ '--pop-w': `${width}px` }"
       v-bind="$attrs"

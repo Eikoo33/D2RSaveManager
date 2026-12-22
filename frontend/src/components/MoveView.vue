@@ -10,6 +10,7 @@ import {
   type MoveDestination,
   type StashInfo,
 } from '../api'
+import { bufferPlace, type ItemPlace } from '../bufferPlace'
 import { alertDialog } from '../dialogs'
 import { favourites } from '../favourites'
 import { noSaveInMode } from '../gameMode'
@@ -69,14 +70,14 @@ type HoverKey = { id: string } | { reference: string } | { favourite: string }
 /** last hovered item, whose card is shown */
 const hoveredKey = ref<HoverKey | null>(null)
 const withPlace = (r?: ItemRecord) => r && { id: r.id, item: r.item, place: r }
-/** the hovered item; its place is not given for an item of the buffer, whose tile already names it */
-const hovered = computed<{ id: string; item: DescribedItem; place?: ItemRecord } | undefined>(() => {
+/** the hovered item, with the owner and the place that the band of its card names */
+const hovered = computed<{ id: string; item: DescribedItem; place: ItemPlace } | undefined>(() => {
   const k = hoveredKey.value
   if (!k) return undefined
   if ('id' in k) return withPlace(ownerItems.value.flat().find((r) => r.id === k.id))
   if ('reference' in k) {
     const e = moveBuffer.entries.find((e) => e.reference === k.reference)
-    return e && { id: e.itemId, item: e.item }
+    return e && { id: e.itemId, item: e.item, place: bufferPlace(e, characters.value, stashes.value) }
   }
   return withPlace(favourites.lists.flatMap((l) => l.entries).find((e) => e.id === k.favourite)?.copies[0])
 })

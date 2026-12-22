@@ -638,7 +638,6 @@ const messages: Record<Key, string> = {
   'stash.card.sets': 'Sets : {n}',
   'stash.card.runewords': 'Mots runiques : {n}',
   'stash.card.gold': 'Or : {gold}',
-  'stash.gold': 'Or dans le coffre : {gold}',
   'stash.allTabs': 'Tous les onglets',
   'stash.modified': 'Modifié le {date}',
 
@@ -650,8 +649,6 @@ const messages: Record<Key, string> = {
 
   'detail.levelLine': '{cls} niveau {n}',
   'detail.archived': 'Archivé : {folder}',
-  'detail.goldCharacter': 'Or sur le personnage : {gold}',
-  'detail.goldStash': 'Or dans le coffre personnel : {gold}',
   'legend.title': 'Légende',
   'gold.picture': 'Or',
   'gold.character': 'Personnage :',

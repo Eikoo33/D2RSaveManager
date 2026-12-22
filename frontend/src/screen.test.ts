@@ -33,10 +33,10 @@ describe('page that grows with the screen', () => {
     expect(sheet.match(/--z: /g)).toHaveLength(6)
   })
 
-  it('zooms the root of the application, dialogs and notifications included, once', () => {
+  it('zooms the root of the application, dialogs and notifications included, once; only the frame cancels it', () => {
     expect(sheet).toMatch(/\n#app \{\s*zoom: var\(--z\);\s*\}/)
     const all = [sheet, ...Object.values(components).map(withoutComments)].join('\n')
-    expect(all.match(/\bzoom:/g)).toHaveLength(1)
+    expect(all.match(/\bzoom: [^;]+;/g)).toEqual(['zoom: var(--z);', 'zoom: calc(1 / var(--z));'])
   })
 
   it('gives the size of the window in the unit of the enlarged page', () => {

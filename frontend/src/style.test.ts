@@ -44,6 +44,7 @@ const TITLES = [
   '.sub-title',
   '.act-title',
   '.block-title',
+  '.copies-title',
   '.layout-title',
   '.layout-tab-title',
   '.legend-title',
@@ -128,6 +129,14 @@ describe('fonts', () => {
     expect(users[0][1].trim().split(/,\n/)).toEqual(TITLES)
     expect(users[0][2]).toContain('font-weight: 600;')
     for (const source of Object.values(components)) expect(source).not.toContain('var(--display)')
+  })
+
+  it('gives the title above the copies of a collection entry the size of the mockup, its weight to the shared rule', () => {
+    const title = rule(scoped('CollectionEntryDetail'), '.copies-title')
+    expect(title).toContain('margin: 12px 0 4px;')
+    expect(title).toContain('font-size: 12.5px;')
+    expect(title).toContain('letter-spacing: 0.08em;')
+    expect(title).not.toMatch(/font-weight|text-transform/)
   })
 
   it('leaves a heading that is not a title in the body font, semi-bold', () => {
@@ -215,9 +224,18 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(box).toContain('border: 1px solid var(--gold);')
     expect(box).toContain('border-radius: var(--radius);')
     const corners = rule(css, '.window::before,\n.dialog::before')
-    expect(corners).toContain('inset: -1px;')
     expect(corners).toContain("border-image: url('./assets/frame.svg') 24;")
     expect(corners).toContain('pointer-events: none;')
+  })
+
+  // Firefox cuts the image of a border at the wrong places inside an element enlarged by `zoom`: the drawing of the
+  // corners is stretched along the sides
+  it('draws the frame outside the zoom of the page, its sizes enlarged by hand', () => {
+    const corners = rule(css, '.window::before,\n.dialog::before')
+    expect(corners).toContain('zoom: calc(1 / var(--z));')
+    expect(corners).toContain('inset: calc(-1px * var(--z));')
+    expect(corners).toContain('border: calc(24px * var(--z)) solid transparent;')
+    expect(corners!.replace(/calc\([^;]*;/g, '')).not.toMatch(/\d+px/)
   })
 
   it('draws the image of the frame nowhere else', () => {
@@ -565,7 +583,7 @@ describe('marks of the item shown and of the item picked', () => {
   })
 
   it('uses the blue of the former mark nowhere', () => {
-    for (const source of [css, ...Object.values(components)]) expect(source).not.toContain('var(--selected)')
+    for (const source of [css, ...Object.values(components)]) expect(source).not.toContain('--selected')
   })
 
   it('ticks the picked rows in gold', () => {

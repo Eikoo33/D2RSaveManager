@@ -634,7 +634,6 @@ const messages = {
   'stash.card.sets': 'Sets: {n}',
   'stash.card.runewords': 'Runewords: {n}',
   'stash.card.gold': 'Gold: {gold}',
-  'stash.gold': 'Gold in stash: {gold}',
   'stash.allTabs': 'All tabs',
   'stash.modified': 'Modified {date}',
 
@@ -648,8 +647,6 @@ const messages = {
   // character sheet
   'detail.levelLine': '{cls} level {n}',
   'detail.archived': 'Archived: {folder}',
-  'detail.goldCharacter': 'Gold on character: {gold}',
-  'detail.goldStash': 'Gold in personal stash: {gold}',
   'legend.title': 'Legend',
   'gold.picture': 'Gold',
   'gold.character': 'Character:',

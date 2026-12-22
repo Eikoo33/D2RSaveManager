@@ -119,7 +119,6 @@ onUnmounted(() => clearTimeout(poll))
           v-for="k in TABS"
           :key="k"
           role="tab"
-          :class="{ on: tab === k }"
           :aria-selected="tab === k"
           @click="setTab(k)"
         >{{ t(`tab.${k}`) }}<template v-if="k === 'collection' && novelties > 0"
@@ -202,7 +201,7 @@ onUnmounted(() => clearTimeout(poll))
 
     <div class="toasts" aria-live="polite">
       <TransitionGroup name="toast">
-        <div v-for="n in store.toasts" :key="n.id" class="toast floats" :class="n.kind">
+        <div v-for="n in store.toasts" :key="n.id" class="toast floats">
           <span class="text" :class="{ 'error-text': n.kind === 'error' }">{{ n.text }}</span>
           <button
             v-if="n.closable"

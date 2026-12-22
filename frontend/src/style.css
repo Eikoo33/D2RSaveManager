@@ -44,7 +44,7 @@
   /* warning, that does not stop the action, and the border of its badge */
   --warn: #ffcc66;
   --warn-border: #6b5320;
-  /* items of the move buffer: button and mark, distinct from the gold (chosen) and from the blue (shown) */
+  /* items of the move buffer: button and mark, distinct from the gold (chosen, shown) */
   --buffer: #4fc3d9;
   /* duplicated game identifier (duped item): orange mark, distinct from the gold (chosen), from the cyan (buffer) and
      from the red (refusal, unusable) */
@@ -53,9 +53,6 @@
   --footprint: #f4f1ea;
   /* background of an unusable item (requirements not met), like the red background of the game */
   --unusable-bg: rgba(150, 18, 14, 0.62);
-  /* item shown (its card open): blue outline, distinct from the gold (chosen), from the cyan (buffer, arrival), from
-     the white (footprint) and from the red (unusable) */
-  --selected: #4d8dff;
   /* warm background of what is chosen or open: segment, chip, bar of the chosen characters, backup shown */
   --chosen-bg: #2a2118;
   /* free room of a size in the grids: dashed line (and the size hovered), very light fill */
@@ -201,6 +198,7 @@ h3 {
 .sub-title,
 .act-title,
 .block-title,
+.copies-title,
 .layout-title,
 .layout-tab-title,
 .legend-title,
@@ -492,8 +490,11 @@ input::placeholder {
   content: '';
   position: absolute;
   z-index: 2;
-  inset: -1px;
-  border: 24px solid transparent;
+  /* drawn outside the zoom of the page (#app), at the same size: inside an enlarged element, Firefox cuts the image of a
+     border at the wrong places and stretches the drawing of the corners along the sides */
+  zoom: calc(1 / var(--z));
+  inset: calc(-1px * var(--z));
+  border: calc(24px * var(--z)) solid transparent;
   border-image: url('./assets/frame.svg') 24;
   pointer-events: none;
 }

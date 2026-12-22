@@ -98,7 +98,6 @@ async function save() {
           :key="k"
           type="button"
           role="tab"
-          :class="{ on: tab === k }"
           :aria-selected="tab === k"
           @click="tab = k"
         >

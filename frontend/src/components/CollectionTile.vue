@@ -128,15 +128,9 @@ button.tile:hover {
   font-weight: 600;
   line-height: 1.2;
 }
-/* name with a word that would leave the tile (nameFit): one, two or three steps smaller */
+/* name with a word that would leave the tile (nameFit): one step smaller */
 .name.smaller {
   font-size: 10.5px;
-}
-.name.smallest {
-  font-size: 10px;
-}
-.name.tightest {
-  font-size: 9.5px;
 }
 /* missing: grey and faded image, name in the secondary text colour */
 .missing .pic {

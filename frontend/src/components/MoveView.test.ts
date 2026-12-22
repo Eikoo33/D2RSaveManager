@@ -57,7 +57,15 @@ const SHAKO = rec(1, 'Shako', 'inventory', 0, 0)
 const RING = rec(2, 'Ring', 'stash', 4, 4)
 
 const CHARACTERS = [
-  { id: '/Azula', name: 'Azula', folder: '', archived: false, hasMercenary: false, hasCube: false },
+  {
+    id: '/Azula',
+    name: 'Azula',
+    className: 'Sorceress',
+    folder: '',
+    archived: false,
+    hasMercenary: false,
+    hasCube: false,
+  },
 ] as CharacterInfo[]
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 2 }] as StashInfo[]
 
@@ -724,12 +732,47 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardMove(w)).toBe('translate(20px, 15px)')
   })
 
-  it('gives the size of an item of the buffer in the band of its card, by which the card is moved', async () => {
+  it('names the owner, the place and the size of an item of the buffer in the band that moves its card', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
-    expect(bandLines(w)).toEqual(['Inventory size: 1 × 1 cells'])
+    expect(bandLines(w)).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory', 'Inventory size: 1 × 1 cells'])
     await dragCard(w)
+    await itemCard(w).get('.owner-link').trigger('click')
+    expect(store.navigate).toEqual({ kind: 'character', id: '/Azula', itemId: CHARM.itemId })
+  })
+
+  it('names in the band of an item of the buffer the archive folder of its owner', async () => {
+    characters.mockResolvedValue([
+      ...CHARACTERS,
+      { id: 'Old/Lydia', name: 'Lydia', className: 'Amazon', folder: 'Old', archived: true },
+    ] as CharacterInfo[])
+    bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, ownerId: 'Old/Lydia', folder: 'Old' }] }))
+    const w = await open()
+    expect(bufferEntry(w, 'Ruby Small Charm').get('.owner').text()).toBe('Lydia (Old)')
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w)[0]).toBe('Owner: Lydia (Amazon)')
+    expect(itemCard(w).get('.where .badge.archived').text()).toBe('Archived in “Old”')
+  })
+
+  it('names the shared stash of an item of the buffer in the band, and opens it', async () => {
+    const inStash = { ownerId: '/Shared.d2i', location: 'stash-tab-1', locationLabel: 'Tab 1', itemId: '/Shared.d2i#1' }
+    bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, ...inStash }] }))
+    const w = await open()
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w).slice(0, 2)).toEqual(['Owner: Shared stash', 'Location: Tab 1'])
+    await itemCard(w).get('.owner-link').trigger('click')
+    expect(store.navigate).toEqual({ kind: 'stash', id: '/Shared.d2i', itemId: '/Shared.d2i#1' })
+  })
+
+  it('gives in the band the id of an owner that could not be read, like the tile of the buffer', async () => {
+    characters.mockRejectedValue(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = mount(MoveView)
+    await flushPromises()
+    expect(bufferEntry(w, 'Ruby Small Charm').get('.owner').text()).toBe('/Azula')
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w).slice(0, 2)).toEqual(['Owner: /Azula', 'Location: Inventory'])
   })
 
   it('keeps the card of an item of the buffer when it is read again, clears it when it leaves the buffer', async () => {
