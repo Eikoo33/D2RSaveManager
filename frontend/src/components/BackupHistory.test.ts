@@ -105,7 +105,7 @@ describe('history of the backups', () => {
         'No change (4 files up to date) · 1 failure',
         '250 ms',
       ],
-      ['12/08/2026, 09:05 AM', 'Game closed', '20261208-ROTW', '', '250 ms'],
+      ['12/08/2026, 09:05 AM', 'Game closed', '20261208-ROTW', 'Failed', '250 ms'],
       ['12/08/2026, 09:05 AM', 'Manual', '20261208-ROTW', 'No change (5 files up to date) git: pushed', '250 ms'],
       [
         '12/08/2026, 09:05 AM',
@@ -179,9 +179,22 @@ describe('history of the backups', () => {
     expect(lines).toEqual([
       { result: '2 files copied · 0 B · 5 up to date · 1 failure', causes: ['C.d2s: locked'] },
       // the whole run failed: its cause is written once
-      { result: '', causes: ['Saves folder not found: /saves'] },
+      { result: 'Failed', causes: ['Saves folder not found: /saves'] },
       { result: 'No change (5 files up to date)', causes: [] },
     ])
+  })
+
+  it.each([
+    ['en', 'Failed'],
+    ['fr', 'Échec'],
+  ])('writes in red that the whole run failed in %s, before its git badge', async (language, text) => {
+    store.status = { language } as Status
+    runs.mockResolvedValue(
+      runPage([backupRun(1, { unchangedFiles: 0, error: 'Saves folder not found: /saves', gitStatus: 'PUSHED' })]),
+    )
+    const [failed, git] = (await view()).findAll('.result > span')
+    expect([failed.text(), failed.classes()]).toEqual([text, ['error-text']])
+    expect(git.classes()).toContain('git')
   })
 
   it('writes every cause of a run, one line each', async () => {

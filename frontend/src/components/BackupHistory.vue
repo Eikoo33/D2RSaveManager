@@ -55,7 +55,7 @@ function copiedList(names: string): string[] {
                 <span v-if="r.createdFolder" class="badge new">{{ t('backup.newFolder') }}</span>
               </span>
               <span class="result">
-                <!-- the whole run failed: no file to count, only its cause -->
+                <!-- the whole run failed: no file to count, its causes are under the row -->
                 <template v-if="!r.error || r.copiedFiles || r.unchangedFiles">
                   <span v-if="r.copiedFiles" class="ok">
                     {{
@@ -80,6 +80,7 @@ function copiedList(names: string): string[] {
                     · {{ tCount('backup.failed', r.failedFiles, { n: r.failedFiles }) }}
                   </span>
                 </template>
+                <span v-else class="error-text">{{ t('backup.runFailed') }}</span>
                 {{ ' '
                 }}<span
                   v-if="r.gitStatus"
