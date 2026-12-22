@@ -4,7 +4,7 @@
      by 1.45 (--z). A tile has a size in px, that never follows the window.
    - A veil over a tile only darkens it: no text loses contrast.
    - Two kinds of surface stay flat: what holds texts too dark for a texture (panels, filters, choices) and what opens
-     over the page (dialogs, menus, messages).
+     over the page (menus, messages, the content and the foot of a dialog: only its title has the band of a window).
    - #app in a selector makes the rule win over the scoped ones of the components, as in style.css */
 :root {
   /* plate of a button: the veil over its stone, from top to bottom, and its relief. Only its states change them */
@@ -69,9 +69,10 @@
   background: rgba(0, 0, 0, 0.45);
 }
 
-/* title band of a window: a row of embossed ornaments, as high as the band, closed by a gold strip between two dark
-   lines. The strip takes the place of the gold border: the height does not change */
-.window > :is(.window-title, .title-strip) {
+/* title band of a window or of a dialog: a row of embossed ornaments, as high as the band, closed by a gold strip
+   between two dark lines. The strip takes the place of the gold border: the height does not change */
+.window > :is(.window-title, .title-strip),
+.dialog > .dialog-title {
   padding-bottom: 9px;
   border-bottom: 0;
   background:

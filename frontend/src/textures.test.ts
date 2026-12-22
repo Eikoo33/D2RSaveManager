@@ -95,6 +95,12 @@ describe('textured elements', () => {
     ['a side window', '<aside class="sidebar window side" data-it></aside>', 'metal-worn'],
     ['the title of a window', '<div class="window"><h2 class="window-title" data-it></h2></div>', 'band-ornament'],
     ['a title with buttons', '<div class="window"><div class="title-strip" data-it></div></div>', 'gold-trim'],
+    ['the title of a dialog', '<div class="dialog"><h3 class="dialog-title" data-it></h3></div>', 'band-ornament'],
+    [
+      'the edge of the title of a dialog',
+      '<div class="dialog"><h3 class="dialog-title" data-it></h3></div>',
+      'gold-trim',
+    ],
     ['the title of a card block', '<div class="card-band" data-it></div>', 'band-ornament'],
     ['a button', '<button data-it></button>', 'stone-button'],
     ['a small button', '<button class="small" data-it></button>', 'stone-button'],
@@ -128,7 +134,8 @@ describe('textured elements', () => {
     ['a shared stash to choose', '<button class="stash-owner" data-it></button>'],
     ['a button of an action without return', '<button class="danger" data-it></button>'],
     ['a dialog', '<div class="dialog" data-it></div>'],
-    ['the title of a dialog', '<div class="dialog"><h3 class="dialog-title" data-it></h3></div>'],
+    ['the content of a dialog', '<div class="dialog"><div class="dialog-body" data-it></div></div>'],
+    ['the foot of a dialog', '<div class="dialog"><div class="dialog-foot" data-it></div></div>'],
     ['a panel in a window', '<div class="window"><div class="panel" data-it></div></div>'],
     [
       'a row of a list opened from a side window',
@@ -189,7 +196,8 @@ describe('states and sizes of the textured elements', () => {
 
   it('keeps the height of a title and of a divider: the padding takes the place of the line', () => {
     expect(base).toContain('padding: 9px 10px 8px;')
-    expect(rule('.window > :is(.window-title, .title-strip)')).toMatch(/padding-bottom: 9px;\s*border-bottom: 0;/)
+    const band = rule('.window > :is(.window-title, .title-strip), .dialog > .dialog-title')
+    expect(band).toMatch(/padding-bottom: 9px;\s*border-bottom: 0;/)
     expect(base).toMatch(/\.section-title \{[^}]*padding-bottom: 4px;[^}]*border-bottom: 1px solid/)
     expect(rule('.section-title')).toMatch(/padding-bottom: 5px;\s*border-bottom: 0;/)
   })
