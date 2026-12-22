@@ -1,9 +1,10 @@
 // Floating item cards can be moved: press the band at the top of the card (owner and place) and drag.
 // The card keeps its new place until it is closed. It never leaves the window.
-// A column that sits in the flow of its page (the Items sub-tab of a sheet) does not move.
-document.querySelectorAll('.cardcol').forEach(function (col) {
+// Only a floating card (class float) moves. The column of the Items tab and of the Items sub-tab of a sheet is
+// part of its page: it does not move.
+document.querySelectorAll('.cardcol.float').forEach(function (col) {
   var grip = col.querySelector('.cwhere');
-  if (!grip || getComputedStyle(col).position !== 'absolute') return;
+  if (!grip) return;
   col.classList.add('movable');
   var dx = 0, dy = 0;
   grip.addEventListener('pointerdown', function (down) {

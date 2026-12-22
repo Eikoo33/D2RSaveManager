@@ -23,7 +23,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 
 Open `items.html` in a browser to see the mockup. It loads nothing from the network.
 
-The card column floats over the list. Press its top band and drag to move it: a screenshot cannot show this, open a page to try it.
+The card column is part of the page: it has the square frames of the panels and does not move. The rounded corners are kept for the floating cards of the other tabs.
 
 ## Rebuild and screenshots
 
