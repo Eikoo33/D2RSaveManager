@@ -286,14 +286,77 @@ input::placeholder {
 /* framed panel: buffer, card of the Transfer tab, panels of equipment, statistics, grids and tabs of the shared stash;
    a width set on its content adds --panel-frame to it */
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   padding: 10px 12px;
 }
 
-/* title of a framed panel ("Equipment (10)", "Statistics"): margins reset for an h4, title font set by the rule of
-   h1, h2, h3 */
+/* window that opens over a page (Settings, About, a question…); each one gives its width and its gap. --dialog-pad:
+   its padding, that the title strip takes back */
+.dialog {
+  --dialog-pad: 20px;
+  padding: var(--dialog-pad);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+}
+
+/* frame of the panels and of the dialogs: two gold hairlines and a flourish at each corner, a single image cut in 9
+   slices. A pseudo-element draws it over the 1 px border, which keeps the size of the frame */
+.panel,
+.dialog {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+}
+.panel::before,
+.dialog::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 24px solid transparent;
+  border-image: url('./assets/frame.svg') 24;
+  pointer-events: none;
+}
+/* window that scrolls as a whole: a pseudo-element would scroll away with the content, the image of its own border
+   stays around the visible part */
+.dialog.scrolling {
+  border-image: url('./assets/frame.svg') 24 / 24px;
+}
+.dialog.scrolling::before {
+  content: none;
+}
+
+/* title strip of a panel or of a dialog, between the inner hairlines: the negative margins take back the padding, down
+   to the 4 px of the frame. .title-strip: title row with a button (buffer, favourites panel) */
+.panel > .panel-title,
+.panel > .title-strip,
+.dialog > .dialog-title {
+  margin: -6px -8px 8px;
+  padding: 7px 10px 6px;
+  text-align: center;
+  color: var(--gold-pale);
+  background: linear-gradient(#0f0d0b, #080706);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 -2px var(--gold-deep);
+}
+.dialog > .dialog-title {
+  margin: calc(4px - var(--dialog-pad)) calc(4px - var(--dialog-pad)) 0;
+  padding: 9px 10px 8px;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+}
+/* the corners of a window that scrolls are under its content: its strip lets them show */
+.dialog.scrolling > .dialog-title {
+  background: none;
+}
+.panel > .panel-title,
+.panel > .title-strip > .panel-title {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: none;
+  color: var(--gold-pale);
+}
+
 /* grid of item tiles (ItemTile in li): the columns widen to fill the full width (fixed tracks left an empty strip on
    the right); each tile framed, lit on hover */
 .tile-grid {
@@ -317,6 +380,8 @@ input::placeholder {
 .tile-grid > li:hover {
   background: var(--panel-3);
 }
+/* title of a panel, outside the strip of a framed panel (list of the favourite lists of an item): margins reset for an
+   h4, title font set by the rule of h1, h2, h3 */
 .panel-title {
   margin: 0 0 5px;
   font-size: 11.5px;

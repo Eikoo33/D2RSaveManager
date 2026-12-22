@@ -73,14 +73,14 @@ function cancel() {
 }
 .dialog {
   width: min(440px, calc(100vw - 32px));
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
   gap: 12px;
+}
+/* the question is the first line of the window, without a title strip */
+h3 {
+  font-family: var(--body);
+  font-size: 17px;
+  letter-spacing: 0;
+  color: var(--gold-pale);
 }
 .dialog p {
   margin: 0;

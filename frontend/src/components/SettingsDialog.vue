@@ -17,23 +17,23 @@ const showMiscItems = ref(false)
 const datedCollections = ref(true)
 const logLevel = ref<LogLevel>('info')
 const gameModeLocked = ref(false)
-/** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
+/** syntax error of the pattern, also checked in the browser, where it is applied */
 const muleError = computed(() => {
   try {
     new RegExp(muleRegex.value.trim(), 'i')
     return ''
   } catch (e) {
-    // un motif invalide lève toujours une SyntaxError
+    // an invalid pattern always throws a SyntaxError
     return (e as SyntaxError).message
   }
 })
 const saving = ref(false)
-/** onglet affiché : Paramètres à l'ouverture */
+/** tab shown: Settings at the opening */
 type Tab = 'settings' | 'log' | 'data'
 const TABS: Tab[] = ['settings', 'log', 'data']
 const tab = ref<Tab>('settings')
 
-/** formulaire rempli depuis la configuration gardée ; tant qu'elle n'est pas lue, il part des valeurs par défaut */
+/** form filled from the kept configuration; until it is read, it starts from the default values */
 function fill(s: Settings | null) {
   if (!s) return
   savesDir.value = s.savesDir
@@ -52,7 +52,7 @@ async function save() {
     toastError(new Error(t('settings.muleInvalid', { error: muleError.value })))
     return
   }
-  // les couper met en pause la collection datée en cours : ce qui est trouvé pendant ce temps ne comptera jamais
+  // turning them off pauses the current dated collection: what is found meanwhile will never count
   if (config.settings?.datedCollections && !datedCollections.value) {
     const ok = await confirmDialog(
       t('settings.datedCollectionsOffTitle'),
@@ -71,7 +71,7 @@ async function save() {
       showMiscItems: showMiscItems.value,
       datedCollections: datedCollections.value,
       logLevel: logLevel.value,
-      // le mode lui-même (gameKind, hardcore) se choisit dans l'en-tête : jamais envoyé d'ici
+      // the mode itself (gameKind, hardcore) is chosen in the header: never sent from here
       gameModeLocked: gameModeLocked.value,
     })
     await refreshStatus()
@@ -89,8 +89,8 @@ async function save() {
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
     <div class="dialog">
-      <h3>{{ t('settings.title') }}</h3>
-      <!-- barre des onglets : le style des sous-onglets de l'onglet Sauvegardes -->
+      <h3 class="dialog-title">{{ t('settings.title') }}</h3>
+      <!-- tab bar: the style of the sub-tabs of the Backups tab -->
       <div class="tabs" role="tablist">
         <button
           v-for="k in TABS"
@@ -191,26 +191,19 @@ async function save() {
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
   display: grid;
-  /* en haut, pas au centre : la fenêtre ne bouge pas quand l'onglet change de hauteur */
+  /* at the top, not centred: the window does not move when the tab changes height */
   justify-items: center;
   align-items: start;
   z-index: 90;
 }
-/* même largeur sur les deux onglets : le tableau du Journal la demande, la fenêtre ne change pas d'un onglet à l'autre */
+/* same width on every tab: the table of the Log asks for it, the window does not change from one tab to the other */
 .dialog {
-  /* même écart en haut et, au plus, en bas ; au-delà, le panneau de l'onglet défile */
+  /* same gap at the top and, at most, at the bottom; beyond, the panel of the tab scrolls */
   --edge: 112px;
   margin-top: var(--edge);
   max-height: calc(100vh - 2 * var(--edge));
   width: min(1000px, calc(100vw - 32px));
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
   gap: 16px;
-  box-shadow: var(--shadow);
 }
 .tab-panel {
   min-height: 0;
@@ -246,7 +239,7 @@ label {
 label > span {
   color: var(--muted);
 }
-/* une liste de choix courts ne s'étire pas sur toute la largeur ; les champs texte (chemins, expression) la gardent */
+/* a list of short choices does not stretch over the whole width; the text fields (paths, expression) keep it */
 label > select {
   align-self: flex-start;
   min-width: 220px;
@@ -273,13 +266,13 @@ code {
 .invalid {
   border-color: var(--red);
 }
-/* boutons collés en bas du panneau qui défile ; fond opaque et 16 px au-dessus (le gap repris en padding) */
+/* buttons stuck at the bottom of the scrolling panel; opaque background and 16 px above (the gap taken as padding) */
 .actions {
   position: sticky;
   bottom: 0;
   margin-top: -16px;
   padding-top: 16px;
-  background: var(--panel-2);
+  background: var(--panel);
   display: flex;
   justify-content: flex-end;
   gap: 8px;

@@ -16,55 +16,55 @@ import { modeName, sameMode } from '../gameMode'
 import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { toast } from '../store'
 
-// Fenêtre « Importer des données » de l'onglet Données des réglages : ce que contient le zip choisi (`inspection`, lue
-// par le backend sans rien écrire) et ce qu'il remplace. L'import n'a lieu que sur « Importer » (danger : rien n'est
-// gardé de ce qui est remplacé) ; réussi, un toast donne les nombres et la fenêtre se ferme ; refusé, le message
-// reste dans la fenêtre, ouverte. Montée dans la fenêtre des réglages : Échap ne ferme qu'elle. Le contenu défile
-// seul : le pied (avancement, refus, boutons) reste visible en bas.
+// Window "Import data" of the Data tab of the settings: what the chosen zip holds (`inspection`, read by the backend
+// without writing anything) and what it replaces. The import only happens on "Import" (danger: nothing is kept of what
+// is replaced); on success, a toast gives the numbers and the window closes; when refused, the message stays in the
+// window, still open. Mounted inside the settings window: Escape closes this one only. The content scrolls alone: the
+// title and the foot (progress, refusal, buttons) stay visible.
 const props = defineProps<{ file: Blob; inspection: DataImportInspection }>()
 const emit = defineEmits<{ close: [] }>()
 
 const cancelButton = ref<HTMLButtonElement | null>(null)
-/** premier bouton radio du choix entre les collections datées : il prend le focus quand le backend demande le choix */
+/** first radio button of the choice between the dated collections: it takes the focus when the backend asks for it */
 const firstChoice = ref<HTMLInputElement | null>(null)
-/** un import est en cours */
+/** an import is running */
 const importing = ref(false)
-/** import refusé : le message de l'API, effacé à l'essai suivant */
+/** import refused: the message of the API, cleared by the next try */
 const importError = ref('')
 
-/** la collection importée perd des trouvailles par rapport à l'actuelle, commencée */
+/** the imported collection loses finds compared with the current one, already started */
 const fewer = (c: ImportedCollection) => c.current.state === 'started' && c.found < c.current.found!
 
 /**
- * les collections datées se montrent : réglage actif, lu à l'ouverture (un import peut le changer). Sinon, rien d'elles
- * n'est dit, sauf le choix que l'import demande
+ * the dated collections are shown: setting on, read at the opening (an import can change it). Otherwise, nothing is
+ * said of them, except the choice the import asks for
  */
 const datedShown = config.settings?.datedCollections === true
 
-/** le backend a demandé le choix à l'import : une collection datée a commencé depuis l'inspection */
+/** the backend asked for the choice at the import: a dated collection has started since the inspection */
 const choiceAsked = ref(false)
-/** l'import demande le choix entre les collections datées du fichier et celles en cours, un pour tout le fichier */
+/** the import asks to choose between the dated collections of the file and the current ones, once for the whole file */
 const choiceNeeded = computed(
   () => choiceAsked.value || props.inspection.datedCollections.some((d) => d.choiceRequired),
 )
-/** collections datées gardées, choisies par l'utilisateur ; null tant qu'il n'a pas choisi */
+/** dated collections kept, chosen by the user; null until they choose */
 const datedChoice = ref<DatedChoice | null>(null)
 
-/** trophées du fichier montrés, avec les collections datées : les modes dont le fichier a au moins un trophée */
+/** trophies of the file shown, with the dated collections: the modes for which the file has at least one trophy */
 const trophies = computed(() => (datedShown ? props.inspection.trophies.filter((tr) => tr.trophies > 0) : []))
 
-/** nombre de trophées du fichier pour un mode, au singulier pour un seul */
+/** number of trophies of the file for a mode, in the singular for one */
 function trophiesInFile(tr: ImportedTrophies): string {
   return tCount('data.import.trophiesInFile', tr.trophies, { count: formatNumber(tr.trophies) })
 }
 
-/** trophées du fichier que l'import ajoute au mode : aucun (déjà là), un seul, ou plusieurs */
+/** trophies of the file that the import adds to the mode: none (already there), one, or several */
 function trophiesNew(tr: ImportedTrophies): string {
   if (tr.trophiesAdded === 0) return t('data.import.trophiesNoneNew')
   return tCount('data.import.trophiesNew', tr.trophiesAdded, { count: formatNumber(tr.trophiesAdded) })
 }
 
-/** ce que devient la collection datée apportée par le fichier pour son mode (`startedAt` non nul) */
+/** what becomes of the dated collection brought by the file for its mode (`startedAt` not null) */
 function datedFate(d: ImportedDatedCollection): string {
   if (d.alreadyTrophy) return t('data.import.datedFate.alreadyTrophy')
   if (d.currentUnreadable) return t('data.import.datedFate.choiceUnreadable')
@@ -75,7 +75,7 @@ function datedFate(d: ImportedDatedCollection): string {
 
 async function confirm() {
   const choice = datedChoice.value ?? undefined
-  // dit ce que sont devenues les collections datées quand elles se montrent, ou quand l'utilisateur a choisi
+  // tells what became of the dated collections when they are shown, or when the user has chosen
   const tellDated = datedShown || choice !== undefined
   importing.value = true
   importError.value = ''
@@ -89,9 +89,9 @@ async function confirm() {
         histories: formatNumber(r.histories),
       }),
     ]
-    // par mode : ce qu'est devenue sa collection datée, puis ses trophées ajoutés. Les modes dont le zip n'apporte que
-    // des trophées viennent après. Chaque ligne datée a au moins une phrase (collection datée apportée, ou celle en
-    // cours finie par un trophée) ; un mode sans trophée ajouté n'a pas de phrase de trophées
+    // per mode: what became of its dated collection, then its added trophies. The modes for which the zip only brings
+    // trophies come after. Each dated line has at least one sentence (dated collection brought, or current one ended by
+    // a trophy); a mode without an added trophy has no sentence about trophies
     if (tellDated) {
       const added = (mode: GameMode) => {
         const count = r.trophies.find((tr) => sameMode(tr.mode, mode))?.trophiesAdded ?? 0
@@ -108,12 +108,12 @@ async function confirm() {
         said.push(t('data.import.doneDated', { mode: modeName(l.mode), outcome: l.sentences.join(' ') }))
       }
     }
-    // long : il reste jusqu'à ce que l'utilisateur le ferme
+    // long: it stays until the user closes it
     toast(said.join(' '), 'ok', null)
     emit('close')
   } catch (e) {
-    // le backend demande le choix : la question vient et prend le focus, rien n'a été écrit. Sauf si le choix vient
-    // d'être envoyé : son message dit alors le refus
+    // the backend asks for the choice: the question comes and takes the focus, nothing was written. Unless the choice
+    // has just been sent: its message then tells the refusal
     const choiceRequired = e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED'
     if (choiceRequired && choice === undefined) {
       choiceAsked.value = true
@@ -125,16 +125,16 @@ async function confirm() {
   }
 }
 
-// le focus sur Annuler, pas sur Importer : Entrée ne lance pas un import qui ne garde rien ; Échap ferme aussitôt.
-// Sans défilement : la fenêtre s'ouvre en haut, sur son titre, la date de l'export et l'avertissement
+// the focus goes to Cancel, not to Import: Enter does not start an import that keeps nothing; Escape closes at once.
+// Without scrolling: the window opens at the top, on the date of the export and the warning
 onMounted(() => cancelButton.value!.focus({ preventScroll: true }))
 </script>
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc.stop="emit('close')">
     <div class="dialog" role="dialog" aria-modal="true">
+      <h3 class="dialog-title">{{ t('data.import.title') }}</h3>
       <div class="body">
-        <h3>{{ t('data.import.title') }}</h3>
         <p class="origin muted">
           {{
             t('data.import.origin', { date: formatDate(inspection.exportedAt), version: inspection.applicationVersion })
@@ -243,20 +243,16 @@ onMounted(() => cancelButton.value!.focus({ preventScroll: true }))
 .dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow);
+  /* the room of the frame alone: the body and the foot have their own padding, the scroll bar stays inside the frame */
+  --dialog-pad: 4px;
 }
-/* le contenu défile seul ; le pied (avancement, refus, boutons) reste visible en bas */
+/* the content scrolls alone; the title and the foot (progress, refusal, buttons) stay visible */
 .body,
 .footer {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
+  padding: 16px;
 }
 .body {
   overflow-y: auto;
@@ -276,7 +272,7 @@ h4 {
   font-weight: 600;
   margin-bottom: 6px;
 }
-/* une ligne encadrée par élément du fichier, comme la liste des copies de la collection */
+/* one framed line per element of the file, like the list of the copies of the collection */
 ul {
   list-style: none;
   margin: 0;
@@ -304,14 +300,14 @@ li + li {
 .dated .fate {
   margin-left: 0;
 }
-/* avertissement : jaune, comme les autres avertissements */
+/* warning: yellow, like the other warnings */
 .fewer,
 .won {
   border-left: 3px solid #ffcc66;
   padding-left: 8px;
   color: #ffcc66;
 }
-/* choix entre les collections datées : un cadre, un bouton radio par réponse */
+/* choice between the dated collections: a frame, one radio button per answer */
 .dated-choice {
   display: flex;
   flex-direction: column;
@@ -331,7 +327,7 @@ li + li {
   justify-content: flex-end;
   gap: 8px;
 }
-/* un refus peut donner un chemin sans espace ni tiret : il passe à la ligne n'importe où, comme les toasts */
+/* a refusal can hold a path without space nor hyphen: it wraps anywhere, like the toasts */
 .import-error {
   overflow-wrap: anywhere;
 }

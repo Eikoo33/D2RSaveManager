@@ -7,16 +7,16 @@ import { locationLabel, recordOwner } from '../ownerLabel'
 import ItemTile from './ItemTile.vue'
 
 /**
- * Panneau des favoris, sous le tampon de Transfert › Déplacer : replié par défaut, ouvert ou replié par ▸ / ▾ (état
- * mémorisé). Ouvert : le choix d'une liste (la dernière choisie est mémorisée ; la première quand elle n'existe pas ou
- * plus), ses objets en tuiles comme celles du tampon (`ItemTile` : image, nom dans la couleur de sa qualité, ×N quand
- * il a plusieurs exemplaires, puis le propriétaire et la place de son premier exemplaire, chacun sur sa ligne ; sans
- * exemplaire, la tuile est grisée et dit « Introuvable », suivi du propriétaire où il a été vu en dernier, sa place
- * dessous), et « Mettre dans le tampon ». Le survol d'un objet trouvé est signalé, pour montrer la fiche de son premier
- * exemplaire. Un refus de la mise dans le tampon reste affiché jusqu'au choix d'une autre liste ou à la mise suivante.
+ * Favourites panel, under the buffer of Transfer › Move: folded by default, opened or folded by ▸ / ▾ (state
+ * remembered). Open: the choice of a list (the last one chosen is remembered; the first one when it does not exist or
+ * no longer does), its items as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality,
+ * ×N when it has several copies, then the owner and the place of its first copy, each on its line; without a copy, the
+ * tile is greyed and says "Not found", followed by the owner where it was last seen, its place under it), and "Put in
+ * the buffer". The hovering of an item found is signalled, to show the card of its first copy. A refusal to put into
+ * the buffer stays shown until another list is chosen or the next try.
  */
 const emit = defineEmits<{
-  /** objet trouvé survolé */
+  /** found item hovered */
   hover: [entry: FavouriteItem]
 }>()
 
@@ -31,7 +31,7 @@ function fold() {
   localStorage.setItem(OPEN_KEY, open.value ? 'open' : 'closed')
 }
 
-/** nom de la liste choisie ; la première quand elle n'existe pas (ou plus) */
+/** name of the chosen list; the first one when it does not exist (or no longer does) */
 const chosenName = ref(localStorage.getItem(LIST_KEY))
 const current = computed(() => favourites.lists.find((l) => l.name === chosenName.value) ?? favourites.lists[0])
 function choose(name: string) {
@@ -40,7 +40,7 @@ function choose(name: string) {
   refusal.value = null
 }
 
-/** lignes 2 et 3 de la tuile : le propriétaire et la place du premier exemplaire, ou du dernier endroit vu */
+/** lines 2 and 3 of the tile: the owner and the place of the first copy, or of the last place seen */
 function lines(e: FavouriteItem): [string, string] {
   const r = e.copies[0] ?? e.lastSeen
   if (!r) return [t('favourites.notFound'), '']
@@ -49,7 +49,7 @@ function lines(e: FavouriteItem): [string, string] {
   return [shown, locationLabel(r.location, r.x)]
 }
 
-/** refus de la dernière mise dans le tampon */
+/** refusal of the last try to put into the buffer */
 const refusal = ref<string | null>(null)
 async function toBuffer() {
   refusal.value = null
@@ -63,7 +63,7 @@ async function toBuffer() {
 
 <template>
   <section class="favourites-panel panel">
-    <div class="head">
+    <div class="head title-strip">
       <button
         type="button"
         class="ghost fold"
@@ -126,13 +126,17 @@ async function toBuffer() {
   flex-direction: column;
   gap: 6px;
 }
-/* ▸ / ▾ puis le titre, sur une ligne */
+/* ▸ / ▾ on the left of the title, on one line */
 .head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 6px;
 }
-/* titre de panneau (.panel-title de style.css) dans la ligne d'en-tête, sans marge sous lui */
+.fold {
+  justify-self: start;
+}
+/* panel title (.panel-title of style.css) in the title strip, without a margin under it */
 .panel-title {
   margin: 0;
 }
@@ -141,7 +145,7 @@ async function toBuffer() {
   flex-direction: column;
   gap: 6px;
 }
-/* le choix de la liste, puis son bouton */
+/* the choice of the list, then its button */
 .bar {
   display: flex;
   align-items: center;
@@ -154,7 +158,7 @@ async function toBuffer() {
 p {
   margin: 0;
 }
-/* objet introuvable dans les sauvegardes : tuile grisée */
+/* item not found in the saves: greyed tile */
 .entry.missing {
   opacity: 0.5;
 }

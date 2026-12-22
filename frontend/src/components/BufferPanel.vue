@@ -9,28 +9,27 @@ import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } f
 import ItemTile from './ItemTile.vue'
 
 /**
- * Panneau du tampon de l'onglet Transfert : les objets mis de côté (ils restent dans leur sauvegarde), en tuiles
- * (image, nom, propriétaire, et place dessous) ; le survol d'une tuile est signalé, pour montrer sa fiche. Un objet
- * glissé sur le panneau y entre ; un objet du tampon se glisse sur une case ou un emplacement pour l'y déplacer. Les
- * messages des références retirées ou non vérifiées restent jusqu'à leur fermeture. Le tampon est relu à chaque
- * changement des sauvegardes.
+ * Buffer panel of the Transfer tab: the items set aside (they stay in their save), as tiles (image, name, owner, and
+ * place under it); the hovering of a tile is signalled, to show its card. An item dragged onto the panel enters it; an
+ * item of the buffer is dragged onto a cell or a slot to be moved there. The messages of the references removed or not
+ * verified stay until they are closed. The buffer is read again at each change of the saves.
  */
 const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
 const emit = defineEmits<{
-  /** objet du tampon saisi */
+  /** item of the buffer held */
   drag: [entry: BufferedItem]
-  /** dépôt sur le panneau */
+  /** drop on the panel */
   drop: []
-  /** tuile survolée */
+  /** tile hovered */
   hover: [entry: BufferedItem]
 }>()
 
-/** échec de la dernière action du panneau (retirer, vider) */
+/** failure of the last action of the panel (remove, clear) */
 const refusal = ref<string | null>(null)
 
 followBuffer()
 
-/** nom du propriétaire, comme dans les listes de propriétaires ; son id tant qu'il n'est pas lu */
+/** name of the owner, as in the lists of owners; its id until it is read */
 function entryOwner(entry: BufferedItem) {
   const c = props.characters.find((c) => c.id === entry.ownerId)
   if (c) return ownerLabel(c)
@@ -57,19 +56,19 @@ async function clear() {
 }
 
 /**
- * Le panneau, comme zone de dépôt : entouré de blanc tant qu'un objet glissé le survole (le compteur d'entrées de
- * `itemDrag` ignore le passage d'une tuile à l'autre), sauf une entrée du tampon, qui y est déjà. Un objet compact
- * (rune, gemme, potion…) ne va jamais dans le tampon : le dépôt ne lui est pas proposé, ni le contour.
+ * The panel, as a drop zone: outlined in white while a dragged item is over it (the entry counter of `itemDrag` ignores
+ * the passage from one tile to the other), except an entry of the buffer, which is already there. A compact item (rune,
+ * gem, potion…) never goes into the buffer: neither the drop nor the outline is offered to it.
  */
 const zone = Symbol('tampon')
-/** une entrée du tampon est en cours de glisser */
+/** an entry of the buffer is being dragged */
 const ownDrag = ref(false)
-/** l'objet glissé est un objet compact */
+/** the dragged item is a compact item */
 const compactDrag = () => !!itemDrag.item?.stayIn
 function enter() {
   if (!ownDrag.value && !compactDrag()) enterDropZone(zone)
 }
-/** survol : le dépôt est accepté, sauf pour un objet compact */
+/** hovering: the drop is accepted, except for a compact item */
 function over(e: DragEvent) {
   if (!compactDrag()) e.preventDefault()
 }
@@ -98,7 +97,7 @@ function dragEnd() {
     @dragover="over"
     @drop.prevent="dropHere"
   >
-    <div class="head">
+    <div class="head title-strip">
       <div class="panel-title">{{ t('buffer.title', { n: moveBuffer.entries.length }) }}</div>
       <button
         v-if="moveBuffer.entries.length > 0 || moveBuffer.unverified.length > 0"
@@ -152,20 +151,24 @@ function dragEnd() {
 </template>
 
 <style scoped>
-/* chaque bloc sur sa ligne ; la liste et l'invitation du tampon vide ont la même hauteur (trois rangées de tuiles),
-   pour que le panneau garde sa taille avec ou sans objet (taille des tuiles : .tile-grid de style.css) */
+/* each block on its line; the list and the invitation of the empty buffer have the same height (three rows of tiles),
+   so that the panel keeps its size with or without items (size of the tiles: .tile-grid of style.css) */
 .buffer-panel {
   --entries-height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-/* objet glissé au-dessus : cadre blanc de 2 px, comme l'empreinte, sans changer la taille du panneau */
+/* item dragged over it: white frame of 2 px, like the footprint, in the place of the gold frame, without changing the
+   size of the panel */
 .buffer-panel.drop-target {
   border-color: var(--footprint);
   box-shadow: inset 0 0 0 1px var(--footprint);
 }
-/* tampon vide : l'invitation, centrée dans la place de la liste */
+.buffer-panel.drop-target::before {
+  content: none;
+}
+/* empty buffer: the invitation, centred in the place of the list */
 .buffer-panel > .empty {
   height: var(--entries-height);
   padding: 0;
@@ -174,15 +177,21 @@ function dragEnd() {
   justify-content: center;
   text-align: center;
 }
+/* title centred in the strip, "Empty" at its right edge; same height with or without the button */
 .head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  min-height: 42px;
 }
-/* titre de panneau (.panel-title de style.css) dans la ligne d'en-tête, sans marge sous lui */
+/* panel title (.panel-title of style.css) in the title strip, without a margin under it */
 .panel-title {
+  grid-column: 2;
   margin: 0;
+}
+.clear {
+  justify-self: end;
 }
 p {
   margin: 0;
@@ -204,7 +213,7 @@ p {
   flex: 1;
   color: #ffcc66;
 }
-/* trois rangées de tuiles de haut ; au-delà, la liste défile */
+/* three rows of tiles high; beyond, the list scrolls */
 .entries {
   height: var(--entries-height);
   overflow-y: auto;
