@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T09:58:37Z'
+updated_date: '2026-12-22T10:02:52Z'
 labels:
   - frontend
   - docs
@@ -172,8 +172,9 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 3 | 11 | frontend-developer | Legend row and gold line with the picture of the gold, wired where they exist today | | | to do |
 | 3 | 12 | frontend-developer | Card of an item in three blocks, wired where the card exists today | | | to do |
 | 3 | 13 | frontend-developer | Floating elements rounded (cards, buffer and favourites entries, toast, star menu, open list, tip); floating card moved by its top band, kept inside the window | | | to do |
+| 3b | 21 | frontend-developer | Decisions of the user: the bar of the sub-tabs of the sheet goes across the whole sheet, above its two columns; the message of the last action is dark with a gold hairline, the text of a failure in red; Cinzel only where the mockup puts it (window titles, tabs, titles of grids and groups), every name in Source Sans 3 | | | to do, after wave 3 |
 | 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css) | | | to do |
-| 4 | 15 | frontend-developer | Font licences listed with the other licences (About, installer notice) | | | to do |
+| 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
 | M | - | general-purpose | Mockup of the Transfer tab with the two variants of the marks shown / picked, for the user's choice | 1b3b4fbc / e68debb5 | pages seen by the user, variant B with the tick chosen | done |
@@ -261,4 +262,11 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-22 | Header: the tabs take their tighter sizes up to 1345 px of width instead of 1300 px, so that the French header stays on one line in its widest state. Chosen on the screenshots header-1320.png and header-1320-ex.png | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The bar of the sub-tabs of the character sheet moves now, in TASK-104, across the whole sheet above its two columns (one line at 1440 px), without waiting for TASK-105 | user |
+| 2026-12-22 | Message of the last action: dark with a gold hairline for every message; the text of a failure is red | user |
+| 2026-12-22 | Fonts: follow the mockup. Cinzel for the window titles, the tabs, the titles of grids and of groups; every name (item, character, collection entry, quest, skill) in Source Sans 3 | user |
+| 2026-12-22 | TASK-146 is kept in milestone 1.8, reduced to its regression test and its screenshots | user |
 <!-- SECTION:NOTES:END -->
