@@ -58,6 +58,45 @@ describe('opening place of a floating card beside its anchor', () => {
   })
 })
 
+describe('opening place of a floating card whose place is taken', () => {
+  const RIGHT = { left: '610px', top: '120px' }
+
+  it('opens 24 px further down and right, so that the band of the card under it stays in view', () => {
+    expect(open({ taken: [RIGHT] })).toEqual({ left: '634px', top: '144px' })
+  })
+
+  it('goes on until a free place, whatever the order of the cards', () => {
+    expect(open({ taken: [{ left: '634px', top: '144px' }, RIGHT] })).toEqual({ left: '658px', top: '168px' })
+  })
+
+  it('counts two places less than a pixel apart as the same', () => {
+    expect(open({ taken: [{ left: '610.4px', top: '119.8px' }] })).toEqual({ left: '634px', top: '144px' })
+  })
+
+  it.each([
+    ['only level with it', { left: '300px', top: '120px' }],
+    ['only above it', { left: '610px', top: '60px' }],
+  ])('keeps its place beside a card that is %s', (_, other) => {
+    expect(open({ taken: [other] })).toEqual(RIGHT)
+  })
+
+  it('goes left and up where the room ends on the right and at the bottom', () => {
+    const corner = { anchor: box(510, 600, 200, 200) }
+    expect(open(corner)).toEqual({ left: '720px', top: '350px' })
+    expect(open({ ...corner, taken: [open(corner)] })).toEqual({ left: '696px', top: '326px' })
+  })
+
+  it('goes sideways only when it is as high as the room', () => {
+    const high = { card: { width: 300, height: 900 } }
+    expect(open({ ...high, taken: [open(high)] })).toEqual({ left: '634px', top: '50px' })
+  })
+
+  it('covers the other card when the room has no other place', () => {
+    const full = { card: { width: 1200, height: 900 } }
+    expect(open({ ...full, taken: [open(full)] })).toEqual({ left: '20px', top: '50px' })
+  })
+})
+
 describe('measures of a floating card read in the page', () => {
   /** element that a browser would measure at this place of the window */
   function placed(parent: Element, left: number, top: number, width: number, height: number) {
