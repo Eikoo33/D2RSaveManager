@@ -8,9 +8,8 @@ import CollectionBar from './CollectionBar.vue'
 import CollectionProgressChart from './CollectionProgressChart.vue'
 
 /**
- * Statistiques d'une collection commencée, au-dessus du mur : le résumé (trouvé sur le total, une barre par
- * catégorie), les dernières trouvailles et la progression dans le temps. Côte à côte sur une fenêtre large,
- * empilés sur une étroite.
+ * Statistics of a started collection, above the wall: the summary (found out of the total, a bar per category), the
+ * last finds and the progress over time. Side by side in a wide window, stacked in a narrow one.
  */
 const props = defineProps<{ view: CollectionView }>()
 

@@ -478,9 +478,10 @@ input::placeholder {
   letter-spacing: inherit;
   color: inherit;
 }
-/* the buttons of the strip keep the text of the other buttons */
+/* the buttons of the strip keep the text of the other buttons, on one line: a long title wraps */
 .title-strip > button {
   letter-spacing: normal;
+  white-space: nowrap;
 }
 
 /* grid of item tiles (ItemTile in li): the columns widen to fill the full width (fixed tracks left an empty strip on

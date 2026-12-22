@@ -213,14 +213,14 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
   padding: 10px;
   /* the content stays in its window: the grids wrap, and scroll only when the window is narrower than a grid */
 }
-/* the lists share the width of the row; in a narrow window, the button of the stash goes under them */
+/* the lists share the width of the row, each one wide enough for its prompt; a narrow window takes several rows */
 .owners {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 .owner {
-  flex: 1 1 130px;
+  flex: 1 1 165px;
   min-width: 0;
 }
 /* a list on its prompt is grey; its options stay in the colour of the text */

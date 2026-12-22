@@ -348,6 +348,7 @@ ul {
 /* new list: the field, then its button, at the height of the field */
 .new-list {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 6px;
   margin-top: 10px;
@@ -356,7 +357,7 @@ ul {
   white-space: nowrap;
 }
 .new-list input {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
 }
 /* filter of the lists of the asked item: a small box, closed by ✕ */

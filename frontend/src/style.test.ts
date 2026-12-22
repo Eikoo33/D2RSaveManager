@@ -248,6 +248,23 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped(component), row)).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
   })
 
+  it('keeps the button of a strip on one line next to a long title, which wraps', () => {
+    expect(rule(css, '.window > .window-title,\n.window > .title-strip,\n.dialog > .dialog-title')).toContain(
+      'overflow-wrap: anywhere;',
+    )
+    expect(rule(css, '.title-strip > button')).toContain('white-space: nowrap;')
+  })
+
+  it('gives each owner list the width of its prompt, on several lines in a narrow window', () => {
+    expect(rule(scoped('OwnerPanel'), '.owners')).toContain('flex-wrap: wrap;')
+    expect(rule(scoped('OwnerPanel'), '.owner')).toContain('flex: 1 1 165px;')
+  })
+
+  it('puts the button of a new favourite list under its name when the row is too narrow for both', () => {
+    expect(rule(scoped('FavouritesView'), '.new-list')).toContain('flex-wrap: wrap;')
+    expect(rule(scoped('FavouritesView'), '.new-list input')).toContain('flex: 1 1 140px;')
+  })
+
   it('keeps the title of the equipment clear of the choice of the weapon set', () => {
     expect(rule(scoped('CharacterLayout'), '.grid-block')).toContain('position: relative;')
     expect(rule(scoped('CharacterLayout'), '.swap')).toContain('position: absolute;')
