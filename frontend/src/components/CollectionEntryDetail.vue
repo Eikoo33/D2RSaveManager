@@ -127,9 +127,11 @@ dd {
 }
 .copies-title {
   margin: 12px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
   font-size: 12.5px;
   letter-spacing: 0.08em;
-  color: var(--faint);
+  color: var(--gold);
 }
 .copies {
   list-style: none;

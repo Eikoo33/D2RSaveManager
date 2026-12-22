@@ -60,17 +60,20 @@ describe('palette of the graphic base', () => {
     ['--panel-3', '#26221d'],
     ['--text', '#e9dcc0'],
     ['--muted', '#bcb09a'],
-    ['--faint', '#9a8f7d'],
+    ['--faint', '#b4ac9e'],
     ['--gold', '#c9a45c'],
     ['--gold-pale', '#e3c98a'],
     ['--gold-dim', '#8a6d3b'],
     ['--gold-deep', '#6e5630'],
     ['--border', '#3a3127'],
     ['--border-strong', '#5a4a30'],
-    ['--sapphire', '#3f6fc6'],
     ['--game-red', '#ff4d4d'],
   ])('gives %s the value %s', (name, value) => {
     expect(root(name)).toBe(value)
+  })
+
+  it('declares no colour that nothing reads', () => {
+    expect(css).not.toContain('--sapphire')
   })
 
   it('removes the rounded corners of the shared radius', () => {
@@ -79,6 +82,47 @@ describe('palette of the graphic base', () => {
 
   it('writes the unmet requirements in the red of the game', () => {
     expect(rule(tooltip, '.line.unmet')).toContain('color: var(--game-red);')
+  })
+})
+
+/** contrast ratio (WCAG 2) of two colours of `:root`, written #rrggbb */
+const contrast = (text: string, background: string) => {
+  const [dark, light] = [text, background]
+    .map((name) => {
+      const channels = /^#(..)(..)(..)$/.exec(root(name)!)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
+      const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    })
+    .sort((a, b) => a - b)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+describe('contrast of the texts', () => {
+  const backgrounds = ['--bg', '--panel', '--panel-2', '--panel-3', '--well', '--chosen-bg']
+
+  it('measures the contrast of two colours', () => {
+    expect(contrast('--muted', '--panel-3')).toBeCloseTo(7.38, 1)
+  })
+
+  it.each(['--text', '--muted', '--faint'])('keeps %s at 7:1 or more on every background', (text) => {
+    for (const background of backgrounds) {
+      expect(contrast(text, background), background).toBeGreaterThanOrEqual(7)
+    }
+  })
+
+  it('keeps the three ranks of the text in their order', () => {
+    expect(contrast('--text', '--panel')).toBeGreaterThan(contrast('--muted', '--panel'))
+    expect(contrast('--muted', '--panel')).toBeGreaterThan(contrast('--faint', '--panel'))
+  })
+
+  // floors of the coloured texts: the blue of the charm sources is dark, to stay distinct from the other blues
+  it.each([
+    ['--error', 5.6],
+    ['--charm', 3],
+  ])('keeps %s at %s:1 or more on every background', (text, floor) => {
+    for (const background of backgrounds) {
+      expect(contrast(text, background), background).toBeGreaterThanOrEqual(floor)
+    }
   })
 })
 
@@ -131,9 +175,12 @@ describe('fonts', () => {
     for (const source of Object.values(components)) expect(source).not.toContain('var(--display)')
   })
 
-  it('gives the title above the copies of a collection entry the size of the mockup, its weight to the shared rule', () => {
+  it('gives the title above the copies of a collection entry the look of the mockup, its weight to the shared rule', () => {
     const title = rule(scoped('CollectionEntryDetail'), '.copies-title')
     expect(title).toContain('margin: 12px 0 4px;')
+    expect(title).toContain('padding-top: 10px;')
+    expect(title).toContain('border-top: 1px solid var(--border);')
+    expect(title).toContain('color: var(--gold);')
     expect(title).toContain('font-size: 12.5px;')
     expect(title).toContain('letter-spacing: 0.08em;')
     expect(title).not.toMatch(/font-weight|text-transform/)
@@ -571,6 +618,11 @@ describe('marks of the item shown and of the item picked', () => {
       /background-image:\s*linear-gradient\(var\(--gold\), var\(--gold\)\),\s*linear-gradient\(90deg,/,
     )
     expect(mark).toMatch(/background-size:\s*3px 100%,/)
+  })
+
+  it('writes the status values of the lit row in the main text colour, those that have their own colour excepted', () => {
+    expect(rule(css, row)).toContain('--badge-color: var(--text);')
+    expect(rule(scoped('ItemBadges'), '.item-badge')).toContain('color: var(--badge-color, var(--muted));')
   })
 
   it('puts the gold mark of a copy after the indent, on the line of its group', () => {
