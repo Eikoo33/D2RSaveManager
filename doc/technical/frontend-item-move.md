@@ -36,6 +36,7 @@ The item move of the web application, with its buffer and the favourite lists: c
   - [Buffer button (`BufferToggle`)](#buffer-button-buffertoggle)
   - [Buffer mark (`BufferMark`)](#buffer-mark-buffermark)
   - [Reading the buffer](#reading-the-buffer)
+  - [Place of a buffer entry (`bufferPlace.ts`)](#place-of-a-buffer-entry-bufferplacets)
   - [Buffer panel (`BufferPanel`)](#buffer-panel-bufferpanel)
   - [Drops on the buffer panel](#drops-on-the-buffer-panel)
 - [Favourite lists](#favourite-lists)
@@ -488,7 +489,7 @@ The top band of the card shows the same lines for every hovered item:
 | Hovered item | Owner and place shown |
 |---|---|
 | a tile of an owner panel | those of the item |
-| an entry of the buffer | those of the item of the entry |
+| an entry of the buffer | those of the item of the entry, given by `bufferPlace` (see [Place of a buffer entry](#place-of-a-buffer-entry-bufferplacets)) |
 | an entry of the favourites panel | those of its first copy |
 
 The band holds, in order:
@@ -698,6 +699,34 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 - `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView` and `BufferPanel`. It reads the buffer when a view opens and counts the open views.
 - A single module-level `watch` of `store.revision` reads it again while at least one view is open.
 
+### Place of a buffer entry (`bufferPlace.ts`)
+
+The buffer gives only the id of the owner of an entry. `bufferPlace(entry, characters, stashes)` of `bufferPlace.ts` finds the rest. It returns an `ItemPlace`: where the item is, as a tile or a card shows it.
+
+| Argument | What it is |
+|---|---|
+| `entry` | the `BufferedItem` |
+| `characters` | the characters read by the page (`CharacterInfo[]`) |
+| `stashes` | the shared stashes read by the page (`StashInfo[]`) |
+
+`ItemPlace` is a type of the same module. It holds eight fields of an `ItemRecord`, so an `ItemRecord` is an `ItemPlace` too.
+
+| Field of the result | Value for a buffer entry |
+|---|---|
+| `id` | `entry.itemId`: the item to open on the sheet of the owner |
+| `ownerType` | `stash` when `entry.location` starts with `stash-`, the places of a shared stash. `character` otherwise: the personal stash of a character is `stash` |
+| `ownerId` | `entry.ownerId` |
+| `ownerName` | the name of the character or of the shared stash with that id. The id itself until the owners are read |
+| `ownerClass` | the `className` of the character. Null for a shared stash, and until the owners are read |
+| `folder` | `entry.folder` |
+| `archived` | the `archived` of the character. False for a shared stash, and until the owners are read |
+| `locationLabel` | `entry.locationLabel` |
+
+| Caller | What it does with the result |
+|---|---|
+| `BufferPanel` | the owner line of a tile: `ownerLabel` of `ownerName`, `folder` and `archived` |
+| `MoveView` | the `place` of the floating card of a hovered buffer entry. So its band shows the owner, the class, the place and the size, like the card of any other item |
+
 ### Buffer panel (`BufferPanel`)
 
 In the Transfer tab, `BufferPanel` stands above the two owner panels. It is a window of the page (`section.buffer-panel.window`). Its head is a title strip (`.head.title-strip`). The title "Buffer (N)" / "Tampon (N)" is in the middle. "Empty the buffer" is at the right edge.
@@ -712,7 +741,7 @@ A tile holds:
 
 1. the reduced image (`ItemTypeIcon :item`, as in the item lists);
 2. the name of the described item (`item.name`, in today's item language), in its quality colour (`qualityClass`);
-3. the owner (`.owner`) and, below it, the place (`.place`, `locationLabel`), on two lines. The owner line shows the `ownerId` while the owners are not read;
+3. the owner (`.owner`) and, below it, the place (`.place`, `locationLabel`), on two lines. The owner comes from `bufferPlace` (see [Place of a buffer entry](#place-of-a-buffer-entry-bufferplacets)). The owner line shows the `ownerId` while the owners are not read;
 4. its ✕ (`ghost`).
 
 The image and three lines are the component `ItemTile`, shared with the item tiles of "Move to…" and of `FavouritesPanel`:

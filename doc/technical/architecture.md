@@ -275,6 +275,9 @@ frontend/src/
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel
                     recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel and recordPlace()
                     recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker and FavouritesView
+  bufferPlace.ts    bufferPlace(): owner and place of an item of the buffer, from the characters and the shared stashes read
+                    by the page; type ItemPlace, where an item is as its card shows it. Shared by BufferPanel, MoveView
+                    and ItemCardColumn
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when

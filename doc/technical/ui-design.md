@@ -133,7 +133,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--border-strong` | `#5a4a30` | a few stronger borders: `kbd`, class portrait, hovered character card, a framed question inside a window |
 | `--text` | `#e9dcc0` | text |
 | `--muted` | `#bcb09a` | secondary text, `ghost` buttons, tabs at rest |
-| `--faint` | `#9a8f7d` | faint text: placeholders, hints, dates, counts, the place after an owner name |
+| `--faint` | `#b4ac9e` | faint text: placeholders, hints under a field, dates, counts of a chip, the "base · quality" line of a row, the place after an owner name, the titles of the filter blocks of the Items tab |
 | `--veil` | `rgba(0, 0, 0, 0.6)` | veil over the page, behind a window that opens |
 | `--mark-bg` | `rgba(8, 7, 6, 0.8)` | background of a mark in the corner of an item |
 
@@ -145,7 +145,6 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the current copy of an item |
 | `--gold-dim` | `#8a6d3b` | a quieter gold border; the fill of a gauge |
 | `--gold-deep` | `#6e5630` | the thin lines of the frames: text buttons, item cards, scroll bars |
-| `--sapphire` | `#3f6fc6` | the blue of the gems. No rule reads it: the gems are drawn with their own gradient |
 | `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items; "Unidentified". Never for the text of an error message |
 | `--game-red` | `#ff4d4d` | the red of the texts of the game |
 | `--error` | `#ff6b5e` | text of an error message only |
@@ -304,13 +303,17 @@ The ratios below follow the relative luminance formula of WCAG 2. They are compu
 - A translucent background is painted over what lies under it.
 - A gradient counts by its lightest stop, where a light text has the least contrast.
 
-**The secondary text (`--muted`) reaches 7:1 on every panel.** Its lowest ratio on a background of the palette is 7.38:1, on `--panel-3` and on `--chosen-bg`. It is under 7:1 in two places that are not panels. Both are in the table of the pairs under 7:1.
+**The secondary text (`--muted`) reaches 7:1 on every panel.** Its lowest ratio on a background of the palette is 7.38:1, on `--panel-3` and on `--chosen-bg`. It is under 7:1 in two places that are not panels: the gold highlight of the row of the item shown, and a folder under dragged characters.
+
+**The faint text (`--faint`) reaches 7:1 on every background of the palette too.** Its lowest ratio is 7.02:1, on `--panel-3` and on `--chosen-bg`. It is under 7:1 in one place that is not a panel: the gold highlight of the row of the item shown.
+
+These places are in the table of the pairs under 7:1.
 
 | Text | `--bg` | `--panel` | `--panel-2` | `--panel-3` | `--well` | floating | `--chosen-bg` | item card |
 |---|---|---|---|---|---|---|---|---|
 | `--text` | 14.56 | 13.76 | 12.75 | 11.63 | 14.82 | 14.21 | 11.63 | 14.95 |
 | `--muted` | 9.24 | 8.73 | 8.09 | 7.38 | 9.40 | 9.02 | 7.38 | 9.49 |
-| `--faint` | 6.21 | 5.87 | 5.44 | 4.96 | 6.32 | 6.06 | 4.96 | 6.38 |
+| `--faint` | 8.79 | 8.30 | 7.70 | 7.02 | 8.94 | 8.58 | 7.02 | 9.02 |
 | `--gold` | 8.42 | 7.96 | 7.38 | 6.73 | 8.57 | 8.22 | 6.73 | 8.65 |
 | `--gold-pale` | 12.23 | 11.55 | 10.71 | 9.77 | 12.44 | 11.94 | 9.77 | 12.56 |
 | `--error` | 7.08 | 6.68 | 6.20 | 5.65 | 7.20 | 6.91 | 5.65 | 7.26 |
@@ -344,13 +347,14 @@ The two last columns are not variables:
 | floating | the background of what floats (`.floats`): `rgba(16, 13, 11, 0.98)` at its lightest, over `--panel-3` |
 | item card | the background of a block of an item card (`.card-block`): `rgba(6, 5, 5, 0.97)` over `--panel` |
 
-`--gold-dim`, `--gold-deep` and `--sapphire` colour no text: they draw borders, gauges and gems.
+`--gold-dim` and `--gold-deep` colour no text: they draw borders and gauges.
 
 Other backgrounds a text sits on:
 
 | Text | Background | Ratio |
 |---|---|---|
 | `--muted` (counters of the header) | the header, `#211d1a` at its lightest | 7.81 |
+| `--faint` | the header, `#211d1a` at its lightest | 7.43 |
 | tab of the header at rest, `#c9b48c` | the header | 8.27 |
 | open tab of the header, `#f0d48a` | the header | 11.54 |
 | `--gold-pale` (title) | a title strip, `#0f0d0b` at its lightest | 11.99 |
@@ -366,6 +370,7 @@ Other backgrounds a text sits on:
 | `mule` badge, `#9fc7e8` | `--panel-2` | 9.74 |
 | free-room badge, `#a6e0a6` | its green over `--panel-2` | 9.19 |
 | ethereal status icon, `#9fc4d6` | `--panel` | 10.09 |
+| `--text` (the socket count, and a status icon without a colour of its own) | the gold highlight of the row of the item shown, at its lightest | 9.31. Hovered: 8.67 in the Items tab, 8.07 on a sheet |
 | `--muted` | a history run with an error (6 % of `--red` over `--panel`) | 8.28 |
 | `--muted` | the piece shown of a set (7 % of `--q-set` over the item card) | 8.79 |
 
@@ -373,9 +378,12 @@ Other backgrounds a text sits on:
 
 | Text | Background, and ratio | Where | Reason |
 |---|---|---|---|
-| `--muted` | the gold highlight of the row of the item shown: 5.91 over `--panel` at its left end, 7.82 at its right end. Hovered: 5.50 in the Items tab, 5.12 on a sheet | the status icons and their values on the row of the item shown | the highlight is a mark laid over the panel, not a panel. It tints one row at a time, the one whose card is open beside it |
+| `--muted` | the gold highlight of the row of the item shown: 5.91 over `--panel` at its left end, 7.82 at its right end. Hovered: 5.50 in the Items tab, 5.12 on a sheet | the hollow ☆ and the "+" of the favourite buttons of the row of the item shown. They stand at its right end | the highlight is a mark laid over the panel, not a panel. It tints one row at a time, the one whose card is open beside it |
+| `--faint` | the gold highlight of the row of the item shown: 5.62 over `--panel` at its left end, 7.44 at its right end. Hovered: 5.23 in the Items tab, 4.87 on a sheet | the "base · quality" line, the owners and the place on the row of the item shown | the highlight is a mark laid over the panel, not a panel. It is a passing state of one row, the one whose card is open beside it |
+| ethereal status icon, `#9fc4d6` | the gold highlight of the row of the item shown: 6.83. Hovered: 6.36 in the Items tab, 5.92 on a sheet | the ethereal status icon on the row of the item shown | the same highlight. The icon has a colour of its own, the spectral blue of the ethereal state |
+| `--q-magic` | the gold highlight of the row of the item shown: 4.05. Hovered: 3.77 in the Items tab, 3.51 on a sheet | the status icon of a skill tab bonus on the row of the item shown | the same highlight. The icon has a colour of its own, the one of the magic properties |
+| status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`). On the gold highlight of the row of the item shown, at its left end: 3.99 to 4.40 for these three colours, 4.89 for `fireResist`, 5.16 for `castRate`, 5.44 for `enhancedDamage`, 6.90 for `coldResist`. Hovered, each ratio is lower | the status icons and their values on a row of a list | one colour per statistic: the colour tells the statistics apart. The row of the item shown does not repaint an icon that has a colour of its own |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
-| `--faint` | every background: 4.96 to 6.38. On the gold highlight of the row shown: 3.97 | placeholders, hints under a field, dates, counts of a chip, the "base · quality" line of a row, the place after an owner name, the titles of the filter blocks of the Items tab | the faint level, one step under the secondary text. It annotates a text that is written in `--text` or `--muted` next to it |
 | `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the chosen line of the favourite lists, the chosen tab chip of a stash sheet, the date of a backup shown | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
 | `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
 | `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock | a colour of the game, kept as the game writes it |
@@ -433,9 +441,9 @@ Two fonts ship with the application, in `frontend/src/assets/fonts/`. Each file 
 | the title of an act, in the quests table | `.act-title` |
 | the name of a unique, of a runeword or of a set in the title band of its block | `.card-band` |
 | the word "Legend" of a legend row | `.legend-title` |
-| the title above the copies of a collection entry | — |
+| the title above the copies of a collection entry | `.copies-title` |
 
-Everything else is in the body font: names in the lists, on the tiles, on the character cards, on the item card and in the detail of a collection entry.
+Everything else is in the body font: names in the lists, on the tiles, on the character cards and on the item card, and the name of a collection entry in its detail.
 
 Three details keep the display font readable:
 
@@ -470,6 +478,7 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 - `--panel` background, a 1 px `--gold` border, square corners.
 - Over the border, a second drawing: a deep gold hairline inside the first one, and a flourish at each corner.
 - This drawing is one image, `assets/frame.svg`. A pseudo-element of the window lays it with `border-image`, cut in nine slices: four corners of 24 px, four sides. It needs no extra markup.
+- The pseudo-element cancels the zoom of the page (`zoom: calc(1 / var(--z))`). Its inset and its border are multiplied by `--z`, so the frame keeps the size it has in the zoomed page. Firefox cuts a `border-image` at the wrong places inside an element zoomed by CSS `zoom`: it stretches the corners along the sides.
 - The image cannot read the variables, so its golds are written in it. A test checks that they are those of the palette.
 - A window never sits inside a window.
 - The frame belongs to the window, never to what it holds. An inner block is a panel (below).
@@ -584,7 +593,7 @@ Besides the colours, `:root` (`style.css`) holds:
 
 ### Growth of the page with the screen
 
-The whole page grows on a large screen. `--z` is the zoom of the page. `#app` applies it once (`zoom: var(--z)`), so the layouts, the text, the windows that open and the messages grow together.
+The whole page grows on a large screen. `--z` is the zoom of the page. `#app` applies it once (`zoom: var(--z)`), so the layouts, the text, the windows that open and the messages grow together. Only the drawing of the frame of a window cancels this zoom and sets its sizes itself ([Windows of a page](#windows-of-a-page)).
 
 A step needs a window both wide enough and high enough:
 
@@ -686,6 +695,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 - **A row** of a list whose item is shown:
   - a 3 px `--gold` mark on its left;
   - a gold highlight over the whole line, buffer button included: `rgba(120, 92, 40, 0.42)` on the left to `rgba(70, 54, 26, 0.3)` on the right.
+  - On this row, a status icon without a colour of its own is written in `--text` instead of `--muted`. An icon with a colour of its own keeps it.
   - It applies to a row of a sheet, a row of the Items tab, and a closed group banner that holds the item shown.
   - In the Items tab, a copy listed under its group is indented. Its mark and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
@@ -2070,7 +2080,9 @@ The card of an item, wherever the application shows one. It is a column of block
 **The grip of a floating card.** The band of a floating card is the grip that moves it (section 10).
 
 - It carries a mark of six `--gold-deep` dots at its left edge, and the move cursor.
-- A floating card always has its band, even without a text in it: the band keeps the room of the mark.
+- The band leaves 20 px on its left for the mark.
+- A floating card has its band when its page gives it the place of the item. The Move and Favourites sub-tabs always do, for an item of the buffer too.
+- A card without a band has no grip: it cannot be moved.
 - While the card is moved, its blocks have a full `--gold` line.
 
 #### `ItemTooltip`
@@ -2131,7 +2143,7 @@ The third block of the card of an item.
 
 | Block | What it is | Look |
 |---|---|---|
-| `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, muted, gap 4 × 6) that wrap when they do not fit |
+| `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. An icon without a colour of its own is muted. On the row of the item shown it takes `--text` |
 | `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 % |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
@@ -2341,10 +2353,11 @@ A missing tile opens nothing: its only information, its name, is already on the 
 - Top → bottom:
   1. the name (body font, 17 px, semi-bold, colour of its quality) and the ✕ (`ghost`) on the right;
   2. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
-  3. the title of the copies, in the display font, then one line per copy (12.5 px), behind a 2 px `--gold-deep` left rule:
+  3. the title of the copies: display font, 12.5 px, `--gold`, letter spacing 0.08em, under a 1 px `--border` hairline;
+  4. one line per copy (12.5 px), behind a 2 px `--gold-deep` left rule:
      - a line holds the owner link with its place, the class in faint, the archive-folder badge;
      - the copies socketed in the same item share one line, followed by "×2" in faint, as a quantity of the Items tab;
-  4. or "No copy left in the saves." in `--muted`.
+  5. or "No copy left in the saves." in `--muted`.
 - The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
 
 ### 7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)
@@ -2592,6 +2605,7 @@ The element marked to take the focus at opening:
 | Window | Element |
 |---|---|
 | About | "Close" |
+| restore of a backup of the collection | "Close" |
 | import of the data | Cancel |
 | question | the confirm button |
 | prompt | its field, whose text is selected |
@@ -2754,7 +2768,7 @@ The card of a collection entry can move the same way. No screen shows it floatin
 - Keyboard navigation in the lists.
 - Keyboard-operable lists and menus.
 - Visible gold focus. The main button shows it inside its frame.
-- Secondary text at 7:1 at least on every panel. The pairs under 7:1 are listed with their reason ([Contrast of the texts](#contrast-of-the-texts)).
+- Secondary text and faint text at 7:1 at least on every panel. The pairs under 7:1 are listed with their reason ([Contrast of the texts](#contrast-of-the-texts)).
 - Error text contrast of 5.65:1 at least on the backgrounds of the palette, 6.68:1 on the windows.
 - Windows that open over the page: a dialog role, a name, the focus kept inside and given back (section 9).
 - `role="tab"` and `aria-selected` on the tabs.

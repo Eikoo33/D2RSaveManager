@@ -415,14 +415,14 @@ Four test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items |
-| `src/localStyles.test.ts` | `App.vue` and every component of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals |
+| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items |
+| `src/localStyles.test.ts` | `style.css`, `App.vue` and every component of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, and no window inside a window |
-| `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` written once on `#app`, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
+| `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app` and cancelled only by the frame of a window, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`. So `style.test.ts` can read it.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`. So `style.test.ts`, `localStyles.test.ts` and `screen.test.ts` can read it (`import css from './style.css?raw'`).
 - The tests that read the components find them in their folder with `import.meta.glob`. They cover a new component without any declaration.
 - happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 
@@ -436,6 +436,17 @@ The lists of these tests are exact sets, like the ledgers:
 | the five tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
 | the windows of each view | `windows.test.ts` | per view, the name of each window and the title of its strip |
 | the steps of the zoom | `screen.test.ts` | width, height and zoom of each step |
+
+`style.test.ts` also computes the contrast of the texts. It reads the colours from the variables of `:root` in `style.css` and applies the formula of WCAG 2. It checks six backgrounds: `--bg`, `--panel`, `--panel-2`, `--panel-3`, `--well` and `--chosen-bg`.
+
+| Text | Floor on each of the six backgrounds |
+|---|---|
+| `--text`, `--muted`, `--faint` | 7:1 |
+| `--error` | 5.6:1 |
+| `--charm` | 3:1 |
+
+- It also checks the order of the three ranks on `--panel`: `--text` above `--muted`, `--muted` above `--faint`.
+- A change of one of these colours, or of one of these backgrounds, must keep the floors. The measured ratios are in [ui-design.md, Contrast of the texts](../technical/ui-design.md#contrast-of-the-texts).
 
 Two more rules go with these lists:
 
@@ -460,6 +471,8 @@ So look at a change of a window or of a layout in a real browser before its merg
 - the layout of a tab at several widths;
 - the path of the keyboard focus with Tab and Shift+Tab;
 - the focus given back when a window closes.
+
+Look in Firefox too when a change touches the frame of a window or the zoom of the page. Firefox cuts a `border-image` at the wrong places inside an element zoomed by CSS `zoom`. So the frame cancels the zoom and sets its sizes itself (see [frontend.md, Windows of a page](../technical/frontend.md#windows-of-a-page)).
 
 The tests still pin what they can read:
 

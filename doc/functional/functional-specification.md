@@ -2338,7 +2338,7 @@ API errors are rendered in the interface language.
 - <a id="enf-06"></a>**ENF-06 Accessibility**:
   - keyboard navigation in the lists;
   - dropdown lists operable with the keyboard;
-  - error text contrast of at least 5.7:1;
+  - error text contrast of at least 5.6:1;
   - the windows that open over the page work with the keyboard and with a screen reader.
 
   These windows open over the page:
