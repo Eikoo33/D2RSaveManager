@@ -740,8 +740,5 @@ h2 {
   .detail {
     padding-inline: 10px;
   }
-  .body {
-    --preview-width: 300px;
-  }
 }
 </style>
