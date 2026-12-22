@@ -10,7 +10,7 @@ import BufferMark from './BufferMark.vue'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
 
-/** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
+/** slot of the doll: position and size in cells; numbers of the game (main weapon, then secondary) */
 export interface DollSlot {
   key: string
   locations: number[]
@@ -21,46 +21,46 @@ export interface DollSlot {
 }
 
 /**
- * Poupée d'équipement (personnage ou mercenaire) : chaque objet équipé dans son emplacement, les emplacements
- * vides restent visibles. {@code items} : objets équipés, {@code x} = numéro d'emplacement.
+ * Equipment doll (character or mercenary): each equipped item in its slot, the empty slots stay visible.
+ * `items`: equipped items, `x` = slot number.
  */
 const props = defineProps<{
   items: ItemRecord[]
   slots: DollSlot[]
   cols: number
   rows: number
-  /** jeu d'armes affiché : 0 principal, 1 secondaire */
+  /** weapon set shown: 0 main, 1 secondary */
   weaponSet?: number
   selectedId?: string | null
-  /** glisser-déposer (onglet Transfert) : objets déplaçables, emplacements où déposer */
+  /** drag and drop (Transfer tab): movable items, slots where to drop */
   movable?: boolean
-  /** propriétaire des emplacements (onglet Transfert) : un objet compact d'un autre propriétaire n'y tiendrait pas */
+  /** owner of the slots (Transfer tab): a compact item of another owner would not fit there */
   owner?: string
-  /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
+  /** ids of the arriving items (preview of "Move to…"): outlined in the colour of the buffer */
   arriving?: string[]
-  /** ids des objets inutilisables (conditions non remplies) : fond rouge, comme dans le jeu */
+  /** ids of the unusable items (requirements not met): red background, as in the game */
   unusable?: string[]
-  /** copie de sauvegarde (lecture seule) : ni marque du tampon ni marque des favoris, comme sur ses lignes */
+  /** backup copy (read only): neither the buffer mark nor the favourites mark, as on its rows */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
-  /** objet saisi */
+  /** item held */
   drag: [item: ItemRecord]
-  /** objet survolé */
+  /** item hovered */
   hover: [item: ItemRecord]
-  /** numéro du jeu de l'emplacement où l'objet est déposé */
+  /** number of the game of the slot where the item is dropped */
   drop: [slot: number]
 }>()
 
-/** numéro du jeu de l'emplacement, pour le jeu d'armes affiché */
+/** number of the game of the slot, for the weapon set shown */
 const slotLocation = (slot: DollSlot) => slot.locations[Math.min(props.weaponSet ?? 0, slot.locations.length - 1)]
 
 function slotItem(slot: DollSlot): ItemRecord | undefined {
   return props.items.find((r) => r.x === slotLocation(slot))
 }
 
-/** survol d'un emplacement : accepté seulement avec le glisser-déposer */
+/** hovering of a slot: accepted only with drag and drop */
 function dragOver(e: DragEvent) {
   if (props.movable) e.preventDefault()
 }
@@ -70,8 +70,8 @@ function dragStart(e: DragEvent, r: ItemRecord) {
   emit('drag', r)
 }
 
-/** cette poupée, comme zone où l'objet glissé laisse son empreinte ; la clé de l'emplacement survolé */
-const zone = Symbol('poupée')
+/** this doll, as a zone where the dragged item leaves its footprint; the key of the hovered slot */
+const zone = Symbol('doll')
 const over = ref('')
 function enter(slot: DollSlot) {
   if (props.movable && enterDropZone(zone)) over.value = slot.key
@@ -81,9 +81,9 @@ function dropAt(slot: DollSlot) {
   emit('drop', slotLocation(slot))
 }
 /**
- * contour de l'emplacement survolé : rouge s'il est pris par un autre objet que l'objet glissé, ou s'il n'accepte pas
- * l'objet glissé (son numéro, dans le jeu d'armes affiché, absent de ses emplacements d'équipement), ou si c'est un
- * objet compact d'un autre propriétaire
+ * outline of the hovered slot: red if it is taken by another item than the dragged one, or if it does not accept the
+ * dragged item (its number, in the weapon set shown, is not one of its equipment slots), or if it is a compact item of
+ * another owner
  */
 function outline(slot: DollSlot) {
   if (itemDrag.zone !== zone || over.value !== slot.key) return null
@@ -94,11 +94,11 @@ function outline(slot: DollSlot) {
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
-/** écart entre deux cases, en px (le même que celui de la grille) */
+/** gap between two cells, in px (the same as the one of the grid) */
 const GAP = 3
 /**
- * Taille de l'objet dans son emplacement : sa taille d'inventaire (une arme 1 × 3 dans un emplacement de mains 2 × 4),
- * jamais plus grande que l'emplacement ; la tuile est centrée. Taille inconnue : tout l'emplacement.
+ * Size of the item in its slot: its inventory size (a 1 × 3 weapon in a 2 × 4 hand slot), never larger than the slot;
+ * the tile is centred. Unknown size: the whole slot.
  */
 function tileSize(slot: DollSlot, r: ItemRecord) {
   const size = (n: number | null, max: number) =>
@@ -149,7 +149,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
 </template>
 
 <style scoped>
-/* grille de cases carrées : la hauteur suit la largeur */
+/* grid of square cells: the height follows the width */
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -157,16 +157,20 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   aspect-ratio: var(--cols) / var(--rows);
   gap: 3px;
 }
+/* each slot is a well, like the grids */
 .slot {
   display: flex;
-  /* objet plus petit que l'emplacement : centré */
+  /* item smaller than the slot: centred */
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: rgba(8, 7, 6, 0.6);
+  border: 1px solid #000;
+  background: #080706;
+  /* the rim is drawn in the gap between two slots */
+  box-shadow:
+    inset 0 2px 6px #000,
+    0 0 0 1px #3f3933;
 }
-/* empreinte de l'objet glissé : emplacement blanc s'il est libre et accepte l'objet, rouge sinon */
+/* footprint of the dragged item: white slot if it is free and accepts the item, red otherwise */
 .slot.footprint {
   border-color: var(--footprint);
   box-shadow: inset 0 0 0 1px var(--footprint);
@@ -185,7 +189,6 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   min-height: 0;
   padding: 2px;
   border: 1px solid currentColor;
-  border-radius: 3px;
   background: rgba(30, 25, 19, 0.85);
   cursor: pointer;
   overflow: hidden;
@@ -198,35 +201,33 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   outline-offset: -1px;
   background: rgba(24, 40, 78, 0.9);
 }
-/* objet inutilisable : fond rouge du jeu, gardé au survol ; affiché, il garde ce fond sous le contour bleu de .sel
-   (règle placée après .sel) */
+/* unusable item: red background of the game, kept on hover and when the item is shown (rule placed after .sel) */
 .tile.unusable {
   background: var(--unusable-bg);
 }
-/* objet choisi pour un déplacement : bord intérieur doré, distinct de l'objet affiché (sel) */
+/* item picked for a move: gold inner edge, distinct from the item shown (sel) */
 .tile.picked {
   box-shadow: inset 0 0 0 2px var(--gold);
 }
-/* objet du tampon : sa marque dans le coin haut droit de l'image */
+/* item of the buffer: its mark in the top right corner of the image */
 .tile .corner {
   position: absolute;
   top: 1px;
   right: 1px;
   padding: 1px;
-  border-radius: 3px;
   background: rgba(8, 7, 6, 0.8);
 }
-/* identifiant du jeu en double : sa marque dans le coin haut gauche */
+/* duplicated game identifier: its mark in the top left corner */
 .tile .corner-left {
   right: auto;
   left: 1px;
 }
-/* objet d'une liste de favoris : sa marque dans le coin bas droit */
+/* item of a favourite list: its mark in the bottom right corner */
 .tile .corner-bottom {
   top: auto;
   bottom: 1px;
 }
-/* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
+/* arriving item (preview of "Move to…"): outlined in the colour of the buffer */
 .tile.arriving {
   outline: 2px solid var(--buffer);
   outline-offset: -1px;

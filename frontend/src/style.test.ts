@@ -351,3 +351,37 @@ describe('tabs of the header and sub-tabs', () => {
     expect(header).toMatch(/box-shadow:\s*inset 0 -2px 0 #0c0b0a,\s*inset 0 -3px 0 var\(--gold-deep\);/)
   })
 })
+
+describe('recessed grids', () => {
+  it('sinks the grid of the items into the page, without a rounded corner', () => {
+    const well = rule(scoped('ItemGrid'), '.cells')
+    expect(well).toContain('border: 1px solid #000;')
+    expect(well).toContain('background-color: #080706;')
+    expect(well).toMatch(
+      /box-shadow:\s*inset 0 3px 8px #000,\s*0 0 0 1px #000,\s*0 0 0 2px #3f3933,\s*0 0 0 3px #000;/,
+    )
+  })
+
+  it('sinks each slot of the equipment, in the gap between two slots', () => {
+    const slot = rule(scoped('EquipmentDoll'), '.slot')
+    expect(slot).toContain('border: 1px solid #000;')
+    expect(slot).toContain('background: #080706;')
+    expect(slot).toMatch(/box-shadow:\s*inset 0 2px 6px #000,\s*0 0 0 1px #3f3933;/)
+  })
+
+  it('keeps the border of an item in the colour of its quality', () => {
+    for (const component of ['ItemGrid', 'EquipmentDoll']) {
+      expect(rule(scoped(component), '.tile')).toContain('border: 1px solid currentColor;')
+    }
+  })
+
+  it('outlines the free spots of a size with green dashes, over a very light fill', () => {
+    const spot = rule(scoped('ItemGrid'), '.spot')
+    expect(spot).toContain('border: 2px dashed #3f9a4d;')
+    expect(spot).toContain('background: rgba(60, 170, 80, 0.06);')
+  })
+
+  it.each(['ItemGrid', 'EquipmentDoll'])('leaves no rounded corner in %s', (component) => {
+    expect(scoped(component)).not.toContain('border-radius')
+  })
+})
