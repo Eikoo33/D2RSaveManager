@@ -11,6 +11,10 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | `t108.html`, `t108.png` | the tab with one item picked and a refused drop: the reason is shown at the top of the target panel, at 1440 × 900 |
 | `t108-card.html`, `t108-card.png` | the card of a hovered favourite and the message of the last move with its "Undo" button, at 1440 × 900. The favourite of the card has a gold highlight. The card ends with the band of the favourite lists of the item |
 | `t108-detail.png` | a close-up at scale 2 of the target panel of `t108.html` |
+| `t108-marks-a.html`, `t108-marks-a.png` | variant A of the marks of a grid, at 1440 × 900. The item shown has a gold frame and a gold background. A picked item has a gold line inside its tile, without the gold background. An item shown and picked has both. |
+| `t108-marks-b.html`, `t108-marks-b.png` | variant B of the marks of a grid, at 1440 × 900. The item shown and a picked item have the same mark: a gold frame and a gold background. |
+| `t108-marks-a-detail.png`, `t108-marks-b-detail.png` | a close-up at scale 2 of the grids of the left owner of each variant. This side shows the marks alone. |
+| `t108-marks-a-detail-tick.png`, `t108-marks-b-detail-tick.png` | a close-up at scale 2 of the grids of the right owner of each variant. This side adds a tick to each picked item. |
 | `narrow/t108-1100.png`, `narrow/t108-card-1100.png` | the two pages at 1100 px of width |
 | `wide/t108-1920.png`, `wide/t108-2560.png`, `wide/t108-3840.png` | `t108.html` at 1920 × 1080, 2560 × 1440 and 3840 × 2160 |
 | `wide/t108-card-1920.png`, `wide/t108-card-2560.png`, `wide/t108-card-3840.png` | `t108-card.html` at the same three sizes |
@@ -19,6 +23,22 @@ The mockup is a set of static pages. It is not part of the application, and noth
 | `shot.sh` | the script that takes one screenshot with headless Edge |
 
 Open `t108.html` in a browser to see the mockup. It loads nothing from the network.
+
+## Pages of the marks
+
+The two pages `t108-marks-a.html` and `t108-marks-b.html` compare two ways to mark the items of a grid. No variant uses a blue frame.
+
+Each side shows the same four cases. A line above the grids names the item of each case.
+
+| Case | Left owner | Right owner |
+|---|---|---|
+| Shown, not picked | Crown | Full Helm |
+| Picked, not shown | Boots, Amulet, Small Charm of the inventory | Gloves, Ring, Crown of the inventory |
+| Shown and picked | Chain Gloves | Breast Plate |
+
+The left owner shows the marks alone. The right owner shows the same marks with a tick on each picked item. The other pages of this mockup mark a picked item with a gold outline and this tick.
+
+The styles of the two variants are in `src/t108.css`, under the classes `.marks-a` and `.marks-b` of the page.
 
 ## Layout
 
@@ -36,9 +56,10 @@ Open `t108.html` in a browser to see the mockup. It loads nothing from the netwo
 
 ## Rebuild and screenshots
 
-1. Run `python3 -B src/build.py`. It writes `t108.html` and `t108-card.html`. It also copies the item images it uses into `img/` again. It takes them from `frontend/src/assets/` of the repository.
+1. Run `python3 -B src/build.py`. It writes `t108.html`, `t108-card.html`, `t108-marks-a.html` and `t108-marks-b.html`. It also copies the item images it uses into `img/` again. It takes them from `frontend/src/assets/` of the repository.
 2. Run `./shot.sh <page> <png> <width> <height> [scale]` from WSL to retake a screenshot. For example `./shot.sh t108.html t108.png 1440 900`.
 3. The close-up is a screenshot of `t108.html` at scale 2 (`./shot.sh t108.html t108-detail.png 1440 900 2`). Cut it with `python3 -B src/crop.py t108-detail.png t108-detail.png 1684 262 2868 1504`.
+4. The close-ups of a page of the marks are cut from a screenshot at scale 2 too. The rectangle is `550 650 1080 1490` for the left owner and `2010 650 2540 1490` for the right owner.
 
 The script keeps the Edge profile in the Windows temporary folder, outside the repository.
 

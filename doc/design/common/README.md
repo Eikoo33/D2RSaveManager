@@ -52,6 +52,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 |---|---|---|
 | Card of a collection entry | `collection.css` (`.c-card`, `.c-copies`) | it shows the find (date, origin, monster), not the description of an item |
 | Screen growth of the Transfer tab | `t108.css` | the size of the cells follows the window |
+| Marks of the item shown and of the picked items | `t108.css` (`.marks-a`, `.marks-b`) | two variants to compare, on the pages `t108-marks-a.html` and `t108-marks-b.html` of the Transfer mockup |
 
 ## Change a component
 
