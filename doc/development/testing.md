@@ -452,8 +452,15 @@ The lists of these tests are exact sets, like the ledgers:
 
 - The rules of `.body`, `.preview-column` and `.preview` for the wide sheet are written before the query. None of them follows it, outside a media query. Otherwise a wide rule would win over the narrow one.
 - The threshold of the query is checked against the widths it comes from. Without the 10 px scroll bar (`SCROLL_BAR`), the card (`--preview-width`) and the column gap, it leaves at least `ITEM_ROW` (384 px) to the left column.
-- `ITEM_ROW` is the width under which the name, the status values and the buttons of an item row overlap. It is a measure taken in Edge on the reference saves, in both languages. Take it again when the content of an item row changes.
+- `ITEM_ROW` is the width under which the name, the status values and the buttons of an item row overlap. It is a measure taken in Edge on the reference saves, in both languages.
 - The base width of a quest table, its frame included, stays within `ITEM_ROW`.
+
+`style.test.ts` also guards the status icons (`ItemBadges`) on the row of the item shown. Two tests share the work:
+
+| Test | What it checks |
+|---|---|
+| `writes the value of every status mark of the lit row in the main text colour` | the row sets `--badge-color` to `--text`, and the value (`.text` of `ItemBadges`) reads it |
+| `keeps the pictogram and the border of a status mark in the colour of its statistic on the lit row` | the box of the icon (`.item-badge`) does not read `--badge-color` |
 
 Two more rules go with these lists:
 

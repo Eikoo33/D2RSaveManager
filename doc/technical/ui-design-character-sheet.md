@@ -372,7 +372,7 @@ In the Items tab, under the action bar. It scrolls. Its 12 px right padding keep
 | State | Look |
 |---|---|
 | hover | `--panel-3` background |
-| shown item | a gold highlight over the whole row (a gradient from `rgba(120, 92, 40, 0.42)` to `rgba(70, 54, 26, 0.3)`), and a 3 px `--gold` mark on its left edge. A status icon without a colour of its own takes `--text` |
+| shown item | a gold highlight over the whole row (a gradient from `rgba(120, 92, 40, 0.42)` to `rgba(70, 54, 26, 0.3)`), and a 3 px `--gold` mark on its left edge. The value of every status icon takes `--text`. Its pictogram and its border keep their colour |
 | picked item | its ticked checkbox, and no other mark |
 
 A row never has a blue frame.

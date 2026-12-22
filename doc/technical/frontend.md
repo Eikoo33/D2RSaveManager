@@ -232,11 +232,11 @@ The header shows the file name in a `.badge` pill, then the gold of the stash. T
 
 A collapsible "Layout" block shows the normal tabs as 10 × 10 grids (`ItemGrid`, shared with `CharacterLayout`): all of them, or the chosen tab.
 
-Its place depends on the width of the sheet (Backlog task TASK-51). CSS alone places it. The two columns are the base rules, and the container query `@container stash-sheet (width < 776px)` holds the rules of the narrow sheet. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
+Its place depends on the width of the sheet. CSS alone places it. The two columns are the base rules, and the container query `@container stash-sheet (width < 776px)` holds the rules of the narrow sheet. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
 
 | Width | Arrangement |
 |---|---|
-| wide | two columns from top to bottom: layout then list on the left, item card column on the right, from the top |
+| wide | two columns from top to bottom: layout then list on the left, item card column on the right, from the top (Backlog task TASK-51) |
 | narrow | one column over the whole width: the layout, the list, then the card column |
 
 The body has no layout variant class, only `.full` for the Runes, Gems and Materials tabs. The narrow rule leaves `.full` out (`.body:not(.full)`): these tabs have no card, and their list keeps the rest of the height.
@@ -2252,7 +2252,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The row sets `--badge-color` to `--text`. `ItemBadges` reads it for an icon without a colour of its own, which is `--muted` elsewhere. An icon with a colour of its own keeps it: a statistic (inline colour), `.badge-ethereal`, `.badge-skilltab`, `.badge-sockets` |
+| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The row sets `--badge-color` to `--text`. In `ItemBadges`, only the value (`.text`) reads it. So the value of every status icon is in `--text` on this row. The box of the icon (`.item-badge`) does not read it. So the pictogram and the border keep the colour of the icon: a statistic (inline colour), `.badge-ethereal`, `.badge-skilltab`, `.badge-sockets` |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
 - An unusable item (`.unusable`) keeps its red background under the gold frame.
