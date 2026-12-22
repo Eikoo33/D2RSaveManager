@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { instantMs, type BackupRun } from '../api'
-import { backups, causes, triggerLabel } from '../backups'
+import { backups, causes, nothingCopied, triggerLabel } from '../backups'
 import HistoryPager from './HistoryPager.vue'
 import { formatBytes, formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
 
@@ -74,9 +74,7 @@ function copiedList(names: string): string[] {
                       })
                     }}</span
                   >
-                  <span v-else class="muted">{{
-                    tCount('backup.nothing', r.unchangedFiles, { n: formatNumber(r.unchangedFiles) })
-                  }}</span>
+                  <span v-else class="muted">{{ nothingCopied(r) }}</span>
                   {{ ' '
                   }}<span v-if="r.failedFiles" class="error-text" :title="r.error as string">
                     · {{ tCount('backup.failed', r.failedFiles, { n: r.failedFiles }) }}
