@@ -352,6 +352,17 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(box).toContain('max-height: calc(var(--screen-height) - 32px);')
   })
 
+  // a sheet is as high as its parent: without a height of the window, it would have none
+  it('gives a dialog of a set height that height, limited to the page, without padding around its content', () => {
+    expect(rule(scoped('PopWindow'), '.dialog.sized')).toContain(
+      'height: min(var(--pop-h), calc(var(--screen-height) - 32px));',
+    )
+    const body = rule(scoped('PopWindow'), '.sized > .dialog-body')
+    expect(body).toContain('flex: 1;')
+    expect(body).toContain('padding: 0;')
+    expect(body).toContain('overflow: hidden;')
+  })
+
   it('gives a dialog a deep shadow', () => {
     expect(rule(css, '.dialog')).toContain('box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);')
   })
