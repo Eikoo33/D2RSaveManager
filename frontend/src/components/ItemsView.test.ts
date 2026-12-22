@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import {
   api,
   type BufferedItem,
@@ -205,12 +205,14 @@ describe('search', () => {
   // a view left mounted would search again at each new scan of the next tests
   enableAutoUnmount(afterEach)
 
-  let items: MockInstance<typeof api.items>
+  /** the searches of the tab, without those that read every value of the filters (one item per page) */
+  let items: Mock<typeof api.items>
 
   beforeEach(() => {
     store.toasts.splice(0)
     store.revision = 0
-    items = vi.spyOn(api, 'items').mockImplementation(async () => ({ ...EMPTY, entries: [] }))
+    items = vi.fn<typeof api.items>(async () => ({ ...EMPTY, entries: [] }))
+    vi.spyOn(api, 'items').mockImplementation(async (p) => (p.size === 1 ? EMPTY : items(p)))
   })
 
   async function view(attachTo?: HTMLElement) {
