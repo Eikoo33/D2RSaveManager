@@ -138,12 +138,25 @@ describe('floating card moved by its top band', () => {
     expect(removed).toHaveBeenCalledWith('resize', expect.any(Function))
   })
 
-  it('follows the pointer in a page enlarged by a zoom', async () => {
+  it('follows the pointer in a page enlarged by a zoom, whose translation counts fewer pixels', async () => {
     const w = open()
     Object.defineProperty(w.get('.card').element, 'currentCSSZoom', { value: 2 })
     await down(w)
     await move(w, 650, 150)
     expect(moved(w)).toBe('translate(25px, 20px)')
+  })
+
+  it('stops at the edges of the window in a page enlarged by a zoom', async () => {
+    const w = open()
+    Object.defineProperty(w.get('.card').element, 'currentCSSZoom', { value: 2 })
+    await down(w)
+    // 200 px and 400 px of the window are left on the right and below: half as many pixels of the page
+    await move(w, 9000, 9000)
+    expect(moved(w)).toBe('translate(100px, 200px)')
+    vi.stubGlobal('innerWidth', 900)
+    window.dispatchEvent(new Event('resize'))
+    await w.vm.$nextTick()
+    expect(moved(w)).toBe('translate(50px, 200px)')
   })
 
   it.each(['button', 'a', '.owner i'])('leaves the press on a control of the band (%s) to it', async (control) => {
