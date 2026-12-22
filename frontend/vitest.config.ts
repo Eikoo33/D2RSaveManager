@@ -9,8 +9,8 @@ export default mergeConfig(
       environment: 'happy-dom',
       include: ['src/**/*.test.ts'],
       restoreMocks: true,
-      // Vitest empties the style sheets by default: style.test.ts reads the text of this one
-      css: { include: [/[\\/]src[\\/]style\.css/] },
+      // Vitest empties the style sheets by default: style.test.ts and textures.test.ts read the text of these two
+      css: { include: [/[\\/]src[\\/](style|textures)\.css/] },
       coverage: {
         provider: 'v8',
         // all the source files, even those that no test imports (they count as 0%)
