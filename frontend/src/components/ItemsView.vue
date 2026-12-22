@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { t, tCount } from '../i18n'
@@ -47,6 +47,7 @@ async function search(reset = true) {
     page.value = p
     entries.value = reset ? res.entries : [...entries.value, ...res.entries]
     if (reset) {
+      if (resumeFrom()) void nextTick(keepFocus)
       expanded.value = new Set()
       if (selected.value && !res.entries.some((g) => g.items.some((r) => r.id === selected.value!.id))) {
         selected.value = null
@@ -167,8 +168,28 @@ const navigable = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
 )
 
+/** item whose card was closed by its cross, and its row, which took the focus */
+let closed: { record: ItemRecord; row: HTMLElement } | null = null
+/** this item, as long as its row keeps the focus: the arrows go on from it */
+const resumeFrom = () => (closed?.row === document.activeElement ? closed!.record : null)
+
+/** the cross leaves with the card: the row of the item takes the focus, or the list when the item has no row */
+function closeCard() {
+  const record = navigable.value.find((r) => r.id === selected.value!.id)
+  if (record) {
+    closed = { record, row: listEl.value!.querySelector<HTMLElement>('.row.sel')! }
+    closed.row.focus()
+  } else listEl.value!.focus()
+  selected.value = null
+}
+
+/** new results removed the row that had the focus: the list takes it */
+function keepFocus() {
+  if (!resumeFrom()) listEl.value!.focus()
+}
+
 /** keyboard arrows on the results; the drop-down lists of the tab keep their own */
-const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel')
+const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel', resumeFrom)
 
 // buffer button and mark on each result
 followBuffer()
@@ -277,7 +298,7 @@ followFavourites()
           :item="selected.item"
           :item-id="selected.id"
           :place="selected"
-          @close="selected = null"
+          @close="closeCard"
         />
       </div>
       <div class="results-foot">

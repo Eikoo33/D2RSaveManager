@@ -939,6 +939,87 @@ describe('search', () => {
       expect(selected(w)).toBe('a')
     })
 
+    describe('once the cross has closed the card', () => {
+      /** the tab in the document, for the focus: the row `index` clicked */
+      const chosen = async (index: number) => {
+        const w = await view(document.body)
+        await w.findAll('.list .row')[index].trigger('click')
+        return w
+      }
+      const close = (w: W) => w.get('.card-column button.close').trigger('click')
+
+      it.each([
+        ['ArrowDown', 'c'],
+        ['ArrowUp', 'a'],
+      ])('the row of the item has the focus, without being chosen, and %s goes on from it to %s', async (k, next) => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')], [rec('c')]]))
+        const w = await chosen(1)
+        await close(w)
+        expect(document.activeElement).toBe(w.findAll('.list .row')[1].element)
+        expect(w.find('.row.sel').exists()).toBe(false)
+        expect(w.find('.card-column').exists()).toBe(false)
+        await key(w, k)
+        expect(selected(w)).toBe(next)
+      })
+
+      it('the arrows start at the first item again when the focus has left this row', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')], [rec('c')]]))
+        const w = await chosen(1)
+        await close(w)
+        w.get<HTMLInputElement>('input[type=search]').element.focus()
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('a')
+      })
+
+      it('the banner of a closed group has the focus when the arrows had stopped on it', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('s1'), rec('s2')], [rec('b')]]))
+        const w = await chosen(0)
+        await key(w, 'ArrowDown')
+        await close(w)
+        expect(document.activeElement).toBe(w.get('.group-row').element)
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('b')
+      })
+
+      it('the list has the focus when the copy shown has no row, its group being closed', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('s1'), rec('s2')]]))
+        const w = await view(document.body)
+        await w.get('.group-row').trigger('click')
+        await w.findAll('.row.child')[1].trigger('click')
+        store.revision++
+        await flushPromises()
+        expect(w.find('.row.child').exists()).toBe(false)
+        await close(w)
+        expect(document.activeElement).toBe(w.get('.list').element)
+      })
+
+      it('the focus stays on the row while the results keep it, then goes to the list', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
+        const w = await chosen(1)
+        await close(w)
+        store.revision++
+        await flushPromises()
+        expect(document.activeElement).toBe(w.findAll('.list .row')[1].element)
+
+        items.mockResolvedValue(page([[rec('a')]]))
+        store.revision++
+        await flushPromises()
+        expect(document.activeElement).toBe(w.get('.list').element)
+      })
+
+      it('new results leave the focus where it is when it is not on this row', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
+        const w = await chosen(1)
+        await close(w)
+        const field = w.get<HTMLInputElement>('input[type=search]').element
+        field.focus()
+        items.mockResolvedValue(page([[rec('a')]]))
+        store.revision++
+        await flushPromises()
+        expect(document.activeElement).toBe(field)
+      })
+    })
+
     it('leaves the arrows to the drop-down lists (sockets, owner, sort)', async () => {
       items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
       const w = await view()
