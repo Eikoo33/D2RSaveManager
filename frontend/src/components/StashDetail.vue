@@ -6,6 +6,7 @@ import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import ItemCardColumn from './ItemCardColumn.vue'
+import GoldLine from './GoldLine.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemGrid from './ItemGrid.vue'
@@ -288,7 +289,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
         </div>
         <div class="badges">
           <span class="badge">{{ stash.file }}</span>
-          <span class="badge">{{ t('stash.gold', { gold: formatNumber(stash.gold) }) }}</span>
+          <GoldLine place="stash" :amount="stash.gold" />
         </div>
       </div>
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>

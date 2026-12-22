@@ -6,7 +6,7 @@
 #      (frontend/dist) and the licence notice of the embedded crates (backend/THIRD-PARTY-LICENSES.html, cargo about,
 #      not versioned);
 #   2. prepares installer/build/stage: d2r-save-manager.exe, web/ and the licences (LICENSE of the project,
-#      LICENSE-*.txt of the game data, THIRD-PARTY-LICENSES.html), then checks it;
+#      LICENSE-*.txt of the game data and of the fonts, THIRD-PARTY-LICENSES.html), then checks it;
 #   3. compiles installer/windows/D2RSaveManager.iss with ISCC.exe (Inno Setup 6).
 # The setup version is the one of the Rust workspace (backend/Cargo.toml, [workspace.package]).
 # Variables: ISCC (path of ISCC.exe, else looked for in the Windows profiles), SKIP_BUILD=1 (keeps the
@@ -24,6 +24,8 @@ EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
 # too, and LICENSE-d2data.txt for the values of the Reign of the Warlock tables and for gems.txt,
 # properties.txt and experience.txt)
 GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
+# licences of the two fonts shipped with the front end (SIL Open Font License 1.1), kept next to the font files
+FONTS="$ROOT/frontend/src/assets/fonts"
 
 # Windows paths: wslpath under WSL, cygpath under Git Bash
 if command -v wslpath >/dev/null; then
@@ -75,9 +77,13 @@ cp "$BACKEND/target/release/d2r-save-manager.exe" "$STAGE/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
 cp "$ROOT/LICENSE" "$BACKEND/THIRD-PARTY-LICENSES.html" \
   "$GAME_LICENSES"/LICENSE-*.txt "$STAGE/"
+# the installed name says what the text is: LICENSE-<font>.txt, taken by the LICENSE-*.txt line of the .iss
+cp "$FONTS/cinzel-OFL.txt" "$STAGE/LICENSE-Cinzel.txt"
+cp "$FONTS/sourcesans3-OFL.txt" "$STAGE/LICENSE-SourceSans3.txt"
 # what the setup installs and the backend needs: a missing file stops the build here
 for f in d2r-save-manager.exe web/index.html LICENSE THIRD-PARTY-LICENSES.html \
-  LICENSE-d2s-rs.txt LICENSE-D2ItemToolkit.txt LICENSE-d2data.txt; do
+  LICENSE-d2s-rs.txt LICENSE-D2ItemToolkit.txt LICENSE-d2data.txt \
+  LICENSE-Cinzel.txt LICENSE-SourceSans3.txt; do
   [ -s "$STAGE/$f" ] || { echo "Missing from the stage: $f" >&2; exit 1; }
 done
 

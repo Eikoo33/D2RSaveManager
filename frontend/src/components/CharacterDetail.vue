@@ -15,13 +15,14 @@ import {
   type SkillTrees,
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
-import { formatDate, formatNumber, t } from '../i18n'
+import { formatDate, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import { moveCharacters } from '../dialogs'
 import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
 import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
+import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
@@ -362,8 +363,8 @@ async function restore() {
           <HomonymBadge v-if="character.homonymFolders.length" :folders="character.homonymFolders" />
         </div>
         <div class="badges gold">
-          <span class="badge">{{ t('detail.goldCharacter', { gold: formatNumber(character.gold) }) }}</span>
-          <span class="badge">{{ t('detail.goldStash', { gold: formatNumber(character.stashGold) }) }}</span>
+          <GoldLine place="character" :amount="character.gold" />
+          <GoldLine place="personalStash" :amount="character.stashGold" />
         </div>
       </div>
       <!-- archived character: put it back in the active characters or mules, from each tab -->

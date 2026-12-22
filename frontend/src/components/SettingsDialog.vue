@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { LOG_LEVELS, type LogLevel, type Settings } from '../api'
 import DataPanel from './DataPanel.vue'
 import LogPanel from './LogPanel.vue'
+import PopWindow from './PopWindow.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { config, saveSettings } from '../config'
 import { confirmDialog } from '../dialogs'
@@ -87,9 +88,9 @@ async function save() {
 </script>
 
 <template>
-  <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <div class="dialog">
-      <h3 class="dialog-title">{{ t('settings.title') }}</h3>
+  <!-- same width on every tab: the table of the Log needs it, the window does not change from one tab to another -->
+  <PopWindow :title="t('settings.title')" :width="1000" :role="null" top @close="emit('close')">
+    <template #head>
       <!-- tab bar: shared style of style.css (.subtabs) -->
       <div class="subtabs" role="tablist">
         <button
@@ -104,118 +105,98 @@ async function save() {
           {{ t(`settings.tab.${k}`) }}
         </button>
       </div>
-      <div class="tab-panel" role="tabpanel">
-        <form v-if="tab === 'settings'" class="pane" @submit.prevent="save">
-          <label>
-            <span>{{ t('settings.savesDir') }}</span>
-            <input v-model="savesDir" type="text" spellcheck="false" />
-            <small class="faint">
-              Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code> — WSL:
-              <code>/mnt/c/Users/&lt;{{ t('settings.you') }}&gt;/Saved Games/Diablo II Resurrected</code>
-            </small>
+    </template>
+    <div role="tabpanel">
+      <form v-if="tab === 'settings'" id="settings-form" class="pane" @submit.prevent="save">
+        <label>
+          <span>{{ t('settings.savesDir') }}</span>
+          <input v-model="savesDir" type="text" spellcheck="false" />
+          <small class="faint">
+            Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code> — WSL:
+            <code>/mnt/c/Users/&lt;{{ t('settings.you') }}&gt;/Saved Games/Diablo II Resurrected</code>
+          </small>
+        </label>
+        <label>
+          <span>{{ t('settings.language') }}</span>
+          <select v-model="language">
+            <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
+          </select>
+        </label>
+        <label>
+          <span>{{ t('settings.itemLanguage') }}</span>
+          <select v-model="itemLanguage">
+            <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
+          </select>
+          <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
+        </label>
+        <small class="faint">{{ t('settings.scanMoved') }}</small>
+        <label>
+          <span>{{ t('settings.muleRegex') }}</span>
+          <input
+            v-model="muleRegex"
+            type="text"
+            spellcheck="false"
+            placeholder="^(Mule|Toto)"
+            :class="{ invalid: muleError }"
+          />
+          <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
+          <small v-else class="faint">{{ t('settings.muleHint') }}</small>
+        </label>
+        <div class="field">
+          <label class="check">
+            <input v-model="showMiscItems" type="checkbox" />
+            <span>{{ t('settings.showMiscItems') }}</span>
           </label>
-          <label>
-            <span>{{ t('settings.language') }}</span>
-            <select v-model="language">
-              <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
-            </select>
-          </label>
-          <label>
-            <span>{{ t('settings.itemLanguage') }}</span>
-            <select v-model="itemLanguage">
-              <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
-            </select>
-            <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
-          </label>
-          <small class="faint">{{ t('settings.scanMoved') }}</small>
-          <label>
-            <span>{{ t('settings.muleRegex') }}</span>
-            <input
-              v-model="muleRegex"
-              type="text"
-              spellcheck="false"
-              placeholder="^(Mule|Toto)"
-              :class="{ invalid: muleError }"
-            />
-            <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
-            <small v-else class="faint">{{ t('settings.muleHint') }}</small>
-          </label>
-          <div class="field">
-            <label class="check">
-              <input v-model="showMiscItems" type="checkbox" />
-              <span>{{ t('settings.showMiscItems') }}</span>
-            </label>
-            <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
-          </div>
-          <div class="field">
-            <label class="check">
-              <input v-model="gameModeLocked" class="lock" type="checkbox" />
-              <span>{{ t('settings.gameModeLocked') }}</span>
-            </label>
-            <small class="faint">{{ t('settings.gameModeLockedHint') }}</small>
-          </div>
-          <div class="field">
-            <label class="check">
-              <input v-model="datedCollections" class="dated" type="checkbox" />
-              <span>{{ t('settings.datedCollections') }}</span>
-            </label>
-            <small class="faint">{{ t('settings.datedCollectionsHint') }}</small>
-          </div>
-          <label>
-            <span>{{ t('settings.logLevel') }}</span>
-            <select v-model="logLevel">
-              <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.level.${l}`) }}</option>
-            </select>
-            <small class="faint">{{ t('settings.logLevelHint') }}</small>
-          </label>
-          <div class="actions">
-            <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
-            <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
-          </div>
-        </form>
-        <div v-else class="pane">
-          <LogPanel v-if="tab === 'log'" />
-          <DataPanel v-else />
-          <div class="actions">
-            <button type="button" @click="emit('close')">{{ t('close') }}</button>
-          </div>
+          <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
         </div>
+        <div class="field">
+          <label class="check">
+            <input v-model="gameModeLocked" class="lock" type="checkbox" />
+            <span>{{ t('settings.gameModeLocked') }}</span>
+          </label>
+          <small class="faint">{{ t('settings.gameModeLockedHint') }}</small>
+        </div>
+        <div class="field">
+          <label class="check">
+            <input v-model="datedCollections" class="dated" type="checkbox" />
+            <span>{{ t('settings.datedCollections') }}</span>
+          </label>
+          <small class="faint">{{ t('settings.datedCollectionsHint') }}</small>
+        </div>
+        <label>
+          <span>{{ t('settings.logLevel') }}</span>
+          <select v-model="logLevel">
+            <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.level.${l}`) }}</option>
+          </select>
+          <small class="faint">{{ t('settings.logLevelHint') }}</small>
+        </label>
+      </form>
+      <div v-else class="pane">
+        <LogPanel v-if="tab === 'log'" />
+        <DataPanel v-else />
       </div>
     </div>
-  </div>
+    <template #foot>
+      <template v-if="tab === 'settings'">
+        <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
+        <!-- outside the form, which scrolls: the button names it -->
+        <button type="submit" form="settings-form" class="primary" :disabled="saving">
+          {{ t('settings.save') }}
+        </button>
+      </template>
+      <button v-else type="button" @click="emit('close')">{{ t('close') }}</button>
+    </template>
+  </PopWindow>
 </template>
 
 <style scoped>
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: var(--veil);
-  display: grid;
-  /* at the top, not in the middle: the window does not move when the height of the tab changes */
-  justify-items: center;
-  align-items: start;
-  z-index: 90;
-}
-/* same width on every tab: the table of the Log needs it, the window does not change from one tab to another */
-.dialog {
-  /* same gap at the top and, at most, at the bottom; beyond that, the panel of the tab scrolls */
-  --edge: 112px;
-  margin-top: var(--edge);
-  max-height: calc(100vh - 2 * var(--edge));
-  width: min(1000px, calc(100vw - 32px));
-  gap: 16px;
-}
-.tab-panel {
-  min-height: 0;
-  overflow-y: auto;
-}
 .pane {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 .subtabs {
-  margin-top: -4px;
+  margin: 8px 18px 0;
 }
 label {
   display: flex;
@@ -251,16 +232,5 @@ code {
 }
 .invalid {
   border-color: var(--red);
-}
-/* buttons stuck to the bottom of the scrolling panel; opaque background and 16 px above (the gap as padding) */
-.actions {
-  position: sticky;
-  bottom: 0;
-  margin-top: -16px;
-  padding-top: 16px;
-  background: var(--panel);
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 </style>

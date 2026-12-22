@@ -4,7 +4,9 @@ import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
 import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import { skillKey } from '../skillKeys'
+import { weaponSetOptions } from '../weaponSets'
 import StatSources from './StatSources.vue'
+import ViewSelector from './ViewSelector.vue'
 
 /**
  * Skills tab of the sheet: the three trees of the class side by side (wrapping when the tab is narrow), each in its
@@ -87,17 +89,12 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
          edge of the trees of the first line, whatever the width of the tab -->
     <div class="trees-block">
       <div class="swap">
-        <button
-          v-for="(label, i) in ['I', 'II']"
-          :key="label"
-          type="button"
-          class="ghost small"
-          :class="{ on: weaponSet === i }"
-          :title="t('layout.weaponSet', { n: label })"
-          @click="weaponSet = i"
-        >
-          {{ label }}
-        </button>
+        <ViewSelector
+          v-model="weaponSet"
+          :label="t('layout.weaponSets')"
+          show-label
+          :options="weaponSetOptions()"
+        />
       </div>
       <div class="trees">
         <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
@@ -263,15 +260,6 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 .swap {
   display: flex;
   justify-content: flex-end;
-  gap: 4px;
-}
-.swap button {
-  padding: 1px 8px;
-  font-size: 11px;
-}
-.swap button.on {
-  border-color: var(--gold-dim);
-  color: var(--gold);
 }
 /* three trees of fixed width (the grid of the game), side by side, wrapping when the tab is narrow */
 .trees {

@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T09:44:59Z'
+updated_date: '2026-12-22T10:34:52Z'
 labels:
   - frontend
   - docs
@@ -15,6 +15,7 @@ references:
 modified_files:
   - .claude/agents/frontend-developer.md
   - CLAUDE.md
+  - README.md
   - doc/design/common/README.md
   - doc/design/transfer-tab-mockup/README.md
   - doc/design/transfer-tab-mockup/src/build.py
@@ -29,6 +30,8 @@ modified_files:
   - doc/design/transfer-tab-mockup/t108-marks-b.html
   - doc/design/transfer-tab-mockup/t108-marks-b.png
   - doc/design/transfer-tab-mockup/t108.html
+  - doc/installation/windows-installer.md
+  - doc/procedures/installer-manual-test.md
   - frontend/src/App.test.ts
   - frontend/src/App.vue
   - frontend/src/assets/fonts/cinzel-OFL.txt
@@ -36,10 +39,12 @@ modified_files:
   - frontend/src/assets/fonts/sourcesans3-OFL.txt
   - frontend/src/assets/fonts/sourcesans3-var.ttf
   - frontend/src/assets/frame.svg
+  - frontend/src/assets/gold.png
   - frontend/src/classIcons.test.ts
   - frontend/src/classIcons.ts
   - frontend/src/collectionWall.test.ts
   - frontend/src/collectionWall.ts
+  - frontend/src/components/AboutDialog.test.ts
   - frontend/src/components/AboutDialog.vue
   - frontend/src/components/BackupRestore.vue
   - frontend/src/components/BackupSettings.vue
@@ -47,6 +52,7 @@ modified_files:
   - frontend/src/components/BufferPanel.vue
   - frontend/src/components/CarryConflicts.vue
   - frontend/src/components/CharacterCard.vue
+  - frontend/src/components/CharacterDetail.test.ts
   - frontend/src/components/CharacterDetail.vue
   - frontend/src/components/CharacterLayout.test.ts
   - frontend/src/components/CharacterLayout.vue
@@ -59,10 +65,12 @@ modified_files:
   - frontend/src/components/CollectionTile.test.ts
   - frontend/src/components/CollectionTile.vue
   - frontend/src/components/CollectionView.vue
+  - frontend/src/components/CollectionWall.test.ts
   - frontend/src/components/CollectionWall.vue
   - frontend/src/components/CopiesPanel.vue
   - frontend/src/components/DataImportDialog.test.ts
   - frontend/src/components/DataImportDialog.vue
+  - frontend/src/components/DialogHost.test.ts
   - frontend/src/components/DialogHost.vue
   - frontend/src/components/EquipmentDoll.test.ts
   - frontend/src/components/EquipmentDoll.vue
@@ -74,6 +82,8 @@ modified_files:
   - frontend/src/components/FolderSidebar.test.ts
   - frontend/src/components/FolderSidebar.vue
   - frontend/src/components/FreeSpacePanel.vue
+  - frontend/src/components/GoldLine.test.ts
+  - frontend/src/components/GoldLine.vue
   - frontend/src/components/ItemBadges.test.ts
   - frontend/src/components/ItemBadges.vue
   - frontend/src/components/ItemFavouriteLists.vue
@@ -83,7 +93,10 @@ modified_files:
   - frontend/src/components/ItemTile.vue
   - frontend/src/components/ItemTooltip.vue
   - frontend/src/components/ItemTypeIcon.vue
+  - frontend/src/components/ItemsView.test.ts
   - frontend/src/components/ItemsView.vue
+  - frontend/src/components/LegendRow.test.ts
+  - frontend/src/components/LegendRow.vue
   - frontend/src/components/LogPanel.vue
   - frontend/src/components/MercenaryAuras.vue
   - frontend/src/components/MercenaryCard.vue
@@ -93,24 +106,35 @@ modified_files:
   - frontend/src/components/OwnerPanel.test.ts
   - frontend/src/components/OwnerPanel.vue
   - frontend/src/components/PickMark.vue
+  - frontend/src/components/PopWindow.test.ts
+  - frontend/src/components/PopWindow.vue
   - frontend/src/components/QuestDetails.vue
   - frontend/src/components/QuestsPanel.vue
   - frontend/src/components/ScansView.vue
   - frontend/src/components/SetPanel.vue
+  - frontend/src/components/SettingsDialog.test.ts
   - frontend/src/components/SettingsDialog.vue
   - frontend/src/components/SizeSelect.vue
   - frontend/src/components/SkillDetails.vue
+  - frontend/src/components/SkillTreesPanel.test.ts
   - frontend/src/components/SkillTreesPanel.vue
+  - frontend/src/components/StashDetail.test.ts
   - frontend/src/components/StashDetail.vue
   - frontend/src/components/StatSources.vue
   - frontend/src/components/TransferView.vue
+  - frontend/src/components/ViewSelector.test.ts
+  - frontend/src/components/ViewSelector.vue
+  - frontend/src/dialogs.ts
   - frontend/src/localStyles.test.ts
   - frontend/src/locales/en.ts
   - frontend/src/locales/fr.ts
   - frontend/src/style.css
   - frontend/src/style.test.ts
+  - frontend/src/weaponSets.ts
   - frontend/src/windows.test.ts
   - frontend/vitest.config.ts
+  - installer/windows/D2RSaveManager.iss
+  - installer/windows/build.sh
 type: enhancement
 ordinal: 112000
 ---
@@ -166,14 +190,15 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 2b | 18 | frontend-developer | Correction asked by the user on the first screenshot: the gold frame and the title strip go to the windows of the page, as the mockups draw them (the columns of a tab: Locations, list, sheet; three or four per screen, class win of the mockups), not to each inner panel. The grids of a sheet lose their frame and their strip: a plain small-capitals title above a recessed grid; shared classes window and dialog, test windows.test.ts | 3f90fe50, c68a1f40 / cfce63b3 | green on the result merged with increment 19: 110 files, 2328 tests, 100% lines and branches, build passes | done |
 | 2b | 19 | frontend-developer | Header: under about 1560 px of width the title D2R Save Manager leaves and the logo stays alone (today under 1300 px), so that the header stays on one line; tip on the padlock of the locked game mode, in English and in French (threshold 1560 px, key gameMode.locked) | 0c85b24a / fc4eb9cd | green: 109 files, 2303 tests, 100% lines and branches, build passes | done |
 | 2b | 20 | frontend-developer | Consolidation of the cleaning: one guard test for every component, the files of the grids and marks under it (names still in Georgia, literal colours), variables --ok and --warn, guard of the tick on a read-only sheet, threshold of the title raised to 1600 px, sub-tabs of the sheet at the sizes of the mockup (one line needs the bar across the whole sheet: left to TASK-105) | 44b16433 to 37b667c9 / c551e85f | green: 109 files, 2422 tests, 100% lines and branches, build passes | done |
-| 3 | 8 | frontend-developer | Shared window that opens over a page, wired in Settings and About | | | to do |
-| 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), wired in DialogHost | | | to do |
-| 3 | 10 | frontend-developer | Choice among views with their counts, wired where such a choice exists today | | | to do |
-| 3 | 11 | frontend-developer | Legend row and gold line with the picture of the gold, wired where they exist today | | | to do |
+| 3 | 8 | frontend-developer | Shared window that opens over a page, component PopWindow, wired in the six dialogs | adce9398 to eac39923 / dc1d681b | green alone (110 files, 2428 tests) and joined with increments 10 and 11 (113 files, 2455 tests), 100% lines and branches, build passes; each first run lost workers to the load of the machine, second run clean | done |
+| 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), kept in DialogHost on the shared window | 15cfc3ee, eac39923 / dc1d681b | same runs | done |
+| 3 | 10 | frontend-developer | Choice among views with their counts, component ViewSelector, wired in the Items location, the Collection filter and the two weapon set choices; no Quests / Waypoints switch exists today | 8cb40f0d / dc1d681b | same joined run | done |
+| 3 | 11 | frontend-developer | Legend row and gold line with the picture of the gold, components LegendRow (no legend row exists today: wired nowhere) and GoldLine (wired in the two sheets) | 2943f867, 4a82cbc3, 503b3eaf / dc1d681b | same joined run | done |
 | 3 | 12 | frontend-developer | Card of an item in three blocks, wired where the card exists today | | | to do |
 | 3 | 13 | frontend-developer | Floating elements rounded (cards, buffer and favourites entries, toast, star menu, open list, tip); floating card moved by its top band, kept inside the window | | | to do |
+| 3b | 21 | frontend-developer | Decisions of the user: the bar of the sub-tabs of the sheet goes across the whole sheet, above its two columns; the message of the last action is dark with a gold hairline, the text of a failure in red; Cinzel only where the mockup puts it (window titles, tabs, titles of grids and groups), every name in Source Sans 3 | | | to do, after wave 3 |
 | 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css) | | | to do |
-| 4 | 15 | frontend-developer | Font licences listed with the other licences (About, installer notice) | | | to do |
+| 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
 | M | - | general-purpose | Mockup of the Transfer tab with the two variants of the marks shown / picked, for the user's choice | 1b3b4fbc / e68debb5 | pages seen by the user, variant B with the tick chosen | done |
@@ -253,4 +278,26 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Shared variables for the repeated colours: ok, warn, chosen-bg, spot-line, spot-bg, veil, well, mark-bg; a test refuses a literal written in three components or more | developer |
 | 2026-12-22 | Title of the header hidden up to 1600 px, to keep a margin over the 1560 px measured in French | orchestrator |
 | 2026-12-22 | Sub-tabs of the sheet: at the sizes of the mockup they still take two lines at 1440 px, because their bar sits in the left column of the sheet (410 px for 533 px in English, 660 px in French). One line needs the bar across the whole sheet, as the mockup draws it: a layout change proposed for TASK-105, to be confirmed by the user | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Accepted on the screenshot transfer-picked.png: the tick of a picked item sits in the bottom left corner of its tile | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Header: the tabs take their tighter sizes up to 1345 px of width instead of 1300 px, so that the French header stays on one line in its widest state. Chosen on the screenshots header-1320.png and header-1320-ex.png | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The bar of the sub-tabs of the character sheet moves now, in TASK-104, across the whole sheet above its two columns (one line at 1440 px), without waiting for TASK-105 | user |
+| 2026-12-22 | Message of the last action: dark with a gold hairline for every message; the text of a failure is red | user |
+| 2026-12-22 | Fonts: follow the mockup. Cinzel for the window titles, the tabs, the titles of grids and of groups; every name (item, character, collection entry, quest, skill) in Source Sans 3 | user |
+| 2026-12-22 | TASK-146 is kept in milestone 1.8, reduced to its regression test and its screenshots | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Every dialog opens in the shared window PopWindow; a guard test forbids another veil, frame or aria-modal elsewhere. Each dialog keeps its behaviour of today (focus at opening, Escape, role). Buttons sit in a fixed foot; widths of the mockups: question 500, About 540, import 640 px; no blur behind a question | developer, to be accepted by the user |
+| 2026-12-22 | Not added, to ask the user: focus kept inside a dialog, focus given back at closing, label read from the title, and a dialog role for the Settings window (none of them exists today) | orchestrator |
+| 2026-12-22 | New texts to confirm: alternative text of the gold picture (Gold / Or), name of the weapon set choice (Weapon set / Jeu d armes) | developer, to be accepted by the user |
+| 2026-12-22 | Dead-code candidates, not removed: the i18n keys detail.goldCharacter, detail.goldStash and stash.gold, replaced by GoldLine | developer |
 <!-- SECTION:NOTES:END -->

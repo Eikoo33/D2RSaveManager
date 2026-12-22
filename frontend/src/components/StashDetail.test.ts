@@ -69,14 +69,18 @@ async function detail() {
 const badges = (w: Awaited<ReturnType<typeof detail>>) =>
   w.findAll('header .badges .badge').map((b) => b.text().replace(/\s/g, ' '))
 
-describe('gold badge of the shared stash', () => {
+/** gold line of the header, its number with plain spaces */
+const goldLine = (w: Awaited<ReturnType<typeof detail>>) =>
+  w.get('header .badges .gold-line').text().replace(/\s/g, ' ')
+
+describe('gold of the shared stash', () => {
   it('shows the total gold of the stash', async () => {
-    expect(badges(await detail())).toContain('Gold in stash: 2,500,000')
+    expect(goldLine(await detail())).toBe('Stash: 2,500,000')
   })
 
   it('in French', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
-    expect(badges(await detail())).toContain('Or dans le coffre : 2 500 000')
+    expect(goldLine(await detail())).toBe('Coffre : 2 500 000')
   })
 })
 
@@ -185,11 +189,11 @@ describe('sheet of the shared stash', () => {
       expect(w.get('header .sub').text().replace(/\s+/g, ' ')).toBe(said)
     })
 
-    it('shows the name, the summary, the file and the date of the change', async () => {
+    it('shows the name, the summary, the file and the modification date', async () => {
       const w = await sheet()
       expect(w.get('header h2').text()).toBe('Softcore')
       expect(w.get('header .sub').text()).toBe('5 tabs · 14 items')
-      expect(badges(w)).toEqual(['SharedStashSoftCoreV2.d2i', 'Gold in stash: 2,500,000'])
+      expect(badges(w)).toEqual(['SharedStashSoftCoreV2.d2i'])
       expect(text(w.get('.files').text())).toBe('Modified')
       expect(w.find('.partial').exists()).toBe(false)
     })

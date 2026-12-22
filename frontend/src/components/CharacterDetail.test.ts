@@ -94,20 +94,20 @@ async function detail() {
 }
 
 const badges = (w: Awaited<ReturnType<typeof detail>>) => w.findAll('header .badges .badge').map((b) => b.text())
+/** gold lines of the header, their numbers with plain spaces */
+const goldLines = (w: Awaited<ReturnType<typeof detail>>) =>
+  w.findAll('header .badges.gold .gold-line').map((line) => line.text().replace(/\s/g, ' '))
 
-describe('gold badges of the character sheet', () => {
+describe('gold of the character sheet', () => {
   it('shows apart the gold on the character and the gold of the personal stash', async () => {
     const w = await detail()
-    expect(badges(w)).toContain('Gold on character: 1,234')
-    expect(badges(w)).toContain('Gold in personal stash: 49,756')
+    expect(goldLines(w)).toEqual(['Character: 1,234', 'Personal stash: 49,756'])
   })
 
   it('in French', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await detail()
-    const text = badges(w).map((s) => s.replace(/\s/g, ' '))
-    expect(text).toContain('Or sur le personnage : 1 234')
-    expect(text).toContain('Or dans le coffre personnel : 49 756')
+    expect(goldLines(w)).toEqual(['Personnage : 1 234', 'Coffre personnel : 49 756'])
   })
 })
 
@@ -130,8 +130,8 @@ describe('status badges of the character sheet', () => {
   })
 })
 
-describe('line of the gold badges', () => {
-  it('puts the gold under the status badges of an archived mule, in a line of its own', async () => {
+describe('row of the gold', () => {
+  it('puts the gold under the state badges of an archived mule, in a row of its own', async () => {
     store.status = { language: 'en', muleRegex: '^Mule' } as Status
     const character = { ...CHARACTER, name: 'MuleA', archived: true, folder: 'old' }
     const w = mount(CharacterDetail, { props: { character, folders: [] } })
@@ -141,22 +141,19 @@ describe('line of the gold badges', () => {
     expect(rows[0].classes()).not.toContain('gold')
     expect(rows[0].text()).toContain('Mule')
     expect(rows[0].getComponent(FolderBadge).text()).toBe('Archived: old')
-    expect(rows[0].text()).not.toContain('Gold')
+    expect(rows[0].find('.gold-line').exists()).toBe(false)
     expect(rows[1].classes()).toContain('gold')
-    expect(rows[1].findAll('.badge').map((b) => b.text())).toEqual([
-      'Gold on character: 1,234',
-      'Gold in personal stash: 49,756',
-    ])
+    expect(goldLines(w)).toEqual(['Character: 1,234', 'Personal stash: 49,756'])
   })
 
-  it('renders only the line of the gold without a status badge', async () => {
+  it('shows only the row of the gold without a state badge', async () => {
     const w = await detail()
     const rows = w.findAll('header .badges')
     expect(rows).toHaveLength(1)
     expect(rows[0].classes()).toContain('gold')
   })
 
-  it('tells, alone in the status line, a character present in other folders', async () => {
+  it('marks a character present in other folders, alone in the row of the states', async () => {
     const character = { ...CHARACTER, homonymFolders: ['old'] }
     const w = mount(CharacterDetail, { props: { character, folders: [] } })
     await flushPromises()
@@ -859,16 +856,16 @@ describe('sheet of the character', () => {
       try {
         store.status = { language: 'fr', muleRegex: '' } as Status
         const w = await overview({ ...CHARACTER, classId: 7, className: 'Démoniste' })
-        expect(w.find('header img').exists()).toBe(false)
+        expect(w.find('header img.portrait').exists()).toBe(false)
         expect(w.get('header .portrait.abbr').text()).toBe('Dé')
       } finally {
         CLASS_IMAGE[7] = image
       }
     })
 
-    it('shows the first two letters of the name sent for a class that the front end does not know', async () => {
+    it('shows the first two letters of the name sent for a class the front end does not know', async () => {
       const w = await sheet({ ...CHARACTER, classId: 8, className: 'Bard' })
-      expect(w.find('header img').exists()).toBe(false)
+      expect(w.find('header img.portrait').exists()).toBe(false)
       expect(w.get('header .portrait.abbr').text()).toBe('Ba')
     })
 
@@ -877,15 +874,15 @@ describe('sheet of the character', () => {
       expect(w.get('header .portrait.abbr').text()).toBe('?')
     })
 
-    it('tells a hardcore character, dead or not, and ladder', async () => {
+    it('marks a hardcore character, dead or not, and a ladder one', async () => {
       // the hardcore banner, between the title and ✕, replaces the badge; the death stays a badge
       let w = await sheet({ ...CHARACTER, hardcore: true, ladder: true })
-      expect(badges(w)).toEqual(['Ladder', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      expect(badges(w)).toEqual(['Ladder'])
       expect(w.get('header .hc-banner').element.nextElementSibling).toBe(w.get('header button.close').element)
       w = await sheet({ ...CHARACTER, hardcore: true, dead: true })
-      expect(badges(w)).toEqual(['Dead', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      expect(badges(w)).toEqual(['Dead'])
       expect(w.find('header .hc-banner').exists()).toBe(true)
-      // hardcore, alive, without another state: no empty line of status badges
+      // hardcore, alive, without another state: no empty row of state badges
       w = await sheet({ ...CHARACTER, hardcore: true })
       expect(w.findAll('header .badges')).toHaveLength(1)
     })
