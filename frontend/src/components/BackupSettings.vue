@@ -253,217 +253,217 @@ function copiedList(names: string): string[] {
 </script>
 
 <template>
-  <div class="backup-settings scroll">
-    <div class="page">
+  <div class="backup-settings">
+    <div class="window-page">
       <!-- ============================================================ copies -->
-      <section class="card">
-        <header class="card-head">
-          <div>
-            <h2>{{ t('backup.title') }}</h2>
+      <section class="card window">
+        <h2 class="window-title">{{ t('backup.title') }}</h2>
+        <div class="window-body">
+          <header class="card-head">
             <p class="intro muted">{{ t('backup.intro') }}</p>
-          </div>
-          <div class="state">
-            <span v-for="line in backupStatus" :key="line" class="state-line">{{ line }}</span>
-          </div>
-        </header>
-
-        <form class="form" @submit.prevent="saveBackup">
-          <label class="check main">
-            <input v-model="enabled" type="checkbox" />
-            <span>{{ t('backup.enabled') }}</span>
-          </label>
-
-          <label class="field">
-            <span class="label">{{ t('backup.dir') }}</span>
-            <input v-model="dir" type="text" spellcheck="false" placeholder="D:\D2R Backups" />
-            <small class="faint">
-              {{ t('backup.dirHint') }} <code>{{ example }}</code>.
-            </small>
-          </label>
-
-          <!-- outside the greyed frames: the immediate copy also deletes the oldest copies -->
-          <label class="field kept">
-            <span class="label">{{ t('backup.keptCopies') }}</span>
-            <input v-model.number="keptCopies" type="number" min="0" step="1" class="num" />
-            <small class="faint">{{ t('backup.keptCopiesHint') }}</small>
-          </label>
-
-          <fieldset class="when" :disabled="!enabled">
-            <legend class="label">{{ t('backup.when') }}</legend>
-            <label class="check">
-              <input v-model="onStartup" type="checkbox" />
-              <span>{{ t('backup.onStartup') }}</span>
-            </label>
-            <div class="line">
-              <span>{{ t('backup.game') }}</span>
-              <input v-model.number="gameInterval" type="number" min="0" max="1440" step="1" class="num" />
-              <span>{{ t('backup.gameAfter') }}</span>
-              <small class="faint">{{ t('backup.gameHint') }}</small>
+            <div class="state">
+              <span v-for="line in backupStatus" :key="line" class="state-line">{{ line }}</span>
             </div>
-            <div class="line">
+          </header>
+
+          <form class="form" @submit.prevent="saveBackup">
+            <label class="check main">
+              <input v-model="enabled" type="checkbox" />
+              <span>{{ t('backup.enabled') }}</span>
+            </label>
+
+            <label class="field">
+              <span class="label">{{ t('backup.dir') }}</span>
+              <input v-model="dir" type="text" spellcheck="false" placeholder="D:\D2R Backups" />
+              <small class="faint">
+                {{ t('backup.dirHint') }} <code>{{ example }}</code>.
+              </small>
+            </label>
+
+            <!-- outside the greyed frames: the immediate copy also deletes the oldest copies -->
+            <label class="field kept">
+              <span class="label">{{ t('backup.keptCopies') }}</span>
+              <input v-model.number="keptCopies" type="number" min="0" step="1" class="num" />
+              <small class="faint">{{ t('backup.keptCopiesHint') }}</small>
+            </label>
+
+            <fieldset class="when" :disabled="!enabled">
+              <legend class="label">{{ t('backup.when') }}</legend>
               <label class="check">
-                <input v-model="dailyOn" type="checkbox" />
-                <span>{{ t('backup.daily') }}</span>
+                <input v-model="onStartup" type="checkbox" />
+                <span>{{ t('backup.onStartup') }}</span>
               </label>
-              <span class="time" :class="{ off: !dailyOn }">
-                <select v-model="dailyHour" :disabled="!dailyOn" :aria-label="t('backup.hour')">
-                  <option v-for="h in HOURS" :key="h" :value="h">{{ h }}</option>
-                </select>
-                <span>:</span>
-                <select v-model="dailyMinute" :disabled="!dailyOn" :aria-label="t('backup.minute')">
-                  <option v-for="m in MINUTES" :key="m" :value="m">{{ m }}</option>
-                </select>
-              </span>
-              <small class="faint">{{ t('backup.dailyHint') }}</small>
-            </div>
-          </fieldset>
+              <div class="line">
+                <span>{{ t('backup.game') }}</span>
+                <input v-model.number="gameInterval" type="number" min="0" max="1440" step="1" class="num" />
+                <span>{{ t('backup.gameAfter') }}</span>
+                <small class="faint">{{ t('backup.gameHint') }}</small>
+              </div>
+              <div class="line">
+                <label class="check">
+                  <input v-model="dailyOn" type="checkbox" />
+                  <span>{{ t('backup.daily') }}</span>
+                </label>
+                <span class="time" :class="{ off: !dailyOn }">
+                  <select v-model="dailyHour" :disabled="!dailyOn" :aria-label="t('backup.hour')">
+                    <option v-for="h in HOURS" :key="h" :value="h">{{ h }}</option>
+                  </select>
+                  <span>:</span>
+                  <select v-model="dailyMinute" :disabled="!dailyOn" :aria-label="t('backup.minute')">
+                    <option v-for="m in MINUTES" :key="m" :value="m">{{ m }}</option>
+                  </select>
+                </span>
+                <small class="faint">{{ t('backup.dailyHint') }}</small>
+              </div>
+            </fieldset>
 
-          <!-- git follows the checkbox of the automatic copy: greyed while it is not checked -->
-          <fieldset class="when" :disabled="!enabled">
-            <legend class="label">{{ t('backup.git') }}</legend>
-            <label class="check">
-              <input v-model="git" type="checkbox" :disabled="!gitUsable && !git" />
-              <span>{{ t('backup.gitEnabled') }}</span>
-            </label>
-            <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
-            <small class="git-repo" :class="gitRepoClass">{{ gitRepoLine }}</small>
-            <label class="field" :class="{ off: !git }">
-              <span class="label">{{ t('backup.gitMessage') }}</span>
-              <span class="msg-line">
+            <!-- git follows the checkbox of the automatic copy: greyed while it is not checked -->
+            <fieldset class="when" :disabled="!enabled">
+              <legend class="label">{{ t('backup.git') }}</legend>
+              <label class="check">
+                <input v-model="git" type="checkbox" :disabled="!gitUsable && !git" />
+                <span>{{ t('backup.gitEnabled') }}</span>
+              </label>
+              <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
+              <small class="git-repo" :class="gitRepoClass">{{ gitRepoLine }}</small>
+              <label class="field" :class="{ off: !git }">
+                <span class="label">{{ t('backup.gitMessage') }}</span>
+                <span class="msg-line">
+                  <input
+                    v-model="gitMessage"
+                    type="text"
+                    maxlength="200"
+                    spellcheck="false"
+                    :disabled="!git"
+                    :placeholder="defaultGitMessage"
+                  />
+                  <button
+                    type="button"
+                    class="small"
+                    :disabled="!git || gitMessage === defaultGitMessage"
+                    @click="gitMessage = defaultGitMessage"
+                  >
+                    {{ t('backup.gitMessageReset') }}
+                  </button>
+                </span>
+                <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
+              </label>
+              <label class="field ssh-key" :class="{ off: !git }">
+                <span class="label">{{ t('backup.gitSshKey') }}</span>
                 <input
-                  v-model="gitMessage"
+                  v-model="gitSshKey"
                   type="text"
-                  maxlength="200"
                   spellcheck="false"
                   :disabled="!git"
-                  :placeholder="defaultGitMessage"
+                  :placeholder="t('backup.gitSshKeyPlaceholder')"
                 />
-                <button
-                  type="button"
-                  class="small"
-                  :disabled="!git || gitMessage === defaultGitMessage"
-                  @click="gitMessage = defaultGitMessage"
-                >
-                  {{ t('backup.gitMessageReset') }}
-                </button>
-              </span>
-              <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
-            </label>
-            <label class="field ssh-key" :class="{ off: !git }">
-              <span class="label">{{ t('backup.gitSshKey') }}</span>
-              <input
-                v-model="gitSshKey"
-                type="text"
-                spellcheck="false"
-                :disabled="!git"
-                :placeholder="t('backup.gitSshKeyPlaceholder')"
-              />
-              <small class="faint">{{ t('backup.gitSshKeyHint') }}</small>
-            </label>
-            <small class="faint">{{ t('backup.gitHint') }}</small>
-          </fieldset>
+                <small class="faint">{{ t('backup.gitSshKeyHint') }}</small>
+              </label>
+              <small class="faint">{{ t('backup.gitHint') }}</small>
+            </fieldset>
 
-          <div class="actions">
-            <button type="button" :disabled="runningBackup || !overview?.dir || overview?.running" @click="runBackup">
-              {{ runningBackup ? t('backup.running') : t('backup.runNow') }}
-            </button>
-            <button type="submit" class="primary" :disabled="savingBackup">
-              {{ t('backup.save') }}
-            </button>
+            <div class="actions">
+              <button type="button" :disabled="runningBackup || !overview?.dir || overview?.running" @click="runBackup">
+                {{ runningBackup ? t('backup.running') : t('backup.runNow') }}
+              </button>
+              <button type="submit" class="primary" :disabled="savingBackup">
+                {{ t('backup.save') }}
+              </button>
+            </div>
+          </form>
+
+          <h3 class="section-title list-title">{{ t('backup.history') }}</h3>
+          <div v-if="!runs?.items.length" class="list-empty faint">
+            {{ t('backup.historyEmpty') }}
           </div>
-        </form>
-
-        <h3 class="list-title">{{ t('backup.history') }}</h3>
-        <div v-if="!runs?.items.length" class="list-empty faint">
-          {{ t('backup.historyEmpty') }}
-        </div>
-        <ol v-else class="runs">
-          <li
-            v-for="r in runs.items"
-            :key="r.id"
-            class="run"
-            :class="{ error: r.error, idle: !r.error && !r.copiedFiles }"
-          >
-            <details :class="{ plain: !r.copiedNames && !r.gitMessage }">
-              <summary>
-                <span class="when-col">{{ formatDate(instantMs(r.startedAt)) }}</span>
-                <span class="badge trig" :class="r.triggerType.toLowerCase()">{{ triggerLabel(r.triggerType) }}</span>
-                <span class="target" :title="r.targetDirs.join('\n') || undefined">
-                  {{ targetNames(r.targetDirs) }}
-                  <span v-if="r.createdFolder" class="badge new">{{ t('backup.newFolder') }}</span>
-                </span>
-                <span class="result">
-                  <template v-if="r.error && !r.copiedFiles && !r.unchangedFiles">
-                    <span class="error-text">{{ r.error }}</span>
-                  </template>
-                  <template v-else>
-                    <span v-if="r.copiedFiles" class="ok">
-                      {{
-                        tCount('backup.copied', r.copiedFiles, {
-                          n: formatNumber(r.copiedFiles),
-                          size: formatBytes(r.copiedBytes),
-                        })
-                      }}
-                    </span>
+          <ol v-else class="runs">
+            <li
+              v-for="r in runs.items"
+              :key="r.id"
+              class="run"
+              :class="{ error: r.error, idle: !r.error && !r.copiedFiles }"
+            >
+              <details :class="{ plain: !r.copiedNames && !r.gitMessage }">
+                <summary>
+                  <span class="when-col">{{ formatDate(instantMs(r.startedAt)) }}</span>
+                  <span class="badge trig" :class="r.triggerType.toLowerCase()">{{ triggerLabel(r.triggerType) }}</span>
+                  <span class="target" :title="r.targetDirs.join('\n') || undefined">
+                    {{ targetNames(r.targetDirs) }}
+                    <span v-if="r.createdFolder" class="badge new">{{ t('backup.newFolder') }}</span>
+                  </span>
+                  <span class="result">
+                    <template v-if="r.error && !r.copiedFiles && !r.unchangedFiles">
+                      <span class="error-text">{{ r.error }}</span>
+                    </template>
+                    <template v-else>
+                      <span v-if="r.copiedFiles" class="ok">
+                        {{
+                          tCount('backup.copied', r.copiedFiles, {
+                            n: formatNumber(r.copiedFiles),
+                            size: formatBytes(r.copiedBytes),
+                          })
+                        }}
+                      </span>
+                      {{ ' '
+                      }}<span v-if="r.copiedFiles" class="faint"
+                        >·
+                        {{
+                          t('backup.unchanged', {
+                            n: formatNumber(r.unchangedFiles),
+                          })
+                        }}</span
+                      >
+                      <span v-else class="muted">{{
+                        tCount('backup.nothing', r.unchangedFiles, { n: formatNumber(r.unchangedFiles) })
+                      }}</span>
+                      {{ ' '
+                      }}<span v-if="r.failedFiles" class="error-text" :title="r.error as string">
+                        · {{ tCount('backup.failed', r.failedFiles, { n: r.failedFiles }) }}
+                      </span>
+                    </template>
                     {{ ' '
-                    }}<span v-if="r.copiedFiles" class="faint"
-                      >·
-                      {{
-                        t('backup.unchanged', {
-                          n: formatNumber(r.unchangedFiles),
-                        })
-                      }}</span
+                    }}<span
+                      v-if="r.gitStatus"
+                      class="badge git"
+                      :class="r.gitStatus.toLowerCase()"
+                      :title="r.gitMessage ?? ''"
+                      >{{ gitLabel(r) }}</span
                     >
-                    <span v-else class="muted">{{
-                      tCount('backup.nothing', r.unchangedFiles, { n: formatNumber(r.unchangedFiles) })
-                    }}</span>
-                    {{ ' '
-                    }}<span v-if="r.failedFiles" class="error-text" :title="r.error as string">
-                      · {{ tCount('backup.failed', r.failedFiles, { n: r.failedFiles }) }}
-                    </span>
+                  </span>
+                  <span class="dur faint">{{ formatDuration(r.durationMs) }}</span>
+                </summary>
+                <div v-if="r.copiedNames || r.gitMessage" class="files">
+                  <template v-if="r.copiedNames">
+                    <div class="files-title faint">{{ t('backup.files') }} —</div>
+                    <!-- one filled dated folder per line -->
+                    <ul class="dirs">
+                      <li v-for="d in r.targetDirs" :key="d">
+                        <code>{{ d }}</code>
+                      </li>
+                    </ul>
+                    <ul class="names">
+                      <li v-for="f in copiedList(r.copiedNames)" :key="f">
+                        <code>{{ f }}</code>
+                      </li>
+                    </ul>
                   </template>
-                  {{ ' '
-                  }}<span
-                    v-if="r.gitStatus"
-                    class="badge git"
-                    :class="r.gitStatus.toLowerCase()"
-                    :title="r.gitMessage ?? ''"
-                    >{{ gitLabel(r) }}</span
-                  >
-                </span>
-                <span class="dur faint">{{ formatDuration(r.durationMs) }}</span>
-              </summary>
-              <div v-if="r.copiedNames || r.gitMessage" class="files">
-                <template v-if="r.copiedNames">
-                  <div class="files-title faint">{{ t('backup.files') }} —</div>
-                  <!-- one filled dated folder per line -->
-                  <ul class="dirs">
-                    <li v-for="d in r.targetDirs" :key="d">
-                      <code>{{ d }}</code>
-                    </li>
-                  </ul>
-                  <ul class="names">
-                    <li v-for="f in copiedList(r.copiedNames)" :key="f">
-                      <code>{{ f }}</code>
-                    </li>
-                  </ul>
-                </template>
-                <div v-if="r.error" class="error-text">{{ r.error }}</div>
-                <div v-if="r.gitMessage" :class="r.gitStatus === 'ERROR' ? 'error-text' : 'faint'" class="git-msg">
-                  {{ r.gitMessage }}
+                  <div v-if="r.error" class="error-text">{{ r.error }}</div>
+                  <div v-if="r.gitMessage" :class="r.gitStatus === 'ERROR' ? 'error-text' : 'faint'" class="git-msg">
+                    {{ r.gitMessage }}
+                  </div>
                 </div>
-              </div>
-            </details>
-          </li>
-        </ol>
-        <HistoryPager
-          v-if="runs && runs.total > 0"
-          :total="runs.total"
-          :page="runs.page"
-          :size="size"
-          @update:page="setPage"
-          @update:size="setSize"
-        />
+              </details>
+            </li>
+          </ol>
+          <HistoryPager
+            v-if="runs && runs.total > 0"
+            :total="runs.total"
+            :page="runs.page"
+            :size="size"
+            @update:page="setPage"
+            @update:size="setSize"
+          />
+        </div>
       </section>
     </div>
   </div>
@@ -473,18 +473,8 @@ function copiedList(names: string): string[] {
 .backup-settings {
   height: 100%;
 }
-.page {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 20px 22px 40px;
-  display: grid;
-  gap: 22px;
-}
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
+.window-body {
+  padding: 14px 16px 18px;
 }
 .card-head {
   display: flex;
@@ -494,12 +484,8 @@ function copiedList(names: string): string[] {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
-.card-head h2 {
-  font-size: 18px;
-  color: var(--gold);
-}
 .intro {
-  margin: 6px 0 0;
+  margin: 0;
   max-width: 720px;
   font-size: 13px;
 }
@@ -591,11 +577,7 @@ code {
   gap: 8px;
 }
 .list-title {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 16px 0 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  margin-top: 16px;
 }
 .list-empty {
   padding: 10px 0;
@@ -604,8 +586,6 @@ code {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 .run {
   border-bottom: 1px solid var(--border);

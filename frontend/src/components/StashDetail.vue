@@ -569,13 +569,16 @@ h2 {
   cursor: pointer;
   font-family: var(--display);
   font-weight: 600;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
 }
 .layout-tab-title:hover {
-  color: var(--gold);
+  color: var(--gold-pale);
+}
+.layout-tab-title .faint {
+  font-family: var(--body);
+  letter-spacing: normal;
 }
 .body {
   --preview-width: 360px;
@@ -740,6 +743,9 @@ h2 {
   overflow: auto;
 }
 @media (max-width: 1200px) {
+  .detail {
+    padding-inline: 10px;
+  }
   .body {
     --preview-width: 300px;
   }

@@ -244,7 +244,7 @@ onMounted(() => cancelButton.value!.focus({ preventScroll: true }))
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   /* the room of the frame alone: the body and the foot have their own padding, the scroll bar stays inside the frame */
-  --dialog-pad: 4px;
+  --window-pad: 4px;
 }
 /* the content scrolls alone; the title and the foot (progress, refusal, buttons) stay visible */
 .body,

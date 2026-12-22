@@ -147,8 +147,8 @@ function hover(e: FavouriteItem) {
 
 <template>
   <div class="favourites-view centred-page">
-    <aside class="lists-column">
-      <h2>{{ t('favourites.title') }}</h2>
+    <aside class="lists-column window">
+      <h2 class="window-title">{{ t('favourites.title') }}</h2>
       <div v-if="itemFilter !== null" class="item-filter">
         {{ t('favourites.itemFilter') }}
         <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="itemFilter = null">
@@ -198,8 +198,8 @@ function hover(e: FavouriteItem) {
         <button type="submit" class="small" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
       </form>
     </aside>
-    <section v-if="current" class="entries-column">
-      <div class="entries-head">
+    <section v-if="current" class="entries-column window">
+      <div class="entries-head title-strip">
         <h3>{{ current.name }}</h3>
         <button
           type="button"
@@ -247,7 +247,7 @@ function hover(e: FavouriteItem) {
         />
       </div>
     </section>
-    <aside class="item-card panel">
+    <aside class="item-card">
       <ItemTooltip v-if="hovered" :item="hovered.item" />
       <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
       <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
@@ -268,12 +268,15 @@ function hover(e: FavouriteItem) {
   gap: 16px;
   align-items: start;
 }
-h2 {
-  margin: 0 0 12px;
-}
-h3,
 h4 {
   margin: 0;
+}
+.lists-column,
+.entries-column {
+  --window-pad: 12px;
+}
+.lists-column .window-title {
+  margin-bottom: 12px;
 }
 /* search of items to add, under the items of the chosen list */
 .add-items {
@@ -376,16 +379,20 @@ ul {
   margin-top: 8px;
 }
 .entries-column {
-  display: flex;
-  flex-direction: column;
   gap: 10px;
-  min-width: 0;
 }
+/* the name of the list centred in the strip, its button at the right edge */
 .entries-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+}
+.entries-head h3 {
+  grid-column: 2;
+}
+.to-buffer {
+  justify-self: end;
 }
 .entry {
   display: flex;

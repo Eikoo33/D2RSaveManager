@@ -397,88 +397,90 @@ async function move() {
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <div class="dialog scrolling" role="dialog" aria-modal="true">
+    <div class="dialog" role="dialog" aria-modal="true">
       <h3 class="dialog-title">{{ title }}</h3>
-      <ul class="series">
-        <li
-          v-for="r in items"
-          :key="r.id"
-          class="member"
-          :class="{ excluded: excluded.has(r.id), blocked: refusals.has(r.id) || previews.get(r.id)?.warnings.length }"
+      <div class="dialog-body">
+        <ul class="series">
+          <li
+            v-for="r in items"
+            :key="r.id"
+            class="member"
+            :class="{ excluded: excluded.has(r.id), blocked: refusals.has(r.id) || previews.get(r.id)?.warnings.length }"
+          >
+            <label>
+              <input type="checkbox" :checked="!excluded.has(r.id)" @change="toggle(r)" />
+              <ItemTile :item="r.item" :owner="recordOwner(r)" :place="r.locationLabel" />
+            </label>
+            <p v-if="refusals.has(r.id)" class="reason refused error-text">{{ refusals.get(r.id) }}</p>
+            <ul v-else-if="previews.get(r.id)?.warnings.length" class="reason warnings">
+              <li v-for="(w, i) in previews.get(r.id)!.warnings" :key="i">{{ w.message }}</li>
+            </ul>
+          </li>
+        </ul>
+        <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
+        <div class="destination">
+          <select v-model="owner" class="owner">
+            <option value="">{{ t('itemMove.chooseOwner') }}</option>
+            <optgroup v-if="activeCharacters.length" :label="t('activeCharacters')">
+              <option v-for="c in activeCharacters" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
+            </optgroup>
+            <optgroup v-if="mules.length" :label="t('chars.mules')">
+              <option v-for="c in mules" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
+            </optgroup>
+            <optgroup v-if="stashes.length" :label="t('itemMove.stashes')">
+              <option v-for="s in stashes" :key="s.id" :value="s.id">{{ s.name }}</option>
+            </optgroup>
+          </select>
+          <select v-model="place" class="place" :disabled="owner === ''">
+            <option value="">{{ t('itemMove.choosePlace') }}</option>
+            <option v-for="o in places" :key="o.value" :value="o.value">{{ o.label }}</option>
+          </select>
+        </div>
+        <p v-for="(m, i) in rearrangeErrors" :key="i" class="rearrange-error error-text">{{ m }}</p>
+        <p v-if="layoutError" class="layout-error error-text">{{ layoutError }}</p>
+        <div
+          v-else-if="place !== ''"
+          class="preview-layout"
+          :class="{ dragging: dragged !== null }"
+          :style="{ width: `${layoutCols * CELL_PX}px` }"
+          @dragend="dragged = null"
         >
-          <label>
-            <input type="checkbox" :checked="!excluded.has(r.id)" @change="toggle(r)" />
-            <ItemTile :item="r.item" :owner="recordOwner(r)" :place="r.locationLabel" />
-          </label>
-          <p v-if="refusals.has(r.id)" class="reason refused error-text">{{ refusals.get(r.id) }}</p>
-          <ul v-else-if="previews.get(r.id)?.warnings.length" class="reason warnings">
-            <li v-for="(w, i) in previews.get(r.id)!.warnings" :key="i">{{ w.message }}</li>
-          </ul>
-        </li>
-      </ul>
-      <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
-      <div class="destination">
-        <select v-model="owner" class="owner">
-          <option value="">{{ t('itemMove.chooseOwner') }}</option>
-          <optgroup v-if="activeCharacters.length" :label="t('activeCharacters')">
-            <option v-for="c in activeCharacters" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
-          </optgroup>
-          <optgroup v-if="mules.length" :label="t('chars.mules')">
-            <option v-for="c in mules" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
-          </optgroup>
-          <optgroup v-if="stashes.length" :label="t('itemMove.stashes')">
-            <option v-for="s in stashes" :key="s.id" :value="s.id">{{ s.name }}</option>
-          </optgroup>
-        </select>
-        <select v-model="place" class="place" :disabled="owner === ''">
-          <option value="">{{ t('itemMove.choosePlace') }}</option>
-          <option v-for="o in places" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
-      </div>
-      <p v-for="(m, i) in rearrangeErrors" :key="i" class="rearrange-error error-text">{{ m }}</p>
-      <p v-if="layoutError" class="layout-error error-text">{{ layoutError }}</p>
-      <div
-        v-else-if="place !== ''"
-        class="preview-layout"
-        :class="{ dragging: dragged !== null }"
-        :style="{ width: `${layoutCols * CELL_PX}px` }"
-        @dragend="dragged = null"
-      >
-        <EquipmentDoll
-          v-if="isDoll"
-          :items="layoutItems"
-          :slots="doll.slots"
-          :cols="doll.cols"
-          :rows="doll.rows"
-          :weapon-set="weaponSet"
-          :arriving="arrivingIds"
-          movable
-          @drag="drag"
-          @drop="drop({ slot: $event })"
-        />
-        <ItemGrid
-          v-else
-          :items="layoutItems"
-          :cols="gridSize[0]"
-          :rows="gridSize[1]"
-          :hidden="hiddenHere"
-          :arriving="arrivingIds"
-          movable
-          @drag="drag"
-          @drop="drop({ cell: $event })"
-        />
-      </div>
-      <p v-if="rearranged.size > 0" class="rearrange-note muted">{{ t('itemMove.rearrangeNote') }}</p>
-      <div v-if="partial" class="partial">
-        <p>{{ partialMoved }}</p>
-        <p>{{ t('itemMove.partialNotMoved') }}</p>
-      </div>
-      <p v-if="stopped" class="stopped error-text">{{ stopped }}</p>
-      <div class="actions">
-        <button type="button" :title="t('itemMove.cancelHint')" @click="emit('close')">{{ t('cancel') }}</button>
-        <button type="button" class="primary" :disabled="!canMove" :title="moveHint" @click="move">
-          {{ t('itemMove.submit') }}
-        </button>
+          <EquipmentDoll
+            v-if="isDoll"
+            :items="layoutItems"
+            :slots="doll.slots"
+            :cols="doll.cols"
+            :rows="doll.rows"
+            :weapon-set="weaponSet"
+            :arriving="arrivingIds"
+            movable
+            @drag="drag"
+            @drop="drop({ slot: $event })"
+          />
+          <ItemGrid
+            v-else
+            :items="layoutItems"
+            :cols="gridSize[0]"
+            :rows="gridSize[1]"
+            :hidden="hiddenHere"
+            :arriving="arrivingIds"
+            movable
+            @drag="drag"
+            @drop="drop({ cell: $event })"
+          />
+        </div>
+        <p v-if="rearranged.size > 0" class="rearrange-note muted">{{ t('itemMove.rearrangeNote') }}</p>
+        <div v-if="partial" class="partial">
+          <p>{{ partialMoved }}</p>
+          <p>{{ t('itemMove.partialNotMoved') }}</p>
+        </div>
+        <p v-if="stopped" class="stopped error-text">{{ stopped }}</p>
+        <div class="actions">
+          <button type="button" :title="t('itemMove.cancelHint')" @click="emit('close')">{{ t('cancel') }}</button>
+          <button type="button" class="primary" :disabled="!canMove" :title="moveHint" @click="move">
+            {{ t('itemMove.submit') }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -497,7 +499,6 @@ async function move() {
 .dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
-  overflow: auto;
   gap: 14px;
 }
 h3,

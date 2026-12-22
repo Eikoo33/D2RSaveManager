@@ -97,7 +97,7 @@ describe('fonts', () => {
 
   it('writes titles in semi-bold Cinzel, their counts in Source Sans 3', () => {
     expect(root('--display')).toMatch(/^'Cinzel', /)
-    const titles = rule(css, 'h1,\nh2,\nh3,\n.panel-title')
+    const titles = rule(css, 'h1,\nh2,\nh3,\n.window-title,\n.panel-title')
     expect(titles).toContain('font-family: var(--display);')
     expect(titles).toContain('font-weight: 600;')
     expect(rule(css, ':is(h1, h2, h3, .title, .panel-title, .group-title, .subgroup-title) .faint')).toContain('font-family: var(--body);')
@@ -111,7 +111,6 @@ describe('fonts', () => {
     ['CharacterDetail', '.group-title'],
     ['CollectionWall', '.depth-0 > .group-head'],
     ['CopiesPanel', '.title'],
-    ['FolderSidebar', '.section-title'],
     ['ItemsView', '.block-title'],
     ['QuestDetails', 'h5'],
     ['QuestDetails', '.quest-title h4'],
@@ -140,21 +139,38 @@ describe('fonts', () => {
   })
 })
 
-describe('frames of the panels and of the dialogs', () => {
+describe('frame of the windows of the page and of the dialogs', () => {
   const dialogs = Object.keys(components)
-    .filter((path) => /class="dialog[ "]/.test(components[path]))
+    .filter((path) => /class="dialog"/.test(components[path]))
     .map((path) => path.split('/').pop()!.replace('.vue', ''))
     .sort()
 
-  it('draws the frame of every panel and dialog with a pseudo-element, over a gold border', () => {
-    const box = rule(css, '.panel,\n.dialog')
+  it('draws the frame of every window and dialog with a pseudo-element, over a gold border', () => {
+    const box = rule(css, '.window,\n.dialog')
     expect(box).toContain('position: relative;')
     expect(box).toContain('border: 1px solid var(--gold);')
     expect(box).toContain('border-radius: var(--radius);')
-    const corners = rule(css, '.panel::before,\n.dialog::before')
+    const corners = rule(css, '.window::before,\n.dialog::before')
     expect(corners).toContain('inset: -1px;')
     expect(corners).toContain("border-image: url('./assets/frame.svg') 24;")
     expect(corners).toContain('pointer-events: none;')
+  })
+
+  it('draws the image of the frame nowhere else', () => {
+    expect(css.split('assets/frame.svg')).toHaveLength(2)
+    for (const source of Object.values(components)) expect(source).not.toContain('frame.svg')
+  })
+
+  it('leaves an inner panel a thin border, without a gold frame nor a title strip', () => {
+    expect(rule(css, '.panel')).toContain('border: 1px solid var(--border);')
+    expect(css).not.toMatch(/\.panel::before|\.panel > /)
+  })
+
+  it('writes the title of an inner block in plain small gold capitals', () => {
+    const title = rule(css, '.panel-title')
+    expect(title).toContain('color: var(--gold);')
+    expect(title).toContain('letter-spacing: 0.1em;')
+    expect(title).not.toMatch(/background|border|text-align|text-transform/)
   })
 
   it('takes the golds of the frame from the palette', () => {
@@ -184,19 +200,29 @@ describe('frames of the panels and of the dialogs', () => {
     expect(rule(scoped(component), '.dialog')).not.toMatch(/border|background|box-shadow|position/)
   })
 
-  // a pseudo-element would scroll away with the content: the window carries the image as its own border
-  it('keeps the frame of a window that scrolls as a whole around its visible part', () => {
-    expect(rule(css, '.dialog.scrolling')).toContain("border-image: url('./assets/frame.svg') 24 / 24px;")
-    expect(rule(css, '.dialog.scrolling::before')).toContain('content: none;')
-    const scrolling = dialogs.filter((component) => /overflow/.test(rule(scoped(component), '.dialog')!))
-    expect(scrolling).toEqual(['CollectionRestoreDialog', 'ItemMoveDialog'])
-    for (const component of dialogs) {
-      expect(template(component).includes('class="dialog scrolling"')).toBe(scrolling.includes(component))
-    }
+  // the frame is drawn in the box of the window: it would scroll away with its content
+  it.each(dialogs)('never scrolls the frame of %s', (component) => {
+    expect(rule(scoped(component), '.dialog')).not.toContain('overflow')
   })
 
-  it('centres the title of a panel or of a dialog in a strip', () => {
-    const strip = rule(css, '.panel > .panel-title,\n.panel > .title-strip,\n.dialog > .dialog-title')
+  it.each(['CollectionRestoreDialog', 'ItemMoveDialog'])('scrolls the content of %s inside its frame', (component) => {
+    expect(template(component)).toMatch(/<h3 class="dialog-title">[^\n]*\n\s*<div class="dialog-body">/)
+    expect(rule(css, '.dialog-body')).toContain('overflow: auto;')
+    expect(rule(css, '.dialog-body')).toContain('min-height: 0;')
+  })
+
+  it('never makes a window of the page scroll by itself: its content does, inside the frame', () => {
+    for (const source of Object.values(components)) {
+      for (const [, classes] of source.matchAll(/ class="([^"]*)"/g)) {
+        const names = classes.split(' ')
+        if (names.includes('window')) expect(names).not.toContain('scroll')
+      }
+    }
+    expect(rule(css, '.window')).not.toContain('overflow')
+  })
+
+  it('centres the title of a window or of a dialog in a strip', () => {
+    const strip = rule(css, '.window > .window-title,\n.window > .title-strip,\n.dialog > .dialog-title')
     expect(strip).toContain('text-align: center;')
     expect(strip).toContain('color: var(--gold-pale);')
     expect(strip).toContain('border-bottom: 1px solid var(--gold);')
@@ -212,26 +238,32 @@ describe('frames of the panels and of the dialogs', () => {
     expect(rule(scoped('DialogHost'), 'h3')).toContain('font-family: var(--body);')
   })
 
-  it.each(['BufferPanel', 'FavouritesPanel'])('puts the title row of %s in the strip', (component) => {
-    expect(template(component)).toContain('<div class="head title-strip">')
-    expect(rule(scoped(component), '.head')).toContain('grid-template-columns: 1fr auto 1fr;')
+  it.each([
+    ['BufferPanel', '.head'],
+    ['FavouritesPanel', '.head'],
+    ['FavouritesView', '.entries-head'],
+    ['BackupRestore', '.head'],
+  ])('centres the title of %s in a strip that also holds a button', (component, row) => {
+    expect(template(component)).toContain(`<div class="${row.slice(1)} title-strip">`)
+    expect(rule(scoped(component), row)).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
   })
 
   it('keeps the title of the equipment clear of the choice of the weapon set', () => {
+    expect(rule(scoped('CharacterLayout'), '.grid-block')).toContain('position: relative;')
     expect(rule(scoped('CharacterLayout'), '.swap')).toContain('position: absolute;')
     expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
   })
 
-  it('narrows the title of the Horadric Cube, whose panel is only three cells wide', () => {
+  it('keeps the title of the Horadric Cube, whose grid is only three cells wide, on one line', () => {
     expect(template('CharacterLayout')).toContain('<div class="panel-title" :class="{ narrow: p.cols < 4 }">')
-    expect(rule(scoped('CharacterLayout'), '.panel-title.narrow')).toContain('font-size: 11px;')
+    expect(rule(scoped('CharacterLayout'), '.panel-title.narrow')).toContain('white-space: nowrap;')
   })
 
   it('outlines the whole buffer in white under a dragged item, its gold frame hidden', () => {
     expect(rule(scoped('BufferPanel'), '.buffer-panel.drop-target::before')).toContain('content: none;')
   })
 
-  it('frames the two grids of the quests like the panels', () => {
+  it('gives the two tables of the quests the thin border of the inner panels', () => {
     expect(template('QuestsPanel').match(/<table class="panel /g)).toHaveLength(2)
     expect(rule(scoped('QuestsPanel'), 'table')).not.toMatch(/border:|background|padding/)
   })

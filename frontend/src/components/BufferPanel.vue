@@ -90,7 +90,7 @@ function dragEnd() {
 
 <template>
   <section
-    class="buffer-panel panel"
+    class="buffer-panel window"
     :class="{ 'drop-target': itemDrag.zone === zone }"
     @dragenter="enter"
     @dragleave="leaveDropZone(zone)"
@@ -155,9 +155,8 @@ function dragEnd() {
    so that the panel keeps its size with or without items (size of the tiles: .tile-grid of style.css) */
 .buffer-panel {
   --entries-height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  --window-pad: 12px;
+  gap: 10px;
 }
 /* item dragged over it: white frame of 2 px, like the footprint, in the place of the gold frame, without changing the
    size of the panel */

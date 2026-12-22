@@ -779,8 +779,8 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
-/* ideal width of the doll of each wearer: each column of panels at its maximum width (cells of 34 px, plus the frame of
-   the panel: max-width of CharacterLayout). The columns have a fixed flex-basis (the frame), so this width only counts
+/* ideal width of the doll of each wearer: each column of panels at its maximum width (cells of 34 px:
+   max-width of CharacterLayout). The columns have a flex-basis of 0, so this width only counts
    for the max-content width of the doll (flex-basis: auto in .wearer-body and the overview); without it, it would be
    the minimum width of the columns (cells of 18 px) */
 .wearer-doll :deep(.column) {
@@ -917,21 +917,21 @@ h2 {
   width: min(100%, 796px);
 }
 /* narrower, the second row wraps (resistances, then the others below): the block is bounded to the first row, the doll
-   at its ideal width (six columns of cells of 34 px and its frame, 230 px) + gap (16 px) + statistics (340 px), that is
-   586 px; without a doll (mule), to the resistances (440 px), wider than the statistics */
+   at its ideal width (six columns of cells of 34 px, 204 px) + gap (16 px) + statistics (340 px), that is 560 px;
+   without a doll (mule), to the resistances (440 px), wider than the statistics */
 @container merc-wearer (width < 796px) {
   .merc-body {
-    width: min(100%, 586px);
+    width: min(100%, 560px);
   }
   .merc-body:not(:has(.wearer-doll)) {
     width: min(100%, 440px);
   }
 }
 /* narrower still, the first row wraps too (doll, then statistics below): the widest column is then the one of the
-   resistances (440 px, wider than the doll, even with eight columns: 298 px), the block is bounded to it, with or
+   resistances (440 px, wider than the doll, even with eight columns: 272 px), the block is bounded to it, with or
    without a doll; narrower than 440 px, it fills the tab. After the previous rule, to win over it at equal
    specificity */
-@container merc-wearer (width < 586px) {
+@container merc-wearer (width < 560px) {
   .merc-body {
     width: min(100%, 440px);
   }
@@ -976,7 +976,10 @@ h2 {
 @media (max-width: 1200px) {
   .body {
     --preview-width: 300px;
-    --column-gap: 20px;
+    --column-gap: 14px;
+  }
+  .detail {
+    padding-inline: 10px;
   }
 }
 </style>
