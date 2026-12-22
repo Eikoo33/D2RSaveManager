@@ -4,75 +4,24 @@ import {
   api,
   ApiError,
   type BackupOverview,
-  type BackupRun,
   type GitRepo,
-  type RunPage,
   type Settings,
   type Status,
 } from '../api'
 import { store } from '../store'
 import { config } from '../config'
 import { backups, newBackups } from '../backups'
+import { backupOverview, backupRun, DEFAULT_MESSAGE, runPage } from '../backups.fixture'
 import BackupSettings from './BackupSettings.vue'
 
-/** default commit message served by the backend, in the language of the interface (English in these tests) */
-const DEFAULT_MESSAGE = 'D2R backup of {date} at {time} ({trigger})'
-/** the same one in French */
+/** default commit message served by the backend when the interface is in French */
 const DEFAULT_MESSAGE_FR = 'Sauvegarde D2R du {date} à {time} ({trigger})'
 const NOW = new Date(2026, 11, 8, 9, 5, 7)
-const NEXT_GAME = new Date(2026, 11, 8, 9, 35).getTime()
 const NEXT_DAILY = new Date(2026, 11, 8, 22, 0).getTime()
 
-function overview(gitRepo: Partial<GitRepo>): BackupOverview {
-  return {
-    enabled: true,
-    dir: '/backups',
-    onStartup: true,
-    gameIntervalMinutes: 30,
-    dailyTime: '22:00',
-    git: false,
-    gitMessage: DEFAULT_MESSAGE,
-    defaultGitMessage: DEFAULT_MESSAGE,
-    gitSshKey: '',
-    keptCopies: 10,
-    running: false,
-    gameRunning: false,
-    nextDailyAt: 0,
-    nextGameAt: 0,
-    lastRun: null,
-    gitRepo: { gitFound: true, repo: null, branch: null, upstream: null, error: null, ...gitRepo },
-    settingsVersion: 1,
-    dirExists: true,
-  }
-}
-
-function run(id: number, over: Partial<BackupRun> = {}): BackupRun {
-  return {
-    id,
-    startedAt: new Date(2026, 11, 8, 9, 5).toISOString(),
-    durationMs: 250,
-    triggerType: 'MANUAL',
-    sourceDir: '/saves',
-    targetDirs: ['/backups/20261208-ROTW'],
-    createdFolder: false,
-    copiedFiles: 0,
-    unchangedFiles: 5,
-    copiedBytes: 0,
-    failedFiles: 0,
-    copiedNames: null,
-    error: null,
-    gitStatus: null,
-    gitCommit: null,
-    gitMessage: null,
-    ...over,
-  }
-}
-const pageOf = (items: BackupRun[], total = items.length, page = 0, size = 20): RunPage<BackupRun> => ({
-  items,
-  total,
-  page,
-  size,
-})
+/** state of the backups with this git repository, the fields not given being those of a folder outside a repository */
+const overview = (gitRepo: Partial<GitRepo>): BackupOverview =>
+  backupOverview({ gitRepo: { ...backupOverview().gitRepo, ...gitRepo } })
 
 let runs: MockInstance<typeof api.backupRuns>
 
@@ -85,7 +34,7 @@ beforeEach(() => {
   Object.assign(backups, newBackups())
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
-  runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(pageOf([]))
+  runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(runPage([]))
   config.backup = null
   config.version = undefined
   vi.spyOn(api, 'settings')
@@ -109,9 +58,11 @@ async function view(o: Partial<BackupOverview> = {}) {
 type W = Awaited<ReturnType<typeof view>>
 
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
-const stateLines = (w: W) => w.findAll('.state-line').map((s) => s.text())
-const runButton = (w: W) => w.findAll('.actions button')[0]
-const saveButton = (w: W) => w.findAll('.actions button')[1]
+/** facts of the state window: the label and the value of each */
+const facts = (w: W) =>
+  w.findAll('.state-facts dt').map((dt, i) => [dt.text(), w.findAll('.state-facts dd')[i].text()])
+const runButton = (w: W) => w.get('.state button.run')
+const saveButton = (w: W) => w.get('form button[type="submit"]')
 /** values of the form in the order of the page: checked or not for a box, the value otherwise */
 const values = (w: W) =>
   w
@@ -128,9 +79,13 @@ async function gitLine(gitRepo: Partial<GitRepo>) {
 }
 
 describe('Settings sub-tab of the backups', () => {
-  it('shows the title, the settings received and the next backups, in English', async () => {
-    const w = await view({ nextGameAt: NEXT_GAME, nextDailyAt: NEXT_DAILY })
-    expect(w.get('h2').text()).toBe('Backup of the saves')
+  it('shows the state window, then the title, the introduction and the settings received, in English', async () => {
+    const w = await view({ nextDailyAt: NEXT_DAILY })
+    expect(facts(w)).toEqual([
+      ['Last backup:', 'No backup yet.'],
+      ['Next daily backup:', '12/08/2026, 10:00 PM'],
+    ])
+    expect(w.get('.card h2').text()).toBe('Settings')
     expect(w.get('.intro').text()).toBe(
       'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
         'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
@@ -138,10 +93,6 @@ describe('Settings sub-tab of the backups', () => {
         'recent one: its older copy in another folder is removed from it. Beyond the number of backups kept, the ' +
         'oldest dated backups of each game mode are deleted.',
     )
-    expect(stateLines(w)).toEqual([
-      'Next backup during the game: 12/08/2026, 09:35 AM',
-      'Next daily backup: 12/08/2026, 10:00 PM',
-    ])
     // enabled, folder, kept backups, startup, interval, daily, hour, minute, git, message, key
     expect(values(w)).toEqual([true, '/backups', '10', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
     expect(w.get('.field small').text()).toBe(
@@ -149,27 +100,15 @@ describe('Settings sub-tab of the backups', () => {
     )
     expect(w.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
     expect(w.find('.time').classes()).not.toContain('off')
-    expect(runButton(w).text()).toBe('Back up now')
-    expect(runButton(w).attributes('disabled')).toBeUndefined()
-    expect(saveButton(w).text()).toBe('Save')
+    // Save is the main button of the tab, alone at the foot of the form
+    expect(w.findAll('button.primary').map((b) => b.text())).toEqual(['Save'])
+    expect(w.findAll('.actions button')).toHaveLength(1)
     expect(w.get('.list-empty').text()).toBe('No backup yet.')
     expect(w.find('.pager').exists()).toBe(false)
   })
 
-  it('announces only one of the two next backups, or none', async () => {
-    expect(stateLines(await view({ nextDailyAt: NEXT_DAILY }))).toEqual(['Next daily backup: 12/08/2026, 10:00 PM'])
-    expect(stateLines(await view())).toEqual([])
-  })
-
-  it('announces a running backup and disables “Back up now”', async () => {
-    const w = await view({ running: true, nextDailyAt: NEXT_DAILY })
-    expect(stateLines(w)).toEqual(['Backup in progress…'])
-    expect(runButton(w).attributes('disabled')).toBe('')
-  })
-
-  it('announces the automatic backup as disabled when its box is not checked or no folder is set', async () => {
-    const off = await view({ enabled: false, nextDailyAt: NEXT_DAILY })
-    expect(stateLines(off)).toEqual(['Automatic backup disabled'])
+  it('disables the “When” and “Git” blocks while the box of the automatic backup is not checked', async () => {
+    const off = await view({ enabled: false })
     expect(off.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual(['', ''])
     expect(off.get('fieldset:nth-of-type(2) small').text()).toBe(
       'Only with automatic backups enabled (box at the top).',
@@ -177,20 +116,18 @@ describe('Settings sub-tab of the backups', () => {
     await off.get('.check.main input').setValue(true)
     expect(off.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
     expect(off.text()).not.toContain('Only with automatic backups enabled')
-    const noDir = await view({ dir: '' })
-    expect(stateLines(noDir)).toEqual(['Automatic backup disabled'])
-    expect(runButton(noDir).attributes('disabled')).toBe('')
-    expect(noDir.get('.field code').text()).toBe('…/20261208-ROTW')
   })
 
-  it('shows nothing and disables “Back up now” until the state is read', async () => {
+  it('shows the example of the folder of the day without its parent when no folder is typed', async () => {
+    expect((await view({ dir: '' })).get('.field code').text()).toBe('…/20261208-ROTW')
+  })
+
+  it('shows no git repository until the state is read', async () => {
     vi.spyOn(api, 'backup').mockReturnValue(new Promise(() => {}))
     const w = mount(BackupSettings)
     await flushPromises()
-    expect(stateLines(w)).toEqual([])
     expect(w.get('.git-repo').text()).toBe('')
     expect(w.get('.git-repo').classes()).toContain('faint')
-    expect(runButton(w).attributes('disabled')).toBe('')
   })
 
   it('shows the example of the folder of the day with the separator of the typed path', async () => {
@@ -247,9 +184,8 @@ describe('Settings sub-tab of the backups', () => {
       git: true,
       gitMessage: DEFAULT_MESSAGE_FR,
       defaultGitMessage: DEFAULT_MESSAGE_FR,
-      nextGameAt: NEXT_GAME,
     })
-    expect(w.get('h2').text()).toBe('Backup des sauvegardes')
+    expect(w.get('.card h2').text()).toBe('Paramétrage')
     expect(w.get('.intro').text()).toBe(
       "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du " +
         'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
@@ -258,20 +194,18 @@ describe('Settings sub-tab of the backups', () => {
         'Au-delà du nombre de backups gardés, les plus anciens backups datés de chaque mode de jeu sont ' +
         'supprimés.',
     )
-    expect(stateLines(w)).toEqual(['Prochain backup pendant le jeu : 08/12/2026 09:35'])
     expect(w.get('.msg-line + small').text()).toBe(
       '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. ' +
         'Exemple : Sauvegarde D2R du 08/12/2026 à 09:05:07 (Manuelle)',
     )
-    expect(runButton(w).text()).toBe('Faire un backup maintenant')
     expect(w.text()).toContain('Faire un backup des sauvegardes automatiquement')
   })
 
   it('shows the error of the reading of the state; default form without a configuration', async () => {
-    vi.spyOn(api, 'backup').mockRejectedValue(new ApiError(500, 'IO', 'Base indisponible'))
+    vi.spyOn(api, 'backup').mockRejectedValue(new ApiError(500, 'IO', 'Server unavailable'))
     const w = mount(BackupSettings)
     await flushPromises()
-    expect(toasts()).toEqual([['error', 'Base indisponible']])
+    expect(toasts()).toEqual([['error', 'Server unavailable']])
     expect(values(w)).toEqual([false, '', '10', true, '30', true, '22', '00', false, '', ''])
     // configuration read afterwards (backend reached again): the form is filled
     config.backup = overview({})
@@ -280,13 +214,13 @@ describe('Settings sub-tab of the backups', () => {
   })
 
   it('fills the form from the kept configuration, not from the state read on mount', async () => {
-    config.backup = { ...overview({}), dir: '/gardé' }
-    const backup = vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), dir: '/relu' })
+    config.backup = { ...overview({}), dir: '/kept' }
+    const backup = vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), dir: '/read/again' })
     const w = mount(BackupSettings)
     await flushPromises()
     // a single call, for the state (last backup, git repository, next backups)
     expect(backup).toHaveBeenCalledOnce()
-    expect(values(w)[1]).toBe('/gardé')
+    expect(values(w)[1]).toBe('/kept')
   })
 })
 
@@ -388,7 +322,7 @@ describe('git box', () => {
 describe('commit message', () => {
   it('takes the default message served by the API (placeholder, button and example)', async () => {
     const english = 'D2R backup of {date} at {time} ({trigger})'
-    const w = await view({ git: true, gitMessage: 'mon message', defaultGitMessage: english })
+    const w = await view({ git: true, gitMessage: 'my message', defaultGitMessage: english })
     const input = w.get<HTMLInputElement>('.msg-line input')
     expect(input.attributes('placeholder')).toBe(english)
     await w.get('.msg-line button').trigger('click')
@@ -399,13 +333,13 @@ describe('commit message', () => {
   })
 
   it('“Default message” is a framed button (not “ghost”) that puts the default message back', async () => {
-    const w = await view({ git: true, gitMessage: 'mon message' })
+    const w = await view({ git: true, gitMessage: 'my message' })
     const button = w.get('.msg-line button')
     expect(button.text()).toBe('Default message')
     expect(button.classes()).toEqual(['small'])
     expect(button.attributes('disabled')).toBeUndefined()
     const input = w.get<HTMLInputElement>('.msg-line input')
-    expect(input.element.value).toBe('mon message')
+    expect(input.element.value).toBe('my message')
     await button.trigger('click')
     expect(input.element.value).toBe(input.attributes('placeholder'))
     expect(button.attributes('disabled')).toBe('')
@@ -414,47 +348,48 @@ describe('commit message', () => {
   it('follows the default message of the answers of “Save” and “Back up now”', async () => {
     const w = await view({ git: true })
     const placeholder = () => w.get('.msg-line input').attributes('placeholder')
-    vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), git: true, defaultGitMessage: 'après PUT' })
+    vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), git: true, defaultGitMessage: 'after the save' })
     await w.get('form').trigger('submit')
     await flushPromises()
-    expect(placeholder()).toBe('après PUT')
-    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), defaultGitMessage: 'après copie', lastRun: run(1) })
+    expect(placeholder()).toBe('after the save')
+    const answer = { ...overview({}), defaultGitMessage: 'after the backup', lastRun: backupRun(1) }
+    vi.spyOn(api, 'runBackup').mockResolvedValue(answer)
     await runButton(w).trigger('click')
     await flushPromises()
-    expect(placeholder()).toBe('après copie')
+    expect(placeholder()).toBe('after the backup')
   })
 
   it('a field not edited follows, alone, the message of the configuration read again (language saved)', async () => {
-    const w = await view({ git: true, gitMessage: 'ancien' })
-    await w.get('input[type="text"]').setValue('/en/cours')
-    config.backup = { ...overview({}), git: true, gitMessage: 'nouveau', dir: '/autre' }
+    const w = await view({ git: true, gitMessage: 'old one' })
+    await w.get('input[type="text"]').setValue('/being/typed')
+    config.backup = { ...overview({}), git: true, gitMessage: 'new one', dir: '/other' }
     await flushPromises()
-    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('nouveau')
-    expect(values(w)[1]).toBe('/en/cours')
+    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('new one')
+    expect(values(w)[1]).toBe('/being/typed')
   })
 
   it('a text being typed is never overwritten by the message of the configuration read again', async () => {
-    const w = await view({ git: true, gitMessage: 'ancien' })
+    const w = await view({ git: true, gitMessage: 'old one' })
     const input = w.get<HTMLInputElement>('.msg-line input')
-    await input.setValue('mon message')
-    config.backup = { ...overview({}), git: true, gitMessage: 'nouveau' }
+    await input.setValue('my message')
+    config.backup = { ...overview({}), git: true, gitMessage: 'new one' }
     await flushPromises()
-    expect(input.element.value).toBe('mon message')
+    expect(input.element.value).toBe('my message')
   })
 
   it('neither the refresh nor “Back up now” changes the message of the field', async () => {
-    const w = await view({ git: true, gitMessage: 'ancien' })
-    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'relu' })
+    const w = await view({ git: true, gitMessage: 'old one' })
+    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'read again' })
     vi.advanceTimersByTime(5000)
     await flushPromises()
-    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), gitMessage: 'copie', lastRun: run(1) })
+    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), gitMessage: 'copied', lastRun: backupRun(1) })
     await runButton(w).trigger('click')
     await flushPromises()
-    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('ancien')
+    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('old one')
   })
 
   it('disables the message and its button when git is not checked', async () => {
-    const w = await view({ gitMessage: 'mon message' })
+    const w = await view({ gitMessage: 'my message' })
     expect(w.get('.msg-line input').attributes('disabled')).toBe('')
     expect(w.get('.msg-line button').attributes('disabled')).toBe('')
     expect(w.findAll('.field.off')).toHaveLength(2)
@@ -518,7 +453,7 @@ describe('saving of the settings', () => {
     await inputs[3].setValue(false)
     await inputs[4].setValue('')
     await inputs[5].setValue(false)
-    await inputs[7].setValue('  Copie {date}  ')
+    await inputs[7].setValue('  Copy {date}  ')
     await w.get('form').trigger('submit')
     expect(save).toHaveBeenCalledWith({
       enabled: true,
@@ -527,7 +462,7 @@ describe('saving of the settings', () => {
       gameIntervalMinutes: 0,
       dailyTime: '',
       git: true,
-      gitMessage: 'Copie {date}',
+      gitMessage: 'Copy {date}',
       gitSshKey: '',
       keptCopies: 0,
       // version of the kept settings: refused if changed elsewhere since
@@ -541,15 +476,16 @@ describe('saving of the settings', () => {
       gameIntervalMinutes: 0,
       dailyTime: '',
       git: true,
-      gitMessage: 'Copie {date}',
+      gitMessage: 'Copy {date}',
       keptCopies: 0,
-      nextGameAt: NEXT_GAME,
+      nextDailyAt: NEXT_DAILY,
     })
     await flushPromises()
-    expect(values(w)).toEqual([true, '/mnt/d/copies', '0', false, '0', false, '22', '00', true, 'Copie {date}', ''])
+    expect(values(w)).toEqual([true, '/mnt/d/copies', '0', false, '0', false, '22', '00', true, 'Copy {date}', ''])
     // the answer replaces the kept configuration
-    expect(config.backup).toEqual(expect.objectContaining({ dir: '/mnt/d/copies', gitMessage: 'Copie {date}' }))
-    expect(stateLines(w)).toEqual(['Next backup during the game: 12/08/2026, 09:35 AM'])
+    expect(config.backup).toEqual(expect.objectContaining({ dir: '/mnt/d/copies', gitMessage: 'Copy {date}' }))
+    // … and the state window follows it
+    expect(facts(w)[1]).toEqual(['Next daily backup:', '12/08/2026, 10:00 PM'])
     expect(toasts()).toEqual([['ok', 'Backup settings saved']])
     expect(saveButton(w).attributes('disabled')).toBeUndefined()
   })
@@ -571,7 +507,7 @@ describe('settings changed elsewhere', () => {
     const w = await view()
     // read again: folder and message changed elsewhere
     vi.mocked(api.settings).mockResolvedValue({ settingsVersion: 2 } as Settings)
-    const reread = { ...overview({}), dir: '/autres', gitMessage: 'Ailleurs', settingsVersion: 2 }
+    const reread = { ...overview({}), dir: '/others', gitMessage: 'Elsewhere', settingsVersion: 2 }
     vi.mocked(api.backup).mockResolvedValue(reread)
     const inputs = w.findAll('form input')
     await inputs[1].setValue('/mnt/d/copies')
@@ -579,7 +515,7 @@ describe('settings changed elsewhere', () => {
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(toasts()).toEqual([['error', message]])
-    expect(values(w)).toEqual([true, '/autres', '10', true, '30', true, '22', '00', false, 'Ailleurs', ''])
+    expect(values(w)).toEqual([true, '/others', '10', true, '30', true, '22', '00', false, 'Elsewhere', ''])
     expect(config.version).toBe(2)
     // read again by the kept configuration, because of the refusal: the only case where this sub-tab causes it
     vi.mocked(api.settings).mockClear()
@@ -587,94 +523,26 @@ describe('settings changed elsewhere', () => {
 })
 
 describe('Back up now', () => {
-  it('backs up, goes back to the first page of the history and announces the copied files', async () => {
-    runs.mockResolvedValue(pageOf([run(1)], 45))
+  it('goes back to the first page of the history', async () => {
+    runs.mockResolvedValue(runPage([backupRun(1)], 45))
     const w = await view()
     await w.get('.pager button[title="Next page"]').trigger('click')
     await flushPromises()
-    let resolve!: (o: BackupOverview) => void
-    const copy = vi.spyOn(api, 'runBackup').mockReturnValue(new Promise((r) => (resolve = r)))
+    const last = backupRun(2, { copiedFiles: 3 })
+    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), lastRun: last })
+    runs.mockResolvedValue(runPage([last, backupRun(1)], 46))
     await runButton(w).trigger('click')
-    expect(copy).toHaveBeenCalledTimes(1)
-    expect(runButton(w).text()).toBe('Backup in progress…')
-    expect(runButton(w).attributes('disabled')).toBe('')
-    const last = run(2, { copiedFiles: 3, copiedBytes: 1536, createdFolder: true })
-    runs.mockResolvedValue(pageOf([last, run(1)], 46))
-    resolve({ ...overview({}), lastRun: last })
     await flushPromises()
     expect(runs).toHaveBeenLastCalledWith(0, 20)
     expect(rows(w)).toHaveLength(2)
-    expect(toasts()).toEqual([['ok', '3 files copied to /backups/20261208-ROTW']])
-    expect(runButton(w).text()).toBe('Back up now')
-    expect(runButton(w).attributes('disabled')).toBeUndefined()
-  })
-
-  it('names every filled folder, or a dash when no game mode had files', async () => {
-    const both = run(2, { copiedFiles: 2, targetDirs: ['/backups/20261208-ROTW', '/backups/20261208-EXPANSION'] })
-    const copy = vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), lastRun: both })
-    const w = await view()
-    await runButton(w).trigger('click')
-    await flushPromises()
-    copy.mockResolvedValue({ ...overview({}), lastRun: run(3, { unchangedFiles: 0, targetDirs: [] }) })
-    await runButton(w).trigger('click')
-    await flushPromises()
-    expect(toasts()).toEqual([
-      ['ok', '2 files copied to /backups/20261208-ROTW, /backups/20261208-EXPANSION'],
-      ['ok', '0 files copied to —'],
-    ])
-  })
-
-  it.each([
-    ['en', ['0 files copied to /b', '1 file copied to /b', '2 files copied to /b']],
-    ['fr', ['0 fichier copié dans /b', '1 fichier copié dans /b', '2 fichiers copiés dans /b']],
-  ])('agrees with the number of copied files in %s', async (language, texts) => {
-    store.status = { language } as Status
-    const copy = vi.spyOn(api, 'runBackup')
-    const w = await view()
-    for (const n of [0, 1, 2]) {
-      copy.mockResolvedValue({ ...overview({}), lastRun: run(n + 2, { copiedFiles: n, targetDirs: ['/b'] }) })
-      await runButton(w).trigger('click')
-      await flushPromises()
-    }
-    expect(toasts()).toEqual(texts.map((t) => ['ok', t]))
-  })
-
-  it('shows the error of the backup', async () => {
-    const last = run(2, { unchangedFiles: 0, error: 'Saves folder not found: /saves' })
-    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), lastRun: last })
-    const w = await view()
-    await runButton(w).trigger('click')
-    await flushPromises()
-    expect(toasts()).toEqual([['error', 'Saves folder not found: /saves']])
-  })
-
-  it('also shows a git error in a toast', async () => {
-    const last = run(2, { copiedFiles: 1, gitStatus: 'ERROR', gitMessage: 'git push : rejected' })
-    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), lastRun: last })
-    const w = await view()
-    await runButton(w).trigger('click')
-    await flushPromises()
-    expect(toasts()).toEqual([
-      ['ok', '1 file copied to /backups/20261208-ROTW'],
-      ['error', 'git push : rejected'],
-    ])
-  })
-
-  it('shows the error of the call and enables the button again', async () => {
-    vi.spyOn(api, 'runBackup').mockRejectedValue(new ApiError(400, 'BAD', 'No backup folder configured'))
-    const w = await view()
-    await runButton(w).trigger('click')
-    await flushPromises()
-    expect(toasts()).toEqual([['error', 'No backup folder configured']])
-    expect(runButton(w).attributes('disabled')).toBeUndefined()
   })
 })
 
 describe('history', () => {
-  it('stays in its own window, under the one of the settings', async () => {
-    runs.mockResolvedValue(pageOf([run(1), run(2)], 45))
+  it('stays in its own window, under the ones of the state and of the settings', async () => {
+    runs.mockResolvedValue(runPage([backupRun(1), backupRun(2)], 45))
     const w = await view()
-    expect(w.findAll('.window').map((f) => f.get('h2').text())).toEqual(['Backup of the saves', 'History'])
+    expect(w.findAll('.window').map((f) => f.get('h2').text())).toEqual(['Backup of the saves', 'Settings', 'History'])
     expect(w.findAll('.history .history-row')).toHaveLength(2)
   })
 
@@ -696,21 +564,21 @@ describe('refresh', () => {
     const w = await view()
     const backup = vi.mocked(api.backup)
     expect(backup).toHaveBeenCalledTimes(1)
-    await w.get('input[type="text"]').setValue('/en/cours')
-    backup.mockResolvedValue({ ...overview({}), dir: '/autre', running: true })
-    runs.mockResolvedValue(pageOf([run(8)]))
+    await w.get('input[type="text"]').setValue('/being/typed')
+    backup.mockResolvedValue({ ...overview({}), dir: '/other', running: true })
+    runs.mockResolvedValue(runPage([backupRun(8)]))
     vi.advanceTimersByTime(5000)
     await flushPromises()
     expect(backup).toHaveBeenCalledTimes(2)
-    expect(stateLines(w)).toEqual(['Backup in progress…'])
+    expect(w.get('.run-reason').text()).toBe('Backup in progress…')
     expect(rows(w)).toHaveLength(1)
-    expect(values(w)[1]).toBe('/en/cours')
-    backup.mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+    expect(values(w)[1]).toBe('/being/typed')
+    backup.mockRejectedValue(new ApiError(0, 'OFFLINE', 'offline'))
     vi.advanceTimersByTime(5000)
     await flushPromises()
     expect(backup).toHaveBeenCalledTimes(3)
     expect(toasts()).toEqual([])
-    expect(stateLines(w)).toEqual(['Backup in progress…'])
+    expect(w.get('.run-reason').text()).toBe('Backup in progress…')
     w.unmount()
     vi.advanceTimersByTime(20000)
     expect(backup).toHaveBeenCalledTimes(3)

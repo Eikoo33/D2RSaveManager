@@ -87,12 +87,13 @@ describe('signal of a finished run', () => {
 })
 
 describe('causes of the failures of a run', () => {
-  it('gives the one the API serves', () => {
-    expect(causes({ error: 'C.d2s: locked' } as BackupRun)).toEqual(['C.d2s: locked'])
+  it('gives every one the API serves, the mark of a cut list included', () => {
+    const failures = ['C.d2s: locked', 'D.d2s: access denied', '…']
+    expect(causes({ error: 'C.d2s: locked', failures } as BackupRun)).toEqual(failures)
   })
 
   it('gives none for a run without failure', () => {
-    expect(causes({ error: null } as BackupRun)).toEqual([])
+    expect(causes({ error: null, failures: [] as string[] } as BackupRun)).toEqual([])
   })
 })
 

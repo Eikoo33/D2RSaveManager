@@ -1,46 +1,13 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { api, type BackupRun, type RunPage, type Status } from '../api'
-import { backups, causes, newBackups } from '../backups'
+import { api, type Status } from '../api'
+import { backups, newBackups } from '../backups'
+import { backupRun, runPage } from '../backups.fixture'
 import { store } from '../store'
 import BackupHistory from './BackupHistory.vue'
 import source from './BackupHistory.vue?raw'
 
-// the real module, its causes observable: a run with several of them can be described
-vi.mock('../backups', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../backups')>()
-  return { ...real, causes: vi.fn(real.causes) }
-})
-
 const NOW = new Date(2026, 11, 8, 9, 5, 7)
-
-function run(id: number, over: Partial<BackupRun> = {}): BackupRun {
-  return {
-    id,
-    startedAt: new Date(2026, 11, 8, 9, 5).toISOString(),
-    durationMs: 250,
-    triggerType: 'MANUAL',
-    sourceDir: '/saves',
-    targetDirs: ['/backups/20261208-ROTW'],
-    createdFolder: false,
-    copiedFiles: 0,
-    unchangedFiles: 5,
-    copiedBytes: 0,
-    failedFiles: 0,
-    copiedNames: null,
-    error: null,
-    gitStatus: null,
-    gitCommit: null,
-    gitMessage: null,
-    ...over,
-  }
-}
-const pageOf = (items: BackupRun[], total = items.length, page = 0, size = 20): RunPage<BackupRun> => ({
-  items,
-  total,
-  page,
-  size,
-})
 
 let runs: MockInstance<typeof api.backupRuns>
 
@@ -51,7 +18,7 @@ beforeEach(() => {
   Object.assign(backups, newBackups())
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
-  runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(pageOf([]))
+  runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(runPage([]))
 })
 
 /** the window mounted on the history that the tab has read */
@@ -74,8 +41,8 @@ const rows = (w: W) =>
 describe('history of the backups', () => {
   it('sums up each backup: date, trigger, folder, result, git and duration', async () => {
     runs.mockResolvedValue(
-      pageOf([
-        run(9, {
+      runPage([
+        backupRun(9, {
           startedAt: NOW.toISOString(),
           durationMs: 1530,
           triggerType: 'DAILY',
@@ -88,8 +55,8 @@ describe('history of the backups', () => {
           gitStatus: 'PUSHED',
           gitCommit: 'abc1234',
         }),
-        run(8, { triggerType: 'STARTUP', gitStatus: 'NOTHING' }),
-        run(7, {
+        backupRun(8, { triggerType: 'STARTUP', gitStatus: 'NOTHING' }),
+        backupRun(7, {
           triggerType: 'GAME_START',
           copiedFiles: 2,
           copiedBytes: 100,
@@ -101,11 +68,11 @@ describe('history of the backups', () => {
           gitCommit: 'def5678',
           gitMessage: 'No upstream branch: not pushed',
         }),
-        run(6, { triggerType: 'GAME', unchangedFiles: 4, failedFiles: 1, error: 'D.d2s : locked' }),
-        run(5, { triggerType: 'GAME_STOP', unchangedFiles: 0, error: 'Saves folder not found: /saves' }),
-        run(4, { gitStatus: 'PUSHED' }),
-        run(3, { gitStatus: 'ERROR', gitCommit: 'aaa1111', gitMessage: 'git push : rejected' }),
-        run(2, { gitStatus: 'ERROR', gitMessage: 'git add : code 128' }),
+        backupRun(6, { triggerType: 'GAME', unchangedFiles: 4, failedFiles: 1, error: 'D.d2s : locked' }),
+        backupRun(5, { triggerType: 'GAME_STOP', unchangedFiles: 0, error: 'Saves folder not found: /saves' }),
+        backupRun(4, { gitStatus: 'PUSHED' }),
+        backupRun(3, { gitStatus: 'ERROR', gitCommit: 'aaa1111', gitMessage: 'git push : rejected' }),
+        backupRun(2, { gitStatus: 'ERROR', gitMessage: 'git add : code 128' }),
       ]),
     )
     const w = await view()
@@ -199,10 +166,10 @@ describe('history of the backups', () => {
 
   it('writes the cause of a failure on a second line of the row, without unfolding it', async () => {
     runs.mockResolvedValue(
-      pageOf([
-        run(3, { copiedFiles: 2, copiedNames: 'A.d2s\nB.d2s', failedFiles: 1, error: 'C.d2s: locked' }),
-        run(2, { unchangedFiles: 0, error: 'Saves folder not found: /saves' }),
-        run(1),
+      runPage([
+        backupRun(3, { copiedFiles: 2, copiedNames: 'A.d2s\nB.d2s', failedFiles: 1, error: 'C.d2s: locked' }),
+        backupRun(2, { unchangedFiles: 0, error: 'Saves folder not found: /saves' }),
+        backupRun(1),
       ]),
     )
     const lines = (await view()).findAll('.history-row summary').map((row) => ({
@@ -218,12 +185,10 @@ describe('history of the backups', () => {
   })
 
   it('writes every cause of a run, one line each', async () => {
-    vi.mocked(causes).mockReturnValueOnce(['C.d2s: locked', 'D.d2s: access denied'])
-    runs.mockResolvedValue(pageOf([run(1, { failedFiles: 2, error: 'C.d2s: locked' })]))
-    expect((await view()).findAll('summary > .history-cause').map((c) => c.text())).toEqual([
-      'C.d2s: locked',
-      'D.d2s: access denied',
-    ])
+    // the API cuts a long list and ends it with “…”: the number of failed files never adds a line
+    const failures = ['C.d2s: locked', 'D.d2s: access denied', '…']
+    runs.mockResolvedValue(runPage([backupRun(1, { failedFiles: 60, error: 'C.d2s: locked', failures })]))
+    expect((await view()).findAll('summary > .history-cause').map((c) => c.text())).toEqual(failures)
   })
 
   it('gives the causes the whole width of a narrow row, whose third column is the duration', () => {
@@ -233,7 +198,7 @@ describe('history of the backups', () => {
 
   it('in French, the trigger agrees with “backup”', async () => {
     store.status = { language: 'fr' } as Status
-    runs.mockResolvedValue(pageOf([run(2, { triggerType: 'DAILY' }), run(1, { triggerType: 'MANUAL' })]))
+    runs.mockResolvedValue(runPage([backupRun(2, { triggerType: 'DAILY' }), backupRun(1, { triggerType: 'MANUAL' })]))
     expect((await view()).findAll('.trigger-badge').map((b) => b.text())).toEqual(['Quotidien', 'Manuel'])
   })
 
@@ -242,8 +207,8 @@ describe('history of the backups', () => {
     ['fr', ['1 fichier copié · 1 o · 0 à jour · 1 échec', '2 fichiers copiés · 2 o · 0 à jour · 2 échecs']],
   ])('agrees with the numbers of copied files and of failures in %s', async (language, texts) => {
     store.status = { language } as Status
-    const counted = (n: number) => run(n, { copiedFiles: n, copiedBytes: n, unchangedFiles: 0, failedFiles: n })
-    runs.mockResolvedValue(pageOf([counted(1), counted(2)]))
+    const counted = (n: number) => backupRun(n, { copiedFiles: n, copiedBytes: n, unchangedFiles: 0, failedFiles: n })
+    runs.mockResolvedValue(runPage([counted(1), counted(2)]))
     expect(rows(await view()).map((r) => r[3])).toEqual(texts)
   })
 
@@ -259,12 +224,12 @@ describe('history of the backups', () => {
     ],
   ])('agrees with the number of up-to-date files of a backup without change in %s', async (language, texts) => {
     store.status = { language } as Status
-    runs.mockResolvedValue(pageOf([0, 1, 2].map((n) => run(n + 1, { copiedFiles: 0, unchangedFiles: n }))))
+    runs.mockResolvedValue(runPage([0, 1, 2].map((n) => backupRun(n + 1, { copiedFiles: 0, unchangedFiles: n }))))
     expect(rows(await view()).map((r) => r[3])).toEqual(texts)
   })
 
   it('a backup without a filled folder (no game mode had files): a dash, without a title', async () => {
-    runs.mockResolvedValue(pageOf([run(1, { unchangedFiles: 0, targetDirs: [] })]))
+    runs.mockResolvedValue(runPage([backupRun(1, { unchangedFiles: 0, targetDirs: [] })]))
     const target = (await view()).get('.history-row .target')
     expect(target.text()).toBe('—')
     expect(target.attributes('title')).toBeUndefined()
@@ -272,8 +237,8 @@ describe('history of the backups', () => {
 
   it('details a backup that unfolds: copied files, error and git message', async () => {
     runs.mockResolvedValue(
-      pageOf([
-        run(3, {
+      runPage([
+        backupRun(3, {
           targetDirs: ['/backups/20261208-ROTW', '/backups/20261208-EXPANSION'],
           copiedFiles: 2,
           copiedNames: 'A.d2s\nB.d2s',
@@ -283,7 +248,7 @@ describe('history of the backups', () => {
           gitCommit: 'def5678',
           gitMessage: 'No upstream branch: not pushed',
         }),
-        run(2, { gitStatus: 'ERROR', gitMessage: 'git add : code 128' }),
+        backupRun(2, { gitStatus: 'ERROR', gitMessage: 'git add : code 128' }),
       ]),
     )
     const [first, second] = (await view()).findAll('.history-row')
@@ -306,10 +271,10 @@ describe('history of the backups', () => {
 
 describe('paging of the history', () => {
   it('changes the page', async () => {
-    runs.mockResolvedValue(pageOf([run(1)], 45))
+    runs.mockResolvedValue(runPage([backupRun(1)], 45))
     const w = await view()
     expect(w.get('.pager').text()).toContain('1–20 of 45')
-    runs.mockResolvedValue(pageOf([run(2)], 45, 1))
+    runs.mockResolvedValue(runPage([backupRun(2)], 45, 1))
     await w.get('.pager button[title="Next page"]').trigger('click')
     await flushPromises()
     expect(runs).toHaveBeenLastCalledWith(1, 20)
@@ -317,7 +282,7 @@ describe('paging of the history', () => {
   })
 
   it('changes the page size, keeps the first line shown visible, and remembers the size', async () => {
-    runs.mockResolvedValue(pageOf([run(1)], 245))
+    runs.mockResolvedValue(runPage([backupRun(1)], 245))
     const w = await view()
     await w.get('.pager button[title="Last page"]').trigger('click')
     await flushPromises()
@@ -329,10 +294,10 @@ describe('paging of the history', () => {
   })
 
   it('goes back to the last page when the requested page is past the end', async () => {
-    runs.mockResolvedValue(pageOf([run(1)], 45))
+    runs.mockResolvedValue(runPage([backupRun(1)], 45))
     const w = await view()
     // runs were deleted meanwhile: only 25 are left, page 3 no longer exists
-    runs.mockResolvedValueOnce(pageOf([], 25, 2)).mockResolvedValueOnce(pageOf([run(9)], 25, 1))
+    runs.mockResolvedValueOnce(runPage([], 25, 2)).mockResolvedValueOnce(runPage([backupRun(9)], 25, 1))
     await w.get('.pager button[title="Last page"]').trigger('click')
     await flushPromises()
     expect(runs.mock.calls.slice(1)).toEqual([
@@ -343,14 +308,14 @@ describe('paging of the history', () => {
   })
 
   it('does not insist on an empty first page, even if the total says otherwise', async () => {
-    runs.mockResolvedValue(pageOf([], 3))
+    runs.mockResolvedValue(runPage([], 3))
     const w = await view()
     expect(runs).toHaveBeenCalledTimes(1)
     expect(w.get('.list-empty').text()).toBe('No backup yet.')
   })
 
   it('shows the error of a change of page or of page size', async () => {
-    runs.mockResolvedValue(pageOf([run(1)], 45))
+    runs.mockResolvedValue(runPage([backupRun(1)], 45))
     const w = await view()
     runs.mockRejectedValue(new Error('Base indisponible'))
     await w.get('.pager button[title="Next page"]').trigger('click')
