@@ -224,12 +224,13 @@ backend/
 
 frontend/src/
   main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css (global styles, see ui-design.md)
-  style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page, the shared classes
-                    (windows, panels, blocks of an item card, what floats, tabs, marks of the items); see frontend.md,
-                    Global styles
-  assets/fonts/     the fonts shipped with the application, each with its licence: cinzel-var.ttf and cinzel-OFL.txt
-                    (titles and tabs), sourcesans3-var.ttf and sourcesans3-OFL.txt (text and numbers)
-  assets/frame.svg  gold frame of the windows and of the dialogs, cut in 9 slices by border-image (style.css)
+  style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
+                    The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
+                    the marks of the items (see frontend.md, Global styles)
+  assets/fonts/     the fonts shipped with the application, each with its licence.
+                    Titles and tabs: cinzel-var.ttf and cinzel-OFL.txt.
+                    Text and numbers: sourcesans3-var.ttf and sourcesans3-OFL.txt
+  assets/frame.svg  gold frame of the windows and of the dialogs; border-image cuts it in 9 slices (style.css)
   assets/gold.png   picture of the gold, shown by GoldLine
   api.ts            TypeScript types of the DTOs + REST client
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
@@ -258,13 +259,13 @@ frontend/src/
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect, ExportMenu, FavouriteButtons and MoveSelectionBar
   dialogs.ts        dialog state read by DialogHost (confirmDialog, alertDialog, promptDialog), folderLabel(), and the
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
-  focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top (Tab and Shift+Tab stay inside), then
-                    gives it back to the element that had it; called by PopWindow
-  draggableCard.ts  useDraggableCard(): a floating card moved by its top band with the pointer, kept inside the window
-                    and the part of the page that scrolls, under the zoom of the page; shared by ItemCardColumn and
-                    CollectionEntryDetail
-  weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector; shared
-                    by CharacterLayout and SkillTreesPanel
+  focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
+                    When the window closes, the focus goes back to the element that had it. Called by PopWindow
+  draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
+                    and inside the part of the page that scrolls. The move takes the zoom of the page into account.
+                    Shared by ItemCardColumn and CollectionEntryDetail
+  weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
+                    Shared by CharacterLayout and SkillTreesPanel
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
   components/       the views, see "Front-end components" below
@@ -301,11 +302,13 @@ frontend/src/
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
   style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts
-                    guard tests of the graphic base, which read style.css and the components as text: palette, fonts,
-                    frames, buttons, tabs and marks; local colours, corners and fonts of each component; windows of
-                    each tab; zoom of the page (see testing.md)
+                    guard tests of the graphic base (see testing.md). They read style.css and the components as text.
+                    style.test.ts: palette, fonts, frames, buttons, tabs and marks.
+                    localStyles.test.ts: local colours, corners and fonts of each component.
+                    windows.test.ts: windows of each tab.
+                    screen.test.ts: zoom of the page
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
-frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/; css.include keeps the text of style.css for style.test.ts)
+frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css for style.test.ts
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
 frontend/public/user-guide.pdf   the user guide as a PDF, generated and committed, served at /user-guide.pdf
@@ -1985,15 +1988,15 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `ItemGrid` | a grid of items |
 | Sheets | `FreeSpacePanel` | free-space strip of a mule |
 | Sheets | `MercenaryCard` | card of the mercenary |
-| Sheets | `GoldLine` | gold of a character or of a shared stash on one line: the picture of the gold, where it is, the amount |
+| Sheets | `GoldLine` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
 | Sheets | `PickMark` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
 | Items | `ItemsView` | Items tab |
 | Items | `ExportMenu` | menu of the inventory export |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown: a column of three blocks (description under a band with the owner, the place and the size; favourite lists; set or copies), docked in its page or floating and moved by its band |
+| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
 | Items | `CopiesPanel` | block of the copies of a unique or a runeword |
-| Items | `CopyList` | the copies of an item, one line each: owner, place, folder of an archived owner; shared by CopiesPanel and SetPanel |
+| Items | `CopyList` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel and SetPanel |
 | Items | `OwnerLink` | name of an owner, link to its sheet |
 | Items | `ItemBadges` | status icons of an item |
 | Items | `ItemTypeIcon` | icon of an item type |
@@ -2006,7 +2009,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Collection tab | `CollectionWall` | wall of a started collection: filter, groups at any depth, detail column |
 | Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
 | Collection tab | `CollectionEntryDetail` | a found entry: its find and where its copies are, each opening its owner on the item |
-| Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow: the backups of the collection, newest first, and the restore of one of them after a confirmation |
+| Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
@@ -2040,15 +2043,15 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `BackupSettings` and `BackupRestore` | Settings and Restore sub-tabs of BackupView |
 | Backups and Scans tabs | `ScansView` | Scans tab |
 | Backups and Scans tabs | `HistoryPager` | pagination of a history |
-| Windows and banners | `PopWindow` | the window that opens over the page: veil, framed window with its title strip, content that scrolls, foot with the buttons; it keeps the focus and gives it back when it closes. Every dialog is built on it |
+| Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
 | Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: Settings, Log and Data |
 | Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs |
 | Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application (a download link) and the choice of a zip to import, inspected by the backend before anything is written |
-| Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window: what the zip chosen holds and what it replaces, and the import after an explicit confirmation |
+| Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow |
-| Windows and banners | `DialogHost` | the window of a question, on PopWindow: the confirm / alert / prompt dialogs of dialogs.ts |
-| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts: location of the Items tab, filter of the collection wall, weapon set |
-| Shared controls | `LegendRow` | row of samples that starts with the word "Legend"; mounted by no view yet |
+| Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
+| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the location of the Items tab, the filter of the collection wall and the weapon set |
+| Shared controls | `LegendRow` | row of samples that starts with the word "Legend". No view mounts it yet |
 | Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |
 
 ## Scan cycle
