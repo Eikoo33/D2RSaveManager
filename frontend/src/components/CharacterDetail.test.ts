@@ -436,7 +436,6 @@ describe('sheet of the character', () => {
         'false',
         'false',
       ])
-      expect(w.findAll('[role="tab"]').map((b) => b.classes('on'))).toEqual([true, false, false, false, false])
       const parts = w.findAllComponents({ name: 'CharacterLayout' }).map((c) => c.props('part'))
       expect(parts).toEqual([undefined])
       expect(overviewLayout(w).props()).toMatchObject({ name: 'Azula', items: ITEMS, hasMercenary: false })
@@ -1917,9 +1916,8 @@ describe('choice of the items to move, on the character sheet', () => {
 
     expect(bar(w).exists()).toBe(true)
     expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect(row(w, 'Épée')!.classes()).toContain('picked')
-    expect(row(w, 'Jah')!.classes()).not.toContain('picked')
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+    expect((box(w, 'Jah')!.element as HTMLInputElement).checked).toBe(false)
     expect(w.find('.item.sel').exists()).toBe(false)
   })
 
@@ -1933,7 +1931,7 @@ describe('choice of the items to move, on the character sheet', () => {
     await box(w, 'Épée')!.trigger('click')
 
     expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
   })
 
   it('"Unselect all" unticks every box', async () => {
@@ -1945,7 +1943,6 @@ describe('choice of the items to move, on the character sheet', () => {
     await bar(w).get('button').trigger('click')
 
     expect(bar(w).exists()).toBe(false)
-    expect(w.findAll('.list .row.picked')).toHaveLength(0)
     expect(w.findAll('.list input[type="checkbox"]').some((b) => (b.element as HTMLInputElement).checked)).toBe(false)
   })
 
@@ -2274,7 +2271,7 @@ describe('sheet of a character of a backup copy, read-only', () => {
     favourites.lists = [{ name: 'Build', entries: [{ id: '0000aaaa', copies: [live('/Azula#4')] }] }] as never
     const w = await backupSheet()
     expect(w.find('.move-selection').exists()).toBe(false)
-    expect(w.find('.list .row.picked').exists()).toBe(false)
+    expect(w.find('.list .pick').exists()).toBe(false)
     expect(w.find('.list').classes()).not.toContain('checking')
     expect(w.find('.list .buffer-mark').exists()).toBe(false)
     expect(w.find('.list .favourite-mark').exists()).toBe(false)

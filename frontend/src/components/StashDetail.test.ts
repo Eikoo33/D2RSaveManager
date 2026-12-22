@@ -827,8 +827,8 @@ describe('choice of the items to move, on the shared stash', () => {
     await box(w, 'Shako')!.trigger('click')
 
     expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect(row(w, 'Shako')!.classes()).toContain('picked')
-    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+    expect((box(w, 'Shako')!.element as HTMLInputElement).checked).toBe(true)
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
     expect(w.find('.item.sel').exists()).toBe(false)
   })
 

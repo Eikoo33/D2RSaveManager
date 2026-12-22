@@ -574,7 +574,7 @@ describe('marks of the item shown and of the item picked', () => {
   })
 
   it('uses the blue of the former mark nowhere', () => {
-    for (const source of [css, ...Object.values(components)]) expect(source).not.toContain('var(--selected)')
+    for (const source of [css, ...Object.values(components)]) expect(source).not.toContain('--selected')
   })
 
   it('ticks the picked rows in gold', () => {

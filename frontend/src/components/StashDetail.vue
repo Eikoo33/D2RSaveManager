@@ -373,7 +373,6 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
             v-for="r in g.special || isCollapsed(g.key) ? [] : g.items"
             :key="r.id"
             class="row hover-check-host"
-            :class="{ picked: isPicked(r.id) }"
           >
             <!-- all the items of the normal tabs can be moved -->
             <input

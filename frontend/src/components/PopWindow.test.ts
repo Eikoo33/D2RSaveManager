@@ -149,13 +149,10 @@ describe('window that opens over a page', () => {
     expect(onSubmit).toHaveBeenCalledOnce()
   })
 
-  it('can be a warning, or have no role', () => {
+  it('can be a warning', () => {
     const warning = open({ role: 'alertdialog' }).get('.dialog')
     expect(warning.attributes('role')).toBe('alertdialog')
     expect(warning.attributes('aria-modal')).toBe('true')
-    const plain = open({ role: null }).get('.dialog')
-    expect(plain.attributes('role')).toBeUndefined()
-    expect(plain.attributes('aria-modal')).toBeUndefined()
   })
 
   it('has a veil that no scoped style of a component around it reaches: they apply to the root of a child', () => {

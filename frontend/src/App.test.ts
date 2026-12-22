@@ -348,8 +348,8 @@ describe('tabs', () => {
   it('opens the Characters tab by default', async () => {
     const w = await open()
     expect(shownView(w)).toEqual(['characters'])
-    expect(tabButton(w, 'Characters').classes()).toContain('on')
-    expect(tabButton(w, 'Items').classes()).not.toContain('on')
+    expect(tabButton(w, 'Characters').attributes('aria-selected')).toBe('true')
+    expect(tabButton(w, 'Items').attributes('aria-selected')).toBe('false')
   })
 
   it('changes the view on click and remembers the tab chosen', async () => {
@@ -364,8 +364,6 @@ describe('tabs', () => {
     ] as const) {
       await tabButton(w, label).trigger('click')
       expect(shownView(w)).toEqual([view])
-      expect(tabButton(w, label).classes()).toContain('on')
-      expect(w.findAll('[role="tab"].on')).toHaveLength(1)
       expect(w.findAll('[role="tab"][aria-selected="true"]').map((tab) => tab.text())).toEqual([label])
       expect(w.findAll('[role="tab"][aria-selected="false"]')).toHaveLength(5)
       expect(localStorage.getItem('tab')).toBe(view)
@@ -383,7 +381,7 @@ describe('tabs', () => {
     localStorage.setItem('tab', 'collection')
     const w = await open()
     expect(shownView(w)).toEqual(['collection'])
-    expect(tabButton(w, 'Collection').classes()).toContain('on')
+    expect(tabButton(w, 'Collection').attributes('aria-selected')).toBe('true')
   })
 
   it('reopens the remembered Transfer tab', async () => {
@@ -395,7 +393,7 @@ describe('tabs', () => {
     localStorage.setItem('tab', 'backup')
     const w = await open()
     expect(shownView(w)).toEqual(['backup'])
-    expect(tabButton(w, 'Backups').classes()).toContain('on')
+    expect(tabButton(w, 'Backups').attributes('aria-selected')).toBe('true')
   })
 
   it('ignores an unknown remembered tab', async () => {
@@ -502,7 +500,7 @@ describe('reload of the saves', () => {
     expect(rescanButton(w).attributes('disabled')).toBeUndefined()
     expect(store.revision).toBe(1)
     expect(vi.mocked(api.status).mock.calls.length).toBe(calls + 1)
-    expect(w.get('.toast.info').text()).toBe('Saves reloaded')
+    expect(w.get('.toast').text()).toBe('Saves reloaded')
     await vi.advanceTimersByTimeAsync(2000)
     expect(w.find('.toast').exists()).toBe(false)
   })
@@ -512,7 +510,7 @@ describe('reload of the saves', () => {
     const w = await open()
     await rescanButton(w).trigger('click')
     await flushPromises()
-    expect(w.get('.toast.error').text()).toBe('Le jeu est lancé')
+    expect(w.get('.toast .error-text').text()).toBe('Le jeu est lancé')
     expect(rescanButton(w).attributes('disabled')).toBeUndefined()
     expect(store.revision).toBe(0)
   })

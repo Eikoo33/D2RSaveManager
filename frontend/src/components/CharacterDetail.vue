@@ -390,7 +390,6 @@ async function restore() {
         :key="k"
         type="button"
         role="tab"
-        :class="{ on: shownTab === k }"
         :aria-selected="shownTab === k"
         @click="tab = k"
       >
@@ -434,7 +433,6 @@ async function restore() {
                 v-for="r in isCollapsed(g.key) ? [] : g.items"
                 :key="r.id"
                 class="row hover-check-host"
-                :class="{ picked: !readOnly && isPicked(r.id) }"
               >
                 <template v-if="!readOnly">
                   <input

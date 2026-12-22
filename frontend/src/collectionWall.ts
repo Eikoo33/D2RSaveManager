@@ -48,22 +48,17 @@ const NAME_ROOM = 76
 /** width in em of a word of the name */
 const emWidth = (word: string): number => [...word].reduce((sum, c) => sum + (GLYPHS[c] ?? OTHER_GLYPH), 0)
 
-/** steps of the name of a tile, from the largest to the smallest: its size in px and its class */
-const NAME_STEPS = [
-  [11.5, ''],
-  [10.5, 'smaller'],
-  [10, 'smallest'],
-] as const
+/** normal size of the name of a tile, in px */
+const NAME_SIZE = 11.5
 
 /**
- * Size of the name of a tile, from its widest word (the browser wraps at the spaces and after a hyphen): the first step
- * where this word fits in the tile; '' keeps 11.5 px, 'smaller' 10.5 px, 'smallest' 10 px, and 'tightest' (9.5 px) when
- * it does not fit even at 10 px.
+ * Size of the name of a tile, from its widest word (the browser wraps at the spaces and after a hyphen): '' keeps the
+ * normal size when this word fits in the tile, 'smaller' (10.5 px) otherwise.
  */
-export function nameFit(name: string): '' | 'smaller' | 'smallest' | 'tightest' {
+export function nameFit(name: string): '' | 'smaller' {
   const words = name.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+|(?<=-)/)
   const em = Math.max(...words.map(emWidth))
-  return NAME_STEPS.find(([size]) => em * size <= NAME_ROOM)?.[1] ?? 'tightest'
+  return em * NAME_SIZE <= NAME_ROOM ? '' : 'smaller'
 }
 
 /** found entry (owned or not) with the key `key`, at any depth; null if it is missing or not on the wall */

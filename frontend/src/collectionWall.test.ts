@@ -181,8 +181,8 @@ describe('size of the name of a tile, from its widest word', () => {
     expect(nameFit('Messerschmidt’s Reaver')).toBe('smaller')
   })
 
-  it('goes down one step at a time as the widest word grows', () => {
-    expect([8, 9, 10, 11].map((n) => nameFit('M'.repeat(n)))).toEqual(['', 'smaller', 'smallest', 'tightest'])
+  it('has a single smaller size, however wide the widest word is', () => {
+    expect([8, 9, 10, 11].map((n) => nameFit('M'.repeat(n)))).toEqual(['', 'smaller', 'smaller', 'smaller'])
   })
 
   it('gives an accented letter the width of its base letter', () => {
