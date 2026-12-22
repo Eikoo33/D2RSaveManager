@@ -4,7 +4,7 @@ title: Favourites sub-tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:28:22Z'
-updated_date: '2026-12-22T00:47:22Z'
+updated_date: '2026-12-22T15:55:53Z'
 labels:
   - frontend
   - docs
@@ -45,9 +45,8 @@ Review of the readability and of the journeys of the Favourites sub-tab of the T
 <!-- DOD:BEGIN -->
 - [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [ ] #3 groma scan and groma lint run after the merge and reported
+- [ ] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -60,4 +59,12 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | The floating card of an item has the rounded look, is movable, and does not list the other places of the item | user |
 | 2026-12-22 | The feet of the list panels are aligned | user |
 | 2026-12-22 | In a narrow screen the lists of the card may take two lines (accepted) | user |
+
+Decisions of 2026-12-22 at the launch of the layout tasks:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
+| 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
+| 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
 <!-- SECTION:NOTES:END -->

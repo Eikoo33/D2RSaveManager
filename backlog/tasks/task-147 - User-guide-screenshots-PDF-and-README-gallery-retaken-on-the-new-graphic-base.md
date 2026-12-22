@@ -4,6 +4,7 @@ title: User guide screenshots, PDF and README gallery retaken on the new graphic
 status: To Do
 assignee: []
 created_date: '2026-12-22T14:57:58Z'
+updated_date: '2026-12-22T15:55:55Z'
 labels:
   - docs
   - frontend
@@ -28,6 +29,7 @@ Also to bring in line: lines 58, 62 and 78 of doc/functional/user-guide.md still
 - [ ] #2 The text of the user guide matches the screens: no passage places the card column on the right without saying it goes under the tab in a narrow window
 - [ ] #3 frontend/public/user-guide.pdf is regenerated with npm run user-guide:pdf and committed
 - [ ] #4 The README gallery shows the new thumbnails, three per row, each a link to the full image
+- [ ] #5 The text of the user guide describes the ten layouts delivered by TASK-105, 117, 118, 119, 121, 122, 128, 129, 130 and 131 (their own user-guide criterion moved here)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -38,3 +40,11 @@ Also to bring in line: lines 58, 62 and 78 of doc/functional/user-guide.md still
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The layout tasks do not touch the user guide: its text, screenshots and PDF are all brought in line here, once the screens no longer move | user |
+<!-- SECTION:NOTES:END -->
