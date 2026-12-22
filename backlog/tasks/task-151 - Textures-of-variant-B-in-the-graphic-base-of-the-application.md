@@ -1,9 +1,10 @@
 ---
 id: TASK-151
 title: Textures of variant B in the graphic base of the application
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T20:32:48Z'
+updated_date: '2026-12-22T21:15:42Z'
 labels:
   - frontend
   - docs
