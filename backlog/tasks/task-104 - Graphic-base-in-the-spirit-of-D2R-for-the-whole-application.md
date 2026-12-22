@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T13:27:45Z'
+updated_date: '2026-12-22T13:29:10Z'
 labels:
   - frontend
   - docs
@@ -201,8 +201,8 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | 90ed60f5 / 6da553e2 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | 85129f07 / ce1a032e | PASS: 117 files, 2635 tests, 100% lines and branches, build PASS; focus checked in Edge on the Settings window | done |
 | 4 | 24 | frontend-developer | Fix: the floating card of Transfer and Favourites has no band in the application (no place nor size given), so it cannot be moved; the band exists whenever the card floats | a4b14b26 / cd1f993a | PASS: 117 files, 2657 tests, 100% lines and branches, build PASS; move probed in Edge at zoom 1 and 1.15 (distance exact, stops at the edges, above the panels) | done |
-| 5 | 25 | frontend-developer | Dead code approved by the user removed (seven items); band of a buffer item with its owner and place; title above the copies of a collection entry in Cinzel; frame of the windows drawn outside the zoom of the page (Firefox cut it wrong) | | | in progress |
-| 5 | 26 | frontend-developer | Faint text lightened to 7:1; main text colour for the status values on the highlighted row; title above the copies in gold with its hairline; dead code 8 and 9 removed (--sapphire, floating card with the size alone); stale comments of style.css | | | to do, after 25 |
+| 5 | 25 | frontend-developer | Dead code approved by the user removed (seven items); band of a buffer item with its owner and place; title above the copies of a collection entry in Cinzel; frame of the windows drawn outside the zoom of the page (Firefox cut it wrong) | 4cebaa29, 64f4cb22, 888a6bb7, ac45707e / 2883c580 | PASS: 117 files, 2662 tests, 100% lines and branches, build PASS; frame seen in Firefox on the application at zoom 1.45 and 2, in Edge at 1, 1.15 and 1.45 | done |
+| 5 | 26 | frontend-developer | Faint text lightened to 7:1; main text colour for the status values on the highlighted row; title above the copies in gold with its hairline; dead code 8 and 9 removed (--sapphire, floating card with the size alone); stale comments of style.css | | | in progress |
 | 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
