@@ -1,9 +1,10 @@
 ---
 id: TASK-150
 title: 'Study: textures of the game in the interface'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-22T19:40:36Z'
+updated_date: '2026-12-22T20:10:24Z'
 labels:
   - frontend
   - docs
@@ -53,3 +54,19 @@ Three examples of menu textures given by the user are kept outside the repositor
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Deeper search and mockup (2026-12-22): doc/design/textured-mockup/ (pages textured-a, textured-b, compare; screenshots textured-a-1440.png, textured-b-1440.png, compare-1440.png, textured-a-3840.png; README with the tables of the textures, of the contrast and of the sources left aside).
+
+| Result | Detail |
+|---|---|
+| Textures kept | Seven tiles, all CC0 1.0: ambientCG (Rock035, Rock030, Marble012, Metal013, Metal048C), Poly Haven (Floral Jacquard), OpenGameArt RPG Inventory (BlankSlot); 400 KB in all |
+| Original textures of the game | No site publishes them as PNG under a stated licence; the pictures found in mod repositories have no licence; nothing downloaded |
+| Not searched | Wikimedia Commons (search refused each time) and itch.io (lists refuse automatic reading) |
+| Contrast | Lowest ratio 5.30 on the pages and 4.73 anywhere on a tile (red #ff4d4d); the stone must stay dark for that red |
+| Advice of the agent | Variant A (restrained), with the very dark stone of the floating card of B |
+
+Questions open for the user: variant A, B or a mix; sources accepted; credit in the About window; ornament band drawn or kept; lighter stone; textures into the application or not.
+<!-- SECTION:NOTES:END -->
