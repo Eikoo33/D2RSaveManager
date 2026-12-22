@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T08:13:05Z'
+updated_date: '2026-12-22T08:41:28Z'
 labels:
   - frontend
   - docs
@@ -38,32 +38,64 @@ modified_files:
   - frontend/src/assets/frame.svg
   - frontend/src/classIcons.test.ts
   - frontend/src/classIcons.ts
+  - frontend/src/collectionWall.test.ts
+  - frontend/src/collectionWall.ts
   - frontend/src/components/AboutDialog.vue
   - frontend/src/components/BackupSettings.vue
   - frontend/src/components/BackupView.vue
   - frontend/src/components/BufferPanel.vue
+  - frontend/src/components/CharacterCard.vue
   - frontend/src/components/CharacterDetail.vue
   - frontend/src/components/CharacterLayout.vue
+  - frontend/src/components/CharactersView.vue
+  - frontend/src/components/CollectionBar.vue
   - frontend/src/components/CollectionEntryDetail.vue
   - frontend/src/components/CollectionRestoreDialog.vue
+  - frontend/src/components/CollectionTile.test.ts
+  - frontend/src/components/CollectionTile.vue
+  - frontend/src/components/CollectionView.vue
   - frontend/src/components/CollectionWall.vue
   - frontend/src/components/CopiesPanel.vue
   - frontend/src/components/DataImportDialog.test.ts
   - frontend/src/components/DataImportDialog.vue
   - frontend/src/components/DialogHost.vue
+  - frontend/src/components/EquipmentDoll.test.ts
+  - frontend/src/components/EquipmentDoll.vue
+  - frontend/src/components/ExperienceBar.vue
+  - frontend/src/components/ExportMenu.vue
+  - frontend/src/components/FavouriteListMenu.vue
   - frontend/src/components/FavouritesPanel.vue
+  - frontend/src/components/FavouritesView.vue
   - frontend/src/components/FolderSidebar.vue
+  - frontend/src/components/FreeSpacePanel.vue
+  - frontend/src/components/ItemBadges.test.ts
+  - frontend/src/components/ItemBadges.vue
+  - frontend/src/components/ItemFavouriteLists.vue
+  - frontend/src/components/ItemGrid.test.ts
+  - frontend/src/components/ItemGrid.vue
   - frontend/src/components/ItemMoveDialog.vue
+  - frontend/src/components/ItemTile.vue
   - frontend/src/components/ItemTooltip.vue
+  - frontend/src/components/ItemTypeIcon.vue
   - frontend/src/components/ItemsView.vue
+  - frontend/src/components/LogPanel.vue
+  - frontend/src/components/MercenaryAuras.vue
+  - frontend/src/components/MercenaryCard.vue
+  - frontend/src/components/MoveSelectionBar.vue
+  - frontend/src/components/PickMark.vue
   - frontend/src/components/QuestDetails.vue
   - frontend/src/components/QuestsPanel.vue
   - frontend/src/components/ScansView.vue
   - frontend/src/components/SetPanel.vue
   - frontend/src/components/SettingsDialog.vue
+  - frontend/src/components/SizeSelect.vue
   - frontend/src/components/SkillDetails.vue
+  - frontend/src/components/SkillTreesPanel.vue
   - frontend/src/components/StashDetail.vue
+  - frontend/src/components/StatSources.vue
   - frontend/src/components/TransferView.vue
+  - frontend/src/localStyles.test.ts
+  - frontend/src/localStylesB.test.ts
   - frontend/src/style.css
   - frontend/src/style.test.ts
   - frontend/vitest.config.ts
@@ -116,11 +148,12 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 1 | 2 | frontend-developer | Frame of the panels and of the dialogs: gold double hairline, corner flourish without extra markup, centred title strip (common/b.css), one image frame.svg | f7c3e92d / f568f3b5 | green on the result merged with increment 4: 107 files, 2097 tests, 100% lines and branches, build passes | done |
 | 1 | 3 | frontend-developer | Buttons: gold bevelled main button with gems, red-framed dangerous button, gold hairline text buttons, ghost icon buttons; thin gold scroll bars (components.css, d2.css); tabs left out of the plate | 6f88b7c4, 5dc27d5b, 5c7dc48e / f568f3b5 | same run | done |
 | 1 | 4 | frontend-developer | Header: plain text tabs, gold open tab with its line and blue gem, same gem on the open sub-tab, double hairline under the header, look of the locked game mode (d.css, components.css); comments and test names of the touched files translated | d474bf5f / e6b3f43b | green: 107 files, 2064 tests, 100% lines and branches, build passes | done |
-| 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), by groups of components with disjoint files | | | to do |
-| 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | | | to do |
-| 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, same gold frame and background, gold tick on a picked item only, kept inside the grid | | | to do |
-| 2b | 18 | frontend-developer | Correction asked by the user on the first screenshot: the gold frame and the title strip go to the windows of the page, as the mockups draw them (the columns of a tab: Locations, list, sheet; three or four per screen, class win of the mockups), not to each inner panel. The grids of a sheet lose their frame and their strip: a plain small-capitals title above a recessed grid | | | to do, after wave 2 |
-| 2b | 19 | frontend-developer | Header: under about 1560 px of width the title D2R Save Manager leaves and the logo stays alone (today under 1300 px), so that the header stays on one line; tip on the padlock of the locked game mode, in English and in French | | | to do, after wave 2 |
+| 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), two halves with disjoint files, guard tests localStyles.test.ts and localStylesB.test.ts, name widths of the collection wall measured again for Source Sans 3 | aeb74e1c, 1b4a7031 / 06ba41a4; 2cd140c8 / 73f5cacd | green on the three results of the wave joined: 109 files, 2299 tests, 100% lines and branches, build passes | done |
+| 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | 5b160472 / 955f1527 | green: 108 files, 2229 tests, 100% lines and branches, build passes | done |
+| 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, same gold frame and background, gold tick on a picked item only, kept inside the grid, bottom left corner (component PickMark) | 5be88d10 / 955f1527 | same run | done |
+| 2b | 18 | frontend-developer | Correction asked by the user on the first screenshot: the gold frame and the title strip go to the windows of the page, as the mockups draw them (the columns of a tab: Locations, list, sheet; three or four per screen, class win of the mockups), not to each inner panel. The grids of a sheet lose their frame and their strip: a plain small-capitals title above a recessed grid | | | to do |
+| 2b | 19 | frontend-developer | Header: under about 1560 px of width the title D2R Save Manager leaves and the logo stays alone (today under 1300 px), so that the header stays on one line; tip on the padlock of the locked game mode, in English and in French | | | to do |
+| 2b | 20 | frontend-developer | Consolidation of the cleaning: one guard test for every component, the files of the grids and marks under it (names still in Georgia, literal colours), variables --ok and --warn, guard of the tick on a read-only sheet | | | to do, after increment 18 |
 | 3 | 8 | frontend-developer | Shared window that opens over a page, wired in Settings and About | | | to do |
 | 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), wired in DialogHost | | | to do |
 | 3 | 10 | frontend-developer | Choice among views with their counts, wired where such a choice exists today | | | to do |
@@ -189,4 +222,10 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Locked game mode: a tip on the padlock. English: The game mode is locked. Unlock it in the settings. French: Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres. | user |
 | 2026-12-22 | The list of the collection restore window that cannot be scrolled is a bug of its own: TASK-146, created on main, milestone 1.8 | user |
 | 2026-12-22 | Fonts: the names of items and of characters follow the mockup (Source Sans 3, not Georgia), and Cinzel stays where the mockup puts it. To be confirmed by the user on the screenshots after wave 2 | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The tick of a picked item sits in the bottom left corner of its tile, the only free corner (duplicate top left, buffer top right, favourite bottom right); the mockup drew it top left. To be shown to the user on a screenshot | developer, to be accepted by the user |
+| 2026-12-22 | Floating elements share the variable --radius-float (12 px) | developer |
+| 2026-12-22 | Dead-code candidates, not removed: the variable --selected and its comment; the class picked of the rows of the two sheets; the class on of the tabs; the name sizes smallest and tightest of the collection wall with their two rules | developers |
 <!-- SECTION:NOTES:END -->
