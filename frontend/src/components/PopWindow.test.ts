@@ -1,5 +1,6 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h, nextTick, ref } from 'vue'
 import PopWindow from './PopWindow.vue'
 
 // the application and every component, read as text
@@ -27,8 +28,20 @@ describe('window that opens over a page', () => {
     expect(w.get('.dialog > .dialog-foot > .actions').text()).toBe('Close')
   })
 
-  it('has no title strip without a title', () => {
-    expect(open().find('.dialog-title').exists()).toBe(false)
+  it('is named by its title, each window by its own', () => {
+    const w = mount(() => [
+      h(PopWindow, { width: 500, title: 'Settings' }),
+      h(PopWindow, { width: 500, title: 'Import data' }),
+    ])
+    const names = w.findAll('[role="dialog"]').map((d) => w.get(`[id="${d.attributes('aria-labelledby')}"]`).text())
+    expect(names).toEqual(['Settings', 'Import data'])
+  })
+
+  it('has no title strip without a title: the caller gives its name', () => {
+    const w = open({}, {}, { 'aria-label': 'Delete?' })
+    expect(w.find('.dialog-title').exists()).toBe(false)
+    expect(w.get('.dialog').attributes('aria-label')).toBe('Delete?')
+    expect(w.get('.dialog').attributes('aria-labelledby')).toBeUndefined()
   })
 
   it('takes the width it is given', () => {
@@ -78,9 +91,55 @@ describe('window that opens over a page', () => {
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, 5])
   })
 
-  it('leaves the focus where it is without an element marked autofocus', () => {
-    open({}, { foot: '<button>Close</button>' })
-    expect(document.activeElement).toBe(document.body)
+  it('takes the focus itself without an element marked autofocus, without scrolling', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    const w = open({}, { foot: '<button>Close</button>' })
+    expect(document.activeElement).toBe(w.get('.dialog').element)
+    expect(w.get('.dialog').attributes('tabindex')).toBe('-1')
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
+  })
+
+  it('keeps Tab inside, and gives the focus back when it closes', async () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    const w = open({}, { default: '<input class="first">' })
+    await w.get('.actions button').trigger('keydown', { key: 'Tab' })
+    expect(document.activeElement).toBe(w.get('.first').element)
+    w.unmount()
+    expect(document.activeElement).toBe(opener)
+    opener.remove()
+  })
+
+  it('gives the focus back to the page when it closes with the window opened from it', async () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    const inner = ref(false)
+    const outer = () =>
+      h(PopWindow, { width: 500 }, () => [
+        h('button', { autofocus: true }),
+        inner.value ? h(PopWindow, { width: 500, nested: true }) : null,
+      ])
+    const w = mount(outer, { attachTo: document.body })
+    inner.value = true
+    await nextTick()
+    expect(document.activeElement).toBe(w.get('.dialog .dialog').element)
+    w.unmount()
+    expect(document.activeElement).toBe(opener)
+    opener.remove()
+  })
+
+  it('keeps the focus above the windows opened after it with `above`', () => {
+    const over = open({ above: true })
+    open()
+    expect(document.activeElement).toBe(over.get('button').element)
+  })
+
+  // the browser moves the focus after a press: on the veil, it would take it from the element that gets it back
+  it('does not let a press on the veil move the focus', () => {
+    const w = open()
+    const press = (selector: string) =>
+      w.get(selector).element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    expect([press('.backdrop'), press('.content')]).toEqual([false, true])
   })
 
   it('can be a form, that receives the listeners', async () => {

@@ -214,6 +214,11 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(rule(scoped('PopWindow'), '.dialog-foot')).toContain('flex: none;')
   })
 
+  // the keyboard is in the window, not on an element of it: no ring around the gold frame
+  it('draws no outline around a dialog that has the focus itself', () => {
+    expect(rule(css, '.dialog:focus-visible')).toContain('outline: none;')
+  })
+
   it('limits a dialog to the page', () => {
     const box = rule(scoped('PopWindow'), '.dialog')
     expect(box).toContain('width: min(var(--pop-w), calc(var(--screen-width) - 32px));')

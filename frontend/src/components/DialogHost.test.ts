@@ -127,6 +127,12 @@ describe('window of a question', () => {
     expect(await answer).toBe(true)
   })
 
+  it('is named by its question, which is not in a title strip', async () => {
+    void confirmDialog('Delete?', '')
+    await flushPromises()
+    expect(host.get('[role="dialog"]').attributes('aria-label')).toBe('Delete?')
+  })
+
   it('opens above the other windows', async () => {
     void confirmDialog('Delete?', '')
     await flushPromises()
@@ -140,6 +146,23 @@ describe('window of a question', () => {
     void promptDialog('New folder', '', 'Mules')
     await flushPromises()
     expect(document.activeElement).toBe(host.get('input').element)
+  })
+
+  // with the real transition: the window that closes is still in the page when the next one opens
+  it('gives the focus back to the button that asked, after a question that replaced another one', async () => {
+    host.unmount()
+    host = mount(DialogHost, { attachTo: document.body, global: { stubs: { transition: false } } })
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    void confirmDialog('Delete?', '')
+    await flushPromises()
+    void promptDialog('New folder', '', 'Mules')
+    await flushPromises()
+    expect(document.activeElement).toBe(host.get('input').element)
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(document.activeElement).toBe(opener)
+    opener.remove()
   })
 
   it('cancels with a click on the veil, not with a click in the window', async () => {
