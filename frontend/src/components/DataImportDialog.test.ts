@@ -184,13 +184,13 @@ describe('closing without an import', () => {
     expect(focus.mock.contexts[0]).toBe(w.get('.actions .cancel').element)
     expect(focus).toHaveBeenCalledWith({ preventScroll: true })
     // the content scrolls alone; the title strip and the foot (buttons, progress, refusal) are outside it
-    const body = w.get('.dialog > .body')
+    const body = w.get('.dialog > .dialog-body')
     expect(body.find('h3').exists()).toBe(false)
     expect(w.find('.dialog > h3').exists()).toBe(true)
     expect(body.find('.origin').exists()).toBe(true)
     expect(body.find('.rules').exists()).toBe(true)
     expect(body.find('.actions').exists()).toBe(false)
-    expect(w.find('.dialog > .footer > .actions').exists()).toBe(true)
+    expect(w.find('.dialog > .dialog-foot > .actions').exists()).toBe(true)
   })
 
   it('does not pass Escape on to the window that contains it', async () => {
@@ -426,7 +426,7 @@ describe('choice between the dated collections of the file and the current ones'
     await flushPromises()
     expect(document.activeElement).toBe(w.get('.dated-choice input[value="keep"]').element)
     // the question comes in the content that scrolls, and comes into view by taking the focus
-    expect(w.find('.body .dated-choice').exists()).toBe(true)
+    expect(w.find('.dialog-body .dated-choice').exists()).toBe(true)
   })
 
   it('choice sent, but refused again: the message of the backend', async () => {

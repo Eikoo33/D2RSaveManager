@@ -108,6 +108,8 @@ Each value is refused on Next with its message, and the wizard stays on the page
 3. The Run value `D2RSaveManager` holds `--d2r.port=18080` and `--d2r.web-dir`, without `--open` and without `--d2r.settings-file`.
 4. The Start menu has the shortcut of the application and the shortcut of its uninstallation.
 5. The icon of the application is in the notification area.
+6. The installation folder holds the licences: `LICENSE`, `THIRD-PARTY-LICENSES.html`, the `LICENSE-*.txt` of the game data, and `LICENSE-Cinzel.txt` and `LICENSE-SourceSans3.txt` for the two fonts of the interface.
+7. The titles of the interface are in Cinzel and the texts in Source Sans 3. The Network tab of the browser tools shows the two font files loaded from `127.0.0.1` only.
 
 ### Case 1.4: launch at logon and shortcut (`ENF-05`, `EF-INS-01`)
 

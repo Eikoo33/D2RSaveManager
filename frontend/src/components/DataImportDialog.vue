@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import {
   ApiError,
   type DataImportInspection,
@@ -15,6 +15,7 @@ import { importData } from '../dataImport'
 import { modeName, sameMode } from '../gameMode'
 import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { toast } from '../store'
+import PopWindow from './PopWindow.vue'
 
 // Window "Import data" of the Data tab of the settings: what the chosen zip holds (`inspection`, read by the backend
 // without writing anything) and what it replaces. The import only happens on "Import" (danger: nothing is kept of what
@@ -24,7 +25,6 @@ import { toast } from '../store'
 const props = defineProps<{ file: Blob; inspection: DataImportInspection }>()
 const emit = defineEmits<{ close: [] }>()
 
-const cancelButton = ref<HTMLButtonElement | null>(null)
 /** first radio button of the choice between the dated collections: it takes the focus when the backend asks for it */
 const firstChoice = ref<HTMLInputElement | null>(null)
 /** an import is running */
@@ -124,146 +124,108 @@ async function confirm() {
     importing.value = false
   }
 }
-
-// the focus goes to Cancel, not to Import: Enter does not start an import that keeps nothing; Escape closes at once.
-// Without scrolling: the window opens at the top, on the date of the export and the warning
-onMounted(() => cancelButton.value!.focus({ preventScroll: true }))
 </script>
 
 <template>
-  <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc.stop="emit('close')">
-    <div class="dialog" role="dialog" aria-modal="true">
-      <h3 class="dialog-title">{{ t('data.import.title') }}</h3>
-      <div class="body">
-        <p class="origin muted">
-          {{
-            t('data.import.origin', { date: formatDate(inspection.exportedAt), version: inspection.applicationVersion })
-          }}
-        </p>
-        <p class="rules">{{ t('data.import.rules') }}</p>
-        <p class="settings">{{ t(`data.import.settings.${inspection.settings}`) }}</p>
-        <section v-if="inspection.collections.length" class="collections">
-          <h4>{{ t('data.import.collections') }}</h4>
-          <ul>
-            <li v-for="c in inspection.collections" :key="`${c.mode.gameKind}-${c.mode.hardcore}`">
-              <span class="mode">{{ modeName(c.mode) }}</span>
-              <span class="imported">{{
-                t('data.import.imported', { summary: collectionSummary(c.startedAt, c.found) })
-              }}</span>
-              <span class="current muted">{{
-                t('data.import.current', { summary: currentCollectionSummary(c.current) })
-              }}</span>
-              <span v-if="fewer(c)" class="fewer">
-                {{
-                  t('data.import.fewer', { imported: formatNumber(c.found), current: formatNumber(c.current.found!) })
-                }}
-              </span>
-            </li>
-          </ul>
-        </section>
-        <section v-if="datedShown && inspection.datedCollections.length" class="dated">
-          <h4>{{ t('data.import.dated') }}</h4>
-          <ul>
-            <li v-for="d in inspection.datedCollections" :key="`${d.mode.gameKind}-${d.mode.hardcore}`">
-              <span class="mode">{{ modeName(d.mode) }}</span>
-              <template v-if="d.startedAt !== null">
-                <span class="imported">{{
-                  t('data.import.datedImported', { started: formatDate(d.startedAt) })
-                }}</span>
-                <span class="fate muted">{{ datedFate(d) }}</span>
-              </template>
-              <span v-if="d.currentWonAsTrophy" class="won">{{ t('data.import.datedWon') }}</span>
-            </li>
-          </ul>
-        </section>
-        <section v-if="trophies.length" class="trophies">
-          <h4>{{ t('data.import.trophies') }}</h4>
-          <ul>
-            <li v-for="tr in trophies" :key="`${tr.mode.gameKind}-${tr.mode.hardcore}`">
-              <span class="mode">{{ modeName(tr.mode) }}</span>
-              <span class="count">{{ trophiesInFile(tr) }}</span>
-              <span class="fate muted">{{ trophiesNew(tr) }}</span>
-            </li>
-          </ul>
-        </section>
-        <section v-if="inspection.favouriteLists.length" class="lists">
-          <h4>{{ t('data.import.lists') }}</h4>
-          <ul>
-            <li v-for="l in inspection.favouriteLists" :key="`${l.mode.gameKind}-${l.mode.hardcore}-${l.name}`">
-              <span class="mode muted">{{ modeName(l.mode) }}</span>
-              <span class="name">{{ l.name }}</span>
-              <span class="fate muted">{{ t(`data.import.list.${l.exists}`) }}</span>
-            </li>
-          </ul>
-        </section>
-        <section v-if="inspection.histories.length" class="histories">
-          <h4>{{ t('data.import.histories') }}</h4>
-          <ul>
-            <li v-for="h in inspection.histories" :key="h.history">
-              <span class="name">{{ t(`data.import.history.${h.history}`) }}</span>
-              <span class="fate muted">{{ t(`data.import.historyFate.${h.exists}`) }}</span>
-            </li>
-          </ul>
-        </section>
-        <section v-if="choiceNeeded" class="dated-choice">
-          <p class="question">{{ t('data.import.choiceQuestion') }}</p>
-          <label>
-            <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{
-              t('data.import.choiceKeep')
+  <PopWindow nested :title="t('data.import.title')" :width="640" @close="emit('close')">
+    <p class="origin muted">
+      {{
+        t('data.import.origin', { date: formatDate(inspection.exportedAt), version: inspection.applicationVersion })
+      }}
+    </p>
+    <p class="rules">{{ t('data.import.rules') }}</p>
+    <p class="settings">{{ t(`data.import.settings.${inspection.settings}`) }}</p>
+    <section v-if="inspection.collections.length" class="collections">
+      <h4>{{ t('data.import.collections') }}</h4>
+      <ul>
+        <li v-for="c in inspection.collections" :key="`${c.mode.gameKind}-${c.mode.hardcore}`">
+          <span class="mode">{{ modeName(c.mode) }}</span>
+          <span class="imported">{{
+            t('data.import.imported', { summary: collectionSummary(c.startedAt, c.found) })
+          }}</span>
+          <span class="current muted">{{
+            t('data.import.current', { summary: currentCollectionSummary(c.current) })
+          }}</span>
+          <span v-if="fewer(c)" class="fewer">
+            {{
+              t('data.import.fewer', { imported: formatNumber(c.found), current: formatNumber(c.current.found!) })
             }}
-          </label>
-          <label><input v-model="datedChoice" type="radio" value="replace" />{{ t('data.import.choiceReplace') }}</label>
-        </section>
-      </div>
-      <div class="footer">
-        <p v-if="importing" class="progress muted" role="status">{{ t('data.import.running') }}</p>
-        <p v-if="importError" class="import-error error-text">{{ importError }}</p>
-        <div class="actions">
-          <button ref="cancelButton" type="button" class="cancel" :disabled="importing" @click="emit('close')">
-            {{ t('cancel') }}
-          </button>
-          <button type="button" class="danger" :disabled="importing || (choiceNeeded && !datedChoice)" @click="confirm">
-            {{ t('data.import.confirm') }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+          </span>
+        </li>
+      </ul>
+    </section>
+    <section v-if="datedShown && inspection.datedCollections.length" class="dated">
+      <h4>{{ t('data.import.dated') }}</h4>
+      <ul>
+        <li v-for="d in inspection.datedCollections" :key="`${d.mode.gameKind}-${d.mode.hardcore}`">
+          <span class="mode">{{ modeName(d.mode) }}</span>
+          <template v-if="d.startedAt !== null">
+            <span class="imported">{{
+              t('data.import.datedImported', { started: formatDate(d.startedAt) })
+            }}</span>
+            <span class="fate muted">{{ datedFate(d) }}</span>
+          </template>
+          <span v-if="d.currentWonAsTrophy" class="won">{{ t('data.import.datedWon') }}</span>
+        </li>
+      </ul>
+    </section>
+    <section v-if="trophies.length" class="trophies">
+      <h4>{{ t('data.import.trophies') }}</h4>
+      <ul>
+        <li v-for="tr in trophies" :key="`${tr.mode.gameKind}-${tr.mode.hardcore}`">
+          <span class="mode">{{ modeName(tr.mode) }}</span>
+          <span class="count">{{ trophiesInFile(tr) }}</span>
+          <span class="fate muted">{{ trophiesNew(tr) }}</span>
+        </li>
+      </ul>
+    </section>
+    <section v-if="inspection.favouriteLists.length" class="lists">
+      <h4>{{ t('data.import.lists') }}</h4>
+      <ul>
+        <li v-for="l in inspection.favouriteLists" :key="`${l.mode.gameKind}-${l.mode.hardcore}-${l.name}`">
+          <span class="mode muted">{{ modeName(l.mode) }}</span>
+          <span class="name">{{ l.name }}</span>
+          <span class="fate muted">{{ t(`data.import.list.${l.exists}`) }}</span>
+        </li>
+      </ul>
+    </section>
+    <section v-if="inspection.histories.length" class="histories">
+      <h4>{{ t('data.import.histories') }}</h4>
+      <ul>
+        <li v-for="h in inspection.histories" :key="h.history">
+          <span class="name">{{ t(`data.import.history.${h.history}`) }}</span>
+          <span class="fate muted">{{ t(`data.import.historyFate.${h.exists}`) }}</span>
+        </li>
+      </ul>
+    </section>
+    <section v-if="choiceNeeded" class="dated-choice">
+      <p class="question">{{ t('data.import.choiceQuestion') }}</p>
+      <label>
+        <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{
+          t('data.import.choiceKeep')
+        }}
+      </label>
+      <label><input v-model="datedChoice" type="radio" value="replace" />{{ t('data.import.choiceReplace') }}</label>
+    </section>
+    <template #message>
+      <p v-if="importing" class="progress muted" role="status">{{ t('data.import.running') }}</p>
+      <p v-if="importError" class="import-error error-text">{{ importError }}</p>
+    </template>
+    <template #foot>
+      <!-- the focus goes to Cancel, not to Import: Enter does not start an import that keeps nothing; Escape closes
+           at once -->
+      <button type="button" class="cancel" autofocus :disabled="importing" @click="emit('close')">
+        {{ t('cancel') }}
+      </button>
+      <button type="button" class="danger" :disabled="importing || (choiceNeeded && !datedChoice)" @click="confirm">
+        {{ t('data.import.confirm') }}
+      </button>
+    </template>
+  </PopWindow>
 </template>
 
 <style scoped>
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: var(--veil);
-  display: grid;
-  place-items: center;
-  z-index: 95;
-}
-.dialog {
-  width: min(560px, calc(var(--screen-width) - 32px));
-  max-height: calc(var(--screen-height) - 32px);
-  /* the room of the frame alone: the body and the foot have their own padding, the scroll bar stays inside the frame */
-  --window-pad: 4px;
-}
-/* the content scrolls alone; the title and the foot (progress, refusal, buttons) stay visible */
-.body,
-.footer {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-}
-.body {
-  overflow-y: auto;
-  min-height: 0;
-}
-.footer {
-  flex: none;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-.dialog p,
+p,
 h4 {
   margin: 0;
 }
@@ -320,11 +282,6 @@ li + li {
 .dated-choice label {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-.actions {
-  display: flex;
-  justify-content: flex-end;
   gap: 8px;
 }
 /* a refusal can hold a path without space nor hyphen: it wraps anywhere, like the toasts */

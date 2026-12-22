@@ -11,6 +11,7 @@ import {
 import { confirmDialog } from '../dialogs'
 import { formatDate, formatDay, formatNumber, t, tCount } from '../i18n'
 import { toast } from '../store'
+import PopWindow from './PopWindow.vue'
 
 // Window "Restore a copy…" of the Collection tab: the copies of the collection of the mode shown, kept by the copies of
 // the saves, the most recent first. Choosing a readable copy asks for a confirmation that compares it with the current
@@ -19,7 +20,6 @@ import { toast } from '../store'
 const props = defineProps<{ current: CollectionView }>()
 const emit = defineEmits<{ close: [] }>()
 
-const closeButton = ref<HTMLButtonElement | null>(null)
 /** first radio button of the choice between two dated collections: it takes the focus when the question comes */
 const firstChoice = ref<HTMLInputElement | null>(null)
 const copies = ref<CollectionBackup[]>([])
@@ -113,8 +113,6 @@ async function restore(c: CollectionBackup, dated?: DatedChoice) {
 }
 
 onMounted(async () => {
-  // the focus goes into the window: Escape closes it at once
-  closeButton.value!.focus()
   try {
     copies.value = await api.collectionCopies()
   } catch (e) {
@@ -126,92 +124,75 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <div class="dialog" role="dialog" aria-modal="true">
-      <h3 class="dialog-title">{{ t('collection.restore.title') }}</h3>
-      <div class="dialog-body">
-        <p class="intro muted">{{ t('collection.restore.intro') }}</p>
-        <p v-if="loading" class="loading muted">{{ t('loading') }}</p>
-        <p v-else-if="error" class="error-text">{{ error }}</p>
-        <p v-else-if="copies.length === 0" class="empty muted">{{ t('collection.restore.none') }}</p>
-        <ul v-else class="copies">
-          <li v-for="c in copies" :key="c.day">
-            <button type="button" class="copy" :disabled="!c.readable || restoring || !!choosing" @click="choose(c)">
-              <span class="date">{{ formatDay(c.date) }}</span>
-              <span v-if="c.readable" class="summary">{{ collectionSummary(c.startedAt!, c.found!) }}</span>
-              <span v-else class="error-text">{{ t('collection.restore.unreadable') }}</span>
-              <span v-if="datedShown" class="extra">
-                <span v-if="c.datedUnreadable" class="dated error-text">{{
-                  t('collection.restore.datedUnreadable')
-                }}</span>
-                <span v-else-if="c.datedStartedAt !== null" class="dated">{{
-                  t('collection.restore.dated', { started: formatDate(c.datedStartedAt) })
-                }}</span>
-                <span
-                  v-if="(c.datedUnreadable || c.datedStartedAt !== null) && c.trophies !== 0"
-                  class="separator"
-                  aria-hidden="true"
-                >·</span>
-                <span v-if="c.trophies === null" class="trophies error-text">{{
-                  t('collection.restore.trophiesUnreadable')
-                }}</span>
-                <span v-else-if="c.trophies > 0" class="trophies">{{
-                  t('collection.restore.trophies', { count: formatNumber(c.trophies) })
-                }}</span>
-                <span v-if="c.currentWonAsTrophy" class="won">{{ t('collection.restore.won') }}</span>
-              </span>
-            </button>
-          </li>
-        </ul>
-        <section v-if="choosing" class="dated-choice">
-          <p class="question">
-            {{ t('collection.restore.choiceQuestion', { started: formatDate(choosing.datedStartedAt!) }) }}
-          </p>
-          <label>
-            <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{
-              t('collection.restore.choiceKeep')
-            }}
-          </label>
-          <label>
-            <input v-model="datedChoice" type="radio" value="replace" />{{ t('collection.restore.choiceReplace') }}
-          </label>
-          <div class="actions">
-            <button type="button" class="cancel-choice" @click="choosing = null">{{ t('cancel') }}</button>
-            <button
-              type="button"
-              class="restore-choice"
-              :disabled="!datedChoice"
-              @click="restore(choosing, datedChoice!)"
-            >
-              {{ t('restore.restore') }}
-            </button>
-          </div>
-        </section>
-        <p v-if="restoring" class="progress muted" role="status">{{ t('collection.restore.running') }}</p>
-        <p v-if="restoreError" class="restore-error error-text">{{ restoreError }}</p>
-        <div class="actions">
-          <button ref="closeButton" type="button" @click="emit('close')">{{ t('close') }}</button>
-        </div>
+  <PopWindow :title="t('collection.restore.title')" :width="520" @close="emit('close')">
+    <p class="intro muted">{{ t('collection.restore.intro') }}</p>
+    <p v-if="loading" class="loading muted">{{ t('loading') }}</p>
+    <p v-else-if="error" class="error-text">{{ error }}</p>
+    <p v-else-if="copies.length === 0" class="empty muted">{{ t('collection.restore.none') }}</p>
+    <ul v-else class="copies">
+      <li v-for="c in copies" :key="c.day">
+        <button type="button" class="copy" :disabled="!c.readable || restoring || !!choosing" @click="choose(c)">
+          <span class="date">{{ formatDay(c.date) }}</span>
+          <span v-if="c.readable" class="summary">{{ collectionSummary(c.startedAt!, c.found!) }}</span>
+          <span v-else class="error-text">{{ t('collection.restore.unreadable') }}</span>
+          <span v-if="datedShown" class="extra">
+            <span v-if="c.datedUnreadable" class="dated error-text">{{
+              t('collection.restore.datedUnreadable')
+            }}</span>
+            <span v-else-if="c.datedStartedAt !== null" class="dated">{{
+              t('collection.restore.dated', { started: formatDate(c.datedStartedAt) })
+            }}</span>
+            <span
+              v-if="(c.datedUnreadable || c.datedStartedAt !== null) && c.trophies !== 0"
+              class="separator"
+              aria-hidden="true"
+            >·</span>
+            <span v-if="c.trophies === null" class="trophies error-text">{{
+              t('collection.restore.trophiesUnreadable')
+            }}</span>
+            <span v-else-if="c.trophies > 0" class="trophies">{{
+              t('collection.restore.trophies', { count: formatNumber(c.trophies) })
+            }}</span>
+            <span v-if="c.currentWonAsTrophy" class="won">{{ t('collection.restore.won') }}</span>
+          </span>
+        </button>
+      </li>
+    </ul>
+    <section v-if="choosing" class="dated-choice">
+      <p class="question">
+        {{ t('collection.restore.choiceQuestion', { started: formatDate(choosing.datedStartedAt!) }) }}
+      </p>
+      <label>
+        <input ref="firstChoice" v-model="datedChoice" type="radio" value="keep" />{{
+          t('collection.restore.choiceKeep')
+        }}
+      </label>
+      <label>
+        <input v-model="datedChoice" type="radio" value="replace" />{{ t('collection.restore.choiceReplace') }}
+      </label>
+      <div class="actions">
+        <button type="button" class="cancel-choice" @click="choosing = null">{{ t('cancel') }}</button>
+        <button
+          type="button"
+          class="restore-choice"
+          :disabled="!datedChoice"
+          @click="restore(choosing, datedChoice!)"
+        >
+          {{ t('restore.restore') }}
+        </button>
       </div>
-    </div>
-  </div>
+    </section>
+    <p v-if="restoring" class="progress muted" role="status">{{ t('collection.restore.running') }}</p>
+    <p v-if="restoreError" class="restore-error error-text">{{ restoreError }}</p>
+    <template #foot>
+      <!-- the focus goes into the window: Escape closes it at once -->
+      <button type="button" autofocus @click="emit('close')">{{ t('close') }}</button>
+    </template>
+  </PopWindow>
 </template>
 
 <style scoped>
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: var(--veil);
-  display: grid;
-  place-items: center;
-  z-index: 90;
-}
-.dialog {
-  width: min(520px, calc(var(--screen-width) - 32px));
-  max-height: calc(var(--screen-height) - 32px);
-  gap: 12px;
-}
-.dialog p {
+p {
   margin: 0;
 }
 /* list of the copies: one frame, one line per copy (date on the left, start and finds on the right) */

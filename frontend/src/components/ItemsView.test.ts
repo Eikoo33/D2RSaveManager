@@ -327,9 +327,10 @@ describe('recherche', () => {
       items.mockImplementation(async () => ({ ...FACETS, entries: [] }))
     })
 
-    it('choisit l\'emplacement des objets', async () => {
+    it('chooses the location of the items', async () => {
       const w = await view()
-      const seg = w.findAll('.seg button')
+      expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe('Location')
+      const seg = w.findAll('.filters [role="group"] button')
       expect(seg.map((b) => b.text())).toEqual(['All', 'Active', 'Archived'])
       expect(seg.map((b) => b.classes('on'))).toEqual([true, false, false])
       await seg[1].trigger('click')
@@ -444,11 +445,11 @@ describe('recherche', () => {
       vi.useRealTimers()
     })
 
-    it('« Reset filters » remet tous les filtres à zéro, sauf le tri', async () => {
+    it('“Reset filters” clears every filter, except the sort', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
       const w = await view()
       await w.get('input[type=search]').setValue('rune')
-      await w.findAll('.seg button')[2].trigger('click')
+      await w.findAll('.filters [role="group"] button')[2].trigger('click')
       await chip(w, 'Unique').trigger('click')
       await w.get('input[type=checkbox]').setValue(true)
       await w.findAll('input[type=checkbox]')[1].setValue(true)

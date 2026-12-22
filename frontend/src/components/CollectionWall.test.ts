@@ -5,7 +5,7 @@ import { store } from '../store'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionWall from './CollectionWall.vue'
 
-/** entrée du mur dans l'état donné */
+/** entry of the wall in the given state */
 function entry(key: string, state: EntryState): CollectionEntry {
   return {
     key,
@@ -30,7 +30,7 @@ const group = (
   groups: CollectionGroup[] = [],
 ): CollectionGroup => ({ key, label, found, total, groups, entries })
 
-/** le mur : les uniques sur trois niveaux, puis les runes sans sous-groupe */
+/** the wall: the uniques on three levels, then the runes without a subgroup */
 function view(categories?: CollectionGroup[]): CollectionView {
   return {
     gameMode: { gameKind: 'rotw', hardcore: false },
@@ -58,18 +58,18 @@ function view(categories?: CollectionGroup[]): CollectionView {
 
 const mountWall = (v = view()) => mount(CollectionWall, { props: { view: v }, attachTo: document.body })
 
-/** titres des groupes affichés, chacun avec son niveau de titre */
+/** titles of the groups shown, each with its heading level */
 const heads = (w: ReturnType<typeof mountWall>) =>
   w.findAll('.group-head').map((h) => `${h.element.tagName} ${h.get('.label').text()} ${h.get('.count').text()}`)
 
-/** clés des tuiles affichées */
+/** names of the tiles shown */
 const tiles = (w: ReturnType<typeof mountWall>) => w.findAll('.tile').map((t) => t.attributes('aria-label'))
 
-/** bouton du filtre de ce libellé */
+/** button of the filter with this label, its count left out */
 const filterButton = (w: ReturnType<typeof mountWall>, label: string) =>
-  w.findAll('.filter button').find((b) => b.text() === label)!
+  w.findAll('.filter button').find((b) => b.text().replace(/ \d+$/, '') === label)!
 
-/** tuile trouvée de cette clé */
+/** found tile of this key */
 const tile = (w: ReturnType<typeof mountWall>, key: string) => w.get(`button.tile[aria-label^="Name ${key} "]`)
 
 enableAutoUnmount(afterEach)
@@ -80,8 +80,8 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-describe('mur de la collection', () => {
-  it('rend l’arbre donné à toute profondeur, chaque groupe avec ses nombres et son pourcentage', () => {
+describe('wall of the collection', () => {
+  it('shows the tree received at any depth, each group with its numbers and its percentage', () => {
     const w = mountWall()
     expect(heads(w)).toEqual([
       'H3 Uniques 2 / 3 (66%)',
@@ -100,7 +100,7 @@ describe('mur de la collection', () => {
     ])
   })
 
-  it('décale chaque profondeur d’un cran jusqu’à la quatrième, puis plafonne le retrait', () => {
+  it('indents each depth by one step up to the fourth, then keeps the same indent', () => {
     const w = mountWall(
       view([
         group('uniques', 'Uniques', 1, 1, [], [
@@ -121,7 +121,7 @@ describe('mur de la collection', () => {
     ])
   })
 
-  it('filtre les entrées, cache les groupes vides et compte dans les titres ce que montre le filtre', async () => {
+  it('filters the entries, hides the empty groups and counts in the titles what the filter shows', async () => {
     const w = mountWall()
     expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('true')
     await filterButton(w, 'Missing').trigger('click')
@@ -148,14 +148,24 @@ describe('mur de la collection', () => {
     expect(tiles(w)).toHaveLength(4)
   })
 
-  it('dit qu’aucune entrée ne correspond au filtre', async () => {
+  it('counts what each filter shows, the same numbers whatever the filter and the folded groups', async () => {
+    const w = mountWall()
+    const counts = () => w.findAll('.filter button').map((b) => b.text())
+    const all = ['All 4', 'Missing 2', 'Found 2', 'No longer owned 1']
+    expect(counts()).toEqual(all)
+    await filterButton(w, 'Missing').trigger('click')
+    await w.get('.fold-all button:last-child').trigger('click')
+    expect(counts()).toEqual(all)
+  })
+
+  it('says that no entry matches the filter', async () => {
     const w = mountWall(view([group('runes', 'Runes', 0, 1, [entry('rune:r01', 'missing')])]))
     await filterButton(w, 'No longer owned').trigger('click')
     expect(w.get('.empty').text()).toBe('No entry matches this filter.')
     expect(w.findAll('.group-head')).toHaveLength(0)
   })
 
-  it('replie un groupe et ses sous-groupes, et s’en souvient', async () => {
+  it('folds a group and its subgroups, and remembers it', async () => {
     const w = mountWall()
     const fold = w.findAll('.group-head button')[1]
     expect(fold.attributes('aria-expanded')).toBe('true')
@@ -170,11 +180,11 @@ describe('mur de la collection', () => {
     expect(heads(again)).toHaveLength(6)
   })
 
-  it('replie tout l’arbre reçu, filtre compris, puis déplie tout, et s’en souvient', async () => {
+  it('folds the whole tree received, whatever the filter, then unfolds it, and remembers it', async () => {
     const w = mountWall()
     const expandAll = () => w.get('.fold-all button:first-child')
     const collapseAll = () => w.get('.fold-all button:last-child')
-    // icônes seules : le libellé passe par l’infobulle et le nom accessible
+    // icons alone: the label is in the tooltip and in the accessible name
     for (const [b, label] of [
       [expandAll(), 'Expand all'],
       [collapseAll(), 'Collapse all'],
@@ -187,7 +197,7 @@ describe('mur de la collection', () => {
     }
     expect(expandAll().attributes('disabled')).toBeDefined()
     expect(collapseAll().attributes('disabled')).toBeUndefined()
-    // « Plus possédés » cache Weapons et Normal : ils sont repliés quand même
+    // “No longer owned” hides Weapons and Normal: they are folded all the same
     await filterButton(w, 'No longer owned').trigger('click')
     await collapseAll().trigger('click')
     expect(heads(w).map((h) => h.split(' ')[1])).toEqual(['Uniques'])
@@ -208,7 +218,7 @@ describe('mur de la collection', () => {
     expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.collection')!)).toEqual([])
   })
 
-  it('ouvre le détail d’une entrée trouvée à côté du mur, et y met le focus', async () => {
+  it('opens the detail of a found entry next to the wall, and moves the focus to it', async () => {
     const w = mountWall()
     expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
     await tile(w, 'unique:3').trigger('click')
@@ -221,7 +231,7 @@ describe('mur de la collection', () => {
     expect(document.activeElement).toBe(detail.element)
   })
 
-  it('ferme le détail par Échap et rend le focus à la tuile', async () => {
+  it('closes the detail with Escape and gives the focus back to the tile', async () => {
     const w = mountWall()
     await tile(w, 'unique:2').trigger('click')
     await flushPromises()
@@ -231,7 +241,7 @@ describe('mur de la collection', () => {
     expect(document.activeElement).toBe(tile(w, 'unique:2').element)
   })
 
-  it('ferme le détail par ✕ et rend le focus à la tuile', async () => {
+  it('closes the detail with ✕ and gives the focus back to the tile', async () => {
     const w = mountWall()
     await tile(w, 'unique:2').trigger('click')
     await flushPromises()
@@ -241,7 +251,7 @@ describe('mur de la collection', () => {
     expect(document.activeElement).toBe(tile(w, 'unique:2').element)
   })
 
-  it('ferme le détail d’une entrée qui n’est plus trouvée dans la vue relue', async () => {
+  it('closes the detail of an entry that is no longer found in the view read again', async () => {
     const w = mountWall()
     await tile(w, 'unique:2').trigger('click')
     await flushPromises()
@@ -253,7 +263,7 @@ describe('mur de la collection', () => {
     expect(document.activeElement).toBe(before)
   })
 
-  it('des trouvailles sous 1 % : « < 1% » au titre et à son survol, « < 1 % » en français', () => {
+  it('finds under 1%: “< 1%” in the title and on hover, “< 1 %” in French', () => {
     const v = view([group('weapons', 'Weapons', 2, 212, [entry('unique:1', 'owned')])])
     const w = mountWall(v)
     expect(heads(w)).toEqual(['H3 Weapons 2 / 212 (< 1%)'])
@@ -263,11 +273,17 @@ describe('mur de la collection', () => {
     expect(heads(fr)).toEqual(['H3 Weapons 2 / 212 (< 1 %)'])
   })
 
-  it('suit la langue de l’interface', () => {
+  it('follows the language of the interface', () => {
     store.status!.language = 'fr'
     const w = mountWall()
-    expect(w.findAll('.filter button').map((b) => b.text())).toEqual(['Tout', 'Manquants', 'Trouvés', 'Plus possédés'])
-    expect(w.get('.filter').attributes('aria-label')).toBe('Afficher')
+    expect(w.findAll('.filter button').map((b) => b.text())).toEqual([
+      'Tout 4',
+      'Manquants 2',
+      'Trouvés 2',
+      'Plus possédés 1',
+    ])
+    expect(w.get('.filter [role="group"]').attributes('aria-label')).toBe('Afficher')
+    expect(w.get('.filter .selector-label').text()).toBe('Afficher')
     const fold = w.findAll('.fold-all button')
     expect(fold.map((b) => b.attributes('title'))).toEqual(['Tout déplier', 'Tout replier'])
     expect(fold.map((b) => b.attributes('aria-label'))).toEqual(['Tout déplier', 'Tout replier'])

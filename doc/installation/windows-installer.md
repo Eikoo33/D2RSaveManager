@@ -126,6 +126,7 @@ The script has no automated test. After every change of it, follow the manual pr
 - the licences:
   - `LICENSE` of the project;
   - the `LICENSE-*.txt` of the game data;
+  - `LICENSE-Cinzel.txt` and `LICENSE-SourceSans3.txt`, the licences of the two fonts of the interface. `build.sh` copies them from `frontend/src/assets/fonts/`;
   - `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates. `cargo about` generates it at build time from `backend/about.toml` and `backend/about.hbs`. It is not versioned.
 
 ### Launch at logon and shortcut

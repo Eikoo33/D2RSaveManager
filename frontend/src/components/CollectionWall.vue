@@ -7,6 +7,7 @@ import { filterGroups, findFound, groupCount, type WallFilter } from '../collect
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionTile from './CollectionTile.vue'
+import ViewSelector from './ViewSelector.vue'
 
 /**
  * Wall of the started collection: the tree of `view.categories` rendered as the backend gives it, at any depth (a title
@@ -16,8 +17,19 @@ import CollectionTile from './CollectionTile.vue'
  */
 const props = defineProps<{ view: CollectionView }>()
 
-const FILTERS: WallFilter[] = ['all', 'missing', 'found', 'notOwned']
 const filter = ref<WallFilter>('all')
+/** the filters, each with the number of entries it shows in the whole collection */
+const filters = computed(() => {
+  const { found, total, categories } = props.view
+  const notOwned = categories.reduce((sum, g) => sum + groupCount(g, 'notOwned').count, 0)
+  const counts: [WallFilter, number][] = [
+    ['all', total],
+    ['missing', total - found],
+    ['found', found],
+    ['notOwned', notOwned],
+  ]
+  return counts.map(([value, count]) => ({ value, count, label: t(`collection.wall.filter.${value}`) }))
+})
 
 const { isCollapsed, toggle, setCollapsed } = useCollapsedGroups(
   () => 'd2r.collapsedGroups.collection',
@@ -104,19 +116,13 @@ async function close() {
 <template>
   <div class="wall" @keydown.esc="close">
     <div class="bar">
-      <div class="filter seg" role="group" :aria-label="t('collection.wall.filterLabel')">
-        <button
-          v-for="f in FILTERS"
-          :key="f"
-          type="button"
-          class="small"
-          :class="{ on: filter === f }"
-          :aria-pressed="filter === f"
-          @click="filter = f"
-        >
-          {{ t(`collection.wall.filter.${f}`) }}
-        </button>
-      </div>
+      <ViewSelector
+        v-model="filter"
+        class="filter"
+        :label="t('collection.wall.filterLabel')"
+        show-label
+        :options="filters"
+      />
       <div class="fold-all">
         <button
           type="button"
@@ -182,15 +188,6 @@ async function close() {
 <style scoped>
 .wall {
   margin-top: 16px;
-}
-/* filter: segmented control, like the one of the location of the Items tab */
-.seg {
-  display: inline-flex;
-}
-.seg button.on {
-  background: var(--chosen-bg);
-  border-color: var(--gold-dim);
-  color: var(--gold);
 }
 /* the open detail takes a column on the right, stuck at the top while the wall scrolls */
 .body {
@@ -287,16 +284,17 @@ async function close() {
   gap: 10px 6px;
   margin: 6px 0 4px 22px;
 }
-/* row of the filter, followed by the two icons "unfold all" and "fold all" */
+/* row of the filter, followed by the two icons "unfold all" and "fold all", in line with its buttons */
 .bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   gap: 8px 16px;
 }
 .fold-all {
   display: inline-flex;
   align-items: center;
+  height: 31px;
   gap: 2px;
 }
 /* same stroke as the chevron of the group titles, in the colour of the button (muted, lighter on hover) */

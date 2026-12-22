@@ -144,6 +144,7 @@ describe('layout of the items of a character', () => {
   it('shows the weapon sets I and II when there is a secondary weapon, and switches on click', async () => {
     const w = layout({ items: [rec('main', 'equipped', 4), rec('swap', 'equipped', 11)] })
     const buttons = w.findAll('.swap button')
+    expect(w.get('.swap [role="group"]').attributes('aria-label')).toBe('Weapon set')
     expect(buttons.map((b) => [b.text(), b.attributes('title'), b.classes('on')])).toEqual([
       ['I', 'Weapon set I', true],
       ['II', 'Weapon set II', false],
@@ -169,6 +170,7 @@ describe('layout of the items of a character', () => {
     store.status = { language: 'fr' } as Status
     const w = layout({ items: [rec('bouclier', 'equipped', 12)] })
     expect(w.findAll('.swap button').map((b) => b.attributes('title'))).toEqual(["Jeu d'armes I", "Jeu d'armes II"])
+    expect(w.get('.swap [role="group"]').attributes('aria-label')).toBe("Jeu d'armes")
   })
 
   it('hatches the hidden cells and highlights the free spots of each grid', () => {

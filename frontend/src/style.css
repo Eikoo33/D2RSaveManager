@@ -435,28 +435,28 @@ input::placeholder {
 }
 
 /* window: a column or a big block of a tab (.window), or a box that opens over the page (.dialog: Settings, About, a
-   question…; each one gives its width and its gap). It has the gold frame, never what it holds: two gold hairlines and
+   question…: PopWindow). It has the gold frame, never what it holds: two gold hairlines and
    a flourish at each corner, a single image cut in 9 slices, drawn by a pseudo-element over the 1 px border.
-   The frame would scroll away with the content: a window never scrolls, its content does (.window-body, .dialog-body).
+   The frame would scroll away with the content: a window never scrolls, its content does (.window-body, or the
+   content of PopWindow).
    --window-pad: its padding, 4 px (the inside of the frame) or more; the title strip takes it back */
 .window,
 .dialog {
   position: relative;
   display: flex;
   flex-direction: column;
+  --window-pad: 4px;
   padding: var(--window-pad);
   background: var(--panel);
   border: 1px solid var(--gold);
   border-radius: var(--radius);
 }
 .window {
-  --window-pad: 4px;
   min-width: 0;
   min-height: 0;
 }
 .dialog {
-  --window-pad: 20px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
 }
 .window::before,
 .dialog::before {
@@ -475,26 +475,6 @@ input::placeholder {
   min-width: 0;
   min-height: 0;
   overflow: auto;
-}
-/* the same in a dialog that can be taller than the page: its scroll bar is against the frame; its blocks keep the gap
-   of the dialog and their height */
-.dialog-body {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-  min-height: 0;
-  overflow: auto;
-  /* 4 px under the last button: room for its focus outline */
-  margin: 0 calc(4px - var(--window-pad)) -4px;
-  padding: 0 calc(var(--window-pad) - 4px) 4px;
-}
-.dialog-body > * {
-  flex-shrink: 0;
-}
-
-/* the main button is taller than the others: each one keeps its height */
-.dialog .actions {
-  align-items: center;
 }
 
 /* page of a tab that is a single window, centred, as high as the tab */

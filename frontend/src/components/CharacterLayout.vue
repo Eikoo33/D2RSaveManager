@@ -5,9 +5,11 @@ import { t } from '../i18n'
 import { isMule } from '../store'
 import ItemGrid from './ItemGrid.vue'
 import EquipmentDoll from './EquipmentDoll.vue'
+import ViewSelector from './ViewSelector.vue'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import type { Spot } from '../freeSpace'
 import { unservedCells } from '../hiddenItems'
+import { weaponSetOptions } from '../weaponSets'
 
 /**
  * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
@@ -151,19 +153,14 @@ const columns = computed(() => {
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
-            <span v-if="hasSwap" class="swap">
-              <button
-                v-for="(label, i) in ['I', 'II']"
-                :key="label"
-                type="button"
-                class="ghost small"
-                :class="{ on: weaponSet === i }"
-                :title="t('layout.weaponSet', { n: label })"
-                @click="weaponSet = i"
-              >
-                {{ label }}
-              </button>
-            </span>
+            <div v-if="hasSwap" class="swap">
+              <ViewSelector
+                v-model="weaponSet"
+                :label="t('layout.weaponSets')"
+                compact
+                :options="weaponSetOptions()"
+              />
+            </div>
           </div>
           <EquipmentDoll
             :items="worn"
@@ -261,16 +258,5 @@ const columns = computed(() => {
   position: absolute;
   top: -2px;
   right: 0;
-  display: inline-flex;
-  gap: 4px;
-}
-.swap button {
-  padding: 1px 8px;
-  font-size: 11px;
-  letter-spacing: 0;
-}
-.swap button.on {
-  border-color: var(--gold-dim);
-  color: var(--gold);
 }
 </style>
