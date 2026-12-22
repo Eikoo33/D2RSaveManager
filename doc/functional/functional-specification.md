@@ -130,7 +130,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-pers-05"></a>**EF-PERS-05** Character sheet.
   - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash. For an archived character, a button on the right puts it back in play ([EF-ARC-02](#ef-arc-02)), whatever the tab shown.
-  - **Tabs**: the sheet always opens on **Overview**.
+  - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its two columns.
 
     | Tab | Content | Requirement |
     |---|---|---|
@@ -156,7 +156,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Hidden items** ([RG-OBJ-01](#rg-obj-01)) in the layout: drawn with their image (a quiver on the doll, in its weapon set), selectable with their card and movable, never counted ([RG-DEP-18](#rg-dep-18)).
   - **Items that do not count**: an item does not count when its wearer cannot use it ([`RG-PERS-01`](#rg-pers-01)). It is drawn on a red background, as in the game. This covers an equipped item of the weapon set displayed, a charm of the inventory, an item of the mercenary. The red background is shown in the Overview, Character and Mercenary tabs, never in the Transfer tab.
   - **List of the Items tab**: the items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem), with a local filter. The groups are collapsible, and their state is remembered. The belt is collapsed by default, and the equipment too for a mule.
-  - **Preview of the selected item** (§ 4.5): in a column on the right of the whole sheet, next to the tabs and whatever the tab. It stays at the top of the visible part when the sheet scrolls.
+  - **Preview of the selected item** (§ 4.5): in a column on the right of the sheet, under the bar of the tabs and whatever the tab. It stays at the top of the visible part when the sheet scrolls.
   - **Files**: the files associated with the character.
 
 - <a id="ef-pers-06"></a>**EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the preview and the layout follow.
@@ -342,7 +342,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **A tree**: a grid of 6 rows × 3 columns, with the icon of each skill at its place.
     - An arrow comes from each prerequisite, from the centre of its icon.
     - The arrow is grey when the skill it leads to has no point invested, even when items give it a level.
-  - **Layout**: the trees side by side, the third below the first two on a narrow window. The weapon set toggle I / II is above the right edge of the trees, shared with the other tabs.
+  - **Layout**: the trees side by side, the third below the first two on a narrow window. The weapon set toggle I / II is above the right edge of the trees, shared with the other tabs. It is two joined buttons under the label "Weapon set" / "Jeu d'armes". The button of the set displayed is gold.
   - **Level square**, under each icon:
 
     | Level of the skill | Shown |
@@ -813,6 +813,14 @@ The interface is a web application, served on the user's machine by the backend,
 
   A banner is shown if the backend is unreachable or the saves folder is not found.
 
+  The header follows the width of the window, so that it stays on one line:
+
+  | Width of the window | Header |
+  |---|---|
+  | more than 1600 px | the logo, then the name "D2R Save Manager" |
+  | 1600 px or less | the logo alone. A screen reader still reads the name |
+  | 1345 px or less | the tabs are also closer together, and their text is smaller |
+
 - <a id="ef-etat-02"></a>**EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface. The French tooltip says so ("Guide utilisateur (PDF, en anglais)").
 
 - <a id="ef-etat-03"></a>**EF-ETAT-03** About: the ⓘ button of the header, next to ⚙, opens an "About" window with:
@@ -830,6 +838,28 @@ The interface is a web application, served on the user's machine by the backend,
   - **Closing**: a ✕ closes it for that version (remembered in the browser). It comes back for the next one.
   - **Nothing shown** without internet access or on a GitHub error.
   - **Beta**: a beta version (`0.9.0-beta`) never checks.
+
+- <a id="ef-etat-05"></a>**EF-ETAT-05** Size of the page. The page grows with the window. On a large window, the whole interface is enlarged: texts, pictures, grids and windows keep their proportions.
+
+  | Window, at least | Size of the interface |
+  |---|---|
+  | 1800 px wide and 900 px high | 115% |
+  | 2200 px wide and 1100 px high | 130% |
+  | 2500 px wide and 1250 px high | 145% |
+  | 3000 px wide and 1500 px high | 170% |
+  | 3600 px wide and 1900 px high | 200% |
+
+  - A step needs both its width and its height.
+  - The largest step the window reaches applies.
+  - Below the first step, the interface keeps its normal size.
+  - A maximised browser reaches the first step on a 1920 × 1080 screen.
+
+- <a id="ef-etat-06"></a>**EF-ETAT-06** Message of the last action. An action that ends, or that the application refuses, shows a short message at the bottom right of the page.
+  - Every message has the same dark look, with a gold line around it.
+  - The text of a failure is red.
+  - A message leaves by itself after a few seconds. A failure stays a little longer.
+  - A message that stays until the user closes it has a ✕ button ("Close the message" / "Fermer le message").
+  - Several messages are stacked.
 
 ### 4.11 Languages
 
@@ -933,7 +963,14 @@ Moving items between saves, and inside one save.
     - Every box of the list stays visible while one of its items is picked.
     - Ctrl+click on a movable row picks or unpicks it without showing its card.
   - **In the Transfer tab**: a click on an item tile picks or unpicks it.
-  - **Mark**: a picked item is outlined in gold (row and tile).
+  - **Marks**: the item whose card is shown and the picked items are marked in gold.
+
+    | Item | Its row in a list | Its tile in a grid or on a doll |
+    |---|---|---|
+    | the item shown | a gold highlight, with a gold line on its left | a gold frame and a gold background |
+    | a picked item | its box is ticked | the same gold frame and background, and a gold tick in its bottom left corner |
+
+    The read-only sheet of a backup marks no picked item.
   - **Kept**: the picks are kept from one sheet to another, in the order they were made.
   - **Emptied**: when a sheet is read again and a picked item of that owner is no longer there, the whole selection is emptied. A compact item, or a copy of a duplicated item, is named by its order number in its file, and a write may change that number ([RG-DEP-19](#rg-dep-19)).
   - **Pick bar**, while at least one item is picked:
@@ -1011,6 +1048,12 @@ Moving items between saves, and inside one save.
   - **Same place**: a drop exactly on the item's own place (same owner, place and cell, or slot of the same weapon set) does nothing.
   - **After a move**: the panels are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
   - **Card column**, on the right: the card of the last hovered item (a tile of a layout, of the buffer or of the Favourites panel). Until an item is hovered, it shows "Hover an item to see its card" / "Survolez un objet pour voir sa fiche".
+    - **Band**: the card starts with a band. It gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). An item of the buffer has the same band. An archived owner adds its archive folder.
+    - **Moving the card**: the card floats above the page. Pressing its band and dragging moves it. The name of the owner in the band stays a link.
+    - **Limits**: the card stops at the edges of the window and of the tab, so its band is never hidden. A window made smaller brings the card back inside.
+    - **Above the panels**: a moved card stays above the panels of the tab.
+    - **Place kept**: a moved card keeps its place for the next hovered item.
+    - The card is moved with the pointer only.
 
 - <a id="ef-dep-05"></a>**EF-DEP-05** Move buffer ("tampon" in French), to collect items from several saves and drop them later.
   - **Putting an item in it**: with the buffer button at the end of its row (sheets and results of the Items tab), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
@@ -1459,7 +1502,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - An item may be in any number of lists, so a result in other lists only is neither marked nor greyed.
     - Only a compact item is greyed: row disabled, its tooltip "Cannot be a favourite" / "Ne peut pas être un favori" ([RG-FAV-02](#rg-fav-02)).
     - Hovering a result, or focusing it with the keyboard, shows its card in the card column, with the box of its lists ([EF-FAV-03](#ef-fav-03)). Leaving it shows again what was shown before.
-  - **The card** of the hovered search result. Otherwise, the card of the first copy of the last hovered item that has a copy. Until then, the column shows "Hover an item to see its card" / "Survolez un objet pour voir sa fiche".
+  - **The card** of the hovered search result. Otherwise, the card of the first copy of the last hovered item that has a copy. Until then, the column shows "Hover an item to see its card" / "Survolez un objet pour voir sa fiche". The card has the band of the card of the Move sub-tab, and is moved like it ([EF-DEP-04](#ef-dep-04)).
 
 - <a id="ef-fav-03"></a>**EF-FAV-03** Favourites on the item rows, marks and card box.
   - **Two buttons** at the end of each item row of the character and stash sheets and of the results of the Items tab, after the buffer button (not on the read-only sheet of a backup):
@@ -1516,8 +1559,6 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   | not found | "Not found: {names}." / "Introuvables : {names}." |
   | duplicated | "First copy only (duplicated identifier): {names}." / "Premier exemplaire seulement (identifiant en double) : {names}." |
 
-  It is a success toast when at least one item entered the buffer, an information toast otherwise.
-
 - <a id="ef-fav-06"></a>**EF-FAV-06** "Add to a list…" / "Ajouter à une liste…" in the pick bar ("Add the selected items to a favourite list" / "Ajouter les objets sélectionnés à une liste de favoris").
   - **Menu**, under the button: one entry per list (without ticks), then "New list…" / "Nouvelle liste…", which shows a field and "Create" / "Créer". The menu closes with Escape, a click elsewhere and after each choice. The picks stay.
   - **Adding**: the list chosen, or created, receives the picked items one by one. A compact item ([RG-FAV-02](#rg-fav-02)) and an item already in the list are skipped.
@@ -1528,8 +1569,6 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     | added | "Added to {list}: {names}." / "Ajouté à {list} : {names}." |
     | already there | "Already in the list: {names}." / "Déjà dans la liste : {names}." |
     | compact | "Cannot be a favourite: {names}." / "Ne peut pas être un favori : {names}." |
-
-    It is a success toast when at least one item was added, an information toast otherwise.
   - **Refusal of the server**: an error toast with its message. It stops the series. The items already added stay in the list.
   - **Under the item card**: the read-only box of the lists that hold the item ([EF-FAV-03](#ef-fav-03)). The card follows the hover, so the box carries no button.
   - **Failure to read the lists**: an error toast with the message of the server.
@@ -1695,7 +1734,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - <a id="ef-mod-02"></a>**EF-MOD-02** Mode shown. The header always writes the mode shown in full, for example "Reign of the Warlock · Softcore", whatever the selectors hold.
 
-- <a id="ef-mod-03"></a>**EF-MOD-03** Lock. The setting "Lock the game mode" / "Verrouiller le mode de jeu" of the Settings window locks the mode shown. While it is locked, the two selectors and "Switch" are not in the header. The mode shown stays written. It is unlocked from the Settings window.
+- <a id="ef-mod-03"></a>**EF-MOD-03** Lock. The setting "Lock the game mode" / "Verrouiller le mode de jeu" of the Settings window locks the mode shown. While it is locked, the two selectors and "Switch" are not in the header. The mode shown stays written, after a small padlock. Hovering the padlock shows "The game mode is locked. Unlock it in the settings." / "Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres.". It is unlocked from the Settings window.
 
 - <a id="ef-mod-04"></a>**EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, hanging from the top right corner of its card and of the header of its sheet, as in the character list of the game. The card has no "HC" pill. A dead hardcore character keeps its "Dead" indication.
 
@@ -1949,6 +1988,15 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     - The result is remembered like a fold made by hand.
     - A button that would change nothing is disabled.
   - A filter shows every entry, the missing ones, the found ones (owned or no longer owned), or those no longer owned. A group left without any entry is hidden.
+    - The filter is a row of joined buttons under the label "Show" / "Afficher". The button of the filter applied is gold.
+    - Each button gives the number of entries its filter shows in the whole collection:
+
+      | Button (en / fr) | Its number |
+      |---|---|
+      | "All" / "Tout" | every entry of the collection |
+      | "Missing" / "Manquants" | the entries not found |
+      | "Found" / "Trouvés" | the entries found |
+      | "No longer owned" / "Plus possédés" | the entries found that no item holds any more |
   - A new find ([EF-COL-04](#ef-col-04)) is marked on the wall while the tab shows the collection read with it.
 
 - <a id="ef-col-06"></a>**EF-COL-06** State of each entry of the wall:
@@ -2290,7 +2338,18 @@ API errors are rendered in the interface language.
 - <a id="enf-06"></a>**ENF-06 Accessibility**:
   - keyboard navigation in the lists;
   - dropdown lists operable with the keyboard;
-  - error text contrast of at least 5.7:1.
+  - error text contrast of at least 5.7:1;
+  - the windows that open over the page work with the keyboard and with a screen reader.
+
+  The windows that open over the page are Settings, About, "Move to…", the import of the data, the restore of the collection and the questions of the application (a confirmation, a message, a text to type). They all behave the same way:
+
+  | Moment | What the window does |
+  |---|---|
+  | it opens | it is announced as a window, with its name. It takes the keyboard focus |
+  | Tab or Shift+Tab is pressed | the focus stays inside the window. After its last control it goes back to its first one, and the other way round |
+  | a window opens over another | the focus stays in the window on top |
+  | Escape is pressed, or the page is pressed outside the window | the window closes. Escape closes the window on top only |
+  | it closes | the focus returns to the control that opened it. Without that control, it goes to the window underneath |
 
 - <a id="enf-07"></a>**ENF-07 Quality**: 100% line and branch coverage, and mutation tests on the backend: parsers, code that writes to disk, domain and use cases (see [testing.md](../development/testing.md)).
 
