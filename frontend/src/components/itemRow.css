@@ -44,8 +44,13 @@
 .col-icon {
   display: flex;
 }
-/* container of ItemBadges, which writes the words of the status marks where this column is wide enough */
+/* container of ItemBadges, which writes the words of the status marks where this column is wide enough. Under the marks,
+   the lines of a copy that differ from the other copies of its group */
 .col-props {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
   min-width: 0;
   overflow: hidden;
   container: badge-words / inline-size;
@@ -62,11 +67,19 @@
   .card-beside:has(> .card-column) .col-props {
     display: none;
   }
+  /* the lines that differ stay, under the name and the owner */
+  .card-beside:has(> .card-column) .col-props:has(> .differences) {
+    display: flex;
+    grid-area: 2 / 2 / auto / -1;
+  }
+  .card-beside:has(> .card-column) .item-badges {
+    display: none;
+  }
   .card-beside:has(> .card-column) .result {
     gap: 9px;
   }
   .card-beside:has(> .card-column) .row {
     grid-template-columns: 36px minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 9px;
+    gap: 3px 9px;
   }
 }

@@ -333,6 +333,14 @@ describe('card of an item docked beside a list', () => {
     expect(rule('itemRow', '.col-props')).toContain('container: badge-words / inline-size;')
   })
 
+  it('keeps there the lines that differ between copies, under the name, without the status marks', () => {
+    const shared = sources.itemRow.split(narrow)[1]
+    expect(body(shared, '.card-beside:has(> .card-column) .col-props:has(> .differences)')).toMatch(
+      /display: flex;\s*grid-area: 2 \/ 2 \/ auto \/ -1;/,
+    )
+    expect(body(shared, '.card-beside:has(> .card-column) .item-badges')).toContain('display: none;')
+  })
+
   it('leaves the width of the card to the shared rules in the Items tab', () => {
     expect(rule('ItemsView', '.layout')).toContain('grid-template-columns: 264px minmax(0, 1fr);')
     expect(sources.ItemsView).not.toContain('@media')

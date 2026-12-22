@@ -19,7 +19,7 @@ beforeEach(() => {
   store.navigate = null
 })
 
-const show = (props: { record?: ItemRecord; selected?: boolean; child?: boolean } = {}) =>
+const show = (props: { record?: ItemRecord; selected?: boolean; child?: boolean; differences?: string[] } = {}) =>
   mount(ItemResultRow, { props: { record: RECORD, ...props }, global: { stubs: ['ItemBadges', 'ItemTypeIcon'] } })
 
 describe('row of a result', () => {
@@ -47,6 +47,17 @@ describe('row of a result', () => {
     [{ selected: true, child: true }, ['row', 'sel', 'child']],
   ])('marks the item shown and the copy of an open group: %o', (props, classes) => {
     expect(show(props).get('button.row').classes()).toEqual(classes)
+  })
+
+  it('writes under the status marks the lines that differ from the other copies, on one text', () => {
+    const w = show({ child: true, differences: ['Defense: 141', '+2 to Critical Strike'] })
+    const lines = w.get('.col-props > .differences')
+    expect(lines.text()).toBe('Defense: 141 · +2 to Critical Strike')
+    expect(lines.element.previousElementSibling!.tagName.toLowerCase()).toBe('item-badges-stub')
+  })
+
+  it.each([[undefined], [[]]])('writes no line without a difference: %o', (differences) => {
+    expect(show({ differences }).find('.differences').exists()).toBe(false)
   })
 
   it('asks for its selection on a click', async () => {

@@ -156,6 +156,8 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
       qualityLabel: 'Normal',
       runeword: false,
       quantity: null,
+      defense: null,
+      properties: [],
       invWidth: null,
       invHeight: null,
       ...item,
@@ -813,6 +815,19 @@ describe('search', () => {
       expect(banner.attributes('aria-expanded')).toBe('false')
       expect(banner.classes('open')).toBe(false)
       expect(w.findAll('.row.child')).toHaveLength(0)
+    })
+
+    it('each copy of an open group shows the lines that differ, not a result alone', async () => {
+      const shako = (id: string, defense: number) =>
+        rec(id, { name: 'Harlequin Crest', defense, properties: ['+2 to All Skills'] })
+      items.mockResolvedValue(
+        page([[shako('h1', 141), shako('h2', 98)], [rec('x', { defense: 12, properties: ['+1 to Light Radius'] })]]),
+      )
+      const w = await view()
+      expect(w.find('.differences').exists()).toBe(false)
+      await w.get('.group-row').trigger('click')
+      expect(w.findAll('.row.child .differences').map((d) => d.text())).toEqual(['Defense: 141', 'Defense: 98'])
+      expect(w.findAll('.differences')).toHaveLength(2)
     })
 
     it('opening a group keeps the item shown', async () => {

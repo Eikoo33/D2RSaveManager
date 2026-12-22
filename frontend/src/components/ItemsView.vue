@@ -13,6 +13,7 @@ import BufferMark from './BufferMark.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
+import { copyDifferences } from '../copyDifferences'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
 import { noSaveInMode } from '../gameMode'
@@ -136,6 +137,10 @@ function toggleGroup(g: ItemGroup) {
   expanded.value = next
 }
 const isGroup = (g: ItemGroup) => g.items.length > 1
+/** lines that differ between the copies of each open group, by the id of the copy */
+const differences = computed(
+  () => new Map(entries.value.filter((g) => expanded.value.has(g.key)).flatMap((g) => [...copyDifferences(g.items)])),
+)
 /** base type of the banner, only if all the copies share it (a runeword can have different bases) */
 function bannerBase(g: ItemGroup): string {
   const first = g.items[0].item
@@ -262,6 +267,7 @@ followFavourites()
               :record="r"
               :selected="selected?.id === r.id"
               :child="isGroup(g)"
+              :differences="differences.get(r.id)"
               @select="selected = r"
             />
           </template>

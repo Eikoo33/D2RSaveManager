@@ -21,6 +21,8 @@ defineProps<{
   selected?: boolean
   /** a copy, under the banner of its open group */
   child?: boolean
+  /** lines of a copy that are not the same on every copy of its group (copyDifferences.ts) */
+  differences?: string[]
 }>()
 const emit = defineEmits<{ select: [] }>()
 </script>
@@ -42,7 +44,14 @@ const emit = defineEmits<{ select: [] }>()
           }}{{ record.item.qualityLabel }}
         </div>
       </div>
-      <div class="col-props"><ItemBadges :item="record.item" /></div>
+      <div class="col-props">
+        <ItemBadges :item="record.item" />
+        <div v-if="differences?.length" class="differences">
+          <template v-for="(line, i) in differences" :key="i">
+            <span v-if="i" class="separator">{{ ' · ' }}</span>{{ line }}
+          </template>
+        </div>
+      </div>
       <div class="col-owner">
         <div>
           <OwnerLink
@@ -67,6 +76,15 @@ const emit = defineEmits<{ select: [] }>()
 <style scoped>
 .row.child {
   padding-left: 30px;
+}
+.differences {
+  flex-basis: 100%;
+  color: var(--q-magic);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.separator {
+  color: var(--faint);
 }
 .result:has(> .row.child) {
   background: rgba(8, 7, 6, 0.35);
