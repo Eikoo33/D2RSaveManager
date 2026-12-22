@@ -340,6 +340,7 @@ const messages = {
   'restore.deleteText':
     'The backup of {date} is sent to the Windows Recycle Bin, from where you can put it back by hand. Its characters can no longer be restored from this list.',
   'restore.delete': 'Delete',
+  'restore.help': 'Click a backup to see its characters and restore one.',
   'restore.none': 'No backup yet: the dated backups appear here after the first backup.',
   'restore.backupOf': 'Backup of {date}',
   'restore.backToCopies': 'All backups',

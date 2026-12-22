@@ -757,6 +757,11 @@ describe('page of the backups', () => {
     expect(rule(narrow('BackupState'), '.state-facts')).toContain('grid-template-columns: minmax(0, 1fr);')
   })
 
+  it('draws the actions of a dated backup at the contrast of the text, and keeps its mark at every width', () => {
+    expect(rule(scoped('BackupRestore'), '.copy-row .ghost')).toContain('color: var(--text);')
+    expect(scoped('BackupRestore')).not.toMatch(/\.go[^}]*display: none/)
+  })
+
   it('hides the four windows behind the sheet of a character, which covers the page', () => {
     expect(rule(scoped('BackupView'), '.backup-view')).toContain('position: relative;')
     expect(rule(scoped('BackupView'), '.settings-grid:has(.backup-sheet)')).toContain('visibility: hidden;')

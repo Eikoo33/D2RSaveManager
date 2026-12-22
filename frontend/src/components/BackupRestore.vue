@@ -8,8 +8,10 @@ import { confirmDialog, folderLabel } from '../dialogs'
 import { locale, t, tCount } from '../i18n'
 import { changed, store } from '../store'
 import { noSaveInMode } from '../gameMode'
+import BinIcon from './BinIcon.vue'
 import CharacterCard from './CharacterCard.vue'
 import CharacterDetail from './CharacterDetail.vue'
+import FolderIcon from './FolderIcon.vue'
 
 const copies = ref<BackupCopy[]>([])
 const loading = ref(true)
@@ -229,6 +231,10 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   <section v-else class="restore window">
     <h2 class="window-title">{{ t('backup.tab.restore') }}</h2>
     <div class="page window-body">
+      <p v-if="store.status" class="mode-line">
+        <span>{{ t(`gameMode.kind.${store.status.gameMode.gameKind}`) }}</span>
+        <span>{{ t(`gameMode.hardcore.${store.status.gameMode.hardcore}`) }}</span>
+      </p>
       <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
       <div v-if="loading" class="empty">{{ t('loading') }}</div>
       <template v-else-if="error">
@@ -236,13 +242,16 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
         <p v-if="noFolder" class="hint muted">{{ t('restore.noFolder') }}</p>
       </template>
       <div v-else-if="copies.length === 0" class="empty">{{ noSaveInMode ?? t('restore.none') }}</div>
-      <div v-else class="copies">
+      <template v-else>
+        <p class="help field-hint">{{ t('restore.help') }}</p>
         <div v-for="c in copies" :key="c.day" class="copy-row">
           <button type="button" class="copy" @click="openCopy(c)">
             <span class="date">{{ formatDay(c.date) }}</span>
             <span class="count muted">{{
               tCount('count.characters', c.characterCount, { n: c.characterCount })
             }}</span>
+            <!-- the row opens -->
+            <span class="go" aria-hidden="true">›</span>
           </button>
           <button
             type="button"
@@ -251,7 +260,7 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
             :aria-label="t('restore.openCopyFolder', { date: formatDay(c.date) })"
             @click="act(() => api.openBackupCopyFolder(c.day))"
           >
-            📂
+            <FolderIcon class="icon" />
           </button>
           <button
             type="button"
@@ -260,10 +269,10 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
             :aria-label="t('restore.deleteCopy', { date: formatDay(c.date) })"
             @click="deleteCopy(c)"
           >
-            🗑
+            <BinIcon class="icon" />
           </button>
         </div>
-      </div>
+      </template>
     </div>
   </section>
 </template>
@@ -284,35 +293,104 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
 .page > p {
   margin: 0 0 6px;
 }
-/* list of the backups: one line per backup (date on the left, number of characters, 📂 then 🗑 on the right) */
-.copies {
+/* game mode shown, whose backups are listed: the two names on each side of a thin line */
+.mode-line {
   display: flex;
-  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--gold-pale);
 }
+.mode-line span + span {
+  padding-left: 8px;
+  border-left: 1px solid var(--border-strong);
+}
+/* one row per dated backup: its date, its number of characters, the mark that says it opens, then its folder and its
+   bin */
 .copy-row {
   display: flex;
   align-items: center;
-  padding-right: 8px;
+  gap: 8px;
+  padding-right: 4px;
+  border-bottom: 1px solid var(--border);
 }
-.copy-row + .copy-row {
+.help + .copy-row {
   border-top: 1px solid var(--border);
 }
 .copy-row:hover {
   background: var(--panel-3);
 }
 .copy-row:hover .date {
-  color: var(--gold);
+  color: var(--gold-pale);
 }
-.copies .copy {
+.copy-row .copy {
   flex: 1;
+  min-width: 0;
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 14px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 8px 8px;
   border: 0;
-  border-radius: 0;
   background: transparent;
   text-align: left;
+}
+.date {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.count {
+  flex: none;
+  font-size: 13px;
+}
+.go {
+  flex: none;
+  width: 14px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--gold);
+}
+.copy-row .ghost {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  color: var(--text);
+}
+.copy-row .ghost:hover {
+  color: var(--gold-pale);
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+/* narrow page: the date keeps as much room as it can */
+@container settings-page (width <= 1300px) {
+  .page {
+    padding: 12px 10px;
+  }
+  .copy-row,
+  .copy-row .copy {
+    gap: 6px;
+  }
+  .copy-row .copy {
+    padding-left: 4px;
+  }
+  .date {
+    font-size: 14px;
+  }
+  .copy-row .ghost {
+    width: 28px;
+  }
 }
 .head {
   display: grid;
