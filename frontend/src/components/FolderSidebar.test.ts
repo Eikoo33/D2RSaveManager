@@ -25,7 +25,7 @@ const sidebar = (p: Props = {}) =>
   })
 type W = ReturnType<typeof sidebar>
 
-/** chaque entrée : libellé, compteur, classes d'état */
+/** each entry: label, count, state classes */
 const entries = (w: W) =>
   w.findAll('li').map((li) => [
     li.get('.label').text(),
@@ -34,14 +34,14 @@ const entries = (w: W) =>
   ])
 const li = (w: W, label: string) => w.findAll('li').find((l) => l.get('.label').text() === label)!
 
-/** DataTransfer factice : types annoncés et données lisibles au dépôt */
+/** fake DataTransfer: types announced and data readable on drop */
 function transfer(data: Record<string, string>) {
   return { types: Object.keys(data), getData: (type: string) => data[type] ?? '' } as unknown as DataTransfer
 }
 const MIME = 'application/x-d2r-characters'
 const carrying = (refs: CharacterRef[]) => transfer({ [MIME]: JSON.stringify(refs) })
 
-/** attend la boîte de dialogue et y répond */
+/** waits for the dialog and answers it */
 async function answer(value: string | null) {
   await vi.waitFor(() => expect(dialog.current).not.toBeNull())
   const d = dialog.current!
@@ -61,16 +61,16 @@ beforeEach(() => {
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
 })
 
-describe('suppression d’un dossier qui garde des sauvegardes d’autres modes', () => {
+describe('deletion of a folder that keeps saves of other modes', () => {
   const deleteButton = (w: W, label: string) => li(w, label).findAll('.tools button')[1]
 
-  it('vide dans le mode affiché mais pas dans les autres : suppression refusée, avec la raison', () => {
+  it('empty in the mode shown but not in the others: deletion refused, with the reason', () => {
     const w = sidebar({ folders: [ACTIVE, folder('Autres', 0, false, true)] })
     expect(deleteButton(w, 'Autres').attributes('disabled')).toBeDefined()
     expect(deleteButton(w, 'Autres').attributes('title')).toBe('This folder holds saves of other game modes')
   })
 
-  it('le dit en français', () => {
+  it('says so in French', () => {
     store.status = { language: 'fr' } as Status
     const w = sidebar({ folders: [ACTIVE, folder('Autres', 0, false, true)] })
     expect(deleteButton(w, 'Autres').attributes('title')).toBe(
@@ -78,17 +78,17 @@ describe('suppression d’un dossier qui garde des sauvegardes d’autres modes'
     )
   })
 
-  it('avec des personnages du mode affiché, la raison reste celle du dossier non vide', () => {
+  it('with characters of the mode shown, the reason stays the one of a folder that is not empty', () => {
     const w = sidebar({ folders: [ACTIVE, folder('Plein', 2, false, true)] })
     expect(deleteButton(w, 'Plein').attributes('disabled')).toBeDefined()
     expect(deleteButton(w, 'Plein').attributes('title')).toBe('Only an empty folder can be deleted')
   })
 })
 
-describe('barre latérale des dossiers', () => {
-  it('liste les dossiers, les vues des personnages actifs et le coffre partagé, avec leurs compteurs', () => {
+describe('side bar of the folders', () => {
+  it('lists the folders, the views of the active characters and the shared stash, with their counts', () => {
     const w = sidebar()
-    expect(w.get('.section-title').text()).toBe('Locations')
+    expect(w.get('.window-title').text()).toBe('Locations')
     expect(entries(w)).toEqual([
       ['Active characters', '7', 'active'],
       ['Played characters', '5', ''],
@@ -102,7 +102,7 @@ describe('barre latérale des dossiers', () => {
     expect(w.get('.hint').html()).toContain('onto <b>Active characters</b> to give them back to the game.')
   })
 
-  it("distingue les personnages actifs des dossiers : icône, repli, outils", () => {
+  it('tells the active characters from the folders: icon, folding, tools', () => {
     const w = sidebar()
     const [active, , , , mules, empty] = w.findAll('li')
     expect(active.attributes('aria-expanded')).toBe('true')
@@ -130,10 +130,10 @@ describe('barre latérale des dossiers', () => {
     expect(sub[1].get('path').attributes('d')).toMatch(/^M3\.5 7\.5/)
   })
 
-  it('est traduite en français', () => {
+  it('is translated into French', () => {
     store.status = { language: 'fr' } as Status
     const w = sidebar({ folders: [ACTIVE, MULES] })
-    expect(w.get('.section-title').text()).toBe('Emplacements')
+    expect(w.get('.window-title').text()).toBe('Emplacements')
     expect(entries(w).map(([label]) => label)).toEqual([
       'Active characters',
       'Personnages joués',
@@ -150,23 +150,26 @@ describe('barre latérale des dossiers', () => {
     expect(w.get('.hint').html()).toContain('ou sur <b>Personnages actifs</b> pour les rendre au jeu.')
   })
 
-  it("n'affiche pas les vues joués / mules sans motif de mules, mais garde le coffre partagé", () => {
+  it('does not show the played / mules views without a mule pattern, but keeps the shared stash', () => {
     const w = sidebar({ kindCounts: null })
     expect(entries(w).map(([label]) => label)).toEqual(['Active characters', 'Shared stash', 'Archives', 'Vide'])
   })
 
-  it('défile quand ses entrées dépassent la hauteur de la fenêtre', () => {
-    expect(sidebar().get('aside.sidebar').classes()).toContain('scroll')
+  it('scrolls inside its frame when its entries are higher than the window', () => {
+    const w = sidebar()
+    expect(w.get('aside.sidebar').classes()).toContain('window')
+    expect(w.find('aside.sidebar > .window-body > ul').exists()).toBe(true)
+    expect(w.find('.window-body .window-title').exists()).toBe(false)
   })
 
-  it('met en évidence la vue sélectionnée', () => {
+  it('highlights the selected view', () => {
     expect(entries(sidebar({ selected: PLAYED_VIEW })).map(([, , c]) => c)).toEqual(['', 'active', '', '', '', ''])
     expect(entries(sidebar({ selected: MULES_VIEW })).map(([, , c]) => c)).toEqual(['', '', 'active', '', '', ''])
     expect(entries(sidebar({ selected: STASH_VIEW })).map(([, , c]) => c)).toEqual(['', '', '', 'active', '', ''])
     expect(entries(sidebar({ selected: 'Vide' })).map(([, , c]) => c)).toEqual(['', '', '', '', '', 'active'])
   })
 
-  it('choisit une entrée au clic', async () => {
+  it('chooses an entry on click', async () => {
     const w = sidebar()
     await li(w, 'Played characters').trigger('click')
     await w.findAll('li.sub-entry')[1].trigger('click')
@@ -175,7 +178,7 @@ describe('barre latérale des dossiers', () => {
     expect(w.emitted('select')).toEqual([[PLAYED_VIEW], [MULES_VIEW], [STASH_VIEW], ['Vide']])
   })
 
-  it("replie et déplie les sous-entrées d'un clic sur les personnages actifs, et s'en souvient", async () => {
+  it('folds and unfolds the sub-entries with a click on the active characters, and remembers it', async () => {
     const w = sidebar({ selected: MULES_VIEW })
     await li(w, 'Active characters').trigger('click')
     expect(w.emitted('select')).toEqual([['']])
@@ -196,7 +199,7 @@ describe('barre latérale des dossiers', () => {
     expect(w.get('li').attributes('aria-expanded')).toBe('true')
   })
 
-  it('reste replié au montage si on l’avait replié, sans souligner l’entrée pour un dossier', () => {
+  it('stays folded when mounted if it was folded, without underlining the entry for a folder', () => {
     localStorage.setItem('d2r.sidebarFolded', '1')
     expect(entries(sidebar({ selected: 'Vide' }))).toEqual([
       ['Active characters', '7', ''],
@@ -205,7 +208,7 @@ describe('barre latérale des dossiers', () => {
     ])
   })
 
-  it('crée un dossier et le sélectionne', async () => {
+  it('creates a folder and selects it', async () => {
     const create = vi.spyOn(api, 'createFolder').mockResolvedValue([])
     const w = sidebar()
     await w.get('.new').trigger('click')
@@ -214,7 +217,7 @@ describe('barre latérale des dossiers', () => {
     expect(w.emitted('select')).toEqual([['Runes']])
   })
 
-  it('ne sélectionne rien si la création est annulée', async () => {
+  it('selects nothing when the creation is cancelled', async () => {
     const create = vi.spyOn(api, 'createFolder')
     const w = sidebar()
     await w.get('.new').trigger('click')
@@ -224,10 +227,10 @@ describe('barre latérale des dossiers', () => {
   })
 })
 
-describe('renommer un dossier', () => {
+describe('rename a folder', () => {
   const renameButton = (w: W, label: string) => li(w, label).get('.tools button')
 
-  it("propose l'ancien nom, renomme, l'annonce et suit le dossier sélectionné", async () => {
+  it('offers the old name, renames, announces it and follows the selected folder', async () => {
     const rename = vi.spyOn(api, 'renameFolder').mockResolvedValue([])
     const w = sidebar({ selected: 'Archives' })
     await renameButton(w, 'Archives').trigger('click')
@@ -245,7 +248,7 @@ describe('renommer un dossier', () => {
     expect(store.revision).toBe(1)
   })
 
-  it("ne change pas la sélection quand le dossier renommé n'est pas sélectionné", async () => {
+  it('does not change the selection when the renamed folder is not selected', async () => {
     vi.spyOn(api, 'renameFolder').mockResolvedValue([])
     const w = sidebar()
     await renameButton(w, 'Archives').trigger('click')
@@ -254,7 +257,7 @@ describe('renommer un dossier', () => {
     expect(store.revision).toBe(1)
   })
 
-  it("ne fait rien si on annule, si le nom est vide ou inchangé", async () => {
+  it('does nothing when cancelled, or when the name is empty or unchanged', async () => {
     const rename = vi.spyOn(api, 'renameFolder')
     const w = sidebar()
     for (const value of [null, '', ' Archives ']) {
@@ -265,7 +268,7 @@ describe('renommer un dossier', () => {
     expect(toasts()).toEqual([])
   })
 
-  it("affiche l'erreur du serveur", async () => {
+  it('shows the error of the server', async () => {
     vi.spyOn(api, 'renameFolder').mockRejectedValue(new Error('Nom déjà pris'))
     const w = sidebar({ selected: 'Archives' })
     await renameButton(w, 'Archives').trigger('click')
@@ -275,17 +278,17 @@ describe('renommer un dossier', () => {
     expect(store.revision).toBe(0)
   })
 
-  it('ne sélectionne pas le dossier en cliquant sur ses outils', async () => {
+  it('does not select the folder with a click on its tools', async () => {
     const w = sidebar()
     await renameButton(w, 'Archives').trigger('click')
     expect(w.emitted('select')).toBeUndefined()
   })
 })
 
-describe('supprimer un dossier', () => {
+describe('delete a folder', () => {
   const deleteButton = (w: W) => li(w, 'Vide').findAll('.tools button')[1]
 
-  it('demande confirmation, supprime, l’annonce et revient aux personnages actifs', async () => {
+  it('asks for a confirmation, deletes, announces it and goes back to the active characters', async () => {
     const del = vi.spyOn(api, 'deleteFolder').mockResolvedValue([])
     const w = sidebar({ selected: 'Vide' })
     await deleteButton(w).trigger('click')
@@ -303,7 +306,7 @@ describe('supprimer un dossier', () => {
     expect(store.revision).toBe(1)
   })
 
-  it("garde la sélection quand le dossier supprimé n'est pas sélectionné", async () => {
+  it('keeps the selection when the deleted folder is not selected', async () => {
     vi.spyOn(api, 'deleteFolder').mockResolvedValue([])
     const w = sidebar()
     await deleteButton(w).trigger('click')
@@ -312,7 +315,7 @@ describe('supprimer un dossier', () => {
     expect(store.revision).toBe(1)
   })
 
-  it('ne supprime rien si on annule', async () => {
+  it('deletes nothing when cancelled', async () => {
     const del = vi.spyOn(api, 'deleteFolder')
     const w = sidebar()
     await deleteButton(w).trigger('click')
@@ -320,7 +323,7 @@ describe('supprimer un dossier', () => {
     expect(del).not.toHaveBeenCalled()
   })
 
-  it("affiche l'erreur du serveur", async () => {
+  it('shows the error of the server', async () => {
     vi.spyOn(api, 'deleteFolder').mockRejectedValue(new Error('Dossier non vide'))
     const w = sidebar({ selected: 'Vide' })
     await deleteButton(w).trigger('click')
@@ -331,14 +334,14 @@ describe('supprimer un dossier', () => {
   })
 })
 
-describe('glisser-déposer des personnages', () => {
+describe('drag and drop of the characters', () => {
   const moved = (...names: string[]) => ({ moved: names.map((name) => ({ name }) as MoveResult) })
   const REFS = [
     { folder: '', name: 'Amazone' },
     { folder: 'Vide', name: 'Barbare' },
   ]
 
-  it('signale le dossier survolé et y archive les personnages déposés', async () => {
+  it('marks the hovered folder and archives the characters dropped on it', async () => {
     const move = vi.spyOn(api, 'move').mockResolvedValue(moved('Amazone'))
     const w = sidebar()
     const target = li(w, 'Vide')
@@ -356,7 +359,7 @@ describe('glisser-déposer des personnages', () => {
     expect(w.emitted('select')).toBeUndefined()
   })
 
-  it("garde l'indication tant que le pointeur reste dans l'entrée (survol de ses enfants)", async () => {
+  it('keeps the mark while the pointer stays in the entry (its children hovered)', async () => {
     const w = sidebar()
     const target = li(w, 'Archives')
     const dataTransfer = carrying(REFS)
@@ -371,7 +374,7 @@ describe('glisser-déposer des personnages', () => {
     expect(target.classes('drop')).toBe(true)
   })
 
-  it('ignore ce qui ne vient pas de la liste des personnages', async () => {
+  it('ignores what does not come from the list of the characters', async () => {
     const move = vi.spyOn(api, 'move')
     const w = sidebar()
     const target = li(w, 'Archives')
@@ -385,7 +388,7 @@ describe('glisser-déposer des personnages', () => {
     expect(move).not.toHaveBeenCalled()
   })
 
-  it('rend au jeu les personnages déposés sur une vue des personnages actifs', async () => {
+  it('gives back to the game the characters dropped on a view of the active characters', async () => {
     const move = vi.spyOn(api, 'move').mockResolvedValue(moved('Barbare'))
     const w = sidebar()
     const played = li(w, 'Played characters')
@@ -399,7 +402,7 @@ describe('glisser-déposer des personnages', () => {
     expect(toasts()).toEqual([['ok', 'Barbare restored to Active characters']])
   })
 
-  it('accepte le dépôt sur les personnages actifs eux-mêmes', async () => {
+  it('accepts the drop on the active characters themselves', async () => {
     const move = vi.spyOn(api, 'move').mockResolvedValue(moved('Barbare'))
     const w = sidebar()
     const active = li(w, 'Active characters')

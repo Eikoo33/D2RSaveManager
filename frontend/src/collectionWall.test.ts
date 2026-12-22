@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CollectionCopy, CollectionEntry, CollectionGroup, EntryState } from './api'
 import { entryTone, filterGroups, findFound, groupCopies, groupCount, nameFit } from './collectionWall'
 
-/** entrée du mur dans l'état donné */
+/** entry of the wall in the given state */
 const entry = (key: string, state: EntryState): CollectionEntry => ({
   key,
   name: key,
@@ -33,16 +33,16 @@ const tree = [
   group('runes', [entry('rune:r01', 'missing')]),
 ]
 
-/** clés des groupes et des entrées gardés, à toute profondeur */
+/** keys of the groups and entries kept, at any depth */
 const keys = (groups: CollectionGroup[]): string[] =>
   groups.flatMap((g) => [g.key, ...g.entries.map((e) => e.key), ...keys(g.groups)])
 
-describe('filtre du mur de la collection', () => {
-  it('garde tout l’arbre avec « tout »', () => {
+describe('filter of the collection wall', () => {
+  it('keeps the whole tree with "all"', () => {
     expect(filterGroups(tree, 'all')).toBe(tree)
   })
 
-  it('ne garde que les entrées manquantes, et les groupes qui en ont', () => {
+  it('keeps only the missing entries, and the groups that have some', () => {
     expect(keys(filterGroups(tree, 'missing'))).toEqual([
       'uniques',
       'weapons',
@@ -53,7 +53,7 @@ describe('filtre du mur de la collection', () => {
     ])
   })
 
-  it('« trouvé » garde les entrées possédées et celles qui ne le sont plus', () => {
+  it('"found" keeps the entries owned and those no longer owned', () => {
     expect(keys(filterGroups(tree, 'found'))).toEqual([
       'uniques',
       'weapons',
@@ -65,18 +65,18 @@ describe('filtre du mur de la collection', () => {
     ])
   })
 
-  it('ne garde que les entrées plus possédées', () => {
+  it('keeps only the entries no longer owned', () => {
     expect(keys(filterGroups(tree, 'notOwned'))).toEqual(['uniques', 'armour', 'helm', 'unique:3'])
   })
 
-  it('garde les nombres de chaque groupe, quel que soit le filtre', () => {
+  it('keeps the numbers of each group, whatever the filter', () => {
     const [uniques] = filterGroups(tree, 'notOwned')
     expect([uniques.found, uniques.total, uniques.label]).toEqual([1, 9, 'uniques'])
   })
 })
 
-describe('couleur du nom d’une entrée', () => {
-  it('suit la nature de l’entrée, donnée par le préfixe de sa clé', () => {
+describe('colour of the name of an entry', () => {
+  it('follows the nature of the entry, given by the prefix of its key', () => {
     expect(['unique:3', 'set:139', 'rune:r01', 'runeword:spirit'].map(entryTone)).toEqual([
       'q-unique',
       'q-set',
@@ -86,20 +86,20 @@ describe('couleur du nom d’une entrée', () => {
   })
 })
 
-describe('entrée trouvée du mur, par sa clé', () => {
-  it('cherche à toute profondeur', () => {
+describe('found entry of the wall, by its key', () => {
+  it('searches at any depth', () => {
     expect(findFound(tree, 'unique:3')?.state).toBe('notOwned')
     expect(findFound(tree, 'unique:2')?.state).toBe('owned')
   })
 
-  it('ne rend rien pour une entrée manquante ou absente du mur', () => {
+  it('returns nothing for an entry missing or not on the wall', () => {
     expect(findFound(tree, 'unique:1')).toBeNull()
     expect(findFound(tree, 'rune:r01')).toBeNull()
     expect(findFound(tree, 'unique:99')).toBeNull()
   })
 })
 
-/** exemplaire de l'objet `itemId` chez `ownerId`, serti dans `socketedIn` s'il est donné */
+/** copy of the item `itemId` owned by `ownerId`, socketed in `socketedIn` when given */
 const copy = (ownerId: string, itemId: string, socketedIn: string | null = null): CollectionCopy => ({
   itemId,
   ownerType: 'character',
@@ -113,11 +113,11 @@ const copy = (ownerId: string, itemId: string, socketedIn: string | null = null)
   socketedIn,
 })
 
-/** lignes du détail : propriétaire, objet et nombre d'exemplaires de chacune */
+/** lines of the detail: owner, item and number of copies of each */
 const lines = (copies: CollectionCopy[]) => groupCopies(copies).map((l) => [l.copy.ownerId, l.copy.itemId, l.count])
 
-describe('exemplaires d’une entrée, par ligne du détail', () => {
-  it('regroupe les exemplaires sertis dans le même objet, à la place du premier', () => {
+describe('copies of an entry, by line of the detail', () => {
+  it('groups the copies socketed in the same item, at the place of the first one', () => {
     const copies = [
       copy('Eikrud', 'merc#1', 'Infinity'),
       copy('Kara', 'kara#4', 'Infinity'),
@@ -131,7 +131,7 @@ describe('exemplaires d’une entrée, par ligne du détail', () => {
     ])
   })
 
-  it('sépare les objets porteurs distincts, même de même nom, et ceux de deux propriétaires', () => {
+  it('separates the distinct carrier items, even with the same name, and those of two owners', () => {
     const copies = [
       copy('Eikrud', 'e#1', 'Infinity'),
       copy('Eikrud', 'e#2', 'Infinity'),
@@ -141,7 +141,7 @@ describe('exemplaires d’une entrée, par ligne du détail', () => {
     expect(groupCopies(copies).map((l) => l.count)).toEqual([1, 1, 1, 1])
   })
 
-  it('laisse sur sa ligne chaque exemplaire non serti, même du même objet', () => {
+  it('leaves each copy not socketed on its own line, even of the same item', () => {
     const copies = [copy('Eikrud', 'e#1'), copy('Eikrud', 'e#1'), copy('Eikrud', 'e#1', 'Spirit')]
     expect(lines(copies)).toEqual([
       ['Eikrud', 'e#1', 1],
@@ -151,53 +151,51 @@ describe('exemplaires d’une entrée, par ligne du détail', () => {
   })
 })
 
-describe('nombre du titre d’un groupe, selon le filtre', () => {
+describe('number in the title of a group, according to the filter', () => {
   const uniques = tree[0]
 
-  it('compte les trouvés avec « tout » et « trouvé »', () => {
+  it('counts the found ones with "all" and "found"', () => {
     expect(groupCount(uniques, 'all')).toEqual({ kind: 'found', count: 1 })
     expect(groupCount(uniques, 'found')).toEqual({ kind: 'found', count: 1 })
   })
 
-  it('compte les manquants avec « manquant » : le total moins les trouvés', () => {
+  it('counts the missing ones with "missing": the total minus the found ones', () => {
     expect(groupCount(uniques, 'missing')).toEqual({ kind: 'missing', count: 8 })
   })
 
-  it('compte les entrées plus possédées du groupe et de ses sous-groupes, à toute profondeur', () => {
+  it('counts the entries no longer owned of the group and of its subgroups, at any depth', () => {
     const deep = group('all', [entry('set:1', 'notOwned'), entry('set:2', 'owned')], [uniques])
     expect(groupCount(deep, 'notOwned')).toEqual({ kind: 'notOwned', count: 2 })
     expect(groupCount(tree[1], 'notOwned')).toEqual({ kind: 'notOwned', count: 0 })
   })
 })
 
-describe('taille du nom d’une tuile, d’après son mot le plus large', () => {
-  it('garde la taille normale quand chaque mot tient dans la tuile', () => {
-    expect(nameFit('The Gnasher')).toBe('')
+describe('size of the name of a tile, from its widest word', () => {
+  it('keeps the normal size when every word fits in the tile', () => {
     expect(nameFit('Stormshield')).toBe('')
+    expect(nameFit('Thunderstroke')).toBe('')
+    expect(nameFit('Écorcheur de Messerschmidt')).toBe('')
   })
 
-  it('réduit d’un cran le nom dont un mot dépasse de peu', () => {
-    expect(nameFit('Executioner’s Justice')).toBe('smaller')
-    expect(nameFit('Kaléidoscope de Mara')).toBe('smaller')
+  it('makes the only name of the game that is too wide one step smaller', () => {
+    expect(nameFit('Messerschmidt’s Reaver')).toBe('smaller')
   })
 
-  it('réduit de deux crans le nom dont un mot dépasse davantage', () => {
-    expect(nameFit('La Désapointeuse')).toBe('smallest')
-    expect(nameFit('Ars Dul’Mephistos')).toBe('smallest')
+  it('has a single smaller size, however wide the widest word is', () => {
+    expect([8, 9, 10, 11].map((n) => nameFit('M'.repeat(n)))).toEqual(['', 'smaller', 'smaller', 'smaller'])
   })
 
-  it('réduit de trois crans le nom dont un mot ne tient pas même au deuxième cran', () => {
-    expect(nameFit('Thunderstroke')).toBe('tightest')
-    expect(nameFit('Écorcheur de Messerschmidt')).toBe('tightest')
-    expect(nameFit('Messerschmidt’s Reaver')).toBe('tightest')
+  it('gives an accented letter the width of its base letter', () => {
+    expect(nameFit('í'.repeat(25))).toBe('')
   })
 
-  it('coupe un mot après son trait d’union, comme le navigateur', () => {
+  it('breaks a word after its hyphen, like the browser', () => {
     expect(nameFit('Toute-puissance d’Ondal')).toBe('')
+    expect(nameFit('Toutepuissance d’Ondal')).toBe('smaller')
   })
 
-  it('compte un caractère hors de la table comme une lettre moyenne', () => {
-    expect(nameFit('Ж'.repeat(10))).toBe('')
-    expect(nameFit('Ж'.repeat(11))).not.toBe('')
+  it('counts a character missing from the table as an average letter', () => {
+    expect(nameFit('Ж'.repeat(12))).toBe('')
+    expect(nameFit('Ж'.repeat(13))).not.toBe('')
   })
 })

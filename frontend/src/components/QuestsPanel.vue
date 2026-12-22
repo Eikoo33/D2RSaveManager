@@ -4,16 +4,16 @@ import { t } from '../i18n'
 import { questIcon } from '../questIcons'
 
 /**
- * quêtes et points de passage du personnage, les cinq actes dans l'ordre (aucun si la sauvegarde est illisible) ;
- * quête choisie, détaillée dans la colonne de droite de la fiche
+ * quests and waypoints of the character, the five acts in order (none if the save is unreadable); chosen quest,
+ * detailed in the right column of the sheet
  */
 const props = defineProps<{ quests: QuestAct[]; selectedId?: string | null }>()
-/** quête choisie d'un clic (ou Entrée, Espace) sur sa ligne ; null quand on choisit de nouveau la quête choisie */
+/** quest chosen with a click (or Enter, Space) on its row; null when the chosen quest is chosen again */
 const emit = defineEmits<{ select: [id: string | null] }>()
 
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
-/** marque de chaque état : terminée, commencée, rien pour une quête pas commencée */
+/** mark of each state: finished, started, nothing for a quest not started */
 const MARK: Record<QuestStatus['state'], string> = { done: '✔', started: '◐', notStarted: '' }
 
 const choose = (id: string) => emit('select', id === props.selectedId ? null : id)
@@ -24,7 +24,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 <template>
   <p v-if="!quests.length" class="none muted">{{ t('quests.none') }}</p>
   <div v-else class="quests-panel">
-    <table class="quests">
+    <table class="panel quests">
       <thead>
         <tr>
           <th>{{ t('quests.quest') }}</th>
@@ -33,7 +33,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
       </thead>
       <tbody v-for="a in quests" :key="a.act">
         <tr class="act">
-          <th colspan="4">{{ actLabel(a.act) }}</th>
+          <th colspan="4" class="act-title">{{ actLabel(a.act) }}</th>
         </tr>
         <tr
           v-for="q in a.quests"
@@ -69,7 +69,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
         </tr>
       </tbody>
     </table>
-    <table class="waypoints">
+    <table class="panel waypoints">
       <thead>
         <tr>
           <th>{{ t('quests.waypoints') }}</th>
@@ -78,7 +78,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
       </thead>
       <tbody v-for="a in quests" :key="a.act">
         <tr class="act">
-          <th colspan="4">{{ actLabel(a.act) }}</th>
+          <th colspan="4" class="act-title">{{ actLabel(a.act) }}</th>
         </tr>
         <tr v-for="wp in a.waypoints" :key="wp.name">
           <th class="name">{{ wp.name }}</th>
@@ -98,12 +98,12 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 </template>
 
 <style scoped>
-/* deux grilles au style des tableaux de statistiques, chacune encadrée comme un panneau de la fiche (.panel : fond,
-   bordure, rayon, marge intérieure), côte à côte quand le panneau a la place pour les deux (2 × (340 + cadre) + 16 =
-   748 px), l'une sous l'autre sinon : le retour à la ligne suit la largeur du panneau, pas celle de la fenêtre. Base de
-   340 px (360 avant Q13) : au seuil, la colonne des noms garde 148 px et aucun nom ne prend plus de deux lignes. Même
-   base et même plafond (620 px de contenu) pour les deux : elles ont toujours la même largeur. Bordures séparées
-   (espacement nul) : seules elles gardent le rayon du cadre */
+/* two grids in the style of the statistics tables, each framed like a panel of the sheet (class panel), side by side
+   when the panel has room for both (2 × (340 + frame) + 16 = 748 px), otherwise one under the other: the wrapping
+   follows the width of the panel, not the one of the window. Base of 340 px (360 before Q13): at the threshold, the
+   column of the names keeps 148 px and no name takes more than two lines. Same base and same maximum (620 px of
+   content) for both: they always have the same width. Separate borders (no spacing): only they keep the padding of the
+   frame */
 .quests-panel {
   display: flex;
   flex-wrap: wrap;
@@ -118,14 +118,10 @@ table {
   border-spacing: 0;
   table-layout: fixed;
   font-size: 12.5px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
 }
-/* colonnes des difficultés : la largeur de leur contenu le plus large, l'en-tête « Cauchemar » (55 px en 11 px ;
-   « Nightmare » 52) devant « ✔ ★ » (26 px), plus la marge intérieure ; une largeur fixe les aligne d'une grille à
-   l'autre, la colonne des noms prend le reste */
+/* columns of the difficulties: the width of their widest content, the header « Cauchemar » (55 px at 11 px; "Nightmare"
+   52) in front of "✔ ★" (26 px), plus the padding; a fixed width aligns them from one grid to the other, the column of
+   the names takes the rest */
 tr > :not(:first-child) {
   width: 64px;
 }
@@ -145,20 +141,20 @@ thead th:first-child {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-/* titre d'un acte : comme les titres de groupe de la fiche */
-.act th {
+/* title of an act: like the group titles of the sheet */
+.act-title {
   padding-top: 10px;
   text-align: left;
-  font-family: Georgia, serif;
+  font-weight: 600;
   color: var(--gold);
   border-bottom: 1px solid var(--border);
 }
 .name {
   text-align: left;
 }
-/* nom trop long : il passe à la ligne (jamais coupé). L'icône de 36 px, placée dans la marge gauche de la cellule et
-   centrée verticalement, reste à côté du nom sur toute sa hauteur ; une ligne de quête fait au moins 40 px (icône et
-   marge intérieure), le nom et les marques des difficultés restent centrés verticalement */
+/* name too long: it wraps (never cut). The icon of 36 px, placed in the left margin of the cell and centred vertically,
+   stays next to the name over its full height; a quest row is at least 40 px high (icon and padding), the name and the
+   marks of the difficulties stay centred vertically */
 .quests .name {
   position: relative;
   height: 40px;
@@ -179,7 +175,7 @@ td {
 tbody tr:not(.act):hover {
   background: var(--panel-3);
 }
-/* terminée (ou point de passage activé) : texte ; commencée : discrète ; récompense à prendre : jaune des avis */
+/* finished (or waypoint activated): text; started: discreet; reward to collect: yellow of the notices */
 .state.done {
   color: var(--text);
 }
@@ -188,7 +184,7 @@ tbody tr:not(.act):hover {
 }
 .reward {
   margin-left: 4px;
-  color: #ffcc66;
+  color: var(--warn);
   cursor: help;
 }
 .state {
@@ -197,7 +193,7 @@ tbody tr:not(.act):hover {
 .none {
   margin: 2px 4px;
 }
-/* quête choisie, détaillée dans la colonne de droite : le fond des lignes survolées, un filet d'or (choisi) à gauche */
+/* chosen quest, detailed in the right column: the background of the hovered rows, a gold line (chosen) on the left */
 tbody tr[tabindex] {
   cursor: pointer;
 }

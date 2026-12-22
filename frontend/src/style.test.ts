@@ -1,0 +1,734 @@
+import { describe, expect, it } from 'vitest'
+import html from '../index.html?raw'
+import frame from './assets/frame.svg?raw'
+import tooltip from './components/ItemTooltip.vue?raw'
+import css from './style.css?raw'
+
+// files of the fonts folder: only the keys matter, none is loaded
+const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
+
+// every component, read as text
+const components = import.meta.glob<string>('./**/*.vue', { eager: true, query: '?raw', import: 'default' })
+
+/** declarations of the first rule whose selector is exactly `selector` */
+const rule = (source: string, selector: string) => {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(source.replace(/\/\*[\s\S]*?\*\//g, ''))?.[1]
+}
+
+/** value of a declaration (variable or property) of `:root` */
+const root = (name: string) =>
+  new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, ':root')!)?.[1]
+
+/** scoped style of a component */
+const scoped = (component: string) => components[`./components/${component}.vue`].split('<style scoped>')[1]
+
+/** template of a component */
+const template = (component: string) =>
+  components[`./components/${component}.vue`].split('</script>')[1].split('<style scoped>')[0]
+
+/** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names that open a
+ *  sheet or a detail, as in the mockups */
+const TITLES = [
+  '.app-name',
+  '.sheet-name',
+  '.detail-name',
+  '.window-title',
+  '.title-strip > :is(h2, h3)',
+  '.dialog-title',
+  '.section-title',
+  '.panel-title',
+  '.card-band',
+  '.group-title',
+  '.subgroup-title',
+  '.sub-title',
+  '.act-title',
+  '.block-title',
+  '.copies-title',
+  '.layout-title',
+  '.layout-tab-title',
+  '.legend-title',
+  '.depth-0 > .group-head',
+  "button[role='tab']",
+]
+
+describe('palette of the graphic base', () => {
+  it.each([
+    ['--bg', '#0b0a09'],
+    ['--panel', '#141210'],
+    ['--panel-2', '#1d1a17'],
+    ['--panel-3', '#26221d'],
+    ['--text', '#e9dcc0'],
+    ['--muted', '#bcb09a'],
+    ['--faint', '#b4ac9e'],
+    ['--gold', '#c9a45c'],
+    ['--gold-pale', '#e3c98a'],
+    ['--gold-dim', '#8a6d3b'],
+    ['--gold-deep', '#6e5630'],
+    ['--border', '#3a3127'],
+    ['--border-strong', '#5a4a30'],
+    ['--game-red', '#ff4d4d'],
+  ])('gives %s the value %s', (name, value) => {
+    expect(root(name)).toBe(value)
+  })
+
+  it('declares no colour that nothing reads', () => {
+    expect(css).not.toContain('--sapphire')
+  })
+
+  it('removes the rounded corners of the shared radius', () => {
+    expect(root('--radius')).toBe('0')
+  })
+
+  it('writes the unmet requirements in the red of the game', () => {
+    expect(rule(tooltip, '.line.unmet')).toContain('color: var(--game-red);')
+  })
+})
+
+/** contrast ratio (WCAG 2) of two colours of `:root`, written #rrggbb */
+const contrast = (text: string, background: string) => {
+  const [dark, light] = [text, background]
+    .map((name) => {
+      const channels = /^#(..)(..)(..)$/.exec(root(name)!)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
+      const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    })
+    .sort((a, b) => a - b)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+describe('contrast of the texts', () => {
+  const backgrounds = ['--bg', '--panel', '--panel-2', '--panel-3', '--well', '--chosen-bg']
+
+  it('measures the contrast of two colours', () => {
+    expect(contrast('--muted', '--panel-3')).toBeCloseTo(7.38, 1)
+  })
+
+  it.each(['--text', '--muted', '--faint'])('keeps %s at 7:1 or more on every background', (text) => {
+    for (const background of backgrounds) {
+      expect(contrast(text, background), background).toBeGreaterThanOrEqual(7)
+    }
+  })
+
+  it('keeps the three ranks of the text in their order', () => {
+    expect(contrast('--text', '--panel')).toBeGreaterThan(contrast('--muted', '--panel'))
+    expect(contrast('--muted', '--panel')).toBeGreaterThan(contrast('--faint', '--panel'))
+  })
+
+  // floors of the coloured texts: the blue of the charm sources is dark, to stay distinct from the other blues
+  it.each([
+    ['--error', 5.6],
+    ['--charm', 3],
+  ])('keeps %s at %s:1 or more on every background', (text, floor) => {
+    for (const background of backgrounds) {
+      expect(contrast(text, background), background).toBeGreaterThanOrEqual(floor)
+    }
+  })
+})
+
+describe('fonts', () => {
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => ({
+    family: /font-family:\s*'([^']+)'/.exec(body)?.[1],
+    src: /src:\s*url\('([^']+)'\)/.exec(body)?.[1],
+    weight: /font-weight:\s*([^;]+);/.exec(body)?.[1],
+    display: /font-display:\s*([^;]+);/.exec(body)?.[1],
+  }))
+
+  it('declares Cinzel and Source Sans 3 from the files of the application', () => {
+    expect(faces).toEqual([
+      { family: 'Cinzel', src: './assets/fonts/cinzel-var.ttf', weight: '400 900', display: 'swap' },
+      { family: 'Source Sans 3', src: './assets/fonts/sourcesans3-var.ttf', weight: '200 900', display: 'swap' },
+    ])
+  })
+
+  it('keeps the licence next to each font, and no other font', () => {
+    expect(fontFiles.sort()).toEqual([
+      'cinzel-OFL.txt',
+      'cinzel-var.ttf',
+      'sourcesans3-OFL.txt',
+      'sourcesans3-var.ttf',
+    ])
+  })
+
+  it('loads no font and no style sheet from the network', () => {
+    for (const source of [css, html, ...Object.values(components)]) {
+      expect(source).not.toMatch(/marcellus|fonts\.googleapis|fonts\.gstatic/i)
+      expect(source).not.toMatch(/url\(\s*['"]?(https?:)?\/\//i)
+      expect(source).not.toMatch(/@import/i)
+    }
+  })
+
+  it('writes text and numbers in Source Sans 3, with aligned digits', () => {
+    expect(root('--body')).toMatch(/^'Source Sans 3', /)
+    expect(root('font-family')).toBe('var(--body)')
+    expect(root('font-variant-numeric')).toBe('lining-nums tabular-nums')
+  })
+
+  it('writes the titles, the tabs and nothing else in semi-bold Cinzel, by a single shared rule', () => {
+    expect(root('--display')).toMatch(/^'Cinzel', /)
+    const users = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(([, , body]) =>
+      body.includes('var(--display)'),
+    )
+    expect(users).toHaveLength(1)
+    expect(users[0][1].trim().split(/,\n/)).toEqual(TITLES)
+    expect(users[0][2]).toContain('font-weight: 600;')
+    for (const source of Object.values(components)) expect(source).not.toContain('var(--display)')
+  })
+
+  it('gives the title above the copies of a collection entry the look of the mockup, its weight to the shared rule', () => {
+    const title = rule(scoped('CollectionEntryDetail'), '.copies-title')
+    expect(title).toContain('margin: 12px 0 4px;')
+    expect(title).toContain('padding-top: 10px;')
+    expect(title).toContain('border-top: 1px solid var(--border);')
+    expect(title).toContain('color: var(--gold);')
+    expect(title).toContain('font-size: 12.5px;')
+    expect(title).toContain('letter-spacing: 0.08em;')
+    expect(title).not.toMatch(/font-weight|text-transform/)
+  })
+
+  it('leaves a heading that is not a title in the body font, semi-bold', () => {
+    const heading = rule(css, 'h1,\nh2,\nh3')
+    expect(heading).toContain('font-weight: 600;')
+    expect(heading).not.toMatch(/font-family|letter-spacing/)
+  })
+
+  it('writes the count next to a title in Source Sans 3', () => {
+    expect(
+      rule(css, ':is(h1, h2, h3, .title, .panel-title, .group-title, .subgroup-title) .faint'),
+    ).toContain('font-family: var(--body);')
+  })
+
+  /** elements that write `name` in the template of a component */
+  const writers = (component: string, name: string) => {
+    const page = document.createElement('div')
+    // the content of a <template> is out of reach of querySelectorAll
+    page.innerHTML = template(component).replace(/(<\/?)template\b/g, '$1div')
+    return [...page.querySelectorAll('*')].filter((e) =>
+      [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.includes(`{{ ${name} }}`)),
+    )
+  }
+
+  it.each([
+    ['CharacterCard', 'character.name'],
+    ['CharacterDetail', 'r.item.name'],
+    ['CollectionEntryDetail', 'entry.name'],
+    ['ItemTooltip', 'item.name'],
+    ['MercenaryAuras', 'aura.name'],
+    ['QuestDetails', 'l.name'],
+    ['QuestsPanel', 'q.name'],
+    ['QuestsPanel', 'wp.name'],
+    ['SetPanel', 'm.name'],
+    ['SkillTreesPanel', 's.name'],
+    ['StashDetail', 'r.item.name'],
+  ])('writes the name of %s (%s) in the body font', (component, name) => {
+    const found = writers(component, name)
+    expect(found).not.toHaveLength(0)
+    for (const writer of found) expect(writer.closest(TITLES.join())).toBeNull()
+  })
+
+  it.each([
+    ['CharacterDetail', 'character.name', '.sheet-name'],
+    ['CopiesPanel', 'info.name', '.card-band'],
+    ['MercenaryCard', 'mercenary.name', '.detail-name'],
+    ['QuestDetails', 'chosen.q.name', '.detail-name'],
+    ['SetPanel', 'info.name', '.card-band'],
+    ['SkillDetails', 'skill.name', '.detail-name'],
+    ['StashDetail', 'stash.name', '.sheet-name'],
+  ])('writes the name that opens %s (%s) in the display font', (component, name, title) => {
+    expect(writers(component, name).filter((writer) => writer.closest(title))).toHaveLength(1)
+    // the body font of the names of the lists would win inside a title
+    expect(writers(component, name).filter((writer) => writer.matches('.item-name'))).toEqual([])
+  })
+
+  it.each([
+    ['AboutDialog', 'h2', 'app-name'],
+    ['CollectionWall', 'component', 'group-head'],
+    ['QuestDetails', 'h5', 'sub-title'],
+    ['QuestsPanel', 'th colspan="4"', 'act-title'],
+    ['SkillDetails', 'h5', 'sub-title'],
+  ])('marks the title of %s (%s) for the shared rule', (component, tag, title) => {
+    const tags = [...template(component).matchAll(new RegExp(`<${tag}[ >][^>]*`, 'g'))].map(([text]) => text)
+    expect(tags).not.toHaveLength(0)
+    for (const text of tags) expect(text).toMatch(new RegExp(`class="[^"]*\\b${title}\\b`))
+  })
+
+  it('draws the chevron of a foldable title in the body font: Cinzel has no "▾"', () => {
+    expect(rule(css, ':is(.group-title, .layout-title) .chevron')).toContain('font-family: var(--body);')
+  })
+})
+
+describe('frame of the windows of the page and of the dialogs', () => {
+  /** components whose template matches `pattern` */
+  const using = (pattern: RegExp) =>
+    Object.keys(components)
+      .map((path) => path.split('/').pop()!.replace('.vue', ''))
+      .filter((component) => components[`./components/${component}.vue`] && pattern.test(template(component)))
+      .sort()
+
+  it('draws the frame of every window and dialog with a pseudo-element, over a gold border', () => {
+    const box = rule(css, '.window,\n.dialog')
+    expect(box).toContain('position: relative;')
+    expect(box).toContain('border: 1px solid var(--gold);')
+    expect(box).toContain('border-radius: var(--radius);')
+    const corners = rule(css, '.window::before,\n.dialog::before')
+    expect(corners).toContain("border-image: url('./assets/frame.svg') 24;")
+    expect(corners).toContain('pointer-events: none;')
+  })
+
+  // Firefox cuts the image of a border at the wrong places inside an element enlarged by `zoom`: the drawing of the
+  // corners is stretched along the sides
+  it('draws the frame outside the zoom of the page, its sizes enlarged by hand', () => {
+    const corners = rule(css, '.window::before,\n.dialog::before')
+    expect(corners).toContain('zoom: calc(1 / var(--z));')
+    expect(corners).toContain('inset: calc(-1px * var(--z));')
+    expect(corners).toContain('border: calc(24px * var(--z)) solid transparent;')
+    expect(corners!.replace(/calc\([^;]*;/g, '')).not.toMatch(/\d+px/)
+  })
+
+  it('draws the image of the frame nowhere else', () => {
+    expect(css.split('assets/frame.svg')).toHaveLength(2)
+    for (const source of Object.values(components)) expect(source).not.toContain('frame.svg')
+  })
+
+  it('leaves an inner panel a thin border, without a gold frame nor a title strip', () => {
+    expect(rule(css, '.panel')).toContain('border: 1px solid var(--border);')
+    expect(css).not.toMatch(/\.panel::before|\.panel > /)
+  })
+
+  it('writes the title of an inner block in plain small gold capitals', () => {
+    const title = rule(css, '.panel-title')
+    expect(title).toContain('color: var(--gold);')
+    expect(title).toContain('letter-spacing: 0.1em;')
+    expect(title).not.toMatch(/background|border|text-align|text-transform/)
+  })
+
+  it('takes the golds of the frame from the palette', () => {
+    const golds = ['--gold', '--gold-pale', '--gold-dim', '--gold-deep'].map(root)
+    const used = new Set([...frame.matchAll(/#[0-9a-f]{6}/g)].map(([colour]) => colour))
+    expect([...used].sort()).toEqual(golds.sort())
+  })
+
+  // a browser draws nothing of an SVG image that is not valid XML, for instance with "--" inside a comment
+  it('writes the image of the frame as valid XML', () => {
+    for (const [, comment] of frame.matchAll(/<!--([\s\S]*?)-->/g)) expect(comment).not.toContain('--')
+    expect(frame.trim()).toMatch(/<\/svg>$/)
+  })
+
+  it('opens every dialog in the shared window', () => {
+    expect(using(/<PopWindow\b/)).toEqual([
+      'AboutDialog',
+      'CollectionRestoreDialog',
+      'DataImportDialog',
+      'DialogHost',
+      'ItemMoveDialog',
+      'SettingsDialog',
+    ])
+  })
+
+  it('writes the veil, the frame and the role of a dialog in the shared window only', () => {
+    expect(using(/ class="(backdrop|dialog)[" ]|aria-modal/)).toEqual(['PopWindow'])
+    const styled = Object.keys(components).filter((path) =>
+      /\.(backdrop|dialog)\b|var\(--veil\)/.test(components[path]),
+    )
+    expect(styled).toEqual(['./components/PopWindow.vue'])
+  })
+
+  // the frame is drawn in the box of the window: it would scroll away with its content
+  it('scrolls the content of a dialog inside its frame, never the frame', () => {
+    expect(rule(scoped('PopWindow'), '.dialog')).not.toMatch(/overflow|border|background|box-shadow|position/)
+    expect(rule(scoped('PopWindow'), '.dialog-body')).toContain('overflow: auto;')
+    expect(rule(scoped('PopWindow'), '.dialog-body')).toContain('min-height: 0;')
+    expect(rule(scoped('PopWindow'), '.dialog-foot')).toContain('flex: none;')
+  })
+
+  // the keyboard is in the window, not on an element of it: no ring around the gold frame
+  it('draws no outline around a dialog that has the focus itself', () => {
+    expect(rule(css, '.dialog:focus-visible')).toContain('outline: none;')
+  })
+
+  it('limits a dialog to the page', () => {
+    const box = rule(scoped('PopWindow'), '.dialog')
+    expect(box).toContain('width: min(var(--pop-w), calc(var(--screen-width) - 32px));')
+    expect(box).toContain('max-height: calc(var(--screen-height) - 32px);')
+  })
+
+  it('gives a dialog a deep shadow', () => {
+    expect(rule(css, '.dialog')).toContain('box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);')
+  })
+
+  it('never makes a window of the page scroll by itself: its content does, inside the frame', () => {
+    for (const source of Object.values(components)) {
+      for (const [, classes] of source.matchAll(/ class="([^"]*)"/g)) {
+        const names = classes.split(' ')
+        if (names.includes('window')) expect(names).not.toContain('scroll')
+      }
+    }
+    expect(rule(css, '.window')).not.toContain('overflow')
+  })
+
+  it('centres the title of a window or of a dialog in a strip', () => {
+    const strip = rule(css, '.window > .window-title,\n.window > .title-strip,\n.dialog > .dialog-title')
+    expect(strip).toContain('text-align: center;')
+    expect(strip).toContain('color: var(--gold-pale);')
+    expect(strip).toContain('border-bottom: 1px solid var(--gold);')
+  })
+
+  it('writes a question as the first line of its window, without a strip', () => {
+    expect(template('DialogHost')).not.toContain('dialog-title')
+    expect(rule(scoped('DialogHost'), 'h3')).toContain('color: var(--gold-pale);')
+  })
+
+  it.each([
+    ['BufferPanel', '.head'],
+    ['FavouritesPanel', '.head'],
+    ['FavouritesView', '.entries-head'],
+    ['BackupRestore', '.head'],
+  ])('centres the title of %s in a strip that also holds a button', (component, row) => {
+    expect(template(component)).toContain(`<div class="${row.slice(1)} title-strip">`)
+    expect(rule(scoped(component), row)).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
+  })
+
+  it('keeps the button of a strip on one line next to a long title, which wraps', () => {
+    expect(rule(css, '.window > .window-title,\n.window > .title-strip,\n.dialog > .dialog-title')).toContain(
+      'overflow-wrap: anywhere;',
+    )
+    expect(rule(css, '.title-strip > button')).toContain('white-space: nowrap;')
+  })
+
+  it('gives each owner list the width of its prompt, on several lines in a narrow window', () => {
+    expect(rule(scoped('OwnerPanel'), '.owners')).toContain('flex-wrap: wrap;')
+    expect(rule(scoped('OwnerPanel'), '.owner')).toContain('flex: 1 1 165px;')
+  })
+
+  it('puts the button of a new favourite list under its name when the row is too narrow for both', () => {
+    expect(rule(scoped('FavouritesView'), '.new-list')).toContain('flex-wrap: wrap;')
+    expect(rule(scoped('FavouritesView'), '.new-list input')).toContain('flex: 1 1 140px;')
+  })
+
+  it('keeps the title of the equipment clear of the choice of the weapon set', () => {
+    expect(rule(scoped('CharacterLayout'), '.grid-block')).toContain('position: relative;')
+    expect(rule(scoped('CharacterLayout'), '.swap')).toContain('position: absolute;')
+    expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
+  })
+
+  it('keeps the title of the Horadric Cube, whose grid is only three cells wide, on one line', () => {
+    expect(template('CharacterLayout')).toContain('<div class="panel-title" :class="{ narrow: p.cols < 4 }">')
+    expect(rule(scoped('CharacterLayout'), '.panel-title.narrow')).toContain('white-space: nowrap;')
+  })
+
+  it('outlines the whole buffer in white under a dragged item, its gold frame hidden', () => {
+    expect(rule(scoped('BufferPanel'), '.buffer-panel.drop-target::before')).toContain('content: none;')
+  })
+
+  it('gives the two tables of the quests the thin border of the inner panels', () => {
+    expect(template('QuestsPanel').match(/<table class="panel /g)).toHaveLength(2)
+    expect(rule(scoped('QuestsPanel'), 'table')).not.toMatch(/border:|background|padding/)
+  })
+})
+
+describe('buttons', () => {
+  // :where() adds no specificity: the scoped rules of the components still win over the plate
+  const text = "button:where(:not([role='tab']))"
+
+  it('draws a text button as a dark square plate with one gold hairline', () => {
+    const plate = rule(css, `${text},\na.button`)
+    expect(plate).toContain('background: #100e0c;')
+    expect(plate).toContain('border: 1px solid var(--gold-deep);')
+    expect(plate).toContain('border-radius: var(--radius);')
+    expect(rule(css, `${text}:hover:not(:disabled),\na.button:hover`)).toContain('border-color: var(--gold);')
+  })
+
+  it('leaves the tabs out of the plate: they have their own look', () => {
+    const shared = rule(css, 'button,\na.button')
+    expect(shared).toContain('cursor: pointer;')
+    expect(shared).not.toMatch(/(background|border|border-radius|padding):/)
+    expect(css).not.toMatch(/(^|\n)button:hover/)
+  })
+
+  it('draws the main button as a plate in a bevelled gold frame with cut corners', () => {
+    const main = rule(css, 'button.primary')
+    expect(main).toMatch(/linear-gradient\([^;]*padding-box,[^;]*linear-gradient\([^;]*border-box;/)
+    expect(main).toContain('clip-path: polygon(')
+    expect(main).not.toContain('url(')
+  })
+
+  it('sets a blue gem at each end of the main button, and only there', () => {
+    expect(rule(css, 'button.primary::before,\nbutton.primary::after')).toContain('radial-gradient(')
+    expect(rule(css, 'button.primary::before')).toContain('left: 10px;')
+    expect(rule(css, 'button.primary::after')).toContain('right: 10px;')
+    expect(css).not.toMatch(/button(\.danger)?::(before|after)/)
+  })
+
+  // the cut corners cut what is drawn outside the button, its focus outline included
+  it('keeps the keyboard focus of the main button visible, inside its frame', () => {
+    expect(rule(css, 'button.primary:focus-visible')).toMatch(/outline-offset: -\d+px;/)
+  })
+
+  it('keeps the other buttons of a dialog at their own height next to the main button, which is taller', () => {
+    expect(rule(scoped('PopWindow'), '.actions')).toContain('align-items: center;')
+  })
+
+  it('gives a dangerous button a red frame, also when hovered', () => {
+    expect(rule(css, 'button.danger')).toContain('border-color: #8a332d;')
+    expect(rule(css, 'button.danger:hover:not(:disabled)')).toContain('border-color: var(--red);')
+  })
+})
+
+describe('scroll bars', () => {
+  it('shows a thin gold bar on every part that scrolls', () => {
+    const all = rule(css, '*')
+    expect(all).toContain('scrollbar-width: thin;')
+    expect(all).toContain('scrollbar-color: var(--gold-deep) #0a0908;')
+  })
+
+  it('leaves no other colour of scroll bar', () => {
+    for (const source of [css, ...Object.values(components)]) {
+      expect(source.match(/scrollbar-(color|width):/g) ?? []).toHaveLength(source === css ? 2 : 0)
+    }
+  })
+})
+
+describe('tabs of the header and sub-tabs', () => {
+  const open = "button[role='tab'][aria-selected='true']"
+  const styleOf = (path: string) => components[path].split('<style scoped>')[1]
+  const tabBars = Object.keys(components).filter((path) => components[path].includes('role="tablist"')).sort()
+  const subTabBars = tabBars.filter((path) => path !== './App.vue')
+
+  it('knows every tab bar of the application', () => {
+    expect(tabBars).toEqual([
+      './App.vue',
+      './components/BackupView.vue',
+      './components/CharacterDetail.vue',
+      './components/SettingsDialog.vue',
+      './components/TransferView.vue',
+    ])
+  })
+
+  it('sets one blue gem in gold in the middle of the gold line of the open tab', () => {
+    expect(rule(css, `${open}::before`)).toContain('background: var(--gold);')
+    const gem = rule(css, `${open}::after`)
+    expect(gem).toContain('left: 50%;')
+    expect(gem).toContain('radial-gradient(')
+    expect(css.split(`${open}::after`)).toHaveLength(2)
+  })
+
+  it('writes a tab as plain text, without a slab', () => {
+    const tab = rule(css, "button[role='tab']")
+    expect(tab).toContain('background: none;')
+    expect(tab).toContain('border: 0;')
+    expect(rule(css, "button[role='tab']:hover:not(:disabled)")).toContain('background: none;')
+  })
+
+  it.each(tabBars)('marks the open tab of %s by the attribute the gem relies on', (path) => {
+    expect(components[path]).toMatch(/role="tab"[^>]*:aria-selected="/)
+  })
+
+  it.each(subTabBars)('gives %s the shared sub-tab bar, without a local style of its tabs', (path) => {
+    expect(components[path]).toMatch(/class="subtabs[ "][^>]*role="tablist"/)
+    expect(styleOf(path)).not.toMatch(/tabs button|role='tab'/)
+  })
+
+  it('lets a bar reduce the size of its tabs, unchanged for the other bars', () => {
+    const tab = rule(css, "button[role='tab']")
+    expect(tab).toContain('padding: 6px var(--tab-side, 14px) 8px;')
+    expect(tab).toContain('font-size: var(--tab-size, 13.5px);')
+    expect(tab).toContain('letter-spacing: var(--tab-spacing, 0.1em);')
+  })
+
+  // the six French tabs hold on one line from 781 px, their letters at the full size: only their sides give way
+  it('keeps the letters of the sheet tabs at the size of the mockup, their sides following the width of the sheet', () => {
+    const sheet = styleOf('./components/CharacterDetail.vue')
+    expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);')
+    expect(rule(sheet, '.subtabs')).not.toMatch(/--tab-size|--tab-spacing/)
+  })
+
+  it('gives the tabs of the sheet the small size of the mockup when the sheet is too narrow', () => {
+    const narrow = styleOf('./components/CharacterDetail.vue').split('@container (width < 800px) {')[1]?.split('\n}')[0]
+    expect(narrow).toContain('--tab-side: 7px;')
+    expect(narrow).toContain('--tab-size: 12px;')
+    expect(narrow).toContain('--tab-spacing: 0.04em;')
+  })
+
+  it('leaves the gem and the gold line of the header to the shared rules', () => {
+    expect(styleOf('./App.vue')).not.toMatch(/radial-gradient|content:/)
+  })
+
+  it('draws the double gold line under the header', () => {
+    const header = rule(styleOf('./App.vue'), '.top')
+    expect(header).toContain('border-bottom: 1px solid var(--gold);')
+    expect(header).toMatch(/box-shadow:\s*inset 0 -2px 0 #0c0b0a,\s*inset 0 -3px 0 var\(--gold-deep\);/)
+  })
+})
+
+describe('sheet in a narrow window', () => {
+  /** content of the container query of a sheet narrower than `width` */
+  const narrower = (component: string, query: string) =>
+    scoped(component).split(`@container ${query} {`)[1]?.split('\n}')[0] ?? ''
+  const pixels = (source: string, selector: string, name: string) =>
+    Number(new RegExp(`${name}: (\\d+)px;`).exec(rule(source, selector)!)?.[1])
+  const sheets = [
+    { component: 'CharacterDetail', query: '(width < 800px)', body: '.body', gap: '--column-gap' },
+    { component: 'StashDetail', query: 'stash-sheet (width < 776px)', body: '.body:not(.full)', gap: 'column-gap' },
+  ]
+  /** width under which the name, the status values and the buttons of an item row overlap, measured in Edge on the
+   *  reference saves in both languages */
+  const ITEM_ROW = 384
+  /** the container query counts the scroll bar of the sheet, the columns do not have it */
+  const SCROLL_BAR = 10
+
+  it.each(sheets)('puts the card of $component under the tab or the list', ({ component, query, body }) => {
+    const narrow = narrower(component, query)
+    expect(rule(narrow, body)).toContain('grid-template-columns: minmax(0, 1fr);')
+    // nothing stretches: the card follows the content at once, and choosing an item does not resize the list
+    expect(rule(narrow, body)).toContain('align-content: start;')
+  })
+
+  it.each(sheets)('gives the card of $component its own height once it is under', ({ component, query }) => {
+    const narrow = narrower(component, query)
+    expect(rule(narrow, '.preview-column')).toContain('contain: none;')
+    expect(rule(narrow, '.preview')).toContain('position: static;')
+    expect(rule(narrow, '.preview')).toContain('max-height: none;')
+  })
+
+  it.each(sheets)('writes the narrow rules of $component after the wide ones', ({ component, query }) => {
+    const [wide, narrow] = scoped(component).split(`@container ${query} {`)
+    for (const selector of ['.body', '.preview-column', '.preview']) {
+      expect(rule(wide, selector)).toBeDefined()
+      const after = narrow.split('\n}').slice(1).join('\n}').split('@media')[0]
+      expect(rule(after, selector)).toBeUndefined()
+    }
+  })
+
+  it.each(sheets)('keeps the two columns of $component only where the left one holds an item row', (sheet) => {
+    const source = scoped(sheet.component)
+    const threshold = Number(/width < (\d+)px/.exec(sheet.query)![1])
+    const card = pixels(source, '.body', '--preview-width') + pixels(source, '.body', sheet.gap)
+    expect(threshold - SCROLL_BAR - card).toBeGreaterThanOrEqual(ITEM_ROW)
+  })
+
+  it('leaves the quest table its base width beside the summary', () => {
+    const table = rule(scoped('QuestsPanel'), 'table')!
+    const base = Number(/flex: 1 1 calc\((\d+)px \+ var\(--panel-frame\)\);/.exec(table)![1])
+    expect(base + parseInt(root('--panel-frame')!)).toBeLessThanOrEqual(ITEM_ROW)
+  })
+
+  it('stacks the layout, the list and the card of the shared stash', () => {
+    const sheet = scoped('StashDetail')
+    const narrow = narrower('StashDetail', 'stash-sheet (width < 776px)')
+    expect(rule(sheet, '.body > .layout')).toContain('grid-row: 1;')
+    expect(rule(sheet, '.body > .list')).toContain('grid-row: 2;')
+    expect(rule(narrow, '.body > .preview-column')).toMatch(/grid-column: 1;\s*grid-row: 3;/)
+    expect(rule(narrow, '.body:not(.full)')).toContain('grid-template-rows: auto var(--list-min-height) auto;')
+  })
+})
+
+describe('recessed grids', () => {
+  it('sinks the grid of the items into the page, without a rounded corner', () => {
+    const well = rule(scoped('ItemGrid'), '.cells')
+    expect(well).toContain('border: 1px solid var(--black);')
+    expect(well).toContain('background-color: var(--well);')
+    expect(well).toMatch(/box-shadow:\s*inset 0 3px 8px var\(--black\),\s*0 0 0 1px var\(--black\),/)
+    expect(well).toMatch(/,\s*0 0 0 2px #3f3933,\s*0 0 0 3px var\(--black\);/)
+  })
+
+  it('sinks each slot of the equipment, in the gap between two slots', () => {
+    const slot = rule(scoped('EquipmentDoll'), '.slot')
+    expect(slot).toContain('border: 1px solid var(--black);')
+    expect(slot).toContain('background: var(--well);')
+    expect(slot).toMatch(/box-shadow:\s*inset 0 2px 6px var\(--black\),\s*0 0 0 1px #3f3933;/)
+  })
+
+  it('keeps the border of an item in the colour of its quality', () => {
+    for (const component of ['ItemGrid', 'EquipmentDoll']) {
+      expect(rule(scoped(component), '.tile')).toContain('border: 1px solid currentColor;')
+    }
+  })
+
+  it('outlines the free spots of a size with green dashes, over a very light fill', () => {
+    const spot = rule(scoped('ItemGrid'), '.spot')
+    expect(spot).toContain('border: 2px dashed var(--spot-line);')
+    expect(spot).toContain('background: var(--spot-bg);')
+  })
+
+  it.each(['ItemGrid', 'EquipmentDoll'])('leaves no rounded corner in %s', (component) => {
+    expect(scoped(component)).not.toContain('border-radius')
+  })
+})
+
+describe('marks of the item shown and of the item picked', () => {
+  // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
+  const tile = '#app .tile:is(.sel, .picked, .shown)'
+  const row = '#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel))'
+  const child = '#app .result:has(> .row.child.sel)'
+  const owners = ['ItemGrid', 'EquipmentDoll', 'CollectionTile', 'ItemsView', 'CharacterDetail', 'StashDetail']
+
+  it('gives the same gold frame to the item shown and to the item picked', () => {
+    const mark = rule(css, tile)
+    expect(mark).toContain('border-color: var(--gold);')
+    expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+  })
+
+  it('fills a marked tile with gold, except an unusable item, which keeps the red of the game', () => {
+    expect(rule(css, `${tile}:not(.unusable)`)).toContain('background: linear-gradient(')
+    expect(rule(scoped('ItemGrid'), '.tile.unusable')).toContain('background: var(--unusable-bg);')
+    expect(rule(scoped('EquipmentDoll'), '.tile.unusable')).toContain('background: var(--unusable-bg);')
+  })
+
+  it('lights the row of the item shown, with a gold mark on its left', () => {
+    const mark = rule(css, row)
+    expect(mark).toMatch(
+      /background-image:\s*linear-gradient\(var\(--gold\), var\(--gold\)\),\s*linear-gradient\(90deg,/,
+    )
+    expect(mark).toMatch(/background-size:\s*3px 100%,/)
+  })
+
+  it('writes the value of every status mark of the lit row in the main text colour', () => {
+    expect(rule(css, row)).toContain('--badge-color: var(--text);')
+    expect(rule(scoped('ItemBadges'), '.text')).toContain('color: var(--badge-color, currentColor);')
+  })
+
+  it('keeps the pictogram and the border of a status mark in the colour of its statistic on the lit row', () => {
+    expect(rule(scoped('ItemBadges'), '.item-badge')).not.toContain('--badge-color')
+  })
+
+  it('leaves the colour of a status mark to the mark itself, not to its box', () => {
+    expect(rule(scoped('ItemBadges'), '.item-badge')).not.toMatch(/(?:^|[;\s])color:/)
+    for (const mark of ['.badge-ethereal', '.badge-skilltab', '.badge-sockets']) {
+      expect(rule(scoped('ItemBadges'), mark)).toMatch(/(?:^|[;\s])color:/)
+    }
+  })
+
+  it('puts the gold mark of a copy after the indent, on the line of its group', () => {
+    expect(rule(css, child)).toMatch(/background-position:\s*20px 0,/)
+    expect(rule(css, child)).toMatch(/background-size:\s*3px 100%,\s*calc\(100% - 20px\) 100%;/)
+  })
+
+  it.each(owners)('leaves the marks of %s to the shared rules', (component) => {
+    expect(scoped(component)).not.toMatch(/\.(sel|picked|shown)\b/)
+  })
+
+  it('uses the blue of the former mark nowhere', () => {
+    for (const source of [css, ...Object.values(components)]) expect(source).not.toContain('--selected')
+  })
+
+  it('ticks the picked rows in gold', () => {
+    for (const component of ['CharacterDetail', 'StashDetail']) {
+      expect(rule(scoped(component), '.pick')).toContain('accent-color: var(--gold);')
+    }
+  })
+})
+
+describe('square corners of the items', () => {
+  it.each([
+    'CharacterDetail',
+    'CharacterLayout',
+    'CollectionTile',
+    'ItemMoveDialog',
+    'ItemTile',
+    'ItemsView',
+    'MoveSelectionBar',
+    'StashDetail',
+  ])('leaves no rounded corner in %s', (component) => {
+    expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
+  })
+})

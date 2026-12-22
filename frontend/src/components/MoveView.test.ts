@@ -22,7 +22,7 @@ import { store } from '../store'
 import MoveView from './MoveView.vue'
 import { characterStats } from '../statValues.fixture'
 
-/** objet d'Azula : son id d'API, son nom, son empreinte, à l'emplacement `location` ; décrit pour sa fiche */
+/** item of Azula: its API id, its name, its fingerprint, in the place `location`; described for its card */
 const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
   ({
     id: `/Azula#${n}`,
@@ -45,8 +45,10 @@ const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
     ownerType: 'character',
     ownerId: '/Azula',
     ownerName: 'Azula',
+    ownerClass: 'Sorceress',
     folder: '',
     location,
+    locationLabel: { inventory: 'Inventory', stash: 'Personal stash' }[location],
     x,
     y,
   }) as ItemRecord
@@ -55,11 +57,19 @@ const SHAKO = rec(1, 'Shako', 'inventory', 0, 0)
 const RING = rec(2, 'Ring', 'stash', 4, 4)
 
 const CHARACTERS = [
-  { id: '/Azula', name: 'Azula', folder: '', archived: false, hasMercenary: false, hasCube: false },
+  {
+    id: '/Azula',
+    name: 'Azula',
+    className: 'Sorceress',
+    folder: '',
+    archived: false,
+    hasMercenary: false,
+    hasCube: false,
+  },
 ] as CharacterInfo[]
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 2 }] as StashInfo[]
 
-/** aperçu accepté, sans avertissement */
+/** accepted preview, without a warning */
 const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
   location: 'stash-tab-1',
   locationLabel: 'Tab 1',
@@ -81,7 +91,7 @@ let bufferAdd: ReturnType<typeof vi.spyOn>
 let bufferRemove: ReturnType<typeof vi.spyOn>
 let favouritesRead: ReturnType<typeof vi.spyOn>
 
-/** objet du tampon : la charme d'Azula, dans son inventaire */
+/** item of the buffer: the charm of Azula, in her inventory */
 const CHARM: BufferedItem = {
   reference: '/Azula.d2s|character|1012-1034|4104371330|e83120aeac99aa76',
   name: 'Ruby Small Charm',
@@ -123,7 +133,7 @@ enableAutoUnmount(afterEach)
 const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
 
 beforeEach(() => {
-  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  // mode shown that has saves (an empty mode is tested apart)
   store.status = { language: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   store.revision = 0
   store.toasts.splice(0)
@@ -162,7 +172,7 @@ beforeEach(() => {
   localStorage.removeItem('favouritesPanel')
 })
 
-/** onglet Transfert : Azula à gauche, le coffre partagé à droite */
+/** Transfer tab: Azula on the left, the shared stash on the right */
 async function open() {
   const w = mount(MoveView)
   await flushPromises()
@@ -174,21 +184,21 @@ async function open() {
 }
 
 const panels = (w: VueWrapper) => w.findAll('.owner-panel')
-/** tuile d'un objet d'Azula, par son nom */
+/** tile of an item of Azula, by its name */
 const tile = (w: VueWrapper, name: string) => panels(w)[0].findAll('.tile').find((b) => b.attributes('title') === name)!
-/** case (x, y) de l'onglet `tab` du coffre partagé, à droite */
+/** cell (x, y) of the tab `tab` of the shared stash, on the right */
 const stashCell = (w: VueWrapper, tab: number, x: number, y: number) =>
-  panels(w)[1].findAll('section.panel')[tab - 1].findAll('.drop-cell')[y * 10 + x]
+  panels(w)[1].findAll('section.grid-block')[tab - 1].findAll('.drop-cell')[y * 10 + x]
 
-/** glisse l'objet sur la cible (case ou emplacement) et attend l'aperçu et le déplacement */
+/** drags the item onto the target (cell or slot) and waits for the preview and the move */
 async function dragTo(from: DOMWrapper<Element>, to: DOMWrapper<Element>) {
   await from.trigger('dragstart', { dataTransfer: new DataTransfer() })
   await to.trigger('drop')
   await flushPromises()
 }
 
-describe('onglet Transfert : propriétaires', () => {
-  it('montre deux panneaux côte à côte, chacun avec la liste des personnages actifs et le bouton du coffre', async () => {
+describe('Transfer tab: owners', () => {
+  it('shows two panels side by side, each with the list of the active characters and the button of the stash', async () => {
     const w = mount(MoveView)
     await flushPromises()
     expect(panels(w)).toHaveLength(2)
@@ -202,7 +212,7 @@ describe('onglet Transfert : propriétaires', () => {
     expect(w.find('.no-save').exists()).toBe(false)
   })
 
-  it('mode affiché sans aucune sauvegarde : le dit en nommant le mode, au lieu de panneaux vides', async () => {
+  it('mode shown without any save: says so and names the mode, instead of empty panels', async () => {
     store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true }, gameModes: [] }
     characters.mockResolvedValue([])
     stashes.mockResolvedValue([])
@@ -211,13 +221,13 @@ describe('onglet Transfert : propriétaires', () => {
     expect(w.get('.no-save').text()).toBe('No save in Reign of the Warlock, Hardcore.')
   })
 
-  it('occupe toute la largeur, sans centrage sur la largeur des pages', () => {
+  it('takes the whole width, without centring on the width of the pages', () => {
     const classes = mount(MoveView).classes()
     expect(classes).toContain('move-view')
     expect(classes).not.toContain('centred-page')
   })
 
-  it("explique en haut de l'onglet comment déplacer et choisir un objet", async () => {
+  it('explains at the top of the tab how to move and to pick an item', async () => {
     const w = mount(MoveView)
     await flushPromises()
     expect(w.get('.help').text()).toBe(
@@ -231,13 +241,13 @@ describe('onglet Transfert : propriétaires', () => {
     )
   })
 
-  it('montre chaque propriétaire choisi dans son panneau', async () => {
+  it('shows each chosen owner in its panel', async () => {
     const w = await open()
     expect(panels(w)[0].findAll('.tile').map((b) => b.attributes('title'))).toEqual(['Shako', 'Ring'])
     expect(panels(w)[1].findAll('.panel-title').map((t) => t.text())).toEqual(['Tab 1 (0)', 'Tab 2 (0)'])
   })
 
-  it('dit pourquoi les propriétaires ne se lisent pas, puis les relit quand les sauvegardes changent', async () => {
+  it('says why the owners cannot be read, then reads them again when the saves change', async () => {
     characters.mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
     const w = mount(MoveView)
     await flushPromises()
@@ -255,8 +265,8 @@ describe('onglet Transfert : propriétaires', () => {
   })
 })
 
-describe('onglet Transfert : sélection', () => {
-  it('montre la barre de la sélection, avec « Move to… », dès qu’un objet est choisi', async () => {
+describe('Transfer tab: selection', () => {
+  it('shows the selection bar, with "Move to…", as soon as an item is picked', async () => {
     const w = await open()
     expect(w.find('.move-selection').exists()).toBe(false)
     await tile(w, 'Shako').trigger('click')
@@ -269,8 +279,8 @@ describe('onglet Transfert : sélection', () => {
   })
 })
 
-describe('onglet Transfert : glisser-déposer', () => {
-  it("vérifie le dépôt par l'aperçu, puis déplace l'objet avec son empreinte vers la case choisie", async () => {
+describe('Transfer tab: drag and drop', () => {
+  it('checks the drop with the preview, then moves the item with its fingerprint to the chosen cell', async () => {
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
     const dest = { owner: '/Shared.d2i', place: 'stash-tab-1', cell: { x: 4, y: 2 } }
@@ -279,7 +289,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(previewMove.mock.invocationCallOrder[0]).toBeLessThan(moveItem.mock.invocationCallOrder[0])
   })
 
-  it('après le déplacement, relit les deux panneaux, rafraîchit les vues et le confirme', async () => {
+  it('after the move, reads both panels again, refreshes the views and confirms it', async () => {
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
     expect(store.revision).toBe(1)
@@ -289,7 +299,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
-  it("déplace aussi à l'intérieur d'un panneau, vers un emplacement d'équipement", async () => {
+  it('also moves inside a panel, to a slot of the equipment', async () => {
     const w = await open()
     await dragTo(tile(w, 'Ring'), panels(w)[0].findAll('.slot')[1])
     const dest = { owner: '/Azula', place: 'equipped', slot: 1 }
@@ -297,7 +307,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(store.toasts.map((t) => t.text)).toEqual(['Ring moved to Azula'])
   })
 
-  it("retire l'objet déplacé de la sélection", async () => {
+  it('removes the moved item from the selection', async () => {
     togglePick(SHAKO)
     togglePick(RING)
     const w = await open()
@@ -306,7 +316,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(isPicked('/Azula#2')).toBe(true)
   })
 
-  it("ne déplace pas un objet dont l'aperçu a des avertissements, et les montre en nommant l'objet", async () => {
+  it('does not move an item whose preview has warnings, and shows them with the name of the item', async () => {
     previewMove.mockResolvedValue(
       preview({
         warnings: [
@@ -327,7 +337,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     ])
   })
 
-  it("le dit en français", async () => {
+  it('says so in French', async () => {
     store.status = { ...store.status!, language: 'fr' }
     previewMove.mockResolvedValue(
       preview({ warnings: [{ kind: 'class', message: 'Réservé au Paladin', required: 3, actual: 1, base: null }] }),
@@ -337,7 +347,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(w.get('.drop-result .not-moved').text()).toBe('Objet non déplacé : Shako')
   })
 
-  it("ne déplace pas un objet refusé par l'aperçu, et donne la raison en nommant l'objet", async () => {
+  it('does not move an item refused by the preview, and gives the reason with the name of the item', async () => {
     previewMove.mockRejectedValue(new ApiError(409, 'NO_ROOM', 'No room for this item'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 9, 9))
@@ -347,7 +357,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(refused.classes()).toContain('error-text')
   })
 
-  it("montre le refus du déplacement lui-même, sans rien rafraîchir", async () => {
+  it('shows the refusal of the move itself, without refreshing anything', async () => {
     moveItem.mockRejectedValue(new ApiError(409, 'ITEM_CHANGED', 'The item changed'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
@@ -356,7 +366,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it('efface le message du dépôt précédent au dépôt suivant', async () => {
+  it('clears the message of the previous drop at the next drop', async () => {
     previewMove.mockRejectedValueOnce(new ApiError(409, 'NO_ROOM', 'No room for this item'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 9, 9))
@@ -365,7 +375,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
-  it("avertit par une fenêtre que le jeu tourne, à l'aperçu, sans rien déplacer ni proposer de forcer", async () => {
+  it('warns in a window that the game is running, at the preview, without moving anything nor offering to force', async () => {
     previewMove.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
@@ -377,7 +387,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
-  it('avertit de même quand le jeu a démarré entre l’aperçu et le déplacement', async () => {
+  it('warns the same way when the game was started between the preview and the move', async () => {
     moveItem.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
@@ -385,7 +395,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(store.revision).toBe(0)
   })
 
-  it("ignore un dépôt qui ne vient pas d'un objet saisi, ou après un glisser abandonné", async () => {
+  it('ignores a drop that does not come from a dragged item, or after an abandoned drag', async () => {
     const w = await open()
     await stashCell(w, 1, 4, 2).trigger('drop')
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
@@ -395,7 +405,7 @@ describe('onglet Transfert : glisser-déposer', () => {
     expect(previewMove).not.toHaveBeenCalled()
   })
 
-  it('laisse passer le dépôt sous les objets pendant un glisser, et seulement pendant', async () => {
+  it('lets the drop through under the items while an item is dragged, and only then', async () => {
     const w = await open()
     const root = () => w.get('.move-view')
     expect(root().classes()).not.toContain('dragging')
@@ -406,16 +416,16 @@ describe('onglet Transfert : glisser-déposer', () => {
   })
 })
 
-/** panneau du tampon de l'onglet */
+/** panel of the buffer of the tab */
 const bufferPanel = (w: VueWrapper) => w.find('.buffer-panel')
-/** objet du tampon, par son nom */
+/** item of the buffer, by its name */
 const bufferEntry = (w: VueWrapper, name: string) =>
   w.findAll('.buffer-panel .entry').find((e) => e.get('.name').text() === name)!
-/** noms des objets du tampon */
+/** names of the items of the buffer */
 const buffered = (w: VueWrapper) => w.findAll('.buffer-panel .entry .name').map((e) => e.text())
 
-describe('onglet Transfert : tampon', () => {
-  it("montre le panneau du tampon, lu à l'ouverture, avec le nom des propriétaires", async () => {
+describe('Transfer tab: buffer', () => {
+  it('shows the panel of the buffer, read when the tab opens, with the name of the owners', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     expect(bufferRead).toHaveBeenCalledOnce()
@@ -423,7 +433,7 @@ describe('onglet Transfert : tampon', () => {
     expect(bufferPanel(w).get('.entry .place').text()).toBe('Inventory')
   })
 
-  it("met dans le tampon l'objet glissé sur le panneau, sans rien déplacer", async () => {
+  it('puts in the buffer the item dragged onto the panel, without moving anything', async () => {
     bufferAdd.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     await dragTo(tile(w, 'Shako'), bufferPanel(w))
@@ -435,7 +445,7 @@ describe('onglet Transfert : tampon', () => {
     expect(dialog.current).toBeNull()
   })
 
-  it("garde cochée l'objet glissé dans le tampon : le tampon et la sélection sont indépendants", async () => {
+  it('keeps ticked the item dragged into the buffer: the buffer and the selection are independent', async () => {
     bufferAdd.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#1' }] }))
     togglePick(SHAKO)
     const w = await open()
@@ -444,7 +454,7 @@ describe('onglet Transfert : tampon', () => {
     expect(isPicked('/Azula#1')).toBe(true)
   })
 
-  it("dit pourquoi l'objet glissé n'entre pas dans le tampon, en le nommant, comme un dépôt refusé", async () => {
+  it('says why the dragged item does not enter the buffer, with its name, like a refused drop', async () => {
     bufferAdd.mockRejectedValue(new ApiError(409, 'ALREADY_IN_BUFFER', 'The item is already in the buffer.'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), bufferPanel(w))
@@ -454,7 +464,7 @@ describe('onglet Transfert : tampon', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it("efface le refus d'un ajout précédent au dépôt suivant", async () => {
+  it('clears the refusal of a previous addition at the next drop', async () => {
     bufferAdd.mockRejectedValueOnce(new ApiError(409, 'ALREADY_IN_BUFFER', 'The item is already in the buffer.'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), bufferPanel(w))
@@ -463,7 +473,7 @@ describe('onglet Transfert : tampon', () => {
     expect(w.find('.drop-result').exists()).toBe(false)
   })
 
-  it("marque d'une petite icône la tuile d'un objet du tampon, dès qu'il y entre", async () => {
+  it('marks with a small icon the tile of an item of the buffer, as soon as it enters it', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }] }))
     bufferAdd.mockResolvedValue(bufferView({ entries: [{ ...CHARM, itemId: '/Azula#2' }, { ...CHARM, itemId: '/Azula#1' }] }))
     const w = await open()
@@ -473,7 +483,7 @@ describe('onglet Transfert : tampon', () => {
     expect(tile(w, 'Shako').get('.buffer-mark').attributes('title')).toBe('In the buffer')
   })
 
-  it("ignore un objet du tampon redéposé sur le tampon, et un dépôt qui ne vient pas d'un objet saisi", async () => {
+  it('ignores an item of the buffer dropped back on the buffer, and a drop that does not come from a dragged item', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     await bufferPanel(w).trigger('drop')
@@ -482,12 +492,12 @@ describe('onglet Transfert : tampon', () => {
   })
 })
 
-describe('onglet Transfert : dépôt depuis le tampon', () => {
+describe('Transfer tab: drop from the buffer', () => {
   beforeEach(() => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
   })
 
-  it("déplace l'objet du tampon vers la case choisie : l'aperçu, puis le déplacement avec son empreinte", async () => {
+  it('moves the item of the buffer to the chosen cell: the preview, then the move with its fingerprint', async () => {
     const w = await open()
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
     const dest = { owner: '/Shared.d2i', place: 'stash-tab-1', cell: { x: 4, y: 2 } }
@@ -495,7 +505,7 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
     expect(moveItem).toHaveBeenCalledWith('/Azula#5', 'e83120aeac99aa76', dest)
   })
 
-  it('le retire ensuite du tampon par sa référence, rafraîchit les vues et le confirme', async () => {
+  it('then removes it from the buffer by its reference, refreshes the views and confirms it', async () => {
     const w = await open()
     bufferRead.mockResolvedValue(bufferView())
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
@@ -506,7 +516,7 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
     expect(buffered(w)).toEqual([])
   })
 
-  it('rafraîchit et confirme le déplacement même si le retrait du tampon échoue, et dit pourquoi', async () => {
+  it('refreshes and confirms the move even when the removal from the buffer fails, and says why', async () => {
     bufferRemove.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'This reference is not in the buffer.'))
     const w = await open()
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
@@ -515,7 +525,7 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
     expect(w.get('.drop-result .refused').text()).toBe('Ruby Small Charm: This reference is not in the buffer.')
   })
 
-  it("ne déplace ni ne retire du tampon un objet dont l'aperçu a des avertissements", async () => {
+  it('neither moves nor removes from the buffer an item whose preview has warnings', async () => {
     previewMove.mockResolvedValue(
       preview({
         warnings: [{ kind: 'level', message: 'Requires level 60 (is 42)', required: 60, actual: 42, base: null }],
@@ -529,7 +539,7 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
     expect(buffered(w)).toEqual(['Ruby Small Charm'])
   })
 
-  it('nomme un objet du tampon refusé, sans le retirer du tampon', async () => {
+  it('names a refused item of the buffer, without removing it from the buffer', async () => {
     moveItem.mockRejectedValue(new ApiError(409, 'ITEM_CHANGED', 'The item changed'))
     const w = await open()
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
@@ -537,7 +547,7 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
     expect(bufferRemove).not.toHaveBeenCalled()
   })
 
-  it("avertit par une fenêtre que le jeu tourne, sans rien déplacer ni retirer du tampon", async () => {
+  it('warns in a window that the game is running, without moving anything nor removing it from the buffer', async () => {
     previewMove.mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'D2R is running'))
     const w = await open()
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), stashCell(w, 1, 4, 2))
@@ -546,23 +556,23 @@ describe('onglet Transfert : dépôt depuis le tampon', () => {
     expect(bufferRemove).not.toHaveBeenCalled()
   })
 
-  it("laisse passer le dépôt sous les objets pendant qu'un objet du tampon est saisi", async () => {
+  it('lets the drop through under the items while an item of the buffer is dragged', async () => {
     const w = await open()
     await bufferEntry(w, 'Ruby Small Charm').trigger('dragstart', { dataTransfer: new DataTransfer() })
     expect(w.get('.move-view').classes()).toContain('dragging')
   })
 })
 
-/** case (x, y) de la grille `title` (« Inventory », « Personal stash »…) d'Azula, à gauche */
+/** cell (x, y) of the grid `title` ("Inventory", "Personal stash"…) of Azula, on the left */
 const azulaCell = (w: VueWrapper, title: string, x: number, y: number) =>
   panels(w)[0]
-    .findAll('section.panel')
+    .findAll('section.grid-block')
     .find((s) => s.find('.panel-title').text().startsWith(title))!
     .findAll('.drop-cell')[y * 10 + x]
-/** casque d'Azula, à l'emplacement de la tête */
+/** helm of Azula, in the slot of the head */
 const HELM = rec(3, 'Helm', 'equipped', 1, 0)
 
-/** rien n'a été demandé au serveur, rien rafraîchi ni annoncé */
+/** nothing was asked to the server, nothing refreshed nor announced */
 function nothingHappened(w: VueWrapper) {
   expect(previewMove).not.toHaveBeenCalled()
   expect(moveItem).not.toHaveBeenCalled()
@@ -571,8 +581,8 @@ function nothingHappened(w: VueWrapper) {
   expect(w.find('.drop-result').exists()).toBe(false)
 }
 
-describe('onglet Transfert : dépôt sur sa propre place', () => {
-  it("ne fait rien pour un objet déposé sur sa propre case : ni aperçu, ni déplacement, sélection gardée", async () => {
+describe('Transfer tab: drop on its own place', () => {
+  it('does nothing for an item dropped on its own cell: no preview, no move, selection kept', async () => {
     togglePick(SHAKO)
     const w = await open()
     await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 0, 0))
@@ -581,7 +591,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
     expect(w.get('.move-view').classes()).not.toContain('dragging')
   })
 
-  it('garde le refus ou les avertissements du dépôt précédent', async () => {
+  it('keeps the refusal or the warnings of the previous drop', async () => {
     moveItem.mockRejectedValueOnce(new ApiError(409, 'ITEM_CHANGED', 'The item changed'))
     const w = await open()
     await dragTo(tile(w, 'Shako'), stashCell(w, 1, 4, 2))
@@ -596,7 +606,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
     expect(previewMove).toHaveBeenCalledTimes(2)
   })
 
-  it("ne fait rien pour un objet équipé déposé sur son propre emplacement", async () => {
+  it('does nothing for an equipped item dropped on its own slot', async () => {
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
@@ -605,12 +615,12 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
       inventoryCarryConflicts: [],
     })
     const w = await open()
-    // emplacements de la poupée : main droite, puis tête
+    // slots of the doll: right hand, then head
     await dragTo(tile(w, 'Helm'), panels(w)[0].findAll('.slot')[1])
     nothingHappened(w)
   })
 
-  it("ne fait rien pour un objet du tampon déposé sur sa propre case : il reste dans le tampon", async () => {
+  it('does nothing for an item of the buffer dropped on its own cell: it stays in the buffer', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     await dragTo(bufferEntry(w, 'Ruby Small Charm'), azulaCell(w, 'Inventory', 2, 0))
@@ -619,20 +629,20 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
     expect(buffered(w)).toEqual(['Ruby Small Charm'])
   })
 
-  it('déplace un objet déposé sur une case voisine, même si elle chevauche sa place', async () => {
+  it('moves an item dropped on a neighbouring cell, even when it overlaps its own place', async () => {
     const w = await open()
     await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 1, 0))
     expect(previewMove).toHaveBeenCalledWith('/Azula#1', { owner: '/Azula', place: 'inventory', cell: { x: 1, y: 0 } })
     expect(moveItem).toHaveBeenCalledOnce()
   })
 
-  it('déplace un objet déposé sur une autre ligne de sa colonne', async () => {
+  it('moves an item dropped on another line of its column', async () => {
     const w = await open()
     await dragTo(tile(w, 'Shako'), azulaCell(w, 'Inventory', 0, 1))
     expect(previewMove).toHaveBeenCalledWith('/Azula#1', { owner: '/Azula', place: 'inventory', cell: { x: 0, y: 1 } })
   })
 
-  it("déplace un objet déposé sur la même case d'une autre place, ou chez un autre propriétaire", async () => {
+  it('moves an item dropped on the same cell of another place, or on another owner', async () => {
     const w = await open()
     await dragTo(tile(w, 'Shako'), azulaCell(w, 'Personal stash', 0, 0))
     expect(previewMove).toHaveBeenLastCalledWith('/Azula#1', { owner: '/Azula', place: 'stash', cell: { x: 0, y: 0 } })
@@ -644,7 +654,7 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
     })
   })
 
-  it("déplace un objet équipé déposé sur un autre emplacement", async () => {
+  it('moves an equipped item dropped on another slot', async () => {
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
@@ -658,19 +668,33 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
   })
 })
 
-/** colonne de la fiche de l'objet survolé, à droite de tout l'onglet */
+/** column of the card of the hovered item, on the right of the whole tab */
 const itemCard = (w: VueWrapper) => w.get('.move-view > aside.item-card')
 const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
 
-describe('onglet Transfert : fiche des objets survolés', () => {
+/** lines of the band at the top of the card */
+const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip > div').map((d) => d.text())
+/** translation of the card */
+const cardMove = (w: VueWrapper) => itemCard(w).get<HTMLElement>('.card-column').element.style.transform
+/** moves the card by its band, 20 px to the right and 15 px down: it follows */
+async function dragCard(w: VueWrapper) {
+  const band = itemCard(w).get('.grip')
+  await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+  await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+  await band.trigger('pointerup')
+  expect(cardMove(w)).toBe('translate(20px, 15px)')
+}
+
+describe('Transfer tab: card of the hovered items', () => {
   beforeEach(endItemDrag)
 
-  it("invite à survoler un objet tant qu'aucun ne l'a été, dans une seule colonne à droite de l'onglet", async () => {
+  it('invites to hover an item until one has been hovered, in a single column on the right of the tab', async () => {
     const w = await open()
     expect(w.findAll('.move-view > *').map((e) => e.classes()[0])).toEqual(['main', 'item-card'])
     expect(w.findAll('.main > .buffer-panel, .main > .favourites-panel, .main > .panels')).toHaveLength(3)
     expect(w.get('.main > .buffer-panel').element.nextElementSibling).toBe(w.get('.main > .favourites-panel').element)
-    expect(itemCard(w).classes()).toContain('panel')
+    // a floating card, not a window of the page
+    expect(itemCard(w).classes()).not.toContain('window')
     expect(itemCard(w).get('.hover-hint').text()).toBe('Hover an item to see its card')
     store.status = { ...store.status!, language: 'fr' }
     await flushPromises()
@@ -681,7 +705,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 
-  it("montre la fiche d'une tuile du tampon survolée, puis celle d'une grille, en gardant la dernière", async () => {
+  it('shows the card of a hovered tile of the buffer, then the one of a grid, and keeps the last one', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
@@ -697,7 +721,61 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(w.findAll('.tooltip')).toHaveLength(1)
   })
 
-  it("garde la fiche d'un objet du tampon à sa relecture, l'efface quand il quitte le tampon", async () => {
+  it('names the owner and the place of the hovered item in the band that moves its card', async () => {
+    const w = await open()
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(bandLines(w)).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory', 'Inventory size: 1 × 1 cells'])
+    await dragCard(w)
+    // the last place of the card stays for the next item
+    await tile(w, 'Ring').trigger('mouseenter')
+    expect(bandLines(w)[1]).toBe('Location: Personal stash')
+    expect(cardMove(w)).toBe('translate(20px, 15px)')
+  })
+
+  it('names the owner, the place and the size of an item of the buffer in the band that moves its card', async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w)).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory', 'Inventory size: 1 × 1 cells'])
+    await dragCard(w)
+    await itemCard(w).get('.owner-link').trigger('click')
+    expect(store.navigate).toEqual({ kind: 'character', id: '/Azula', itemId: CHARM.itemId })
+  })
+
+  it('names in the band of an item of the buffer the archive folder of its owner', async () => {
+    characters.mockResolvedValue([
+      ...CHARACTERS,
+      { id: 'Old/Lydia', name: 'Lydia', className: 'Amazon', folder: 'Old', archived: true },
+    ] as CharacterInfo[])
+    bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, ownerId: 'Old/Lydia', folder: 'Old' }] }))
+    const w = await open()
+    expect(bufferEntry(w, 'Ruby Small Charm').get('.owner').text()).toBe('Lydia (Old)')
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w)[0]).toBe('Owner: Lydia (Amazon)')
+    expect(itemCard(w).get('.where .badge.archived').text()).toBe('Archived in “Old”')
+  })
+
+  it('names the shared stash of an item of the buffer in the band, and opens it', async () => {
+    const inStash = { ownerId: '/Shared.d2i', location: 'stash-tab-1', locationLabel: 'Tab 1', itemId: '/Shared.d2i#1' }
+    bufferRead.mockResolvedValue(bufferView({ entries: [{ ...CHARM, ...inStash }] }))
+    const w = await open()
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w).slice(0, 2)).toEqual(['Owner: Shared stash', 'Location: Tab 1'])
+    await itemCard(w).get('.owner-link').trigger('click')
+    expect(store.navigate).toEqual({ kind: 'stash', id: '/Shared.d2i', itemId: '/Shared.d2i#1' })
+  })
+
+  it('gives in the band the id of an owner that could not be read, like the tile of the buffer', async () => {
+    characters.mockRejectedValue(new ApiError(0, 'OFFLINE', 'The backend is not responding'))
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = mount(MoveView)
+    await flushPromises()
+    expect(bufferEntry(w, 'Ruby Small Charm').get('.owner').text()).toBe('/Azula')
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w).slice(0, 2)).toEqual(['Owner: /Azula', 'Location: Inventory'])
+  })
+
+  it('keeps the card of an item of the buffer when it is read again, clears it when it leaves the buffer', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
@@ -707,13 +785,13 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     moveBuffer.entries = []
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
-    // revenu plus tard, il ne la rouvre pas
+    // back later, it does not open it again
     moveBuffer.entries = [CHARM]
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 
-  it("ne change rien au survol d'une tuile du tampon pendant un glisser", async () => {
+  it('changes nothing when a tile of the buffer is hovered during a drag', async () => {
     bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
     const w = await open()
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
@@ -721,7 +799,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 
-  it("montre la fiche de l'objet survolé et la garde quand le pointeur le quitte, jusqu'au suivant", async () => {
+  it('shows the card of the hovered item and keeps it when the pointer leaves it, until the next one', async () => {
     stashItems.mockResolvedValue({
       items: [{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1' }],
       hiddenCells: [],
@@ -737,7 +815,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(cardName(w).text()).toBe('Amulet')
   })
 
-  it("montre la fiche d'un objet caché survolé dans la disposition d'un personnage", async () => {
+  it('shows the card of a hidden item hovered in the layout of a character', async () => {
     const potion = rec(7, 'Super Healing Potion', 'inventory', 5, 2)
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
@@ -750,7 +828,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(cardName(w).text()).toBe('Super Healing Potion')
   })
 
-  it('garde le clic pour choisir la tuile survolée', async () => {
+  it('keeps the click to pick the hovered tile', async () => {
     const w = await open()
     await tile(w, 'Ring').trigger('mouseenter')
     await tile(w, 'Ring').trigger('click')
@@ -758,7 +836,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(cardName(w).text()).toBe('Ring')
   })
 
-  it("ne change rien au survol pendant un glisser, et reprend après", async () => {
+  it('changes nothing on hovering during a drag, and starts again after it', async () => {
     const w = await open()
     await tile(w, 'Shako').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await tile(w, 'Ring').trigger('mouseenter')
@@ -768,7 +846,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(cardName(w).text()).toBe('Ring')
   })
 
-  it("garde la fiche à la relecture tant que l'objet reste chez lui, l'efface quand il en sort", async () => {
+  it('keeps the card on a new reading while the item stays in its place, clears it when it leaves', async () => {
     const w = await open()
     await tile(w, 'Ring').trigger('mouseenter')
     store.revision++
@@ -784,7 +862,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     store.revision++
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
-    // revenu plus tard, il ne la rouvre pas
+    // back later, it does not open it again
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO, RING],
@@ -797,7 +875,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 
-  it("montre la fiche du premier exemplaire d'un favori survolé, l'efface quand il n'en a plus", async () => {
+  it('shows the card of the first copy of a hovered favourite, clears it when it has none left', async () => {
     const favourite = (copies: ItemRecord[]): FavouritesView => ({
       lists: [
         {
@@ -827,16 +905,17 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     const w = await open()
     await w.get('.favourites-panel .entry').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Harlequin Crest')
+    expect(bandLines(w).slice(0, 2)).toEqual(['Owner: Azula (Sorceress)', 'Location: Personal stash'])
     const lists = itemCard(w).get('.item-favourite-lists')
     expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
-    expect(itemCard(w).get('.tooltip').element.nextElementSibling).toBe(lists.element)
+    expect(itemCard(w).get('.description').element.nextElementSibling).toBe(lists.element)
     favouritesRead.mockResolvedValue(favourite([]))
     store.revision++
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })
 
-  it("efface la fiche quand le panneau de l'objet passe à un autre propriétaire", async () => {
+  it('clears the card when the panel of the item goes to another owner', async () => {
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
     await panels(w)[0].get('button.stash-owner').trigger('click')

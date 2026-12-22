@@ -4,12 +4,11 @@ import { formatNumber, t } from '../i18n'
 import { skillIcon } from '../skillIcons'
 
 /**
- * Panneau « Auras » de l'onglet Mercenaire, sous sa poupée et ses statistiques : les auras que donnent ses objets
- * portés, une ligne par aura (icône de la compétence, ou son nom seul sans image, puis son nom et son niveau), et
- * dessous les objets qui la donnent, chacun un lien qui émet `pick` avec son identifiant. Rien sans aura. L'icône (le
- * nom sans image) est un bouton qui choisit l'aura, détaillée dans la colonne de droite : `select` émet son identifiant
- * (`skill`), ou nul pour l'aura déjà choisie (retour à la colonne habituelle), comme les compétences de l'onglet
- * Compétences.
+ * "Auras" panel of the Mercenary tab, under its doll and its statistics: the auras given by the items it wears, one
+ * line per aura (icon of the skill, or its name alone without an image, then its name and its level), and under it the
+ * items that give it, each one a link that emits `pick` with its identifier. Nothing without an aura. The icon (the
+ * name without an image) is a button that chooses the aura, detailed in the right column: `select` emits its identifier
+ * (`skill`), or null for the aura already chosen (back to the usual column), like the skills of the Skills tab.
  */
 const props = defineProps<{ auras: MercenaryAura[]; selectedId?: string | null }>()
 const emit = defineEmits<{ pick: [itemId: string]; select: [skill: string | null] }>()
@@ -60,7 +59,7 @@ const choose = (skill: string) => emit('select', skill === props.selectedId ? nu
 .merc-auras .panel-title {
   margin-bottom: 0;
 }
-/* icône, nom et niveau de l'aura, alignés au centre comme la variante de la carte du mercenaire */
+/* icon, name and level of the aura, centred on one line like the variant of the mercenary card */
 .aura-head {
   display: flex;
   align-items: center;
@@ -69,17 +68,16 @@ const choose = (skill: string) => emit('select', skill === props.selectedId ? nu
 .aura-level {
   color: var(--blue);
 }
-/* objets qui donnent l'aura : sous son nom, alignés sur lui (largeur de l'icône et écart) */
+/* items that give the aura: under its name, aligned with it (width of the icon and gap) */
 .aura-sources {
   padding-left: 38px;
 }
-/* icône (ou nom sans image) cliquable : un bouton sans cadre ni fond, comme les icônes de l'onglet Compétences ;
-   survolée, son cadre passe à l'or terni ; choisie (détaillée à droite), cadre d'or et halo, nom en or */
+/* clickable icon (or name without an image): a button without frame nor background, like the icons of the Skills tab;
+   hovered, its frame turns dim gold; chosen (detailed on the right), gold frame and halo, name in gold */
 .pick {
   display: flex;
   padding: 0;
   border: 0;
-  border-radius: 4px;
   background: none;
   color: inherit;
   font: inherit;
@@ -97,11 +95,10 @@ const choose = (skill: string) => emit('select', skill === props.selectedId ? nu
 .selected .aura-name {
   color: var(--gold);
 }
-/* icône de la compétence : carrée, coins arrondis comme dans le jeu (celle de la carte du mercenaire) */
+/* icon of the skill: square (the one of the mercenary card) */
 .skill-icon {
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);
-  border-radius: 4px;
 }
 </style>

@@ -3,15 +3,12 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { itemLang, LANGUAGES, t, tCount } from '../i18n'
-import ItemFavouriteLists from './ItemFavouriteLists.vue'
-import ItemTooltip from './ItemTooltip.vue'
-import SetPanel from './SetPanel.vue'
-import UniquePanel from './UniquePanel.vue'
-import RunewordPanel from './RunewordPanel.vue'
+import ItemCardColumn from './ItemCardColumn.vue'
 import OwnerLink from './OwnerLink.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
+import ViewSelector from './ViewSelector.vue'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
 import ItemFavourites from './ItemFavourites.vue'
@@ -25,17 +22,17 @@ import { noSaveInMode } from '../gameMode'
 
 const PAGE_SIZE = 150
 
-/** filtres sans valeur : l'état de départ, que « Réinitialiser les filtres » rétablit (le tri reste) */
+/** filters without a value: the starting state, which "Reset the filters" restores (the sort stays) */
 const NO_FILTER = {
   q: '',
   category: '',
-  /** code de base dans la catégorie (cm1, cm2, cm3 pour les charmes) */
+  /** base code within the category (cm1, cm2, cm3 for the charms) */
   code: '',
   quality: '',
   scope: 'all' as 'all' | 'active' | 'archived',
   owner: '',
   ethereal: false,
-  /** seulement les objets du tampon de déplacement */
+  /** only the items of the move buffer */
   buffered: false,
   minSockets: '' as '' | number,
 }
@@ -44,7 +41,7 @@ const query = reactive({ ...NO_FILTER, sort: 'name' })
 
 const result = ref<ItemPage | null>(null)
 const entries = ref<ItemGroup[]>([])
-/** groupes dépliés (clé de groupe) */
+/** unfolded groups (group key) */
 const expanded = ref(new Set<string>())
 const page = ref(0)
 const loading = ref(false)
@@ -92,7 +89,7 @@ watch(
   () => search(),
 )
 watch(() => store.revision, () => search())
-// « Dans le tampon uniquement » : un objet qui entre dans le tampon ou en sort change les résultats
+// "In the buffer only": an item that enters or leaves the buffer changes the results
 watch(
   () => moveBuffer.entries.map((e) => e.itemId).join('|'),
   () => {
@@ -105,13 +102,18 @@ onMounted(() => {
   searchInput.value?.focus()
 })
 
+/** views of the location filter */
+const scopes = computed(() =>
+  (['all', 'active', 'archived'] as const).map((value) => ({ value, label: t(`items.${value}`) })),
+)
+
 function toggleFacet(kind: 'category' | 'quality' | 'code', key: string) {
   query[kind] = query[kind] === key ? '' : key
 }
 
-/** catégories qui proposent un filtre par type de base (taille des charmes) */
+/** categories that offer a filter by base type (size of the charms) */
 const SUB_TYPE_CATEGORIES = new Set(['char'])
-// changer de catégorie efface le type de base, en une seule recherche
+// changing the category clears the base type, in a single search
 watch(
   () => query.category,
   () => {
@@ -124,7 +126,7 @@ function reset() {
   Object.assign(query, NO_FILTER)
 }
 
-/** un bandeau regroupe les exemplaires d'un même unique / objet de set ; un clic l'ouvre ou le ferme */
+/** a banner groups the copies of the same unique / set item; a click opens or closes it */
 function toggleGroup(g: ItemGroup) {
   const next = new Set(expanded.value)
   if (next.delete(g.key)) {
@@ -136,31 +138,31 @@ function toggleGroup(g: ItemGroup) {
   expanded.value = next
 }
 const isGroup = (g: ItemGroup) => g.items.length > 1
-/** type de base du bandeau, seulement s'il est commun à tous les exemplaires (un mot runique peut changer de base) */
+/** base type of the banner, only if all the copies share it (a runeword can have different bases) */
 function bannerBase(g: ItemGroup): string {
   const first = g.items[0].item
   if (first.baseName === first.name) return ''
   return g.items.every((r) => r.item.baseName === first.baseName) ? first.baseName : ''
 }
 const groupSelected = (g: ItemGroup) => !!selected.value && g.items.some((r) => r.id === selected.value!.id)
-/** propriétaires d'un groupe, sans doublons, pour le résumé du bandeau (les 3 premiers, puis « +N ») */
+/** owners of a group, without duplicates, for the summary of the banner (the first 3, then "+N") */
 function ownersSummary(g: ItemGroup) {
   const seen = new Map<string, ItemRecord>()
   for (const r of g.items) if (!seen.has(r.ownerId)) seen.set(r.ownerId, r)
   const owners = [...seen.values()]
   return { shown: owners.slice(0, 3), more: Math.max(0, owners.length - 3) }
 }
-/** lignes sélectionnables visibles, pour la navigation au clavier */
+/** visible selectable rows, for the keyboard navigation */
 const navigable = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
 )
 
-/** flèches du clavier sur les résultats ; les listes déroulantes de l'onglet gardent les leurs */
+/** keyboard arrows on the results; the drop-down lists of the tab keep their own */
 const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel')
 
-// bouton et marque du tampon sur chaque résultat
+// buffer button and mark on each result
 followBuffer()
-// boutons des favoris (★ et +) sur chaque résultat
+// favourite buttons (★ and +) on each result
 followFavourites()
 
 const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
@@ -168,101 +170,99 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 
 <template>
   <div class="layout" @keydown="onKey">
-    <aside class="filters scroll">
-      <div class="search">
-        <input
-          ref="searchInput"
-          v-model="query.q"
-          type="search"
-          :placeholder="t('items.search')"
-          :aria-label="t('items.searchLabel')"
-        />
-        <div class="help faint" v-html="t('items.help')" />
-        <div class="examples">
-          <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="query.q = ex">{{ ex }}</button>
+    <aside class="filters-window window">
+      <div class="filters scroll">
+        <div class="search">
+          <input
+            ref="searchInput"
+            v-model="query.q"
+            type="search"
+            :placeholder="t('items.search')"
+            :aria-label="t('items.searchLabel')"
+          />
+          <div class="help faint" v-html="t('items.help')" />
+          <div class="examples">
+            <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="query.q = ex">{{ ex }}</button>
+          </div>
         </div>
-      </div>
 
-      <div class="block">
-        <div class="block-title">{{ t('items.location') }}</div>
-        <div class="seg">
-          <button :class="{ on: query.scope === 'all' }" @click="query.scope = 'all'">{{ t('items.all') }}</button>
-          <button :class="{ on: query.scope === 'active' }" @click="query.scope = 'active'">{{ t('items.active') }}</button>
-          <button :class="{ on: query.scope === 'archived' }" @click="query.scope = 'archived'">{{ t('items.archived') }}</button>
+        <div class="block">
+          <div class="block-title">{{ t('items.location') }}</div>
+          <ViewSelector v-model="query.scope" :label="t('items.location')" wide :options="scopes" />
         </div>
-      </div>
 
-      <div v-if="result" class="block">
-        <div class="block-title">{{ t('items.quality') }}</div>
-        <div class="chips">
-          <button
-            v-for="f in result.qualities"
-            :key="f.key"
-            class="chip"
-            :class="[{ on: query.quality === f.key }, f.key === 'runeword' ? 'q-runeword' : 'q-' + f.key]"
-            @click="toggleFacet('quality', f.key)"
-          >
-            {{ f.label }} <span class="n">{{ f.count }}</span>
-          </button>
+        <div v-if="result" class="block">
+          <div class="block-title">{{ t('items.quality') }}</div>
+          <div class="chips">
+            <button
+              v-for="f in result.qualities"
+              :key="f.key"
+              class="chip"
+              :class="[{ on: query.quality === f.key }, f.key === 'runeword' ? 'q-runeword' : 'q-' + f.key]"
+              @click="toggleFacet('quality', f.key)"
+            >
+              {{ f.label }} <span class="n">{{ f.count }}</span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div v-if="result" class="block">
-        <div class="block-title">{{ t('items.type') }}</div>
-        <div class="chips">
-          <button
-            v-for="f in result.categories"
-            :key="f.key"
-            class="chip"
-            :class="{ on: query.category === f.key }"
-            @click="toggleFacet('category', f.key)"
-          >
-            {{ f.label }} <span class="n">{{ f.count }}</span>
-          </button>
+        <div v-if="result" class="block">
+          <div class="block-title">{{ t('items.type') }}</div>
+          <div class="chips">
+            <button
+              v-for="f in result.categories"
+              :key="f.key"
+              class="chip"
+              :class="{ on: query.category === f.key }"
+              @click="toggleFacet('category', f.key)"
+            >
+              {{ f.label }} <span class="n">{{ f.count }}</span>
+            </button>
+          </div>
+          <div v-if="SUB_TYPE_CATEGORIES.has(query.category) && result.codes?.length" class="chips sub-types">
+            <button
+              v-for="f in result.codes"
+              :key="f.key"
+              class="chip"
+              :class="{ on: query.code === f.key }"
+              @click="toggleFacet('code', f.key)"
+            >
+              <ItemTypeIcon
+                :code="f.key.split(',')[0]"
+                :category="query.category"
+                :category-label="f.label"
+                quality="normal"
+                small
+              />
+              {{ f.label }} <span class="n">{{ f.count }}</span>
+            </button>
+          </div>
         </div>
-        <div v-if="SUB_TYPE_CATEGORIES.has(query.category) && result.codes?.length" class="chips sub-types">
-          <button
-            v-for="f in result.codes"
-            :key="f.key"
-            class="chip"
-            :class="{ on: query.code === f.key }"
-            @click="toggleFacet('code', f.key)"
-          >
-            <ItemTypeIcon
-              :code="f.key.split(',')[0]"
-              :category="query.category"
-              :category-label="f.label"
-              quality="normal"
-              small
-            />
-            {{ f.label }} <span class="n">{{ f.count }}</span>
-          </button>
-        </div>
-      </div>
 
-      <div class="block">
-        <div class="block-title">{{ t('items.options') }}</div>
-        <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
-        <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
-        <label class="opt">
-          {{ t('items.minSockets') }}
-          <select v-model="query.minSockets">
-            <option value="">—</option>
-            <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
-          </select>
-        </label>
-        <label class="opt">
-          {{ t('items.owner') }}
-          <select v-model="query.owner" class="owner">
-            <option value="">{{ t('items.all') }}</option>
-            <option v-for="o in result?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
-          </select>
-        </label>
+        <div class="block">
+          <div class="block-title">{{ t('items.options') }}</div>
+          <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
+          <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
+          <label class="opt">
+            {{ t('items.minSockets') }}
+            <select v-model="query.minSockets">
+              <option value="">—</option>
+              <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </label>
+          <label class="opt">
+            {{ t('items.owner') }}
+            <select v-model="query.owner" class="owner">
+              <option value="">{{ t('items.all') }}</option>
+              <option v-for="o in result?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
+            </select>
+          </label>
+        </div>
+        <button @click="reset">{{ t('items.reset') }}</button>
       </div>
-      <button @click="reset">{{ t('items.reset') }}</button>
     </aside>
 
-    <main class="results">
+    <main class="results window">
       <div class="toolbar">
         <div>
           <b>{{ result?.total ?? '…' }}</b> {{ result ? tCount('items.count', result.total) : t('items.count') }}
@@ -351,35 +351,11 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
       </div>
     </main>
 
-    <aside class="preview scroll">
-      <template v-if="selected">
-        <ItemTooltip :item="selected.item" />
-        <div class="where">
-          <div>
-            <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}
-            <OwnerLink
-              :owner-type="selected.ownerType"
-              :owner-id="selected.ownerId"
-              :name="selected.ownerName"
-              :item-id="selected.id"
-            />
-            <span v-if="selected.ownerClass" class="faint">{{ ' ' }}({{ selected.ownerClass }})</span>
-          </div>
-          <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ selected.locationLabel }}</div>
-          <div v-if="selected.item.invWidth && selected.item.invHeight">
-            <span class="muted">{{ t('items.sizeLabel') }}</span>
-            {{ t('items.sizeValue', { w: selected.item.invWidth, h: selected.item.invHeight }) }}
-          </div>
-          <div v-if="selected.archived">
-            <FolderBadge>{{ t('items.archivedIn', { folder: selected.folder }) }}</FolderBadge>
-          </div>
-        </div>
-        <ItemFavouriteLists :item-id="selected.id" />
-        <SetPanel :item="selected.item" :item-id="selected.id" />
-        <UniquePanel :item="selected.item" :item-id="selected.id" />
-        <RunewordPanel :item="selected.item" :item-id="selected.id" />
-      </template>
-      <div v-else class="empty faint" v-html="t('items.pick')" />
+    <aside class="preview-window window">
+      <div class="preview scroll">
+        <ItemCardColumn v-if="selected" :item="selected.item" :item-id="selected.id" :place="selected" />
+        <div v-else class="empty faint" v-html="t('items.pick')" />
+      </div>
     </aside>
   </div>
 </template>
@@ -388,16 +364,18 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .layout {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr) 360px;
+  gap: var(--window-gap);
   height: 100%;
   min-height: 0;
+  padding: var(--window-gap);
 }
 .filters {
-  border-right: 1px solid var(--border);
-  padding: 14px;
+  flex: 1;
+  min-height: 0;
+  padding: 14px 10px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: rgba(22, 19, 15, 0.7);
 }
 .search input {
   width: 100%;
@@ -421,25 +399,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   color: var(--faint);
   margin-bottom: 6px;
 }
-.seg {
-  display: flex;
-}
-.seg button {
-  flex: 1;
-  border-radius: 0;
-  padding: 5px 6px;
-}
-.seg button:first-child {
-  border-radius: 6px 0 0 6px;
-}
-.seg button:last-child {
-  border-radius: 0 6px 6px 0;
-}
-.seg button.on {
-  background: #4a3622;
-  border-color: var(--gold-dim);
-  color: var(--gold);
-}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -458,13 +417,12 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .chip {
   padding: 3px 9px;
   font-size: 12.5px;
-  border-radius: 999px;
   background: var(--panel-2);
   border-color: var(--border);
 }
 .chip.on {
   border-color: var(--gold);
-  background: #3a2b1c;
+  background: var(--chosen-bg);
 }
 .chip .n {
   color: var(--faint);
@@ -483,12 +441,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .owner {
   max-width: 180px;
-}
-.results {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
 }
 .toolbar {
   display: flex;
@@ -512,19 +464,19 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   width: 100%;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid rgba(58, 47, 35, 0.6);
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
   padding: 8px 16px;
 }
-/* résultat : la ligne, puis le bouton du tampon à droite, à 16 px du bord pour que la barre de défilement
-   ne le recouvre pas ; le fond (survol, copie, sélection) est celui du résultat entier, bouton compris */
+/* result: the row, then the buffer button on the right, 16 px from the edge so that the scrollbar does not cover it;
+   the background (hover, copy, selection) is the one of the whole result, button included */
 .result {
   display: flex;
   align-items: center;
   gap: 4px;
   padding-right: 16px;
-  border-bottom: 1px solid rgba(58, 47, 35, 0.6);
+  border-bottom: 1px solid var(--border);
 }
 .result > .row,
 .result > .row:hover:not(:disabled) {
@@ -546,13 +498,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .result:has(> .row.child) {
   background: rgba(8, 7, 6, 0.35);
 }
-.group-row.sel,
-.result:has(> .row.sel) {
-  background: #2a2118;
-  box-shadow: inset 3px 0 0 var(--gold);
-}
-/* chevron du bandeau, dessiné : le caractère « ▾ », absent de Georgia, tombait petit sur la ligne de base et se lisait
-   comme une virgule une fois tourné */
+/* chevron of the banner, drawn: the character "▾" fell small on the baseline and read as a comma once rotated */
 .chevron {
   width: 14px;
   height: 14px;
@@ -578,10 +524,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.item-name {
-  font-family: Georgia, serif;
-  font-weight: 600;
-}
 .small {
   font-size: 12px;
 }
@@ -599,21 +541,14 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   padding: 16px;
   text-align: center;
 }
-/* Le panneau prend la hauteur de son contenu, sans dépasser la fenêtre (il défile alors) */
-.preview {
+/* the window of the card takes the height of its content, without exceeding the tab: the card then scrolls in it */
+.preview-window {
   align-self: start;
-  margin: 12px;
-  max-height: calc(100% - 24px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
+  max-height: 100%;
 }
-.where {
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
+.preview {
+  min-height: 0;
+  padding: 12px;
 }
 @media (max-width: 1200px) {
   .layout {

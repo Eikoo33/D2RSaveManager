@@ -6,8 +6,8 @@ import { itemIcon } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
- * personnage qui porterait l'objet : ses exigences non remplies sont en rouge. Sans classe (mercenaire), l'exigence
- * de classe n'est jamais en rouge
+ * character that would wear the item: its unmet requirements are in red. Without a class (mercenary), the class
+ * requirement is never in red
  */
 export interface Wearer {
   level: number
@@ -18,15 +18,15 @@ export interface Wearer {
 
 const props = defineProps<{ item: DescribedItem; wearer?: Wearer }>()
 
-/** classe de la ligne d'une exigence : rouge (`unmet`) quand le porteur ne la remplit pas */
+/** class of the line of a requirement: red (`unmet`) when the wearer does not meet it */
 const req = (met: (w: Wearer) => boolean) => ({ unmet: props.wearer && !met(props.wearer) })
-/** exigence de classe : jamais en rouge pour un porteur sans classe */
+/** class requirement: never in red for a wearer without a class */
 const classMet = (id: number) => (w: Wearer) => w.classId == null || w.classId === id
 
-/** taille d'une case de l'inventaire pour l'image de l'objet, au-dessus du nom */
+/** size of an inventory cell for the image of the item, above the name */
 const CELL_PX = 28
 
-/** image réelle (à l'échelle de sa taille dans l'inventaire) ou pictogramme de sa catégorie */
+/** real image (scaled to its size in the inventory) or pictogram of its category */
 function picture(item: DescribedItem) {
   const icon = itemTypeIcon(item.code, item.category, item)
   const style =
@@ -36,7 +36,7 @@ function picture(item: DescribedItem) {
   return { icon, style }
 }
 
-/** runes serties d'un mot runique, dans l'ordre des sockets */
+/** runes socketed in a runeword, in the order of the sockets */
 const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
 
 function meta(item: DescribedItem): string {
@@ -110,20 +110,18 @@ function meta(item: DescribedItem): string {
 </template>
 
 <style scoped>
+/* the frame is the one of its block (ItemCardColumn) */
 .tooltip {
-  background: rgba(8, 7, 6, 0.96);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 14px 16px;
+  padding: 10px 14px 12px;
   text-align: center;
   font-size: 13.5px;
-  box-shadow: var(--shadow);
+  line-height: 1.42;
 }
 .picture {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 8px;
+  margin: 0 auto 4px;
 }
 .picture img {
   max-width: 100%;
@@ -140,15 +138,14 @@ function meta(item: DescribedItem): string {
   stroke-linejoin: round;
 }
 .name {
-  font-family: Georgia, serif;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
 }
 .runes {
   display: flex;
   justify-content: center;
-  gap: 4px;
-  margin: 4px 0 3px;
+  gap: 3px;
+  margin: 3px 0;
 }
 .rune img {
   width: 26px;
@@ -161,20 +158,21 @@ function meta(item: DescribedItem): string {
   color: var(--q-crafted, var(--gold));
 }
 .base {
-  font-family: Georgia, serif;
-  margin-top: 1px;
+  font-size: 14.5px;
 }
 .meta {
-  color: var(--faint);
-  font-size: 12px;
-  margin: 4px 0 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 1px 0 6px;
 }
 .line {
   color: var(--text);
 }
-.warn,
-.line.unmet {
+.warn {
   color: var(--red);
+}
+.line.unmet {
+  color: var(--game-red);
 }
 .props {
   color: var(--q-magic);
@@ -188,10 +186,10 @@ function meta(item: DescribedItem): string {
   margin-top: 8px;
 }
 .set-title {
-  font-size: 11px;
+  font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--faint);
+  letter-spacing: 0.1em;
+  color: var(--muted);
   margin-bottom: 2px;
 }
 .socket {

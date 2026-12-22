@@ -72,7 +72,7 @@ input[type='text'], select {
   height: 31px;
   min-width: 0;
 }
-input::placeholder { color: #9a8f7d; }
+input::placeholder { color: #b4ac9e; }
 input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; margin: 0; }
 
 /* ---------- display voice: window titles and tabs only ---------- */
@@ -1013,15 +1013,46 @@ body.t108 .content {
 /* the texts grow with the window, step by step: everything that is not a grid of cells is enlarged by --z
    (header, strip, bands, lines above the grids, titles of the grids, buffer, favourites, messages) */
 body.t108 { --z: 1; }
-@media (min-width: 1800px) and (min-height: 1000px) { body.t108 { --z: 1.15; } }
-@media (min-width: 2200px) and (min-height: 1200px) { body.t108 { --z: 1.3; } }
-@media (min-width: 2500px) and (min-height: 1400px) { body.t108 { --z: 1.45; } }
-@media (min-width: 3000px) and (min-height: 1700px) { body.t108 { --z: 1.7; } }
-@media (min-width: 3600px) and (min-height: 2000px) { body.t108 { --z: 2; } }
+@media (min-width: 1800px) and (min-height: 900px) { body.t108 { --z: 1.15; } }
+@media (min-width: 2200px) and (min-height: 1100px) { body.t108 { --z: 1.3; } }
+@media (min-width: 2500px) and (min-height: 1250px) { body.t108 { --z: 1.45; } }
+@media (min-width: 3000px) and (min-height: 1500px) { body.t108 { --z: 1.7; } }
+@media (min-width: 3600px) and (min-height: 1900px) { body.t108 { --z: 2; } }
 .t108 .top, .t108 .strip, .t108 .win-title, .t108 .pick, .t108 .buffer-note, .t108 .win.buffer .win-body,
 .t108 .win.favs .win-body, .t108 .free-space, .t108 .owner .fits-help, .t108 .drop-result, .t108 .grid-title,
 .t108 .toast, .t108 .tooltip, .t108 .cardcol.float { zoom: var(--z); }
 .t108 .cardcol.float .tooltip { zoom: 1; }
+
+/* ---------- pages of the marks (t108-marks-a.html, t108-marks-b.html): how a grid marks the item shown
+   and the items picked for a move. Never a blue frame. The rules apply only under .marks-a or .marks-b. ---------- */
+/* the outline of a picked item of the other pages is put aside */
+.t108.marks-a .item.picked, .t108.marks-b .item.picked { outline: none; background: rgba(30, 25, 19, 0.85); }
+/* variant A, item shown: gold frame and gold background, the look of .item.selected of the shared components */
+.t108.marks-a .item.shown {
+  border-color: var(--gold);
+  background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* variant A, item picked: a gold line inside the tile, above its image, without the gold background.
+   An item shown and picked has both: the two rules add up */
+.t108.marks-a .item.picked::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--gold-pale);
+  pointer-events: none;
+}
+/* variant B: the same gold mark for the item shown and for a picked item */
+.t108.marks-b .item.shown, .t108.marks-b .item.picked {
+  border-color: var(--gold);
+  background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* line that names the cases of a side, above its grids */
+.t108 .marks-caption { margin: 0 0 4px; font-size: 12.5px; line-height: 1.35; color: var(--text); zoom: var(--z); }
+.t108 .marks-caption b { color: var(--gold-pale); font-weight: 600; }
+.t108 .marks-caption i { font-style: normal; color: var(--gold); }
+.t108 .marks-caption span { white-space: nowrap; margin-left: 6px; }
 
 </style></head>
 <body class="dir-b dir-d dir-d2 dir-e t108">
@@ -1060,6 +1091,7 @@ body.t108 { --z: 1; }
       </h2>
       <div class="win-body">
         <div class="free-space"><div class="line"><strong>59 free cells out of 140</strong><span class="parts"><span>Inventory 22 / 40</span><span>Personal stash 37 / 100</span></span></div><div class="line fits"><span class="lead">Room left for:</span><span class="fit"><span class="shape" style="--w:1;--h:1"></span>1×1 <strong>59</strong></span><span class="fit"><span class="shape" style="--w:1;--h:2"></span>1×2 <strong>24</strong></span><span class="fit"><span class="shape" style="--w:1;--h:3"></span>1×3 <strong>11</strong></span><span class="fit"><span class="shape" style="--w:2;--h:1"></span>2×1 <strong>28</strong></span><span class="fit"><span class="shape" style="--w:2;--h:2"></span>2×2 <strong>11</strong></span><span class="fit"><span class="shape" style="--w:2;--h:3"></span>2×3 <strong>5</strong></span><span class="fit"><span class="shape" style="--w:2;--h:4"></span>2×4 <strong>3</strong></span></div></div>
+        
         <div class="cols">
           <div class="col">
             <div class="gridbox"><h3 class="grid-title">Equipment <span class="count">(8)</span></h3>

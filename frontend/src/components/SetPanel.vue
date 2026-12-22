@@ -3,20 +3,19 @@ import { ref, watch } from 'vue'
 import { api, type DescribedItem, type SetInfo } from '../api'
 import { store, toastError } from '../store'
 import { t, tCount } from '../i18n'
-import OwnerLink from './OwnerLink.vue'
+import CopyList from './CopyList.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
-import FolderBadge from './FolderBadge.vue'
 
 /**
- * Objets du set de l'objet affiché, et qui les possède (personnages et coffres, actifs et archivés).
- * Avec `readOnly` (fiche en lecture seule d'une copie de sauvegarde), les propriétaires en simple texte, sans lien.
+ * Block of the items of the set of the item shown, under its card, and who owns them (characters and stashes, active
+ * and archived). With `readOnly` (read-only sheet of a backup copy), the owners as plain text, without a link.
  */
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
 const info = ref<SetInfo | null>(null)
 const loading = ref(false)
 
-// une réponse par set, oubliée à chaque nouveau scan
+// one answer per set, forgotten at each new scan
 const cache = new Map<string, SetInfo>()
 watch(
   () => store.revision,
@@ -47,15 +46,15 @@ async function load() {
 }
 watch(() => [props.item.setKey, store.revision], load, { immediate: true })
 
-/** nombre d'objets du set possédés au moins une fois */
+/** number of items of the set owned at least once */
 const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).length
 </script>
 
 <template>
-  <section v-if="item.setKey" class="set-panel">
-    <div v-if="loading && !info" class="faint small">{{ t('loading') }}</div>
+  <section v-if="item.setKey" class="set-panel card-block">
+    <div v-if="loading && !info" class="none faint">{{ t('loading') }}</div>
     <template v-else-if="info">
-      <div class="title">
+      <div class="title card-band">
         <span class="q-set">{{ info.name }}</span>
         <span class="faint">{{
           tCount('set.owned', owned(info), { n: owned(info), total: info.members.length })
@@ -72,23 +71,10 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
               quality="set"
             />
             <span class="q-set m-name">{{ m.name }}</span>
-            <span class="faint small">{{ m.baseName }}</span>
+            <span class="faint base">{{ m.baseName }}</span>
           </div>
-          <ul v-if="m.owners.length" class="owners">
-            <li v-for="o in m.owners" :key="o.itemId" :class="{ self: o.itemId === itemId }">
-              <OwnerLink
-                class="owner"
-                :owner-type="o.ownerType"
-                :owner-id="o.ownerId"
-                :name="o.ownerName"
-                :item-id="o.itemId"
-                :detail="o.locationLabel"
-                :plain="readOnly"
-              />
-              <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
-            </li>
-          </ul>
-          <div v-else class="none faint small">{{ t('set.none') }}</div>
+          <CopyList v-if="m.owners.length" :owners="m.owners" :item-id="itemId" :read-only="readOnly" />
+          <div v-else class="none faint">{{ t('set.none') }}</div>
         </li>
       </ul>
     </template>
@@ -96,72 +82,47 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
 </template>
 
 <style scoped>
-.set-panel {
-  margin-top: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  background: rgba(8, 7, 6, 0.5);
-  font-size: 13px;
-}
-.title {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-family: Georgia, serif;
-  font-size: 14.5px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-.title .faint {
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: normal;
-}
-ul {
+.members {
   list-style: none;
   margin: 0;
-  padding: 0;
-}
-.members {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  padding: 2px 0 4px;
 }
 .member {
-  padding-left: 8px;
-  border-left: 2px solid var(--border);
+  padding: 7px 0 3px;
+  border-left: 3px solid transparent;
 }
+.member + .member {
+  border-top: 1px solid var(--border);
+}
+/* the piece whose card is shown */
 .member.current {
   border-left-color: var(--q-set);
+  background: color-mix(in srgb, var(--q-set) 7%, transparent);
 }
 .m-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 0 7px;
+  padding: 0 12px 0 9px;
 }
 .m-name {
+  font-size: 13.5px;
   font-weight: 600;
 }
-.owners {
-  margin-top: 2px;
+.base,
+.none {
+  font-size: 12px;
 }
-.owners li {
-  font-size: 12.5px;
-}
-.owners li.self .owner {
-  color: var(--gold);
-  font-weight: 600;
-}
-.badge {
-  margin-left: 6px;
-}
-.small {
-  font-size: 11.5px;
+/* under the name of the piece, after its image */
+.member .owners {
+  margin: 3px 12px 3px 40px;
 }
 .none {
-  margin-top: 2px;
+  padding: 7px 12px;
+}
+.member .none {
+  padding: 2px 12px 3px 40px;
+  font-style: italic;
 }
 </style>

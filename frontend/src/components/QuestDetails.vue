@@ -5,19 +5,19 @@ import { t, type Key } from '../i18n'
 import { questIcon } from '../questIcons'
 
 /**
- * colonne de droite de l'onglet Quêtes et points de passage : le résumé (récompenses à prendre, quêtes non terminées,
- * par difficulté) ou le détail de la quête choisie
+ * right column of the Quests and waypoints tab: the summary (rewards to collect, unfinished quests, by difficulty) or
+ * the detail of the chosen quest
  */
 const props = defineProps<{ quests: QuestAct[]; selectedId: string | null }>()
-/** retour au résumé */
+/** back to the summary */
 const emit = defineEmits<{ back: [] }>()
 
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
-/** marque de chaque état non terminé ; ○ visible ici pour une quête pas commencée (case vide dans la grille) */
+/** mark of each unfinished state; ○ visible here for a quest not started (empty cell in the grid) */
 const MARK: Record<Exclude<QuestStatus['state'], 'done'>, string> = { started: '◐', notStarted: '○' }
 
-/** légende des marques de la grille (✔, ◐, ★) et du résumé (○), dans leur couleur ; décoratives, le texte les dit */
+/** legend of the marks of the grid (✔, ◐, ★) and of the summary (○), in their colour; decorative, the text says them */
 const LEGEND = [
   { class: ['state', 'done'], mark: '✔', label: 'quests.legend.done' },
   { class: ['state', 'started'], mark: MARK.started, label: 'quests.state.started' },
@@ -25,17 +25,17 @@ const LEGEND = [
   { class: ['reward'], mark: '★', label: 'quests.reward.pending' },
 ] as const
 
-/** quête choisie et son acte, aucune (le résumé) si elle n'est pas parmi les quêtes lues */
+/** chosen quest and its act, none (the summary) if it is not among the quests read */
 const chosen = computed(() =>
   props.quests.flatMap((a) => a.quests.filter((q) => q.id === props.selectedId).map((q) => ({ act: a.act, q }))).at(0),
 )
-/** état d'une difficulté en mots, suivi de sa récompense à prendre s'il y en a une */
+/** state of a difficulty in words, followed by its reward to collect if there is one */
 const statusText = (s: QuestStatus) =>
   [t(`quests.state.${s.state}`), ...(s.reward ? [t(`quests.reward.${s.reward}`)] : [])].join(' · ')
 
 const all = computed(() => props.quests.flatMap((a) => a.quests))
 
-/** quêtes dont la récompense reste à prendre, pour chaque difficulté qui en a */
+/** quests whose reward is still to be collected, for each difficulty that has some */
 const rewards = computed(() =>
   DIFFICULTIES.map((d, i) => ({
     d,
@@ -47,8 +47,8 @@ const rewards = computed(() =>
 )
 
 /**
- * quêtes non terminées, pour chaque difficulté qui en a ; une difficulté dont aucune quête n'est commencée (jamais
- * jouée, souvent l'Enfer) tient en une ligne : son nombre de quêtes
+ * unfinished quests, for each difficulty that has some; a difficulty with no quest started (never played, often Hell)
+ * fits in one line: its number of quests
  */
 const unfinished = computed(() =>
   DIFFICULTIES.map((d, i) => {
@@ -70,7 +70,7 @@ const unfinished = computed(() =>
       <div class="quest-title">
         <img class="quest-icon" :src="questIcon(chosen.q.id)" :alt="chosen.q.name" draggable="false" />
         <div>
-          <h4>{{ chosen.q.name }}</h4>
+          <h4 class="detail-name">{{ chosen.q.name }}</h4>
           <div class="act muted">{{ t('quests.act', { act: ROMAN[chosen.act - 1] }) }}</div>
         </div>
       </div>
@@ -86,7 +86,7 @@ const unfinished = computed(() =>
       <section class="rewards panel">
         <h4 class="panel-title">{{ t('quests.summary.rewards') }}</h4>
         <div v-for="g in rewards" :key="g.d" class="difficulty">
-          <h5>{{ t(`stats.${g.d}`) }}</h5>
+          <h5 class="sub-title">{{ t(`stats.${g.d}`) }}</h5>
           <ul>
             <li v-for="l in g.lines" :key="l.id">
               <span class="reward">★</span>{{ ' ' }}<span class="name">{{ l.name }}</span>{{ ' ' }}
@@ -99,7 +99,7 @@ const unfinished = computed(() =>
       <section class="unfinished panel">
         <h4 class="panel-title">{{ t('quests.summary.unfinished') }}</h4>
         <div v-for="g in unfinished" :key="g.d" class="difficulty">
-          <h5>{{ t(`stats.${g.d}`) }}</h5>
+          <h5 class="sub-title">{{ t(`stats.${g.d}`) }}</h5>
           <ul>
             <li v-if="g.untouched" class="untouched muted">
               {{ t('quests.summary.untouched', { count: g.lines.length }) }}
@@ -133,20 +133,18 @@ const unfinished = computed(() =>
 </template>
 
 <style scoped>
-/* colonne : le résumé ou le détail, puis la légende dans son propre cadre */
+/* column: the summary or the detail, then the legend in its own frame */
 .column,
 .summary {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-/* résumé : deux panneaux encadrés l'un sous l'autre ; chaque difficulté sous un petit titre or, comme les actes de la
-   grille */
-h5 {
+/* summary: two framed panels one under the other; each difficulty under a small gold title, like the acts of the
+   grid */
+.sub-title {
   margin: 6px 0 2px;
-  font-family: Georgia, serif;
   font-size: 12.5px;
-  font-weight: normal;
   color: var(--gold);
 }
 ul {
@@ -158,9 +156,9 @@ ul {
 li {
   padding: 1px 0;
 }
-/* récompense : l'étoile au jaune des avis de la grille, son libellé sous le nom de la quête */
+/* reward: the star in the yellow of the notices of the grid, its label under the name of the quest */
 .reward {
-  color: #ffcc66;
+  color: var(--warn);
 }
 .what {
   display: block;
@@ -173,8 +171,8 @@ li {
   color: var(--muted);
   cursor: help;
 }
-/* légende : mêmes marques et couleurs que la grille (terminée au texte, commencée et ○ discrètes, ★ jaune), libellés
-   discrets, sans curseur d'aide */
+/* legend: same marks and colours as the grid (finished in the text colour, started and ○ discreet, ★ yellow), discreet
+   labels, without a help cursor */
 .legend .state {
   cursor: default;
 }
@@ -186,8 +184,8 @@ li {
   margin: 2px 0;
   font-size: 12.5px;
 }
-/* détail : retour au résumé, l'icône agrandie à côté du nom et de l'acte, ce que donne la quête, puis une ligne par
-   difficulté */
+/* detail: back to the summary, the enlarged icon next to the name and the act, what the quest gives, then one line per
+   difficulty */
 .back {
   margin-bottom: 10px;
 }
@@ -203,9 +201,7 @@ li {
 }
 .quest-title h4 {
   margin: 0;
-  font-family: Georgia, serif;
   font-size: 16px;
-  font-weight: normal;
   color: var(--gold);
 }
 .reward-of {

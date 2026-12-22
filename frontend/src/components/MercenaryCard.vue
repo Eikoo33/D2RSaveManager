@@ -7,34 +7,34 @@ import ExperienceBar from './ExperienceBar.vue'
 import StatSources from './StatSources.vue'
 
 /**
- * Carte d'identité du mercenaire, en tête de son bloc sur la fiche du personnage : nom, type, acte et difficulté
- * d'embauche sur une ligne, puis variante (icône de sa compétence, son nom en infobulle ; son nom écrit si la
- * compétence n'a pas d'image) et niveau de cette compétence avec les objets (en bleu s'ils le montent, détail par
- * source au survol, comme les statistiques), ligne omise s'il n'y a ni l'une ni l'autre ; pastille « mort », niveau,
- * et barre de progression de l'expérience vers le niveau suivant (pleine au niveau maximum ; `ExperienceBar`).
+ * Identity card of the mercenary, at the top of its block on the character sheet: name, then type, act and difficulty
+ * of hire on one line, then variant (icon of its skill, its name as a tooltip; its name written when the skill has no
+ * image) and level of this skill with the items (in blue when they raise it, detail by source on hover, like the
+ * statistics), line left out when it has neither; "dead" badge, level, and progress bar of the experience towards the
+ * next level (full at the maximum level; `ExperienceBar`).
  */
 const props = defineProps<{ mercenary: MercenaryInfo }>()
 
-/** noms des difficultés (ceux des colonnes de résistances), dans l'ordre du jeu : 1 normal, 2 cauchemar, 3 enfer */
+/** names of the difficulties (those of the resistance columns), in game order: 1 normal, 2 nightmare, 3 hell */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 
-/** icône de la compétence de variante */
+/** icon of the skill of the variant */
 const icon = computed(() => skillIcon(props.mercenary.variantSkill))
 
-/** ligne du type : type, acte et difficulté d'embauche */
+/** line of the type: type, act and difficulty of hire */
 const kindLine = computed(() => {
   const { kind, act, difficulty } = props.mercenary
   return t('mercenary.kindLine', { kind, act, difficulty: t(`stats.${DIFFICULTIES[difficulty - 1]}`) })
 })
 
-/** niveau de la compétence de variante survolé : son détail par source est montré */
+/** level of the skill of the variant hovered: its detail by source is shown */
 const hovered = ref(false)
 </script>
 
 <template>
   <div class="merc-card">
     <div class="merc-head">
-      <h3 class="merc-name">{{ mercenary.name }}</h3>
+      <h3 class="merc-name detail-name">{{ mercenary.name }}</h3>
       <span v-if="mercenary.dead" class="badge dead">{{ t('dead') }}</span>
     </div>
     <div class="merc-kind muted">{{ kindLine }}</div>
@@ -48,7 +48,7 @@ const hovered = ref(false)
         draggable="false"
       />
       <span v-else-if="mercenary.variant">{{ mercenary.variant }}</span>{{ ' ' }}
-      <!-- niveau de la compétence avec objets : bleu s'ils le montent, détail au survol comme les statistiques -->
+      <!-- level of the skill with items: blue when they raise it, detail on hover like the statistics -->
       <span
         v-if="mercenary.variantSkillLevelWithItems"
         class="skill-level detailed"
@@ -78,7 +78,7 @@ const hovered = ref(false)
   display: flex;
   flex-direction: column;
   gap: 2px;
-  /* largeur des statistiques du mercenaire : la barre d'expérience ne traverse pas tout un bloc empilé */
+  /* width of the statistics of the mercenary: the experience bar does not cross a whole stacked block */
   max-width: 460px;
   margin-bottom: 10px;
   font-size: 13px;
@@ -89,20 +89,20 @@ const hovered = ref(false)
   flex-wrap: wrap;
   gap: 8px;
 }
-/* nom : titre de la carte, en or comme celui de la fiche, plus petit */
+/* name: title of the card, in gold like the one of the sheet, smaller */
 .merc-name {
   margin: 0;
   font-size: 17px;
   color: var(--gold);
 }
-/* ligne de la variante : son icône (ou son nom), puis le niveau de sa compétence, alignés au centre */
+/* line of the variant: its icon (or its name), then the level of its skill, centred on one line */
 .merc-hire {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-/* niveau de la compétence de variante : bleu quand les objets le montent, comme les statistiques ; son détail par
-   source s'ouvre au survol */
+/* level of the skill of the variant: blue when the items raise it, like the statistics; its detail by source opens on
+   hover */
 .skill-level {
   color: var(--text);
 }
@@ -113,16 +113,15 @@ const hovered = ref(false)
   position: relative;
   cursor: help;
 }
-/* détail aligné sur le bord gauche du niveau, proche du bord gauche de la carte : il s'étend vers la droite */
+/* detail aligned with the left edge of the level, close to the left edge of the card: it extends to the right */
 .skill-level :deep(.sources) {
   right: auto;
   left: 0;
 }
-/* icône de la compétence de variante : carrée, coins arrondis comme dans le jeu */
+/* icon of the skill of the variant: square */
 .skill-icon {
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);
-  border-radius: 4px;
 }
 </style>

@@ -1,24 +1,10 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
 import { dialog } from '../dialogs'
 import { t } from '../i18n'
+import PopWindow from './PopWindow.vue'
 
-const input = ref<HTMLInputElement | null>(null)
-const okButton = ref<HTMLButtonElement | null>(null)
-
-watch(
-  () => dialog.current,
-  async (d) => {
-    if (!d) return
-    await nextTick()
-    if (d.kind === 'prompt') {
-      input.value?.focus()
-      input.value?.select()
-    } else {
-      okButton.value?.focus()
-    }
-  },
-)
+// Window of a question (confirmation, warning, question with a field) asked with dialogs.ts: the question is the first
+// line, the text follows, then the field; the buttons are in the foot, Cancel first.
 
 function ok() {
   const d = dialog.current
@@ -33,62 +19,62 @@ function cancel() {
 
 <template>
   <Transition name="fade">
-    <div v-if="dialog.current" class="backdrop" @mousedown.self="cancel" @keydown.esc="cancel">
-      <form
-        class="dialog"
-        :role="dialog.current.kind === 'alert' ? 'alertdialog' : 'dialog'"
-        aria-modal="true"
-        @submit.prevent="ok"
-      >
+    <!-- a question that replaces another one opens a new window: it takes the focus -->
+    <PopWindow
+      v-if="dialog.current"
+      :key="dialog.current.id"
+      tag="form"
+      :role="dialog.current.kind === 'alert' ? 'alertdialog' : 'dialog'"
+      :aria-label="dialog.current.title"
+      :width="500"
+      above
+      @submit.prevent="ok"
+      @close="cancel"
+    >
+      <div class="question">
         <h3>{{ dialog.current.title }}</h3>
         <p v-if="dialog.current.message" class="muted">{{ dialog.current.message }}</p>
         <input
           v-if="dialog.current.kind === 'prompt'"
-          ref="input"
           v-model="dialog.current.value"
           type="text"
+          autofocus
           :placeholder="dialog.current.placeholder"
-          @keydown.esc="cancel"
         />
-        <div class="actions">
-          <button v-if="dialog.current.kind !== 'alert'" type="button" @click="cancel">{{ t('cancel') }}</button>
-          <button ref="okButton" type="submit" :class="dialog.current.danger ? 'danger' : 'primary'">
-            {{ dialog.current.okLabel }}
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <template #foot>
+        <button v-if="dialog.current.kind !== 'alert'" type="button" @click="cancel">{{ t('cancel') }}</button>
+        <button
+          type="submit"
+          :autofocus="dialog.current.kind !== 'prompt'"
+          :class="dialog.current.danger ? 'danger' : 'primary'"
+        >
+          {{ dialog.current.okLabel }}
+        </button>
+      </template>
+    </PopWindow>
   </Transition>
 </template>
 
 <style scoped>
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: grid;
-  place-items: center;
-  z-index: 100;
-  backdrop-filter: blur(2px);
-}
-.dialog {
-  width: min(440px, calc(100vw - 32px));
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: var(--shadow);
+/* with the padding of the window: 20 px above, 24 px on the sides, 22 px below */
+.question {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  padding: 4px 6px 6px;
 }
-.dialog p {
+/* the question is the first line of the window, without a title strip */
+h3 {
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--gold-pale);
+}
+p {
   margin: 0;
+  line-height: 1.5;
 }
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+input {
   margin-top: 4px;
 }
 .fade-enter-active,

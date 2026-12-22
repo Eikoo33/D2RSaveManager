@@ -72,7 +72,7 @@ input[type='text'], select {
   height: 31px;
   min-width: 0;
 }
-input::placeholder { color: #9a8f7d; }
+input::placeholder { color: #b4ac9e; }
 input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; margin: 0; }
 
 /* ---------- display voice: window titles and tabs only ---------- */
@@ -984,11 +984,11 @@ body.hd-page { height: auto; overflow: visible; padding: 14px 16px 18px; }
    Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
    The application keeps the height of the window, so its height is divided by the same factor. */
 body { --z: 1; }
-@media (min-width: 1800px) and (min-height: 1000px) { body { --z: 1.15; } }
-@media (min-width: 2200px) and (min-height: 1200px) { body { --z: 1.3; } }
-@media (min-width: 2500px) and (min-height: 1400px) { body { --z: 1.45; } }
-@media (min-width: 3000px) and (min-height: 1700px) { body { --z: 1.7; } }
-@media (min-width: 3600px) and (min-height: 2000px) { body { --z: 2; } }
+@media (min-width: 1800px) and (min-height: 900px) { body { --z: 1.15; } }
+@media (min-width: 2200px) and (min-height: 1100px) { body { --z: 1.3; } }
+@media (min-width: 2500px) and (min-height: 1250px) { body { --z: 1.45; } }
+@media (min-width: 3000px) and (min-height: 1500px) { body { --z: 1.7; } }
+@media (min-width: 3600px) and (min-height: 1900px) { body { --z: 2; } }
 body > * { zoom: var(--z); }
 body > .app { height: calc(100vh / var(--z)); }
 

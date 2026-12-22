@@ -9,7 +9,7 @@ import OwnerLink from './OwnerLink.vue'
 
 const originLabels: Record<FindOrigin, string> = { chronicle: 'Chronicle', scan: 'Scan', foundBefore: 'Found before' }
 
-/** exemplaire du dernier scan, chez un personnage actif, sauf ce que `over` change */
+/** copy of the last scan, on an active character, except what `over` changes */
 function copy(over: Partial<CollectionCopy> = {}): CollectionCopy {
   return {
     itemId: 'i1',
@@ -28,7 +28,7 @@ function copy(over: Partial<CollectionCopy> = {}): CollectionCopy {
 
 const FOUND_AT = Date.UTC(2026, 11, 18, 14, 30)
 
-/** entrée trouvée par un scan et possédée, sauf ce que `over` et `find` changent */
+/** entry found by a scan and owned, except what `over` and `find` change */
 function entry(over: Partial<CollectionEntry> = {}, find: Partial<EntryFind> = {}): CollectionEntry {
   return {
     key: 'unique:0',
@@ -47,17 +47,24 @@ function entry(over: Partial<CollectionEntry> = {}, find: Partial<EntryFind> = {
 
 const mountDetail = (e: CollectionEntry) => mount(CollectionEntryDetail, { props: { entry: e, originLabels } })
 
-/** valeur d'une ligne du détail, par son libellé */
+/** value of a line of the detail, by its label */
 const row = (w: ReturnType<typeof mountDetail>, label: string) =>
   w.findAll('.facts > div').find((d) => d.get('dt').text() === label)?.get('dd').text()
+
+/** translation of the card after a press on its head and a move of (20, 15) */
+async function dragged(w: ReturnType<typeof mountDetail>) {
+  await w.get('.head').trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+  await w.get('.head').trigger('pointermove', { clientX: 30, clientY: 25 })
+  return w.get<HTMLElement>('.entry-detail').element.style.transform
+}
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.navigate = null
 })
 
-describe('détail d’une entrée trouvée de la collection', () => {
-  it('donne son nom, la date de la trouvaille et son origine, sans source pour un scan', () => {
+describe('detail of a found entry of the collection', () => {
+  it('gives its name, the date of the find and its origin, without a source for a scan', () => {
     const w = mountDetail(entry())
     expect(w.get('h3').text()).toBe('The Gnasher')
     expect(w.get('h3').classes()).toContain('q-unique')
@@ -66,17 +73,17 @@ describe('détail d’une entrée trouvée de la collection', () => {
     expect(row(w, 'Dropped by')).toBeUndefined()
   })
 
-  it('donne la source d’une trouvaille de la Chronique', () => {
+  it('gives the source of a find of the Chronicle', () => {
     const w = mountDetail(entry({}, { origin: 'chronicle', source: 'Andariel' }))
     expect(row(w, 'Origin')).toBe('Chronicle')
     expect(row(w, 'Dropped by')).toBe('Andariel')
   })
 
-  it('donne l’origine « trouvé avant » d’une reprise de l’existant', () => {
+  it('gives the origin "found before" of what was already there', () => {
     expect(row(mountDetail(entry({}, { origin: 'foundBefore' })), 'Origin')).toBe('Found before')
   })
 
-  it('liste où est chaque exemplaire : propriétaire, classe, emplacement, dossier d’un archivé', () => {
+  it('lists where each copy is: owner, class, place, folder of an archived one', () => {
     const archived = copy({
       itemId: 'i2',
       ownerId: 'Mules/Toto',
@@ -99,18 +106,18 @@ describe('détail d’une entrée trouvée de la collection', () => {
   it.each([
     ['en', 1, '1 copy in the saves'],
     ['fr', 2, '2 exemplaires dans les sauvegardes'],
-  ] as const)('accorde le nombre d’exemplaires en %s : %i', (language, n, text) => {
+  ] as const)('agrees the number of copies in %s: %i', (language, n, text) => {
     store.status!.language = language
     const copies = Array.from({ length: n }, (_, i) => copy({ itemId: `i${i}` }))
     expect(mountDetail(entry({ copies })).get('.copies-title').text()).toBe(text)
   })
 
-  it('dit dans quel objet est serti un exemplaire dans une châsse', () => {
+  it('tells in which item a socketed copy is', () => {
     const w = mountDetail(entry({ copies: [copy({ socketedIn: 'Spirit', locationLabel: 'Equipped — Left hand' })] }))
     expect(w.getComponent(OwnerLink).text()).toBe('Azula · Equipped — Left hand · socketed in Spirit')
   })
 
-  it('regroupe sur une ligne ×n les exemplaires sertis dans le même objet, le titre gardant leur nombre', () => {
+  it('groups on a line ×n the copies socketed in the same item, the title keeping their number', () => {
     const ber = (itemId: string) =>
       copy({ itemId, ownerName: 'Eikrud', ownerClass: null, locationLabel: 'Mercenary', socketedIn: 'Infinity' })
     const w = mountDetail(entry({ copies: [ber('m1'), copy({ itemId: 'i5' }), ber('m1')] }))
@@ -123,19 +130,19 @@ describe('détail d’une entrée trouvée de la collection', () => {
     expect(lines[1].find('.times').exists()).toBe(false)
   })
 
-  it('ouvre la fiche du propriétaire sur l’objet, au clic sur un exemplaire', async () => {
+  it('opens the sheet of the owner on the item, on a click on a copy', async () => {
     const w = mountDetail(entry({ copies: [copy({ ownerType: 'stash', ownerId: 'SharedStash', itemId: 'i9' })] }))
     await w.get('.owner-link').trigger('click')
     expect(store.navigate).toEqual({ kind: 'stash', id: 'SharedStash', itemId: 'i9' })
   })
 
-  it('dit qu’il ne reste aucun exemplaire d’une entrée plus possédée', () => {
+  it('tells that no copy is left of an entry no longer owned', () => {
     const w = mountDetail(entry({ state: 'notOwned', copies: [] }))
     expect(w.get('.no-copy').text()).toBe('No copy left in the saves.')
     expect(w.find('.copies').exists()).toBe(false)
   })
 
-  it('se ferme par son bouton ✕', async () => {
+  it('closes with its ✕ button', async () => {
     const w = mountDetail(entry())
     const close = w.get('button.close')
     expect(close.attributes('aria-label')).toBe('Close')
@@ -143,11 +150,25 @@ describe('détail d’une entrée trouvée de la collection', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('suit la langue de l’interface pour ses libellés', () => {
+  it('follows the language of the interface for its labels', () => {
     store.status!.language = 'fr'
     const w = mountDetail(entry({ copies: [copy({ socketedIn: 'Esprit' })] }))
     expect(row(w, 'Trouvé le')).toBe(formatDate(FOUND_AT))
     expect(w.get('.copies-title').text()).toBe('1 exemplaire dans les sauvegardes')
     expect(w.getComponent(OwnerLink).text()).toBe('Azula · Inventory · serti dans Esprit')
+  })
+
+  it('is docked in its page unless told otherwise: square, and its head moves nothing', async () => {
+    const w = mountDetail(entry())
+    expect(w.get('.entry-detail').classes()).toEqual(['entry-detail'])
+    expect(await dragged(w)).toBe('')
+  })
+
+  it('has the look of what floats, and moves by its head, when its page makes it float', async () => {
+    const w = mount(CollectionEntryDetail, { props: { entry: entry(), originLabels, floating: true } })
+    expect(w.get('.entry-detail').classes()).toEqual(['entry-detail', 'floats'])
+    expect(w.get('.head').classes()).toContain('grip')
+    expect(await dragged(w)).toBe('translate(20px, 15px)')
+    expect(w.get('.entry-detail').classes()).toContain('dragging')
   })
 })

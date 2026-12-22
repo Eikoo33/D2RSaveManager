@@ -1,6 +1,6 @@
 import type { CollectionCopy, CollectionEntry, CollectionGroup } from './api'
 
-/** filtre du mur de la collection : tout, manquantes, trouvées (possédées ou non), plus possédées */
+/** filter of the collection wall: all, missing, found (owned or not), no longer owned */
 export type WallFilter = 'all' | 'missing' | 'found' | 'notOwned'
 
 const KEEPS: Record<Exclude<WallFilter, 'all'>, (e: CollectionEntry) => boolean> = {
@@ -10,8 +10,8 @@ const KEEPS: Record<Exclude<WallFilter, 'all'>, (e: CollectionEntry) => boolean>
 }
 
 /**
- * Arbre du mur réduit aux entrées que garde le filtre, à toute profondeur ; un groupe qui n'en garde aucune disparaît.
- * Les nombres d'un groupe (`found`, `total`) restent ceux de la collection.
+ * Tree of the wall reduced to the entries the filter keeps, at any depth; a group that keeps none disappears. The
+ * numbers of a group (`found`, `total`) stay those of the collection.
  */
 export function filterGroups(groups: CollectionGroup[], filter: WallFilter): CollectionGroup[] {
   if (filter === 'all') return groups
@@ -23,49 +23,45 @@ export function filterGroups(groups: CollectionGroup[], filter: WallFilter): Col
   return prune(groups)
 }
 
-/** couleur du nom d'une entrée, d'après sa nature (préfixe de sa clé de regroupement : `unique:`, `set:`…) */
+/** colour of the name of an entry, from its nature (prefix of its grouping key: `unique:`, `set:`…) */
 const TONES: Record<string, string> = { unique: 'q-unique', set: 'q-set', rune: 'q-rune', runeword: 'q-runeword' }
 export const entryTone = (key: string): string => TONES[key.slice(0, key.indexOf(':'))]
 
 /**
- * Largeur des caractères dans le nom d'une tuile (Georgia demi-gras), en em, mesurée dans le navigateur. Les lettres
- * accentuées prennent la largeur de leur lettre de base.
+ * Width of the characters in the name of a tile (Source Sans 3 semi-bold), in em: the advance widths of the font file
+ * at weight 600. The kerning of the browser makes a word slightly narrower than their sum. An accented letter takes the
+ * width of its base letter.
  */
 const GLYPHS: Record<string, number> = {
-  a: 0.596, b: 0.646, c: 0.531, d: 0.663, e: 0.572, f: 0.393, g: 0.577, h: 0.68, i: 0.354, j: 0.346, k: 0.632,
-  l: 0.344, m: 1.016, n: 0.69, o: 0.636, p: 0.658, q: 0.648, r: 0.52, s: 0.513, t: 0.397, u: 0.677, v: 0.567,
-  w: 0.863, x: 0.588, y: 0.562, z: 0.525, A: 0.758, B: 0.757, C: 0.715, D: 0.834, E: 0.721, F: 0.671, G: 0.807,
-  H: 0.913, I: 0.446, J: 0.595, K: 0.817, L: 0.686, M: 1.023, N: 0.839, O: 0.82, P: 0.701, Q: 0.82, R: 0.797,
-  S: 0.649, T: 0.684, U: 0.834, V: 0.762, W: 1.126, X: 0.809, Y: 0.732, Z: 0.689, "'": 0.269, '’': 0.269, '-': 0.379,
-  'œ': 0.938, 'Œ': 1.101,
+  a: 0.516, b: 0.563, c: 0.462, d: 0.564, e: 0.507, f: 0.317, g: 0.52, h: 0.558, i: 0.262, j: 0.263, k: 0.522,
+  l: 0.271, m: 0.843, n: 0.56, o: 0.549, p: 0.564, q: 0.564, r: 0.373, s: 0.431, t: 0.361, u: 0.556, v: 0.495,
+  w: 0.748, x: 0.481, y: 0.495, z: 0.443, A: 0.558, B: 0.597, C: 0.576, D: 0.625, E: 0.538, F: 0.51, G: 0.628,
+  H: 0.663, I: 0.282, J: 0.494, K: 0.597, L: 0.502, M: 0.745, N: 0.657, O: 0.674, P: 0.582, Q: 0.674, R: 0.592,
+  S: 0.545, T: 0.546, U: 0.655, V: 0.536, W: 0.8, X: 0.541, Y: 0.501, Z: 0.54, "'": 0.275, '’': 0.275, '-': 0.322,
+  'œ': 0.83, 'Œ': 0.859,
 }
-/** largeur d'un caractère hors de la table : une lettre moyenne */
-const OTHER_GLYPH = 0.65
-/** place du nom dans une tuile de 86 px : sans ses marges (2 × 4 px) ni sa bordure (2 × 1 px) */
+/** width of a character missing from the table: an average letter */
+const OTHER_GLYPH = 0.54
+/** room of the name in a tile of 86 px: without its padding (2 × 4 px) nor its border (2 × 1 px) */
 const NAME_ROOM = 76
 
-/** largeur en em d'un mot du nom */
+/** width in em of a word of the name */
 const emWidth = (word: string): number => [...word].reduce((sum, c) => sum + (GLYPHS[c] ?? OTHER_GLYPH), 0)
 
-/** crans du nom d'une tuile, du plus grand au plus petit : sa taille en px et sa classe */
-const NAME_STEPS = [
-  [11.5, ''],
-  [10.5, 'smaller'],
-  [10, 'smallest'],
-] as const
+/** normal size of the name of a tile, in px */
+const NAME_SIZE = 11.5
 
 /**
- * Taille du nom d'une tuile, d'après son mot le plus large (le navigateur passe à la ligne aux espaces et après un
- * trait d'union) : le premier cran où ce mot tient dans la tuile ; '' garde 11,5 px, 'smaller' 10,5 px, 'smallest'
- * 10 px, et 'tightest' (9,5 px) quand il ne tient pas même à 10 px.
+ * Size of the name of a tile, from its widest word (the browser wraps at the spaces and after a hyphen): '' keeps the
+ * normal size when this word fits in the tile, 'smaller' (10.5 px) otherwise.
  */
-export function nameFit(name: string): '' | 'smaller' | 'smallest' | 'tightest' {
+export function nameFit(name: string): '' | 'smaller' {
   const words = name.normalize('NFD').replace(/\p{M}/gu, '').split(/\s+|(?<=-)/)
   const em = Math.max(...words.map(emWidth))
-  return NAME_STEPS.find(([size]) => em * size <= NAME_ROOM)?.[1] ?? 'tightest'
+  return em * NAME_SIZE <= NAME_ROOM ? '' : 'smaller'
 }
 
-/** entrée trouvée (possédée ou non) de clé `key`, à toute profondeur ; null si elle manque ou n'est pas au mur */
+/** found entry (owned or not) with the key `key`, at any depth; null if it is missing or not on the wall */
 export function findFound(groups: CollectionGroup[], key: string): CollectionEntry | null {
   for (const g of groups) {
     const e = g.entries.find((x) => x.key === key && x.state !== 'missing') ?? findFound(g.groups, key)
@@ -74,15 +70,15 @@ export function findFound(groups: CollectionGroup[], key: string): CollectionEnt
   return null
 }
 
-/** ligne du détail d'une entrée : un exemplaire, ou les `count` exemplaires sertis dans un même objet */
+/** line of the detail of an entry: a copy, or the `count` copies socketed in the same item */
 export interface CopyLine {
   copy: CollectionCopy
   count: number
 }
 
 /**
- * Exemplaires d'une entrée par ligne, dans l'ordre reçu : ceux sertis dans le même objet (même propriétaire, même
- * `itemId`, qui est alors l'objet porteur) partagent la ligne du premier ; un exemplaire non serti a toujours la sienne.
+ * Copies of an entry by line, in the order received: those socketed in the same item (same owner, same `itemId`, which
+ * is then the carrier item) share the line of the first one; a copy not socketed always has its own.
  */
 export function groupCopies(copies: CollectionCopy[]): CopyLine[] {
   const lines: CopyLine[] = []
@@ -101,14 +97,14 @@ export function groupCopies(copies: CollectionCopy[]): CopyLine[] {
   return lines
 }
 
-/** ce que compte le titre d'un groupe : les trouvés (« tout » et « trouvé »), les manquants ou les plus possédés */
+/** what the title of a group counts: the found ones ("all" and "found"), the missing ones or those no longer owned */
 export type CountKind = 'found' | 'missing' | 'notOwned'
 
-/** entrées plus possédées d'un groupe et de ses sous-groupes, à toute profondeur */
+/** entries no longer owned of a group and of its subgroups, at any depth */
 const notOwned = (g: CollectionGroup): number =>
   g.entries.filter((e) => e.state === 'notOwned').length + g.groups.reduce((n, sub) => n + notOwned(sub), 0)
 
-/** nombre du titre d'un groupe sous ce filtre, sur le total du groupe ; les manquants sont `total - found` */
+/** number in the title of a group under this filter, out of the total of the group; the missing are `total - found` */
 export function groupCount(g: CollectionGroup, filter: WallFilter): { kind: CountKind; count: number } {
   if (filter === 'missing') return { kind: 'missing', count: g.total - g.found }
   if (filter === 'notOwned') return { kind: 'notOwned', count: notOwned(g) }

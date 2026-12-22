@@ -39,15 +39,15 @@ const STASH: StashInfo = {
   runewords: 0,
 }
 
-/** détail du coffre renvoyé par l'API : ses objets listés, sans objet caché */
+/** detail of the stash returned by the API: its listed items, without a hidden item */
 const stashOf = (items: ItemRecord[]): StashContent => ({ items, hiddenCells: [], hiddenItems: [] })
 
-/** vue du tampon renvoyée par l'API */
+/** view of the buffer returned by the API */
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
-/** objet du tampon qui a cet id */
+/** item of the buffer that has this id */
 const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
 
-// les vues qui suivent les favoris se ferment après chaque test : la suivante les relit à son ouverture
+// the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
@@ -69,14 +69,18 @@ async function detail() {
 const badges = (w: Awaited<ReturnType<typeof detail>>) =>
   w.findAll('header .badges .badge').map((b) => b.text().replace(/\s/g, ' '))
 
-describe("pastille d'or du coffre partagé", () => {
-  it("montre l'or total du coffre", async () => {
-    expect(badges(await detail())).toContain('Gold in stash: 2,500,000')
+/** gold line of the header, its number with plain spaces */
+const goldLine = (w: Awaited<ReturnType<typeof detail>>) =>
+  w.get('header .badges .gold-line').text().replace(/\s/g, ' ')
+
+describe('gold of the shared stash', () => {
+  it('shows the total gold of the stash', async () => {
+    expect(goldLine(await detail())).toBe('Stash: 2,500,000')
   })
 
-  it('en français', async () => {
+  it('in French', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
-    expect(badges(await detail())).toContain('Or dans le coffre : 2 500 000')
+    expect(goldLine(await detail())).toBe('Coffre : 2 500 000')
   })
 })
 
@@ -98,7 +102,7 @@ const LABELS: Record<string, string> = {
   'stash-materials': 'Materials',
 }
 
-/** objet du coffre : un nom, un code, une quantité (pile) */
+/** item of the stash: a name, a code, a quantity (stack) */
 const rec = (id: string, location: string, item: Partial<ItemRecord['item']> = {}) =>
   ({
     id,
@@ -113,6 +117,8 @@ const rec = (id: string, location: string, item: Partial<ItemRecord['item']> = {
       runeword: false,
       categoryLabel: 'Misc',
       quantity: null,
+      invWidth: 1,
+      invHeight: 1,
       ...item,
     },
   }) as unknown as ItemRecord
@@ -136,7 +142,7 @@ const ITEMS = [
 
 const MODERN: StashInfo = { ...STASH, normalTabs: 2, materialsTab: true, tabCount: 5, itemCount: 14 }
 
-describe('fiche du coffre partagé', () => {
+describe('sheet of the shared stash', () => {
   let scrolled: Element[]
 
   beforeEach(() => {
@@ -155,7 +161,7 @@ describe('fiche du coffre partagé', () => {
     return w
   }
   type W = Awaited<ReturnType<typeof sheet>>
-  /** texte affiché, espaces regroupés, sans chevron */
+  /** text shown, its spaces grouped, without the chevron */
   const text = (s: string) => s.replace(/^▾\s*/, '').replace(/\s+/g, ' ').trim()
   const chips = (w: W) => w.findAll('.chips .chip').map((c) => text(c.text()))
   const chip = (w: W, label: string) => w.findAll('.chips .chip').find((c) => text(c.text()).startsWith(label + ' '))!
@@ -164,41 +170,41 @@ describe('fiche du coffre partagé', () => {
   const layoutTitles = (w: W) => w.findAll('.layout-tab-title').map((b) => text(b.text()))
   const tooltip = (w: W) => w.findComponent({ name: 'ItemTooltip' })
 
-  it("défile en entier quand elle dépasse la hauteur de la fenêtre, la liste gardant son propre défilement", async () => {
+  it('scrolls as a whole when it is taller than the window, the list keeping its own scrolling', async () => {
     const w = await sheet()
     expect(w.get('section.detail').classes()).toContain('scroll')
     expect(w.get('.body > .list').classes()).toContain('scroll')
-    // la fiche de l'objet colle en haut de la fiche défilée, dans sa colonne
+    // the card of the item sticks to the top of the scrolled sheet, in its column
     expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
   })
 
-  describe('en-tête', () => {
+  describe('header', () => {
     it.each([
       ['en', 1, '1 tab · 1 item'],
       ['fr', 1, '1 onglet · 1 objet'],
       ['fr', 0, '0 onglet · 0 objet'],
-    ] as const)('accorde le résumé en %s pour %i', async (language, n, said) => {
+    ] as const)('agrees the summary in %s for %i', async (language, n, said) => {
       store.status = { ...store.status!, language }
       const w = await sheet({ ...MODERN, tabCount: n, itemCount: n })
       expect(w.get('header .sub').text().replace(/\s+/g, ' ')).toBe(said)
     })
 
-    it('affiche le nom, le résumé, le fichier et la date de modification', async () => {
+    it('shows the name, the summary, the file and the modification date', async () => {
       const w = await sheet()
       expect(w.get('header h2').text()).toBe('Softcore')
       expect(w.get('header .sub').text()).toBe('5 tabs · 14 items')
-      expect(badges(w)).toEqual(['SharedStashSoftCoreV2.d2i', 'Gold in stash: 2,500,000'])
+      expect(badges(w)).toEqual(['SharedStashSoftCoreV2.d2i'])
       expect(text(w.get('.files').text())).toBe('Modified')
       expect(w.find('.partial').exists()).toBe(false)
     })
 
-    it('signale une lecture partielle', async () => {
+    it('tells a partial reading', async () => {
       const w = await sheet({ ...MODERN, error: 'fin de fichier' })
       expect(w.findComponent(FolderBadge).exists()).toBe(false)
       expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
     })
 
-    it('se ferme par le bouton ✕', async () => {
+    it('closes with the ✕ button', async () => {
       const w = await sheet()
       const close = w.get('header button.close')
       expect(close.attributes('title')).toBe('Close')
@@ -207,31 +213,31 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
-  describe('chargement', () => {
-    it('lit les objets du coffre', async () => {
+  describe('loading', () => {
+    it('reads the items of the stash', async () => {
       await sheet()
       expect(api.stash).toHaveBeenCalledWith('/SharedStashSoftCoreV2.d2i')
     })
 
-    it('affiche « Loading… » pendant la première lecture', async () => {
+    it('shows "Loading…" during the first reading', async () => {
       vi.spyOn(api, 'stash').mockReturnValue(new Promise(() => {}))
       const w = await sheet()
       expect(w.get('.list .empty').text()).toBe('Loading…')
     })
 
-    it('affiche « No items » pour un coffre vide', async () => {
+    it('shows "No items" for an empty stash', async () => {
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf([]))
       const w = await sheet()
       expect(w.get('.list .empty').text()).toBe('No items')
     })
 
-    it("affiche l'erreur de lecture", async () => {
+    it('shows the error of the reading', async () => {
       vi.spyOn(api, 'stash').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'introuvable'))
       await sheet()
       expect(store.toasts.map((t) => t.text)).toEqual(['introuvable'])
     })
 
-    it("garde la liste pendant une relecture, et l'objet sélectionné s'il est toujours là", async () => {
+    it('keeps the list during a new reading, and the selected item if it is still there', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
       let resolve!: (v: StashContent) => void
@@ -242,13 +248,13 @@ describe('fiche du coffre partagé', () => {
       await flushPromises()
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Épée' })
       expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Épée')
-      // l'encadré des listes de favoris vient après la ligne de la taille
+      // the block of the favourite lists comes after the line of the size
       const size = w.getComponent({ name: 'ItemSize' }).element
       const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
       expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
-    it("désélectionne l'objet qui n'est plus dans le coffre", async () => {
+    it('unselects the item that is no longer in the stash', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf(ITEMS.filter((r) => r.id !== 'Épée')))
@@ -257,7 +263,7 @@ describe('fiche du coffre partagé', () => {
       expect(tooltip(w).exists()).toBe(false)
     })
 
-    it('revient à tous les onglets, sans sélection, en changeant de coffre', async () => {
+    it('goes back to every tab, without a selection, when the stash changes', async () => {
       const w = await sheet()
       await chip(w, 'Tab 1').trigger('click')
       await w.findAll('.list .item')[0].trigger('click')
@@ -268,8 +274,8 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
-  describe('onglets', () => {
-    it('liste tous les onglets dans l’ordre du jeu, vides compris, avec leur nombre d’objets', async () => {
+  describe('tabs', () => {
+    it('lists every tab in the order of the game, empty ones included, with their number of items', async () => {
       const w = await sheet()
       expect(chips(w)).toEqual(['All tabs 14', 'Tab 1 3', 'Tab 2 0', 'Runes 2', 'Gems 4', 'Materials 5'])
       expect(chip(w, 'All tabs').classes()).toContain('on')
@@ -277,17 +283,17 @@ describe('fiche du coffre partagé', () => {
       expect(chip(w, 'Tab 1').classes()).not.toContain('empty')
     })
 
-    it("n'a pas d'onglets Runes / Gems / Materials dans un ancien coffre", async () => {
+    it('has no Runes / Gems / Materials tabs in an old stash', async () => {
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf(ITEMS.slice(0, 3)))
       const w = await sheet({ ...STASH, normalTabs: 1 })
       expect(chips(w)).toEqual(['All tabs 3', 'Tab 1 3'])
     })
 
-    /** objet d'un emplacement que la fiche ne connaît pas d'avance, avec son libellé servi par l'API */
+    /** item of a place that the sheet does not know in advance, with its label served by the API */
     const elsewhere = (id: string, location: string, locationLabel: string) => ({ ...rec(id, location), locationLabel })
 
-    it("garde dans un onglet à lui, après les onglets connus, l'objet d'un emplacement inconnu", async () => {
-      // sans chiffre (rangé en tête si l'ordre en déduisait 0) et avec un chiffre (rangé avant Runes s'il comptait)
+    it('keeps in a tab of its own, after the known tabs, the item of an unknown place', async () => {
+      // without a digit (first if the order made it 0) and with a digit (before Runes if it counted)
       const odd = elsewhere('Mystère', 'stash-odd', 'Odd')
       const other = elsewhere('Énigme', 'stash-x7', 'Other 7')
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf([odd, ...ITEMS, other]))
@@ -304,11 +310,11 @@ describe('fiche du coffre partagé', () => {
       ])
       expect(groupTitles(w).slice(-2)).toEqual(['Odd (1)', 'Other 7 (1)'])
       expect(listed(w).slice(-2)).toEqual(['Mystère', 'Énigme'])
-      // pas de grille d'aperçu pour un emplacement inconnu : seulement la liste
+      // no grid for an unknown place: only the list
       expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
     })
 
-    it("montre seul l'onglet inconnu choisi : sa liste, sans grille, et la fiche de son objet", async () => {
+    it('shows alone the chosen unknown tab: its list, without a grid, and the card of its item', async () => {
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf([...ITEMS, elsewhere('Mystère', 'stash-odd', 'Odd')]))
       const w = await sheet()
       await chip(w, 'Odd').trigger('click')
@@ -319,7 +325,7 @@ describe('fiche du coffre partagé', () => {
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Mystère' })
     })
 
-    it('range un onglet normal au-delà de ceux annoncés à sa place numérique, avec sa grille', async () => {
+    it('puts a normal tab beyond the announced ones at its numeric place, with its grid', async () => {
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf([...ITEMS, elsewhere('Bâton', 'stash-tab-9', 'Tab 9')]))
       const w = await sheet()
       expect(chips(w)).toEqual([
@@ -334,7 +340,7 @@ describe('fiche du coffre partagé', () => {
       expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)', 'Tab 9 (1)'])
     })
 
-    it("n'affiche que l'onglet choisi, et désélectionne l'objet en changeant d'onglet", async () => {
+    it('shows only the chosen tab, and unselects the item when the tab changes', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[0].trigger('click')
       await chip(w, 'Tab 1').trigger('click')
@@ -349,8 +355,8 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
-  describe('liste', () => {
-    it("décrit chaque objet : nom, quantité d'une pile, base si elle diffère du nom, sinon catégorie", async () => {
+  describe('list', () => {
+    it('describes each item: name, quantity of a stack, base when not the name, else category', async () => {
       const w = await sheet()
       expect(groupTitles(w)[0]).toBe('Tab 1 (3)')
       expect(listed(w)).toEqual(['Shako', 'Épée', 'Clé ×5'])
@@ -362,13 +368,13 @@ describe('fiche du coffre partagé', () => {
       expect(w.get('.list .item .item-text > span').classes()).toContain('q-unique')
     })
 
-    it("n'indique pas la quantité d'une pile d'un seul objet", async () => {
+    it('does not tell the quantity of a stack of one item', async () => {
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf([rec('Clé', 'stash-tab-1', { quantity: 1 })]))
       const w = await sheet()
       expect(listed(w)).toEqual(['Clé'])
     })
 
-    it("montre la fiche de l'objet cliqué dans la liste ou la grille", async () => {
+    it('shows the card of the item clicked in the list or the grid', async () => {
       const w = await sheet()
       expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
       await w.findAll('.list .item')[1].trigger('click')
@@ -385,8 +391,8 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
-  describe('navigation au clavier dans la liste des objets', () => {
-    // deux onglets normaux, puis des piles de runes : celles-ci ne se sélectionnent pas, au clic comme au clavier
+  describe('keyboard navigation in the list of the items', () => {
+    // two normal tabs, then stacks of runes: these cannot be selected, by a click nor by the keyboard
     const KEY_ITEMS = [
       rec('Shako', 'stash-tab-1'),
       rec('Épée', 'stash-tab-1'),
@@ -402,7 +408,7 @@ describe('fiche du coffre partagé', () => {
     }
     const selectedName = (w: W) => text(w.get('.list .item.sel .item-text > span').text())
 
-    it("↓ prend le premier objet, puis les suivants d'un onglet à l'autre ; fiche et grille suivent", async () => {
+    it('↓ takes the first item, then the next ones from one tab to another; card and grid follow', async () => {
       const w = await sheet()
       await press(w, 'ArrowDown')
       expect(selectedName(w)).toBe('Shako')
@@ -415,13 +421,13 @@ describe('fiche du coffre partagé', () => {
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Bague' })
     })
 
-    it("↓ s'arrête au dernier objet, sans passer aux piles", async () => {
+    it('↓ stops at the last item, without going to the stacks', async () => {
       const w = await sheet()
       for (let i = 0; i < 6; i++) await press(w, 'ArrowDown')
       expect(selectedName(w)).toBe('Bague')
     })
 
-    it('↑ revient en arrière, borné au premier objet ; sans sélection, il prend le premier', async () => {
+    it('↑ goes back, down to the first item; without a selection, it takes the first one', async () => {
       const w = await sheet()
       await press(w, 'ArrowUp')
       expect(selectedName(w)).toBe('Shako')
@@ -434,7 +440,7 @@ describe('fiche du coffre partagé', () => {
       expect(selectedName(w)).toBe('Shako')
     })
 
-    it('saute les objets des groupes repliés', async () => {
+    it('skips the items of the folded groups', async () => {
       localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
       const w = await sheet()
       await press(w, 'ArrowDown')
@@ -443,7 +449,7 @@ describe('fiche du coffre partagé', () => {
       expect(selectedName(w)).toBe('Bague')
     })
 
-    it("ne parcourt que l'onglet choisi", async () => {
+    it('goes through the chosen tab only', async () => {
       const w = await sheet()
       await chip(w, 'Tab 2').trigger('click')
       await press(w, 'ArrowDown')
@@ -451,7 +457,7 @@ describe('fiche du coffre partagé', () => {
       expect(selectedName(w)).toBe('Bague')
     })
 
-    it("empêche le défilement natif et ramène la ligne sélectionnée à l'écran", async () => {
+    it('prevents the native scrolling and brings the selected row into view', async () => {
       const w = await sheet()
       const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
       w.get('.list').element.dispatchEvent(ev)
@@ -460,7 +466,7 @@ describe('fiche du coffre partagé', () => {
       expect(scrolled).toEqual([w.get('.list .item.sel').element])
     })
 
-    it('écoute les flèches sur toute la fiche, depuis le filtre aussi, qui reste saisissable', async () => {
+    it('listens to the arrows on the whole sheet, from the filter too, which stays editable', async () => {
       const w = await sheet()
       await press(w, 'ArrowDown', w.find('input.filter'))
       expect(selectedName(w)).toBe('Shako')
@@ -470,7 +476,7 @@ describe('fiche du coffre partagé', () => {
       expect(selectedName(w)).toBe('Épée')
     })
 
-    it('ignore les autres touches et une liste vide', async () => {
+    it('ignores the other keys and an empty list', async () => {
       const w = await sheet()
       const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
       w.get('.list').element.dispatchEvent(ev)
@@ -485,14 +491,14 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
-  describe('piles des onglets Runes / Gems / Materials', () => {
+  describe('stacks of the Runes / Gems / Materials tabs', () => {
     const stacks =(w: W, group: number) =>
       w.findAll('.list .group')[group].findAll('.subgroup').map((sg) => ({
         title: sg.find('.subgroup-title').exists() ? text(sg.get('.subgroup-title').text()) : null,
         stacks: sg.findAll('.stack').map((s) => `${s.get('.stack-name').text()} ${s.get('.qty').text()}`),
       }))
 
-    it('résume chaque onglet en types et en quantité totale', async () => {
+    it('sums up each tab in types and in total quantity', async () => {
       const w = await sheet()
       expect(groupTitles(w).slice(1)).toEqual([
         'Runes (2 types · 5 in total)',
@@ -504,13 +510,13 @@ describe('fiche du coffre partagé', () => {
     it.each([
       ['en', 'Runes (1 type · 3 in total)'],
       ['fr', 'Runes (1 type · 3 au total)'],
-    ] as const)('met un seul type au singulier en %s', async (language, said) => {
+    ] as const)('writes a single type in the singular in %s', async (language, said) => {
       store.status = { ...store.status!, language }
       vi.spyOn(api, 'stash').mockResolvedValue(stashOf([rec('El Rune', 'stash-runes', { code: 'r01', quantity: 3 })]))
       expect(groupTitles(await sheet()).at(-1)).toBe(said)
     })
 
-    it("range les runes dans l'ordre du jeu, sans sous-catégorie", async () => {
+    it('orders the runes as the game does, without a sub-category', async () => {
       const w = await sheet()
       expect(stacks(w, 1)).toEqual([{ title: null, stacks: ['El Rune ×3', 'Lem Rune ×2'] }])
       const stack = w.findAll('.list .group')[1].get('.stack')
@@ -518,7 +524,7 @@ describe('fiche du coffre partagé', () => {
       expect(stack.find('img.stack-icon').attributes('src')).toBeTruthy()
     })
 
-    it('range les gemmes par type puis par qualité, les crânes à part', async () => {
+    it('orders the gems by type then by quality, the skulls apart', async () => {
       const w = await sheet()
       expect(stacks(w, 2)).toEqual([
         { title: 'Amethyst (5)', stacks: ['Flawless Amethyst ×4', 'Perfect Amethyst ×1'] },
@@ -527,7 +533,7 @@ describe('fiche du coffre partagé', () => {
       ])
     })
 
-    it('range les matériaux par famille, les inconnus à la fin par nom et sans image', async () => {
+    it('orders the materials by family, the unknown ones at the end by name and without an image', async () => {
       const w = await sheet()
       expect(stacks(w, 3)).toEqual([
         { title: 'Keys (4)', stacks: ['Key of Terror ×3', 'Key of Hate ×1'] },
@@ -538,7 +544,7 @@ describe('fiche du coffre partagé', () => {
       expect(unknown.find('img').exists()).toBe(false)
     })
 
-    it('ne se sélectionnent pas : un onglet de piles seul prend toute la largeur, sans layout ni fiche', async () => {
+    it('cannot be selected: a tab of stacks alone takes the full width, without a layout nor a card', async () => {
       const w = await sheet()
       await chip(w, 'Gems').trigger('click')
       expect(w.get('.body').classes()).toContain('full')
@@ -550,12 +556,12 @@ describe('fiche du coffre partagé', () => {
   })
 
   describe('layout', () => {
-    it("montre la grille de chaque onglet normal, vides compris, avec tous les onglets", async () => {
+    it('shows the grid of each normal tab, empty ones included, with every tab', async () => {
       const w = await sheet()
       expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
       expect(w.get('.layout-tab-title').attributes('title')).toBe('Tab 1')
       expect(w.get('.layout-grids').classes()).not.toContain('single')
-      // disposition (fiche de l'objet depuis le haut ou layout au-dessus) selon la largeur (@container) : aucune classe
+      // arrangement (card of the item beside or under the list) by the width (@container): no class
       expect(w.get('.body').classes()).toEqual(['body'])
       const grids = w.findAllComponents({ name: 'ItemGrid' })
       expect(grids.map((g) => (g.props('items') as ItemRecord[]).map((r) => r.id))).toEqual([
@@ -566,10 +572,10 @@ describe('fiche du coffre partagé', () => {
       expect(grids[0].props('rows')).toBe(10)
     })
 
-    it("dessine les objets cachés dans la grille de leur onglet, hors de la liste et des comptes", async () => {
+    it('draws the hidden items in the grid of their tab, out of the list and of the counts', async () => {
       const tome = { ...rec('Tome of Town Portal', 'stash-tab-2', { categoryLabel: 'Tome' }), x: 4, y: 5 }
       const tomeCell = { location: 'stash-tab-2', x: 4, y: 5, width: 1, height: 2 }
-      // case cachée sans objet servi : passée à la grille, qui la hachure et la compte comme prise
+      // hidden cell without a served item: given to the grid, which hatches it and counts it as taken
       const unserved = { location: 'stash-tab-1', x: 0, y: 9, width: 1, height: 1 }
       vi.spyOn(api, 'stash').mockResolvedValue({ items: ITEMS, hiddenCells: [tomeCell, unserved], hiddenItems: [tome] })
       const w = await sheet()
@@ -582,7 +588,7 @@ describe('fiche du coffre partagé', () => {
         ['Tome of Town Portal'],
       ])
       expect(grids.map((g) => g.props('hidden'))).toEqual([[unserved], []])
-      // un clic sur l'objet caché montre sa fiche, gardée à la relecture tant qu'il est là
+      // a click on the hidden item shows its card, kept when it is read again as long as it is there
       grids[1].vm.$emit('select', tome)
       await flushPromises()
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Tome of Town Portal' })
@@ -591,18 +597,18 @@ describe('fiche du coffre partagé', () => {
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Tome of Town Portal' })
     })
 
-    it("ne montre que la grille de l'onglet choisi, à gauche de la fiche comme avec tous les onglets", async () => {
+    it('shows only the grid of the chosen tab, on the left of the card as with every tab', async () => {
       const w = await sheet()
       await w.findAll('.layout-tab-title')[1].trigger('click')
       expect(chip(w, 'Tab 2').classes()).toContain('on')
       expect(layoutTitles(w)).toEqual(['Tab 2 (0)'])
       expect(w.get('.layout-grids').classes()).toContain('single')
-      // même règle de largeur qu'avec tous les onglets : aucune variante de la fiche
+      // same width rule as with every tab: no variant of the sheet
       expect(w.get('.body').classes()).toEqual(['body'])
       expect(w.get('.list .empty').text()).toBe('No items')
     })
 
-    it('se replie et se déplie, et retient le choix', async () => {
+    it('folds and unfolds, and remembers the choice', async () => {
       const w = await sheet()
       const title = () => w.get('.layout-title')
       expect(text(title().text())).toBe('Layout')
@@ -616,15 +622,15 @@ describe('fiche du coffre partagé', () => {
       expect(localStorage.getItem('stashLayout')).toBe('open')
     })
 
-    it('reste replié si le choix retenu le demande', async () => {
+    it('stays folded when the remembered choice asks for it', async () => {
       localStorage.setItem('stashLayout', 'closed')
       const w = await sheet()
       expect(w.find('.layout-grids').exists()).toBe(false)
     })
   })
 
-  describe('filtre', () => {
-    it('cherche dans le nom, la base et les propriétés, sans accents ni casse, tous les mots', async () => {
+  describe('filter', () => {
+    it('searches the name, the base and the properties, without accents nor case, every word', async () => {
       const w = await sheet()
       const input = w.get('input.filter')
       expect(input.attributes('placeholder')).toBe('Filter items…')
@@ -640,12 +646,12 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
-  describe('groupes repliés', () => {
+  describe('folded groups', () => {
     const groupButton = (w: W, label: string) =>
       w.findAll('.list button.group-title').find((b) => text(b.text()).startsWith(label + ' '))!
     const stackNames = (w: W) => w.findAll('.list .stack-name').map((s) => s.text())
 
-    it('ne replie aucun groupe par défaut', async () => {
+    it('folds no group by default', async () => {
       const w = await sheet()
       const titles = w.findAll('.list button.group-title')
       expect(titles.map((b) => b.attributes('aria-expanded'))).toEqual(['true', 'true', 'true', 'true'])
@@ -654,7 +660,7 @@ describe('fiche du coffre partagé', () => {
       expect(stackNames(w)).toHaveLength(11)
     })
 
-    it('replie et déplie un groupe au clic, et retient le choix à part de la fiche de personnage', async () => {
+    it('folds and unfolds a group on a click, and remembers the choice apart from the character sheet', async () => {
       const w = await sheet()
       await groupButton(w, 'Tab 1').trigger('click')
       expect(groupButton(w, 'Tab 1').classes()).toContain('folded')
@@ -678,14 +684,14 @@ describe('fiche du coffre partagé', () => {
       expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.stash')!)).toEqual(['stash-gems'])
     })
 
-    it('reprend les groupes retenus', async () => {
+    it('takes the remembered groups again', async () => {
       localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
       const w = await sheet()
       expect(listed(w)).toEqual([])
       expect(groupButton(w, 'Runes').attributes('aria-expanded')).toBe('true')
     })
 
-    it('déplie tous les groupes pendant une recherche', async () => {
+    it('unfolds every group during a search', async () => {
       localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
       const w = await sheet()
       await w.get('input.filter').setValue('epee')
@@ -694,7 +700,7 @@ describe('fiche du coffre partagé', () => {
       expect(listed(w)).toEqual([])
     })
 
-    it("déplie le groupe de l'objet demandé par un autre écran, sans retenir ce choix", async () => {
+    it('unfolds the group of the item asked by another screen, without remembering this choice', async () => {
       localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'Clé', seq: 1 } })
@@ -705,7 +711,7 @@ describe('fiche du coffre partagé', () => {
       expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.stash')!)).toEqual(['stash-tab-1'])
     })
 
-    it('oublie les groupes ouverts de force en changeant de coffre', async () => {
+    it('forgets the groups opened by force when the stash changes', async () => {
       localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'Clé', seq: 1 } })
@@ -717,8 +723,8 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
-  describe('objet demandé par un autre écran', () => {
-    it("ouvre son onglet, le sélectionne, efface le filtre et l'amène à l'écran", async () => {
+  describe('item asked by another screen', () => {
+    it('opens its tab, selects it, clears the filter and brings it into view', async () => {
       const drawer = document.createElement('div')
       drawer.className = 'drawer'
       document.body.appendChild(drawer)
@@ -734,7 +740,7 @@ describe('fiche du coffre partagé', () => {
       drawer.remove()
     })
 
-    it("ouvre l'onglet d'une pile sans la sélectionner", async () => {
+    it('opens the tab of a stack without selecting it', async () => {
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'El Rune', seq: 1 } })
       await flushPromises()
@@ -743,7 +749,7 @@ describe('fiche du coffre partagé', () => {
       expect(scrolled).toEqual([])
     })
 
-    it("attend la lecture d'un autre coffre pour le sélectionner", async () => {
+    it('waits for the reading of another stash to select it', async () => {
       const w = await sheet()
       let resolve!: (v: StashContent) => void
       vi.spyOn(api, 'stash').mockReturnValue(new Promise((r) => (resolve = r)))
@@ -754,7 +760,7 @@ describe('fiche du coffre partagé', () => {
       expect(w.get('.list .item.sel').text()).toContain('Épée')
     })
 
-    it('ignore un objet absent et une demande déjà traitée', async () => {
+    it('ignores an absent item and a request already handled', async () => {
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'absent', seq: 1 } })
       expect(w.find('.item.sel').exists()).toBe(false)
@@ -769,8 +775,8 @@ describe('fiche du coffre partagé', () => {
   })
 })
 
-describe('choix des objets à déplacer, sur le coffre partagé', () => {
-  /** objet de l'API, du coffre MODERN */
+describe('choice of the items to move, on the shared stash', () => {
+  /** item of the API, of the MODERN stash */
   const owned = (id: string, name: string, location: string, label: string, item: Partial<ItemRecord['item']> = {}) =>
     ({ ...rec(name, location, item), id, ownerId: MODERN.id, locationLabel: label }) as ItemRecord
   const STASH_ITEMS = [
@@ -797,14 +803,14 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
   const bar = (w: W) => w.find('.move-selection')
   const chip = (w: W, label: string) => w.findAll('.chips .chip').find((c) => c.text().startsWith(label))!
 
-  it('ne propose plus le tampon dans la barre de sélection', async () => {
+  it('no longer offers the buffer in the selection bar', async () => {
     const w = await sheet()
     expect(box(w, 'Shako')?.exists()).toBe(true)
     await box(w, 'Shako')!.trigger('click')
     expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
   })
 
-  it('offre une case pour les objets des onglets normaux, pas pour les piles de Runes', async () => {
+  it('offers a checkbox for the items of the normal tabs, not for the stacks of Runes', async () => {
     const w = await sheet()
     for (const name of ['Shako', 'Épée', 'Lance']) {
       expect(box(w, name)?.exists(), name).toBe(true)
@@ -814,22 +820,22 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect(w.find('.stacks input[type="checkbox"]').exists()).toBe(false)
   })
 
-  it("cocher une case choisit l'objet et le marque, sans changer l'objet affiché", async () => {
+  it('picks and marks the item when its box is ticked, without changing the item shown', async () => {
     const w = await sheet()
     expect(box(w, 'Shako')?.exists()).toBe(true)
 
     await box(w, 'Shako')!.trigger('click')
 
     expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect(row(w, 'Shako')!.classes()).toContain('picked')
-    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+    expect((box(w, 'Shako')!.element as HTMLInputElement).checked).toBe(true)
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
     expect(w.find('.item.sel').exists()).toBe(false)
   })
 
-  describe('cases montrées au survol', () => {
+  describe('checkboxes shown on hover', () => {
     const list = (w: W) => w.get('.list')
 
-    it('garde chaque case en place et atteignable au clavier, avec les classes du survol', async () => {
+    it('keeps each box in place and reachable with the keyboard, with the classes of the hover', async () => {
       const w = await sheet()
       expect(box(w, 'Shako')?.exists()).toBe(true)
       expect(row(w, 'Shako')!.classes()).toContain('hover-check-host')
@@ -838,7 +844,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect((box(w, 'Shako')!.element as HTMLInputElement).disabled).toBe(false)
     })
 
-    it("montre toutes les cases dès qu'un objet de la liste est coché, plus quand aucun ne l'est", async () => {
+    it('shows every box as soon as an item of the list is ticked, no longer when none is', async () => {
       const w = await sheet()
       expect(list(w).classes()).not.toContain('checking')
 
@@ -849,13 +855,13 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(list(w).classes()).not.toContain('checking')
     })
 
-    it("ne montre pas les cases pour un objet coché ailleurs que dans ce coffre", async () => {
+    it('does not show the boxes for an item ticked elsewhere than in this stash', async () => {
       togglePick({ ...STASH_ITEMS[0], id: '/Other#1', ownerId: '/Other' })
       const w = await sheet()
       expect(list(w).classes()).not.toContain('checking')
     })
 
-    it("Ctrl+clic sur la ligne coche puis décoche l'objet, sans changer l'objet affiché", async () => {
+    it('Ctrl+click on the row ticks then unticks the item, without changing the item shown', async () => {
       const w = await sheet()
       await row(w, 'Shako')!.get('button.item').trigger('click', { ctrlKey: true })
 
@@ -868,7 +874,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it("un clic simple sur la ligne affiche l'objet, sans le choisir", async () => {
+    it('a simple click on the row shows the item, without picking it', async () => {
       const w = await sheet()
       await row(w, 'Shako')!.get('button.item').trigger('click')
       expect(bar(w).exists()).toBe(false)
@@ -876,7 +882,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     })
   })
 
-  it("garde la sélection en changeant d'onglet", async () => {
+  it('keeps the selection when the tab changes', async () => {
     const w = await sheet()
     expect(box(w, 'Shako')?.exists()).toBe(true)
     await box(w, 'Shako')!.trigger('click')
@@ -890,7 +896,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect((box(w, 'Shako')!.element as HTMLInputElement).checked).toBe(true)
   })
 
-  it("garde après un rechargement l'objet caché choisi dans l'onglet Transfert", async () => {
+  it('keeps after a new reading the hidden item picked in the Transfer tab', async () => {
     const tome = owned('/Shared#5', 'Tome of Town Portal', 'stash-tab-2', 'Tab 2')
     vi.mocked(api.stash).mockResolvedValue({ items: STASH_ITEMS, hiddenCells: [], hiddenItems: [tome] })
     togglePick(tome)
@@ -900,7 +906,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect(isPicked(tome.id)).toBe(true)
   })
 
-  it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
+  it('empties the selection after a new reading where a picked item is gone', async () => {
     const w = await sheet()
     expect(box(w, 'Lance')?.exists()).toBe(true)
     await box(w, 'Lance')!.trigger('click')
@@ -912,7 +918,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect(bar(w).exists()).toBe(false)
   })
 
-  it("marque d'un « ⧉ » orange, après son nom, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+  it('marks with an orange "⧉", after its name, the item with a duplicated game identifier, and only it', async () => {
     const items = STASH_ITEMS.map((r) => ({ ...r, duplicateId: r.id === '/Shared#2' }))
     vi.mocked(api.stash).mockResolvedValue(stashOf(items))
     const w = await sheet()
@@ -920,7 +926,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect(w.findAll('.list .duplicate-mark')).toHaveLength(1)
   })
 
-  it("n'offre pas le tampon à un objet compact (rune, gemme…), mais garde sa case de choix", async () => {
+  it('does not offer the buffer to a compact item (rune, gem…), but keeps its checkbox', async () => {
     const items = STASH_ITEMS.map((r) => ({ ...r, compact: r.id === '/Shared#3' }))
     vi.mocked(api.stash).mockResolvedValue(stashOf(items))
     const w = await sheet()
@@ -929,11 +935,11 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect(row(w, 'Shako')!.find('button.buffer-toggle').exists()).toBe(true)
   })
 
-  describe('tampon, depuis la ligne de chaque objet', () => {
+  describe('buffer, from the row of each item', () => {
     const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
     const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')
 
-    it('offre un bouton pour chaque objet des onglets normaux, pas pour les piles de Runes', async () => {
+    it('offers a button for each item of the normal tabs, not for the stacks of Runes', async () => {
       const w = await sheet()
       for (const name of ['Shako', 'Épée', 'Lance']) {
         expect(toggle(w, name)?.exists(), name).toBe(true)
@@ -942,7 +948,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(w.find('.stacks button.buffer-toggle').exists()).toBe(false)
     })
 
-    it("met l'objet dans le tampon, le confirme et le marque à côté de son nom, sans changer l'objet affiché", async () => {
+    it('puts the item in the buffer, confirms it and marks it next to its name, the item shown unchanged', async () => {
       const add = vi
         .spyOn(api, 'addToBuffer')
         .mockResolvedValue(bufferView({ entries: [buffered('/Shared#2', 'Épée')] }))
@@ -956,7 +962,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it("retire du tampon, par sa référence, l'objet qui y est", async () => {
+    it('removes from the buffer, by its reference, the item that is in it', async () => {
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Shared#1', 'Shako')] }))
       const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
       const w = await sheet()
@@ -966,7 +972,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(mark(w, 'Shako')!.exists()).toBe(false)
     })
 
-    it("lit le tampon à l'ouverture du coffre, et le relit quand les sauvegardes changent", async () => {
+    it('reads the buffer when the stash opens, and again when the saves change', async () => {
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Shared#1', 'Shako')] }))
       const w = await sheet()
       expect(api.buffer).toHaveBeenCalledOnce()
@@ -980,8 +986,8 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     })
   })
 
-  describe('favoris, depuis la ligne de chaque objet', () => {
-    /** objet d'une liste, porté par ces objets de la fiche */
+  describe('favourites, from the row of each item', () => {
+    /** item of a list, held by these items of the sheet */
     const entry = (id: string, ...copies: string[]) =>
       ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
     const LISTS = {
@@ -997,9 +1003,9 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       store.openFavourites = null
     })
 
-    it("montre ★ et + au bout de chaque ligne, après le tampon : ★ dorée si l'objet est dans une liste", async () => {
+    it('shows ★ and + at the end of each row, after the buffer: a golden ★ when the item is in a list', async () => {
       const w = await sheet()
-      // une seule lecture, bien que la fiche et sa barre de sélection les suivent toutes les deux
+      // a single reading, although the sheet and its selection bar both follow them
       expect(api.favourites).toHaveBeenCalledOnce()
       const last = row(w, 'Shako')!.element.lastElementChild!
       expect(last.classList.contains('favourite-buttons')).toBe(true)
@@ -1009,7 +1015,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(w.find('.stacks .favourite-buttons').exists()).toBe(false)
     })
 
-    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un objet d'une liste, et lui seul", async () => {
+    it('marks with a golden ★, after the mark of the buffer, the name of an item of a list, and only it', async () => {
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Shared#1', 'Shako')] }))
       const w = await sheet()
       const mark = row(w, 'Shako')!.get('.item-text .favourite-mark')
@@ -1018,21 +1024,21 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(row(w, 'Épée')!.find('.favourite-mark').exists()).toBe(false)
     })
 
-    it('les désactive sur un objet compact', async () => {
+    it('disables them on a compact item', async () => {
       vi.mocked(api.stash).mockResolvedValue(stashOf(STASH_ITEMS.map((r) => ({ ...r, compact: r.id === '/Shared#3' }))))
       const w = await sheet()
       expect(buttons(w, 'Lance').find('.star').attributes('disabled')).toBeDefined()
       expect(buttons(w, 'Shako').find('.star').attributes('disabled')).toBeUndefined()
     })
 
-    it("★ ouvre Transfert › Favoris sur les listes de l'objet", async () => {
+    it('★ opens Transfer › Favourites on the lists of the item', async () => {
       const w = await sheet()
       await buttons(w, 'Shako').find('.star').trigger('click')
       expect(store.openFavourites).toEqual({ itemId: '/Shared#1' })
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it("+ ajoute l'objet à la liste cochée", async () => {
+    it('+ adds the item to the ticked list', async () => {
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await sheet()
       await buttons(w, 'Épée').find('.add').trigger('click')
@@ -1041,7 +1047,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(add).toHaveBeenCalledWith('Runes', '/Shared#2')
     })
 
-    it("+ crée une liste et y ajoute l'objet", async () => {
+    it('+ creates a list and adds the item to it', async () => {
       const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await sheet()

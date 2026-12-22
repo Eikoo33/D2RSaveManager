@@ -3,13 +3,14 @@ import { nextTick, onMounted, ref } from 'vue'
 import { t } from '../i18n'
 
 /**
- * Menu des listes de favoris, ouvert sous un bouton (+ d'une ligne d'objet, « Ajouter à une liste… » de la barre de
- * sélection) ; le parent le montre et le ferme. Composant pur : il reçoit les listes et émet les actions.
- * - avec `checked` (listes où est l'objet, + d'une ligne) : une case par liste, cochée quand l'objet y est (`toggle`) ;
- * - sans (plusieurs objets) : un bouton par liste (`add`) ;
- * - puis « Nouvelle liste… », qui montre un champ et « Créer » (`create`, nom sans espaces autour, vide refusé) ;
- * - Échap émet `escape`.
- * À son ouverture, le clavier prend son premier élément.
+ * Menu of the favourite lists, opened under a button (+ of an item row, "Add to a list…" of the selection bar); the
+ * parent shows and closes it. Pure component: it receives the lists and emits the actions.
+ * - with `checked` (lists that hold the item, + of a row): one checkbox per list, ticked when the item is in it
+ *   (`toggle`);
+ * - without it (several items): one button per list (`add`);
+ * - then "New list…", which shows a field and "Create" (`create`, name without spaces around it, empty refused);
+ * - Escape emits `escape`.
+ * When it opens, the keyboard takes its first element.
  */
 defineProps<{ lists: string[]; checked?: string[] }>()
 const emit = defineEmits<{
@@ -21,7 +22,7 @@ const emit = defineEmits<{
 
 const menu = ref<HTMLElement | null>(null)
 const nameInput = ref<HTMLInputElement | null>(null)
-/** le champ du nom d'une nouvelle liste est affiché */
+/** the field of the name of a new list is shown */
 const naming = ref(false)
 const name = ref('')
 
@@ -39,7 +40,7 @@ function create() {
 </script>
 
 <template>
-  <div ref="menu" class="menu" role="menu" @keydown.esc="emit('escape')">
+  <div ref="menu" class="menu floats" role="menu" @keydown.esc="emit('escape')">
     <template v-if="checked">
       <label v-for="list in lists" :key="list" role="menuitemcheckbox" :aria-checked="checked.includes(list)">
         <input
@@ -73,7 +74,7 @@ function create() {
 </template>
 
 <style scoped>
-/* même cadre que les listes de SizeSelect et ExportMenu, sous le bouton, aligné sur son bord droit */
+/* the frame is the one of what floats (.floats of style.css); under the button, aligned with its right edge */
 .menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -84,10 +85,6 @@ function create() {
   gap: 2px;
   min-width: 180px;
   padding: 4px;
-  background: var(--panel);
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .menu label,
 .menu .list,
@@ -96,7 +93,7 @@ function create() {
   align-items: center;
   gap: 6px;
   padding: 5px 8px;
-  border-radius: 4px;
+  border-radius: calc(var(--radius-float) - 4px);
   white-space: nowrap;
   text-align: left;
 }
@@ -106,7 +103,8 @@ function create() {
 .menu .list:focus-visible,
 .menu .new:hover,
 .menu .new:focus-visible {
-  background: var(--panel-3);
+  background: var(--chosen-bg);
+  color: var(--gold-pale);
 }
 .create-form {
   display: flex;

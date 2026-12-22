@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
- * Barre du pourcentage trouvé d'une collection ou d'une de ses catégories, remplie en or sombre, en vert de succès à
- * 100 % (tout est trouvé : collectionPercent n'arrondit à 100 que dans ce cas).
+ * Bar of the percentage found of a collection or of one of its categories, filled in dark gold, in the green of a
+ * success at 100% (everything is found: collectionPercent only rounds to 100 in that case).
  */
 defineProps<{
-  /** nom de ce qui est mesuré, pour le lecteur d'écran */
+  /** name of what is measured, for the screen reader */
   label: string
-  /** pourcentage trouvé, entier de 0 à 100 */
+  /** percentage found, integer from 0 to 100 */
   percent: number
 }>()
 </script>
@@ -26,11 +26,11 @@ defineProps<{
 </template>
 
 <style scoped>
-/* comme la barre d'expérience : fond des pastilles, remplie en or sombre ; complète en vert de succès */
+/* like the experience bar: background of the badges, filled in dark gold; in the green of a success when complete */
 .collection-bar {
   height: 6px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--panel-2);
   overflow: hidden;
 }
@@ -39,6 +39,6 @@ defineProps<{
   background: var(--gold-dim);
 }
 .complete .fill {
-  background: #9fd49a;
+  background: var(--ok);
 }
 </style>

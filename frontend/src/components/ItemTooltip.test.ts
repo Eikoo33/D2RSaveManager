@@ -46,16 +46,16 @@ const rune = (code: string, name: string) => item({ code, name, baseName: name, 
 
 const tip = (it: DescribedItem, wearer?: Wearer) => mount(ItemTooltip, { props: { item: it, wearer } })
 
-/** textes des lignes ordinaires de la fiche */
+/** texts of the ordinary lines of the card */
 const lines = (w: ReturnType<typeof tip>) => w.findAll('.line').map((l) => [l.text(), l.classes()])
 
 beforeEach(() => {
-  // l'interface en français, les objets en anglais : la fiche suit la langue des objets
+  // the interface in French, the items in English: the card follows the language of the items
   store.status = { language: 'fr', itemLanguage: 'en' } as Status
 })
 
-describe("fiche d'un objet", () => {
-  it("montre l'image réelle à l'échelle de sa taille d'inventaire, 28 px par case", () => {
+describe('card of an item', () => {
+  it('shows the real image at the scale of its inventory size, 28 px per cell', () => {
     const w = tip(item())
     const picture = w.get('.picture')
     expect(picture.classes()).toEqual(['picture', 'q-unique'])
@@ -69,7 +69,7 @@ describe("fiche d'un objet", () => {
     )
   })
 
-  it("dessine le pictogramme de la catégorie sur une case et demie quand l'objet n'a pas d'image", () => {
+  it('draws the pictogram of the category over a cell and a half when the item has no image', () => {
     const ring = item({ code: 'zzz', category: 'ring' })
     const icon = itemTypeIcon('zzz', 'ring')
     const w = tip(ring)
@@ -78,7 +78,7 @@ describe("fiche d'un objet", () => {
     expect(w.findAll('.picture svg path').map((p) => p.attributes('d'))).toEqual(icon.kind === 'svg' ? icon.paths : [])
   })
 
-  it('affiche le nom dans la couleur de la qualité, la base dans la même couleur, et la qualité et le type', () => {
+  it('shows the name in the colour of the quality, the base in the same colour, and the quality and the type', () => {
     const w = tip(item())
     expect(w.get('.name').text()).toBe('Bloodletter')
     expect(w.get('.name').classes()).toEqual(['name', 'q-unique'])
@@ -87,7 +87,7 @@ describe("fiche d'un objet", () => {
     expect(w.get('.meta').text()).toBe('Unique · Sword')
   })
 
-  it("ajoute le rang de la base et le niveau de l'objet, dans la langue des objets", () => {
+  it('adds the tier of the base and the level of the item, in the language of the items', () => {
     expect(tip(item({ tier: 'exceptional', itemLevel: 85 })).get('.meta').text()).toBe(
       'Unique · Sword · Exceptional · iLvl 85',
     )
@@ -95,22 +95,22 @@ describe("fiche d'un objet", () => {
     expect(tip(item({ tier: 'elite' })).get('.meta').text()).toBe('Unique · Sword · Élite')
   })
 
-  it("n'affiche pas la base quand elle porte le nom de l'objet", () => {
+  it('does not show the base when it has the name of the item', () => {
     expect(tip(item({ name: 'Gladius', quality: 'normal' })).find('.base').exists()).toBe(false)
   })
 
-  it("écrit le nom d'une rune en orange, son image teintée de même", () => {
+  it('writes the name of a rune in orange, its image tinted the same', () => {
     const w = tip(rune('r07', 'Tal Rune'))
     expect(w.get('.name').classes()).toEqual(['name', 'q-rune'])
     expect(w.get('.picture').classes()).toEqual(['picture', 'q-rune'])
   })
 
-  it("grise la base d'un objet normal", () => {
+  it('greys the base of a normal item', () => {
     const w = tip(item({ name: 'Superior Gladius', quality: 'normal' }))
     expect(w.get('.base').classes()).toEqual(['base', 'q-inferior'])
   })
 
-  it("montre les runes d'un mot runique dans l'ordre, en image, ou par leur nom sans image", () => {
+  it('shows the runes of a runeword in order, as images, or by their name without an image', () => {
     const w = tip(
       item({
         name: 'Spirit',
@@ -131,11 +131,11 @@ describe("fiche d'un objet", () => {
     expect(runes[1].get('.rune-text').text()).toBe('Rune inconnue')
   })
 
-  it("ne montre pas de runes pour un objet serti qui n'est pas un mot runique", () => {
+  it('shows no runes for a socketed item that is not a runeword', () => {
     expect(tip(item({ sockets: 1, socketed: [rune('r07', 'Tal Rune')] })).find('.runes').exists()).toBe(false)
   })
 
-  it('liste défense, durabilité, quantité, niveau requis et objet non identifié', () => {
+  it('lists the defence, durability, quantity, required level and unidentified item', () => {
     const w = tip(item({ defense: 0, durability: 12, maxDurability: 30, quantity: 0, levelReq: 15, identified: false }))
     expect(lines(w)).toEqual([
       ['Defense: 0', ['line']],
@@ -148,11 +148,11 @@ describe("fiche d'un objet", () => {
     expect(lines(tip(item({ defense: 120 })))).toEqual([['Défense : 120', ['line']]])
   })
 
-  it("n'affiche aucune de ces lignes quand elles ne s'appliquent pas", () => {
+  it('shows none of these lines when they do not apply', () => {
     expect(lines(tip(item({ maxDurability: 0, levelReq: 0, strengthReq: 0, dexterityReq: 0 })))).toEqual([])
   })
 
-  it("montre les exigences dans l'ordre du jeu : classe, dextérité, force, puis niveau", () => {
+  it('shows the requirements in the order of the game: class, dexterity, strength, then level', () => {
     const bow = item({
       levelReq: 15,
       strengthReq: 25,
@@ -178,7 +178,7 @@ describe("fiche d'un objet", () => {
     ])
   })
 
-  it('dessine en rouge chaque exigence que le porteur ne remplit pas, et elle seule', () => {
+  it('draws in red each requirement that the wearer does not meet, and only it', () => {
     const necro = { id: 2, name: 'Necromancer' }
     const req = item({ levelReq: 30, strengthReq: 100, dexterityReq: 80, requiredClass: necro })
     const short = { level: 29, strength: 99, dexterity: 79, classId: 1 }
@@ -192,7 +192,7 @@ describe("fiche d'un objet", () => {
     expect(lines(tip(req, exact)).map(([, c]) => c)).toEqual([['line'], ['line'], ['line'], ['line']])
   })
 
-  it('ne vérifie jamais la classe d’un porteur sans classe (mercenaire)', () => {
+  it('never checks the class of a wearer without a class (mercenary)', () => {
     const req = item({ levelReq: 30, requiredClass: { id: 2, name: 'Necromancer' } })
     const merc = { level: 29, strength: 0, dexterity: 0, classId: null }
     expect(lines(tip(req, merc))).toEqual([
@@ -201,7 +201,7 @@ describe("fiche d'un objet", () => {
     ])
   })
 
-  it('liste les propriétés, puis les bonus de set', () => {
+  it('lists the properties, then the set bonuses', () => {
     const w = tip(item({ properties: ['+20% Enhanced Damage', '+10 to Life'], setBonuses: ['+50 to Mana (2 Items)'] }))
     expect(w.findAll('.props > div').map((d) => d.text())).toEqual(['+20% Enhanced Damage', '+10 to Life'])
     expect(w.get('.set .set-title').text()).toBe('Set bonuses')
@@ -210,14 +210,14 @@ describe("fiche d'un objet", () => {
     expect(tip(item()).find('.set').exists()).toBe(false)
   })
 
-  it('indique un objet éthéré, serti, ou les deux', () => {
+  it('tells an ethereal item, a socketed one, or both', () => {
     const state = (over: Partial<DescribedItem>) => tip(item(over)).get('.props').text()
     expect(state({ ethereal: true, sockets: 4 })).toBe('Ethereal (Cannot be Repaired), Socketed (4)')
     expect(state({ ethereal: true })).toBe('Ethereal (Cannot be Repaired)')
     expect(state({ sockets: 3 })).toBe('Socketed (3)')
   })
 
-  it('détaille les objets sertis, avec leur qualité et leurs propriétés quand ils en ont', () => {
+  it('details the socketed items, with their quality and their properties when they have some', () => {
     const jewel = item({
       name: 'Rainbow Facet',
       quality: 'unique',

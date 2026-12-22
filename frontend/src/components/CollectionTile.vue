@@ -6,16 +6,16 @@ import { t } from '../i18n'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
- * Tuile d'une entrée du mur de la collection : son image (un mot runique : ses runes côte à côte, dans l'ordre), son
- * nom dessous, dans la couleur de sa qualité, un peu plus petit quand un de ses mots sortirait de la tuile.
- * - manquante : grisée, simple image (rien à ouvrir) ;
- * - trouvée : un bouton qui émet `open` avec lui-même (le mur y rend le focus) ; plus possédée, une marque discrète ;
- * - nouveauté (`find.novelty`) : bordure dorée et « Nouveau ».
- * `shown` : son détail est ouvert (contour bleu de l'objet affiché).
+ * Tile of an entry of the collection wall: its image (a runeword: its runes side by side, in order), its name below, in
+ * the colour of its quality, a little smaller when one of its words would leave the tile.
+ * - missing: greyed, a plain image (nothing to open);
+ * - found: a button that emits `open` with itself (the wall gives the focus back to it); no longer owned, a discreet
+ *   mark;
+ * - new find (`find.novelty`): gold border and "New".
+ * `shown`: its detail is open (gold mark of the item shown, style.css).
  */
 const props = defineProps<{ entry: CollectionEntry; shown?: boolean }>()
 const emit = defineEmits<{ open: [tile: HTMLElement] }>()
-
 
 const found = computed(() => props.entry.state !== 'missing')
 const novelty = computed(() => props.entry.find?.novelty === true)
@@ -27,10 +27,10 @@ const label = computed(() =>
 )
 
 const runeword = computed(() => props.entry.runes.length > 0)
-/** taille du nom : réduite quand un mot sortirait de la tuile ; un mot runique élargit sa tuile et la garde */
+/** size of the name: reduced when a word would leave the tile; a runeword widens its tile and keeps it */
 const fit = computed(() => (runeword.value ? '' : nameFit(props.entry.name)))
 
-/** images de la tuile : les runes d'un mot runique, sinon l'image (ou le pictogramme) de l'entrée */
+/** images of the tile: the runes of a runeword, otherwise the image (or the pictogram) of the entry */
 const pictures = computed(() =>
   runeword.value
     ? props.entry.runes.map((code) => itemTypeIcon(code, 'rune'))
@@ -47,6 +47,7 @@ const pictures = computed(() =>
     :role="found ? undefined : 'img'"
     :title="label"
     :aria-label="label"
+    :aria-current="shown || undefined"
     @click="found && emit('open', $event.currentTarget as HTMLElement)"
   >
     <span class="pic" aria-hidden="true">
@@ -67,7 +68,7 @@ const pictures = computed(() =>
 </template>
 
 <style scoped>
-/* tuile compacte : image de 44 px, nom sur deux lignes au plus ; un mot runique s'élargit pour ses runes */
+/* compact tile: image of 44 px, name on two lines at most; a runeword widens for its runes */
 .tile {
   position: relative;
   display: flex;
@@ -78,8 +79,7 @@ const pictures = computed(() =>
   min-height: 86px;
   padding: 6px 4px 5px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: rgba(8, 7, 6, 0.55);
+  background: var(--well);
   color: var(--text);
   font: inherit;
   text-align: center;
@@ -123,22 +123,16 @@ button.tile:hover {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-family: Georgia, serif;
+  font-family: var(--body);
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.2;
 }
-/* nom dont un mot sortirait de la tuile (nameFit) : un, deux ou trois crans plus petit */
+/* name with a word that would leave the tile (nameFit): one step smaller */
 .name.smaller {
   font-size: 10.5px;
 }
-.name.smallest {
-  font-size: 10px;
-}
-.name.tightest {
-  font-size: 9.5px;
-}
-/* manquante : image grise et effacée, nom en texte secondaire (contraste 6,7:1 sur le fond de la tuile) */
+/* missing: grey and faded image, name in the secondary text colour */
 .missing .pic {
   filter: grayscale(1);
   opacity: 0.4;
@@ -147,7 +141,7 @@ button.tile:hover {
   color: var(--muted);
   font-weight: normal;
 }
-/* plus possédée : bordure en tirets et petit cercle barré dans le coin haut droit */
+/* no longer owned: dashed border and small crossed circle in the top right corner */
 .notOwned {
   border-style: dashed;
   border-color: var(--border-strong);
@@ -162,7 +156,7 @@ button.tile:hover {
   stroke: var(--muted);
   stroke-width: 1.3;
 }
-/* nouveauté : bordure dorée et pastille « Nouveau », comme la pastille des nouveautés de l'onglet */
+/* new find: gold border and "New" label, like the one of the new finds of the tab */
 .tile.novelty {
   border-color: var(--gold);
 }
@@ -173,17 +167,10 @@ button.tile:hover {
   transform: translateX(-50%);
   padding: 0 5px;
   border: 1px solid var(--gold-dim);
-  border-radius: 999px;
   background: var(--panel-2);
   color: var(--gold);
   font-size: 9.5px;
   line-height: 13px;
   white-space: nowrap;
-}
-/* détail ouvert : contour bleu de l'objet affiché */
-.tile.shown {
-  outline: 2px solid var(--selected);
-  outline-offset: -1px;
-  background: rgba(24, 40, 78, 0.9);
 }
 </style>

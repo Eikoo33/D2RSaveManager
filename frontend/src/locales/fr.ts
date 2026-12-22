@@ -1,7 +1,7 @@
 import type { LanguageDef } from '../i18n'
 import type { Key } from './en'
 
-// Français : Record<Key, string> fait refuser par vue-tsc une clé manquante ou en trop.
+// French: with Record<Key, string>, vue-tsc refuses a missing or an extra key.
 const messages: Record<Key, string> = {
   'tab.characters': 'Personnages',
   'tab.items': 'Objets',
@@ -40,6 +40,7 @@ const messages: Record<Key, string> = {
   'gameMode.hardcore.false': 'Softcore',
   'gameMode.hardcore.true': 'Hardcore',
   'gameMode.shown': 'Mode de jeu affiché',
+  'gameMode.locked': 'Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres.',
   'gameMode.switch': 'Basculer',
   'gameMode.switchHint': 'Afficher les sauvegardes du mode choisi',
   'gameMode.name': '{kind}, {hardcore}',
@@ -484,13 +485,13 @@ const messages: Record<Key, string> = {
   'chars.unselectAll': 'Tout décocher',
   'chars.selected': '{n} sélectionnés',
   'chars.selectedOne': '{n} sélectionné',
-  // objets choisis pour un déplacement
+  // items picked for a move
   'pick.count': '{n} objets sélectionnés',
   'pick.countOne': '{n} objet sélectionné',
   'pick.toggle': 'Sélectionner pour le déplacement',
   'pick.clearHint': 'Décoche tous les objets sélectionnés',
   'pick.moveHint': 'Choisir où déplacer les objets sélectionnés',
-  // fenêtre de déplacement d'objets
+  // window that moves items
   'itemMove.title': 'Déplacer {n} objets',
   'itemMove.carryConflict':
     'Inventaire : un seul de ce type est permis par le jeu, ce personnage en a plusieurs : {names}.',
@@ -590,6 +591,7 @@ const messages: Record<Key, string> = {
   'layout.inventory': 'Inventaire',
   'layout.stash': 'Coffre personnel',
   'layout.weaponSet': "Jeu d'armes {n}",
+  'layout.weaponSets': "Jeu d'armes",
   'layout.slot.head': 'Tête',
   'layout.slot.neck': 'Amulette',
   'layout.slot.torso': 'Armure',
@@ -636,7 +638,6 @@ const messages: Record<Key, string> = {
   'stash.card.sets': 'Sets : {n}',
   'stash.card.runewords': 'Mots runiques : {n}',
   'stash.card.gold': 'Or : {gold}',
-  'stash.gold': 'Or dans le coffre : {gold}',
   'stash.allTabs': 'Tous les onglets',
   'stash.modified': 'Modifié le {date}',
 
@@ -648,8 +649,11 @@ const messages: Record<Key, string> = {
 
   'detail.levelLine': '{cls} niveau {n}',
   'detail.archived': 'Archivé : {folder}',
-  'detail.goldCharacter': 'Or sur le personnage : {gold}',
-  'detail.goldStash': 'Or dans le coffre personnel : {gold}',
+  'legend.title': 'Légende',
+  'gold.picture': 'Or',
+  'gold.character': 'Personnage :',
+  'gold.personalStash': 'Coffre personnel :',
+  'gold.stash': 'Coffre :',
   'close': 'Fermer',
   'toast.close': 'Fermer le message',
   'detail.backToActiveCharacters': 'Remettre dans les personnages actifs',
@@ -824,7 +828,7 @@ const messages: Record<Key, string> = {
   'stats.source.penalty': 'Pénalité de difficulté',
   'stats.source.cap': 'Plafond',
   'stats.source.total': 'Total',
-  // durées : sous la seconde, puis en secondes (formatDuration) ; en jours et heures (formatDays)
+  // durations: under one second, then in seconds (formatDuration); in days and hours (formatDays)
   'duration.ms': '{n} ms',
   'duration.s': '{n} s',
   'duration.underHour': "moins d'une heure",

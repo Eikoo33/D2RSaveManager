@@ -6,33 +6,32 @@ import { skillIcon } from '../skillIcons'
 import StatSources from './StatSources.vue'
 
 /**
- * colonne de droite de l'onglet Compétences : le détail de la compétence choisie, son arbre (ou « donnée par les
- * objets », `tree` nul, ou « aura donnée par un objet » pour une aura d'un objet), puis son type (l'élément de ses
- * dégâts, dans sa couleur du jeu, s'il en a un), pour une compétence d'arbre, son niveau requis, ses prérequis et ses
- * points investis, enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau
- * (`StatSources`, comme l'infobulle de l'arbre, ici dans la colonne). Ses libellés (« Fermer », « Type », « Niveau requis »…, le titre de la composition) suivent la
- * langue de l'interface (`t`, demande de l'utilisateur, 2026-12-15) ; ce qui vient du jeu suit celle des objets : noms
- * de la compétence, de son arbre et de ses prérequis (du serveur), valeur de l'élément (`tItem`) et lignes de la
- * composition (`item-texts`). Le nom d'un objet de la composition est cliquable : `pick` demande à montrer l'objet
- * dans la fiche.
+ * right column of the Skills tab: the detail of the chosen skill, its tree (or "given by the items", null `tree`, or
+ * "aura given by an item" for an aura of an item), then its type (the element of its damage, in its game colour, if it
+ * has one), for a tree skill, its required level, its prerequisites and its points spent, finally its level with each
+ * weapon set, the one shown highlighted, and the composition of this level (`StatSources`, like the tooltip of the
+ * tree, here in the column). Its labels ("Close", "Type", "Required level"…, the title of the composition) follow the
+ * language of the interface (`t`, user request, 2026-12-15); what comes from the game follows the one of the items:
+ * names of the skill, of its tree and of its prerequisites (from the server), value of the element (`tItem`) and lines
+ * of the composition (`item-texts`). The name of an item of the composition is clickable: `pick` asks to show the item
+ * in the sheet.
  *
- * Sert aussi à la colonne de droite de l'onglet Mercenaire pour une aura de ses objets (`MercenaryAura`, sans arbre ni
- * jeu d'armes : le mercenaire n'en a qu'un) : « aura donnée par un objet », son type, son seul niveau et sa
- * composition.
+ * Also serves the right column of the Mercenary tab for an aura of its items (`MercenaryAura`, without a tree or a
+ * weapon set: the mercenary has only one): "aura given by an item", its type, its only level and its composition.
  */
 const props = withDefaults(
   defineProps<{ skill: SkillCell | ItemSkillLine | MercenaryAura; tree?: SkillTree | null; weaponSet?: number }>(),
   { tree: null, weaponSet: 0 },
 )
-/** retour au résumé des compétences ; objet à montrer (son `ItemRecord.id`) */
+/** back to the summary of the skills; item to show (its `ItemRecord.id`) */
 const emit = defineEmits<{ back: []; pick: [itemId: string] }>()
 
 const SETS = ['I', 'II']
 
-/** identifiant de l'icône : `skill` pour une aura du mercenaire, `icon` sinon */
+/** identifier of the icon: `skill` for an aura of the mercenary, `icon` otherwise */
 const icon = computed(() => ('skill' in props.skill ? props.skill.skill : props.skill.icon))
 
-/** origine sous le nom : l'arbre d'une compétence d'arbre, sinon compétence ou aura des objets */
+/** origin under the name: the tree of a tree skill, otherwise skill or aura of the items */
 const origin = computed(() => {
   const s = props.skill
   if ('base' in s) return props.tree!.name
@@ -40,8 +39,8 @@ const origin = computed(() => {
 })
 
 /**
- * lignes du niveau : une par jeu d'armes, celui affiché distingué ; une seule, sans jeu d'armes, pour une aura du
- * mercenaire
+ * lines of the level: one per weapon set, the one shown highlighted; a single one, without a weapon set, for an aura of
+ * the mercenary
  */
 const levels = computed(() => {
   const s = props.skill
@@ -53,7 +52,7 @@ const levels = computed(() => {
   }))
 })
 
-/** composition du niveau montré (celui du jeu d'armes affiché) : montrée seulement s'il n'est pas nul */
+/** composition of the level shown (the one of the weapon set shown): shown only if it is not zero */
 const composition = computed(() => {
   const s = props.skill
   if ('skill' in s) return { title: t('skills.detail.compositionNoSet'), lines: s.sources, total: s.level }
@@ -64,7 +63,7 @@ const composition = computed(() => {
   }
 })
 
-/** compétence d'un arbre : ses lignes propres (prérequis seulement s'il y en a) ; aucune pour celle des objets */
+/** skill of a tree: its own lines (prerequisites only if there are some); none for the one of the items */
 const treeRows = computed(() => {
   const s = props.skill
   if (!('base' in s)) return []
@@ -84,7 +83,7 @@ const treeRows = computed(() => {
       <img v-if="skillIcon(icon)" class="skill-icon" :src="skillIcon(icon)" :alt="skill.name" draggable="false" />
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
       <div>
-        <h4>{{ skill.name }}</h4>
+        <h4 class="detail-name">{{ skill.name }}</h4>
         <div class="origin muted">{{ origin }}</div>
       </div>
     </div>
@@ -103,7 +102,7 @@ const treeRows = computed(() => {
       </tr>
     </table>
     <div v-if="composition.total" class="composition">
-      <h5>{{ composition.title }}</h5>
+      <h5 class="sub-title">{{ composition.title }}</h5>
       <StatSources
         :lines="composition.lines"
         :total="composition.total"
@@ -116,8 +115,8 @@ const treeRows = computed(() => {
 </template>
 
 <style scoped>
-/* comme le détail d'une quête : « Fermer », l'icône agrandie à côté du nom et de l'arbre, puis un tableau de lignes
-   sous un filet ; le jeu d'armes affiché distingué comme une quête choisie (fond, filet d'or à gauche) */
+/* like the detail of a quest: "Close", the enlarged icon next to the name and the tree, then a table of lines under a
+   thin line; the weapon set shown highlighted like a chosen quest (background, gold line on the left) */
 .close {
   margin-bottom: 10px;
 }
@@ -132,7 +131,6 @@ const treeRows = computed(() => {
   height: 64px;
   flex: none;
   border: 1px solid var(--border);
-  border-radius: 6px;
   background: var(--panel-2);
 }
 .no-image {
@@ -146,9 +144,7 @@ const treeRows = computed(() => {
 }
 .skill-title h4 {
   margin: 0;
-  font-family: Georgia, serif;
   font-size: 16px;
-  font-weight: normal;
   color: var(--gold);
 }
 table.facts {
@@ -177,20 +173,19 @@ table.facts {
 .facts tr.shown > :first-child {
   box-shadow: inset 2px 0 0 var(--gold);
 }
-/* composition : sous un petit titre or, le bloc de l'infobulle posé dans la colonne (ni flottant ni ombré), à la
-   largeur de son texte, aligné à gauche (retour de l'utilisateur, 2026-12-15 : il prenait toute la colonne) ; il
-   capte la souris, pour ses noms d'objets cliquables */
-h5 {
+/* composition: under a small gold title, the block of the tooltip placed in the column (neither floating nor shadowed),
+   at the width of its text, aligned on the left (user feedback, 2026-12-15: it took the whole column); it catches the
+   mouse, for its clickable item names */
+.sub-title {
   margin: 12px 0 4px;
-  font-family: Georgia, serif;
   font-size: 12.5px;
-  font-weight: normal;
   color: var(--gold);
 }
 .composition :deep(.sources) {
   position: static;
   width: fit-content;
   margin: 0;
+  border-radius: var(--radius);
   box-shadow: none;
   pointer-events: auto;
 }

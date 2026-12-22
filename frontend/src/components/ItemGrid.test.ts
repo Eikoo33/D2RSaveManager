@@ -10,7 +10,7 @@ import ItemGrid from './ItemGrid.vue'
 
 function record(id: string, x: number, y: number, over: Partial<DescribedItem> = {}): ItemRecord {
   const item = {
-    name: `Objet ${id}`,
+    name: `Item ${id}`,
     code: 'hax',
     category: 'weap',
     quality: 'magic',
@@ -40,31 +40,31 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe("grille d'objets", () => {
-  it('fixe le nombre de colonnes et de lignes de la grille', () => {
+describe('item grid', () => {
+  it('sets the number of columns and rows of the grid', () => {
     const w = mount(ItemGrid, { props: { items: [], cols: 10, rows: 4 } })
     expect(w.get('.grid.cells').attributes('style')).toBe('--cols: 10; --rows: 4;')
     expect(w.findAll('.grid > *')).toHaveLength(0)
   })
 
-  it('pose chaque objet à sa position et à sa taille, avec son nom en infobulle et la teinte de sa qualité', () => {
+  it('places each item at its position and size, with its name as tooltip and the colour of its quality', () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING, RUNEWORD], cols: 10, rows: 4, selectedId: 'w' } })
     const tiles = w.findAll('button.tile')
     expect(tiles.map((b) => [b.attributes('title'), b.attributes('style'), b.classes()])).toEqual([
-      ['Objet a', 'grid-column: 3 / span 1; grid-row: 2 / span 3;', ['tile', 'q-magic']],
-      // taille inconnue : une case
-      ['Objet r', 'grid-column: 1 / span 1; grid-row: 1 / span 1;', ['tile', 'q-set', 'eth']],
-      ['Objet w', 'grid-column: 6 / span 2; grid-row: 1 / span 3;', ['tile', 'q-runeword', 'sel']],
+      ['Item a', 'grid-column: 3 / span 1; grid-row: 2 / span 3;', ['tile', 'q-magic']],
+      // unknown size: one cell
+      ['Item r', 'grid-column: 1 / span 1; grid-row: 1 / span 1;', ['tile', 'q-set', 'eth']],
+      ['Item w', 'grid-column: 6 / span 2; grid-row: 1 / span 3;', ['tile', 'q-runeword', 'sel']],
     ])
   })
 
-  it("borde la case d'une rune comme celle d'un objet ordinaire : seul son nom est orange", () => {
+  it('frames the tile of a rune like the one of an ordinary item: only its name is orange', () => {
     const rune = record('k', 0, 0, { code: 'r01', category: 'rune', quality: 'normal', invHeight: 1 })
     const tile = mount(ItemGrid, { props: { items: [rune], cols: 10, rows: 4 } }).get('button.tile')
     expect(tile.classes()).toEqual(['tile', 'q-normal'])
   })
 
-  it("montre l'image réelle de l'objet, ou le pictogramme de sa catégorie", () => {
+  it('shows the real image of the item, or the pictogram of its category', () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4 } })
     const [axe, ring] = w.findAll('button.tile')
     expect(axe.get('img').attributes('src')).toMatch(/\/bases\/handaxe\.png$/)
@@ -77,13 +77,13 @@ describe("grille d'objets", () => {
     ])
   })
 
-  it("envoie l'objet cliqué", async () => {
+  it('sends the clicked item', async () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4 } })
     await w.findAll('button.tile')[1].trigger('click')
     expect(w.emitted('select')).toEqual([[RING]])
   })
 
-  it("hachure les cases des objets cachés non servis, avec une infobulle dans la langue de l'interface", () => {
+  it('hatches the cells of the hidden items not served, with a tooltip in the language of the interface', () => {
     store.status = { language: 'fr' } as Status
     const hidden = [{ location: 'inventory', x: 9, y: 3, width: 1, height: 1 }]
     const w = mount(ItemGrid, { props: { items: [], cols: 10, rows: 4, hidden } })
@@ -92,7 +92,7 @@ describe("grille d'objets", () => {
     expect(cell.attributes('title')).toBe('Objet divers (non listé)')
   })
 
-  it('montre en vert les emplacements libres demandés', () => {
+  it('shows the requested free spots in green', () => {
     const highlight = [
       { x: 0, y: 0, w: 1, h: 2 },
       { x: 4, y: 1, w: 2, h: 2 },
@@ -105,10 +105,10 @@ describe("grille d'objets", () => {
   })
 })
 
-describe('objets choisis pour un déplacement', () => {
+describe('items picked for a move', () => {
   afterEach(clearPicks)
 
-  it('marque la tuile des objets choisis, et elle seule', () => {
+  it('marks the tile of the picked items, and only it', () => {
     togglePick({ ...AXE, location: 'inventory', ownerId: '/Azula' })
     const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4 } })
     const tiles = w.findAll('.tile')
@@ -116,33 +116,67 @@ describe('objets choisis pour un déplacement', () => {
     expect(tiles[1].classes()).not.toContain('picked')
   })
 
-  it("suit la sélection quand elle change, sans changer l'objet affiché", async () => {
+  it('follows the selection when it changes, without changing the item shown', async () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, selectedId: 'a' } })
     expect(w.findAll('.tile.picked')).toHaveLength(0)
 
     togglePick({ ...RING, location: 'inventory', ownerId: '/Azula' })
     await w.vm.$nextTick()
 
-    expect(w.findAll('.tile.picked').map((t) => t.attributes('title'))).toEqual(['Objet r'])
-    expect(w.findAll('.tile.sel').map((t) => t.attributes('title'))).toEqual(['Objet a'])
+    expect(w.findAll('.tile.picked').map((t) => t.attributes('title'))).toEqual(['Item r'])
+    expect(w.findAll('.tile.sel').map((t) => t.attributes('title'))).toEqual(['Item a'])
+  })
+
+  it('ticks a picked item in its bottom left corner, the one the other marks leave free', () => {
+    togglePick({ ...AXE, location: 'inventory', ownerId: '/Azula' })
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, selectedId: 'r' } })
+    expect(w.findAll('.tile').map((t) => t.find('.pick-mark').exists())).toEqual([true, false])
+    const tick = w.get('.pick-mark')
+    expect(tick.text()).toBe('✓')
+    expect(tick.classes()).toEqual(expect.arrayContaining(['corner', 'corner-left', 'corner-bottom']))
+  })
+
+  it('keeps the tick on an item both picked and shown', () => {
+    togglePick({ ...AXE, location: 'inventory', ownerId: '/Azula' })
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4, selectedId: 'a' } })
+    expect(w.get('.tile').classes()).toEqual(expect.arrayContaining(['sel', 'picked']))
+    expect(w.find('.pick-mark').exists()).toBe(true)
+  })
+
+  it('tells the item shown and the picked items to a screen reader', () => {
+    togglePick({ ...AXE, location: 'inventory', ownerId: '/Azula' })
+    const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, selectedId: 'r' } })
+    expect(w.findAll('.tile').map((t) => [t.attributes('aria-pressed'), t.attributes('aria-current')])).toEqual([
+      ['true', undefined],
+      ['false', 'true'],
+    ])
+    expect(w.get('.pick-mark').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('shows no pick on a read-only grid (backup copy), whose items have the ids of the live ones', () => {
+    togglePick({ ...AXE, location: 'inventory', ownerId: '/Azula' })
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4, readOnly: true } })
+    expect(w.find('.pick-mark').exists()).toBe(false)
+    expect(w.get('.tile').classes()).not.toContain('picked')
+    expect(w.get('.tile').attributes('aria-pressed')).toBe('false')
   })
 })
 
-describe('glisser-déposer (onglet Transfert)', () => {
-  /** événement de glisser envoyé à la main, pour lire ensuite s'il a été accepté (preventDefault) */
+describe('drag and drop (Transfer tab)', () => {
+  /** drag event sent by hand, to read afterwards whether it was accepted (preventDefault) */
   const dispatch = (el: Element, type: string) => {
     const e = new Event(type, { bubbles: true, cancelable: true })
     el.dispatchEvent(e)
     return e
   }
 
-  it("sans glisser-déposer, ni tuile déplaçable ni case où déposer", () => {
+  it('has neither a draggable tile nor a drop cell without drag and drop', () => {
     const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4 } })
     expect(w.get('button.tile').attributes('draggable')).toBe('false')
     expect(w.find('.drop-cell').exists()).toBe(false)
   })
 
-  it("rend les tuiles déplaçables et envoie l'objet saisi, son id dans les données du glisser", async () => {
+  it('makes the tiles draggable and sends the item held, its id in the data of the drag', async () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, movable: true } })
     const tile = w.findAll('button.tile')[1]
     expect(tile.attributes('draggable')).toBe('true')
@@ -153,7 +187,7 @@ describe('glisser-déposer (onglet Transfert)', () => {
     expect(dataTransfer.effectAllowed).toBe('move')
   })
 
-  it('pose une case de dépôt sur chaque case de la grille, sous les objets', () => {
+  it('lays a drop cell on each cell of the grid, under the items', () => {
     const w = mount(ItemGrid, { props: { items: [AXE], cols: 3, rows: 2, movable: true } })
     const cells = w.findAll('.drop-cell')
     expect(cells.map((c) => c.attributes('style'))).toEqual([
@@ -164,11 +198,11 @@ describe('glisser-déposer (onglet Transfert)', () => {
       'grid-column: 2 / span 1; grid-row: 2 / span 1;',
       'grid-column: 3 / span 1; grid-row: 2 / span 1;',
     ])
-    // les cases d'abord : les tuiles s'affichent par-dessus
+    // the cells first: the tiles are drawn above them
     expect(w.get('.grid').element.lastElementChild!.classList.contains('tile')).toBe(true)
   })
 
-  it('accepte le survol des cases et envoie la case du dépôt, coin haut gauche de l’objet', async () => {
+  it('accepts the hovering of the cells and sends the cell of the drop, top left corner of the item', async () => {
     const w = mount(ItemGrid, { props: { items: [], cols: 3, rows: 2, movable: true } })
     const cell = w.findAll('.drop-cell')[5]
     expect(dispatch(cell.element, 'dragover').defaultPrevented).toBe(true)
@@ -177,7 +211,7 @@ describe('glisser-déposer (onglet Transfert)', () => {
     expect(w.emitted('drop')).toEqual([[{ x: 2, y: 1 }]])
   })
 
-  it("envoie l'objet survolé, sans rien envoyer quand le pointeur le quitte", async () => {
+  it('sends the hovered item, and nothing when the pointer leaves it', async () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4, movable: true } })
     const [axe, ring] = w.findAll('button.tile')
     await axe.trigger('mouseenter')
@@ -187,30 +221,30 @@ describe('glisser-déposer (onglet Transfert)', () => {
   })
 })
 
-describe('objets du tampon, sur la grille', () => {
+describe('items of the buffer, on the grid', () => {
   afterEach(() => (moveBuffer.entries = []))
 
-  it("marque d'une petite icône la tuile d'un objet du tampon, et elle seule", async () => {
+  it('marks the tile of an item of the buffer with a small icon, and only it', async () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RUNEWORD], cols: 10, rows: 4 } })
     expect(w.findAll('.tile .buffer-mark')).toHaveLength(0)
 
-    moveBuffer.entries = [{ reference: 'ref-a', name: 'Objet a', itemId: 'a' } as BufferedItem]
+    moveBuffer.entries = [{ reference: 'ref-a', name: 'Item a', itemId: 'a' } as BufferedItem]
     await w.vm.$nextTick()
 
     const marked = w.findAll('button.tile').filter((t) => t.find('.buffer-mark').exists())
-    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet a'])
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Item a'])
     expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
   })
 })
 
-describe('objets des listes de favoris, sur la grille', () => {
+describe('items of the favourite lists, on the grid', () => {
   afterEach(() => {
     favourites.lists = []
     moveBuffer.entries = []
   })
   const runes = { name: 'Runes', entries: [{ id: 'ga', copies: [{ id: 'a' }] }] } as FavouriteList
 
-  it("marque d'une ★ dorée, au coin bas droit, la tuile d'un objet d'une liste, et elle seule", async () => {
+  it('marks the tile of an item of a list with a gold ★ in its bottom right corner, and only it', async () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RUNEWORD], cols: 10, rows: 4 } })
     expect(w.findAll('.tile .favourite-mark')).toHaveLength(0)
 
@@ -218,142 +252,142 @@ describe('objets des listes de favoris, sur la grille', () => {
     await w.vm.$nextTick()
 
     const marked = w.findAll('button.tile').filter((t) => t.find('.favourite-mark').exists())
-    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet a'])
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Item a'])
     expect(marked[0].get('.favourite-mark').attributes('title')).toBe('In: Runes')
     expect(marked[0].get('.favourite-mark').classes()).toContain('corner-bottom')
   })
 
-  it("en lecture seule (copie de sauvegarde), ne marque ni les favoris ni le tampon", () => {
+  it('marks neither the favourites nor the buffer when read only (backup copy)', () => {
     favourites.lists = [runes]
-    moveBuffer.entries = [{ reference: 'ref-a', name: 'Objet a', itemId: 'a' } as BufferedItem]
+    moveBuffer.entries = [{ reference: 'ref-a', name: 'Item a', itemId: 'a' } as BufferedItem]
     const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4, readOnly: true } })
     expect(w.find('.tile .favourite-mark').exists()).toBe(false)
     expect(w.find('.tile .buffer-mark').exists()).toBe(false)
   })
 })
 
-describe('identifiant du jeu en double, sur la grille', () => {
-  it("marque d'un « ⧉ » orange, au coin haut gauche, la tuile d'un objet à l'identifiant en double, elle seule", () => {
+describe('duplicated game identifier, on the grid', () => {
+  it('marks the tile of an item with a duplicated identifier with an orange ⧉, top left, and only it', () => {
     const w = mount(ItemGrid, { props: { items: [{ ...AXE, duplicateId: true }, RUNEWORD], cols: 10, rows: 4 } })
     const marked = w.findAll('button.tile').filter((t) => t.find('.duplicate-mark').exists())
-    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet a'])
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Item a'])
     expect(marked[0].get('.duplicate-mark').classes()).toContain('corner-left')
   })
 })
 
-describe('objets arrivants (aperçu de « Déplacer vers… »)', () => {
-  it('distingue les tuiles des objets arrivants, et elles seules', () => {
+describe('arriving items (preview of "Move to…")', () => {
+  it('tells apart the tiles of the arriving items, and only them', () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING, RUNEWORD], cols: 10, rows: 4, arriving: ['a', 'w'] } })
     expect(w.findAll('button.tile').map((b) => [b.attributes('title'), b.classes('arriving')])).toEqual([
-      ['Objet a', true],
-      ['Objet r', false],
-      ['Objet w', true],
+      ['Item a', true],
+      ['Item r', false],
+      ['Item w', true],
     ])
   })
 
-  it("sans objet arrivant, aucune tuile n'est distinguée", () => {
+  it('tells no tile apart without an arriving item', () => {
     const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4 } })
     expect(w.find('.tile.arriving').exists()).toBe(false)
   })
 })
 
-describe('objets inutilisables (conditions non remplies, comme le fond rouge du jeu)', () => {
-  it('marque les tuiles des objets inutilisables, et elles seules, sélectionnée comprise', () => {
+describe('unusable items (requirements not met, like the red background of the game)', () => {
+  it('marks the tiles of the unusable items, and only them, the selected one included', () => {
     const w = mount(ItemGrid, {
       props: { items: [AXE, RING, RUNEWORD], cols: 10, rows: 4, unusable: ['r', 'w'], selectedId: 'w' },
     })
     expect(w.findAll('button.tile').map((b) => [b.attributes('title'), b.classes('unusable'), b.classes('sel')])).toEqual(
       [
-        ['Objet a', false, false],
-        ['Objet r', true, false],
-        ['Objet w', true, true],
+        ['Item a', false, false],
+        ['Item r', true, false],
+        ['Item w', true, true],
       ],
     )
   })
 
-  it("sans liste, aucune tuile n'est marquée", () => {
+  it('marks no tile without a list', () => {
     const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4 } })
     expect(w.find('.tile.unusable').exists()).toBe(false)
   })
 })
 
-describe("empreinte de l'objet glissé, sur la grille", () => {
+describe('footprint of the dragged item, on the grid', () => {
   afterEach(endItemDrag)
 
   const grid = (items: ItemRecord[], extra: { hidden?: OccupiedCells[]; owner?: string } = {}) =>
     mount(ItemGrid, { props: { items, cols: 10, rows: 4, movable: true, ...extra } })
-  /** case (x, y) d'une grille de 10 colonnes */
+  /** cell (x, y) of a grid of 10 columns */
   const cell = (w: VueWrapper, x: number, y: number) => w.findAll('.drop-cell')[y * 10 + x]
   const grab = (w: VueWrapper, title: string) =>
     w.get(`button.tile[title="${title}"]`).trigger('dragstart', { dataTransfer: new DataTransfer() })
-  /** empreintes affichées : leur place, et si elles sont rouges */
+  /** footprints shown: their place, and whether they are red */
   const footprints = (w: VueWrapper) =>
     w.findAll('.footprint').map((f) => [f.attributes('style'), f.classes().includes('bad')])
 
-  it("entoure en blanc les cases que l'objet occuperait, la case survolée étant son coin haut gauche", async () => {
+  it('outlines in white the cells the item would take, the hovered cell being its top left corner', async () => {
     const w = grid([AXE, RUNEWORD])
-    await grab(w, 'Objet w')
+    await grab(w, 'Item w')
     await cell(w, 0, 0).trigger('dragenter')
     expect(footprints(w)).toEqual([['grid-column: 1 / span 2; grid-row: 1 / span 3;', false]])
     expect(w.get('.footprint').classes()).toEqual(['footprint'])
   })
 
-  it("passe au rouge, réduit à sa partie dans la grille, quand l'objet en sortirait", async () => {
+  it('turns red, cut to its part inside the grid, when the item would leave it', async () => {
     const w = grid([RUNEWORD])
-    await grab(w, 'Objet w')
+    await grab(w, 'Item w')
     await cell(w, 9, 2).trigger('dragenter')
     expect(footprints(w)).toEqual([['grid-column: 10 / span 1; grid-row: 3 / span 2;', true]])
   })
 
-  it("passe au rouge sur un autre objet, mais pas sur les cases que l'objet glissé quitte", async () => {
+  it('turns red over another item, but not over the cells the dragged item leaves', async () => {
     const w = grid([AXE, RUNEWORD])
-    await grab(w, 'Objet w')
-    // colonnes 5 et 6 : la colonne 6 est la sienne
+    await grab(w, 'Item w')
+    // columns 5 and 6: column 6 is its own
     await cell(w, 4, 0).trigger('dragenter')
     expect(footprints(w)).toEqual([['grid-column: 5 / span 2; grid-row: 1 / span 3;', false]])
-    // colonnes 2 et 3 : la hache est en colonne 3
+    // columns 2 and 3: the axe is in column 3
     await cell(w, 1, 0).trigger('dragenter')
     expect(footprints(w)).toEqual([['grid-column: 2 / span 2; grid-row: 1 / span 3;', true]])
   })
 
-  it('compte les cases cachées des objets cachés comme prises', async () => {
+  it('counts the hidden cells of the hidden items as taken', async () => {
     const hidden = [{ location: 'inventory', x: 0, y: 3, width: 1, height: 1 }]
     const w = grid([AXE], { hidden })
-    await grab(w, 'Objet a')
+    await grab(w, 'Item a')
     await cell(w, 0, 1).trigger('dragenter')
     expect(footprints(w)).toEqual([['grid-column: 1 / span 1; grid-row: 2 / span 3;', true]])
     await cell(w, 1, 1).trigger('dragenter')
     expect(footprints(w)).toEqual([['grid-column: 2 / span 1; grid-row: 2 / span 3;', false]])
   })
 
-  it("prend une case pour un objet de taille inconnue, et l'objet d'une autre grille garde sa taille", async () => {
+  it('takes one cell for an item of unknown size, and an item of another grid keeps its size', async () => {
     const from = grid([RING, RUNEWORD])
     const to = grid([AXE])
-    await grab(from, 'Objet r')
+    await grab(from, 'Item r')
     await cell(to, 3, 3).trigger('dragenter')
     expect(footprints(to)).toEqual([['grid-column: 4 / span 1; grid-row: 4 / span 1;', false]])
-    await grab(from, 'Objet w')
+    await grab(from, 'Item w')
     await cell(to, 1, 1).trigger('dragenter')
     expect(footprints(to)).toEqual([['grid-column: 2 / span 2; grid-row: 2 / span 3;', true]])
     expect(footprints(from)).toEqual([])
   })
 
-  it("passe au rouge sur la grille d'un autre propriétaire pour un objet compact (il reste dans son fichier)", async () => {
+  it('turns red on the grid of another owner for a compact item (it stays in its file)', async () => {
     const rune = { ...record('k', 0, 0, { invHeight: 1 }), ownerId: '/Azula', compact: true }
     const own = grid([rune], { owner: '/Azula' })
     const other = grid([], { owner: '/Bob' })
-    await grab(own, 'Objet k')
+    await grab(own, 'Item k')
     await cell(other, 3, 3).trigger('dragenter')
     expect(footprints(other)).toEqual([['grid-column: 4 / span 1; grid-row: 4 / span 1;', true]])
     await cell(own, 3, 3).trigger('dragenter')
     expect(footprints(own)).toEqual([['grid-column: 4 / span 1; grid-row: 4 / span 1;', false]])
   })
 
-  it("ne montre qu'une empreinte : elle suit la case survolée, d'une case à l'autre et d'une grille à l'autre", async () => {
+  it('shows a single footprint: it follows the hovered cell, from cell to cell and from grid to grid', async () => {
     const one = grid([AXE])
     const two = grid([])
-    await grab(one, 'Objet a')
-    // le navigateur entre dans la nouvelle case avant de quitter l'ancienne
+    await grab(one, 'Item a')
+    // the browser enters the new cell before leaving the old one
     await cell(one, 5, 0).trigger('dragenter')
     await cell(one, 6, 0).trigger('dragenter')
     await cell(one, 5, 0).trigger('dragleave')
@@ -364,9 +398,9 @@ describe("empreinte de l'objet glissé, sur la grille", () => {
     expect(footprints(two)).toEqual([['grid-column: 1 / span 1; grid-row: 1 / span 3;', false]])
   })
 
-  it('disparaît en quittant la grille, au dépôt et à la fin du glisser', async () => {
+  it('disappears when leaving the grid, on the drop and at the end of the drag', async () => {
     const w = grid([AXE])
-    await grab(w, 'Objet a')
+    await grab(w, 'Item a')
     await cell(w, 5, 0).trigger('dragenter')
     await cell(w, 5, 0).trigger('dragleave')
     expect(footprints(w)).toEqual([])
@@ -375,17 +409,17 @@ describe("empreinte de l'objet glissé, sur la grille", () => {
     await cell(w, 5, 0).trigger('drop')
     expect(footprints(w)).toEqual([])
     expect(w.emitted('drop')).toEqual([[{ x: 5, y: 0 }]])
-    // le dépôt finit le glisser
+    // the drop ends the drag
     await cell(w, 6, 0).trigger('dragenter')
     expect(footprints(w)).toEqual([])
 
-    await grab(w, 'Objet a')
+    await grab(w, 'Item a')
     await cell(w, 5, 0).trigger('dragenter')
     await w.get('button.tile').trigger('dragend')
     expect(footprints(w)).toEqual([])
   })
 
-  it("ne montre rien pour un glisser qui ne vient pas d'un objet (un fichier, un texte)", async () => {
+  it('shows nothing for a drag that does not come from an item (a file, a text)', async () => {
     const w = grid([AXE])
     await cell(w, 5, 0).trigger('dragenter')
     expect(footprints(w)).toEqual([])

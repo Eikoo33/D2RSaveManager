@@ -1,0 +1,301 @@
+import { describe, expect, it } from 'vitest'
+import css from './style.css?raw'
+
+/**
+ * No component keeps a local value that contradicts the variables of style.css: its literal colours, its rounded
+ * corners and its fonts are the ones of the lists below, each with its reason. The components are read from the folder,
+ * so a new one is covered without being declared. The lists are exact: a literal that is no longer in its file is
+ * removed from them.
+ */
+
+// App and every component, read as text
+const files = import.meta.glob<string>(['./App.vue', './components/*.vue'], {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
+
+/** name of each component (`App`, `ItemGrid`…) with its text */
+const sources: Record<string, string> = Object.fromEntries(
+  Object.entries(files).map(([path, text]) => [path.replace(/^.*\/|\.vue$/g, ''), text]),
+)
+
+/** text of a component without its comments; its script and its template are included (an SVG carries colours) */
+const source = (component: string) =>
+  sources[component].replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '')
+
+/** body of a rule of the style of a component; its selector is at the start of a line */
+const rule = (component: string, selector: string) => sources[component].split(`\n${selector} {`)[1].split('}')[0]
+
+/** values found by the first group of `pattern`, each one once, sorted */
+const found = (text: string, pattern: RegExp) =>
+  [...new Set([...text.matchAll(pattern)].map(([, value]) => value.trim()))].sort()
+
+const SHARED_RADII = ['0', 'var(--radius)', 'var(--radius-float)', '50%']
+// the display font belongs to the shared rule of the titles (style.css), never to a component
+const SHARED_FONTS = ['var(--body)']
+
+const colours = (text: string) => found(text, /(#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\))/gi)
+const localRadii = (text: string) =>
+  found(text, /border(?:-\w+)*-radius:\s*([^;]+);/g).filter((radius) => !SHARED_RADII.includes(radius))
+const localFonts = (text: string) =>
+  found(text, /font-family:\s*([^;]+);/g).filter((font) => !SHARED_FONTS.includes(font))
+
+/** literals allowed in a component, each with its reason */
+type Allowed = Record<string, Record<string, string>>
+
+// reasons shared by several literals
+const TRIGGER = 'colour of the badge of a trigger'
+const AUTOMATIC = 'blue of an automatic or modified entry'
+const SHADOW = 'black shadow'
+const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
+const CHEST = 'drawing of the chest: wood and lock'
+const BANNER = 'background and text of a full-width message'
+const HEADER = 'stone plate of the header and text of its tabs, values of the mockup'
+const HARDCORE = 'drawing of the hardcore banner'
+const TURQUOISE = 'turquoise of the new version banner, kept by its mockup'
+const WELL = 'recessed cells of the grids: background, lines and rim'
+const TILE = 'background of an item tile, at rest and hovered'
+const PORTRAIT = 'background of the portrait'
+const NESTED = 'row of a floating menu: its corner follows the one of the menu, 4 px inside'
+
+const COLOURS: Allowed = {
+  App: {
+    '#211d1a': HEADER,
+    '#161412': HEADER,
+    '#0c0b0a': HEADER,
+    '#c9b48c': HEADER,
+    '#f0d48a': HEADER,
+    '#3a1714': BANNER,
+    '#ffb3ab': BANNER,
+    '#33280f': BANNER,
+    '#ffd98a': BANNER,
+  },
+  BackupSettings: {
+    '#9fc7e8': TRIGGER,
+    '#2f4a61': TRIGGER,
+    '#6b2f2a': 'border of the red badge of a git error',
+  },
+  CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },
+  CharacterDetail: {
+    '#3a2d20': PORTRAIT,
+    '#19140f': PORTRAIT,
+    'rgba(0, 0, 0, 0.45)': SHADOW,
+  },
+  CharactersView: {
+    '#7a4e2a': CHEST,
+    '#5e3a1e': CHEST,
+    '#f0d77a': CHEST,
+    '#a6e0a6': FREE_ROOM,
+    '#2f7a3a': FREE_ROOM,
+    'rgba(24, 92, 38, 0.35)': FREE_ROOM,
+    'rgba(0, 0, 0, 0.35)': SHADOW,
+  },
+  EquipmentDoll: {
+    '#3f3933': WELL,
+    'rgba(30, 25, 19, 0.85)': TILE,
+    'rgba(60, 48, 34, 0.9)': TILE,
+  },
+  HardcoreBanner: { '#d42a1c': HARDCORE, '#7d140c': HARDCORE, '#f4ecdc': HARDCORE, '#3b0d08': HARDCORE },
+  ItemBadges: { '#9fc4d6': 'spectral blue of the ethereal state' },
+  ItemGrid: {
+    '#12100e': WELL,
+    '#2a251f': WELL,
+    '#3f3933': WELL,
+    'rgba(30, 25, 19, 0.85)': TILE,
+    'rgba(60, 48, 34, 0.9)': TILE,
+    'rgba(120, 100, 70, 0.18)': 'hatching of a cell taken by a hidden item',
+  },
+  ItemsView: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
+  PickMark: { '#1a1408': 'dark tick on its gold plate' },
+  ScansView: {
+    '#9fc7e8': AUTOMATIC,
+    '#2f4a61': AUTOMATIC,
+  },
+  UpdateBanner: { '#0f3236': TURQUOISE, '#8fe3dc': TURQUOISE, '#b5f0ea': TURQUOISE },
+}
+
+const RADII: Allowed = {
+  ExportMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
+  FavouriteListMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
+  SizeSelect: { '6px': 'row lit inside the rounded open list, value of the mockup' },
+}
+
+const FONTS: Allowed = {
+  BackupSettings: { 'var(--mono, monospace)': 'text of a commit message, in a fixed-width font' },
+}
+
+/** literals of a component that the list allows, sorted like the ones found */
+const allowed = (list: Allowed, component: string) => Object.keys(list[component] ?? {}).sort()
+
+describe.each(Object.keys(sources))('local styles of %s', (component) => {
+  it('writes no other colour than the variables and its allowed literals', () => {
+    expect(colours(source(component))).toEqual(allowed(COLOURS, component))
+  })
+
+  it('has square corners, or the shared radius of what floats', () => {
+    expect(localRadii(source(component))).toEqual(allowed(RADII, component))
+  })
+
+  it('uses the shared fonts, never Georgia', () => {
+    expect(localFonts(source(component))).toEqual(allowed(FONTS, component))
+    expect(source(component)).not.toContain('Georgia')
+  })
+})
+
+describe('lists of the allowed literals', () => {
+  it('name only components that exist', () => {
+    const listed = [COLOURS, RADII, FONTS].flatMap(Object.keys)
+    expect(listed.filter((component) => !(component in sources))).toEqual([])
+  })
+})
+
+describe('variables of the colours shared by the components', () => {
+  it.each([
+    ['--ok', '#9fd49a'],
+    ['--ok-border', '#35603a'],
+    ['--warn', '#ffcc66'],
+    ['--warn-border', '#6b5320'],
+    ['--chosen-bg', '#2a2118'],
+    ['--spot-line', '#3f9a4c'],
+    ['--spot-bg', 'rgba(60, 170, 80, 0.06)'],
+    ['--veil', 'rgba(0, 0, 0, 0.6)'],
+    ['--well', '#080706'],
+    ['--mark-bg', 'rgba(8, 7, 6, 0.8)'],
+    ['--black', '#000'],
+  ])('gives %s its value', (variable, value) => {
+    expect(css).toContain(`\n  ${variable}: ${value};\n`)
+  })
+
+  it('leaves no literal in three components or more: such a colour has a variable', () => {
+    const uses = Object.keys(sources).flatMap((component) => colours(source(component)))
+    expect(uses.filter((colour) => uses.filter((other) => other === colour).length >= 3)).toEqual([])
+  })
+})
+
+describe('fixes of the local styles', () => {
+  it('keeps the header of the log on the background of its window', () => {
+    expect(rule('LogPanel', 'th')).toContain('background: var(--panel);')
+  })
+
+  it('derives the border of a tinted badge from its text, whatever the form of the colour', () => {
+    expect(rule('ItemBadges', '.tinted,\n.badge-ethereal,\n.badge-skilltab')).toContain(
+      'border-color: color-mix(in srgb, currentColor 40%, transparent);',
+    )
+  })
+})
+
+describe('elements that float', () => {
+  it('rounds the corners of the composition of a value', () => {
+    expect(rule('StatSources', '.sources')).toContain('border-radius: var(--radius-float);')
+  })
+
+  /** body of a rule of style.css; its selector is at the start of a line */
+  const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]
+
+  it('gives the floating look once, for the blocks of a floating card and for every element of class floats', () => {
+    expect(css).toContain('\n.floats,\n.card-column.floating > .card-block {')
+    const look = shared('.card-column.floating > .card-block')
+    expect(look).toContain('border: 1px solid var(--gold-dim);')
+    expect(look).toContain('border-radius: var(--radius-float);')
+    expect(look).toContain('box-shadow: var(--shadow-float);')
+  })
+
+  it.each([
+    ['ExportMenu', 'options', '.options'],
+    ['FavouriteListMenu', 'menu', '.menu'],
+    ['SizeSelect', 'options', '.options'],
+  ])('gives the open menu of %s the shared floating look', (component, name, selector) => {
+    expect(source(component)).toContain(`class="${name} floats"`)
+    expect(rule(component, selector)).not.toMatch(/border|background|box-shadow/)
+  })
+
+  it('gives every message of the last action the shared floating look, whatever its kind', () => {
+    expect(source('App')).toContain('class="toast floats"')
+    // its hairline is the full gold of the mockup, over the page
+    expect(rule('App', '.toast')).toContain('border-color: var(--gold);')
+    expect(rule('App', '.toast')).not.toMatch(/background|box-shadow|radius|[^-]color:/)
+    expect(source('App')).not.toMatch(/\.toast\.(ok|info|error)\b/)
+  })
+
+  it('rounds the entries of the buffer and of the favourites', () => {
+    expect(shared('.tile-grid > li')).toContain('border-radius: var(--radius-float);')
+    expect(rule('FavouritesView', '.entry')).toContain('border-radius: var(--radius-float);')
+  })
+
+  it('marks the current choice of an open list in gold, with a tick', () => {
+    expect(rule('SizeSelect', '.options li.selected')).toContain('color: var(--gold);')
+    expect(rule('SizeSelect', '.options li.selected::after')).toContain("content: '✓';")
+  })
+
+  it('draws the grip of a card that can be moved once', () => {
+    expect(shared('.grip')).toContain('cursor: move;')
+    expect(shared('.grip')).toContain('touch-action: none;')
+  })
+
+  it.each(['MoveView', 'FavouritesView'])('draws the card moved over the windows of %s above their frames', (view) => {
+    expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)
+    expect(rule(view, '.item-card')).toContain('z-index: 5;')
+  })
+
+  it('squares the frame of a collection entry docked in its page', () => {
+    expect(rule('CollectionEntryDetail', '.entry-detail:not(.floats)')).toContain('border: 1px solid var(--gold-deep);')
+    expect(source('CollectionEntryDetail')).not.toContain('radius')
+  })
+
+  it('squares the composition of a skill placed in its column, which does not float', () => {
+    expect(rule('SkillDetails', '.composition :deep(.sources)')).toContain('border-radius: var(--radius);')
+  })
+})
+
+describe('card of an item, a column of blocks', () => {
+  /** body of a rule of style.css; its selector is at the start of a line */
+  const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]
+
+  it('keeps the square frame of the panels when it is docked in its page', () => {
+    expect(shared('.card-block')).toContain('border: 1px solid var(--gold-deep);')
+    expect(shared('.card-block')).not.toContain('radius')
+  })
+
+  it('rounds its blocks and the chips of its lists only when it floats', () => {
+    const floating = shared('.card-column.floating > .card-block')
+    expect(floating).toContain('border-radius: var(--radius-float);')
+    expect(floating).toContain('box-shadow: var(--shadow-float);')
+    expect(shared('.card-column.floating .chip-list > li')).toContain('border-radius: var(--radius-float);')
+  })
+
+  it.each(['CopiesPanel', 'CopyList', 'ItemCardColumn', 'ItemFavouriteLists', 'ItemTooltip', 'SetPanel'])(
+    'leaves the frame of the blocks of %s to the shared rules',
+    (component) => {
+      expect(source(component)).not.toMatch(/border-radius|box-shadow/)
+    },
+  )
+
+  it('never cuts nor scrolls the description', () => {
+    expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
+    expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
+  })
+
+  it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
+    expect(shared('.card-block .type-icon.small')).toContain('height: 26px !important;')
+  })
+
+})
+
+describe('shared style sheet', () => {
+  it('has square corners, or the shared radius of what floats', () => {
+    expect(css).toMatch(/--radius: 0;\n\s*--radius-float: 12px;/)
+    expect(localRadii(css)).toEqual([])
+    expect(css.split('\n.tile-grid > li {')[1].split('}')[0]).toContain('border-radius: var(--radius-float);')
+  })
+
+  it('keeps no colour of the old palette', () => {
+    expect(css).not.toMatch(/#(d4ad62|0e0c0a|16130f|1e1914|272019|30271e|e5c88f|5e4a2b)\b|rgba?\(212,\s*173,\s*98/i)
+  })
+
+  it('writes the names of the items in the font of the text', () => {
+    expect(css.split('\n.item-name {')[1].split('}')[0]).toContain('font-family: var(--body);')
+    // the only Georgia left: the fallback of the titles
+    expect(css.match(/.*Georgia.*/g)).toEqual(["  --display: 'Cinzel', Georgia, serif;"])
+  })
+})

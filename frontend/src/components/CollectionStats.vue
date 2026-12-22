@@ -8,9 +8,8 @@ import CollectionBar from './CollectionBar.vue'
 import CollectionProgressChart from './CollectionProgressChart.vue'
 
 /**
- * Statistiques d'une collection commencée, au-dessus du mur : le résumé (trouvé sur le total, une barre par
- * catégorie), les dernières trouvailles et la progression dans le temps. Côte à côte sur une fenêtre large,
- * empilés sur une étroite.
+ * Statistics of a started collection, above the wall: the summary (found out of the total, a bar per category), the
+ * last finds and the progress over time. Side by side in a wide window, stacked in a narrow one.
  */
 const props = defineProps<{ view: CollectionView }>()
 
@@ -19,7 +18,7 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
 
 <template>
   <div class="collection-stats">
-    <section class="summary panel">
+    <section class="summary">
       <p class="found">
         {{
           t('collection.found', {
@@ -45,7 +44,7 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
         </li>
       </ul>
     </section>
-    <section class="recent panel">
+    <section class="recent">
       <h3 class="panel-title">{{ t('collection.stats.lastFinds') }}</h3>
       <ol v-if="view.lastFinds.length > 0" class="last-finds scroll">
         <li v-for="f in view.lastFinds" :key="f.key">
@@ -59,7 +58,7 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
       </ol>
       <p v-else class="no-finds muted">{{ t('collection.stats.noFinds') }}</p>
     </section>
-    <section class="progress panel">
+    <section class="progress">
       <h3 class="panel-title">{{ t('collection.stats.progress') }}</h3>
       <CollectionProgressChart :progress="view.progress" :total="view.total" />
     </section>
@@ -67,11 +66,11 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
 </template>
 
 <style scoped>
-/* trois panneaux côte à côte tant que chacun garde 280 px, empilés en dessous */
+/* three blocks side by side as long as each one keeps 280 px, stacked below */
 .collection-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 12px;
+  gap: 14px 24px;
   margin-top: 14px;
   align-items: start;
 }
@@ -90,7 +89,7 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
   gap: 6px 8px;
   font-size: 12.5px;
 }
-/* chaque ligne prend les quatre colonnes de la grille : libellé, barre, compte, pourcentage alignés en colonnes */
+/* each line takes the four columns of the grid: label, bar, count and percentage, aligned in columns */
 .categories li {
   display: contents;
 }
@@ -103,9 +102,9 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
   color: var(--muted);
 }
 .complete .percent {
-  color: #9fd49a;
+  color: var(--ok);
 }
-/* la liste défile dans son panneau, pour que le mur reste proche */
+/* the list scrolls in its block, so that the wall stays close */
 .last-finds {
   list-style: none;
   margin: 0;

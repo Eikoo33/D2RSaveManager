@@ -33,7 +33,7 @@ const TWO = info([
   owner('i2', 'MuleRing', { archived: true, folder: 'Mules', locationLabel: 'Stash' }),
 ])
 
-/** promesse à résoudre plus tard, pour observer le chargement */
+/** promise resolved later, to watch the loading */
 function deferred<T>() {
   let resolve!: (v: T) => void
   const promise = new Promise<T>((r) => (resolve = r))
@@ -49,15 +49,15 @@ beforeEach(() => {
   store.navigate = null
 })
 
-describe("exemplaires d'un unique", () => {
-  it("n'affiche rien et ne demande rien pour un objet qui n'est pas unique", () => {
+describe('copies of a unique', () => {
+  it('shows nothing and asks for nothing for an item that is not a unique', () => {
     const unique = vi.spyOn(api, 'unique')
     const w = mount(UniquePanel, { props: { item: item(null) } })
     expect(w.find('.unique-panel').exists()).toBe(false)
     expect(unique).not.toHaveBeenCalled()
   })
 
-  it("indique le chargement, puis liste les exemplaires et leurs propriétaires, l'objet affiché marqué", async () => {
+  it('tells the loading, then lists the copies and their owners, the item shown marked', async () => {
     const pending = deferred<UniqueInfo>()
     const unique = vi.spyOn(api, 'unique').mockReturnValue(pending.promise)
     const w = mount(UniquePanel, { props: { item: item(122), itemId: 'i2' } })
@@ -69,7 +69,6 @@ describe("exemplaires d'un unique", () => {
     expect(w.get('.title > .faint').text()).toBe('2 copies')
     expect(w.get('.name > .type-icon').classes()).toEqual(['type-icon', 'q-unique', 'small'])
     expect(w.get('.name > .type-icon + .q-unique').text()).toBe('The Stone of Jordan')
-    expect(w.get('.owners').attributes('style')).toBe('border-left-color: var(--q-unique);')
     expect(w.text()).not.toContain('only copy')
     const rows = w.findAll('.owners li')
     expect(rows.map((r) => [r.text(), r.classes()])).toEqual([
@@ -80,7 +79,7 @@ describe("exemplaires d'un unique", () => {
     expect(rows[0].find('.badge').exists()).toBe(false)
   })
 
-  it("ouvre la fiche du propriétaire sur l'exemplaire choisi", async () => {
+  it('opens the sheet of the owner on the chosen copy', async () => {
     vi.spyOn(api, 'unique').mockResolvedValue(TWO)
     const w = mount(UniquePanel, { props: { item: item(122) } })
     await flushPromises()
@@ -88,7 +87,7 @@ describe("exemplaires d'un unique", () => {
     expect(store.navigate).toEqual({ kind: 'character', id: 'id-MuleRing', itemId: 'i2' })
   })
 
-  it('en lecture seule, liste les propriétaires sans lien vers eux', async () => {
+  it('lists the owners without a link to them when it is read-only', async () => {
     vi.spyOn(api, 'unique').mockResolvedValue(TWO)
     const w = mount(UniquePanel, { props: { item: item(122), readOnly: true } })
     await flushPromises()
@@ -98,7 +97,7 @@ describe("exemplaires d'un unique", () => {
     expect(store.navigate).toBeNull()
   })
 
-  it("signale l'exemplaire unique, en français", async () => {
+  it('tells the only copy, in French', async () => {
     store.status = { language: 'fr' } as Status
     vi.spyOn(api, 'unique').mockResolvedValue(info([owner('i1', 'Azula')]))
     const w = mount(UniquePanel, { props: { item: item(122) } })
@@ -108,7 +107,7 @@ describe("exemplaires d'un unique", () => {
     expect(w.get('.title + .faint').text()).toBe('Seul exemplaire possédé.')
   })
 
-  it("affiche l'erreur du chargement et laisse le panneau vide", async () => {
+  it('shows the error of the loading and leaves the panel empty', async () => {
     vi.spyOn(api, 'unique').mockRejectedValue(new Error('Backend injoignable'))
     const w = mount(UniquePanel, { props: { item: item(122) } })
     await flushPromises()
@@ -116,7 +115,7 @@ describe("exemplaires d'un unique", () => {
     expect(w.get('.unique-panel').text()).toBe('')
   })
 
-  it('recharge après une modification des sauvegardes', async () => {
+  it('loads again after a change of the saves', async () => {
     const unique = vi.spyOn(api, 'unique')
     unique.mockResolvedValueOnce(TWO).mockResolvedValueOnce(info([owner('i1', 'Azula')]))
     const w = mount(UniquePanel, { props: { item: item(122) } })
@@ -128,7 +127,7 @@ describe("exemplaires d'un unique", () => {
     expect(w.get('.title > .faint').text()).toBe('1 copy')
   })
 
-  it('met 0 exemplaire au singulier en français', async () => {
+  it('writes 0 copy in the singular in French', async () => {
     store.status = { language: 'fr' } as Status
     vi.spyOn(api, 'unique').mockResolvedValue(info([]))
     const w = mount(UniquePanel, { props: { item: item(122), readOnly: true } })
@@ -136,7 +135,7 @@ describe("exemplaires d'un unique", () => {
     expect(w.get('.title > .faint').text()).toBe('0 exemplaire')
   })
 
-  it("ignore la réponse d'un unique qui n'est plus affiché", async () => {
+  it('ignores the answer for a unique that is no longer shown', async () => {
     const first = deferred<UniqueInfo>()
     const second = deferred<UniqueInfo>()
     vi.spyOn(api, 'unique').mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
@@ -150,7 +149,7 @@ describe("exemplaires d'un unique", () => {
     expect(w.get('.name').text()).toBe('Nagelring')
   })
 
-  it("se vide quand l'objet affiché n'est plus un unique", async () => {
+  it('empties when the item shown is no longer a unique', async () => {
     vi.spyOn(api, 'unique').mockResolvedValue(TWO)
     const w = mount(UniquePanel, { props: { item: item(122) } })
     await flushPromises()

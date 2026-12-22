@@ -23,7 +23,7 @@ const SETTINGS: Settings = {
   settingsVersion: 6,
 }
 
-/** dialogue ouvert sur la configuration gardée */
+/** window opened on the kept configuration */
 async function open() {
   const w = mount(SettingsDialog, { attachTo: document.body })
   await flushPromises()
@@ -35,7 +35,7 @@ const value = (w: Awaited<ReturnType<typeof open>>, selector: string) =>
 
 enableAutoUnmount(afterEach)
 afterEach(() => {
-  // la fenêtre se remplit depuis la configuration gardée : elle ne relit jamais les réglages
+  // the window is filled from the kept configuration: it never reads the settings again
   expect(api.settings).not.toHaveBeenCalled()
 })
 
@@ -50,11 +50,18 @@ beforeEach(() => {
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr', itemLanguage: 'en' } as Status)
 })
 
-describe('réglages', () => {
-  it('propose dans les deux listes une option par langue de la liste, avec son nom dans sa langue', async () => {
-    // une langue de plus dans la liste suffit à la proposer
-    const langues = LANGUAGES as Record<string, (typeof LANGUAGES)['en']>
-    langues.xx = { ...LANGUAGES.en, name: 'Xxlingua' }
+describe('settings', () => {
+  it('opens as a dialog, named by its title', async () => {
+    const w = await open()
+    const box = w.get('.dialog')
+    expect([box.attributes('role'), box.attributes('aria-modal')]).toEqual(['dialog', 'true'])
+    expect(w.get(`[id="${box.attributes('aria-labelledby')}"]`).text()).toBe('Settings')
+  })
+
+  it('offers in both lists one option per language of the list, with its name in its own language', async () => {
+    // one more language in the list is enough to offer it
+    const languages = LANGUAGES as Record<string, (typeof LANGUAGES)['en']>
+    languages.xx = { ...LANGUAGES.en, name: 'Xxlingua' }
     try {
       const w = await open()
       const options = w.findAll('select').map((s) => s.findAll('option').map((o) => [o.attributes('value'), o.text()]))
@@ -65,11 +72,11 @@ describe('réglages', () => {
       ]
       expect(options.slice(0, 2)).toEqual([attendu, attendu])
     } finally {
-      delete langues.xx
+      delete languages.xx
     }
   })
 
-  it("affiche les libellés et l'aide dans la langue de l'interface", async () => {
+  it('shows the labels and the help in the language of the interface', async () => {
     const w = await open()
     expect(w.get('h3').text()).toBe('Settings')
     expect(w.findAll('label > span').map((s) => s.text())).toEqual([
@@ -92,11 +99,11 @@ describe('réglages', () => {
     )
     expect(w.text()).toContain('Scan settings are in the “Scans” tab, backup settings in the “Backups” tab.')
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
-    // bouton à texte : encadré, pas « ghost »
+    // text button: framed, not "ghost"
     expect(w.get('.actions button').classes()).not.toContain('ghost')
   })
 
-  it('les affiche en français', async () => {
+  it('shows them in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
     expect(w.get('h3').text()).toBe('Réglages')
@@ -109,7 +116,7 @@ describe('réglages', () => {
     )
   })
 
-  it('propose les quatre niveaux des journaux, du plus grave au plus détaillé', async () => {
+  it('offers the four levels of the logs, from the most serious to the most detailed', async () => {
     const w = await open()
     const options = w.findAll('select')[2].findAll('option').map((o) => [o.attributes('value'), o.text()])
     expect(options).toEqual([
@@ -124,7 +131,7 @@ describe('réglages', () => {
     )
   })
 
-  it('nomme les niveaux en français', async () => {
+  it('names the levels in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
     expect(w.text()).toContain('Niveau des journaux')
@@ -140,7 +147,7 @@ describe('réglages', () => {
     )
   })
 
-  it('remplit le formulaire avec la configuration gardée', async () => {
+  it('fills the form with the kept configuration', async () => {
     const w = await open()
     expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
@@ -148,13 +155,13 @@ describe('réglages', () => {
     expect(w.find('.error-text').exists()).toBe(false)
   })
 
-  it('coche la case des objets divers quand le backend les affiche', async () => {
+  it('ticks the box of the miscellaneous items when the backend shows them', async () => {
     config.settings = { ...SETTINGS, showMiscItems: true }
     const w = await open()
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
   })
 
-  it('coche le verrou du mode de jeu quand il est verrouillé, et explique ce qu’il fait', async () => {
+  it('ticks the lock of the game mode when it is locked, and explains what it does', async () => {
     config.settings = { ...SETTINGS, gameModeLocked: true }
     const w = await open()
     const lock = w.get('input.lock')
@@ -166,7 +173,7 @@ describe('réglages', () => {
     )
   })
 
-  it('explique le verrou du mode de jeu en français', async () => {
+  it('explains the lock of the game mode in French', async () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = await open()
     const field = w.get('input.lock').element.closest('.field')!
@@ -176,7 +183,7 @@ describe('réglages', () => {
     )
   })
 
-  it("part de la langue courante et du motif par défaut sans configuration lue, puis la suit", async () => {
+  it('starts from the current language and the default pattern without a configuration, then follows it', async () => {
     config.settings = null
     const w = mount(SettingsDialog)
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['en', 'fr', 'info'])
@@ -186,11 +193,11 @@ describe('réglages', () => {
     await flushPromises()
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Mule')
-    // backend injoignable : le bandeau de l'application le dit déjà, la fenêtre n'ajoute pas d'erreur
+    // backend unreachable: the banner of the application already says so, the window adds no error
     expect(store.toasts).toEqual([])
   })
 
-  it("signale un motif de mules invalide et refuse de l'enregistrer", async () => {
+  it('reports an invalid mule pattern and refuses to save it', async () => {
     const save = vi.spyOn(api, 'saveSettings')
     const w = await open()
     const input = w.get('input[placeholder="^(Mule|Toto)"]')
@@ -205,16 +212,16 @@ describe('réglages', () => {
     expect(w.emitted('close')).toBeUndefined()
   })
 
-  it("explique le motif tant qu'il est valide", async () => {
+  it('explains the pattern as long as it is valid', async () => {
     const w = await open()
     expect(w.get('input[placeholder="^(Mule|Toto)"]').classes()).not.toContain('invalid')
     expect(w.text()).toContain('Regular expression, case-insensitive, matched against the character name')
   })
 
-  it('enregistre les réglages saisis, motif sans espaces autour, puis recharge et ferme', async () => {
+  it('saves the settings typed, the pattern without spaces around it, then reloads and closes', async () => {
     const saved = { ...SETTINGS, savesDir: 'F:\\Saves', language: 'en' } as Settings
     const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(saved)
-    // autre langue : les réglages des sauvegardes sont relus (message de commit par défaut traduit)
+    // another language: the backup settings are read again (default commit message translated)
     const backup = vi.spyOn(api, 'backup').mockResolvedValue({ gitMessage: 'Backup {trigger}' } as BackupOverview)
     const w = await open()
     await w.get('input[type="text"]').setValue('F:\\Saves')
@@ -239,7 +246,7 @@ describe('réglages', () => {
       gameModeLocked: true,
       settingsVersion: 6,
     })
-    // le mode du jeu se choisit dans l'en-tête : la fenêtre ne le montre pas et ne le renvoie pas (il reste inchangé)
+    // the game mode is chosen in the header: the window neither shows it nor sends it back (it stays as it is)
     expect(w.findAll('select')).toHaveLength(3)
     expect(save.mock.calls[0][0]).not.toHaveProperty('gameKind')
     expect(save.mock.calls[0][0]).not.toHaveProperty('hardcore')
@@ -247,14 +254,14 @@ describe('réglages', () => {
     expect(backup).toHaveBeenCalledOnce()
     expect(config.backup).toEqual({ gitMessage: 'Backup {trigger}' })
     expect(api.status).toHaveBeenCalled()
-    // le message suit la langue que le backend vient de confirmer
+    // the message follows the language the backend has just confirmed
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Réglages enregistrés']])
     expect(store.revision).toBe(1)
     expect(w.emitted('close')).toHaveLength(1)
     expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
   })
 
-  it("affiche l'erreur de l'enregistrement et reste ouvert", async () => {
+  it('shows the error of the save and stays open', async () => {
     vi.spyOn(api, 'saveSettings').mockRejectedValue(new Error('Dossier introuvable'))
     const w = await open()
     await w.get('form').trigger('submit')
@@ -265,7 +272,7 @@ describe('réglages', () => {
     expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
   })
 
-  it('réglages modifiés ailleurs : affiche le message, reste ouvert et reprend les réglages relus', async () => {
+  it('settings changed elsewhere: shows the message, stays open and takes the settings read again', async () => {
     const message = 'Settings were changed elsewhere since this page read them: they were read again.'
     vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
     const w = await open()
@@ -279,11 +286,11 @@ describe('réglages', () => {
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Ailleurs')
     expect(config.version).toBe(7)
     expect(w.emitted('close')).toBeUndefined()
-    // relus par la configuration gardée, à cause du refus : le seul cas où la fenêtre les fait relire
+    // read again by the kept configuration, because of the refusal: the only case where the window has them read
     vi.mocked(api.settings).mockClear()
   })
 
-  it('se ferme sans enregistrer par Annuler, Échap ou un clic sur le fond, pas par un clic dans la boîte', async () => {
+  it('closes without saving with Cancel, Escape or a click on the veil, not with a click in the window', async () => {
     const save = vi.spyOn(api, 'saveSettings')
     const w = await open()
     await w.get('form').trigger('mousedown')
@@ -296,10 +303,10 @@ describe('réglages', () => {
   })
 })
 
-describe('réglages : collections datées', () => {
+describe('settings: dated collections', () => {
   const box = (w: Awaited<ReturnType<typeof open>>) => w.get('input.dated')
 
-  it('une case cochée quand elles sont actives, avec une ligne d’aide', async () => {
+  it('a box ticked when they are on, with a line of help', async () => {
     const w = await open()
     expect((box(w).element as HTMLInputElement).checked).toBe(true)
     const field = box(w).element.closest('.field')!
@@ -310,7 +317,7 @@ describe('réglages : collections datées', () => {
     )
   })
 
-  it('en français', async () => {
+  it('in French', async () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = await open()
     const field = box(w).element.closest('.field')!
@@ -321,7 +328,7 @@ describe('réglages : collections datées', () => {
     )
   })
 
-  it('décochée quand elles sont coupées ; cochée par défaut sans configuration lue', async () => {
+  it('unticked when they are off; ticked by default while no configuration is read', async () => {
     config.settings = { ...SETTINGS, datedCollections: false }
     let w = await open()
     expect((box(w).element as HTMLInputElement).checked).toBe(false)
@@ -331,7 +338,7 @@ describe('réglages : collections datées', () => {
     expect((box(w).element as HTMLInputElement).checked).toBe(true)
   })
 
-  it('les couper avertit avant d’enregistrer ; annulé, rien n’est enregistré et la fenêtre reste ouverte', async () => {
+  it('turning them off warns before saving; cancelled, nothing is saved and the window stays open', async () => {
     const save = vi.spyOn(api, 'saveSettings')
     const w = await open()
     await box(w).setValue(false)
@@ -350,7 +357,7 @@ describe('réglages : collections datées', () => {
     expect(w.emitted('close')).toBeUndefined()
   })
 
-  it('avertissement confirmé : les enregistre coupées, puis la vue suit (relue)', async () => {
+  it('warning confirmed: saves them turned off, then the view follows (read again)', async () => {
     const save = vi.spyOn(api, 'saveSettings').mockResolvedValue({ ...SETTINGS, datedCollections: false })
     const w = await open()
     await box(w).setValue(false)
@@ -363,7 +370,7 @@ describe('réglages : collections datées', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('en français, l’avertissement', async () => {
+  it('the warning in French', async () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = await open()
     await box(w).setValue(false)
@@ -379,9 +386,9 @@ describe('réglages : collections datées', () => {
   })
 
   it.each([
-    ['déjà coupées, laissées coupées', false, false],
-    ['coupées, réactivées', false, true],
-  ])('%s : enregistrées sans avertissement', async (_name, before, after) => {
+    ['already off, left off', false, false],
+    ['off, turned on again', false, true],
+  ])('%s: saved without a warning', async (_name, before, after) => {
     config.settings = { ...SETTINGS, datedCollections: before }
     const save = vi.spyOn(api, 'saveSettings').mockResolvedValue({ ...SETTINGS, datedCollections: after })
     const w = await open()
@@ -393,10 +400,10 @@ describe('réglages : collections datées', () => {
   })
 })
 
-describe('onglets', () => {
+describe('tabs', () => {
   const tabs = (w: Awaited<ReturnType<typeof open>>) => w.findAll('[role="tab"]')
 
-  it('ouvre la fenêtre sur Paramètres, qui porte le formulaire et ses boutons', async () => {
+  it('opens the window on Settings, which has the form and its buttons', async () => {
     const w = await open()
     expect(w.find('[role="tablist"]').exists()).toBe(true)
     expect(tabs(w).map((b) => [b.text(), b.attributes('aria-selected')])).toEqual([
@@ -408,13 +415,28 @@ describe('onglets', () => {
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
   })
 
-  it('les nomme en français', async () => {
+  it('keeps the tabs and the buttons out of the content that scrolls; Save still submits the form', async () => {
+    const save = vi.spyOn(api, 'saveSettings').mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    expect(w.find('.dialog-body [role="tabpanel"] form').exists()).toBe(true)
+    expect(w.find('.dialog-body').element.querySelector('[role="tablist"], .actions')).toBeNull()
+    await w.get('.dialog-foot button.primary').trigger('click')
+    expect(save).toHaveBeenCalledOnce()
+  })
+
+  it('takes the focus without giving it to a field, and stays at the top of the page', async () => {
+    const w = await open()
+    expect(document.activeElement).toBe(w.get('.dialog').element)
+    expect(w.get('.backdrop').classes()).toContain('at-top')
+  })
+
+  it('names them in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await open()
     expect(tabs(w).map((b) => b.text())).toEqual(['Paramètres', 'Journal', 'Données'])
   })
 
-  it("passe au Journal sans le formulaire, avec un seul bouton Fermer, puis revient à la saisie en cours", async () => {
+  it('goes to the Log without the form, with one Close button, then comes back to the text being typed', async () => {
     const logs = vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
     const w = await open()
     expect(logs).not.toHaveBeenCalled()
@@ -422,7 +444,7 @@ describe('onglets', () => {
     await w.get('input[type="text"]').setValue('F:\\Saves')
     await tabs(w)[1].trigger('click')
     await flushPromises()
-    // l'onglet Journal lit le journal à son ouverture, dans une fenêtre de même largeur
+    // the Log tab reads the log when it opens, in a window of the same width
     expect(w.get('[role="tabpanel"]').findComponent({ name: 'LogPanel' }).exists()).toBe(true)
     expect(logs).toHaveBeenCalledOnce()
     expect(w.get('.dialog').classes()).toEqual(classes)
@@ -435,7 +457,7 @@ describe('onglets', () => {
     expect(value(w, 'input[type="text"]')).toBe('F:\\Saves')
   })
 
-  it('relit le journal et le niveau écrit à chaque retour sur le Journal', async () => {
+  it('reads the log and the level written again each time the Log comes back', async () => {
     const logs = vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
     const w = await open()
     await tabs(w)[1].trigger('click')
@@ -449,7 +471,7 @@ describe('onglets', () => {
     expect(w.get('p.written').text()).toBe('Level written at present: Error')
   })
 
-  it('passe aux Données : le panneau de l’export et de l’import, avec un seul bouton Fermer', async () => {
+  it('goes to the Data: the panel of the export and of the import, with a single Close button', async () => {
     const w = await open()
     await tabs(w)[2].trigger('click')
     expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'false', 'true'])
@@ -460,7 +482,7 @@ describe('onglets', () => {
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('Échap dans la fenêtre d’import ne ferme qu’elle, pas les réglages', async () => {
+  it('Escape in the import window closes it alone, not the settings', async () => {
     vi.spyOn(api, 'inspectDataImport').mockResolvedValue({
       exportedAt: 0,
       applicationVersion: '1.4.0',
@@ -477,8 +499,9 @@ describe('onglets', () => {
     Object.defineProperty(input.element, 'files', { value: [new File(['PK'], 'export.zip')] })
     await input.trigger('change')
     await flushPromises()
-    await w.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
-    expect(w.find('[role="dialog"]').exists()).toBe(false)
+    await w.get('[role="dialog"] [role="dialog"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="dialog"] [role="dialog"]').exists()).toBe(false)
+    expect(w.get('.dialog').element.contains(document.activeElement)).toBe(true)
     expect(w.emitted('close')).toBeUndefined()
   })
 })

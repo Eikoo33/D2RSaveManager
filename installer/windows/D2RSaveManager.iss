@@ -178,7 +178,8 @@ english.MoveOldNotDeleted=The data were moved, but the old folder could not be d
 [Files]
 Source: "{#StageDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\web\*"; DestDir: "{app}\web"; Flags: ignoreversion recursesubdirs createallsubdirs
-; licences: the project (Apache-2.0), the game data, the crates embedded in the executable (cargo about)
+; licences: the project (Apache-2.0), the game data, the fonts of the interface (LICENSE-*.txt), the crates
+; embedded in the executable (cargo about)
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE-*.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\THIRD-PARTY-LICENSES.html"; DestDir: "{app}"; Flags: ignoreversion

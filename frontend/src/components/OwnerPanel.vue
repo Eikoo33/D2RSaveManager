@@ -19,20 +19,19 @@ import ItemGrid from './ItemGrid.vue'
 import { unservedCells } from '../hiddenItems'
 
 /**
- * Panneau d'un propriétaire de l'onglet Transfert : on choisit un personnage ou un coffre partagé, et ses grilles
- * s'affichent (équipement, mercenaire, inventaire, coffre personnel et cube ; ou les onglets normaux du coffre).
- * Un objet se saisit pour être déposé ailleurs ; un clic le choisit pour « Déplacer vers… ». Le propriétaire est relu
- * à chaque changement des sauvegardes.
+ * Panel of an owner of the Transfer tab: a character or a shared stash is chosen, and its grids are shown (equipment,
+ * mercenary, inventory, personal stash and cube; or the normal tabs of the stash). An item can be dragged to be dropped
+ * elsewhere; a click picks it for "Move to…". The owner is read again each time the saves change.
  */
 const props = defineProps<{ characters: CharacterInfo[]; stashes: StashInfo[] }>()
 const emit = defineEmits<{
-  /** objet saisi */
+  /** dragged item */
   drag: [item: ItemRecord]
-  /** objet survolé */
+  /** hovered item */
   hover: [item: ItemRecord]
-  /** objets lus, objets cachés compris, à chaque lecture : aucun sans propriétaire ou si la lecture échoue */
+  /** items read, hidden items included, at each reading: none without an owner or when the reading fails */
   items: [items: ItemRecord[]]
-  /** destination complète du dépôt */
+  /** complete destination of the drop */
   drop: [destination: MoveDestination]
 }>()
 
@@ -42,12 +41,12 @@ const STASH_ROWS = 10
 const owner = ref('')
 const items = ref<ItemRecord[]>([])
 const hidden = ref<OccupiedCells[]>([])
-/** objets cachés du personnage ou du coffre : dessinés, choisis et saisis comme des objets, jamais comptés */
+/** hidden items of the character or of the stash: drawn, picked and dragged like items, never counted */
 const hiddenItems = ref<ItemRecord[]>([])
-/** groupes « un seul par inventaire » que l'inventaire du personnage contient plusieurs fois */
+/** "only one per inventory" groups that the inventory of the character holds several times */
 const carryConflicts = ref<CarryConflict[]>([])
 const loadError = ref<string | null>(null)
-/** résultat d'une lecture : objets, cases et objets cachés, objets en double, ou message d'échec */
+/** result of a reading: items, hidden cells and items, duplicated items, or the message of a failure */
 interface Reading {
   items: ItemRecord[]
   hidden: OccupiedCells[]
@@ -60,8 +59,8 @@ const character = computed(() => props.characters.find((c) => c.id === owner.val
 const stash = computed(() => props.stashes.find((s) => s.id === owner.value))
 
 /**
- * listes de propriétaires, côte à côte : personnages actifs, mules, coffres partagés, chacune avec son invite. Une
- * liste vide n'est pas affichée ; seule celle du propriétaire choisi le montre, les autres restent sur leur invite
+  * lists of owners, side by side: active characters, mules, shared stashes, each with its prompt. An empty list is not
+  * shown; only the one of the chosen owner shows it, the others stay on their prompt
  */
 const lists = computed(() =>
   [
@@ -72,7 +71,7 @@ const lists = computed(() =>
     .map((l) => ({ ...l, value: l.owners.some((o) => o.id === owner.value) ? owner.value : '' })),
 )
 
-/** onglets normaux du coffre, vides compris, avec leurs objets cachés et les cases cachées sans objet servi */
+/** normal tabs of the stash, empty ones included, with their hidden items and the hidden cells without a served item */
 const tabs = computed(() =>
   Array.from({ length: stash.value?.normalTabs ?? 0 }, (_, i) => {
     const key = `stash-tab-${i + 1}`
@@ -87,15 +86,15 @@ const tabs = computed(() =>
   }),
 )
 
-/** propriétaire dont les grilles sont affichées, et numéro de la dernière lecture lancée */
+/** owner whose grids are shown, and number of the last reading started */
 let shownOwner = ''
 let lastRead = 0
 
 /**
- * lit le propriétaire choisi ; la sélection est vidée si l'un de ses objets choisis a disparu. Les objets lus sont
- * envoyés, même aucun (pas de propriétaire, lecture en échec). Un autre propriétaire vide aussitôt les grilles ; une
- * relecture du même les garde jusqu'à la réponse (pas de clignotement après un déplacement). Seule la réponse de la
- * dernière lecture lancée compte : une réponse tardive (propriétaire changé, relecture plus récente) est ignorée
+ * reads the chosen owner; the selection is emptied when one of its picked items is gone. The items read are sent, even
+ * when there are none (no owner, failed reading). Another owner empties the grids at once; a new reading of the same
+ * one keeps them until the answer (no blinking after a move). Only the answer of the last reading started counts: a
+ * late answer (owner changed, more recent reading) is ignored
  */
 async function load() {
   const read = ++lastRead
@@ -108,7 +107,7 @@ async function load() {
     carryConflicts.value = []
     loadError.value = null
   }
-  // sans propriétaire : aucun objet
+  // without an owner: no item
   let next: Reading = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: null }
   if (id !== '')
     try {
@@ -141,96 +140,97 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
 </script>
 
 <template>
-  <div class="owner-panel">
-    <div class="owners">
-      <select
-        v-for="l in lists"
-        :key="l.key"
-        class="owner"
-        :class="{ unset: l.value === '' }"
-        :value="l.value"
-        @change="owner = ($event.target as HTMLSelectElement).value"
-      >
-        <option value="">{{ l.prompt }}</option>
-        <option v-for="o in l.owners" :key="o.id" :value="o.id">{{ ownerLabel(o) }}</option>
-      </select>
-      <!-- coffres partagés du mode affiché : un bouton à leur nom -->
-      <button
-        v-for="s in stashes"
-        :key="s.id"
-        type="button"
-        class="stash-owner"
-        :class="{ on: owner === s.id }"
-        :aria-pressed="owner === s.id"
-        @click="owner = s.id"
-      >
-        {{ s.name }}
-      </button>
-    </div>
-    <!-- objets en double d'un personnage : jamais avec un message d'échec (lecture réussie seulement) -->
-    <CarryConflicts :conflicts="carryConflicts" :items="items" />
-    <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
-    <CharacterLayout
-      v-else-if="character"
-      :name="character.name"
-      :items="items"
-      :hidden="hidden"
-      :hidden-items="hiddenItems"
-      :has-mercenary="character.hasMercenary"
-      movable
-      :owner="owner"
-      @select="togglePick"
-      @drag="emit('drag', $event)"
-      @hover="emit('hover', $event)"
-      @drop="drop"
-    />
-    <div v-else class="tabs">
-      <section v-for="g in tabs" :key="g.key" class="panel">
-        <div class="panel-title">{{ g.label }} <span class="faint">({{ g.items.length }})</span></div>
-        <ItemGrid
-          :items="[...g.items, ...g.hiddenItems]"
-          :cols="STASH_COLS"
-          :rows="STASH_ROWS"
-          :hidden="g.hidden"
-          movable
-          :owner="owner"
-          @select="togglePick"
-          @drag="emit('drag', $event)"
-          @hover="emit('hover', $event)"
-          @drop="drop({ place: g.key, cell: $event })"
-        />
-      </section>
+  <div class="owner-panel window">
+    <div class="window-body">
+      <div class="owners">
+        <select
+          v-for="l in lists"
+          :key="l.key"
+          class="owner"
+          :class="{ unset: l.value === '' }"
+          :value="l.value"
+          @change="owner = ($event.target as HTMLSelectElement).value"
+        >
+          <option value="">{{ l.prompt }}</option>
+          <option v-for="o in l.owners" :key="o.id" :value="o.id">{{ ownerLabel(o) }}</option>
+        </select>
+        <!-- shared stashes of the mode shown: a button with their name -->
+        <button
+          v-for="s in stashes"
+          :key="s.id"
+          type="button"
+          class="stash-owner"
+          :class="{ on: owner === s.id }"
+          :aria-pressed="owner === s.id"
+          @click="owner = s.id"
+        >
+          {{ s.name }}
+        </button>
+      </div>
+      <!-- duplicated items of a character: never with the message of a failure (successful reading only) -->
+      <CarryConflicts :conflicts="carryConflicts" :items="items" />
+      <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
+      <CharacterLayout
+        v-else-if="character"
+        :name="character.name"
+        :items="items"
+        :hidden="hidden"
+        :hidden-items="hiddenItems"
+        :has-mercenary="character.hasMercenary"
+        movable
+        :owner="owner"
+        @select="togglePick"
+        @drag="emit('drag', $event)"
+        @hover="emit('hover', $event)"
+        @drop="drop"
+      />
+      <div v-else class="tabs">
+        <section v-for="g in tabs" :key="g.key" class="grid-block">
+          <div class="panel-title">{{ g.label }} <span class="faint">({{ g.items.length }})</span></div>
+          <ItemGrid
+            :items="[...g.items, ...g.hiddenItems]"
+            :cols="STASH_COLS"
+            :rows="STASH_ROWS"
+            :hidden="g.hidden"
+            movable
+            :owner="owner"
+            @select="togglePick"
+            @drag="emit('drag', $event)"
+            @hover="emit('hover', $event)"
+            @drop="drop({ place: g.key, cell: $event })"
+          />
+        </section>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.owner-panel {
+.window-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-width: 0;
-  /* le contenu reste dans sa moitié : les panneaux passent à la ligne, et défilent seulement si la moitié est plus
-     étroite qu'un panneau */
-  overflow-x: auto;
+  padding: 10px;
+  /* the content stays in its window: the grids wrap, and scroll only when the window is narrower than a grid */
 }
-/* les listes se partagent la largeur de la ligne */
+/* the lists share the width of the row, each one wide enough for its prompt; a narrow window takes several rows */
 .owners {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .owner {
-  flex: 1 1 0;
+  flex: 1 1 165px;
   min-width: 0;
 }
-/* une liste sur son invite est en gris ; ses options restent dans la couleur du texte */
+/* a list on its prompt is grey; its options stay in the colour of the text */
 .owner.unset {
   color: var(--muted);
 }
 .owner option {
   color: var(--text);
 }
-/* bouton d'un coffre partagé : à sa largeur, après les listes ; choisi, en or comme un onglet actif */
+/* button of a shared stash: at its own width, after the lists; chosen, in gold like an open tab */
 .stash-owner {
   flex: none;
   white-space: nowrap;
@@ -248,16 +248,16 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
   flex-wrap: wrap;
   gap: 12px 16px;
 }
-/* la disposition (personnage ou onglets) est centrée dans sa moitié, lignes repliées comprises ; `safe` la recale à
-   gauche quand elle déborde, pour que le défilement horizontal en atteigne le bord gauche. La fiche personnage
-   (CharacterLayout hors de ce panneau) n'est pas touchée */
+/* the layout (character or tabs) is centred in its window, wrapped lines included; `safe` puts it back on the left when
+   it overflows, so that the horizontal scroll reaches its left edge. The character sheet (CharacterLayout outside this
+   panel) is not concerned */
 .tabs,
 .owner-panel :deep(.layout-panels) {
   justify-content: safe center;
 }
-/* largeur fixe, comme les grilles du personnage en glisser-déposer (10 cases de 34 px, plus le cadre du panneau,
-   CharacterLayout) : tous les onglets ont la même taille de case, passent à la ligne sans rétrécir ni s'étirer */
-.tabs .panel {
-  flex: 0 0 calc(340px + var(--panel-frame));
+/* fixed width, like the grids of the character with drag and drop (10 cells of 34 px, CharacterLayout): every tab has
+   the same size of cell, wraps without shrinking nor stretching */
+.tabs .grid-block {
+  flex: 0 0 340px;
 }
 </style>

@@ -39,6 +39,8 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Header](#header)
 - [Buttons](#buttons)
 - [Error messages](#error-messages)
+- [Shared components](#shared-components)
+- [Global styles](#global-styles)
 - [Application icon](#application-icon)
 - [User guide as a PDF](#user-guide-as-a-pdf)
 - [Skill icons](#skill-icons)
@@ -224,20 +226,20 @@ Described in [frontend-item-move.md](frontend-item-move.md#favourite-lists).
 
 ### Header of the stash sheet
 
-The header shows the file name and a "Gold in stash" pill (`stash.gold`, `StashInfo.gold`: the total gold of the tabs).
+The header shows the file name in a `.badge` pill, then the gold of the stash. The gold is a `GoldLine` with `place="stash"`. Its amount is `StashInfo.gold`, the total gold of the tabs. See [Gold line](#gold-line-goldline).
 
 ### Layout block
 
 A collapsible "Layout" block shows the normal tabs as 10 × 10 grids (`ItemGrid`, shared with `CharacterLayout`): all of them, or the chosen tab.
 
-Its place depends on the width of the sheet (Backlog task TASK-51). CSS alone places it, with the container query `@container stash-sheet (width >= 766px)`. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
+Its place depends on the width of the sheet. CSS alone places it. The base rules give the two columns of the wide sheet. The container query `@container stash-sheet (width < 776px)` holds the rules of the narrow sheet. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
 
 | Width | Arrangement |
 |---|---|
-| wide | two columns from top to bottom: layout then list on the left, item card column on the right, from the top |
-| narrow | the layout over the whole width, then the list and the card column side by side |
+| wide | two columns: the layout then the list on the left, the card column on the right, from the top (Backlog task TASK-51) |
+| narrow | one column over the whole width: the layout, the list, then the card column |
 
-The body has no layout variant class, only `.full` for the Runes, Gems and Materials tabs.
+The body has no layout variant class, only `.full` for the Runes, Gems and Materials tabs. The narrow rule leaves `.full` out (`.body:not(.full)`). These tabs have no card. Their list keeps the rest of the height.
 
 ### Items and hidden items
 
@@ -256,9 +258,17 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 
 ### Preview and scrolling
 
-- The item preview is as wide as on the character sheet: 360 px, and 300 px below 1200 px of width. The list takes the rest.
+On a wide sheet (two columns):
+
+- The item preview is 360 px wide, as on the character sheet. The list takes the rest.
 - As on the character sheet, the list scrolls inside itself (300 px at least).
 - The whole sheet scrolls when the layout and that minimum do not fit. The preview sticks at the top of the visible part (`.preview-column`).
+
+On a narrow sheet (one column):
+
+- The list is 300 px high (`grid-template-rows: auto var(--list-min-height) auto`). It scrolls inside itself.
+- The preview is under the list, 14 px lower, over the whole width. It takes the height of its content (`contain: none` on `.preview-column`).
+- The preview does not stick (`position: static`). It scrolls with the sheet. Selecting an item does not scroll the sheet to it.
 
 ### Collapsible groups
 
@@ -297,12 +307,18 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 The banner of a group:
 
 - its chevron is an inline SVG (`svg.chevron`, 14 px, stroked in `--faint`, turned −90° while closed);
-- it is not the "▾" character, which is missing from Georgia, the font of `.item-name`, and reads as a comma (TASK-26);
+- it is not the "▾" character. Once turned, that character fell small on the baseline and read as a comma (TASK-26);
 - after the name come `BufferMark` and `FavouriteMark`, given the ids of the copies.
 
 ### Copies of a unique or a runeword
 
-Under the card of the selected item, two boxes list every copy of the same item and where it is. They are mounted after `SetPanel` in the Items tab (`ItemsView`), the character sheet (`CharacterDetail`, with `readOnly` on a dated backup) and the shared stash (`StashDetail`).
+Two blocks list every copy of the same item and where it is. They belong to the third block of the item card. `ItemCardColumn` mounts them after `SetPanel`, unless its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show under the card of:
+
+- the Items tab (`ItemsView`);
+- the character sheet (`CharacterDetail`, with `readOnly` on a dated backup);
+- the shared stash (`StashDetail`).
+
+The floating card of the Transfer tab does not show them.
 
 | Component | Shown for | API call | Count | Alone |
 |---|---|---|---|---|
@@ -323,13 +339,26 @@ The composable returns the answer (`info`) and the loading flag (`loading`), giv
 3. shows the loading text until the answer, then drops an answer that arrives after the key changed;
 4. reports a failure with `toastError` (an error toast) and stays empty.
 
-The box itself is `CopiesPanel`, a presentational component. It shows, in this order:
+The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
-1. the title: the item type icon, the name in the quality colour `tone`, and the count, faint;
+1. the title band (`.card-band`): the item type icon, the name in the quality colour `tone`, and the count, faint;
 2. the "only copy" sentence, when there is a single copy;
-3. one `OwnerLink` per copy (plain text with `readOnly`), with a `FolderBadge` for an archived owner.
+3. the copies, as a `CopyList` (see [List of copies](#list-of-copies-copylist)).
 
-The copy shown on the card (`itemId`) is marked `self`.
+| Prop of `CopiesPanel` | Type | What it does |
+|---|---|---|
+| `loading` | `boolean` | shows "Loading…" while there is no answer yet |
+| `info` | `{ name, owners }` or null | the name and the copies; null before the answer |
+| `count` | `string` | the text of the count, on the right of the band |
+| `only` | `string` | the sentence shown when there is one copy |
+| `tone` | `'unique' \| 'runeword'` | the quality colour of the name (`q-unique`, `q-runeword`) |
+| `itemId`, `readOnly` | optional | given to `CopyList` |
+
+- Its default slot holds the picture of the item, before the name.
+- The global class `card-band` of `style.css` gives the band the display font.
+- `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
+
+`SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner.
 
 ### Keyboard
 
@@ -358,9 +387,9 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 
 | Element | Content | Key |
 |---|---|---|
-| title `h2` | "Collection", in both languages | `tab.collection` |
-| `.intro` | one sentence: what the collection shows | `collection.intro` |
-| `button.restore-copy` (`small`), right of the title | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a backup of the collection](#restore-of-a-backup-of-the-collection) | `collection.restore.open` |
+| title `h2.window-title` | "Collection", in both languages. It is the title strip of the window of the tab (see [Windows of a page](#windows-of-a-page)) | `tab.collection` |
+| `.intro`, in `header.card-head`, under the title strip | one sentence: what the collection shows | `collection.intro` |
+| `button.restore-copy` (`small`), in `header.card-head`, next to the intro | "Restore a backup…": opens the window of the backups of the collection, see [Restore of a backup of the collection](#restore-of-a-backup-of-the-collection) | `collection.restore.open` |
 | `CollectionSelector`, under the title | the list of the collections to show, and the buttons of the dated collection, see [Dated collection and trophies](#dated-collection-and-trophies) | `collection.choice.*`, `collection.dated.*` |
 
 The "Restore a backup…" button shows as soon as the global collection is read, whatever its state: started, not started or unreadable. It is hidden:
@@ -562,9 +591,11 @@ The global collection of a game mode starts by itself. The first scan that finds
 
 `CollectionView` mounts the window while it is open. Its prop `current` is the `CollectionView` read by the tab (`collection.view`): the collection the backup would replace. It emits `close`.
 
+The window is a `PopWindow`, 520 px wide (see [Window over the page](#window-over-the-page-popwindow)). Its title is the title strip of the `PopWindow`. Its "Close" button is in the foot.
+
 | Element | Content | Keys |
 |---|---|---|
-| `h3` | "Restore a backup of the collection" | `collection.restore.title` |
+| title of the window | "Restore a backup of the collection" | `collection.restore.title` |
 | `.intro` | what the backups of the collection are: each save backup keeps the collection of the mode as it was that day | `collection.restore.intro` |
 | `.loading` | while `api.collectionCopies()` is read | `loading` |
 | `.error-text` | the message of a refused read | none: the message of `ApiError` |
@@ -578,9 +609,9 @@ The global collection of a game mode starts by itself. The first scan that finds
 | `.dated-choice` (only while a choice is asked, see below) | the choice between two dated collections, detailed under this table. Every `button.copy` is disabled meanwhile | `collection.restore.choiceQuestion`, `collection.restore.choiceKeep`, `collection.restore.choiceReplace`, `cancel`, `restore.restore` |
 | `.progress` (`role="status"`) | while a restore runs; every `button.copy` is disabled meanwhile | `collection.restore.running` |
 | `.restore-error.error-text` | the message of the last refused restore. It wraps anywhere (`overflow-wrap: anywhere`), so a long path stays in the window | none: the message of `ApiError` |
-| "Close" button | closes the window; it takes the focus at opening, so that Escape closes it at once | `close` |
+| "Close" button, in the foot | closes the window; it is marked `autofocus`, so it takes the focus at opening | `close` |
 
-Escape and a mousedown on the backdrop close the window too.
+Escape and a press on the veil close the window too. The list of the backups scrolls inside the window when it is taller than the window.
 
 The block `.dated-choice` holds:
 
@@ -647,21 +678,21 @@ flowchart TD
 
 (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`, `collectionChart.ts`, [`EF-COL-08`](../functional/functional-specification.md#ef-col-08))
 
-`CollectionStats` (prop `view`: the `CollectionView` read) shows the statistics of a started collection, above the wall. It has three panels (`.panel`):
+`CollectionStats` (prop `view`: the `CollectionView` read) shows the statistics of a started collection, above the wall. It has three blocks, each a `section`:
 
-| Panel | Content | Keys |
+| Block | Content | Keys |
 |---|---|---|
 | `.summary` | the count found and the bars, see below | `collection.found`, `collection.stats.count`, `stats.percent` |
 | `.recent` | title "Last finds", then the last finds, see below | `collection.stats.lastFinds`, `collection.stats.noFinds` |
 | `.progress` | title "Progress", then the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
 
-The `.summary` panel shows, from top to bottom:
+The `.summary` block shows, from top to bottom:
 
 1. `.found`: "675 / 676 found (99%)";
 2. the bar of the whole collection;
 3. `.categories`: one row per category, in the order of `categories`. A row holds its label, its bar, `.count` "408 / 409" and `.percent` "99%".
 
-The `.recent` panel shows `.last-finds`: the `lastFinds` in the order received, most recent first. The backend leaves out the finds found before. When the list is empty, the panel shows `.no-finds` "No find yet.", as right after a take-over. The rows are described in [Last finds](#last-finds).
+The `.recent` block shows `.last-finds`: the `lastFinds` in the order received, most recent first. The backend leaves out the finds found before. When the list is empty, the block shows `.no-finds` "No find yet.", as right after a take-over. The rows are described in [Last finds](#last-finds).
 
 - Every bar takes `collectionPercent` (rounded down, 0 when the total is 0).
 - Every percentage shown as text is `collectionPercentText`: "< 1%" when something is found but the rounded percentage is 0.
@@ -733,7 +764,7 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 |---|---|---|---|
 | `CollectionWall` | `view: CollectionView` | none | the filter, the tree of `view.categories`, and the detail of the found entry opened |
 | `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its detail is open) | `open(tile: HTMLElement)`: a found entry was clicked, with its button | one entry: its picture and its name |
-| `CollectionEntryDetail` | `entry: CollectionEntry` (a found one), `originLabels` (those of the view) | `close` | the find of the entry and where its copies are |
+| `CollectionEntryDetail` | `entry: CollectionEntry` (a found one), `originLabels` (those of the view), `floating?: boolean` | `close` | the find of the entry and where its copies are |
 
 **The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
 
@@ -761,7 +792,7 @@ After Collapse all, only the categories are left, folded. A category unfolded by
 
 The groups counted are those of the whole tree received (`view.categories`, `allPaths`), not only those the filter shows. So a group hidden by the filter is folded too. It does not come back unfolded when the filter changes.
 
-**The filter.** Four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`):
+**The filter.** The filter is a `ViewSelector` with `show-label` (see [View selector](#view-selector-viewselector)). It has four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`). Each button shows its count: the number of entries the choice shows in the whole collection.
 
 | Choice | Key | Entries kept |
 |---|---|---|
@@ -801,8 +832,16 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
-| `nameFit(name)` | the size of the name of a tile: `''` (11.5 px), `'smaller'` (10.5 px), `'smallest'` (10 px) or `'tightest'` (9.5 px). It estimates the widest word of the name from a table of the widths of the letters in Georgia semi-bold (in em, measured in the browser). An accented letter takes the width of its base letter. A character outside the table counts 0.65 em. Words end at spaces and after a hyphen, where the browser breaks the line. The first size whose widest word fits in 76 px wins, else 9.5 px. The table is for the semi-bold of a found entry. The normal weight of a missing entry is narrower, so the same size fits |
+| `nameFit(name)` | the size class of the name of a tile: `''` for the normal size, `'smaller'` for the reduced size. The rules are under this table |
 | `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received. The copies socketed in the same item share the line of the first one. A copy that is not socketed always has its own line |
+
+How `nameFit` chooses the size:
+
+- It estimates the widest word of the name. The name keeps the normal size when this word fits in the 76 px of the tile at that size.
+- Words end at spaces and after a hyphen, where the browser breaks the line.
+- The estimate uses a table of the widths of the letters, in em. They are the advance widths of the font file of Source Sans 3 at weight 600, the semi-bold of a found entry.
+- An accented letter takes the width of its base letter.
+- A character outside the table counts 0.54 em.
 
 ### Tile of an entry
 
@@ -820,6 +859,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 - A runeword (`runes` not empty) shows the pictures of its runes side by side, in the order of `runes` (`itemTypeIcon(code, 'rune')`), and gets the class `.runeword`.
 - The name is under the picture, in the class of `entryTone`, clamped to two lines.
 - The name also gets the class of `nameFit(name)` of `collectionWall.ts`. A runeword keeps its size: its tile widens for its name.
+- A tile with `shown` gets the class `shown` and `aria-current`. The class gives it the gold mark of the item shown (see [Marks of the item shown and of the picked items](#marks-of-the-item-shown-and-of-the-picked-items)).
 
 ### Detail of a found entry
 
@@ -832,9 +872,18 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `.facts` "Found on" | `formatDate(find.foundAt)` | `collection.detail.foundAt` |
 | `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
 | `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
-| `.copies-title` | "2 copies in the saves", or "1 copy in the saves": the number of copies, not of lines | `collection.detail.copies`, `collection.detail.copiesOne` |
+| `h4.copies-title` | "2 copies in the saves", or "1 copy in the saves": the number of copies, not of lines. The shared rule of `style.css` gives it the display font. The component sets its size, its gold colour and the hairline above it | `collection.detail.copies`, `collection.detail.copiesOne` |
 | `.copies` | one line per copy, or per item holding several copies (`groupCopies`), see below | `collection.detail.socketedIn` |
 | `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
+
+The detail has two looks, chosen by its prop `floating`:
+
+| `floating` | Look | Can it be moved |
+|---|---|---|
+| absent (the wall) | docked in its page, with a square frame | no |
+| true | the class `floats` of `style.css` | yes, by its head, which is the grip (`useDraggableCard`, see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)) |
+
+`CollectionWall` mounts it without `floating`.
 
 A line of `.copies` holds:
 
@@ -1206,11 +1255,21 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | `BackupSettings` | filled once, when it is mounted or when the configuration arrives. Afterwards only the commit message follows, and only if it was not edited |
 | `GameModePicker`, `LogPanel` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
 
-### Tabs
+### Window of the settings
+
+The window is a `PopWindow` with `top`, 1000 px wide on every tab (see [Window over the page](#window-over-the-page-popwindow)).
+
+- It is a `role="dialog"`, named by its title "Settings" (`settings.title`).
+- It takes the focus when it opens. So Escape closes it at once, and Tab stays inside it.
+- Its tab bar is in the slot `head` of the `PopWindow`: it stays above the content, which scrolls.
+- Its buttons are in the slot `foot`: they stay visible under the content.
+- With `top`, the window starts at a fixed distance from the top of the page. It does not move when the height of a tab changes.
+
+### Tabs of the Settings window
 
 The window has three tabs:
 
-- they form a `role="tablist"`;
+- they form a `div.subtabs` with `role="tablist"` (see [Tabs and sub-tabs](#tabs-and-sub-tabs));
 - each tab is a `role="tab"` button with `aria-selected`;
 - the content is in a `role="tabpanel"`;
 - keyboard: Tab, then Enter or Space.
@@ -1218,8 +1277,8 @@ The window has three tabs:
 | Tab | Key | Content |
 |---|---|---|
 | Settings / Paramètres | `settings.tab.settings` | the form of the settings (below); open first |
-| Log / Journal | `settings.tab.log` | `LogPanel` (below) and a framed "Close" button |
-| Data / Données | `settings.tab.data` | `DataPanel` (below) and a framed "Close" button |
+| Log / Journal | `settings.tab.log` | `LogPanel` (below) |
+| Data / Données | `settings.tab.data` | `DataPanel` (below) |
 
 - The tab chosen is not remembered: the window always opens on Settings.
 - What was typed in the form and not saved is kept while the Log or Data tab is shown.
@@ -1255,11 +1314,17 @@ For the miscellaneous items, the backend filters the item lists through the scan
 
   Cancelled, nothing is saved and the window stays open. Turning them on, or leaving them as they are, saves without a confirmation.
 - After a save, `changed()` moves the revision: the Collection tab consults again. The backend scans at once when `datedCollections` changes.
-- Cancel, Escape and a click on the backdrop close without saving.
+- Cancel, Escape and a press on the veil close without saving.
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
-- Save and Cancel belong to the form of the Settings tab. The Log and Data tabs have only their Close button.
-- The buttons of each tab are in an `.actions` line at the end of the tab panel (`.tab-panel`). This line sticks to the bottom of the panel (`position: sticky`), on an opaque background.
-- The window is aligned to the top of the screen, not centred vertically. Its height is limited. When the content of a tab is taller, the tab panel scrolls inside and its buttons stay visible. Figures: [ui-design.md, Dialogs](ui-design.md#76-dialogs-settingsdialog-aboutdialog-dialoghost-itemmovedialog).
+- The foot of the window follows the tab shown:
+
+  | Tab shown | Buttons of the foot |
+  |---|---|
+  | Settings | "Cancel", then "Save" (`primary`) |
+  | Log, Data | a framed "Close" button |
+
+- The form of the Settings tab has the id `settings-form`. "Save" stands outside the form, in the foot. It is a `type="submit"` button with `form="settings-form"`, so it submits the form.
+- The height of the window is limited. When the content of a tab is taller, the content scrolls inside the window and the buttons stay visible. Figures: [ui-design.md, Dialogs](ui-design.md#76-dialogs-settingsdialog-aboutdialog-dialoghost-itemmovedialog).
 
 ### Log tab
 
@@ -1329,7 +1394,7 @@ flowchart TD
   choose["file chosen, field emptied"] --> inspect["api.inspectDataImport: nothing written"]
   inspect -->|refused| inspectError[".inspect-error in the tab, no window"]
   inspect -->|answered| dialog["DataImportDialog: content and what it replaces"]
-  dialog -->|Cancel, Escape, backdrop| closed["window closed, nothing written"]
+  dialog -->|Cancel, Escape, veil| closed["window closed, nothing written"]
   dialog -->|"a dated collection in conflict"| choice[".dated-choice: Import waits for the choice"]
   choice -->|"Import, once chosen"| run
   dialog -->|Import| run["importData of dataImport.ts"]
@@ -1341,18 +1406,26 @@ flowchart TD
   run -->|other refusal| importError
 ```
 
-**Window `DataImportDialog`.** Its props are `file` (the zip) and `inspection`. It emits `close`. It is mounted inside the Settings window. Its Escape handler stops the event, so that only the import window closes.
+**Window `DataImportDialog`.** Its props are `file` (the zip) and `inspection`. It emits `close`. It is mounted inside the Settings window.
 
-The window has two parts:
+The window is a `PopWindow` with `nested`, 640 px wide (see [Window over the page](#window-over-the-page-popwindow)):
 
-1. `.body` scrolls. It holds every element from `h3` to `.dated-choice`.
-2. `.footer` stays at the bottom, out of the scroll. It holds `.progress`, `.import-error` and the buttons (`.actions`).
+- with `nested`, Escape closes the import window only, not the Settings window under it;
+- when the import window closes, the focus returns into the Settings window (see [Focus kept in a window](#focus-kept-in-a-window-focustrapts)).
 
-`button.cancel` takes the focus with `preventScroll`. So the window opens at its top, on the title, the date of the export and the rules.
+The window has three parts:
+
+| Part | Slot of `PopWindow` | What it holds |
+|---|---|---|
+| the content, which scrolls | default | every element from `.origin` to `.dated-choice` |
+| the messages, above the buttons | `message` | `.progress` and `.import-error` |
+| the buttons | `foot` | `button.cancel` and `button.danger` |
+
+`button.cancel` is marked `autofocus`. The `PopWindow` gives it the focus without scrolling. So the window opens at its top, on the title, the date of the export and the rules.
 
 | Element | Content | Keys |
 |---|---|---|
-| `h3` | "Import data" | `data.import.title` |
+| title of the window | "Import data" | `data.import.title` |
 | `.origin` | the date of the export (`formatDate` of `exportedAt`) and the version of the application that made it | `data.import.origin` |
 | `.rules` | the two rules: the files listed replace those of the application without a copy of what they replace; what the file does not hold is kept | `data.import.rules` |
 | `.settings` | either the settings replace the current ones, and the paths of another computer are imported as they are; or they are not in the file, and the current ones are kept | `data.import.settings.true`, `data.import.settings.false` |
@@ -1368,7 +1441,7 @@ The window has two parts:
 | `button.cancel` | "Cancel": closes without writing. It takes the focus at opening, without scrolling. So Enter does not start the import, and Escape closes at once | `cancel` |
 | `button.danger` | "Import": the import, `danger` since nothing is kept of what is replaced | `data.import.confirm` |
 
-Escape and a mousedown on the backdrop close the window too, without writing.
+Escape and a press on the veil close the window too, without writing.
 
 A row of `.dated` holds:
 
@@ -1440,14 +1513,14 @@ How the groups are built:
 The ⓘ button of the header opens a window.
 
 - The button is `ghost`, right after ⚙. Its `title` and `aria-label` are `about`.
-- The window is a `role="dialog"`, with the same backdrop and frame as `SettingsDialog`, and `z-index: 90`.
+- The window is a `PopWindow`, 540 px wide (see [Window over the page](#window-over-the-page-popwindow)). It is a `role="dialog"` named by its title.
 
 From top to bottom:
 
-1. the title `about`;
+1. the title `about`, in the title strip of the window;
 2. a centred `header`:
    - the application icon (`/favicon.svg`, as the logo of `App`, `aria-hidden`);
-   - the name "D2R Save Manager" (`h2.name`), not translated, like the title of the header;
+   - the name "D2R Save Manager" (`h2.name.app-name`), not translated, like the title of the header;
    - "Version {version}" (`span.version.badge`, `about.version`, `Status.version`), absent as long as no status was read;
 3. the licence (`about.license`, "License: Apache-2.0" / "Licence : Apache-2.0");
 4. three links. Each looks like a framed compact button (`a.button small`, global rule of `style.css`), with a decorative external-link SVG `.external`. Each opens in a new tab (`target="_blank"`, `rel="noopener"`):
@@ -1459,9 +1532,9 @@ From top to bottom:
    | its issues: "Report a problem or ask a question" / "Signaler un problème ou poser une question" | `about.issues` | `…/issues` |
 
 5. one sentence saying the third-party components and their licences are listed in the repository (`about.thirdParty`). No notice is listed nor served;
-6. a framed "Close" button (`close`). It takes the focus on opening, so that Escape closes the window at once.
+6. in the foot of the window, a framed "Close" button (`close`). It is marked `autofocus`, so it takes the focus on opening.
 
-Escape and a click on the backdrop close it too.
+Escape and a press on the veil close it too.
 
 ## New version
 
@@ -1523,8 +1596,10 @@ It is used by:
 
 - the header of `CharacterDetail` ("Archived: …");
 - the hidden-folder badge of `CharactersView`;
-- the result rows and the selected card of `ItemsView`;
-- the copies of `SetPanel`, and those of `UniquePanel` and `RunewordPanel` (through `CopiesPanel`).
+- the result rows of `ItemsView`;
+- the top band of an item card (`ItemCardColumn`), for an item of an archived owner;
+- the copies of `SetPanel`, `UniquePanel` and `RunewordPanel` (through `CopyList`);
+- the copies of a collection entry (`CollectionEntryDetail`).
 
 `FolderIcon` (the closed folder, `viewBox 0 0 20 20`) is the single drawing of an archive folder. `FolderSidebar` also uses it for its archive entries (class `icon`).
 
@@ -1534,7 +1609,7 @@ It is used by:
 
 The header carries ⟳ (rescan), ⚙ (settings), ⓘ (about, [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03)) and the "?" of the user guide.
 
-### Tabs
+### Tabs of the header
 
 The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per entry of `TABS` of `App.vue`, in this order:
 
@@ -1547,7 +1622,8 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 | Backups | `BackupView` | `tab.backup` |
 | Scans | `ScansView` | `tab.scans` |
 
-- The tab shown has the class `on`. The views stay alive between two tabs (`KeepAlive`).
+- Each tab is a `role="tab"` button. The tab shown has `aria-selected="true"`, which gives it the look of the open tab (see [Tabs and sub-tabs](#tabs-and-sub-tabs)).
+- The views stay alive between two tabs (`KeepAlive`).
 - The Collection tab carries the **badge of the novelties** of the collection of the mode shown, see below.
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters.
@@ -1576,7 +1652,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 
 | Line | Content |
 |---|---|
-| `.mode-shown` | the mode shown, read from `status.gameMode`, written in full: "Reign of the Warlock · Softcore". Its `title` is `gameMode.shown`. A choice not yet switched never changes it |
+| `.mode-shown` | the mode shown, read from `status.gameMode`, written in full: "Reign of the Warlock · Softcore". Its `title` is `gameMode.shown`. A choice not yet switched never changes it. When the game mode is locked, a padlock comes before the mode (see below) |
 | `GameModePicker` | the two selectors and the "Switch" button |
 | the counters | characters, stashes and items of the mode shown |
 
@@ -1592,6 +1668,13 @@ The block `.mode` of the header, shown once the status is read, holds three line
 - When the status shows another mode than the one asked, an info toast (7 s) names both: `gameMode.notShown`, "Expansion, Hardcore could not be shown: Reign of the Warlock, Softcore is shown instead." / « Expansion, Hardcore n'a pas pu être affiché : Reign of the Warlock, Softcore est affiché à la place. ». A mode asked and shown, even without any save, gives no message.
 - The selectors follow the mode shown each time it changes.
 - The lock: `GameModePicker` reads [`gameModeLocked`](configuration.md#gamemodelocked) in the configuration kept (`config.settings`). The selectors and the button are rendered only when it is `false`: nothing before the settings are read. A save of the Settings window replaces the configuration kept, so the header follows at once.
+
+The padlock of a locked game mode:
+
+- `App.vue` reads the same setting (`modeLocked`). The mode counts as not locked while the settings are not read.
+- When the mode is locked, the block `.mode` gets the class `locked`, and `.mode-shown` starts with `span.padlock`.
+- The padlock is an inline SVG in a `span` with `role="img"`. The tip is on the `span`, because a browser ignores the `title` of an `svg`.
+- Its `title` and `aria-label` are `gameMode.locked`: "The game mode is locked. Unlock it in the settings." / « Le mode de jeu est verrouillé. Déverrouillez-le dans les paramètres. »
 
 #### Mode shown without any save
 
@@ -1651,6 +1734,563 @@ It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
 - The text of an error takes the global class `.error-text`, which applies the variable `--error` of `style.css`.
 - Do not redefine a local red for an error message.
 - The colours (`--error`, `--red`, the light text on a red background, the yellow of warnings) and where each is used: [ui-design.md, Colours with a meaning](ui-design.md#colours-with-a-meaning) and [Text of the messages](ui-design.md#text-of-the-messages).
+
+## Shared components
+
+Several screens draw the same elements. Each of these elements exists once, as one component or one module of `frontend/src/`. Every screen that shows the element uses it. Their look is in [ui-design.md](ui-design.md).
+
+| Component or module | What it draws or does |
+|---|---|
+| `PopWindow.vue` | the window that opens over the page |
+| `focusTrap.ts` | the keyboard focus kept in the window on top |
+| `DialogHost.vue` | the window of a question: confirmation, warning, question with a field |
+| `ViewSelector.vue` | the choice among a few views, with their counts |
+| `LegendRow.vue` | a row of samples that starts with the word "Legend" |
+| `GoldLine.vue` | the gold of a character or of a shared stash, on one line |
+| `PickMark.vue` | the tick of an item picked for a move, on its tile |
+| `ItemCardColumn.vue` | the card of an item, a column of three blocks |
+| `CopyList.vue` | the copies of an item, one line each |
+| `draggableCard.ts` | a floating card moved by its top band |
+| `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
+| `weaponSets.ts` | the two views of the choice of the weapon set |
+
+### Window over the page (`PopWindow`)
+
+`PopWindow` is the only window that opens over the page. Every dialog of the application is built on it (see [The six windows](#the-six-windows)). No other component draws a veil, the frame of a dialog nor `aria-modal`.
+
+It renders, from the outside in:
+
+1. `div.backdrop`: the veil, which covers the page;
+2. the window `.dialog`: a `div`, or a `form` with `tag="form"`. It has `tabindex="-1"`, its `role` and `aria-modal="true"`;
+3. `h3.dialog-title`: the title strip, only with a `title`;
+4. the slot `head`;
+5. `div.dialog-body`: the content, which scrolls inside the window;
+6. `div.dialog-foot`: the slot `message`, then `div.actions` with the slot `foot`. The foot stays visible.
+
+| Prop | Type | What it does |
+|---|---|---|
+| `width` | number, required | the width of the window in px. The window is narrower in a page that is too narrow |
+| `title` | text, optional | the title of the strip. It names the window (`aria-labelledby`). Without it, there is no strip and the caller gives an `aria-label` |
+| `tag` | `'div'` (default) or `'form'` | with `form`, the window is a form, submitted by a button of its foot |
+| `role` | `'dialog'` (default) or `'alertdialog'` | the role of the window |
+| `nested` | boolean | the window is inside another window: Escape closes this one only (the event is stopped) |
+| `above` | boolean | the window is above the other windows, and keeps the focus over a window opened after it |
+| `top` | boolean | the window starts at a fixed distance from the top of the page, instead of the middle. It does not move when the height of its content changes |
+
+| Slot | Where it goes |
+|---|---|
+| `head` | above the content, out of the scroll: a tab bar, for instance |
+| default | the content, which scrolls |
+| `message` | above the buttons, in the foot |
+| `foot` | the buttons |
+
+| Event | When |
+|---|---|
+| `close` | Escape, or a press on the veil. A press inside the window does not close it |
+
+- The attributes and the other listeners that the caller gives go to the window, not to the veil. This is how `DialogHost` gives its `aria-label` and its `@submit`.
+- The layer of the veil is `z-index: 90`, and 100 with `above`.
+- The size of the window is counted with `--screen-width` and `--screen-height` (see [Zoom of the page](#zoom-of-the-page)).
+- The class of the top placement is `at-top`, not `top`. The scoped style of `App.vue` has a rule `.top` for its header. A scoped rule of a parent reaches the root of a child component.
+
+The focus:
+
+1. When the window opens, it focuses the element of its content marked `autofocus`. When this element is a field, its text is selected.
+2. Without such an element, the window itself takes the focus.
+3. While the window is on top, Tab and Shift+Tab stay inside it (`trapFocus` of `focusTrap.ts`).
+4. When the window closes, the focus returns to the element that had it before.
+
+`PopWindow` prevents the default action of the press on the veil. Otherwise the browser would take the focus from the element that has just got it back.
+
+### Focus kept in a window (`focusTrap.ts`)
+
+`trapFocus(box, first, above)` keeps the keyboard focus in the window `box` while it is the window on top. `PopWindow` calls it when it is mounted.
+
+| Argument or result | What it is |
+|---|---|
+| `box` | the element of the window |
+| `first` | the element that takes the focus: an element of the window, or the window itself |
+| `above` | the window stays over the windows opened after it |
+| result | the function to call once the window is closed |
+
+How it works:
+
+- The module keeps the list of the open windows, in the order they were opened.
+- The window on top is the last one opened with `above`. Without one, it is the last one opened.
+- `first` takes the focus only when the window is on top.
+- The module listens to the keys on the document, not on the window. The focus can be lost when the element that has it goes away or is disabled. Tab then comes back into the window.
+
+What Tab does in the window on top:
+
+| Where the focus is | Tab | Shift+Tab |
+|---|---|---|
+| on an element that has a next one, or a previous one, in the window | the browser moves the focus | the browser moves the focus |
+| on the last element | goes to the first element | the browser moves the focus |
+| on the first element | the browser moves the focus | goes to the last element |
+| on the window itself, or outside the window | goes to the first element | goes to the last element |
+| anywhere, in a window without any element to focus | stays on the window | stays on the window |
+
+The elements counted are the links, buttons, fields, lists, text areas and elements with a `tabindex`. An element is left out when it is disabled, hidden, not visible or has `tabindex="-1"`.
+
+What the result does, when the window closes:
+
+1. It removes the window from the list and stops listening to the keys.
+2. When the window was not on top, it does nothing more.
+3. Otherwise it gives the focus back to the element that had it when the window opened.
+4. When this element has left the page or is disabled, the focus goes to the window under this one.
+
+`PopWindow` calls the result after the window has left the page, not before. A nested window can close together with the window around it. Thanks to this order, it then does not give the focus back inside that window.
+
+### Window of a question (`DialogHost`)
+
+`DialogHost` shows the question asked with `confirmDialog`, `alertDialog` or `promptDialog` of `dialogs.ts`. `App.vue` mounts it once. It shows a `PopWindow` while `dialog.current` is not null.
+
+| Setting of the `PopWindow` | Value |
+|---|---|
+| `tag` | `form`: the action button submits it, so Enter answers |
+| `role` | `alertdialog` for a warning (`alertDialog`), `dialog` otherwise |
+| name | `aria-label`, the question (`title` of the dialog state). The window has no title strip |
+| `width` | 500 |
+| `above` | yes: a question opens above any other window, such as "Move to…" |
+| `key` | the `id` of the question: a question that replaces another one opens a new window, which takes the focus |
+
+Its content, from top to bottom:
+
+1. the question, an `h3`: the first line of the window;
+2. the text of the question (`p.muted`), when there is one;
+3. for `promptDialog`, a text field. It is marked `autofocus`, so it takes the focus and its text is selected;
+4. in the foot, "Cancel", except for a warning, then the action button.
+
+The action button:
+
+- is a `type="submit"` button;
+- has the class `danger` for a dangerous action, `primary` otherwise;
+- is marked `autofocus`, except for `promptDialog`, where the field takes the focus.
+
+| Action of the user | Answer of the promise |
+|---|---|
+| the action button, or Enter | `'ok'`, or the text of the field for `promptDialog` |
+| "Cancel", Escape, a press on the veil | `null` |
+
+`dialogs.ts` gives each question its own `id` (`DialogState.id`), a number that grows with each question.
+
+### The six windows
+
+Six components open a `PopWindow`. A guard test of `style.test.ts` holds this list (see [testing.md](../development/testing.md#front-test-conventions)).
+
+| Component | Width | Title strip | Other props | Takes the focus at opening | Buttons of the foot |
+|---|---|---|---|---|---|
+| `AboutDialog` | 540 | `about` | | "Close" | "Close" |
+| `CollectionRestoreDialog` | 520 | `collection.restore.title` | | "Close" | "Close" |
+| `DataImportDialog` | 640 | `data.import.title` | `nested` | "Cancel" | "Cancel", "Import" (`danger`) |
+| `DialogHost` | 500 | none: named by its question | `tag="form"`, `above`, `role` | the field of a prompt, otherwise the action button | "Cancel", the action button |
+| `ItemMoveDialog` | 560 | `itemMove.title` or `itemMove.titleOne` | | the window itself | "Cancel", "Move" (`primary`) |
+| `SettingsDialog` | 1000 | `settings.title` | `top` | the window itself | "Cancel" and "Save" (`primary`), or "Close" |
+
+- Every window is a dialog named by its title, or by its question.
+- `SettingsDialog` and `ItemMoveDialog` mark no element `autofocus`. The window itself takes the focus, so Escape closes it at once.
+- `DataImportDialog` opens inside `SettingsDialog`. When it closes, the focus returns into the Settings window.
+
+### View selector (`ViewSelector`)
+
+`ViewSelector` is the choice among a few views, one open at a time. It is a generic component: the value of a view is a text or a number.
+
+It renders joined buttons in a `div.views` with `role="group"`, named by `label` (`aria-label`). The button of the open view has the class `on` and `aria-pressed="true"`.
+
+| Prop | Type | What it is |
+|---|---|---|
+| `v-model` | a `string` or a `number`, required | the value of the open view |
+| `label` | `string` | the name of the choice, for a screen reader |
+| `options` | `{ value, label, count?, title? }[]` | the views, in the order of the buttons |
+| `showLabel` | `boolean`, optional | writes `label` above the buttons too (`span.selector-label`, `aria-hidden`) |
+| `wide` | `boolean`, optional | the buttons share the full width of the column |
+| `compact` | `boolean`, optional | low buttons, which hold in the line of a title |
+
+- An option with a `count` shows it after its label, in `span.count`, through `formatNumber`.
+- The `title` of an option is the full name of a view whose label is short. It shows on hover.
+- A click on a button sets the model to its value.
+
+| Where | Model | Options | Props |
+|---|---|---|---|
+| `ItemsView`, filters column | the location of the search (`query.scope`) | All, Active, Archived (`items.all`, `items.active`, `items.archived`), without counts | `wide`, `label` `items.location` |
+| `CollectionWall` | the filter of the wall | All, Missing, Found, No longer owned, each with its count | `show-label`, `label` `collection.wall.filterLabel` |
+| `CharacterLayout`, in the title of the equipment | the weapon set shown | `weaponSetOptions()` | `compact`, `label` `layout.weaponSets` |
+| `SkillTreesPanel` | the weapon set of the skills | `weaponSetOptions()` | `show-label`, `label` `layout.weaponSets` |
+
+### Legend row (`LegendRow`)
+
+`LegendRow` is a row of samples. It starts with the word "Legend" (`legend.title`, « Légende »). So the small squares and marks read as samples, not as boxes to tick.
+
+- It is a `div.legend-row` with `role="note"`, named by `legend.title`.
+- It has no prop and no event. The samples go in its default slot. Each sample and its text stay on one line.
+- No view mounts it yet. It is tested on its own (`LegendRow.test.ts`).
+
+### Gold line (`GoldLine`)
+
+`GoldLine` writes the gold of a character or of a shared stash on one line (`span.gold-line`):
+
+1. the picture of the gold, `assets/gold.png`. Its `alt` is `gold.picture`: "Gold" / « Or »;
+2. where the gold is, a text chosen by `place`;
+3. the amount, in a `b`, through `formatNumber`.
+
+| Prop | Type | What it is |
+|---|---|---|
+| `place` | `'character' \| 'personalStash' \| 'stash'` | where the gold is. It chooses the text `gold.<place>` |
+| `amount` | `number` | the amount of gold |
+
+It emits no event.
+
+| `place` | Key | English / French | Used by, and the amount it gets |
+|---|---|---|---|
+| `character` | `gold.character` | "Character:" / « Personnage : » | the header of `CharacterDetail`, with the field `gold` of the character |
+| `personalStash` | `gold.personalStash` | "Personal stash:" / « Coffre personnel : » | the header of `CharacterDetail`, with the field `stashGold` of the character |
+| `stash` | `gold.stash` | "Stash:" / « Coffre : » | the header of `StashDetail`, with `StashInfo.gold` |
+
+### Pick mark (`PickMark`)
+
+`PickMark` is the tick of an item picked for a move, on its tile. It is a `span.pick-mark` with a "✓", `aria-hidden`. It has no prop and emits no event.
+
+- `ItemGrid` and `EquipmentDoll` place it in the bottom left corner of the tile (classes `corner corner-left corner-bottom`), only on a picked item (`isPicked` of `selection.ts`).
+- A screen reader reads the state from the tile, not from the mark. `aria-pressed` tells a picked item. `aria-current` tells the item shown.
+- A read-only sheet of a backup shows no pick. The items of a backup have the ids of the live items, so a pick made elsewhere must not show there.
+- The gold mark shared with the item shown is described in [Marks of the item shown and of the picked items](#marks-of-the-item-shown-and-of-the-picked-items).
+
+### Item card (`ItemCardColumn`)
+
+`ItemCardColumn` is the card of an item, wherever the application shows one. It is a `div.card-column`: a column of three blocks, each a `.card-block` of `style.css`.
+
+| Block | Content | Absent when |
+|---|---|---|
+| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls | never |
+| 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
+| 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
+
+| Prop | Type | What it is |
+|---|---|---|
+| `item` | `DescribedItem` | the item shown |
+| `itemId` | `string` | the `ItemRecord.id` of the item, for the favourite lists and the copy to mark |
+| `wearer` | `Wearer`, optional | the wearer, given to `ItemTooltip` for the unmet requirements |
+| `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
+| `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
+| `size` | `boolean`, optional | without `place`: the band shows the size alone |
+| `copies` | `boolean`, true by default | false hides the third block |
+| `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
+
+- It emits no event.
+- `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
+
+The top band:
+
+| Case | Band |
+|---|---|
+| `place` given | the owner, the place, the size and the archive folder (see below) |
+| `size` given, and the item has an inventory size | the size alone |
+| otherwise | no band, even on a floating card |
+
+A floating card without a band has no grip. So it cannot be moved. Both floating cards of the application get a `place`.
+
+With `place`, the band shows:
+
+1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses;
+2. the place (`items.locationLabel`, `locationLabel`);
+3. the size (`ItemSize`);
+4. for an archived owner, a `FolderBadge` (`items.archivedIn`).
+
+The two looks:
+
+| `floating` | Look | Band |
+|---|---|---|
+| absent | docked in its page, the square frame of `.card-block` | plain |
+| true | the class `floating`: the rounded look of what floats (see [Shared classes](#shared-classes)) | has the class `grip`, and moves the card (`useDraggableCard`) |
+
+The page places the column and gives its width. A moved card keeps its place when another item is shown. The new card may be higher, so the column calls `keepInside` after each change of `item`.
+
+| Where | Props given |
+|---|---|
+| `ItemsView`, card of the selected item | `place` |
+| `CharacterDetail`, card of the selected item | `wearer`, `read-only`, `size` |
+| `StashDetail`, card of the selected item | `size` |
+| `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
+| `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
+
+### List of copies (`CopyList`)
+
+`CopyList` lists the copies of an item, one line each (`ul.owners`). `CopiesPanel` uses it for a unique and a runeword, and `SetPanel` for each piece of a set.
+
+| Prop | Type | What it is |
+|---|---|---|
+| `owners` | `SetOwner[]` | the copies: owner, place, folder of an archived owner |
+| `itemId` | `string`, optional | the copy whose card is shown: its line gets the class `self` |
+| `readOnly` | `boolean`, optional | the owners as plain text, without a link (`OwnerLink` with `plain`) |
+
+It emits no event.
+
+A line is a `li`. It holds:
+
+1. an `OwnerLink`: the owner, then its place (`locationLabel`) as `detail`. It gets the `itemId` of the copy, so the click opens the sheet on the item. A place that is too long is cut with "…";
+2. a `FolderBadge` with the folder of an archived owner.
+
+### Floating card moved by its band (`useDraggableCard`)
+
+`useDraggableCard(card, floating)` of `draggableCard.ts` lets the pointer move a floating card by its top band.
+
+| Argument | What it is |
+|---|---|
+| `card` | the template ref of the card |
+| `floating` | a function that tells whether the card floats. A card docked in its page does not move |
+
+| Result | What the component does with it |
+|---|---|
+| `startDrag` | the handler of `pointerdown` on the band |
+| `style` | the style of the card: its translation (`transform: translate(…)`), null until the card is moved |
+| `dragging` | true while the card is moved; the card takes the class `dragging` |
+| `keepInside` | to call when the content of the card changes: it brings a moved card back inside |
+
+How a move runs:
+
+1. `startDrag` ignores the press in three cases:
+   - the card does not float;
+   - the button is not the main button;
+   - the press is on a button or a link of the band. These keep their click.
+2. The band captures the pointer (`setPointerCapture`), then follows `pointermove`.
+3. `pointerup` or `pointercancel` ends the move.
+4. The card keeps its place until it is closed. The next move starts from that place.
+
+The limits of the move:
+
+- The card stays inside the window of the browser.
+- Some elements around the card scroll or cut their content (`overflow` `auto`, `scroll`, `hidden` or `clip`). The card also stays inside each of them. Such an element would cut the band. In the Transfer tab this is the tab itself, so the band never slides under the header.
+- The left and top edges win. A card taller than its room keeps its band in view.
+- A window made smaller brings a moved card back inside (`resize` of the window). A card that was never moved stays where its page puts it.
+
+The zoom of the page:
+
+- The pointer gives distances in pixels of the window. The translation of the card counts pixels of the page, before the zoom (see [Zoom of the page](#zoom-of-the-page)).
+- So `useDraggableCard` divides each distance by the zoom of the card. It reads this zoom from `currentCSSZoom` of the element of the card. A browser without this field counts 1.
+
+The move is for the pointer only: there is no keyboard way.
+
+| Component | The card | The grip |
+|---|---|---|
+| `ItemCardColumn` with `floating` | the column | the top band `.where` |
+| `CollectionEntryDetail` with `floating` | the detail | its head |
+
+The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
+
+### Weapon set options (`weaponSets.ts`)
+
+`weaponSetOptions()` gives the two views of the choice of the weapon set, for a `ViewSelector`:
+
+| Value | Label | `title` |
+|---|---|---|
+| 0 | "I" | `layout.weaponSet` with `{ n: 'I' }`: "Weapon set I" / « Jeu d'armes I » |
+| 1 | "II" | `layout.weaponSet` with `{ n: 'II' }`: "Weapon set II" / « Jeu d'armes II » |
+
+These options have no `count`.
+
+`layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `SkillTreesPanel` use it.
+
+## Global styles
+
+(`style.css`, imported by `main.ts`)
+
+`style.css` holds what every screen shares: the fonts, the variables, the zoom of the page, and the shared classes. A component keeps in its scoped style only what is its own. The values and the meaning of the colours are in [ui-design.md](ui-design.md).
+
+### Fonts
+
+The application ships its two fonts in `src/assets/fonts/`. It asks no font and no style sheet from the network.
+
+| File | What it is |
+|---|---|
+| `cinzel-var.ttf` | Cinzel, a variable font (weights 400 to 900) |
+| `cinzel-OFL.txt` | its licence, the SIL Open Font License |
+| `sourcesans3-var.ttf` | Source Sans 3, a variable font (weights 200 to 900) |
+| `sourcesans3-OFL.txt` | its licence, the SIL Open Font License |
+
+`style.css` declares both with `@font-face` and `font-display: swap`.
+
+| Variable | Font | Used for |
+|---|---|---|
+| `--display` | Cinzel | the titles and the tabs |
+| `--body` | Source Sans 3 | the text and the numbers. It is the font of `:root`, with lining and tabular figures (`font-variant-numeric: lining-nums tabular-nums`) |
+
+One rule of `style.css` gives the display font. Nothing else gives it. The rule lists the texts in the display font:
+
+| Text | Selector |
+|---|---|
+| the name of the application | `.app-name` |
+| the title of a window | `.window-title`, `.dialog-title`, the title of a `.title-strip` |
+| the title of a block | `.panel-title`, `.section-title`, `.card-band` |
+| the title of a group | the classes of the titles of groups |
+| a tab | `button[role='tab']` |
+| the name that opens a sheet (character, shared stash) | `.sheet-name` |
+| the name that opens a detail (mercenary, quest, skill) | `.detail-name` |
+
+How to use it:
+
+- The class gives the font, never the tag. A heading without one of these classes keeps the body font.
+- No component writes `var(--display)`. To put a text in the display font, give it one of the classes of the rule, or add its class to the rule.
+- Every other name keeps the body font: items and characters in lists, tiles and cards, and the name of a collection entry. The class `.item-name` gives the name of an item the body font in semi-bold.
+
+Two rules bring the body font back inside a title:
+
+- the count next to a title, in `.faint`: "Equipment (10)";
+- the chevron of a foldable title (`.chevron`): Cinzel has no "▾".
+
+### Zoom of the page
+
+The whole application grows with the window. `style.css` sets the variable `--z`. The rule `#app { zoom: var(--z); }` enlarges the page, with the windows over it and the toasts.
+
+| Window, width × height at least | `--z` |
+|---|---|
+| smaller | 1 |
+| 1800 × 900 px | 1.15 |
+| 2200 × 1100 px | 1.3 |
+| 2500 × 1250 px | 1.45 |
+| 3000 × 1500 px | 1.7 |
+| 3600 × 1900 px | 2 |
+
+Each step needs both the width and the height. The steps are media queries on `:root`.
+
+What a component must know:
+
+- In the enlarged page, `100vh` is `--z` times too tall. A component never measures the window in `vh` nor `vw`.
+- It uses `--screen-width` and `--screen-height` instead. They are the size of the window in the unit of the enlarged page: `calc(100vw / var(--z))` and `calc(100vh / var(--z))`.
+- `App.vue` gives `.app` the height `--screen-height`. `PopWindow` limits its window with both variables.
+- A media query sees the real window, not the enlarged page. From the first step, the page is never narrower than 1565 px (1800 / 1.15).
+- The property `zoom` enlarges the page once, on `#app`. Only one other rule writes `zoom`: the frame of a window, which cancels the zoom of the page (see [Windows of a page](#windows-of-a-page)).
+- A script that compares a pointer distance with a distance of the page divides by the zoom (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)).
+
+### Windows of a page
+
+A window is a column or a big block of a tab. It has the class `window` of `style.css`, which draws the gold frame. The frame belongs to the windows of the page, never to what they hold. A window never holds another window.
+
+| Class | What it is |
+|---|---|
+| `.window` | a window of a page: the gold frame. It never scrolls by itself |
+| `.window-title` | the title strip of a window, a direct child of `.window` |
+| `.title-strip` | a title strip that holds a title (`h2`, `h3` or `.panel-title`) and a button, a direct child of `.window` |
+| `.window-body` | the part of a window that scrolls inside its frame |
+| `.window-page` | the page of a tab that is a single window: centred, as high as the tab, `--page-width` wide at most |
+| `.dialog` | the window that opens over the page: the same frame, with a shadow. Only `PopWindow` uses it, with its title strip `.dialog-title` |
+
+- The frame is one image, `assets/frame.svg`: two gold hairlines and a flourish at each corner. `border-image` cuts it in nine slices. A pseudo-element `::before` of the window draws it over the 1 px border, so the window needs no extra markup.
+- The `::before` cancels the zoom of the page: `zoom: calc(1 / var(--z))`. Its `inset` (-1 px) and its `border` (24 px) are multiplied by `--z`. So the frame keeps its size in the enlarged page.
+- The frame cancels the zoom because of Firefox. Inside an element zoomed by CSS `zoom`, it cuts a `border-image` at the wrong places. It then stretches the corners along the sides.
+- An image cannot read the CSS variables. The golds of `frame.svg` are written in the file, and a test checks that they are the golds of the palette.
+- The frame is drawn in the box of the window. It would scroll away with the content, so the content scrolls, not the window.
+- `--window-pad` is the padding of a window: 4 px by default, the inside of the frame. A window sets a larger value for its content. The title strip takes the padding back, so it always touches the frame.
+
+The windows of each tab:
+
+| View | Windows, in the order of the page |
+|---|---|
+| `CharactersView` | `FolderSidebar` (title `sidebar.title`), the list `main`, and the sheet `aside.drawer` when one is open |
+| `ItemsView` | the filters, the results and the card of the item, without titles |
+| `CollectionView`, `BackupSettings`, `ScansView` | one window, in a `.window-page` |
+| `BackupRestore` | one window, in a `.window-page`; the sheet of a character of a backup is a window too |
+| `MoveView` | the buffer, the favourites panel and the two owner panels. The card of the hovered item is not a window |
+| `FavouritesView` | the lists column and the items column. The card of the hovered item is not a window |
+
+### Shared classes
+
+| Class | What it gives |
+|---|---|
+| `.panel` | a block inside a window: a thin border, no gold frame and no title strip. Its title is a `.panel-title` |
+| `.panel-title` | the title of an inner block: a panel, a grid of items, the favourite lists of an item |
+| `.section-title` | the title of a part of a window, on a thin line: a group of characters, a history |
+| `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
+| `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
+| `.chip-list` | names shown as chips, in the title band of a block: the favourite lists of an item |
+| `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule |
+| `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
+| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel |
+| `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
+| `.centred-page` | a strip centred on `--page-width` |
+| `.hover-check`, `.hover-check-host`, `.checking` | the checkboxes shown on hover |
+| `.error-text` | the text of an error (see [Error messages](#error-messages)) |
+
+A floating card being moved has the class `dragging`, on `.floats` or on `.card-column`.
+
+### Tabs and sub-tabs
+
+One rule of `style.css` gives the look of a tab. It is on the attribute of the button, not on a class:
+
+| Selector | What it gives |
+|---|---|
+| `button[role='tab']` | a tab: plain text in the display font, without the plate of the other buttons |
+| `button[role='tab'][aria-selected='true']` | the open tab: its colour, the gold line under it (`::before`) and the gem in the middle of the line (`::after`) |
+| `.subtabs` | a bar of sub-tabs, on a thin line |
+
+So a tab bar only needs `role="tablist"`, and `role="tab"` with `aria-selected` on its buttons. The tabs carry no class for their state.
+
+The application has five tab bars:
+
+| Bar | Component | Class of the bar |
+|---|---|---|
+| the tabs of the header | `App.vue` | `nav.tabs` |
+| the sub-tabs of the Backups tab | `BackupView` | `.subtabs` |
+| the tabs of the character sheet | `CharacterDetail` | `.subtabs` |
+| the tabs of the Settings window | `SettingsDialog` | `.subtabs` |
+| the sub-tabs of the Transfer tab | `TransferView` | `.subtabs` |
+
+A bar changes the look of its tabs with these variables, set on the bar:
+
+| Variable | What it changes |
+|---|---|
+| `--tab-color` | the colour of a tab |
+| `--tab-open-color` | the colour of the open tab |
+| `--tab-inset` | the gap between the sides of the open tab and its gold line |
+| `--tab-side` | the padding on each side of a tab |
+| `--tab-size` | the size of the letters |
+| `--tab-spacing` | the spacing of the letters |
+
+### Marks of the item shown and of the picked items
+
+`style.css` holds the marks of the items. Its rules start with `#app`. So they win over the scoped rules of the components, on hover too.
+
+| What | Selector | Mark |
+|---|---|---|
+| a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
+| a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
+| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The status icons change too, see below |
+| a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
+
+- An unusable item (`.unusable`) keeps its red background under the gold frame.
+- A copy listed under its group (`.row.child.sel`) has its mark after the indent.
+- No mark is a blue frame.
+
+The status icons (`ItemBadges`) on the row of the item shown:
+
+| Part of the icon | Colour on this row | Why |
+|---|---|---|
+| the value (`.text`) | `--text`, for every status icon | the row sets `--badge-color` to `--text`, and the value reads this variable |
+| the pictogram and the border | the colour of the icon, unchanged | the box of the icon (`.item-badge`) does not read `--badge-color` |
+
+The colour of the icon comes from the inline colour of a statistic, or from the class `.badge-ethereal`, `.badge-skilltab` or `.badge-sockets`.
+
+### Variables
+
+[ui-design.md](ui-design.md) lists the variables of `:root` with their values. A component uses a variable, not a literal:
+
+| Family | Variables |
+|---|---|
+| golds | `--gold`, `--gold-pale`, `--gold-dim`, `--gold-deep` |
+| what went well, and a warning | `--ok`, `--ok-border`, `--warn`, `--warn-border` |
+| chosen or open | `--chosen-bg`, the warm background of what is chosen or open |
+| free room of a size in a grid | `--spot-line`, `--spot-bg` |
+| recessed cells | `--well`, `--black`, `--mark-bg` (the background of a mark in the corner of an item) |
+| red of the game texts | `--game-red`: unmet requirements, Warlock class |
+| windows | `--veil` (the veil behind a `PopWindow`), `--window-gap` (the gap between two windows of a page) |
+| corners | `--radius` (0: square corners) and `--radius-float` (the rounded corners of what floats) |
+| shadow of what floats | `--shadow-float` |
+| fonts | `--display`, `--body` |
+| zoom | `--z`, `--screen-width`, `--screen-height` |
+
+Guard tests keep these rules (see [testing.md](../development/testing.md#front-test-conventions)):
+
+- a colour, a rounded corner or a font written in a component must be in the exact list of the allowed literals of `localStyles.test.ts`;
+- a literal colour written in three components or more must become a variable.
 
 ## Application icon
 
@@ -1769,13 +2409,20 @@ The reactive `store`:
 | Function | What it does |
 |---|---|
 | `refreshStatus()` | reads the status and keeps its language in `localStorage` (`lang`) |
-| `toast(text, kind, ms)` | shows a toast. `kind` is `ok`, `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it |
+| `toast(text, kind, ms)` | shows a toast. `kind` is `ok` (the default), `error` or `info`. It goes after `ms`, 4.5 s by default. With `ms` null, it stays until the user closes it |
 | `closeToast(id)` | removes the toast `id`, if it is still shown |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
 | `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`. `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
 
-`App` shows the toasts at the bottom right, in a `.toasts` area with `aria-live="polite"`. Each toast puts its text in `.text`. A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`. Three toasts stay until closed:
+`App` shows the toasts at the bottom right, in a `.toasts` area with `aria-live="polite"`.
+
+- Each toast is a `div.toast.floats`. The class `floats` of `style.css` gives it the look of what floats over the page (see [Shared classes](#shared-classes)).
+- Every toast has the same look, whatever its `kind`. A toast carries no class for its kind.
+- Each toast puts its text in `.text`. The text of an `error` toast also has the class `.error-text`. This is the only difference between the kinds.
+- A toast with `closable` true also has `button.close`. It is an icon-only button ✕ (`ghost`). Its name is "Close the message" (`toast.close`), as `aria-label` and `title`. A click on it calls `closeToast`.
+
+Three toasts stay until closed:
 
 - the success of a restore of a backup of the collection;
 - the success of an import of the data;

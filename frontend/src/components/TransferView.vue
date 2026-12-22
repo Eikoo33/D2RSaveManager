@@ -5,9 +5,8 @@ import MoveView from './MoveView.vue'
 import { t } from '../i18n'
 import { store } from '../store'
 
-// Onglet Transfert : deux sous-onglets, Déplacer (par défaut) et Favoris ; le dernier choisi est mémorisé. Une demande
-// d'ouverture des favoris venue d'une autre vue (`openFavourites`), même antérieure à l'ouverture de l'onglet, passe
-// à Favoris.
+// Transfer tab: two sub-tabs, Move (by default) and Favourites; the last one chosen is remembered. A request to open the
+// favourites from another view (`openFavourites`), even made before the tab was opened, switches to Favourites.
 
 type SubTab = 'move' | 'favourites'
 const SUB_TABS: SubTab[] = ['move', 'favourites']
@@ -31,14 +30,13 @@ watch(
 
 <template>
   <div class="transfer-view">
-    <!-- barre des sous-onglets : celle de l'onglet Sauvegardes, centrée sur la largeur des pages -->
-    <div class="tabs centred-page" role="tablist">
+    <!-- sub-tab bar: shared style of style.css (.subtabs), centred on the width of the pages -->
+    <div class="subtabs centred-page" role="tablist">
       <button
         v-for="k in SUB_TABS"
         :key="k"
         type="button"
         role="tab"
-        :class="{ on: tab === k }"
         :aria-selected="tab === k"
         @click="choose(k)"
       >
@@ -46,7 +44,7 @@ watch(
       </button>
     </div>
     <div class="tab-panel" role="tabpanel">
-      <!-- KeepAlive : les propriétaires choisis et la fiche survolée survivent au passage par Favoris -->
+      <!-- KeepAlive: the owners chosen and the hovered card survive a visit to Favourites -->
       <KeepAlive>
         <MoveView v-if="tab === 'move'" />
         <FavouritesView v-else />
@@ -61,23 +59,9 @@ watch(
   display: flex;
   flex-direction: column;
 }
-/* barre centrée sur la largeur des pages (.centred-page de style.css), alignée sur le contenu de Favoris */
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+/* bar centred on the width of the pages (.centred-page of style.css), aligned with the content of Favourites */
+.subtabs {
   padding-top: 14px;
-}
-.tabs button {
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 6px 14px;
-  color: var(--muted);
-}
-.tabs button.on {
-  color: var(--gold);
-  border-color: var(--border-strong);
-  background: var(--panel-3);
 }
 .tab-panel {
   flex: 1;

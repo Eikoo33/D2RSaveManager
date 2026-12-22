@@ -1,7 +1,8 @@
 """Builds the static mockup of the Transfer tab (Backlog task TASK-108) on the style sheets of mockup E.
 
 Outputs, next to src/: t108.html (a refused drop, one item picked), t108-card.html (the card of a hovered favourite,
-the toast of the last move). Copies the item images it uses from the front end into img/.
+the toast of the last move), t108-marks-a.html and t108-marks-b.html (two ways to mark the item shown and the items
+picked in a grid). Copies the item images it uses from the front end into img/.
 """
 import os
 import shutil
@@ -153,7 +154,7 @@ MARKS = {'star': '<span class="mk star" title="In: For Ilda">★</span>',
 def tile(i, extra=''):
     cls = ' '.join(['item', 'q-' + i['q']] + [m for m in i['marks'] if m in ('picked', 'shown', 'blocker')])
     marks = ''.join(MARKS[m] for m in i['marks'] if m in MARKS)
-    if 'picked' in i['marks']:
+    if 'picked' in i['marks'] and 'notick' not in i['marks']:
         marks += '<span class="mk tick">✓</span>'
     return (f'<div class="{cls}" style="--x:{i["x"]};--y:{i["y"]};--w:{i["w"]};--h:{i["h"]}">'
             f'<img src="{img(i["image"])}" alt="">{marks}{extra}</div>')
@@ -247,28 +248,66 @@ def pick(active, mule):
 
 
 
+# pages of the marks: place in the grid -> marks. Left owner: the marks alone. Right owner: the same marks with the tick.
+MARKS_LEFT_INV = {(6, 0): ('picked',)}                                         # Small Charm
+MARKS_LEFT_STASH = {(4, 0): ('shown',), (6, 0): ('picked',), (2, 3): ('picked',),   # Crown; Heavy Boots, Amulet
+                    (4, 2): ('shown', 'picked')}                                    # Chain Gloves
+MARKS_RIGHT_INV = {(2, 0): ('picked',)}                                        # Crown
+MARKS_RIGHT_STASH = {(2, 3): ('shown',), (0, 3): ('picked',), (2, 7): ('picked',),  # Full Helm; Heavy Gloves, Ring
+                     (4, 3): ('shown', 'picked')}                                   # Breast Plate
+
+
+def marked(items, cases, tick):
+    """The items of a grid with the marks of the cases, and nothing else marked."""
+    assert all(any((i['x'], i['y']) == k for i in items) for k in cases)
+    more = () if tick else ('notick',)
+    return [dict(i, marks=cases[(i['x'], i['y'])] + more if (i['x'], i['y']) in cases else ()) for i in items]
+
+
+def caption(lead, shown, picked, both):
+    return (f'<p class="marks-caption"><b>{lead}</b> <span><i>Shown:</i> {shown}.</span> <span><i>Picked:</i> {picked}.</span> '
+            f'<span><i>Shown and picked:</i> {both}.</span></p>')
+
+
 def body(variant):
     card = variant == 'card'
-    refusal = '' if card else (
+    calm = variant in ('card', 'marks')   # no refused drop, no spots
+    show_marks = variant == 'marks'
+    refusal = '' if calm else (
         '<p class="drop-result"><b>Gheed\'s Fortune:</b> Only one charm of this kind per inventory: '
         'this character already has “Gheed\'s Fortune”.<button class="ghost x" title="Close">✕</button></p>')
-    hover = None if card else (2, 2)
-    mule_inv_spots = [] if card else fits(MULE_INV, 10, 4, 2, 2)
-    mule_stash_spots = [] if card else fits(MULE_STASH, 10, 10, 2, 2)
-    mule_inv = [dict(i, marks=() if card else i['marks']) for i in MULE_INV]
-    note = '' if card else '<span class="grid-note">refused here</span>'
+    hover = None if calm else (2, 2)
+    mule_inv_spots = [] if calm else fits(MULE_INV, 10, 4, 2, 2)
+    mule_stash_spots = [] if calm else fits(MULE_STASH, 10, 10, 2, 2)
+    mule_inv = [dict(i, marks=() if calm else i['marks']) for i in MULE_INV]
+    note = '' if calm else '<span class="grid-note">refused here</span>'
     toast = ('<div class="toast">Arachnid Mesh moved to MuleItemV<button class="small">Undo</button></div>' if card else '')
     fav_card = card_html(img('bases/demonhead')) if card else ''
     eikar_doll = [s if not (card and s[0] == 'belt') else s[:5] + (None,) for s in DOLL]
     mule_stash = MULE_STASH + ([it(2, 9, 2, 1, 'bases/sash', 'unique', 'star')] if card else [])
     n_equipped = sum(1 for s in eikar_doll if s[5])
+    eikar_inv, eikar_stash, n_picked = EIKAR_INV, EIKAR_STASH, '1 item selected'
+    left_caption = ''
+    right_help = '<p class="fits-help">How many more items of each size still fit. Hover a size to see where.</p>'
+    if show_marks:
+        # nothing else is marked on these pages: the doll loses its picked item
+        eikar_doll = [s[:5] + (dict(s[5], marks=()),) if s[5] else s for s in eikar_doll]
+        eikar_inv = marked(EIKAR_INV, MARKS_LEFT_INV, False)
+        eikar_stash = marked(EIKAR_STASH, MARKS_LEFT_STASH, False)
+        mule_inv = marked(MULE_INV, MARKS_RIGHT_INV, True)
+        mule_stash = marked(MULE_STASH, MARKS_RIGHT_STASH, True)
+        picked = sum('picked' in i['marks'] for g in (eikar_inv, eikar_stash, mule_inv, mule_stash) for i in g)
+        n_picked = f'{picked} items selected'
+        # one line each: a second line would make the left owner scroll at 1440 x 900
+        left_caption = caption('Marks alone.', 'Crown', 'Boots, Amulet, Small Charm', 'Chain Gloves')
+        right_help = caption('With a tick.', 'Full Helm', 'Gloves, Ring, Crown', 'Breast Plate')
     return f'''<div class="app">
   {header()}
   <div class="strip">
     <nav class="subtabs" role="tablist"><button role="tab" class="on">Move</button><button role="tab">Favourites</button></nav>
     <p class="help">Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.</p>
     <div class="selection">
-      <span class="sel-count">1 item selected</span>
+      <span class="sel-count">{n_picked}</span>
       <button class="small">Unselect all</button><button class="small">Move to…</button><button class="small">Add to a list…</button>
     </div>
   </div>
@@ -282,14 +321,15 @@ def body(variant):
       </h2>
       <div class="win-body">
         {free_space(EIKAR_INV, EIKAR_STASH)}
+        {left_caption}
         <div class="cols">
           <div class="col">
             {doll('Equipment', eikar_doll, 8, 7, n_equipped)}
             {doll('Mercenary', MERC, 6, 5, 0)}
           </div>
           <div class="col">
-            {grid('Inventory', EIKAR_INV, 10, 4)}
-            {grid('Personal stash', EIKAR_STASH, 10, 10)}
+            {grid('Inventory', eikar_inv, 10, 4)}
+            {grid('Personal stash', eikar_stash, 10, 10)}
           </div>
         </div>
       </div>
@@ -319,7 +359,7 @@ def body(variant):
       <div class="win-body">
         {refusal}
         {free_space(MULE_INV, mule_stash, hover)}
-        <p class="fits-help">How many more items of each size still fit. Hover a size to see where.</p>
+        {right_help}
         <div class="cols">
           <div class="col">
             {grid('Inventory', mule_inv, 10, 4, mule_inv_spots, note=note)}
@@ -349,16 +389,19 @@ def body(variant):
 
 
 LAYERS = ['../../common/base.css', '../../common/b.css', '../../common/d.css', '../../common/d2.css', '../../common/e.css', '../../common/components.css', 't108.css']
-TITLES = {'t108': 'a refused drop, one item picked', 't108-card': 'card of a hovered favourite, last move'}
+TITLES = {'t108': 'a refused drop, one item picked', 't108-card': 'card of a hovered favourite, last move',
+          't108-marks-a': 'marks of a grid, variant A: two different gold marks',
+          't108-marks-b': 'marks of a grid, variant B: the same gold mark'}
 css = '\n'.join(open(f).read() for f in LAYERS)
 css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
        .replace('{{NOISE}}', svgs.NOISE).replace('{{CRACKS}}', svgs.CRACKS))
 # the fonts are shared with the mockup of the Characters tab: the pages load them from its folder
 assert css.count('url(fonts/') == 3
 css = css.replace('url(fonts/', 'url(../characters-tab-mockup/fonts/')
-for name, variant in (('t108', 'main'), ('t108-card', 'card')):
+for name, variant, more in (('t108', 'main', ''), ('t108-card', 'card', ''),
+                            ('t108-marks-a', 'marks', ' marks-a'), ('t108-marks-b', 'marks', ' marks-b')):
     html = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-108 mockup of the Transfer tab, '
             f'{TITLES[name]}</title>\n<style>\n{css}\n</style></head>\n'
-            f'<body class="dir-b dir-d dir-d2 dir-e t108">\n{body(variant)}<script>\n{cards.DRAG}</script>\n</body></html>\n')
+            f'<body class="dir-b dir-d dir-d2 dir-e t108{more}">\n{body(variant)}<script>\n{cards.DRAG}</script>\n</body></html>\n')
     open(f'../{name}.html', 'w').write(html)
     print('built', name)

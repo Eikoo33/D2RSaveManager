@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { DescribedItem } from '../api'
 import { itemBadges } from '../itemBadges'
 
-/** Icônes d'état d'un objet (éthéré, sockets…), définies dans itemBadges.ts. */
+/** Status icons of an item (ethereal, sockets…), defined in itemBadges.ts. */
 const props = defineProps<{ item: DescribedItem }>()
 const badges = computed(() => itemBadges(props.item))
 </script>
@@ -14,9 +14,9 @@ const badges = computed(() => itemBadges(props.item))
       v-for="b in badges"
       :key="b.key"
       class="item-badge"
-      :class="`badge-${b.key}`"
+      :class="[`badge-${b.key}`, { tinted: b.color && !b.image }]"
       :title="b.title"
-      :style="b.color && !b.image ? { color: b.color, borderColor: `${b.color}66` } : undefined"
+      :style="b.color && !b.image ? { color: b.color } : undefined"
       role="img"
       :aria-label="b.title"
     >
@@ -31,7 +31,7 @@ const badges = computed(() => itemBadges(props.item))
 
 <style scoped>
 .item-badges {
-  /* les icônes passent à la ligne quand elles ne tiennent pas (anneaux et amulettes en ont souvent beaucoup) */
+  /* the icons wrap when they do not fit (rings and amulets often have many) */
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -45,8 +45,6 @@ const badges = computed(() => itemBadges(props.item))
   gap: 3px;
   padding: 2px 6px;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
   font-size: 11.5px;
   line-height: 1;
 }
@@ -67,17 +65,24 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* --badge-color: given by the row of the item shown (style.css), for the value alone; the pictogram and the border keep
+   the colour of the statistic */
 .text {
+  color: var(--badge-color, currentColor);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+/* border in the colour of the text, softened: works with any colour, a variable included */
+.tinted,
+.badge-ethereal,
+.badge-skilltab {
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+}
 .badge-ethereal {
   color: #9fc4d6;
-  border-color: rgba(159, 196, 214, 0.4);
 }
 .badge-skilltab {
   color: var(--q-magic);
-  border-color: rgba(120, 120, 255, 0.35);
   min-width: 0;
 }
 .badge-skilltab .text {

@@ -1,0 +1,184 @@
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, type DescribedItem, type FavouriteList, type ItemRecord, type Status } from '../api'
+import { favourites } from '../favourites'
+import { store } from '../store'
+import FolderBadge from './FolderBadge.vue'
+import ItemCardColumn from './ItemCardColumn.vue'
+
+const described = (over: Partial<DescribedItem> = {}) =>
+  ({
+    name: 'Harlequin Crest',
+    baseName: 'Shako',
+    code: 'uap',
+    category: 'helm',
+    categoryLabel: 'Helm',
+    quality: 'unique',
+    qualityLabel: 'Unique',
+    properties: [],
+    setBonuses: [],
+    socketed: [],
+    identified: true,
+    defense: null,
+    quantity: null,
+    strengthReq: 50,
+    invWidth: 2,
+    invHeight: 2,
+    uniqueId: null,
+    ...over,
+  }) as DescribedItem
+
+const record = (over: Partial<ItemRecord> = {}) =>
+  ({
+    id: 'i1',
+    ownerType: 'character',
+    ownerId: 'Lydia',
+    ownerName: 'Lydia',
+    ownerClass: 'Sorceress',
+    locationLabel: 'Personal stash',
+    archived: false,
+    folder: '',
+    ...over,
+  }) as ItemRecord
+
+type Props = Partial<InstanceType<typeof ItemCardColumn>['$props']>
+const column = (props: Props = {}) =>
+  mount(ItemCardColumn, { props: { item: described(), itemId: 'i1', ...props } })
+type Column = ReturnType<typeof column>
+
+/** blocks of the column, top to bottom, by the class that names what they hold */
+const blocks = (w: Column) =>
+  w.findAll('.card-column > .card-block').map((b) => b.classes().filter((c) => c !== 'card-block'))
+/** lines of the top band */
+const band = (w: Column) => w.findAll('.where > div').map((d) => d.text())
+
+beforeEach(() => {
+  store.status = { language: 'en', itemLanguage: 'en' } as Status
+  store.navigate = null
+  favourites.lists = [{ name: 'Build', entries: [{ id: 'g', copies: [{ id: 'i1' }] }] }] as unknown as FavouriteList[]
+  for (const name of ['set', 'unique', 'runeword'] as const) {
+    vi.spyOn(api, name).mockReturnValue(new Promise<never>(() => {}))
+  }
+})
+
+describe('card of an item, a column of blocks', () => {
+  it('shows the description, then the favourite lists, then the copies of the item', () => {
+    const w = column({ item: described({ uniqueId: 248 }) })
+    expect(blocks(w)).toEqual([['description'], ['item-favourite-lists'], ['copies-panel', 'unique-panel']])
+    expect(w.get('.description .name').text()).toBe('Harlequin Crest')
+    expect(api.unique).toHaveBeenCalledWith(248)
+  })
+
+  it('shows the pieces of a set in the third block', () => {
+    expect(blocks(column({ item: described({ setKey: '3' }) }))[2]).toEqual(['set-panel'])
+  })
+
+  it('shows the copies of a runeword in the third block, with a header like the one of a unique', () => {
+    expect(blocks(column({ item: described({ runeword: true }) }))[2]).toEqual(['copies-panel', 'runeword-panel'])
+  })
+
+  it('has no third block for an item without copies to list', () => {
+    expect(blocks(column())).toEqual([['description'], ['item-favourite-lists']])
+  })
+
+  it('leaves the copies out, and does not ask for them, when its page does not want them', () => {
+    const w = column({ item: described({ uniqueId: 248 }), copies: false })
+    expect(blocks(w)).toEqual([['description'], ['item-favourite-lists']])
+    expect(api.unique).not.toHaveBeenCalled()
+  })
+
+  it('leaves the favourite lists out on a read-only sheet, whose copies open nothing', () => {
+    const w = column({ item: described({ uniqueId: 248 }), readOnly: true })
+    expect(blocks(w)).toEqual([['description'], ['copies-panel', 'unique-panel']])
+    expect(w.getComponent({ name: 'UniquePanel' }).props('readOnly')).toBe(true)
+  })
+
+  it('marks the requirements that the wearer does not meet', () => {
+    const w = column({ wearer: { level: 1, strength: 10, dexterity: 10 } })
+    expect(w.get('.line.unmet').text()).toBe('Required Strength: 50')
+  })
+})
+
+describe('top band of the card of an item', () => {
+  it('names the owner, the place and the size of the item, above its description', () => {
+    const w = column({ place: record() })
+    expect(band(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Personal stash', 'Inventory size: 2 × 2 cells'])
+    expect(w.get('.description').element.firstElementChild).toBe(w.get('.where').element)
+  })
+
+  it('opens the sheet of the owner on the item', async () => {
+    const w = column({ place: record() })
+    await w.get('.where .owner-link').trigger('click')
+    expect(store.navigate).toEqual({ kind: 'character', id: 'Lydia', itemId: 'i1' })
+  })
+
+  it('names the folder of an archived owner, and no class for a stash', () => {
+    const w = column({ place: record({ ownerClass: null, archived: true, folder: 'old' }) })
+    expect(band(w)[0]).toBe('Owner: Lydia')
+    expect(w.get('.where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
+  })
+
+  it('shows the size alone when its page asks for nothing else', () => {
+    expect(band(column({ size: true }))).toEqual(['Inventory size: 2 × 2 cells'])
+  })
+
+  it.each([
+    ['its page asks for nothing', {}],
+    ['a floating card has no place to name', { floating: true }],
+    ['the size of the item is unknown', { size: true, item: described({ invWidth: null }) }],
+    ['the height of the item is unknown', { size: true, item: described({ invHeight: null }) }],
+  ])('is absent when %s', (_, props) => {
+    expect(column(props).find('.where').exists()).toBe(false)
+  })
+})
+
+describe('card of an item, docked or floating', () => {
+  it('is docked in its page unless told otherwise', () => {
+    expect(column().get('.card-column').classes()).toEqual(['card-column'])
+  })
+
+  it('floats when its page says so', () => {
+    expect(column({ floating: true }).get('.card-column').classes()).toEqual(['card-column', 'floating'])
+  })
+})
+
+describe('floating card of an item moved by its band', () => {
+  const drag = async (w: Column) => {
+    const band = w.get('.where')
+    await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+  }
+
+  it('follows the pointer when it floats, by the band that carries the grip', async () => {
+    const w = column({ place: record(), floating: true })
+    expect(w.get('.where').classes()).toContain('grip')
+    await drag(w)
+    expect(w.get('.card-column').classes()).toContain('dragging')
+    expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('translate(20px, 15px)')
+  })
+
+  it('comes back inside the window when the next item makes it higher', async () => {
+    vi.stubGlobal('innerHeight', 700)
+    const w = column({ place: record(), floating: true })
+    const el = w.get<HTMLElement>('.card-column').element
+    let height = 200
+    el.getBoundingClientRect = () => {
+      const y = Number(/, (.+)px/.exec(el.style.transform)?.[1] ?? 0)
+      return new DOMRect(0, 100 + y, 300, height)
+    }
+    await w.get('.where').trigger('pointerdown', { button: 0, clientX: 10, clientY: 110 })
+    await w.get('.where').trigger('pointermove', { clientX: 10, clientY: 510 })
+    expect(el.style.transform).toBe('translate(0px, 400px)')
+    height = 500
+    await w.setProps({ item: described({ name: 'Arachnid Mesh' }) })
+    expect(el.style.transform).toBe('translate(0px, 100px)')
+    vi.unstubAllGlobals()
+  })
+
+  it('stays in its place, without a grip, when it is docked', async () => {
+    const w = column({ place: record() })
+    expect(w.get('.where').classes()).not.toContain('grip')
+    await drag(w)
+    expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('')
+  })
+})

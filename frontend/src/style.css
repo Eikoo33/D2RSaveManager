@@ -1,39 +1,75 @@
+/* fonts of the application (assets/fonts, with their OFL licence): local files, nothing is requested from the network */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('./assets/fonts/cinzel-var.ttf');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('./assets/fonts/sourcesans3-var.ttf');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
 :root {
-  --bg: #0e0c0a;
-  --panel: #16130f;
-  --panel-2: #1e1914;
-  --panel-3: #272019;
-  /* tuiles d'objets en grille (.tile-grid) : tampon et panneau des favoris de Transfert › Déplacer */
+  --bg: #0b0a09;
+  --panel: #141210;
+  --panel-2: #1d1a17;
+  --panel-3: #26221d;
+  /* item tiles in a grid (.tile-grid): buffer and favourites panel of Transfer › Move */
   --tile-width: 220px;
   --tile-height: 64px;
   --tile-gap: 6px;
-  --border: #3a2f23;
-  --border-strong: #5a4733;
-  --text: #ece3d3;
-  --muted: #a3967f;
-  --faint: #6f6453;
-  --gold: #d4ad62;
-  --gold-dim: #8f7340;
+  --border: #3a3127;
+  --border-strong: #5a4a30;
+  --text: #e9dcc0;
+  /* secondary texts, 7:1 or more on every background of the palette (guard test in style.test.ts) */
+  --muted: #bcb09a;
+  --faint: #b4ac9e;
+  --gold: #c9a45c;
+  /* golds of the graphic base: pale (highlighted titles), dim (hover, gauges), deep (thin lines of the frames) */
+  --gold-pale: #e3c98a;
+  --gold-dim: #8a6d3b;
+  --gold-deep: #6e5630;
   --red: #d9534a;
-  /* texte des messages d'erreur : contraste ≥ 5,7:1 sur les panneaux et le fond rouge des bannières */
+  /* red of the game texts (colour code ÿc1): unmet requirements, Warlock class */
+  --game-red: #ff4d4d;
+  /* text of the error messages, readable on the panels and on the red background of the banners */
   --error: #ff6b5e;
-  /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du bleu (affiché) */
+  /* what went well (backup made, collection complete, new entry), and the border of its badge */
+  --ok: #9fd49a;
+  --ok-border: #35603a;
+  /* warning, that does not stop the action, and the border of its badge */
+  --warn: #ffcc66;
+  --warn-border: #6b5320;
+  /* items of the move buffer: button and mark, distinct from the gold (chosen, shown) */
   --buffer: #4fc3d9;
-  /* identifiant du jeu en double (objet dupliqué) : marque orange, distincte de l'or (choisi), du cyan (tampon) et du
-     rouge (refus, inutilisable) */
+  /* duplicated game identifier (duped item): orange mark, distinct from the gold (chosen), from the cyan (buffer) and
+     from the red (refusal, unusable) */
   --duplicate: #ff9a3c;
-  /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
+  /* footprint of the dragged item, where it would fit (red: --red) */
   --footprint: #f4f1ea;
-  /* fond d'un objet inutilisable (conditions non remplies), comme le fond rouge du jeu */
+  /* background of an unusable item (requirements not met), like the red background of the game */
   --unusable-bg: rgba(150, 18, 14, 0.62);
-  /* objet affiché (sa fiche ouverte) : contour bleu, distinct de l'or (choisi), du cyan (tampon, arrivée), du blanc
-     (empreinte) et du rouge (inutilisable) */
-  --selected: #4d8dff;
+  /* warm background of what is chosen or open: segment, chip, bar of the chosen characters, backup shown */
+  --chosen-bg: #2a2118;
+  /* free room of a size in the grids: dashed line (and the size hovered), very light fill */
+  --spot-line: #3f9a4c;
+  --spot-bg: rgba(60, 170, 80, 0.06);
+  /* veil over the page, behind a window */
+  --veil: rgba(0, 0, 0, 0.6);
+  /* recessed cells: grids, slots of the equipment, tiles of the collection; the black of their edges */
+  --well: #080706;
+  --black: #000;
+  /* background of a mark in the corner of an item */
+  --mark-bg: rgba(8, 7, 6, 0.8);
   --blue: #6a8fd8;
-  /* source charme des compositions (statistiques, compétences) : bleu foncé, distinct de --blue (niveau monté par les
-     objets) et de --q-magic ; contraste 4,2:1 sur le fond des infobulles, 3,9:1 sur --panel, 3,6:1 sur --panel-2 */
+  /* charm source of the compositions (statistics, skills): dark blue, distinct from --blue (level raised by the items)
+     and from --q-magic */
   --charm: #4a6fc4;
-  /* dégâts par type, couleurs du jeu (écran du mercenaire, fiches des objets) */
+  /* damage by type, colours of the game (mercenary screen, item cards) */
   --dmg-fire: #ff5a4a;
   --dmg-cold: #6f8cff;
   --dmg-lightning: #ffef5a;
@@ -42,37 +78,91 @@
 
   --q-unique: #c8b07a;
   --q-set: #4fd04f;
-  /* bonus d'un set complet (selon le nombre de pièces portées) : or du jeu, son code couleur ÿc4 = rgb(199, 179, 119) */
+  /* bonuses of a complete set (by the number of pieces worn): gold of the game, its colour code ÿc4 = rgb(199, 179,
+     119) */
   --q-set-bonus: #c7b377;
   --q-rare: #f2e35a;
   --q-magic: #8484ff;
   --q-crafted: #ffa53a;
   --q-tempered: #e08cff;
   --q-runeword: #c8b07a;
-  /* nom d'une rune : l'orange du jeu, celui des objets artisanaux */
+  /* name of a rune: the orange of the game, the one of the crafted items */
   --q-rune: var(--q-crafted);
   --q-normal: #e6e6e6;
   --q-inferior: #8d8d8d;
 
-  --radius: 8px;
-  /* largeur prise par le cadre d'un panneau (.panel) : 2 × 12 px de marge intérieure + 2 × 1 px de bordure */
+  --radius: 0;
+  --radius-float: 12px;
+  /* width taken by the border and the padding of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
   --panel-frame: 26px;
-  /* hauteur minimale de la liste des objets d'une fiche (personnage, coffre partagé) : dans une fenêtre trop basse,
-     la liste garde cette hauteur et la fiche entière défile (.detail.scroll) pour l'atteindre */
+  /* gap between two windows of a page, and around them */
+  --window-gap: 8px;
+  /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps
+     this height and the whole sheet scrolls (.detail.scroll) to reach it */
   --list-min-height: 300px;
-  /* largeur maximale des pages centrées (celle des onglets Sauvegardes et Analyses, reprise par Transfert › Favoris) */
+  /* maximum width of the centred pages (the one of the Backups and Scans tabs, reused by Transfer › Favourites) */
   --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  /* rim and deep shadow of what floats over the page */
+  --shadow-float:
+    0 0 0 1px var(--black), 0 14px 30px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 color-mix(in srgb, var(--gold) 18%, transparent);
+  /* titles, then text and numbers */
+  --display: 'Cinzel', Georgia, serif;
+  --body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
   color-scheme: dark;
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--body);
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: 14px;
   line-height: 1.45;
   color: var(--text);
   background: var(--bg);
 }
 
+/* screen steps: the page grows with the window. --z enlarges the whole application, dialogs and notifications included:
+   1 under 1800 px of width, 2 from 3600 px; each step also needs a window high enough.
+   In the enlarged page, 100vh is --z times too tall: a component measures the window with --screen-width and
+   --screen-height, never in vw nor vh. A media query sees the real window, not the enlarged page: from the first step,
+   the page is never narrower than 1565 px (1800 / 1.15) */
+:root {
+  --z: 1;
+  --screen-width: calc(100vw / var(--z));
+  --screen-height: calc(100vh / var(--z));
+}
+@media (min-width: 1800px) and (min-height: 900px) {
+  :root {
+    --z: 1.15;
+  }
+}
+@media (min-width: 2200px) and (min-height: 1100px) {
+  :root {
+    --z: 1.3;
+  }
+}
+@media (min-width: 2500px) and (min-height: 1250px) {
+  :root {
+    --z: 1.45;
+  }
+}
+@media (min-width: 3000px) and (min-height: 1500px) {
+  :root {
+    --z: 1.7;
+  }
+}
+@media (min-width: 3600px) and (min-height: 1900px) {
+  :root {
+    --z: 2;
+  }
+}
+#app {
+  zoom: var(--z);
+}
+
+/* every part that scrolls shows a thin gold bar */
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-deep) #0a0908;
 }
 
 body {
@@ -80,17 +170,57 @@ body {
   min-height: 100vh;
   background:
     radial-gradient(1200px 600px at 10% -10%, rgba(140, 60, 30, 0.12), transparent 60%),
-    radial-gradient(900px 500px at 110% 10%, rgba(212, 173, 98, 0.06), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, color-mix(in srgb, var(--gold) 6%, transparent), transparent 60%),
     var(--bg);
 }
 
 h1,
 h2,
 h3 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 600;
-  letter-spacing: 0.02em;
   margin: 0;
+  font-weight: 600;
+}
+
+/* the only texts in the display font: titles of windows, of grids and of groups, tabs, and the name that opens a sheet
+   (.sheet-name: character, shared stash) or a detail (.detail-name: mercenary, quest, skill). The other names (lists,
+   tiles, cards, collection entry) keep the body font, even in a heading: the class gives the font, never the tag */
+.app-name,
+.sheet-name,
+.detail-name,
+.window-title,
+.title-strip > :is(h2, h3),
+.dialog-title,
+.section-title,
+.panel-title,
+.card-band,
+.group-title,
+.subgroup-title,
+.sub-title,
+.act-title,
+.block-title,
+.copies-title,
+.layout-title,
+.layout-tab-title,
+.legend-title,
+.depth-0 > .group-head,
+button[role='tab'] {
+  font-family: var(--display);
+  font-weight: 600;
+}
+.sheet-name,
+.detail-name {
+  letter-spacing: 0.04em;
+}
+
+/* count next to a title ("Equipment (10)"): the font of the numbers */
+:is(h1, h2, h3, .title, .panel-title, .group-title, .subgroup-title) .faint {
+  font-family: var(--body);
+  letter-spacing: normal;
+}
+
+/* chevron of a foldable title: "▾" is missing from Cinzel, Source Sans 3 has it */
+:is(.group-title, .layout-title) .chevron {
+  font-family: var(--body);
 }
 
 button,
@@ -100,18 +230,24 @@ select {
   color: inherit;
 }
 
-/* un lien présenté en bouton encadré (a.button, fenêtre À propos) suit les mêmes règles que button */
 button,
 a.button {
   cursor: pointer;
-  border: 1px solid var(--border-strong);
-  background: var(--panel-3);
-  border-radius: 6px;
-  padding: 6px 12px;
   transition:
     background 0.15s,
     border-color 0.15s,
     color 0.15s;
+}
+
+/* text button: a dark plate with one gold hairline. A link shown as a framed button (a.button, About window) follows
+   the same rules. The tabs have their own look: :where() leaves them out without adding any specificity, so that the
+   scoped rules of the components still win */
+button:where(:not([role='tab'])),
+a.button {
+  border: 1px solid var(--gold-deep);
+  background: #100e0c;
+  border-radius: var(--radius);
+  padding: 6px 12px;
 }
 
 a.button {
@@ -122,10 +258,10 @@ a.button {
   text-decoration: none;
 }
 
-button:hover:not(:disabled),
+button:where(:not([role='tab'])):hover:not(:disabled),
 a.button:hover {
-  border-color: var(--gold-dim);
-  background: #30271e;
+  border-color: var(--gold);
+  background: #1c1813;
 }
 
 button:focus-visible,
@@ -142,27 +278,99 @@ button:disabled {
   cursor: default;
 }
 
+/* main button: a stone plate in a bevelled gold frame with cut corners, a blue gem set in gold at each end. An original
+   drawing in CSS: no image, no texture of the game */
 button.primary {
-  background: linear-gradient(#8a5a26, #6b431b);
-  border-color: #b07a3a;
-  color: #fff4e0;
+  position: relative;
+  padding: 8px 34px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#4b4741, #34312c 48%, #262320) padding-box,
+    linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d) border-box;
+  box-shadow:
+    inset 0 0 0 1px #0a0908,
+    inset 0 0 0 2px rgba(233, 198, 109, 0.38),
+    inset 0 10px 12px -8px rgba(255, 255, 255, 0.12);
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+  color: #f6ecd4;
+  text-shadow: 0 1px 0 var(--black);
+  letter-spacing: 0.05em;
 }
 
 button.primary:hover:not(:disabled) {
-  background: linear-gradient(#9c6830, #7a4d20);
+  border-color: transparent;
+  background:
+    linear-gradient(#57524b, #3b3732 48%, #2b2824) padding-box,
+    linear-gradient(135deg, #fff0b4, #c08a36 28%, #ffe08a 50%, #94661f 74%, #f0cb6e) border-box;
+  box-shadow:
+    inset 0 0 0 1px #0a0908,
+    inset 0 0 0 2px rgba(255, 224, 138, 0.6),
+    inset 0 10px 12px -8px rgba(255, 255, 255, 0.18);
 }
 
+button.primary::before,
+button.primary::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #eaf3ff 0 10%, #7fb4ff 24%, #2f6fd6 52%, #123a86 78%, #07183c);
+  box-shadow:
+    0 0 0 1px #0a0908,
+    0 0 0 3px #d8b35a,
+    0 0 0 4px #5a3d12,
+    0 0 7px 2px rgba(70, 130, 255, 0.35);
+}
+
+button.primary::before {
+  left: 10px;
+}
+
+button.primary::after {
+  right: 10px;
+}
+
+/* the cut corners also cut the outline drawn outside the button: the one of the focus is inside its frame */
+button.primary:focus-visible {
+  outline-color: var(--gold-pale);
+  outline-offset: -7px;
+}
+
+button.primary:disabled {
+  opacity: 1;
+  filter: grayscale(0.7) brightness(0.75);
+}
+
+/* button of an action that cannot be undone from the window: a red frame, no gem */
 button.danger {
-  border-color: #7a2e28;
-  color: #ffb3ab;
+  border-color: #8a332d;
+  background: #1c0f0d;
+  color: #ffb3ad;
 }
 
-/* lien présenté comme un bouton icône (le « ? » du guide utilisateur) */
+button.danger:hover:not(:disabled) {
+  border-color: var(--red);
+  background: #2a1512;
+}
+
+/* link shown as an icon button (the "?" of the user guide) */
 a.ghost {
   display: inline-block;
   line-height: normal;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 6px 12px;
   text-decoration: none;
   transition:
@@ -191,8 +399,8 @@ a.button.small {
   font-size: 12.5px;
 }
 
-/* bouton présenté en lien (nom d'un objet cliquable dans la colonne de l'onglet Compétences) : le texte seul, dans
-   sa couleur, or et souligné au survol et au focus, comme un nom de propriétaire (OwnerLink) */
+/* button shown as a link (name of a clickable item in the column of the Skills tab): the text alone, in its colour,
+   gold and underlined on hover and focus, like an owner name (OwnerLink) */
 button.link {
   padding: 0;
   border: none;
@@ -225,7 +433,7 @@ input[type='number'],
 select {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 6px 10px;
 }
 
@@ -241,19 +449,110 @@ input::placeholder {
   color: var(--faint);
 }
 
-/* panneau encadré : tampon, fiche de l'onglet Transfert, panneaux d'équipement, de statistiques, de grilles et
-   d'onglets du coffre partagé ; une largeur fixée sur son contenu y ajoute --panel-frame */
+/* block inside a window (statistics, skill trees, quests…): a thin border, its title on the left (.panel-title); a
+   width set on its content adds --panel-frame to it. A grid of items has no border at all, only its title */
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
 }
 
-/* titre d'un panneau encadré (« Équipement (10) », « Statistiques ») : marges et graisse remises à zéro pour un titre
-   h4 */
-/* grille de tuiles d'objets (ItemTile dans des li) : les colonnes s'élargissent pour remplir toute la largeur (des
-   pistes fixes laissaient une bande vide à droite) ; chaque tuile encadrée, éclairée au survol */
+/* window: a column or a big block of a tab (.window), or a box that opens over the page (.dialog: Settings, About, a
+   question…: PopWindow). It has the gold frame, never what it holds: two gold hairlines and
+   a flourish at each corner, a single image cut in 9 slices, drawn by a pseudo-element over the 1 px border.
+   The frame would scroll away with the content: a window never scrolls, its content does (.window-body, or the
+   content of PopWindow).
+   --window-pad: its padding, 4 px (the inside of the frame) or more; the title strip takes it back */
+.window,
+.dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  --window-pad: 4px;
+  padding: var(--window-pad);
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+}
+.window {
+  min-width: 0;
+  min-height: 0;
+}
+.dialog {
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+}
+/* the window that opens takes the focus itself when no element of it does */
+.dialog:focus-visible {
+  outline: none;
+}
+.window::before,
+.dialog::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  /* drawn outside the zoom of the page (#app), at the same size: inside an enlarged element, Firefox cuts the image of a
+     border at the wrong places and stretches the drawing of the corners along the sides */
+  zoom: calc(1 / var(--z));
+  inset: calc(-1px * var(--z));
+  border: calc(24px * var(--z)) solid transparent;
+  border-image: url('./assets/frame.svg') 24;
+  pointer-events: none;
+}
+
+/* part of a window that scrolls inside its frame */
+.window-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* page of a tab that is a single window, centred, as high as the tab */
+.window-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--page-width);
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: var(--window-gap) 22px;
+}
+.window-page > .window {
+  flex: 1;
+}
+
+/* title strip of a window, between the inner hairlines: the negative margins take back the padding, down to the 4 px of
+   the frame. .title-strip: row that holds the title and a button (buffer, favourites, backup to restore) */
+.window > .window-title,
+.window > .title-strip,
+.dialog > .dialog-title {
+  flex: none;
+  margin: calc(4px - var(--window-pad)) calc(4px - var(--window-pad)) 0;
+  padding: 9px 10px 8px;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  overflow-wrap: anywhere;
+  color: var(--gold-pale);
+  background: linear-gradient(#0f0d0b, #080706);
+  border-bottom: 1px solid var(--gold);
+  box-shadow: 0 3px 0 -2px var(--gold-deep);
+}
+.title-strip > :is(h2, h3, .panel-title) {
+  margin: 0;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+/* the buttons of the strip keep the text of the other buttons, on one line: a long title wraps */
+.title-strip > button {
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+/* grid of item tiles (ItemTile in li): the columns widen to fill the full width (fixed tracks left an empty strip on
+   the right); each tile framed, lit on hover */
 .tile-grid {
   list-style: none;
   margin: 0;
@@ -270,18 +569,128 @@ input::placeholder {
   gap: 8px;
   padding: 4px 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-float);
 }
 .tile-grid > li:hover {
   background: var(--panel-3);
 }
-.panel-title {
-  margin: 0 0 5px;
-  font-size: 11.5px;
+
+/* card of an item (ItemCardColumn): a column of blocks, each in its own frame. Docked in its page, it has the square
+   frame of the panels; only a floating card is rounded, with a lighter gold rim and a deeper shadow */
+.card-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* the bands stay inside the rounded corners of a floating card */
+  overflow: hidden;
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid var(--black);
+  background: rgba(6, 5, 5, 0.97);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+/* nothing to show: the reading of the copies failed */
+.card-block:empty {
+  display: none;
+}
+/* title band of a block: its name on the left, its count or its content on the right */
+.card-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--gold-deep);
+  background: linear-gradient(#17130f, #0c0a09);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--gold-pale);
+}
+.card-band:last-child {
+  border-bottom: 0;
+}
+.card-band .faint {
+  font-size: 12px;
   font-weight: normal;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--muted);
+}
+/* images of a title band and of the pieces of a set: always the small square, over the height that ItemTypeIcon writes
+   on a tall item (inline, hence !important) */
+.card-block .type-icon.small {
+  height: 26px !important;
+}
+/* names shown as chips, in the title band of a block */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip-list > li {
+  min-width: 0;
+  padding: 1px 10px 2px;
+  border: 1px solid var(--gold-deep);
+  background: #14110e;
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: normal;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+/* what floats over the page (.floats: open list, menu, card of a collection entry, message of the last action; the
+   blocks of a floating card): rounded corners, a lighter gold rim, a deep shadow */
+.floats,
+.card-column.floating > .card-block {
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-float);
+  outline: 0;
+  background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
+  box-shadow: var(--shadow-float);
+}
+.card-column.floating .chip-list > li {
+  border-radius: var(--radius-float);
+}
+/* floating card being moved (useDraggableCard) */
+.floats.dragging,
+.card-column.dragging > .card-block {
+  border-color: var(--gold);
+}
+/* top band by which a floating card is moved: a mark of six dots at its left edge */
+.grip {
+  position: relative;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+.grip::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 6px;
+  width: 6px;
+  height: 11px;
+  background: radial-gradient(circle, var(--gold-deep) 1px, transparent 1.4px) 0 0 / 3px 4px;
+}
+
+/* title of an inner block (panel, grid of items, favourite lists of an item): plain small capitals in gold, its count
+   in the font of the numbers; margins reset for an h4 */
+.panel-title {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+/* title of a part of a window (group of characters, history): the same capitals, on a thin line */
+.section-title {
+  margin: 4px 0 8px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  border-bottom: 1px solid var(--border);
 }
 
 .badge {
@@ -290,7 +699,6 @@ input::placeholder {
   gap: 4px;
   font-size: 11.5px;
   padding: 1px 7px;
-  border-radius: 999px;
   border: 1px solid var(--border);
   color: var(--muted);
   background: var(--panel-2);
@@ -304,8 +712,8 @@ input::placeholder {
 }
 
 .badge.archived {
-  color: #e5c88f;
-  border-color: #5e4a2b;
+  color: var(--gold-pale);
+  border-color: var(--gold-deep);
 }
 
 .badge.mule {
@@ -314,12 +722,12 @@ input::placeholder {
 }
 
 .badge.warn {
-  color: #ffcc66;
-  border-color: #6b5320;
+  color: var(--warn);
+  border-color: var(--warn-border);
 }
 
-/* ligne d'une source charme dans une composition (charmTones.ts) : charme en bleu foncé, Torche de l'Enfer en orange
-   (comme un objet artisanal), Annihilus en jaune (comme un objet rare) */
+/* line of a charm source in a composition (charmTones.ts): charm in dark blue, Hellfire Torch in orange (like a crafted
+   item), Annihilus in yellow (like a rare item) */
 .tone-charm {
   color: var(--charm);
 }
@@ -364,16 +772,15 @@ input::placeholder {
 .q-inferior {
   color: var(--q-inferior);
 }
-/* nom d'un objet dans une liste (onglet Objets, favoris, recherche d'objets) : serif gras, pour que la couleur de sa
-   qualité se lise (un unique, presque blanc dans un trait fin) */
+/* name of an item in a list (Items tab, favourites, item search): semi-bold, so that the colour of its quality reads (a
+   unique, almost white in a thin stroke) */
 .item-name {
-  font-family: Georgia, serif;
+  font-family: var(--body);
   font-weight: 600;
 }
 
 .scroll {
   overflow: auto;
-  scrollbar-color: var(--border-strong) transparent;
 }
 
 .empty {
@@ -388,25 +795,24 @@ kbd {
   padding: 0 5px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: 4px;
   background: var(--panel-2);
 }
 
-/* bande centrée sur la largeur des pages (--page-width), 22 px de marge au moins de chaque côté : la largeur reste
-   celle de l'élément, seules ses marges intérieures gauche et droite grandissent ; un conteneur de défilement garde
-   ainsi sa barre au bord de la fenêtre, et une barre de sous-onglets s'aligne sur le contenu sous elle (les
-   pourcentages des marges intérieures se rapportent à la même largeur) */
+/* strip centred on the width of the pages (--page-width), at least 22 px of margin on each side: the width stays the
+   one of the element, only its left and right padding grows; a scroll container thus keeps its bar at the edge of the
+   window, and a sub-tab bar lines up with the content under it (the percentages of the padding refer to the same
+   width) */
 .centred-page {
   padding-left: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
   padding-right: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
 }
 
-/* message d'erreur (texte) : même rouge partout */
+/* error message (text): same red everywhere */
 .error-text {
   color: var(--error);
 }
-/* valeur de dégâts d'un type (class="damage <type>") dans la couleur du jeu, les physiques dans celle du texte : titres
-   des types du détail des dégâts (StatSources), ligne des dégâts du mercenaire (StatsPanel) */
+/* damage value of a type (class="damage <type>") in the colour of the game, physical damage in the one of the text:
+   titles of the types in the damage detail (StatSources), damage line of the mercenary (StatsPanel) */
 .damage.fire {
   color: var(--dmg-fire);
 }
@@ -422,10 +828,10 @@ kbd {
 .damage.magic {
   color: var(--dmg-magic);
 }
-/* cases à cocher montrées au survol (modèle Gmail / Google Photos) : une case .hover-check (ou son label) est
-   transparente au repos mais garde sa place et reste atteignable au clavier (jamais display: none) ; elle apparaît
-   quand son hôte .hover-check-host (ligne, carte) est survolé ou contient le focus, et toutes les cases d'une liste
-   restent visibles tant que celle-ci porte .checking (au moins une de ses cases est cochée) */
+/* checkboxes shown on hover (Gmail / Google Photos model): a .hover-check box (or its label) is transparent at rest but
+   keeps its place and stays reachable with the keyboard (never display: none); it appears when its host
+   .hover-check-host (row, card) is hovered or holds the focus, and all the checkboxes of a list stay visible as long as
+   it carries .checking (at least one of its checkboxes is checked) */
 .hover-check {
   opacity: 0;
   transition: opacity 0.1s;
@@ -434,4 +840,96 @@ kbd {
 .hover-check-host:focus-within .hover-check,
 .checking .hover-check {
   opacity: 1;
+}
+
+/* marks of the items, never a blue frame. The id makes these rules win over the scoped ones of the components, hovering
+   included. A tile (grid, equipment, collection wall): the item shown and the items picked for a move have the same
+   gold frame; only a picked item has a tick in addition (PickMark) */
+#app .tile:is(.sel, .picked, .shown) {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* an unusable item keeps its red background */
+#app .tile:is(.sel, .picked, .shown):not(.unusable) {
+  background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
+}
+/* row of the item shown: gold highlight, a gold mark on its left, and the values of its status marks (ItemBadges) in the
+   main text colour, readable on the highlight */
+#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel)) {
+  background-image:
+    linear-gradient(var(--gold), var(--gold)),
+    linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));
+  --badge-color: var(--text);
+  background-position:
+    0 0,
+    right 0;
+  background-size:
+    3px 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+}
+/* a copy listed under its group: the mark and the highlight start after the indent, on the line of the group */
+#app .result:has(> .row.child.sel) {
+  background-position:
+    20px 0,
+    right 0;
+  background-size:
+    3px 100%,
+    calc(100% - 20px) 100%;
+}
+
+/* tabs of the header (App.vue) and sub-tabs (.subtabs): plain text, no slab. A bar changes their look with --tab-color,
+   --tab-open-color, --tab-inset (gap between the sides of the open tab and its gold line), --tab-side (padding on each
+   side), --tab-size and --tab-spacing (size and spacing of the letters) */
+button[role='tab'] {
+  position: relative;
+  padding: 6px var(--tab-side, 14px) 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tab-color, var(--muted));
+  font-size: var(--tab-size, 13.5px);
+  letter-spacing: var(--tab-spacing, 0.1em);
+}
+button[role='tab']:hover:not(:disabled) {
+  background: none;
+  color: var(--gold-pale);
+}
+button[role='tab'][aria-selected='true'],
+button[role='tab'][aria-selected='true']:hover:not(:disabled) {
+  color: var(--tab-open-color, var(--gold-pale));
+}
+/* gold line under the open tab */
+button[role='tab'][aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  right: var(--tab-inset, 0);
+  bottom: 0;
+  left: var(--tab-inset, 0);
+  height: 2px;
+  background: var(--gold);
+}
+/* gem of the open tab: a blue stone set in gold, in the middle of the gold line */
+button[role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  transform: rotate(45deg);
+  background: radial-gradient(circle at 30% 30%, #eaf3ff 0 12%, #7fb4ff 28%, #2f6fd6 58%, #123a86);
+  box-shadow:
+    0 0 0 1px #0a0908,
+    0 0 0 2px #d8b35a,
+    0 0 0 3px #3a2a0e,
+    0 0 6px 1px rgba(70, 130, 255, 0.4);
+}
+/* sub-tab bar, on a thin line as wide as its content (the padding of the bar left out) */
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  background: linear-gradient(var(--border), var(--border)) left bottom / 100% 1px no-repeat content-box;
 }

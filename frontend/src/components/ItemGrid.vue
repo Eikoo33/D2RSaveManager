@@ -9,11 +9,12 @@ import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, outOfFile, startRe
 import BufferMark from './BufferMark.vue'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
+import PickMark from './PickMark.vue'
 
 /**
- * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
- * taille réelle (invWidth × invHeight) à sa position (x, y). Les cases cachées (objets divers non servis comme objets)
- * sont hachurées.
+ * Item grid as in the game (inventory, personal stash, tab of a shared stash): each item takes its real size
+ * (invWidth × invHeight) at its position (x, y). The hidden cells (miscellaneous items not served as items) are
+ * hatched.
  */
 const props = defineProps<{
   items: ItemRecord[]
@@ -21,26 +22,26 @@ const props = defineProps<{
   rows: number
   hidden?: OccupiedCells[]
   selectedId?: string | null
-  /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
+  /** free places to show in green (hovering of a size in the free-space strip) */
   highlight?: { x: number; y: number; w: number; h: number }[]
-  /** glisser-déposer (onglet Transfert) : tuiles déplaçables, une case de dépôt sous chaque case */
+  /** drag and drop (Transfer tab): draggable tiles, one drop cell under each cell */
   movable?: boolean
-  /** propriétaire des cases (onglet Transfert) : un objet compact d'un autre propriétaire n'y tiendrait pas */
+  /** owner of the cells (Transfer tab): a compact item of another owner would not fit there */
   owner?: string
-  /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
+  /** ids of the arriving items (preview of "Move to…"): outlined in the colour of the buffer */
   arriving?: string[]
-  /** ids des objets inutilisables (conditions non remplies) : fond rouge, comme dans le jeu */
+  /** ids of the unusable items (requirements not met): red background, as in the game */
   unusable?: string[]
-  /** copie de sauvegarde (lecture seule) : ni marque du tampon ni marque des favoris, comme sur ses lignes */
+  /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks, as on its rows */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
-  /** objet saisi */
+  /** item held */
   drag: [item: ItemRecord]
-  /** objet survolé */
+  /** item hovered */
   hover: [item: ItemRecord]
-  /** case où l'objet est déposé : son coin haut gauche */
+  /** cell where the item is dropped: its top left corner */
   drop: [cell: { x: number; y: number }]
 }>()
 
@@ -52,21 +53,23 @@ function dragStart(e: DragEvent, r: ItemRecord) {
   startRecordDrag(e, r)
   emit('drag', r)
 }
-/** cases de la grille, ligne par ligne : chacune reçoit un dépôt */
+/** cells of the grid, row by row: each one accepts a drop */
 const cells = computed(() =>
   Array.from({ length: props.cols * props.rows }, (_, i) => ({ x: i % props.cols, y: Math.floor(i / props.cols) })),
 )
-/** teinte de la bordure d'une case : celle de la qualité, sans l'orange des runes (réservé à leur nom) */
+/** true if the item is picked for a move; never on a backup copy, whose items have the ids of the live ones */
+const picked = (id: string) => !props.readOnly && isPicked(id)
+/** colour of the border of a tile: the one of the quality, without the orange of the runes (kept for their name) */
 const tileTone = (r: ItemRecord) => qualityClass(r.item.quality, r.item.runeword, '')
-/** place de l'objet : taille inconnue, une case */
+/** place of the item: one cell when its size is unknown */
 const rect = (r: ItemRecord) => ({ x: r.x, y: r.y, w: r.item.invWidth ?? 1, h: r.item.invHeight ?? 1 })
 const placed = (r: ItemRecord) => {
   const { x, y, w, h } = rect(r)
   return area(x, y, w, h)
 }
 
-/** cette grille, comme zone où l'objet glissé laisse son empreinte ; la case survolée, coin haut gauche de l'objet */
-const zone = Symbol('grille')
+/** this grid, as a zone where the dragged item leaves its footprint; the hovered cell, top left corner of the item */
+const zone = Symbol('grid')
 const over = ref({ x: 0, y: 0 })
 function enter(c: { x: number; y: number }) {
   if (enterDropZone(zone)) over.value = c
@@ -76,9 +79,9 @@ function dropAt(c: { x: number; y: number }) {
   emit('drop', c)
 }
 /**
- * Empreinte de l'objet glissé sur la case survolée : réduite à sa partie dans la grille ; mauvaise (rouge) si
- * l'objet sortirait de la grille ou couvrirait un autre objet ou une case cachée, ou si c'est un objet compact d'un
- * autre propriétaire. L'objet glissé quitte ses cases.
+ * Footprint of the dragged item on the hovered cell: cut to its part inside the grid; bad (red) if the item would leave
+ * the grid or cover another item or a hidden cell, or if it is a compact item of another owner. The dragged item leaves
+ * its own cells.
  */
 const footprint = computed(() => {
   if (itemDrag.zone !== zone) return null
@@ -125,9 +128,11 @@ const footprint = computed(() => {
       :key="r.id"
       type="button"
       class="tile"
-      :class="[tileTone(r), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
+      :class="[tileTone(r), { sel: r.id === selectedId, picked: picked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
       :style="placed(r)"
       :title="r.item.name"
+      :aria-pressed="picked(r.id)"
+      :aria-current="r.id === selectedId || undefined"
       :draggable="movable"
       @click="emit('select', r)"
       @mouseenter="emit('hover', r)"
@@ -143,12 +148,13 @@ const footprint = computed(() => {
         <FavouriteMark class="corner corner-bottom" :item-id="r.id" />
       </template>
       <DuplicateMark v-if="r.duplicateId" class="corner corner-left" />
+      <PickMark v-if="picked(r.id)" class="corner corner-left corner-bottom" />
     </button>
   </div>
 </template>
 
 <style scoped>
-/* grille de cases carrées : la hauteur suit la largeur */
+/* grid of square cells: the height follows the width */
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -156,14 +162,21 @@ const footprint = computed(() => {
   aspect-ratio: var(--cols) / var(--rows);
   gap: 1px;
 }
+/* deep well: dark cells, a shadow under the top edge, a double rim */
 .cells {
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background-color: rgba(8, 7, 6, 0.6);
+  border: 1px solid var(--black);
+  background-color: var(--well);
   background-image:
-    linear-gradient(to right, rgba(58, 47, 35, 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(58, 47, 35, 0.55) 1px, transparent 1px);
+    linear-gradient(to right, #2a251f 1px, transparent 1px),
+    linear-gradient(to bottom, #2a251f 1px, transparent 1px),
+    radial-gradient(circle at 50% 40%, #12100e 0 45%, var(--well) 100%);
   background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
+  /* the rim is drawn around the grid, out of its size */
+  box-shadow:
+    inset 0 3px 8px var(--black),
+    0 0 0 1px var(--black),
+    0 0 0 2px #3f3933,
+    0 0 0 3px var(--black);
 }
 .tile {
   position: relative;
@@ -175,22 +188,19 @@ const footprint = computed(() => {
   min-height: 0;
   padding: 2px;
   border: 1px solid currentColor;
-  border-radius: 3px;
   background: rgba(30, 25, 19, 0.85);
   cursor: pointer;
   overflow: hidden;
 }
-/* vert foncé, distinct du vert vif des objets de set */
+/* free spot of a size: thick green dashes, a very light fill */
 .spot {
-  border: 2px dashed #2f7a3a;
-  border-radius: 3px;
-  background: rgba(24, 92, 38, 0.45);
+  border: 2px dashed var(--spot-line);
+  background: var(--spot-bg);
   pointer-events: none;
 }
-/* empreinte de l'objet glissé : blanche s'il tiendrait, rouge sinon ; laisse le dépôt aux cases dessous */
+/* footprint of the dragged item: white if it would fit, red otherwise; the cells under it still receive the drop */
 .footprint {
   border: 2px solid var(--footprint);
-  border-radius: 3px;
   pointer-events: none;
   z-index: 1;
 }
@@ -199,46 +209,35 @@ const footprint = computed(() => {
 }
 .hidden-cell {
   border: 1px dashed var(--border);
-  border-radius: 3px;
   background: repeating-linear-gradient(45deg, rgba(120, 100, 70, 0.18) 0 3px, transparent 3px 6px);
 }
 .tile:hover {
   background: rgba(60, 48, 34, 0.9);
 }
-.tile.sel {
-  outline: 2px solid var(--selected);
-  outline-offset: -1px;
-  background: rgba(24, 40, 78, 0.9);
-}
-/* objet inutilisable : fond rouge du jeu, gardé au survol ; affiché, il garde ce fond sous le contour bleu de .sel
-   (règle placée après .sel) */
+/* unusable item: red background of the game, kept on hover and under the gold mark of the item shown
+   or picked (style.css) */
 .tile.unusable {
   background: var(--unusable-bg);
 }
-/* objet choisi pour un déplacement : bord intérieur doré, distinct de l'objet affiché (sel) */
-.tile.picked {
-  box-shadow: inset 0 0 0 2px var(--gold);
-}
-/* objet du tampon : sa marque dans le coin haut droit de l'image */
+/* item of the buffer: its mark in the top right corner of the image */
 .tile .corner {
   position: absolute;
   top: 1px;
   right: 1px;
   padding: 1px;
-  border-radius: 3px;
-  background: rgba(8, 7, 6, 0.8);
+  background: var(--mark-bg);
 }
-/* identifiant du jeu en double : sa marque dans le coin haut gauche */
+/* duplicated game identifier: its mark in the top left corner */
 .tile .corner-left {
   right: auto;
   left: 1px;
 }
-/* objet d'une liste de favoris : sa marque dans le coin bas droit */
+/* item of a favourite list: its mark in the bottom right corner */
 .tile .corner-bottom {
   top: auto;
   bottom: 1px;
 }
-/* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
+/* arriving item (preview of "Move to…"): outlined in the colour of the buffer */
 .tile.arriving {
   outline: 2px solid var(--buffer);
   outline-offset: -1px;

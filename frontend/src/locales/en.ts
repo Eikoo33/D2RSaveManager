@@ -1,12 +1,12 @@
 import type { LanguageDef } from '../i18n'
 
-// Anglais : langue de référence, ses clés sont celles de toutes les langues (type Key).
+// English: the reference language, its keys are the ones of every language (type Key).
 const messages = {
-  // en-tête
+  // header
   'tab.characters': 'Characters',
   'tab.items': 'Items',
   'tab.transfer': 'Transfer',
-  // nombres comptés de plusieurs vues (en-tête, historique des scans, cartes et fiches)
+  // counts used by several views (header, history of the scans, cards and sheets)
   'count.active': '{n} active',
   'count.activeOne': '{n} active',
   'count.archived': '{n} archived',
@@ -41,6 +41,7 @@ const messages = {
   'gameMode.hardcore.false': 'Softcore',
   'gameMode.hardcore.true': 'Hardcore',
   'gameMode.shown': 'Game mode shown',
+  'gameMode.locked': 'The game mode is locked. Unlock it in the settings.',
   'gameMode.switch': 'Switch',
   'gameMode.switchHint': 'Show the saves of the mode chosen',
   'gameMode.name': '{kind}, {hardcore}',
@@ -57,7 +58,7 @@ const messages = {
   'offline': 'Backend unreachable: is it running?',
   'httpError': 'Error {status}',
 
-  // dialogues
+  // dialogs
   'cancel': 'Cancel',
   'confirm': 'Confirm',
   'ok': 'OK',
@@ -86,7 +87,7 @@ const messages = {
   'folder.deleteOnlyEmpty': 'Only an empty folder can be deleted',
   'folder.deleteOtherModes': 'This folder holds saves of other game modes',
 
-  // réglages
+  // settings
   'settings.title': 'Settings',
   'settings.savesDir': 'Saves folder',
   'settings.you': 'you',
@@ -189,7 +190,7 @@ const messages = {
   'log.empty': 'No lines',
   'log.loadError': 'Could not read the log: {error}',
 
-  // onglets Sauvegardes et Scans
+  // Backups and Scans tabs
   'tab.backup': 'Backups',
   'tab.scans': 'Scans',
   'tab.collection': 'Collection',
@@ -271,7 +272,7 @@ const messages = {
   'collection.stats.noProgress': 'No find to chart yet.',
   'collection.stats.chart': 'From {from} to {to}: {found} / {total} found',
   'collection.stats.chartOne': 'On {date}: {found} / {total} found',
-  // mur de la collection et détail d'une entrée trouvée
+  // wall of the collection and detail of an entry found
   'collection.wall.filterLabel': 'Show',
   'collection.wall.filter.all': 'All',
   'collection.wall.filter.missing': 'Missing',
@@ -297,7 +298,7 @@ const messages = {
   'collection.detail.copiesOne': '{n} copy in the saves',
   'collection.detail.noCopy': 'No copy left in the saves.',
   'collection.detail.socketedIn': 'socketed in {item}',
-  // sous-onglets de l'onglet Sauvegardes
+  // sub-tabs of the Backups tab
   'backup.tab.restore': 'Restore',
   'backup.tab.settings': 'Settings',
   'transfer.tab.move': 'Move',
@@ -463,13 +464,13 @@ const messages = {
   'scans.status.ERROR': 'unreadable',
   'settings.scanMoved': 'Scan settings are in the “Scans” tab, backup settings in the “Backups” tab.',
 
-  // barre latérale
+  // sidebar
   'sidebar.title': 'Locations',
   'sidebar.new': '+ New folder',
   'sidebar.hint':
     'Drag characters onto a folder to archive them, or onto <b>Active characters</b> to give them back to the game.',
 
-  // personnages
+  // characters
   'chars.title': 'Characters',
   'chars.invisible': 'hidden from the game',
   'chars.invisibleHint': 'The game does not see these characters',
@@ -484,13 +485,13 @@ const messages = {
   'chars.unselectAll': 'Unselect all',
   'chars.selected': '{n} selected',
   'chars.selectedOne': '{n} selected',
-  // objets choisis pour un déplacement
+  // items picked for a move
   'pick.count': '{n} items selected',
   'pick.countOne': '{n} item selected',
   'pick.toggle': 'Select for moving',
   'pick.clearHint': 'Untick every selected item',
   'pick.moveHint': 'Choose where to move the selected items',
-  // fenêtre de déplacement d'objets
+  // window that moves items
   'itemMove.title': 'Move {n} items',
   'itemMove.carryConflict': 'Inventory: the game allows only one of these, this character holds several: {names}.',
   'itemMove.titleOne': 'Move {name}',
@@ -586,6 +587,7 @@ const messages = {
   'layout.inventory': 'Inventory',
   'layout.stash': 'Personal stash',
   'layout.weaponSet': 'Weapon set {n}',
+  'layout.weaponSets': 'Weapon set',
   'layout.slot.head': 'Head',
   'layout.slot.neck': 'Amulet',
   'layout.slot.torso': 'Body armor',
@@ -632,22 +634,24 @@ const messages = {
   'stash.card.sets': 'Sets: {n}',
   'stash.card.runewords': 'Runewords: {n}',
   'stash.card.gold': 'Gold: {gold}',
-  'stash.gold': 'Gold in stash: {gold}',
   'stash.allTabs': 'All tabs',
   'stash.modified': 'Modified {date}',
 
-  // menu déplacer
+  // move menu
   'move.to': 'Move to…',
   'move.archiveTo': 'Archive to…',
   'move.restoreOption': '↩ Active characters (restore)',
   'move.folderOption': 'Folder: {name}',
   'move.newFolder': '+ New folder…',
 
-  // détail personnage
+  // character sheet
   'detail.levelLine': '{cls} level {n}',
   'detail.archived': 'Archived: {folder}',
-  'detail.goldCharacter': 'Gold on character: {gold}',
-  'detail.goldStash': 'Gold in personal stash: {gold}',
+  'legend.title': 'Legend',
+  'gold.picture': 'Gold',
+  'gold.character': 'Character:',
+  'gold.personalStash': 'Personal stash:',
+  'gold.stash': 'Stash:',
   'close': 'Close',
   'toast.close': 'Close the message',
   'detail.backToActiveCharacters': 'Back to active characters',
@@ -762,7 +766,7 @@ const messages = {
   'group.cursor': 'Cursor',
   'group.other': 'Other',
 
-  // statistiques d'un porteur (fiche du personnage)
+  // statistics of a wearer (character sheet)
   'stats.title': 'Statistics',
   'stats.main': 'Statistics',
   'stats.resistances': 'Resistances',
@@ -823,7 +827,7 @@ const messages = {
   'stats.source.penalty': 'Difficulty penalty',
   'stats.source.cap': 'Cap',
   'stats.source.total': 'Total',
-  // durées : sous la seconde, puis en secondes (formatDuration) ; en jours et heures (formatDays)
+  // durations: under one second, then in seconds (formatDuration); in days and hours (formatDays)
   'duration.ms': '{n} ms',
   'duration.s': '{n} s',
   'duration.underHour': 'less than an hour',
@@ -837,7 +841,7 @@ const messages = {
   'experience.text': 'Experience: {xp} ({percent})',
   'experience.max': 'Experience: {xp} (max level)',
 
-  // objets
+  // items
   'items.search': 'Search an item, a property…',
   'items.searchLabel': 'Search',
   'items.help':
@@ -887,7 +891,7 @@ const messages = {
   'items.archivedIn': 'Archived in “{folder}”',
   'items.pick': 'Select an item to see its full description.<br />Arrow keys ↑ ↓ to navigate.',
 
-  // infobulle
+  // item card
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptional',
   'tier.elite': 'Elite',

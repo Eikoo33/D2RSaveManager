@@ -49,13 +49,13 @@ const CHARACTER = {
   homonymFolders: [],
 } as CharacterInfo
 
-/** statistiques de l'API : seules la force et la dextérité de chaque jeu d'armes comptent ici */
+/** statistics of the API: only the strength and the dexterity of each weapon set matter here */
 const stats = (...sets: [number, number][]): CharacterStats => ({
   ...characterStats(),
   equipped: sets.map(([strength, dexterity]) => statValues({ strength, dexterity })),
 })
 const STATS = stats([100, 50], [120, 60])
-/** fiche sans objet renvoyée par l'API */
+/** sheet without an item returned by the API */
 const EMPTY_SHEET = {
   items: [],
   hiddenCells: [],
@@ -69,12 +69,12 @@ const EMPTY_SHEET = {
   skills: { trees: [], itemSkills: [], bonuses: [[], []] },
 }
 
-/** vue du tampon renvoyée par l'API */
+/** view of the buffer returned by the API */
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
-/** objet du tampon qui a cet id */
+/** item of the buffer that has this id */
 const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
 
-// les vues qui suivent les favoris se ferment après chaque test : la suivante les relit à son ouverture
+// the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
@@ -94,34 +94,34 @@ async function detail() {
 }
 
 const badges = (w: Awaited<ReturnType<typeof detail>>) => w.findAll('header .badges .badge').map((b) => b.text())
+/** gold lines of the header, their numbers with plain spaces */
+const goldLines = (w: Awaited<ReturnType<typeof detail>>) =>
+  w.findAll('header .badges.gold .gold-line').map((line) => line.text().replace(/\s/g, ' '))
 
-describe("pastilles d'or de la fiche personnage", () => {
-  it("montre à part l'or sur le personnage et celui du coffre personnel", async () => {
+describe('gold of the character sheet', () => {
+  it('shows apart the gold on the character and the gold of the personal stash', async () => {
     const w = await detail()
-    expect(badges(w)).toContain('Gold on character: 1,234')
-    expect(badges(w)).toContain('Gold in personal stash: 49,756')
+    expect(goldLines(w)).toEqual(['Character: 1,234', 'Personal stash: 49,756'])
   })
 
-  it('en français', async () => {
+  it('in French', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await detail()
-    const text = badges(w).map((s) => s.replace(/\s/g, ' '))
-    expect(text).toContain('Or sur le personnage : 1 234')
-    expect(text).toContain('Or dans le coffre personnel : 49 756')
+    expect(goldLines(w)).toEqual(['Personnage : 1 234', 'Coffre personnel : 49 756'])
   })
 })
 
-describe("pastilles d'état de la fiche personnage", () => {
+describe('status badges of the character sheet', () => {
   const veteran = { ...CHARACTER, hardcore: true, ladder: true }
 
-  it('en anglais, « Ladder » ; hardcore : le bandeau du coin haut droit, nommé « Hardcore »', async () => {
+  it('in English, "Ladder"; hardcore: the banner of the top right corner, named "Hardcore"', async () => {
     const w = mount(CharacterDetail, { props: { character: veteran, folders: [] } })
     await flushPromises()
     expect(badges(w)).toEqual(expect.arrayContaining(['Ladder']))
     expect(w.get('header .hc-banner').attributes('aria-label')).toBe('Hardcore')
   })
 
-  it('en français, les termes du jeu : « Extrême » et « Tournoi »', async () => {
+  it('in French, the words of the game: "Extrême" and "Tournoi"', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = mount(CharacterDetail, { props: { character: veteran, folders: [] } })
     await flushPromises()
@@ -130,8 +130,8 @@ describe("pastilles d'état de la fiche personnage", () => {
   })
 })
 
-describe("ligne des pastilles d'or", () => {
-  it("place l'or sous les pastilles d'état d'une mule archivée, dans une ligne à part", async () => {
+describe('row of the gold', () => {
+  it('puts the gold under the state badges of an archived mule, in a row of its own', async () => {
     store.status = { language: 'en', muleRegex: '^Mule' } as Status
     const character = { ...CHARACTER, name: 'MuleA', archived: true, folder: 'old' }
     const w = mount(CharacterDetail, { props: { character, folders: [] } })
@@ -141,22 +141,19 @@ describe("ligne des pastilles d'or", () => {
     expect(rows[0].classes()).not.toContain('gold')
     expect(rows[0].text()).toContain('Mule')
     expect(rows[0].getComponent(FolderBadge).text()).toBe('Archived: old')
-    expect(rows[0].text()).not.toContain('Gold')
+    expect(rows[0].find('.gold-line').exists()).toBe(false)
     expect(rows[1].classes()).toContain('gold')
-    expect(rows[1].findAll('.badge').map((b) => b.text())).toEqual([
-      'Gold on character: 1,234',
-      'Gold in personal stash: 49,756',
-    ])
+    expect(goldLines(w)).toEqual(['Character: 1,234', 'Personal stash: 49,756'])
   })
 
-  it("sans pastille d'état, ne rend que la ligne de l'or", async () => {
+  it('shows only the row of the gold without a state badge', async () => {
     const w = await detail()
     const rows = w.findAll('header .badges')
     expect(rows).toHaveLength(1)
     expect(rows[0].classes()).toContain('gold')
   })
 
-  it("signale, seul dans la ligne d'état, un personnage présent dans d'autres dossiers", async () => {
+  it('marks a character present in other folders, alone in the row of the states', async () => {
     const character = { ...CHARACTER, homonymFolders: ['old'] }
     const w = mount(CharacterDetail, { props: { character, folders: [] } })
     await flushPromises()
@@ -168,32 +165,37 @@ describe("ligne des pastilles d'or", () => {
   })
 })
 
-/** layout d'une partie de la fiche : poupée du personnage ou du mercenaire */
+/** layout of a part of the sheet: doll of the character or of the mercenary */
 const layoutPart = (w: VueWrapper, part: 'equipment' | 'mercenary') =>
   w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === part)!
-/** layout entier de la Vue globale : poupées, inventaire et cube, coffre personnel */
+/** whole layout of the Overview: dolls, inventory and cube, personal stash */
 const overviewLayout = (w: VueWrapper) =>
   w.findAllComponents({ name: 'CharacterLayout' }).find((c) => c.props('part') === undefined)!
 
-/** libellés des onglets de la fiche, dans l'ordre */
+/** labels of the tabs of the sheet, in order */
 const tabLabels = (w: VueWrapper) => w.findAll('[role="tablist"] [role="tab"]').map((b) => b.text())
-/** onglet de la fiche qui porte ce libellé */
+/** tab of the sheet that has this label */
 const tabButton = (w: VueWrapper, label: string) => w.findAll('[role="tab"]').find((b) => b.text() === label)!
-/** libellé de l'onglet affiché */
+/** label of the tab shown */
 const currentTab = (w: VueWrapper) => w.get('[role="tab"][aria-selected="true"]').text()
-/** affiche un onglet de la fiche */
+/** shows a tab of the sheet */
 async function openTab(w: VueWrapper, label: string) {
   await tabButton(w, label).trigger('click')
   await flushPromises()
 }
-/** panneau de l'onglet affiché */
+/** panel of the tab shown */
 const tabPanel = (w: VueWrapper) => w.get('[role="tabpanel"]')
 
-/** objet minimal : les composants d'affichage sont remplacés par des bouchons */
+/** minimal item: the display components are replaced by stubs */
 const record = (id: string, location: string) =>
-  ({ id, location, locationLabel: location, item: { name: id, baseName: id, properties: [] } }) as unknown as ItemRecord
+  ({
+    id,
+    location,
+    locationLabel: location,
+    item: { name: id, baseName: id, properties: [], invWidth: 1, invHeight: 1 },
+  }) as unknown as ItemRecord
 
-describe('navigation au clavier dans la liste des objets', () => {
+describe('keyboard navigation in the list of the items', () => {
   const STUBS = [
     'ItemTypeIcon',
     'ItemBadges',
@@ -212,7 +214,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     Element.prototype.scrollIntoView = function (this: Element) {
       scrolled.push(this)
     }
-    // ceinture repliée par défaut : ses objets ne font pas partie de la navigation
+    // belt folded by default: its items are not part of the navigation
     vi.spyOn(api, 'character').mockResolvedValue({
       items: [
         record('casque', 'equipped'),
@@ -240,13 +242,13 @@ describe('navigation au clavier dans la liste des objets', () => {
   }
   const selectedName = (w: Awaited<ReturnType<typeof sheet>>) => w.find('.item.sel .item-text > span').text()
 
-  it('↓ sélectionne le premier objet, puis le suivant en sautant le groupe replié', async () => {
+  it('↓ selects the first item, then the next one, skipping the folded group', async () => {
     const w = await sheet()
     await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('casque')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'casque' })
     expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('casque')
-    // l'encadré des listes de favoris vient après la ligne de la taille
+    // the block of the favourite lists comes after the line of the size
     const size = w.getComponent({ name: 'ItemSize' }).element
     const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
     expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -254,7 +256,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     expect(selectedName(w)).toBe('épée')
   })
 
-  it('↑ revient en arrière, borné au premier objet', async () => {
+  it('↑ goes back, down to the first item', async () => {
     const w = await sheet()
     await press(w, 'ArrowDown')
     await press(w, 'ArrowDown')
@@ -264,19 +266,19 @@ describe('navigation au clavier dans la liste des objets', () => {
     expect(selectedName(w)).toBe('casque')
   })
 
-  it('↓ est borné au dernier objet', async () => {
+  it('↓ stops at the last item', async () => {
     const w = await sheet()
     for (let i = 0; i < 5; i++) await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('anneau')
   })
 
-  it('↑ sans sélection prend le premier objet', async () => {
+  it('↑ without a selection takes the first item', async () => {
     const w = await sheet()
     await press(w, 'ArrowUp')
     expect(selectedName(w)).toBe('casque')
   })
 
-  it("empêche le défilement natif et ramène la ligne sélectionnée à l'écran", async () => {
+  it('prevents the native scrolling and brings the selected row into view', async () => {
     const w = await sheet()
     const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
     w.find('.list').element.dispatchEvent(ev)
@@ -285,13 +287,13 @@ describe('navigation au clavier dans la liste des objets', () => {
     expect(scrolled).toEqual([w.find('.item.sel').element])
   })
 
-  it('écoute les flèches sur toute la fiche (depuis le filtre aussi)', async () => {
+  it('listens to the arrows on the whole sheet (from the filter too)', async () => {
     const w = await sheet()
     await press(w, 'ArrowDown', w.find('input.filter'))
     expect(selectedName(w)).toBe('casque')
   })
 
-  it('laisse les flèches à la liste « Déplacer vers… »', async () => {
+  it('leaves the arrows to the "Move to…" list', async () => {
     const w = await sheet()
     const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
     w.find('select').element.dispatchEvent(ev)
@@ -300,7 +302,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     expect(w.find('.item.sel').exists()).toBe(false)
   })
 
-  it('ignore les autres touches et une liste vide', async () => {
+  it('ignores the other keys and an empty list', async () => {
     const w = await sheet()
     await press(w, 'Enter')
     expect(w.find('.item.sel').exists()).toBe(false)
@@ -311,7 +313,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     expect(scrolled).toEqual([])
   })
 
-  it("ne réagit aux flèches que dans l'onglet Objets", async () => {
+  it('reacts to the arrows in the Items tab only', async () => {
     const w = await sheet()
     await openTab(w, 'Overview')
     await press(w, 'ArrowDown', w.find('[role="tabpanel"]'))
@@ -331,13 +333,23 @@ const STUBS = [
   'FreeSpacePanel',
 ]
 
-/** objet avec un nom, une base, des propriétés et une catégorie */
+/** item with a name, a base, properties and a category */
 const full = (id: string, location: string, over: Partial<ItemRecord['item']> = {}, locationLabel = location) =>
   ({
     id,
     location,
     locationLabel,
-    item: { name: id, baseName: id, properties: [], quality: 'normal', runeword: false, categoryLabel: 'Cat', ...over },
+    item: {
+      name: id,
+      baseName: id,
+      properties: [],
+      quality: 'normal',
+      runeword: false,
+      categoryLabel: 'Cat',
+      invWidth: 1,
+      invHeight: 1,
+      ...over,
+    },
   }) as unknown as ItemRecord
 
 const ITEMS = [
@@ -348,7 +360,7 @@ const ITEMS = [
   full('Jah', 'cube'),
 ]
 
-describe('fiche du personnage', () => {
+describe('sheet of the character', () => {
   let scrolled: Element[]
 
   beforeEach(() => {
@@ -369,7 +381,7 @@ describe('fiche du personnage', () => {
     } as never)
   })
 
-  /** fiche ouverte puis l'onglet `tab` affiché (Objets par défaut, celui de la liste) */
+  /** sheet opened then the tab `tab` shown (Items by default, the one of the list) */
   async function sheet(character: CharacterInfo = CHARACTER, extra: Record<string, unknown> = {}, tab = 'Items') {
     const w = mount(CharacterDetail, {
       props: { character, folders: [], ...extra },
@@ -380,29 +392,40 @@ describe('fiche du personnage', () => {
     if (tab !== 'Overview') await openTab(w, tab)
     return w
   }
-  /** fiche ouverte sur l'onglet affiché par défaut */
+  /** sheet opened on the tab shown by default */
   const overview = (character: CharacterInfo = CHARACTER) => sheet(character, {}, 'Overview')
   type W = Awaited<ReturnType<typeof sheet>>
-  /** texte affiché, espaces regroupés, sans le chevron des titres de groupe */
+  /** text shown, its spaces grouped, without the chevron of the group titles */
   const text = (s: string) => s.replace(/^▾\s*/, '').replace(/\s+/g, ' ')
   const groupTitles = (w: W) => w.findAll('.list .group-title').map((b) => text(b.text()))
   const listed = (w: W) => w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())
   const groupButton = (w: W, label: string) => w.findAll('.list .group-title').find((b) => text(b.text()).startsWith(label))!
   const tooltipItem = (w: W) => w.findComponent({ name: 'ItemTooltip' })
 
-  it("défile en entier quand elle dépasse la hauteur de la fenêtre, la liste gardant son propre défilement", async () => {
+  it('scrolls as a whole when it is taller than the window, the list keeping its own scrolling', async () => {
     const w = await sheet()
     expect(w.get('section.detail').classes()).toContain('scroll')
     expect(w.get('[role="tabpanel"] > .list').classes()).toContain('scroll')
-    // la fiche de l'objet colle en haut de la fiche défilée, dans sa colonne
+    // the card of the item sticks to the top of the scrolled sheet, in its column
     expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
   })
 
-  describe('onglets', () => {
+  it('puts the tab bar across the whole sheet, under its header and above the two columns', async () => {
+    const w = await sheet()
+    const bar = w.get('[role="tablist"]').element
+    const columns = w.get('.body').element
+    expect(bar.parentElement).toBe(w.get('section.detail').element)
+    expect(bar.nextElementSibling).toBe(columns)
+    expect([...columns.children].map((c) => c.className)).toEqual(['tabs-column', 'preview-column'])
+    const header = w.get('header').element
+    expect(header.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  describe('tabs', () => {
     const MERC_SHEET = { ...EMPTY_SHEET, items: [...ITEMS, full('Insight', 'mercenary')] }
     const WITH_MERC = { ...CHARACTER, hasMercenary: true }
 
-    it('ouvre la fiche sur la Vue globale : un seul layout entier, sans liste ni barre d’actions', async () => {
+    it('opens the sheet on the Overview: a single whole layout, without a list nor an action bar', async () => {
       const w = await overview()
       expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Skills', 'Quests and Waypoints', 'Items'])
       expect(currentTab(w)).toBe('Overview')
@@ -413,7 +436,6 @@ describe('fiche du personnage', () => {
         'false',
         'false',
       ])
-      expect(w.findAll('[role="tab"]').map((b) => b.classes('on'))).toEqual([true, false, false, false, false])
       const parts = w.findAllComponents({ name: 'CharacterLayout' }).map((c) => c.props('part'))
       expect(parts).toEqual([undefined])
       expect(overviewLayout(w).props()).toMatchObject({ name: 'Azula', items: ITEMS, hasMercenary: false })
@@ -423,7 +445,7 @@ describe('fiche du personnage', () => {
       expect(w.findComponent({ name: 'StatsPanel' }).exists()).toBe(false)
     })
 
-    it('montre aussi la poupée du mercenaire, dans le même layout, et son onglet', async () => {
+    it('also shows the doll of the mercenary, in the same layout, and its tab', async () => {
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
       expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Mercenary', 'Skills', 'Quests and Waypoints', 'Items'])
@@ -431,14 +453,14 @@ describe('fiche du personnage', () => {
       expect(overviewLayout(w).props()).toMatchObject({ items: MERC_SHEET.items, hasMercenary: true })
     })
 
-    it('affiche « Loading… » pendant la lecture, sans poupée ni grilles', async () => {
+    it('shows "Loading…" during the reading, without a doll nor grids', async () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
       const w = await overview()
       expect(tabPanel(w).text()).toBe('Loading…')
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
     })
 
-    it('ne place la barre d’actions et le filtre que dans l’onglet Objets, au-dessus de la liste', async () => {
+    it('puts the action bar and the filter in the Items tab only, above the list', async () => {
       const w = await overview()
       for (const label of ['Overview', 'Character']) {
         await openTab(w, label)
@@ -453,7 +475,7 @@ describe('fiche du personnage', () => {
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
     })
 
-    it('garde l’objet sélectionné en changeant d’onglet', async () => {
+    it('keeps the selected item when the tab changes', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[2].trigger('click')
       await openTab(w, 'Overview')
@@ -463,7 +485,7 @@ describe('fiche du personnage', () => {
       expect(w.get('.list .item.sel').text()).toContain('Anneau')
     })
 
-    it('revient à la Vue globale quand un autre personnage est affiché, pas quand le même est relu', async () => {
+    it('goes back to the Overview when another character is shown, not when the same one is read again', async () => {
       const w = await sheet()
       await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
@@ -473,7 +495,7 @@ describe('fiche du personnage', () => {
       expect(currentTab(w)).toBe('Overview')
     })
 
-    it('cache l’onglet Mercenaire sans mercenaire, et revient à la Vue globale si on y était', async () => {
+    it('hides the Mercenary tab without a mercenary, and goes back to the Overview if it was open', async () => {
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await sheet(WITH_MERC, {}, 'Mercenary')
       expect(currentTab(w)).toBe('Mercenary')
@@ -485,7 +507,7 @@ describe('fiche du personnage', () => {
       expect(overviewLayout(w).exists()).toBe(true)
     })
 
-    it('en français', async () => {
+    it('in French', async () => {
       store.status = { language: 'fr', muleRegex: '' } as Status
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
@@ -499,7 +521,7 @@ describe('fiche du personnage', () => {
       ])
     })
 
-    describe('onglet Compétences', () => {
+    describe('Skills tab', () => {
       const SKILLS = {
         trees: [{ name: 'Fire Spells', skills: [] }],
         itemSkills: [],
@@ -507,7 +529,7 @@ describe('fiche du personnage', () => {
       }
       const skillsPanel = (w: W) => tabPanel(w).getComponent({ name: 'SkillTreesPanel' })
 
-      it('montre les arbres de compétences lus avec la fiche, pour le jeu d’armes affiché', async () => {
+      it('shows the skill trees read with the sheet, for the weapon set shown', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills: SKILLS } as never)
         const w = await sheet(CHARACTER, {}, 'Skills')
         expect(currentTab(w)).toBe('Skills')
@@ -516,7 +538,7 @@ describe('fiche du personnage', () => {
         expect(w.find('.list').exists()).toBe(false)
       })
 
-      it('partage le jeu d’armes avec les autres onglets', async () => {
+      it('shares the weapon set with the other tabs', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills: SKILLS } as never)
         const w = await sheet(CHARACTER, {}, 'Skills')
         skillsPanel(w).vm.$emit('update:weaponSet', 1)
@@ -526,7 +548,7 @@ describe('fiche du personnage', () => {
         expect(overviewLayout(w).props('weaponSet')).toBe(1)
       })
 
-      /** arbres avec une compétence, et une compétence des objets */
+      /** trees with a skill, and a skill of the items */
       const BOLT = {
         id: 36,
         name: 'Fire Bolt',
@@ -546,7 +568,7 @@ describe('fiche du personnage', () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills } as never)
         return sheet(CHARACTER, {}, 'Skills')
       }
-      /** compétence choisie dans les arbres */
+      /** skill chosen in the trees */
       const choose = async (w: W, key: string | null) => {
         skillsPanel(w).vm.$emit('select', key)
         await flushPromises()
@@ -554,7 +576,7 @@ describe('fiche du personnage', () => {
       const detail = (w: W) => w.get('.preview').findComponent({ name: 'SkillDetails' })
       const summary = (w: W) => w.get('.preview').findComponent({ name: 'SkillsSummary' })
 
-      it('sans compétence choisie, le résumé du jeu d’armes affiché, jamais la fiche de l’objet', async () => {
+      it('without a chosen skill, the summary of the weapon set shown, never the card of the item', async () => {
         const w = await withSkills()
         await openTab(w, 'Overview')
         overviewLayout(w).vm.$emit('select', ITEMS[0])
@@ -572,13 +594,13 @@ describe('fiche du personnage', () => {
         expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
       })
 
-      it('les autres onglets invitent toujours à cliquer sur un objet', async () => {
+      it('the other tabs still invite to click an item', async () => {
         const w = await withSkills()
         await openTab(w, 'Character')
         expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
       })
 
-      it('une compétence choisie est détaillée à droite avec son arbre et le jeu d’armes affiché', async () => {
+      it('a chosen skill is detailed on the right with its tree and the weapon set shown', async () => {
         const w = await withSkills()
         await choose(w, 'tree-36')
         expect(skillsPanel(w).props('selectedId')).toBe('tree-36')
@@ -589,13 +611,13 @@ describe('fiche du personnage', () => {
         expect(detail(w).props('weaponSet')).toBe(1)
       })
 
-      it('une compétence des objets est détaillée sans arbre', async () => {
+      it('a skill of the items is detailed without a tree', async () => {
         const w = await withSkills()
         await choose(w, 'item-54')
         expect(detail(w).props()).toMatchObject({ skill: TELEPORT, tree: null })
       })
 
-      it("une compétence et l'aura d'un objet de même id sont détaillées chacune à part", async () => {
+      it('a skill and the aura of an item with the same id are each detailed apart', async () => {
         const bolt = { ...TELEPORT, id: 36, name: 'Fire Bolt' }
         const aura = { ...bolt, aura: true }
         const w = await withSkills({ ...WITH_SKILLS, itemSkills: [bolt, aura] })
@@ -607,7 +629,7 @@ describe('fiche du personnage', () => {
         expect(detail(w).props()).toMatchObject({ skill: BOLT, tree: FIRE })
       })
 
-      it("un bonus venu d'un charme de la fiche est coloré dans le résumé", async () => {
+      it('a bonus from a charm of the sheet is coloured in the summary', async () => {
         const torch = full('Torch', 'inventory', { category: 'char', uniqueId: 400 })
         const source = (name: string, itemId: string) => ({
           kind: 'allSkills',
@@ -629,7 +651,7 @@ describe('fiche du personnage', () => {
         expect(rows.map((r) => r.classes('tone-torch'))).toEqual([true, false])
       })
 
-      it('la choisir de nouveau ou « Fermer » revient au résumé', async () => {
+      it('choosing it again or "Close" goes back to the summary', async () => {
         const w = await withSkills()
         await choose(w, 'tree-36')
         await choose(w, null)
@@ -643,7 +665,7 @@ describe('fiche du personnage', () => {
         expect(skillsPanel(w).props('selectedId')).toBeNull()
       })
 
-      it('le choix est oublié quand on change d’onglet ou de personnage', async () => {
+      it('the choice is forgotten when the tab or the character changes', async () => {
         const w = await withSkills()
         await choose(w, 'tree-36')
         await openTab(w, 'Items')
@@ -656,7 +678,7 @@ describe('fiche du personnage', () => {
         expect(skillsPanel(w).props('selectedId')).toBeNull()
       })
 
-      it('suit la fiche relue ; une compétence disparue revient au résumé', async () => {
+      it('follows the sheet read again; a skill that is gone goes back to the summary', async () => {
         const w = await withSkills()
         await choose(w, 'tree-36')
         const raised = { ...BOLT, levels: [3, 3] }
@@ -675,7 +697,7 @@ describe('fiche du personnage', () => {
         expect(summary(w).props('skills')).toEqual(SKILLS)
       })
 
-      it('un objet cliqué dans la colonne est montré dans l’onglet Objets, sélectionné, groupe déplié', async () => {
+      it('an item clicked in the column is shown in the Items tab, selected, its group unfolded', async () => {
         const w = await withSkills()
         summary(w).vm.$emit('pick', 'potion')
         await flushPromises()
@@ -690,7 +712,7 @@ describe('fiche du personnage', () => {
         expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Jah' })
       })
 
-      it('n’est pas proposé pour une mule, et revient à la Vue globale si on y était', async () => {
+      it('is not offered for a mule, and goes back to the Overview if it was open', async () => {
         const w = await sheet(CHARACTER, {}, 'Skills')
         store.status = { language: 'en', muleRegex: '^Azu' } as Status
         await flushPromises()
@@ -700,7 +722,7 @@ describe('fiche du personnage', () => {
       })
     })
 
-    describe('onglet Quêtes et points de passage', () => {
+    describe('Quests and waypoints tab', () => {
       const QUESTS = [
         {
           act: 1,
@@ -719,7 +741,7 @@ describe('fiche du personnage', () => {
         },
       ]
 
-      it('montre les quêtes et les points de passage du personnage lus avec la fiche', async () => {
+      it('shows the quests and the waypoints of the character read with the sheet', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
         const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
         expect(currentTab(w)).toBe('Quests and Waypoints')
@@ -728,18 +750,18 @@ describe('fiche du personnage', () => {
         expect(w.find('.list').exists()).toBe(false)
       })
 
-      /** grille de l'onglet et colonne de droite : la quête choisie qu'elles reçoivent */
+      /** grid of the tab and right column: the chosen quest that they receive */
       const chosen = (w: W) => [
         w.getComponent({ name: 'QuestsPanel' }).props('selectedId'),
         w.getComponent({ name: 'QuestDetails' }).props('selectedId'),
       ]
-      /** quête choisie dans la grille */
+      /** quest chosen in the grid */
       const choose = async (w: W, id: string | null) => {
         w.getComponent({ name: 'QuestsPanel' }).vm.$emit('select', id)
         await flushPromises()
       }
 
-      it('la colonne de droite montre le résumé des quêtes à la place de la fiche de l’objet', async () => {
+      it('the right column shows the summary of the quests in the place of the card of the item', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
         const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
         const details = w.get('.preview').getComponent({ name: 'QuestDetails' })
@@ -747,7 +769,7 @@ describe('fiche du personnage', () => {
         expect(w.find('.preview .empty').exists()).toBe(false)
       })
 
-      it('une quête choisie dans la grille est détaillée à droite, jusqu’au retour au résumé', async () => {
+      it('a quest chosen in the grid is detailed on the right, until the return to the summary', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
         const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
         await choose(w, 'a1q1')
@@ -760,7 +782,7 @@ describe('fiche du personnage', () => {
         expect(chosen(w)).toEqual([null, null])
       })
 
-      it('le choix est oublié quand on change d’onglet ou de personnage', async () => {
+      it('the choice is forgotten when the tab or the character changes', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
         const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
         await choose(w, 'a1q1')
@@ -774,7 +796,7 @@ describe('fiche du personnage', () => {
         expect(chosen(w)).toEqual([null, null])
       })
 
-      it('n’est pas proposé pour une mule, et revient à la Vue globale si on y était', async () => {
+      it('is not offered for a mule, and goes back to the Overview if it was open', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS } as never)
         const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
         store.status = { language: 'en', muleRegex: '^Azu' } as Status
@@ -785,9 +807,9 @@ describe('fiche du personnage', () => {
       })
     })
 
-    describe('Vue globale en trois colonnes, comme l’onglet Transfert', () => {
+    describe('Overview in three columns, like the Transfer tab', () => {
       const BOX = full('Horadric Cube', 'inventory', { code: 'box' })
-      /** fiche rendue avec son vrai layout ; titres des panneaux, colonne par colonne */
+      /** sheet rendered with its real layout; titles of the panels, column by column */
       async function columns(character: CharacterInfo, items: ItemRecord[]) {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items } as never)
         const w = mount(CharacterDetail, {
@@ -800,7 +822,7 @@ describe('fiche du personnage', () => {
           .map((c) => c.findAll('.panel-title').map((t) => text(t.text())))
       }
 
-      it('poupée du personnage puis celle du mercenaire dessous, inventaire et cube, coffre personnel', async () => {
+      it('doll of the character then the one of the mercenary below, inventory and cube, personal stash', async () => {
         expect(await columns(WITH_MERC, [...ITEMS, BOX])).toEqual([
           ['Equipment (1)', 'Mercenary (0)'],
           ['Inventory (3)', 'Horadric Cube (1)'],
@@ -808,11 +830,11 @@ describe('fiche du personnage', () => {
         ])
       })
 
-      it('sans mercenaire ni cube, ni poupée du mercenaire ni cube', async () => {
+      it('without a mercenary nor a cube, neither the doll of the mercenary nor the cube', async () => {
         expect(await columns(CHARACTER, ITEMS)).toEqual([['Equipment (1)'], ['Inventory (2)'], ['Personal stash (0)']])
       })
 
-      it('pour une mule, ni poupée ni cube : son inventaire, puis son coffre personnel', async () => {
+      it('for a mule, neither doll nor cube: its inventory, then its personal stash', async () => {
         store.status = { language: 'en', muleRegex: '^Mule' } as Status
         const mule = { ...WITH_MERC, name: 'MuleA' }
         expect(await columns(mule, [...ITEMS, BOX, full('Insight', 'mercenary')])).toEqual([
@@ -823,8 +845,8 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('en-tête', () => {
-    it('affiche le portrait de la classe, le niveau et la version du jeu', async () => {
+  describe('header', () => {
+    it('shows the portrait of the class, the level and the version of the game', async () => {
       const w = await sheet()
       const img = w.get('header img.portrait')
       expect(img.attributes('alt')).toBe('Sorceress')
@@ -833,55 +855,55 @@ describe('fiche du personnage', () => {
       expect(text(w.get('header .sub').text())).toBe('Sorceress level 80 · LoD')
     })
 
-    it("n'ajoute pas de version du jeu quand elle est inconnue", async () => {
+    it('adds no version of the game when it is unknown', async () => {
       const w = await sheet({ ...CHARACTER, gameVersionLabel: '' })
       expect(w.get('header .sub').text()).toBe('Sorceress level 80')
     })
 
-    it("montre l'abréviation de la classe quand elle n'a pas d'image", async () => {
+    it('shows the abbreviation of the class when it has no image', async () => {
       const image = CLASS_IMAGE[7]
       CLASS_IMAGE[7] = undefined
       try {
         store.status = { language: 'fr', muleRegex: '' } as Status
         const w = await overview({ ...CHARACTER, classId: 7, className: 'Démoniste' })
-        expect(w.find('header img').exists()).toBe(false)
+        expect(w.find('header img.portrait').exists()).toBe(false)
         expect(w.get('header .portrait.abbr').text()).toBe('Dé')
       } finally {
         CLASS_IMAGE[7] = image
       }
     })
 
-    it('montre les deux premières lettres du nom envoyé pour une classe que le front ne connaît pas', async () => {
+    it('shows the first two letters of the name sent for a class the front end does not know', async () => {
       const w = await sheet({ ...CHARACTER, classId: 8, className: 'Bard' })
-      expect(w.find('header img').exists()).toBe(false)
+      expect(w.find('header img.portrait').exists()).toBe(false)
       expect(w.get('header .portrait.abbr').text()).toBe('Ba')
     })
 
-    it("montre « ? » pour une classe inconnue", async () => {
+    it('shows "?" for an unknown class', async () => {
       const w = await sheet({ ...CHARACTER, classId: 42, className: '?' })
       expect(w.get('header .portrait.abbr').text()).toBe('?')
     })
 
-    it('signale un personnage hardcore, mort ou non, et ladder', async () => {
-      // le bandeau hardcore, entre le titre et ✕, remplace la pastille ; la mort reste une pastille
+    it('marks a hardcore character, dead or not, and a ladder one', async () => {
+      // the hardcore banner, between the title and ✕, replaces the badge; the death stays a badge
       let w = await sheet({ ...CHARACTER, hardcore: true, ladder: true })
-      expect(badges(w)).toEqual(['Ladder', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      expect(badges(w)).toEqual(['Ladder'])
       expect(w.get('header .hc-banner').element.nextElementSibling).toBe(w.get('header button.close').element)
       w = await sheet({ ...CHARACTER, hardcore: true, dead: true })
-      expect(badges(w)).toEqual(['Dead', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      expect(badges(w)).toEqual(['Dead'])
       expect(w.find('header .hc-banner').exists()).toBe(true)
-      // hardcore, vivant, sans autre état : pas de ligne de pastilles d'état vide
+      // hardcore, alive, without another state: no empty row of state badges
       w = await sheet({ ...CHARACTER, hardcore: true })
       expect(w.findAll('header .badges')).toHaveLength(1)
     })
 
-    it("ne signale pas la mort d'un personnage softcore", async () => {
+    it('does not tell the death of a softcore character', async () => {
       const w = await sheet({ ...CHARACTER, dead: true })
       expect(badges(w)).not.toContain('Dead')
       expect(w.find('header .hc-banner').exists()).toBe(false)
     })
 
-    it('se ferme par le bouton ✕', async () => {
+    it('closes with the ✕ button', async () => {
       const w = await sheet()
       const close = w.get('header button.close')
       expect(close.attributes('title')).toBe('Close')
@@ -889,26 +911,26 @@ describe('fiche du personnage', () => {
       expect(w.emitted('close')).toHaveLength(1)
     })
 
-    it('liste les fichiers du personnage', async () => {
+    it('lists the files of the character', async () => {
       const w = await sheet({ ...CHARACTER, files: ['Azula.d2s', 'Azula.key'] })
       expect(w.get('.files').text()).toBe('Files: Azula.d2s, Azula.key · modified')
     })
 
-    it('signale une lecture partielle', async () => {
+    it('tells a partial reading', async () => {
       let w = await sheet()
       expect(w.find('.partial').exists()).toBe(false)
       w = await sheet({ ...CHARACTER, error: 'fin de fichier' })
       expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
     })
 
-    describe("objets en double d'un groupe « un seul par inventaire »", () => {
+    describe('items twice of a group "only one per inventory"', () => {
       const conflicts = (w: W) => w.findAll('p.carry-conflict').map((p) => p.text())
 
-      it("n'affiche rien quand l'inventaire n'en a aucun en double", async () => {
+      it('shows nothing when the inventory has none twice', async () => {
         expect(conflicts(await sheet())).toEqual([])
       })
 
-      it('avertit, une ligne par groupe, avec le nom des objets', async () => {
+      it('warns, one line per group, with the names of the items', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({
           items: ITEMS,
           hiddenCells: [],
@@ -929,26 +951,26 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('archivage et restauration', () => {
+  describe('archiving and restoring', () => {
     const ARCHIVED = { ...CHARACTER, archived: true, folder: 'old' }
 
-    /** bouton qui remet le personnage archivé dans le jeu, dans l'en-tête de la fiche */
+    /** button that puts the archived character back in the game, in the header of the sheet */
     const restoreButton = (w: W) => w.find('header button.restore')
 
-    it("propose d'archiver un personnage actif, sans bouton pour le remettre dans le jeu", async () => {
+    it('offers to archive an active character, without a button to put it back in the game', async () => {
       const w = await sheet()
       expect(restoreButton(w).exists()).toBe(false)
       expect(w.find('button.primary').exists()).toBe(false)
       expect(w.get('.actions select option').text()).toBe('Archive to…')
     })
 
-    it('ferme la fiche une fois le personnage déplacé par la liste', async () => {
+    it('closes the sheet once the character is moved by the list', async () => {
       const w = await sheet()
       w.findComponent({ name: 'MoveMenu' }).vm.$emit('moved')
       expect(w.emitted('close')).toHaveLength(1)
     })
 
-    it("montre le bouton d'un archivé dans l'en-tête, à droite du nom, depuis chaque onglet", async () => {
+    it('shows the button of an archived one in the header, on the right of the name, from each tab', async () => {
       vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET } as never)
       const w = await overview(ARCHIVED)
       for (const tab of ['Overview', 'Character', 'Skills', 'Quests and Waypoints', 'Items']) {
@@ -957,13 +979,13 @@ describe('fiche du personnage', () => {
         const button = restoreButton(w)
         expect(button.text()).toBe('Back to active characters')
         expect(button.classes()).toEqual(['primary', 'restore'])
-        // après le titre (nom et pastilles), avant ✕
+        // after the title (name and badges), before ✕
         expect(button.element.previousElementSibling!.classList.contains('title')).toBe(true)
         expect(button.element.nextElementSibling!.classList.contains('close')).toBe(true)
       }
     })
 
-    it("laisse « Déplacer vers… » dans l'onglet Objets seul, sans bouton de restauration dans sa barre", async () => {
+    it('leaves "Move to…" in the Items tab alone, without a restore button in its bar', async () => {
       const w = await overview(ARCHIVED)
       expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
       await openTab(w, 'Items')
@@ -971,13 +993,13 @@ describe('fiche du personnage', () => {
       expect(w.find('.actions button').exists()).toBe(false)
     })
 
-    it('nomme les mules actives pour une mule archivée', async () => {
+    it('names the active mules for an archived mule', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       const w = await overview({ ...ARCHIVED, name: 'MuleA' })
       expect(restoreButton(w).text()).toBe('Back to active mules')
     })
 
-    it('en français, les personnages ou les mules actives', async () => {
+    it('in French, the characters or the active mules', async () => {
       store.status = { language: 'fr', muleRegex: '^Mule' } as Status
       expect(restoreButton(await overview(ARCHIVED)).text()).toBe('Remettre dans les personnages actifs')
       expect(restoreButton(await overview({ ...ARCHIVED, name: 'MuleA' })).text()).toBe(
@@ -985,7 +1007,7 @@ describe('fiche du personnage', () => {
       )
     })
 
-    it('remet un personnage archivé dans le jeu puis ferme la fiche', async () => {
+    it('puts an archived character back in the game then closes the sheet', async () => {
       const move = vi.spyOn(api, 'move').mockResolvedValue({ moved: [{ name: 'Azula' }] } as never)
       vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
       const w = await overview(ARCHIVED)
@@ -995,7 +1017,7 @@ describe('fiche du personnage', () => {
       expect(w.emitted('close')).toHaveLength(1)
     })
 
-    it("garde la fiche ouverte si la restauration échoue", async () => {
+    it('keeps the sheet open when the restoring fails', async () => {
       vi.spyOn(api, 'move').mockRejectedValue(new ApiError(500, 'IO', 'disque plein'))
       const w = await sheet(ARCHIVED)
       await restoreButton(w).trigger('click')
@@ -1005,30 +1027,30 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('chargement des objets', () => {
-    it('affiche « Loading… » pendant la lecture', async () => {
+  describe('loading of the items', () => {
+    it('shows "Loading…" during the reading', async () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
       const w = await sheet()
       expect(w.get('.list .empty').text()).toBe('Loading…')
     })
 
-    it('lit les objets du personnage, rangés par groupe dans l’ordre du jeu', async () => {
+    it('reads the items of the character, grouped in the order of the game', async () => {
       const w = await sheet({ ...CHARACTER, folder: 'old' })
       expect(api.character).toHaveBeenCalledWith('old', 'Azula')
       expect(groupTitles(w)).toEqual(['Equipment (1)', 'Inventory (2)', 'Belt (1)', 'Horadric Cube (1)'])
-      // ceinture repliée par défaut
+      // belt folded by default
       expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
       expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
     })
 
-    it("décrit chaque ligne : base si elle diffère du nom, sinon catégorie, et l'emplacement de l'équipement", async () => {
+    it('describes each row: base when not the name, else category, and the slot of the equipment', async () => {
       const w = await sheet()
       const subs = w.findAll('.list .item .item-text .faint').map((s) => text(s.text()))
       expect(subs).toEqual(['Cat · Head', 'Long Sword', 'Cat', 'Cat'])
       expect(w.get('.list .item .item-text > span').classes()).toContain('q-unique')
     })
 
-    it('transmet au layout les cases cachées', async () => {
+    it('gives the hidden cells to the layout', async () => {
       const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
       vi.spyOn(api, 'character').mockResolvedValue({
         items: ITEMS,
@@ -1042,7 +1064,7 @@ describe('fiche du personnage', () => {
       expect(overviewLayout(w).props('hidden')).toEqual(hidden)
     })
 
-    it('transmet aux layouts ses objets cachés, sans ligne dans la liste ; un clic montre leur fiche', async () => {
+    it('gives its hidden items to the layouts, without a row in the list; a click shows their card', async () => {
       const potion = full('Super Healing Potion', 'inventory', { categoryLabel: 'Potion' })
       const quiver = full('Arrows', 'equipped', { categoryLabel: 'Quiver' })
       vi.spyOn(api, 'character').mockResolvedValue({
@@ -1059,17 +1081,17 @@ describe('fiche du personnage', () => {
       layout.vm.$emit('select', potion)
       await flushPromises()
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Super Healing Potion' })
-      // le carquois équipé est aussi sur la poupée de l'onglet Personnage
+      // the equipped quiver is also on the doll of the Character tab
       await openTab(w, 'Character')
       expect(layoutPart(w, 'equipment').props('hiddenItems')).toEqual([potion, quiver])
     })
 
-    it('transmet au layout le nom du personnage (jamais de cube horadrique pour une mule)', async () => {
+    it('gives the name of the character to the layout (never a Horadric Cube for a mule)', async () => {
       const w = await overview()
       expect(overviewLayout(w).props('name')).toBe('Azula')
     })
 
-    it("affiche l'erreur de lecture, sans statistiques dans l'onglet Personnage", async () => {
+    it('shows the error of the reading, without statistics in the Character tab', async () => {
       vi.spyOn(api, 'character').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'introuvable'))
       const w = await sheet()
       expect(store.toasts.map((t) => t.text)).toEqual(['introuvable'])
@@ -1078,7 +1100,7 @@ describe('fiche du personnage', () => {
       expect(tabPanel(w).text()).toBe('')
     })
 
-    it('relit les objets et efface la sélection quand le personnage est rechargé', async () => {
+    it('reads the items again and clears the selection when the character is loaded again', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Épée' })
@@ -1089,8 +1111,8 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('sélection', () => {
-    it("montre la fiche de l'objet cliqué dans la liste", async () => {
+  describe('selection', () => {
+    it('shows the card of the item clicked in the list', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[2].trigger('click')
       expect(w.get('.list .item.sel').text()).toContain('Anneau')
@@ -1098,13 +1120,13 @@ describe('fiche du personnage', () => {
         expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Anneau' })
       expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('Anneau')
       expect(w.findComponent({ name: 'RunewordPanel' }).props('itemId')).toBe('Anneau')
-      // liens vers les propriétaires
+      // links to the owners
       for (const name of ['SetPanel', 'UniquePanel', 'RunewordPanel'])
         expect(w.findComponent({ name }).props('readOnly'), name).toBe(false)
       expect(w.find('.preview .empty').exists()).toBe(false)
     })
 
-    it('ou dans le layout', async () => {
+    it('or in the layout', async () => {
       const w = await overview()
       overviewLayout(w).vm.$emit('select', ITEMS[4])
       await flushPromises()
@@ -1113,7 +1135,7 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('exigences des objets', () => {
+  describe('requirements of the items', () => {
     const MERC_ITEM = full('Insight', 'mercenary')
     const MERC_STATS: MercenaryStats = {
       level: 75,
@@ -1136,7 +1158,7 @@ describe('fiche du personnage', () => {
         mercenaryStats,
       } as never)
 
-    it('jugées pour le personnage, avec ses objets et le jeu d’armes affiché', async () => {
+    it('judged for the character, with its items and the weapon set shown', async () => {
       const w = await overview()
       await pick(w, ITEMS[2])
       expect(wearer(w)).toEqual({ level: 80, strength: 100, dexterity: 50, classId: 1 })
@@ -1146,14 +1168,14 @@ describe('fiche du personnage', () => {
       expect(wearer(w)).toEqual({ level: 80, strength: 120, dexterity: 60, classId: 1 })
     })
 
-    it('jugées pour le mercenaire pour ses objets, sans classe', async () => {
+    it('judged for the mercenary for its items, without a class', async () => {
       withMerc(MERC_STATS)
       const w = await overview()
       await pick(w, MERC_ITEM)
       expect(wearer(w)).toEqual({ level: 75, strength: 90, dexterity: 40, classId: null })
     })
 
-    it('jamais jugées pour un mercenaire sans statistiques', async () => {
+    it('never judged for a mercenary without statistics', async () => {
       withMerc(null)
       const w = await overview()
       await pick(w, MERC_ITEM)
@@ -1162,12 +1184,12 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('filtre', () => {
+  describe('filter', () => {
     const filter = async (w: W, text: string) => {
       await w.get('input.filter').setValue(text)
     }
 
-    it('cherche dans le nom, la base et les propriétés, sans accents ni casse, tous les mots', async () => {
+    it('searches the name, the base and the properties, without accents nor case, every word', async () => {
       const w = await sheet()
       expect(w.get('input.filter').attributes('placeholder')).toBe('Filter items…')
       await filter(w, 'epee')
@@ -1181,7 +1203,7 @@ describe('fiche du personnage', () => {
       expect(w.get('.list .empty').text()).toBe('No items')
     })
 
-    it('déplie tous les groupes pendant une recherche', async () => {
+    it('unfolds every group during a search', async () => {
       const w = await sheet()
       await filter(w, 'potion')
       expect(groupTitles(w)).toEqual(['Belt (1)'])
@@ -1191,8 +1213,8 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('groupes repliés', () => {
-    it('replie et déplie un groupe au clic, et retient le choix', async () => {
+  describe('folded groups', () => {
+    it('folds and unfolds a group on a click, and remembers the choice', async () => {
       const w = await sheet()
       const inventory = groupButton(w, 'Inventory')
       expect(inventory.attributes('aria-expanded')).toBe('true')
@@ -1206,13 +1228,13 @@ describe('fiche du personnage', () => {
       expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['inventory'])
     })
 
-    it('reprend les groupes retenus, en ignorant les valeurs qui ne sont pas des noms', async () => {
+    it('takes the remembered groups again, ignoring the values that are not names', async () => {
       localStorage.setItem('d2r.collapsedGroups', JSON.stringify(['inventory', 3]))
       const w = await sheet()
       expect(listed(w)).toEqual(['Shako', 'potion', 'Jah'])
     })
 
-    it('garde le défaut si la valeur retenue est illisible', async () => {
+    it('keeps the default when the remembered value cannot be read', async () => {
       localStorage.setItem('d2r.collapsedGroups', '{')
       let w = await sheet()
       expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
@@ -1221,7 +1243,7 @@ describe('fiche du personnage', () => {
       expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
     })
 
-    it("replie aussi l'équipement d'une mule, et retient ses groupes à part", async () => {
+    it('also folds the equipment of a mule, and remembers its groups apart', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       const w = await sheet({ ...CHARACTER, name: 'MuleA' })
       expect(listed(w)).toEqual(['Épée', 'Anneau', 'Jah'])
@@ -1230,7 +1252,7 @@ describe('fiche du personnage', () => {
       expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
     })
 
-    it('change de groupes retenus quand le personnage devient une mule', async () => {
+    it('changes the remembered groups when the character becomes a mule', async () => {
       const w = await sheet()
       expect(listed(w)).toContain('Shako')
       store.status = { language: 'en', muleRegex: '^Azu' } as Status
@@ -1239,7 +1261,7 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('onglets Personnage et Mercenaire', () => {
+  describe('Character and Mercenary tabs', () => {
     const line = (value: number) => ({ kind: 'item' as const, name: 'Shako', pieces: null, itemId: null, value })
     const SET_I = statValues({ strength: 45 })
     const SET_II = statValues({ strength: 60 })
@@ -1295,13 +1317,13 @@ describe('fiche du personnage', () => {
         ...over,
       } as never)
     const wearer = (w: W, who: 'character' | 'mercenary') => tabPanel(w).find(`.wearer.${who}`)
-    /** sous-titres des colonnes de statistiques d'un porteur, colonne par colonne */
+    /** subtitles of the statistics columns of a wearer, column by column */
     const columns = (w: W, who: 'character' | 'mercenary') =>
       wearer(w, who)
         .findAll('.stats-column')
         .map((c) => c.findAll('.panel-title').map((h) => h.text()))
-    /** rangées d'un onglet de porteur (celles du bloc `.merc-body` pour le mercenaire), chacune la suite de ses
-     * cases : la poupée (« doll »), les sous-titres d'une colonne de statistiques, ou le panneau des auras (« auras ») */
+    /** rows of the tab of a wearer (those of the `.merc-body` block for the mercenary), each one the list of its
+     * cells: the doll ("doll"), the subtitles of a statistics column, or the panel of the auras ("auras") */
     const rows = (w: W, who: 'character' | 'mercenary' = 'character') =>
       [...(who === 'character' ? wearer(w, who) : wearer(w, who).get('.merc-body')).element.children].map((row) =>
         row.classList.contains('merc-auras-row')
@@ -1312,21 +1334,21 @@ describe('fiche du personnage', () => {
                 : [...c.querySelectorAll('.panel-title')].map((h) => h.textContent).join(' + '),
             ),
       )
-    /** partie des statistiques sous un sous-titre : le sous-titre et son tableau */
+    /** part of the statistics under a subtitle: the subtitle and its table */
     const column = (w: W, who: 'character' | 'mercenary', title: string) =>
       new DOMWrapper(
         wearer(w, who)
           .findAll('.panel-title')
           .find((h) => h.text() === title)!.element.parentElement!,
       )
-    /** force de base et avec objets d'une colonne */
+    /** base strength and strength with items of a column */
     const strength = (w: W, who: 'character' | 'mercenary', title: string) =>
       column(w, who, title)
         .findAll('tbody tr')[0]
         .findAll('td')
         .map((c) => c.text())
 
-    it('Personnage : sa poupée et ses statistiques, puis dessous ses résistances et les autres côte à côte', async () => {
+    it('Character: its doll and its statistics, then below its resistances and the others side by side', async () => {
       answer()
       const w = await sheet(CHARACTER, {}, 'Character')
       expect(tabPanel(w).find('.group-title').exists()).toBe(false)
@@ -1350,7 +1372,7 @@ describe('fiche du personnage', () => {
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     })
 
-    it('Personnage : son niveau et sa barre d’expérience en tête, au-dessus de sa poupée et de ses stats', async () => {
+    it('Character: its level and its experience bar at the top, above its doll and its statistics', async () => {
       answer({ experience: { experience: 150, levelExperience: 100, nextLevelExperience: 300 } })
       const w = await sheet(CHARACTER, {}, 'Character')
       const xp = tabPanel(w).get('.character-xp')
@@ -1365,14 +1387,14 @@ describe('fiche du personnage', () => {
       expect(xp.get('.xp-text').text()).toBe('Experience: 150 (25%)')
     })
 
-    it('Personnage : ni niveau ni barre d’expérience sans expérience connue', async () => {
+    it('Character: neither level nor experience bar without a known experience', async () => {
       answer()
       const w = await sheet(CHARACTER, {}, 'Character')
       expect(tabPanel(w).find('.character-xp').exists()).toBe(false)
       expect(tabPanel(w).find('[role="progressbar"]').exists()).toBe(false)
     })
 
-    it('Personnage et Mercenaire : chaque colonne de statistiques porte la classe de sa partie', async () => {
+    it('Character and Mercenary: each statistics column has the class of its part', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
       const parts = (who: 'character' | 'mercenary') =>
@@ -1384,10 +1406,10 @@ describe('fiche du personnage', () => {
       expect(parts('mercenary')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
     })
 
-    it('Personnage et Mercenaire : chaque colonne de statistiques est un panneau, titre à l’intérieur', async () => {
+    it('Character and Mercenary: each statistics column is a panel, its title inside', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
-      /** titre de chaque colonne de statistiques, lu dans le premier enfant de son panneau */
+      /** title of each statistics column, read in the first child of its panel */
       const panels = (who: 'character' | 'mercenary') =>
         wearer(w, who)
           .findAll('.stats-column')
@@ -1408,7 +1430,7 @@ describe('fiche du personnage', () => {
       ])
     })
 
-    it('le jeu d’armes choisi sur la Vue globale est celui de l’onglet Personnage', async () => {
+    it('the weapon set chosen on the Overview is the one of the Character tab', async () => {
       answer()
       const w = await overview()
       overviewLayout(w).vm.$emit('update:weaponSet', 1)
@@ -1417,7 +1439,7 @@ describe('fiche du personnage', () => {
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     })
 
-    it('Mercenaire : sa carte, sa poupée et ses statistiques, puis dessous ses résistances et les autres', async () => {
+    it('Mercenary: its card, its doll and its statistics, then below its resistances and the others', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
       const w = await sheet(WITH_MERC, {}, 'Mercenary')
       expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
@@ -1426,7 +1448,7 @@ describe('fiche du personnage', () => {
       const card = merc.findComponent({ name: 'MercenaryCard' })
       expect(card.props('mercenary')).toEqual(INFO)
       expect(children.indexOf(card.element)).toBe(0)
-      // les deux rangées de statistiques dans un bloc à la largeur de la plus large, que les auras ne dépassent pas
+      // the two rows of statistics in a block at the width of the wider one, that the auras do not exceed
       const body = merc.get('.merc-body')
       expect(children.indexOf(body.element)).toBe(1)
       expect(rows(w, 'mercenary')).toEqual([
@@ -1440,7 +1462,7 @@ describe('fiche du personnage', () => {
       expect(layoutPart(w, 'equipment')).toBeUndefined()
       expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Other']])
       expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
-      // sa défense et ses dégâts avec ses statistiques principales, seulement là ; chaque panneau montre sa partie
+      // its defence and its damage with its main statistics, only there; each panel shows its part
       const tables = (title: string) =>
         column(w, 'mercenary', title)
           .findAll('table')
@@ -1464,7 +1486,7 @@ describe('fiche du personnage', () => {
       expect(tabPanel(w).find('.group-title').exists()).toBe(false)
     })
 
-    it('Mercenaire : les auras de ses objets sous la rangée de sa poupée et de ses stats ; un objet cliqué y est choisi', async () => {
+    it('Mercenary: the auras of its items under the row of its doll; an item clicked there is chosen', async () => {
       const auras = [
         {
           skill: 'Meditation',
@@ -1479,7 +1501,7 @@ describe('fiche du personnage', () => {
       const merc = wearer(w, 'mercenary')
       const panel = merc.findComponent({ name: 'MercenaryAuras' })
       expect(panel.props('auras')).toEqual(auras)
-      // sous les deux rangées de statistiques, dans le bloc à leur largeur : pas plus large qu'elles
+      // under the two rows of statistics, in the block at their width: not wider than them
       expect(rows(w, 'mercenary')).toEqual([['doll', 'Statistics'], ['Resistances', 'Other'], ['auras']])
       expect(merc.get('.stats-row').element.nextElementSibling).toBe(panel.element)
       expect(panel.element.parentElement).toBe(merc.get('.merc-body').element)
@@ -1490,8 +1512,8 @@ describe('fiche du personnage', () => {
       expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
     })
 
-    describe('aura du mercenaire détaillée à droite', () => {
-      /** Conviction d'Infinity, pour l'objet du mercenaire (« Insight » ici) */
+    describe('aura of the mercenary detailed on the right', () => {
+      /** Conviction of Infinity, for the item of the mercenary ("Insight" here) */
       const CONVICTION = {
         skill: 'Conviction',
         name: 'Conviction',
@@ -1503,13 +1525,13 @@ describe('fiche du personnage', () => {
         answer({ mercenaryStats: MERC, mercenary, items: [...ITEMS, MERC_ITEM] })
       const auras = (w: W) => tabPanel(w).getComponent({ name: 'MercenaryAuras' })
       const detail = (w: W) => w.get('.preview').findComponent({ name: 'SkillDetails' })
-      /** aura choisie dans le panneau des auras */
+      /** aura chosen in the panel of the auras */
       const choose = async (w: W, skill: string | null) => {
         auras(w).vm.$emit('select', skill)
         await flushPromises()
       }
 
-      it('une aura choisie est détaillée à droite, à la place de la fiche de l’objet choisi', async () => {
+      it('a chosen aura is detailed on the right, in the place of the card of the chosen item', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM)
@@ -1519,7 +1541,7 @@ describe('fiche du personnage', () => {
         expect(auras(w).props('selectedId')).toBe('Conviction')
         expect(detail(w).props('skill')).toEqual(CONVICTION)
         expect(tooltipItem(w).exists()).toBe(false)
-        // l'objet n'est plus choisi : la refermer invite à cliquer sur un objet
+        // the item is no longer chosen: closing the aura invites to click an item
         expect(layoutPart(w, 'mercenary').props('selectedId')).toBeUndefined()
         detail(w).vm.$emit('back')
         await flushPromises()
@@ -1528,7 +1550,7 @@ describe('fiche du personnage', () => {
         expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
       })
 
-      it('la choisir de nouveau revient à la colonne habituelle', async () => {
+      it('choosing it again goes back to the usual column', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         await choose(w, 'Conviction')
@@ -1537,7 +1559,7 @@ describe('fiche du personnage', () => {
         expect(w.find('.preview .empty').exists()).toBe(true)
       })
 
-      it('un objet choisi (poupée, lien du panneau ou du détail) remplace l’aura, onglet gardé', async () => {
+      it('a chosen item (doll, link of the panel or of the detail) replaces the aura, the tab kept', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         const picks: (() => void)[] = [
@@ -1557,7 +1579,7 @@ describe('fiche du personnage', () => {
         }
       })
 
-      it('le choix est oublié quand on change d’onglet ou de personnage', async () => {
+      it('the choice is forgotten when the tab or the character changes', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         await choose(w, 'Conviction')
@@ -1572,7 +1594,7 @@ describe('fiche du personnage', () => {
         expect(auras(w).props('selectedId')).toBeNull()
       })
 
-      it('suit la fiche relue ; une aura disparue, ou le mercenaire, rend la colonne habituelle', async () => {
+      it('follows the sheet read again; an aura gone, or the mercenary, gives the usual column back', async () => {
         withAura()
         const w = await sheet(WITH_MERC, {}, 'Mercenary')
         await choose(w, 'Conviction')
@@ -1598,7 +1620,7 @@ describe('fiche du personnage', () => {
       })
     })
 
-    it('montre l’onglet du mercenaire dès qu’il a une poupée, des objets, des statistiques ou un nom', async () => {
+    it('shows the tab of the mercenary as soon as it has a doll, items, statistics or a name', async () => {
       const merc = async (character: CharacterInfo, over: Answer) => {
         answer(over)
         const w = await sheet(character, {}, 'Mercenary')
@@ -1614,7 +1636,7 @@ describe('fiche du personnage', () => {
       expect(await merc(CHARACTER, { mercenary: INFO })).toEqual({ doll: true, card: true, stats: 0 })
     })
 
-    it('sélectionne et marque l’objet cliqué dans chaque poupée de la Vue globale', async () => {
+    it('selects and marks the item clicked in each doll of the Overview', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
       const w = await overview(WITH_MERC)
       overviewLayout(w).vm.$emit('select', MERC_ITEM)
@@ -1626,7 +1648,7 @@ describe('fiche du personnage', () => {
       expect(w.get('.list .item.sel').text()).toContain('Shako')
     })
 
-    it('et dans les poupées des onglets Personnage et Mercenaire', async () => {
+    it('and in the dolls of the Character and Mercenary tabs', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
       const w = await sheet(WITH_MERC, {}, 'Mercenary')
       layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM)
@@ -1639,7 +1661,7 @@ describe('fiche du personnage', () => {
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Shako' })
     })
 
-    it('donne à chaque colonne le détail par source de ses valeurs, celui du jeu d’armes affiché', async () => {
+    it('gives each column the detail by source of its values, the one of the weapon set shown', async () => {
       answer({ mercenaryStats: MERC })
       const w = await sheet(CHARACTER, {}, 'Character')
       const sources = () => w.findAllComponents({ name: 'StatsPanel' }).map((p) => p.props('sources'))
@@ -1651,7 +1673,7 @@ describe('fiche du personnage', () => {
       expect(sources()).toEqual(Array(3).fill(MERC.equippedSources))
     })
 
-    it('donne aux poupées de chaque onglet les objets inutilisables du personnage et du mercenaire', async () => {
+    it('gives the dolls of each tab the unusable items of the character and of the mercenary', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
       const w = await sheet(WITH_MERC, {}, 'Overview')
       expect(overviewLayout(w).props('unusable')).toEqual(STATS.unusableItems)
@@ -1662,7 +1684,7 @@ describe('fiche du personnage', () => {
       expect(layoutPart(w, 'mercenary').props('mercenaryUnusable')).toEqual(['Insight'])
     })
 
-    it('ne marque aucun objet du mercenaire sans ses statistiques, ni aucun objet sans fiche lue', async () => {
+    it('marks no item of the mercenary without its statistics, nor any item without a sheet read', async () => {
       answer()
       const w = await sheet(WITH_MERC, {}, 'Overview')
       expect(overviewLayout(w).props('mercenaryUnusable')).toBeUndefined()
@@ -1673,7 +1695,7 @@ describe('fiche du personnage', () => {
       expect(overviewLayout(failed).props('unusable')).toBeUndefined()
     })
 
-    it('donne au mercenaire seul sa défense et ses dégâts, dans ses statistiques principales', async () => {
+    it('gives the mercenary alone its defence and its damage, in its main statistics', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
       const panels = () =>
@@ -1684,7 +1706,7 @@ describe('fiche du personnage', () => {
       expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(2) td').text()).toBe('5–12')
     })
 
-    it('en français', async () => {
+    it('in French', async () => {
       store.status = { language: 'fr' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Personnage')
@@ -1696,7 +1718,7 @@ describe('fiche du personnage', () => {
       ])
     })
 
-    it('pour une mule : ses statistiques et la carte de son mercenaire, sans poupée', async () => {
+    it('for a mule: its statistics and the card of its mercenary, without a doll', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet({ ...WITH_MERC, name: 'MuleA' }, {}, 'Character')
@@ -1708,7 +1730,7 @@ describe('fiche du personnage', () => {
       expect(rows(w, 'mercenary')).toEqual([['Statistics'], ['Resistances', 'Other']])
     })
 
-    it('n’en montre aucun pendant la lecture', async () => {
+    it('shows none during the reading', async () => {
       vi.spyOn(api, 'character').mockReturnValue(new Promise(() => {}))
       const w = await sheet(CHARACTER, {}, 'Character')
       expect(tabPanel(w).text()).toBe('Loading…')
@@ -1716,13 +1738,13 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('place libre d’une mule', () => {
-    it("n'est montrée que pour une mule", async () => {
+  describe('free space of a mule', () => {
+    it('is shown for a mule only', async () => {
       const w = await overview()
       expect(w.findComponent({ name: 'FreeSpacePanel' }).exists()).toBe(false)
     })
 
-    it('dans la Vue globale, au-dessus des grilles qu’elle surligne aux emplacements survolés', async () => {
+    it('in the Overview, above the grids that it highlights at the hovered spots', async () => {
       store.status = { language: 'en', muleRegex: '^Mule' } as Status
       const w = await overview({ ...CHARACTER, name: 'MuleA' })
       const panel = w.findComponent({ name: 'FreeSpacePanel' })
@@ -1741,8 +1763,8 @@ describe('fiche du personnage', () => {
     })
   })
 
-  describe('objet demandé par un autre écran', () => {
-    it('sélectionne l’objet, déplie son groupe, efface le filtre et l’amène à l’écran', async () => {
+  describe('item asked by another screen', () => {
+    it('selects the item, unfolds its group, clears the filter and brings it into view', async () => {
       const drawer = document.createElement('div')
       drawer.className = 'drawer'
       document.body.appendChild(drawer)
@@ -1757,7 +1779,7 @@ describe('fiche du personnage', () => {
       drawer.remove()
     })
 
-    it("passe à l'onglet Objets pour le montrer dans la liste", async () => {
+    it('goes to the Items tab to show it in the list', async () => {
       const w = await overview()
       await w.setProps({ focus: { itemId: 'Jah', seq: 1 } })
       await flushPromises()
@@ -1766,7 +1788,7 @@ describe('fiche du personnage', () => {
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Jah' })
     })
 
-    it("attend la lecture des objets d'un autre personnage pour le sélectionner", async () => {
+    it('waits for the reading of the items of another character to select it', async () => {
       let resolve!: (v: unknown) => void
       const w = await sheet()
       vi.spyOn(api, 'character').mockReturnValue(new Promise((r) => (resolve = r)) as never)
@@ -1777,7 +1799,7 @@ describe('fiche du personnage', () => {
       expect(w.get('.list .item.sel').text()).toContain('Jah')
     })
 
-    it('ignore un objet absent et une demande déjà traitée', async () => {
+    it('ignores an absent item and a request already handled', async () => {
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'absent', seq: 1 } })
       expect(w.find('.item.sel').exists()).toBe(false)
@@ -1789,7 +1811,7 @@ describe('fiche du personnage', () => {
       expect(w.get('.list .item.sel').text()).toContain('Shako')
     })
 
-    it('un clic replie le groupe ouvert pour l’objet s’il est replié par défaut, sans retenir ce choix', async () => {
+    it('a click folds the group opened for the item when it is folded by default, not remembered', async () => {
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'potion', seq: 1 } })
       expect(listed(w)).toContain('potion')
@@ -1798,7 +1820,7 @@ describe('fiche du personnage', () => {
       expect(localStorage.getItem('d2r.collapsedGroups')).toBeNull()
     })
 
-    it('un clic replie le groupe ouvert pour l’objet s’il était déplié, et le retient', async () => {
+    it('a click folds the group opened for the item when it was unfolded, and remembers it', async () => {
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'Jah', seq: 1 } })
       await groupButton(w, 'Horadric Cube').trigger('click')
@@ -1806,7 +1828,7 @@ describe('fiche du personnage', () => {
       expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups')!)).toEqual(['belt', 'cube'])
     })
 
-    it("oublie les groupes ouverts de force en changeant de personnage", async () => {
+    it('forgets the groups opened by force when the character changes', async () => {
       const w = await sheet()
       await w.setProps({ focus: { itemId: 'potion', seq: 1 } })
       expect(listed(w)).toContain('potion')
@@ -1817,8 +1839,8 @@ describe('fiche du personnage', () => {
   })
 })
 
-describe('choix des objets à déplacer, sur la fiche du personnage', () => {
-  /** objet de l'API, de son propriétaire */
+describe('choice of the items to move, on the character sheet', () => {
+  /** item of the API, of its owner */
   const owned = (id: string, name: string, location: string, ownerId = '/Azula') =>
     ({ ...full(name, location), id, ownerId }) as ItemRecord
   const AZULA_ITEMS = [
@@ -1833,7 +1855,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
   const BOB_ITEMS = [owned('/Bob#1', 'Lance', 'inventory', '/Bob')]
 
   beforeEach(() => {
-    // tous les groupes dépliés, ceinture comprise
+    // every group unfolded, the belt included
     localStorage.setItem('d2r.collapsedGroups', '[]')
     vi.spyOn(api, 'character').mockImplementation(async (_folder, name) =>
       ({ ...EMPTY_SHEET, items: name === 'Bob' ? BOB_ITEMS : AZULA_ITEMS }) as never,
@@ -1844,7 +1866,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     localStorage.clear()
   })
 
-  /** fiche ouverte sur l'onglet Objets, celui de la liste */
+  /** sheet opened on the Items tab, the one of the list */
   async function sheet(character: CharacterInfo = CHARACTER) {
     const w = mount(CharacterDetail, { props: { character, folders: [] }, global: { stubs: STUBS } })
     await flushPromises()
@@ -1852,30 +1874,30 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     return w
   }
   type W = Awaited<ReturnType<typeof sheet>>
-  /** ligne de la liste qui montre l'objet de ce nom */
+  /** row of the list that shows the item with this name */
   const row = (w: W, name: string) => w.findAll('.list .row').find((r) => r.find('.item-text').text().startsWith(name))
   const box = (w: W, name: string) => row(w, name)?.find('input[type="checkbox"]')
   const bar = (w: W) => w.find('.move-selection')
 
-  it('ne propose plus le tampon dans la barre de sélection', async () => {
+  it('no longer offers the buffer in the selection bar', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
     await box(w, 'Épée')!.trigger('click')
     expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
   })
 
-  it("place la barre de sélection sous la barre d'onglets, une seule fois, dans chaque onglet", async () => {
+  it('puts the selection bar at the top of the left column, above the tab, only once, in each tab', async () => {
     const w = await sheet()
     await box(w, 'Épée')!.trigger('click')
     for (const label of ['Overview', 'Character', 'Items']) {
       await openTab(w, label)
       expect(w.findAll('.move-selection'), label).toHaveLength(1)
-      expect(w.get('[role="tablist"]').element.nextElementSibling, label).toBe(bar(w).element)
+      expect(w.get('.tabs-column').element.firstElementChild, label).toBe(bar(w).element)
       expect(bar(w).element.nextElementSibling, label).toBe(tabPanel(w).element)
     }
   })
 
-  it("offre une case pour chaque objet qu'on peut déplacer, pas pour la ceinture", async () => {
+  it('offers a checkbox for each item that can be moved, not for the belt', async () => {
     const w = await sheet()
     for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
       expect(box(w, name)?.exists(), name).toBe(true)
@@ -1885,7 +1907,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(box(w, 'potion')!.exists()).toBe(false)
   })
 
-  it("cocher une case choisit l'objet et le marque, sans changer l'objet affiché", async () => {
+  it('picks and marks the item when its box is ticked, without changing the item shown', async () => {
     const w = await sheet()
     expect(bar(w).exists()).toBe(false)
     expect(box(w, 'Épée')?.exists()).toBe(true)
@@ -1894,13 +1916,12 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
 
     expect(bar(w).exists()).toBe(true)
     expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect(row(w, 'Épée')!.classes()).toContain('picked')
-    expect(row(w, 'Jah')!.classes()).not.toContain('picked')
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
+    expect((box(w, 'Jah')!.element as HTMLInputElement).checked).toBe(false)
     expect(w.find('.item.sel').exists()).toBe(false)
   })
 
-  it('décocher la case retire l\'objet de la sélection', async () => {
+  it('removes the item from the selection when its box is unticked', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
     await box(w, 'Épée')!.trigger('click')
@@ -1910,10 +1931,10 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     await box(w, 'Épée')!.trigger('click')
 
     expect(bar(w).find('.count').text()).toBe('1 item selected')
-    expect(row(w, 'Épée')!.classes()).not.toContain('picked')
+    expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
   })
 
-  it("« Unselect all » décoche toutes les cases", async () => {
+  it('"Unselect all" unticks every box', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
     await box(w, 'Épée')!.trigger('click')
@@ -1922,14 +1943,13 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     await bar(w).get('button').trigger('click')
 
     expect(bar(w).exists()).toBe(false)
-    expect(w.findAll('.list .row.picked')).toHaveLength(0)
     expect(w.findAll('.list input[type="checkbox"]').some((b) => (b.element as HTMLInputElement).checked)).toBe(false)
   })
 
-  describe('cases montrées au survol', () => {
+  describe('checkboxes shown on hover', () => {
     const list = (w: W) => w.get('.list')
 
-    it('garde chaque case en place et atteignable au clavier, avec les classes du survol', async () => {
+    it('keeps each box in place and reachable with the keyboard, with the classes of the hover', async () => {
       const w = await sheet()
       expect(box(w, 'Épée')?.exists()).toBe(true)
       expect(row(w, 'Épée')!.classes()).toContain('hover-check-host')
@@ -1938,7 +1958,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect((box(w, 'Épée')!.element as HTMLInputElement).disabled).toBe(false)
     })
 
-    it("montre toutes les cases dès qu'un objet de la liste est coché, plus quand aucun ne l'est", async () => {
+    it('shows every box as soon as an item of the list is ticked, no longer when none is', async () => {
       const w = await sheet()
       expect(list(w).classes()).not.toContain('checking')
 
@@ -1949,13 +1969,13 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(list(w).classes()).not.toContain('checking')
     })
 
-    it("ne montre pas les cases pour un objet coché sur la fiche d'un autre personnage", async () => {
+    it('does not show the boxes for an item ticked on the sheet of another character', async () => {
       togglePick(BOB_ITEMS[0])
       const w = await sheet()
       expect(list(w).classes()).not.toContain('checking')
     })
 
-    it("Ctrl+clic sur la ligne coche puis décoche l'objet, sans changer l'objet affiché", async () => {
+    it('Ctrl+click on the row ticks then unticks the item, without changing the item shown', async () => {
       const w = await sheet()
       await row(w, 'Épée')!.get('button.item').trigger('click', { ctrlKey: true })
 
@@ -1968,14 +1988,14 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it("Ctrl+clic sur un objet qu'on ne peut pas déplacer l'affiche, sans le choisir", async () => {
+    it('Ctrl+click on an item that cannot be moved shows it, without picking it', async () => {
       const w = await sheet()
       await row(w, 'potion')!.get('button.item').trigger('click', { ctrlKey: true })
       expect(bar(w).exists()).toBe(false)
       expect(w.get('.list .item.sel').text()).toContain('potion')
     })
 
-    it("un clic simple sur la ligne affiche l'objet, sans le choisir", async () => {
+    it('a simple click on the row shows the item, without picking it', async () => {
       const w = await sheet()
       await row(w, 'Épée')!.get('button.item').trigger('click')
       expect(bar(w).exists()).toBe(false)
@@ -1983,7 +2003,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     })
   })
 
-  it("garde la sélection en passant à un autre personnage, et l'y complète", async () => {
+  it('keeps the selection when going to another character, and completes it there', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
     await box(w, 'Épée')!.trigger('click')
@@ -2002,7 +2022,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(bar(w).find('.count').text()).toBe('2 items selected')
   })
 
-  it('garde la sélection après un rechargement où les objets choisis sont toujours là', async () => {
+  it('keeps the selection after a new reading where the picked items are still there', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
     await box(w, 'Épée')!.trigger('click')
@@ -2014,7 +2034,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(true)
   })
 
-  it('garde la sélection après un rechargement où la potion choisie (onglet Transfert) est toujours là', async () => {
+  it('keeps the selection after a new reading where the potion picked (Transfer tab) is still there', async () => {
     const potion = owned('/Azula#7', 'Super Healing Potion', 'inventory')
     vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: AZULA_ITEMS, hiddenItems: [potion] } as never)
     togglePick(potion)
@@ -2024,7 +2044,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(bar(w).find('.count').text()).toBe('1 item selected')
   })
 
-  it('vide la sélection après un rechargement où un objet choisi a disparu', async () => {
+  it('empties the selection after a new reading where a picked item is gone', async () => {
     const w = await sheet()
     expect(box(w, 'Épée')?.exists()).toBe(true)
     await box(w, 'Épée')!.trigger('click')
@@ -2045,7 +2065,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
   })
 
-  it("marque d'un « ⧉ » orange, après son nom, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+  it('marks with an orange "⧉", after its name, the item with a duplicated game identifier, and only it', async () => {
     const items = AZULA_ITEMS.map((r) => ({ ...r, duplicateId: r.id === '/Azula#4' }))
     vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
     const w = await sheet()
@@ -2053,7 +2073,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(w.findAll('.list .duplicate-mark')).toHaveLength(1)
   })
 
-  it("n'offre pas le tampon à un objet compact (rune, gemme…), mais garde sa case de choix", async () => {
+  it('does not offer the buffer to a compact item (rune, gem…), but keeps its checkbox', async () => {
     const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
     vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
     const w = await sheet()
@@ -2062,11 +2082,11 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect(row(w, 'Épée')!.find('button.buffer-toggle').exists()).toBe(true)
   })
 
-  describe('tampon, depuis la ligne de chaque objet', () => {
+  describe('buffer, from the row of each item', () => {
     const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
     const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')
 
-    it("offre un bouton pour chaque objet que le tampon accepte, pas pour la ceinture", async () => {
+    it('offers a button for each item that the buffer accepts, not for the belt', async () => {
       const w = await sheet()
       for (const name of ['Shako', 'Insight', 'Épée', 'Anneau', 'Jah']) {
         expect(toggle(w, name)?.exists(), name).toBe(true)
@@ -2076,7 +2096,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(toggle(w, 'potion')!.exists()).toBe(false)
     })
 
-    it("met l'objet dans le tampon, le confirme et le marque à côté de son nom, sans changer l'objet affiché", async () => {
+    it('puts the item in the buffer, confirms it and marks it next to its name, the item shown unchanged', async () => {
       const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
       const w = await sheet()
       expect(mark(w, 'Épée')?.exists()).toBe(false)
@@ -2092,7 +2112,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it("retire du tampon, par sa référence, l'objet qui y est", async () => {
+    it('removes from the buffer, by its reference, the item that is in it', async () => {
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
       const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
       const w = await sheet()
@@ -2102,7 +2122,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(mark(w, 'Jah')!.exists()).toBe(false)
     })
 
-    it("lit le tampon à l'ouverture de la fiche, et le relit quand les sauvegardes changent", async () => {
+    it('reads the buffer when the sheet opens, and again when the saves change', async () => {
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#6', 'Jah')] }))
       const w = await sheet()
       expect(api.buffer).toHaveBeenCalledOnce()
@@ -2118,8 +2138,8 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     })
   })
 
-  describe('favoris, depuis la ligne de chaque objet', () => {
-    /** objet d'une liste, porté par ces objets de la fiche */
+  describe('favourites, from the row of each item', () => {
+    /** item of a list, held by these items of the sheet */
     const entry = (id: string, ...copies: string[]) =>
       ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
     const LISTS = {
@@ -2135,9 +2155,9 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       store.openFavourites = null
     })
 
-    it("montre ★ et + au bout de chaque ligne, après le tampon : ★ dorée si l'objet est dans une liste", async () => {
+    it('shows ★ and + at the end of each row, after the buffer: a golden ★ when the item is in a list', async () => {
       const w = await sheet()
-      // une seule lecture, bien que la fiche et sa barre de sélection les suivent toutes les deux
+      // a single reading, although the sheet and its selection bar both follow them
       expect(api.favourites).toHaveBeenCalledOnce()
       const last = row(w, 'Épée')!.element.lastElementChild!
       expect(last.classList.contains('favourite-buttons')).toBe(true)
@@ -2146,7 +2166,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(buttons(w, 'Jah').find('.star').attributes('title')).toBe('In no favourite list')
     })
 
-    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un objet d'une liste, et lui seul", async () => {
+    it('marks with a golden ★, after the mark of the buffer, the name of an item of a list, and only it', async () => {
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
       const w = await sheet()
       const mark = row(w, 'Épée')!.get('.item-text .favourite-mark')
@@ -2155,7 +2175,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(row(w, 'Jah')!.find('.favourite-mark').exists()).toBe(false)
     })
 
-    it('les désactive sur un objet compact', async () => {
+    it('disables them on a compact item', async () => {
       const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
       vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
       const w = await sheet()
@@ -2163,14 +2183,14 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(buttons(w, 'Épée').find('.add').attributes('disabled')).toBeUndefined()
     })
 
-    it("★ ouvre Transfert › Favoris sur les listes de l'objet", async () => {
+    it('★ opens Transfer › Favourites on the lists of the item', async () => {
       const w = await sheet()
       await buttons(w, 'Épée').find('.star').trigger('click')
       expect(store.openFavourites).toEqual({ itemId: '/Azula#4' })
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it("+ retire l'objet de la liste décochée, par l'identifiant du jeu de la liste", async () => {
+    it('+ removes the item from the unticked list, by the game identifier of the list', async () => {
       const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(LISTS)
       const w = await sheet()
       await buttons(w, 'Épée').find('.add').trigger('click')
@@ -2179,7 +2199,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(remove).toHaveBeenCalledWith('Build', '0000aaaa')
     })
 
-    it("+ crée une liste et y ajoute l'objet", async () => {
+    it('+ creates a list and adds the item to it', async () => {
       const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await sheet()
@@ -2194,7 +2214,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
   })
 })
 
-describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", () => {
+describe('sheet of a character of a backup copy, read-only', () => {
   const BACKUP_ITEMS = [
     { ...full('Shako', 'equipped'), id: '/Azula#1' },
     { ...full('Épée', 'inventory'), id: '/Azula#4' },
@@ -2209,7 +2229,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     localStorage.clear()
   })
 
-  /** fiche de la copie du 16 décembre 2026, ouverte sur l'onglet Objets */
+  /** sheet of the copy of 16 December 2026, opened on the Items tab */
   async function backupSheet(character: CharacterInfo = { ...CHARACTER, folder: 'old', archived: true }) {
     const w = mount(CharacterDetail, {
       props: { character, folders: [], backupDay: '20261216-ROTW' },
@@ -2220,14 +2240,14 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     return w
   }
 
-  it('lit la fiche dans la copie de ce jour, jamais celle des sauvegardes', async () => {
+  it('reads the sheet in the copy of that day, never the one of the saves', async () => {
     const w = await backupSheet()
     expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula')
     expect(api.character).not.toHaveBeenCalled()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })
 
-  it("n'offre ni restauration, ni déplacement, ni choix pour le déplacement, ni tampon, ni favoris", async () => {
+  it('offers no restoring, no moving, no picking, no buffer and no favourites', async () => {
     const w = await backupSheet()
     expect(w.find('header button.restore').exists()).toBe(false)
     expect(w.find('button.primary').exists()).toBe(false)
@@ -2238,12 +2258,12 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(w.find('.list button.buffer-toggle').exists()).toBe(false)
     expect(w.find('.list .favourite-buttons').exists()).toBe(false)
     expect(api.favourites).not.toHaveBeenCalled()
-    // le filtre reste
+    // the filter stays
     expect(w.find('.actions input.filter').exists()).toBe(true)
   })
 
-  it('ignore sélection, tampon et favoris des sauvegardes, objets du même id compris, sans y toucher', async () => {
-    // objets choisis et mis dans le tampon sur la fiche du personnage des sauvegardes, qui a le même id
+  it('ignores the selection, the buffer and the favourites of the saves, same ids included, untouched', async () => {
+    // items picked and put in the buffer on the sheet of the character of the saves, which has the same id
     const live = (id: string) => ({ ...full('Épée', 'inventory'), id, ownerId: '/Azula' }) as ItemRecord
     togglePick(live('/Azula#4'))
     togglePick(live('/Azula#9'))
@@ -2251,18 +2271,18 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     favourites.lists = [{ name: 'Build', entries: [{ id: '0000aaaa', copies: [live('/Azula#4')] }] }] as never
     const w = await backupSheet()
     expect(w.find('.move-selection').exists()).toBe(false)
-    expect(w.find('.list .row.picked').exists()).toBe(false)
+    expect(w.find('.list .pick').exists()).toBe(false)
     expect(w.find('.list').classes()).not.toContain('checking')
     expect(w.find('.list .buffer-mark').exists()).toBe(false)
     expect(w.find('.list .favourite-mark').exists()).toBe(false)
     expect(api.buffer).not.toHaveBeenCalled()
-    // la sélection des sauvegardes reste entière (/Azula#9 n'est pas dans la copie)
+    // the selection of the saves stays whole (/Azula#9 is not in the copy)
     expect(pickCount()).toBe(2)
   })
 
   const WITH_MERC_BACKUP = { ...CHARACTER, folder: 'old', archived: true, hasMercenary: true }
 
-  it('met ses dispositions en lecture seule, celles de la fiche des sauvegardes non', async () => {
+  it('makes its layouts read-only, those of the sheet of the saves not', async () => {
     const w = await backupSheet()
     await openTab(w, 'Overview')
     expect(overviewLayout(w).props('readOnly')).toBe(true)
@@ -2278,7 +2298,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(layoutPart(merc, 'mercenary').props('readOnly')).toBe(true)
   })
 
-  it("Ctrl+clic montre la fiche de l'objet sans le choisir pour le déplacement", async () => {
+  it('Ctrl+click shows the card of the item without picking it', async () => {
     const w = await backupSheet()
     await w.findAll('.list .item')[1].trigger('click', { ctrlKey: true })
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Épée' })
@@ -2286,7 +2306,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(pickCount()).toBe(0)
   })
 
-  it("ne montre pas l'encadré des listes de favoris de l'objet lu, que montre la fiche du personnage", async () => {
+  it('does not show the block of the favourite lists of the item read, which the character sheet shows', async () => {
     const lists = [{ name: 'Build', entries: [{ id: '0000aaaa', copies: [{ id: '/Azula#4' }] }] }] as never
     vi.mocked(api.favourites).mockResolvedValue({ lists })
     vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: BACKUP_ITEMS } as never)
@@ -2302,7 +2322,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(w.find('.item-favourite-lists').exists()).toBe(false)
   })
 
-  it("montre l'ensemble et les exemplaires de l'unique sans lien vers les personnages des sauvegardes", async () => {
+  it('shows the set and the copies of the unique without a link to the characters of the saves', async () => {
     const w = await backupSheet()
     await w.findAll('.list .item')[0].trigger('click')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })

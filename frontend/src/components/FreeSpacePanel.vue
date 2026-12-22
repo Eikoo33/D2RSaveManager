@@ -5,8 +5,8 @@ import { t, tCount, formatNumber } from '../i18n'
 import { freeSpace, type Spot } from '../freeSpace'
 
 /**
- * Place libre d'une mule : cases libres de l'inventaire et du coffre personnel, et objets qu'on peut encore y ranger.
- * Au survol d'une taille, ses emplacements libres sont envoyés au layout (`highlight`), qui les montre en vert.
+ * Free room of a mule: free cells of the inventory and of the personal stash, and items that can still be put there.
+ * When a size is hovered, its free spots are sent to the layout (`highlight`), which shows them in green.
  */
 const props = defineProps<{ items: ItemRecord[]; hidden?: OccupiedCells[] }>()
 const emit = defineEmits<{ highlight: [spots: Spot[]] }>()
@@ -39,7 +39,7 @@ const space = computed(() => freeSpace(props.items, props.hidden))
         @focus="emit('highlight', f.spots)"
         @blur="emit('highlight', [])"
       >
-        <!-- forme de l'objet, case par case -->
+        <!-- shape of the item, cell by cell -->
         <span class="shape" :style="{ '--w': f.w, '--h': f.h }" aria-hidden="true">
           <span v-for="c in f.w * f.h" :key="c" class="cell" />
         </span>
@@ -82,7 +82,7 @@ const space = computed(() => freeSpace(props.items, props.hidden))
 }
 .fit:not(.none):hover,
 .fit:not(.none):focus-visible {
-  color: #3f9a4c;
+  color: var(--spot-line);
   outline: none;
 }
 .fit strong {
@@ -98,10 +98,8 @@ const space = computed(() => freeSpace(props.items, props.hidden))
   gap: 1px;
   padding: 1px;
   border: 1px solid currentColor;
-  border-radius: 2px;
 }
 .cell {
-  border-radius: 1px;
   background: currentColor;
   opacity: 0.45;
 }
