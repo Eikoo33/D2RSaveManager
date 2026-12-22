@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import type { DescribedItem } from '../api'
 import type { ItemPlace } from '../bufferPlace'
-import { useDraggableCard } from '../draggableCard'
+import { useDraggableCard, type Offset } from '../draggableCard'
 import { t } from '../i18n'
 import FolderBadge from './FolderBadge.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
@@ -21,7 +21,8 @@ import UniquePanel from './UniquePanel.vue'
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
  * floats, and its band becomes the grip that moves the card. A floating card is a dialog, and its band has a ✕ when the
- * page listens to `close`. The page places the column and gives its width.
+ * page listens to `close`, and a pin when it listens to `pin` (several cards at once: `floatingCards.ts`). The page
+ * places the column and gives its width.
  */
 const props = withDefaults(
   defineProps<{
@@ -35,13 +36,19 @@ const props = withDefaults(
     floating?: boolean
     /** listener of `close`, declared as a prop to know whether the page can close the card */
     onClose?: () => void
+    /** pinned card, which stays when another item is chosen */
+    pinned?: boolean
+    /** listener of `pin`, declared as a prop to know whether the page can pin the card */
+    onPin?: () => void
+    /** move of the card, kept by a page that shows it again later */
+    offset?: Ref<Offset>
   }>(),
   { copies: true },
 )
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; pin: [] }>()
 
 const column = ref<HTMLElement | null>(null)
-const { dragging, style, startDrag, keepInside } = useDraggableCard(column, () => props.floating)
+const { dragging, style, startDrag, keepInside } = useDraggableCard(column, () => props.floating, props.offset)
 // a moved card keeps its place for the next item, which may make it higher
 watch(() => props.item, keepInside, { flush: 'post' })
 </script>
@@ -59,19 +66,34 @@ watch(() => props.item, keepInside, { flush: 'post' })
       <div
         v-if="place || (size && item.invWidth && item.invHeight)"
         class="where"
-        :class="{ grip: floating, closable: floating && onClose }"
+        :class="{ grip: floating, closable: floating && onClose, pinnable: floating && onPin }"
         @pointerdown="startDrag"
       >
-        <button
-          v-if="floating && onClose"
-          type="button"
-          class="ghost close"
-          :title="t('close')"
-          :aria-label="t('close')"
-          @click="emit('close')"
-        >
-          ✕
-        </button>
+        <span v-if="floating && (onPin || onClose)" class="tools">
+          <button
+            v-if="onPin"
+            type="button"
+            class="ghost pin"
+            :title="t(pinned ? 'itemCard.unpin' : 'itemCard.pin')"
+            :aria-label="t(pinned ? 'itemCard.unpin' : 'itemCard.pin')"
+            :aria-pressed="pinned"
+            @click="emit('pin')"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 2h6M6 2v4L4 9.5h8L10 6V2M8 9.5V14.5" />
+            </svg>
+          </button>
+          <button
+            v-if="onClose"
+            type="button"
+            class="ghost close"
+            :title="t('close')"
+            :aria-label="t('close')"
+            @click="emit('close')"
+          >
+            ✕
+          </button>
+        </span>
         <template v-if="place">
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
@@ -129,14 +151,40 @@ watch(() => props.item, keepInside, { flush: 'post' })
   background: var(--panel);
   font-size: 13.5px;
 }
-/* room for the close button, in the corner of the band */
+/* room for the close button, in the corner of the band, then for the pin on its left */
 .where.closable {
   padding-right: 40px;
 }
-.close {
+.where.pinnable {
+  padding-right: 68px;
+}
+.tools {
   position: absolute;
   top: 2px;
   right: 2px;
+  display: flex;
+}
+.pin {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+.pin svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* pinned: the pin is gold and filled */
+.pin[aria-pressed='true'],
+.pin[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--gold);
+}
+.pin[aria-pressed='true'] svg {
+  fill: currentColor;
 }
 .owner {
   font-weight: 600;

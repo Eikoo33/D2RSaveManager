@@ -896,6 +896,8 @@ const messages = {
 
   // item card
   'itemCard.label': 'Item card',
+  'itemCard.pin': 'Pin this card',
+  'itemCard.unpin': 'Unpin this card',
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptional',
   'tier.elite': 'Elite',

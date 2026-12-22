@@ -895,6 +895,8 @@ const messages: Record<Key, string> = {
   'items.pick': 'Sélectionnez un objet pour afficher sa description complète.<br />Flèches ↑ ↓ pour naviguer.',
 
   'itemCard.label': "Carte de l'objet",
+  'itemCard.pin': 'Épingler cette fiche',
+  'itemCard.unpin': 'Détacher cette fiche',
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptionnel',
   'tier.elite': 'Élite',
