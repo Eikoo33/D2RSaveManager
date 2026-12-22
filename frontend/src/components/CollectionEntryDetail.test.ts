@@ -51,6 +51,13 @@ const mountDetail = (e: CollectionEntry) => mount(CollectionEntryDetail, { props
 const row = (w: ReturnType<typeof mountDetail>, label: string) =>
   w.findAll('.facts > div').find((d) => d.get('dt').text() === label)?.get('dd').text()
 
+/** translation of the card after a press on its head and a move of (20, 15) */
+async function dragged(w: ReturnType<typeof mountDetail>) {
+  await w.get('.head').trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+  await w.get('.head').trigger('pointermove', { clientX: 30, clientY: 25 })
+  return w.get<HTMLElement>('.entry-detail').element.style.transform
+}
+
 beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.navigate = null
@@ -149,5 +156,19 @@ describe('detail of a found entry of the collection', () => {
     expect(row(w, 'Trouvé le')).toBe(formatDate(FOUND_AT))
     expect(w.get('.copies-title').text()).toBe('1 exemplaire dans les sauvegardes')
     expect(w.getComponent(OwnerLink).text()).toBe('Azula · Inventory · serti dans Esprit')
+  })
+
+  it('is docked in its page unless told otherwise: square, and its head moves nothing', async () => {
+    const w = mountDetail(entry())
+    expect(w.get('.entry-detail').classes()).toEqual(['entry-detail'])
+    expect(await dragged(w)).toBe('')
+  })
+
+  it('has the look of what floats, and moves by its head, when its page makes it float', async () => {
+    const w = mount(CollectionEntryDetail, { props: { entry: entry(), originLabels, floating: true } })
+    expect(w.get('.entry-detail').classes()).toEqual(['entry-detail', 'floats'])
+    expect(w.get('.head').classes()).toContain('grip')
+    expect(await dragged(w)).toBe('translate(20px, 15px)')
+    expect(w.get('.entry-detail').classes()).toContain('dragging')
   })
 })

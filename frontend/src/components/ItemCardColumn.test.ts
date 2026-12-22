@@ -140,3 +140,26 @@ describe('card of an item, docked or floating', () => {
     expect(column({ floating: true }).get('.card-column').classes()).toEqual(['card-column', 'floating'])
   })
 })
+
+describe('floating card of an item moved by its band', () => {
+  const drag = async (w: Column) => {
+    const band = w.get('.where')
+    await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+  }
+
+  it('follows the pointer when it floats, by the band that carries the grip', async () => {
+    const w = column({ place: record(), floating: true })
+    expect(w.get('.where').classes()).toContain('grip')
+    await drag(w)
+    expect(w.get('.card-column').classes()).toContain('dragging')
+    expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('translate(20px, 15px)')
+  })
+
+  it('stays in its place, without a grip, when it is docked', async () => {
+    const w = column({ place: record() })
+    expect(w.get('.where').classes()).not.toContain('grip')
+    await drag(w)
+    expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('')
+  })
+})

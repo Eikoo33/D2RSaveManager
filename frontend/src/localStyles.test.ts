@@ -100,8 +100,6 @@ const COLOURS: Allowed = {
     'rgba(30, 25, 19, 0.85)': TILE,
     'rgba(60, 48, 34, 0.9)': TILE,
   },
-  ExportMenu: { 'rgba(0, 0, 0, 0.5)': SHADOW },
-  FavouriteListMenu: { 'rgba(0, 0, 0, 0.5)': SHADOW },
   HardcoreBanner: { '#d42a1c': HARDCORE, '#7d140c': HARDCORE, '#f4ecdc': HARDCORE, '#3b0d08': HARDCORE },
   ItemBadges: { '#9fc4d6': 'spectral blue of the ethereal state' },
   ItemGrid: {
@@ -194,10 +192,53 @@ describe('fixes of the local styles', () => {
 describe('elements that float', () => {
   it.each([
     ['App', '.toast'],
-    ['SizeSelect', '.options'],
     ['StatSources', '.sources'],
   ])('rounds the corners of %s (%s)', (component, selector) => {
     expect(rule(component, selector)).toContain('border-radius: var(--radius-float);')
+  })
+
+  /** body of a rule of style.css; its selector is at the start of a line */
+  const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]
+
+  it('gives the floating look once, for the blocks of a floating card and for every element of class floats', () => {
+    expect(css).toContain('\n.floats,\n.card-column.floating > .card-block {')
+    const look = shared('.card-column.floating > .card-block')
+    expect(look).toContain('border: 1px solid var(--gold-dim);')
+    expect(look).toContain('border-radius: var(--radius-float);')
+    expect(look).toContain('box-shadow: var(--shadow-float);')
+  })
+
+  it.each([
+    ['ExportMenu', 'options', '.options'],
+    ['FavouriteListMenu', 'menu', '.menu'],
+    ['SizeSelect', 'options', '.options'],
+  ])('gives the open menu of %s the shared floating look', (component, name, selector) => {
+    expect(source(component)).toContain(`class="${name} floats"`)
+    expect(rule(component, selector)).not.toMatch(/border|background|box-shadow/)
+  })
+
+  it('keeps the colours of the message of the last action, under the shared shadow', () => {
+    expect(rule('App', '.toast')).toContain('box-shadow: var(--shadow-float);')
+  })
+
+  it('rounds the entries of the buffer and of the favourites', () => {
+    expect(shared('.tile-grid > li')).toContain('border-radius: var(--radius-float);')
+    expect(rule('FavouritesView', '.entry')).toContain('border-radius: var(--radius-float);')
+  })
+
+  it('marks the current choice of an open list in gold, with a tick', () => {
+    expect(rule('SizeSelect', '.options li.selected')).toContain('color: var(--gold);')
+    expect(rule('SizeSelect', '.options li.selected::after')).toContain("content: '✓';")
+  })
+
+  it('draws the grip of a card that can be moved once', () => {
+    expect(shared('.grip')).toContain('cursor: move;')
+    expect(shared('.grip')).toContain('touch-action: none;')
+  })
+
+  it('squares the frame of a collection entry docked in its page', () => {
+    expect(rule('CollectionEntryDetail', '.entry-detail:not(.floats)')).toContain('border: 1px solid var(--gold-deep);')
+    expect(source('CollectionEntryDetail')).not.toContain('radius')
   })
 
   it('squares the composition of a skill placed in its column, which does not float', () => {
@@ -217,7 +258,6 @@ describe('card of an item, a column of blocks', () => {
   it('rounds its blocks and the chips of its lists only when it floats', () => {
     const floating = shared('.card-column.floating > .card-block')
     expect(floating).toContain('border-radius: var(--radius-float);')
-    expect(floating).toContain('border-color: var(--gold-dim);')
     expect(floating).toContain('box-shadow: var(--shadow-float);')
     expect(shared('.card-column.floating .chip-list > li')).toContain('border-radius: var(--radius-float);')
   })

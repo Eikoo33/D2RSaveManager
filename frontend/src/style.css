@@ -535,6 +535,8 @@ input::placeholder {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* the bands stay inside the rounded corners of a floating card */
+  overflow: hidden;
   border: 1px solid var(--gold-deep);
   outline: 1px solid var(--black);
   background: rgba(6, 5, 5, 0.97);
@@ -589,9 +591,11 @@ input::placeholder {
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
+/* what floats over the page (.floats: open list, menu, card of a collection entry; the blocks of a floating card):
+   rounded corners, a lighter gold rim, a deep shadow. The message of the last action keeps its own colours (App) */
+.floats,
 .card-column.floating > .card-block {
-  overflow: hidden;
-  border-color: var(--gold-dim);
+  border: 1px solid var(--gold-dim);
   border-radius: var(--radius-float);
   outline: 0;
   background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
@@ -599,6 +603,27 @@ input::placeholder {
 }
 .card-column.floating .chip-list > li {
   border-radius: var(--radius-float);
+}
+/* floating card being moved (useDraggableCard) */
+.floats.dragging,
+.card-column.dragging > .card-block {
+  border-color: var(--gold);
+}
+/* top band by which a floating card is moved: a mark of six dots at its left edge */
+.grip {
+  position: relative;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+.grip::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 6px;
+  width: 6px;
+  height: 11px;
+  background: radial-gradient(circle, var(--gold-deep) 1px, transparent 1.4px) 0 0 / 3px 4px;
 }
 
 /* title of an inner block (panel, grid of items, favourite lists of an item): plain small capitals in gold, its count

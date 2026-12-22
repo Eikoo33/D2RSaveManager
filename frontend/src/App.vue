@@ -366,7 +366,7 @@ onUnmounted(() => clearTimeout(poll))
   border-radius: var(--radius-float);
   background: #22301f;
   border: 1px solid #3f6b37;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-float);
 }
 /* for a notification that stays, its close button at the top right */
 .toast .text {

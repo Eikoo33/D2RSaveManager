@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { DescribedItem, ItemRecord } from '../api'
+import { useDraggableCard } from '../draggableCard'
 import { t } from '../i18n'
 import FolderBadge from './FolderBadge.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
@@ -17,9 +19,9 @@ import UniquePanel from './UniquePanel.vue'
  * 2. the favourite lists that hold the item, except on a read-only sheet;
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
- * floats. The page places the column and gives its width.
+ * floats, and its band becomes the grip that moves the card. The page places the column and gives its width.
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     item: DescribedItem
     itemId: string
@@ -32,12 +34,20 @@ withDefaults(
   }>(),
   { copies: true },
 )
+
+const column = ref<HTMLElement | null>(null)
+const { dragging, style, startDrag } = useDraggableCard(column, () => props.floating)
 </script>
 
 <template>
-  <div class="card-column" :class="{ floating }">
+  <div ref="column" class="card-column" :class="{ floating, dragging }" :style="style">
     <div class="card-block description">
-      <div v-if="place || (size && item.invWidth && item.invHeight)" class="where">
+      <div
+        v-if="place || (size && item.invWidth && item.invHeight)"
+        class="where"
+        :class="{ grip: floating }"
+        @pointerdown="startDrag"
+      >
         <template v-if="place">
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
@@ -77,6 +87,9 @@ withDefaults(
 }
 .card-column.floating {
   gap: 6px;
+}
+.where.grip {
+  padding-left: 20px;
 }
 /* whatever the height of the column, the description keeps its own */
 .description {
