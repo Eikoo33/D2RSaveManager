@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 2678, in 117 files | 100% | empty |
+| Front end | 2679, in 117 files | 100% | empty |
 | Rust backend | 3338 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -461,6 +461,8 @@ The lists of these tests are exact sets, like the ledgers:
 |---|---|
 | `writes the value of every status mark of the lit row in the main text colour` | the row sets `--badge-color` to `--text`. The value (`.text` of `ItemBadges`) reads it |
 | `keeps the pictogram and the border of a status mark in the colour of its statistic on the lit row` | the box of the icon (`.item-badge`) does not read `--badge-color` |
+
+A third test, `leaves the colour of a status mark to the mark itself, not to its box`, holds outside the lit row too. The box (`.item-badge`) sets no colour. Each mark class (`.badge-ethereal`, `.badge-skilltab`, `.badge-sockets`) sets its own.
 
 Two more rules go with the lists of these tests:
 
