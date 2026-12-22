@@ -125,15 +125,14 @@ function clear(filters: Partial<ItemFilterValues>) {
   listEl.value!.focus()
 }
 
-/** a banner groups the copies of the same unique / set item; a click opens or closes it */
+/**
+ * a banner groups the copies of the same unique / set item / runeword; a click opens or closes it. Opening selects
+ * nothing; closing removes the selection of a copy that leaves the list with it
+ */
 function toggleGroup(g: ItemGroup) {
   const next = new Set(expanded.value)
-  if (next.delete(g.key)) {
-    if (selected.value && g.items.some((r) => r.id === selected.value!.id)) selected.value = g.items[0]
-  } else {
-    next.add(g.key)
-    selected.value = g.items[0]
-  }
+  if (!next.delete(g.key)) next.add(g.key)
+  else if (groupSelected(g)) selected.value = null
   expanded.value = next
 }
 const isGroup = (g: ItemGroup) => g.items.length > 1
