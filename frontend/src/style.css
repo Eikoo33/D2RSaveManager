@@ -609,7 +609,7 @@ input::placeholder {
 .card-block .type-icon.small {
   height: 26px !important;
 }
-/* names shown as chips, in the title band of a block */
+/* names shown as chips */
 .chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -666,15 +666,19 @@ input::placeholder {
   padding: 6px 8px 8px;
   overflow-y: auto;
 }
-/* the favourite lists and the copies give their height first, down to their band and two lines; only then the
-   description scrolls */
+/* the copies give their height first, down to their band and two lines; only then the description scrolls. The
+   favourite lists, three lines at most, keep their height */
 .card-beside > .card-column > .card-block {
   flex: 0 1000 auto;
   min-height: 38px;
   overflow-y: auto;
 }
-.card-beside > .card-column > .card-block:has(> .card-band + *) {
+.card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *) {
   min-height: 93px;
+}
+.card-beside > .card-column > .item-favourite-lists {
+  flex: none;
+  min-height: 0;
 }
 .card-beside > .card-column > .description {
   flex-shrink: 1;

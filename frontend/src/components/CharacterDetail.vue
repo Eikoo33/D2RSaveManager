@@ -107,7 +107,7 @@ const selected = ref<ItemRecord | null>(null)
 const highlight = ref<Spot[]>([])
 const filter = ref('')
 
-// buffer button and mark, favourite buttons (★ and +) on each row; none on a backup copy
+// buffer button and mark, star of the favourite lists on each row; none on a backup copy
 if (!readOnly) {
   followBuffer()
   followFavourites()

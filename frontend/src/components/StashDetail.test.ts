@@ -1000,10 +1000,10 @@ describe('choice of the items to move, on the shared stash', () => {
 
     beforeEach(() => {
       vi.mocked(api.favourites).mockResolvedValue(LISTS)
-      store.openFavourites = null
+      Element.prototype.scrollIntoView = () => {}
     })
 
-    it('shows ★ and + at the end of each row, after the buffer: a golden ★ when the item is in a list', async () => {
+    it('shows a star at the end of each row, after the buffer: a golden ★ when the item is in a list', async () => {
       const w = await sheet()
       // a single reading, although the sheet and its selection bar both follow them
       expect(api.favourites).toHaveBeenCalledOnce()
@@ -1011,7 +1011,7 @@ describe('choice of the items to move, on the shared stash', () => {
       expect(last.classList.contains('favourite-buttons')).toBe(true)
       expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
       expect(buttons(w, 'Shako').find('.star').attributes('title')).toBe('In: Build')
-      expect(buttons(w, 'Épée').find('.star').attributes('title')).toBe('In no favourite list')
+      expect(buttons(w, 'Épée').find('.star').attributes('title')).toBe('Add to a favourite list')
       expect(w.find('.stacks .favourite-buttons').exists()).toBe(false)
     })
 
@@ -1024,35 +1024,34 @@ describe('choice of the items to move, on the shared stash', () => {
       expect(row(w, 'Épée')!.find('.favourite-mark').exists()).toBe(false)
     })
 
-    it('disables them on a compact item', async () => {
+    it('disables it on a compact item', async () => {
       vi.mocked(api.stash).mockResolvedValue(stashOf(STASH_ITEMS.map((r) => ({ ...r, compact: r.id === '/Shared#3' }))))
       const w = await sheet()
       expect(buttons(w, 'Lance').find('.star').attributes('disabled')).toBeDefined()
       expect(buttons(w, 'Shako').find('.star').attributes('disabled')).toBeUndefined()
     })
 
-    it('★ opens Transfer › Favourites on the lists of the item', async () => {
+    it('opens the menu of the lists, without selecting the item', async () => {
       const w = await sheet()
       await buttons(w, 'Shako').find('.star').trigger('click')
-      expect(store.openFavourites).toEqual({ itemId: '/Shared#1' })
+      expect(buttons(w, 'Shako').find('[role="menu"]').exists()).toBe(true)
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it('+ adds the item to the ticked list', async () => {
+    it('adds the item to the ticked list', async () => {
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await sheet()
-      await buttons(w, 'Épée').find('.add').trigger('click')
+      await buttons(w, 'Épée').find('.star').trigger('click')
       await buttons(w, 'Épée').findAll('.menu input[type="checkbox"]')[1].setValue(true)
       await flushPromises()
       expect(add).toHaveBeenCalledWith('Runes', '/Shared#2')
     })
 
-    it('+ creates a list and adds the item to it', async () => {
+    it('creates a list and adds the item to it', async () => {
       const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await sheet()
-      await buttons(w, 'Épée').find('.add').trigger('click')
-      await buttons(w, 'Épée').find('.menu .new').trigger('click')
+      await buttons(w, 'Épée').find('.star').trigger('click')
       await buttons(w, 'Épée').find('.create-form input').setValue('Neuve')
       await buttons(w, 'Épée').find('.create-form').trigger('submit')
       await flushPromises()

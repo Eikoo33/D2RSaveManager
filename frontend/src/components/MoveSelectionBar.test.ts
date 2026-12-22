@@ -10,7 +10,7 @@ import MoveSelectionBar from './MoveSelectionBar.vue'
 const rec = (id: string, ownerId = '/Azula') =>
   ({ id, item: { name: id }, location: 'inventory', ownerId }) as ItemRecord
 
-// les vues qui suivent les favoris se ferment après chaque test : la suivante les relit à son ouverture
+// the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
@@ -18,16 +18,17 @@ beforeEach(() => {
   store.toasts.splice(0)
   favourites.lists = []
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
+  Element.prototype.scrollIntoView = () => {}
   clearPicks()
 })
 
-describe('barre de la sélection à déplacer', () => {
-  it("n'apparaît pas tant qu'aucun objet n'est choisi", () => {
+describe('bar of the selection to move', () => {
+  it('is absent while no item is picked', () => {
     const w = mount(MoveSelectionBar)
     expect(w.find('.move-selection').exists()).toBe(false)
   })
 
-  it("montre le nombre d'objets choisis, au singulier puis au pluriel", async () => {
+  it('shows the number of picked items, singular then plural', async () => {
     togglePick(rec('/Azula#1'))
     const w = mount(MoveSelectionBar)
     expect(w.find('.move-selection').exists()).toBe(true)
@@ -38,7 +39,7 @@ describe('barre de la sélection à déplacer', () => {
     expect(w.find('.move-selection .count').text()).toBe('2 items selected')
   })
 
-  it('en français', async () => {
+  it('in French', async () => {
     store.status = { language: 'fr' } as Status
     togglePick(rec('/Azula#1'))
     const w = mount(MoveSelectionBar)
@@ -51,7 +52,7 @@ describe('barre de la sélection à déplacer', () => {
     expect(w.find('.move-selection .count').text()).toBe('2 objets sélectionnés')
   })
 
-  it('« Unselect all » est un bouton encadré qui vide la sélection et cache la barre', async () => {
+  it('has a framed "Unselect all" button that empties the selection and hides the bar', async () => {
     togglePick(rec('/Azula#1'))
     togglePick(rec('/Bob#2', '/Bob'))
     const w = mount(MoveSelectionBar)
@@ -67,20 +68,20 @@ describe('barre de la sélection à déplacer', () => {
   })
 })
 
-describe('« Move to… » de la barre de sélection', () => {
+describe('"Move to…" of the selection bar', () => {
   beforeEach(() => {
     vi.spyOn(api, 'characters').mockResolvedValue([])
     vi.spyOn(api, 'stashes').mockResolvedValue([])
   })
 
-  /** bouton « Move to… » de la barre, qui doit exister */
+  /** "Move to…" button of the bar, which must exist */
   function moveTo(w: ReturnType<typeof mount>) {
     const button = w.findAll('.move-selection button').find((b) => b.text() === 'Move to…')
-    expect(button, 'bouton « Move to… »').toBeDefined()
+    expect(button, '"Move to…" button').toBeDefined()
     return button!
   }
 
-  it('est un bouton encadré, en français aussi', async () => {
+  it('is a framed button, in French too', async () => {
     togglePick(rec('/Azula#1'))
     expect(moveTo(mount(MoveSelectionBar)).classes()).not.toContain('ghost')
     store.status = { language: 'fr' } as Status
@@ -88,7 +89,7 @@ describe('« Move to… » de la barre de sélection', () => {
     expect(w.findAll('.move-selection button').map((b) => b.text())).toContain('Déplacer vers…')
   })
 
-  it('ouvre la fenêtre de déplacement des objets choisis, dans leur ordre', async () => {
+  it('opens the move window of the picked items, in their order', async () => {
     const shako = rec('/Bob#2', '/Bob')
     const ring = rec('/Azula#1')
     togglePick(shako)
@@ -102,7 +103,7 @@ describe('« Move to… » de la barre de sélection', () => {
     expect(w.findComponent(ItemMoveDialog).props('items')).toEqual([shako, ring])
   })
 
-  it('reste ouverte quand la sélection se vide pendant le déplacement, puis se ferme à sa demande', async () => {
+  it('keeps the window open when the selection empties during the move, then closes it when it asks', async () => {
     togglePick(rec('/Azula#1'))
     const w = mount(MoveSelectionBar)
     await moveTo(w).trigger('click')
@@ -118,8 +119,8 @@ describe('« Move to… » de la barre de sélection', () => {
   })
 })
 
-describe('boutons de la barre de sélection', () => {
-  it("« Unselect all », « Move to… », « Add to a list… » : le tampon se remplit depuis la ligne de l'objet", () => {
+describe('buttons of the selection bar', () => {
+  it('are "Unselect all", "Move to…", "Add to a list…": the buffer is filled from the row of the item', () => {
     togglePick(rec('/Azula#1'))
     expect(mount(MoveSelectionBar).findAll('.move-selection button').map((b) => b.text())).toEqual([
       'Unselect all',
@@ -135,8 +136,8 @@ describe('boutons de la barre de sélection', () => {
   })
 })
 
-describe('infobulles des boutons de la barre de sélection', () => {
-  it('disent ce que fait chaque bouton, en anglais puis en français', () => {
+describe('tooltips of the buttons of the selection bar', () => {
+  it('say what each button does, in English then in French', () => {
     togglePick(rec('/Azula#1'))
     const titles = () => mount(MoveSelectionBar).findAll('.move-selection button').map((b) => b.attributes('title'))
     expect(titles()).toEqual([
@@ -153,7 +154,7 @@ describe('infobulles des boutons de la barre de sélection', () => {
   })
 })
 
-describe('« Add to a list… » de la barre de sélection', () => {
+describe('"Add to a list…" of the selection bar', () => {
   const SHAKO = { ...rec('/Bob#2', '/Bob'), item: { name: 'Shako' }, compact: false } as ItemRecord
   const BER = { ...rec('/Azula#1'), item: { name: 'Rune Ber' }, compact: true } as ItemRecord
   const RING = { ...rec('/Azula#3'), item: { name: 'Anneau' }, compact: false } as ItemRecord
@@ -162,7 +163,7 @@ describe('« Add to a list… » de la barre de sélection', () => {
     { name: 'Runes', entries: [] },
   ]
 
-  /** barre montée avec le Shako, la Ber (compacte) et l'anneau choisis, et les listes lues */
+  /** mounted bar, with the Shako, the Ber (compact) and the ring picked, and the lists read */
   async function mountBar() {
     vi.spyOn(api, 'favourites').mockResolvedValue({ lists: LISTS })
     togglePick(SHAKO)
@@ -174,7 +175,7 @@ describe('« Add to a list… » de la barre de sélection', () => {
   }
   const trigger = (w: ReturnType<typeof mount>) => w.get('button.add-to-list')
 
-  it('est un bouton encadré qui ouvre le menu des listes lues : un bouton par liste, puis « New list… »', async () => {
+  it('is a framed button that opens the menu: one button per list, then the field of a new one', async () => {
     const w = await mountBar()
     const b = trigger(w)
     expect(b.text()).toBe('Add to a list…')
@@ -188,13 +189,13 @@ describe('« Add to a list… » de la barre de sélection', () => {
 
     expect(b.attributes('aria-expanded')).toBe('true')
     const items = w.findAll('[role="menu"] [role="menuitem"]')
-    expect(items.map((i) => i.text())).toEqual(['Build', 'Runes', 'New list…'])
-    expect(w.findAll('[role="menu"] input[type="checkbox"]')).toHaveLength(0)
+    expect(items.map((i) => i.text())).toEqual(['Build0 items', 'Runes0 items'])
+    expect(w.findAll('[role="menu"] input').map((i) => i.attributes('type'))).toEqual(['text'])
     expect(document.activeElement).toBe(items[0]!.element)
     w.unmount()
   })
 
-  it('une liste y ajoute les objets choisis, dans leur ordre, résume dans un toast et ferme le menu', async () => {
+  it('adds the picked items to the chosen list, in their order, sums up in a toast and closes the menu', async () => {
     const w = await mountBar()
     const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: LISTS })
     await trigger(w).trigger('click')
@@ -213,12 +214,11 @@ describe('« Add to a list… » de la barre de sélection', () => {
     w.unmount()
   })
 
-  it('« New list… » crée la liste au nom rogné, puis y ajoute les objets choisis', async () => {
+  it('creates the list under its trimmed name, then adds the picked items to it', async () => {
     const w = await mountBar()
     const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: LISTS })
     const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: LISTS })
     await trigger(w).trigger('click')
-    await w.get('[role="menu"] button.new').trigger('click')
     await w.get('[role="menu"] input[type="text"]').setValue('  Sorc ')
     await w.get('[role="menu"] form').trigger('submit')
     await flushPromises()
@@ -232,8 +232,9 @@ describe('« Add to a list… » de la barre de sélection', () => {
     w.unmount()
   })
 
-  it('se ferme par Échap (le clavier revient au bouton), un clic ailleurs ou un second clic', async () => {
+  it('closes the menu on Escape (the focus goes back to the button), a click elsewhere or a second click', async () => {
     const w = await mountBar()
+    ;(trigger(w).element as HTMLElement).focus()
     await trigger(w).trigger('click')
     await w.get('[role="menu"]').trigger('keydown', { key: 'Escape' })
     expect(w.find('[role="menu"]').exists()).toBe(false)
@@ -248,7 +249,7 @@ describe('« Add to a list… » de la barre de sélection', () => {
     w.unmount()
   })
 
-  it("montre un refus du backend dans un toast d'erreur", async () => {
+  it('shows a refusal of the backend in an error toast', async () => {
     const w = await mountBar()
     vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Objet introuvable'))
     await trigger(w).trigger('click')

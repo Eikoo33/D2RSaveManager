@@ -29,10 +29,10 @@
 .row:hover:not(:disabled) {
   background: transparent;
 }
-/* same width on every row, empty or not, so that the columns before it line up: room for the buffer, ★ and +. A missing
-   button leaves its hole on the left. The menu of the lists hangs from it: it is never cut */
+/* same width on every row, empty or not, so that the columns before it line up: room for the buffer and the star, 32 px
+   each. A missing button leaves its hole on the left. The menu of the lists hangs from it: it is never cut */
 .row-buttons {
-  flex: 0 0 110px;
+  flex: 0 0 68px;
   display: flex;
   align-items: center;
   justify-content: flex-end;

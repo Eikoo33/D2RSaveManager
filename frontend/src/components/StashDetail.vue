@@ -50,7 +50,7 @@ const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapse
 
 // buffer button and mark on each row
 followBuffer()
-// favourite buttons (★ and +) on each row
+// star of the favourite lists on each row
 followFavourites()
 
 /** changes the tab (click of the user): the selected item is deselected */
