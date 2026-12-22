@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // Restore sub-tab of the Backups tab: the dated backups (the most recent first), the characters of a backup, then the
 // read-only sheet of one of them.
-import { computed, onActivated, onMounted, ref, watch } from 'vue'
-import { api, ApiError, type BackupCopy, type BackupOverview, type CharacterInfo } from '../api'
+import { computed, onActivated, onDeactivated, onMounted, ref, watch } from 'vue'
+import { api, ApiError, type BackupCopy, type CharacterInfo } from '../api'
+import { backups, readOverview } from '../backups'
 import { confirmDialog, folderLabel } from '../dialogs'
 import { locale, t, tCount } from '../i18n'
+import { usePolling } from '../polling'
 import { changed, store } from '../store'
 import { noSaveInMode } from '../gameMode'
 import CharacterCard from './CharacterCard.vue'
@@ -33,12 +35,10 @@ const restoring = ref(false)
 const restored = ref<{ done: string; setAside: { before: string; path: string; after: string } | null } | null>(null)
 const restoreError = ref('')
 
-/** state of the backups (folder set, present on the disk), read again with the backups */
-const backupState = ref<BackupOverview | null>(null)
-
-async function readBackupState() {
+/** reads the state of the backups (folder set, present on the disk, last run) */
+async function readState() {
   try {
-    backupState.value = await api.backup()
+    await readOverview()
   } catch {
     // backend stopped: the banner of the header already says so, and the opening will answer its own refusal
   }
@@ -46,7 +46,7 @@ async function readBackupState() {
 
 /** why the backup folder cannot be opened, or '' when it can */
 const folderBlocked = computed(() => {
-  const o = backupState.value
+  const o = backups.overview
   if (!o || o.dirExists) return ''
   return o.dir ? t('restore.folderMissing', { dir: o.dir }) : t('restore.folderNotSet')
 })
@@ -76,7 +76,7 @@ async function deleteCopy(c: BackupCopy) {
   if (!ok) return
   await act(async () => {
     await api.deleteBackupCopy(c.day)
-    await loadCopies()
+    await reload()
   })
 }
 
@@ -95,8 +95,7 @@ const sections = computed(() => {
   }))
 })
 
-async function loadCopies() {
-  void readBackupState()
+async function readCopies() {
   try {
     copies.value = await api.backupCopies()
     error.value = ''
@@ -108,16 +107,31 @@ async function loadCopies() {
   }
 }
 
-// read again each time the sub-tab comes back (kept alive): a backup made or a folder set in the meantime appears
-let mounted = false
-onMounted(async () => {
-  await loadCopies()
-  mounted = true
-})
+/** reads the backups again, with their state */
+async function reload() {
+  void readState()
+  await readCopies()
+}
+
+// the state is read every 5 seconds while the sub-tab is shown: it tells the end of an automatic run
+usePolling(readState, readState)
+
+// the backups are read again each time the sub-tab comes back (kept alive): a backup made or a folder set in the
+// meantime appears; and when a run ends while they are shown
+let shown = true
+onMounted(readCopies)
 onActivated(() => {
+  shown = true
   // first display: the mounting takes care of it
-  if (mounted) void loadCopies()
+  if (!loading.value) void readCopies()
 })
+onDeactivated(() => (shown = false))
+watch(
+  () => backups.finishedRuns,
+  () => {
+    if (shown) void readCopies()
+  },
+)
 
 /**
   * number of the last reading of the characters: the answer of an outdated reading (backup left, or opened again) is
@@ -151,7 +165,7 @@ watch(
   () => {
     copy.value = null
     opened.value = null
-    void loadCopies()
+    void reload()
   },
 )
 
