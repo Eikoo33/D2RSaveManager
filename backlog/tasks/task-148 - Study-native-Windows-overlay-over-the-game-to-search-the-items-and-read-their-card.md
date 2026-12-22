@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
+updated_date: '2026-12-22T18:06:27Z'
 labels:
   - backend
   - frontend
@@ -64,3 +65,19 @@ Points the study must check:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+First look of 2026-12-22 (orchestrator, a quick search, nothing tried on the machine):
+
+| Point | What was found | Level of proof |
+|---|---|---|
+| Display modes of the game | Players report that the Fullscreen option of D2R is a borderless window, not an exclusive full screen. An always-on-top window should then show above it | forum posts, not Blizzard; to try on the user's machine |
+| Window crate already in the backend | `winit` 0.30 (used by the notification-area loop) has a transparent window, the level always on top and `set_cursor_hittest(false)` for click-through. It draws nothing by itself: a drawing crate would be needed | documentation of winit; not tried on Windows |
+| WebView2 window | Tauri v2, or `tao` + `wry` under it, gives a transparent, undecorated, always-on-top window that shows a page of the Vue front end, with `tauri-plugin-global-shortcut`. Known traps: click-through and hover do not combine well in WebView2, a shortcut already taken fails silently | blog posts and Tauri issues |
+| `winit` limit | one event loop per process: the overlay window would live in the loop of the notification-area executable, or in its own process | rule already in CLAUDE.md |
+| Terms of the game | No official text found on an overlay that only shows data and never reads the game. Blizzard's terms speak of unauthorized programs that read or change the game; the overlay would read the save files through the backend only | no official source found: to read in the terms of use before any release |
+
+First opinion: feasible as a separate always-on-top window, most likely a small WebView2 window showing a dedicated page of the front end (search field, results, card), called by a global shortcut. The cheapest proof is a throw-away window of 50 lines tried above the game in each display mode.
+<!-- SECTION:NOTES:END -->
