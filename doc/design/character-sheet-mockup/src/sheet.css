@@ -29,10 +29,6 @@
 .bar .field { display: grid; gap: 2px; }
 .bar .field > span { font-size: 12px; color: var(--ash); }
 .bar input[type='text'] { width: 220px; }
-.seg { display: inline-flex; }
-.seg button { padding: 4px 12px; font-size: 13px; background: #100e0c; border: 1px solid var(--gold-deep); color: var(--ash); margin-left: -1px; height: 31px; }
-.seg button.on { color: var(--gold-pale); background: #2a241d; border-color: var(--gold); position: relative; z-index: 1; }
-.seg .n { color: var(--ash); font-size: 12px; margin-left: 4px; }
 
 /* layout columns: dolls, inventory and cube, personal stash */
 .cols { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-start; }

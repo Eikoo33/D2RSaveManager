@@ -283,3 +283,6 @@
 .c-seg button b { font-weight: 400; color: var(--ash); margin-left: 4px; }
 .c-seg button.on { position: relative; z-index: 1; background: #2a2118 !important; border-color: var(--gold) !important; color: var(--gold-pale); }
 .c-seg button.on b { color: var(--gold); }
+/* the same choice over the full width of its column: the buttons share the width */
+.c-seg.wide { display: flex; }
+.c-seg.wide button { flex: 1; padding-left: 4px; padding-right: 4px; }

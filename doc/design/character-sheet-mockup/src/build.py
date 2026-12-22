@@ -141,7 +141,7 @@ def doll(slots, cols, rows, worn):
 EIKAR_WORN = dict(rhand=('warstaff', 1, 4, 'unique', 'unusable', False), head=('cap', 2, 2, 'unique', '', True), neck=('amu1', 1, 1, 'unique', '', False),
                   lhand=('tome', 2, 2, 'normal', '', False), gloves=('chaingloves', 2, 2, 'rare', '', False), rring=('ring1', 1, 1, 'rare', '', False),
                   belt=('sash', 2, 1, 'unique', '', True), lring=('ring2', 1, 1, 'rare', '', False), boots=('heavyboots', 2, 2, 'rare', 'unusable', False))
-WSET = '<label class="field"><span>Weapon set</span><span class="seg"><button class="on">I</button><button>II</button></span></label>'
+WSET = '<div class="c-field"><span>Weapon set</span><div class="c-seg" role="group"><button class="small on">I</button><button class="small">II</button></div></div>'
 
 
 def equipment(worn, sel=None, card=''):

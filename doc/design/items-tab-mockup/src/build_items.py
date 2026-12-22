@@ -253,7 +253,7 @@ def page(query, total, rows_total, rows, card, qcounts, tcounts, foot, with_set=
         </div>
         <div class="fblock">
           <span class="flabel">Location</span>
-          <div class="seg"><button class="on">All</button><button>Active</button><button>Archived</button></div>
+          <div class="c-seg wide" role="group"><button class="small on">All</button><button class="small">Active</button><button class="small">Archived</button></div>
         </div>
         <div class="fblock"><span class="flabel">Quality</span><div class="chips">{chips(QUALITIES, qcounts)}</div></div>
         <div class="fblock"><span class="flabel">Type</span><div class="chips">{chips(TYPES, tcounts)}</div></div>

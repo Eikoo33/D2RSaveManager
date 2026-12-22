@@ -32,11 +32,8 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 .tab-items .examples button { padding: 1px 7px; font-size: 12.5px; color: var(--ash); }
 .fblock { display: grid; gap: 4px; }
 .flabel { font-size: 12px; color: var(--ash); }
-.seg { display: flex; }
-.tab-items .seg button { flex: 1; padding: 3px 4px; font-size: 13.5px; margin-left: -1px; }
-.tab-items .seg button:first-child { margin-left: 0; }
 /* chosen value: a gold outline only, no fill */
-.tab-items .seg button.on, .tab-items .chip.on { outline: 1px solid var(--gold); outline-offset: -1px; border-color: var(--gold); color: var(--gold-pale); position: relative; z-index: 1; }
+.tab-items .chip.on { outline: 1px solid var(--gold); outline-offset: -1px; border-color: var(--gold); color: var(--gold-pale); position: relative; z-index: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .tab-items .chip { padding: 1px 7px; font-size: 13px; }
 .chip .n { color: var(--ash); font-size: 12px; margin-left: 2px; }

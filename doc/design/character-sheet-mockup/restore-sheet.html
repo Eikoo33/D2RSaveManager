@@ -784,6 +784,9 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .c-seg button b { font-weight: 400; color: var(--ash); margin-left: 4px; }
 .c-seg button.on { position: relative; z-index: 1; background: #2a2118 !important; border-color: var(--gold) !important; color: var(--gold-pale); }
 .c-seg button.on b { color: var(--gold); }
+/* the same choice over the full width of its column: the buttons share the width */
+.c-seg.wide { display: flex; }
+.c-seg.wide button { flex: 1; padding-left: 4px; padding-right: 4px; }
 
 /* ---------- layer TASK-127: the sub-tabs of the character sheet and the sheet of a shared stash ---------- */
 .dir-e { --q-set: #5fd35f; --q-rare: #f2e35a; --blue: #8f8fff; --notice: #ffcc66; --panel: #100e0c; }
@@ -816,10 +819,6 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .bar .field { display: grid; gap: 2px; }
 .bar .field > span { font-size: 12px; color: var(--ash); }
 .bar input[type='text'] { width: 220px; }
-.seg { display: inline-flex; }
-.seg button { padding: 4px 12px; font-size: 13px; background: #100e0c; border: 1px solid var(--gold-deep); color: var(--ash); margin-left: -1px; height: 31px; }
-.seg button.on { color: var(--gold-pale); background: #2a241d; border-color: var(--gold); position: relative; z-index: 1; }
-.seg .n { color: var(--ash); font-size: 12px; margin-left: 4px; }
 
 /* layout columns: dolls, inventory and cube, personal stash */
 .cols { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-start; }
@@ -1015,7 +1014,7 @@ body > .app { height: calc(100vh / var(--z)); }
         <nav class="subtabs" role="tablist"><button role="tab" class=on>Overview</button><button role="tab">Character</button><button role="tab">Mercenary</button><button role="tab">Skills</button><button role="tab">Quests and Waypoints</button><button role="tab">Items</button></nav>
 <div class="bar">
   <label class="field"><span>Filter items…</span><input type="text" placeholder="Name, base or property"></label>
-  <label class="field"><span>Weapon set</span><span class="seg"><button class="on">I</button><button>II</button></span></label>
+  <div class="c-field"><span>Weapon set</span><div class="c-seg" role="group"><button class="small on">I</button><button class="small">II</button></div></div>
 </div>
 <p class="help keyline"><span class="legend-t">Legend</span><span><span class="sw first"></span>Requirements not met</span><span><span class="fav-k">★</span> Favourite</span><span class="tail">Click an item to see its properties.</span></p>
 <div class="cols">

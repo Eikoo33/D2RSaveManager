@@ -770,6 +770,24 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 }
 .tip-open { position: relative; color: var(--gold-pale) !important; }
 
+/* ---------- title of a legend row: the word Legend before the samples, so that the small squares and marks read as
+   samples, not as boxes to tick. Used by the wall of the Collection and by the layouts of a sheet. ---------- */
+.legend-t { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
+
+/* ---------- choice among a few views, with the count of each: a label above, joined buttons, the open one gold with
+   a gold count. Used by the filter of the Collection wall and by the Quests and Waypoints views of a sheet. ---------- */
+.c-field { display: grid; gap: 2px; }
+.c-field > span { font-size: 12px; color: var(--ash); }
+.c-seg { display: inline-flex; }
+.c-seg button { margin-left: -1px; white-space: nowrap; height: 31px; }
+.c-seg button:first-child { margin-left: 0; }
+.c-seg button b { font-weight: 400; color: var(--ash); margin-left: 4px; }
+.c-seg button.on { position: relative; z-index: 1; background: #2a2118 !important; border-color: var(--gold) !important; color: var(--gold-pale); }
+.c-seg button.on b { color: var(--gold); }
+/* the same choice over the full width of its column: the buttons share the width */
+.c-seg.wide { display: flex; }
+.c-seg.wide button { flex: 1; padding-left: 4px; padding-right: 4px; }
+
 /* ---------- layer Items: the Items tab in the base of mockup E (body classes "dir-b dir-d dir-d2 dir-e tab-items") ---------- */
 .tab-items {
   --q-set: #56c95a;
@@ -804,11 +822,8 @@ body.dir-e.tab-items .content { grid-template-columns: 264px minmax(0, 1fr); }
 .tab-items .examples button { padding: 1px 7px; font-size: 12.5px; color: var(--ash); }
 .fblock { display: grid; gap: 4px; }
 .flabel { font-size: 12px; color: var(--ash); }
-.seg { display: flex; }
-.tab-items .seg button { flex: 1; padding: 3px 4px; font-size: 13.5px; margin-left: -1px; }
-.tab-items .seg button:first-child { margin-left: 0; }
 /* chosen value: a gold outline only, no fill */
-.tab-items .seg button.on, .tab-items .chip.on { outline: 1px solid var(--gold); outline-offset: -1px; border-color: var(--gold); color: var(--gold-pale); position: relative; z-index: 1; }
+.tab-items .chip.on { outline: 1px solid var(--gold); outline-offset: -1px; border-color: var(--gold); color: var(--gold-pale); position: relative; z-index: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .tab-items .chip { padding: 1px 7px; font-size: 13px; }
 .chip .n { color: var(--ash); font-size: 12px; margin-left: 2px; }
@@ -1005,7 +1020,7 @@ body > .app { height: calc(100vh / var(--z)); }
         </div>
         <div class="fblock">
           <span class="flabel">Location</span>
-          <div class="seg"><button class="on">All</button><button>Active</button><button>Archived</button></div>
+          <div class="c-seg wide" role="group"><button class="small on">All</button><button class="small">Active</button><button class="small">Archived</button></div>
         </div>
         <div class="fblock"><span class="flabel">Quality</span><div class="chips"><button class='chip c-unique'>Unique <span class='n'>182</span></button><button class='chip c-set'>Set <span class='n'>61</span></button><button class='chip c-runeword'>Runeword <span class='n'>19</span></button><button class='chip c-rare'>Rare <span class='n'>29</span></button><button class='chip c-crafted'>Crafted <span class='n'>6</span></button><button class='chip c-magic'>Magic <span class='n'>102</span></button><button class='chip'>Superior <span class='n'>1</span></button><button class='chip'>Normal <span class='n'>95</span></button></div></div>
         <div class="fblock"><span class="flabel">Type</span><div class="chips"><button class='chip'>Runes <span class='n'>29</span></button><button class='chip'>Gems <span class='n'>35</span></button><button class='chip'>Jewels <span class='n'>35</span></button><button class='chip'>Charms <span class='n'>83</span></button><button class='chip'>Rings <span class='n'>36</span></button><button class='chip'>Amulets <span class='n'>25</span></button><button class='chip'>Helms <span class='n'>24</span></button><button class='chip'>Body armor <span class='n'>25</span></button><button class='chip'>Shields <span class='n'>17</span></button><button class='chip'>Gloves <span class='n'>23</span></button><button class='chip'>Boots <span class='n'>18</span></button><button class='chip'>Belts <span class='n'>16</span></button><button class='chip'>Weapons <span class='n'>107</span></button><button class='chip'>Misc <span class='n'>22</span></button></div></div>
