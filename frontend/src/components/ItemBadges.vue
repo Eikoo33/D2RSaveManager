@@ -45,8 +45,7 @@ const badges = computed(() => itemBadges(props.item))
   gap: 3px;
   padding: 2px 6px;
   border: 1px solid var(--border);
-  /* --badge-color: given by the row of the item shown (style.css) */
-  color: var(--badge-color, var(--muted));
+  color: var(--muted);
   font-size: 11.5px;
   line-height: 1;
 }
@@ -67,7 +66,10 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* --badge-color: given by the row of the item shown (style.css), for the value alone; the pictogram and the border keep
+   the colour of the statistic */
 .text {
+  color: var(--badge-color, currentColor);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
