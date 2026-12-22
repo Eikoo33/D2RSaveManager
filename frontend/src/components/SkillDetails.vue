@@ -83,7 +83,7 @@ const treeRows = computed(() => {
       <img v-if="skillIcon(icon)" class="skill-icon" :src="skillIcon(icon)" :alt="skill.name" draggable="false" />
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
       <div>
-        <h4>{{ skill.name }}</h4>
+        <h4 class="detail-name">{{ skill.name }}</h4>
         <div class="origin muted">{{ origin }}</div>
       </div>
     </div>
@@ -145,7 +145,6 @@ const treeRows = computed(() => {
 .skill-title h4 {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
   color: var(--gold);
 }
 table.facts {

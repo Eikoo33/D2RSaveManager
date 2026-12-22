@@ -282,7 +282,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
   <section class="detail scroll" @keydown="onKey">
     <header>
       <div class="title">
-        <h2>{{ stash.name }}</h2>
+        <h2 class="sheet-name">{{ stash.name }}</h2>
         <div class="sub muted">
           {{ tCount('count.tabs', stash.tabCount, { n: stash.tabCount }) }} ·
           {{ tCount('count.items', stash.itemCount, { n: stash.itemCount }) }}

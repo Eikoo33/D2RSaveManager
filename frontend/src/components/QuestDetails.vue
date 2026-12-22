@@ -70,7 +70,7 @@ const unfinished = computed(() =>
       <div class="quest-title">
         <img class="quest-icon" :src="questIcon(chosen.q.id)" :alt="chosen.q.name" draggable="false" />
         <div>
-          <h4>{{ chosen.q.name }}</h4>
+          <h4 class="detail-name">{{ chosen.q.name }}</h4>
           <div class="act muted">{{ t('quests.act', { act: ROMAN[chosen.act - 1] }) }}</div>
         </div>
       </div>
@@ -202,7 +202,6 @@ li {
 .quest-title h4 {
   margin: 0;
   font-size: 16px;
-  font-weight: 600;
   color: var(--gold);
 }
 .reward-of {

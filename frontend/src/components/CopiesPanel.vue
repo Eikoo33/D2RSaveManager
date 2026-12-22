@@ -26,7 +26,7 @@ defineProps<{
       <div class="title card-band">
         <span class="name">
           <slot />
-          <span class="item-name" :class="`q-${tone}`">{{ info.name }}</span>
+          <span :class="`q-${tone}`">{{ info.name }}</span>
         </span>
         <span class="faint">{{ count }}</span>
       </div>

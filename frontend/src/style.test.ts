@@ -27,9 +27,12 @@ const scoped = (component: string) => components[`./components/${component}.vue`
 const template = (component: string) =>
   components[`./components/${component}.vue`].split('</script>')[1].split('<style scoped>')[0]
 
-/** the only selectors in the display font: titles of windows, of grids and of groups, and tabs; never a name */
+/** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names that open a
+ *  sheet or a detail, as in the mockups */
 const TITLES = [
   '.app-name',
+  '.sheet-name',
+  '.detail-name',
   '.window-title',
   '.title-strip > :is(h2, h3)',
   '.dialog-title',
@@ -139,42 +142,46 @@ describe('fonts', () => {
     ).toContain('font-family: var(--body);')
   })
 
-  // the element that writes each name, found in the template of its component
+  /** elements that write `name` in the template of a component */
+  const writers = (component: string, name: string) => {
+    const page = document.createElement('div')
+    // the content of a <template> is out of reach of querySelectorAll
+    page.innerHTML = template(component).replace(/(<\/?)template\b/g, '$1div')
+    return [...page.querySelectorAll('*')].filter((e) =>
+      [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.includes(`{{ ${name} }}`)),
+    )
+  }
+
   it.each([
     ['CharacterCard', 'character.name'],
-    ['CharacterDetail', 'character.name'],
     ['CharacterDetail', 'r.item.name'],
     ['CollectionEntryDetail', 'entry.name'],
-    ['CopiesPanel', 'info.name'],
     ['ItemTooltip', 'item.name'],
     ['MercenaryAuras', 'aura.name'],
-    ['MercenaryCard', 'mercenary.name'],
-    ['QuestDetails', 'chosen.q.name'],
     ['QuestDetails', 'l.name'],
     ['QuestsPanel', 'q.name'],
     ['QuestsPanel', 'wp.name'],
     ['SetPanel', 'm.name'],
-    ['SkillDetails', 'skill.name'],
     ['SkillTreesPanel', 's.name'],
     ['StashDetail', 'r.item.name'],
-    ['StashDetail', 'stash.name'],
   ])('writes the name of %s (%s) in the body font', (component, name) => {
-    const page = document.createElement('div')
-    // the content of a <template> is out of reach of querySelectorAll
-    page.innerHTML = template(component).replace(/(<\/?)template\b/g, '$1div')
-    const writers = [...page.querySelectorAll('*')].filter((e) =>
-      [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.includes(`{{ ${name} }}`)),
-    )
-    expect(writers).not.toHaveLength(0)
-    // .item-name is back in the body font inside a title
-    for (const writer of writers) {
-      if (!writer.matches('.item-name')) expect(writer.closest(TITLES.join())).toBeNull()
-    }
+    const found = writers(component, name)
+    expect(found).not.toHaveLength(0)
+    for (const writer of found) expect(writer.closest(TITLES.join())).toBeNull()
   })
 
-  it('writes the name of an item in the body font inside a title too', () => {
-    expect(rule(css, '.item-name')).toContain('font-family: var(--body);')
-    expect(rule(css, '.item-name')).toContain('letter-spacing: normal;')
+  it.each([
+    ['CharacterDetail', 'character.name', '.sheet-name'],
+    ['CopiesPanel', 'info.name', '.card-band'],
+    ['MercenaryCard', 'mercenary.name', '.detail-name'],
+    ['QuestDetails', 'chosen.q.name', '.detail-name'],
+    ['SetPanel', 'info.name', '.card-band'],
+    ['SkillDetails', 'skill.name', '.detail-name'],
+    ['StashDetail', 'stash.name', '.sheet-name'],
+  ])('writes the name that opens %s (%s) in the display font', (component, name, title) => {
+    expect(writers(component, name).filter((writer) => writer.closest(title))).toHaveLength(1)
+    // the body font of the names of the lists would win inside a title
+    expect(writers(component, name).filter((writer) => writer.matches('.item-name'))).toEqual([])
   })
 
   it.each([
@@ -463,11 +470,15 @@ describe('tabs of the header and sub-tabs', () => {
     expect(tab).toContain('letter-spacing: var(--tab-spacing, 0.1em);')
   })
 
-  // the six French tabs at the full size are 853 px wide: under that, they would take two lines
-  it('gives the tabs of the character sheet the sizes of the mockup, the small ones when the sheet is too narrow', () => {
+  // the six French tabs hold on one line from 781 px, their letters at the full size: only their sides give way
+  it('keeps the letters of the sheet tabs at the size of the mockup, their sides following the width of the sheet', () => {
     const sheet = styleOf('./components/CharacterDetail.vue')
-    expect(rule(sheet, '.subtabs')).toContain('--tab-side: 12px;')
-    const narrow = sheet.split('@container (width < 860px) {')[1]?.split('\n}')[0]
+    expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);')
+    expect(rule(sheet, '.subtabs')).not.toMatch(/--tab-size|--tab-spacing/)
+  })
+
+  it('gives the tabs of the sheet the small size of the mockup when the sheet is too narrow', () => {
+    const narrow = styleOf('./components/CharacterDetail.vue').split('@container (width < 800px) {')[1]?.split('\n}')[0]
     expect(narrow).toContain('--tab-side: 7px;')
     expect(narrow).toContain('--tab-size: 12px;')
     expect(narrow).toContain('--tab-spacing: 0.04em;')

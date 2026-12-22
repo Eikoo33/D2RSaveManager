@@ -184,10 +184,12 @@ h3 {
   font-weight: 600;
 }
 
-/* titles of windows, of grids and of groups, and tabs: the only ones in the display font. A name (character, item, quest,
-   skill, collection entry…) keeps the body font, even in a heading: a heading is a title by its class, never by its
-   tag */
+/* the only texts in the display font: titles of windows, of grids and of groups, tabs, and the name that opens a sheet
+   (.sheet-name: character, shared stash) or a detail (.detail-name: mercenary, quest, skill). The other names (lists,
+   tiles, cards, collection entry) keep the body font, even in a heading: the class gives the font, never the tag */
 .app-name,
+.sheet-name,
+.detail-name,
 .window-title,
 .title-strip > :is(h2, h3),
 .dialog-title,
@@ -206,6 +208,10 @@ h3 {
 button[role='tab'] {
   font-family: var(--display);
   font-weight: 600;
+}
+.sheet-name,
+.detail-name {
+  letter-spacing: 0.04em;
 }
 
 /* count next to a title ("Equipment (10)"): the font of the numbers */
@@ -766,11 +772,10 @@ input::placeholder {
   color: var(--q-inferior);
 }
 /* name of an item in a list (Items tab, favourites, item search): semi-bold, so that the colour of its quality reads (a
-   unique, almost white in a thin stroke). In a title band (copies of the item), it leaves the font of the titles */
+   unique, almost white in a thin stroke) */
 .item-name {
   font-family: var(--body);
   font-weight: 600;
-  letter-spacing: normal;
 }
 
 .scroll {

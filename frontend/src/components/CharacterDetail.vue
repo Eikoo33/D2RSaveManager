@@ -341,7 +341,7 @@ async function restore() {
         {{ character.className.slice(0, 2) }}
       </div>
       <div class="title">
-        <h2 :style="{ color: classColor(character.classId) }">{{ character.name }}</h2>
+        <h2 class="sheet-name" :style="{ color: classColor(character.classId) }">{{ character.name }}</h2>
         <div class="sub muted">
           {{ t('detail.levelLine', { cls: character.className, n: character.level }) }}
           <span v-if="character.gameVersionLabel"> · {{ character.gameVersionLabel }}</span>
@@ -770,12 +770,13 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
-/* tabs at the sizes of the mockup: the small ones as long as the six tabs, in French, do not fit on one line of the
-   sheet (853 px at the full size, 661 px at the small one); a narrower sheet wraps them */
+/* tabs at the sizes of the mockup. The letters of the six French tabs take 709 px: their twelve sides share what is left
+   of the sheet, from 6 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar, hence
+   724 px). Narrower, the small size of the mockup: 661 px in French, then the bar wraps */
 .subtabs {
-  --tab-side: 12px;
+  --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
 }
-@container (width < 860px) {
+@container (width < 800px) {
   .subtabs {
     --tab-side: 7px;
     --tab-size: 12px;
