@@ -390,6 +390,22 @@ describe('tabs of the header and sub-tabs', () => {
     expect(styleOf(path)).not.toMatch(/tabs button|role='tab'/)
   })
 
+  it('lets a bar reduce the size of its tabs, unchanged for the other bars', () => {
+    const tab = rule(css, "button[role='tab']")
+    expect(tab).toContain('padding: 6px var(--tab-side, 14px) 8px;')
+    expect(tab).toContain('font-size: var(--tab-size, 13.5px);')
+    expect(tab).toContain('letter-spacing: var(--tab-spacing, 0.1em);')
+  })
+
+  it('gives the tabs of the character sheet the sizes of the mockup, the small ones as long as the bar is narrow', () => {
+    const sheet = styleOf('./components/CharacterDetail.vue')
+    expect(rule(sheet, '.subtabs')).toContain('--tab-side: 12px;')
+    const narrow = sheet.split('@container (width < 1250px) {')[1]?.split('\n}')[0]
+    expect(narrow).toContain('--tab-side: 7px;')
+    expect(narrow).toContain('--tab-size: 12px;')
+    expect(narrow).toContain('--tab-spacing: 0.04em;')
+  })
+
   it('leaves the gem and the gold line of the header to the shared rules', () => {
     expect(styleOf('./App.vue')).not.toMatch(/radial-gradient|content:/)
   })

@@ -772,6 +772,18 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
+/* tabs at the sizes of the mockup: the small ones as long as the six tabs, in French, do not fit on one line beside the
+   column of the item card */
+.subtabs {
+  --tab-side: 12px;
+}
+@container (width < 1250px) {
+  .subtabs {
+    --tab-side: 7px;
+    --tab-size: 12px;
+    --tab-spacing: 0.04em;
+  }
+}
 .tab-panel {
   flex: 1 0 auto;
   display: flex;

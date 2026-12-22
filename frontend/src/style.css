@@ -727,19 +727,20 @@ kbd {
 }
 
 /* tabs of the header (App.vue) and sub-tabs (.subtabs): plain text, no slab. A bar changes their look with --tab-color,
-   --tab-open-color and --tab-inset (gap between the sides of the open tab and its gold line) */
+   --tab-open-color, --tab-inset (gap between the sides of the open tab and its gold line), --tab-side (padding on each
+   side), --tab-size and --tab-spacing (size and spacing of the letters) */
 button[role='tab'] {
   position: relative;
-  padding: 6px 14px 8px;
+  padding: 6px var(--tab-side, 14px) 8px;
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
   color: var(--tab-color, var(--muted));
   font-family: var(--display);
-  font-size: 13.5px;
+  font-size: var(--tab-size, 13.5px);
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--tab-spacing, 0.1em);
 }
 button[role='tab']:hover:not(:disabled) {
   background: none;
