@@ -810,7 +810,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 ### Rules
 
-- **The main action of a screen or of a window is `primary`.** In the Backups tab it is "Save" of the settings: "Back up now" is a plain framed button. Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question.
+- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button.
 - **A dangerous action is `danger`, never `primary`.** Examples: the deletion of a folder, of a backup or of a dated collection, the import of the data.
 - **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
 - **`ghost` is reserved for icon-only buttons**:
@@ -1665,17 +1665,17 @@ The tab is one screen without sub-tabs. It shows four windows together, each wit
 | history | "History" / « Historique » | under the state and the restore |
 | settings | "Settings" / « Paramétrage » | a column on the right, at the full height of the tab |
 
-- The page fills the tab: the gap between two windows (`--window-gap`) around the windows and between them.
+- The page fills the tab. The same gap (`--window-gap`) surrounds the windows and separates them.
 - The settings column is 488 px wide. The state window is 372 px wide. The restore window takes the rest of the row.
-- **Narrow page.** In a page of 1300 px or less, the settings column is 380 px wide and the state window 256 px. The width counted is the one of the page, not of the browser window.
-- **Heights.** The first row has the height of its content, half of the height at most. The history takes the rest. While a backup is open, the first row takes the height that its characters need. The history then keeps at least its title, three rows and its pager.
+- **Narrow page.** In a page of 1300 px or less, the settings column is 380 px wide and the state window 256 px. This width is that of the page, not of the browser window.
+- **Heights.** The first row is as high as its content. It takes half of the height at most. The history takes the rest. While a backup is open, the first row takes the height that its characters need. The history then keeps at least its title, three rows and its pager.
 - Each window scrolls inside its frame. The page never scrolls.
 
 #### State window of the Backups tab
 
 A column (padding 12 × 14, gap 10), top → bottom:
 
-1. **The facts**, one per line, 14 px: the label in `--muted`, then the value in semi-bold.
+1. **The facts**, one per line, 14 px. The label is in `--muted`. The value follows in semi-bold.
 
    | Fact | Value |
    |---|---|
@@ -1686,7 +1686,10 @@ A column (padding 12 × 14, gap 10), top → bottom:
    In a narrow page, each value goes under its label.
 2. "Automatic backup disabled", a hint line, while the automatic backups are off.
 3. **Back up now**: a plain framed text button. It is not `primary`: the main button of the tab is "Save".
-4. Under a disabled **Back up now**, its reason, as a hint line: the state is being read, a backup is in progress, or no backup folder is set.
+4. **The reason of a disabled button.** While **Back up now** is disabled, a hint line under it gives one of these reasons:
+   - the state is being read;
+   - a backup is in progress;
+   - no backup folder is set.
 5. **The result of the last backup**, 13.5 px, under the button. It stays until the next backup.
 
    | Last backup | Line |
@@ -1697,30 +1700,32 @@ A column (padding 12 × 14, gap 10), top → bottom:
    | git failed | one more `.error-text` line with the git message |
 
    No toast tells the result of a backup.
-6. At the bottom of the window: "Open the backup folder" (text button, `small`), like "Open the logs folder" of the Log tab of the Settings window.
-   - The button is disabled when the folder cannot be opened: none is set, or it is missing on the disk. Its `title` then says why.
-   - A refused opening is one 13 px `.error-text` line under the button.
+6. **"Open the backup folder"**, a `small` text button at the bottom of the window. It looks like "Open the logs folder" of the Log tab of the Settings window.
+   - The button is disabled when no folder is set, or when the folder is missing on the disk. Its `title` then says why.
+   - A refused opening shows one 13 px `.error-text` line under the button.
 
 #### Restore window of the Backups tab
 
 *(restore from a backup)* The content of the window scrolls inside its frame (padding 14 16 18, 12 × 10 in a narrow page).
 
-**Game mode.** The first line names the game mode whose backups are listed: the game, then softcore or hardcore. It is 13 px, in `--gold-pale`. A thin `--border-strong` line separates the two names.
+**Game mode.** The list holds the backups of one game mode. The first line names this mode: the game, then softcore or hardcore. It is 13 px, in `--gold-pale`. A thin `--border-strong` line separates the two names.
 
 **Help line.** Under it, a hint line says what a click does: "Click a backup to see its characters and restore one." It is not shown when the list is empty.
 
 **Dated backups.** One list in the window, without a box of its own: one `--border` separator between two backups.
 
 - Each dated backup is a row (gap 8):
-  1. a button without its own frame that takes the rest of the row. It holds the date in full (14.5 px, 600), the number of characters (13 px, muted) and the mark "›" in `--gold`. The mark says that the row opens;
-  2. a folder icon-only `ghost` button that opens the folder of the backup ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03)), with a `title` and an `aria-label` naming its date;
-  3. a bin icon-only `ghost` button that deletes the backup ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04)), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder. The confirmation names the day and says the backup goes to the Windows Recycle Bin.
-- The folder and the bin are drawn icons of 18 px, in a button of 30 × 28 px. They are in the colour of the text `--text`, and `--gold-pale` when hovered. So they read as well as the text of the row.
+  1. a button without its own frame. It takes the rest of the row. It holds the date in full (14.5 px, 600), the number of characters (13 px, muted) and the mark "›" in `--gold`. The mark says that the row opens;
+  2. a folder, an icon-only `ghost` button. It opens the folder of the backup ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03));
+  3. a bin, an icon-only `ghost` button. It deletes the backup ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04)).
+- The folder and the bin each have a `title` and an `aria-label` that name the date of the backup.
+- The deletion asks a confirmation. Its OK button is `danger`, like the one for the deletion of a folder. The confirmation names the day. It says that the backup goes to the Windows Recycle Bin.
+- The folder and the bin are drawn icons of 18 px, in a button of 30 × 28 px. They have the colour of the text, `--text`, so they read as well as the text of the row. A hovered icon is in `--gold-pale`.
 - Hover of the row: `--panel-3` background, and the date in `--gold-pale`.
 - A long date is cut with an ellipsis. The mark and the two icons keep their place at every width.
 - The empty state is the `.empty` text.
-- An error of the list is its `.error-text`, then the muted hint.
-- A refused opening of a folder and a refused deletion of a backup share one `.error-text` line, above the list.
+- An error of the list shows its `.error-text`, then the muted hint.
+- One `.error-text` line above the list serves two refusals: the opening of a folder and the deletion of a backup.
 
 **Characters of a backup.** A click on a dated backup lists its characters inside the same window, in place of the backups.
 
@@ -1730,26 +1735,26 @@ A column (padding 12 × 14, gap 10), top → bottom:
 - Each character is a row, with one `--border` separator between two rows:
   - a portrait of 24 px framed in the class colour;
   - the name in the class colour (14.5 px, 600);
-  - the class (12 px, faint), which gives its room to the name first;
+  - the class (12 px, faint). It gives up its room before the name does;
   - the alert marks: ☠ for a dead hardcore character, ⚠ for a save partly read, ⧉ for a character present in several folders;
   - the level (13 px, muted);
   - the mark "›" in `--gold`.
 - The rows are read-only: no checkbox, no drag.
 - Hover of a row: `--panel-2` background. A row that has the keyboard focus has a 2 px `--gold` outline inside its edges. Enter and Space open it like a click.
-- The window grows with the characters, and the history shrinks down to its three rows.
+- The window grows with the characters. The history shrinks, down to its three rows.
 
 #### Sheet of a backup character
 
-A click on a character opens its sheet in a window over the tab (`PopWindow`, section 7.6). The window is 900 px wide and 730 px high, the size of the sheet. It is smaller in a page that is too small. It does not fill the screen: the tab stays visible around it, under the veil.
+A click on a character opens its sheet in a window over the tab (`PopWindow`, section 7.6). The window is 900 px wide and 730 px high, the size of the sheet. It shrinks when the page is too small. It does not fill the screen. The tab stays visible around it, under the veil.
 
 - The window has no title strip and no foot. The sheet fills it and scrolls inside it, as in the drawer of the Characters tab.
 - The header of the sheet holds, after the status badges of the character:
   1. the day of the backup, "Backup of {date}", in a folder badge;
   2. the mark "Read only" / « Lecture seule », a badge in `--gold-pale` on a `--gold-deep` border, like "Archived in…".
-- Right of the title block, before the hardcore banner and ✕: **Restore** (`primary`), the main action of the window. Not `danger`: the restore removes nothing.
+- **Restore** (`primary`) is the main action of the window. It sits right of the title block, before the hardcore banner and ✕. It is not `danger`: the restore removes nothing.
 - ✕, Escape and a press on the veil close the window. The focus returns to the row of the character.
 
-**Result of a restore.** A band across the header of the sheet, under everything else: square, padding 8 × 12, `--panel-2` background, 14 px.
+**Result of a restore.** The result shows in a band across the header of the sheet, under everything else. The band is square: padding 8 × 12, `--panel-2` background, 14 px.
 
 | Result | Band |
 |---|---|
@@ -1768,15 +1773,17 @@ The two lines of a success:
 
 The body of the window scrolls (padding 10 × 16, 10 × 12 in a narrow page). The foot stays visible under it.
 
-**Introduction.** The first line, "How the backups work", is a link button in `--muted`, 13 px, with a chevron ▾ before it. The chevron points to the right while the introduction is folded. A click unfolds the introduction under the line (13 px, muted). The introduction is folded at first, and the choice is remembered.
+**Introduction.** The first line, "How the backups work", is a link button in `--muted`, 13 px. A chevron ▾ stands before it. The chevron points to the right while the introduction is folded. A click unfolds the introduction under the line (13 px, muted). The introduction is folded at first. The choice is remembered.
 
 **Form.** A column (gap 7), top → bottom:
 
 1. The main checkbox "Back up the saves automatically" (600, 15 px).
 2. The backup folder: label, full-width field, hint with an example.
 3. The number of dated backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)): label, number field (64 px), then its hint under it, always visible.
-   - The hint has three sentences: the count is per game mode, the older dated backups are permanently deleted after each backup, and 0 keeps them all.
-   - The sentence about the permanent deletion is in the colour of the text, semi-bold. The two others are in `--muted`.
+   - The hint has three sentences:
+     - the count is per game mode, in `--muted`;
+     - the older dated backups are permanently deleted after each backup, in the colour of the text, semi-bold;
+     - 0 keeps them all, in `--muted`.
    - The field is outside the two blocks and never disabled: **Back up now** also deletes the older dated backups.
 4. The **"When"** block. It holds:
    - the "at start-up" checkbox;
@@ -1784,7 +1791,7 @@ The body of the window scrolls (padding 10 × 16, 10 × 12 in a narrow page). Th
    - a line "Every day at" (checkbox), then [hour] : [minute] (two lists), with its hint.
 5. The **Git** block. It holds:
    - the checkbox;
-   - the repository line (12.5 px, it breaks anywhere): green `--ok` for a usable repository, `.error-text` for an error, semi-bold otherwise;
+   - the repository line (12.5 px). It breaks anywhere. It is green `--ok` for a usable repository, `.error-text` for an error, semi-bold otherwise;
    - the commit message: a field taking the line, then a small "default" button on the same line, then the hint;
    - the SSH key: field and hint;
    - the general hint.
@@ -1802,11 +1809,11 @@ Shapes of the form:
 - on the left, the mark "Changes not saved" in `--gold-pale`, after a `--gold` dot ●. It shows while a setting is changed and not saved. It wraps in a narrow window;
 - on the right, **Save** (`primary`): the main button of the tab. It is disabled while nothing is changed.
 
-**Confirmation of a lower number.** When the number of dated backups kept goes down, "Save" first asks a confirmation (`DialogHost`, section 9). Going from 0, which keeps them all, to any number counts too. Its OK button is "Save", `danger`: the next backup deletes the older dated backups for good.
+**Confirmation of a lower number.** When the number of dated backups kept goes down, "Save" first asks a confirmation (`DialogHost`, section 9). A change from 0 to any number counts too, because 0 keeps them all. The OK button of the confirmation is "Save", `danger`: the next backup deletes the older dated backups for good.
 
 #### History window of the Backups tab
 
-The runs in one list, one `--border` separator between two runs. The pager is the foot of the window.
+The runs are in one list, with one `--border` separator between two runs. The pager is the foot of the window.
 
 - A run that copied nothing and did not fail has its date and its folders in `--muted`.
 - A run with an error has a faint red background (7 % of `--game-red`) and a 2 px `--game-red` bar on its left.
@@ -1814,7 +1821,7 @@ The runs in one list, one `--border` separator between two runs. The pager is th
 
 **Run row**: 13 px, padding 7 × 12, gap 12, on the grid of the run rows (below, [History of the Scans tab and run row](#history-of-the-scans-tab-and-run-row)).
 
-**Causes of a failure.** Under the row, one line per cause, from the third column: 13 px, in the game red `--game-red`. A long cause wraps anywhere. Every cause is written, not only the first one.
+**Causes of a failure.** Every cause is written under the row, not only the first one. Each cause has its own line, which starts at the third column. It is 13 px, in the game red `--game-red`. A long cause wraps anywhere.
 
 **Expanded run**: its detail is indented 36 px. It holds the folders filled, the copied files in columns (`columns: 3 220px`), the error and the git message. A run with nothing to detail does not expand.
 
@@ -1872,7 +1879,7 @@ A section title (`.section-title`, 16 px above), then the runs in one list, one 
 
 #### Pager (`HistoryPager`)
 
-Under the list, one line on a 1 px `--border` line (gap 14, padding 8 × 14, 13 px). In the Backups tab, it is the foot of the History window: it stays visible while the runs scroll.
+The pager is one line under the list, below a 1 px `--border` line (gap 14, padding 8 × 14, 13 px). In the Backups tab, it is the foot of the History window. It stays visible while the runs scroll.
 
 - on the left, "21–40 of 57" (faint);
 - then, pushed to the right, « ‹ "page X / Y" (90 px, centred) › » (`small`);
@@ -2891,7 +2898,7 @@ The card of a collection entry can move the same way. No screen shows it floatin
 
 ### Periodic refresh
 
-- The state and the current page of a history refresh every 5 s while their tab is shown. In the Backups tab, the result under "Back up now" and the list of the dated backups follow a backup that ends.
+- The state and the current page of a history refresh every 5 s while their tab is shown. In the Backups tab, two parts are updated when a backup ends: the result under "Back up now" and the list of the dated backups.
 - A form being typed is never overwritten.
 
 ## 11. Accessibility (`ENF-06`)

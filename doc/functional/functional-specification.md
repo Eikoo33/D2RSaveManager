@@ -695,7 +695,7 @@ The interface is a web application, served on the user's machine by the backend,
   | "Settings" / "Paramétrage" | the backup and git settings ([EF-COP-05](#ef-cop-05)) |
 
   - Each window scrolls alone. The history and the dated backups are visible on the same screen.
-  - The windows fill the height of the browser window: each list shows as many rows as the screen allows.
+  - The windows fill the height of the browser window. Each list shows as many rows as the screen allows.
 
   **The state** gives:
 
@@ -706,7 +706,7 @@ The interface is a web application, served on the user's machine by the backend,
   | "Next backup during the game:" / "Prochain backup pendant le jeu :", with its date | when one is planned |
   | "Automatic backup disabled" / "Backup automatique désactivé" | when the automatic backup is disabled, or no folder is chosen |
 
-  **"Back up now"** / "Faire un backup maintenant" backs up with the saved settings, not with what is typed in the Settings window. The button is disabled in three cases, and its reason is written under it:
+  **"Back up now"** / "Faire un backup maintenant" backs up with the saved settings, not with what is typed in the Settings window. The button is disabled in three cases. The reason is written under it:
 
   | Case | Reason |
   |---|---|
@@ -714,7 +714,7 @@ The interface is a web application, served on the user's machine by the backend,
   | a backup is running | "Backup in progress…" / "Backup en cours…" |
   | no backup folder is set | "No backup folder is set. Choose one in the Settings window." / "Aucun dossier des backups n’est réglé. Choisissez-en un dans la fenêtre Paramétrage." |
 
-  **The result of the last backup** is written under the button. It stays there until the next backup. It is the result of the last backup, whatever triggered it.
+  **The result of the last backup** is written under the button. It stays there until the next backup. It is shown whatever triggered the last backup.
 
   | Last backup | Result |
   |---|---|
@@ -732,7 +732,7 @@ The interface is a web application, served on the user's machine by the backend,
   - A failed backup writes every cause of its failure under its row, one per line. Beyond 50 causes, the list ends with "…".
   - A row expands to the list of files copied and the git message.
 
-- <a id="ef-cop-04"></a>**EF-COP-04** Number of dated backups kept. The setting "Dated backups kept per game mode" / "Backups datés gardés par mode de jeu" of the Settings window of the Backups tab gives how many dated backups each game mode keeps ([RG-COP-08](#rg-cop-08)).
+- <a id="ef-cop-04"></a>**EF-COP-04** Number of dated backups kept. The setting "Dated backups kept per game mode" / "Backups datés gardés par mode de jeu" gives how many dated backups each game mode keeps ([RG-COP-08](#rg-cop-08)). It is in the Settings window of the Backups tab.
 
   | Value | What it means |
   |---|---|
@@ -746,7 +746,7 @@ The interface is a web application, served on the user's machine by the backend,
     - French: "Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille). 0 = garder tous les backups."
   - The introduction of the Settings window also says that the oldest dated backups of each game mode are deleted beyond this number.
   - The field stays editable while automatic backup is disabled: the manual backup removes the oldest dated backups too.
-  - **Confirmation of a lower number.** "Save" asks a confirmation when fewer dated backups will be kept:
+  - **Confirmation of a lower number.** "Save" asks for a confirmation when fewer dated backups will be kept:
 
     | Number saved before | Number typed | Confirmation |
     |---|---|---|
@@ -762,11 +762,11 @@ The interface is a web application, served on the user's machine by the backend,
     - Without the confirmation, nothing is saved.
 
 - <a id="ef-cop-05"></a>**EF-COP-05** Settings window of the Backups tab.
-  - **Introduction.** The explanation of the backups is folded behind one line: "How the backups work" / "Comment fonctionnent les backups". A click unfolds it, another click folds it. The choice is remembered.
+  - **Introduction.** The explanation of the backups is folded behind one line: "How the backups work" / "Comment fonctionnent les backups". A click unfolds it. Another click folds it. The choice is remembered.
   - **Disabled blocks.** The "When" and "Git" blocks are disabled while the automatic backup is not ticked. Each one then says why: "Automatic backups are off." / "Les backups automatiques sont désactivés." Its texts stay readable.
   - **Save.** "Save" / "Enregistrer" stays at the foot of the window, under the settings that scroll. It is the main button of the tab. It is disabled while no setting is changed.
   - **Unsaved changes.** While a setting is changed and not saved, a mark near "Save" says so: "Changes not saved" / "Modifications non enregistrées".
-  - What is typed and not saved is kept while the user works in the other windows, and while another tab is shown.
+  - The window keeps the unsaved changes while the user works in the other windows. It also keeps them while another tab is shown.
 
 - <a id="rg-cop-01"></a>**RG-COP-01** Only these files are copied: the files missing from the dated backup, and those whose size or date differs (tolerance of one second). The original date is kept.
 
@@ -821,7 +821,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Content**: a line of at most 200 characters, with the parameters `{date}`, `{time}` and `{trigger}`.
   - **Editing**: a live preview and a "Default message" button.
   - **Default message**: in the interface language, served by the backend ([api.md](../technical/api.md#backup)). Changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language. A custom message is kept.
-  - **Refresh**: the Backups tab shows the stored message again each time the settings are read again, as long as the user has not modified the field. The settings are read again after a save, a change of the interface language and an import of the data. A message being typed is never overwritten.
+  - **Refresh**: the Backups tab shows the stored message again each time the settings are read again. It does so only as long as the user has not modified the field. The settings are read again after a save, a change of the interface language and an import of the data. A message being typed is never overwritten.
   - **SSH key**: a private SSH key can be given for the push.
 
 - <a id="rg-git-01"></a>**RG-GIT-01** Result of git after a backup: nothing to commit, commit, pushed, push failed, or error (a missing SSH key is one). An error is written under "Back up now" and in the history of the backups ([EF-COP-03](#ef-cop-03)). It is never shown as a notification.
@@ -1428,18 +1428,31 @@ Moving items between saves, and inside one save.
 
 - <a id="ef-rst-02"></a>**EF-RST-02** The **Restore** window of the Backups tab ([EF-COP-03](#ef-cop-03)) lists the dated backups, newest first, with their number of characters.
   - **Above the list**: the game mode shown, then a help line: "Click a backup to see its characters and restore one." / "Cliquez sur un backup pour voir ses personnages et en restaurer un."
-  - **The row of a backup** has a mark that says it opens. It also has a folder button that opens its folder ([EF-RST-03](#ef-rst-03)) and a bin button that deletes it ([EF-RST-04](#ef-rst-04)).
+  - **The row of a backup** has:
+    - a mark that says the row opens;
+    - a folder button, to open the folder of the backup ([EF-RST-03](#ef-rst-03));
+    - a bin button, to delete the backup ([EF-RST-04](#ef-rst-04)).
   - **Characters of a backup.** A click on a backup lists its characters inside the Restore window, in place of the backups.
-    - The characters are simple rows, grouped by folder: active, then archive folders.
-    - Above them: the way back "All backups" / "Tous les backups", the day of the backup, and a help line: "Click a character to see its sheet as it was that day, and restore it." / "Cliquez sur un personnage pour voir sa fiche de ce jour-là et le restaurer."
+    - The characters are simple rows, grouped by folder. The active characters come first, then the archive folders.
+    - Above them, the window shows:
+      - the way back, "All backups" / "Tous les backups";
+      - the day of the backup;
+      - a help line: "Click a character to see its sheet as it was that day, and restore it." / "Cliquez sur un personnage pour voir sa fiche de ce jour-là et le restaurer."
     - A row opens with a click, Enter or Space.
   - **Sheet of a character.** A character opens its sheet **read-only**, in a window over the tab, at the size of the sheet.
-    - Its header gives the day of the backup, "Backup of {date}" / "Backup du {date}", the mark "Read only" / "Lecture seule" and the main button "Restore" / "Restaurer".
+    - Its header holds:
+      - the day of the backup, "Backup of {date}" / "Backup du {date}";
+      - the mark "Read only" / "Lecture seule";
+      - the main button, "Restore" / "Restaurer".
     - The sheet shows every tab, the items and their detail.
-    - It has no move, no buffer, no buffer nor favourite mark on its rows and tiles, and no box of the favourite lists under the card of an item.
+    - It has no move and no buffer.
+    - Its rows and tiles have no buffer mark and no favourite mark.
+    - The card of an item has no box of the favourite lists under it.
     - Its owners have no links.
     - The cross of the sheet, Escape or a click outside the window closes it. The characters of the backup are still listed.
-  - **Restore.** The button asks for a confirmation: the current character is set aside, not deleted. The result is then written in the sheet, under its header: where the character was restored, and the full path of the folder where the current one was set aside. On a refusal, the reason is written there.
+  - **Restore.** The button asks for a confirmation. The current character is set aside, not deleted. The result is then written in the sheet, under its header:
+    - after a restore: where the character was restored, and the full path of the folder where the current one was set aside;
+    - on a refusal: the reason.
 
 - <a id="ef-rst-03"></a>**EF-RST-03** Opening the folders of the backups in the Explorer of Windows, from the Backups tab.
 
@@ -1458,7 +1471,7 @@ Moving items between saves, and inside one save.
     | no backup folder is set | "No backup folder is set. Choose one in the Settings window." / "Aucun dossier des backups n’est réglé. Choisissez-en un dans la fenêtre Paramétrage." |
     | the backup folder is set but does not exist on the disk | "The backup folder {dir} was not found on the disk." / "Le dossier des backups {dir} est introuvable sur le disque." |
 
-  - A refused opening shows its reason. The reason is under the button for the backup folder, and above the list for a dated backup:
+  - A refused opening shows its reason. For the backup folder, the reason is under the button. For a dated backup, it is above the list. The reasons are:
 
     | Case | Reason |
     |---|---|
@@ -1468,15 +1481,15 @@ Moving items between saves, and inside one save.
 
   - Each opening, done or refused, is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
-- <a id="ef-rst-04"></a>**EF-RST-04** Deleting a dated backup. The bin button of the row of a dated backup, "Delete the backup of {date}" / "Supprimer le backup du {date}", deletes that backup, one at a time.
-  1. A confirmation is asked: "Delete the backup of {date}?" / "Supprimer le backup du {date} ?". Its button is "Delete" / "Supprimer", shown as a dangerous action. It says that:
+- <a id="ef-rst-04"></a>**EF-RST-04** Deleting a dated backup. The row of each dated backup has a bin button, "Delete the backup of {date}" / "Supprimer le backup du {date}". The button deletes that backup. Backups are deleted one at a time.
+  1. A confirmation is asked: "Delete the backup of {date}?" / "Supprimer le backup du {date} ?". Its button is "Delete" / "Supprimer", shown as a dangerous action. The confirmation says that:
      - the backup goes to the Windows Recycle Bin, from where it can be put back by hand;
      - its characters can no longer be restored from the list.
   2. Once confirmed, the whole dated folder of the backup is sent to the Windows Recycle Bin.
   3. The list of the dated backups is read again.
 
   - Without the confirmation, nothing happens.
-  - A refused deletion shows its reason above the list of the dated backups, and the list stays as it was ([RG-RST-08](#rg-rst-08)).
+  - A refused deletion shows its reason above the list of the dated backups. The list stays as it was ([RG-RST-08](#rg-rst-08)).
   - Each deletion, done or refused, is written to the log ([EF-JRN-01](#ef-jrn-01)).
   - The oldest backups removed after a backup of the saves follow another rule: they are deleted for good, without the Recycle Bin ([RG-COP-08](#rg-cop-08)).
 
@@ -1856,7 +1869,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
     | the dated collection and the trophies of a mode | the top of the folder of its mode, as `collection-dated.json` and `collection-trophies.json` ([EF-COL-10](#ef-col-10)) |
 
   - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
-  - The Restore window of the Backups tab only lists the dated folders of the mode shown, and only restores a character of that mode.
+  - The Restore window of the Backups tab only lists the dated folders of the mode shown. It only restores a character of that mode.
   - A dated folder without a mode in its name (`YYYYMMDD`) is neither listed, nor completed, nor renamed. Only the removal of the oldest dated backups can delete it ([RG-COP-08](#rg-cop-08)).
 
 ### 4.19 Installation and data folder

@@ -981,10 +981,13 @@ Each window scrolls inside its frame. The page itself never scrolls.
 
 `BackupView` reads the state and the history for its four windows. No window reads them by itself.
 
-- `usePolling(load, refresh)` of `polling.ts` calls `readBackups` of `backups.ts` on mount, then every 5 s while the tab is shown, and at once when the tab comes back.
+- `usePolling(load, refresh)` of `polling.ts` calls `readBackups` of `backups.ts`:
+  - on mount;
+  - then every 5 s while the tab is shown;
+  - at once when the tab comes back.
 - The first read that fails shows its error in a toast (`toastError`).
-- A later read that fails stays silent: the banner of the header already says that the backend is stopped. The last state read is kept.
-- The form of the Settings window is filled from the configuration kept ([Configuration kept by the front end](#configuration-kept-by-the-front-end)), never from this read. So what is typed and not saved is never replaced.
+- A later read that fails stays silent, and the last state read is kept. The banner of the header already says that the backend is stopped.
+- The Settings window fills its form from the configuration kept ([Configuration kept by the front end](#configuration-kept-by-the-front-end)), never from this read. So this read never replaces what is typed and not saved.
 
 ### Shared state of the backups (`backups.ts`)
 
@@ -1043,17 +1046,19 @@ The button is disabled in three cases. The reason is written under it:
 | a backup was asked here and its answer is awaited, or `running` is true | "Backup in progress…" (`backup.running`) |
 | no backup folder is set (`dir` empty) | "No backup folder is set. Choose one in the Settings window." (`restore.folderNotSet`) |
 
-A backup refused by the API is not recorded. Its message is a toast (`toastError`), since no run can be written under the button.
+A backup refused by the API is not recorded, so no run can be written under the button. A toast shows its message (`toastError`).
 
 #### Result under the button
 
-The result is the one of `overview.lastRun`, whatever started that run. So it is already shown when the tab opens, and an automatic run replaces it. It is hidden while a backup runs. No toast tells the result of a run.
+The result is that of `overview.lastRun`, whatever started that run. So the tab already shows it when it opens. An automatic run replaces it. It is hidden while a backup runs. No toast tells the result of a run.
 
 | Last run | Line `p.run-result` |
 |---|---|
-| it copied files and has no `error` | in `--ok` (`.copied`): "{copied} files copied to {dir}" (`backup.done`, `backup.doneOne`, chosen by `tCount`). `{dir}` is a `code`: the backup folder `overview.dir`, or "—" when the run names no dated folder. The text is cut around `{dir}` |
+| it copied files and has no `error` | in `--ok` (`.copied`): "{copied} files copied to {dir}" (`backup.done`, `backup.doneOne`, chosen by `tCount`) |
 | it has an `error` | the `error` in `.error-text`: the first cause. The History window gives every cause |
 | it copied nothing, without `error` | `nothingCopied(run)`: "No change ({n} files up to date)" |
+
+`{dir}` is a `code`. It holds the backup folder `overview.dir`, or "—" when the run names no dated folder. The text is cut around `{dir}`.
 
 When `gitStatus` is `ERROR`, a second line `p.run-result.error-text` gives `gitMessage`. A git error is written there only ([`RG-GIT-01`](../functional/functional-specification.md#rg-git-01)).
 
@@ -1061,7 +1066,7 @@ When `gitStatus` is `ERROR`, a second line `p.run-result.error-text` gives `gitM
 
 ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03), Backlog task TASK-79)
 
-`button.open-folder` (`small`, `restore.openFolder`) opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`). Whether it can be opened comes from `dirExists` of the state.
+`button.open-folder` (`small`, `restore.openFolder`) opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`). The field `dirExists` of the state says whether it can be opened.
 
 | State of the backups | Button |
 |---|---|
@@ -1076,11 +1081,11 @@ A refused opening shows the API message in `p.open-error.error-text` under the b
 
 (`BackupHistory`; [`EF-COP-03`](../functional/functional-specification.md#ef-cop-03))
 
-The window shows the page of `backups.runs` read by the tab. Its pager `HistoryPager` is in the foot of the window (see [History of the Backups and Scans tabs](#history-of-the-backups-and-scans-tabs)). It is shown as soon as the history holds one run.
+The window shows the page of `backups.runs` read by the tab. Its pager `HistoryPager` is in the foot of the window (see [History of the Backups and Scans tabs](#history-of-the-backups-and-scans-tabs)). The pager is shown as soon as the history holds one run.
 
 An empty history shows "No backup yet." (`backup.historyEmpty`, `.list-empty`).
 
-Otherwise the window lists the runs in `ol.runs`, one `li.history-row` per run, each holding one `<details>`:
+Otherwise the window lists the runs in `ol.runs`. Each run is one `li.history-row`, which holds one `<details>`:
 
 | Class of the row | When |
 |---|---|
@@ -1093,17 +1098,19 @@ The `summary` is a grid of five columns:
 |---|---|
 | date (`.when-col`) | `formatDate` of `startedAt` |
 | trigger | `.badge.trigger-badge`, with the trigger in lower case as a class (`triggerLabel`) |
-| dated folders (`.target`) | the last segment of each folder of `targetDirs`, joined by ", " (`20261208-ROTW, 20261208-EXPANSION-HC`). The full paths are in the `title`, one per line. "—" without a `title` when the list is empty. Then the badge "new folder" (`.badge.new`, `backup.newFolder`) when `createdFolder` is true |
+| dated folders (`.target`) | the folders of `targetDirs`, then the badge "new folder", see below |
 | result (`.result`) | see below |
 | duration (`.dur`) | `formatDuration` of `durationMs` |
 
-The result holds, in this order:
+**Dated folders.** The column shows the last segment of each folder of `targetDirs`, joined by ", " (`20261208-ROTW, 20261208-EXPANSION-HC`). The `title` gives the full paths, one per line. When the list is empty, the column shows "—" without a `title`. The badge "new folder" (`.badge.new`, `backup.newFolder`) follows when `createdFolder` is true.
+
+**Result.** The result holds, in this order:
 
 1. the files copied and their size in `--ok` (`backup.copied`, `formatBytes`), then the up-to-date files (`backup.unchanged`). When no file was copied: `nothingCopied(run)`, muted;
 2. the failures (`backup.failed`, `backup.failedOne`, in `.error-text`), when `failedFiles` is not 0;
 3. the git badge (`.badge.git`, `gitLabel`: nothing to commit, commit, pushed, push failed, error), with the git message as its `title`.
 
-A run that failed as a whole has an `error` and counts no file, copied or up to date. Its result holds the git badge alone.
+A run that failed as a whole has an `error`. It counts no file, copied or up to date. Its result holds the git badge alone.
 
 **Causes of the failures.** Under these columns, the `summary` holds one `span.history-cause` per cause of `causes(run)`. Each one is on its own line of the grid, from the third column. The backend serves at most 50 causes, then a last one "…" (see [data-model.md](data-model.md)).
 
@@ -1115,13 +1122,13 @@ A run that failed as a whole has an `error` and counts no file, copied or up to 
 
 A run with nothing to detail has the class `plain` and does not expand.
 
-**Narrow page.** In a `.settings-page` of 1300 px or less, a row takes two lines: date, trigger and duration, then the dated folders and the result. Each cause then takes the full width.
+**Narrow page.** In a `.settings-page` of 1300 px or less, a row takes two lines. The first line holds the date, the trigger and the duration. The second line holds the dated folders and the result. Each cause then takes the full width.
 
 ## Restore window of the Backups tab
 
 (`BackupRestore`, restore from a backup; [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), `RG-RST-*`; keys `restore.*`)
 
-The window has two levels, none remembered. The sheet of a character opens over the tab.
+The window has two levels. Neither is remembered. The sheet of a character opens over the tab.
 
 ```mermaid
 flowchart LR
@@ -1131,7 +1138,7 @@ flowchart LR
   C -- "✕, Escape or a press on the veil" --> B
 ```
 
-At both levels, the content `.page.window-body` starts with the game mode shown (`p.mode-line`), from `store.status.gameMode`: the game (`gameMode.kind.*`, "Reign of the Warlock"), then "Softcore" or "Hardcore" (`gameMode.hardcore.*`). The line is absent while the status is not read.
+At both levels, the content `.page.window-body` starts with the game mode shown (`p.mode-line`), from `store.status.gameMode`. The line gives the game (`gameMode.kind.*`, "Reign of the Warlock"), then "Softcore" or "Hardcore" (`gameMode.hardcore.*`). It is absent while the status is not read.
 
 The content is a new element at each change of level (`:key` on the day of the open backup). So each level starts at its top.
 
@@ -1150,9 +1157,9 @@ The window reads `api.backupCopies()`:
 
 - The backend only gives the dated backups of the game mode shown ([`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10)). When the mode shown changes, the open backup closes too.
 - A dated backup is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
-- The window does not read the state of the backups: the tab does.
+- The tab reads the state of the backups, not the window.
 
-Above the list, the help line `p.help.field-hint`: "Click a backup to see its characters and restore one." (`restore.help`).
+Above the list, the help line `p.help.field-hint` says: "Click a backup to see its characters and restore one." (`restore.help`).
 
 The list has one row `.copy-row` per dated backup, in the order received (newest first). The row holds:
 
@@ -1160,8 +1167,8 @@ The list has one row `.copy-row` per dated backup, in the order received (newest
    - its date in full (`.date`, `copyDay` of `backups.ts`);
    - its number of characters (`.count`, `count.characters`, chosen by `tCount`);
    - the mark "›" (`.go`, `aria-hidden`), which says that the row opens;
-2. a folder button (`button.ghost.open-copy-folder`, icon `FolderIcon`) that opens the folder of that backup in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the backup. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
-3. a bin button (`button.ghost.delete-copy`, icon `BinIcon`) that deletes that backup, without opening it (see [Delete a backup](#delete-a-backup)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer le backup du {date} ».
+2. a folder button (`button.ghost.open-copy-folder`, icon `FolderIcon`). It opens the folder of that backup in the Windows Explorer (`api.openBackupCopyFolder(day)`). It does not open the backup. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
+3. a bin button (`button.ghost.delete-copy`, icon `BinIcon`). It deletes that backup without opening it (see [Delete a backup](#delete-a-backup)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer le backup du {date} ».
 
 `BinIcon` is the drawn bin of the buttons that delete something. `FavouritesView` uses it too, for a favourite list. Both icons take the colour of their button.
 
@@ -1170,7 +1177,7 @@ The list has one row `.copy-row` per dated backup, in the order received (newest
 | reading | "Loading…" |
 | refused read | the API message in `.error-text` |
 | refused with [`BAD_REQUEST`](api.md#bad-request) (no backup folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings window.") |
-| no backup | `restore.none` (`.empty`); in a mode shown without any save, `noSaveInMode` instead (see [Mode shown without any save](#mode-shown-without-any-save)). No help line |
+| no backup | `restore.none` (`.empty`). In a mode shown without any save, `noSaveInMode` instead (see [Mode shown without any save](#mode-shown-without-any-save)). No help line |
 
 A refused action on a dated backup (opening of its folder, deletion) shows the API message in `p.action-error.error-text` above the list. The next attempt clears it.
 
@@ -1196,7 +1203,7 @@ A click on a dated backup reads `api.backupCharacters(day)`. The characters repl
 
 1. `.copy-head`: the button "← All backups" (`button.back small`, `restore.backToCopies`), then the title "Backup of {date}" (`h3.copy-day`, `restore.backupOf`);
 2. the help line `p.help.field-hint`: "Click a character to see its sheet as it was that day, and restore it." (`restore.helpCharacters`);
-3. one section per folder of the backup: the active characters first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`). Each section has its title and its count;
+3. one section per folder of the backup, with its title and its count. The active characters come first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`);
 4. in each section, one row `.character` per character, in the order received.
 
 A row `.character` holds a [`CharacterRow`](#character-row-characterrow) with `draggable="false"`, then the mark "›" (`.go`). The checkbox of the `CharacterRow` is hidden: nothing is selected here.
@@ -1224,7 +1231,7 @@ In these three cases, the help line is not shown.
 
 The window is a `PopWindow` 900 px wide and 730 px high (prop `height`, see [Window over the page](#window-over-the-page-popwindow)). It has no title strip. Its `aria-label` is the name of the character, then "Backup of {date}".
 
-It holds `CharacterDetail`, with `backupDay` (the `day` of the backup) and `folders: []`, in the read-only [backup mode](frontend-character-sheet.md#backup-mode). The two slots of the header of the sheet receive:
+It holds `CharacterDetail` in the read-only [backup mode](frontend-character-sheet.md#backup-mode). It gives it `backupDay` (the `day` of the backup) and `folders: []`. The two slots of the header of the sheet receive:
 
 | Slot of `CharacterDetail` | Content |
 |---|---|
@@ -1250,7 +1257,9 @@ When it closes, `PopWindow` gives the focus back to the row of the character.
 | Answer | What happens |
 |---|---|
 | refused | nothing: the result of the previous restore stays |
-| accepted | the result of the previous restore is cleared (TASK-63), then `api.restoreCharacter(day, character.folder, character.name)` is called (the folder of the character in the backup), with the button disabled until the answer |
+| accepted | the window clears the result of the previous restore (TASK-63), then calls `api.restoreCharacter(day, character.folder, character.name)`. The button is disabled until the answer |
+
+`character.folder` is the folder of the character in the backup.
 
 While the restore runs, the window itself takes the focus. Otherwise the focus would stay on a disabled button, and the window would no longer hear Escape.
 
@@ -1258,7 +1267,7 @@ The result is a band `.outcome` in the slot `actions`. It takes a line of its ow
 
 | Result | Display |
 |---|---|
-| success | `div.outcome.restored`, two lines in `--ok`, then `changed()` (`store.revision` + status), as after an archiving, so that the views of the saves read them again |
+| success | `div.outcome.restored`, two lines in `--ok`. Then `changed()` (`store.revision` + status), as after an archiving: the views of the saves read them again |
 | failure (game running, several characters of that name, file left, interrupted…) | the API message in `p.outcome.error-text`, and no refresh. [`GAME_RUNNING`](api.md#game-running) is not forced ([`RG-RST-01`](../functional/functional-specification.md#rg-rst-01)) |
 
 The two lines of a success:
@@ -1292,9 +1301,9 @@ Each field is a `.form-field`: its label `.field-label`, its input, its hint `.f
 The foot of the window (`.window-foot`) holds:
 
 1. the mark `span.unsaved`, "Changes not saved" / « Modifications non enregistrées » (`backup.unsaved`), while the form is modified;
-2. the button **Save** (`button.primary`, `backup.save`). It stands outside the `form`, which scrolls, and names it with its `form` attribute.
+2. the button **Save** (`button.primary`, `backup.save`). The `form` scrolls, and the button stands outside it. The `form` attribute of the button names the `form`.
 
-The form is modified when the settings it would send differ from those it was filled with (`typed`, `received`). **Save** is disabled while the form is not modified, and while a save runs.
+`typed` holds the settings that the form would send. `received` holds those it was filled with. The form is modified when the two differ. **Save** is disabled while the form is not modified, and while a save runs.
 
 **Save** runs these steps:
 
@@ -1307,7 +1316,7 @@ The form is modified when the settings it would send differ from those it was fi
 
 ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), Backlog task TASK-77)
 
-The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`). It stands outside the "When" and "Git" blocks: the deletion also follows **Back up now**, so the field stays editable while automatic backup is not ticked.
+The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`). It stands outside the "When" and "Git" blocks, so it stays editable while automatic backup is not ticked. The reason is that the deletion also follows **Back up now**.
 
 | Element | Key | English / French |
 |---|---|---|
@@ -1333,12 +1342,12 @@ The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`
 The confirmation is a `confirmDialog`:
 
 - title `backup.keepFewerTitle`, "Keep fewer dated backups?" / « Garder moins de backups datés ? »;
-- text `backup.keepFewerText` or `backup.keepFewerTextOne`, chosen by `tCount` on the number typed: each game mode will keep its {n} most recent dated backups, and the older ones will be permanently deleted at the next backup, without the Recycle Bin;
+- text `backup.keepFewerText` or `backup.keepFewerTextOne`, chosen by `tCount` on the number typed: each game mode will keep its {n} most recent dated backups. The older ones will be permanently deleted at the next backup, without the Recycle Bin;
 - OK "Save" (`backup.save`), `danger`.
 
 ### Git block
 
-The "Git" block is a `fieldset`, disabled as long as automatic backup is not ticked, with its reason line. It holds:
+The "Git" block is a `fieldset`. While automatic backup is not ticked, it is disabled and shows its reason line. It holds:
 
 | Field | What it does |
 |---|---|
@@ -2019,7 +2028,7 @@ It renders, from the outside in:
 | Prop | Type | What it does |
 |---|---|---|
 | `width` | number, required | the width of the window in px. The window is narrower in a page that is too narrow |
-| `height` | number, optional | the height of the window in px, for a content that is a whole sheet. The window is lower in a page that is too low. Without it, the window has the height of its content |
+| `height` | number, optional | the height of the window in px, for a content that is a whole sheet. The window is lower when the page is not high enough. Without it, the window has the height of its content |
 | `title` | text, optional | the title of the strip. It names the window (`aria-labelledby`). Without it, there is no strip and the caller gives an `aria-label` |
 | `tag` | `'div'` (default) or `'form'` | with `form`, the window is a form, submitted by a button of its foot |
 | `role` | `'dialog'` (default) or `'alertdialog'` | the role of the window |
@@ -2439,7 +2448,7 @@ The windows of each tab:
 | `CharactersView` | `FolderSidebar` (title `sidebar.title`), the list `main`, and the sheet `aside.drawer` when one is open |
 | `ItemsView` | the filters, the results and the card of the item, without titles |
 | `CollectionView`, `ScansView` | one window, in a `.window-page` |
-| `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup is not a window of the page: it opens in a `PopWindow` |
+| `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the buffer, the favourites panel and the two owner panels. The card of the hovered item is not a window |
 | `FavouritesView` | the lists column and the items column. The card of the hovered item is not a window |
 
