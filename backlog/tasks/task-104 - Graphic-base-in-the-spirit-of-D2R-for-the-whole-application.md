@@ -1,10 +1,10 @@
 ---
 id: TASK-104
 title: Graphic base in the spirit of D2R for the whole application
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T15:31:35Z'
+updated_date: '2026-12-22T15:33:15Z'
 labels:
   - frontend
   - docs
@@ -165,11 +165,11 @@ The user finds the look of the application much too close to the default look of
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -383,4 +383,26 @@ Decisions of 2026-12-22 on the four open points of the final report:
 | 2026-12-22 | main pushed at eff2d6a9 before the zoom fix, on the user's choice | user |
 
 Checks of the first merge into main (eff2d6a9): front end PASS in one pass (117 files, 2679 tests, 100% lines and branches, build PASS). Rust: two runs failed while the front-end runner ran in parallel, each on a different test of xtask compare with Windows socket error 10055; the run alone gave GATES OK, 3338 passed, 0 failed, 2 ignored.
+
+Checks at the end (2026-12-22):
+
+| Check | Result |
+|---|---|
+| Front end on the code of main (ddc92978; its frontend/ tree is the one of ec3f1ec1, checked by the runner) | PASS in one pass: 117 files, 2680 tests, 100% lines and branches, ledger empty, build PASS |
+| Rust on main (backend/ unchanged since eff2d6a9) | GATES OK, 3338 passed, 0 failed, 2 ignored |
+| groma scan | created 0, refreshed 134, matched 0, findings 31 |
+| groma lint (tools/groma_lint.py) | 31 findings, 31 accepted, 0 new, 0 stale lines |
+| Definition of Done 3 (user guide, screenshots, PDF) | not done here: moved to TASK-147 on the user's decision (after the layout tasks) |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Graphic base of the whole application, in the spirit of D2R: palette, Cinzel and Source Sans 3 fonts, gold frames of the windows of a page, buttons, sub-tabs, messages, page zoom by window size (1.45 at most), and the shared components the layout tasks build on (PopWindow, DialogHost, ViewSelector, GoldLine, PickMark, ItemCardColumn, CopyList, focusTrap, draggableCard, bufferPlace, weaponSets). 31 increments, front end and documents only; the backend is unchanged.
+
+- Merge commits into main: eff2d6a9 (pushed) and ddc92978 (zoom capped at 1.45 and mockups aligned).
+- Ships in release 1.8.
+- Checks: front end 117 files, 2680 tests, 100% lines and branches, build PASS; Rust GATES OK, 3338 tests; groma lint 0 new finding.
+- Documents: ui-design.md, ui-design-character-sheet.md, frontend.md, functional-specification.md, testing.md, windows-installer documents for the font licences, the mockups of doc/design.
+- Left open: the user guide, its screenshots, its PDF and the README gallery are retaken by TASK-147 after the layout tasks. Names of magic and inferior items on the row of the item shown stay under 4.5:1 (user decision, listed in ui-design.md). Not checked by hand: a real mouse drag under zoom, the frame fix in the user's own Firefox, the build of the installer.
+<!-- SECTION:FINAL_SUMMARY:END -->
