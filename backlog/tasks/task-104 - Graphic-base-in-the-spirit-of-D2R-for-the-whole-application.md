@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: To Do
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T00:15:55Z'
+updated_date: '2026-12-22T00:47:20Z'
 labels:
   - frontend
   - docs
@@ -19,22 +19,26 @@ ordinal: 112000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The user finds the look of the application much too close to the default look of a Vite application and wants an interface that looks like the interfaces of D2R (TASK-34). Mockup E was kept on 2026-12-21: the header of mockup A (stone plate, slab tabs) on the windows of mockup B (flat near-black panels, gold double hairline with a corner flourish, centred title strip), without any carved frame around the work area. This task applies the part of mockup E that is common to every tab. The layout of each tab is not changed here. Limits: original drawings only, no texture, frame nor font of the game; free fonts shipped with the application. Mockups (static pages and screenshots, outside git): C:\Users\Alexandre\AppData\Local\Temp\t34-mockups (e.html, e.png, src/). Decisions: notes of TASK-34.
+The user finds the look of the application much too close to the default look of a Vite application and wants an interface that looks like the interfaces of D2R (TASK-34). Mockup E was kept on 2026-12-21: the header of mockup A (stone plate, slab tabs) on the windows of mockup B (flat near-black panels, gold double hairline with a corner flourish, centred title strip), without any carved frame around the work area. This task applies the part of mockup E that is common to every tab. The layout of each tab is not changed here. Limits: pictures and textures of the game may be used (limit lifted by the user on 2026-12-22, see the notes); no font of the game, free fonts shipped with the application. Mockups (static pages and screenshots, outside git): C:\Users\Alexandre\AppData\Local\Temp\t34-mockups (e.html, e.png, src/). Decisions: notes of TASK-34.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The colours, the borders and the radius 0 of mockup E are the variables of style.css, and no component keeps a local value that contradicts them
 - [ ] #2 The titles use Cinzel and the text and the numbers use Source Sans 3 with tabular figures; both fonts ship with the application with their OFL text, and no request leaves the machine to load a font
-- [ ] #3 The header is the one of mockup E: slab tabs, the open tab lit by a gold hairline, the gold double hairline under it; the game mode and the counters stay where they are
-- [ ] #4 Each window of each tab and each dialog has the gold double hairline frame with its corner flourish, drawn without extra markup, and a centred title strip where it has a title
-- [ ] #5 The main action of a screen is the slab button with gems; every other text button keeps the gold hairline; icon-only buttons stay ghost
-- [ ] #6 The grids of items are recessed as in mockup E; the quality colours, the blue outline of the item shown and the green dashed free spots keep their meaning
-- [ ] #7 The red of unmet requirements and of the Warlock class is #ff4d4d, the red of the game
-- [ ] #8 The secondary text reaches a contrast of 7:1 on every panel; the pairs under 7:1 are listed in ui-design.md with their reason
-- [ ] #9 Every tab and every dialog is checked on a screenshot at 1440 px and at 1100 px: no text cut, no control overlapping another
-- [ ] #10 ui-design.md describes the new palette, fonts, frames and buttons; the licences of the fonts are listed with the other licences
-- [ ] #11 Every screenshot of the user guide is retaken, the PDF regenerated and the README gallery up to date
+- [ ] #3 Each window of each tab and each dialog has the gold double hairline frame with its corner flourish, drawn without extra markup, and a centred title strip where it has a title
+- [ ] #4 The red of unmet requirements and of the Warlock class is #ff4d4d, the red of the game
+- [ ] #5 The secondary text reaches a contrast of 7:1 on every panel; the pairs under 7:1 are listed in ui-design.md with their reason
+- [ ] #6 Every tab and every dialog is checked on a screenshot at 1440 px and at 1100 px: no text cut, no control overlapping another
+- [ ] #7 ui-design.md describes the new palette, fonts, frames and buttons; the licences of the fonts are listed with the other licences
+- [ ] #8 Every screenshot of the user guide is retaken, the PDF regenerated and the README gallery up to date
+- [ ] #9 The header is the one of the mockups: plain text tabs, the open one gold with a gold line that carries a blue gem; the same gem marks the open sub-tab; the gold double hairline under the header; the game mode and the counters stay where they are
+- [ ] #10 The main action of a screen is the button with a gold bevelled frame, cut corners and a blue gem at each end; every other text button keeps the gold hairline; icon-only buttons stay ghost; a dangerous action has a red-framed button without gem
+- [ ] #11 The grids of items are recessed as in mockup E; the quality colours and the green dashed free spots keep their meaning; the item shown or selected has a gold highlight, never a blue frame
+- [ ] #12 Rounded corners are kept for what floats (floating card of an item, card of a collection entry, entries of the buffer and of the favourites, message of the last action, menu of the star, open list of a selector, tip of an icon button); panels, windows that open and a card that is part of its page keep the square frame
+- [ ] #13 One shared component draws each of these, used by every tab: the card of an item in three blocks, the window that opens over a page, the window of a question, the choice among views with their counts, the legend row that starts with the word Legend, the gold line with the picture of the gold
+- [ ] #14 A floating card of an item is moved by its top band and stays inside the window
+- [ ] #15 The layouts and the text size grow with the screen at 1920, 2560 and 3840 px of width
 <!-- AC:END -->
 
 ## Definition of Done
@@ -70,4 +74,10 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | A row of samples starts with the word Legend, so that its squares do not read as boxes to tick (Collection wall, layouts of a sheet) | user |
 | 2026-12-22 | Screen adaptation: the layouts and the text size grow with the screen (1920, 2560, 3840 wide), rules in common/screen.css | user |
 | 2026-12-22 | Scroll bars are thin and gold everywhere | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The limit "original drawings only, no texture nor frame of the game" is lifted: pictures and textures of the game may be used in the graphic base. First use: the gold button before the gold of a character. Three menu textures given by the user wait for their use. The fonts stay free fonts shipped with the application | user |
+| 2026-12-22 | Gold of a character: the picture of the gold, then Character or Personal stash, then the amount | user |
+| 2026-12-22 | The choice among a few views is one shared selector (label above, joined buttons, the open one gold): Collection filter, Quests and Waypoints, weapon set, location of the Items tab | user |
 <!-- SECTION:NOTES:END -->

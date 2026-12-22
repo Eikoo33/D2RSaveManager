@@ -4,7 +4,7 @@ title: Favourites sub-tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:28:22Z'
-updated_date: '2026-12-22T00:15:58Z'
+updated_date: '2026-12-22T00:47:22Z'
 labels:
   - frontend
   - docs
@@ -37,6 +37,8 @@ Review of the readability and of the journeys of the Favourites sub-tab of the T
 - [ ] #11 Renaming a list has a Rename button, a cancel button and a help line, and a click elsewhere cancels
 - [ ] #12 The filter set by the star of an item names the item and has a text button that shows every list; creating a list under the filter clears it, and the new list shows
 - [ ] #13 Removing a found entry shows a message with Undo; removing a not-found entry asks a confirmation
+- [ ] #14 The floating card has the rounded look, can be moved, and does not list the other places of the item
+- [ ] #15 The feet of the list panels are aligned
 <!-- AC:END -->
 
 ## Definition of Done

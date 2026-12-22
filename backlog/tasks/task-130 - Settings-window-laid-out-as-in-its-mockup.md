@@ -4,7 +4,7 @@ title: Settings window laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:32:11Z'
-updated_date: '2026-12-22T00:15:58Z'
+updated_date: '2026-12-22T00:47:24Z'
 labels:
   - frontend
   - docs
@@ -35,6 +35,7 @@ Review of the readability and of the journeys of the Settings window (TASK-124):
 - [ ] #10 The Data tab has three blocks: Export with what it holds and what it does not hold, the saves named; Import with the rule on what is replaced shown before a file is chosen; where the files are, with the button that opens the logs folder
 - [ ] #11 In the import window the warning is framed at the top with the question right under it, the reason of a disabled Import is written in the foot, the settings are a row like the rest, and the file name is shown
 - [ ] #12 In the import window a collection whose start or count differs from the current one says that it replaces it
+- [ ] #13 The window keeps the square frame of the panels and uses the shared window component
 <!-- AC:END -->
 
 ## Definition of Done

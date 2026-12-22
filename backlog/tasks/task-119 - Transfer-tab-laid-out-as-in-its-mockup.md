@@ -4,7 +4,7 @@ title: Transfer tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:16:55Z'
-updated_date: '2026-12-22T00:15:57Z'
+updated_date: '2026-12-22T00:47:22Z'
 labels:
   - frontend
   - docs
@@ -23,19 +23,20 @@ Review of the readability and of the journeys of the Transfer tab (TASK-108): 14
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The buffer and the favourites are in a side column of fixed width, and the two owners use the full height of the tab
-- [ ] #2 At 1100 px of width no half of the tab scrolls sideways
-- [ ] #3 The message of a refused drop is shown at the top of the window of the owner that refused, with the grid named
-- [ ] #4 Under each owner, character or mule, the lines of free cells and of the room left per item size are shown
-- [ ] #5 The title of an owner window names the owner (portrait, class, level, Mule badge) and opens one list with the active characters, the mules and the shared stashes
-- [ ] #6 The two owners shown are remembered per game mode from one launch to the next
-- [ ] #7 One strip under the header holds the sub-tabs on the left, the help line and the selection bar; the bar is always in place, its buttons disabled when nothing is picked
-- [ ] #8 A picked item keeps its outline and gets a tick in the corner of its tile and a lit background
-- [ ] #9 The item card floats next to the hovered item, closes when the pointer leaves and during a drag, and the item it describes is outlined in blue; no card column
-- [ ] #10 The buffer window says in one short line that the items set aside stay in their save, and the drop hint is always visible
-- [ ] #11 When exactly one other owner is shown, the selection bar has a second button that moves the picked items to that owner
-- [ ] #12 A shared stash shown as an owner has a row of tabs with one grid shown, and the free cells per tab
-- [ ] #13 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #1 At 1100 px of width no half of the tab scrolls sideways
+- [ ] #2 The message of a refused drop is shown at the top of the window of the owner that refused, with the grid named
+- [ ] #3 Under each owner, character or mule, the lines of free cells and of the room left per item size are shown
+- [ ] #4 The title of an owner window names the owner (portrait, class, level, Mule badge) and opens one list with the active characters, the mules and the shared stashes
+- [ ] #5 The two owners shown are remembered per game mode from one launch to the next
+- [ ] #6 One strip under the header holds the sub-tabs on the left, the help line and the selection bar; the bar is always in place, its buttons disabled when nothing is picked
+- [ ] #7 A picked item keeps its outline and gets a tick in the corner of its tile and a lit background
+- [ ] #8 The buffer window says in one short line that the items set aside stay in their save, and the drop hint is always visible
+- [ ] #9 When exactly one other owner is shown, the selection bar has a second button that moves the picked items to that owner
+- [ ] #10 A shared stash shown as an owner has a row of tabs with one grid shown, and the free cells per tab
+- [ ] #11 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #12 The transfer is in the middle and the favourites are at the bottom over the full width; the two owners use the height left
+- [ ] #13 The card of an item floats, rounded and movable, closes during a drag, and shows no copies; the item it describes has a gold highlight, no blue outline; no card column
+- [ ] #14 The entries of the buffer and of the favourites strip have rounded corners
 <!-- AC:END -->
 
 ## Definition of Done
@@ -57,4 +58,8 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Layout: the transfer in the middle, the favourites at the bottom over the full width, the owner choice as before | user |
 | 2026-12-22 | The floating card of an item has the rounded look and is movable. The entries of the buffer and of the favourites strip are rounded | user |
 | 2026-12-22 | Open point: the floating card shows no copies in the mockup; the user has not decided whether it keeps them | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Closed: the floating card of an item shows no copies in this tab, as the mockup draws it | user |
 <!-- SECTION:NOTES:END -->

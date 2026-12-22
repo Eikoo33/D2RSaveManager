@@ -4,7 +4,7 @@ title: Backups tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:04:35Z'
-updated_date: '2026-12-22T00:26:50Z'
+updated_date: '2026-12-22T00:47:23Z'
 labels:
   - frontend
   - docs
@@ -35,6 +35,9 @@ Review of the readability and of the journeys of the Backups tab (TASK-109): 14 
 - [ ] #10 A history row with failures writes their cause on a second line, in the game red
 - [ ] #11 The history and the dated backups are visible on the same screen
 - [ ] #12 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #13 A click on a dated backup lists its characters by folder inside the Restore window, as simple rows, with the way back to the backups
+- [ ] #14 A click on a character of a backup opens its read-only sheet in a window over the tab, at the size of the sheet, with the day of the backup, the mark Read only and the main button Restore
+- [ ] #15 The deletion of a dated backup asks a confirmation whose button is the dangerous one
 <!-- AC:END -->
 
 ## Definition of Done

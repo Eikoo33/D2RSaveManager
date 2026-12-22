@@ -4,7 +4,7 @@ title: Character sheet and shared stash sheet laid out as in their mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:48:03Z'
-updated_date: '2026-12-22T00:26:51Z'
+updated_date: '2026-12-22T00:47:23Z'
 labels:
   - frontend
   - docs
@@ -37,6 +37,11 @@ Review of the readability and of the journeys of the character sheet (TASK-127):
 - [ ] #12 The sheet of a shared stash has sub-tabs like a character (Overview with its grids and the dimming filter, Items, Runes, Gems, Materials) and the same short header line
 - [ ] #13 The column that offered the choice of the shared stash is gone: there is only one per game mode, and its location opens the sheet directly
 - [ ] #14 The windows fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #15 In the Items sub-tab the card of the item is a column docked at the right of the list, with square frames, the favourite lists and the copies, like the Items tab
+- [ ] #16 An archived character or mule shows the mark Archived in <folder> and the main button Back to active characters
+- [ ] #17 The help line of the layouts is a legend row that starts with the word Legend, between two rules
+- [ ] #18 The gold of a character is written with the picture of the gold, then Character or Personal stash, then the amount
+- [ ] #19 Quests / Waypoints and the weapon set use the shared selector of the Collection wall
 <!-- AC:END -->
 
 ## Definition of Done

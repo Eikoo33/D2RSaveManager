@@ -4,7 +4,7 @@ title: Characters tab laid out as in mockup E
 status: To Do
 assignee: []
 created_date: '2026-12-21T11:27:53Z'
-updated_date: '2026-12-22T00:15:55Z'
+updated_date: '2026-12-22T00:47:21Z'
 labels:
   - frontend
   - docs
@@ -26,16 +26,18 @@ Review of the readability and of the journeys of the Characters tab (TASK-34): 1
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A character of the list takes one line: small portrait, name in the colour of its class, level, checkbox; no class, game mode, item count nor date
-- [ ] #2 The item card floats next to the clicked item, as in the game, and the right column is gone; the character sheet takes its width
-- [ ] #3 The card flips to the other side when there is no room, never leaves the window, and takes the width of its text: no property line wraps
-- [ ] #4 The card closes with Escape and with a click outside, and the keyboard reaches it
-- [ ] #5 The sheet shows the modification date on one short line; the file name is in a tooltip
-- [ ] #6 Each filter list has a label above it, Free space and Sort, and short values that are never cut
-- [ ] #7 A short help line stays visible under the strip Room left for, and says what the numbers mean and that hovering a size shows where it fits
-- [ ] #8 Hovering a size shows the free spots with their thick dashed green outline and a very light fill: the grid stays visible underneath
-- [ ] #9 The Locations sidebar has a fixed width that never shrinks; its labels are whole at 1440 px and at 1100 px
-- [ ] #10 frontend.md, ui-design.md, functional-specification.md and the user guide (text, screenshots, PDF) describe the new tab
-- [ ] #11 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #2 The card closes with Escape and with a click outside, and the keyboard reaches it
+- [ ] #3 The sheet shows the modification date on one short line; the file name is in a tooltip
+- [ ] #4 Each filter list has a label above it, Free space and Sort, and short values that are never cut
+- [ ] #5 A short help line stays visible under the strip Room left for, and says what the numbers mean and that hovering a size shows where it fits
+- [ ] #6 Hovering a size shows the free spots with their thick dashed green outline and a very light fill: the grid stays visible underneath
+- [ ] #7 The Locations sidebar has a fixed width that never shrinks; its labels are whole at 1440 px and at 1100 px
+- [ ] #8 frontend.md, ui-design.md, functional-specification.md and the user guide (text, screenshots, PDF) describe the new tab
+- [ ] #9 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #10 The card of an item is a floating column over the layouts, at the right of the sheet, rounded: the description, the favourite lists, the copies; the right column is gone and the character sheet takes its width
+- [ ] #11 The card never leaves the window, can be moved by its top band, and its description is never cut
+- [ ] #12 The tick box of a character shows only while the pointer is on its line
+- [ ] #13 With the game mode locked, the header shows the mode without selectors, with a padlock
 <!-- AC:END -->
 
 ## Definition of Done

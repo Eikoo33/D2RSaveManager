@@ -4,7 +4,7 @@ title: Collection tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:13:08Z'
-updated_date: '2026-12-22T00:15:57Z'
+updated_date: '2026-12-22T00:47:22Z'
 labels:
   - frontend
   - docs
@@ -39,6 +39,8 @@ Review of the readability and of the journeys of the Collection tab (TASK-107): 
 - [ ] #14 In the detail, the owner of a copy is underlined as a link, its place is in the text colour, and the picture of the entry is next to its name
 - [ ] #15 A sentence under the progress chart, computed from its points, gives the recent pace of the finds
 - [ ] #16 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #17 The card of an entry has rounded corners, can be moved by its head, and lists each copy on one short line
+- [ ] #18 The legend line starts with the word Legend, between two rules
 <!-- AC:END -->
 
 ## Definition of Done

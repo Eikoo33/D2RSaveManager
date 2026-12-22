@@ -4,7 +4,7 @@ title: About window and new version notice laid out as in their mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:24:53Z'
-updated_date: '2026-12-22T00:15:59Z'
+updated_date: '2026-12-22T00:47:24Z'
 labels:
   - frontend
   - docs
@@ -30,6 +30,7 @@ Review of the readability and of the journeys of the About window and of the new
 - [ ] #5 The links of the window are in two groups, Help and Sources and licenses, one link per line with a hint; the user guide comes first
 - [ ] #6 Each of the four header buttons has a word under it
 - [ ] #7 The windows fill the height of the browser window and the dialog stays whole at 1440 x 900 and at 1100 px of width
+- [ ] #8 The About window keeps the square frame of the panels and uses the shared window component
 <!-- AC:END -->
 
 ## Definition of Done

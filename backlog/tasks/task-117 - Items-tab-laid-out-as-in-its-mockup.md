@@ -4,7 +4,7 @@ title: Items tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:06:57Z'
-updated_date: '2026-12-22T00:15:56Z'
+updated_date: '2026-12-22T00:47:21Z'
 labels:
   - frontend
   - docs
@@ -27,18 +27,22 @@ Review of the readability and of the journeys of the Items tab (TASK-106): 14 fi
 - [ ] #2 Each copy of an open group shows the property lines that differ from the other copies of the group
 - [ ] #3 The copies box appears only when it lists copies that the visible rows do not show; otherwise one line gives the count
 - [ ] #4 The owner, the location and the size of the chosen item are at the top of its card
-- [ ] #5 The card floats next to the rows: no card column, and the rows keep their status badges at 1100 px while no card is open
-- [ ] #6 A status badge writes its meaning in words after its number when the width allows it
-- [ ] #7 The two favourite buttons are kept: each has a text label on hover, and the one that leaves the tab has a different shape
-- [ ] #8 An owner name has a permanent thin underline
-- [ ] #9 Every value of a filter stays in place while searching, dimmed with the count 0
-- [ ] #10 A line above the results shows one removable chip per active filter, with Reset filters
-- [ ] #11 The count gives the items and the rows, and a foot line always visible gives the rows shown out of the total with the Show more button
-- [ ] #12 Full export sits outside the results toolbar, at the bottom of the search window, with its explanation written under it
-- [ ] #13 The filter block All / Active / Archived no longer carries the word used for the place of an item
-- [ ] #14 Opening a group selects no copy: the card opens only on a click on a copy
-- [ ] #15 The syntax help of the search field is written at a readable size; an example button still replaces the search
-- [ ] #16 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #5 A status badge writes its meaning in words after its number when the width allows it
+- [ ] #6 The two favourite buttons are kept: each has a text label on hover, and the one that leaves the tab has a different shape
+- [ ] #7 An owner name has a permanent thin underline
+- [ ] #8 Every value of a filter stays in place while searching, dimmed with the count 0
+- [ ] #9 A line above the results shows one removable chip per active filter, with Reset filters
+- [ ] #10 The count gives the items and the rows, and a foot line always visible gives the rows shown out of the total with the Show more button
+- [ ] #11 Full export sits outside the results toolbar, at the bottom of the search window, with its explanation written under it
+- [ ] #12 The filter block All / Active / Archived no longer carries the word used for the place of an item
+- [ ] #13 Opening a group selects no copy: the card opens only on a click on a copy
+- [ ] #14 The syntax help of the search field is written at a readable size; an example button still replaces the search
+- [ ] #15 The windows of the tab fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #16 The card of the chosen item is a column docked at the right of the rows, with square frames, in three blocks: the description, the favourite lists, the copies or the set pieces; it never leaves the window and is not movable
+- [ ] #17 A copy in the card is one line, owner then place, the current one gold and bold; the header of a runeword is like the one of a unique
+- [ ] #18 The selected row has a gold highlight; the gold line of a selected copy sits on the line of its group, after the indent
+- [ ] #19 The star of a row opens a rounded menu with the favourite lists and the creation of a list
+- [ ] #20 The choice All / Active / Archived is the shared selector, over the width of the column
 <!-- AC:END -->
 
 ## Definition of Done
@@ -61,4 +65,8 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Selected row: gold highlight, no blue frame | user |
 | 2026-12-22 | Menu of the star: a rounded popup with the lists and the creation of a list (page items-star, accepted) | user |
 | 2026-12-22 | An item in ten lists: the block shows the count and the chips wrap under it (page items-lists) | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The gold line of a selected copy sits on the line of its group, after the indent, not at the edge of the list | user |
 <!-- SECTION:NOTES:END -->
