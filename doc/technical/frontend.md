@@ -299,7 +299,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 The banner of a group:
 
 - its chevron is an inline SVG (`svg.chevron`, 14 px, stroked in `--faint`, turned −90° while closed);
-- it is not the "▾" character, which fell small on the baseline and read as a comma once turned (TASK-26);
+- it is not the "▾" character. Once turned, that character fell small on the baseline and read as a comma (TASK-26);
 - after the name come `BufferMark` and `FavouriteMark`, given the ids of the copies.
 
 ### Copies of a unique or a runeword
@@ -771,7 +771,7 @@ After Collapse all, only the categories are left, folded. A category unfolded by
 
 The groups counted are those of the whole tree received (`view.categories`, `allPaths`), not only those the filter shows. So a group hidden by the filter is folded too. It does not come back unfolded when the filter changes.
 
-**The filter.** A `ViewSelector` with `show-label` (see [View selector](#view-selector-viewselector)): four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`). Each button shows its count: the number of entries the choice shows in the whole collection.
+**The filter.** The filter is a `ViewSelector` with `show-label` (see [View selector](#view-selector-viewselector)). It has four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`). Each button shows its count: the number of entries the choice shows in the whole collection.
 
 | Choice | Key | Entries kept |
 |---|---|---|
@@ -811,8 +811,16 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
-| `nameFit(name)` | the size class of the name of a tile: `''` for the normal size, `'smaller'` for the reduced size. It estimates the widest word of the name from a table of the widths of the letters of Source Sans 3 semi-bold (in em, the advance widths of the font file at weight 600). An accented letter takes the width of its base letter. A character outside the table counts 0.54 em. Words end at spaces and after a hyphen, where the browser breaks the line. The name keeps the normal size when its widest word fits in the 76 px of the tile at that size. The table is for the semi-bold of a found entry |
+| `nameFit(name)` | the size class of the name of a tile: `''` for the normal size, `'smaller'` for the reduced size. The rules are under this table |
 | `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received. The copies socketed in the same item share the line of the first one. A copy that is not socketed always has its own line |
+
+How `nameFit` chooses the size:
+
+- It estimates the widest word of the name. The name keeps the normal size when this word fits in the 76 px of the tile at that size.
+- Words end at spaces and after a hyphen, where the browser breaks the line.
+- The estimate uses a table of the widths of the letters, in em. They are the advance widths of the font file of Source Sans 3 at weight 600, the semi-bold of a found entry.
+- An accented letter takes the width of its base letter.
+- A character outside the table counts 0.54 em.
 
 ### Tile of an entry
 
@@ -1708,7 +1716,7 @@ It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
 
 ## Shared components
 
-The elements that several screens draw exist once. Each is one component or one module of `frontend/src/`, used by every screen that shows the element. Their look is in [ui-design.md](ui-design.md).
+Several screens draw the same elements. Each of these elements exists once, as one component or one module of `frontend/src/`. Every screen that shows the element uses it. Their look is in [ui-design.md](ui-design.md).
 
 | Component or module | What it draws or does |
 |---|---|
@@ -1761,7 +1769,7 @@ It renders, from the outside in:
 - The attributes and the other listeners that the caller gives go to the window, not to the veil. This is how `DialogHost` gives its `aria-label` and its `@submit`.
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
 - The size of the window is counted with `--screen-width` and `--screen-height` (see [Zoom of the page](#zoom-of-the-page)).
-- The class of the top placement is `at-top`, not `top`. The scoped style of `App.vue` has a rule `.top` for its header, and a scoped rule of a parent reaches the root of a child component.
+- The class of the top placement is `at-top`, not `top`. The scoped style of `App.vue` has a rule `.top` for its header. A scoped rule of a parent reaches the root of a child component.
 
 The focus:
 
@@ -1770,7 +1778,7 @@ The focus:
 3. While the window is on top, Tab and Shift+Tab stay inside it (`trapFocus` of `focusTrap.ts`).
 4. When the window closes, the focus returns to the element that had it before.
 
-The default action of the press on the veil is prevented. Otherwise the browser would take the focus from the element that has just got it back.
+`PopWindow` prevents the default action of the press on the veil. Otherwise the browser would take the focus from the element that has just got it back.
 
 ### Focus kept in a window (`focusTrap.ts`)
 
@@ -1809,7 +1817,7 @@ What the result does, when the window closes:
 3. Otherwise it gives the focus back to the element that had it when the window opened.
 4. When this element has left the page or is disabled, the focus goes to the window under this one.
 
-`PopWindow` calls the result after the window has left the page, not before. So a window that closes with the window it is in does not give the focus back inside it.
+`PopWindow` calls the result after the window has left the page, not before. A nested window can close together with the window around it. Thanks to this order, it then does not give the focus back inside that window.
 
 ### Window of a question (`DialogHost`)
 
@@ -1889,7 +1897,7 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 
 ### Legend row (`LegendRow`)
 
-`LegendRow` is a row of samples. It starts with the word "Legend" (`legend.title`, « Légende »), so that the small squares and marks read as samples, not as boxes to tick.
+`LegendRow` is a row of samples. It starts with the word "Legend" (`legend.title`, « Légende »). So the small squares and marks read as samples, not as boxes to tick.
 
 - It is a `div.legend-row` with `role="note"`, named by `legend.title`.
 - It has no prop and no event. The samples go in its default slot. Each sample and its text stay on one line.
@@ -1948,10 +1956,17 @@ The top band:
 
 | Case | Band |
 |---|---|
-| `place` given | the owner (`items.ownerLabel`, an `OwnerLink`, the class of the owner in parentheses), the place (`items.locationLabel`, `locationLabel`), the size (`ItemSize`), and a `FolderBadge` for an archived owner (`items.archivedIn`) |
+| `place` given | the owner, the place, the size and the archive folder (see below) |
 | `size` given, and the item has an inventory size | the size alone |
 | `floating`, with nothing else | a band with the size, or empty: a floating card always has its band, because the band moves it |
 | otherwise | no band |
+
+With `place`, the band shows:
+
+1. the owner (`items.ownerLabel`), an `OwnerLink`, with the class of the owner in parentheses;
+2. the place (`items.locationLabel`, `locationLabel`);
+3. the size (`ItemSize`);
+4. for an archived owner, a `FolderBadge` (`items.archivedIn`).
 
 The two looks:
 
@@ -2003,7 +2018,10 @@ A line holds:
 
 How a move runs:
 
-1. `startDrag` ignores the press when the card does not float, when the button is not the main button, and when the press is on a button or a link of the band. These keep their click.
+1. `startDrag` ignores the press in three cases:
+   - the card does not float;
+   - the button is not the main button;
+   - the press is on a button or a link of the band. These keep their click.
 2. The band captures the pointer (`setPointerCapture`), then follows `pointermove`.
 3. `pointerup` or `pointercancel` ends the move.
 4. The card keeps its place until it is closed. The next move starts from that place.
@@ -2011,14 +2029,14 @@ How a move runs:
 The limits of the move:
 
 - The card stays inside the window of the browser.
-- It also stays inside every element around it that scrolls or cuts its content (`overflow` `auto`, `scroll`, `hidden` or `clip`). Such an element would cut the band. In the Transfer tab this is the tab itself, so the band never slides under the header.
+- Some elements around the card scroll or cut their content (`overflow` `auto`, `scroll`, `hidden` or `clip`). The card also stays inside each of them. Such an element would cut the band. In the Transfer tab this is the tab itself, so the band never slides under the header.
 - The left and top edges win. A card taller than its room keeps its band in view.
 - A window made smaller brings a moved card back inside (`resize` of the window). A card that was never moved stays where its page puts it.
 
 The zoom of the page:
 
 - The pointer gives distances in pixels of the window. The translation of the card counts pixels of the page, before the zoom (see [Zoom of the page](#zoom-of-the-page)).
-- So each distance is divided by the zoom of the card, read from `currentCSSZoom` of its element. A browser without this field counts 1.
+- So `useDraggableCard` divides each distance by the zoom of the card. It reads this zoom from `currentCSSZoom` of the element of the card. A browser without this field counts 1.
 
 The move is for the pointer only: there is no keyboard way.
 
@@ -2038,7 +2056,7 @@ The band of a card has the class `grip` of `style.css`. The class draws a mark o
 | 0 | "I" | `layout.weaponSet` with `{ n: 'I' }`: "Weapon set I" / « Jeu d'armes I » |
 | 1 | "II" | `layout.weaponSet` with `{ n: 'II' }`: "Weapon set II" / « Jeu d'armes II » |
 
-The group of the two buttons is named by `layout.weaponSets`: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `SkillTreesPanel` use it.
+`layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `SkillTreesPanel` use it.
 
 ## Global styles
 
@@ -2064,10 +2082,20 @@ The application ships its two fonts in `src/assets/fonts/`. It asks no font and 
 | `--display` | Cinzel | the titles and the tabs |
 | `--body` | Source Sans 3 | the text and the numbers. It is the font of `:root`, with lining and tabular figures (`font-variant-numeric: lining-nums tabular-nums`) |
 
-The display font is given by one rule of `style.css`, and by nothing else:
+One rule of `style.css` gives the display font. Nothing else gives it. The rule lists the texts in the display font:
 
-- The rule lists the classes of the titles: the name of the application (`.app-name`), the titles of windows (`.window-title`, `.dialog-title`, the title of a `.title-strip`), of blocks (`.panel-title`, `.section-title`, `.card-band`), of groups, and the tabs (`button[role='tab']`).
-- It also lists `.sheet-name`, the name that opens a sheet (character, shared stash), and `.detail-name`, the name that opens a detail (mercenary, quest, skill).
+| Text | Selector |
+|---|---|
+| the name of the application | `.app-name` |
+| the title of a window | `.window-title`, `.dialog-title`, the title of a `.title-strip` |
+| the title of a block | `.panel-title`, `.section-title`, `.card-band` |
+| the title of a group | the classes of the titles of groups |
+| a tab | `button[role='tab']` |
+| the name that opens a sheet (character, shared stash) | `.sheet-name` |
+| the name that opens a detail (mercenary, quest, skill) | `.detail-name` |
+
+How to use it:
+
 - The class gives the font, never the tag. A heading without one of these classes keeps the body font.
 - No component writes `var(--display)`. To put a text in the display font, give it one of the classes of the rule, or add its class to the rule.
 - Every other name keeps the body font: items and characters in lists, tiles and cards, and the name of a collection entry. The class `.item-name` gives the name of an item the body font in semi-bold.
@@ -2079,7 +2107,7 @@ Two rules bring the body font back inside a title:
 
 ### Zoom of the page
 
-The whole application grows with the window. `style.css` sets the variable `--z`, and `#app { zoom: var(--z); }` enlarges the page, the windows over it and the toasts included.
+The whole application grows with the window. `style.css` sets the variable `--z`. The rule `#app { zoom: var(--z); }` enlarges the page, with the windows over it and the toasts.
 
 | Window, width × height at least | `--z` |
 |---|---|
@@ -2103,7 +2131,7 @@ What a component must know:
 
 ### Windows of a page
 
-A window is a column or a big block of a tab. It has the class `window` of `style.css`, which draws the gold frame. The frame belongs to the windows of the page, never to what they hold: a window never holds another window.
+A window is a column or a big block of a tab. It has the class `window` of `style.css`, which draws the gold frame. The frame belongs to the windows of the page, never to what they hold. A window never holds another window.
 
 | Class | What it is |
 |---|---|
@@ -2152,7 +2180,7 @@ A floating card being moved has the class `dragging`, on `.floats` or on `.card-
 
 ### Tabs and sub-tabs
 
-The look of a tab is given by one rule of `style.css`, on the attribute of the button, not on a class:
+One rule of `style.css` gives the look of a tab. It is on the attribute of the button, not on a class:
 
 | Selector | What it gives |
 |---|---|
@@ -2185,7 +2213,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 
 ### Marks of the item shown and of the picked items
 
-`style.css` holds the marks of the items. Its rules start with `#app`, so they win over the scoped rules of the components, hovering included.
+`style.css` holds the marks of the items. Its rules start with `#app`. So they win over the scoped rules of the components, on hover too.
 
 | What | Selector | Mark |
 |---|---|---|
@@ -2200,7 +2228,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 
 ### Variables
 
-The variables of `:root` are listed with their values in [ui-design.md](ui-design.md). A component uses a variable, not a literal:
+[ui-design.md](ui-design.md) lists the variables of `:root` with their values. A component uses a variable, not a literal:
 
 | Family | Variables |
 |---|---|
