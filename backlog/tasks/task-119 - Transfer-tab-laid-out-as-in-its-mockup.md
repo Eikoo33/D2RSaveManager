@@ -4,7 +4,7 @@ title: Transfer tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:16:55Z'
-updated_date: '2026-12-21T17:56:53Z'
+updated_date: '2026-12-22T00:15:57Z'
 labels:
   - frontend
   - docs
@@ -46,3 +46,15 @@ Review of the readability and of the journeys of the Transfer tab (TASK-108): 14
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Layout: the transfer in the middle, the favourites at the bottom over the full width, the owner choice as before | user |
+| 2026-12-22 | The floating card of an item has the rounded look and is movable. The entries of the buffer and of the favourites strip are rounded | user |
+| 2026-12-22 | Open point: the floating card shows no copies in the mockup; the user has not decided whether it keeps them | orchestrator |
+<!-- SECTION:NOTES:END -->

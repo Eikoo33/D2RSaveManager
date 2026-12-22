@@ -4,7 +4,7 @@ title: Backups tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:04:35Z'
-updated_date: '2026-12-21T17:56:54Z'
+updated_date: '2026-12-22T00:15:58Z'
 labels:
   - frontend
   - docs
@@ -45,3 +45,14 @@ Review of the readability and of the journeys of the Backups tab (TASK-109): 14 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Deletion of a dated backup: question with a dangerous button (doc/design/dialogs-mockup/confirm-danger) | user |
+| 2026-12-22 | Proposal, not confirmed by the user: an open backup lists its characters by folder inside the Restore window, with the way back (page backups-restore). Where the read-only sheet opens is not drawn | orchestrator |
+<!-- SECTION:NOTES:END -->

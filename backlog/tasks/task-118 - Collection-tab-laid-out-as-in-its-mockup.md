@@ -4,7 +4,7 @@ title: Collection tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:13:08Z'
-updated_date: '2026-12-21T17:56:51Z'
+updated_date: '2026-12-22T00:15:57Z'
 labels:
   - frontend
   - docs
@@ -49,3 +49,15 @@ Review of the readability and of the journeys of the Collection tab (TASK-107): 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The card of an entry keeps its place next to its tile, with rounded corners. It is movable by its head | user |
+| 2026-12-22 | Copies in the card: one short line each, owner then place | user |
+| 2026-12-22 | The row of samples starts with the word Legend | user |
+<!-- SECTION:NOTES:END -->

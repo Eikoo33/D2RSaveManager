@@ -4,7 +4,7 @@ title: Favourites sub-tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:28:22Z'
-updated_date: '2026-12-21T17:56:58Z'
+updated_date: '2026-12-22T00:15:58Z'
 labels:
   - frontend
   - docs
@@ -47,3 +47,15 @@ Review of the readability and of the journeys of the Favourites sub-tab of the T
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The floating card of an item has the rounded look, is movable, and does not list the other places of the item | user |
+| 2026-12-22 | The feet of the list panels are aligned | user |
+| 2026-12-22 | In a narrow screen the lists of the card may take two lines (accepted) | user |
+<!-- SECTION:NOTES:END -->

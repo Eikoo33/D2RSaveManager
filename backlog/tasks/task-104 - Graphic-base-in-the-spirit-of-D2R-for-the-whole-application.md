@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: To Do
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-21T12:28:59Z'
+updated_date: '2026-12-22T00:15:55Z'
 labels:
   - frontend
   - docs
@@ -52,4 +52,22 @@ The user finds the look of the application much too close to the default look of
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-21 | Mockup E is kept in the repository, in doc/design/characters-tab-mockup/ (pages, screenshots, sources, fonts). It replaces the temporary folder named in the description | user |
+
+Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The graphic components are written once in the shared base doc/design/common/ (components.css) and every mockup reads them. The application follows the same rule: one component per element, no copy per tab | user |
+| 2026-12-22 | Top menu: plain text tabs, the open one gold, with a gold line that carries a blue gem. The same gem marks the open sub-tab | user |
+| 2026-12-22 | Main button: gold bevelled frame, cut corners, a blue gem at each end. Original drawing, no texture of the game | user |
+| 2026-12-22 | Selection: a gold highlight (row or tile), never a blue frame | user |
+| 2026-12-22 | The tick box of a row (character, item) shows only while the pointer is on the row | user |
+| 2026-12-22 | Rounded corners are kept for what floats: the floating card of an item, the card of a collection entry, the entries of the buffer and of the favourites, the message of the last action, the menu of the star, the open list of a selector, the tip of an icon button. Panels, windows that open (Settings, About, questions) and an item card that is part of its page keep the square frame | user |
+| 2026-12-22 | A floating card is moved by pressing its top band and dragging. It stays inside the window | user |
+| 2026-12-22 | Card of an item: a column of three blocks (description, favourite lists, copies or set pieces). The description is never cut and has no inner scroll bar. Copies are one line each, owner then place, the current one gold and bold. The header of a runeword is like the one of a unique | user |
+| 2026-12-22 | Window of a question (confirm, alert, prompt): mockup doc/design/dialogs-mockup/. Square frame, question first, Cancel then the action at the bottom right. A dangerous action has a red-framed button without gem | user |
+| 2026-12-22 | Open list of a selector and tip of an icon button: rounded, drawn in doc/design/dialogs-mockup/ (seen and accepted by the user) | user |
+| 2026-12-22 | A row of samples starts with the word Legend, so that its squares do not read as boxes to tick (Collection wall, layouts of a sheet) | user |
+| 2026-12-22 | Screen adaptation: the layouts and the text size grow with the screen (1920, 2560, 3840 wide), rules in common/screen.css | user |
+| 2026-12-22 | Scroll bars are thin and gold everywhere | orchestrator |
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: Items tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T16:06:57Z'
-updated_date: '2026-12-21T17:56:50Z'
+updated_date: '2026-12-22T00:15:56Z'
 labels:
   - frontend
   - docs
@@ -49,3 +49,16 @@ Review of the readability and of the journeys of the Items tab (TASK-106): 14 fi
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The card column is part of the page: square frames, not movable, three blocks, never outside the window | user |
+| 2026-12-22 | Selected row: gold highlight, no blue frame | user |
+| 2026-12-22 | Menu of the star: a rounded popup with the lists and the creation of a list (page items-star, accepted) | user |
+| 2026-12-22 | An item in ten lists: the block shows the count and the chips wrap under it (page items-lists) | user |
+<!-- SECTION:NOTES:END -->

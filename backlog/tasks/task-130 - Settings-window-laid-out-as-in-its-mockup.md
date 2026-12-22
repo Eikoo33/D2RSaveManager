@@ -4,7 +4,7 @@ title: Settings window laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:32:11Z'
-updated_date: '2026-12-21T17:56:59Z'
+updated_date: '2026-12-22T00:15:58Z'
 labels:
   - frontend
   - docs
@@ -45,3 +45,13 @@ Review of the readability and of the journeys of the Settings window (TASK-124):
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/common/README.md):
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The Settings window keeps the square frame of the panels | user |
+<!-- SECTION:NOTES:END -->
