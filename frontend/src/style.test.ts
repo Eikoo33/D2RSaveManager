@@ -215,8 +215,9 @@ describe('frame of the windows of the page and of the dialogs', () => {
   })
 
   it('limits a dialog to the page', () => {
-    expect(rule(scoped('PopWindow'), '.dialog')).toContain('width: min(var(--pop-w), calc(100vw - 32px));')
-    expect(rule(scoped('PopWindow'), '.dialog')).toContain('max-height: calc(100vh - 32px);')
+    const box = rule(scoped('PopWindow'), '.dialog')
+    expect(box).toContain('width: min(var(--pop-w), calc(var(--screen-width) - 32px));')
+    expect(box).toContain('max-height: calc(var(--screen-height) - 32px);')
   })
 
   it('gives a dialog a deep shadow', () => {

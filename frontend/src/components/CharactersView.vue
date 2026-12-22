@@ -652,8 +652,8 @@ select.on {
 }
 .drawer {
   /* only used while closing: the layout leaves has-drawer at once and the sheet that goes out falls into the auto
-     column, where its max-content width (panels of the layout at 100vw) would crush the list */
-  width: min(720px, 55vw);
+     column, where its max-content width (panels of the layout as wide as the window) would crush the list */
+  width: min(720px, 0.55 * var(--screen-width));
 }
 .slide-enter-active,
 .slide-leave-active {
