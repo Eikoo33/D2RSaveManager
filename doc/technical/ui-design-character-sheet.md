@@ -40,7 +40,7 @@ The sheet is a column of the drawer height (padding 16 × 18, gap 10). In a wind
 2. The partial-read error line (`.error-text`), when the save was read partially. Then the **carry-limit warnings** (below).
 3. **Files line** (12 px, faint): file names and date.
 4. **Tab bar**, across the whole sheet (see "Tabs" below).
-5. **Body** (below): the tab shown on the left, the card column on the right.
+5. **Body** (below): the tab shown on the left, the card column on the right. On a narrow sheet, the card column is under the tab.
 
 The free-space strip is in the **Overview** tab. The action bar is in the **Items** tab.
 
@@ -132,14 +132,31 @@ Mules only. In the **Overview** tab, above the grids.
 
 ### Body of the character sheet
 
-A two-column grid under the tab bar. It takes the remaining height, never less than its content (`flex: 1 0 auto`). The **tab shown** is on the left. The item list of the Items tab keeps its minimum height (`--list-min-height`, 300 px). Below that, the whole sheet scrolls.
+A grid under the tab bar. It takes the remaining height, never less than its content (`flex: 1 0 auto`). The width of the sheet chooses its columns:
 
-**Columns** *(mercenary information)*:
+| Width of the sheet | Body |
+|---|---|
+| 800 px or more | two columns: the **tab shown** on the left, the card column on the right |
+| under 800 px | one column, over the full width: the tab shown, then the card column, 14 px under it |
+
+- The width of the sheet is measured inside its padding, as for the tabs.
+- In the drawer of the Characters tab, 800 px of sheet is a window of about 1418 px.
+- The sheet of a backup is as wide as its page. It keeps two columns down to a window of about 846 px.
+- The other sections call the second column the "card column" or the "right column", whatever its place.
+
+**Why 800 px.** A row of the item list is the widest content of the left column. It needs 384 px. Narrower, its status values and its buttons cover its name.
+
+- 384 px + the 32 px gap + the 360 px card column + the 10 px scroll bar of the sheet = 786 px.
+- This is rounded up to 800 px, the width under which the tabs take their small size.
+
+**Columns of the two-column body** *(mercenary information)*:
 
 | Window width | Left column | Card column (right) | Gap |
 |---|---|---|---|
 | more than 1200 px | `minmax(0, 1fr)`: all the width the card column leaves | **360 px** | 32 |
 | **1200 px or less** | the same | 300 px | 14 |
+
+The second row only shows on the sheet of a backup. In the drawer of the Characters tab, a window of 1200 px or less gives a sheet under 800 px, in one column.
 
 **Left column** *(character sheet in tabs)*, top → bottom, gap 10:
 
@@ -148,7 +165,14 @@ A two-column grid under the tab bar. It takes the remaining height, never less t
 
 While the sheet is read, every tab but Items shows "Loading…".
 
-**Card column.** It spans the whole height of the body. Its top is level with the top of the left column. It holds the blocks of the item card, and this content is sticky (see "Card column of the character sheet").
+**Card column.** It holds the blocks of the item card (see "Card column of the character sheet").
+
+| Body | Card column | Item list of the Items tab |
+|---|---|---|
+| two columns | It spans the whole height of the body. Its top is level with the top of the left column. Its content is sticky | It takes the rest of the height, 300 px at least (`--list-min-height`). Below that, the whole sheet scrolls |
+| one column | It takes the full width and the height of its content. It is not sticky: it scrolls with the sheet | It is 300 px high. So choosing an item does not resize it |
+
+In one column, choosing an item does not scroll the sheet to its card. The card may be out of view, under a long tab.
 
 ### Tabs
 
@@ -206,7 +230,7 @@ A tab has 6 px of padding above its text and 8 px below.
 **Items**:
 
 - the action bar: `MoveMenu`, then the filter field, taking the rest, 160 px at least;
-- then the list, which takes the rest of the height (`flex: 1 0 var(--list-min-height)`);
+- then the list, which takes the rest of the height (`flex: 1 0 var(--list-min-height)`). On a sheet in one column, it is 300 px high;
 - ↑ / ↓ move through it when the focus is in this tab.
 
 ### Layout panels
@@ -690,7 +714,7 @@ The tooltip is anchored left in the first cell of a row, right in the last, cent
 
 **Two tables**: the quests, then the waypoints.
 
-- They sit side by side when the tab is wide enough for both, stacked otherwise. This is CSS only (`flex-wrap` on the panel), so it follows the width of the tab, not the window. The tab shares the sheet with the item card.
+- They sit side by side when the tab is wide enough for both, stacked otherwise. This is CSS only (`flex-wrap` on the panel), so it follows the width of the tab, not the window. On a sheet in two columns, the tab shares the width with the item card.
 - Each table is `flex: 1 1 calc(340px + var(--panel-frame))`, at most `620px + var(--panel-frame)` wide, gap 16.
 - They sit side by side from a 748 px tab. Below, they are stacked.
 - Both tables always have the same width.
@@ -829,7 +853,7 @@ The hover tooltips of the trees stay non-interactive.
 
 ### Card column of the character sheet
 
-The right column shows the card of the selected item. The card is the shared card of the application (`ItemCardColumn`): a column of three blocks, gap 8, each in its own frame.
+The card column shows the card of the selected item. It is on the right of the tab, or under it on a narrow sheet (see "Body of the character sheet"). The card is the shared card of the application (`ItemCardColumn`): a column of three blocks, gap 8, each in its own frame.
 
 | Block | Content | Absent when |
 |---|---|---|

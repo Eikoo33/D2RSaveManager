@@ -624,8 +624,10 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | Window width | What changes |
 |---|---|
 | 1600 px and less | the application name leaves the header, the logo stays (section 7.1) |
+| about 1418 px and less | the character sheet of the Characters tab has one column: the card goes under the tab (section 7.3) |
+| about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
-| 1200 px and less | the card column of the Items tab and of the sheets narrows to 300 px (sections 7.4 and 7.5) |
+| 1200 px and less | the card column of the Items tab narrows to 300 px (section 7.5), and so does the one of a character sheet in two columns (section 7.3). The sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
 
 The screens are checked at 1440 px and at 1100 px of width. Under that, the header and the bars wrap on several lines.
@@ -857,7 +859,7 @@ A bar changes the look of its tabs with variables only:
 
 **Tabs of the header.** They are larger than the sub-tabs, on the dark plate of the header. They are 38 px high, with 11 px on each side. Their letters are 15.5 px, with a spacing of 0.03em. Their text is `#c9b48c` at rest and `#f0d48a` when open. Their gold line stops 11 px from each side. Section 7.1 gives the widths at which they tighten.
 
-**Sub-tabs of the character sheet.** Their bar runs across the whole sheet, above its two columns.
+**Sub-tabs of the character sheet.** Their bar runs across the whole sheet, above its body.
 
 - The side padding of each tab follows the width of the sheet, so that both languages hold on one line.
 - The sizes are in ["Tabs" of ui-design-character-sheet.md](ui-design-character-sheet.md#tabs).
@@ -1023,6 +1025,8 @@ On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `
 |---|---|
 | the statistics, the layout and this minimum do not fit | the **whole sheet scrolls** (`.detail.scroll`) and the list keeps its own scroll |
 | tall enough | nothing changes: the list takes the rest of the height, the sheet does not scroll |
+
+On a sheet in one column, the list is 300 px high and the item card is under it (sections 7.3 and 7.4).
 
 #### Header of the application
 
@@ -1240,14 +1244,15 @@ Same layout as the character sheet (padding 16 × 18, gap 10), in the sheet wind
 
 #### Body of the stash sheet
 
-A grid of two columns, as on the character sheet, gap 14:
+A grid, as on the character sheet. On a sheet wide enough, it has two columns, gap 14:
 
-| Window width | List column | Card column |
-|---|---|---|
-| more than 1200 px | `minmax(0, 1fr)` | **360 px** |
-| 1200 px and less | `minmax(0, 1fr)` | **300 px** |
+| List column | Card column |
+|---|---|
+| `minmax(0, 1fr)` | **360 px** |
 
 Its rows are "layout" (natural height), then "rest". The list scrolls and keeps 300 px at least (`--list-min-height`). Below that height, the whole sheet scrolls, as on the character sheet.
+
+On a narrow sheet, the grid has one column (below).
 
 What the body shows depends on the tab chosen:
 
@@ -1256,32 +1261,33 @@ What the body shows depends on the tab chosen:
 | **All tabs** or **one normal tab** | layout and list, placed by the width of the sheet (below) |
 | **Runes, Gems or Materials** | no layout and no card column. The list takes the whole width |
 
-The card column (`.preview-column`) holds the sticky card, which scrolls inside itself, as on the character sheet. The card is an `ItemCardColumn` docked in the sheet, with the size of the item in its band (section 7.9).
+The card column (`.preview-column`) holds the card. The card is an `ItemCardColumn` docked in the sheet, with the size of the item in its band (section 7.9). In two columns, the card is sticky and scrolls inside itself, as on the character sheet.
 
 #### Placement by the width of the sheet
 
-*(Backlog task TASK-51)* The placement depends on the width of the sheet's body. Both views (all tabs, one tab) follow the same rule.
+*(Backlog task TASK-51)* The placement depends on the width of the sheet. Both views (all tabs, one tab) follow the same rule.
 
 - A container query chooses the placement. There is no JavaScript measure.
-- `.detail` is the `stash-sheet` container. Its content width is that of `.body`.
+- `.detail` is the `stash-sheet` container. The query measures the sheet inside its padding, scroll bar included.
 
-| Sheet | Body width | Placement |
+| Sheet | Width of the sheet | Placement |
 |---|---|---|
-| **wide** | at least **766 px** | the layout is in the left column above the list. Its grids wrap within that column. The card column spans both rows |
-| **narrow** | below 766 px | the layout spans both columns above them. In the second row, the list and the card column are side by side |
+| **wide** | at least **776 px** | two columns. The layout is in the left column above the list. Its grids wrap within that column. The card column spans both rows |
+| **narrow** | below 776 px | one column, over the full width: the layout, the list, then the card |
 
 **Wide sheet.**
 
-- 766 px = two layout grids of 190 px (`minmax(190px, 1fr)` of `.layout-grids`) + their 12 px gap + the 14 px column gap of the body + the 360 px card column.
+- 776 px = two layout grids of 190 px (`minmax(190px, 1fr)` of `.layout-grids`) + their 12 px gap + the 14 px column gap of the body + the 360 px card column + the 10 px scroll bar of the sheet, which the query counts.
+- A row of the list needs 384 px. Narrower, its status values and its buttons cover its name. From 776 px, the left column has this width beside the card.
 - The card column starts level with the layout, just under the selection bar and the "modified" line. It runs beside the layout and the list down the whole sheet, as on the character sheet.
-- At 1200 px of window width and less, the card column is 300 px. The drawer then never reaches 766 px, so a single threshold is enough.
 
 **Narrow sheet.**
 
-- Example: the drawer of the Characters tab at a 1440 px window is about 485 px.
-- With the card beside it, the left column would be too narrow: 74 px at 485 px. The grids would run under the card.
-- The one-tab view follows the same 766 px threshold. Its single grid (at most 340 px) would fit from about 564 px (190 + 14 + 360), but the same threshold keeps the placement from jumping when switching between one tab and all tabs.
-- On a narrow sheet, the single grid gets the whole width instead of a squeezed left column.
+- The sheet is narrow when the window is under about 1394 px.
+- The list is 300 px high (`--list-min-height`). The card is 14 px under it, at the height of its content. So choosing an item does not resize the list.
+- The card is not sticky: it scrolls with the sheet. Choosing an item does not scroll the sheet to its card.
+- The one-tab view follows the same 776 px threshold. Its single grid (at most 340 px) would fit beside the card on a narrower sheet. The same threshold keeps the placement from jumping when switching between one tab and all tabs.
+- The Runes, Gems and Materials tabs have no card. Their list keeps the rest of the height.
 
 #### Layout
 
