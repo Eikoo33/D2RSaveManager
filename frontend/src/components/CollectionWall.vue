@@ -187,17 +187,8 @@ async function close() {
 .seg {
   display: inline-flex;
 }
-.seg button {
-  border-radius: 0;
-}
-.seg button:first-child {
-  border-radius: 6px 0 0 6px;
-}
-.seg button:last-child {
-  border-radius: 0 6px 6px 0;
-}
 .seg button.on {
-  background: #4a3622;
+  background: #2a2118;
   border-color: var(--gold-dim);
   color: var(--gold);
 }

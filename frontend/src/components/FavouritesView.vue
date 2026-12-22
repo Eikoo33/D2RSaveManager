@@ -22,21 +22,21 @@ import ItemTooltip from './ItemTooltip.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Sous-onglet Favoris de l'onglet Transfert, en trois colonnes : les listes (dans l'ordre de l'API, avec leur nombre
- * d'objets), les objets de la liste choisie (image et nom de leur instantané, exemplaires trouvés au dernier scan,
- * « introuvable » grisé, avec le dernier endroit où il a été vu), et la fiche du premier exemplaire de l'objet survolé.
- * Sous les objets, la recherche « Ajouter des objets » : un clic sur un résultat l'ajoute à la liste montrée (un refus
- * est un toast), un résultat déjà dans cette liste est marqué ✓ et son clic ne fait rien ; le résultat survolé montre
- * sa fiche dans la colonne de droite.
- * La liste choisie est gardée tant que l'onglet reste monté. Les listes sont celles du module `favourites`, relues à
- * chaque changement des sauvegardes (un échec de leur lecture n'est que le toast du module) ; un refus d'une autre
- * action est affiché dans la colonne de l'action (les listes, ou les objets), jusqu'à l'action suivante.
+ * Favourites sub-tab of the Transfer tab, in three columns: the lists (in the order of the API, with their number of
+ * items), the items of the chosen list (image and name of their snapshot, copies found at the last scan, "not found"
+ * greyed, with the last place where it was seen), and the card of the first copy of the hovered item.
+ * Under the items, the search "Add items": a click on a result adds it to the list shown (a refusal is a toast), a
+ * result already in this list is marked ✓ and its click does nothing; the hovered result shows its card in the right
+ * column.
+ * The chosen list is kept as long as the tab stays mounted. The lists are those of the `favourites` module, read again
+ * at each change of the saves (a failure to read them is only the toast of the module); a refusal of another action is
+ * shown in the column of the action (the lists, or the items), until the next action.
  */
 followFavourites()
 
 /**
- * objet demandé par `openFavourites` (★ d'une ligne) : seules les listes qui le contiennent (un de leurs objets a un
- * exemplaire de cet id) sont montrées, et ses lignes mises en évidence, jusqu'à ce que ✕ montre toutes les listes
+ * item asked by `openFavourites` (★ of a row): only the lists that hold it (one of their items has a copy with this id)
+ * are shown, and its rows highlighted, until ✕ shows all the lists
  */
 const itemFilter = ref<string | null>(null)
 watch(
@@ -49,7 +49,7 @@ const shownLists = computed(() =>
   itemFilter.value === null ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
 )
 
-/** nom de la liste choisie ; la première montrée quand elle n'est pas (ou plus) montrée */
+/** name of the chosen list; the first one shown when it is not (or no longer) shown */
 const chosenName = ref<string | null>(null)
 const current = computed(() => shownLists.value.find((l) => l.name === chosenName.value) ?? shownLists.value[0])
 function choose(l: FavouriteList) {
@@ -57,11 +57,11 @@ function choose(l: FavouriteList) {
   entryRefusal.value = null
 }
 
-/** refus de la dernière action sur les listes (créer, renommer, supprimer), puis sur les objets de la liste choisie */
+/** refusal of the last action on the lists (create, rename, delete), then on the items of the chosen list */
 const listRefusal = ref<string | null>(null)
 const entryRefusal = ref<string | null>(null)
 
-/** lance une action du module ; vrai si elle a réussi, sinon son refus est gardé */
+/** runs an action of the module; true if it succeeded, otherwise its refusal is kept */
 async function run(refusal: typeof listRefusal, action: () => Promise<void>): Promise<boolean> {
   refusal.value = null
   try {
@@ -73,7 +73,7 @@ async function run(refusal: typeof listRefusal, action: () => Promise<void>): Pr
   }
 }
 
-/** nom de la nouvelle liste en cours de saisie */
+/** name of the new list being typed */
 const draft = ref('')
 async function create() {
   const name = draft.value.trim()
@@ -84,14 +84,14 @@ async function create() {
   }
 }
 
-/** liste en cours de renommage, et le nom saisi */
+/** list being renamed, and the name typed */
 const editing = ref<string | null>(null)
 const renameText = ref('')
 function startRename(l: FavouriteList) {
   editing.value = l.name
   renameText.value = l.name
 }
-/** un nom vide ou inchangé abandonne le renommage ; un refus garde le champ ouvert */
+/** an empty or unchanged name gives up the renaming; a refusal keeps the field open */
 async function submitRename(l: FavouriteList) {
   const name = renameText.value.trim()
   const wasCurrent = l === current.value
@@ -115,27 +115,27 @@ function removeEntry(l: FavouriteList, e: FavouriteItem) {
 }
 
 /**
- * marque d'un résultat de la recherche déjà dans la liste montrée (un de ses objets a un exemplaire de cet id) : son
- * clic ne fait rien. Un objet peut être dans autant de listes qu'on veut : un objet d'une autre liste n'est pas marqué.
+ * mark of a search result already in the list shown (one of its items has a copy with this id): its click does nothing.
+ * An item can be in any number of lists: an item of another list is not marked.
  */
 const alreadyIn = (l: FavouriteList, r: ItemRecord) =>
   l.entries.some((e) => e.copies.some((c) => c.id === r.id)) ? t('favourites.alreadyInList') : null
-/** ajoute le résultat cliqué à la liste montrée ; un refus est un toast d'erreur du module, comme le + des lignes */
+/** adds the clicked result to the list shown; a refusal is an error toast of the module, like the + of the rows */
 function addResult(l: FavouriteList, r: ItemRecord) {
   void toggleFavourite(l.name, r, true)
 }
 
 /**
- * met les objets trouvés de la liste dans le tampon (la liste ne change pas ; proposé dès qu'un objet est trouvé, comme
- * dans le panneau des favoris) ; un refus s'affiche sur ses objets
+ * puts the items found of the list into the buffer (the list does not change; offered as soon as an item is found, as
+ * in the favourites panel); a refusal is shown above its items
  */
 function toBuffer(l: FavouriteList) {
   void run(entryRefusal, () => favouritesToBuffer(l.name))
 }
 
-/** identifiant du jeu de l'objet survolé, dont la fiche (premier exemplaire) est montrée */
+/** game identifier of the hovered item, whose card (first copy) is shown */
 const hoveredId = ref<string | null>(null)
-/** résultat de la recherche survolé ou pris par le clavier : sa fiche passe devant celle de l'objet survolé */
+/** search result hovered or taken by the keyboard: its card goes before the one of the hovered item */
 const hoveredResult = ref<ItemRecord | null>(null)
 const hovered = computed(
   () => hoveredResult.value ?? current.value?.entries.find((e) => e.id === hoveredId.value)?.copies[0],
@@ -256,8 +256,8 @@ function hover(e: FavouriteItem) {
 </template>
 
 <style scoped>
-/* l'onglet défile en entier : les listes, les objets de la liste choisie, puis la colonne de la fiche ; contenu
-   centré sur la largeur des pages (.centred-page de style.css) */
+/* the tab scrolls as a whole: the lists, the items of the chosen list, then the column of the card; content centred on
+   the width of the pages (.centred-page of style.css) */
 .favourites-view {
   height: 100%;
   overflow: auto;
@@ -275,7 +275,7 @@ h3,
 h4 {
   margin: 0;
 }
-/* recherche d'objets à ajouter, sous les objets de la liste choisie */
+/* search of items to add, under the items of the chosen list */
 .add-items {
   display: flex;
   flex-direction: column;
@@ -299,7 +299,7 @@ ul {
   gap: 8px;
   padding: 5px 8px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 .lists li:hover {
@@ -329,7 +329,7 @@ ul {
   display: flex;
   gap: 2px;
 }
-/* ✎ et la corbeille à la même taille, lisibles dans la couleur des boutons icônes */
+/* ✎ and the bin at the same size, readable in the colour of the icon buttons */
 .tools button {
   display: inline-flex;
   align-items: center;
@@ -342,7 +342,7 @@ ul {
   width: 14px;
   height: 14px;
 }
-/* nouvelle liste : le champ, puis son bouton, à la hauteur du champ */
+/* new list: the field, then its button, at the height of the field */
 .new-list {
   display: flex;
   align-items: stretch;
@@ -356,7 +356,7 @@ ul {
   flex: 1;
   min-width: 0;
 }
-/* filtre des listes de l'objet demandé : une pastille, fermée par ✕ */
+/* filter of the lists of the asked item: a small box, closed by ✕ */
 .item-filter {
   display: inline-flex;
   align-items: center;
@@ -364,11 +364,11 @@ ul {
   margin-bottom: 8px;
   padding: 2px 4px 2px 10px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius);
   color: var(--gold);
   font-size: 12px;
 }
-/* objet demandé : sa ligne est entourée d'or */
+/* asked item: its row is outlined in gold */
 .entry.target {
   border-color: var(--gold);
 }
@@ -393,16 +393,16 @@ ul {
   gap: 8px;
   padding: 4px 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-float);
 }
 .entry:hover {
   background: var(--panel-3);
 }
-/* objet introuvable dans les sauvegardes : grisé */
+/* item not found in the saves: greyed */
 .entry.missing {
   opacity: 0.5;
 }
-/* l'image, et la marque d'identifiant en double posée dans son coin haut gauche (comme ItemTile) */
+/* the image, and the mark of a duplicated identifier set in its top left corner (like ItemTile) */
 .icon-box {
   position: relative;
   display: flex;
@@ -413,8 +413,8 @@ ul {
   top: -2px;
   left: -2px;
   padding: 1px;
-  border-radius: 3px;
-  background: rgba(8, 7, 6, 0.8);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
 }
 .text {
   display: flex;
@@ -431,7 +431,7 @@ ul {
   font-size: 12px;
   line-height: 1.3;
 }
-/* la colonne de la fiche s'arrête sous son contenu et reste en vue, en haut, pendant que l'onglet défile */
+/* the column of the card stops under its content and stays in view, at the top, while the tab scrolls */
 .item-card {
   align-self: start;
   position: sticky;

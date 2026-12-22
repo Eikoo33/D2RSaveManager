@@ -3,19 +3,19 @@ import { computed } from 'vue'
 import { formatNumber, t } from '../i18n'
 
 /**
- * Niveau puis barre de progression de l'expérience vers le niveau suivant (pleine au niveau maximum) et son texte :
- * sur la carte du mercenaire et en tête de l'onglet Personnage.
+ * Level, then bar of the experience towards the next level (full at the maximum level) and its text: on the card of the
+ * mercenary and at the top of the Character tab.
  */
 const props = defineProps<{
   level: number
   experience: number
-  /** expérience au début du niveau actuel */
+  /** experience at the start of the current level */
   levelExperience: number
-  /** expérience du niveau suivant ; null au niveau maximum */
+  /** experience of the next level; null at the maximum level */
   nextLevelExperience: number | null
 }>()
 
-/** progression dans le niveau, en pour cent arrondis à l'inférieur ; 100 au niveau maximum */
+/** progress in the level, in per cent rounded down; 100 at the maximum level */
 const percent = computed(() => {
   const { experience, levelExperience, nextLevelExperience } = props
   if (nextLevelExperience === null) return 100
@@ -49,12 +49,12 @@ const text = computed(() => {
 .xp-level {
   margin-top: 4px;
 }
-/* barre d'expérience : fond des pastilles, remplie en or-sombre jusqu'à la progression */
+/* experience bar: background of the badges, filled in dark gold up to the progress */
 .xp-bar {
   height: 6px;
   margin-top: 3px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--panel-2);
   overflow: hidden;
 }

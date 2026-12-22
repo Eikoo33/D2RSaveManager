@@ -182,7 +182,7 @@ async function remove(f: FolderInfo) {
   gap: 8px;
   padding: 14px 10px;
   border-right: 1px solid var(--border);
-  background: rgba(22, 19, 15, 0.7);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
   min-width: 0;
   /* many folders: the menu scrolls on its own, within the height of the tab */
   min-height: 0;
@@ -210,7 +210,7 @@ li {
   align-items: center;
   gap: 8px;
   padding: 7px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   cursor: pointer;
   border: 1px dashed transparent;
   transition:
@@ -221,7 +221,7 @@ li:hover {
   background: var(--panel-3);
 }
 li.active {
-  background: #2e2419;
+  background: var(--panel-2);
   color: var(--gold);
 }
 li.root {
@@ -229,7 +229,7 @@ li.root {
 }
 li.drop {
   border-color: var(--gold);
-  background: rgba(212, 173, 98, 0.14);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
 }
 .fold {
   display: inline-block;
