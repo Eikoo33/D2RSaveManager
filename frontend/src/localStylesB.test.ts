@@ -118,6 +118,19 @@ describe.each(PART_B)('local style of $file', ({ file, colours: keptColours = {}
   })
 })
 
+describe('fixes of the local styles', () => {
+  it('keeps the header of the log on the background of its window', () => {
+    const body = components['./components/LogPanel.vue'].split('\nth {')[1].split('}')[0]
+    expect(body).toContain('background: var(--panel);')
+  })
+
+  it('derives the border of a tinted badge from its text, whatever the form of the colour', () => {
+    const source = components['./components/ItemBadges.vue']
+    const body = source.split('\n.tinted,\n.badge-ethereal,\n.badge-skilltab {')[1].split('}')[0]
+    expect(body).toContain('border-color: color-mix(in srgb, currentColor 40%, transparent);')
+  })
+})
+
 describe('elements that float', () => {
   it.each([
     ['App', '.toast'],
