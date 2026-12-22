@@ -749,6 +749,14 @@ describe('page of the backups', () => {
     expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-rows: minmax(0, 1fr);')
   })
 
+  it('gives an open backup the height of its characters, and keeps three rows of the history', () => {
+    const open = rule(scoped('BackupView'), '.work:has(.copy-head)')
+    expect(open).toContain('grid-template-rows: auto minmax(var(--history-min), 1fr);')
+    expect(rule(scoped('BackupView'), '.work')).toContain('--history-min: 210px;')
+    // a row of the history takes two lines in a narrow page
+    expect(rule(narrow('BackupView'), '.work')).toContain('--history-min: 270px;')
+  })
+
   it('writes the result of a backup and its folder on the same line', () => {
     expect(rule(scoped('BackupState'), '.run-result code')).not.toContain('display:')
   })

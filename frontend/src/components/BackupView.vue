@@ -56,13 +56,20 @@ usePolling(load, refresh)
   visibility: hidden;
 }
 /* the first row has the height of its content, half of the page at most: beyond, its windows scroll. The history takes
-   the rest */
+   the rest.
+   --history-min: the History window with its title, three rows and its pager */
 .work {
+  --history-min: 210px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: fit-content(50%) minmax(0, 1fr);
   gap: var(--window-gap);
   min-height: 0;
+}
+/* a backup is open (.copy-head of BackupRestore): the first row takes the height that its characters need, the history
+   keeps its minimum */
+.work:has(.copy-head) {
+  grid-template-rows: auto minmax(var(--history-min), 1fr);
 }
 .top-row {
   display: grid;
@@ -72,6 +79,10 @@ usePolling(load, refresh)
   min-height: 0;
 }
 @container settings-page (width <= 1300px) {
+  /* a row of the history takes two lines */
+  .work {
+    --history-min: 270px;
+  }
   .top-row {
     grid-template-columns: 256px minmax(0, 1fr);
   }
