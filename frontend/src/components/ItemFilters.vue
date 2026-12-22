@@ -16,7 +16,7 @@ const props = defineProps<{
   /** values offered by the last results; none before the first ones */
   facets: Pick<ItemPage, 'qualities' | 'categories' | 'codes' | 'owners'> | null
 }>()
-const emit = defineEmits<{ change: [change: Partial<ItemFilterValues>]; reset: [] }>()
+const emit = defineEmits<{ change: [change: Partial<ItemFilterValues>] }>()
 
 /** a filter as the model of its field */
 const field = <K extends keyof ItemFilterValues>(name: K) =>
