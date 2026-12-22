@@ -227,12 +227,12 @@ followFavourites()
         <div ref="listEl" class="list scroll" tabindex="-1">
           <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
-            <div v-if="isGroup(g)" class="result">
+            <!-- the whole line opens the group, its empty column of buttons included; the button serves the keyboard -->
+            <div v-if="isGroup(g)" class="result" @click="toggleGroup(g)">
               <button
                 class="row group-row"
                 :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
                 :aria-expanded="expanded.has(g.key)"
-                @click="toggleGroup(g)"
               >
                 <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
                 <div class="col-name">
@@ -346,6 +346,9 @@ followFavourites()
 }
 .spacer {
   flex: 1;
+}
+.result:has(> .group-row) {
+  cursor: pointer;
 }
 .result:has(> .group-row.open) {
   background: var(--panel-2);

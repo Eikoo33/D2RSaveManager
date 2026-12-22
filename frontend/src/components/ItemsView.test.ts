@@ -817,6 +817,21 @@ describe('search', () => {
       expect(w.findAll('.row.child')).toHaveLength(0)
     })
 
+    it('a click beside the banner, in its empty column of buttons, also opens and closes the group', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      const [banner, plain] = w.findAll('.list > .result')
+      for (const beside of [banner.get('.row-buttons'), banner]) {
+        await beside.trigger('click')
+        expect(w.get('.group-row').attributes('aria-expanded')).toBe('true')
+        await beside.trigger('click')
+        expect(w.get('.group-row').attributes('aria-expanded')).toBe('false')
+      }
+      // beside a plain row, it selects nothing
+      await plain.get('.row-buttons').trigger('click')
+      expect(w.find('.row.sel').exists()).toBe(false)
+    })
+
     it('each copy of an open group shows the lines that differ, not a result alone', async () => {
       const shako = (id: string, defense: number) =>
         rec(id, { name: 'Harlequin Crest', defense, properties: ['+2 to All Skills'] })
