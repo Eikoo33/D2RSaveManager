@@ -20,7 +20,8 @@ import UniquePanel from './UniquePanel.vue'
  * 2. the favourite lists that hold the item, except on a read-only sheet;
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
- * floats, and its band becomes the grip that moves the card. The page places the column and gives its width.
+ * floats, and its band becomes the grip that moves the card. A floating card is a dialog, and its band has a ✕ when the
+ * page listens to `close`. The page places the column and gives its width.
  */
 const props = withDefaults(
   defineProps<{
@@ -32,9 +33,12 @@ const props = withDefaults(
     size?: boolean
     copies?: boolean
     floating?: boolean
+    /** listener of `close`, declared as a prop to know whether the page can close the card */
+    onClose?: () => void
   }>(),
   { copies: true },
 )
+const emit = defineEmits<{ close: [] }>()
 
 const column = ref<HTMLElement | null>(null)
 const { dragging, style, startDrag, keepInside } = useDraggableCard(column, () => props.floating)
@@ -43,14 +47,31 @@ watch(() => props.item, keepInside, { flush: 'post' })
 </script>
 
 <template>
-  <div ref="column" class="card-column" :class="{ floating, dragging }" :style="style">
+  <div
+    ref="column"
+    class="card-column"
+    :class="{ floating, dragging }"
+    :style="style"
+    :role="floating ? 'dialog' : undefined"
+    :aria-label="floating ? t('itemCard.label') : undefined"
+  >
     <div class="card-block description">
       <div
         v-if="place || (size && item.invWidth && item.invHeight)"
         class="where"
-        :class="{ grip: floating }"
+        :class="{ grip: floating, closable: floating && onClose }"
         @pointerdown="startDrag"
       >
+        <button
+          v-if="floating && onClose"
+          type="button"
+          class="ghost close"
+          :title="t('close')"
+          :aria-label="t('close')"
+          @click="emit('close')"
+        >
+          ✕
+        </button>
         <template v-if="place">
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}<OwnerLink
@@ -106,6 +127,15 @@ watch(() => props.item, keepInside, { flush: 'post' })
   border-bottom: 1px solid var(--border);
   background: var(--panel);
   font-size: 13.5px;
+}
+/* room for the close button, in the corner of the band */
+.where.closable {
+  padding-right: 40px;
+}
+.close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
 }
 .owner {
   font-weight: 600;

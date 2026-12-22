@@ -892,6 +892,7 @@ const messages = {
   'items.pick': 'Select an item to see its full description.<br />Arrow keys ↑ ↓ to navigate.',
 
   // item card
+  'itemCard.label': 'Item card',
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptional',
   'tier.elite': 'Elite',
