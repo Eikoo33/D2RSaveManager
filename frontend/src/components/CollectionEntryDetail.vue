@@ -11,8 +11,8 @@ import OwnerLink from './OwnerLink.vue'
  * Detail of a found entry of the collection wall: its find (date, origin, source), then where its copies are according
  * to the last scan, those socketed in the same item on one line followed by "×n" (`groupCopies`). Each line opens the
  * sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel takes the
- * focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is rounded and moves by
- * its head.
+ * focus (`tabindex="-1"`); ✕ emits `close`. It is docked in its page, square; with `floating`, it is rounded and moves
+ * by its head.
  */
 const props = defineProps<{ entry: CollectionEntry; originLabels: Record<FindOrigin, string>; floating?: boolean }>()
 const emit = defineEmits<{ close: [] }>()

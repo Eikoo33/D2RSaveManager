@@ -434,7 +434,7 @@ describe('FavouritesView, items of the list', () => {
     expect(w.get('.entries-column .refused.error-text').text()).toBe('Not in the list.')
   })
 
-  it('puts the chosen list in the buffer through the module (what happens to the items: favourites.test.ts)', async () => {
+  it('puts the chosen list in the buffer by the module (what happens to the items: favourites.test.ts)', async () => {
     const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '1a2b3c4d' } as BufferedItem
     const toBuffer = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
       favourites: { lists: [list('Build', [GRIP])] },

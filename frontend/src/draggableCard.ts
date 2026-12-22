@@ -20,7 +20,8 @@ export function useDraggableCard(card: Ref<HTMLElement | null>, floating: () => 
     // the translation is counted before the zoom of the page, the pointer after it; an older browser has no such field
     const zoom = el.currentCSSZoom || 1
     // the left and top edges win: a card taller than the window keeps its band in view
-    const kept = (distance: number, before: number, after: number) => Math.max(-before, Math.min(distance, after)) / zoom
+    const kept = (distance: number, before: number, after: number) =>
+      Math.max(-before, Math.min(distance, after)) / zoom
     return (x: number, y: number) => {
       offset.value = {
         x: from.x + kept(x, box.left, innerWidth - box.right),

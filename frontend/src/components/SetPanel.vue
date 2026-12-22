@@ -7,8 +7,8 @@ import CopyList from './CopyList.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Block of the items of the set of the item shown, under its card, and who owns them (characters and stashes, active and archived). With `readOnly`
- * (read-only sheet of a backup copy), the owners as plain text, without a link.
+ * Block of the items of the set of the item shown, under its card, and who owns them (characters and stashes, active
+ * and archived). With `readOnly` (read-only sheet of a backup copy), the owners as plain text, without a link.
  */
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 

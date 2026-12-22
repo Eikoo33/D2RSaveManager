@@ -108,7 +108,8 @@
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   /* rim and deep shadow of what floats over the page */
   --shadow-float:
-    0 0 0 1px var(--black), 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 color-mix(in srgb, var(--gold) 18%, transparent);
+    0 0 0 1px var(--black), 0 14px 30px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 color-mix(in srgb, var(--gold) 18%, transparent);
   /* titles, then text and numbers */
   --display: 'Cinzel', Georgia, serif;
   --body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
@@ -570,8 +571,8 @@ input::placeholder {
   font-weight: normal;
   color: var(--muted);
 }
-/* images of a title band and of the pieces of a set: always the small square, over the height that ItemTypeIcon writes on
-   a tall item (inline, hence !important) */
+/* images of a title band and of the pieces of a set: always the small square, over the height that ItemTypeIcon writes
+   on a tall item (inline, hence !important) */
 .card-block .type-icon.small {
   height: 26px !important;
 }

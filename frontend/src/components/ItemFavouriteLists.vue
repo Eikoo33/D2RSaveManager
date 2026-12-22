@@ -5,8 +5,8 @@ import { t } from '../i18n'
 
 /**
  * Block of the favourite lists that hold an item read (`itemId`: `ItemRecord.id`), second block of its card
- * (`ItemCardColumn`): a single band, its title with a golden ★, then one chip per list, in the order of the lists. Absent when no
- * list holds the item; read-only. The view that shows it follows the favourites (`followFavourites()`).
+ * (`ItemCardColumn`): a single band, its title with a golden ★, then one chip per list, in the order of the lists.
+ * Absent when no list holds the item; read-only. The view that shows it follows the favourites (`followFavourites()`).
  */
 const props = defineProps<{ itemId: string }>()
 
