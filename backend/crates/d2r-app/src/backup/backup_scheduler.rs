@@ -300,6 +300,7 @@ mod tests {
                 failed_files: 0,
                 copied_names: None,
                 error: None,
+                failures: Vec::new(),
                 git: None,
             })
         }

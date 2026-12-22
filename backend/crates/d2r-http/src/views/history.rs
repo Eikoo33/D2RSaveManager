@@ -81,6 +81,9 @@ pub(crate) struct BackupRunRow {
     pub error: Option<String>,
     /// Files that could not be copied.
     pub failed_files: u32,
+    /// Every cause of failure, `error` first; `error` alone for a copy recorded before this
+    /// list.
+    pub failures: Vec<String>,
     /// Short hash of the commit made.
     pub git_commit: Option<String>,
     /// git error, or remark (no upstream branch).
@@ -143,6 +146,11 @@ impl BackupRunRow {
             duration_ms: millis::of(run.duration),
             error: run.error.clone(),
             failed_files: run.failed_files,
+            failures: if run.failures.is_empty() {
+                run.error.iter().cloned().collect()
+            } else {
+                run.failures.clone()
+            },
             git_commit: git.and_then(|git| git.commit.clone()),
             git_message: git.and_then(|git| git.message.clone()),
             git_status: git.map(|git| git.status),
@@ -336,9 +344,10 @@ mod tests {
                 copied_files: 2,
                 unchanged_files: 3,
                 copied_bytes: 4096,
-                failed_files: 1,
+                failed_files: 2,
                 copied_names: Some("A.d2s\nB.d2s".to_owned()),
                 error: Some("C.d2s : locked".to_owned()),
+                failures: vec!["C.d2s : locked".to_owned(), "D.d2s : locked".to_owned()],
                 git,
             },
         }
@@ -353,8 +362,17 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&BackupRunRow::of(&copy(Some(git)))).expect("serializable"),
-            r#"{"copiedBytes":4096,"copiedFiles":2,"copiedNames":"A.d2s\nB.d2s","createdFolder":true,"durationMs":12,"error":"C.d2s : locked","failedFiles":1,"gitCommit":"abc1234","gitMessage":"no upstream branch","gitStatus":"COMMITTED","id":4,"sourceDir":"C:/saves","startedAt":"2026-01-01T00:00:00.000Z","targetDirs":["D:/copies/20260101"],"triggerType":"GAME_STOP","unchangedFiles":3}"#
+            r#"{"copiedBytes":4096,"copiedFiles":2,"copiedNames":"A.d2s\nB.d2s","createdFolder":true,"durationMs":12,"error":"C.d2s : locked","failedFiles":2,"failures":["C.d2s : locked","D.d2s : locked"],"gitCommit":"abc1234","gitMessage":"no upstream branch","gitStatus":"COMMITTED","id":4,"sourceDir":"C:/saves","startedAt":"2026-01-01T00:00:00.000Z","targetDirs":["D:/copies/20260101"],"triggerType":"GAME_STOP","unchangedFiles":3}"#
         );
+    }
+
+    #[test]
+    fn a_copy_recorded_before_the_list_of_its_failures_is_served_with_its_error_alone() {
+        let mut old = copy(None);
+        old.run.failures = Vec::new();
+        assert_eq!(BackupRunRow::of(&old).failures, ["C.d2s : locked"]);
+        old.run.error = None;
+        assert_eq!(BackupRunRow::of(&old).failures, Vec::<String>::new());
     }
 
     #[test]
