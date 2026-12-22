@@ -45,7 +45,9 @@ defineEmits<{
     <span class="name" :title="character.name" :style="{ color: classColor(character.classId) }"
       >{{ character.name }}</span
     >
-    <span class="class faint" :title="character.className">{{ character.className }}</span>
+    <span class="class faint" :title="character.className"
+      ><span class="class-name">{{ character.className }}</span></span
+    >
     <span
       v-if="character.hardcore && character.dead"
       class="badge dead"
@@ -108,7 +110,7 @@ defineEmits<{
   border: 1px solid var(--border-strong);
 }
 .name,
-.class {
+.class-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -118,11 +120,25 @@ defineEmits<{
   font-size: 14.5px;
   font-weight: 600;
 }
-/* the class only takes the room left by the name: it is cut first */
+/* the class only takes the room left by the name: it is cut first. The gap before it is its own, so that the name takes
+   this gap too when no room is left for the class */
 .class {
   flex: 1 1 0;
   min-width: 0;
+  margin-left: -8px;
   font-size: 12px;
+  container: row-class / inline-size;
+}
+.class-name {
+  display: block;
+  padding-left: 8px;
+}
+/* under 4 letters and their ellipsis, nothing is shown; a screen reader still reads the class, and the portrait has it
+   in its tooltip */
+@container row-class (width < 42px) {
+  .class-name {
+    opacity: 0;
+  }
 }
 .badge {
   flex: none;

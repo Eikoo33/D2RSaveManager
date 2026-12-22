@@ -639,9 +639,32 @@ describe('narrow list of the characters beside an open sheet', () => {
     expect(rule(view, '.layout.stash-view')).toContain('--list-width: 300px;')
   })
 
+  it('puts the two labelled filters side by side, at equal widths, never narrower than their values', () => {
+    const field = rule(view, '.layout.has-drawer .form-field')!
+    expect(field).toContain('flex: 1 1 0;')
+    expect(field).not.toContain('min-width')
+    // a track in minmax(0, 1fr) would let the field shrink under its longest value
+    expect(rule(view, '.form-field')).toContain('grid-template-columns: 1fr;')
+    expect(rule(view, '.toolbar')).toContain('align-items: flex-end;')
+    // height of a select, even with the tallest shape (2×4)
+    expect(rule(scoped('SizeSelect'), '.trigger')).toMatch(/min-height: 36px;\s*padding: 5px 10px;/)
+    expect(rule(view, '.layout.has-drawer .toolbar > :is(input, select)')).toContain('flex: 1 1 100%;')
+  })
+
+  it('hides the class of a row, instead of cutting it to a letter or two, where 4 letters do not fit', () => {
+    const row = scoped('CharacterRow')
+    expect(rule(row, '.class')).toContain('container: row-class / inline-size;')
+    const narrow = row.split('@container row-class (width < 42px) {')[1]?.split('\n}')[0] ?? ''
+    // transparent and not removed: a screen reader still reads it
+    expect(rule(narrow, '.class-name')).toContain('opacity: 0;')
+    // the gap before the class is inside it: without room for the class, the name takes the gap too
+    expect(rule(row, '.class')).toContain('margin-left: -8px;')
+    expect(rule(row, '.class-name')).toContain('padding-left: 8px;')
+  })
+
   it('keeps a character on one line: the class is cut before the name, the level never', () => {
     const row = scoped('CharacterRow')
-    expect(rule(row, '.name,\n.class')).toContain('white-space: nowrap;')
+    expect(rule(row, '.name,\n.class-name')).toContain('white-space: nowrap;')
     expect(rule(row, '.name')).not.toContain('flex')
     expect(rule(row, '.class')).toContain('flex: 1 1 0;')
     expect(rule(row, '.level')).toContain('flex: none;')
