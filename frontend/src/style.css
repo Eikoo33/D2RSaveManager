@@ -1,39 +1,60 @@
+/* fonts of the application (assets/fonts, with their OFL licence): local files, nothing is requested from the network */
+@font-face {
+  font-family: 'Cinzel';
+  src: url('./assets/fonts/cinzel-var.ttf');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('./assets/fonts/sourcesans3-var.ttf');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
 :root {
-  --bg: #0e0c0a;
-  --panel: #16130f;
-  --panel-2: #1e1914;
-  --panel-3: #272019;
-  /* tuiles d'objets en grille (.tile-grid) : tampon et panneau des favoris de Transfert › Déplacer */
+  --bg: #0b0a09;
+  --panel: #141210;
+  --panel-2: #1d1a17;
+  --panel-3: #26221d;
+  /* item tiles in a grid (.tile-grid): buffer and favourites panel of Transfer › Move */
   --tile-width: 220px;
   --tile-height: 64px;
   --tile-gap: 6px;
-  --border: #3a2f23;
-  --border-strong: #5a4733;
-  --text: #ece3d3;
-  --muted: #a3967f;
-  --faint: #6f6453;
-  --gold: #d4ad62;
-  --gold-dim: #8f7340;
+  --border: #3a3127;
+  --border-strong: #5a4a30;
+  --text: #e9dcc0;
+  --muted: #bcb09a;
+  --faint: #9a8f7d;
+  --gold: #c9a45c;
+  /* golds of the graphic base: pale (highlighted titles), dim (hover, gauges), deep (thin lines of the frames) */
+  --gold-pale: #e3c98a;
+  --gold-dim: #8a6d3b;
+  --gold-deep: #6e5630;
+  --sapphire: #3f6fc6;
   --red: #d9534a;
-  /* texte des messages d'erreur : contraste ≥ 5,7:1 sur les panneaux et le fond rouge des bannières */
+  /* red of the game texts (colour code ÿc1): unmet requirements, Warlock class */
+  --game-red: #ff4d4d;
+  /* text of the error messages: contrast ≥ 5.7:1 on the panels and on the red background of the banners */
   --error: #ff6b5e;
-  /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du bleu (affiché) */
+  /* items of the move buffer: button and mark, distinct from the gold (chosen) and from the blue (shown) */
   --buffer: #4fc3d9;
-  /* identifiant du jeu en double (objet dupliqué) : marque orange, distincte de l'or (choisi), du cyan (tampon) et du
-     rouge (refus, inutilisable) */
+  /* duplicated game identifier (duped item): orange mark, distinct from the gold (chosen), from the cyan (buffer) and
+     from the red (refusal, unusable) */
   --duplicate: #ff9a3c;
-  /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
+  /* footprint of the dragged item, where it would fit (red: --red) */
   --footprint: #f4f1ea;
-  /* fond d'un objet inutilisable (conditions non remplies), comme le fond rouge du jeu */
+  /* background of an unusable item (requirements not met), like the red background of the game */
   --unusable-bg: rgba(150, 18, 14, 0.62);
-  /* objet affiché (sa fiche ouverte) : contour bleu, distinct de l'or (choisi), du cyan (tampon, arrivée), du blanc
-     (empreinte) et du rouge (inutilisable) */
+  /* item shown (its card open): blue outline, distinct from the gold (chosen), from the cyan (buffer, arrival), from
+     the white (footprint) and from the red (unusable) */
   --selected: #4d8dff;
   --blue: #6a8fd8;
-  /* source charme des compositions (statistiques, compétences) : bleu foncé, distinct de --blue (niveau monté par les
-     objets) et de --q-magic ; contraste 4,2:1 sur le fond des infobulles, 3,9:1 sur --panel, 3,6:1 sur --panel-2 */
+  /* charm source of the compositions (statistics, skills): dark blue, distinct from --blue (level raised by the items)
+     and from --q-magic; contrast 4.2:1 on the background of the tooltips, 3.9:1 on --panel, 3.6:1 on --panel-2 */
   --charm: #4a6fc4;
-  /* dégâts par type, couleurs du jeu (écran du mercenaire, fiches des objets) */
+  /* damage by type, colours of the game (mercenary screen, item cards) */
   --dmg-fire: #ff5a4a;
   --dmg-cold: #6f8cff;
   --dmg-lightning: #ffef5a;
@@ -42,29 +63,34 @@
 
   --q-unique: #c8b07a;
   --q-set: #4fd04f;
-  /* bonus d'un set complet (selon le nombre de pièces portées) : or du jeu, son code couleur ÿc4 = rgb(199, 179, 119) */
+  /* bonuses of a complete set (by the number of pieces worn): gold of the game, its colour code ÿc4 = rgb(199, 179,
+     119) */
   --q-set-bonus: #c7b377;
   --q-rare: #f2e35a;
   --q-magic: #8484ff;
   --q-crafted: #ffa53a;
   --q-tempered: #e08cff;
   --q-runeword: #c8b07a;
-  /* nom d'une rune : l'orange du jeu, celui des objets artisanaux */
+  /* name of a rune: the orange of the game, the one of the crafted items */
   --q-rune: var(--q-crafted);
   --q-normal: #e6e6e6;
   --q-inferior: #8d8d8d;
 
-  --radius: 8px;
-  /* largeur prise par le cadre d'un panneau (.panel) : 2 × 12 px de marge intérieure + 2 × 1 px de bordure */
+  --radius: 0;
+  /* width taken by the frame of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
   --panel-frame: 26px;
-  /* hauteur minimale de la liste des objets d'une fiche (personnage, coffre partagé) : dans une fenêtre trop basse,
-     la liste garde cette hauteur et la fiche entière défile (.detail.scroll) pour l'atteindre */
+  /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps
+     this height and the whole sheet scrolls (.detail.scroll) to reach it */
   --list-min-height: 300px;
-  /* largeur maximale des pages centrées (celle des onglets Sauvegardes et Analyses, reprise par Transfert › Favoris) */
+  /* maximum width of the centred pages (the one of the Backups and Scans tabs, reused by Transfer › Favourites) */
   --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  /* titles, then text and numbers */
+  --display: 'Cinzel', Georgia, serif;
+  --body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
   color-scheme: dark;
-  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--body);
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: 14px;
   line-height: 1.45;
   color: var(--text);
@@ -87,10 +113,26 @@ body {
 h1,
 h2,
 h3 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 600;
   letter-spacing: 0.02em;
   margin: 0;
+}
+
+h1,
+h2,
+h3,
+.panel-title {
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+/* count next to a title ("Equipment (10)"): the font of the numbers */
+:is(h1, h2, h3, .title, .panel-title, .group-title, .subgroup-title) .faint {
+  font-family: var(--body);
+}
+
+/* chevron of a foldable title: "▾" is missing from Cinzel, Source Sans 3 has it */
+:is(.group-title, .layout-title) .chevron {
+  font-family: var(--body);
 }
 
 button,
@@ -100,7 +142,7 @@ select {
   color: inherit;
 }
 
-/* un lien présenté en bouton encadré (a.button, fenêtre À propos) suit les mêmes règles que button */
+/* a link shown as a framed button (a.button, About window) follows the same rules as button */
 button,
 a.button {
   cursor: pointer;
@@ -157,7 +199,7 @@ button.danger {
   color: #ffb3ab;
 }
 
-/* lien présenté comme un bouton icône (le « ? » du guide utilisateur) */
+/* link shown as an icon button (the "?" of the user guide) */
 a.ghost {
   display: inline-block;
   line-height: normal;
@@ -191,8 +233,8 @@ a.button.small {
   font-size: 12.5px;
 }
 
-/* bouton présenté en lien (nom d'un objet cliquable dans la colonne de l'onglet Compétences) : le texte seul, dans
-   sa couleur, or et souligné au survol et au focus, comme un nom de propriétaire (OwnerLink) */
+/* button shown as a link (name of a clickable item in the column of the Skills tab): the text alone, in its colour,
+   gold and underlined on hover and focus, like an owner name (OwnerLink) */
 button.link {
   padding: 0;
   border: none;
@@ -241,8 +283,8 @@ input::placeholder {
   color: var(--faint);
 }
 
-/* panneau encadré : tampon, fiche de l'onglet Transfert, panneaux d'équipement, de statistiques, de grilles et
-   d'onglets du coffre partagé ; une largeur fixée sur son contenu y ajoute --panel-frame */
+/* framed panel: buffer, card of the Transfer tab, panels of equipment, statistics, grids and tabs of the shared stash;
+   a width set on its content adds --panel-frame to it */
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -250,10 +292,10 @@ input::placeholder {
   padding: 10px 12px;
 }
 
-/* titre d'un panneau encadré (« Équipement (10) », « Statistiques ») : marges et graisse remises à zéro pour un titre
-   h4 */
-/* grille de tuiles d'objets (ItemTile dans des li) : les colonnes s'élargissent pour remplir toute la largeur (des
-   pistes fixes laissaient une bande vide à droite) ; chaque tuile encadrée, éclairée au survol */
+/* title of a framed panel ("Equipment (10)", "Statistics"): margins reset for an h4, title font set by the rule of
+   h1, h2, h3 */
+/* grid of item tiles (ItemTile in li): the columns widen to fill the full width (fixed tracks left an empty strip on
+   the right); each tile framed, lit on hover */
 .tile-grid {
   list-style: none;
   margin: 0;
@@ -278,7 +320,6 @@ input::placeholder {
 .panel-title {
   margin: 0 0 5px;
   font-size: 11.5px;
-  font-weight: normal;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -318,8 +359,8 @@ input::placeholder {
   border-color: #6b5320;
 }
 
-/* ligne d'une source charme dans une composition (charmTones.ts) : charme en bleu foncé, Torche de l'Enfer en orange
-   (comme un objet artisanal), Annihilus en jaune (comme un objet rare) */
+/* line of a charm source in a composition (charmTones.ts): charm in dark blue, Hellfire Torch in orange (like a crafted
+   item), Annihilus in yellow (like a rare item) */
 .tone-charm {
   color: var(--charm);
 }
@@ -364,8 +405,8 @@ input::placeholder {
 .q-inferior {
   color: var(--q-inferior);
 }
-/* nom d'un objet dans une liste (onglet Objets, favoris, recherche d'objets) : serif gras, pour que la couleur de sa
-   qualité se lise (un unique, presque blanc dans un trait fin) */
+/* name of an item in a list (Items tab, favourites, item search): bold serif, so that the colour of its quality reads
+   (a unique, almost white in a thin stroke) */
 .item-name {
   font-family: Georgia, serif;
   font-weight: 600;
@@ -392,21 +433,21 @@ kbd {
   background: var(--panel-2);
 }
 
-/* bande centrée sur la largeur des pages (--page-width), 22 px de marge au moins de chaque côté : la largeur reste
-   celle de l'élément, seules ses marges intérieures gauche et droite grandissent ; un conteneur de défilement garde
-   ainsi sa barre au bord de la fenêtre, et une barre de sous-onglets s'aligne sur le contenu sous elle (les
-   pourcentages des marges intérieures se rapportent à la même largeur) */
+/* strip centred on the width of the pages (--page-width), at least 22 px of margin on each side: the width stays the
+   one of the element, only its left and right padding grows; a scroll container thus keeps its bar at the edge of the
+   window, and a sub-tab bar lines up with the content under it (the percentages of the padding refer to the same
+   width) */
 .centred-page {
   padding-left: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
   padding-right: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
 }
 
-/* message d'erreur (texte) : même rouge partout */
+/* error message (text): same red everywhere */
 .error-text {
   color: var(--error);
 }
-/* valeur de dégâts d'un type (class="damage <type>") dans la couleur du jeu, les physiques dans celle du texte : titres
-   des types du détail des dégâts (StatSources), ligne des dégâts du mercenaire (StatsPanel) */
+/* damage value of a type (class="damage <type>") in the colour of the game, physical damage in the one of the text:
+   titles of the types in the damage detail (StatSources), damage line of the mercenary (StatsPanel) */
 .damage.fire {
   color: var(--dmg-fire);
 }
@@ -422,10 +463,10 @@ kbd {
 .damage.magic {
   color: var(--dmg-magic);
 }
-/* cases à cocher montrées au survol (modèle Gmail / Google Photos) : une case .hover-check (ou son label) est
-   transparente au repos mais garde sa place et reste atteignable au clavier (jamais display: none) ; elle apparaît
-   quand son hôte .hover-check-host (ligne, carte) est survolé ou contient le focus, et toutes les cases d'une liste
-   restent visibles tant que celle-ci porte .checking (au moins une de ses cases est cochée) */
+/* checkboxes shown on hover (Gmail / Google Photos model): a .hover-check box (or its label) is transparent at rest but
+   keeps its place and stays reachable with the keyboard (never display: none); it appears when its host
+   .hover-check-host (row, card) is hovered or holds the focus, and all the checkboxes of a list stay visible as long as
+   it carries .checking (at least one of its checkboxes is checked) */
 .hover-check {
   opacity: 0;
   transition: opacity 0.1s;

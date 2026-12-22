@@ -8,15 +8,15 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import FolderBadge from './FolderBadge.vue'
 
 /**
- * Objets du set de l'objet affiché, et qui les possède (personnages et coffres, actifs et archivés).
- * Avec `readOnly` (fiche en lecture seule d'une copie de sauvegarde), les propriétaires en simple texte, sans lien.
+ * Items of the set of the item shown, and who owns them (characters and stashes, active and archived). With `readOnly`
+ * (read-only sheet of a backup copy), the owners as plain text, without a link.
  */
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
 const info = ref<SetInfo | null>(null)
 const loading = ref(false)
 
-// une réponse par set, oubliée à chaque nouveau scan
+// one answer per set, forgotten at each new scan
 const cache = new Map<string, SetInfo>()
 watch(
   () => store.revision,
@@ -47,7 +47,7 @@ async function load() {
 }
 watch(() => [props.item.setKey, store.revision], load, { immediate: true })
 
-/** nombre d'objets du set possédés au moins une fois */
+/** number of items of the set owned at least once */
 const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).length
 </script>
 
@@ -109,13 +109,12 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  font-family: Georgia, serif;
+  font-family: var(--display);
   font-size: 14.5px;
   font-weight: 600;
   margin-bottom: 8px;
 }
 .title .faint {
-  font-family: inherit;
   font-size: 11.5px;
   font-weight: normal;
 }

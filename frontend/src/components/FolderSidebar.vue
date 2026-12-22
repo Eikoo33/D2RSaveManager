@@ -1,5 +1,5 @@
 <script lang="ts">
-/** valeurs de sélection des sous-entrées d'« Active characters » (« : » est interdit dans un nom de dossier) */
+/** selection values of the sub-entries of "Active characters" (":" is forbidden in a folder name) */
 export const STASH_VIEW = ':stash'
 export const PLAYED_VIEW = ':played'
 export const MULES_VIEW = ':mules'
@@ -17,27 +17,27 @@ const props = defineProps<{
   folders: FolderInfo[]
   selected: string
   stashCount: number
-  /** personnages actifs joués / mules, null si aucun motif de mules n'est défini */
+  /** active played characters / mules, null if no mule pattern is defined */
   kindCounts: { played: number; mules: number } | null
 }>()
 const emit = defineEmits<{ select: [folder: string] }>()
 
 const dropTarget = ref<string | null>(null)
 
-// sous-entrées d'« Active characters » repliables, choix mémorisé dans le navigateur
+// foldable sub-entries of "Active characters", choice remembered in the browser
 const FOLDED_KEY = 'd2r.sidebarFolded'
 const folded = ref(localStorage.getItem(FOLDED_KEY) === '1')
 function toggleFolded() {
   folded.value = !folded.value
   localStorage.setItem(FOLDED_KEY, folded.value ? '1' : '0')
 }
-/** « Active characters » : un clic n'importe où sur l'entrée l'affiche et replie / déplie ses sous-entrées */
+/** "Active characters": a click anywhere on the entry shows it and folds / unfolds its sub-entries */
 function onEntryClick(f: FolderInfo) {
   if (f.active) toggleFolded()
   emit('select', f.name)
 }
 const SUB_VIEWS = [STASH_VIEW, PLAYED_VIEW, MULES_VIEW]
-/** l'entrée active est mise en évidence quand une de ses sous-entrées, repliées, est sélectionnée */
+/** the active entry is highlighted when one of its sub-entries, folded, is selected */
 const isActiveEntry = (f: FolderInfo) =>
   props.selected === f.name || (f.active && folded.value && SUB_VIEWS.includes(props.selected))
 let dragDepth = 0
@@ -184,12 +184,14 @@ async function remove(f: FolderInfo) {
   border-right: 1px solid var(--border);
   background: rgba(22, 19, 15, 0.7);
   min-width: 0;
-  /* beaucoup de dossiers : le menu défile seul, dans la hauteur de l'onglet */
+  /* many folders: the menu scrolls on its own, within the height of the tab */
   min-height: 0;
   overflow-y: auto;
 }
 .section-title {
+  font-family: var(--display);
   font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--faint);

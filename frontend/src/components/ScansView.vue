@@ -8,8 +8,8 @@ import { changed, refreshStatus, store, toast, toastError } from '../store'
 import { config, saveSettings, settingsChanged } from '../config'
 import { formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
 
-// Onglet Scans : réglages du scan automatique et du scan en continu, historique des scans.
-// historique paginé : 20 lignes par défaut, taille mémorisée
+// Scans tab: settings of the automatic scan and of the continuous scan, history of the scans.
+// paged history: 20 lines by default, size remembered
 const {
   history: scans,
   page,
@@ -32,15 +32,15 @@ const scanStatus = computed(() => {
   ]
 })
 
-/** formulaire rempli depuis la configuration gardée, s'il y en a une */
+/** form filled from the kept configuration, if there is one */
 function fill() {
   if (!config.settings) return
   scanInterval.value = config.settings.scanIntervalMinutes
   liveSeconds.value = config.settings.liveScanSeconds
 }
 /**
- * Formulaire rempli quand la configuration est lue puis chaque fois que les réglages du scan y changent : une saisie
- * en cours reste quand d'autres réglages sont enregistrés (fenêtre Réglages, bascule du mode) ou relus.
+ * Form filled when the configuration is read, then each time the scan settings change in it: an entry in progress stays
+ * when other settings are saved (Settings window, mode switch) or read again.
  */
 watch([() => config.settings?.scanIntervalMinutes, () => config.settings?.liveScanSeconds], fill, { immediate: true })
 
@@ -52,12 +52,12 @@ async function load() {
   }
 }
 
-/** rafraîchit l'historique, sans toucher au formulaire */
+/** refreshes the history, without touching the form */
 async function refresh() {
   try {
     await loadScans()
   } catch {
-    // backend arrêté : la bannière de l'en-tête le signale déjà
+    // backend stopped: the banner of the header already says so
   }
 }
 
@@ -75,7 +75,7 @@ async function saveScans() {
     await refreshStatus()
     toast(t('scans.saved'))
   } catch (e) {
-    // réglages modifiés ailleurs : le formulaire reprend les réglages relus, même si ceux du scan n'ont pas changé
+    // settings modified elsewhere: the form takes the settings read again, even if those of the scan did not change
     if (settingsChanged(e)) fill()
     toastError(e)
   } finally {
@@ -98,12 +98,12 @@ async function scanNow() {
   }
 }
 
-/** lignes du détail d'un scan : statut, fichier (identifiant du personnage ou du coffre), message d'erreur */
+/** lines of the detail of a scan: status, file (identifier of the character or of the stash), error message */
 function detailLines(details: string) {
   return details.split('\n').map((line) => {
     const [status, owner, message] = line.split('\t')
-    // « … » : détail tronqué
-    // « /Azula » : personnage du dossier racine, affiché sans « / »
+    // "…": truncated detail
+    // "/Azula": character of the root folder, shown without "/"
     return owner === undefined
       ? { status: '', owner: status, message: '' }
       : { status, owner: owner.replace(/^\//, ''), message: message ?? '' }
@@ -293,7 +293,6 @@ function triggerLabel(trigger: string): string {
   font-size: 14px;
   color: var(--muted);
   margin: 16px 0 8px;
-  font-family: inherit;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -321,8 +320,8 @@ function triggerLabel(trigger: string): string {
   padding: 7px 12px;
   font-size: 13px;
 }
-/* fenêtre étroite (la ligne demande environ 810 px de fenêtre) : date, déclencheur et durée sur la première ligne,
-   puis le contenu et le résultat chacun sur sa ligne */
+/* narrow window (the line needs a window of about 810 px): date, trigger and duration on the first line, then the
+   content and the result each on its own line */
 @media (max-width: 900px) {
   .row {
     grid-template-columns: 150px minmax(0, 1fr) 60px;

@@ -5,10 +5,10 @@ import OwnerLink from './OwnerLink.vue'
 import FolderBadge from './FolderBadge.vue'
 
 /**
- * Encadré des exemplaires d'un objet (unique, mot runique) : le titre (l'icône en emplacement par défaut, le nom dans la
- * couleur de qualité `tone`, `count` en discret), la phrase `only` quand il est seul, puis chaque propriétaire,
- * l'exemplaire `itemId` marqué, derrière un trait de la couleur `tone`. `info` vaut null tant que la réponse n'est pas là.
- * Avec `readOnly`, les propriétaires en simple texte, sans lien.
+ * Box of the copies of an item (unique, runeword): the title (the icon in the default slot, the name in the quality
+ * colour `tone`, `count` discreet), the sentence `only` when it is the only one, then each owner, the copy `itemId`
+ * marked, behind a line of the colour `tone`. `info` is null as long as the answer is not there. With `readOnly`, the
+ * owners as plain text, without a link.
  */
 defineProps<{
   loading: boolean
@@ -65,7 +65,7 @@ defineProps<{
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-family: Georgia, serif;
+  font-family: var(--display);
   font-size: 14.5px;
   font-weight: 600;
   margin-bottom: 8px;

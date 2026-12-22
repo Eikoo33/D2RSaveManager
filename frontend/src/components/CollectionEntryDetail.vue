@@ -7,10 +7,10 @@ import FolderBadge from './FolderBadge.vue'
 import OwnerLink from './OwnerLink.vue'
 
 /**
- * Détail d'une entrée trouvée du mur de la collection : sa trouvaille (date, origine, source), puis où sont ses
- * exemplaires d'après le dernier scan, ceux sertis dans le même objet sur une ligne suivie de « ×n » (`groupCopies`).
- * Chaque ligne ouvre la fiche de son propriétaire sur l'objet (`OwnerLink`) ;
- * une entrée plus possédée dit qu'il n'en reste aucun. Le panneau prend le focus (`tabindex="-1"`) ; ✕ émet `close`.
+ * Detail of a found entry of the collection wall: its find (date, origin, source), then where its copies are according
+ * to the last scan, those socketed in the same item on one line followed by "×n" (`groupCopies`). Each line opens the
+ * sheet of its owner on the item (`OwnerLink`); an entry no longer owned says that none is left. The panel takes the
+ * focus (`tabindex="-1"`); ✕ emits `close`.
  */
 const props = defineProps<{ entry: CollectionEntry; originLabels: Record<FindOrigin, string> }>()
 const emit = defineEmits<{ close: [] }>()
@@ -19,7 +19,7 @@ const titleId = useId()
 const find = computed(() => props.entry.find!)
 const lines = computed(() => groupCopies(props.entry.copies))
 
-/** emplacement d'un exemplaire ; celui d'un objet serti nomme l'objet qui le sertit */
+/** location of a copy; the one of a socketed item names the item that holds it */
 const place = (c: CollectionCopy) =>
   c.socketedIn ? `${c.locationLabel} · ${t('collection.detail.socketedIn', { item: c.socketedIn })}` : c.locationLabel
 </script>
@@ -70,7 +70,7 @@ const place = (c: CollectionCopy) =>
 </template>
 
 <style scoped>
-/* bloc encadré de la colonne de la fiche, comme celle de l'onglet Objets */
+/* framed block of the card column, like the one of the Items tab */
 .entry-detail {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -90,9 +90,7 @@ const place = (c: CollectionCopy) =>
 }
 h3 {
   margin: 0;
-  font-family: Georgia, serif;
   font-size: 15px;
-  font-weight: 600;
 }
 .facts {
   margin: 10px 0 0;

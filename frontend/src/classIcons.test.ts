@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import { CLASS_IMAGE, classColor } from './classIcons'
 
-describe('couleur des classes', () => {
-  it('donne la teinte de chaque classe connue', () => {
+describe('class colours', () => {
+  it('gives the colour of each known class', () => {
     expect(classColor(0)).toBe('#d9b04e')
     expect(classColor(1)).toBe('#6fa8ff')
-    expect(classColor(7)).toBe('#e0574f')
+    expect(classColor(7)).toBe('var(--game-red)')
   })
 
-  it("garde l'or pour une classe inconnue", () => {
+  it('keeps the gold for an unknown class', () => {
     expect(classColor(8)).toBe('var(--gold)')
     expect(classColor(-1)).toBe('var(--gold)')
   })
 })
 
 describe('images', () => {
-  it("associe à chaque classe l'image de son nom, dans l'ordre du jeu", () => {
+  it('gives each class the image of its name, in the order of the game', () => {
     const files = CLASS_IMAGE.map((url) => url?.split('/').pop())
     expect(files).toEqual([
       'amazon.webp',

@@ -61,62 +61,62 @@ import { skillKey } from '../skillKeys'
 const props = defineProps<{
   character: CharacterInfo
   folders: FolderInfo[]
-  /** objet à sélectionner (navigation depuis un autre écran) */
+  /** item to select (navigation from another screen) */
   focus?: { itemId: string; seq: number } | null
   /**
-   * jour d'une copie de sauvegarde (`AAAAMMJJ`) : la fiche est alors celle du personnage dans cette copie, en lecture
-   * seule (aucun déplacement, aucun tampon, aucun lien vers les sauvegardes)
+   * day of a copy of a save backup (`YYYYMMDD`): the sheet is then the one of the character in that copy, read-only (no
+   * move, no buffer, no link to the saves)
    */
   backupDay?: string
 }>()
 const emit = defineEmits<{ close: [] }>()
 
 /**
- * fiche d'une copie de sauvegarde : rien n'écrit ni ne déplace, et rien ne touche la sélection ni le tampon, dont les
- * objets sont ceux des sauvegardes (un objet de la copie peut avoir l'id d'un objet du personnage des sauvegardes)
+ * sheet of a backup copy: nothing writes or moves, and nothing touches the selection or the buffer, whose items are
+ * those of the saves (an item of the copy can have the id of an item of the character in the saves)
  */
 const readOnly = !!props.backupDay
 
 const items = ref<ItemRecord[]>([])
-/** sources charmes colorées dans les compositions des onglets (statistiques, compétences), d'après ces objets */
+/** charm sources coloured in the compositions of the tabs (statistics, skills), from these items */
 provideSourceTones(items)
-/** cases des grilles prises par des objets cachés (objets divers non listés) */
+/** cells of the grids taken by hidden items (miscellaneous items not listed) */
 const hiddenCells = ref<OccupiedCells[]>([])
-/** objets cachés des grilles et de l'équipement : dans les layouts seulement, jamais dans la liste */
+/** hidden items of the grids and of the equipment: in the layouts only, never in the list */
 const hiddenItems = ref<ItemRecord[]>([])
-/** groupes « un seul par inventaire » que l'inventaire contient plusieurs fois */
+/** "only one per inventory" groups that the inventory holds several times */
 const carryConflicts = ref<CarryConflict[]>([])
 /**
- * statistiques du personnage et de son mercenaire (aucune avant la première lecture) : montrées dans leurs blocs, et
- * leurs exigences non remplies en rouge sur la fiche d'un objet
+ * statistics of the character and of its mercenary (none before the first read): shown in their blocks, and their unmet
+ * requirements in red on the card of an item
  */
 const stats = ref<CharacterStats | null>(null)
 const mercenaryStats = ref<MercenaryStats | null>(null)
-/** identité du mercenaire (nom, type, expérience) : la carte en tête de son bloc */
+/** identity of the mercenary (name, type, experience): the card at the top of its block */
 const mercenary = ref<MercenaryInfo | null>(null)
-/** expérience du personnage : son niveau et sa barre en tête de l'onglet Personnage */
+/** experience of the character: its level and its bar at the top of the Character tab */
 const experience = ref<CharacterExperience | null>(null)
-/** quêtes et points de passage, par acte : l'onglet Quêtes et points de passage */
+/** quests and waypoints, by act: the Quests and waypoints tab */
 const quests = ref<QuestAct[]>([])
-/** arbres de compétences et compétences des objets : l'onglet Compétences */
+/** skill trees and skills of the items: the Skills tab */
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
-/** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
+/** weapon set shown by the layout (0 = I, 1 = II): its statistics with items, its strength and its dexterity */
 const weaponSet = ref(0)
 const loading = ref(false)
-/** personnage dont le nom correspond au motif des mules */
+/** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
 const selected = ref<ItemRecord | null>(null)
-/** emplacements libres survolés dans le bandeau de place libre, montrés en vert dans le layout */
+/** free spots hovered in the free space strip, shown in green in the layout */
 const highlight = ref<Spot[]>([])
 const filter = ref('')
 
-// bouton et marque du tampon, boutons des favoris (★ et +) sur chaque ligne ; aucun sur une copie de sauvegarde
+// buffer button and mark, favourite buttons (★ and +) on each row; none on a backup copy
 if (!readOnly) {
   followBuffer()
   followFavourites()
 }
 
-/** fiche du personnage : celle de la copie de sauvegarde, ou celle des sauvegardes */
+/** sheet of the character: the one of the backup copy, or the one of the saves */
 const read = (folder: string, name: string) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
@@ -143,17 +143,19 @@ async function load() {
   }
 }
 
-// le parent remplace l'objet personnage à chaque rechargement (ou ferme le panneau s'il a été déplacé)
+// the parent replaces the character object on each reload (or closes the panel if it was moved)
 watch(() => props.character, load, { immediate: true })
 
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-/** seconde rangée des onglets Personnage et Mercenaire, sous la poupée et les statistiques : les résistances et les
- * autres côte à côte */
+/**
+ * second row of the Character and Mercenary tabs, under the doll and the statistics: the resistances and the others
+ * side by side
+ */
 const STAT_ROW = ['resistances', 'others'] as const
 
-/** bloc du mercenaire : le personnage en a un (identité, statistiques, poupée) ou des objets de mercenaire */
+/** block of the mercenary: the character has one (identity, statistics, doll) or has mercenary items */
 const showMercenary = computed(
   () =>
     !!mercenary.value ||
@@ -163,10 +165,10 @@ const showMercenary = computed(
 )
 
 type Tab = 'overview' | 'character' | 'mercenary' | 'skills' | 'quests' | 'items'
-/** onglet choisi : la vue globale à l'ouverture de la fiche et à chaque changement de personnage (non retenu) */
+/** chosen tab: the overview when the sheet opens and on each change of character (not remembered) */
 const tab = ref<Tab>('overview')
 /**
- * onglets proposés : celui du mercenaire seulement quand il a un bloc, ceux des compétences et des quêtes sauf pour une
+ * tabs offered: the one of the mercenary only when it has a block, those of the skills and of the quests except for a
  * mule
  */
 const tabs = computed<Tab[]>(() => [
@@ -176,24 +178,21 @@ const tabs = computed<Tab[]>(() => [
   ...(mule.value ? [] : ['skills' as const, 'quests' as const]),
   'items',
 ])
-/**
- * onglet affiché : la vue globale à la place d'un onglet qui n'est plus proposé (mercenaire disparu, personnage devenu
- * une mule)
- */
+/** tab shown: the overview in place of a tab no longer offered (mercenary gone, character turned into a mule) */
 const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'overview'))
 /**
- * quête choisie dans l'onglet Quêtes et points de passage, détaillée dans la colonne de droite (le résumé si aucune) ;
- * oubliée en quittant l'onglet, donc aussi au changement de personnage (retour à la Vue globale)
+ * quest chosen in the Quests and waypoints tab, detailed in the right column (the summary if none); forgotten when
+ * leaving the tab, so also on a change of character (back to the overview)
  */
 const selectedQuest = ref<string | null>(null)
 /**
- * compétence choisie dans l'onglet Compétences, détaillée dans la colonne de droite (le résumé des compétences si
- * aucune), par sa clé (`skillKey`) ; oubliée en quittant l'onglet, comme la quête choisie
+ * skill chosen in the Skills tab, detailed in the right column (the summary of the skills if none), by its key
+ * (`skillKey`); forgotten when leaving the tab, like the chosen quest
  */
 const selectedSkill = ref<string | null>(null)
 /**
- * aura des objets du mercenaire choisie dans son onglet, détaillée dans la colonne de droite à la place de la fiche de
- * l'objet, par son identifiant (`MercenaryAura.skill`) ; oubliée en quittant l'onglet, comme la compétence choisie
+ * aura of the mercenary's items chosen in its tab, detailed in the right column in place of the card of the item, by
+ * its identifier (`MercenaryAura.skill`); forgotten when leaving the tab, like the chosen skill
  */
 const selectedAura = ref<string | null>(null)
 watch(shownTab, () => {
@@ -202,8 +201,8 @@ watch(shownTab, () => {
   selectedAura.value = null
 })
 /**
- * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence ou une
- * aura des objets ; aucune si elle n'y est plus : la colonne revient au résumé
+ * chosen skill looked up in the sheet read (a new read follows it) with its tree, null for a skill or an aura of the
+ * items; none if it is no longer there: the column goes back to the summary
  */
 const chosenSkill = computed(() => {
   for (const tree of skills.value.trees) {
@@ -214,10 +213,10 @@ const chosenSkill = computed(() => {
   return skill ? { skill, tree: null } : null
 })
 
-/** aura choisie cherchée dans la fiche lue (une relecture la suit) ; aucune si elle ou le mercenaire n'y est plus */
+/** chosen aura looked up in the sheet read (a new read follows it); none if it or the mercenary is no longer there */
 const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill === selectedAura.value))
 
-// groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
+// folded groups, choice remembered separately for the mules: by default the belt, and also the equipment for a mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
   () => (mule.value ? 'd2r.collapsedGroups.mule' : 'd2r.collapsedGroups'),
   () => (mule.value ? ['belt', 'equipped'] : ['belt']),
@@ -232,9 +231,9 @@ watch(
 )
 
 /**
- * montre un objet de la fiche : le sélectionne, affiche l'onglet de la liste, déplie son groupe et l'amène à l'écran ;
- * faux s'il n'est pas (encore) dans la liste. Chemin commun de l'objet demandé par un autre écran (`focus`) et de
- * celui cliqué dans la colonne de l'onglet Compétences
+ * shows an item of the sheet: selects it, shows the tab of the list, unfolds its group and scrolls it into view; false
+ * if it is not (yet) in the list. Common path of the item requested by another screen (`focus`) and of the one clicked
+ * in the column of the Skills tab
  */
 function showItem(itemId: string) {
   const r = items.value.find((x) => x.id === itemId)
@@ -247,7 +246,7 @@ function showItem(itemId: string) {
   return true
 }
 
-/** montre l'objet demandé par un autre écran, une seule fois par demande, une fois les objets lus */
+/** shows the item requested by another screen, once per request, once the items are read */
 let appliedFocus = 0
 function applyFocus() {
   const f = props.focus
@@ -272,16 +271,16 @@ const groups = computed(() => {
   return ORDER.filter((k) => map.has(k)).map((k) => ({ key: k, label: groupLabel(k), items: map.get(k)! }))
 })
 
-/** objets des groupes dépliés, dans l'ordre affiché, pour la navigation au clavier */
+/** items of the unfolded groups, in the order shown, for the keyboard navigation */
 const navigable = computed(() => groups.value.flatMap((g) => (isCollapsed(g.key) ? [] : g.items)))
 const listEl = ref<HTMLElement | null>(null)
 
-/** flèches haut / bas, écoutées sur l'onglet Objets seul, filtre compris ; « Déplacer vers… » garde les siennes */
+/** up / down arrows, listened to on the Items tab only, filter included; "Move to…" keeps its own */
 const onKey = useListKeys(() => navigable.value, selected, listEl, '.item.sel')
 
 /**
- * porteur de l'objet sélectionné : le mercenaire pour ses objets (sans classe ; aucun sans ses statistiques), sinon le
- * personnage avec le jeu d'armes affiché
+ * wearer of the selected item: the mercenary for its items (without a class; none without its statistics), otherwise
+ * the character with the weapon set shown
  */
 const wearer = computed<Wearer | undefined>(() => {
   if (selected.value!.location === 'mercenary') {
@@ -298,25 +297,25 @@ const wearer = computed<Wearer | undefined>(() => {
   }
 })
 
-/** aura choisie dans le panneau des auras du mercenaire (nulle : retour) : l'objet choisi ne l'est plus */
+/** aura chosen in the panel of the mercenary's auras (null: back): the chosen item no longer is */
 function chooseAura(skill: string | null) {
   selectedAura.value = skill
   selected.value = null
 }
 
-/** objet choisi sur la poupée du mercenaire : sa fiche à droite, à la place de l'aura choisie */
+/** item chosen on the doll of the mercenary: its card on the right, in place of the chosen aura */
 function selectMercenaryItem(r: ItemRecord) {
   selected.value = r
   selectedAura.value = null
 }
 
-/** objet du mercenaire cliqué dans le panneau de ses auras ou dans le détail d'une aura : choisi sur sa poupée */
+/** item of the mercenary clicked in the panel of its auras or in the detail of an aura: chosen on its doll */
 const selectItem = (itemId: string) => selectMercenaryItem(items.value.find((r) => r.id === itemId)!)
 
-/** vrai si un objet de cette liste est choisi : toutes ses cases restent alors visibles */
+/** true if an item of this list is chosen: all its checkboxes then stay visible */
 const checking = computed(() => !readOnly && items.value.some((r) => isPicked(r.id)))
 
-/** Ctrl+clic sur un objet qu'on peut déplacer : le choisit ou le retire, sans l'afficher ; sinon, l'affiche */
+/** Ctrl+click on an item that can be moved: chooses it or removes it, without showing it; otherwise, shows it */
 function clickItem(e: MouseEvent, r: ItemRecord) {
   if (!readOnly && e.ctrlKey && isPickable(r)) togglePick(r)
   else selected.value = r
@@ -371,11 +370,11 @@ async function restore() {
           <span class="badge">{{ t('detail.goldStash', { gold: formatNumber(character.stashGold) }) }}</span>
         </div>
       </div>
-      <!-- personnage archivé : le remettre dans les personnages ou les mules actifs, depuis chaque onglet -->
+      <!-- archived character: put it back in the active characters or mules, from each tab -->
       <button v-if="character.archived && !readOnly" class="primary restore" @click="restore">
         {{ t(mule ? 'detail.backToActiveMules' : 'detail.backToActiveCharacters') }}
       </button>
-      <!-- hardcore : le bandeau rouge du jeu, suspendu au bord haut de la fiche, à gauche de ✕ -->
+      <!-- hardcore: the red banner of the game, hung from the top edge of the sheet, on the left of ✕ -->
       <HardcoreBanner v-if="character.hardcore" />
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
     </header>
@@ -387,7 +386,7 @@ async function restore() {
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
     </div>
 
-    <!-- deux colonnes : les onglets à gauche ; fiche de l'objet à droite, sur toute la hauteur -->
+    <!-- two columns: the tabs on the left; card of the item on the right, over the full height -->
     <div class="body">
       <div class="tabs-column">
         <div class="tabs" role="tablist">
@@ -403,9 +402,9 @@ async function restore() {
             {{ t(`detail.tab.${k}`) }}
           </button>
         </div>
-        <!-- barre de la sélection d'objets à déplacer : sous les onglets, quel que soit l'onglet -->
+        <!-- bar of the selection of items to move: under the tabs, whatever the tab -->
         <MoveSelectionBar v-if="!readOnly" />
-        <!-- Objets : barre d'actions (déplacer, filtre) puis la liste par groupe -->
+        <!-- Items: action bar (move, filter) then the list by group -->
         <div v-if="shownTab === 'items'" class="tab-panel items" role="tabpanel" @keydown="onKey">
           <div class="actions">
             <template v-if="!readOnly">
@@ -478,9 +477,9 @@ async function restore() {
         <div v-else-if="loading" class="tab-panel" role="tabpanel">
           <div class="empty">{{ t('loading') }}</div>
         </div>
-        <!-- Vue globale, en trois colonnes comme l'onglet Transfert : les poupées (celle du mercenaire sous celle du
-             personnage, aucune pour une mule), l'inventaire et le cube, le coffre personnel ; la place libre d'une
-             mule au-dessus -->
+        <!-- Overview, in three columns like the Transfer tab: the dolls (the one of the mercenary under the one of the
+             character, none for a mule), the inventory and the cube, the personal stash; the free space of a mule
+             above -->
         <div v-else-if="shownTab === 'overview'" class="tab-panel" role="tabpanel">
           <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
           <CharacterLayout
@@ -498,8 +497,8 @@ async function restore() {
             @select="selected = $event"
           />
         </div>
-        <!-- Personnage : son niveau et sa barre d'expérience, puis sa poupée (aucune pour une mule) et ses
-             statistiques, puis dessous ses résistances et les autres côte à côte -->
+        <!-- Character: its level and its experience bar, then its doll (none for a mule) and its statistics, then below
+             its resistances and the others side by side -->
         <div v-else-if="shownTab === 'character'" class="tab-panel" role="tabpanel">
           <div v-if="experience" class="character-xp">
             <ExperienceBar
@@ -551,7 +550,7 @@ async function restore() {
             </div>
           </section>
         </div>
-        <!-- Compétences : les trois arbres de la classe et les compétences des objets, pour le jeu d'armes affiché -->
+        <!-- Skills: the three trees of the class and the skills of the items, for the weapon set shown -->
         <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
           <SkillTreesPanel
             v-model:weapon-set="weaponSet"
@@ -560,13 +559,12 @@ async function restore() {
             @select="selectedSkill = $event"
           />
         </div>
-        <!-- Quêtes et points de passage : la grille des quêtes par acte, puis celle des points de passage -->
+        <!-- Quests and waypoints: the grid of the quests by act, then the one of the waypoints -->
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
           <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
         </div>
-        <!-- Mercenaire, disposé comme l'onglet Personnage : sa carte, sa poupée (aucune pour une mule) et ses
-             statistiques principales (avec sa défense et ses dégâts), dessous ses résistances et les autres, puis les
-             auras de ses objets -->
+        <!-- Mercenary, laid out like the Character tab: its card, its doll (none for a mule) and its main statistics
+             (with its defence and its damage), below its resistances and the others, then the auras of its items -->
         <div v-else class="tab-panel" role="tabpanel">
           <section class="wearer mercenary">
             <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
@@ -609,7 +607,7 @@ async function restore() {
                   />
                 </div>
               </div>
-              <!-- auras de ses objets sous les deux rangées de statistiques, à la largeur de la plus large -->
+              <!-- auras of its items under the two rows of statistics, at the width of the wider one -->
               <MercenaryAuras
                 v-if="mercenary"
                 class="merc-auras-row"
@@ -623,9 +621,9 @@ async function restore() {
         </div>
       </div>
       <div class="preview-column">
-        <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; sur celui des compétences, la compétence
-             choisie ou leur résumé, jamais la fiche d'un objet ; sur celui du mercenaire, l'aura choisie ; ailleurs,
-             la fiche de l'objet choisi -->
+        <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary,
+             never the card of an item; on the mercenary tab, the chosen aura; elsewhere, the card of the chosen
+             item -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -658,12 +656,12 @@ async function restore() {
             <ItemTooltip :item="selected.item" :wearer="wearer" />
             <ItemSize :item="selected.item" />
             <ItemFavouriteLists v-if="!readOnly" :item-id="selected.id" />
-            <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, sans lien vers eux pour une copie -->
+            <!-- sets and copies of the uniques: those of the saves, without a link to them for a backup copy -->
             <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
             <UniquePanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
             <RunewordPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
           </template>
-          <!-- invitation à choisir un objet -->
+          <!-- invitation to choose an item -->
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>
       </div>
@@ -672,8 +670,8 @@ async function restore() {
 </template>
 
 <style scoped>
-/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête (cqh) : la fiche de
-   l'objet, collée en haut, ne dépasse jamais la partie visible */
+/* the whole sheet scrolls when it is taller than the window; query container (cqh): the card of the item, stuck at the
+   top, never exceeds the visible part */
 .detail {
   display: flex;
   flex-direction: column;
@@ -710,13 +708,13 @@ header {
   flex: 1;
   min-width: 0;
 }
-/* bouton d'un archivé, à droite du titre : dans un en-tête étroit, son libellé passe sur deux lignes plutôt que de
-   réduire le nom et les pastilles à moins de la moitié de la largeur */
+/* button of an archived character, on the right of the title: in a narrow header, its label wraps on two lines rather
+   than reducing the name and the badges to less than half of the width */
 .restore {
   flex: 0 1 auto;
   max-width: 40%;
 }
-/* collé au bord haut de la fiche (son padding haut est de 16 px) */
+/* stuck to the top edge of the sheet (its top padding is 16 px) */
 .hc-banner {
   flex: none;
   width: 26px;
@@ -736,7 +734,7 @@ h2 {
   gap: 6px;
   margin-top: 8px;
 }
-/* sous les pastilles d'état, l'écart entre les deux lignes reste celui du gap */
+/* under the status badges, the space between the two lines stays the one of the gap */
 .badges + .badges.gold {
   margin-top: 6px;
 }
@@ -759,23 +757,23 @@ h2 {
 .body {
   --preview-width: 360px;
   --column-gap: 32px;
-  /* toute la hauteur libre de la fiche, jamais moins que son contenu (la liste comptant pour --list-min-height) :
-     dans une fenêtre trop basse, c'est la fiche entière qui défile */
+  /* all the free height of the sheet, never less than its content (the list counting for --list-min-height): in a
+     window that is too low, the whole sheet scrolls */
   flex: 1 0 auto;
   display: grid;
-  /* à gauche, les onglets prennent toute la largeur que laisse la fiche de l'objet ; celle-ci, à droite, sur toute
-     la hauteur, de largeur bornée comme l'aperçu de l'onglet Objets */
+  /* on the left, the tabs take all the width left by the card of the item; the card, on the right, over the full
+     height, has a bounded width like the preview of the Items tab */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
 }
-/* de haut en bas : barre d'onglets, barre de sélection, panneau de l'onglet (qui prend le reste de la hauteur) */
+/* from top to bottom: tab bar, selection bar, panel of the tab (which takes the rest of the height) */
 .tabs-column {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
 }
-/* barre d'onglets : le style des onglets de l'en-tête de l'application */
+/* tab bar: the style of the tabs of the application header */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -799,16 +797,16 @@ h2 {
   gap: 10px;
   min-width: 0;
 }
-/* largeur idéale de la poupée de chaque porteur : chaque colonne de panneaux à sa largeur maximale (cases de 34 px,
-   plus le cadre du panneau : max-width de CharacterLayout). Les colonnes ont une flex-basis fixée (le cadre), donc
-   cette largeur ne compte que pour la largeur max-content de la poupée (flex-basis: auto dans .wearer-body et la vue
-   globale) ; sans elle, ce serait la largeur minimale des colonnes (cases de 18 px) */
+/* ideal width of the doll of each wearer: each column of panels at its maximum width (cells of 34 px, plus the frame of
+   the panel: max-width of CharacterLayout). The columns have a fixed flex-basis (the frame), so this width only counts
+   for the max-content width of the doll (flex-basis: auto in .wearer-body and the overview); without it, it would be
+   the minimum width of the columns (cells of 18 px) */
 .wearer-doll :deep(.column) {
   width: 100vw;
 }
-/* 12 px à droite : la barre de défilement ne touche pas le bouton du tampon ; sa hauteur est le reste de l'onglet
-   (--list-min-height au moins), jamais celle de son contenu (contain: size), sans quoi la fiche s'allongerait de toute
-   la liste */
+/* 12 px on the right: the scrollbar does not touch the buffer button; its height is the rest of the tab
+   (--list-min-height at least), never the one of its content (contain: size), otherwise the sheet would grow by the
+   whole list */
 .list {
   flex: 1 0 var(--list-min-height);
   contain: size;
@@ -828,7 +826,8 @@ h2 {
   padding: 2px 0;
   cursor: pointer;
   text-align: left;
-  font-family: inherit;
+  font-family: var(--display);
+  font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -868,7 +867,7 @@ h2 {
   flex: none;
   max-width: 45%;
 }
-/* la ligne entière (case, objet, bouton du tampon) porte le cadre : survol, sélection, objet coché */
+/* the whole row (checkbox, item, buffer button) carries the frame: hover, selection, checked item */
 .row {
   display: flex;
   align-items: center;
@@ -883,7 +882,7 @@ h2 {
   border: 0;
   background: transparent;
 }
-/* case de sélection, ou sa place vide pour garder les lignes alignées */
+/* selection checkbox, or its empty place to keep the rows aligned */
 .pick {
   flex: none;
   width: 16px;
@@ -904,8 +903,8 @@ h2 {
 .small {
   font-size: 12px;
 }
-/* la colonne de la fiche de l'objet prend la hauteur de ses rangées sans les agrandir (contain: size) ; la fiche y
-   colle en haut de la partie visible quand la fiche entière défile, et défile en elle-même si elle est plus longue */
+/* the column of the item card takes the height of its rows without enlarging them (contain: size); the card sticks to
+   the top of the visible part when the whole sheet scrolls, and scrolls in itself if it is longer */
 .preview-column {
   contain: size;
   min-height: 0;
@@ -916,8 +915,8 @@ h2 {
   max-height: min(100%, 100cqh);
   overflow: auto;
 }
-/* poupée puis statistiques, côte à côte quand le bloc le permet ; la poupée à sa largeur idéale (cases de 34 px),
-   réduite jusqu'à des cases de 18 px avant que les statistiques passent dessous */
+/* doll then statistics, side by side when the block allows it; the doll at its ideal width (cells of 34 px), reduced
+   down to cells of 18 px before the statistics go below */
 .wearer-body {
   display: flex;
   flex-wrap: wrap;
@@ -932,22 +931,20 @@ h2 {
   flex: 0 1 340px;
   min-width: 0;
 }
-/* onglet Mercenaire : ses deux rangées de statistiques et les auras de ses objets dessous, dans un bloc à la largeur
-   de la plus large rangée : les auras vont du bord gauche de la poupée au bord droit des statistiques, jamais au-delà.
-   Largeurs explicites par palier de l'onglet (une largeur fit-content compterait les résistances, flex: 0 1 440px, à
-   leur largeur de contenu, et le bloc trop étroit ferait passer les autres sous les résistances) : par défaut, la
-   seconde rangée, résistances (440 px) + écart (16 px) + autres (340 px), soit 796 px, ou l'onglet s'il est plus
-   étroit */
+/* Mercenary tab: its two rows of statistics and the auras of its items below, in a block at the width of the wider row:
+   the auras go from the left edge of the doll to the right edge of the statistics, never beyond. Explicit widths per
+   step of the tab (a fit-content width would count the resistances, flex: 0 1 440px, at the width of their content, and
+   the block, too narrow, would push the others under the resistances): by default, the second row, resistances (440 px)
+   + gap (16 px) + others (340 px), that is 796 px, or the tab if it is narrower */
 .mercenary {
   container: merc-wearer / inline-size;
 }
 .merc-body {
   width: min(100%, 796px);
 }
-/* plus étroit, la seconde rangée passe à la ligne (résistances, puis autres dessous) : le bloc est borné à la première
-   rangée, la poupée à sa largeur idéale (six colonnes de cases de 34 px et son cadre, 230 px) + écart (16 px) +
-   statistiques (340 px), soit 586 px ; sans poupée (mule), aux résistances (440 px), plus larges que les
-   statistiques */
+/* narrower, the second row wraps (resistances, then the others below): the block is bounded to the first row, the doll
+   at its ideal width (six columns of cells of 34 px and its frame, 230 px) + gap (16 px) + statistics (340 px), that is
+   586 px; without a doll (mule), to the resistances (440 px), wider than the statistics */
 @container merc-wearer (width < 796px) {
   .merc-body {
     width: min(100%, 586px);
@@ -956,21 +953,21 @@ h2 {
     width: min(100%, 440px);
   }
 }
-/* plus étroit encore, la première rangée passe à la ligne elle aussi (poupée, puis statistiques dessous) : la plus
-   large colonne est alors celle des résistances (440 px, plus larges que la poupée, même à huit colonnes : 298 px), le
-   bloc y est borné, avec ou sans poupée ; plus étroit que 440 px, il remplit l'onglet. Après la règle précédente, pour
-   l'emporter sur elle à spécificité égale */
+/* narrower still, the first row wraps too (doll, then statistics below): the widest column is then the one of the
+   resistances (440 px, wider than the doll, even with eight columns: 298 px), the block is bounded to it, with or
+   without a doll; narrower than 440 px, it fills the tab. After the previous rule, to win over it at equal
+   specificity */
 @container merc-wearer (width < 586px) {
   .merc-body {
     width: min(100%, 440px);
   }
 }
-/* auras des objets du mercenaire : séparées de la rangée poupée + statistiques comme deux rangées de statistiques */
+/* auras of the mercenary's items: separated from the doll + statistics row like two rows of statistics */
 .merc-auras-row {
   margin-top: 12px;
 }
-/* niveau et barre d'expérience du personnage, en tête de son onglet : à la largeur et dans la police de la carte du
-   mercenaire */
+/* level and experience bar of the character, at the top of its tab: at the width and in the font of the card of the
+   mercenary */
 .character-xp {
   display: flex;
   flex-direction: column;
@@ -979,9 +976,9 @@ h2 {
   margin-bottom: 10px;
   font-size: 13px;
 }
-/* onglets Personnage et Mercenaire : colonnes de statistiques de largeur fixe, alignées à gauche et sans étirement,
-   pour que les valeurs « Base » / « Avec objets » restent près de leurs libellés sur une fenêtre large ; elles passent
-   à la ligne l'une sous l'autre, et ne rétrécissent que si l'onglet est plus étroit qu'elles (seules sur leur ligne) */
+/* Character and Mercenary tabs: columns of statistics of fixed width, aligned on the left and not stretched, so that
+   the "Base" / "With items" values stay close to their labels in a wide window; they wrap one under the other, and only
+   shrink if the tab is narrower than they are (alone on their line) */
 .stats-columns {
   display: flex;
   flex-wrap: wrap;
@@ -997,8 +994,8 @@ h2 {
 .stats-resistances {
   flex: 0 1 440px;
 }
-/* seconde rangée des onglets Personnage et Mercenaire (résistances et autres), sur toute leur largeur : séparée de
-   la première comme deux colonnes passées à la ligne (écart vertical de .stats-columns) */
+/* second row of the Character and Mercenary tabs (resistances and others), over their full width: separated from the
+   first one like two wrapped columns (vertical gap of .stats-columns) */
 .stats-row {
   margin-top: 12px;
 }

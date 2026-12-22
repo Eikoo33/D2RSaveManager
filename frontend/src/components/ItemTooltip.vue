@@ -6,8 +6,8 @@ import { itemIcon } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
- * personnage qui porterait l'objet : ses exigences non remplies sont en rouge. Sans classe (mercenaire), l'exigence
- * de classe n'est jamais en rouge
+ * character that would wear the item: its unmet requirements are in red. Without a class (mercenary), the class
+ * requirement is never in red
  */
 export interface Wearer {
   level: number
@@ -18,15 +18,15 @@ export interface Wearer {
 
 const props = defineProps<{ item: DescribedItem; wearer?: Wearer }>()
 
-/** classe de la ligne d'une exigence : rouge (`unmet`) quand le porteur ne la remplit pas */
+/** class of the line of a requirement: red (`unmet`) when the wearer does not meet it */
 const req = (met: (w: Wearer) => boolean) => ({ unmet: props.wearer && !met(props.wearer) })
-/** exigence de classe : jamais en rouge pour un porteur sans classe */
+/** class requirement: never in red for a wearer without a class */
 const classMet = (id: number) => (w: Wearer) => w.classId == null || w.classId === id
 
-/** taille d'une case de l'inventaire pour l'image de l'objet, au-dessus du nom */
+/** size of an inventory cell for the image of the item, above the name */
 const CELL_PX = 28
 
-/** image réelle (à l'échelle de sa taille dans l'inventaire) ou pictogramme de sa catégorie */
+/** real image (scaled to its size in the inventory) or pictogram of its category */
 function picture(item: DescribedItem) {
   const icon = itemTypeIcon(item.code, item.category, item)
   const style =
@@ -36,7 +36,7 @@ function picture(item: DescribedItem) {
   return { icon, style }
 }
 
-/** runes serties d'un mot runique, dans l'ordre des sockets */
+/** runes socketed in a runeword, in the order of the sockets */
 const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
 
 function meta(item: DescribedItem): string {
@@ -172,9 +172,11 @@ function meta(item: DescribedItem): string {
 .line {
   color: var(--text);
 }
-.warn,
-.line.unmet {
+.warn {
   color: var(--red);
+}
+.line.unmet {
+  color: var(--game-red);
 }
 .props {
   color: var(--q-magic);
