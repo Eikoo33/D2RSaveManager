@@ -120,6 +120,13 @@ function ownersSummary(g: ItemGroup) {
   const owners = [...seen.values()]
   return { shown: owners.slice(0, 3), more: Math.max(0, owners.length - 3) }
 }
+/** items found and rows that show them: a group is one row, whatever its copies unfolded */
+const counts = computed(() => {
+  if (!result.value) return t('items.count', { n: '…' })
+  const { total, entryTotal } = result.value
+  return `${tCount('items.count', total, { n: total })} · ${tCount('items.rows', entryTotal, { n: entryTotal })}`
+})
+
 /** visible selectable rows, for the keyboard navigation */
 const navigable = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
@@ -142,7 +149,7 @@ followFavourites()
       <h2 class="window-title">{{ t('tab.items') }}</h2>
       <div class="toolbar">
         <div>
-          <b>{{ result?.total ?? '…' }}</b> {{ result ? tCount('items.count', result.total) : t('items.count') }}
+          {{ counts }}
           <span v-if="loading" class="faint"> · {{ t('items.searching') }}</span>
         </div>
         <div class="spacer" />

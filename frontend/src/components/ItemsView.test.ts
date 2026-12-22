@@ -246,20 +246,20 @@ describe('search', () => {
       expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All'])
     })
 
-    it('shows the number of items, or “No item matches the search.” without a result', async () => {
+    it('shows the number of items and of rows, or “No item matches the search.” without a result', async () => {
       const w = await view()
-      expect(text(w.get('.toolbar > div').text())).toBe('0 items')
+      expect(text(w.get('.toolbar > div').text())).toBe('0 items · 0 rows')
       expect(w.get('.list .empty').text()).toBe('No item matches the search.')
       expect(w.find('.more').exists()).toBe(false)
     })
     it.each([
-      ['en', ['0 items', '1 item', '2 items']],
-      ['fr', ['0 objet', '1 objet', '2 objets']],
-    ] as const)('agrees the number of items found in %s', async (language, texts) => {
+      ['en', ['0 items · 0 rows', '1 item · 1 row', '3 items · 1 row', '12 items · 7 rows']],
+      ['fr', ['0 objet · 0 ligne', '1 objet · 1 ligne', '3 objets · 1 ligne', '12 objets · 7 lignes']],
+    ] as const)('agrees the numbers of items and of rows found in %s', async (language, texts) => {
       store.status = { ...store.status!, language }
       const shown = []
-      for (const total of [0, 1, 2]) {
-        items.mockResolvedValue({ ...EMPTY, total })
+      for (const [total, entryTotal] of [[0, 0], [1, 1], [3, 1], [12, 7]]) {
+        items.mockResolvedValue({ ...EMPTY, total, entryTotal })
         shown.push(text((await view()).get('.toolbar > div').text()))
       }
       expect(shown).toEqual(texts)
@@ -502,7 +502,7 @@ describe('search', () => {
       expect(r[3].getComponent(FolderBadge).text()).toBe('old')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
-      expect(text(w.get('.toolbar > div').text())).toBe('5 items')
+      expect(text(w.get('.toolbar > div').text())).toBe('5 items · 5 rows')
     })
 
     it('the name of the owner opens its sheet, on the item', async () => {
