@@ -6,6 +6,7 @@ use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{Application, SettingsCommands};
 use crate::scan::library::ScanTrigger;
 use crate::settings::log_level::LogLevel;
+use crate::settings::settings_store::StoredSettings;
 use crate::settings::{SettingsError, SettingsUpdate};
 
 use super::{Fixture, MINUTE, SECOND, T0, at, scan_settings, with_lydia};
@@ -93,6 +94,23 @@ fn choosing_another_mode_scans_again_and_shows_it_even_without_saves() {
     assert_eq!(next.game_mode, expansion);
     assert_eq!(next.game_modes, [GameMode::default()]);
     assert!(next.characters.is_empty());
+}
+
+#[test]
+fn a_number_of_floating_cards_edited_in_the_file_is_served_after_the_next_change() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    let before = facade.versioned_settings();
+    fixture.settings.replace(StoredSettings {
+        max_floating_cards: Some(3),
+        ..StoredSettings::default()
+    });
+
+    facade.update_settings(&SettingsUpdate::default()).unwrap();
+
+    let after = facade.versioned_settings();
+    assert_eq!(after.settings.max_floating_cards, 3);
+    assert_eq!(after.version, before.version + 1);
 }
 
 #[test]

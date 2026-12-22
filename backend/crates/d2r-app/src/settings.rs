@@ -449,8 +449,21 @@ impl<S: SettingsStore> AppSettings<S> {
     }
 
     /// Writes the settings of `current`, a failure logged, and adds 1 to their version if they
-    /// differ from `before`, their values before the change.
+    /// differ from `before`, their values before the change. The number of floating cards, set
+    /// only in the file, is read from it again first: a value typed there while the application
+    /// runs is taken instead of overwritten.
     fn save(&self, current: &mut VersionedSettings, before: &Settings) {
+        match self.store.load() {
+            Ok(stored) => {
+                apply_floating_cards(
+                    &mut current.settings,
+                    stored.and_then(|stored| stored.max_floating_cards),
+                );
+            }
+            Err(reason) => tracing::warn!(
+                "Settings unreadable before their save, maxFloatingCards kept from memory: {reason}"
+            ),
+        }
         if current.settings != *before {
             current.version += 1;
         }
@@ -831,6 +844,14 @@ fn read_from(configured: &Settings, store: &impl SettingsStore) -> (Settings, Op
     (settings, saved_dir)
 }
 
+/// Applies the number of floating cards of the file to `settings`: absent = unchanged, zero or
+/// a negative number = one card.
+fn apply_floating_cards(settings: &mut Settings, stored: Option<i32>) {
+    if let Some(cards) = stored {
+        settings.max_floating_cards = u32::try_from(cards).unwrap_or(0).max(1);
+    }
+}
+
 /// Applies the valid values of the file to `settings`, and returns its non-blank folder of
 /// the saves.
 fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
@@ -881,10 +902,7 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     if let Some(locked) = stored.game_mode_locked {
         settings.game_mode_locked = locked;
     }
-    if let Some(cards) = stored.max_floating_cards {
-        // zero or a negative number: one card
-        settings.max_floating_cards = u32::try_from(cards).unwrap_or(0).max(1);
-    }
+    apply_floating_cards(settings, stored.max_floating_cards);
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
         backup.enabled = enabled;
@@ -2157,6 +2175,29 @@ mod tests {
                 "{pattern}"
             );
         }
+    }
+
+    #[test]
+    fn an_unreadable_file_does_not_prevent_a_change_from_being_written() {
+        let store = FakeSettingsStore::unreadable("settings.json: expected value");
+        let settings = AppSettings::new(&configured("saves"), store.clone(), detected);
+        let update = SettingsUpdate {
+            scan_interval_minutes: Some(20),
+            ..SettingsUpdate::default()
+        };
+        let (result, logged) = captured(|| settings.update(&update));
+        assert_eq!(result, Ok(()));
+        assert_eq!(store.saved(), [settings.current()]);
+        assert_eq!(settings.current().max_floating_cards, 10);
+        assert_eq!(
+            logged,
+            [(
+                Level::WARN,
+                "Settings unreadable before their save, maxFloatingCards kept from memory: \
+                 settings.json: expected value"
+                    .to_owned()
+            )]
+        );
     }
 
     #[test]

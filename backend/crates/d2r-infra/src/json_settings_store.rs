@@ -202,12 +202,16 @@ mod tests {
 
     use d2r_app::settings::log_level::LogLevel;
     use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
-    use d2r_app::settings::{Backup, Settings, TimeOfDay};
+    use d2r_app::settings::{
+        AppSettings, Backup, BackupUpdate, ConfiguredSettings, Settings, SettingsUpdate, TimeOfDay,
+    };
+    use d2r_app::testing::log_capture::captured;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language::{En, Fr};
 
     use super::JsonSettingsStore;
     use tempfile::TempDir;
+    use tracing::Level;
 
     /// The store of `settings.json` in `dir`.
     fn store(dir: &TempDir) -> JsonSettingsStore {
@@ -525,6 +529,76 @@ mod tests {
         assert_eq!(read("-1.9"), Ok(Some(-1)));
         assert_eq!(read("1e300"), Ok(Some(i32::MAX)));
         assert_eq!(read("-1e300"), Ok(Some(i32::MIN)));
+    }
+
+    /// The settings of the application on the file in `dir`, which does not exist yet.
+    fn app_settings(dir: &TempDir) -> AppSettings<JsonSettingsStore> {
+        AppSettings::new(&ConfiguredSettings::default(), store(dir), || {
+            PathBuf::from("saves")
+        })
+    }
+
+    /// The number of floating cards written in the file in `dir`.
+    fn floating_cards_of_the_file(dir: &TempDir) -> Option<i32> {
+        let stored = store(dir).load().expect("readable").expect("a file");
+        stored.max_floating_cards
+    }
+
+    #[test]
+    fn a_number_of_floating_cards_edited_between_two_saves_is_kept_by_the_next_one() {
+        let dir = TempDir::new().expect("temporary folder");
+        let settings = app_settings(&dir);
+        let save = || assert_eq!(settings.update(&SettingsUpdate::default()), Ok(()));
+        let save_backup = || assert_eq!(settings.update_backup(&BackupUpdate::default()), Ok(()));
+        save();
+        assert_eq!(floating_cards_of_the_file(&dir), Some(10));
+        let saves: [(&str, u32, &dyn Fn()); 6] = [
+            ("4", 4, &save),
+            ("6", 6, &save_backup),
+            // a value of the wrong type: the one in memory
+            ("\"7\"", 6, &save),
+            ("0", 1, &save),
+            ("5", 5, &save),
+            ("-2", 1, &save_backup),
+        ];
+        for (typed, kept, save) in saves {
+            holding(&dir, &format!("{{ \"maxFloatingCards\" : {typed} }}"));
+            save();
+            assert_eq!(settings.current().max_floating_cards, kept, "{typed}");
+            assert_eq!(
+                floating_cards_of_the_file(&dir),
+                i32::try_from(kept).ok(),
+                "{typed}"
+            );
+        }
+        // the key removed from the file: written again with the value in memory
+        holding(&dir, "{ \"maxFloatingCards\" : 8 }");
+        save();
+        holding(&dir, "{}");
+        save();
+        assert_eq!(floating_cards_of_the_file(&dir), Some(8));
+    }
+
+    #[test]
+    fn a_file_made_unreadable_between_two_saves_is_written_with_the_values_in_memory() {
+        let dir = TempDir::new().expect("temporary folder");
+        holding(&dir, "{ \"maxFloatingCards\" : 4 }");
+        let settings = app_settings(&dir);
+        holding(&dir, "[1]");
+        let (result, logged) = captured(|| settings.update(&SettingsUpdate::default()));
+        assert_eq!(result, Ok(()));
+        assert_eq!(floating_cards_of_the_file(&dir), Some(4));
+        let path = dir.path().join("settings.json").display().to_string();
+        assert_eq!(
+            logged,
+            [(
+                Level::WARN,
+                format!(
+                    "Settings unreadable before their save, maxFloatingCards kept from memory: \
+                     {path}: not a JSON object"
+                )
+            )]
+        );
     }
 
     #[test]
