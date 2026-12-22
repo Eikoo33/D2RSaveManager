@@ -83,7 +83,7 @@ const treeRows = computed(() => {
       <img v-if="skillIcon(icon)" class="skill-icon" :src="skillIcon(icon)" :alt="skill.name" draggable="false" />
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
       <div>
-        <h4>{{ skill.name }}</h4>
+        <h4 class="detail-name">{{ skill.name }}</h4>
         <div class="origin muted">{{ origin }}</div>
       </div>
     </div>
@@ -102,7 +102,7 @@ const treeRows = computed(() => {
       </tr>
     </table>
     <div v-if="composition.total" class="composition">
-      <h5>{{ composition.title }}</h5>
+      <h5 class="sub-title">{{ composition.title }}</h5>
       <StatSources
         :lines="composition.lines"
         :total="composition.total"
@@ -144,9 +144,7 @@ const treeRows = computed(() => {
 }
 .skill-title h4 {
   margin: 0;
-  font-family: var(--display);
   font-size: 16px;
-  font-weight: 600;
   color: var(--gold);
 }
 table.facts {
@@ -178,11 +176,9 @@ table.facts {
 /* composition: under a small gold title, the block of the tooltip placed in the column (neither floating nor shadowed),
    at the width of its text, aligned on the left (user feedback, 2026-12-15: it took the whole column); it catches the
    mouse, for its clickable item names */
-h5 {
+.sub-title {
   margin: 12px 0 4px;
-  font-family: var(--display);
   font-size: 12.5px;
-  font-weight: 600;
   color: var(--gold);
 }
 .composition :deep(.sources) {

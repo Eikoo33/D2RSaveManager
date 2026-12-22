@@ -410,6 +410,17 @@ describe('sheet of the character', () => {
     expect(w.find('.body > .preview-column > .preview').exists()).toBe(true)
   })
 
+  it('puts the tab bar across the whole sheet, under its header and above the two columns', async () => {
+    const w = await sheet()
+    const bar = w.get('[role="tablist"]').element
+    const columns = w.get('.body').element
+    expect(bar.parentElement).toBe(w.get('section.detail').element)
+    expect(bar.nextElementSibling).toBe(columns)
+    expect([...columns.children].map((c) => c.className)).toEqual(['tabs-column', 'preview-column'])
+    const header = w.get('header').element
+    expect(header.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   describe('tabs', () => {
     const MERC_SHEET = { ...EMPTY_SHEET, items: [...ITEMS, full('Insight', 'mercenary')] }
     const WITH_MERC = { ...CHARACTER, hasMercenary: true }
@@ -1876,13 +1887,13 @@ describe('choice of the items to move, on the character sheet', () => {
     expect(bar(w).findAll('button').map((b) => b.text())).not.toContain('Put in the buffer')
   })
 
-  it('puts the selection bar under the tab bar, only once, in each tab', async () => {
+  it('puts the selection bar at the top of the left column, above the tab, only once, in each tab', async () => {
     const w = await sheet()
     await box(w, 'Épée')!.trigger('click')
     for (const label of ['Overview', 'Character', 'Items']) {
       await openTab(w, label)
       expect(w.findAll('.move-selection'), label).toHaveLength(1)
-      expect(w.get('[role="tablist"]').element.nextElementSibling, label).toBe(bar(w).element)
+      expect(w.get('.tabs-column').element.firstElementChild, label).toBe(bar(w).element)
       expect(bar(w).element.nextElementSibling, label).toBe(tabPanel(w).element)
     }
   })

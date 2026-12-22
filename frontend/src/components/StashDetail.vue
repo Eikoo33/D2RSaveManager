@@ -282,7 +282,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
   <section class="detail scroll" @keydown="onKey">
     <header>
       <div class="title">
-        <h2>{{ stash.name }}</h2>
+        <h2 class="sheet-name">{{ stash.name }}</h2>
         <div class="sub muted">
           {{ tCount('count.tabs', stash.tabCount, { n: stash.tabCount }) }} ·
           {{ tCount('count.items', stash.itemCount, { n: stash.itemCount }) }}
@@ -501,8 +501,6 @@ h2 {
   padding: 2px 0;
   margin: 0 0 6px;
   cursor: pointer;
-  font-family: var(--display);
-  font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -558,8 +556,6 @@ h2 {
   padding: 0;
   margin-bottom: 4px;
   cursor: pointer;
-  font-family: var(--display);
-  font-weight: 600;
   font-size: 12.5px;
   letter-spacing: 0.1em;
   color: var(--gold);
@@ -605,8 +601,6 @@ h2 {
   padding: 2px 0;
   cursor: pointer;
   text-align: left;
-  font-family: var(--display);
-  font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -678,8 +672,6 @@ h2 {
   margin-bottom: 10px;
 }
 .subgroup-title {
-  font-family: var(--display);
-  font-weight: 600;
   font-size: 13.5px;
   color: var(--gold);
   margin: 2px 0 5px;

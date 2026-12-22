@@ -228,9 +228,8 @@ async function close() {
   font-weight: 600;
 }
 .depth-0 > .group-head {
-  font-family: var(--display);
-  font-weight: 600;
   font-size: 16px;
+  letter-spacing: 0.02em;
   color: var(--gold);
 }
 .depth-2 > .group-head {

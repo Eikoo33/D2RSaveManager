@@ -27,6 +27,30 @@ const scoped = (component: string) => components[`./components/${component}.vue`
 const template = (component: string) =>
   components[`./components/${component}.vue`].split('</script>')[1].split('<style scoped>')[0]
 
+/** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names that open a
+ *  sheet or a detail, as in the mockups */
+const TITLES = [
+  '.app-name',
+  '.sheet-name',
+  '.detail-name',
+  '.window-title',
+  '.title-strip > :is(h2, h3)',
+  '.dialog-title',
+  '.section-title',
+  '.panel-title',
+  '.card-band',
+  '.group-title',
+  '.subgroup-title',
+  '.sub-title',
+  '.act-title',
+  '.block-title',
+  '.layout-title',
+  '.layout-tab-title',
+  '.legend-title',
+  '.depth-0 > .group-head',
+  "button[role='tab']",
+]
+
 describe('palette of the graphic base', () => {
   it.each([
     ['--bg', '#0b0a09'],
@@ -95,45 +119,85 @@ describe('fonts', () => {
     expect(root('font-variant-numeric')).toBe('lining-nums tabular-nums')
   })
 
-  it('writes titles in semi-bold Cinzel, their counts in Source Sans 3', () => {
+  it('writes the titles, the tabs and nothing else in semi-bold Cinzel, by a single shared rule', () => {
     expect(root('--display')).toMatch(/^'Cinzel', /)
-    const titles = rule(css, 'h1,\nh2,\nh3,\n.window-title,\n.panel-title')
-    expect(titles).toContain('font-family: var(--display);')
-    expect(titles).toContain('font-weight: 600;')
-    expect(rule(css, ':is(h1, h2, h3, .title, .panel-title, .group-title, .subgroup-title) .faint')).toContain('font-family: var(--body);')
+    const users = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(([, , body]) =>
+      body.includes('var(--display)'),
+    )
+    expect(users).toHaveLength(1)
+    expect(users[0][1].trim().split(/,\n/)).toEqual(TITLES)
+    expect(users[0][2]).toContain('font-weight: 600;')
+    for (const source of Object.values(components)) expect(source).not.toContain('var(--display)')
+  })
+
+  it('leaves a heading that is not a title in the body font, semi-bold', () => {
+    const heading = rule(css, 'h1,\nh2,\nh3')
+    expect(heading).toContain('font-weight: 600;')
+    expect(heading).not.toMatch(/font-family|letter-spacing/)
+  })
+
+  it('writes the count next to a title in Source Sans 3', () => {
+    expect(
+      rule(css, ':is(h1, h2, h3, .title, .panel-title, .group-title, .subgroup-title) .faint'),
+    ).toContain('font-family: var(--body);')
+  })
+
+  /** elements that write `name` in the template of a component */
+  const writers = (component: string, name: string) => {
+    const page = document.createElement('div')
+    // the content of a <template> is out of reach of querySelectorAll
+    page.innerHTML = template(component).replace(/(<\/?)template\b/g, '$1div')
+    return [...page.querySelectorAll('*')].filter((e) =>
+      [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.includes(`{{ ${name} }}`)),
+    )
+  }
+
+  it.each([
+    ['CharacterCard', 'character.name'],
+    ['CharacterDetail', 'r.item.name'],
+    ['CollectionEntryDetail', 'entry.name'],
+    ['ItemTooltip', 'item.name'],
+    ['MercenaryAuras', 'aura.name'],
+    ['QuestDetails', 'l.name'],
+    ['QuestsPanel', 'q.name'],
+    ['QuestsPanel', 'wp.name'],
+    ['SetPanel', 'm.name'],
+    ['SkillTreesPanel', 's.name'],
+    ['StashDetail', 'r.item.name'],
+  ])('writes the name of %s (%s) in the body font', (component, name) => {
+    const found = writers(component, name)
+    expect(found).not.toHaveLength(0)
+    for (const writer of found) expect(writer.closest(TITLES.join())).toBeNull()
+  })
+
+  it.each([
+    ['CharacterDetail', 'character.name', '.sheet-name'],
+    ['CopiesPanel', 'info.name', '.card-band'],
+    ['MercenaryCard', 'mercenary.name', '.detail-name'],
+    ['QuestDetails', 'chosen.q.name', '.detail-name'],
+    ['SetPanel', 'info.name', '.card-band'],
+    ['SkillDetails', 'skill.name', '.detail-name'],
+    ['StashDetail', 'stash.name', '.sheet-name'],
+  ])('writes the name that opens %s (%s) in the display font', (component, name, title) => {
+    expect(writers(component, name).filter((writer) => writer.closest(title))).toHaveLength(1)
+    // the body font of the names of the lists would win inside a title
+    expect(writers(component, name).filter((writer) => writer.matches('.item-name'))).toEqual([])
+  })
+
+  it.each([
+    ['AboutDialog', 'h2', 'app-name'],
+    ['CollectionWall', 'component', 'group-head'],
+    ['QuestDetails', 'h5', 'sub-title'],
+    ['QuestsPanel', 'th colspan="4"', 'act-title'],
+    ['SkillDetails', 'h5', 'sub-title'],
+  ])('marks the title of %s (%s) for the shared rule', (component, tag, title) => {
+    const tags = [...template(component).matchAll(new RegExp(`<${tag}[ >][^>]*`, 'g'))].map(([text]) => text)
+    expect(tags).not.toHaveLength(0)
+    for (const text of tags) expect(text).toMatch(new RegExp(`class="[^"]*\\b${title}\\b`))
   })
 
   it('draws the chevron of a foldable title in the body font: Cinzel has no "▾"', () => {
     expect(rule(css, ':is(.group-title, .layout-title) .chevron')).toContain('font-family: var(--body);')
-  })
-
-  it.each([
-    ['CharacterDetail', '.group-title'],
-    ['CollectionWall', '.depth-0 > .group-head'],
-    ['ItemsView', '.block-title'],
-    ['QuestDetails', 'h5'],
-    ['QuestDetails', '.quest-title h4'],
-    ['QuestsPanel', '.act th'],
-    ['SkillDetails', 'h5'],
-    ['SkillDetails', '.skill-title h4'],
-    ['StashDetail', '.group-title'],
-    ['StashDetail', '.layout-tab-title'],
-    ['StashDetail', '.layout-title'],
-    ['StashDetail', '.subgroup-title'],
-  ])('writes the title of %s (%s) in semi-bold Cinzel', (component, selector) => {
-    const style = components[`./components/${component}.vue`].split('<style scoped>')[1]
-    expect(rule(style, selector)).toContain('font-family: var(--display);')
-    expect(rule(style, selector)).toContain('font-weight: 600;')
-  })
-
-  // these h3 follow the global rule of the titles: a local font would override it
-  it.each([
-    ['BackupSettings', '.list-title'],
-    ['CollectionEntryDetail', 'h3'],
-    ['ScansView', '.list-title'],
-  ])('leaves the global title font to %s (%s)', (component, selector) => {
-    const style = components[`./components/${component}.vue`].split('<style scoped>')[1]
-    expect(rule(style, selector)).not.toContain('font-family')
   })
 })
 
@@ -247,7 +311,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
   it('writes a question as the first line of its window, without a strip', () => {
     expect(template('DialogHost')).not.toContain('dialog-title')
     expect(rule(scoped('DialogHost'), 'h3')).toContain('color: var(--gold-pale);')
-    expect(rule(scoped('DialogHost'), 'h3')).toContain('font-family: var(--body);')
   })
 
   it.each([
@@ -384,10 +447,8 @@ describe('tabs of the header and sub-tabs', () => {
     expect(css.split(`${open}::after`)).toHaveLength(2)
   })
 
-  it('writes a tab as plain text in semi-bold Cinzel, without a slab', () => {
+  it('writes a tab as plain text, without a slab', () => {
     const tab = rule(css, "button[role='tab']")
-    expect(tab).toContain('font-family: var(--display);')
-    expect(tab).toContain('font-weight: 600;')
     expect(tab).toContain('background: none;')
     expect(tab).toContain('border: 0;')
     expect(rule(css, "button[role='tab']:hover:not(:disabled)")).toContain('background: none;')
@@ -409,10 +470,15 @@ describe('tabs of the header and sub-tabs', () => {
     expect(tab).toContain('letter-spacing: var(--tab-spacing, 0.1em);')
   })
 
-  it('gives the tabs of the character sheet the sizes of the mockup, the small ones in a narrow sheet', () => {
+  // the six French tabs hold on one line from 781 px, their letters at the full size: only their sides give way
+  it('keeps the letters of the sheet tabs at the size of the mockup, their sides following the width of the sheet', () => {
     const sheet = styleOf('./components/CharacterDetail.vue')
-    expect(rule(sheet, '.subtabs')).toContain('--tab-side: 12px;')
-    const narrow = sheet.split('@container (width < 1250px) {')[1]?.split('\n}')[0]
+    expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);')
+    expect(rule(sheet, '.subtabs')).not.toMatch(/--tab-size|--tab-spacing/)
+  })
+
+  it('gives the tabs of the sheet the small size of the mockup when the sheet is too narrow', () => {
+    const narrow = styleOf('./components/CharacterDetail.vue').split('@container (width < 800px) {')[1]?.split('\n}')[0]
     expect(narrow).toContain('--tab-side: 7px;')
     expect(narrow).toContain('--tab-size: 12px;')
     expect(narrow).toContain('--tab-spacing: 0.04em;')

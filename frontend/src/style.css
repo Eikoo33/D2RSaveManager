@@ -180,17 +180,38 @@ body {
 h1,
 h2,
 h3 {
-  letter-spacing: 0.02em;
   margin: 0;
+  font-weight: 600;
 }
 
-h1,
-h2,
-h3,
+/* the only texts in the display font: titles of windows, of grids and of groups, tabs, and the name that opens a sheet
+   (.sheet-name: character, shared stash) or a detail (.detail-name: mercenary, quest, skill). The other names (lists,
+   tiles, cards, collection entry) keep the body font, even in a heading: the class gives the font, never the tag */
+.app-name,
+.sheet-name,
+.detail-name,
 .window-title,
-.panel-title {
+.title-strip > :is(h2, h3),
+.dialog-title,
+.section-title,
+.panel-title,
+.card-band,
+.group-title,
+.subgroup-title,
+.sub-title,
+.act-title,
+.block-title,
+.layout-title,
+.layout-tab-title,
+.legend-title,
+.depth-0 > .group-head,
+button[role='tab'] {
   font-family: var(--display);
   font-weight: 600;
+}
+.sheet-name,
+.detail-name {
+  letter-spacing: 0.04em;
 }
 
 /* count next to a title ("Equipment (10)"): the font of the numbers */
@@ -580,9 +601,7 @@ input::placeholder {
   padding: 6px 12px;
   border-bottom: 1px solid var(--gold-deep);
   background: linear-gradient(#17130f, #0c0a09);
-  font-family: var(--display);
   font-size: 14px;
-  font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--gold-pale);
 }
@@ -620,8 +639,8 @@ input::placeholder {
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
-/* what floats over the page (.floats: open list, menu, card of a collection entry; the blocks of a floating card):
-   rounded corners, a lighter gold rim, a deep shadow. The message of the last action keeps its own colours (App) */
+/* what floats over the page (.floats: open list, menu, card of a collection entry, message of the last action; the
+   blocks of a floating card): rounded corners, a lighter gold rim, a deep shadow */
 .floats,
 .card-column.floating > .card-block {
   border: 1px solid var(--gold-dim);
@@ -656,7 +675,7 @@ input::placeholder {
 }
 
 /* title of an inner block (panel, grid of items, favourite lists of an item): plain small capitals in gold, its count
-   in the font of the numbers; margins reset for an h4, title font set by the rule of h1, h2, h3 */
+   in the font of the numbers; margins reset for an h4 */
 .panel-title {
   margin: 0 0 6px;
   font-size: 12.5px;
@@ -867,9 +886,7 @@ button[role='tab'] {
   background: none;
   box-shadow: none;
   color: var(--tab-color, var(--muted));
-  font-family: var(--display);
   font-size: var(--tab-size, 13.5px);
-  font-weight: 600;
   letter-spacing: var(--tab-spacing, 0.1em);
 }
 button[role='tab']:hover:not(:disabled) {

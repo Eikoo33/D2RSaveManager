@@ -33,7 +33,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
       </thead>
       <tbody v-for="a in quests" :key="a.act">
         <tr class="act">
-          <th colspan="4">{{ actLabel(a.act) }}</th>
+          <th colspan="4" class="act-title">{{ actLabel(a.act) }}</th>
         </tr>
         <tr
           v-for="q in a.quests"
@@ -78,7 +78,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
       </thead>
       <tbody v-for="a in quests" :key="a.act">
         <tr class="act">
-          <th colspan="4">{{ actLabel(a.act) }}</th>
+          <th colspan="4" class="act-title">{{ actLabel(a.act) }}</th>
         </tr>
         <tr v-for="wp in a.waypoints" :key="wp.name">
           <th class="name">{{ wp.name }}</th>
@@ -142,10 +142,9 @@ thead th:first-child {
   letter-spacing: 0.08em;
 }
 /* title of an act: like the group titles of the sheet */
-.act th {
+.act-title {
   padding-top: 10px;
   text-align: left;
-  font-family: var(--display);
   font-weight: 600;
   color: var(--gold);
   border-bottom: 1px solid var(--border);

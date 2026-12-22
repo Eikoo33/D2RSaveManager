@@ -34,7 +34,7 @@ const hovered = ref(false)
 <template>
   <div class="merc-card">
     <div class="merc-head">
-      <h3 class="merc-name">{{ mercenary.name }}</h3>
+      <h3 class="merc-name detail-name">{{ mercenary.name }}</h3>
       <span v-if="mercenary.dead" class="badge dead">{{ t('dead') }}</span>
     </div>
     <div class="merc-kind muted">{{ kindLine }}</div>
