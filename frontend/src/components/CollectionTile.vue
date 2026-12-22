@@ -123,7 +123,7 @@ button.tile:hover {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-family: Georgia, serif;
+  font-family: var(--body);
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.2;

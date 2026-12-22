@@ -171,8 +171,6 @@ const RADII: Allowed = {
 
 const FONTS: Allowed = {
   BackupSettings: { 'var(--mono, monospace)': 'text of a commit message, in a fixed-width font' },
-  CollectionTile: { 'Georgia, serif': 'old font of a name, to clean' },
-  ItemsView: { 'Georgia, serif': 'old font of a name, to clean' },
 }
 
 /** literals of a component that the list allows, sorted like the ones found */
@@ -187,8 +185,9 @@ describe.each(Object.keys(sources))('local styles of %s', (component) => {
     expect(localRadii(source(component))).toEqual(allowed(RADII, component))
   })
 
-  it('uses the shared fonts', () => {
+  it('uses the shared fonts, never Georgia', () => {
     expect(localFonts(source(component))).toEqual(allowed(FONTS, component))
+    expect(source(component)).not.toContain('Georgia')
   })
 })
 
