@@ -49,7 +49,7 @@ The style layer `src/screen.css` makes each page grow with the window. It enlarg
 | from 3000 px | 1.7 |
 | from 3600 px | 2 |
 
-A step also needs a window high enough, from 1000 px for the first one to 2000 px for the last one. The folder `wide/` holds a screenshot of each page at 1920 × 1080, 2560 × 1440 and 3840 × 2160, named `<page>-<width>.png`.
+A step also needs a window high enough, from 900 px for the first one to 1900 px for the last one. The folder `wide/` holds a screenshot of each page at 1920 × 1080, 2560 × 1440 and 3840 × 2160, named `<page>-<width>.png`.
 
 The mockup of the Transfer tab has its own rules instead: see [its README](../transfer-tab-mockup/README.md#layout).
 
