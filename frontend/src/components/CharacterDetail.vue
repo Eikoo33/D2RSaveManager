@@ -379,8 +379,9 @@ async function restore() {
     <p v-if="character.error" class="partial error-text">{{ t('detail.partial', { error: character.error }) }}</p>
     <CarryConflicts :conflicts="carryConflicts" :items="items" />
 
-    <div class="files faint">
-      {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
+    <!-- one short line: the files of the character are in its tooltip -->
+    <div class="files faint" :title="t('detail.fileList', { files: character.files.join(', ') })">
+      {{ t('detail.modified', { date: formatDate(character.lastModified) }) }}
     </div>
 
     <!-- tab bar, across the whole sheet -->
