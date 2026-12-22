@@ -8,10 +8,11 @@ The mockup is a set of static pages. It is not part of the application, and noth
 
 | File | What it shows |
 |---|---|
-| `collection.html`, `collection.png` | the global collection with one entry shown: its card opens next to its tile, at 1440 × 900. The tile shown has a gold highlight. The card lists the copies on one short line each, the owner then its place. Press the head of the card and drag to move it: a screenshot cannot show this, open the page to try it |
+| `collection.html`, `collection.png` | the global collection with one entry shown: its card opens next to its tile, at 1440 × 900. The tile shown has a gold highlight. The row under the filters starts with the word Legend: its small squares are samples of the tiles, not boxes to tick. The card lists the copies on one short line each, the owner then its place. Press the head of the card and drag to move it: a screenshot cannot show this, open the page to try it |
 | `collection-dated.html`, `collection-dated.png` | the dated collection, filtered on the entries found, at 1440 × 900 |
 | `collection-docked.html`, `collection-docked.png` | a variant that was not kept: the card of the entry is docked at the top of the Statistics window |
-| `collection-closeup.html`, `collection-detail.png` | a close-up at scale 2 of the selected tile and of its card |
+| `collection-detail.png` | a close-up at scale 2 of the legend, of the selected tile and of its card, cut out of `collection.html` by `src/shots.sh` |
+| `collection-closeup.html` | the page of the close-ups of the wide screens |
 | `narrow/collection-1100.png`, `narrow/collection-dated-1100.png` | the global and the dated collection at 1100 px of width |
 | `src/` | the sources of the pages: the style sheet `collection.css` for this tab, the script `build.py` that builds the pages, and the script `shots.sh` that takes the screenshots |
 | `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/` |

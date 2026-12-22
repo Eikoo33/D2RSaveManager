@@ -16,4 +16,6 @@ shot collection-dated.png 1440,900 collection-dated.html
 shot collection-docked.png 1440,900 collection-docked.html
 shot narrow/collection-dated-1100.png 1100,900 collection-dated.html
 shot narrow/collection-1100.png 1100,900 collection.html
-shot collection-detail.png 760,480 collection-closeup.html --force-device-scale-factor=2
+# the close-up is cut out of the page at scale 2: the legend, the selected tile and its card
+shot zz-full.png 1440,900 collection.html --force-device-scale-factor=2
+python3 "$M/../transfer-tab-mockup/src/crop.py" "$M/zz-full.png" "$M/collection-detail.png" 524 400 2044 1720 && rm "$M/zz-full.png"

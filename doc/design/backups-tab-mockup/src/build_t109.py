@@ -55,6 +55,27 @@ def runs_html():
     return '\n'.join(out)
 
 
+BACKUP_CHARACTERS = [
+    ('Active characters', [('Eikar', 'Warlock', 95, ''), ('Ilda', 'Sorceress', 91, 'hover'), ('Lydia', 'Paladin', 94, ''),
+                           ('Valhara', 'Amazon', 90, ''), ('Mule-OneHand', 'Sorceress', 1, ''), ('Mule-Runes', 'Barbarian', 1, '')]),
+    ('Retired', [('Baltazar', 'Necromancer', 92, ''), ('Zanya', 'Amazon', 88, ''), ('Mule-Helmets', 'Druid', 1, '')]),
+]
+
+
+def restore_list():
+    """The characters of the dated backup that is open: the way back, the day, then one group per folder."""
+    out = ['<div class="copy-head"><button class="small">← All backups</button>'
+           '<span class="copy-day">Backup of Saturday, December 19, 2026</span></div>\n'
+           '            <p class="hint">Click a character to see its sheet as it was that day, and restore it.</p>']
+    for folder, rows in BACKUP_CHARACTERS:
+        out.append(f'            <h3 class="copy-group">{folder} <span class="count">({len(rows)})</span></h3>\n            <ul class="copies chars">')
+        for name, cls, level, hover in rows:
+            out.append(f'              <li{" class=\"hover\"" if hover else ""}><span class="date">{name}</span>'
+                       f'<span class="n">{cls} · lvl {level}</span><span class="go">›</span></li>')
+        out.append('            </ul>')
+    return '\n'.join(out)
+
+
 def build():
     css = '\n'.join(open(os.path.join(HERE, f), encoding='utf-8').read() for f in LAYERS)
     css = (css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24)).replace('{{BOSS}}', svgs.corners(svgs.BOSS, 46, 30))
@@ -67,6 +88,11 @@ def build():
             f'<style>\n{css}\n</style></head>\n<body class="dir-b dir-d dir-d2 dir-e t109">\n<!-- BODY -->\n{body}<!-- /BODY -->\n</body></html>\n')
     out = os.path.join(HERE, '..', 'backups.html')
     open(out, 'w', encoding='utf-8', newline='\n').write(html)
+    print('built', os.path.normpath(out))
+    # second page: a dated backup is open in the Restore window, which lists its characters
+    start, end = html.index('<p class="hint">Click a backup'), html.index('</ul>', html.index('<ul class="copies">')) + 5
+    out = os.path.join(HERE, '..', 'backups-restore.html')
+    open(out, 'w', encoding='utf-8', newline='\n').write(html[:start] + restore_list() + html[end:])
     print('built', os.path.normpath(out))
 
 

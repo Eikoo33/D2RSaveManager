@@ -59,6 +59,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Mockup of the Backups tab](design/backups-tab-mockup/README.md) | the mockup kept as the reference of the new Backups tab |
 | [Mockup of the Scans tab](design/scans-tab-mockup/README.md) | the mockup kept as the reference of the new Scans tab |
 | [Mockup of the Settings window](design/settings-window-mockup/README.md) | the mockup kept as the reference of the new Settings window |
+| [Mockup of the questions, the open lists and the tips](design/dialogs-mockup/README.md) | the mockup of the windows of a question, of the open list of a selector and of the tip of an icon button |
 | [Mockup of the About window and of the new version notice](design/about-window-mockup/README.md) | the mockup kept as the reference of the new About window and of the new version notice |
 | [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | the mockup kept as the reference of the new Favourites sub-tab of the Transfer tab |
 | [Mockup of the character sheet](design/character-sheet-mockup/README.md) | the mockup kept as the reference of the new character sheet and of the shared stash sheet |

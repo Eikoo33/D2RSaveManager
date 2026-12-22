@@ -82,6 +82,8 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
   font-size: 12.5px;
   color: var(--ash);
 }
+/* the row says what it is: the small squares are samples of the tiles, not boxes to tick */
+.c-legend .c-legend-t { font-family: var(--display, 'Cinzel', serif); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
 .c-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .c-legend i { position: relative; display: inline-block; width: 16px; height: 16px; border: 1px solid #5a4733; background: #0a0908; }
 .c-legend i.k-owned { border-color: #8a6d3b; background: #6e5630; }

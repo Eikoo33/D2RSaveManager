@@ -118,7 +118,8 @@ def tools(on, counts):
           <label class="c-field"><span>Find by name</span><input type="text" placeholder="Name of an entry…"></label>
           <div class="c-fold"><button class="small">Expand all</button><button class="small">Collapse all</button></div>
         </div>
-        <div class="c-legend">
+        <div class="c-legend" role="note" aria-label="Legend">
+          <span class="c-legend-t">Legend</span>
           <span><i class="k-owned"></i>Found</span>
           <span><i class="k-gone"></i>Found, no longer owned: no copy left in the saves</span>
           <span><i class="k-missing"></i>Missing</span>

@@ -9,6 +9,7 @@ The mockup is a static page. It is not part of the application, and nothing buil
 | File | What it shows |
 |---|---|
 | `backups.html`, `backups-1440.png` | the tab at 1440 × 900: the state of the last backup, the Restore window, the History window with one failed run, and the Settings window on the right |
+| `backups-restore.html`, `backups-restore-1440.png` | a dated backup is open in the Restore window: the way back to the backups, the day, then its characters, one group per folder |
 | `backups-1440x1080.png` | the same page at 1440 × 1080 |
 | `backups-1100.png` | the same page at 1100 × 800 |
 | `backups-detail.png` | a close-up at scale 2 of the top of the page |
