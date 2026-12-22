@@ -21,10 +21,8 @@ CASES = [
     ('stone-window.webp', 'window', 1.0, [TEXT, ASH, GOLD] + CLASSES),
     ('metal-worn.webp', 'window of the left, variant B', 0.88, [TEXT, ASH, GOLD] + CLASSES),
     ('metal-worn.webp', 'header, variant B', 0.9, [PALE, ASH, '#c9b48c']),
-    ('metal-worn.webp', 'closed tab, variant B', 0.75, ['#c9b48c', ASH]),
     ('band-ornament.webp', 'title band', 1.0, [PALE, '#c8b07a', GOLD, ASH]),
     ('stone-button.webp', 'button', 1.0, ['#f3e8cf', '#f6ecd4']),
-    ('stone-button.webp', 'open tab, variant B', 0.9, ['#f0d48a', PALE]),
     ('stone-page.webp', 'floating card, variant B', 0.75, [TEXT, ASH, '#ff4d4d', '#9a9aff', '#c8b07a']),
 ]
 

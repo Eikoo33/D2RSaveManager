@@ -32,7 +32,7 @@ The pages load the fonts and the pictures of the items from the folder of the mo
 | Buttons | plate of lighter stone, with a pressed state | the same |
 | Grid cells | one stone slot per cell | the same |
 | Header | unchanged | worn metal, closed by a gold strip |
-| Tabs of the header and of the sheet | unchanged | one metal plate each, the open tab in lighter stone |
+| Tabs of the header and of the sheet | unchanged | unchanged: no plate, the gold line and the gem of the open tab |
 | Dividers | unchanged | a strip of worn gold between two dark lines |
 | Floating card | unchanged | very dark stone |
 | Gold frames and corner ornaments | kept | kept |
@@ -46,9 +46,9 @@ The button "Select all" is drawn pressed in the two variants. A screenshot canno
 | `stone-page.webp` | page background; floating card (variant B) | 512 × 512 px |
 | `stone-window.webp` | window background | 768 × 768 px |
 | `band-ornament.webp` | title band of a window, title band of a card block | the height of the band |
-| `stone-button.webp` | buttons, plate of the main button; open tab (variant B) | 256 × 256 px |
+| `stone-button.webp` | buttons, plate of the main button | 256 × 256 px |
 | `cell-slot.png` | grid cells | one cell, 28 × 28 px |
-| `metal-worn.webp` | header, tabs, windows of the left (variant B) | 512 × 512 px |
+| `metal-worn.webp` | header, windows of the left (variant B) | 512 × 512 px |
 | `gold-trim.webp` | dividers (variant B) | 128 × 2 px or 128 × 3 px |
 
 ## Textures used
@@ -126,8 +126,8 @@ The table gives, for each surface, the text with the lowest ratio. The first fig
 | Sheet window | name of the character, blue `#6fa8ff`, in the current look; grid title, gold `#c9a45c`, in the variants | 7.76 / 7.76 | 7.39 / 8.22 | 7.46 / 8.23 |
 | Locations window | hint, ash `#bcb09a` | 8.25 / 8.25 | 8.02 / 9.30 | 7.60 / 9.15 |
 | Header | icon button, ash `#bcb09a` | 8.10 / 8.28 | 7.05 / 8.28 | 7.67 / 9.10 |
-| Tab of the header | open tab `#f0d48a` in variant B, closed tab `#c9b48c` elsewhere | 8.57 / 8.75 | 8.57 / 8.75 | 7.59 / 12.01 |
-| Tab of the sheet | open tab `#e3c98a` in variant B, closed tab `#bcb09a` elsewhere | 8.73 / 8.73 | 8.35 / 9.07 | 7.51 / 10.98 |
+| Tab of the header | closed tab `#c9b48c` | 8.57 / 8.75 | 8.57 / 8.75 | 8.88 / 9.74 |
+| Tab of the sheet | closed tab `#bcb09a` | 8.73 / 8.73 | 8.35 / 9.07 | 8.35 / 9.07 |
 | Title band | window title, pale gold `#e3c98a` | 8.58 / 8.62 | 7.80 / 10.73 | 7.80 / 10.63 |
 | Stone button | button text `#f3e8cf` | 14.18 / 14.18 | 8.01 / 13.71 | 8.01 / 13.71 |
 | Main button | button text `#f6ecd4` | 9.78 / 11.98 | 8.39 / 14.34 | 8.39 / 14.34 |
@@ -145,10 +145,8 @@ The first figure is against the lightest point of the tile, the second against t
 | `stone-window.webp`, window | 10-36 | text `#e9dcc0` 11.39 / 14.55, ash `#bcb09a` 7.23 / 9.24, gold `#c9a45c` 6.59 / 8.42, red `#ff4d4d` 4.73 / 6.04, blue `#6fa8ff` 6.42 / 8.21, `#d9b04e` 7.56 / 9.67, `#9bd17a` 8.69 / 11.10, `#f3e7c4` 12.55 / 16.04 |
 | `metal-worn.webp`, window of the left (variant B) | 11-35 | text 11.51 / 14.47, ash 7.31 / 9.19, gold 6.66 / 8.38, red 4.78 / 6.01, blue 6.49 / 8.16, `#d9b04e` 7.65 / 9.61, `#9bd17a` 8.78 / 11.04, `#f3e7c4` 12.68 / 15.95 |
 | `metal-worn.webp`, header (variant B) | 11-36 | pale gold `#e3c98a` 9.57 / 12.14, ash 7.23 / 9.17, tab `#c9b48c` 7.66 / 9.71 |
-| `metal-worn.webp`, closed tab (variant B) | 9-30 | tab `#c9b48c` 8.23 / 9.82, ash 7.77 / 9.28 |
 | `band-ornament.webp`, title band | 13-56 | pale gold `#e3c98a` 7.26 / 12.00, unique `#c8b07a` 5.56 / 9.19, gold `#c9a45c` 5.00 / 8.26, ash 5.49 / 9.07 |
 | `stone-button.webp`, button | 31-85 | `#f3e8cf` 6.15 / 13.52, `#f6ecd4` 6.37 / 14.00 |
-| `stone-button.webp`, open tab (variant B) | 28-76 | `#f0d48a` 5.90 / 11.75, pale gold 5.29 / 10.54 |
 | `stone-page.webp`, floating card (variant B) | 2-22 | text 13.28 / 15.26, ash 8.43 / 9.69, red 5.51 / 6.34, property `#9a9aff` 7.25 / 8.33, unique 8.54 / 9.82 |
 
 Every colour reaches 4.5:1 on every point of its tile. The lowest ratio is 4.73, for the red on the lightest vein of the window stone.

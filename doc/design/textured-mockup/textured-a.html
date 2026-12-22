@@ -883,7 +883,7 @@ body.tex .card.on, body.tex .folders li.on { background: rgba(0, 0, 0, 0.42); }
 body.tex .card { border-bottom-color: rgba(0, 0, 0, 0.45); }
 body.tex .gold-line { background: rgba(0, 0, 0, 0.45); }
 
-/* ===== variant B: stronger. Also the header, the tabs, the side panels and the dividers ===== */
+/* ===== variant B: stronger. Also the header, the side panels and the dividers ===== */
 
 /* header: worn metal, closed by a gold strip */
 body.tex-b .top {
@@ -893,28 +893,8 @@ body.tex-b .top {
     #1a1815 url(img/metal-worn.webp) 0 0 / 512px 512px;
   border-bottom: 1px solid #000;
 }
-/* tabs of the header: a metal plate each, the open one in lighter stone */
-body.tex-b.dir-e .top .tabs { gap: 5px; }
-body.tex-b.dir-e .top .tabs button {
-  height: 34px;
-  padding: 0 13px;
-  background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.5)), url(img/metal-worn.webp) -40px -140px / 512px 512px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px #000, 0 0 0 1px #3a3127;
-  text-shadow: 0 1px 1px #000;
-}
-body.tex-b.dir-e .top .tabs button.on {
-  background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)), url(img/stone-button.webp) 0 0 / 256px 256px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px #000, 0 0 0 1px var(--gold);
-}
-body.tex-b.dir-e .top .tabs button.on::after { left: 1px; right: 1px; }
-/* tabs of the sheet: the same plates, smaller */
-body.tex-b .subtabs { gap: 4px; }
-body.tex-b .subtabs button {
-  background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55)), url(img/metal-worn.webp) -200px -30px / 512px 512px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px #000;
-  text-shadow: 0 1px 1px #000;
-}
-body.tex-b .subtabs button.on { background: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.5)), url(img/stone-button.webp) 0 0 / 256px 256px; }
+/* tabs of the header and of the sheet: no plate. They keep the plain small capitals of the current look, with the
+   gold line and the gem of the open tab. Only the divider under the tabs of the sheet changes (see below). */
 
 /* side panels: the two windows of the left are worn metal, the sheet stays stone */
 body.tex-b .win.sidebar, body.tex-b .win.list { background: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), #1a1815 url(img/metal-worn.webp) 0 0 / 512px 512px; }
