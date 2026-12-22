@@ -911,9 +911,17 @@ describe('sheet of the character', () => {
       expect(w.emitted('close')).toHaveLength(1)
     })
 
-    it('lists the files of the character', async () => {
-      const w = await sheet({ ...CHARACTER, files: ['Azula.d2s', 'Azula.key'] })
-      expect(w.get('.files').text()).toBe('Files: Azula.d2s, Azula.key · modified')
+    it('shows the modification date on a short line, the files of the character in its tooltip', async () => {
+      // local time, so that the day and the hour shown do not depend on the time zone of the machine
+      const lastModified = new Date(2026, 11, 21, 8, 34).getTime()
+      const character = { ...CHARACTER, lastModified, files: ['Azula.d2s', 'Azula.key'] }
+      const line = async () => {
+        const files = (await sheet(character, {}, 'Overview')).get('.files')
+        return [text(files.text()), files.attributes('title')]
+      }
+      expect(await line()).toEqual(['modified 12/21/2026, 08:34 AM', 'Files: Azula.d2s, Azula.key'])
+      store.status = { language: 'fr', muleRegex: '' } as Status
+      expect(await line()).toEqual(['modifié le 21/12/2026 08:34', 'Fichiers : Azula.d2s, Azula.key'])
     })
 
     it('tells a partial reading', async () => {

@@ -4,11 +4,11 @@ import type { DescribedItem, ItemRecord, OccupiedCells, Status } from '../api'
 import { store } from '../store'
 import FreeSpacePanel from './FreeSpacePanel.vue'
 
-/** objet de l'inventaire de w × h cases posé en (x, y) */
+/** item of the inventory of w × h cells placed at (x, y) */
 const record = (x: number, y: number, w: number, h: number) =>
   ({ location: 'inventory', x, y, item: { invWidth: w, invHeight: h } as DescribedItem }) as ItemRecord
 
-/** inventaire : seule la première colonne est libre (4 cases) ; coffre personnel plein (potions) */
+/** inventory: only the first column is free (4 cells); personal stash full (potions) */
 const ITEMS = [record(1, 0, 9, 4)]
 const HIDDEN: OccupiedCells[] = [{ location: 'stash', x: 0, y: 0, width: 10, height: 10 }]
 
@@ -18,14 +18,14 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe("place libre d'une mule", () => {
-  it("compte les cases libres de l'inventaire et du coffre personnel", () => {
+describe('free room of a mule', () => {
+  it('counts the free cells of the inventory and of the personal stash', () => {
     const first = panel().findAll('.line')[0]
     expect(first.get('strong').text()).toBe('4 free cells out of 140')
     expect(first.get('.muted').text()).toBe('Inventory 4 / 40 · Personal stash 0 / 100')
   })
 
-  it('le dit en français', () => {
+  it('says it in French', () => {
     store.status = { language: 'fr' } as Status
     const w = panel()
     expect(w.findAll('.line')[0].text()).toBe('4 cases libres sur 140Inventaire 4 / 40 · Coffre personnel 0 / 100')
@@ -38,7 +38,7 @@ describe("place libre d'une mule", () => {
     ])
   })
 
-  it('met une seule case libre au singulier, et 0 aussi en français', () => {
+  it('puts a single free cell in the singular, and 0 too in French', () => {
     const one = mount(FreeSpacePanel, { props: { items: [...ITEMS, record(0, 0, 1, 3)], hidden: HIDDEN } })
     expect(one.get('strong').text()).toBe('1 free cell out of 140')
     store.status = { language: 'fr' } as Status
@@ -46,7 +46,7 @@ describe("place libre d'une mule", () => {
     expect(none.get('strong').text()).toBe('0 case libre sur 140')
   })
 
-  it("montre pour chaque taille sa forme case par case et le nombre d'objets qui tiennent encore", () => {
+  it('shows for each size its shape cell by cell and the number of items that still fit', () => {
     const w = panel()
     expect(w.get('.fits .faint').text()).toBe('Room left for:')
     const fits = w.findAll('.fit')
@@ -66,7 +66,14 @@ describe("place libre d'une mule", () => {
     expect(shape.findAll('.cell')).toHaveLength(6)
   })
 
-  it("envoie les emplacements d'une taille au survol ou au focus, et les retire en la quittant", async () => {
+  it('always shows under the sizes what their numbers mean and how to see the spots', () => {
+    const help = () => panel().get('.fits + .fits-help').text()
+    expect(help()).toBe('How many more items of each size still fit. Hover a size to see where.')
+    store.status = { language: 'fr' } as Status
+    expect(help()).toBe("Nombre d'objets de chaque taille qui tiennent encore. Survolez une taille pour voir où.")
+  })
+
+  it('sends the spots of a size on hover or focus, and removes them when leaving it', async () => {
     const w = panel()
     const fit = w.findAll('.fit')[1]
     const spots = [
@@ -80,7 +87,7 @@ describe("place libre d'une mule", () => {
     expect(w.emitted('highlight')).toEqual([[spots], [[]], [spots], [[]]])
   })
 
-  it('compte tout comme libre pour une mule vide, sans cases cachées', () => {
+  it('counts everything as free for an empty mule, without hidden cells', () => {
     const w = mount(FreeSpacePanel, { props: { items: [] } })
     expect(w.get('strong').text()).toBe('140 free cells out of 140')
     expect(w.findAll('.fit.none')).toHaveLength(0)
