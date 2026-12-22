@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './api'
 import { changed, closeToast, refreshStatus, store, toast, toastError } from './store'
-import { ensureConfig } from './config'
+import { config, ensureConfig } from './config'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
@@ -17,7 +17,7 @@ import UpdateBanner from './components/UpdateBanner.vue'
 import GameModePicker from './components/GameModePicker.vue'
 
 type Tab = 'characters' | 'items' | 'collection' | 'transfer' | 'backup' | 'scans'
-/** onglets de l'en-tête, dans leur ordre d'affichage */
+/** tabs of the header, in their display order */
 const TABS: Tab[] = ['characters', 'items', 'collection', 'transfer', 'backup', 'scans']
 const savedTab = localStorage.getItem('tab') as Tab | null
 const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
@@ -25,7 +25,7 @@ const showSettings = ref(false)
 const showAbout = ref(false)
 const refreshing = ref(false)
 let poll: number | undefined
-/** rafraîchissement du statut : toutes les 2 s pendant que le jeu tourne (scan en continu), sinon toutes les 10 s */
+/** refresh of the status: every 2 s while the game runs (continuous scan), otherwise every 10 s */
 const POLL_LIVE_MS = 2000
 const POLL_IDLE_MS = 10000
 let lastRevision = ''
@@ -41,15 +41,18 @@ const scanTitle = computed(() => {
   return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
 })
 
-/** trouvailles de la collection du mode affiché pas encore vues, d'après le statut */
+/** finds of the collection of the mode shown that are not seen yet, from the status */
 const novelties = computed(() => store.status?.collectionNovelties ?? 0)
+
+/** game mode locked by the setting: GameModePicker shows no selector; not locked while the settings are not read */
+const modeLocked = computed(() => config.settings?.gameModeLocked ?? false)
 
 function setTab(t: Tab) {
   tab.value = t
   localStorage.setItem('tab', t)
 }
 
-// clic sur un nom de personnage ou de coffre : la fiche s'ouvre dans l'onglet Characters
+// click on the name of a character or of a stash: its sheet opens in the Characters tab
 watch(
   () => store.navigate,
   (nav) => {
@@ -57,7 +60,7 @@ watch(
   },
 )
 
-// demande d'ouverture des favoris (`openFavourites`), n'importe où : l'onglet Transfer s'ouvre, sur Favourites
+// request to open the favourites (`openFavourites`), from anywhere: the Transfer tab opens, on Favourites
 watch(
   () => store.openFavourites,
   (request) => {
@@ -80,10 +83,10 @@ async function rescan() {
 
 async function tick() {
   await refreshStatus()
-  // configuration lue une fois au chargement (backend arrêté : au premier statut suivant qui répond), puis relue
-  // quand le statut annonce une autre version des réglages (modifiés ailleurs, backend redémarré)
+  // configuration read once at load (backend stopped: at the next status that answers), then read again when the status
+  // announces another version of the settings (changed elsewhere, backend restarted)
   await ensureConfig(store.status?.settingsVersion)
-  // le jeu (ou un autre outil) a modifié les sauvegardes : on recharge les vues
+  // the game (or another tool) changed the saves: the views are reloaded
   const s = store.status
   if (s && lastRevision && s.revision !== lastRevision) store.revision++
   if (s) lastRevision = s.revision
@@ -110,13 +113,14 @@ onUnmounted(() => clearTimeout(poll))
         <img class="logo" src="/favicon.svg" alt="" aria-hidden="true" />
         <h1>D2R Save Manager</h1>
       </div>
-      <!-- pastille de Collection : ses trouvailles pas encore vues, effacées en consultant l'onglet (collection.ts) -->
+      <!-- badge of Collection: its finds not seen yet, cleared when the tab is opened (collection.ts) -->
       <nav class="tabs" role="tablist">
         <button
           v-for="k in TABS"
           :key="k"
           role="tab"
           :class="{ on: tab === k }"
+          :aria-selected="tab === k"
           @click="setTab(k)"
         >{{ t(`tab.${k}`) }}<template v-if="k === 'collection' && novelties > 0"
             >{{ ' ' }}<span
@@ -129,10 +133,14 @@ onUnmounted(() => clearTimeout(poll))
           ></button>
       </nav>
       <div class="spacer" />
-      <!-- mode du jeu affiché par toute l'application, ses compteurs dessous : un bloc étroit, l'en-tête tient à 1440 px -->
-      <div v-if="store.status" class="mode">
-        <!-- le mode affiché, toujours écrit d'après le statut : un choix pas encore validé ne s'y confond pas -->
+      <!-- game mode shown by the whole application, its counters below: a narrow block, the header fits in 1440 px -->
+      <div v-if="store.status" class="mode" :class="{ locked: modeLocked }">
+        <!-- the mode shown, always written from the status: a choice not confirmed yet is not mixed up with it -->
         <div class="mode-shown" :title="t('gameMode.shown')">
+          <svg v-if="modeLocked" class="padlock" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="3" y="7" width="10" height="7" rx="1" />
+            <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+          </svg>
           {{ t(`gameMode.kind.${store.status.gameMode.gameKind}`) }} ·
           {{ t(`gameMode.hardcore.${store.status.gameMode.hardcore}`) }}
         </div>
@@ -146,17 +154,19 @@ onUnmounted(() => clearTimeout(poll))
       <span v-if="store.status?.gameRunning" class="badge warn" :title="t('game.runningHint')">
         {{ t('game.running') }}
       </span>
-      <button class="ghost" :disabled="refreshing" :title="scanTitle" @click="rescan">⟳</button>
-      <a
-        class="ghost"
-        href="/user-guide.pdf"
-        download="D2R-Save-Manager-user-guide.pdf"
-        :title="t('userGuide')"
-        :aria-label="t('userGuide')"
-        >?</a
-      >
-      <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
-      <button class="ghost" :title="t('about')" :aria-label="t('about')" @click="showAbout = true">ⓘ</button>
+      <div class="icons">
+        <button class="ghost" :disabled="refreshing" :title="scanTitle" @click="rescan">⟳</button>
+        <a
+          class="ghost"
+          href="/user-guide.pdf"
+          download="D2R-Save-Manager-user-guide.pdf"
+          :title="t('userGuide')"
+          :aria-label="t('userGuide')"
+          >?</a
+        >
+        <button class="ghost" :title="t('settings')" @click="showSettings = true">⚙</button>
+        <button class="ghost" :title="t('about')" :aria-label="t('about')" @click="showAbout = true">ⓘ</button>
+      </div>
     </header>
 
     <div v-if="store.offline" class="banner error" v-html="t('banner.offline')" />
@@ -207,15 +217,21 @@ onUnmounted(() => clearTimeout(poll))
   display: flex;
   flex-direction: column;
 }
+/* stone plate; under it, a double line: 1 px gold, 2 px dark, 1 px deep gold */
 .top {
   display: flex;
-  /* fenêtre étroite : l'en-tête passe sur plusieurs lignes au lieu de déborder */
+  /* narrow window: the header takes several lines instead of overflowing */
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  padding: 10px 18px;
-  border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #1c1612, #14110d);
+  --header-gap: 18px;
+  gap: 8px var(--header-gap);
+  min-height: 80px;
+  padding: 4px 16px 7px;
+  border-bottom: 1px solid var(--gold);
+  background: linear-gradient(#211d1a, #161412);
+  box-shadow:
+    inset 0 -2px 0 #0c0b0a,
+    inset 0 -3px 0 var(--gold-deep);
 }
 .brand {
   display: flex;
@@ -223,52 +239,83 @@ onUnmounted(() => clearTimeout(poll))
   gap: 10px;
 }
 .brand .logo {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   display: block;
 }
 .brand h1 {
   font-size: 19px;
-  color: var(--gold);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--gold-pale);
 }
+/* the open tab, its gold line and its gem: shared rules of style.css (button[role='tab']) */
 .tabs {
+  --tab-color: #c9b48c;
+  --tab-open-color: #f0d48a;
+  --tab-inset: 11px;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-left: 12px;
+  gap: 2px;
 }
 .tabs button {
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 6px 14px;
-  color: var(--muted);
+  height: 38px;
+  padding: 0 var(--tab-inset);
+  font-size: 15.5px;
+  letter-spacing: 0.03em;
 }
-.tabs button.on {
-  color: var(--gold);
-  border-color: var(--border-strong);
-  background: var(--panel-3);
-}
-/* pastille des nouveautés de la collection : or sur bordure or atténué, comme le nombre d'exemplaires de l'onglet
-   Objets */
+/* badge of the new finds of the collection: gold on a dim gold border, like the number of copies of the Items tab; its
+   number keeps the font of the numbers */
 .badge.novelties {
+  font-family: var(--body);
+  letter-spacing: 0;
   color: var(--gold);
   border-color: var(--gold-dim);
 }
 .spacer {
   flex: 1;
+  /* empty, it must not cost a second gap: the header fits in 1440 px in French too */
+  margin-left: calc(-1 * var(--header-gap));
 }
 .mode {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
 }
 .mode-shown {
   font-size: 12.5px;
-  color: var(--gold);
+  color: var(--gold-pale);
+}
+/* game mode locked: no selector, the mode is larger, after a small padlock */
+.mode.locked {
+  gap: 4px;
+}
+.mode.locked .mode-shown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.padlock {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
 }
 .stats {
   font-size: 12.5px;
+}
+/* buttons of the header: they stay together, on the right, when the header takes several lines */
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.icons .ghost {
+  padding: 6px 8px;
 }
 .content {
   flex: 1;
@@ -309,7 +356,7 @@ onUnmounted(() => clearTimeout(poll))
   border: 1px solid #3f6b37;
   box-shadow: var(--shadow);
 }
-/* pour une notification gardée, son bouton de fermeture en haut à droite */
+/* for a notification that stays, its close button at the top right */
 .toast .text {
   flex: 1;
   overflow-wrap: anywhere;
@@ -335,5 +382,20 @@ onUnmounted(() => clearTimeout(poll))
 .toast-leave-to {
   opacity: 0;
   transform: translateY(8px);
+}
+/* narrow window: the logo alone, tighter tabs */
+@media (max-width: 1300px) {
+  .top {
+    --header-gap: 10px;
+  }
+  .brand h1 {
+    display: none;
+  }
+  .tabs {
+    --tab-inset: 7px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
 }
 </style>
