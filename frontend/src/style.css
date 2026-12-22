@@ -120,7 +120,7 @@
 }
 
 /* screen steps: the page grows with the window. --z enlarges the whole application, dialogs and notifications included:
-   1 under 1800 px of width, 2 from 3600 px; each step also needs a window high enough.
+   1 under 1800 px of width, 1.45 at most, from 2500 px; each step also needs a window high enough.
    In the enlarged page, 100vh is --z times too tall: a component measures the window with --screen-width and
    --screen-height, never in vw nor vh. A media query sees the real window, not the enlarged page: from the first step,
    the page is never narrower than 1565 px (1800 / 1.15) */
@@ -142,16 +142,6 @@
 @media (min-width: 2500px) and (min-height: 1250px) {
   :root {
     --z: 1.45;
-  }
-}
-@media (min-width: 3000px) and (min-height: 1500px) {
-  :root {
-    --z: 1.7;
-  }
-}
-@media (min-width: 3600px) and (min-height: 1900px) {
-  :root {
-    --z: 2;
   }
 }
 #app {
