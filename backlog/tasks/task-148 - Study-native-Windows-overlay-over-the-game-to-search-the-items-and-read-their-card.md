@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-22T18:06:27Z'
+updated_date: '2026-12-22T18:08:28Z'
 labels:
   - backend
   - frontend
@@ -80,4 +80,8 @@ First look of 2026-12-22 (orchestrator, a quick search, nothing tried on the mac
 | Terms of the game | No official text found on an overlay that only shows data and never reads the game. Blizzard's terms speak of unauthorized programs that read or change the game; the overlay would read the save files through the backend only | no official source found: to read in the terms of use before any release |
 
 First opinion: feasible as a separate always-on-top window, most likely a small WebView2 window showing a dedicated page of the front end (search field, results, card), called by a global shortcut. The cheapest proof is a throw-away window of 50 lines tried above the game in each display mode.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The overlay uses only the backend of the project. It shows no data from outside the save files: nothing read from the game process, its memory, its window or its network | user |
 <!-- SECTION:NOTES:END -->
