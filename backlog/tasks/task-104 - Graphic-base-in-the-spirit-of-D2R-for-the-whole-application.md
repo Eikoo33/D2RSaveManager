@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T12:52:54Z'
+updated_date: '2026-12-22T13:27:45Z'
 labels:
   - frontend
   - docs
@@ -201,7 +201,8 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | 90ed60f5 / 6da553e2 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | 85129f07 / ce1a032e | PASS: 117 files, 2635 tests, 100% lines and branches, build PASS; focus checked in Edge on the Settings window | done |
 | 4 | 24 | frontend-developer | Fix: the floating card of Transfer and Favourites has no band in the application (no place nor size given), so it cannot be moved; the band exists whenever the card floats | a4b14b26 / cd1f993a | PASS: 117 files, 2657 tests, 100% lines and branches, build PASS; move probed in Edge at zoom 1 and 1.15 (distance exact, stops at the edges, above the panels) | done |
-| 5 | 25 | frontend-developer | Dead code approved by the user removed (seven items); band of a buffer item with its owner and place; title above the copies of a collection entry in Cinzel | | | in progress |
+| 5 | 25 | frontend-developer | Dead code approved by the user removed (seven items); band of a buffer item with its owner and place; title above the copies of a collection entry in Cinzel; frame of the windows drawn outside the zoom of the page (Firefox cut it wrong) | | | in progress |
+| 5 | 26 | frontend-developer | Faint text lightened to 7:1; main text colour for the status values on the highlighted row; title above the copies in gold with its hairline; dead code 8 and 9 removed (--sapphire, floating card with the size alone); stale comments of style.css | | | to do, after 25 |
 | 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
@@ -329,4 +330,10 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Sub-tabs of the sheet: side padding that follows the width (7 px at 1440 px) accepted | user |
 | 2026-12-22 | Look of the floating card (12 px corners, shadow, band with the grip mark) accepted | user |
 | 2026-12-22 | The title above the copies of a collection entry takes Cinzel now, as in the mockup | user |
+
+| 2026-12-22 | Firefox cuts a border-image at the wrong places inside an element zoomed by CSS zoom (slight at 1.15, obvious from 1.45): the frame of a window is drawn outside the zoom, its inset and border multiplied by the zoom. Reproduced in headless Firefox on a static page; percentage slices do not fix it | developer, after the report of the user |
+| 2026-12-22 | Contrast: the secondary text reaches 7:1 on every panel (lowest 7.38). The faint text is lightened to reach 7:1 | user |
+| 2026-12-22 | On the highlighted row of the item shown, the status values take the main text colour (the secondary text had 5.91, 5.12 hovered) | user |
+| 2026-12-22 | Title above the copies of a collection entry: gold with the hairline above it, as in the mockup; two lines in French accepted | user |
+| 2026-12-22 | Dead code removed, two more candidates approved: variable --sapphire; case of a floating card with the size alone in its band | user |
 <!-- SECTION:NOTES:END -->
