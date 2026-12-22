@@ -4,7 +4,7 @@ title: Textures of variant B in the graphic base of the application
 status: In Progress
 assignee: []
 created_date: '2026-12-22T20:32:48Z'
-updated_date: '2026-12-22T21:15:42Z'
+updated_date: '2026-12-22T21:18:25Z'
 labels:
   - frontend
   - docs
@@ -42,3 +42,26 @@ Bring the look of variant B of the textured mockup (doc/design/textured-mockup/t
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | frontend-developer | Style layer textures.css imported after style.css, the seven tiles in frontend/src/assets/textures/, one shared class for the side windows in worn metal, guard test of the layer | - | - | In progress |
+| - | 2 | orchestrator | Screenshots of every tab at 1440, 1100 and 3840 px compared with textured-b-1440.png; contrast measured on the pages | - | - | To do |
+| - | 3 | orchestrator, doc-reviewer | Documents: ui-design.md, frontend.md, architecture.md, sources and licences of the tiles, testing.md | - | - | To do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The task is launched now, in parallel with TASK-105, 117 and 121, instead of after their merge | user |
+| 2026-12-22 | No credit of the textures in the About window; sources and licences in the documentation only | user |
+| 2026-12-22 | The ornament band is kept as in the mockup | user |
+| 2026-12-22 | The stone stays as dark as the mockup | user |
+| 2026-12-22 | The textures are a separate style layer (textures.css after style.css), so that the branches of the layout tasks, which change style.css, merge without conflict | orchestrator |
+| 2026-12-22 | A surface with text that the mockup did not measure (toast, dialog, menu, table, field) stays flat and dark | orchestrator |
+<!-- SECTION:NOTES:END -->
