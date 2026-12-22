@@ -110,20 +110,18 @@ function meta(item: DescribedItem): string {
 </template>
 
 <style scoped>
+/* the frame is the one of its block (ItemCardColumn) */
 .tooltip {
-  background: color-mix(in srgb, var(--bg) 96%, transparent);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-float);
-  padding: 14px 16px;
+  padding: 10px 14px 12px;
   text-align: center;
   font-size: 13.5px;
-  box-shadow: var(--shadow);
+  line-height: 1.42;
 }
 .picture {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 8px;
+  margin: 0 auto 4px;
 }
 .picture img {
   max-width: 100%;
@@ -140,14 +138,14 @@ function meta(item: DescribedItem): string {
   stroke-linejoin: round;
 }
 .name {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
 }
 .runes {
   display: flex;
   justify-content: center;
-  gap: 4px;
-  margin: 4px 0 3px;
+  gap: 3px;
+  margin: 3px 0;
 }
 .rune img {
   width: 26px;
@@ -160,12 +158,12 @@ function meta(item: DescribedItem): string {
   color: var(--q-crafted, var(--gold));
 }
 .base {
-  margin-top: 1px;
+  font-size: 14.5px;
 }
 .meta {
-  color: var(--faint);
-  font-size: 12px;
-  margin: 4px 0 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 1px 0 6px;
 }
 .line {
   color: var(--text);
@@ -188,10 +186,10 @@ function meta(item: DescribedItem): string {
   margin-top: 8px;
 }
 .set-title {
-  font-size: 11px;
+  font-size: 11.5px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--faint);
+  letter-spacing: 0.1em;
+  color: var(--muted);
   margin-bottom: 2px;
 }
 .socket {

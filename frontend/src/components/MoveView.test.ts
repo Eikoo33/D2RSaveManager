@@ -830,7 +830,7 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardName(w).text()).toBe('Harlequin Crest')
     const lists = itemCard(w).get('.item-favourite-lists')
     expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
-    expect(itemCard(w).get('.tooltip').element.nextElementSibling).toBe(lists.element)
+    expect(itemCard(w).get('.description').element.nextElementSibling).toBe(lists.element)
     favouritesRead.mockResolvedValue(favourite([]))
     store.revision++
     await flushPromises()

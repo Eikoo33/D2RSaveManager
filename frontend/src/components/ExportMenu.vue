@@ -25,7 +25,7 @@ const { open, show, close } = useDropdown(root)
     >
       {{ t('items.export') }}
     </button>
-    <ul v-if="open" class="options" role="menu">
+    <ul v-if="open" class="options floats" role="menu">
       <li v-for="f in EXPORT_FORMATS" :key="f" role="none">
         <a role="menuitem" :href="api.exportUrl(f)" download @click="close">{{ t(`items.exportFormat.${f}`) }}</a>
       </li>
@@ -52,10 +52,6 @@ const { open, show, close } = useDropdown(root)
   margin: 0;
   padding: 4px;
   list-style: none;
-  background: var(--panel);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-float);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .options a {
   display: block;
@@ -67,7 +63,8 @@ const { open, show, close } = useDropdown(root)
 }
 .options a:hover,
 .options a:focus-visible {
-  background: var(--panel-3);
+  background: var(--chosen-bg);
+  color: var(--gold-pale);
   outline: none;
 }
 </style>

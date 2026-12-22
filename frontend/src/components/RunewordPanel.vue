@@ -6,12 +6,12 @@ import CopiesPanel from './CopiesPanel.vue'
 import { useCopiesLoading } from '../copiesLoading'
 
 /**
- * Tous les exemplaires du mot runique affiché dont la base est de la même famille (arme, armure, heaume, bouclier), et
- * où ils se trouvent. Avec `readOnly`, les propriétaires en simple texte, sans lien.
+ * Every copy of the runeword shown whose base is of the same family (weapon, armour, helm, shield), and where it is.
+ * With `readOnly`, the owners as plain text, without a link.
  */
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
-/** le mot runique et la famille de sa base : une réponse pour un autre couple est périmée */
+/** the runeword and the family of its base: an answer for another pair is out of date */
 const { info, loading } = useCopiesLoading(
   () => (props.item.runeword ? `${props.item.name}\n${props.item.category}` : null),
   () => api.runeword(props.item.name, props.item.category),

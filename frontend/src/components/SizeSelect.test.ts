@@ -15,7 +15,7 @@ const LABELS = [
   'Room for 2×4',
 ]
 
-/** sélecteur attaché au document (focus, clics à l'extérieur), avec v-model simulé */
+/** selector attached to the document (focus, clicks outside), with a simulated v-model */
 function select(modelValue = '') {
   const w = mount(SizeSelect, {
     props: { modelValue, 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
@@ -36,8 +36,8 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('choix de la taille cherchée sur les mules', () => {
-  it('montre la taille choisie, sans forme pour « toutes », fermée', () => {
+describe('choice of the size searched on the mules', () => {
+  it('shows the chosen size, without a shape for "any", closed', () => {
     const w = select()
     const button = trigger(w)
     expect(button.get('.label').text()).toBe('Free space: any')
@@ -51,7 +51,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(listbox(w).exists()).toBe(false)
   })
 
-  it('dessine la forme de la taille choisie case par case et marque le bouton comme actif', () => {
+  it('draws the shape of the chosen size cell by cell and marks the button as active', () => {
     const button = trigger(select('2x3'))
     expect(button.get('.label').text()).toBe('Room for 2×3')
     expect(button.classes()).toEqual(['trigger', 'on'])
@@ -60,11 +60,11 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(shape.findAll('.cell')).toHaveLength(6)
   })
 
-  it('revient à « toutes » pour une taille inconnue', () => {
+  it('goes back to "any" for an unknown size', () => {
     expect(trigger(select('9x9')).get('.label').text()).toBe('Free space: any')
   })
 
-  it('parle français', () => {
+  it('speaks French', () => {
     store.status = { language: 'fr' } as Status
     const w = select('1x2')
     expect(trigger(w).get('.label').text()).toBe('Place pour 1×2')
@@ -73,7 +73,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     )
   })
 
-  it('ouvre la liste au clic, sur la taille choisie, avec le focus, et la referme au second clic', async () => {
+  it('opens the list on a click, on the chosen size, with the focus, and closes it on the second click', async () => {
     const w = select('1x3')
     await trigger(w).trigger('click')
     expect(trigger(w).attributes('aria-expanded')).toBe('true')
@@ -94,7 +94,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(trigger(w).attributes('aria-expanded')).toBe('false')
   })
 
-  it('choisit une taille au clic, la montre, ferme la liste et rend le focus au bouton', async () => {
+  it('chooses a size on a click, shows it, closes the list and gives the focus back to the button', async () => {
     const w = select()
     await trigger(w).trigger('click')
     const option = w.findAll('[role="option"]')[5]
@@ -107,7 +107,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(document.activeElement).toBe(trigger(w).element)
   })
 
-  it.each(['ArrowDown', 'ArrowUp', 'Enter', ' '])('ouvre la liste depuis le bouton par la touche « %s »', async (k) => {
+  it.each(['ArrowDown', 'ArrowUp', 'Enter', ' '])('opens the list from the button with the key "%s"', async (k) => {
     const w = select()
     const event = new KeyboardEvent('keydown', { key: k, cancelable: true })
     trigger(w).element.dispatchEvent(event)
@@ -115,13 +115,13 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(event.defaultPrevented).toBe(true)
   })
 
-  it("n'ouvre pas la liste avec une autre touche", async () => {
+  it('does not open the list with another key', async () => {
     const w = select()
     await trigger(w).trigger('keydown', { key: 'a' })
     expect(listbox(w).exists()).toBe(false)
   })
 
-  it('parcourt la liste au clavier, sans en sortir, et choisit avec Entrée', async () => {
+  it('goes through the list with the keyboard, without leaving it, and chooses with Enter', async () => {
     const w = select()
     await trigger(w).trigger('click')
     await key(w, 'ArrowUp')
@@ -144,7 +144,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(listbox(w).exists()).toBe(false)
   })
 
-  it('empêche le défilement de la page par les touches de la liste', async () => {
+  it('keeps the keys of the list from scrolling the page', async () => {
     const w = select()
     await trigger(w).trigger('click')
     const prevented = ['ArrowDown', 'Home', ' '].map((k) => {
@@ -155,7 +155,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(prevented).toEqual([true, true, true])
   })
 
-  it('choisit avec Espace', async () => {
+  it('chooses with Space', async () => {
     const w = select('2x4')
     await trigger(w).trigger('click')
     await key(w, 'Home')
@@ -163,7 +163,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(w.emitted('update:modelValue')).toEqual([['']])
   })
 
-  it.each(['Escape', 'Tab'])('ferme la liste sans rien choisir avec la touche « %s »', async (k) => {
+  it.each(['Escape', 'Tab'])('closes the list without a choice with the key "%s"', async (k) => {
     const w = select()
     await trigger(w).trigger('click')
     await key(w, k)
@@ -171,7 +171,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(w.emitted('update:modelValue')).toBeUndefined()
   })
 
-  it('ignore les autres touches dans la liste', async () => {
+  it('ignores the other keys in the list', async () => {
     const w = select()
     await trigger(w).trigger('click')
     await key(w, 'a')
@@ -179,7 +179,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     expect(activeLabel(w)).toBe('Free space: any')
   })
 
-  it("ferme la liste sur un clic ailleurs, pas sur un clic dans la liste, puis n'écoute plus la page", async () => {
+  it('closes on a click elsewhere, not on a click in the list, then no longer listens to the page', async () => {
     const outside = document.createElement('div')
     document.body.appendChild(outside)
     const remove = vi.spyOn(document, 'removeEventListener')
@@ -194,7 +194,7 @@ describe('choix de la taille cherchée sur les mules', () => {
     outside.remove()
   })
 
-  it("cesse d'écouter les clics de la page quand le sélecteur disparaît, liste ouverte", async () => {
+  it('stops listening to the clicks of the page when the selector disappears with its list open', async () => {
     const add = vi.spyOn(document, 'addEventListener')
     const remove = vi.spyOn(document, 'removeEventListener')
     const w = select()
