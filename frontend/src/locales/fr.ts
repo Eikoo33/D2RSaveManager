@@ -846,8 +846,9 @@ const messages: Record<Key, string> = {
   'items.searchLabel': 'Recherche',
   'items.clearSearch': 'Vider la recherche',
   'items.help':
-    'Mots = ET · <kbd>|</kbd> = OU · <kbd>-mot</kbd> exclut · <kbd>"…"</kbd> expression exacte. Accents ignorés.',
-  'items.location': 'Emplacement',
+    '<span>Mots = ET ·</span> <span><kbd>|</kbd> = OU ·</span> <span><kbd>-mot</kbd> exclut ·</span> ' +
+    '<span><kbd>"…"</kbd> expression exacte.</span> <span>Accents ignorés.</span>',
+  'items.location': 'Sauvegardes',
   'items.all': 'Tous',
   'items.active': 'Actifs',
   'items.archived': 'Archivés',

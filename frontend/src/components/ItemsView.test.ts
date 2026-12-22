@@ -242,7 +242,7 @@ describe('search', () => {
       const w = await view()
       expect(text(w.get('.toolbar > div').text())).toBe('… items · searching…')
       expect(w.find('.list .empty').exists()).toBe(false)
-      expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Location', 'Options'])
+      expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Saves', 'Options'])
       expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All'])
     })
 
@@ -324,9 +324,9 @@ describe('search', () => {
       items.mockImplementation(async () => ({ ...FACETS, entries: [] }))
     })
 
-    it('chooses the location of the items', async () => {
+    it('chooses the saves searched', async () => {
       const w = await view()
-      expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe('Location')
+      expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe('Saves')
       const seg = w.findAll('.filters [role="group"] button')
       expect(seg.map((b) => b.text())).toEqual(['All', 'Active', 'Archived'])
       expect(seg.map((b) => b.classes('on'))).toEqual([true, false, false])
@@ -517,7 +517,7 @@ describe('search', () => {
       expect(strip(w)).toMatch(/^Filters: /)
       expect(chipTexts(w)).toEqual([
         'Search shako ✕',
-        'Location Active ✕',
+        'Saves Active ✕',
         'Quality Unique ✕',
         'Type Charms ✕',
         'Type Small Charm ✕',
@@ -555,7 +555,7 @@ describe('search', () => {
       const left: Record<string, unknown> = { ...all }
       for (const [label, name] of [
         ['Search', 'q'],
-        ['Location', 'scope'],
+        ['Saves', 'scope'],
         ['Quality', 'quality'],
         ['Type Small', 'code'],
         ['Ethereal', 'ethereal'],

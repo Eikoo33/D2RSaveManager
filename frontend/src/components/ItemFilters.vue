@@ -39,7 +39,7 @@ function clearSearch() {
   searchInput.value!.focus()
 }
 
-/** views of the location filter */
+/** views of the filter of the saves */
 const scopes = computed(() =>
   (['all', 'active', 'archived'] as const).map((value) => ({ value, label: t(`items.${value}`) })),
 )
@@ -94,7 +94,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
     </div>
     <div class="filters scroll">
       <div>
-        <div class="help faint" v-html="t('items.help')" />
+        <div class="help" v-html="t('items.help')" />
         <div class="examples">
           <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="q = ex">{{ ex }}</button>
         </div>
@@ -213,7 +213,20 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   transform: translateY(-50%);
 }
 .help {
-  font-size: 11.5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* the text comes from v-html, so :deep reaches it; a line never breaks inside a rule */
+.help :deep(span) {
+  white-space: nowrap;
+}
+.help :deep(kbd) {
+  font: 12px/1 var(--body);
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
 }
 .examples {
   display: flex;
