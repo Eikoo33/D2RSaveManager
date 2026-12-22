@@ -67,6 +67,11 @@ const props = defineProps<{
   backupDay?: string
 }>()
 const emit = defineEmits<{ close: [] }>()
+/**
+ * what the window that shows the sheet adds to its header: `marks`, badges after those of the states of the character;
+ * `actions`, before the hardcore banner and ✕ (an element of the full width goes under the others)
+ */
+defineSlots<{ marks?(): unknown; actions?(): unknown }>()
 
 /**
  * sheet of a backup copy: nothing writes or moves, and nothing touches the selection or the buffer, whose items are
@@ -352,7 +357,8 @@ async function restore() {
             (character.hardcore && character.dead) ||
             character.ladder ||
             character.archived ||
-            character.homonymFolders.length
+            character.homonymFolders.length ||
+            $slots.marks
           "
           class="badges"
         >
@@ -361,6 +367,7 @@ async function restore() {
           <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
           <FolderBadge v-if="character.archived">{{ t('detail.archived', { folder: character.folder }) }}</FolderBadge>
           <HomonymBadge v-if="character.homonymFolders.length" :folders="character.homonymFolders" />
+          <slot name="marks" />
         </div>
         <div class="badges gold">
           <GoldLine place="character" :amount="character.gold" />
@@ -371,6 +378,7 @@ async function restore() {
       <button v-if="character.archived && !readOnly" class="primary restore" @click="restore">
         {{ t(mule ? 'detail.backToActiveMules' : 'detail.backToActiveCharacters') }}
       </button>
+      <slot name="actions" />
       <!-- hardcore: the red banner of the game, hung from the top edge of the sheet, on the left of ✕ -->
       <HardcoreBanner v-if="character.hardcore" />
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
@@ -681,6 +689,8 @@ async function restore() {
 }
 header {
   display: flex;
+  /* only for an element of the full width in the slot `actions`: the title gives up its room first */
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px;
 }

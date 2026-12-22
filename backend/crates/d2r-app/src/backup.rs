@@ -60,6 +60,8 @@ use crate::time::timestamp::Timestamp;
 
 /// Longest list of the names of the copied files, in UTF-16 units, before it is cut.
 const NAMES_MAX: usize = 3900;
+/// Most causes of failure kept of a copy, before their list is cut.
+const FAILURES_MAX: usize = 50;
 /// Difference of modification dates still seen as the same date: some file systems round the
 /// dates to the second.
 const MTIME_TOLERANCE: Duration = Duration::from_secs(1);
@@ -125,8 +127,8 @@ pub trait BackupTarget {
     /// Copies the files `files` of `source` (paths relative to it) that are missing from
     /// `target`, or whose copy is not up to date ([`is_unchanged`]), each to the same relative
     /// path under `target`, creating `target` and its folders; each file is counted in
-    /// `report`. A folder that cannot be created stops the copy into `target` (the first reason
-    /// is kept in `report.aborted`); nothing is deleted. Returns the files of `files` whose
+    /// `report`. A folder that cannot be created stops the copy into `target` (its reason
+    /// is added to `report.aborted`); nothing is deleted. Returns the files of `files` whose
     /// copy is not up to date afterwards, in their order: those that failed, and those a stop
     /// left.
     fn copy_files(
@@ -199,6 +201,10 @@ pub struct BackupRun {
     pub copied_names: Option<String>,
     /// Error that prevented the copy, or first failure of a file, at most 1000 characters.
     pub error: Option<String>,
+    /// Every cause of failure, `error` first, each at most 1000 characters, cut with a last
+    /// `…` beyond 50 of them; empty for a run recorded before this list, even with an `error`.
+    #[serde(default)]
+    pub failures: Vec<String>,
     /// Commit and push after the copy (its message at most 1000 characters), none if git is
     /// not active.
     pub git: Option<GitResult>,
@@ -284,14 +290,14 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
         let mut created_folder = false;
         let mut filled = Vec::new();
         let mut written = Vec::new();
-        let error = if !self.saves.is_directory(&source) {
-            Some(text_with(
+        let failures = if !self.saves.is_directory(&source) {
+            vec![text_with(
                 language,
                 "error.savesDirNotFound",
                 &[("dir", &source.display())],
-            ))
+            )]
         } else if is_inside(&copies, &source) {
-            Some(text(language, "backup.error.insideSaves").to_owned())
+            vec![text(language, "backup.error.insideSaves").to_owned()]
         } else {
             // the saves are read under the lock of the writes, released before git, which
             // takes it itself
@@ -369,13 +375,9 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     );
                 }
             }
-            report.aborted.clone().or_else(|| {
-                report
-                    .first_failure
-                    .as_ref()
-                    .map(|f| failure_text(f, language))
-            })
+            report.causes(language)
         };
+        let error = failures.first();
         // the older backups are only deleted after a copy without error
         if error.is_none() {
             remove_old_copies(
@@ -409,11 +411,20 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
         } else {
             filled.join(", ")
         };
-        match &error {
-            Some(error) => tracing::warn!(
-                "Backup of the saves ({}) to {folders}: {error}",
-                trigger.name()
-            ),
+        match error {
+            Some(error) => {
+                let others = match report.causes_count() {
+                    0 | 1 => String::new(),
+                    count => format!(
+                        " (and {} more failure(s), kept in the history of the backups)",
+                        count - 1
+                    ),
+                };
+                tracing::warn!(
+                    "Backup of the saves ({}) to {folders}: {error}{others}",
+                    trigger.name()
+                );
+            }
             None => tracing::info!(
                 "Backup of the saves ({}) to {folders}: {} file(s) copied, {} unchanged",
                 trigger.name(),
@@ -433,7 +444,8 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             copied_bytes: report.bytes,
             failed_files: report.failed,
             copied_names: (!report.names.is_empty()).then_some(report.names),
-            error: error.map(cut),
+            error: failures.first().cloned().map(cut),
+            failures: failures.into_iter().map(cut).collect(),
             git,
         })
     }
@@ -512,11 +524,11 @@ pub struct CopyReport {
     /// Paths of the copied files, relative to the folder of the saves with `/` separators,
     /// one per line; cut with a line `…` once it reaches [`NAMES_MAX`] UTF-16 units.
     pub names: String,
-    /// First failure, none if there was none.
-    pub first_failure: Option<CopyFailure>,
-    /// Reason why the copy stopped (folder of the copy that could not be created), none if it
-    /// went to the end.
-    pub aborted: Option<String>,
+    /// The failures, in their order.
+    pub failures: Vec<CopyFailure>,
+    /// Reasons why the copy into a folder stopped (folder of the copy that could not be
+    /// created), each one once; empty if every copy went to the end.
+    pub aborted: Vec<String>,
     /// The list of the names was cut: nothing more is added to it.
     names_full: bool,
 }
@@ -544,10 +556,34 @@ impl CopyReport {
         self.unchanged += 1;
     }
 
-    /// Counts the failure `failure`; only the first one is kept.
+    /// Counts the failure `failure`.
     pub fn add_failed(&mut self, failure: CopyFailure) {
         self.failed += 1;
-        self.first_failure.get_or_insert(failure);
+        self.failures.push(failure);
+    }
+
+    /// Adds the reason `reason` why the copy into a folder stopped.
+    pub fn add_aborted(&mut self, reason: String) {
+        if !self.aborted.contains(&reason) {
+            self.aborted.push(reason);
+        }
+    }
+
+    /// Number of causes of failure: the reasons the copy stopped and its failures.
+    fn causes_count(&self) -> usize {
+        self.aborted.len() + self.failures.len()
+    }
+
+    /// Why the copy is not complete, in `language`: the reasons it stopped, then its failures;
+    /// cut with a last cause `…` beyond [`FAILURES_MAX`] of them.
+    fn causes(&self, language: Language) -> Vec<String> {
+        let failures = self.failures.iter().map(|f| failure_text(f, language));
+        let mut causes: Vec<_> = self.aborted.iter().cloned().chain(failures).collect();
+        if self.causes_count() > FAILURES_MAX {
+            causes.truncate(FAILURES_MAX);
+            causes.push("…".to_owned());
+        }
+        causes
     }
 }
 
@@ -779,6 +815,7 @@ mod tests {
             failed_files: 0,
             copied_names: None,
             error: None,
+            failures: Vec::new(),
             git: None,
         }
     }
@@ -1129,6 +1166,7 @@ mod tests {
                 failed_files: 1,
                 copied_names: Some("Lydia.d2s".to_owned()),
                 error: Some("Locked.d2s: unreadable".to_owned()),
+                failures: vec!["Locked.d2s: unreadable".to_owned()],
                 ..warlock_run(BackupTrigger::Manual)
             }
         );
@@ -1230,6 +1268,7 @@ mod tests {
             run,
             Ok(BackupRun {
                 error: Some(error.clone()),
+                failures: vec![error.clone()],
                 ..empty_run(BackupTrigger::Daily)
             })
         );
@@ -1402,17 +1441,96 @@ mod tests {
     }
 
     #[test]
+    fn every_failure_of_a_copy_is_kept_with_the_error_first() {
+        let target = FakeBackupTarget::default().answering(|_, report| {
+            failing(None)(Path::new(""), report);
+            report.add_failed(CopyFailure {
+                file: "B.d2s".to_owned(),
+                reason: "é".repeat(1000),
+                temporary_left: None,
+            });
+        });
+        let service = backups(&configured(COPIES, false), &saves(), &target, &no_git());
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        let run = run.expect("run");
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                format!(
+                    "Backup of the saves (MANUAL) to {WARLOCK_DAY}: A.d2s: locked (and 1 more \
+                     failure(s), kept in the history of the backups)"
+                )
+            )]
+        );
+        assert_eq!(
+            run.failures,
+            [
+                "A.d2s: locked".to_owned(),
+                format!("B.d2s: {}", "é".repeat(993))
+            ]
+        );
+        assert_eq!(run.error.as_ref(), run.failures.first());
+        assert_eq!(run.failed_files, 2);
+    }
+
+    #[test]
+    fn the_failures_are_cut_after_50_of_them_but_all_are_counted() {
+        let run = |count: u32| {
+            let target = FakeBackupTarget::default().answering(move |_, report| {
+                for n in 1..=count {
+                    report.add_failed(failure(&format!("{n}.d2s")));
+                }
+            });
+            backups(&configured(COPIES, false), &saves(), &target, &no_git())
+                .run(BackupTrigger::Manual)
+                .expect("run")
+        };
+        let whole = run(50);
+        assert_eq!((whole.failures.len(), whole.failed_files), (50, 50));
+        assert_eq!(whole.failures[49], "50.d2s: locked");
+        let cut = run(52);
+        assert_eq!((cut.failures.len(), cut.failed_files), (51, 52));
+        assert_eq!(cut.failures[49..], ["50.d2s: locked", "…"]);
+    }
+
+    #[test]
+    fn each_reason_that_stopped_the_copy_of_a_mode_is_kept_once() {
+        let reasons = |expansion: &'static str| {
+            let target = FakeBackupTarget::default().answering(move |target, report| {
+                let of_warlock = target == Path::new(WARLOCK_DAY);
+                let reason = if of_warlock {
+                    "access denied"
+                } else {
+                    expansion
+                };
+                report.add_aborted(reason.to_owned());
+            });
+            backups(&configured(COPIES, false), &two_modes(), &target, &no_git())
+                .run(BackupTrigger::Manual)
+                .expect("run")
+                .failures
+        };
+        assert_eq!(reasons("disk full"), ["access denied", "disk full"]);
+        assert_eq!(reasons("access denied"), ["access denied"]);
+    }
+
+    #[test]
     fn a_copy_that_stopped_keeps_its_reason_and_its_counts_and_the_other_modes_are_copied() {
         let target = FakeBackupTarget::default().answering(|target, report| {
             failing(None)(target, report);
             if target == Path::new(WARLOCK_DAY) {
-                report.aborted = Some("access denied".to_owned());
+                report.add_aborted("access denied".to_owned());
             }
         });
         let run = backups(&configured(COPIES, false), &two_modes(), &target, &no_git())
             .run(BackupTrigger::Manual)
             .expect("run");
         assert_eq!(run.error.as_deref(), Some("access denied"));
+        assert_eq!(
+            run.failures,
+            ["access denied", "A.d2s: locked", "A.d2s: locked"]
+        );
         assert_eq!((run.copied_files, run.failed_files), (2, 2));
         assert_eq!(
             target.targets(),
@@ -1425,7 +1543,7 @@ mod tests {
         let long = "é".repeat(1001);
         let aborted = long.clone();
         let target = FakeBackupTarget::default()
-            .answering(move |_, report| report.aborted = Some(aborted.clone()));
+            .answering(move |_, report| report.add_aborted(aborted.clone()));
         let git = FakeGit::answering(GitStatus::Error, None, Some(&long));
         let run = backups(&configured(COPIES, true), &saves(), &target, &git)
             .run(BackupTrigger::Manual)
@@ -1513,6 +1631,7 @@ mod tests {
         let run = BackupRun {
             copied_names: Some("Azula.d2s".to_owned()),
             error: Some("locked".to_owned()),
+            failures: vec!["locked".to_owned(), "busy".to_owned()],
             git: Some(GitResult {
                 status: GitStatus::Pushed,
                 commit: Some("abc1234".to_owned()),
@@ -1528,6 +1647,7 @@ mod tests {
                 r#""sourceDir":"C:\\D2R\\saves","targetDirs":["C:\\copies\\20261210-ROTW"],"#,
                 r#""createdFolder":false,"copiedFiles":0,"unchangedFiles":0,"copiedBytes":0,"#,
                 r#""failedFiles":0,"copiedNames":"Azula.d2s","error":"locked","#,
+                r#""failures":["locked","busy"],"#,
                 r#""git":{"status":"PUSHED","commit":"abc1234","message":null}}"#
             )
         );
@@ -1843,7 +1963,7 @@ mod tests {
     }
 
     #[test]
-    fn a_report_counts_the_files_and_keeps_the_first_failure() {
+    fn a_report_counts_the_files_and_keeps_the_failures() {
         let mut report = CopyReport::default();
         report.add_copied("Azula.d2s", 6);
         report.add_unchanged();
@@ -1859,8 +1979,8 @@ mod tests {
                 failed: 2,
                 bytes: 10,
                 names: "Azula.d2s\nArchive/MuleA.d2s".to_owned(),
-                first_failure: Some(failure("A.d2s")),
-                aborted: None,
+                failures: vec![failure("A.d2s"), failure("B.d2s")],
+                aborted: Vec::new(),
                 names_full: false,
             }
         );

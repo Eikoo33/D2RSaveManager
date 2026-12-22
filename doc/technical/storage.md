@@ -94,6 +94,8 @@ A record of a backup holds its number and its run:
 - files copied, up to date and failed, bytes copied;
 - names copied: one per line, cut at 3,900 UTF-16 units with a final `…`;
 - error: 1,000 characters at most;
+- causes of the failure (`failures`): every cause as a text, the error first, each of 1,000 characters at most. The list holds 50 causes at most, then a last `…`;
+  - a record written by an older version has no such list. It is read as an empty list. The API then serves its error alone (see [data-model.md](data-model.md));
 - git result: status, short hash of the commit, message of 1,000 characters at most. Absent if the git option is off.
 
 **Numbering.** Numbers start at 1 and follow the last one present in the file. After a purge or a deleted file, numbering restarts from the last number left.

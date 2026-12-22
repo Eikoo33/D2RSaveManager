@@ -16,6 +16,11 @@ const props = withDefaults(
   defineProps<{
     /** width of the window in px, less in a page that is too narrow */
     width: number
+    /**
+     * height of the window in px, less in a page that is too low, for a content that is a whole sheet: it fills the
+     * window without padding, scrolls by itself, and has no foot. None: the window has the height of its content
+     */
+    height?: number
     /** title of the strip, which names the window; none: no strip, the caller gives an `aria-label` */
     title?: string
     /** `form`: the window is a form, submitted by a button of its foot */
@@ -63,17 +68,18 @@ function onEscape(e: KeyboardEvent) {
       :is="tag"
       ref="box"
       class="dialog"
+      :class="{ sized: height }"
       tabindex="-1"
       :role="role"
       aria-modal="true"
       :aria-labelledby="title && titleId"
-      :style="{ '--pop-w': `${width}px` }"
+      :style="{ '--pop-w': `${width}px`, '--pop-h': height && `${height}px` }"
       v-bind="$attrs"
     >
       <h3 v-if="title" :id="titleId" class="dialog-title">{{ title }}</h3>
       <slot name="head" />
       <div class="dialog-body"><slot /></div>
-      <div class="dialog-foot">
+      <div v-if="!height" class="dialog-foot">
         <slot name="message" />
         <div class="actions"><slot name="foot" /></div>
       </div>
@@ -97,6 +103,9 @@ function onEscape(e: KeyboardEvent) {
   width: min(var(--pop-w), calc(var(--screen-width) - 32px));
   max-height: calc(var(--screen-height) - 32px);
 }
+.dialog.sized {
+  height: min(var(--pop-h), calc(var(--screen-height) - 32px));
+}
 /* not `top`: the scoped style of App (its header) reaches the root of this component */
 .backdrop.at-top {
   align-items: start;
@@ -118,6 +127,12 @@ function onEscape(e: KeyboardEvent) {
 }
 .dialog-body > :slotted(*) {
   flex-shrink: 0;
+}
+/* a sheet has its own padding and its own scroll */
+.sized > .dialog-body {
+  flex: 1;
+  padding: 0;
+  overflow: hidden;
 }
 .dialog-foot {
   flex: none;

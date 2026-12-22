@@ -731,6 +731,7 @@ A page of a history (`/api/scans`, `/api/backup/runs`), most recent first.
 ```ts
 BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs, createdFolder, copiedFiles,
                   unchangedFiles, copiedBytes, failedFiles,
+                  failures,
                   copiedNames,
                   error,
                   gitStatus,
@@ -745,10 +746,22 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 | `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`: one per game mode that had files. Empty when no mode had any |
 | `createdFolder` | this backup created at least one of these folders |
 | `copiedNames` | null if no file was copied. Otherwise the paths of the copied files, relative to the saves folder, one per line. Each path is added whole. Once the text reaches 3,900 UTF-16 units (the length JavaScript counts), a last line "…" is added, and the paths after it are dropped. The path that reaches the limit is kept, so the text can pass 3,900 units |
-| `error` | the blocking error, or the first failure on a file |
+| `error` | the blocking error, or the first failure on a file. It is the first item of `failures` |
+| `failures` | every cause of the failure of the backup, as texts, `error` first. Empty when `error` is null. See below |
 | `gitStatus` | `NOTHING`, `COMMITTED`, `PUSHED` or `ERROR`. Null = git option disabled |
 | `gitCommit` | the short hash of the commit this backup created, or null |
 | `gitMessage` | the git error (output of the command), or "no remote branch" |
+
+The list `failures`:
+
+| Case | Content |
+|---|---|
+| the saves folder is missing, or the backup folder is inside it | that one reason |
+| the backup ran | the reasons that stopped the backup into a dated folder, each one once. They are not counted in `failedFiles`. Then the failure of each file, in the order of the backup |
+| more than 50 causes | the first 50, then a last item "…". `failedFiles` still counts every file |
+| a backup recorded before this list existed | its `error` alone, even when several files failed |
+
+Each cause is 1,000 characters at most.
 
 ```ts
 BackupCopy      { day: "20261216-ROTW", date: "2026-12-16", characterCount }

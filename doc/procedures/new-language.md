@@ -412,7 +412,7 @@ Then:
    | `searchExamples` | the clickable examples of the Items tab, in the **item** language (rules below) |
    | `byteUnits` | four size units of the language: byte, kilo, mega, giga |
 
-   The `locale` is used by `formatNumber`, `formatDate`, `formatBytes`, `formatDuration`, `BackupRestore.vue` and the name sort of `CharactersView.vue`.
+   The `locale` is used by `formatNumber`, `formatDate`, `formatBytes`, `formatDuration`, `copyDay` of `backups.ts` (the day of a dated backup, in full) and the name sort of `CharactersView.vue`.
 
    Rules of `messages`:
 

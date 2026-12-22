@@ -1,10 +1,10 @@
 ---
 id: TASK-121
 title: Backups tab laid out as in its mockup
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T17:04:35Z'
-updated_date: '2026-12-22T15:55:53Z'
+updated_date: '2026-12-22T19:33:56Z'
 labels:
   - frontend
   - docs
@@ -48,6 +48,24 @@ Review of the readability and of the journeys of the Backups tab (TASK-109): 14 
 - [ ] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | frontend-developer | Shared classes of style.css: page with a side column, window foot, field, facts, history row, trigger chip | 63923816 / into the branch | PASS, 2693 tests | Done |
+| 1 | 2 | frontend-developer | Shared state backups.ts | ceb65354 / into the branch | PASS, 2695 tests | Done |
+| 2 | 3 | frontend-developer | History window BackupHistory.vue, causes under the row, pager in the foot | 094f7c95 / 05e7df31 | PASS, 2720 tests | Done |
+| 2 | B1 | rust-developer | BackupRun.failures: every cause of a failed backup, at most 50 then an ellipsis | bcf2bd70 / 05e7df31 | GATES OK, 3342 tests | Done |
+| 3 | A | frontend-developer | vitest.config.ts: the contract folder allowed (a cached test refused a changed openapi.yaml) | cb79f5f9 / d6345f03 | PASS, 2740 tests | Done |
+| 3 | B2 | frontend-developer | The history writes every cause served | e1e34325 / d6345f03 | PASS, 2740 tests | Done |
+| 3 | 4 | frontend-developer | State window BackupState.vue | f753abe3 / d6345f03 | PASS, 2740 tests | Done |
+| 4 | 5 | frontend-developer | BackupView: grid of four windows, no sub-tabs, one periodic reading | running | - | In progress |
+| - | 6 | frontend-developer | Settings window: Save in the foot as the main button, change mark, folded introduction, confirmation when the kept backups go down | - | - | To do |
+| - | 7, 8, 9 | frontend-developer | Restore list, characters of a backup as rows, sheet in a window over the tab | - | - | To do |
+| - | 10 | - | Documents, wording review, screenshots at 1440 x 900, 1100, 1920 x 1080, 3840 x 2160 | - | - | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -73,4 +91,23 @@ Decisions of 2026-12-22 at the launch of the layout tasks:
 | 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
 | 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
 | 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
+
+Decisions (2026-12-22):
+
+| Decision | By |
+|---|---|
+| Each green layout task is merged into main and pushed, its branch deleted; the user guide is entirely in TASK-147 | user |
+| The history row writes every cause of a failure, so the backend changes inside this task (BackupRun.failures), against its first description (no change of the API) | user |
+| A git error after Back up now is written under the button only, no notification (RG-GIT-01 to update) | user |
+| A confirmation when the number of kept backups goes down, also from 0 to N, with a dangerous button | user |
+| Save is the main button; Back up now is a plain framed button (the opposite of the mockup) | user |
+| The folded introduction is at the top of the Settings window | user |
+| Day, Read only and Restore go into the header of the sheet (two named slots of CharacterDetail) | user |
+| The result of a restore is a band under the header of the sheet | user |
+| A disabled When block gets a reason line: Automatic backups are off. | user |
+| Names of the variables --automatic and --automatic-border, Manual chip in pale gold, hints in --muted, cause in the game red | developer, accepted by the orchestrator as the mockup |
+| The result under Back up now is the one of the last backup, automatic ones included; a failure shows its first cause there, the history gives them all; the success and failure notifications of a backup are removed | developer, to show to the user |
+| Vitest cache: server.fs.allow limited to ../doc/technical in vitest.config.ts only | developer |
+
+Still to ask the user: a run that failed entirely leaves the result column empty (leave it, or write Failed); the texts Last backup:, Next daily backup:, Next backup during the game:; '0 files copied' under the button against 'No change' in the history; the dead-code candidates (return value of runBackup, title and error line of the unfolded detail of BackupHistory, selector .row of its 900 px rule).
 <!-- SECTION:NOTES:END -->

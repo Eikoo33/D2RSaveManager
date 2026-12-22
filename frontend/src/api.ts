@@ -137,82 +137,88 @@ export interface ScanRun {
   details: string | null
 }
 
-/** une copie des sauvegardes vers le dossier daté */
+/** a copy of the saves into the dated folders */
 export interface BackupRun {
   id: number
   startedAt: ApiInstant
   durationMs: number
-  /** STARTUP, GAME_START, GAME, GAME_STOP, DAILY ou MANUAL */
+  /** STARTUP, GAME_START, GAME, GAME_STOP, DAILY or MANUAL */
   triggerType: string
   sourceDir: string
-  /** dossiers datés remplis, un par mode de jeu (…/AAAAMMJJ-ROTW) ; vide quand aucun mode n'avait de fichiers */
+  /** dated folders filled, one per game mode (…/YYYYMMDD-ROTW); empty when no mode had files */
   targetDirs: string[]
   createdFolder: boolean
   copiedFiles: number
   unchangedFiles: number
   copiedBytes: number
   failedFiles: number
-  /** chemins relatifs copiés, un par ligne (tronqué) */
+  /**
+   * every cause of failure, `error` first; empty when `error` is null. At most 50 causes, then a last element “…”.
+   * A run recorded before this list has its `error` alone, even when several files failed
+   */
+  failures: string[]
+  /** relative paths copied, one per line (truncated) */
   copiedNames: string | null
+  /** what stopped the run, or the first failure on a file */
   error: string | null
-  /** commit / push git après la copie : NOTHING, COMMITTED, PUSHED, ERROR ; null = option désactivée */
+  /** git commit / push after the copy: NOTHING, COMMITTED, PUSHED, ERROR; null = option off */
   gitStatus: 'NOTHING' | 'COMMITTED' | 'PUSHED' | 'ERROR' | null
-  /** hash court du commit créé, ou null */
+  /** short hash of the commit created, or null */
   gitCommit: string | null
-  /** erreur git, ou remarque (pas de branche distante) */
+  /** git error, or remark (no remote branch) */
   gitMessage: string | null
 }
 
 export interface BackupSettings {
   enabled: boolean
-  /** dossier cible : chaque copie va dans <dir>/AAAAMMJJ */
+  /** target folder: each copy goes into <dir>/YYYYMMDD-<suffix of the mode> */
   dir: string
   onStartup: boolean
-  /** pendant que le jeu tourne : au lancement, toutes les N minutes et à la fermeture ; 0 = aucune */
+  /** while the game runs: at its launch, every N minutes and when it closes; 0 = none */
   gameIntervalMinutes: number
-  /** HH:mm, vide = pas de copie quotidienne */
+  /** HH:mm, empty = no daily copy */
   dailyTime: string
-  /** après chaque copie : commit (et push) du dossier des sauvegardes s'il est dans un dépôt git */
+  /** after each copy: commit (and push) of the saves folder if it is in a git repository */
   git: boolean
-  /** modèle du message de commit : {date}, {time}, {trigger} remplacés ; vide = message par défaut */
+  /** template of the commit message: {date}, {time}, {trigger} replaced; empty = default message */
   gitMessage: string
-  /** clé SSH privée (sans phrase de passe) du push ; vide = configuration ssh du compte qui fait tourner l'application */
+  /** private SSH key (no passphrase) of the push; empty = ssh configuration of the account running the application */
   gitSshKey: string
   /**
-   * copies datées gardées par mode de jeu : après chaque copie réussie, les plus anciennes au-delà de ce nombre sont
-   * supprimées définitivement ; 0 = toutes gardées
+   * dated copies kept per game mode: after each successful copy, the oldest ones beyond this number are permanently
+   * deleted; 0 = all kept
    */
   keptCopies: number
 }
 
-/** dépôt git qui contient le dossier des sauvegardes */
+/** git repository that holds the saves folder */
 export interface GitRepo {
-  /** faux si la commande git est introuvable */
+  /** false when the git command is not found */
   gitFound: boolean
-  /** racine du dépôt, ou null si le dossier n'est pas dans un dépôt */
+  /** root of the repository, or null when the folder is not in a repository */
   repo: string | null
   branch: string | null
-  /** branche distante suivie (origin/main), null = pas de push */
+  /** remote branch tracked (origin/main), null = no push */
   upstream: string | null
   error: string | null
 }
 
 export interface BackupOverview extends BackupSettings {
-  /** message de commit par défaut, dans la langue de l'interface (celui d'un gitMessage envoyé vide) */
+  /** default commit message, in the language of the interface (the one of a gitMessage sent empty) */
   defaultGitMessage: string
   running: boolean
   gameRunning: boolean
-  /** prochaine copie quotidienne (ms), 0 = aucune */
+  /** next daily copy (ms), 0 = none */
   nextDailyAt: number
-  /** prochaine copie pendant le jeu (ms), 0 = aucune */
+  /** next copy during the game (ms), 0 = none */
   nextGameAt: number
-  /** dernière copie, ou null */
+  /** last copy, or null */
   lastRun: BackupRun | null
-  /** détecté même si l'option git est désactivée */
+  /** detected even when the git option is off */
   gitRepo: GitRepo
-  /** version des réglages renvoyés (voir `Settings.settingsVersion`) */
+  /** version of the settings served (see `Settings.settingsVersion`) */
   settingsVersion: number
-  /** vrai quand le dossier de sauvegarde est réglé et existe sur le disque */
+  /** true when the backup folder is set and exists on the disk */
   dirExists: boolean
 }
 

@@ -310,6 +310,8 @@ A value outside these ranges is refused, see [Page and size out of range](#page-
 
 `ScanRun` holds, among others, `changed`, `writtenFiles`, `removedFiles`, `reparsedFiles`, `cachedFiles`, `fullRewrite`, `details`, `itemLanguage` and `build`. See [storage.md](storage.md) for their meaning.
 
+`BackupRun` holds, among others, `error` and `failures`. `error` is the first cause of a failed backup. `failures` lists every cause, 50 at most. See [data-model.md](data-model.md) for their meaning.
+
 ### Backup
 
 **`GET /backup`** answers `BackupOverview`:
