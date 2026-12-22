@@ -1,6 +1,6 @@
-import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
-import type { ItemPage, Status } from '../api'
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { api, type ItemPage, type Status } from '../api'
 import { NO_FILTER } from '../itemFilters'
 import { store } from '../store'
 import ItemFilters from './ItemFilters.vue'
@@ -18,8 +18,13 @@ const FACETS = {
   codes: [{ key: 'cm3,cm4', label: 'Grand Charm', count: 3 }],
 } as ItemPage
 
+const NO_VALUE = { qualities: [], categories: [], owners: [], codes: [] } as unknown as ItemPage
+
+let items: MockInstance<typeof api.items>
+
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
+  items = vi.spyOn(api, 'items').mockResolvedValue(NO_VALUE)
 })
 
 const show = (filters: Partial<typeof NO_FILTER> = {}, facets: ItemPage | null = FACETS) =>
@@ -84,6 +89,155 @@ describe('search window', () => {
     await w.get('.filters > button').trigger('click')
     expect(w.emitted('reset')).toHaveLength(1)
     expect(w.emitted('change')).toBeUndefined()
+    w.unmount()
+  })
+})
+
+describe('values without item', () => {
+  /** every value of the saves; the base types are only served inside a category */
+  const REFERENCE = {
+    ...NO_VALUE,
+    qualities: [
+      { key: 'unique', label: 'Unique', count: 30 },
+      { key: 'set', label: 'Set', count: 20 },
+      { key: 'runeword', label: 'Runeword', count: 10 },
+    ],
+    categories: [
+      { key: 'rune', label: 'Runes', count: 9 },
+      { key: 'char', label: 'Charms', count: 8 },
+      { key: 'weap', label: 'Weapons', count: 7 },
+    ],
+    owners: [{ key: 'c2', label: 'Azula', count: 60 }],
+  } as ItemPage
+  const CHARMS = [
+    { key: 'cm1', label: 'Small Charm', count: 4 },
+    { key: 'cm3,cs2', label: 'Grand Charm', count: 4 },
+  ]
+  const answer = async ({ category }: Parameters<typeof api.items>[0]) =>
+    category === 'char' ? { ...REFERENCE, codes: CHARMS } : REFERENCE
+
+  beforeEach(() => {
+    items.mockImplementation(answer)
+  })
+
+  async function shown(filters: Partial<typeof NO_FILTER> = {}, facets: Partial<ItemPage> = {}) {
+    const w = show(filters, { ...FACETS, ...facets })
+    await flushPromises()
+    return w
+  }
+  const values = (w: W) => w.findAll('.chip').map((c) => c.text())
+  const isDisabled = (w: W, label: string) => (chip(w, label).element as HTMLButtonElement).disabled
+
+  it('keeps the values that the search no longer finds, at 0, in the order of the whole list', async () => {
+    const w = await shown()
+    expect(values(w)).toEqual(['Unique 3', 'Set 0', 'Runeword 2', 'Runes 0', 'Charms 5', 'Weapons 4'])
+    w.unmount()
+  })
+
+  it('disables a value at 0, dimmed, and leaves the others clickable', async () => {
+    const w = await shown()
+    expect(w.findAll('.chip.zero').map((c) => c.text())).toEqual(['Set 0', 'Runes 0'])
+    expect(w.findAll('.chip:disabled').map((c) => c.text())).toEqual(['Set 0', 'Runes 0'])
+    expect(chip(w, 'Set').classes()).toEqual(['chip', 'zero'])
+    await chip(w, 'Set').trigger('click')
+    expect(w.emitted('change')).toBeUndefined()
+    w.unmount()
+  })
+
+  it.each([
+    ['quality', 'Set', { quality: 'set' }, { quality: '' }],
+    ['type', 'Runes', { category: 'rune' }, { category: '' }],
+    ['size of charm', 'Small Charm', { category: 'char', code: 'cm1' }, { code: '' }],
+  ])('leaves the chosen %s clickable at 0, to remove it', async (_name, label, filters, change) => {
+    const w = await shown(filters)
+    expect(chip(w, label).text()).toBe(`${label} 0`)
+    expect(chip(w, label).classes()).toContain('on')
+    await chip(w, label).trigger('click')
+    expect(w.emitted('change')).toEqual([[change]])
+    w.unmount()
+  })
+
+  it('keeps the sizes of the charms, even when the search finds no charm', async () => {
+    const w = await shown({ category: 'char' }, { categories: [], codes: [] })
+    expect(w.findAll('.sub-types .chip').map((c) => c.text())).toEqual(['Small Charm 0', 'Grand Charm 0'])
+    expect(isDisabled(w, 'Small Charm')).toBe(true)
+    w.unmount()
+  })
+
+  it('waits for the sizes of the charms when the last answer was read outside the category', async () => {
+    const w = await shown({ category: 'char' }, { codes: [] })
+    expect(w.find('.sub-types').exists()).toBe(false)
+    w.unmount()
+  })
+
+  // the key of a size joins the bases found: without the Sunder charms, "cm3,cs2" becomes "cm3"
+  it('recognises a size of charm of which the search finds only some bases', async () => {
+    const w = await shown(
+      { category: 'char', code: 'cm3,cs2' },
+      { codes: [{ key: 'cm3', label: 'Grand Charm', count: 2 }] },
+    )
+    expect(w.findAll('.sub-types .chip').map((c) => c.text())).toEqual(['Small Charm 0', 'Grand Charm 2'])
+    expect(chip(w, 'Grand Charm').classes()).toContain('on')
+    await w.setProps({ filters: { ...NO_FILTER, category: 'char' } })
+    await chip(w, 'Grand Charm').trigger('click')
+    expect(w.emitted('change')).toEqual([[{ code: 'cm3,cs2' }]])
+    w.unmount()
+  })
+
+  it('offers only the owners of the results', async () => {
+    const w = await shown()
+    expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All', 'Lydia (7)'])
+    w.unmount()
+  })
+
+  it('shows a value that the whole list does not know yet, after the others', async () => {
+    const w = await shown({}, { qualities: [{ key: 'magic', label: 'Magic', count: 1 }] })
+    expect(values(w).slice(0, 4)).toEqual(['Unique 0', 'Set 0', 'Runeword 0', 'Magic 1'])
+    w.unmount()
+  })
+
+  it('reads the whole list once, without filter nor text, whatever the search', async () => {
+    const w = await shown({ q: 'shako', quality: 'unique' })
+    const all = { ...NO_FILTER, page: 0, size: 1 }
+    expect(items.mock.calls).toEqual([[all], [{ ...all, category: 'char' }]])
+    await w.setProps({ filters: { ...NO_FILTER, q: 'ber' }, facets: NO_VALUE })
+    await flushPromises()
+    expect(items).toHaveBeenCalledTimes(2)
+    w.unmount()
+  })
+
+  it.each([
+    ['after a scan', () => void store.revision++],
+    ['when the item language changes', () => void (store.status = { ...store.status!, itemLanguage: 'fr' })],
+  ])('reads the whole list again %s', async (_name, act) => {
+    const w = await shown()
+    items.mockResolvedValue({ ...REFERENCE, qualities: [{ key: 'rare', label: 'Rare', count: 1 }] })
+    act()
+    await flushPromises()
+    expect(items).toHaveBeenCalledTimes(4)
+    expect(values(w).slice(0, 3)).toEqual(['Rare 0', 'Unique 3', 'Runeword 2'])
+    w.unmount()
+  })
+
+  it('ignores the answer of an older reading that arrives last', async () => {
+    let late!: (page: ItemPage) => void
+    items.mockReturnValueOnce(new Promise((resolve) => (late = resolve)))
+    const w = await shown()
+    store.revision++
+    await flushPromises()
+    late({ ...REFERENCE, qualities: [] })
+    await flushPromises()
+    expect(values(w).slice(0, 3)).toEqual(['Unique 3', 'Set 0', 'Runeword 2'])
+    w.unmount()
+  })
+
+  it('keeps the list it has when a reading fails, without a message', async () => {
+    const w = await shown()
+    items.mockRejectedValue(new Error('offline'))
+    store.revision++
+    await flushPromises()
+    expect(values(w).slice(0, 3)).toEqual(['Unique 3', 'Set 0', 'Runeword 2'])
+    expect(store.toasts).toEqual([])
     w.unmount()
   })
 })
