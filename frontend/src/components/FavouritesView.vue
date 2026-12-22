@@ -247,7 +247,14 @@ function hover(e: FavouriteItem) {
       </div>
     </section>
     <aside class="item-card">
-      <ItemCardColumn v-if="hovered" :item="hovered.item" :item-id="hovered.id" :copies="false" floating />
+      <ItemCardColumn
+        v-if="hovered"
+        :item="hovered.item"
+        :item-id="hovered.id"
+        :place="hovered"
+        :copies="false"
+        floating
+      />
       <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
     </aside>
   </div>
@@ -442,5 +449,7 @@ ul {
   align-self: start;
   position: sticky;
   top: 0;
+  /* a card moved over the windows is drawn above their frames */
+  z-index: 5;
 }
 </style>

@@ -142,6 +142,21 @@ describe('card of an item, docked or floating', () => {
 })
 
 describe('floating card of an item moved by its band', () => {
+  it.each([
+    [
+      'its place is known',
+      { place: record() },
+      'Owner: Lydia (Sorceress) Location: Personal stash Inventory size: 2 × 2 cells',
+    ],
+    ['only its size is asked', { size: true }, 'Inventory size: 2 × 2 cells'],
+    ['its page asks for nothing', {}, 'Inventory size: 2 × 2 cells'],
+    ['the size of the item is unknown', { item: described({ invWidth: null }) }, ''],
+  ])('always has its band, with the grip: %s', (_, props, text) => {
+    const band = column({ ...props, floating: true }).get('.description > .where')
+    expect(band.classes()).toContain('grip')
+    expect(band.findAll(':scope > div').map((d) => d.text()).join(' ')).toBe(text)
+  })
+
   const drag = async (w: Column) => {
     const band = w.get('.where')
     await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
@@ -154,6 +169,24 @@ describe('floating card of an item moved by its band', () => {
     await drag(w)
     expect(w.get('.card-column').classes()).toContain('dragging')
     expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('translate(20px, 15px)')
+  })
+
+  it('comes back inside the window when the next item makes it higher', async () => {
+    vi.stubGlobal('innerHeight', 700)
+    const w = column({ floating: true })
+    const el = w.get<HTMLElement>('.card-column').element
+    let height = 200
+    el.getBoundingClientRect = () => {
+      const y = Number(/, (.+)px/.exec(el.style.transform)?.[1] ?? 0)
+      return new DOMRect(0, 100 + y, 300, height)
+    }
+    await w.get('.where').trigger('pointerdown', { button: 0, clientX: 10, clientY: 110 })
+    await w.get('.where').trigger('pointermove', { clientX: 10, clientY: 510 })
+    expect(el.style.transform).toBe('translate(0px, 400px)')
+    height = 500
+    await w.setProps({ item: described({ name: 'Arachnid Mesh' }) })
+    expect(el.style.transform).toBe('translate(0px, 100px)')
+    vi.unstubAllGlobals()
   })
 
   it('stays in its place, without a grip, when it is docked', async () => {

@@ -113,6 +113,19 @@ describe('floating card moved by its top band', () => {
     expect(moved(w)).toBe('translate(0px, -100px)')
   })
 
+  it('stops at the edges of the part of the page that scrolls, which would cut its band', async () => {
+    const w = open()
+    const scroller = w.get<HTMLElement>('.card').element.parentElement!
+    scroller.style.overflow = 'auto'
+    scroller.getBoundingClientRect = () => new DOMRect(50, 80, 850, 900)
+    await down(w)
+    await move(w, -900, -900)
+    expect(moved(w)).toBe('translate(-450px, -20px)')
+    await move(w, 9000, 9000)
+    // on the right the edge of that part, at the bottom the one of the window, which is higher
+    expect(moved(w)).toBe('translate(100px, 400px)')
+  })
+
   it('comes back inside a window made smaller, once it has been moved', async () => {
     const w = open()
     await down(w)

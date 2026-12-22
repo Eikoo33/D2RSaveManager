@@ -54,6 +54,7 @@ const record = (over: Partial<ItemRecord>): ItemRecord =>
     folder: '',
     archived: false,
     location: 'stash',
+    locationLabel: 'Personal stash',
     x: 0,
     y: 4,
     contentHash: '84aa7b8472e06373',
@@ -225,16 +226,30 @@ describe('FavouritesView, lists and items', () => {
     const w = await view()
     expect(w.get('.hover-hint').text()).toBe('Hover an item to see its card')
     await entries(w)[1].trigger('mouseenter')
-    expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
+    expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
     const lists = w.get('.item-card .item-favourite-lists')
     expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
     expect(w.get('.item-card .description').element.nextElementSibling).toBe(lists.element)
     await entries(w)[2].trigger('mouseenter')
-    expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
+    expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP, entry({ ...SHAKO, copies: [] })])] })
     store.revision++
     await flushPromises()
     expect(w.find('.hover-hint').exists()).toBe(true)
+  })
+
+  it('names the owner and the place of the hovered item in the band that moves its card', async () => {
+    const w = await view()
+    await entries(w)[0].trigger('mouseenter')
+    const band = w.get('.item-card .where.grip')
+    expect(band.findAll(':scope > div').map((d) => d.text())).toEqual([
+      'Owner: Eikar (Sorceress)',
+      'Location: Personal stash',
+      'Inventory size: 1 × 1 cells',
+    ])
+    await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+    expect(w.get<HTMLElement>('.item-card .card-column').element.style.transform).toBe('translate(20px, 15px)')
   })
 
   it('does not show the failure of the reading in its column: the toast of the module is enough', async () => {
@@ -637,15 +652,15 @@ describe('FavouritesView, adding from the search', () => {
     const w = await view()
     await searched(w, 'x')
     await results(w)[0].trigger('mouseenter')
-    expect(w.get('.item-card .name').text()).toBe('Arachnid Mesh')
+    expect(w.get('.item-card .tooltip .name').text()).toBe('Arachnid Mesh')
     await results(w)[0].trigger('mouseleave')
-    expect(w.find('.item-card .name').exists()).toBe(false)
+    expect(w.find('.item-card .tooltip .name').exists()).toBe(false)
     expect(w.find('.hover-hint').exists()).toBe(true)
     await entries(w)[0].trigger('mouseenter')
     await results(w)[2].trigger('focusin')
-    expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
+    expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
     expect(w.findAll('.item-card .item-favourite-lists li').map((li) => li.text())).toEqual(['Build'])
     await results(w)[2].trigger('focusout')
-    expect(w.get('.item-card .name').text()).toBe('Venom Grip')
+    expect(w.get('.item-card .tooltip .name').text()).toBe('Venom Grip')
   })
 })
