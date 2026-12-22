@@ -53,10 +53,12 @@ async function view(o: Partial<BackupOverview> = {}) {
   await flushPromises()
   return w
 }
-type W = Awaited<ReturnType<typeof view>>
+type W = Pick<Awaited<ReturnType<typeof view>>, 'get' | 'find' | 'findAll' | 'text'>
 
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
-const saveButton = (w: W) => w.get('form button[type="submit"]')
+const saveButton = (w: W) => w.get('.window-foot button[type="submit"]')
+const mark = (w: W) => w.find('.window-foot .unsaved')
+const folder = (w: W) => w.get<HTMLInputElement>('form input[type="text"]')
 /** values of the form in the order of the page: checked or not for a box, the value otherwise */
 const values = (w: W) =>
   w
@@ -89,9 +91,11 @@ describe('Settings window of the backups', () => {
     )
     expect(w.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
     expect(w.find('.time').classes()).not.toContain('off')
-    // Save is the main button of the tab, alone at the foot of the form
+    // Save is the main button of the tab, alone in the foot of the window: it stays visible while the form scrolls
     expect(w.findAll('button.primary').map((b) => b.text())).toEqual(['Save'])
-    expect(w.findAll('.actions button')).toHaveLength(1)
+    expect(w.findAll('.window-foot button')).toHaveLength(1)
+    expect(w.find('.window-body .window-foot').exists()).toBe(false)
+    expect(saveButton(w).attributes('form')).toBe(w.get('form').attributes('id'))
   })
 
   it('disables the “When” and “Git” blocks while the box of the automatic backup is not checked', async () => {
@@ -452,20 +456,73 @@ describe('saving of the settings', () => {
     // … and the state shared with the other windows
     expect(backups.overview?.gitRepo.repo).toBe('/saves')
     expect(toasts()).toEqual([['ok', 'Backup settings saved']])
-    expect(saveButton(w).attributes('disabled')).toBeUndefined()
+    // nothing left to save
+    expect(mark(w).exists()).toBe(false)
+    expect(saveButton(w).attributes('disabled')).toBe('')
   })
 
   it('shows the error of the save and enables the button again', async () => {
     vi.spyOn(api, 'saveBackup').mockRejectedValue(new ApiError(400, 'BAD', 'Choose a backup folder'))
-    const w = await view({ dir: '' })
+    const w = await view()
+    await folder(w).setValue('')
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(toasts()).toEqual([['error', 'Choose a backup folder']])
+    expect(mark(w).exists()).toBe(true)
     expect(saveButton(w).attributes('disabled')).toBeUndefined()
   })
 })
 
+describe('mark of the changes not saved', () => {
+  it('is absent, with Save disabled, until a setting changes, and again once the change is undone', async () => {
+    const w = await view()
+    expect(mark(w).exists()).toBe(false)
+    expect(saveButton(w).attributes('disabled')).toBe('')
+    await folder(w).setValue('/other')
+    expect(mark(w).text()).toBe('Changes not saved')
+    expect(saveButton(w).attributes('disabled')).toBeUndefined()
+    await folder(w).setValue('/backups')
+    expect(mark(w).exists()).toBe(false)
+    expect(saveButton(w).attributes('disabled')).toBe('')
+  })
+
+  it('is translated into French', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await view()
+    await folder(w).setValue('/other')
+    expect(mark(w).text()).toBe('Modifications non enregistrées')
+  })
+
+  it('ignores the form of a value: a daily time read without its zero is not a change', async () => {
+    expect(mark(await view({ dailyTime: '7:05' })).exists()).toBe(false)
+  })
+
+  it('waits for the settings: nothing can be saved before they are read', async () => {
+    const w = mount(BackupSettings)
+    await folder(w).setValue('/early')
+    expect(mark(w).exists()).toBe(false)
+    expect(saveButton(w).attributes('disabled')).toBe('')
+  })
+
+  it('does not appear when only the commit message follows the language', async () => {
+    const w = await view({ git: true, gitMessage: 'old one' })
+    await folder(w).setValue('/other')
+    config.backup = { ...overview({}), git: true, gitMessage: 'new one' }
+    await flushPromises()
+    await folder(w).setValue('/backups')
+    expect(mark(w).exists()).toBe(false)
+  })
+})
+
 describe('settings changed elsewhere', () => {
+  it('a form without change follows the whole configuration read again', async () => {
+    const w = await view()
+    config.backup = { ...overview({}), dir: '/others', keptCopies: 4 }
+    await flushPromises()
+    expect(values(w).slice(1, 3)).toEqual(['/others', '4'])
+    expect(mark(w).exists()).toBe(false)
+  })
+
   it('refusal: the message is shown and the form takes the configuration read again', async () => {
     const message = 'Settings were changed elsewhere since this page read them: they were read again.'
     vi.spyOn(api, 'saveBackup').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
@@ -482,6 +539,7 @@ describe('settings changed elsewhere', () => {
     expect(toasts()).toEqual([['error', message]])
     expect(values(w)).toEqual([true, '/others', '10', true, '30', true, '22', '00', false, 'Elsewhere', ''])
     expect(config.version).toBe(2)
+    expect(mark(w).exists()).toBe(false)
     // read again by the kept configuration, because of the refusal: the only case where this window causes it
     vi.mocked(api.settings).mockClear()
     vi.mocked(api.backup).mockClear()

@@ -372,6 +372,7 @@ const messages: Record<Key, string> = {
   'backup.hour': 'Heure',
   'backup.minute': 'Minute',
   'backup.save': 'Enregistrer',
+  'backup.unsaved': 'Modifications non enregistrées',
   'backup.saved': 'Réglages des backups enregistrés',
   'backup.runNow': 'Faire un backup maintenant',
   'backup.running': 'Backup en cours…',

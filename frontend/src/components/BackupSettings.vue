@@ -11,8 +11,8 @@ import { t } from '../i18n'
 // ------------------------------------------------------------------ state
 const overview = computed(() => backups.overview)
 
-// backup form: filled from the kept configuration; when it is read again later (another language saved), only an
-// unmodified commit message follows it
+// backup form: filled from the kept configuration. When it is read again later (another language saved, settings changed
+// elsewhere), a form without change follows it; of a modified form, only an unmodified commit message does
 const enabled = ref(false)
 const dir = ref('')
 const onStartup = ref(true)
@@ -25,8 +25,6 @@ const git = ref(false)
 /** template of the default commit message, served by the backend in the language of the interface */
 const defaultGitMessage = computed(() => overview.value?.defaultGitMessage ?? '')
 const gitMessage = ref('')
-/** last commit message received from the configuration: the field that still holds it has not been modified */
-const receivedGitMessage = ref('')
 /** example of the git message: the trigger is written as in the message of the backend (« Manuelle » in French) */
 const gitMessageExample = computed(() => {
   const d = new Date()
@@ -51,6 +49,23 @@ const dailyMinute = computed({
 })
 const savingBackup = ref(false)
 
+/** settings as the form sends them */
+const typed = computed(() => ({
+  enabled: enabled.value,
+  dir: dir.value.trim(),
+  onStartup: onStartup.value,
+  gameIntervalMinutes: Number(gameInterval.value) || 0,
+  dailyTime: dailyOn.value ? dailyTime.value : '',
+  git: git.value,
+  gitMessage: gitMessage.value.trim(),
+  gitSshKey: gitSshKey.value.trim(),
+  keptCopies: Number(keptCopies.value) || 0,
+}))
+/** the same settings when the form was filled, null until then */
+const received = ref<typeof typed.value | null>(null)
+/** the form holds changes that are not saved */
+const modified = computed(() => !!received.value && JSON.stringify(typed.value) !== JSON.stringify(received.value))
+
 /**
  * suffix of the folder of a mode (`ROTW`, `EXPANSION-HC`…): the one of the mode shown, Reign of the Warlock without a
  * status
@@ -71,8 +86,6 @@ const sep = computed(() => (dir.value.includes('\\') || /^[A-Za-z]:/.test(dir.va
 const example = computed(() => `${dir.value.replace(/[\\/]+$/, '') || '…'}${sep.value}${today.value}`)
 
 // ------------------------------------------------------------------ loading
-/** true once the form is filled: a configuration read afterwards only changes the unmodified message */
-let formFilled = false
 function fillBackupForm(o: BackupSettings) {
   enabled.value = o.enabled
   dir.value = o.dir
@@ -83,24 +96,23 @@ function fillBackupForm(o: BackupSettings) {
   if (o.dailyTime) dailyTime.value = o.dailyTime.padStart(5, '0')
   git.value = o.git
   gitMessage.value = o.gitMessage
-  receivedGitMessage.value = o.gitMessage
   gitSshKey.value = o.gitSshKey
-  formFilled = true
+  received.value = typed.value
 }
 
-/** the message field follows the configuration read again, unless the user modified it */
-function followGitMessage(o: BackupSettings) {
-  if (gitMessage.value === receivedGitMessage.value) gitMessage.value = o.gitMessage
-  receivedGitMessage.value = o.gitMessage
+/** the message field of a modified form follows the configuration read again, unless the user modified it */
+function followGitMessage(last: typeof typed.value, o: BackupSettings) {
+  if (typed.value.gitMessage === last.gitMessage) gitMessage.value = o.gitMessage
+  received.value = { ...last, gitMessage: o.gitMessage }
 }
 
 // kept configuration: fills the form as soon as it is read (on mount, or later if the backend was stopped when the
-// interface loaded), then only makes the message follow it
+// interface loaded), then follows it as long as nothing is modified
 watch(
   () => config.backup,
   (b) => {
     if (!b) return
-    if (formFilled) followGitMessage(b)
+    if (modified.value) followGitMessage(received.value!, b)
     else fillBackupForm(b)
   },
   { immediate: true },
@@ -127,17 +139,7 @@ const gitRepoClass = computed(() => {
 async function saveBackup() {
   savingBackup.value = true
   try {
-    const o = await saveBackupSettings({
-      enabled: enabled.value,
-      dir: dir.value.trim(),
-      onStartup: onStartup.value,
-      gameIntervalMinutes: Number(gameInterval.value) || 0,
-      dailyTime: dailyOn.value ? dailyTime.value : '',
-      git: git.value,
-      gitMessage: gitMessage.value.trim(),
-      gitSshKey: gitSshKey.value.trim(),
-      keptCopies: Number(keptCopies.value) || 0,
-    })
+    const o = await saveBackupSettings(typed.value)
     keepOverview(o)
     fillBackupForm(o)
     toast(t('backup.saved'))
@@ -160,7 +162,7 @@ async function saveBackup() {
         <p class="intro muted">{{ t('backup.intro') }}</p>
       </header>
 
-      <form class="form" @submit.prevent="saveBackup">
+      <form id="backup-settings-form" class="form" @submit.prevent="saveBackup">
         <label class="check main">
           <input v-model="enabled" type="checkbox" />
           <span>{{ t('backup.enabled') }}</span>
@@ -255,13 +257,14 @@ async function saveBackup() {
           </label>
           <small class="faint">{{ t('backup.gitHint') }}</small>
         </fieldset>
-
-        <div class="actions">
-          <button type="submit" class="primary" :disabled="savingBackup">
-            {{ t('backup.save') }}
-          </button>
-        </div>
       </form>
+    </div>
+    <div class="window-foot">
+      <span v-if="modified" class="unsaved">{{ t('backup.unsaved') }}</span>
+      <!-- outside the form, which scrolls: the button names it -->
+      <button type="submit" form="backup-settings-form" class="primary" :disabled="!modified || savingBackup">
+        {{ t('backup.save') }}
+      </button>
     </div>
   </section>
 </template>
@@ -353,10 +356,16 @@ async function saveBackup() {
 code {
   font-size: 11.5px;
 }
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+/* mark of the changes not saved: at the left of the foot, it wraps in a narrow window */
+.unsaved {
+  flex: 1;
+  min-width: 0;
+  color: var(--gold-pale);
+}
+.unsaved::before {
+  content: '●';
+  margin-right: 8px;
+  color: var(--gold);
 }
 .ok {
   color: var(--ok);

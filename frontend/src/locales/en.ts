@@ -370,6 +370,7 @@ const messages = {
   'backup.hour': 'Hour',
   'backup.minute': 'Minute',
   'backup.save': 'Save',
+  'backup.unsaved': 'Changes not saved',
   'backup.saved': 'Backup settings saved',
   'backup.runNow': 'Back up now',
   'backup.running': 'Backup in progress…',
