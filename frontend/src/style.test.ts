@@ -134,7 +134,7 @@ describe('fonts', () => {
     for (const source of Object.values(components)) expect(source).not.toContain('var(--display)')
   })
 
-  it('gives the title above the copies of a collection entry the size of the mockup, its weight to the shared rule', () => {
+  it('gives the title above the copies of a collection entry the look of the mockup, its weight to the shared rule', () => {
     const title = rule(scoped('CollectionEntryDetail'), '.copies-title')
     expect(title).toContain('margin: 12px 0 4px;')
     expect(title).toContain('font-size: 12.5px;')
@@ -178,6 +178,9 @@ describe('fonts', () => {
     ['StashDetail', 'r.item.name'],
   ])('writes the name of %s (%s) in the body font', (component, name) => {
     const found = writers(component, name)
+    expect(title).toContain('padding-top: 10px;')
+    expect(title).toContain('border-top: 1px solid var(--border);')
+    expect(title).toContain('color: var(--gold);')
     expect(found).not.toHaveLength(0)
     for (const writer of found) expect(writer.closest(TITLES.join())).toBeNull()
   })
