@@ -207,7 +207,7 @@ async function close() {
   position: sticky;
   top: 12px;
   /* height of the scrolled part of the window, under the header and the title strip */
-  max-height: calc(100vh - 170px);
+  max-height: calc(var(--screen-height) - 170px);
   overflow-y: auto;
 }
 .empty {

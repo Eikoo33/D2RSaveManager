@@ -64,7 +64,7 @@ onMounted(() => closeButton.value!.focus())
   z-index: 90;
 }
 .dialog {
-  width: min(460px, calc(100vw - 32px));
+  width: min(460px, calc(var(--screen-width) - 32px));
   gap: 12px;
 }
 .dialog p {

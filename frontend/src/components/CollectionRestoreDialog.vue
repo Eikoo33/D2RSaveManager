@@ -207,8 +207,8 @@ onMounted(async () => {
   z-index: 90;
 }
 .dialog {
-  width: min(520px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  width: min(520px, calc(var(--screen-width) - 32px));
+  max-height: calc(var(--screen-height) - 32px);
   gap: 12px;
 }
 .dialog p {

@@ -72,7 +72,7 @@ function cancel() {
   backdrop-filter: blur(2px);
 }
 .dialog {
-  width: min(440px, calc(100vw - 32px));
+  width: min(440px, calc(var(--screen-width) - 32px));
   gap: 12px;
 }
 /* the question is the first line of the window, without a title strip */

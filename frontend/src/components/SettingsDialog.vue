@@ -201,8 +201,8 @@ async function save() {
   /* same gap at the top and, at most, at the bottom; beyond that, the panel of the tab scrolls */
   --edge: 112px;
   margin-top: var(--edge);
-  max-height: calc(100vh - 2 * var(--edge));
-  width: min(1000px, calc(100vw - 32px));
+  max-height: calc(var(--screen-height) - 2 * var(--edge));
+  width: min(1000px, calc(var(--screen-width) - 32px));
   gap: 16px;
 }
 .tab-panel {

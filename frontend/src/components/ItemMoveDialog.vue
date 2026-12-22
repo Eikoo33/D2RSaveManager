@@ -497,8 +497,8 @@ async function move() {
   z-index: 90;
 }
 .dialog {
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  width: min(560px, calc(var(--screen-width) - 32px));
+  max-height: calc(var(--screen-height) - 32px);
   gap: 14px;
 }
 h3,

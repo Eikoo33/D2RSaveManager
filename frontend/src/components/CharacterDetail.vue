@@ -796,7 +796,7 @@ h2 {
    for the max-content width of the doll (flex-basis: auto in .wearer-body and the overview); without it, it would be
    the minimum width of the columns (cells of 18 px) */
 .wearer-doll :deep(.column) {
-  width: 100vw;
+  width: var(--screen-width);
 }
 /* 12 px on the right: the scrollbar does not touch the buffer button; its height is the rest of the tab
    (--list-min-height at least), never the one of its content (contain: size), otherwise the sheet would grow by the

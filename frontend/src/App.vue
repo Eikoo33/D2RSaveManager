@@ -222,7 +222,7 @@ onUnmounted(() => clearTimeout(poll))
 
 <style scoped>
 .app {
-  height: 100vh;
+  height: var(--screen-height);
   display: flex;
   flex-direction: column;
 }

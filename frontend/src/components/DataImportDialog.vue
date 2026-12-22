@@ -241,8 +241,8 @@ onMounted(() => cancelButton.value!.focus({ preventScroll: true }))
   z-index: 95;
 }
 .dialog {
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  width: min(560px, calc(var(--screen-width) - 32px));
+  max-height: calc(var(--screen-height) - 32px);
   /* the room of the frame alone: the body and the foot have their own padding, the scroll bar stays inside the frame */
   --window-pad: 4px;
 }
