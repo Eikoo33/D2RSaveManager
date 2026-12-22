@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { BufferedItem, BufferReference, CharacterInfo, StashInfo } from '../api'
+import { bufferPlace } from '../bufferPlace'
 import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
 import { ownerLabel } from '../ownerLabel'
@@ -31,9 +32,8 @@ followBuffer()
 
 /** name of the owner, as in the lists of owners; its id until it is read */
 function entryOwner(entry: BufferedItem) {
-  const c = props.characters.find((c) => c.id === entry.ownerId)
-  if (c) return ownerLabel(c)
-  return props.stashes.find((s) => s.id === entry.ownerId)?.name ?? entry.ownerId
+  const { ownerName: name, folder, archived } = bufferPlace(entry, props.characters, props.stashes)
+  return ownerLabel({ name, folder, archived })
 }
 
 async function remove(reference: BufferReference, name: string) {

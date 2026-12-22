@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { DescribedItem, ItemRecord } from '../api'
+import type { DescribedItem } from '../api'
+import type { ItemPlace } from '../bufferPlace'
 import { useDraggableCard } from '../draggableCard'
 import { t } from '../i18n'
 import FolderBadge from './FolderBadge.vue'
@@ -27,7 +28,7 @@ const props = withDefaults(
     itemId: string
     wearer?: Wearer
     readOnly?: boolean
-    place?: ItemRecord
+    place?: ItemPlace
     size?: boolean
     copies?: boolean
     floating?: boolean
