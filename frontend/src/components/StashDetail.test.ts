@@ -561,7 +561,7 @@ describe('sheet of the shared stash', () => {
       expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
       expect(w.get('.layout-tab-title').attributes('title')).toBe('Tab 1')
       expect(w.get('.layout-grids').classes()).not.toContain('single')
-      // arrangement (card of the item from the top, or layout above) by the width (@container): no class
+      // arrangement (card of the item beside or under the list) by the width (@container): no class
       expect(w.get('.body').classes()).toEqual(['body'])
       const grids = w.findAllComponents({ name: 'ItemGrid' })
       expect(grids.map((g) => (g.props('items') as ItemRecord[]).map((r) => r.id))).toEqual([

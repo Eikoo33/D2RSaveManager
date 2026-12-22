@@ -560,6 +560,68 @@ describe('tabs of the header and sub-tabs', () => {
   })
 })
 
+describe('sheet in a narrow window', () => {
+  /** content of the container query of a sheet narrower than `width` */
+  const narrower = (component: string, query: string) =>
+    scoped(component).split(`@container ${query} {`)[1]?.split('\n}')[0] ?? ''
+  const pixels = (source: string, selector: string, name: string) =>
+    Number(new RegExp(`${name}: (\\d+)px;`).exec(rule(source, selector)!)?.[1])
+  const sheets = [
+    { component: 'CharacterDetail', query: '(width < 800px)', body: '.body', gap: '--column-gap' },
+    { component: 'StashDetail', query: 'stash-sheet (width < 776px)', body: '.body:not(.full)', gap: 'column-gap' },
+  ]
+  /** width under which the name, the status values and the buttons of an item row overlap, measured in Edge on the
+   *  reference saves in both languages */
+  const ITEM_ROW = 384
+  /** the container query counts the scroll bar of the sheet, the columns do not have it */
+  const SCROLL_BAR = 10
+
+  it.each(sheets)('puts the card of $component under the tab or the list', ({ component, query, body }) => {
+    const narrow = narrower(component, query)
+    expect(rule(narrow, body)).toContain('grid-template-columns: minmax(0, 1fr);')
+    // nothing stretches: the card follows the content at once, and choosing an item does not resize the list
+    expect(rule(narrow, body)).toContain('align-content: start;')
+  })
+
+  it.each(sheets)('gives the card of $component its own height once it is under', ({ component, query }) => {
+    const narrow = narrower(component, query)
+    expect(rule(narrow, '.preview-column')).toContain('contain: none;')
+    expect(rule(narrow, '.preview')).toContain('position: static;')
+    expect(rule(narrow, '.preview')).toContain('max-height: none;')
+  })
+
+  it.each(sheets)('writes the narrow rules of $component after the wide ones', ({ component, query }) => {
+    const [wide, narrow] = scoped(component).split(`@container ${query} {`)
+    for (const selector of ['.body', '.preview-column', '.preview']) {
+      expect(rule(wide, selector)).toBeDefined()
+      const after = narrow.split('\n}').slice(1).join('\n}').split('@media')[0]
+      expect(rule(after, selector)).toBeUndefined()
+    }
+  })
+
+  it.each(sheets)('keeps the two columns of $component only where the left one holds an item row', (sheet) => {
+    const source = scoped(sheet.component)
+    const threshold = Number(/width < (\d+)px/.exec(sheet.query)![1])
+    const card = pixels(source, '.body', '--preview-width') + pixels(source, '.body', sheet.gap)
+    expect(threshold - SCROLL_BAR - card).toBeGreaterThanOrEqual(ITEM_ROW)
+  })
+
+  it('leaves the quest table its base width beside the summary', () => {
+    const table = rule(scoped('QuestsPanel'), 'table')!
+    const base = Number(/flex: 1 1 calc\((\d+)px \+ var\(--panel-frame\)\);/.exec(table)![1])
+    expect(base + parseInt(root('--panel-frame')!)).toBeLessThanOrEqual(ITEM_ROW)
+  })
+
+  it('stacks the layout, the list and the card of the shared stash', () => {
+    const sheet = scoped('StashDetail')
+    const narrow = narrower('StashDetail', 'stash-sheet (width < 776px)')
+    expect(rule(sheet, '.body > .layout')).toContain('grid-row: 1;')
+    expect(rule(sheet, '.body > .list')).toContain('grid-row: 2;')
+    expect(rule(narrow, '.body > .preview-column')).toMatch(/grid-column: 1;\s*grid-row: 3;/)
+    expect(rule(narrow, '.body:not(.full)')).toContain('grid-template-rows: auto var(--list-min-height) auto;')
+  })
+})
+
 describe('recessed grids', () => {
   it('sinks the grid of the items into the page, without a rounded corner', () => {
     const well = rule(scoped('ItemGrid'), '.cells')

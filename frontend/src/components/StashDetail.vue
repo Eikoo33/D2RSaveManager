@@ -314,8 +314,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
     <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
 
     <!-- sheet wide enough: two columns from top to bottom, on the left the layout then the list, on the right the card
-         of the item; otherwise the layout takes the full width above, the list and the card of the item side by side
-         below -->
+         of the item; otherwise one column: the layout, the list, then the card of the item -->
     <div class="body" :class="{ full: specialOnly }">
       <div v-if="layoutTabs.length" class="layout">
         <button type="button" class="layout-title" :class="{ folded: !layoutOpen }" :aria-expanded="layoutOpen" @click="toggleLayout">
@@ -522,9 +521,10 @@ h2 {
 .layout-grids.single {
   grid-template-columns: minmax(0, 340px);
 }
-/* narrow sheet: the layout over the full width above, the list and the card of the item side by side below */
+/* two columns: on the left the layout then the list, on the right the card of the item, over the full height, from the
+   top */
 .body > .layout {
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 1;
 }
 .body > .list {
@@ -533,20 +533,7 @@ h2 {
 }
 .body > .preview-column {
   grid-column: 2;
-  grid-row: 2;
-}
-/* sheet wide enough for two grids of tabs on the left of the card of the item: 2 × 190 px + 12 px of gap
-   (.layout-grids) + 14 px (column-gap of .body) + 360 px (--preview-width) = 766 px; the layout then the list in the
-   left column, the card of the item on the right, over the full height, from the top. Same threshold with a single tab,
-   so that the arrangement does not change when going from one tab to all; under a window of 1200 px (item card of 300
-   px), the drawer never reaches this width */
-@container stash-sheet (width >= 766px) {
-  .body > .layout {
-    grid-column: 1;
-  }
-  .body > .preview-column {
-    grid-row: 1 / -1;
-  }
+  grid-row: 1 / -1;
 }
 .layout-tab-title {
   display: block;
@@ -723,6 +710,31 @@ h2 {
   top: 0;
   max-height: min(100%, 100cqh);
   overflow: auto;
+}
+/* sheet too narrow for two grids of tabs on the left of the card of the item: 2 × 190 px + 12 px of gap (.layout-grids)
+   + 14 px (column-gap of .body) + 360 px (--preview-width) + 10 px of scroll bar, which the query counts, = 776 px. One
+   column, over the full width: the layout, the list, then the card. A row of the list needs 384 px: under this
+   threshold, it would not have them beside the card. Same threshold with a single tab, so that the arrangement does not
+   change when going from one tab to all. A tab of stacks alone (.full) has no card, its list keeps the rest of the
+   height */
+@container stash-sheet (width < 776px) {
+  .body:not(.full) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto var(--list-min-height) auto;
+    align-content: start;
+  }
+  .body > .preview-column {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 14px;
+  }
+  .preview-column {
+    contain: none;
+  }
+  .preview {
+    position: static;
+    max-height: none;
+  }
 }
 @media (max-width: 1200px) {
   .detail {
