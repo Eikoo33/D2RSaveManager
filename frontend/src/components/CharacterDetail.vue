@@ -397,7 +397,8 @@ async function restore() {
       </button>
     </div>
 
-    <!-- two columns: the tab on the left; card of the item on the right, over the full height -->
+    <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
+         under the tab -->
     <div class="body">
       <div class="tabs-column">
         <!-- bar of the selection of items to move: above the tab, whatever it is -->
@@ -770,16 +771,9 @@ h2 {
 }
 /* tabs at the sizes of the mockup. The letters of the six French tabs take 709 px: their twelve sides share what is left
    of the sheet, from 6 to 12 px each, so that they hold on one line (100cqi counts the 10 px of the scroll bar, hence
-   724 px). Narrower, the small size of the mockup: 661 px in French, then the bar wraps */
+   724 px). Narrower than 800 px, the small size of the mockup (below): 661 px in French, then the bar wraps */
 .subtabs {
   --tab-side: clamp(6px, calc((100cqi - 724px) / 12), 12px);
-}
-@container (width < 800px) {
-  .subtabs {
-    --tab-side: 7px;
-    --tab-size: 12px;
-    --tab-spacing: 0.04em;
-  }
 }
 .tab-panel {
   flex: 1 0 auto;
@@ -895,6 +889,30 @@ h2 {
   top: 0;
   max-height: min(100%, 100cqh);
   overflow: auto;
+}
+/* narrow sheet: one column, the card or the detail under the tab, over the full width, as in the mockup. A row of the
+   item list, the widest content of the left column, needs 384 px (narrower, its status values and its buttons cover
+   its name): 384 + 32 (--column-gap) + 360 (--preview-width) + 10 px of scroll bar, which the query counts, = 786 px,
+   rounded up to the width under which the tabs take their small size. The rows keep their own height, so that choosing
+   an item does not resize the list */
+@container (width < 800px) {
+  .subtabs {
+    --tab-side: 7px;
+    --tab-size: 12px;
+    --tab-spacing: 0.04em;
+  }
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 14px;
+  }
+  .preview-column {
+    contain: none;
+  }
+  .preview {
+    position: static;
+    max-height: none;
+  }
 }
 /* doll then statistics, side by side when the block allows it; the doll at its ideal width (cells of 34 px), reduced
    down to cells of 18 px before the statistics go below */
