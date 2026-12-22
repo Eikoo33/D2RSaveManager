@@ -13,6 +13,7 @@ import BufferMark from './BufferMark.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
+import { copyDifferences } from '../copyDifferences'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
 import { noSaveInMode } from '../gameMode'
@@ -125,18 +126,21 @@ function clear(filters: Partial<ItemFilterValues>) {
   listEl.value!.focus()
 }
 
-/** a banner groups the copies of the same unique / set item; a click opens or closes it */
+/**
+ * a banner groups the copies of the same unique / set item / runeword; a click opens or closes it. Opening selects
+ * nothing; closing removes the selection of a copy that leaves the list with it
+ */
 function toggleGroup(g: ItemGroup) {
   const next = new Set(expanded.value)
-  if (next.delete(g.key)) {
-    if (selected.value && g.items.some((r) => r.id === selected.value!.id)) selected.value = g.items[0]
-  } else {
-    next.add(g.key)
-    selected.value = g.items[0]
-  }
+  if (!next.delete(g.key)) next.add(g.key)
+  else if (groupSelected(g)) selected.value = null
   expanded.value = next
 }
 const isGroup = (g: ItemGroup) => g.items.length > 1
+/** lines that differ between the copies of each open group, by the id of the copy */
+const differences = computed(
+  () => new Map(entries.value.filter((g) => expanded.value.has(g.key)).flatMap((g) => [...copyDifferences(g.items)])),
+)
 /** base type of the banner, only if all the copies share it (a runeword can have different bases) */
 function bannerBase(g: ItemGroup): string {
   const first = g.items[0].item
@@ -223,44 +227,47 @@ followFavourites()
         <div ref="listEl" class="list scroll" tabindex="-1">
           <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
-            <button
-              v-if="isGroup(g)"
-              class="row group-row"
-              :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
-              :aria-expanded="expanded.has(g.key)"
-              @click="toggleGroup(g)"
-            >
-              <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
-              <div class="col-name">
-                <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
-                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
-                  >{{ g.items[0].item.name }}
-                  <BufferMark :item-id="g.items.map((r) => r.id)" />
-                  <FavouriteMark :item-id="g.items.map((r) => r.id)" />
-                  <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
+            <div v-if="isGroup(g)" class="result">
+              <button
+                class="row group-row"
+                :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
+                :aria-expanded="expanded.has(g.key)"
+                @click="toggleGroup(g)"
+              >
+                <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
+                <div class="col-name">
+                  <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
+                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
+                    >{{ g.items[0].item.name }}
+                    <BufferMark :item-id="g.items.map((r) => r.id)" />
+                    <FavouriteMark :item-id="g.items.map((r) => r.id)" />
+                    <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
+                  </div>
+                  <div class="faint small">
+                    {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                  </div>
                 </div>
-                <div class="faint small">
-                  {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                <div class="col-props" />
+                <div class="col-owner">
+                  <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
+                  <div class="faint small owners-summary">
+                    <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
+                      <template v-if="i">, </template>
+                      <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
+                    </template>
+                    <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
+                  </div>
                 </div>
-              </div>
-              <div class="col-props" />
-              <div class="col-owner">
-                <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
-                <div class="faint small owners-summary">
-                <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
-                  <template v-if="i">, </template>
-                  <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
-                </template>
-                <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
-              </div>
-              </div>
-            </button>
+              </button>
+              <div class="row-buttons" />
+            </div>
             <ItemResultRow
               v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
               :key="r.id"
               :record="r"
               :selected="selected?.id === r.id"
               :child="isGroup(g)"
+              :differences="differences.get(r.id)"
               @select="selected = r"
             />
           </template>
@@ -340,8 +347,7 @@ followFavourites()
 .spacer {
   flex: 1;
 }
-.group-row:hover,
-.group-row.open {
+.result:has(> .group-row.open) {
   background: var(--panel-2);
 }
 /* chevron of the banner, drawn: the character "▾" fell small on the baseline and read as a comma once rotated */

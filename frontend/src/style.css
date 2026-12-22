@@ -894,7 +894,7 @@ kbd {
 }
 /* row of the item shown: gold highlight, a gold mark on its left, and the values of its status marks (ItemBadges) in the
    main text colour, readable on the highlight */
-#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel)) {
+#app :is(.result:has(> .row.sel), .row:has(> .item.sel)) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));

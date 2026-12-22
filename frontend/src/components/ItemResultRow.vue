@@ -12,8 +12,8 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import OwnerLink from './OwnerLink.vue'
 
 /**
- * A result of the Items tab: its row, a button that asks to show the item, then the buttons of the buffer and of the
- * favourites, beside the row since a button cannot hold another one.
+ * A result of the Items tab: its row, a button that asks to show the item, then the column of the buttons of the buffer
+ * and of the favourites, beside the row since a button cannot hold another one.
  */
 defineProps<{
   record: ItemRecord
@@ -21,6 +21,8 @@ defineProps<{
   selected?: boolean
   /** a copy, under the banner of its open group */
   child?: boolean
+  /** lines of a copy that are not the same on every copy of its group (copyDifferences.ts) */
+  differences?: string[]
 }>()
 const emit = defineEmits<{ select: [] }>()
 </script>
@@ -42,7 +44,14 @@ const emit = defineEmits<{ select: [] }>()
           }}{{ record.item.qualityLabel }}
         </div>
       </div>
-      <div class="col-props"><ItemBadges :item="record.item" /></div>
+      <div class="col-props">
+        <ItemBadges :item="record.item" />
+        <div v-if="differences?.length" class="differences">
+          <template v-for="(line, i) in differences" :key="i">
+            <span v-if="i" class="separator">{{ ' · ' }}</span>{{ line }}
+          </template>
+        </div>
+      </div>
       <div class="col-owner">
         <div>
           <OwnerLink
@@ -56,34 +65,26 @@ const emit = defineEmits<{ select: [] }>()
         <div class="faint small">{{ record.locationLabel }}</div>
       </div>
     </button>
-    <BufferToggle :item="record" />
-    <ItemFavourites :item="record" />
+    <div class="row-buttons">
+      <BufferToggle :item="record" />
+      <ItemFavourites :item="record" />
+    </div>
   </div>
 </template>
 
 <style scoped src="./itemRow.css"></style>
 <style scoped>
-/* result: the row, then the buffer button on the right, 16 px from the edge so that the scrollbar does not cover it;
-   the background (hover, copy, selection) is the one of the whole result, button included */
-.result {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-right: 16px;
-  border-bottom: 1px solid var(--border);
-}
-.result > .row,
-.result > .row:hover:not(:disabled) {
-  flex: 1;
-  min-width: 0;
-  border-bottom: 0;
-  background: transparent;
-}
-.result:hover {
-  background: var(--panel-2);
-}
 .row.child {
-  padding-left: 34px;
+  padding-left: 30px;
+}
+.differences {
+  flex-basis: 100%;
+  color: var(--q-magic);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.separator {
+  color: var(--faint);
 }
 .result:has(> .row.child) {
   background: rgba(8, 7, 6, 0.35);

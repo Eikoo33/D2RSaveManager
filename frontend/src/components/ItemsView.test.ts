@@ -156,6 +156,8 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
       qualityLabel: 'Normal',
       runeword: false,
       quantity: null,
+      defense: null,
+      properties: [],
       invWidth: null,
       invHeight: null,
       ...item,
@@ -786,29 +788,67 @@ describe('search', () => {
       expect(w.findAll('.row.child')).toHaveLength(0)
     })
 
-    it('a click opens the group and selects the first copy; a second click closes it', async () => {
+    it('the banner has the same column of buttons as a result, empty', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      const results = w.findAll('.list > .result')
+      expect(results.map((r) => [...r.element.children].map((c) => c.classList[0]))).toEqual([
+        ['row', 'row-buttons'],
+        ['row', 'row-buttons'],
+      ])
+      expect(results[0].get('.row').classes()).toContain('group-row')
+      expect(results[0].get('.row-buttons').element.children).toHaveLength(0)
+    })
+
+    it('a click opens the group without selecting a copy; a second click closes it', async () => {
       items.mockResolvedValue(page([GROUP, [rec('x')]]))
       const w = await view()
       const banner = w.get('.group-row')
       await banner.trigger('click')
       expect(banner.attributes('aria-expanded')).toBe('true')
-      expect(banner.classes()).toEqual(expect.arrayContaining(['open']))
-      expect(banner.classes('sel')).toBe(false)
-      const children = w.findAll('.row.child')
-      expect(children).toHaveLength(2)
-      expect(children.map((c) => c.classes('sel'))).toEqual([true, false])
-      expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
+      expect(banner.classes('open')).toBe(true)
+      expect(w.findAll('.row.child')).toHaveLength(2)
+      expect(w.find('.row.sel').exists()).toBe(false)
+      expect(w.find('.card-column').exists()).toBe(false)
 
-      await children[1].trigger('click')
-      expect(w.findAll('.row.child').map((c) => c.classes('sel'))).toEqual([false, true])
-
-      // closed, the banner carries the selection, brought back to the first copy
       await banner.trigger('click')
       expect(banner.attributes('aria-expanded')).toBe('false')
       expect(banner.classes('open')).toBe(false)
-      expect(banner.classes('sel')).toBe(true)
       expect(w.findAll('.row.child')).toHaveLength(0)
-      expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('s1')
+    })
+
+    it('each copy of an open group shows the lines that differ, not a result alone', async () => {
+      const shako = (id: string, defense: number) =>
+        rec(id, { name: 'Harlequin Crest', defense, properties: ['+2 to All Skills'] })
+      items.mockResolvedValue(
+        page([[shako('h1', 141), shako('h2', 98)], [rec('x', { defense: 12, properties: ['+1 to Light Radius'] })]]),
+      )
+      const w = await view()
+      expect(w.find('.differences').exists()).toBe(false)
+      await w.get('.group-row').trigger('click')
+      expect(w.findAll('.row.child .differences').map((d) => d.text())).toEqual(['Defense: 141', 'Defense: 98'])
+      expect(w.findAll('.differences')).toHaveLength(2)
+    })
+
+    it('opening a group keeps the item shown', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      await w.findAll('.list .row')[1].trigger('click')
+      await w.get('.group-row').trigger('click')
+      expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('x')
+    })
+
+    it.each([0, 1])('closing a group removes the selection of its copy %i and closes the card', async (copy) => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      await w.get('.group-row').trigger('click')
+      await w.findAll('.row.child')[copy].trigger('click')
+      expect(w.findAll('.row.child').map((c) => c.classes('sel'))).toEqual([copy === 0, copy === 1])
+      expect(w.find('.card-column').exists()).toBe(true)
+
+      await w.get('.group-row').trigger('click')
+      expect(w.find('.row.sel').exists()).toBe(false)
+      expect(w.find('.card-column').exists()).toBe(false)
     })
 
     it('closing a group keeps a selection made outside the group', async () => {
@@ -826,9 +866,11 @@ describe('search', () => {
       const w = await view()
       await w.get('.group-row').trigger('click')
       expect(w.findAll('.row.child')).toHaveLength(2)
+      await w.findAll('.row.child')[1].trigger('click')
       store.revision++
       await flushPromises()
       expect(w.findAll('.row.child')).toHaveLength(0)
+      // the copy shown is still found: the closed banner carries the selection
       expect(w.get('.group-row').classes('sel')).toBe(true)
     })
   })
@@ -1219,7 +1261,7 @@ describe('search', () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')], [rec('s1', { name: 'Spirit' }), rec('s2')]]))
       const w = await view()
       expect(api.favourites).toHaveBeenCalledOnce()
-      const last = result(w, 'Shako')!.element.lastElementChild!
+      const last = result(w, 'Shako')!.get('.row-buttons').element.lastElementChild!
       expect(last.classList.contains('favourite-buttons')).toBe(true)
       expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
       expect(buttons(w, 'Shako').find('.star').attributes('title')).toBe('In: Build')
