@@ -77,7 +77,12 @@ The sheet uses the two fonts of the application: the display font (`--display`, 
 | the small titles of the right column: a difficulty, "Level composition" | Skills and Quests tabs |
 | the title bands of the item card: the name of a set, of a unique or of a runeword, "Favourite lists" | card column |
 
-Everything else is in the body font: the names of items in the list, on the card and in the copies, the names of skills in the trees, the names of quests in the tables, the values and the labels.
+Everything else is in the body font:
+
+- the names of items in the list, on the card and in the copies;
+- the names of skills in the trees;
+- the names of quests in the tables;
+- the values and the labels.
 
 ### Header of the character sheet
 
@@ -143,7 +148,7 @@ A two-column grid under the tab bar. It takes the remaining height, never less t
 
 While the sheet is read, every tab but Items shows "Loading…".
 
-**Card column.** It spans the whole height of the body, its top level with the top of the left column. Its content is sticky: the blocks of the item card (see "Card column of the character sheet").
+**Card column.** It spans the whole height of the body. Its top is level with the top of the left column. It holds the blocks of the item card, and this content is sticky (see "Card column of the character sheet").
 
 ### Tabs
 
@@ -238,7 +243,7 @@ Which panels appear:
 - Larger cells (64 px) would be too big: they push the item list out of reach.
 - In the Transfer tab, the columns have a fixed width of `cols × 34` px, and wrap without shrinking.
 - The left column of the body has a width of its own. So the Layout columns reach their 34 px width by themselves.
-- The dolls of the wearer blocks force their ideal width. Their `.column` gets the width of the screen (`--screen-width`: the width of the window divided by the zoom of the page), capped by its maximum width. So their `max-content` is the 34 px width.
+- The dolls of the wearer blocks force their ideal width. The width of the screen (`--screen-width`) is the width of the window divided by the zoom of the page. Their `.column` gets this width, capped by its maximum width. So their `max-content` is the 34 px width.
 
 **Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
 
@@ -266,7 +271,11 @@ Which panels appear:
 
 - The **mercenary** doll is **6 × 5**: weapon 2 × 4, head 2 × 2 above torso 2 × 3, shield 2 × 4.
 - It falls back to the full 8 × 7 doll when the mercenary holds an item outside these four slots.
-- Each slot is a recessed well, like a grid: `--well` background, 1 px black border, a shadow under its top edge, and a 1 px `#3f3933` rim drawn in the gap between two slots.
+- Each slot is a recessed well, like a grid:
+  - a `--well` background;
+  - a 1 px black border;
+  - a shadow under its top edge;
+  - a 1 px `#3f3933` rim, drawn in the gap between two slots.
 - The item tile keeps its inventory size inside the slot (a 1 × 3 weapon in a 2 × 4 hand slot), centred, never larger than the slot.
 
 **Grids** (`ItemGrid`):
@@ -284,7 +293,7 @@ Which panels appear:
   - a shadow under the top edge;
   - a 1 px black border, then a rim of three lines around it: black, `#3f3933`, black. The rim is drawn outside the size of the grid.
 - Each item is a tile placed at its position and spanning its size.
-- A tile has a 1 px border in the colour of the quality of its item, on a dark background (`rgba(30, 25, 19, 0.85)`), lighter when hovered. In a grid, a rune takes the border of its quality, not the orange of its name.
+- A tile has a 1 px border in the colour of the quality of its item. Its background is dark (`rgba(30, 25, 19, 0.85)`), lighter when hovered. In a grid, a rune takes the border of its quality, not the orange of its name.
 - The tile picture fits inside: a pictogram is 80 % of the tile, 26 px at most.
 - A potion of a character's grid is a tile like the others, with its image. The cells of a potion that is not served stay hatched.
 - Hidden potion cells, free spots, the drag footprint and the marks are layered in the same grid (section 4).
@@ -298,8 +307,16 @@ Which panels appear:
 | an unusable item, shown or picked | the gold frame, on its red background (`--unusable-bg`) |
 
 - The tick is a dark ✓ on an 11 px `--gold-pale` plate.
-- The four corners of a tile each hold one mark: the buffer mark at the top right, the favourite mark at the bottom right, the mark of a duplicated identifier at the top left, the tick at the bottom left.
 - The sheet of a backup shows no tick.
+
+Each corner of a tile holds one mark:
+
+| Corner | Mark |
+|---|---|
+| top left | the mark of a duplicated identifier |
+| top right | the buffer mark |
+| bottom left | the tick |
+| bottom right | the favourite mark |
 
 ### Item list
 
@@ -307,16 +324,21 @@ In the Items tab, under the action bar. It scrolls. Its 12 px right padding keep
 
 **Groups** by location:
 
-- Each **group title** is a full-width button: 10 px chevron (turned −90° when collapsed), upper-case label in the display font (11.5 px, muted, `--text` when hovered), count in parentheses in the body font.
+- Each **group title** is a full-width button. Left → right:
+  - a 10 px chevron, turned −90° when collapsed;
+  - the upper-case label in the display font: 11.5 px, muted, `--text` when hovered;
+  - the count in parentheses, in the body font.
 - 12 px between groups.
 - The collapsed state is remembered. The belt is collapsed by default, and so is the equipment of a mule.
 
 **Row.** Left → right, gap 4, padding 0 × 4, 1 px transparent border, square corners:
 
-1. the pick checkbox (16 px, ticked in gold), or an empty 16 px place, so that rows stay aligned when the item cannot be picked;
+1. the pick checkbox (16 px, ticked in gold). When the item cannot be picked, an empty 16 px place keeps the rows aligned;
 2. the item button. It takes the rest: padding 5 × 8, gap 8, no border nor background of its own. It holds:
    - a 26 px type icon;
-   - a text column: the name in its quality colour, in the body font, followed by the `BufferMark`, *(favourite lists)* the `FavouriteMark` and, for a duplicated identifier, the `DuplicateMark`. Under it, at 12 px faint, the base name or category, and for an equipped item " · slot";
+   - a text column:
+     - the name in its quality colour, in the body font. The marks follow it: the `BufferMark`, *(favourite lists)* the `FavouriteMark` and, for a duplicated identifier, the `DuplicateMark`;
+     - under it, at 12 px faint, the base name or category, and for an equipped item " · slot";
    - `ItemBadges` (the status icons) on the right: 45 % of the row at most, wrapping;
 3. the `BufferToggle` *(item move)*;
 4. *(favourite lists)* the favourite buttons (`ItemFavourites`).
@@ -365,7 +387,7 @@ Widths of the statistics columns, with the gaps of the grid (16 px between colum
 
 **Framed statistics**. Each statistics column of the Character and Mercenary tabs is a thin box (`.panel`, see "Frames of the character sheet").
 
-- Its title is inside the box, in the panel-title style: the same title as above the equipment doll next to it.
+- Its title is inside the box. It has the panel-title style, like the title above the equipment doll next to it.
 - It is aligned at the top with the title of the equipment.
 - The widths above include the border and the padding of the box.
 
@@ -518,7 +540,7 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 - The icon (or the name, without an image) is a `button.pick` (`aria-pressed`).
 - Hovered, the icon takes a `--gold-dim` border.
-- The chosen aura is `.selected`. Its icon has a `--gold` border and a 1 px gold halo, as a chosen skill of `SkillTreesPanel`, and its name is in gold.
+- The chosen aura is `.selected`. Its icon has a `--gold` border and a 1 px gold halo, as a chosen skill of `SkillTreesPanel`. Its name is in gold.
 - Its detail in the right column is `SkillDetails`.
 
 **Width of the panel.** It is the row's, never past the right edge of the statistics panel. The body of the Mercenary tab has an explicit width per tier of the tab.
@@ -539,13 +561,13 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 *(skill trees)* `SkillTreesPanel`. Labelled "Skills" / "Compétences", between Mercenary and Quests and Waypoints. Not offered for a mule.
 
-**Weapon-set toggle.** Above the trees sits the I / II weapon-set toggle of the equipment doll. It is the same shared view selector (`ViewSelector`), in its normal size:
+**Weapon-set toggle.** Above the trees sits the I / II weapon-set toggle of the equipment doll. The set shown is shared with the other tabs. The toggle is the same shared view selector (`ViewSelector`), in its normal size:
 
 - its name, "Weapon set" / « Jeu d'armes », is written above the buttons (12 px, muted);
 - the two joined buttons are 31 px high;
 - the button of the set shown has the `--chosen-bg` background, a `--gold` border and its text in `--gold-pale`.
 
-The set shown is shared with the other tabs.
+Place of the toggle:
 
 - It is **right-aligned on the right edge of the block of trees**, above the last tree of the first row, whatever the width. So it stays close to the trees on a wide window.
 - The toggle and the trees share a block as wide as the trees (`width: fit-content`).
@@ -673,7 +695,7 @@ The tooltip is anchored left in the first cell of a row, right in the last, cent
 - They sit side by side from a 748 px tab. Below, they are stacked.
 - Both tables always have the same width.
 
-At the threshold, the name column keeps 148 px, and no quest or waypoint name, French or English, takes more than two lines. In a tab of 828 px, the name column has 188 px.
+At the threshold, the name column keeps 148 px. No quest or waypoint name takes more than two lines there, in French or in English. In a tab of 828 px, the name column has 188 px.
 
 **Frame**. Each table is a thin box, like the statistics columns. The `table` itself carries the class `panel`:
 
@@ -812,7 +834,7 @@ The right column shows the card of the selected item. The card is the shared car
 | Block | Content | Absent when |
 |---|---|---|
 | 1. description | a band with the size of the item (`ItemSize`), then the description of the item (`ItemTooltip`) | never. Without a known size, the band alone is absent |
-| 2. favourite lists *(favourite lists)* | one band: "★ Favourite lists", then one chip per list that holds the item (`ItemFavouriteLists`) | no list holds the item; the sheet of a backup |
+| 2. favourite lists *(favourite lists)* | one band: "★ Favourite lists", then one chip per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
 | 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
 **Frame of a block** (`.card-block`). On the sheet the card is docked in its page, so its blocks are square:
