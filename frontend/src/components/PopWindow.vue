@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, useId } from 'vue'
+import { trapFocus } from '../focusTrap'
 
 /**
  * Window that opens over a page: a veil, then a square framed window with its title strip, its content, which scrolls
  * inside the frame, and its foot, which stays visible. Escape and a press on the veil emit `close`. When it opens, it
- * focuses the element of its content marked `autofocus` (and selects the text of a field).
+ * focuses the element of its content marked `autofocus` (and selects the text of a field), or itself without one. It
+ * keeps the focus while it is on top, and gives it back to the element that had it when it closes (focusTrap.ts).
  * Slots: `head` (what stays above the content, for instance a tab bar), the content, `message` (above the buttons) and
  * `foot` (the buttons). The attributes and the other listeners go to the window, not to the veil.
  */
@@ -14,7 +16,7 @@ const props = withDefaults(
   defineProps<{
     /** width of the window in px, less in a page that is too narrow */
     width: number
-    /** title of the strip; none: no strip */
+    /** title of the strip, which names the window; none: no strip, the caller gives an `aria-label` */
     title?: string
     /** `form`: the window is a form, submitted by a button of its foot */
     tag?: 'div' | 'form'
@@ -29,15 +31,21 @@ const props = withDefaults(
   }>(),
   { tag: 'div', role: 'dialog' },
 )
+// the default action of the press on the veil is prevented: the browser would take the focus from the element that has
+// just got it back
 const emit = defineEmits<{ close: [] }>()
 
+const titleId = useId()
 const box = ref<HTMLElement | null>(null)
+let release: () => void
 
 onMounted(() => {
   const first = box.value!.querySelector<HTMLElement>('[autofocus]')
-  first?.focus({ preventScroll: true })
+  release = trapFocus(box.value!, first ?? box.value!, props.above)
   if (first instanceof HTMLInputElement) first.select()
 })
+// after the closing, not before: a window that closes with the one it is in must not give the focus back inside it
+onUnmounted(() => release())
 
 function onEscape(e: KeyboardEvent) {
   if (props.nested) e.stopPropagation()
@@ -46,17 +54,24 @@ function onEscape(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="backdrop" :class="{ 'at-top': top, above }" @mousedown.self="emit('close')" @keydown.esc="onEscape">
+  <div
+    class="backdrop"
+    :class="{ 'at-top': top, above }"
+    @mousedown.self.prevent="emit('close')"
+    @keydown.esc="onEscape"
+  >
     <component
       :is="tag"
       ref="box"
       class="dialog"
+      tabindex="-1"
       :role="role"
       :aria-modal="role && 'true'"
+      :aria-labelledby="title && titleId"
       :style="{ '--pop-w': `${width}px` }"
       v-bind="$attrs"
     >
-      <h3 v-if="title" class="dialog-title">{{ title }}</h3>
+      <h3 v-if="title" :id="titleId" class="dialog-title">{{ title }}</h3>
       <slot name="head" />
       <div class="dialog-body"><slot /></div>
       <div class="dialog-foot">

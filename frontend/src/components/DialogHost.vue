@@ -25,6 +25,7 @@ function cancel() {
       :key="dialog.current.id"
       tag="form"
       :role="dialog.current.kind === 'alert' ? 'alertdialog' : 'dialog'"
+      :aria-label="dialog.current.title"
       :width="500"
       above
       @submit.prevent="ok"
