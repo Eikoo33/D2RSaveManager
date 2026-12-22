@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T10:56:15Z'
+updated_date: '2026-12-22T11:01:48Z'
 labels:
   - frontend
   - docs
@@ -198,7 +198,7 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 3 | 13 | frontend-developer | Floating elements rounded (cards, buffer and favourites entries, toast, star menu, open list, tip); floating card moved by its top band, kept inside the window (useDraggableCard) | f7a2bc19 / 38d75ad5 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 3b | 21 | frontend-developer | Decisions of the user: the bar of the sub-tabs of the sheet goes across the whole sheet, above its two columns; the message of the last action is dark with a gold hairline, the text of a failure in red; Cinzel only where the mockup puts it (window titles, tabs, titles of grids and groups), every name in Source Sans 3 | | | in progress |
 | 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css): zoom steps of the page, no vh / vw in the components, header tabs tighter up to 1345 px, class at-top of the shared window (Settings window centred again) | ac196e5b / 08953e4c | PASS: 114 files, 2544 tests, 100% lines and branches, build PASS | done |
-| 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | | | in progress |
+| 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | 90ed60f5 / 6da553e2 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | | | in progress |
 | 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
