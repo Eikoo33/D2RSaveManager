@@ -25,8 +25,9 @@
   --border: #3a3127;
   --border-strong: #5a4a30;
   --text: #e9dcc0;
+  /* secondary texts, 7:1 or more on every background of the palette (guard test in style.test.ts) */
   --muted: #bcb09a;
-  --faint: #9a8f7d;
+  --faint: #b4ac9e;
   --gold: #c9a45c;
   /* golds of the graphic base: pale (highlighted titles), dim (hover, gauges), deep (thin lines of the frames) */
   --gold-pale: #e3c98a;
@@ -35,7 +36,7 @@
   --red: #d9534a;
   /* red of the game texts (colour code ÿc1): unmet requirements, Warlock class */
   --game-red: #ff4d4d;
-  /* text of the error messages: contrast ≥ 5.7:1 on the panels and on the red background of the banners */
+  /* text of the error messages, readable on the panels and on the red background of the banners */
   --error: #ff6b5e;
   /* what went well (backup made, collection complete, new entry), and the border of its badge */
   --ok: #9fd49a;
@@ -66,7 +67,7 @@
   --mark-bg: rgba(8, 7, 6, 0.8);
   --blue: #6a8fd8;
   /* charm source of the compositions (statistics, skills): dark blue, distinct from --blue (level raised by the items)
-     and from --q-magic; contrast 4.1:1 on the background of the tooltips, 3.9:1 on --panel, 3.6:1 on --panel-2 */
+     and from --q-magic */
   --charm: #4a6fc4;
   /* damage by type, colours of the game (mercenary screen, item cards) */
   --dmg-fire: #ff5a4a;
@@ -852,14 +853,15 @@ kbd {
 #app .tile:is(.sel, .picked, .shown):not(.unusable) {
   background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
 }
-/* row of the item shown: gold highlight, and a gold mark on its left */
+/* row of the item shown: gold highlight, a gold mark on its left, and its status values (ItemBadges) in the main text
+   colour, readable on the highlight */
 #app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel)) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));
+  --badge-color: var(--text);
   background-position:
     0 0,
-  --badge-color: var(--text);
     right 0;
   background-size:
     3px 100%,
