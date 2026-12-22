@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import {
   api,
   type BufferedItem,
@@ -205,12 +205,14 @@ describe('search', () => {
   // a view left mounted would search again at each new scan of the next tests
   enableAutoUnmount(afterEach)
 
-  let items: MockInstance<typeof api.items>
+  /** the searches of the tab, without those that read every value of the filters (one item per page) */
+  let items: Mock<typeof api.items>
 
   beforeEach(() => {
     store.toasts.splice(0)
     store.revision = 0
-    items = vi.spyOn(api, 'items').mockImplementation(async () => ({ ...EMPTY, entries: [] }))
+    items = vi.fn<typeof api.items>(async () => ({ ...EMPTY, entries: [] }))
+    vi.spyOn(api, 'items').mockImplementation(async (p) => (p.size === 1 ? EMPTY : items(p)))
   })
 
   async function view(attachTo?: HTMLElement) {
@@ -246,20 +248,20 @@ describe('search', () => {
       expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All'])
     })
 
-    it('shows the number of items, or “No item matches the search.” without a result', async () => {
+    it('shows the number of items and of rows, or “No item matches the search.” without a result', async () => {
       const w = await view()
-      expect(text(w.get('.toolbar > div').text())).toBe('0 items')
+      expect(text(w.get('.toolbar > div').text())).toBe('0 items · 0 rows')
       expect(w.get('.list .empty').text()).toBe('No item matches the search.')
-      expect(w.find('.more').exists()).toBe(false)
+      expect(w.find('.results-foot button').exists()).toBe(false)
     })
     it.each([
-      ['en', ['0 items', '1 item', '2 items']],
-      ['fr', ['0 objet', '1 objet', '2 objets']],
-    ] as const)('agrees the number of items found in %s', async (language, texts) => {
+      ['en', ['0 items · 0 rows', '1 item · 1 row', '3 items · 1 row', '12 items · 7 rows']],
+      ['fr', ['0 objet · 0 ligne', '1 objet · 1 ligne', '3 objets · 1 ligne', '12 objets · 7 lignes']],
+    ] as const)('agrees the numbers of items and of rows found in %s', async (language, texts) => {
       store.status = { ...store.status!, language }
       const shown = []
-      for (const total of [0, 1, 2]) {
-        items.mockResolvedValue({ ...EMPTY, total })
+      for (const [total, entryTotal] of [[0, 0], [1, 1], [3, 1], [12, 7]]) {
+        items.mockResolvedValue({ ...EMPTY, total, entryTotal })
         shown.push(text((await view()).get('.toolbar > div').text()))
       }
       expect(shown).toEqual(texts)
@@ -462,6 +464,173 @@ describe('search', () => {
     })
   })
 
+  describe('active filters, above the results', () => {
+    const FACETS = page([], {
+      qualities: [{ key: 'unique', label: 'Unique', count: 3 }],
+      categories: [{ key: 'char', label: 'Charms', count: 5 }],
+      codes: [{ key: 'cm1', label: 'Small Charm', count: 2 }],
+      owners: [{ key: 'c1', label: 'Lydia', count: 7 }],
+    })
+    const strip = (w: W) => text(w.get('.filter-strip .active').text())
+    const chips = (w: W) => w.findAll('.filter-strip li')
+    const chipTexts = (w: W) => chips(w).map((c) => text(c.text()))
+    const cross = (w: W, label: string) => chips(w).find((c) => text(c.text()).startsWith(label))!.get('button')
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      items.mockImplementation(async () => ({ ...FACETS, entries: [] }))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    /** sets every filter of the search window */
+    async function setAll(w: W) {
+      await w.get('input[type=search]').setValue(' shako ')
+      await w.findAll('.filters [role="group"] button')[1].trigger('click')
+      await chip(w, 'Unique').trigger('click')
+      await chip(w, 'Charms').trigger('click')
+      await flushPromises()
+      await chip(w, 'Small Charm').trigger('click')
+      const [ethereal, buffered] = w.findAll('.filters input[type=checkbox]')
+      await ethereal.setValue(true)
+      await buffered.setValue(true)
+      const [sockets, owner] = w.findAll('.opt select')
+      ;(sockets.element as HTMLSelectElement).selectedIndex = 3
+      await sockets.trigger('change')
+      await owner.setValue('c1')
+      await vi.advanceTimersByTimeAsync(220)
+    }
+
+    it.each([
+      ['en', 'No filter.'],
+      ['fr', 'Aucun filtre.'],
+    ] as const)('says in %s that there is none; the sort and blank text are not filters', async (language, said) => {
+      store.status = { ...store.status!, language }
+      const w = await view()
+      await w.get('.toolbar select').setValue('owner')
+      await w.get('input[type=search]').setValue('  ')
+      expect(strip(w)).toBe(said)
+      expect(chips(w)).toEqual([])
+      expect(w.find('.filter-strip button').exists()).toBe(false)
+    })
+
+    it('shows one chip per filter, its name and its value, in the order of the search window', async () => {
+      const w = await view()
+      await setAll(w)
+      expect(strip(w)).toMatch(/^Filters: /)
+      expect(chipTexts(w)).toEqual([
+        'Search shako ✕',
+        'Location Active ✕',
+        'Quality Unique ✕',
+        'Type Charms ✕',
+        'Type Small Charm ✕',
+        'Ethereal only ✕',
+        'In the buffer only ✕',
+        'Min. sockets 3 ✕',
+        'Owner Lydia ✕',
+      ])
+    })
+
+    it('says “Filtres :” in French', async () => {
+      store.status = { ...store.status!, language: 'fr' }
+      const w = await view()
+      await w.get('.filters input[type=checkbox]').setValue(true)
+      expect(strip(w)).toBe('Filtres : Éthérés uniquement ✕ Réinitialiser les filtres')
+      expect(cross(w, 'Éthérés').attributes('title')).toBe('Retirer ce filtre')
+    })
+
+    it('the cross of a chip removes its filter alone', async () => {
+      const w = await view()
+      await setAll(w)
+      const all = {
+        ...DEFAULTS,
+        q: ' shako ',
+        scope: 'active',
+        quality: 'unique',
+        category: 'char',
+        code: 'cm1',
+        ethereal: true,
+        buffered: true,
+        minSockets: 3,
+        owner: 'c1',
+      }
+      expect(lastQuery()).toEqual(all)
+      const left: Record<string, unknown> = { ...all }
+      for (const [label, name] of [
+        ['Search', 'q'],
+        ['Location', 'scope'],
+        ['Quality', 'quality'],
+        ['Type Small', 'code'],
+        ['Ethereal', 'ethereal'],
+        ['In the buffer', 'buffered'],
+        ['Min. sockets', 'minSockets'],
+        ['Owner', 'owner'],
+        ['Type Charms', 'category'],
+      ] as const) {
+        expect(cross(w, label).attributes('title')).toBe('Remove this filter')
+        await cross(w, label).trigger('click')
+        await vi.advanceTimersByTimeAsync(220)
+        left[name] = DEFAULTS[name]
+        expect(lastQuery()).toEqual(left)
+      }
+      expect(strip(w)).toBe('No filter.')
+    })
+
+    it('the cross of the type also removes the size of the charms, in a single search', async () => {
+      const w = await view()
+      await setAll(w)
+      const before = items.mock.calls.length
+      await cross(w, 'Type Charms').trigger('click')
+      await flushPromises()
+      expect(items.mock.calls.length).toBe(before + 1)
+      expect(lastQuery()).toMatchObject({ category: '', code: '', quality: 'unique' })
+    })
+
+    it('“Reset filters” removes them all and keeps the sort', async () => {
+      const w = await view()
+      await w.get('.toolbar select').setValue('owner')
+      await setAll(w)
+      const reset = w.get('.filter-strip .active > button')
+      expect(reset.text()).toBe('Reset filters')
+      await reset.trigger('click')
+      await vi.advanceTimersByTimeAsync(220)
+      expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
+      expect(strip(w)).toBe('No filter.')
+    })
+
+    it('keeps the name of a value that the last results no longer offer', async () => {
+      const w = await view()
+      await setAll(w)
+      items.mockResolvedValue(EMPTY)
+      store.revision++
+      await flushPromises()
+      expect(chipTexts(w)).toEqual(
+        expect.arrayContaining(['Quality Unique ✕', 'Type Charms ✕', 'Type Small Charm ✕', 'Owner Lydia ✕']),
+      )
+    })
+
+    it('gives the focus to the list once a chip or the reset is gone, so that the arrows still work', async () => {
+      const w = await view(document.body)
+      const list = w.get('.list').element
+      await setAll(w)
+      await cross(w, 'Quality').trigger('click')
+      expect(document.activeElement).toBe(list)
+      w.get<HTMLInputElement>('input[type=search]').element.focus()
+      await w.get('.filter-strip .active > button').trigger('click')
+      expect(document.activeElement).toBe(list)
+    })
+
+    it.each([
+      ['en', 'Click a row to see the item. ↑ ↓ to navigate.'],
+      ['fr', "Cliquez sur une ligne pour voir l'objet. ↑ ↓ pour naviguer."],
+    ] as const)('gives the help of the list in %s, with or without a filter', async (language, help) => {
+      store.status = { ...store.status!, language }
+      const w = await view()
+      expect(w.get('.filter-strip .help').text()).toBe(help)
+      await w.get('.filters input[type=checkbox]').setValue(true)
+      expect(w.get('.filter-strip .help').text()).toBe(help)
+    })
+  })
+
   it('searches again after a new scan', async () => {
     await view()
     store.revision++
@@ -502,7 +671,7 @@ describe('search', () => {
       expect(r[3].getComponent(FolderBadge).text()).toBe('old')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
-      expect(text(w.get('.toolbar > div').text())).toBe('5 items')
+      expect(text(w.get('.toolbar > div').text())).toBe('5 items · 5 rows')
     })
 
     it('the name of the owner opens its sheet, on the item', async () => {
@@ -739,20 +908,49 @@ describe('search', () => {
   })
 
   describe('next pages', () => {
+    const foot = (w: W) => text(w.get('.results > .results-foot').text())
+
+    it.each([
+      ['en', ['0 of 0 rows shown', '1 of 1 row shown', '7 of 7 rows shown']],
+      ['fr', ['0 ligne affichée sur 0', '1 ligne affichée sur 1', '7 lignes affichées sur 7']],
+    ] as const)('the foot of the window says in %s that every row is shown', async (language, texts) => {
+      store.status = { ...store.status!, language }
+      const shown = []
+      for (const n of [0, 1, 7]) {
+        items.mockResolvedValue(page(Array.from({ length: n }, (_, i) => [rec(`i${i}`)])))
+        shown.push(foot(await view()))
+      }
+      expect(shown).toEqual(texts)
+    })
+
+    it('the foot counts the rows shown, not the copies of an open group', async () => {
+      items.mockResolvedValue(page([[rec('a'), rec('b')], [rec('c')]], { total: 9, entryTotal: 5 }))
+      const w = await view()
+      expect(foot(w)).toBe('2 of 5 rows shown Show more (3 remaining)')
+      await w.get('.group-row').trigger('click')
+      expect(foot(w)).toBe('2 of 5 rows shown Show more (3 remaining)')
+      expect(w.find('.list .results-foot').exists()).toBe(false)
+    })
+
+    it('the foot is empty until the first answer', async () => {
+      items.mockReturnValue(new Promise(() => {}))
+      expect(foot(await view())).toBe('')
+    })
+
     it.each([
       [1, 'Afficher plus (1 restant)'],
       [2, 'Afficher plus (2 restants)'],
     ])('agrees in French the number of results left: %i', async (left, said) => {
       store.status = { ...store.status!, language: 'fr' }
       items.mockResolvedValueOnce(page([[rec('a')]], { total: 1 + left, entryTotal: 1 + left }))
-      expect((await view()).get('.more button').text()).toBe(said)
+      expect((await view()).get('.results-foot button').text()).toBe(said)
     })
 
     it('“Show more” loads the next page and adds it to the list', async () => {
       items.mockResolvedValueOnce(page([[rec('a')], [rec('b')]], { total: 3, entryTotal: 3 }))
       const w = await view()
       expect(rows(w)).toEqual(['a | Normal', 'b | Normal'])
-      const more = w.get('.more button')
+      const more = w.get('.results-foot button')
       expect(more.text()).toBe('Show more (1 remaining)')
 
       const next = deferred<ItemPage>()
@@ -763,14 +961,14 @@ describe('search', () => {
       next.resolve(page([[rec('c')]], { total: 3, entryTotal: 3 }))
       await flushPromises()
       expect(rows(w)).toEqual(['a | Normal', 'b | Normal', 'c | Normal'])
-      expect(w.find('.more').exists()).toBe(false)
+      expect(w.find('.results-foot button').exists()).toBe(false)
     })
 
     it('a new search starts again from the first page', async () => {
       items.mockResolvedValueOnce(page([[rec('a')]], { total: 2, entryTotal: 2 }))
       const w = await view()
       items.mockResolvedValueOnce(page([[rec('b')]], { total: 2, entryTotal: 2 }))
-      await w.get('.more button').trigger('click')
+      await w.get('.results-foot button').trigger('click')
       await flushPromises()
       items.mockResolvedValueOnce(page([[rec('z')]], { total: 2, entryTotal: 2 }))
       store.revision++

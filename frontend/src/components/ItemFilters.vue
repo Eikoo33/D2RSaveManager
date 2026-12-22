@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import type { ItemPage } from '../api'
+import type { Facet, ItemPage } from '../api'
 import { itemLang, LANGUAGES, t } from '../i18n'
-import type { ItemFilterValues } from '../itemFilters'
+import { type ItemFilterValues, sameValue, SUB_TYPE_CATEGORY, useReferenceValues, withReference } from '../itemFilters'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ViewSelector from './ViewSelector.vue'
 
@@ -32,6 +32,11 @@ const owner = field('owner')
 
 const searchInput = ref<HTMLInputElement | null>(null)
 onMounted(() => searchInput.value!.focus())
+/** the cross disappears with the text: the cursor goes back to the field */
+function clearSearch() {
+  q.value = ''
+  searchInput.value!.focus()
+}
 
 /** views of the location filter */
 const scopes = computed(() =>
@@ -39,11 +44,28 @@ const scopes = computed(() =>
 )
 
 function toggleFacet(kind: 'category' | 'quality' | 'code', key: string) {
-  emit('change', { [kind]: props.filters[kind] === key ? '' : key })
+  emit('change', { [kind]: sameValue(props.filters[kind], key) ? '' : key })
 }
 
-/** categories that offer a filter by base type (size of the charms) */
-const SUB_TYPE_CATEGORIES = new Set(['char'])
+const reference = useReferenceValues()
+/** the filters by chips, once the first results are there: a value that the search does not find stays, at 0 */
+const values = computed(() => {
+  if (!props.facets) return null
+  const { qualities, categories, codes = [] } = props.facets
+  // an answer that holds charms but no size was read before the category was chosen: the next one gives the sizes
+  const sizesToCome = !codes.length && categories.some((c) => c.key === SUB_TYPE_CATEGORY)
+  const sized = props.filters.category === SUB_TYPE_CATEGORY && !sizesToCome
+  return {
+    quality: withReference(reference.value.qualities, qualities),
+    category: withReference(reference.value.categories, categories),
+    code: sized ? withReference(reference.value.codes, codes) : [],
+  }
+})
+/** a chosen value stays clickable at 0, so that it can be removed */
+function chipState(kind: 'category' | 'quality' | 'code', { key, count }: Facet) {
+  const on = sameValue(props.filters[kind], key)
+  return { class: ['chip', { on, zero: !count }], disabled: !count && !on }
+}
 
 const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
@@ -53,13 +75,24 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
     <h2 class="window-title">{{ t('items.searchLabel') }}</h2>
     <div class="filters scroll">
       <div class="search">
-        <input
-          ref="searchInput"
-          v-model="q"
-          type="search"
-          :placeholder="t('items.search')"
-          :aria-label="t('items.searchLabel')"
-        />
+        <div class="search-field">
+          <input
+            ref="searchInput"
+            v-model="q"
+            type="search"
+            :placeholder="t('items.search')"
+            :aria-label="t('items.searchLabel')"
+          />
+          <button
+            v-if="q"
+            class="ghost"
+            :title="t('items.clearSearch')"
+            :aria-label="t('items.clearSearch')"
+            @click="clearSearch"
+          >
+            ✕
+          </button>
+        </div>
         <div class="help faint" v-html="t('items.help')" />
         <div class="examples">
           <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="q = ex">{{ ex }}</button>
@@ -71,14 +104,14 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
         <ViewSelector v-model="scope" :label="t('items.location')" wide :options="scopes" />
       </div>
 
-      <div v-if="facets" class="block">
+      <div v-if="values" class="block">
         <div class="block-title">{{ t('items.quality') }}</div>
         <div class="chips">
           <button
-            v-for="f in facets.qualities"
+            v-for="f in values.quality"
             :key="f.key"
-            class="chip"
-            :class="[{ on: filters.quality === f.key }, f.key === 'runeword' ? 'q-runeword' : 'q-' + f.key]"
+            v-bind="chipState('quality', f)"
+            :class="f.count ? 'q-' + f.key : ''"
             @click="toggleFacet('quality', f.key)"
           >
             {{ f.label }} <span class="n">{{ f.count }}</span>
@@ -86,25 +119,23 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
         </div>
       </div>
 
-      <div v-if="facets" class="block">
+      <div v-if="values" class="block">
         <div class="block-title">{{ t('items.type') }}</div>
         <div class="chips">
           <button
-            v-for="f in facets.categories"
+            v-for="f in values.category"
             :key="f.key"
-            class="chip"
-            :class="{ on: filters.category === f.key }"
+            v-bind="chipState('category', f)"
             @click="toggleFacet('category', f.key)"
           >
             {{ f.label }} <span class="n">{{ f.count }}</span>
           </button>
         </div>
-        <div v-if="SUB_TYPE_CATEGORIES.has(filters.category) && facets.codes?.length" class="chips sub-types">
+        <div v-if="values.code.length" class="chips sub-types">
           <button
-            v-for="f in facets.codes"
+            v-for="f in values.code"
             :key="f.key"
-            class="chip"
-            :class="{ on: filters.code === f.key }"
+            v-bind="chipState('code', f)"
             @click="toggleFacet('code', f.key)"
           >
             <ItemTypeIcon
@@ -123,20 +154,24 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
         <div class="block-title">{{ t('items.options') }}</div>
         <label class="opt"><input v-model="ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
         <label class="opt"><input v-model="buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
-        <label class="opt">
-          {{ t('items.minSockets') }}
-          <select v-model="minSockets">
-            <option value="">—</option>
-            <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
-          </select>
-        </label>
-        <label class="opt">
-          {{ t('items.owner') }}
-          <select v-model="owner" class="owner">
-            <option value="">{{ t('items.all') }}</option>
-            <option v-for="o in facets?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
-          </select>
-        </label>
+        <div class="pair">
+          <label class="opt">
+            {{ t('items.minSockets') }}
+            <select v-model="minSockets">
+              <option value="">—</option>
+              <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </label>
+          <label class="opt">
+            {{ t('items.owner') }}
+            <select v-model="owner" class="owner">
+              <option value="">{{ t('items.all') }}</option>
+              <option v-for="o in facets?.owners ?? []" :key="o.key" :value="o.key">
+                {{ o.label }} ({{ o.count }})
+              </option>
+            </select>
+          </label>
+        </div>
       </div>
       <button @click="emit('reset')">{{ t('items.reset') }}</button>
     </div>
@@ -152,10 +187,23 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   flex-direction: column;
   gap: 16px;
 }
-.search input {
+.search-field {
+  position: relative;
+}
+.search-field input {
   width: 100%;
-  padding: 9px 12px;
+  padding: 9px 34px 9px 12px;
   font-size: 15px;
+}
+/* the browser draws its own cross, without a name nor the style of the application */
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-field button {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
 }
 .help {
   font-size: 11.5px;
@@ -197,7 +245,11 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .chip.on {
   border-color: var(--gold);
-  background: var(--chosen-bg);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* a value without item stays in its place, dimmed (the disabled button is dimmed further) */
+.chip.zero {
+  color: var(--faint);
 }
 .chip .n {
   color: var(--faint);
@@ -211,11 +263,21 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   margin-bottom: 8px;
   color: var(--muted);
 }
-.opt select {
-  flex: 1;
+.pair {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 6px;
+  align-items: end;
 }
-.owner {
-  max-width: 180px;
+.pair .opt {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.pair select {
+  width: 100%;
+  font-size: 14px;
 }
 .small {
   font-size: 12px;
