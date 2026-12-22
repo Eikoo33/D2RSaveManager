@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import type { ItemRecord } from '../api'
-import { createFavouriteList, listNames, listsOf, toggleFavourite } from '../favourites'
+import { createFavouriteList, favourites, listsOf, toggleFavourite } from '../favourites'
 import { openFavourites } from '../store'
 import FavouriteButtons from './FavouriteButtons.vue'
 
 /**
- * Boutons des favoris (★ et +) d'un objet, reliés aux listes partagées (`favourites.ts`) : ★ ouvre Transfert › Favoris
- * sur les listes de l'objet, + l'ajoute, le retire ou crée une liste pour lui. Désactivés sur un objet compact.
- * La vue qui les montre appelle `followFavourites()` une fois pour toutes ses lignes.
+ * Star of an item, tied to the shared lists (`favourites.ts`): its menu adds the item to a list, removes it, or creates
+ * a list for it. Disabled on a compact item. The view that shows it calls `followFavourites()` once for all its rows.
  */
 defineProps<{ item: ItemRecord }>()
 </script>
@@ -15,7 +14,7 @@ defineProps<{ item: ItemRecord }>()
 <template>
   <FavouriteButtons
     :in-lists="listsOf(item.id)"
-    :lists="listNames()"
+    :lists="favourites.lists"
     :disabled="item.compact"
     @open="openFavourites(item.id)"
     @toggle="(list, on) => toggleFavourite(list, item, on)"

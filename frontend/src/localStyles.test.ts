@@ -117,7 +117,6 @@ const COLOURS: Allowed = {
 
 const RADII: Allowed = {
   ExportMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
-  FavouriteListMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
   SizeSelect: { '6px': 'row lit inside the rounded open list, value of the mockup' },
 }
 
@@ -324,7 +323,8 @@ describe('card of an item docked beside a list', () => {
   })
 
   it('keeps the buttons of a row in a last column of fixed width, never cut since a menu hangs from it', () => {
-    expect(rule('itemRow', '.row-buttons')).toMatch(/flex: 0 0 \d+px;/)
+    // two buttons of 32 px and their gap
+    expect(rule('itemRow', '.row-buttons')).toContain('flex: 0 0 68px;')
     expect(rule('itemRow', '.row-buttons')).toContain('justify-content: flex-end;')
     expect(rule('itemRow', '.row-buttons')).not.toContain('overflow')
   })

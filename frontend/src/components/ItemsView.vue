@@ -172,7 +172,7 @@ const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel')
 
 // buffer button and mark on each result
 followBuffer()
-// favourite buttons (★ and +) on each result
+// star of the favourite lists on each result
 followFavourites()
 </script>
 
