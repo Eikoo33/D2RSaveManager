@@ -67,10 +67,13 @@ describe('palette of the graphic base', () => {
     ['--gold-deep', '#6e5630'],
     ['--border', '#3a3127'],
     ['--border-strong', '#5a4a30'],
-    ['--sapphire', '#3f6fc6'],
     ['--game-red', '#ff4d4d'],
   ])('gives %s the value %s', (name, value) => {
     expect(root(name)).toBe(value)
+  })
+
+  it('declares no colour that nothing reads', () => {
+    expect(css).not.toContain('--sapphire')
   })
 
   it('removes the rounded corners of the shared radius', () => {

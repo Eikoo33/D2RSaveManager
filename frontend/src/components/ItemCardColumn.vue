@@ -16,7 +16,7 @@ import UniquePanel from './UniquePanel.vue'
 /**
  * Card of an item, wherever the application shows one: a column of three blocks, each in its frame.
  * 1. the description, never cut; above it a band with the owner, the place and the size of the item (`place`), or its
- *    size alone (`size`), or no band; a floating card always has its band, with the size when nothing else is given;
+ *    size alone (`size`), or no band;
  * 2. the favourite lists that hold the item, except on a read-only sheet;
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
@@ -46,7 +46,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
   <div ref="column" class="card-column" :class="{ floating, dragging }" :style="style">
     <div class="card-block description">
       <div
-        v-if="floating || place || (size && item.invWidth && item.invHeight)"
+        v-if="place || (size && item.invWidth && item.invHeight)"
         class="where"
         :class="{ grip: floating }"
         @pointerdown="startDrag"
@@ -92,8 +92,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
   gap: 6px;
 }
 .where.grip {
-  /* room for the mark of the grip, even in a band without a text */
-  min-height: 29px;
+  /* room for the mark of the grip */
   padding-left: 20px;
 }
 /* whatever the height of the column, the description keeps its own */

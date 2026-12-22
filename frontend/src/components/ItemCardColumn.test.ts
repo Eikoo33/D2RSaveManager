@@ -124,6 +124,7 @@ describe('top band of the card of an item', () => {
 
   it.each([
     ['its page asks for nothing', {}],
+    ['a floating card has no place to name', { floating: true }],
     ['the size of the item is unknown', { size: true, item: described({ invWidth: null }) }],
     ['the height of the item is unknown', { size: true, item: described({ invHeight: null }) }],
   ])('is absent when %s', (_, props) => {
@@ -142,21 +143,6 @@ describe('card of an item, docked or floating', () => {
 })
 
 describe('floating card of an item moved by its band', () => {
-  it.each([
-    [
-      'its place is known',
-      { place: record() },
-      'Owner: Lydia (Sorceress) Location: Personal stash Inventory size: 2 × 2 cells',
-    ],
-    ['only its size is asked', { size: true }, 'Inventory size: 2 × 2 cells'],
-    ['its page asks for nothing', {}, 'Inventory size: 2 × 2 cells'],
-    ['the size of the item is unknown', { item: described({ invWidth: null }) }, ''],
-  ])('always has its band, with the grip: %s', (_, props, text) => {
-    const band = column({ ...props, floating: true }).get('.description > .where')
-    expect(band.classes()).toContain('grip')
-    expect(band.findAll(':scope > div').map((d) => d.text()).join(' ')).toBe(text)
-  })
-
   const drag = async (w: Column) => {
     const band = w.get('.where')
     await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
@@ -173,7 +159,7 @@ describe('floating card of an item moved by its band', () => {
 
   it('comes back inside the window when the next item makes it higher', async () => {
     vi.stubGlobal('innerHeight', 700)
-    const w = column({ floating: true })
+    const w = column({ place: record(), floating: true })
     const el = w.get<HTMLElement>('.card-column').element
     let height = 200
     el.getBoundingClientRect = () => {
