@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type BackupOverview, type BackupRun } from './api'
-import { backups, keepOverview, newBackups, readBackups, readOverview, runBackup } from './backups'
+import { backups, causes, keepOverview, newBackups, readBackups, readOverview, runBackup } from './backups'
 
 /** state of the backups whose last run is `lastRun` (its number), or none yet */
 const overview = (lastRun: number | null, dir = 'D:\\Backups') =>
@@ -83,6 +83,16 @@ describe('signal of a finished run', () => {
     expect(backups.finishedRuns).toBe(1)
     keepOverview(overview(2))
     expect(backups.finishedRuns).toBe(2)
+  })
+})
+
+describe('causes of the failures of a run', () => {
+  it('gives the one the API serves', () => {
+    expect(causes({ error: 'C.d2s: locked' } as BackupRun)).toEqual(['C.d2s: locked'])
+  })
+
+  it('gives none for a run without failure', () => {
+    expect(causes({ error: null } as BackupRun)).toEqual([])
   })
 })
 

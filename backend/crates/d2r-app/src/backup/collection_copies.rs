@@ -406,9 +406,9 @@ mod tests {
         assert!(done.dated.fills_folder());
         assert_eq!((report.copied, report.failed), (0, 2));
         assert_eq!(
-            report.first_failure,
-            Some(CopyFailure {
-                file: "20261210-ROTW/collection-dated.json".to_owned(),
+            report.failures,
+            ["collection-dated.json", "collection-trophies.json"].map(|file| CopyFailure {
+                file: format!("20261210-ROTW/{file}"),
                 reason: "backup disk full".to_owned(),
                 temporary_left: None,
             })

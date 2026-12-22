@@ -40,6 +40,11 @@ export async function readBackups() {
   keepOverview(o)
 }
 
+/** why files, or the whole run, could not be copied: one text per cause, empty without a failure */
+export function causes(run: BackupRun): string[] {
+  return run.error ? [run.error] : []
+}
+
 /** backs up now with the saved settings, then shows the first page of the history; returns the run */
 export async function runBackup(): Promise<BackupRun> {
   const o = await api.runBackup()
