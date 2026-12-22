@@ -50,7 +50,7 @@ The sheet has three kinds of frames. Corners are square everywhere (`--radius` i
 
 | Frame | Where | Look |
 |---|---|---|
-| window | around the whole sheet: the drawer of the Characters tab, the sheet of a backup | the gold frame of the windows of a page (`.window`, [ui-design.md](ui-design.md)) |
+| window | around the whole sheet: the drawer of the Characters tab, and the window over the Backups tab that holds the sheet of a backup | the gold frame of the windows (`.window` of a page, `PopWindow` over the page, [ui-design.md](ui-design.md)) |
 | thin box (`.panel`) | statistics columns, Auras, skill trees, skills from items, quest and waypoint tables, panels of the right column of the Skills and Quests tabs | 1 px `--border` border, `--panel` background, padding 10 × 12 |
 | recessed grid | inventory, cube, personal stash, slots of the dolls | no box: a title above a dark well (see "Layout panels") |
 
@@ -98,6 +98,8 @@ Left → right, aligned to the top, gap 14:
    - a framed `primary` button, aligned to the top like the rest, visible on every tab;
    - it takes at most 40 % of the header width. In a narrow sheet, its label wraps onto two lines rather than squeezing the name and the badges;
    - absent on an active character and on the read-only sheet of a backup.
+
+   The read-only sheet of a backup adds to this header the day of the backup and the mark "Read only" after the state badges, the button "Restore" at this place, and the result of a restore in a band under the header ([ui-design.md, section 7.7](ui-design.md#sheet-of-a-backup-character)).
 4. On a hardcore character, the **hardcore banner**: 26 × 37 px, with the drawing and colours of section 7.2. It hangs from the top edge of the sheet, just before ✕.
 5. ✕ (`ghost`) at the top right.
 
@@ -141,7 +143,7 @@ A grid under the tab bar. It takes the remaining height, never less than its con
 
 - The width of the sheet is measured inside its padding, as for the tabs.
 - In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1418 px.
-- The sheet of a backup is as wide as its page. It keeps two columns down to a window of about 846 px.
+- The sheet of a backup is as wide as its window over the Backups tab, 900 px at most. It is in two columns at that width.
 - The other sections call the second column the "card column" or the "right column", whatever its place.
 
 **Why 800 px.** A row of the item list is the widest content of the left column. It needs 384 px. In a narrower row, the status values and the buttons cover the name.

@@ -304,7 +304,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 | **Move** / « Déplacer » | `MoveView`, described here | `transfer.tab.move` |
 | **Favourites** / « Favoris » | `FavouritesView`, see [Favourite lists](#favourite-lists) | `transfer.tab.favourites` |
 
-- The bar is a `div.subtabs` (`role="tablist"`), like the sub-tabs of the Backups tab. Its buttons have `role="tab"` and `aria-selected`. The shared rules of `style.css` give the look of the open one (see [frontend.md, Tabs and sub-tabs](frontend.md#tabs-and-sub-tabs)).
+- The bar is a `div.subtabs` (`role="tablist"`). Its buttons have `role="tab"` and `aria-selected`. The shared rules of `style.css` give the look of the open one (see [frontend.md, Tabs and sub-tabs](frontend.md#tabs-and-sub-tabs)).
 - The bar is always centred with the global class `.centred-page` of `style.css`, on both sub-tabs (TASK-26). It lines up with the content of Favourites. Move keeps the whole width.
 - Then comes `div.tab-panel` (`role="tabpanel"`). It holds both views in a `KeepAlive`, so the owners chosen and the hovered card of Move survive a trip through Favourites.
 - The last sub-tab chosen is kept in `localStorage`, key `transferTab`: `move` or `favourites`. Any other value falls back on Move.

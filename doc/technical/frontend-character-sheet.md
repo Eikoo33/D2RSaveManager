@@ -90,7 +90,7 @@ The character sheet of the web application: its components, their props and even
 ```mermaid
 flowchart TD
   sheet["CharacterDetail: section.detail"]
-  sheet --> header["header: portrait, name, badges, two GoldLine, restore button, HardcoreBanner, close button"]
+  sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
   sheet --> lines["partial-read line, CarryConflicts, files line"]
   sheet --> bar["div.subtabs: the tab bar"]
   sheet --> body["div.body: two columns, one column under 800 px of sheet"]
@@ -115,7 +115,7 @@ The sheet stands in a window of its page. The parent gives the frame, with the g
 | Parent | Element |
 |---|---|
 | `CharactersView` | `aside.drawer.window` |
-| `BackupRestore` | `div.sheet.window` |
+| `BackupSheet` | a `PopWindow` with a set height: the dialog is the frame |
 
 ### Header of the sheet
 
@@ -143,6 +143,16 @@ From left to right, then top to bottom:
 
    - a click calls `restore()`, which runs `moveCharacters` of `dialogs.ts`: the move to the active folder `''`, its message, the offer to force while the game runs, or the refusal;
    - once the move is done, the sheet emits `close`.
+
+**Slots of the header.** The window that shows the sheet can add to its header through two named slots:
+
+| Slot | Where it goes | What `BackupSheet` puts there |
+|---|---|---|
+| `marks` | in the line of the status badges, after them. The `.badges` line is then rendered even without a status badge | the day of the backup and the mark "Read only" |
+| `actions` | right of the title block, after the button that puts an archived character back in play, before the hardcore banner and ✕ | the button **Restore** and the result of a restore |
+
+- The header wraps (`flex-wrap`). So an element of the full width in `actions` goes on a line of its own, under the others.
+- `CharactersView` fills neither slot.
 
 Under the header come, in order:
 
@@ -598,19 +608,20 @@ The preview has a fixed width of 360 px. In a window 1200 px wide or less, it is
 - A row of the item list needs 384 px. The threshold leaves this width to the left column.
 - The sum is 384 + 32 (`--column-gap`) + 360 (`--preview-width`) + 10 (scroll bar) = 786 px. It is rounded up to 800 px.
 - In `CharactersView`, the sheet is under 800 px when the window is under about 1418 px.
-- In `BackupRestore`, the sheet is as wide as the page. It keeps two columns down to a window of about 846 px.
+- In `BackupSheet`, the sheet has the width of its window, 900 px at most. It keeps two columns at that width.
 
 ### Backup mode
 
 (restore from a backup)
 
-A read-only sheet of a character of a dated backup, shown by the Restore sub-tab of the Backups tab.
+A read-only sheet of a character of a dated backup. `BackupSheet` shows it in a window over the Backups tab (see [frontend.md](frontend.md#sheet-of-a-character-of-a-backup)).
 
 #### Reading
 
 - The optional prop `backupDay` is the name of the folder of a dated backup (`YYYYMMDD-<mode>`: year, month, day, then the game mode).
 - With it, the sheet is read with `api.backupCharacter(backupDay, character.folder, character.name)` instead of `api.character`.
 - Without `backupDay`, the sheet is unchanged.
+- `BackupSheet` fills the slots `marks` and `actions` of the header (see [Header of the sheet](#header-of-the-sheet)). The sheet itself has no button that restores the character.
 
 #### What stays and what goes
 

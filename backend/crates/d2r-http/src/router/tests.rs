@@ -1068,6 +1068,7 @@ fn backup_record(id: u64) -> BackupRecord {
             failed_files: 0,
             copied_names: Some("A.d2s".to_owned()),
             error: None,
+            failures: Vec::new(),
             git: None,
         },
     }
@@ -1399,7 +1400,11 @@ fn filled_app() -> Arc<FakeApp> {
     app.snapshot = Arc::new(snapshot);
     app.next_run = Some(Timestamp::from_millis(1_767_225_900_000));
     app.scan_runs = vec![scan_record(1), scan_record(2)];
-    app.backup_runs = vec![backup_record(1)];
+    let mut failed = backup_record(1);
+    failed.run.failed_files = 2;
+    failed.run.error = Some("B.d2s: locked".to_owned());
+    failed.run.failures = vec!["B.d2s: locked".to_owned(), "C.d2s: locked".to_owned()];
+    app.backup_runs = vec![failed];
     app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
     app.restore.copies = vec![BackupCopy {
         day: "20260101-ROTW".to_owned(),

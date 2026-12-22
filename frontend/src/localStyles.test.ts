@@ -45,7 +45,6 @@ const localFonts = (text: string) =>
 type Allowed = Record<string, Record<string, string>>
 
 // reasons shared by several literals
-const TRIGGER = 'colour of the badge of a trigger'
 const AUTOMATIC = 'blue of an automatic or modified entry'
 const SHADOW = 'black shadow'
 const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
@@ -71,11 +70,7 @@ const COLOURS: Allowed = {
     '#33280f': BANNER,
     '#ffd98a': BANNER,
   },
-  BackupSettings: {
-    '#9fc7e8': TRIGGER,
-    '#2f4a61': TRIGGER,
-    '#6b2f2a': 'border of the red badge of a git error',
-  },
+  BackupHistory: { '#6b2f2a': 'border of the red badge of a git error' },
   CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },
   CharacterDetail: {
     '#3a2d20': PORTRAIT,
@@ -122,7 +117,7 @@ const RADII: Allowed = {
 }
 
 const FONTS: Allowed = {
-  BackupSettings: { 'var(--mono, monospace)': 'text of a commit message, in a fixed-width font' },
+  BackupHistory: { 'var(--mono, monospace)': 'text of a commit message, in a fixed-width font' },
 }
 
 /** literals of a component that the list allows, sorted like the ones found */
@@ -156,6 +151,8 @@ describe('variables of the colours shared by the components', () => {
     ['--ok-border', '#35603a'],
     ['--warn', '#ffcc66'],
     ['--warn-border', '#6b5320'],
+    ['--automatic', '#9fc7e8'],
+    ['--automatic-border', '#2f4a61'],
     ['--chosen-bg', '#2a2118'],
     ['--spot-line', '#3f9a4c'],
     ['--spot-bg', 'rgba(60, 170, 80, 0.06)'],

@@ -259,8 +259,9 @@ frontend/src/
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view; shared by the two sheets and the Items view
-  pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by BackupSettings (Settings sub-tab of BackupView) and ScansView
-  polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupSettings and ScansView
+  pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by backups.ts (history of the Backups tab) and ScansView
+  polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
+  backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel()
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect, ExportMenu, FavouriteButtons and MoveSelectionBar
@@ -320,7 +321,9 @@ frontend/src/
                     screen.test.ts: zoom of the page.
                     textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
-frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css and textures.css for the guard tests
+  backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
+frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css and textures.css for the guard tests.
+                                 server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
 frontend/public/user-guide.pdf   the user guide as a PDF, generated and committed, served at /user-guide.pdf
@@ -1265,7 +1268,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `list_copies`: the `dated_folders`, each with its number of characters.
   - Their `.d2s` are counted at the root and in the archive folders, without being read.
   - One listing per folder, with the kind of each entry (`list_with_kinds`): the backup folder, each dated folder, each archive folder.
-  - No query per file: the number of disk queries follows the number of folders, not the number of files. This keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
+  - No query per file: the number of disk queries follows the number of folders, not the number of files. This keeps the first listing of the dated backups in the Restore window fast while Windows has not yet cached the folders (Backlog task TASK-73).
   - A dated or archive folder that cannot be listed counts none. Only an unlistable backup folder is an error.
 - `day_dir`: checks a day and gives its folder. A day is eight ASCII digits forming a date, then the suffix of the mode given. This check also rules out any other path.
 - `backup_group`: the group of a dated folder for the removal of the oldest backups: its game mode, none for a valid `YYYYMMDD`, or not a backup.
@@ -1989,7 +1992,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Area | Component | What it is |
 |---|---|---|
 | Characters tab | `CharactersView` | the tab |
-| Characters tab | `CharacterCard` | a character card, also in the Restore sub-tab |
+| Characters tab | `CharacterCard` | a character card |
+| Characters tab | `CharacterRow` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by BackupRestore for the characters of a backup |
 | Characters tab | `FolderSidebar` | the folders: active characters and archive folders |
 | Characters tab | `MoveMenu` | "Move to…" list of the character moves |
 | Characters tab | `SizeSelect` | "Room for" selector of the room search on mules |
@@ -2023,6 +2027,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Collection tab | `CollectionEntryDetail` | a found entry: its find and where its copies are, each opening its owner on the item |
 | Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
+| Badges and marks | `BinIcon` | drawn bin of a button that deletes something. Used by FavouritesView and BackupRestore |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
@@ -2051,10 +2056,14 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists (TASK-26) | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. Each row is a button that emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists (TASK-26) | `ItemFavouriteLists` | box of the lists of an item, under every item card of a read item |
 | Favourite lists (TASK-26) | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
-| Backups and Scans tabs | `BackupView` | Backups tab |
-| Backups and Scans tabs | `BackupSettings` and `BackupRestore` | Settings and Restore sub-tabs of BackupView |
+| Backups and Scans tabs | `BackupView` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
+| Backups and Scans tabs | `BackupState` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
+| Backups and Scans tabs | `BackupRestore` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |
+| Backups and Scans tabs | `BackupHistory` | History window: the runs, every cause of a failure under its row, HistoryPager in the foot |
+| Backups and Scans tabs | `BackupSettings` | Settings window: the backup and git settings, "Save" in the foot |
+| Backups and Scans tabs | `BackupSheet` | read-only sheet of a character of a backup (CharacterDetail), in a window over the tab, on PopWindow. It restores the character after a confirmation |
 | Backups and Scans tabs | `ScansView` | Scans tab |
-| Backups and Scans tabs | `HistoryPager` | pagination of a history |
+| Backups and Scans tabs | `HistoryPager` | pagination of a history, in the foot of its window |
 | Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
 | Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: Settings, Log and Data |
 | Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs |
