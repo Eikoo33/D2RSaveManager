@@ -145,19 +145,24 @@ select {
   color: inherit;
 }
 
-/* text button: a dark plate with one gold hairline. A link shown as a framed button (a.button, About window) follows
-   the same rules as button */
 button,
 a.button {
   cursor: pointer;
-  border: 1px solid var(--gold-deep);
-  background: #100e0c;
-  border-radius: var(--radius);
-  padding: 6px 12px;
   transition:
     background 0.15s,
     border-color 0.15s,
     color 0.15s;
+}
+
+/* text button: a dark plate with one gold hairline. A link shown as a framed button (a.button, About window) follows
+   the same rules. The tabs have their own look: :where() leaves them out without adding any specificity, so that the
+   scoped rules of the components still win */
+button:where(:not([role='tab'])),
+a.button {
+  border: 1px solid var(--gold-deep);
+  background: #100e0c;
+  border-radius: var(--radius);
+  padding: 6px 12px;
 }
 
 a.button {
@@ -168,7 +173,7 @@ a.button {
   text-decoration: none;
 }
 
-button:hover:not(:disabled),
+button:where(:not([role='tab'])):hover:not(:disabled),
 a.button:hover {
   border-color: var(--gold);
   background: #1c1813;

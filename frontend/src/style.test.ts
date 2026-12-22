@@ -238,12 +238,22 @@ describe('frames of the panels and of the dialogs', () => {
 })
 
 describe('buttons', () => {
+  // :where() adds no specificity: the scoped rules of the components still win over the plate
+  const text = "button:where(:not([role='tab']))"
+
   it('draws a text button as a dark square plate with one gold hairline', () => {
-    const plate = rule(css, 'button,\na.button')
+    const plate = rule(css, `${text},\na.button`)
     expect(plate).toContain('background: #100e0c;')
     expect(plate).toContain('border: 1px solid var(--gold-deep);')
     expect(plate).toContain('border-radius: var(--radius);')
-    expect(rule(css, 'button:hover:not(:disabled),\na.button:hover')).toContain('border-color: var(--gold);')
+    expect(rule(css, `${text}:hover:not(:disabled),\na.button:hover`)).toContain('border-color: var(--gold);')
+  })
+
+  it('leaves the tabs out of the plate: they have their own look', () => {
+    const shared = rule(css, 'button,\na.button')
+    expect(shared).toContain('cursor: pointer;')
+    expect(shared).not.toMatch(/(background|border|border-radius|padding):/)
+    expect(css).not.toMatch(/(^|\n)button:hover/)
   })
 
   it('draws the main button as a plate in a bevelled gold frame with cut corners', () => {
