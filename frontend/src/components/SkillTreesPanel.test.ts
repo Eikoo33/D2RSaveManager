@@ -198,6 +198,7 @@ describe('arbres de compétences', () => {
 
   it('montre le choix du jeu d’armes et le transmet', async () => {
     const w = panel()
+    expect(w.get('.swap .selector-label').text()).toBe('Weapon set')
     const buttons = w.findAll('.swap button')
     expect(buttons.map((b) => [b.text(), b.attributes('title'), b.classes().includes('on')])).toEqual([
       ['I', 'Weapon set I', true],
@@ -400,6 +401,7 @@ describe('compétences des objets', () => {
       itemSkills: [{ ...TELEPORT, sources: [[tal], []] }],
     })
     expect(list(w).get('.panel-title').text()).toBe('Skills from items')
+    expect(w.get('.swap .selector-label').text()).toBe("Jeu d'armes")
     expect(w.get('.swap button').attributes('title')).toBe("Jeu d'armes I")
     await list(w).get('.level').trigger('mouseenter')
     expect(list(w).text()).toContain('Tal Rasha’s Wrappings (3 pieces)')

@@ -591,6 +591,7 @@ const messages: Record<Key, string> = {
   'layout.inventory': 'Inventaire',
   'layout.stash': 'Coffre personnel',
   'layout.weaponSet': "Jeu d'armes {n}",
+  'layout.weaponSets': "Jeu d'armes",
   'layout.slot.head': 'Tête',
   'layout.slot.neck': 'Amulette',
   'layout.slot.torso': 'Armure',

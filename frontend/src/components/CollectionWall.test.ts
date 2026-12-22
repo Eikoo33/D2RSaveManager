@@ -67,7 +67,7 @@ const tiles = (w: ReturnType<typeof mountWall>) => w.findAll('.tile').map((t) =>
 
 /** bouton du filtre de ce libellé */
 const filterButton = (w: ReturnType<typeof mountWall>, label: string) =>
-  w.findAll('.filter button').find((b) => b.text() === label)!
+  w.findAll('.filter button').find((b) => b.text().replace(/ \d+$/, '') === label)!
 
 /** tuile trouvée de cette clé */
 const tile = (w: ReturnType<typeof mountWall>, key: string) => w.get(`button.tile[aria-label^="Name ${key} "]`)
@@ -146,6 +146,16 @@ describe('mur de la collection', () => {
     expect(w.find('.empty').exists()).toBe(false)
     await filterButton(w, 'All').trigger('click')
     expect(tiles(w)).toHaveLength(4)
+  })
+
+  it('counts what each filter shows, the same numbers whatever the filter and the folded groups', async () => {
+    const w = mountWall()
+    const counts = () => w.findAll('.filter button').map((b) => b.text())
+    const all = ['All 4', 'Missing 2', 'Found 2', 'No longer owned 1']
+    expect(counts()).toEqual(all)
+    await filterButton(w, 'Missing').trigger('click')
+    await w.get('.fold-all button:last-child').trigger('click')
+    expect(counts()).toEqual(all)
   })
 
   it('dit qu’aucune entrée ne correspond au filtre', async () => {
@@ -266,8 +276,14 @@ describe('mur de la collection', () => {
   it('suit la langue de l’interface', () => {
     store.status!.language = 'fr'
     const w = mountWall()
-    expect(w.findAll('.filter button').map((b) => b.text())).toEqual(['Tout', 'Manquants', 'Trouvés', 'Plus possédés'])
-    expect(w.get('.filter').attributes('aria-label')).toBe('Afficher')
+    expect(w.findAll('.filter button').map((b) => b.text())).toEqual([
+      'Tout 4',
+      'Manquants 2',
+      'Trouvés 2',
+      'Plus possédés 1',
+    ])
+    expect(w.get('.filter [role="group"]').attributes('aria-label')).toBe('Afficher')
+    expect(w.get('.filter .selector-label').text()).toBe('Afficher')
     const fold = w.findAll('.fold-all button')
     expect(fold.map((b) => b.attributes('title'))).toEqual(['Tout déplier', 'Tout replier'])
     expect(fold.map((b) => b.attributes('aria-label'))).toEqual(['Tout déplier', 'Tout replier'])

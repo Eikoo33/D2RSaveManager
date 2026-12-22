@@ -587,6 +587,7 @@ const messages = {
   'layout.inventory': 'Inventory',
   'layout.stash': 'Personal stash',
   'layout.weaponSet': 'Weapon set {n}',
+  'layout.weaponSets': 'Weapon set',
   'layout.slot.head': 'Head',
   'layout.slot.neck': 'Amulet',
   'layout.slot.torso': 'Body armor',

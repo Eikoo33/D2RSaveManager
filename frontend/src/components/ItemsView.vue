@@ -12,6 +12,7 @@ import OwnerLink from './OwnerLink.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
+import ViewSelector from './ViewSelector.vue'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
 import ItemFavourites from './ItemFavourites.vue'
@@ -105,6 +106,11 @@ onMounted(() => {
   searchInput.value?.focus()
 })
 
+/** views of the location filter */
+const scopes = computed(() =>
+  (['all', 'active', 'archived'] as const).map((value) => ({ value, label: t(`items.${value}`) })),
+)
+
 function toggleFacet(kind: 'category' | 'quality' | 'code', key: string) {
   query[kind] = query[kind] === key ? '' : key
 }
@@ -186,11 +192,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 
         <div class="block">
           <div class="block-title">{{ t('items.location') }}</div>
-          <div class="seg">
-            <button :class="{ on: query.scope === 'all' }" @click="query.scope = 'all'">{{ t('items.all') }}</button>
-            <button :class="{ on: query.scope === 'active' }" @click="query.scope = 'active'">{{ t('items.active') }}</button>
-            <button :class="{ on: query.scope === 'archived' }" @click="query.scope = 'archived'">{{ t('items.archived') }}</button>
-          </div>
+          <ViewSelector v-model="query.scope" :label="t('items.location')" wide :options="scopes" />
         </div>
 
         <div v-if="result" class="block">
@@ -428,18 +430,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   letter-spacing: 0.1em;
   color: var(--faint);
   margin-bottom: 6px;
-}
-.seg {
-  display: flex;
-}
-.seg button {
-  flex: 1;
-  padding: 5px 6px;
-}
-.seg button.on {
-  background: var(--chosen-bg);
-  border-color: var(--gold-dim);
-  color: var(--gold);
 }
 .chips {
   display: flex;
