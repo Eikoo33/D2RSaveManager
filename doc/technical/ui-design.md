@@ -242,7 +242,7 @@ They never carry the meaning "raised" of `--blue`.
 
 ### Item qualities
 
-Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges. These colours are those of the game. The class of an item comes from `qualityClass` (`store.ts`), so every screen that shows an item name follows the same rule:
+The classes `.q-<quality>` of `style.css` colour the names, the tile borders and the badges. These colours are those of the game. `qualityClass` (`store.ts`) gives the class of an item. So every screen that shows an item name follows the same rule:
 
 1. a runeword takes `.q-runeword`;
 2. otherwise a rune (category `rune`) takes `.q-rune`, whatever its quality: the game writes rune names in orange;
@@ -470,7 +470,7 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 - `--panel` background, a 1 px `--gold` border, square corners.
 - Over the border, a second drawing: a deep gold hairline inside the first one, and a flourish at each corner.
 - This drawing is one image, `assets/frame.svg`. A pseudo-element of the window lays it with `border-image`, cut in nine slices: four corners of 24 px, four sides. It needs no extra markup.
-- The image cannot read the variables. Its golds are written in it, and a test checks that they are those of the palette.
+- The image cannot read the variables, so its golds are written in it. A test checks that they are those of the palette.
 - A window never sits inside a window.
 - The frame belongs to the window, never to what it holds. An inner block is a panel (below).
 
@@ -478,7 +478,7 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 
 - The strip runs between the inner hairlines, over the whole width.
 - The title is centred: display font, 15 px, `--gold-pale`, letter spacing 0.1em.
-- A near-black gradient (`#0f0d0b` to `#080706`), closed by a `--gold` line and a `--gold-deep` line under it.
+- Its background is a near-black gradient (`#0f0d0b` to `#080706`). A `--gold` line closes it, with a `--gold-deep` line under it.
 - `.window-title` is a strip that holds the title alone.
 - `.title-strip` is a strip that also holds a button: the buffer, the favourites panel, a favourite list, the characters of a backup. The button stays on one line. A long title wraps.
 
@@ -488,7 +488,11 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 
 **Gaps.** `--window-gap` (8 px) separates two windows of a page, and the windows from the edges of the tab.
 
-**A page that is one window** uses `.window-page`: the window is centred, `--page-width` wide at most (1180 px), as high as the tab, with 22 px on each side.
+**A page that is one window** uses `.window-page`. The window of such a page:
+
+- is centred, with 22 px on each side;
+- is `--page-width` wide at most (1180 px);
+- is as high as the tab.
 
 The windows of each tab:
 
@@ -517,7 +521,7 @@ The floating card of an item is never a window (section 7.9).
   - the skill trees and the two tables of the quests;
   - the panels of the right column of the Skills and Quests tabs.
 - A grid of items has no box at all: only its `.panel-title` above the recessed grid (section 4).
-- The box takes `--panel-frame` (26 px: 2 × 12 padding + 2 × 1 border) of width. A width set from the content adds `--panel-frame`, so that the content keeps its size.
+- The box takes `--panel-frame` of width: 26 px, that is 2 × 12 of padding and 2 × 1 of border. A width set from the content adds `--panel-frame`, so that the content keeps its size.
 
 ### Radii and shadow
 
@@ -722,7 +726,9 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 **Buffer window under a dragged item.**
 
-- While an item of a layout is dragged over the buffer window, its frame is outlined in **white** (`--footprint`, 2 px: border colour plus a 1 px inset shadow, no change of size). The gold double frame is hidden meanwhile. It says that dropping the item there puts it in the buffer.
+- While an item of a layout is dragged over the buffer window, the frame of the window is outlined in **white** (`--footprint`, 2 px). The gold double frame is hidden meanwhile.
+- The outline says that dropping the item there puts it in the buffer.
+- It is made of the border colour plus a 1 px inset shadow, so the window keeps its size.
 - The outline goes when the item leaves the window, is dropped, or the drag ends.
 - An entry dragged from the buffer itself does not outline it.
 
@@ -760,7 +766,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 - **Gems**: a round blue gem set in gold at each end, 11 px, 10 px from the edge. Only the main button has gems.
 - **Text**: `#f6ecd4`, letter spacing 0.05em, with a black shadow under it. Padding 8 × 34, so that the text clears the gems.
 - **Hover**: the plate and the frame lighten.
-- **Focus**: the cut corners would cut an outline drawn outside. The gold outline is drawn inside the frame, in `--gold-pale`.
+- **Focus**: the cut corners would cut an outline drawn outside. So the gold outline is drawn inside the frame, in `--gold-pale`.
 - **Disabled**: it keeps its full opacity, and turns grey and darker (`grayscale(0.7) brightness(0.75)`).
 - It is taller than the other buttons. In the foot of a window, each button keeps its own height, centred on the line.
 
@@ -826,7 +832,7 @@ A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws ever
 
 The gem and the line rely on `aria-selected`: a test checks that every tab bar sets it.
 
-**Sub-tab bars** carry the class `.subtabs`: the tabs in a row that wraps, on a 1 px `--border` line as wide as their content. The four bars are those of the Backups tab, the Transfer tab, the Settings window and the character sheet. None has a local style of its tabs.
+**Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a 1 px `--border` line as wide as their content. The four bars are those of the Backups tab, the Transfer tab, the Settings window and the character sheet. None styles its tabs locally.
 
 A bar changes the look of its tabs with variables only:
 
@@ -839,7 +845,7 @@ A bar changes the look of its tabs with variables only:
 | `--tab-size` | size of the letters | 13.5 px |
 | `--tab-spacing` | spacing of the letters | 0.1em |
 
-**Tabs of the header.** Larger, on the dark plate of the header: 38 px high, 15.5 px, letter spacing 0.03em, 11 px on each side, `#c9b48c` at rest and `#f0d48a` when open. Their gold line stops 11 px from each side. Section 7.1 gives the widths at which they tighten.
+**Tabs of the header.** They are larger than the sub-tabs, on the dark plate of the header. They are 38 px high, with 11 px on each side. Their letters are 15.5 px, with a spacing of 0.03em. Their text is `#c9b48c` at rest and `#f0d48a` when open. Their gold line stops 11 px from each side. Section 7.1 gives the widths at which they tighten.
 
 **Sub-tabs of the character sheet.** Their bar runs across the whole sheet, above its two columns.
 
@@ -1145,11 +1151,11 @@ A window. Its title strip names what is listed: the folder, "Played", "Mules", o
    3. the class list: gold border and text while it filters;
    4. `SizeSelect` (the item-size list): only when the shown folder holds mules and the view is not Played;
    5. the sort list, disabled while a size is chosen;
-   6. **"Select all" / "Unselect all"**: a pair kept together, never split by the wrap. Text buttons padded 7 × 10, with a 14 px icon before the label. With a sheet open, the pair takes a line of its own under the filters, aligned left.
+   6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
 2. **Selection bar** (characters). It slides open (`max-height` 0 → 60 px, 0.18 s) as soon as one character is ticked.
    - Margin 0 × 14, padding 8 × 12, square, warm background `--chosen-bg`, `--gold-dim` border.
    - Left → right: "N selected", then `MoveMenu` (the "Move to…" / "Archive to…" list).
-3. **Cards area**, the only part that scrolls (padding 10 14 24). In the active saves it has two sections, Played then Mules, each under a section title (`.section-title`) with its count. There are 18 px between sections, and no title when only one kind is shown.
+3. **Cards area** (padding 10 14 24). It is the only part that scrolls. In the active saves it has two sections, Played then Mules, 18 px apart. Each one has a section title (`.section-title`) with its count. When only one kind is shown, it has no title.
 4. **Sheet column**: see below.
 
 **Grid of cards**: `repeat(auto-fill, minmax(230px, 1fr))`, gap 10. One column (`minmax(0, 1fr)`) while a sheet is open.
@@ -1202,7 +1208,7 @@ States of a card:
 **Closing.**
 
 - On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
-- While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise the max-content width of its content, whose layout is as wide as the window, would crush the list.
+- While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
 
 ### 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
 
@@ -1348,7 +1354,7 @@ In the centre. Top → bottom:
 
 **Group banner.** Several copies of one unique, set item, runeword… share a banner. It has the same grid:
 
-- a 14 px chevron before the name, drawn in SVG (`.chevron`): a stroked `--faint` "v", 2.5 px stroke, 2 px right margin, turned −90° while closed. *(TASK-26)* It is a drawing, not the character "▾": the character sits small on the baseline and reads as a comma once turned;
+- a 14 px chevron before the name, drawn in SVG (`.chevron`). It is a `--faint` "v" with a 2.5 px stroke and a 2 px right margin, turned −90° while closed. *(TASK-26)* It is a drawing, not the character "▾": the character sits small on the baseline and reads as a comma once turned;
 - `BufferMark` and `FavouriteMark`, with `×N`;
 - the badges column is empty;
 - the owner column shows a gold "N copies" badge, and under it the owners on one line (ellipsis, "+N" for the rest);
@@ -1358,7 +1364,7 @@ An open banner has a `--panel-2` background. Its copies follow, indented (left p
 
 #### Card column of the Items tab
 
-On the right: a window without a title strip. It takes the height of its content. Its height stops at the height of the tab, and then its content scrolls inside the frame (padding 12).
+On the right: a window without a title strip. It takes the height of its content, up to the height of the tab. Beyond that, its content scrolls inside the frame (padding 12).
 
 It holds the card of the selected item: an `ItemCardColumn` docked in its page (section 7.9). Top → bottom:
 
@@ -1559,7 +1565,7 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 
 #### "Move to…"
 
-*(item move)* `ItemMoveDialog`. It sits under `DialogHost` (`z-index: 90`), so that the alert of a running game shows above it. Its height is the window height minus 32 px at most, and its content scrolls inside the frame. Top → bottom:
+*(item move)* `ItemMoveDialog`. It sits under `DialogHost` (`z-index: 90`), so that the alert of a running game shows above it. Its height is the window height minus 32 px at most. Its content scrolls inside the frame. Top → bottom:
 
 1. **Title**, in the title strip.
 2. **The items of the series**, as tiles, always shown:
@@ -1643,7 +1649,7 @@ Under it (8 px, margin 0 18), the outcome:
 | success | two lines (below) |
 | refusal | one 13 px `.error-text` line |
 
-On success, two lines 4 px apart, both 16 px, 600. They are in the success green `--ok`, the green of a positive state, as the detected git repository of the Settings sub-tab:
+On success, the outcome is in the success green `--ok`, the green of a positive state. The detected git repository of the Settings sub-tab has the same green. The outcome has two lines 4 px apart, both 16 px, 600:
 
 1. "{name} restored to {folder}.";
 2. where the replaced character was set aside, or that none was replaced:
@@ -1817,7 +1823,7 @@ Hovering during a drag changes nothing. With nothing hovered yet, a muted invita
 
 A window (section 3), with 12 px of padding. Each block takes a line of its own (a flex column, gap 10). Top → bottom:
 
-1. **Head**: the title strip. The title "Buffer (N)" is centred. At its right edge, the small "Empty the buffer" button, shown when entries or unverified references exist. The strip keeps the same height with or without the button.
+1. **Head**: the title strip. The title "Buffer (N)" is centred. The small "Empty the buffer" button is at its right edge. It is shown when entries or unverified references exist. The strip keeps the same height with or without the button.
 2. Read error and refusal lines.
 3. **Notices**, one line each: the text (yellow, it takes the line), a small "Remove" button for an unverified reference, ✕ (`ghost`).
 4. **Tiles** (below).
@@ -1860,7 +1866,7 @@ Hovering a tile shows its card in the card column of the tab. No tile is outline
 A window without a title strip. Its content (padding 10, gap 10), top → bottom:
 
 1. **The owners**, on one row that wraps (flex, gap 8):
-   - two lists, active characters and mules, sharing the width, in the usual `select` style. Each one keeps the width of its prompt (165 px), so a narrow window takes several rows. An empty list is not shown;
+   - two lists, active characters and mules, in the usual `select` style. They share the width. Each one keeps the width of its prompt (165 px), so a narrow window takes several rows. An empty list is not shown;
    - a list on its prompt ("Active character…", "Mule…") is muted (`--muted`, its options in `--text`);
    - only the list holding the chosen owner shows it;
    - one text button per shared stash, never stretched, named after the stash, muted. The button of the stash shown is gold with a `--gold-dim` border.
@@ -1994,7 +2000,7 @@ The mark of an item already in the list shown:
 
 Hovering or focusing a row shows its card in the card column.
 
-**Card column.** As in Move: the floating card, moved by its band, with the owner, the place and the size in its band. It shows the card of:
+**Card column.** As in Move, it holds the floating card, moved by its band. The band gives the owner, the place and the size. The column shows the card of:
 
 1. the hovered or focused search result;
 2. otherwise, the first copy of the last hovered entry that has one;
@@ -2112,7 +2118,7 @@ The third block of the card of an item.
 - then its owners, or "none" (faint, italic);
 - the member whose card is shown has a 3 px set green mark on its left, and a faint green background.
 
-**`UniquePanel`** (the copies of a unique) and **`RunewordPanel`** (the copies of a runeword on a base of the same family) share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners.
+**`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners.
 
 **The owners** are a `CopyList`: one line per copy, 13 px, behind a 2 px `--gold-deep` rule on the left.
 
@@ -2300,7 +2306,7 @@ The icon has the same 2.5 stroke with round caps as the chevron of the group hea
 A compact tile: square, 86 px wide, at least 86 px high, padding 6 × 4 × 5, 1 px `--border` border, recessed `--well` background.
 
 - **Picture**: 44 px high, at most 64 px wide, kept in its proportions.
-- **Name under the picture**, always visible: body font, 11.5 px, semi-bold, two lines at most, centred, in the colour of its quality (unique gold `q-unique`, set green `q-set`, rune orange `q-rune`, runeword `q-runeword`).
+- **Name under the picture**, always visible: body font, 11.5 px, semi-bold, two lines at most, centred. It has the colour of its quality: unique gold `q-unique`, set green `q-set`, rune orange `q-rune`, runeword `q-runeword`.
   - Most uniques have no picture of their own and show the picture of their base. The picture alone would not tell two uniques of the same base apart. So the name is under the picture rather than on hover.
   - The full name and the state are also its `title` and its accessible name.
   - A long word can be wider than the tile. The browser does not break a word, so it would leave the tile on both sides. Such a name is written smaller:
@@ -2573,13 +2579,22 @@ Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then 
 |---|---|
 | role | `role="dialog"` and `aria-modal="true"`. An alert has `role="alertdialog"` |
 | name | the title of the strip names the window (`aria-labelledby`). A question has no strip: its first line names it (`aria-label`) |
-| focus at opening | the element of the content marked for it takes the focus: "Close" of About, Cancel of the import, the confirm button of a question, the field of a prompt, whose text is selected. Without such an element, the window itself takes the focus |
+| focus at opening | the element of the content marked for it takes the focus (below). Without such an element, the window itself takes it |
 | no outline on the window | the window that took the focus by itself shows no outline. A button or a field that has the focus keeps its gold outline |
 | Tab kept inside | Tab and Shift+Tab stay in the window on top. From its last element, Tab goes to its first one. When the focus was lost outside the window, Tab brings it back inside |
 | focus given back | at closing, the focus goes back to the element that had it before the window opened |
 | the opener is gone | when that element is gone or disabled, the focus goes to the window underneath |
 | press on the veil | it closes the window. The focus still goes back to the opener |
 | opening | the focus moves without scrolling the content |
+
+The element marked to take the focus at opening:
+
+| Window | Element |
+|---|---|
+| About | "Close" |
+| import of the data | Cancel |
+| question | the confirm button |
+| prompt | its field, whose text is selected |
 
 The Settings window and "Move to…" take the focus when they open, so Escape closes them at once.
 
@@ -2686,7 +2701,7 @@ The floating card of an item (Transfer › Move and Favourites) can be moved, so
 
 - **By its band.** The user presses the top band of the card and drags. The band shows a grip of six dots and the move cursor (section 7.9). A link or a button of the band keeps its click.
 - **It starts in the right column** of its sub-tab, and is dragged from there.
-- **It stops at the edges.** The card stays inside the window. It also stops at the edges of its sub-tab, which would cut it: so its band never slides under the header.
+- **It stops at the edges.** The card stays inside the window. It also stops at the edges of its sub-tab, because the sub-tab would cut it there. So its band never slides under the header.
 - **The band stays in reach.** For a card taller than its room, the left and top edges win: the band stays in view.
 - **Above the windows.** A card moved over the windows of its sub-tab is drawn above their gold frames.
 - **It keeps its place** for the next item hovered. When the new card is taller, or the window gets smaller, the card is brought back inside.
@@ -2742,7 +2757,8 @@ The card of a collection entry can move the same way. No screen shows it floatin
 - Secondary text at 7:1 at least on every panel. The pairs under 7:1 are listed with their reason ([Contrast of the texts](#contrast-of-the-texts)).
 - Error text contrast of 5.65:1 at least on the backgrounds of the palette, 6.68:1 on the windows.
 - Windows that open over the page: a dialog role, a name, the focus kept inside and given back (section 9).
-- Tabs told by `role="tab"` and `aria-selected`. The open view of a view selector and a picked tile told by `aria-pressed`.
+- `role="tab"` and `aria-selected` on the tabs.
+- `aria-pressed` on the open view of a view selector and on a picked tile.
 - `title` and `aria-label` on icon-only buttons.
 - `aria-pressed` on toggles (the buffer button).
 - A real checkbox inside the clickable tile of each item of "Move to…".
