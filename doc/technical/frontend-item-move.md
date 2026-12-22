@@ -60,7 +60,7 @@ In the item list of `CharacterDetail` and `StashDetail`, each row starts with a 
 - Other rows keep an empty `span.pick`, for the alignment.
 - The `.list` gets `.checking` while one of its own items is picked. An item picked on another sheet does not count.
 - Ctrl+click on the item button of a pickable row toggles its pick without selecting it.
-- In the list, a picked item is told by its ticked checkbox. Its row carries no class for the pick.
+- In the list, the ticked checkbox shows that an item is picked. Its row carries no class for the pick.
 - In `ItemGrid` and `EquipmentDoll`, the tile of a picked item has the class `picked` and `aria-pressed="true"`. It also carries the tick `PickMark` in its bottom left corner.
 - The tile of the item shown (`.sel`) and the tile of a picked item have the same gold mark. Only a picked item has the tick. See [frontend.md, Marks of the item shown and of the picked items](frontend.md#marks-of-the-item-shown-and-of-the-picked-items) and [Pick mark](frontend.md#pick-mark-pickmark).
 - A read-only sheet of a backup shows no pick on its tiles.
@@ -81,13 +81,21 @@ The selection is a `shallowReactive` `Map` of the API id to its `ItemRecord`, in
 
 ### `MoveSelectionBar`
 
-It appears only with at least one picked item:
+It appears only with at least one picked item. Its place depends on the view:
 
-- on the character sheet, at the top of the left column, above the tab shown, whatever the tab. The tab bar is above it, across the whole sheet. A read-only sheet of a backup never shows it;
-- on the stash sheet, under the action bar;
-- in Transfer › Move, at the top of the left column, under the help line (see [Layout of the Move sub-tab](#layout-of-the-move-sub-tab)).
+| View | Place of the bar |
+|---|---|
+| character sheet | at the top of the left column, above the tab shown |
+| stash sheet | under the action bar |
+| Transfer › Move | at the top of the left column, under the help line (see [Layout of the Move sub-tab](#layout-of-the-move-sub-tab)) |
 
-It holds, in order:
+On the character sheet:
+
+- the bar shows whatever the tab;
+- the tab bar is above it, across the whole sheet;
+- a read-only sheet of a backup never shows it.
+
+The bar holds, in order:
 
 1. the count, `pick.count` or `pick.countOne`. `tCount` of `i18n.ts` chooses between them;
 2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
@@ -316,7 +324,7 @@ The left column (`.main`) holds, in order:
 7. the favourites panel (`FavouritesPanel`, see [Favourite lists](#favourite-lists));
 8. two `OwnerPanel` side by side (`.panels`), both as high as the taller one.
 
-The buffer panel, the favourites panel and each owner panel are windows of the page: each has the class `window` and its gold frame (see [frontend.md, Windows of a page](frontend.md#windows-of-a-page)). The two owner panels are separated by the gap between two windows (`--window-gap`).
+The buffer panel, the favourites panel and each owner panel are windows of the page. Each has the class `window` and its gold frame (see [frontend.md, Windows of a page](frontend.md#windows-of-a-page)). The gap between two windows (`--window-gap`) separates the two owner panels.
 
 The right column is the card column (see [Card column](#card-column)).
 
@@ -423,7 +431,8 @@ The panels of `CharacterLayout` have fixed widths with 34 px cells, and wrap ins
 
 - A grid has no border of its own, only its title (`.panel-title`) above it.
 - Each stash tab is a `section.grid-block`, 340 px wide, with its title above its grid. The tabs wrap.
-- An owner panel keeps its content in its window: the content scrolls inside the window (`.window-body`) when the window is narrower than a grid. It centres the content, wrapped rows included, with `justify-content: safe center`. This rule is set on `.tabs` and, through `:deep`, on the `.layout-panels` of its `CharacterLayout`. The owner lists stay above, across the width. The character sheet does not centre its panels this way.
+- An owner panel keeps its content in its window. When the window is narrower than a grid, the content scrolls inside it (`.window-body`).
+- An owner panel centres its content, wrapped rows included, with `justify-content: safe center`. This rule is set on `.tabs` and, through `:deep`, on the `.layout-panels` of its `CharacterLayout`. The owner lists stay above, across the width. The character sheet does not centre its panels this way.
 - An empty buffer keeps the size of three rows of tiles (see [Move buffer](#move-buffer)).
 
 #### What a drop does
@@ -457,14 +466,14 @@ Each drop is checked by `api.previewItemMove`.
 The card column is the only place of the tab that shows an item card.
 
 - `MoveView` is a CSS grid of two columns. `.main` holds everything else. On the right, the card column (`aside.item-card`) is 360 px wide plus `--panel-frame` (`calc(360px + var(--panel-frame))`).
-- The column is not a window: it has no frame of its own. The card it holds floats.
+- The column is not a window. It has no frame of its own. The card it holds floats.
 - The column ends with its content and sticks to the top (`align-self: start`, `position: sticky; top: 0`).
 - The scroll container of the tab is `.move-view` itself, inside the `.content` of `App`. It has `height: 100%`, `overflow: auto`, a padding of 14 × 18, and the whole width.
 - So the column stays in view while the tab scrolls.
 
 What it shows:
 
-- the card of the last hovered tile, an `ItemCardColumn` with `floating` and without its third block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). The tile is in one of these panels:
+- the card of the last hovered tile. It is an `ItemCardColumn` with `floating` and without its third block (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). The tile is in one of these panels:
   - the buffer panel;
   - the favourites panel, for a found item only. The card is that of its first copy;
   - one of the two owner panels;
@@ -489,16 +498,15 @@ The band holds, in order:
 3. the inventory size of the item (`ItemSize`), when it has one;
 4. a `FolderBadge`, for an archived owner.
 
-The card is moved by its band:
+The user moves the card by its band:
 
-| Topic | Behaviour |
-|---|---|
-| start | a press on the band, then a drag. The band is the grip (class `grip`). The link of the owner keeps its click |
-| start place | the card starts in the card column |
-| limits | the card stays inside the window of the browser, and inside the tab, which scrolls. So its band never slides under the header nor under the sub-tab bar |
-| place kept | the card keeps its place when another item is hovered. A higher card is brought back inside |
-| layer | the card column has `z-index: 5`. A card moved over the windows of the tab is drawn above their frames |
-| pointer only | there is no keyboard way to move the card |
+- The band is the grip (class `grip`). A press on the band, then a drag, moves the card.
+- The link of the owner keeps its click.
+- The card starts in the card column.
+- The card stays inside the window of the browser. It also stays inside the tab, which scrolls. So its band never slides under the header nor under the sub-tab bar.
+- The card keeps its place when another item is hovered. A taller card is brought back inside.
+- The card column has `z-index: 5`. So a card moved over the windows of the tab is drawn above their frames.
+- Only the pointer moves the card. There is no keyboard way.
 
 The move itself is `useDraggableCard` (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
 
@@ -692,7 +700,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 
 ### Buffer panel (`BufferPanel`)
 
-In the Transfer tab, `BufferPanel` stands above the two owner panels. It is a window of the page (`section.buffer-panel.window`). Its head is a title strip (`.head.title-strip`): the title "Buffer (N)" / "Tampon (N)" in the middle, and "Empty the buffer" at its right edge.
+In the Transfer tab, `BufferPanel` stands above the two owner panels. It is a window of the page (`section.buffer-panel.window`). Its head is a title strip (`.head.title-strip`). The title "Buffer (N)" / "Tampon (N)" is in the middle. "Empty the buffer" is at the right edge.
 
 The entries are **tiles** side by side:
 
@@ -745,7 +753,7 @@ Other content:
 Outline while an item of a layout is dragged over the panel:
 
 - the panel is a drop zone of `itemDrag.ts`, with its own `Symbol`: `enterDropZone` on `dragenter`, `leaveDropZone` on `dragleave`. The enter / leave counter keeps the outline while the pointer crosses the tiles;
-- it carries the class `.drop-target`: a white frame (`var(--footprint)`), in the place of the gold frame of the window, which is hidden meanwhile. The frame is the border colour plus a 1 px inset `box-shadow`. So it is 2 px wide without changing the size of the panel;
+- it carries the class `.drop-target`: a white frame (`var(--footprint)`). This frame replaces the gold frame of the window, hidden meanwhile. The white frame is the border colour plus a 1 px inset `box-shadow`. So it is 2 px wide without changing the size of the panel;
 - the outline goes away when the item leaves the panel, at the drop (`endItemDrag`) and at `dragend`;
 - an entry dragged from the buffer itself does not outline it. A flag is set at its `dragstart` and cleared at its `dragend`.
 
@@ -947,7 +955,7 @@ The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + v
 
 #### Lists column
 
-`aside.lists-column.window`, a window of the page, holds in order:
+The column is `aside.lists-column.window`, a window of the page. It holds, in order:
 
 1. the title `favourites.title`, in its title strip (`h2.window-title`);
 2. the filter of an item asked by ★. `itemFilter` is the `itemId` of the last `openFavourites` request, or null without one:
@@ -986,9 +994,11 @@ The chosen list (`chosenName`) is kept while the sub-tab stays mounted, not in `
 
 #### Items column
 
-`section.entries-column.window`, a window of the page, is shown only with a chosen list. It holds:
+The column is `section.entries-column.window`, a window of the page. It is shown only with a chosen list. It holds:
 
-1. a title strip (`.entries-head.title-strip`): the name (`h3`) in the middle, and at its right edge the `small` "Put in the buffer" (`buffer.put`, `title` `favourites.toBufferHint`), disabled when no entry has a copy;
+1. a title strip (`.entries-head.title-strip`):
+   - the name (`h3`) is in the middle;
+   - the `small` "Put in the buffer" (`buffer.put`, `title` `favourites.toBufferHint`) is at the right edge. It is disabled when no entry has a copy;
 2. the refusal of the last action on the items, cleared when another list is chosen;
 3. `ul.entries`, one `li.entry` per entry, in the order of the API, or `favourites.listEmpty` without entries;
 4. under them, the `h4` `favourites.addItems` and `ItemSearchPicker`.
@@ -1012,14 +1022,15 @@ An entry (`li.entry`) holds:
 
 #### Card column of the sub-tab
 
-The column is `aside.item-card`, with `position: sticky; top: 0` and `align-self: start`. It is not a window: it has no frame of its own.
+The column is `aside.item-card`, with `position: sticky; top: 0` and `align-self: start`. It is not a window. It has no frame of its own.
 
-It shows a floating card: an `ItemCardColumn` with `floating` and without its third block (`copies` false). The card is the same as in the Move sub-tab (see [Floating card of the Move sub-tab](#floating-card-of-the-move-sub-tab)):
+It shows a floating card. This card is an `ItemCardColumn` with `floating` and without its third block (`copies` false). The card is the same as in the Move sub-tab (see [Floating card of the Move sub-tab](#floating-card-of-the-move-sub-tab)):
 
 - its top band shows the owner, the place and the size of the item, and a `FolderBadge` for an archived owner;
-- it is moved by its band, and stays inside the window of the browser and inside the sub-tab, which scrolls;
+- the user moves it by its band;
+- it stays inside the window of the browser, and inside the sub-tab, which scrolls;
 - it keeps its place when another item is shown;
-- its column has `z-index: 5`, so a card moved over the windows of the sub-tab is drawn above their frames.
+- its column has `z-index: 5`. So a card moved over the windows of the sub-tab is drawn above their frames.
 
 The card shows the description and the `ItemFavouriteLists` of the first of these that applies:
 
@@ -1081,8 +1092,8 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 
 #### Head and state
 
-- A `section.favourites-panel.window` under `BufferPanel` in `MoveView`: a window of the page.
-- Head: a title strip (`.head.title-strip`) with a `ghost` ▸ / ▾ button, then the `panel-title` `favourites.panelTitle`. The button is not `small`. It uses `favourites.panelShow` / `favourites.panelHide` and has `aria-expanded`.
+- The panel is a `section.favourites-panel.window`, a window of the page. It stands under `BufferPanel` in `MoveView`.
+- Its head is a title strip (`.head.title-strip`) with a `ghost` ▸ / ▾ button, then the `panel-title` `favourites.panelTitle`. The button is not `small`. It uses `favourites.panelShow` / `favourites.panelHide` and has `aria-expanded`.
 - Its state is in `localStorage`, key `favouritesPanel`. The value `open` opens it. Any other value collapses it, so it is collapsed by default.
 
 #### Open panel
