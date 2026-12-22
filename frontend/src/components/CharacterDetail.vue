@@ -114,15 +114,17 @@ const layout = ref<InstanceType<typeof CharacterLayout> | null>(null)
 const { cards, front, open: openCard, closeUnpinned, closeAll, bind: bindCard } = useFloatingCards<ItemRecord>({
   origin: () => body.value!,
   bar: () => bar.value!,
-  opener: (id) =>
-    [...(layout.value!.$el as HTMLElement).querySelectorAll<HTMLElement>('.tile')].find((el) => el.dataset.itemId === id),
+  opener: (id) => {
+    const tiles = (layout.value!.$el as HTMLElement).querySelectorAll<HTMLElement>('.tile')
+    return [...tiles].find((tile) => tile.dataset.itemId === id)
+  },
   anchor: (tile) => tile?.closest('.grid') ?? layout.value!.$el,
   // a tab of the sheet keeps the chosen item, which every tab shares
   keep: '.tile, .subtabs',
 })
 /**
- * chosen item, shared by every tab: the one of the card focused last. Choosing an item opens its card, shown floating on
- * the Overview and docked elsewhere; choosing none leaves the pinned cards
+ * chosen item, shared by every tab: the one of the card focused last. Choosing an item opens its card, shown floating
+ * on the Overview and docked elsewhere; choosing none leaves the pinned cards
  */
 const selected = computed<ItemRecord | null>({
   get: () => front.value && front.value.item,
@@ -301,8 +303,8 @@ const listEl = ref<HTMLElement | null>(null)
 const onKey = useListKeys(() => navigable.value, selected, listEl, '.item.sel')
 
 /**
- * wearer of an item: the mercenary for its items (without a class; none without its statistics), otherwise the character
- * with the weapon set shown
+ * wearer of an item: the mercenary for its items (without a class; none without its statistics), otherwise the
+ * character with the weapon set shown
  */
 function wearerOf(r: ItemRecord): Wearer | undefined {
   if (r.location === 'mercenary') {
@@ -809,8 +811,8 @@ h2 {
 .body.whole {
   grid-template-columns: minmax(0, 1fr);
 }
-/* floating cards of the Overview, above the grids and below the menus and the windows: an empty box in the corner of the
-   body. The place and the order of each card are computed (floatingCards.ts) */
+/* floating cards of the Overview, above the grids and below the menus and the windows: an empty box in the corner of
+   the body. The place and the order of each card are computed (floatingCards.ts) */
 .item-cards {
   position: absolute;
   z-index: 5;

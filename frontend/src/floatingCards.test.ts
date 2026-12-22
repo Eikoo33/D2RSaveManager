@@ -24,7 +24,13 @@ const Page = defineComponent({
     <div class="page">
       <button v-for="id in ids" :id="id" :key="id" class="opener" @click="open({ id })" />
       <p class="text" />
-      <div v-for="card in cards" :key="card.item.id" class="card-column floating" :data-card="card.item.id" v-bind="bind(card)">
+      <div
+        v-for="card in cards"
+        :key="card.item.id"
+        class="card-column floating"
+        :data-card="card.item.id"
+        v-bind="bind(card)"
+      >
         <button class="pin" @click="bind(card).onPin()" />
         <button class="cross" @click="bind(card).onClose()" />
       </div>
