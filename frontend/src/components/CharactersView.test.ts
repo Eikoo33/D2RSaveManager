@@ -520,6 +520,17 @@ describe('Characters tab', () => {
       expect(names(w)).toEqual(['Élodie', 'Brutus', 'Azula'])
     })
 
+    it.each([
+      ['en', 'Sort', ['Name', 'Level', 'Date']],
+      ['fr', 'Trier', ['Nom', 'Niveau', 'Date']],
+    ] as const)('writes a label above the sort list, tied to it, and short values (%s)', async (language, label, values) => {
+      store.status = { ...store.status!, language }
+      const w = await page()
+      const field = w.get('.toolbar label.form-field')
+      expect(field.get('.field-label').text()).toBe(label)
+      expect(field.findAll('select option').map((o) => o.text())).toEqual(values)
+    })
+
     it('filters by name, whatever the accents and the case', async () => {
       const w = await page()
       await w.get('input[type="search"]').setValue('  ELO ')
@@ -828,6 +839,24 @@ describe('Characters tab', () => {
       expect(badge.attributes('title')).toBe('3 more 2×2 items fit (inventory and personal stash)')
       expect(badge.findAll('.shape .cell')).toHaveLength(4)
       expect(badge.element.nextElementSibling!.textContent).toBe('lvl 80')
+    })
+
+    it.each([
+      ['en', 'Free space'],
+      ['fr', 'Place libre'],
+    ] as const)('writes a label above the list of the sizes, tied to it, before the sort list (%s)', async (language, text) => {
+      store.status = { ...store.status!, language }
+      const w = await page()
+      const fields = w.findAll('.toolbar .form-field')
+      expect(fields).toHaveLength(2)
+      const label = fields[0].get('label.field-label')
+      expect(label.text()).toBe(text)
+      const list = fields[0].getComponent(SizeSelect)
+      expect(list.props('id')).toBe(label.attributes('for'))
+      expect(list.props('labelId')).toBe(label.attributes('id'))
+
+      await select(w, PLAYED_VIEW)
+      expect(w.findAll('.toolbar .form-field')).toHaveLength(1)
     })
 
     it('shows "Loading…" while the sheets are read', async () => {

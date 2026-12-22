@@ -371,12 +371,18 @@ function onMoved() {
           <option :value="-1">{{ t('chars.allClasses') }}</option>
           <option v-for="k in classes" :key="k.id" :value="k.id">{{ k.name }} ({{ k.count }})</option>
         </select>
-        <SizeSelect v-if="folderMules.length > 0 && kindFilter !== 'played'" v-model="spaceSize" />
-        <select v-model="sort" :title="t('chars.sort')" :disabled="!!spaceSize">
-          <option value="name">{{ t('sort.name') }}</option>
-          <option value="level">{{ t('sort.level') }}</option>
-          <option value="date">{{ t('sort.date') }}</option>
-        </select>
+        <div v-if="folderMules.length > 0 && kindFilter !== 'played'" class="form-field">
+          <label id="free-space-label" class="field-label" for="free-space">{{ t('chars.spaceLabel') }}</label>
+          <SizeSelect id="free-space" v-model="spaceSize" label-id="free-space-label" />
+        </div>
+        <label class="form-field">
+          <span class="field-label">{{ t('chars.sort') }}</span>
+          <select v-model="sort" :title="t('chars.sort')" :disabled="!!spaceSize">
+            <option value="name">{{ t('sort.name') }}</option>
+            <option value="level">{{ t('sort.level') }}</option>
+            <option value="date">{{ t('sort.date') }}</option>
+          </select>
+        </label>
         <div class="select-actions">
           <button class="small" :disabled="allSelected" @click="selectAll">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -492,10 +498,32 @@ function onMoved() {
 }
 .toolbar {
   display: flex;
-  align-items: center;
+  /* the controls on one line, whether they have a label above them or not */
+  align-items: flex-end;
   gap: 10px;
   padding: 12px 14px 8px;
   flex-wrap: wrap;
+}
+/* filter with its label above; its column follows its longest value, which is never cut */
+.form-field {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.field-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* open sheet (narrow list): the name and the class on a line each, then the two labelled filters side by side */
+.layout.has-drawer .toolbar {
+  column-gap: 6px;
+}
+.layout.has-drawer .toolbar > :is(input, select) {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.layout.has-drawer .form-field {
+  flex: 1 1 0;
 }
 /* the two selection buttons are never separated by the line wrap of the toolbar */
 .select-actions {

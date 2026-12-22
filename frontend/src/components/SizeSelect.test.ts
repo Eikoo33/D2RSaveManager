@@ -5,20 +5,20 @@ import { store } from '../store'
 import SizeSelect from './SizeSelect.vue'
 
 const LABELS = [
-  'Free space: any',
-  'Room for 1×1',
-  'Room for 1×2',
-  'Room for 1×3',
-  'Room for 2×1',
-  'Room for 2×2',
-  'Room for 2×3',
-  'Room for 2×4',
+  'any',
+  '1×1',
+  '1×2',
+  '1×3',
+  '2×1',
+  '2×2',
+  '2×3',
+  '2×4',
 ]
 
 /** selector attached to the document (focus, clicks outside), with a simulated v-model */
 function select(modelValue = '') {
   const w = mount(SizeSelect, {
-    props: { modelValue, 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
+    props: { id: 'room', labelId: 'room-label', modelValue, 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
     attachTo: document.body,
   })
   return w
@@ -40,7 +40,7 @@ describe('choice of the size searched on the mules', () => {
   it('shows the chosen size, without a shape for "any", closed', () => {
     const w = select()
     const button = trigger(w)
-    expect(button.get('.label').text()).toBe('Free space: any')
+    expect(button.get('.label').text()).toBe('any')
     expect(button.find('.shape').exists()).toBe(false)
     expect(button.classes()).toEqual(['trigger'])
     expect(button.attributes('title')).toBe(
@@ -51,9 +51,19 @@ describe('choice of the size searched on the mules', () => {
     expect(listbox(w).exists()).toBe(false)
   })
 
+  it('is tied to the label of its field, and reads the chosen size after it', async () => {
+    const w = select('2x2')
+    const button = trigger(w)
+    expect(button.attributes('id')).toBe('room')
+    expect(button.attributes('aria-labelledby')).toBe('room-label room-value')
+    expect(w.get('#room-value').text()).toBe('2×2')
+    await button.trigger('click')
+    expect(listbox(w).attributes('aria-labelledby')).toBe('room-label')
+  })
+
   it('draws the shape of the chosen size cell by cell and marks the button as active', () => {
     const button = trigger(select('2x3'))
-    expect(button.get('.label').text()).toBe('Room for 2×3')
+    expect(button.get('.label').text()).toBe('2×3')
     expect(button.classes()).toEqual(['trigger', 'on'])
     const shape = button.get('.shape')
     expect(shape.attributes('style')).toBe('--w: 2; --h: 3;')
@@ -61,13 +71,14 @@ describe('choice of the size searched on the mules', () => {
   })
 
   it('goes back to "any" for an unknown size', () => {
-    expect(trigger(select('9x9')).get('.label').text()).toBe('Free space: any')
+    expect(trigger(select('9x9')).get('.label').text()).toBe('any')
   })
 
   it('speaks French', () => {
     store.status = { language: 'fr' } as Status
     const w = select('1x2')
-    expect(trigger(w).get('.label').text()).toBe('Place pour 1×2')
+    expect(trigger(w).get('.label').text()).toBe('1×2')
+    expect(trigger(select()).get('.label').text()).toBe('toutes')
     expect(trigger(w).attributes('title')).toBe(
       'Affiche les mules qui ont encore de la place pour un objet de cette taille, les plus libres d’abord',
     )
@@ -99,11 +110,11 @@ describe('choice of the size searched on the mules', () => {
     await trigger(w).trigger('click')
     const option = w.findAll('[role="option"]')[5]
     await option.trigger('mouseenter')
-    expect(activeLabel(w)).toBe('Room for 2×2')
+    expect(activeLabel(w)).toBe('2×2')
     await option.trigger('click')
     expect(w.emitted('update:modelValue')).toEqual([['2x2']])
     expect(listbox(w).exists()).toBe(false)
-    expect(trigger(w).get('.label').text()).toBe('Room for 2×2')
+    expect(trigger(w).get('.label').text()).toBe('2×2')
     expect(document.activeElement).toBe(trigger(w).element)
   })
 
@@ -125,19 +136,19 @@ describe('choice of the size searched on the mules', () => {
     const w = select()
     await trigger(w).trigger('click')
     await key(w, 'ArrowUp')
-    expect(activeLabel(w)).toBe('Free space: any')
+    expect(activeLabel(w)).toBe('any')
     await key(w, 'ArrowDown')
     await key(w, 'ArrowDown')
-    expect(activeLabel(w)).toBe('Room for 1×2')
+    expect(activeLabel(w)).toBe('1×2')
     expect(listbox(w).attributes('aria-activedescendant')).toBe('size-opt-2')
     await key(w, 'End')
     await key(w, 'ArrowDown')
     expect(listbox(w).attributes('aria-activedescendant')).toBe('size-opt-7')
-    expect(activeLabel(w)).toBe('Room for 2×4')
+    expect(activeLabel(w)).toBe('2×4')
     await key(w, 'ArrowUp')
-    expect(activeLabel(w)).toBe('Room for 2×3')
+    expect(activeLabel(w)).toBe('2×3')
     await key(w, 'Home')
-    expect(activeLabel(w)).toBe('Free space: any')
+    expect(activeLabel(w)).toBe('any')
     await key(w, 'End')
     await key(w, 'Enter')
     expect(w.emitted('update:modelValue')).toEqual([['2x4']])
@@ -176,7 +187,7 @@ describe('choice of the size searched on the mules', () => {
     await trigger(w).trigger('click')
     await key(w, 'a')
     expect(listbox(w).exists()).toBe(true)
-    expect(activeLabel(w)).toBe('Free space: any')
+    expect(activeLabel(w)).toBe('any')
   })
 
   it('closes on a click elsewhere, not on a click in the list, then no longer listens to the page', async () => {

@@ -9,7 +9,13 @@ import { t } from '../i18n'
  * Home-made drop-down list: a native list cannot draw the shape of each size, cell by cell.
  * Keyboard: arrows, Home / End, Enter or Space to choose, Escape to close.
  */
-const props = defineProps<{ modelValue: string }>()
+const props = defineProps<{
+  modelValue: string
+  /** id of the button, for the `for` of its label */
+  id: string
+  /** id of its label, written by the parent (never around the list: a click on an option would press the button again) */
+  labelId: string
+}>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 interface Option {
@@ -20,7 +26,7 @@ interface Option {
 }
 const options = computed<Option[]>(() => [
   { value: '', label: t('chars.spaceAny'), w: 0, h: 0 },
-  ...ITEM_SIZES.map(([w, h]) => ({ value: `${w}x${h}`, label: t('chars.spaceFor', { size: `${w}×${h}` }), w, h })),
+  ...ITEM_SIZES.map(([w, h]) => ({ value: `${w}x${h}`, label: `${w}×${h}`, w, h })),
 ])
 const current = computed(() => options.value.find((o) => o.value === props.modelValue) ?? options.value[0])
 
@@ -71,16 +77,18 @@ function onListKey(e: KeyboardEvent) {
 <template>
   <span ref="root" class="size-select">
     <button
+      :id="id"
       type="button"
       class="trigger"
       :class="{ on: modelValue }"
       :title="t('chars.spaceHint')"
+      :aria-labelledby="`${labelId} ${id}-value`"
       aria-haspopup="listbox"
       :aria-expanded="open"
       @click="open ? close() : show()"
       @keydown="onTriggerKey"
     >
-      <span class="label">{{ current.label }}</span>
+      <span :id="`${id}-value`" class="label">{{ current.label }}</span>
       <span v-if="current.w" class="shape" :style="{ '--w': current.w, '--h': current.h }" aria-hidden="true">
         <span v-for="i in current.w * current.h" :key="i" class="cell" />
       </span>
@@ -92,6 +100,7 @@ function onListKey(e: KeyboardEvent) {
       class="options floats"
       role="listbox"
       tabindex="-1"
+      :aria-labelledby="labelId"
       :aria-activedescendant="`size-opt-${active}`"
       @keydown="onListKey"
     >
@@ -119,13 +128,14 @@ function onListKey(e: KeyboardEvent) {
   position: relative;
   display: inline-flex;
 }
-/* same look as a select field */
+/* same look as a select field; it fills its field, its arrow on the right */
 .trigger {
   display: inline-flex;
+  flex: 1;
   align-items: center;
   gap: 10px;
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 5px 10px;
   background: var(--panel);
   border: 1px solid var(--border);
 }
@@ -137,6 +147,8 @@ function onListKey(e: KeyboardEvent) {
   color: var(--gold);
 }
 .chevron {
+  flex: none;
+  margin-left: auto;
   width: 12px;
   height: 12px;
   fill: none;
