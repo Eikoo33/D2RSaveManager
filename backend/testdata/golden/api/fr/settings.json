@@ -21,6 +21,7 @@
       "gameKind": "rotw",
       "hardcore": false,
       "gameModeLocked": false,
+      "maxFloatingCards": 10,
       "settingsVersion": 1
     }
   }

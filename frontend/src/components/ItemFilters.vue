@@ -72,7 +72,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
 
 <template>
-  <aside class="filters-window window">
+  <aside class="filters-window window side">
     <h2 class="window-title">{{ t('items.searchLabel') }}</h2>
     <div class="search-field">
       <input

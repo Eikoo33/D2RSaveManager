@@ -1,0 +1,144 @@
+---
+id: TASK-148
+title: >-
+  Study: native Windows overlay over the game to search the items and read their
+  card
+status: To Do
+assignee: []
+created_date: '2026-12-22T17:57:31Z'
+updated_date: '2026-12-22T20:40:26Z'
+labels:
+  - backend
+  - frontend
+  - installer
+dependencies: []
+references:
+  - doc/technical/architecture.md
+priority: low
+type: spike
+ordinal: 156000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Long-term idea of the user (2026-12-22), not decided: a native Windows interface that shows above the game, with transparency, to search the items and read the card of one of them. The goal is to know quickly what is in stock without leaving the game.
+
+What the user asked for:
+- a native Windows window, shown above Diablo II: Resurrected, partly transparent;
+- at least: the item search and the card of an item.
+
+This task is a study: it says whether the overlay is feasible, what it costs and how it would be built. It writes no feature code. A feature task follows if the user keeps the idea.
+
+Related: TASK-41 (Tauri desktop client) studies a native window for the whole application. The two ideas may share the same shell.
+
+Open points to ask the user when the task is launched:
+- how the overlay is called and dismissed: a global keyboard shortcut, the notification-area icon, always visible in a corner;
+- what it shows beyond the search and the card: the copies of an item, the favourite lists, the free room of the mules;
+- whether it only reads, or can also put an item in the buffer;
+- its size and its place: a narrow band at the side, a centred window, movable or not;
+- whether it must take the keyboard (typing a search steals the keys from the game) or stay click-through until called.
+
+Points the study must check:
+- display modes of the game: an always-on-top transparent window shows above a borderless or windowed game; exclusive full screen may hide it or minimise the game;
+- the overlay must be a separate window that reads the saves through the existing backend. It must not inject into the game process nor read its memory: that would break the terms of the game and the rule of the project (saves read from the files only);
+- the saves on disk are only up to date when the game writes them (save and exit, periodic save): what the overlay shows during a game session may be older than the game;
+- technology: a small WebView2 window showing a dedicated page of the Vue front end (with TASK-41 or without it), or a native window drawn in Rust; global shortcut, transparency, click-through and focus on Windows; the `unsafe_code = forbid` rule of the backend and the allowed licences;
+- how it starts: with the notification-area executable, launched at logon, or on demand;
+- cost in memory and in start-up time, measured with `cargo xtask measure`.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A document of doc/ says whether an always-on-top transparent window shows above the game in each of its display modes, checked by hand on the user's machine
+- [ ] #2 The study compares at least two ways to build the overlay (WebView2 page of the Vue front end, native Rust window) with their cost, their dependencies and their licences
+- [ ] #3 The study states what the overlay reads and how fresh it is during a game session, and that it never touches the game process
+- [ ] #4 The open points of the description are asked to the user and their answers recorded in the task
+- [ ] #5 The study ends with a recommendation and, if the user keeps the idea, a feature task with its acceptance criteria
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+First look of 2026-12-22 (orchestrator, a quick search, nothing tried on the machine):
+
+| Point | What was found | Level of proof |
+|---|---|---|
+| Display modes of the game | Players report that the Fullscreen option of D2R is a borderless window, not an exclusive full screen. An always-on-top window should then show above it | forum posts, not Blizzard; to try on the user's machine |
+| Window crate already in the backend | `winit` 0.30 (used by the notification-area loop) has a transparent window, the level always on top and `set_cursor_hittest(false)` for click-through. It draws nothing by itself: a drawing crate would be needed | documentation of winit; not tried on Windows |
+| WebView2 window | Tauri v2, or `tao` + `wry` under it, gives a transparent, undecorated, always-on-top window that shows a page of the Vue front end, with `tauri-plugin-global-shortcut`. Known traps: click-through and hover do not combine well in WebView2, a shortcut already taken fails silently | blog posts and Tauri issues |
+| `winit` limit | one event loop per process: the overlay window would live in the loop of the notification-area executable, or in its own process | rule already in CLAUDE.md |
+| Terms of the game | No official text found on an overlay that only shows data and never reads the game. Blizzard's terms speak of unauthorized programs that read or change the game; the overlay would read the save files through the backend only | no official source found: to read in the terms of use before any release |
+
+First opinion: feasible as a separate always-on-top window, most likely a small WebView2 window showing a dedicated page of the front end (search field, results, card), called by a global shortcut. The cheapest proof is a throw-away window of 50 lines tried above the game in each display mode.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The overlay uses only the backend of the project. It shows no data from outside the save files: nothing read from the game process, its memory, its window or its network | user |
+
+Interface the user has in mind (2026-12-22, first sketch in words, to draw as a mockup before any code):
+
+| Step | What shows |
+|---|---|
+| At rest | a small band at the top of the screen, not over its whole width, with a down-arrow icon |
+| Click on the arrow | the band grows and shows a search field |
+| Typing in the field | a small list of the items found appears under the field |
+| Click on a row of the list | a small card of the item appears, independent of the band |
+
+This answers three open points of the description: the overlay is always visible as a small band (not only on a shortcut), its place is the top of the screen, and it shows the search, a short list and the card of an item. Still open: whether the band can be moved or hidden, a keyboard shortcut to open it, how the card closes and whether several cards can stay open, what the list shows per row (name, owner, place), and whether it can put an item in the buffer.
+
+Mockup of the four states (2026-12-22): doc/design/overlay-mockup/ (pages overlay-rest, overlay-search, overlay-results, overlay-card, overlay-all, screenshots at 1920 x 1080). Drawing choices of the mockup still to be validated by the user: bar at rest 124 x 20 px, magnifier in the field, group row with its owners and a x4 chip, line 'Saves read at 21:14', a click on a group opens the card of the first copy, card without the favourite lists block, card 16 px right of the bar. Open points listed in its README.
+
+Screenshots of the mockup (1920 x 1080), in doc/design/overlay-mockup/: overlay-all-1920.png (the four states side by side), overlay-rest-1920.png (1. at rest), overlay-search-1920.png (2. after a click on the arrow), overlay-results-1920.png (3. while typing), overlay-card-1920.png (4. after a click on a row).
+
+Ideas of other elements proposed by the orchestrator (2026-12-22), none decided by the user yet. All of them use our backend and the saves only.
+
+| # | Element | What it brings in game |
+|---|---|---|
+| 1 | Do I already have it? | The user types the name of a found item; one line answers: number of copies and their owners |
+| 2 | Compare with my copies | The card shows the differences between two copies (properties, defense), as in the Items tab |
+| 3 | Free room of the mules | A short list: each mule and the largest item it can still receive |
+| 4 | Runes and gems in stock | A compact table of the quantities, all characters together |
+| 5 | Runewords that can be made | The runewords the runes in stock allow; a new rule to write in the backend |
+| 6 | Missing items of the Collection | The user types a unique or set item name: found or missing |
+| 7 | Favourite lists | A list selector instead of the search: the marked items with their place |
+| 8 | Recent searches | The last five queries under the empty field; a click runs the search again |
+| 9 | Quick filters | Three or four chips under the field: Uniques, Sets, Runes, With sockets |
+| 10 | Pinned card | A pinned card stays shown while the bar is folded |
+| 11 | Freshness of the data | A coloured dot on the bar at rest: green when the saves were just read, grey otherwise |
+| 12 | Keyboard shortcut | A key opens the bar with the cursor in the field; Escape closes it and gives the keyboard back to the game |
+| 13 | Move and hide | The bar slides along the top edge; a right click hides it until the next shortcut |
+| 14 | Opacity setting | A transparency setting |
+
+Limit to keep in mind: the game writes its saves only at times, so the overlay shows the state of the last save, not the present instant (element 11 makes it visible).
+Advice of the orchestrator for a first version: 1, 8, 11, 12 and 13; then 3, 4 and 7 as views of the same bar.
+
+Scope of a first version of the overlay (2026-12-22). Interactive mockup, private to the user: https://claude.ai/artifact/CttoyA5xhwxoMGGmbiVEMf (row "V1 retenue"). It extends doc/design/overlay-mockup/.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | The first version holds three functions: the search with the card of an item, "Do I already have it?", and the free room of the mules | user |
+| 2026-12-22 | The other functions drawn in the mockup are left out of the first version: runes and runewords, Collection view, favourite lists, buffer, pinned card, settings | user (consequence of the choice above) |
+
+Drawing choices of the V1 mockup, still to be validated by the user:
+
+| Part | Choice |
+|---|---|
+| Views | Two tabs under the field: Search and Mule room. The field stays visible in both |
+| "Do I already have it?" | One line above the results, for a unique or a set item: the number of copies, or "you never found it" from the Collection |
+| Link between the functions | A button of this line opens Mule room at the size of the item |
+| Copies in the card | The list of the copies compares two values of each copy, the best one in green. A click on a copy shows its card |
+| Mule room | The seven sizes of EF-MULE-04, then the mules from the most room to the least, with the grid of the inventory and of the stash and the places where the item fits |
+| Freshness | The time of the last reading of the saves is always shown at the bottom |
+
+Point to check on the user's machine: the game may show the life bar of an enemy at the top centre of the screen. The open band would cover it. The full mockup has a left / centre / right setting for this.
+<!-- SECTION:NOTES:END -->

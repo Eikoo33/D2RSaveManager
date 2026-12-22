@@ -214,6 +214,7 @@ describe('fonts', () => {
 
   it.each([
     ['CharacterCard', 'character.name'],
+    ['CharacterRow', 'character.name'],
     ['CharacterDetail', 'r.item.name'],
     ['CollectionEntryDetail', 'entry.name'],
     ['ItemTooltip', 'item.name'],
@@ -321,6 +322,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
   it('opens every dialog in the shared window', () => {
     expect(using(/<PopWindow\b/)).toEqual([
       'AboutDialog',
+      'BackupSheet',
       'CollectionRestoreDialog',
       'DataImportDialog',
       'DialogHost',
@@ -356,6 +358,17 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(box).toContain('max-height: calc(var(--screen-height) - 32px);')
   })
 
+  // a sheet is as high as its parent: without a height of the window, it would have none
+  it('gives a dialog of a set height that height, limited to the page, without padding around its content', () => {
+    expect(rule(scoped('PopWindow'), '.dialog.sized')).toContain(
+      'height: min(var(--pop-h), calc(var(--screen-height) - 32px));',
+    )
+    const body = rule(scoped('PopWindow'), '.sized > .dialog-body')
+    expect(body).toContain('flex: 1;')
+    expect(body).toContain('padding: 0;')
+    expect(body).toContain('overflow: hidden;')
+  })
+
   it('gives a dialog a deep shadow', () => {
     expect(rule(css, '.dialog')).toContain('box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);')
   })
@@ -386,7 +399,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
     ['BufferPanel', '.head'],
     ['FavouritesPanel', '.head'],
     ['FavouritesView', '.entries-head'],
-    ['BackupRestore', '.head'],
   ])('centres the title of %s in a strip that also holds a button', (component, row) => {
     expect(template(component)).toContain(`<div class="${row.slice(1)} title-strip">`)
     expect(rule(scoped(component), row)).toMatch(/grid-template-columns: 1fr [^;]+ 1fr;/)
@@ -501,7 +513,6 @@ describe('tabs of the header and sub-tabs', () => {
   it('knows every tab bar of the application', () => {
     expect(tabBars).toEqual([
       './App.vue',
-      './components/BackupView.vue',
       './components/CharacterDetail.vue',
       './components/SettingsDialog.vue',
       './components/TransferView.vue',
@@ -623,6 +634,62 @@ describe('sheet in a narrow window', () => {
     expect(rule(sheet, '.body > .list')).toContain('grid-row: 2;')
     expect(rule(narrow, '.body > .preview-column')).toMatch(/grid-column: 1;\s*grid-row: 3;/)
     expect(rule(narrow, '.body:not(.full)')).toContain('grid-template-rows: auto var(--list-min-height) auto;')
+  })
+})
+
+describe('narrow list of the characters beside an open sheet', () => {
+  const view = scoped('CharactersView')
+
+  it('gives the list the width of the mockup, and the locations their fixed 240px', () => {
+    expect(rule(view, '.layout')).toContain('--list-width: 264px;')
+    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr) auto;')
+    expect(rule(view, '.layout.has-drawer')).toContain(
+      'grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);',
+    )
+    expect(view).toMatch(/@media \(max-width: 1300px\) \{\s*\.layout \{\s*--list-width: 236px;/)
+  })
+
+  it('keeps 300px for the cards of the shared stashes, at every width', () => {
+    expect(rule(view, '.layout.stash-view')).toContain('--list-width: 300px;')
+  })
+
+  it('puts the two labelled filters side by side, never narrower than their values', () => {
+    const field = rule(view, '.layout.has-drawer .form-field')!
+    expect(field).toContain('flex: 1 1 0;')
+    expect(field).not.toContain('min-width')
+    // a track in minmax(0, 1fr) would let the field shrink under its longest value
+    expect(rule(view, '.form-field')).toContain('grid-template-columns: 1fr;')
+    expect(rule(view, '.toolbar')).toContain('align-items: flex-end;')
+    // height of a select, even with the tallest shape (2×4)
+    expect(rule(scoped('SizeSelect'), '.trigger')).toMatch(/min-height: 36px;\s*padding: 5px 10px;/)
+    expect(rule(view, '.layout.has-drawer .toolbar > :is(input, select)')).toContain('flex: 1 1 100%;')
+  })
+
+  it('tightens the two labelled filters in a narrow window, so that they stay side by side', () => {
+    const narrow = view.split('@media (max-width: 1300px) {')[1]!
+    expect(narrow).toMatch(
+      /\.form-field select,\s*\.layout.has-drawer .form-field :deep\(.trigger\) \{\s*gap: 6px;\s*padding-inline: 4px;/,
+    )
+  })
+
+  it('hides the class of a row, instead of cutting it to a letter or two, where 4 letters do not fit', () => {
+    const row = scoped('CharacterRow')
+    expect(rule(row, '.class')).toContain('container: row-class / inline-size;')
+    const narrow = row.split('@container row-class (width < 42px) {')[1]?.split('\n}')[0] ?? ''
+    // transparent and not removed: a screen reader still reads it
+    expect(rule(narrow, '.class-name')).toContain('opacity: 0;')
+    // the gap before the class is inside it: without room for the class, the name takes the gap too
+    expect(rule(row, '.class')).toContain('margin-left: -8px;')
+    expect(rule(row, '.class-name')).toContain('padding-left: 8px;')
+  })
+
+  it('keeps a character on one line: the class is cut before the name, the level never', () => {
+    const row = scoped('CharacterRow')
+    expect(rule(row, '.name,\n.class-name')).toContain('white-space: nowrap;')
+    expect(rule(row, '.name')).not.toContain('flex')
+    expect(rule(row, '.class')).toContain('flex: 1 1 0;')
+    expect(rule(row, '.level')).toContain('flex: none;')
+    expect(rule(row, '.portrait')).toMatch(/width: 24px;\s*height: 24px;/)
   })
 })
 
@@ -784,5 +851,151 @@ describe('square corners of the items', () => {
     'StashDetail',
   ])('leaves no rounded corner in %s', (component) => {
     expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
+  })
+})
+
+describe('page of the backups', () => {
+  /** rules of a component in a narrow page */
+  const narrow = (component: string) =>
+    scoped(component).split('@container settings-page (width <= 1300px) {')[1]?.split('\n}')[0] ?? ''
+
+  it('gives the settings the column of the mockup, narrower in a narrow page', () => {
+    const page = rule(scoped('BackupView'), '.backup-view')
+    expect(page).toContain('--side-width: 488px;')
+    expect(page).toContain('--side-width-narrow: 380px;')
+  })
+
+  it('leaves the history at least half of the height, whatever the number of dated backups', () => {
+    expect(rule(scoped('BackupView'), '.work')).toContain('grid-template-rows: fit-content(50%) minmax(0, 1fr);')
+    // without it, the row would never be lower than its windows
+    expect(rule(scoped('BackupView'), '.top-row')).toContain('min-height: 0;')
+    expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-rows: minmax(0, 1fr);')
+  })
+
+  it('gives an open backup the height of its characters, and keeps three rows of the history', () => {
+    const open = rule(scoped('BackupView'), '.work:has(.copy-head)')
+    expect(open).toContain('grid-template-rows: auto minmax(var(--history-min), 1fr);')
+    expect(rule(scoped('BackupView'), '.work')).toContain('--history-min: 210px;')
+    // a row of the history takes two lines in a narrow page
+    expect(rule(narrow('BackupView'), '.work')).toContain('--history-min: 270px;')
+  })
+
+  it('writes the result of a backup and its folder on the same line', () => {
+    expect(rule(scoped('BackupState'), '.run-result code')).not.toContain('display:')
+  })
+
+  it('puts the state next to the backups to restore, narrower in a narrow page', () => {
+    expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-columns: 372px minmax(0, 1fr);')
+    expect(rule(narrow('BackupView'), '.top-row')).toContain('grid-template-columns: 256px minmax(0, 1fr);')
+    // the label of a fact, then its value under it: both do not fit on one line of 256 px
+    expect(rule(narrow('BackupState'), '.state-facts')).toContain('grid-template-columns: minmax(0, 1fr);')
+  })
+
+  it('draws the actions of a dated backup at the contrast of the text, and keeps its mark at every width', () => {
+    expect(rule(scoped('BackupRestore'), '.copy-row .ghost')).toContain('color: var(--text);')
+    expect(scoped('BackupRestore')).not.toMatch(/\.go[^}]*display: none/)
+  })
+
+  it('hides the box of the characters of a backup, which cannot be selected', () => {
+    expect(rule(scoped('BackupRestore'), '.character-row :deep(.check)')).toContain('display: none;')
+  })
+
+  it('writes the result of a restore in a band of the full width, under the header of the sheet', () => {
+    expect(rule(scoped('CharacterDetail'), 'header')).toContain('flex-wrap: wrap;')
+    const band = rule(scoped('BackupSheet'), '.outcome')
+    expect(band).toContain('flex: 0 0 100%;')
+    // after ✕, the last element of the header
+    expect(band).toContain('order: 1;')
+    // the path where the character was set aside has no space
+    expect(band).toContain('overflow-wrap: anywhere;')
+  })
+
+  it('shows the keyboard focus on a row of the characters of a backup', () => {
+    expect(rule(scoped('BackupRestore'), '.character:focus-visible')).toContain('outline: 2px solid var(--gold);')
+  })
+
+  it('folds the rows of the history on the width of the page, not of the browser window', () => {
+    expect(scoped('BackupHistory')).not.toContain('@media')
+    expect(rule(narrow('BackupHistory'), 'summary')).toContain('grid-template-areas:')
+    // the badge of a new folder goes under the name of the folder: the column is too narrow for both. The wide rule
+    // comes first, otherwise it would win
+    const [wide, folded] = scoped('BackupHistory').split('@container settings-page')
+    expect(rule(wide, '.target')).toContain('white-space: nowrap;')
+    expect(rule(folded, '.target')).toContain('white-space: normal;')
+  })
+})
+
+describe('page with a settings column', () => {
+  it('gives the settings a column of their own width on the right, at the full height of the tab', () => {
+    const grid = rule(css, '.settings-grid')
+    expect(grid).toContain('grid-template-columns: minmax(0, 1fr) var(--side-width);')
+    expect(grid).toContain('height: 100%;')
+    expect(grid).toContain('gap: var(--window-gap);')
+    // the row never grows with its windows: each one scrolls inside its frame
+    expect(grid).toContain('grid-template-rows: minmax(0, 1fr);')
+  })
+
+  it('narrows the settings column on the width of the page, not of the browser window', () => {
+    const page = rule(css, '.settings-page')
+    expect(page).toContain('container: settings-page / inline-size;')
+    expect(page).toContain('height: 100%;')
+    // a padding here would shift the threshold: the query measures the page without it
+    expect(page).not.toContain('padding')
+    const [wide, narrow] = css.split('@container settings-page (width <= 1300px) {')
+    expect(rule(wide, '.settings-grid')).toBeDefined()
+    expect(rule(narrow.split('\n}')[0], '.settings-grid')).toContain(
+      'grid-template-columns: minmax(0, 1fr) var(--side-width-narrow);',
+    )
+  })
+
+  it('keeps the foot of a window under the content that scrolls, on a thin line', () => {
+    const foot = rule(css, '.window-foot')
+    expect(foot).toContain('flex: none;')
+    expect(foot).toContain('justify-content: flex-end;')
+    expect(foot).toContain('border-top: 1px solid var(--border);')
+  })
+
+  it('stacks the label, the input and the hint of a field, its texts in the readable secondary colour', () => {
+    expect(rule(css, '.form-field')).toContain('display: grid;')
+    // a long path wraps or scrolls in its input: it never widens the column
+    expect(rule(css, '.form-field')).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(rule(css, ".form-field > input[type='text']")).toContain('width: 100%;')
+    expect(rule(css, '.field-label')).toContain('color: var(--muted);')
+    expect(rule(css, '.field-hint')).toContain('color: var(--muted);')
+  })
+
+  it('writes the important part of a hint in the colour of the text', () => {
+    expect(rule(css, '.field-hint strong')).toContain('color: var(--text);')
+  })
+
+  it('writes the facts of a state in two columns, the value brighter than its label', () => {
+    expect(rule(css, '.state-facts')).toContain('grid-template-columns: auto minmax(0, 1fr);')
+    expect(rule(css, '.state-facts dt')).toContain('color: var(--muted);')
+    const value = rule(css, '.state-facts dd')
+    expect(value).toContain('margin: 0;')
+    expect(value).toContain('font-weight: 600;')
+    expect(rule(css, '.state-facts .badge')).toContain('font-weight: normal;')
+  })
+
+  it('marks the history row of a failure with a red bar on its left', () => {
+    expect(rule(css, '.history-row')).toContain('border-bottom: 1px solid var(--border);')
+    expect(rule(css, '.history-row.error')).toContain('box-shadow: inset 2px 0 0 var(--game-red);')
+  })
+
+  it('writes the cause of a failure on a second line of its row, in the red of the game', () => {
+    const cause = rule(css, '.history-cause')
+    expect(cause).toContain('color: var(--game-red);')
+    expect(cause).toContain('grid-column: 3 / -1;')
+    // the cause names a file, sometimes by a long path without a space
+    expect(cause).toContain('overflow-wrap: anywhere;')
+  })
+
+  it.each([
+    ['.trigger-badge.manual', '--gold-pale', '--gold-deep'],
+    ['.trigger-badge:is(.daily, .scheduled)', '--automatic', '--automatic-border'],
+    ['.trigger-badge:is(.game_start, .game, .game_stop, .live)', '--warn', '--warn-border'],
+  ])('gives the badge %s the colours of its trigger', (selector, text, border) => {
+    expect(rule(css, selector)).toContain(`color: var(${text});`)
+    expect(rule(css, selector)).toContain(`border-color: var(${border});`)
   })
 })

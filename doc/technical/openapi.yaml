@@ -1940,7 +1940,7 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems,
-                 datedCollections, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion]
+                 datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards, settingsVersion]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1954,6 +1954,7 @@ components:
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
+        maxFloatingCards: { type: integer, format: int32, minimum: 1, description: 'highest number of item cards shown at once (10 by default); set only in the file settings.json, never by this API' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
@@ -2003,6 +2004,7 @@ components:
         gameKind: { type: [string, 'null'], enum: [expansion, rotw, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
         gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
+        maxFloatingCards: { type: [integer, 'null'], format: int32, description: 'accepted and ignored, so that the settings read can be sent back whole: the value is set only in the file settings.json' }
         settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
     ScanRun:
       type: object
@@ -2103,7 +2105,7 @@ components:
       type: object
       additionalProperties: false
       required: [id, startedAt, durationMs, triggerType, sourceDir, targetDirs, createdFolder, copiedFiles,
-                 unchangedFiles, copiedBytes, failedFiles, copiedNames, error, gitStatus, gitCommit, gitMessage]
+                 unchangedFiles, copiedBytes, failedFiles, failures, copiedNames, error, gitStatus, gitCommit, gitMessage]
       properties:
         id: { type: integer, format: int64, minimum: 1 }
         startedAt: { type: string, format: date-time, description: 'RFC 3339 UTC, three fraction digits: 2026-01-01T10:15:30.120Z' }
@@ -2119,6 +2121,10 @@ components:
         unchangedFiles: { type: integer, format: int32, minimum: 0 }
         copiedBytes: { type: integer, format: int64, minimum: 0 }
         failedFiles: { type: integer, format: int32, minimum: 0 }
+        failures:
+          type: array
+          items: { type: string, maxLength: 1000 }
+          description: 'every cause of failure, `error` first: the reasons that stopped the backup of a mode (not counted in failedFiles), then the failure of each file; at most 50 causes, then a last item "…" when there were more; empty when error is null. A backup recorded before this list has its error alone, even when several files failed'
         copiedNames:
           type: [string, 'null']
           description: relative paths copied, one per line (truncated, "…"); null if none

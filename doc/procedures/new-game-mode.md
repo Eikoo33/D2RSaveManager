@@ -195,7 +195,7 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 | Pitfall | Why |
 |---|---|
 | **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` ([`gameKind`](../technical/configuration.md#gamekind)). It names the buffer files and the folders of the favourite lists. A renamed key loses them. See the take-overs below the table |
-| **Never rename a backup suffix** | the dated folders already written carry it. A renamed suffix hides them from the Restore sub-tab |
+| **Never rename a backup suffix** | the dated folders already written carry it. A renamed suffix hides them from the Restore window of the Backups tab |
 | **Do not move the files without a suffix** | `move-buffer.json` of an older version and the lists at the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes. See the code below the table |
 | **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version. No item moves from it to a save of a known mode |
 | **The shared stash is recognised by its file name only** | nothing in a `.d2i` names its kind of game. An unknown name falls into the Expansion |

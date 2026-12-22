@@ -16,6 +16,7 @@ const SETTINGS: Settings = {
   liveScanSeconds: 0,
   showMiscItems: false,
   datedCollections: true,
+  maxFloatingCards: 10,
   logLevel: 'warn',
   gameKind: 'expansion',
   hardcore: true,

@@ -212,8 +212,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 2680, in 117 files | 100% | empty |
-| Rust backend | 3338 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 2874, in 124 files | 100% | empty |
+| Rust backend | 3342 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -408,21 +408,28 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/statValues.fixture.ts` serves every `CharacterDetail` fixture:
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
+- `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
+- **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
+  - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
+  - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.
+  - So, as soon as `openapi.yaml` changed, the cached test was refused with `Denied ID …openapi.yaml?raw`.
+  - `server.fs.allow: ['../doc/technical']`, in `vitest.config.ts`, allows this folder. A test that reads another folder outside `frontend/` adds it to this list.
 
 #### Guard tests of the styles
 
-Four test files guard the graphic base of the front end. They test no module of their own. Three of them read the styles and the components as text. The fourth, `windows.test.ts`, mounts whole views. The rules they guard are in [frontend.md, Global styles](../technical/frontend.md#global-styles).
+Five test files guard the graphic base of the front end. They test no module of their own. Four of them read the styles and the components as text. One of these, `textures.test.ts`, also matches the selectors on sample elements and mounts `ViewSelector`. The fifth, `windows.test.ts`, mounts whole views. The rules they guard are in [frontend.md, Global styles](../technical/frontend.md#global-styles).
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the one-column body of the sheets in a narrow window |
+| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the one-column body of the sheets in a narrow window, the page with a settings column and the page of the Backups tab |
 | `src/localStyles.test.ts` | `style.css`, `App.vue` and every component of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card |
-| `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, and no window inside a window |
+| `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
+| `src/textures.test.ts` | `textures.css`, `style.css`, `main.ts`, `App.vue` and every component, as text; the names of the files of `assets/textures/` | the texture layer: its tiles and their sizes, the elements with a texture, the surfaces without one, the buttons without a plate, the pressed button, its colours (below) |
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`. So `style.test.ts`, `localStyles.test.ts` and `screen.test.ts` can read it. They use `import css from './style.css?raw'`.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css` and of `src/textures.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
 - The tests that read the components find them in their folder with `import.meta.glob`. They cover a new component without any declaration.
 - happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 
@@ -432,9 +439,11 @@ The lists of these tests are exact sets, like the ledgers:
 |---|---|---|
 | `COLOURS`, `RADII`, `FONTS` | `localStyles.test.ts` | per component, each literal it may write, with its reason |
 | `TITLES` | `style.test.ts` | the selectors of the single rule that gives the display font |
-| the six components that open a `PopWindow` | `style.test.ts` | the dialogs |
-| the five tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
+| the seven components that open a `PopWindow` | `style.test.ts` | the dialogs |
+| the four tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
 | the windows of each view | `windows.test.ts` | per view, the name of each window and the title of its strip |
+| the side windows of each view | `windows.test.ts` | per view, the name of each window that has the class `side` |
+| the tiles and their sizes | `textures.test.ts` | the seven files of `assets/textures/`, and the size at which the layer draws each one |
 | the steps of the zoom | `screen.test.ts` | width, height and zoom of each step. No step above 1.45 |
 
 `style.test.ts` also computes the contrast of the texts. It reads the colours from the variables of `:root` in `style.css`. It applies the formula of WCAG 2. It checks six backgrounds: `--bg`, `--panel`, `--panel-2`, `--panel-3`, `--well` and `--chosen-bg`.
@@ -464,6 +473,26 @@ The lists of these tests are exact sets, like the ledgers:
 
 A third test, `leaves the colour of a status mark to the mark itself, not to its box`, holds outside the lit row too. The box (`.item-badge`) sets no colour. Each mark class (`.badge-ethereal`, `.badge-skilltab`, `.badge-sockets`) sets its own.
 
+`textures.test.ts` guards the texture layer (see [frontend.md, Texture layer](../technical/frontend.md#texture-layer)). It cuts the text of `textures.css` into rules. It then matches the selectors of the rules that draw a background against sample elements.
+
+| What it checks | How |
+|---|---|
+| the tiles | the layer uses every file of `assets/textures/`, and no other image. The folder holds seven files |
+| the order of the style sheets | `main.ts` imports `textures.css` on the line after `style.css` |
+| the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
+| the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider |
+| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field |
+| the states | the pressed button, the height of a title strip and of a divider, the gold line of an open sub-tab, the open row of a side window |
+| the colours | the layer writes no text colour. Its other colours are the variables, black veils, white lights and the gold frame of the main button, the same as in `style.css` |
+
+One test guards the buttons without a plate: `leaves flat every button that its component draws without a background or on its own one`.
+
+1. It reads the template and the scoped style of `App.vue` and of every component.
+2. It keeps each button whose class has a `background` in the scoped style.
+3. It fails when the layer gives a plate to such a button.
+
+The fix is to add the class of the button to the `:not(…)` list of the button rule of `textures.css`.
+
 Two more rules go with the lists of these tests:
 
 - A literal that left its component must leave `COLOURS`, `RADII` or `FONTS`. A component that no longer exists must leave them too.
@@ -476,6 +505,9 @@ What a developer does:
 - `localStyles.test.ts` refuses a literal colour written in three components or more. Give such a colour a variable.
 - Build a new dialog on `PopWindow`. Add it to the list of `style.test.ts`.
 - Add a new window of a tab to the list of its view in `windows.test.ts`.
+- Give a new side window the class `side` after `window`. Add it to the side windows of its view in `windows.test.ts`.
+- Add a new button without a plate to the `:not(…)` list of `textures.css`.
+- Add a new tile to the lists of `textures.test.ts`, and its source and licence to [ui-design.md, Textures](../technical/ui-design.md#textures).
 - Change the threshold of a sheet and the widths behind it together.
 
 #### Windows and layouts are looked at in a browser

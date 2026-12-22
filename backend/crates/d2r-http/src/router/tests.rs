@@ -293,13 +293,14 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.show_misc_items = true;
     app.settings.dated_collections = false;
     app.settings.game_mode_locked = true;
+    app.settings.max_floating_cards = 6;
     app.settings_version = 3;
     let answer = get(&Arc::new(app), "/api/settings").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"settingsVersion":3}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"maxFloatingCards":6,"settingsVersion":3}"#
     );
 }
 
@@ -1068,6 +1069,7 @@ fn backup_record(id: u64) -> BackupRecord {
             failed_files: 0,
             copied_names: Some("A.d2s".to_owned()),
             error: None,
+            failures: Vec::new(),
             git: None,
         },
     }
@@ -1399,7 +1401,11 @@ fn filled_app() -> Arc<FakeApp> {
     app.snapshot = Arc::new(snapshot);
     app.next_run = Some(Timestamp::from_millis(1_767_225_900_000));
     app.scan_runs = vec![scan_record(1), scan_record(2)];
-    app.backup_runs = vec![backup_record(1)];
+    let mut failed = backup_record(1);
+    failed.run.failed_files = 2;
+    failed.run.error = Some("B.d2s: locked".to_owned());
+    failed.run.failures = vec!["B.d2s: locked".to_owned(), "C.d2s: locked".to_owned()];
+    app.backup_runs = vec![failed];
     app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
     app.restore.copies = vec![BackupCopy {
         day: "20260101-ROTW".to_owned(),

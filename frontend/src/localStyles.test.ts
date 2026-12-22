@@ -45,7 +45,6 @@ const localFonts = (text: string) =>
 type Allowed = Record<string, Record<string, string>>
 
 // reasons shared by several literals
-const TRIGGER = 'colour of the badge of a trigger'
 const AUTOMATIC = 'blue of an automatic or modified entry'
 const SHADOW = 'black shadow'
 const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
@@ -71,11 +70,7 @@ const COLOURS: Allowed = {
     '#33280f': BANNER,
     '#ffd98a': BANNER,
   },
-  BackupSettings: {
-    '#9fc7e8': TRIGGER,
-    '#2f4a61': TRIGGER,
-    '#6b2f2a': 'border of the red badge of a git error',
-  },
+  BackupHistory: { '#6b2f2a': 'border of the red badge of a git error' },
   CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },
   CharacterDetail: {
     '#3a2d20': PORTRAIT,
@@ -121,7 +116,7 @@ const RADII: Allowed = {
 }
 
 const FONTS: Allowed = {
-  BackupSettings: { 'var(--mono, monospace)': 'text of a commit message, in a fixed-width font' },
+  BackupHistory: { 'var(--mono, monospace)': 'text of a commit message, in a fixed-width font' },
 }
 
 /** literals of a component that the list allows, sorted like the ones found */
@@ -159,6 +154,8 @@ describe('variables of the colours shared by the components', () => {
     ['--ok-border', '#35603a'],
     ['--warn', '#ffcc66'],
     ['--warn-border', '#6b5320'],
+    ['--automatic', '#9fc7e8'],
+    ['--automatic-border', '#2f4a61'],
     ['--chosen-bg', '#2a2118'],
     ['--spot-line', '#3f9a4c'],
     ['--spot-bg', 'rgba(60, 170, 80, 0.06)'],
@@ -236,9 +233,21 @@ describe('elements that float', () => {
     expect(shared('.grip')).toContain('touch-action: none;')
   })
 
-  it.each(['MoveView', 'FavouritesView'])('draws the card moved over the windows of %s above their frames', (view) => {
+  it.each([
+    ['MoveView', '.item-card'],
+    ['FavouritesView', '.item-card'],
+    ['CharacterDetail', '.item-cards'],
+  ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {
     expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)
-    expect(rule(view, '.item-card')).toContain('z-index: 5;')
+    expect(rule(view, selector)).toContain('z-index: 5;')
+  })
+
+  it('places the card of the Overview from the body of the sheet, at the width of the mockup', () => {
+    expect(rule('CharacterDetail', '.body')).toContain('position: relative;')
+    expect(rule('CharacterDetail', '.item-cards')).toMatch(/position: absolute;[^}]*top: 0;[^}]*left: 0;/)
+    expect(rule('CharacterDetail', '.item-card')).toMatch(/position: absolute;[^}]*width: 300px;/)
+    // the grids take the room of the right column
+    expect(rule('CharacterDetail', '.body.whole')).toContain('grid-template-columns: minmax(0, 1fr);')
   })
 
   it('squares the frame of a collection entry docked in its page', () => {

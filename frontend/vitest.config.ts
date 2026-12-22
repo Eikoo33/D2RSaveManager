@@ -5,13 +5,17 @@ import viteConfig from './vite.config.ts'
 export default mergeConfig(
   viteConfig,
   defineConfig({
+    // api.test.ts reads the contract openapi.yaml, outside frontend/. Vite marks such an import as safe when it
+    // analyses the test, a step skipped when the test comes from the module cache of Vitest on disk: without this
+    // folder, a changed contract is then refused ("Denied ID"). Vitest adds frontend/ and its own folder by itself
+    server: { fs: { allow: ['../doc/technical'] } },
     test: {
       environment: 'happy-dom',
       include: ['src/**/*.test.ts'],
       restoreMocks: true,
-      // Vitest empties the style sheets by default: the guard tests read the text of style.css and of the ones that
-      // components share
-      css: { include: [/[\\/]src[\\/](style|components[\\/]\w+)\.css/] },
+      // Vitest empties the style sheets by default: the guard tests read the text of style.css, of textures.css and of
+      // the ones that components share
+      css: { include: [/[\\/]src[\\/](style|textures|components[\\/]\w+)\.css/] },
       coverage: {
         provider: 'v8',
         // all the source files, even those that no test imports (they count as 0%)

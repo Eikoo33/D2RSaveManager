@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { formatNumber, t } from '../i18n'
 import { PAGE_SIZES } from '../pagedHistory'
 
-// Pagination d'un historique (copies, scans) : page précédente / suivante et nombre de lignes par page.
+// Pager of a history (backups, scans), in the foot of its window: previous / next page and number of rows per page.
 const props = defineProps<{ total: number; page: number; size: number }>()
 const emit = defineEmits<{ 'update:page': [page: number]; 'update:size': [size: number] }>()
 
@@ -21,7 +21,7 @@ function setSize(e: Event) {
 </script>
 
 <template>
-  <div class="pager">
+  <div class="pager window-foot">
     <span class="faint">{{
       t('pager.range', { from: formatNumber(from), to: formatNumber(to), total: formatNumber(total) })
     }}</span>
@@ -48,13 +48,6 @@ function setSize(e: Event) {
 </template>
 
 <style scoped>
-.pager {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 2px 0;
-  font-size: 12.5px;
-}
 .nav {
   display: flex;
   align-items: center;

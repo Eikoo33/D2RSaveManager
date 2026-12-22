@@ -911,9 +911,17 @@ describe('sheet of the character', () => {
       expect(w.emitted('close')).toHaveLength(1)
     })
 
-    it('lists the files of the character', async () => {
-      const w = await sheet({ ...CHARACTER, files: ['Azula.d2s', 'Azula.key'] })
-      expect(w.get('.files').text()).toBe('Files: Azula.d2s, Azula.key · modified')
+    it('shows the modification date on a short line, the files of the character in its tooltip', async () => {
+      // local time, so that the day and the hour shown do not depend on the time zone of the machine
+      const lastModified = new Date(2026, 11, 21, 8, 34).getTime()
+      const character = { ...CHARACTER, lastModified, files: ['Azula.d2s', 'Azula.key'] }
+      const line = async () => {
+        const files = (await sheet(character, {}, 'Overview')).get('.files')
+        return [text(files.text()), files.attributes('title')]
+      }
+      expect(await line()).toEqual(['modified 12/21/2026, 08:34 AM', 'Files: Azula.d2s, Azula.key'])
+      store.status = { language: 'fr', muleRegex: '' } as Status
+      expect(await line()).toEqual(['modifié le 21/12/2026 08:34', 'Fichiers : Azula.d2s, Azula.key'])
     })
 
     it('tells a partial reading', async () => {
@@ -1100,13 +1108,17 @@ describe('sheet of the character', () => {
       expect(tabPanel(w).text()).toBe('')
     })
 
-    it('reads the items again and clears the selection when the character is loaded again', async () => {
+    it('reads the items again, the chosen one staying chosen while it is there', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Épée' })
       await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
       expect(api.character).toHaveBeenCalledTimes(2)
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Épée' })
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [ITEMS[0]] } as never)
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
       expect(tooltipItem(w).exists()).toBe(false)
     })
   })
@@ -2213,6 +2225,463 @@ describe('choice of the items to move, on the character sheet', () => {
   })
 })
 
+describe('item card of the Overview, floating beside the grids', () => {
+  const CARD_STUBS = STUBS.filter((s) => s !== 'CharacterLayout')
+  const at = (r: ItemRecord, x: number, y = 0) => ({ ...r, x, y })
+  const HELM = at(full('Shako', 'equipped', {}, 'Equipment — Head'), 1)
+  const SWORD = at(full('Épée', 'inventory', {}, 'Inventory'), 0)
+  const RING = at(full('Anneau', 'inventory'), 3)
+  const RUNE = at(full('Jah', 'stash'), 2)
+  const POTION = at(full('potion', 'belt'), 0)
+  const PLACED = [HELM, SWORD, RING, RUNE, POTION].map((r) => ({
+    ...r,
+    ownerType: 'character',
+    ownerId: '/Azula',
+    ownerName: 'Azula',
+    ownerClass: 'Sorceress',
+  })) as ItemRecord[]
+
+  /**
+   * what a browser would measure in a window of 1440 × 900 px: the doll scrolled above the tab bar, the inventory with
+   * room on its right, the stash without
+   */
+  function rect(this: Element) {
+    if (this.matches('.card-column')) return new DOMRect(0, 0, 300, 400)
+    if (this.matches('.subtabs')) return new DOMRect(540, 220, 860, 40)
+    if (this.matches('.body')) return new DOMRect(540, 260, 860, 600)
+    if (this.matches('.layout-panels')) return new DOMRect(540, 350, 400, 400)
+    if (this.matches('.doll')) return new DOMRect(540, 100, 100, 200)
+    const rows = (this as HTMLElement).style.getPropertyValue('--rows')
+    if (rows === '4') return new DOMRect(580, 380, 280, 110)
+    if (rows === '10') return new DOMRect(880, 400, 280, 280)
+    return new DOMRect()
+  }
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.stubGlobal('innerWidth', 1440)
+    vi.stubGlobal('innerHeight', 900)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(rect)
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: PLACED } as never)
+  })
+  afterEach(() => {
+    vi.mocked(Element.prototype.getBoundingClientRect).mockRestore()
+    vi.unstubAllGlobals()
+    document.body.replaceChildren()
+  })
+
+  async function overview(props: Record<string, unknown> = {}) {
+    const w = mount(CharacterDetail, {
+      props: { character: CHARACTER, folders: [], ...props },
+      global: { stubs: CARD_STUBS },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof overview>>
+  const tile = (w: W, name: string) => w.get<HTMLElement>(`.tile[title="${name}"]`)
+  /** click of the pointer: the press, the focus that the browser gives or takes, then the click */
+  async function click(el: Element) {
+    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    const target = el.closest<HTMLElement>('button, input, [tabindex]')
+    if (target) target.focus()
+    else (document.activeElement as HTMLElement).blur()
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+  }
+  const open = (w: W, name: string) => click(tile(w, name).element)
+  const card = (w: W) => w.find<HTMLElement>('.card-column')
+  const shown = (w: W) => w.findComponent({ name: 'ItemTooltip' }).props('item').name
+  const place = (w: W) => {
+    const { left, top, transform } = card(w).element.style
+    return { left, top, transform }
+  }
+  async function drag(w: W) {
+    const band = w.get('.where')
+    await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+    await band.trigger('pointerup')
+  }
+
+  it('leaves the whole width to the grids: no right column in the Overview, unlike the other tabs', async () => {
+    const w = await overview()
+    expect(w.find('.preview-column').exists()).toBe(false)
+    expect(w.get('.body').classes()).toContain('whole')
+    await openTab(w, 'Character')
+    expect(w.find('.preview-column').exists()).toBe(true)
+    expect(w.get('.body').classes()).not.toContain('whole')
+  })
+
+  it('floats, its band naming the owner, the place and the size of the item', async () => {
+    const w = await overview()
+    expect(card(w).exists()).toBe(false)
+    await open(w, 'Épée')
+    expect(card(w).classes()).toEqual(expect.arrayContaining(['floating', 'item-card']))
+    // above the frames of the page, at the corner of the positioned element from which its place is measured
+    expect(card(w).element.parentElement).toBe(w.get('.body > .item-cards').element)
+    expect(shown(w)).toBe('Épée')
+    expect(w.findAll('.where > div').map((d) => d.text())).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory'])
+    expect(w.get('.where').findComponent({ name: 'ItemSize' }).props('item')).toMatchObject({ name: 'Épée' })
+  })
+
+  it.each([
+    ['on the right of the grid of the item', 'Épée', { left: '330px', top: '120px' }],
+    ['on the left of a grid without room on its right', 'Jah', { left: '30px', top: '140px' }],
+    ['beside the equipment, never above the tab bar', 'Shako', { left: '110px', top: '-40px' }],
+  ])('opens 10 px away, %s', async (_, name, expected) => {
+    const w = await overview()
+    await open(w, name)
+    expect(place(w)).toMatchObject(expected)
+  })
+
+  it('keeps the place where it was moved while it shows the same item', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await drag(w)
+    await open(w, 'Épée')
+    expect(place(w)).toEqual({ left: '330px', top: '120px', transform: 'translate(20px, 15px)' })
+  })
+
+  it('opens again beside its grid for another item, the move forgotten, even in the same grid', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await drag(w)
+    await open(w, 'Anneau')
+    expect(shown(w)).toBe('Anneau')
+    expect(place(w)).toEqual({ left: '330px', top: '120px', transform: '' })
+    await open(w, 'Jah')
+    expect(place(w)).toEqual({ left: '30px', top: '140px', transform: '' })
+  })
+
+  it('opens beside the whole layout for an item that has no tile, chosen in the Items tab', async () => {
+    localStorage.setItem('d2r.collapsedGroups', '[]')
+    const w = await overview()
+    await openTab(w, 'Items')
+    await w.findAll('.list .item').find((b) => b.text().includes('potion'))!.trigger('click')
+    await openTab(w, 'Overview')
+    expect(shown(w)).toBe('potion')
+    expect(place(w)).toMatchObject({ left: '410px', top: '90px' })
+    // nothing to give the focus back to
+    await w.get('.where button.close').trigger('click')
+    expect(card(w).exists()).toBe(false)
+  })
+
+  it('takes the focus of the tile that opens it, and gives it back when it is closed by its cross', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    expect(document.activeElement).toBe(card(w).element)
+    await click(w.get('.where button.close').element)
+    expect(card(w).exists()).toBe(false)
+    expect(w.find('.tile.sel').exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'Épée').element)
+  })
+
+  it('leaves the focus on the tab that shows it again', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(tabButton(w, 'Character').element)
+    await click(tabButton(w, 'Overview').element)
+    expect(shown(w)).toBe('Épée')
+    expect(document.activeElement).toBe(tabButton(w, 'Overview').element)
+  })
+
+  const press = async (el: Element, key: string) => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await flushPromises()
+  }
+
+  it('is closed by Escape, wherever the focus is, and by no other key', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await press(card(w).element, 'Enter')
+    expect(card(w).exists()).toBe(true)
+    await press(document.body, 'Escape')
+    expect(card(w).exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'Épée').element)
+  })
+
+  it('stays open when Escape closes a window or a menu', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    const dialog = document.createElement('div')
+    dialog.setAttribute('aria-modal', 'true')
+    const menu = document.createElement('div')
+    menu.className = 'floats'
+    for (const above of [dialog, menu]) {
+      document.body.append(above)
+      await press(above, 'Escape')
+      expect(card(w).exists()).toBe(true)
+    }
+  })
+
+  it('is closed by a click outside, which gives the focus back to the tile', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(w.get('.files').element)
+    expect(card(w).exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'Épée').element)
+  })
+
+  it('leaves the focus to the control clicked outside', async () => {
+    const w = await overview()
+    const field = document.body.appendChild(document.createElement('input'))
+    await open(w, 'Épée')
+    await click(field)
+    expect(card(w).exists()).toBe(false)
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('stays open for a press inside it, even released outside, as when a text is selected', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(w.get('.description').element)
+    expect(card(w).exists()).toBe(true)
+    w.get('.description').element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    w.get('.body').element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+    expect(card(w).exists()).toBe(true)
+  })
+
+  it('shows another item chosen with the keyboard after a press on a scroll bar, which makes no click', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    w.get('.detail').element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    tile(w, 'Anneau').element.click()
+    await flushPromises()
+    expect(shown(w)).toBe('Anneau')
+  })
+
+  it('stays the chosen item when another tab is opened', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(tabButton(w, 'Items').element)
+    expect(w.get('.list .item.sel').text()).toContain('Épée')
+  })
+
+  it('is closed by the choice of the other weapon set, which is outside the card', async () => {
+    const bow = { ...at(full('Arc', 'equipped', {}, 'Equipment — Right hand'), 11), ownerId: '/Azula' }
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [...PLACED, bow] } as never)
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(w.findAll('.swap button')[1].element)
+    expect(w.find('.tile[title="Arc"]').exists()).toBe(true)
+    expect(card(w).exists()).toBe(false)
+  })
+
+  it('leaves the card of the other tabs docked, without a cross, open after a click outside or Escape', async () => {
+    const w = await overview()
+    await click(tabButton(w, 'Character').element)
+    await open(w, 'Shako')
+    await click(w.get('.files').element)
+    await press(document.body, 'Escape')
+    expect(w.get('.preview .card-column').classes()).not.toContain('floating')
+    expect(w.find('.preview button.close').exists()).toBe(false)
+  })
+
+  it('goes away while the character is read again', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    vi.mocked(api.character).mockReturnValue(new Promise(() => {}))
+    await w.setProps({ character: { ...CHARACTER } })
+    expect(card(w).exists()).toBe(false)
+  })
+
+  it('stops listening to the page once the sheet is closed', async () => {
+    const removed = vi.spyOn(document, 'removeEventListener')
+    const w = await overview()
+    w.unmount()
+    expect(removed.mock.calls.map(([type]) => type)).toEqual(expect.arrayContaining(['keydown', 'mousedown', 'click']))
+    removed.mockRestore()
+  })
+
+  it('names the owner without a link on the sheet of a backup copy', async () => {
+    vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, items: PLACED } as never)
+    const w = await overview({ backupDay: '20261216-ROTW' })
+    await open(w, 'Épée')
+    expect(w.get('.where').text()).toContain('Azula')
+    expect(w.find('.where .owner-link').exists()).toBe(false)
+  })
+
+  describe('several cards at the same time', () => {
+    const cards = (w: W) => w.findAll<HTMLElement>('.item-cards .card-column')
+    /** names of the items of the cards, in the order of their opening */
+    const names = (w: W) => w.findAllComponents({ name: 'ItemTooltip' }).map((c) => c.props('item').name)
+    const pin = (w: W, i: number) => click(cards(w)[i].get('button.pin').element)
+    const places = (w: W) => cards(w).map((c) => [c.element.style.left, c.element.style.top, c.element.style.transform])
+    const chosen = (w: W) => w.findAll('.tile.sel').map((t) => t.attributes('title'))
+    /** sheet with the cards of the sword, pinned, and of the ring */
+    async function two(props: Record<string, unknown> = {}) {
+      const w = await overview(props)
+      await open(w, 'Épée')
+      await pin(w, 0)
+      await open(w, 'Anneau')
+      return w
+    }
+
+    it('keeps the pinned card and opens the next one, shifted when their places are the same', async () => {
+      const w = await two()
+      expect(names(w)).toEqual(['Épée', 'Anneau'])
+      expect(places(w)).toEqual([
+        ['330px', '120px', ''],
+        ['354px', '144px', ''],
+      ])
+      await open(w, 'Jah')
+      expect(names(w)).toEqual(['Épée', 'Jah'])
+    })
+
+    it('marks only the tile of the card focused last', async () => {
+      const w = await two()
+      expect(chosen(w)).toEqual(['Anneau'])
+      await click(cards(w)[0].get('.description').element)
+      expect(chosen(w)).toEqual(['Épée'])
+      await press(document.activeElement!, 'Escape')
+      expect(names(w)).toEqual(['Anneau'])
+      expect(chosen(w)).toEqual(['Anneau'])
+    })
+
+    it('gives the focus back to the tile of the closed card, whichever is in front', async () => {
+      const w = await two()
+      await cards(w)[0].get('button.close').trigger('click')
+      expect(names(w)).toEqual(['Anneau'])
+      expect(document.activeElement).toBe(tile(w, 'Épée').element)
+    })
+
+    it('finds the cards again after another tab, pinned and where they had been moved', async () => {
+      const w = await two()
+      await drag(w)
+      const before = places(w)
+      expect(before[0]).toEqual(['330px', '120px', 'translate(20px, 15px)'])
+      await click(tabButton(w, 'Character').element)
+      expect(cards(w)).toHaveLength(0)
+      await press(document.body, 'Escape')
+      await click(tabButton(w, 'Overview').element)
+      expect(names(w)).toEqual(['Épée', 'Anneau'])
+      expect(cards(w).map((c) => c.get('button.pin').attributes('aria-pressed'))).toEqual(['true', 'false'])
+      // the ring takes the place that the sword has left
+      expect(places(w)).toEqual([before[0], ['330px', '120px', '']])
+    })
+
+    it('judges the requirements of each item for its own wearer', async () => {
+      const belt = { ...at(full('Ceinture', 'mercenary'), 1), ownerId: '/Azula' }
+      vi.mocked(api.character).mockResolvedValue({
+        ...EMPTY_SHEET,
+        items: [...PLACED, belt],
+        mercenaryStats: { level: 70, equipped: statValues({ strength: 90, dexterity: 80 }) },
+      } as never)
+      const w = await overview()
+      await open(w, 'Épée')
+      await pin(w, 0)
+      await open(w, 'Ceinture')
+      const wearers = w.findAllComponents({ name: 'ItemTooltip' }).map((c) => c.props('wearer').classId)
+      expect(wearers).toEqual([1, null])
+    })
+
+    describe('after a new read of the sheet', () => {
+      /** reads the sheet again, with these items */
+      async function reread(w: W, items: ItemRecord[], character: Partial<CharacterInfo> = {}) {
+        vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+        await w.setProps({ character: { ...CHARACTER, ...character } })
+        await flushPromises()
+      }
+      const pins = (w: W) => cards(w).map((c) => c.get('button.pin').attributes('aria-pressed'))
+
+      it('keeps the cards of the items still there, their pins, their places and their order', async () => {
+        const w = await two()
+        await click(cards(w)[0].get('.description').element)
+        const before = places(w)
+        await reread(w, [...PLACED])
+        expect(names(w)).toEqual(['Épée', 'Anneau'])
+        expect(pins(w)).toEqual(['true', 'false'])
+        // the ring was shifted to leave the sword visible: it stays there
+        expect(before[1]).toEqual(['354px', '144px', ''])
+        expect(places(w)).toEqual(before)
+        expect(chosen(w)).toEqual(['Épée'])
+        await press(document.body, 'Escape')
+        expect(names(w)).toEqual(['Anneau'])
+      })
+
+      it('shows the item as it is now, at its new place in the save', async () => {
+        const w = await two()
+        const before = places(w)
+        const moved = { ...PLACED[1], location: 'stash', locationLabel: 'Personal stash', x: 5 }
+        await reread(w, [{ ...moved, item: { ...moved.item, name: 'Épée +1' } }, PLACED[2]])
+        expect(names(w)).toEqual(['Épée +1', 'Anneau'])
+        expect(cards(w)[0].get('.where').text()).toContain('Personal stash')
+        expect(places(w)).toEqual(before)
+      })
+
+      it('closes only the card whose item is gone', async () => {
+        const w = await two()
+        await reread(w, [PLACED[2]])
+        expect(names(w)).toEqual(['Anneau'])
+      })
+
+      it('keeps the card of a hidden item', async () => {
+        vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [], hiddenItems: [PLACED[1]] } as never)
+        const w = await overview()
+        await open(w, 'Épée')
+        await w.setProps({ character: { ...CHARACTER } })
+        await flushPromises()
+        expect(names(w)).toEqual(['Épée'])
+      })
+
+      it('gives the focus back to the card that had it', async () => {
+        const w = await two()
+        cards(w)[0].element.focus()
+        await reread(w, [...PLACED])
+        expect(document.activeElement).toBe(cards(w)[0].element)
+      })
+
+      it('gives the focus back too when a second read starts before the end of the first', async () => {
+        const w = await two()
+        vi.mocked(api.character).mockReturnValue(new Promise(() => {}))
+        await w.setProps({ character: { ...CHARACTER } })
+        await reread(w, [...PLACED])
+        expect(document.activeElement).toBe(cards(w)[1].element)
+      })
+
+      it('leaves the focus on the page when the card that had it is closed', async () => {
+        const w = await two()
+        expect(document.activeElement).toBe(cards(w)[1].element)
+        await reread(w, [PLACED[1]])
+        expect(names(w)).toEqual(['Épée'])
+        expect(document.activeElement).toBe(document.body)
+      })
+
+      it('leaves the focus on what took it during the read', async () => {
+        const w = await two()
+        vi.mocked(api.character).mockImplementation(async () => {
+          w.get<HTMLElement>('.subtabs button').element.focus()
+          return { ...EMPTY_SHEET, items: PLACED } as never
+        })
+        await w.setProps({ character: { ...CHARACTER } })
+        await flushPromises()
+        expect(names(w)).toEqual(['Épée', 'Anneau'])
+        expect(document.activeElement).toBe(tabButton(w, 'Overview').element)
+      })
+
+      it('closes every card when another character is read', async () => {
+        const w = await two()
+        const theirs = PLACED.map((r) => ({ ...r, ownerId: '/Bob' }))
+        await reread(w, theirs, { id: '/Bob', name: 'Bob' })
+        expect(cards(w)).toHaveLength(0)
+      })
+    })
+
+    it('does the same on the sheet of a backup copy', async () => {
+      vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, items: PLACED } as never)
+      expect(names(await two({ backupDay: '20261216-ROTW' }))).toEqual(['Épée', 'Anneau'])
+    })
+
+    it('has no pin on the docked card of the other tabs', async () => {
+      const w = await two()
+      await openTab(w, 'Items')
+      expect(w.get('.preview .card-column').find('button.pin').exists()).toBe(false)
+    })
+  })
+})
+
 describe('sheet of a character of a backup copy, read-only', () => {
   const BACKUP_ITEMS = [
     { ...full('Shako', 'equipped'), id: '/Azula#1' },
@@ -2244,6 +2713,21 @@ describe('sheet of a character of a backup copy, read-only', () => {
     expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula')
     expect(api.character).not.toHaveBeenCalled()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
+  })
+
+  it('leaves room in its header for the marks and the actions of the window that shows it', async () => {
+    const w = mount(CharacterDetail, {
+      props: { character: { ...CHARACTER, hardcore: true }, folders: [], backupDay: '20261216-ROTW' },
+      slots: { marks: '<span class="badge mine">That day</span>', actions: '<button class="mine">Act</button>' },
+      global: { stubs: STUBS },
+    })
+    await flushPromises()
+    // a character without any state of its own: the marks have the row of the states, before the gold
+    expect(w.get('header .badges:not(.gold)').text()).toBe('That day')
+    expect(w.get('header button.mine').element.previousElementSibling).toBe(w.get('header .title').element)
+    expect(w.get('header button.mine').element.nextElementSibling).toBe(w.get('header .hc-banner').element)
+    // without marks, no empty row
+    expect((await backupSheet({ ...CHARACTER })).find('header .badges:not(.gold)').exists()).toBe(false)
   })
 
   it('offers no restoring, no moving, no picking, no buffer and no favourites', async () => {

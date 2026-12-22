@@ -84,6 +84,8 @@ pub(crate) struct SettingsView {
     pub hardcore: bool,
     /// The mode chosen is locked: a change of it is refused.
     pub game_mode_locked: bool,
+    /// Highest number of item cards shown at once: set only in the file of the settings.
+    pub max_floating_cards: u32,
     /// Version of the settings (1 at start-up, 1 more at each change): a change sent with
     /// another version is refused.
     pub settings_version: u64,
@@ -191,11 +193,12 @@ mod tests {
             game_kind: GameKind::Expansion,
             hardcore: true,
             game_mode_locked: true,
+            max_floating_cards: 6,
             settings_version: 3,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":3}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":6,"settingsVersion":3}"#
         );
     }
 

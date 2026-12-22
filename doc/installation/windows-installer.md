@@ -129,6 +129,8 @@ The script has no automated test. After every change of it, follow the manual pr
   - `LICENSE-Cinzel.txt` and `LICENSE-SourceSans3.txt`, the licences of the two fonts of the interface. `build.sh` copies them from `frontend/src/assets/fonts/`;
   - `THIRD-PARTY-LICENSES.html`, the notice of the embedded crates. `cargo about` generates it at build time from `backend/about.toml` and `backend/about.hbs`. It is not versioned.
 
+No licence file ships for the textures of the interface. They are under CC0 1.0, which requires no notice. Their sources are in [ui-design.md, Textures](../technical/ui-design.md#textures).
+
 ### Launch at logon and shortcut
 
 - **Launch at logon**: value `D2RSaveManager` of the `Run` key of `HKCU`. It runs `"{app}\d2r-save-manager.exe"` with:
