@@ -5,8 +5,8 @@ import { useListKeys } from './listKeys'
 
 const record = (id: string) => ({ id }) as ItemRecord
 
-describe('flèches haut / bas sur une liste d’objets', () => {
-  it('laisse ses flèches à une liste déroulante', () => {
+describe('up / down arrows on a list of items', () => {
+  it('leaves its arrows to a drop-down list', () => {
     const selected = ref<ItemRecord | null>(null)
     const onKey = useListKeys(() => [record('a')], selected, ref(null), '.item.sel')
     const select = document.createElement('select')
