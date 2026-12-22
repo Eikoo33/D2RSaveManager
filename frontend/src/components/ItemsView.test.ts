@@ -685,6 +685,9 @@ describe('search', () => {
 
   describe('card of the item', () => {
     it('a click selects the item and shows its card, its owner and its location', async () => {
+      vi.mocked(api.favourites).mockResolvedValue({
+        lists: [{ name: 'Build', entries: [{ id: 'g', copies: [{ id: 'Shako' }] }] }],
+      } as never)
       items.mockResolvedValue(
         page([
           [rec('Shako', {}, { ownerClass: 'Sorceress' })],
@@ -698,7 +701,7 @@ describe('search', () => {
       expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
       expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Shako')
       // the block of the favourite lists comes after the lines of the owner, of the location and of the size
-      const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+      const lists = w.get('.item-favourite-lists').element
       expect(w.get('.where').element.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(w.findComponent({ name: 'SetPanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(w.findComponent({ name: 'UniquePanel' }).props()).toMatchObject({ itemId: 'Shako' })

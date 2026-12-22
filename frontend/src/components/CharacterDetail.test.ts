@@ -248,9 +248,11 @@ describe('keyboard navigation in the list of the items', () => {
     expect(selectedName(w)).toBe('casque')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'casque' })
     expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('casque')
-    // the block of the favourite lists comes after the line of the size
+    // the block of the favourite lists, there once a list holds the item, comes after the line of the size
+    favourites.lists = [{ name: 'Build', entries: [{ id: 'g', copies: [{ id: 'casque' }] }] }] as never
+    await flushPromises()
     const size = w.getComponent({ name: 'ItemSize' }).element
-    const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+    const lists = w.get('.item-favourite-lists').element
     expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('épée')
