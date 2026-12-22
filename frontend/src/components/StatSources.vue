@@ -5,70 +5,70 @@ import { formatNumber, t, tItem } from '../i18n'
 import { useSourceTone } from '../charmTones'
 
 /**
- * Infobulle du détail d'une valeur avec objets : une ligne par source, dans l'ordre reçu (libellé puis part signée ;
- * la base sans signe), puis le total, égal à la valeur. Les noms d'objets et de sets arrivent dans la langue des
- * objets. Pour des dégâts, deux colonnes de parts, le minimum et le maximum, sous leur en-tête ; avec `damage`, une
- * section par type : son titre (nom, avec la durée du poison, puis minimum et maximum dans leurs colonnes, dans la
- * couleur du type), les sources du seul physique (classe `sub` : libellé en retrait, estompé), puis le total de tous.
- * Ses libellés sont dans la langue de l'interface, ou dans celle des objets avec `itemTexts` (onglet Compétences).
- * Avec `pickable` (colonne de droite de l'onglet Compétences), le nom d'un objet est un bouton en lien qui émet `pick`
- * avec son identifiant ; une ligne sans objet (base, set complet) reste du texte. La ligne entière d'un charme prend
- * sa couleur (`useSourceTone` : charme, Torche de l'Enfer, Annihilus), d'après les objets fournis par la fiche.
+ * Tooltip of the detail of a value with items: one line per source, in the order received (label, then signed share;
+ * the base without a sign), then the total, equal to the value. The names of items and sets come in the language of the
+ * items. For damage, two columns of shares, the minimum and the maximum, under their header; with `damage`, one section
+ * per type: its title (name, with the duration of the poison, then minimum and maximum in their columns, in the colour
+ * of the type), the sources of the physical type only (class `sub`: indented label, muted), then the total of all. Its
+ * labels are in the language of the interface, or in the one of the items with `itemTexts` (Skills tab). With
+ * `pickable` (right column of the Skills tab), the name of an item is a link button that emits `pick` with its
+ * identifier; a line without an item (base, complete set) stays text. The whole line of a charm takes its colour
+ * (`useSourceTone`: charm, Hellfire Torch, Annihilus), from the items provided by the sheet.
  */
 const props = withDefaults(
   defineProps<{
     lines?: (SourceLine | DamageSourceLine)[]
-    /** dégâts du mercenaire, par type : remplacent `lines` */
+    /** damage of the mercenary, by type: replaces `lines` */
     damage?: DamageLine[]
-    /** valeur, ou minimum et maximum de dégâts */
+    /** value, or minimum and maximum of damage */
     total: number | { min: number; max: number }
-    /** statistique en pour cent : chaque part et le total suivis de « % » */
+    /** statistic in percent: each share and the total followed by "%" */
     percent?: boolean
-    /** défense ou dégâts : la ligne `percent` est la défense ou les dégâts améliorés, pas un pourcentage du maximum */
+    /** defense or damage: the `percent` line is the enhanced defense or damage, not a percentage of the maximum */
     enhanced?: 'defense' | 'damage'
-    /** libellés dans la langue des objets (`tItem`) au lieu de celle de l'interface */
+    /** labels in the language of the items (`tItem`) instead of the one of the interface */
     itemTexts?: boolean
-    /** noms d'objets cliquables : `pick` demande à montrer l'objet */
+    /** clickable item names: `pick` asks to show the item */
     pickable?: boolean
   }>(),
   { lines: () => [] },
 )
-/** objet d'une ligne à montrer (son `ItemRecord.id`) */
+/** item of a line to show (its `ItemRecord.id`) */
 const emit = defineEmits<{ pick: [itemId: string] }>()
 
-/** texte d'un libellé, dans la langue choisie par `itemTexts` */
+/** text of a label, in the language chosen by `itemTexts` */
 const tr: typeof t = (key, params) => (props.itemTexts ? tItem : t)(key, params)
 
-/** section d'un type de dégâts : son titre ; seul le physique détaille ses sources */
+/** section of a damage type: its title; only the physical type details its sources */
 const section = (d: DamageLine) => ({ head: d, lines: d.kind === 'physical' ? d.sources : [] })
-/** sections du détail : une par type de dégâts ; sinon une seule, sans titre */
+/** sections of the detail: one per damage type; otherwise a single one, without a title */
 const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lines: props.lines }])
-/** titre d'un type de dégâts : son nom, avec la durée du poison */
+/** title of a damage type: its name, with the duration of the poison */
 const heading = (d: DamageLine) =>
   d.seconds === null
     ? tr(`stats.damage.${d.kind}`)
     : tr('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
 
-/** deux colonnes de parts (minimum, maximum) pour des dégâts */
+/** two columns of shares (minimum, maximum) for damage */
 const ranged = computed(() => typeof props.total !== 'number')
 const show = (n: number) => (props.percent ? tr('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const label = (l: SourceLine | DamageSourceLine) =>
   l.kind === 'percent' && props.enhanced
     ? tr(`stats.source.enhanced.${props.enhanced}`)
     : tr(`stats.source.${l.kind}`, { name: l.name, pieces: l.pieces })
-/** parts d'une ligne : sa valeur, ou son minimum et son maximum */
+/** shares of a line: its value, or its minimum and its maximum */
 const parts = (l: SourceLine | DamageSourceLine) => ('value' in l ? [l.value] : [l.min, l.max])
 const totals = computed(() => (typeof props.total === 'number' ? [props.total] : [props.total.min, props.total.max]))
-/** part signée ; la base, point de départ, sans signe */
+/** signed share; the base, the starting point, without a sign */
 const signed = (l: SourceLine | DamageSourceLine, n: number) => (l.kind !== 'base' && n > 0 ? '+' : '') + show(n)
-/** objet d'une ligne cliquable ; null hors de `pickable` ou sans objet */
+/** item of a clickable line; null without `pickable` or without an item */
 const pickId = (l: SourceLine | DamageSourceLine) => (props.pickable ? (l as SourceLine).itemId : null)
-/** bonus d'un set : le bonus propre d'un objet en vert de set, celui d'un set complet en or du jeu (ÿc4) */
+/** set bonus: an item's own bonus in the green of the sets, the one of a complete set in the gold of the game (ÿc4) */
 const set = (l: SourceLine | DamageSourceLine) => ({
   'q-set': l.kind === 'ownSetBonus',
   'q-set-bonus': l.kind === 'setBonus',
 })
-/** couleur d'une source charme ; une part de dégâts n'a pas d'objet */
+/** colour of a charm source; a damage share has no item */
 const sourceTone = useSourceTone()
 const tone = (l: SourceLine | DamageSourceLine) => sourceTone((l as SourceLine).itemId)
 </script>
@@ -111,8 +111,8 @@ const tone = (l: SourceLine | DamageSourceLine) => sourceTone((l as SourceLine).
 </template>
 
 <style scoped>
-/* bloc flottant sous la valeur, aligné sur son bord droit ; il ne capte pas la souris, pour ne pas masquer les
-   valeurs voisines, et ne prend pas la couleur de la valeur (bleu, rouge) */
+/* block that floats under the value, aligned with its right edge; it does not catch the mouse, so as not to hide the
+   values next to it, and does not take the colour of the value (blue, red) */
 .sources {
   position: absolute;
   top: 100%;
@@ -120,9 +120,9 @@ const tone = (l: SourceLine | DamageSourceLine) => sourceTone((l as SourceLine).
   z-index: 20;
   margin-top: 2px;
   padding: 6px 10px;
-  background: rgba(8, 7, 6, 0.96);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-float);
   box-shadow: var(--shadow);
   pointer-events: none;
   color: var(--text);
@@ -145,7 +145,7 @@ th {
 td {
   text-align: right;
 }
-/* dégâts : en-tête des colonnes du minimum et du maximum, écartées l'une de l'autre */
+/* damage: header of the minimum and maximum columns, set apart from each other */
 thead th {
   padding-right: 0;
   font-size: 11px;
@@ -156,8 +156,8 @@ td + td,
 thead th + th + th {
   padding-left: 12px;
 }
-/* dégâts : titre de chaque type en demi-gras ; les sources du physique en retrait sous lui, libellé estompé (un
-   bonus de set garde sa couleur, vert ou or) */
+/* damage: title of each type in semi-bold; the sources of the physical type indented under it, muted label (a set bonus
+   keeps its colour, green or gold) */
 .section > th {
   font-weight: 600;
 }
@@ -167,7 +167,7 @@ thead th + th + th {
 .sub:not(.q-set, .q-set-bonus) > th {
   color: var(--muted);
 }
-/* total : sous un filet, en gras */
+/* total: under a thin line, in bold */
 .total > * {
   padding-top: 3px;
   border-top: 1px solid var(--border);

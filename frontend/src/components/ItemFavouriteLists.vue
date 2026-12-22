@@ -4,9 +4,9 @@ import { listsOf } from '../favourites'
 import { t } from '../i18n'
 
 /**
- * Cadre des listes de favoris où est un objet lu (`itemId` : `ItemRecord.id`), posé sous sa fiche partout où une fiche
- * a un objet lu : un titre à ★ dorée, puis une liste par ligne, dans l'ordre des listes. Absent quand l'objet n'est
- * dans aucune liste ; en lecture seule. La vue qui le montre suit les favoris (`followFavourites()`).
+ * Block of the favourite lists that hold an item read (`itemId`: `ItemRecord.id`), placed under its card wherever a
+ * card shows an item read: a title with a golden ★, then one line per list, in the order of the lists. Absent when no
+ * list holds the item; read-only. The view that shows it follows the favourites (`followFavourites()`).
  */
 const props = defineProps<{ itemId: string }>()
 
@@ -25,12 +25,12 @@ const lists = computed(() => listsOf(props.itemId))
 </template>
 
 <style scoped>
-/* le cadre de la fiche (ItemTooltip), plus serré, 8 px sous elle ; centré comme elle */
+/* the frame of the card (ItemTooltip), tighter, 8 px under it; centred like it */
 .item-favourite-lists {
   margin-top: 8px;
-  background: rgba(8, 7, 6, 0.96);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-float);
   padding: 10px 16px;
   text-align: center;
   font-size: 13px;

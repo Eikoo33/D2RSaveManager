@@ -131,7 +131,6 @@ const treeRows = computed(() => {
   height: 64px;
   flex: none;
   border: 1px solid var(--border);
-  border-radius: 6px;
   background: var(--panel-2);
 }
 .no-image {
@@ -190,6 +189,7 @@ h5 {
   position: static;
   width: fit-content;
   margin: 0;
+  border-radius: var(--radius);
   box-shadow: none;
   pointer-events: auto;
 }

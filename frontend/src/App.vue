@@ -351,7 +351,7 @@ onUnmounted(() => clearTimeout(poll))
   align-items: flex-start;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-float);
   background: #22301f;
   border: 1px solid #3f6b37;
   box-shadow: var(--shadow);

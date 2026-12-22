@@ -52,7 +52,7 @@
   --selected: #4d8dff;
   --blue: #6a8fd8;
   /* charm source of the compositions (statistics, skills): dark blue, distinct from --blue (level raised by the items)
-     and from --q-magic; contrast 4.2:1 on the background of the tooltips, 3.9:1 on --panel, 3.6:1 on --panel-2 */
+     and from --q-magic; contrast 4.1:1 on the background of the tooltips, 3.9:1 on --panel, 3.6:1 on --panel-2 */
   --charm: #4a6fc4;
   /* damage by type, colours of the game (mercenary screen, item cards) */
   --dmg-fire: #ff5a4a;
@@ -110,7 +110,7 @@ body {
   min-height: 100vh;
   background:
     radial-gradient(1200px 600px at 10% -10%, rgba(140, 60, 30, 0.12), transparent 60%),
-    radial-gradient(900px 500px at 110% 10%, rgba(212, 173, 98, 0.06), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, color-mix(in srgb, var(--gold) 6%, transparent), transparent 60%),
     var(--bg);
 }
 
@@ -349,7 +349,7 @@ input[type='number'],
 select {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: 6px 10px;
 }
 
@@ -462,7 +462,7 @@ input::placeholder {
   gap: 8px;
   padding: 4px 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-float);
 }
 .tile-grid > li:hover {
   background: var(--panel-3);
@@ -483,7 +483,6 @@ input::placeholder {
   gap: 4px;
   font-size: 11.5px;
   padding: 1px 7px;
-  border-radius: 999px;
   border: 1px solid var(--border);
   color: var(--muted);
   background: var(--panel-2);
@@ -497,8 +496,8 @@ input::placeholder {
 }
 
 .badge.archived {
-  color: #e5c88f;
-  border-color: #5e4a2b;
+  color: var(--gold-pale);
+  border-color: var(--gold-deep);
 }
 
 .badge.mule {
@@ -557,10 +556,10 @@ input::placeholder {
 .q-inferior {
   color: var(--q-inferior);
 }
-/* name of an item in a list (Items tab, favourites, item search): bold serif, so that the colour of its quality reads
-   (a unique, almost white in a thin stroke) */
+/* name of an item in a list (Items tab, favourites, item search): semi-bold, so that the colour of its quality reads (a
+   unique, almost white in a thin stroke) */
 .item-name {
-  font-family: Georgia, serif;
+  font-family: var(--body);
   font-weight: 600;
 }
 
@@ -580,7 +579,6 @@ kbd {
   padding: 0 5px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: 4px;
   background: var(--panel-2);
 }
 
@@ -626,6 +624,40 @@ kbd {
 .hover-check-host:focus-within .hover-check,
 .checking .hover-check {
   opacity: 1;
+}
+
+/* marks of the items, never a blue frame. The id makes these rules win over the scoped ones of the components, hovering
+   included. A tile (grid, equipment, collection wall): the item shown and the items picked for a move have the same
+   gold frame; only a picked item has a tick in addition (PickMark) */
+#app .tile:is(.sel, .picked, .shown) {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* an unusable item keeps its red background */
+#app .tile:is(.sel, .picked, .shown):not(.unusable) {
+  background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
+}
+/* row of the item shown: gold highlight, and a gold mark on its left */
+#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel)) {
+  background-image:
+    linear-gradient(var(--gold), var(--gold)),
+    linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));
+  background-position:
+    0 0,
+    right 0;
+  background-size:
+    3px 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+}
+/* a copy listed under its group: the mark and the highlight start after the indent, on the line of the group */
+#app .result:has(> .row.child.sel) {
+  background-position:
+    20px 0,
+    right 0;
+  background-size:
+    3px 100%,
+    calc(100% - 20px) 100%;
 }
 
 /* tabs of the header (App.vue) and sub-tabs (.subtabs): plain text, no slab. A bar changes their look with --tab-color,

@@ -351,3 +351,99 @@ describe('tabs of the header and sub-tabs', () => {
     expect(header).toMatch(/box-shadow:\s*inset 0 -2px 0 #0c0b0a,\s*inset 0 -3px 0 var\(--gold-deep\);/)
   })
 })
+
+describe('recessed grids', () => {
+  it('sinks the grid of the items into the page, without a rounded corner', () => {
+    const well = rule(scoped('ItemGrid'), '.cells')
+    expect(well).toContain('border: 1px solid #000;')
+    expect(well).toContain('background-color: #080706;')
+    expect(well).toMatch(
+      /box-shadow:\s*inset 0 3px 8px #000,\s*0 0 0 1px #000,\s*0 0 0 2px #3f3933,\s*0 0 0 3px #000;/,
+    )
+  })
+
+  it('sinks each slot of the equipment, in the gap between two slots', () => {
+    const slot = rule(scoped('EquipmentDoll'), '.slot')
+    expect(slot).toContain('border: 1px solid #000;')
+    expect(slot).toContain('background: #080706;')
+    expect(slot).toMatch(/box-shadow:\s*inset 0 2px 6px #000,\s*0 0 0 1px #3f3933;/)
+  })
+
+  it('keeps the border of an item in the colour of its quality', () => {
+    for (const component of ['ItemGrid', 'EquipmentDoll']) {
+      expect(rule(scoped(component), '.tile')).toContain('border: 1px solid currentColor;')
+    }
+  })
+
+  it('outlines the free spots of a size with green dashes, over a very light fill', () => {
+    const spot = rule(scoped('ItemGrid'), '.spot')
+    expect(spot).toContain('border: 2px dashed #3f9a4d;')
+    expect(spot).toContain('background: rgba(60, 170, 80, 0.06);')
+  })
+
+  it.each(['ItemGrid', 'EquipmentDoll'])('leaves no rounded corner in %s', (component) => {
+    expect(scoped(component)).not.toContain('border-radius')
+  })
+})
+
+describe('marks of the item shown and of the item picked', () => {
+  // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
+  const tile = '#app .tile:is(.sel, .picked, .shown)'
+  const row = '#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel))'
+  const child = '#app .result:has(> .row.child.sel)'
+  const owners = ['ItemGrid', 'EquipmentDoll', 'CollectionTile', 'ItemsView', 'CharacterDetail', 'StashDetail']
+
+  it('gives the same gold frame to the item shown and to the item picked', () => {
+    const mark = rule(css, tile)
+    expect(mark).toContain('border-color: var(--gold);')
+    expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+  })
+
+  it('fills a marked tile with gold, except an unusable item, which keeps the red of the game', () => {
+    expect(rule(css, `${tile}:not(.unusable)`)).toContain('background: linear-gradient(')
+    expect(rule(scoped('ItemGrid'), '.tile.unusable')).toContain('background: var(--unusable-bg);')
+    expect(rule(scoped('EquipmentDoll'), '.tile.unusable')).toContain('background: var(--unusable-bg);')
+  })
+
+  it('lights the row of the item shown, with a gold mark on its left', () => {
+    const mark = rule(css, row)
+    expect(mark).toMatch(
+      /background-image:\s*linear-gradient\(var\(--gold\), var\(--gold\)\),\s*linear-gradient\(90deg,/,
+    )
+    expect(mark).toMatch(/background-size:\s*3px 100%,/)
+  })
+
+  it('puts the gold mark of a copy after the indent, on the line of its group', () => {
+    expect(rule(css, child)).toMatch(/background-position:\s*20px 0,/)
+    expect(rule(css, child)).toMatch(/background-size:\s*3px 100%,\s*calc\(100% - 20px\) 100%;/)
+  })
+
+  it.each(owners)('leaves the marks of %s to the shared rules', (component) => {
+    expect(scoped(component)).not.toMatch(/\.(sel|picked|shown)\b/)
+  })
+
+  it('uses the blue of the former mark nowhere', () => {
+    for (const source of [css, ...Object.values(components)]) expect(source).not.toContain('var(--selected)')
+  })
+
+  it('ticks the picked rows in gold', () => {
+    for (const component of ['CharacterDetail', 'StashDetail']) {
+      expect(rule(scoped(component), '.pick')).toContain('accent-color: var(--gold);')
+    }
+  })
+})
+
+describe('square corners of the items', () => {
+  it.each([
+    'CharacterDetail',
+    'CharacterLayout',
+    'CollectionTile',
+    'ItemMoveDialog',
+    'ItemTile',
+    'ItemsView',
+    'MoveSelectionBar',
+    'StashDetail',
+  ])('leaves no rounded corner in %s', (component) => {
+    expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
+  })
+})

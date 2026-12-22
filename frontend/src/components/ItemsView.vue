@@ -397,7 +397,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: rgba(22, 19, 15, 0.7);
+  background: var(--panel);
 }
 .search input {
   width: 100%;
@@ -428,17 +428,10 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .seg button {
   flex: 1;
-  border-radius: 0;
   padding: 5px 6px;
 }
-.seg button:first-child {
-  border-radius: 6px 0 0 6px;
-}
-.seg button:last-child {
-  border-radius: 0 6px 6px 0;
-}
 .seg button.on {
-  background: #4a3622;
+  background: #2a2118;
   border-color: var(--gold-dim);
   color: var(--gold);
 }
@@ -460,13 +453,12 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .chip {
   padding: 3px 9px;
   font-size: 12.5px;
-  border-radius: 999px;
   background: var(--panel-2);
   border-color: var(--border);
 }
 .chip.on {
   border-color: var(--gold);
-  background: #3a2b1c;
+  background: #2a2118;
 }
 .chip .n {
   color: var(--faint);
@@ -514,7 +506,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   width: 100%;
   text-align: left;
   border: 0;
-  border-bottom: 1px solid rgba(58, 47, 35, 0.6);
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
   padding: 8px 16px;
@@ -526,7 +518,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   align-items: center;
   gap: 4px;
   padding-right: 16px;
-  border-bottom: 1px solid rgba(58, 47, 35, 0.6);
+  border-bottom: 1px solid var(--border);
 }
 .result > .row,
 .result > .row:hover:not(:disabled) {
@@ -547,11 +539,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .result:has(> .row.child) {
   background: rgba(8, 7, 6, 0.35);
-}
-.group-row.sel,
-.result:has(> .row.sel) {
-  background: #2a2118;
-  box-shadow: inset 3px 0 0 var(--gold);
 }
 /* chevron of the banner, drawn: the character "▾", missing from Georgia, fell small on the baseline and read as a comma
    once rotated */
