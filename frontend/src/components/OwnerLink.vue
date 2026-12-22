@@ -3,9 +3,9 @@ import { openOwner } from '../store'
 import { t } from '../i18n'
 
 /**
- * Nom d'un personnage (ou d'un coffre partagé) cliquable : ouvre sa fiche dans l'onglet Characters.
- * Avec `itemId`, l'objet y est sélectionné ; `detail` (son emplacement, par exemple) fait partie du lien. Avec `plain`
- * (fiche en lecture seule d'une copie de sauvegarde), le nom et le détail en simple texte, qui n'ouvrent rien.
+ * Name of a character (or of a shared stash) as a link: opens its sheet in the Characters tab.
+ * With `itemId`, the item is selected there; `detail` (its place, for example) is part of the link. With `plain`
+ * (read-only sheet of a character of a backup), the name and the detail are plain text that opens nothing.
  */
 defineProps<{ ownerType: string; ownerId: string; name: string; itemId?: string; detail?: string; plain?: boolean }>()
 </script>
@@ -32,22 +32,25 @@ defineProps<{ ownerType: string; ownerId: string; name: string; itemId?: string;
 .owner-link {
   cursor: pointer;
 }
-.name,
 .detail {
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 2px;
+  color: var(--faint);
+}
+/* the name is underlined at rest, so that it reads as a link; its place only on hover and focus */
+.owner-link .name {
+  text-decoration: underline 1px var(--gold-deep);
+  text-underline-offset: 3px;
+}
+.owner-link .detail {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 3px;
+}
+.owner-link .name,
+.owner-link .detail {
   transition:
     color 0.15s,
     text-decoration-color 0.15s;
 }
-.detail {
-  color: var(--faint);
-}
-.owner-link:hover .name,
-.owner-link:hover .detail,
-.owner-link:focus-visible .name,
-.owner-link:focus-visible .detail {
+.owner-link:is(:hover, :focus-visible) :is(.name, .detail) {
   color: var(--gold);
   text-decoration-color: currentColor;
 }

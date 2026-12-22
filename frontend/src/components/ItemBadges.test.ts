@@ -49,6 +49,29 @@ describe('status icons of an item', () => {
     expect(b.attributes('title')).toBe('4 châsses (2 remplies)')
   })
 
+  it('writes the meaning of a mark in words after its number', () => {
+    const [resist, ethereal, sockets] = badges(
+      item({
+        ethereal: true,
+        sockets: 2,
+        properties: ['Lightning Resist +11%'],
+        badges: [stat('lightningResist', 0, 11)],
+      }),
+    )
+    const written = (b: typeof resist) => b.findAll('span').map((part) => [part.classes()[0], part.text()])
+    expect(written(resist)).toEqual([
+      ['text', '11%'],
+      ['words', 'lightning resist'],
+    ])
+    // the line of the game stays in the tooltip
+    expect(resist.attributes('title')).toBe('Lightning Resist +11%')
+    expect(written(ethereal)).toEqual([['words', 'Ethereal']])
+    expect(written(sockets)).toEqual([
+      ['text', '2'],
+      ['words', 'sockets'],
+    ])
+  })
+
   it('tints a resistance with the colour of its element, icon and border', () => {
     const [b] = badges(item({ properties: ['Feuerwiderstand +11%'], badges: [stat('fireResist', 0, 11)] }))
     expect(b.classes()).toContain('badge-res-fire')
@@ -88,6 +111,7 @@ describe('status icons of an item', () => {
     expect(img.attributes('style')).toBe(`border-color: ${CLASS_COLOR[1]};`)
     expect(b.find('svg').exists()).toBe(false)
     expect(b.get('.text').text()).toBe('+1 to Fire Skills')
+    expect(b.find('.words').exists()).toBe(false)
     expect(b.attributes('title')).toBe('+1 to Fire Skills (Sorceress Only)')
   })
 
