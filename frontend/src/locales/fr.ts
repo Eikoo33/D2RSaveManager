@@ -912,6 +912,8 @@ const messages: Record<Key, string> = {
   'badge.words.magicFind': 'découverte magique',
   'badge.words.sockets': 'châsses',
   'badge.words.socketsOne': 'châsse',
+  'items.rowsShown': '{shown} lignes affichées sur {total}',
+  'items.rowsShownOne': '{shown} ligne affichée sur {total}',
   'items.more': 'Afficher plus ({n} restants)',
   'items.moreOne': 'Afficher plus ({n} restant)',
   'items.copies': '×{n} exemplaires',

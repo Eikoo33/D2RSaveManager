@@ -250,7 +250,7 @@ describe('search', () => {
       const w = await view()
       expect(text(w.get('.toolbar > div').text())).toBe('0 items · 0 rows')
       expect(w.get('.list .empty').text()).toBe('No item matches the search.')
-      expect(w.find('.more').exists()).toBe(false)
+      expect(w.find('.results-foot button').exists()).toBe(false)
     })
     it.each([
       ['en', ['0 items · 0 rows', '1 item · 1 row', '3 items · 1 row', '12 items · 7 rows']],
@@ -906,20 +906,49 @@ describe('search', () => {
   })
 
   describe('next pages', () => {
+    const foot = (w: W) => text(w.get('.results > .results-foot').text())
+
+    it.each([
+      ['en', ['0 of 0 rows shown', '1 of 1 row shown', '7 of 7 rows shown']],
+      ['fr', ['0 ligne affichée sur 0', '1 ligne affichée sur 1', '7 lignes affichées sur 7']],
+    ] as const)('the foot of the window says in %s that every row is shown', async (language, texts) => {
+      store.status = { ...store.status!, language }
+      const shown = []
+      for (const n of [0, 1, 7]) {
+        items.mockResolvedValue(page(Array.from({ length: n }, (_, i) => [rec(`i${i}`)])))
+        shown.push(foot(await view()))
+      }
+      expect(shown).toEqual(texts)
+    })
+
+    it('the foot counts the rows shown, not the copies of an open group', async () => {
+      items.mockResolvedValue(page([[rec('a'), rec('b')], [rec('c')]], { total: 9, entryTotal: 5 }))
+      const w = await view()
+      expect(foot(w)).toBe('2 of 5 rows shown Show more (3 remaining)')
+      await w.get('.group-row').trigger('click')
+      expect(foot(w)).toBe('2 of 5 rows shown Show more (3 remaining)')
+      expect(w.find('.list .results-foot').exists()).toBe(false)
+    })
+
+    it('the foot is empty until the first answer', async () => {
+      items.mockReturnValue(new Promise(() => {}))
+      expect(foot(await view())).toBe('')
+    })
+
     it.each([
       [1, 'Afficher plus (1 restant)'],
       [2, 'Afficher plus (2 restants)'],
     ])('agrees in French the number of results left: %i', async (left, said) => {
       store.status = { ...store.status!, language: 'fr' }
       items.mockResolvedValueOnce(page([[rec('a')]], { total: 1 + left, entryTotal: 1 + left }))
-      expect((await view()).get('.more button').text()).toBe(said)
+      expect((await view()).get('.results-foot button').text()).toBe(said)
     })
 
     it('“Show more” loads the next page and adds it to the list', async () => {
       items.mockResolvedValueOnce(page([[rec('a')], [rec('b')]], { total: 3, entryTotal: 3 }))
       const w = await view()
       expect(rows(w)).toEqual(['a | Normal', 'b | Normal'])
-      const more = w.get('.more button')
+      const more = w.get('.results-foot button')
       expect(more.text()).toBe('Show more (1 remaining)')
 
       const next = deferred<ItemPage>()
@@ -930,14 +959,14 @@ describe('search', () => {
       next.resolve(page([[rec('c')]], { total: 3, entryTotal: 3 }))
       await flushPromises()
       expect(rows(w)).toEqual(['a | Normal', 'b | Normal', 'c | Normal'])
-      expect(w.find('.more').exists()).toBe(false)
+      expect(w.find('.results-foot button').exists()).toBe(false)
     })
 
     it('a new search starts again from the first page', async () => {
       items.mockResolvedValueOnce(page([[rec('a')]], { total: 2, entryTotal: 2 }))
       const w = await view()
       items.mockResolvedValueOnce(page([[rec('b')]], { total: 2, entryTotal: 2 }))
-      await w.get('.more button').trigger('click')
+      await w.get('.results-foot button').trigger('click')
       await flushPromises()
       items.mockResolvedValueOnce(page([[rec('z')]], { total: 2, entryTotal: 2 }))
       store.revision++

@@ -912,6 +912,8 @@ const messages = {
   'badge.words.magicFind': 'magic find',
   'badge.words.sockets': 'sockets',
   'badge.words.socketsOne': 'socket',
+  'items.rowsShown': '{shown} of {total} rows shown',
+  'items.rowsShownOne': '{shown} of {total} row shown',
   'items.more': 'Show more ({n} remaining)',
   'items.moreOne': 'Show more ({n} remaining)',
   'items.copies': '×{n} copies',

@@ -265,11 +265,6 @@ followFavourites()
               @select="selected = r"
             />
           </template>
-          <div v-if="result && entries.length < result.entryTotal" class="more">
-            <button :disabled="loading" @click="search(false)">
-              {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
-            </button>
-          </div>
         </div>
         <ItemCardColumn
           v-if="selected"
@@ -278,6 +273,17 @@ followFavourites()
           :place="selected"
           @close="selected = null"
         />
+      </div>
+      <div class="results-foot">
+        <template v-if="result">
+          <span>
+            {{ tCount('items.rowsShown', result.entryTotal, { shown: entries.length, total: result.entryTotal }) }}
+          </span>
+          {{ ' ' }}
+          <button v-if="entries.length < result.entryTotal" class="small" :disabled="loading" @click="search(false)">
+            {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
+          </button>
+        </template>
       </div>
     </main>
   </div>
@@ -365,9 +371,18 @@ followFavourites()
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.more {
-  padding: 16px;
-  text-align: center;
+/* foot of the window, under the list that scrolls; its height is the same with and without the button */
+.results-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
 }
 /* the window of the card takes the height of its content, without exceeding the tab: the card then scrolls in it */
 .preview-window {
