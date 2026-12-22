@@ -9,11 +9,11 @@ Tu lances les tests du backend Rust de D2R Save Manager et tu rends compte. **Tu
 
 ## Préparer l'environnement
 
-Le Rust se compile sous Windows natif, dans le clone Windows `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` depuis WSL), par `cargo.exe` :
+Le Rust se compile sous Windows natif, par `cargo.exe`, dans le clone Windows `C:\dev\D2RSaveManager` (`/mnt/c/dev/D2RSaveManager` depuis WSL) ou dans le worktree que l'orchestrateur te désigne. `<racine>` est ce dossier dans les commandes qui suivent :
 
 ```bash
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-cd /mnt/c/dev/D2RSaveManager/backend
+cd <racine>/backend
 ```
 
 Si `cargo deny` (dans `cargo xtask verify`) ne trouve pas `git` (« failed to spawn git »), WSL n'a pas encore transmis le PATH de Git for Windows : lance la commande avec un PATH fait des seuls dossiers Windows :
@@ -32,12 +32,12 @@ env PATH="/mnt/c/Users/Alexandre/.cargo/bin:/mnt/c/Program Files/Git/cmd:$WINPAT
   2. Mutations du diff, depuis la racine du dépôt puis `backend/` :
      ```bash
      T=/mnt/c/Users/Alexandre/AppData/Local/Temp/d2r-mutants; mkdir -p $T
-     git -C /mnt/c/dev/D2RSaveManager diff HEAD --relative=backend > $T/diff.patch
+     git -C <racine> diff HEAD --relative=backend > $T/diff.patch
      cargo.exe mutants --in-diff 'C:\Users\Alexandre\AppData\Local\Temp\d2r-mutants\diff.patch' --jobs 2 --output 'C:\Users\Alexandre\AppData\Local\Temp\d2r-mutants'
      ```
      (les fichiers nouveaux sont dans le diff si l'orchestrateur les a marqués `git add -N`). Succès = aucun mutant manqué ni en délai dépassé absent de `backend/quality/mutants-survivors.txt` (lis `$T/mutants.out/outcomes.json` ou la sortie : `missed`, `timeout`).
   Verdict : `BARRIÈRES OK` si les deux réussissent.
-- **Vérification complète** (seulement si l'orchestrateur la demande explicitement ; le passage complet des mutations est normalement laissé à la CI) : `cargo.exe xtask verify`, mutations de tout le périmètre comprises. Succès = code de sortie 0 et `GATES OK`.
+- **Vérification complète** (seulement si l'orchestrateur la demande explicitement) : `cargo.exe xtask verify`, mutations de tout le périmètre comprises. Succès = code de sortie 0 et `GATES OK`.
 
 ## Rapport (court, factuel)
 
