@@ -536,7 +536,6 @@ p {
   box-sizing: border-box;
   padding: 4px 6px;
   border: 1px solid var(--gold-dim);
-  border-radius: 6px;
   cursor: pointer;
 }
 .member label:hover {

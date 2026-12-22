@@ -9,14 +9,13 @@ import FavouriteListMenu from './FavouriteListMenu.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 
 /**
- * Barre de la sélection d'objets à déplacer : nombre d'objets choisis, « Tout décocher », « Déplacer vers… » (le
- * tampon se remplit depuis la ligne de chaque objet, ou en glissant un objet sur son panneau) et « Ajouter à une
- * liste… ».
- * La fenêtre de déplacement reçoit les objets choisis à son ouverture ; elle reste ouverte même si la sélection se
- * vide pendant le déplacement (son message d'arrêt doit rester lisible).
- * « Ajouter à une liste… » ouvre le menu des listes de favoris (`FavouriteListMenu`, un bouton par liste, puis
- * « Nouvelle liste… ») : la liste choisie, ou créée, reçoit les objets choisis (`addToFavouriteList`, qui résume dans
- * un toast). Le menu se ferme par Échap, par un clic ailleurs et après chaque action ; la sélection reste.
+ * Bar of the selection of items to move: number of picked items, "Unselect all", "Move to…" (the buffer is filled from
+ * the row of each item, or by dragging an item onto its panel) and "Add to a list…".
+ * The move window receives the items picked when it opens; it stays open even if the selection empties during the move
+ * (its stop message must stay readable).
+ * "Add to a list…" opens the menu of the favourite lists (`FavouriteListMenu`, one button per list, then "New list…"):
+ * the chosen or created list receives the picked items (`addToFavouriteList`, which sums up in a toast). The menu
+ * closes with Escape, with a click elsewhere and after each action; the selection stays.
  */
 const moving = ref<ItemRecord[] | null>(null)
 
@@ -75,9 +74,8 @@ function addTo(list: string, create = false) {
   gap: 12px;
   padding: 6px 12px;
   border: 1px solid var(--gold-dim);
-  border-radius: 8px;
 }
-/* le menu des listes s'ouvre sous son bouton */
+/* the menu of the lists opens under its button */
 .add-to-list-menu {
   position: relative;
 }
