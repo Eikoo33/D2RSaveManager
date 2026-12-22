@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T11:23:03Z'
+updated_date: '2026-12-22T11:35:39Z'
 labels:
   - frontend
   - docs
@@ -196,7 +196,7 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 3 | 11 | frontend-developer | Legend row and gold line with the picture of the gold, components LegendRow (no legend row exists today: wired nowhere) and GoldLine (wired in the two sheets) | 2943f867, 4a82cbc3, 503b3eaf / dc1d681b | same joined run | done |
 | 3 | 12 | frontend-developer | Card of an item in three blocks (ItemCardColumn, CopyList), wired where the card exists today | f7a2bc19 / 38d75ad5 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 3 | 13 | frontend-developer | Floating elements rounded (cards, buffer and favourites entries, toast, star menu, open list, tip); floating card moved by its top band, kept inside the window (useDraggableCard) | f7a2bc19 / 38d75ad5 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
-| 3b | 21 | frontend-developer | Decisions of the user: the bar of the sub-tabs of the sheet goes across the whole sheet, above its two columns; the message of the last action is dark with a gold hairline, the text of a failure in red; Cinzel only where the mockup puts it (window titles, tabs, titles of grids and groups), every name in Source Sans 3 | | | in progress |
+| 3b | 21 | frontend-developer | Sub-tab bar of the sheet across the whole sheet, above its two columns, sides of the tabs following the width; message of the last action dark with a gold hairline, text of a failure in red; Cinzel by one shared rule, where the mockup puts it | a245e108, a8b47529 / 24f5ac97 | PASS: 117 files, 2646 tests, 100% lines and branches, build PASS; screenshots EN and FR at 1440, 1280 and 1100 px | done |
 | 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css): zoom steps of the page, no vh / vw in the components, header tabs tighter up to 1345 px, class at-top of the shared window (Settings window centred again) | ac196e5b / 08953e4c | PASS: 114 files, 2544 tests, 100% lines and branches, build PASS | done |
 | 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | 90ed60f5 / 6da553e2 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | 85129f07 / ce1a032e | PASS: 117 files, 2635 tests, 100% lines and branches, build PASS; focus checked in Edge on the Settings window | done |
@@ -312,4 +312,7 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 
 | 2026-12-22 | A press on the veil closes the window and its default action is prevented, so that the focus goes back to the opener; when the opener is gone or disabled, the focus goes to the window underneath; the listener of Tab is on the document, so Tab comes back into the window when the focus was lost; the box focused by program has no outline | developer, accepted by the orchestrator |
 | 2026-12-22 | Settings and Move to… take the focus when they open (Escape closes them at once): behaviour change | developer, accepted by the orchestrator |
+
+| 2026-12-22 | Display font: the mockup decides. In Cinzel: titles of windows, grids and groups, tabs, application name, and the names in the header of a sheet (character, shared stash), of the mercenary, of a skill and of a quest in their detail (the quest follows the skill, the mockup does not draw it), of a unique, runeword or set in its band. In the body font: names in lists, tiles, character cards, item card, detail of a collection entry | user (follow the mockup), detail by the developer |
+| 2026-12-22 | Sub-tabs of the sheet: letters at the size of the mockup, side padding from 12 px down to 6 px with the width of the sheet (7 px at 1440 px, where the mockup draws 12 px), small size under a sheet of 800 px; both languages on one line at 1440 px | developer, accepted by the orchestrator, to show to the user |
 <!-- SECTION:NOTES:END -->
