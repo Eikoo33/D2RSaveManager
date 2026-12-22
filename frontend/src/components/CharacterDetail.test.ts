@@ -2456,6 +2456,16 @@ describe('item card of the Overview, floating beside the grids', () => {
     expect(w.get('.list .item.sel').text()).toContain('Épée')
   })
 
+  it('is closed by the choice of the other weapon set, which is outside the card', async () => {
+    const bow = { ...at(full('Arc', 'equipped', {}, 'Equipment — Right hand'), 11), ownerId: '/Azula' }
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [...PLACED, bow] } as never)
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(w.findAll('.swap button')[1].element)
+    expect(w.find('.tile[title="Arc"]').exists()).toBe(true)
+    expect(card(w).exists()).toBe(false)
+  })
+
   it('leaves the card of the other tabs docked, without a cross, open after a click outside or Escape', async () => {
     const w = await overview()
     await click(tabButton(w, 'Character').element)
