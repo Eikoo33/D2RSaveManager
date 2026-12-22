@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T08:12:20Z'
+updated_date: '2026-12-22T10:05:03Z'
 labels:
   - frontend
 milestone: m-11
@@ -36,3 +37,11 @@ Seen during TASK-104 (graphic base) by a developer who rendered the window, and 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The defect was corrected as a side effect of TASK-104 (branch feature/graphic-base, increment 18: the content of a window scrolls inside its frame), checked by its developer at 500 px of height. This task is kept, reduced: once TASK-104 is merged, write the regression test and take the screenshots of its criteria | user |
+<!-- SECTION:NOTES:END -->
