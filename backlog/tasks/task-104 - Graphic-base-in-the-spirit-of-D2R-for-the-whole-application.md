@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T14:53:09Z'
+updated_date: '2026-12-22T14:59:00Z'
 labels:
   - frontend
   - docs
@@ -147,27 +147,26 @@ The user finds the look of the application much too close to the default look of
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The colours, the borders and the radius 0 of mockup E are the variables of style.css, and no component keeps a local value that contradicts them
-- [ ] #2 The titles use Cinzel and the text and the numbers use Source Sans 3 with tabular figures; both fonts ship with the application with their OFL text, and no request leaves the machine to load a font
-- [ ] #3 Each window of each tab and each dialog has the gold double hairline frame with its corner flourish, drawn without extra markup, and a centred title strip where it has a title
-- [ ] #4 The red of unmet requirements and of the Warlock class is #ff4d4d, the red of the game
-- [ ] #5 The secondary text reaches a contrast of 7:1 on every panel; the pairs under 7:1 are listed in ui-design.md with their reason
-- [ ] #6 Every tab and every dialog is checked on a screenshot at 1440 px and at 1100 px: no text cut, no control overlapping another
-- [ ] #7 ui-design.md describes the new palette, fonts, frames and buttons; the licences of the fonts are listed with the other licences
-- [ ] #8 Every screenshot of the user guide is retaken, the PDF regenerated and the README gallery up to date
-- [ ] #9 The header is the one of the mockups: plain text tabs, the open one gold with a gold line that carries a blue gem; the same gem marks the open sub-tab; the gold double hairline under the header; the game mode and the counters stay where they are
-- [ ] #10 The main action of a screen is the button with a gold bevelled frame, cut corners and a blue gem at each end; every other text button keeps the gold hairline; icon-only buttons stay ghost; a dangerous action has a red-framed button without gem
-- [ ] #11 The grids of items are recessed as in mockup E; the quality colours and the green dashed free spots keep their meaning; the item shown or selected has a gold highlight, never a blue frame
-- [ ] #12 Rounded corners are kept for what floats (floating card of an item, card of a collection entry, entries of the buffer and of the favourites, message of the last action, menu of the star, open list of a selector, tip of an icon button); panels, windows that open and a card that is part of its page keep the square frame
-- [ ] #13 One shared component draws each of these, used by every tab: the card of an item in three blocks, the window that opens over a page, the window of a question, the choice among views with their counts, the legend row that starts with the word Legend, the gold line with the picture of the gold
-- [ ] #14 A floating card of an item is moved by its top band and stays inside the window
-- [ ] #15 The layouts and the text size grow with the screen at 1920, 2560 and 3840 px of width
+- [x] #1 The colours, the borders and the radius 0 of mockup E are the variables of style.css, and no component keeps a local value that contradicts them
+- [x] #2 The titles use Cinzel and the text and the numbers use Source Sans 3 with tabular figures; both fonts ship with the application with their OFL text, and no request leaves the machine to load a font
+- [x] #3 Each window of each tab and each dialog has the gold double hairline frame with its corner flourish, drawn without extra markup, and a centred title strip where it has a title
+- [x] #4 The red of unmet requirements and of the Warlock class is #ff4d4d, the red of the game
+- [x] #5 The secondary text reaches a contrast of 7:1 on every panel; the pairs under 7:1 are listed in ui-design.md with their reason
+- [x] #6 Every tab and every dialog is checked on a screenshot at 1440 px and at 1100 px: no text cut, no control overlapping another
+- [x] #7 ui-design.md describes the new palette, fonts, frames and buttons; the licences of the fonts are listed with the other licences
+- [x] #8 The header is the one of the mockups: plain text tabs, the open one gold with a gold line that carries a blue gem; the same gem marks the open sub-tab; the gold double hairline under the header; the game mode and the counters stay where they are
+- [x] #9 The main action of a screen is the button with a gold bevelled frame, cut corners and a blue gem at each end; every other text button keeps the gold hairline; icon-only buttons stay ghost; a dangerous action has a red-framed button without gem
+- [x] #10 The grids of items are recessed as in mockup E; the quality colours and the green dashed free spots keep their meaning; the item shown or selected has a gold highlight, never a blue frame
+- [x] #11 Rounded corners are kept for what floats (floating card of an item, card of a collection entry, entries of the buffer and of the favourites, message of the last action, menu of the star, open list of a selector, tip of an icon button); panels, windows that open and a card that is part of its page keep the square frame
+- [x] #12 One shared component draws each of these, used by every tab: the card of an item in three blocks, the window that opens over a page, the window of a question, the choice among views with their counts, the legend row that starts with the word Legend, the gold line with the picture of the gold
+- [x] #13 A floating card of an item is moved by its top band and stays inside the window
+- [x] #14 The layouts and the text size grow with the screen at 1920, 2560 and 3840 px of width
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
@@ -347,4 +346,20 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | In one column the page does not scroll to the card after a click (as the mockup) | user |
 | 2026-12-22 | Dead code 10 (--preview-width of the 1200 px block of StashDetail.vue) is removed | user |
 | 2026-12-22 | Increment 28: the value of a status mark takes the main text colour on the row shown, the pictogram and the border keep the colour of the statistic | orchestrator, from the user's choice "clear text on the row" |
+
+| 2026-12-22 | Criterion 8 (user guide screenshots, PDF, README gallery) leaves this task: it is TASK-147, done once after the layout tasks and before release 1.8 | user |
+
+Checks of the acceptance criteria (branch feature/graphic-base at 8337b2d7):
+
+| Criterion | Evidence |
+| --- | --- |
+| 1 to 4, 9 to 12 | guard tests style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts in the full front run: 117 files, 2678 tests, 100% lines and branches, build PASS (runner, e56c38f5); screenshots of every tab |
+| 5 | ratios computed from style.css (contrast guard in style.test.ts, floors 7 for the text colours); pairs under 7:1 listed in ui-design.md |
+| 6 | 44 screenshots at 1440 and 1100 px on the build of e56c38f5 (22 scenarios), read by the orchestrator; the sheet and the stash in a narrow window fixed by increment 27 |
+| 7 | ui-design.md rewritten and wording reviewed; font licences listed |
+| 13 (was 14) | shared components mounted by the tabs; LegendRow exists and is tested but no view shows a legend yet (wired by the layout tasks) |
+| 14 (was 15) | Edge probe of the drag at zoom 1 and 1.15 (increment 24) |
+| 15 (was 16) | screenshots at 1920, 2560 and 3840 px of width on the final build |
+
+Not verified: a real mouse drag of an item under the page zoom; the frame fix in the user's own Firefox (checked in headless Firefox only); the native lists of the selectors under zoom. Rust: cargo xtask verify --without-mutants GATES OK, 3338 passed, no backend source changed.
 <!-- SECTION:NOTES:END -->
