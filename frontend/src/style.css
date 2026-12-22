@@ -44,6 +44,9 @@
   /* warning, that does not stop the action, and the border of its badge */
   --warn: #ffcc66;
   --warn-border: #6b5320;
+  /* what the application does by itself (scheduled scan, daily backup), and the border of its badge */
+  --automatic: #9fc7e8;
+  --automatic-border: #2f4a61;
   /* items of the move buffer: button and mark, distinct from the gold (chosen, shown) */
   --buffer: #4fc3d9;
   /* duplicated game identifier (duped item): orange mark, distinct from the gold (chosen), from the cyan (buffer) and
@@ -539,6 +542,123 @@ input::placeholder {
 .title-strip > button {
   letter-spacing: normal;
   white-space: nowrap;
+}
+
+/* page of a tab with its settings in a column on the right: .settings-page fills the tab and holds .settings-grid,
+   whose two children are the main part and the settings window. The view sets two widths on .settings-page:
+   --side-width for the column, --side-width-narrow for the column of a narrow page. The row has the height of the tab:
+   each window scrolls inside its frame.
+   A dialog (PopWindow) goes next to .settings-page, not inside it: some browsers place a fixed element in its query
+   container, not in the page */
+.settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-width);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--window-gap);
+  height: 100%;
+  padding: var(--window-gap);
+}
+
+.settings-page {
+  container: settings-page / inline-size;
+  height: 100%;
+}
+@container settings-page (width <= 1300px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr) var(--side-width-narrow);
+  }
+}
+
+/* foot of a window, after its .window-body: it stays visible (Save, pager of a history). Its content is on the right */
+.window-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+/* field of a form: its label above (.field-label), its input, its hint under it (.field-hint, also used alone under a
+   row of the form); a <strong> of a hint is the part that must be read */
+.form-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.form-field > input[type='text'] {
+  width: 100%;
+}
+.field-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.field-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.field-hint strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* facts of a state (last, next…): a <dl>, one line per fact, its label then its value, a badge after the value */
+.state-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+.state-facts dt {
+  color: var(--muted);
+}
+.state-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.state-facts .badge {
+  margin-left: 6px;
+  font-weight: normal;
+}
+
+/* row of a history (backups, scans); .error: a file or the whole run failed. The columns belong to the view.
+   .history-cause: why it failed, on a second line of the grid of the row, after its date and its trigger */
+.history-row {
+  border-bottom: 1px solid var(--border);
+}
+.history-row.error {
+  background: color-mix(in srgb, var(--game-red) 7%, transparent);
+  box-shadow: inset 2px 0 0 var(--game-red);
+}
+.history-cause {
+  grid-column: 3 / -1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: var(--game-red);
+}
+
+/* badge of what started a backup or a scan (class="badge trigger-badge <trigger>", the trigger of the API in lower
+   case): by the user, by the application alone, by the game; the other triggers keep the colours of .badge */
+.trigger-badge {
+  justify-self: start;
+}
+.trigger-badge.manual {
+  color: var(--gold-pale);
+  border-color: var(--gold-deep);
+}
+.trigger-badge:is(.daily, .scheduled) {
+  color: var(--automatic);
+  border-color: var(--automatic-border);
+}
+.trigger-badge:is(.game_start, .game, .game_stop, .live) {
+  color: var(--warn);
+  border-color: var(--warn-border);
 }
 
 /* grid of item tiles (ItemTile in li): the columns widen to fill the full width (fixed tracks left an empty strip on

@@ -156,6 +156,8 @@ describe('variables of the colours shared by the components', () => {
     ['--ok-border', '#35603a'],
     ['--warn', '#ffcc66'],
     ['--warn-border', '#6b5320'],
+    ['--automatic', '#9fc7e8'],
+    ['--automatic-border', '#2f4a61'],
     ['--chosen-bg', '#2a2118'],
     ['--spot-line', '#3f9a4c'],
     ['--spot-bg', 'rgba(60, 170, 80, 0.06)'],
