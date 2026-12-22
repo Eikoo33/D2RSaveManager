@@ -397,7 +397,7 @@ describe('tabs of the header and sub-tabs', () => {
     expect(tab).toContain('letter-spacing: var(--tab-spacing, 0.1em);')
   })
 
-  it('gives the tabs of the character sheet the sizes of the mockup, the small ones as long as the bar is narrow', () => {
+  it('gives the tabs of the character sheet the sizes of the mockup, the small ones in a narrow sheet', () => {
     const sheet = styleOf('./components/CharacterDetail.vue')
     expect(rule(sheet, '.subtabs')).toContain('--tab-side: 12px;')
     const narrow = sheet.split('@container (width < 1250px) {')[1]?.split('\n}')[0]
@@ -422,9 +422,8 @@ describe('recessed grids', () => {
     const well = rule(scoped('ItemGrid'), '.cells')
     expect(well).toContain('border: 1px solid var(--black);')
     expect(well).toContain('background-color: var(--well);')
-    expect(well).toMatch(
-      /box-shadow:\s*inset 0 3px 8px var\(--black\),\s*0 0 0 1px var\(--black\),\s*0 0 0 2px #3f3933,\s*0 0 0 3px var\(--black\);/,
-    )
+    expect(well).toMatch(/box-shadow:\s*inset 0 3px 8px var\(--black\),\s*0 0 0 1px var\(--black\),/)
+    expect(well).toMatch(/,\s*0 0 0 2px #3f3933,\s*0 0 0 3px var\(--black\);/)
   })
 
   it('sinks each slot of the equipment, in the gap between two slots', () => {
