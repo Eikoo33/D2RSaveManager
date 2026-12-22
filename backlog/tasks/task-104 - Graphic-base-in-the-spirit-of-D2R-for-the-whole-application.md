@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T09:44:59Z'
+updated_date: '2026-12-22T09:53:42Z'
 labels:
   - frontend
   - docs
@@ -253,4 +253,8 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Shared variables for the repeated colours: ok, warn, chosen-bg, spot-line, spot-bg, veil, well, mark-bg; a test refuses a literal written in three components or more | developer |
 | 2026-12-22 | Title of the header hidden up to 1600 px, to keep a margin over the 1560 px measured in French | orchestrator |
 | 2026-12-22 | Sub-tabs of the sheet: at the sizes of the mockup they still take two lines at 1440 px, because their bar sits in the left column of the sheet (410 px for 533 px in English, 660 px in French). One line needs the bar across the whole sheet, as the mockup draws it: a layout change proposed for TASK-105, to be confirmed by the user | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Accepted on the screenshot transfer-picked.png: the tick of a picked item sits in the bottom left corner of its tile | user |
 <!-- SECTION:NOTES:END -->
