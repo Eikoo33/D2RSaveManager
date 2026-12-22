@@ -331,11 +331,24 @@ The composable returns the answer (`info`) and the loading flag (`loading`), giv
 3. shows the loading text until the answer, then drops an answer that arrives after the key changed;
 4. reports a failure with `toastError` (an error toast) and stays empty.
 
-The block itself is `CopiesPanel`, a presentational component. It is a `section.card-block`. It shows, in this order:
+The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
 1. the title band (`.card-band`): the item type icon, the name in the quality colour `tone`, and the count, faint;
 2. the "only copy" sentence, when there is a single copy;
 3. the copies, as a `CopyList` (see [List of copies](#list-of-copies-copylist)).
+
+| Prop of `CopiesPanel` | Type | What it does |
+|---|---|---|
+| `loading` | `boolean` | "Loading…" is shown while there is no answer yet |
+| `info` | `{ name, owners }` or null | the name and the copies; null before the answer |
+| `count` | `string` | the text of the count, on the right of the band |
+| `only` | `string` | the sentence shown when there is one copy |
+| `tone` | `'unique' \| 'runeword'` | the quality colour of the name (`q-unique`, `q-runeword`) |
+| `itemId`, `readOnly` | optional | handed to `CopyList` |
+
+- Its default slot holds the picture of the item, before the name.
+- The global class `card-band` of `style.css` gives its band the display font.
+- `UniquePanel` and `RunewordPanel` use it.
 
 `SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner.
 
@@ -851,7 +864,7 @@ How `nameFit` chooses the size:
 | `.facts` "Found on" | `formatDate(find.foundAt)` | `collection.detail.foundAt` |
 | `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
 | `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
-| `.copies-title` | "2 copies in the saves", or "1 copy in the saves": the number of copies, not of lines. It is a title in the display font | `collection.detail.copies`, `collection.detail.copiesOne` |
+| `h4.copies-title` | "2 copies in the saves", or "1 copy in the saves": the number of copies, not of lines. The shared rule of `style.css` gives it the display font. The component sets its size, its gold colour and the hairline above it | `collection.detail.copies`, `collection.detail.copiesOne` |
 | `.copies` | one line per copy, or per item holding several copies (`groupCopies`), see below | `collection.detail.socketedIn` |
 | `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
 
@@ -1730,6 +1743,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
+| `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
 | `weaponSets.ts` | the two views of the choice of the weapon set |
 
 ### Window over the page (`PopWindow`)
@@ -1875,14 +1889,14 @@ Six components open a `PopWindow`. A guard test of `style.test.ts` holds this li
 
 It renders joined buttons in a `div.views` with `role="group"`, named by `label` (`aria-label`). The button of the open view has the class `on` and `aria-pressed="true"`.
 
-| Prop | What it is |
-|---|---|
-| `v-model` (required) | the value of the open view |
-| `label` | the name of the choice, for a screen reader |
-| `options` | the views, in the order of the buttons. Each is `{ value, label, count?, title? }` |
-| `showLabel` | writes `label` above the buttons too (`span.selector-label`, `aria-hidden`) |
-| `wide` | the buttons share the full width of the column |
-| `compact` | low buttons, which hold in the line of a title |
+| Prop | Type | What it is |
+|---|---|---|
+| `v-model` | a `string` or a `number`, required | the value of the open view |
+| `label` | `string` | the name of the choice, for a screen reader |
+| `options` | `{ value, label, count?, title? }[]` | the views, in the order of the buttons |
+| `showLabel` | `boolean`, optional | writes `label` above the buttons too (`span.selector-label`, `aria-hidden`) |
+| `wide` | `boolean`, optional | the buttons share the full width of the column |
+| `compact` | `boolean`, optional | low buttons, which hold in the line of a title |
 
 - An option with a `count` shows it after its label, in `span.count`, through `formatNumber`.
 - The `title` of an option is the full name of a view whose label is short. It shows on hover.
@@ -1909,25 +1923,27 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 
 1. the picture of the gold, `assets/gold.png`. Its `alt` is `gold.picture`: "Gold" / « Or »;
 2. where the gold is, a text chosen by `place`;
-3. the amount, in bold, through `formatNumber`.
+3. the amount, in a `b`, through `formatNumber`.
 
-| Prop | What it is |
-|---|---|
-| `place` | `character`, `personalStash` or `stash` |
-| `amount` | the amount of gold |
+| Prop | Type | What it is |
+|---|---|---|
+| `place` | `'character' \| 'personalStash' \| 'stash'` | where the gold is. It chooses the text `gold.<place>` |
+| `amount` | `number` | the amount of gold |
 
-| `place` | Key | English / French | Used by |
+It emits no event.
+
+| `place` | Key | English / French | Used by, and the amount it gets |
 |---|---|---|---|
-| `character` | `gold.character` | "Character:" / « Personnage : » | the header of `CharacterDetail`, with `character.gold` |
-| `personalStash` | `gold.personalStash` | "Personal stash:" / « Coffre personnel : » | the header of `CharacterDetail`, with `character.stashGold` |
-| `stash` | `gold.stash` | "Stash:" / « Coffre : » | the header of `StashDetail`, with `stash.gold` |
+| `character` | `gold.character` | "Character:" / « Personnage : » | the header of `CharacterDetail`, with the field `gold` of the character |
+| `personalStash` | `gold.personalStash` | "Personal stash:" / « Coffre personnel : » | the header of `CharacterDetail`, with the field `stashGold` of the character |
+| `stash` | `gold.stash` | "Stash:" / « Coffre : » | the header of `StashDetail`, with `StashInfo.gold` |
 
 ### Pick mark (`PickMark`)
 
-`PickMark` is the tick of an item picked for a move, on its tile. It is a `span.pick-mark` with a "✓", `aria-hidden`. It has no prop.
+`PickMark` is the tick of an item picked for a move, on its tile. It is a `span.pick-mark` with a "✓", `aria-hidden`. It has no prop and emits no event.
 
-- `ItemGrid` and `EquipmentDoll` place it in the bottom left corner of the tile (classes `corner corner-left corner-bottom`), only on a picked item.
-- A screen reader reads the state from the `aria-pressed` of the tile, not from the mark.
+- `ItemGrid` and `EquipmentDoll` place it in the bottom left corner of the tile (classes `corner corner-left corner-bottom`), only on a picked item (`isPicked` of `selection.ts`).
+- A screen reader reads the state from the tile, not from the mark: `aria-pressed` for a picked item, `aria-current` for the item shown.
 - A read-only sheet of a backup shows no pick. The items of a backup have the ids of the live items, so a pick made elsewhere must not show there.
 - The gold mark shared with the item shown is described in [Marks of the item shown and of the picked items](#marks-of-the-item-shown-and-of-the-picked-items).
 
@@ -1937,20 +1953,23 @@ It renders joined buttons in a `div.views` with `role="group"`, named by `label`
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description | a top band (`.where`), then `ItemTooltip`. The description is never cut and never scrolls | never |
+| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
 
-| Prop | What it is |
-|---|---|
-| `item` | the `DescribedItem` shown |
-| `itemId` | the `ItemRecord.id` of the item, for the favourite lists and the copy to mark |
-| `wearer` | the wearer, given to `ItemTooltip` for the unmet requirements |
-| `readOnly` | read-only sheet of a backup: no favourite lists, and the copies as plain text |
-| `place` | the `ItemRecord` of the item: the band shows its owner, its place and its size |
-| `size` | without `place`: the band shows the size alone |
-| `copies` | true by default. False hides the third block |
-| `floating` | the card floats over the page, and its band moves it |
+| Prop | Type | What it is |
+|---|---|---|
+| `item` | `DescribedItem` | the item shown |
+| `itemId` | `string` | the `ItemRecord.id` of the item, for the favourite lists and the copy to mark |
+| `wearer` | `Wearer`, optional | the wearer, given to `ItemTooltip` for the unmet requirements |
+| `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
+| `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
+| `size` | `boolean`, optional | without `place`: the band shows the size alone |
+| `copies` | `boolean`, true by default | false hides the third block |
+| `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
+
+- It emits no event.
+- `ItemPlace` is a type of `bufferPlace.ts`. It holds the fields of an `ItemRecord` that the band reads: `id`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `locationLabel`. So an `ItemRecord` is an `ItemPlace`.
 
 The top band:
 
@@ -1958,8 +1977,9 @@ The top band:
 |---|---|
 | `place` given | the owner, the place, the size and the archive folder (see below) |
 | `size` given, and the item has an inventory size | the size alone |
-| `floating`, with nothing else | a band with the size, or empty: a floating card always has its band, because the band moves it |
-| otherwise | no band |
+| otherwise | no band, floating card included |
+
+A floating card without a band has no grip, so it cannot be moved. Both floating cards of the application get a `place`.
 
 With `place`, the band shows:
 
@@ -1982,20 +2002,22 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `ItemsView`, card of the selected item | `place` |
 | `CharacterDetail`, card of the selected item | `wearer`, `read-only`, `size` |
 | `StashDetail`, card of the selected item | `size` |
-| `MoveView`, card of the hovered item | `place`, `copies` false, `floating` |
+| `MoveView`, card of the hovered item | `place`, `copies` false, `floating`. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, card of the hovered item | `place`, `copies` false, `floating` |
 
 ### List of copies (`CopyList`)
 
 `CopyList` lists the copies of an item, one line each (`ul.owners`). `CopiesPanel` uses it for a unique and a runeword, and `SetPanel` for each piece of a set.
 
-| Prop | What it is |
-|---|---|
-| `owners` | the copies, `SetOwner[]` |
-| `itemId` | the copy whose card is shown: its line gets the class `self` |
-| `readOnly` | the owners as plain text, without a link |
+| Prop | Type | What it is |
+|---|---|---|
+| `owners` | `SetOwner[]` | the copies: owner, place, folder of an archived owner |
+| `itemId` | `string`, optional | the copy whose card is shown: its line gets the class `self` |
+| `readOnly` | `boolean`, optional | the owners as plain text, without a link (`OwnerLink` with `plain`) |
 
-A line holds:
+It emits no event.
+
+A line is a `li`. It holds:
 
 1. an `OwnerLink`: the owner, then its place (`locationLabel`) as `detail`. It gets the `itemId` of the copy, so the click opens the sheet on the item. A place that is too long is cut with "…";
 2. a `FolderBadge` with the folder of an archived owner.
@@ -2055,6 +2077,8 @@ The band of a card has the class `grip` of `style.css`. The class draws a mark o
 |---|---|---|
 | 0 | "I" | `layout.weaponSet` with `{ n: 'I' }`: "Weapon set I" / « Jeu d'armes I » |
 | 1 | "II" | `layout.weaponSet` with `{ n: 'II' }`: "Weapon set II" / « Jeu d'armes II » |
+
+These options have no `count`.
 
 `layout.weaponSets` names the group of the two buttons: "Weapon set" / « Jeu d'armes ». `CharacterLayout` and `SkillTreesPanel` use it.
 
@@ -2126,7 +2150,7 @@ What a component must know:
 - It uses `--screen-width` and `--screen-height` instead. They are the size of the window in the unit of the enlarged page: `calc(100vw / var(--z))` and `calc(100vh / var(--z))`.
 - `App.vue` gives `.app` the height `--screen-height`. `PopWindow` limits its window with both variables.
 - A media query sees the real window, not the enlarged page. From the first step, the page is never narrower than 1565 px (1800 / 1.15).
-- The property `zoom` is written once, on `#app`.
+- The property `zoom` enlarges once, on `#app`. One other rule writes it, to cancel it: the frame of a window (see [Windows of a page](#windows-of-a-page)).
 - A script that compares a pointer distance with a distance of the page divides by the zoom (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)).
 
 ### Windows of a page
@@ -2143,6 +2167,7 @@ A window is a column or a big block of a tab. It has the class `window` of `styl
 | `.dialog` | the window that opens over the page: the same frame, with a shadow. Only `PopWindow` uses it, with its title strip `.dialog-title` |
 
 - The frame is one image, `assets/frame.svg`: two gold hairlines and a flourish at each corner. `border-image` cuts it in nine slices. A pseudo-element `::before` of the window draws it over the 1 px border, so the window needs no extra markup.
+- The `::before` cancels the zoom of the page: `zoom: calc(1 / var(--z))`. Its `inset` (-1 px) and its `border` (24 px) are multiplied by `--z`, so the frame keeps its size in the enlarged page. Firefox cuts a `border-image` at the wrong places inside an element zoomed by CSS `zoom`, and stretches the corners along the sides.
 - An image cannot read the CSS variables. The golds of `frame.svg` are written in the file, and a test checks that they are the golds of the palette.
 - The frame is drawn in the box of the window. It would scroll away with the content, so the content scrolls, not the window.
 - `--window-pad` is the padding of a window: 4 px by default, the inside of the frame. A window sets a larger value for its content. The title strip takes the padding back, so it always touches the frame.
@@ -2219,7 +2244,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left |
+| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The row sets `--badge-color` to `--text`. `ItemBadges` reads it for an icon without a colour of its own, which is `--muted` elsewhere. An icon with a colour of its own keeps it: a statistic (inline colour), `.badge-ethereal`, `.badge-skilltab`, `.badge-sockets` |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
 - An unusable item (`.unusable`) keeps its red background under the gold frame.

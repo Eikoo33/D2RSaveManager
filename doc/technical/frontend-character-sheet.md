@@ -1175,127 +1175,35 @@ Only the preview of the character sheet passes a wearer (`CharacterDetail`, comp
 
 ### Shared components of the sheet
 
-Other screens use these components and this module too. This section describes them and their use on the sheet.
+Other screens use these components and this module too. [frontend.md, Shared components](frontend.md#shared-components) describes each of them once: its role, its props and its events. This section only tells how the sheet uses them.
 
 #### `ItemCardColumn`
 
-The application uses this component wherever it shows the card of an item. It is a `div.card-column` of three blocks. Each block has the global class `card-block` of `style.css`. This class gives the block its frame.
+The card of an item. See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn).
 
-| Block | Content | Rendered when |
-|---|---|---|
-| 1. `div.card-block.description` | the band `div.where`, then `ItemTooltip` | always |
-| 2. `ItemFavouriteLists` | the favourite lists that hold the item | `readOnly` is not set, and a list holds the item |
-| 3. `SetPanel`, `UniquePanel`, `RunewordPanel` | the pieces of the set, or the copies of the unique or of the runeword | `copies` is true |
-
-Each panel of the third block renders only for an item of its kind.
-
-Props:
-
-| Prop | Type | What it does |
-|---|---|---|
-| `item` | `DescribedItem` | the item described |
-| `itemId` | `string` | its `ItemRecord.id`: the favourite lists and the copy to mark |
-| `wearer` | `Wearer`, optional | handed to `ItemTooltip`, for the requirements not met |
-| `readOnly` | `boolean`, optional | no favourite lists, and the owners of the copies as plain text |
-| `place` | `ItemRecord`, optional | the band shows the owner, the place and the size of the item, and the folder of an archived owner |
-| `size` | `boolean`, optional | the band shows the size alone (`ItemSize`) |
-| `copies` | `boolean`, true by default | false leaves out the third block |
-| `floating` | `boolean`, optional | the card floats over the page: rounded blocks, and its band becomes the grip that moves it |
-
-- It emits no event.
-- The band is rendered in one of these cases:
-  - `floating` is set;
-  - `place` is given;
-  - `size` is set and the item has a size.
-- `useDraggableCard` of `draggableCard.ts` moves a floating card. A docked card never moves.
-- The page places the column and gives it its width.
-
-Where it is used:
-
-| Screen | Props besides `item` and `itemId` |
-|---|---|
-| `CharacterDetail` | `wearer`, `read-only`, `size` |
-| `StashDetail` | `size` |
-| `ItemsView` | `place` |
-| `MoveView`, `FavouritesView` | `place`, `copies` false, `floating` |
+- `CharacterDetail` renders it for the selected item, with `wearer`, `read-only` and `size` (see [Preview](#preview)).
+- `StashDetail` renders it for the selected item, with `size`.
+- On both sheets the card is docked in its page. Its band shows the size alone.
 
 #### `CopyList` and `CopiesPanel`
 
-`CopyList` lists the copies of an item, one `li` per copy.
+`CopyList` lists the copies of an item. `CopiesPanel` is the block of the copies of a unique or of a runeword. See [frontend.md, List of copies](frontend.md#list-of-copies-copylist) and [frontend.md, Copies of a unique or a runeword](frontend.md#copies-of-a-unique-or-a-runeword).
 
-| Prop | Type | What it does |
-|---|---|---|
-| `owners` | `SetOwner[]` | the copies: owner, place, folder of an archived owner |
-| `itemId` | `string`, optional | the copy with this id gets the class `self` |
-| `readOnly` | `boolean`, optional | the owner is plain text (`OwnerLink` with `plain`) |
-
-- Each line is an `OwnerLink`, with the place as its `detail`. A `FolderBadge` follows for an archived owner.
-- It emits no event.
-- `CopiesPanel` uses it. `SetPanel` uses it under each piece of a set.
-
-`CopiesPanel` is the block of the copies of a unique or of a runeword (`section.copies-panel.card-block`).
-
-| Prop | Type | What it does |
-|---|---|---|
-| `loading` | `boolean` | "Loading…" is shown while there is no answer yet |
-| `info` | `{ name, owners }` or null | the name and the copies; null before the answer |
-| `count` | `string` | the text of the count, on the right of the band |
-| `only` | `string` | the sentence shown when there is one copy |
-| `tone` | `'unique' \| 'runeword'` | the quality colour of the name (`q-unique`, `q-runeword`) |
-| `itemId`, `readOnly` | optional | handed to `CopyList` |
-
-- Its default slot holds the picture of the item, before the name.
-- Its band is a `div.card-band`. The global class `card-band` of `style.css` gives it the display font.
-- `UniquePanel` and `RunewordPanel` use it.
+- They show in the third block of the card of the selected item.
+- On the sheet of a backup, `readOnly` reaches `CopyList`: the owners are plain text (see [Layouts and panels](#layouts-and-panels)).
 
 #### `GoldLine`
 
-The gold of a character or of a shared stash, on one line (`span.gold-line`).
-
-| Prop | Type | What it does |
-|---|---|---|
-| `place` | `'character' \| 'personalStash' \| 'stash'` | where the gold is. It chooses the text `gold.<place>` |
-| `amount` | `number` | the amount, written through `formatNumber` |
-
-It renders, in order:
-
-1. the picture of the gold, `assets/gold.png`, whose `alt` is `gold.picture` ("Gold" / « Or »);
-2. the text of the place;
-3. the amount in a `b`.
-
-It emits no event.
+The gold of a character or of a shared stash, on one line. See [frontend.md, Gold line](frontend.md#gold-line-goldline).
 
 | Used by | `place` |
 |---|---|
-| the header of `CharacterDetail` | `character`, then `personalStash` |
+| the header of `CharacterDetail` | `character`, then `personalStash` (see [Header of the sheet](#header-of-the-sheet)) |
 | the header of `StashDetail` | `stash` |
 
 #### `ViewSelector` and `weaponSets.ts`
 
-`ViewSelector` is the choice among a few views, one open at a time. It draws joined buttons in a `div.views` with `role="group"`.
-
-| Prop | Type | What it does |
-|---|---|---|
-| `v-model` | a `string` or a `number`, required | the value of the open view |
-| `label` | `string` | the name of the choice, as the `aria-label` of the group |
-| `options` | `{ value, label, count?, title? }[]` | the views, in the order of the buttons |
-| `showLabel` | `boolean`, optional | writes `label` above the buttons |
-| `wide` | `boolean`, optional | the buttons share the full width of the column |
-| `compact` | `boolean`, optional | low buttons, which hold in the line of a title |
-
-- The `count` of an option is written after its label, through `formatNumber`.
-- The `title` of an option is the tooltip of a button whose label is short.
-- The button of the open view has the class `on` and `aria-pressed="true"`.
-- A click on a button sets the model to its `value`.
-
-`weaponSets.ts` exports `weaponSetOptions()`. It returns the two options of the weapon-set toggle:
-
-| `value` | `label` | `title` |
-|---|---|---|
-| 0 | I | `layout.weaponSet` with I: "Weapon set I" / « Jeu d'armes I » |
-| 1 | II | `layout.weaponSet` with II |
-
-These options have no `count`.
+`ViewSelector` is the choice among a few views. `weaponSetOptions()` of `weaponSets.ts` gives the two options of the weapon-set toggle, I and II. See [frontend.md, View selector](frontend.md#view-selector-viewselector) and [frontend.md, Weapon set options](frontend.md#weapon-set-options-weaponsetsts).
 
 Where the sheet uses them:
 
@@ -1304,13 +1212,12 @@ Where the sheet uses them:
 | `CharacterLayout`, in the title of the equipment | `label` `layout.weaponSets`, `compact`, `options` `weaponSetOptions()` | its `weaponSet` |
 | `SkillTreesPanel`, above the trees | `label` `layout.weaponSets`, `show-label`, `options` `weaponSetOptions()` | its `weaponSet` |
 
-Both models are bound to the `weaponSet` of `CharacterDetail`. `ItemsView` and `CollectionWall` use `ViewSelector` too.
+Both models are bound to the `weaponSet` of `CharacterDetail`.
 
 #### `PickMark`
 
-This component is the tick on the tile of an item picked for a move. It is a `span.pick-mark` with `aria-hidden="true"`. It has no prop and emits no event.
+The tick on the tile of an item picked for a move. See [frontend.md, Pick mark](frontend.md#pick-mark-pickmark).
 
-- `ItemGrid` and `EquipmentDoll` render it on the tile of a picked item (`isPicked` of `selection.ts`). It stands in the bottom left corner (`corner corner-left corner-bottom`).
+- `ItemGrid` and `EquipmentDoll` render it on the tile of a picked item, in its bottom left corner.
 - They never render it with `readOnly`.
-- The tile itself tells the state to screen readers: `aria-pressed` for a picked item, `aria-current` for the item shown.
-- The gold frame of the tile is not in the component. Global rules of `style.css` draw it on a tile with the class `sel` (the item shown) or `picked`.
+- The gold frame of the tile is not in the component. See [frontend.md, Marks of the item shown and of the picked items](frontend.md#marks-of-the-item-shown-and-of-the-picked-items).
