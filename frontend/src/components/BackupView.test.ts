@@ -15,6 +15,9 @@ const AZULA = {
   name: 'Azula',
   folder: '',
   className: 'Amazon',
+  gold: 0,
+  stashGold: 0,
+  files: [] as string[],
   homonymFolders: [] as string[],
 } as CharacterInfo
 const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
@@ -186,21 +189,58 @@ describe('windows that follow each other', () => {
   })
 })
 
-describe('sheet of a character of a backup', () => {
-  it('opens outside the Restore window, over the page, and gives the four windows back when closed', async () => {
+describe('height of the Restore window', () => {
+  it('follows .copy-head, which the window shows only while a backup is open', async () => {
     copies.mockResolvedValue([{ day: '20261217-ROTW', date: '2026-12-17', characterCount: 1 }])
     vi.spyOn(api, 'backupCharacters').mockResolvedValue([AZULA])
+    const w = await view()
+    expect(w.find('.work .copy-head').exists()).toBe(false)
+    await w.get('.restore .copy').trigger('click')
+    await flushPromises()
+    expect(w.find('.work .copy-head').exists()).toBe(true)
+    await w.get('.copy-head button.back').trigger('click')
+    expect(w.find('.work .copy-head').exists()).toBe(false)
+  })
+})
+
+describe('sheet of a character of a backup', () => {
+  /** the tab with the sheet of Azula opened from its row, which has the focus */
+  async function sheetOpen() {
+    copies.mockResolvedValue([{ day: '20261217-ROTW', date: '2026-12-17', characterCount: 1 }])
+    vi.spyOn(api, 'backupCharacters').mockResolvedValue([AZULA])
+    vi.spyOn(api, 'backupCharacter').mockReturnValue(new Promise(() => {}))
     config.backup = backupOverview()
     vi.spyOn(api, 'backup').mockResolvedValue(backupOverview())
-    const w = mount(BackupView, { global: { stubs: { CharacterDetail: true } } })
+    const w = mount(BackupView, { attachTo: document.body })
     await flushPromises()
     await w.get('.restore .copy').trigger('click')
     await flushPromises()
-    await w.get('.restore .character').trigger('click')
-    expect(w.find('.backup-sheet .backup-banner').exists()).toBe(true)
-    expect(w.find('.window .backup-sheet').exists()).toBe(false)
-    await w.get('.backup-sheet button.back').trigger('click')
-    expect(w.find('.backup-sheet').exists()).toBe(false)
-    expect(w.findAll('.window').map((e) => e.classes()[0])).toEqual(['state', 'restore', 'history', 'settings'])
+    const row = w.get<HTMLElement>('.restore .character')
+    row.element.focus()
+    await row.trigger('click')
+    return { w, row: row.element }
+  }
+
+  it('opens in a window over the four windows of the tab, outside the page they share', async () => {
+    const { w } = await sheetOpen()
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261217-ROTW', '', 'Azula')
+    const sheet = w.get('[role="dialog"]')
+    expect(sheet.get('.sheet-name').text()).toBe('Azula')
+    expect(sheet.element.contains(document.activeElement)).toBe(true)
+    // a fixed element inside the page would be placed in it by some browsers: it is a query container
+    expect(w.find('.settings-page [role="dialog"]').exists()).toBe(false)
+    expect(titles(w)).toEqual(['Backup of the saves', 'Restore', 'History', 'Settings'])
+  })
+
+  it.each([
+    ['Escape', (w: W) => w.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })],
+    ['the cross', (w: W) => w.get('[role="dialog"] button.close').trigger('click')],
+  ])('closes with %s: the focus goes back to its row, in the characters left as they were', async (_by, close) => {
+    const { w, row } = await sheetOpen()
+    await close(w)
+    expect(w.find('[role="dialog"]').exists()).toBe(false)
+    expect(w.get('.restore .character').element).toBe(row)
+    expect(document.activeElement).toBe(row)
+    expect(api.backupCharacters).toHaveBeenCalledTimes(1)
   })
 })

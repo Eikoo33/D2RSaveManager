@@ -317,6 +317,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
   it('opens every dialog in the shared window', () => {
     expect(using(/<PopWindow\b/)).toEqual([
       'AboutDialog',
+      'BackupSheet',
       'CollectionRestoreDialog',
       'DataImportDialog',
       'DialogHost',
@@ -350,6 +351,17 @@ describe('frame of the windows of the page and of the dialogs', () => {
     const box = rule(scoped('PopWindow'), '.dialog')
     expect(box).toContain('width: min(var(--pop-w), calc(var(--screen-width) - 32px));')
     expect(box).toContain('max-height: calc(var(--screen-height) - 32px);')
+  })
+
+  // a sheet is as high as its parent: without a height of the window, it would have none
+  it('gives a dialog of a set height that height, limited to the page, without padding around its content', () => {
+    expect(rule(scoped('PopWindow'), '.dialog.sized')).toContain(
+      'height: min(var(--pop-h), calc(var(--screen-height) - 32px));',
+    )
+    const body = rule(scoped('PopWindow'), '.sized > .dialog-body')
+    expect(body).toContain('flex: 1;')
+    expect(body).toContain('padding: 0;')
+    expect(body).toContain('overflow: hidden;')
   })
 
   it('gives a dialog a deep shadow', () => {
@@ -749,6 +761,18 @@ describe('page of the backups', () => {
     expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-rows: minmax(0, 1fr);')
   })
 
+  it('gives an open backup the height of its characters, and keeps three rows of the history', () => {
+    const open = rule(scoped('BackupView'), '.work:has(.copy-head)')
+    expect(open).toContain('grid-template-rows: auto minmax(var(--history-min), 1fr);')
+    expect(rule(scoped('BackupView'), '.work')).toContain('--history-min: 210px;')
+    // a row of the history takes two lines in a narrow page
+    expect(rule(narrow('BackupView'), '.work')).toContain('--history-min: 270px;')
+  })
+
+  it('writes the result of a backup and its folder on the same line', () => {
+    expect(rule(scoped('BackupState'), '.run-result code')).not.toContain('display:')
+  })
+
   it('puts the state next to the backups to restore, narrower in a narrow page', () => {
     expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-columns: 372px minmax(0, 1fr);')
     expect(rule(narrow('BackupView'), '.top-row')).toContain('grid-template-columns: 256px minmax(0, 1fr);')
@@ -765,13 +789,18 @@ describe('page of the backups', () => {
     expect(rule(scoped('BackupRestore'), '.character-row :deep(.check)')).toContain('display: none;')
   })
 
-  it('hides the four windows behind the sheet of a character, which covers the page', () => {
-    expect(rule(scoped('BackupView'), '.backup-view')).toContain('position: relative;')
-    expect(rule(scoped('BackupView'), '.settings-grid:has(.backup-sheet)')).toContain('visibility: hidden;')
-    const sheet = rule(scoped('BackupRestore'), '.backup-sheet')
-    expect(sheet).toContain('position: absolute;')
-    expect(sheet).toContain('inset: 0;')
-    expect(sheet).toContain('visibility: visible;')
+  it('writes the result of a restore in a band of the full width, under the header of the sheet', () => {
+    expect(rule(scoped('CharacterDetail'), 'header')).toContain('flex-wrap: wrap;')
+    const band = rule(scoped('BackupSheet'), '.outcome')
+    expect(band).toContain('flex: 0 0 100%;')
+    // after ✕, the last element of the header
+    expect(band).toContain('order: 1;')
+    // the path where the character was set aside has no space
+    expect(band).toContain('overflow-wrap: anywhere;')
+  })
+
+  it('shows the keyboard focus on a row of the characters of a backup', () => {
+    expect(rule(scoped('BackupRestore'), '.character:focus-visible')).toContain('outline: 2px solid var(--gold);')
   })
 
   it('folds the rows of the history on the width of the page, not of the browser window', () => {

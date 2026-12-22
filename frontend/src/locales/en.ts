@@ -347,6 +347,7 @@ const messages = {
   'restore.backToCopies': 'All backups',
   'restore.backToCharacters': 'Characters of the backup',
   'restore.noCharacters': 'No character in this backup.',
+  'restore.readOnly': 'Read only',
   'restore.restore': 'Restore',
   'restore.confirmTitle': 'Restore {name}?',
   'restore.confirmText':

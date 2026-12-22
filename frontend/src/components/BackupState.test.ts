@@ -137,7 +137,7 @@ describe('Back up now', () => {
     await flushPromises()
     expect(runButton(w).attributes('disabled')).toBeUndefined()
     expect(reason(w)).toEqual([])
-    expect(result(w)).toEqual(['3 files copied to /backups/20261208-ROTW'])
+    expect(result(w)).toEqual(['3 files copied to /backups'])
     expect(toasts()).toEqual([])
   })
 
@@ -155,17 +155,24 @@ describe('Back up now', () => {
 
 describe('result of the last run, under the button', () => {
   it('is written as soon as the state is read, without a click: it survives a reload of the page', () => {
-    const w = view({ lastRun: backupRun(1, { copiedFiles: 2, targetDirs: ['D:\\Backups\\20261208-ROTW'] }) })
-    expect(result(w)).toEqual(['2 files copied to D:\\Backups\\20261208-ROTW'])
-    expect(w.get('.run-result code').text()).toBe('D:\\Backups\\20261208-ROTW')
+    const lastRun = backupRun(1, { copiedFiles: 2, targetDirs: ['D:\\Backups\\20261208-ROTW'] })
+    const w = view({ dir: 'D:\\Backups', lastRun })
+    expect(result(w)).toEqual(['2 files copied to D:\\Backups'])
+    expect(w.get('.run-result code').text()).toBe('D:\\Backups')
     expect(w.get('.run-result').classes()).not.toContain('error-text')
   })
 
-  it('names every filled folder, or a dash when no game mode had files', () => {
-    const targetDirs = ['/backups/20261208-ROTW', '/backups/20261208-EXPANSION']
-    const w = view({ lastRun: backupRun(1, { copiedFiles: 2, targetDirs }) })
-    expect(result(w)).toEqual(['2 files copied to /backups/20261208-ROTW, /backups/20261208-EXPANSION'])
-    expect(result(view({ lastRun: backupRun(2, { targetDirs: [] }) }))).toEqual(['0 files copied to —'])
+  it('names the backup folder once, whatever the number of dated folders filled', () => {
+    const targetDirs = ['ROTW', 'ROTW-HC', 'EXPANSION', 'EXPANSION-HC'].map((mode) => `/backups/20261208-${mode}`)
+    const w = view({ lastRun: backupRun(1, { copiedFiles: 19, targetDirs }) })
+    expect(result(w)).toEqual(['19 files copied to /backups'])
+  })
+
+  it.each([
+    ['no game mode had files', { lastRun: backupRun(1, { targetDirs: [] }) }, '0 files copied to —'],
+    ['no folder is set any more', { dir: '', lastRun: backupRun(1, { copiedFiles: 2 }) }, '2 files copied to —'],
+  ])('writes a dash in place of the folder when %s', (_case, over, line) => {
+    expect(result(view(over))).toEqual([line])
   })
 
   it.each([
@@ -174,7 +181,7 @@ describe('result of the last run, under the button', () => {
   ])('agrees with the number of copied files in %s', (language, texts) => {
     store.status = { language } as Status
     const written = [0, 1, 2].flatMap((n) =>
-      result(view({ lastRun: backupRun(n + 1, { copiedFiles: n, targetDirs: ['/b'] }) })),
+      result(view({ dir: '/b', lastRun: backupRun(n + 1, { copiedFiles: n }) })),
     )
     expect(written).toEqual(texts)
   })
@@ -191,7 +198,7 @@ describe('result of the last run, under the button', () => {
     const w = view()
     await runButton(w).trigger('click')
     await flushPromises()
-    expect(result(w)).toEqual(['1 file copied to /backups/20261208-ROTW', 'git push : rejected'])
+    expect(result(w)).toEqual(['1 file copied to /backups', 'git push : rejected'])
     expect(w.findAll('.run-result')[1].classes()).toContain('error-text')
     expect(toasts()).toEqual([])
   })
@@ -199,7 +206,7 @@ describe('result of the last run, under the button', () => {
   it('leaves out the remark of git that is not an error', () => {
     const git = { gitStatus: 'COMMITTED', gitMessage: 'No upstream branch: not pushed' } as const
     const lastRun = backupRun(1, { copiedFiles: 1, ...git })
-    expect(result(view({ lastRun }))).toEqual(['1 file copied to /backups/20261208-ROTW'])
+    expect(result(view({ lastRun }))).toEqual(['1 file copied to /backups'])
   })
 })
 

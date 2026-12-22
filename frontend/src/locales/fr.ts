@@ -349,6 +349,7 @@ const messages: Record<Key, string> = {
   'restore.backToCopies': 'Tous les backups',
   'restore.backToCharacters': 'Personnages du backup',
   'restore.noCharacters': 'Aucun personnage dans ce backup.',
+  'restore.readOnly': 'Lecture seule',
   'restore.restore': 'Restaurer',
   'restore.confirmTitle': 'Restaurer {name} ?',
   'restore.confirmText':
