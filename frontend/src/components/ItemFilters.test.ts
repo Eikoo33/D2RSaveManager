@@ -85,11 +85,39 @@ describe('search window', () => {
     w.unmount()
   })
 
-  it('asks for the reset of the filters', async () => {
-    const w = show({ q: 'ber' })
-    await w.get('.filters > button').trigger('click')
-    expect(w.emitted('reset')).toHaveLength(1)
-    expect(w.emitted('change')).toBeUndefined()
+  it('has no button to reset the filters: the one of the results bar is the only one', () => {
+    const w = show({ q: 'ber', quality: 'unique' })
+    expect(w.findAll('button').map((b) => b.text())).not.toContain('Reset filters')
+    w.unmount()
+  })
+})
+
+describe('layout of the window', () => {
+  /** body of a rule of the style of the component */
+  const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0]
+
+  it('scrolls the filters alone, between the search field and the export', () => {
+    const w = show()
+    expect([...w.get('.filters-window').element.children].map((e) => e.className)).toEqual([
+      'window-title',
+      'search-field',
+      'filters scroll',
+      'export-foot',
+    ])
+    expect(rule('.filters')).toContain('flex: 1;')
+    expect(rule('.filters')).toContain('min-height: 0;')
+    for (const fixed of ['.search-field', '.export-foot']) expect(rule(fixed)).toContain('flex: none;')
+    w.unmount()
+  })
+
+  it.each([
+    ['en', 'Full export', 'Export the whole inventory, whatever the search'],
+    ['fr', 'Export complet', "Exporter tout l'inventaire, quelle que soit la recherche"],
+  ] as const)('explains the export under its button (%s)', (language, label, hint) => {
+    store.status = { ...store.status!, language }
+    const w = show()
+    expect(w.get('.export-foot button.export').text()).toBe(label)
+    expect(w.get('.export-foot > p').text()).toBe(hint)
     w.unmount()
   })
 })

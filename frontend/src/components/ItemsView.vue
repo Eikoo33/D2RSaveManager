@@ -9,7 +9,6 @@ import OwnerLink from './OwnerLink.vue'
 import ItemFilters from './ItemFilters.vue'
 import ItemResultRow from './ItemResultRow.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
-import ExportMenu from './ExportMenu.vue'
 import BufferMark from './BufferMark.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
@@ -194,7 +193,6 @@ followFavourites()
             <option value="level">{{ t('sort.levelReq') }}</option>
           </select>
         </label>
-        <ExportMenu />
       </div>
       <div class="filter-strip">
         <div class="active">
