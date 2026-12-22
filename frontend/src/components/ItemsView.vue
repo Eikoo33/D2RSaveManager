@@ -30,6 +30,8 @@ const page = ref(0)
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
+/** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
+const labels = reactive(new Map<string, string>())
 let requestId = 0
 let timer: number | undefined
 
@@ -41,6 +43,7 @@ async function search(reset = true) {
     const res = await api.items({ ...query, page: p, size: PAGE_SIZE })
     if (id !== requestId) return
     result.value = res
+    rememberLabels(res)
     page.value = p
     entries.value = reset ? res.entries : [...entries.value, ...res.entries]
     if (reset) {
@@ -54,6 +57,11 @@ async function search(reset = true) {
   } finally {
     if (id === requestId) loading.value = false
   }
+}
+
+function rememberLabels({ qualities, categories, codes = [], owners }: ItemPage) {
+  for (const [filter, facets] of Object.entries({ quality: qualities, category: categories, code: codes, owner: owners }))
+    for (const { key, label } of facets) labels.set(`${filter}:${key}`, label)
 }
 
 watch(
@@ -92,6 +100,29 @@ watch(
 
 function change(filters: Partial<ItemFilterValues>) {
   Object.assign(query, filters)
+}
+
+/** filters that have a value, in the order of the search window: the name of the filter, if its value needs it */
+const activeFilters = computed(() => {
+  const label = (filter: 'quality' | 'category' | 'code' | 'owner') => labels.get(`${filter}:${query[filter]}`)
+  const all: { filter: keyof ItemFilterValues; name?: string; value?: string }[] = [
+    { filter: 'q', name: t('items.searchLabel'), value: query.q.trim() },
+    { filter: 'scope', name: t('items.location'), value: t(`items.${query.scope}`) },
+    { filter: 'quality', name: t('items.quality'), value: label('quality') },
+    { filter: 'category', name: t('items.type'), value: label('category') },
+    { filter: 'code', name: t('items.type'), value: label('code') },
+    { filter: 'ethereal', value: t('items.etherealOnly') },
+    { filter: 'buffered', value: t('items.bufferedOnly') },
+    { filter: 'minSockets', name: t('items.minSockets'), value: String(query.minSockets) },
+    { filter: 'owner', name: t('items.owner'), value: label('owner') },
+  ]
+  return all.filter(({ filter, value }) => query[filter] !== NO_FILTER[filter] && value)
+})
+
+/** removes filters from their line; the button clicked may leave with them, so the list takes the focus for the arrows */
+function clear(filters: Partial<ItemFilterValues>) {
+  change(filters)
+  listEl.value!.focus()
 }
 
 /** a banner groups the copies of the same unique / set item; a click opens or closes it */
@@ -164,8 +195,33 @@ followFavourites()
         </label>
         <ExportMenu />
       </div>
+      <div class="filter-strip">
+        <div class="active">
+          <template v-if="activeFilters.length">
+            <span>{{ t('items.filters') }}</span>
+            {{ ' ' }}
+            <ul class="chip-list">
+              <li v-for="{ filter, name, value } in activeFilters" :key="filter">
+                <span v-if="name" class="muted">{{ name }}{{ ' ' }}</span>
+                {{ value }}
+                <button
+                  class="ghost remove"
+                  :title="t('items.removeFilter')"
+                  @click="clear({ [filter]: NO_FILTER[filter] })"
+                >
+                  ✕
+                </button>
+              </li>
+            </ul>
+            {{ ' ' }}
+            <button class="small" @click="clear(NO_FILTER)">{{ t('items.reset') }}</button>
+          </template>
+          <template v-else>{{ t('items.noFilter') }}</template>
+        </div>
+        <div class="help">{{ t('items.listHelp') }}</div>
+      </div>
       <div class="card-beside">
-        <div ref="listEl" class="list scroll">
+        <div ref="listEl" class="list scroll" tabindex="-1">
           <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
             <button
@@ -241,8 +297,40 @@ followFavourites()
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 8px 16px 6px;
+}
+/* active filters, then the help of the list at the right; the help goes under them when the width is too short */
+.filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 0 16px 7px;
   border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+.filter-strip .active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.filter-strip .chip-list {
+  color: var(--text);
+}
+.filter-strip .remove {
+  padding: 0 4px;
+  font-size: 12px;
+}
+.filter-strip .help {
+  margin-left: auto;
+  font-size: 12.5px;
+}
+/* the focus given to the list only serves the arrows: the selected row is the mark */
+.list:focus {
+  outline: none;
 }
 .spacer {
   flex: 1;

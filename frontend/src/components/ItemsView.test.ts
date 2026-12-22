@@ -462,6 +462,173 @@ describe('search', () => {
     })
   })
 
+  describe('active filters, above the results', () => {
+    const FACETS = page([], {
+      qualities: [{ key: 'unique', label: 'Unique', count: 3 }],
+      categories: [{ key: 'char', label: 'Charms', count: 5 }],
+      codes: [{ key: 'cm1', label: 'Small Charm', count: 2 }],
+      owners: [{ key: 'c1', label: 'Lydia', count: 7 }],
+    })
+    const strip = (w: W) => text(w.get('.filter-strip .active').text())
+    const chips = (w: W) => w.findAll('.filter-strip li')
+    const chipTexts = (w: W) => chips(w).map((c) => text(c.text()))
+    const cross = (w: W, label: string) => chips(w).find((c) => text(c.text()).startsWith(label))!.get('button')
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      items.mockImplementation(async () => ({ ...FACETS, entries: [] }))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    /** sets every filter of the search window */
+    async function setAll(w: W) {
+      await w.get('input[type=search]').setValue(' shako ')
+      await w.findAll('.filters [role="group"] button')[1].trigger('click')
+      await chip(w, 'Unique').trigger('click')
+      await chip(w, 'Charms').trigger('click')
+      await flushPromises()
+      await chip(w, 'Small Charm').trigger('click')
+      const [ethereal, buffered] = w.findAll('.filters input[type=checkbox]')
+      await ethereal.setValue(true)
+      await buffered.setValue(true)
+      const [sockets, owner] = w.findAll('.opt select')
+      ;(sockets.element as HTMLSelectElement).selectedIndex = 3
+      await sockets.trigger('change')
+      await owner.setValue('c1')
+      await vi.advanceTimersByTimeAsync(220)
+    }
+
+    it.each([
+      ['en', 'No filter.'],
+      ['fr', 'Aucun filtre.'],
+    ] as const)('says in %s that there is none; the sort and blank text are not filters', async (language, said) => {
+      store.status = { ...store.status!, language }
+      const w = await view()
+      await w.get('.toolbar select').setValue('owner')
+      await w.get('input[type=search]').setValue('  ')
+      expect(strip(w)).toBe(said)
+      expect(chips(w)).toEqual([])
+      expect(w.find('.filter-strip button').exists()).toBe(false)
+    })
+
+    it('shows one chip per filter, its name and its value, in the order of the search window', async () => {
+      const w = await view()
+      await setAll(w)
+      expect(strip(w)).toMatch(/^Filters: /)
+      expect(chipTexts(w)).toEqual([
+        'Search shako ✕',
+        'Location Active ✕',
+        'Quality Unique ✕',
+        'Type Charms ✕',
+        'Type Small Charm ✕',
+        'Ethereal only ✕',
+        'In the buffer only ✕',
+        'Min. sockets 3 ✕',
+        'Owner Lydia ✕',
+      ])
+    })
+
+    it('says “Filtres :” in French', async () => {
+      store.status = { ...store.status!, language: 'fr' }
+      const w = await view()
+      await w.get('.filters input[type=checkbox]').setValue(true)
+      expect(strip(w)).toBe('Filtres : Éthérés uniquement ✕ Réinitialiser les filtres')
+      expect(cross(w, 'Éthérés').attributes('title')).toBe('Retirer ce filtre')
+    })
+
+    it('the cross of a chip removes its filter alone', async () => {
+      const w = await view()
+      await setAll(w)
+      const all = {
+        ...DEFAULTS,
+        q: ' shako ',
+        scope: 'active',
+        quality: 'unique',
+        category: 'char',
+        code: 'cm1',
+        ethereal: true,
+        buffered: true,
+        minSockets: 3,
+        owner: 'c1',
+      }
+      expect(lastQuery()).toEqual(all)
+      const left: Record<string, unknown> = { ...all }
+      for (const [label, name] of [
+        ['Search', 'q'],
+        ['Location', 'scope'],
+        ['Quality', 'quality'],
+        ['Type Small', 'code'],
+        ['Ethereal', 'ethereal'],
+        ['In the buffer', 'buffered'],
+        ['Min. sockets', 'minSockets'],
+        ['Owner', 'owner'],
+        ['Type Charms', 'category'],
+      ] as const) {
+        expect(cross(w, label).attributes('title')).toBe('Remove this filter')
+        await cross(w, label).trigger('click')
+        await vi.advanceTimersByTimeAsync(220)
+        left[name] = DEFAULTS[name]
+        expect(lastQuery()).toEqual(left)
+      }
+      expect(strip(w)).toBe('No filter.')
+    })
+
+    it('the cross of the type also removes the size of the charms, in a single search', async () => {
+      const w = await view()
+      await setAll(w)
+      const before = items.mock.calls.length
+      await cross(w, 'Type Charms').trigger('click')
+      await flushPromises()
+      expect(items.mock.calls.length).toBe(before + 1)
+      expect(lastQuery()).toMatchObject({ category: '', code: '', quality: 'unique' })
+    })
+
+    it('“Reset filters” removes them all and keeps the sort', async () => {
+      const w = await view()
+      await w.get('.toolbar select').setValue('owner')
+      await setAll(w)
+      const reset = w.get('.filter-strip .active > button')
+      expect(reset.text()).toBe('Reset filters')
+      await reset.trigger('click')
+      await vi.advanceTimersByTimeAsync(220)
+      expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
+      expect(strip(w)).toBe('No filter.')
+    })
+
+    it('keeps the name of a value that the last results no longer offer', async () => {
+      const w = await view()
+      await setAll(w)
+      items.mockResolvedValue(EMPTY)
+      store.revision++
+      await flushPromises()
+      expect(chipTexts(w)).toEqual(
+        expect.arrayContaining(['Quality Unique ✕', 'Type Charms ✕', 'Type Small Charm ✕', 'Owner Lydia ✕']),
+      )
+    })
+
+    it('gives the focus to the list once a chip or the reset is gone, so that the arrows still work', async () => {
+      const w = await view(document.body)
+      const list = w.get('.list').element
+      await setAll(w)
+      await cross(w, 'Quality').trigger('click')
+      expect(document.activeElement).toBe(list)
+      w.get<HTMLInputElement>('input[type=search]').element.focus()
+      await w.get('.filter-strip .active > button').trigger('click')
+      expect(document.activeElement).toBe(list)
+    })
+
+    it.each([
+      ['en', 'Click a row to see the item. ↑ ↓ to navigate.'],
+      ['fr', "Cliquez sur une ligne pour voir l'objet. ↑ ↓ pour naviguer."],
+    ] as const)('gives the help of the list in %s, with or without a filter', async (language, help) => {
+      store.status = { ...store.status!, language }
+      const w = await view()
+      expect(w.get('.filter-strip .help').text()).toBe(help)
+      await w.get('.filters input[type=checkbox]').setValue(true)
+      expect(w.get('.filter-strip .help').text()).toBe(help)
+    })
+  })
+
   it('searches again after a new scan', async () => {
     await view()
     store.revision++
