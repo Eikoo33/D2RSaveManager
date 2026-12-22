@@ -411,7 +411,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 
 #### Guard tests of the styles
 
-Four test files guard the graphic base of the front end. They test no module of their own: they read `style.css` and the components as text, or mount whole views. The rules they guard are in [frontend.md, Global styles](../technical/frontend.md#global-styles).
+Four test files guard the graphic base of the front end. They test no module of their own. Three of them read the styles and the components as text. The fourth, `windows.test.ts`, mounts whole views. The rules they guard are in [frontend.md, Global styles](../technical/frontend.md#global-styles).
 
 | Test file | What it reads | What it guards |
 |---|---|---|
@@ -422,39 +422,51 @@ Four test files guard the graphic base of the front end. They test no module of 
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, so that `style.test.ts` can read it.
-- The components are read from their folder with `import.meta.glob`. A new component is covered without being declared.
-- happy-dom applies neither the media queries nor the zoom. So the rules are checked as text, not as a rendering.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`. So `style.test.ts` can read it.
+- The tests that read the components find them in their folder with `import.meta.glob`. They cover a new component without any declaration.
+- happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 
 The lists of these tests are exact sets, like the ledgers:
 
 | List | Test file | What it holds |
 |---|---|---|
-| `COLOURS`, `RADII`, `FONTS` | `localStyles.test.ts` | per component, each literal it may write, with its reason. A literal that left its component must leave the list. A component that no longer exists must leave it too |
+| `COLOURS`, `RADII`, `FONTS` | `localStyles.test.ts` | per component, each literal it may write, with its reason |
 | `TITLES` | `style.test.ts` | the selectors of the single rule that gives the display font |
-| the six components that open a `PopWindow` | `style.test.ts` | the dialogs. No other component may write a veil, the frame of a dialog nor `aria-modal` |
+| the six components that open a `PopWindow` | `style.test.ts` | the dialogs |
 | the five tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
 | the windows of each view | `windows.test.ts` | per view, the name of each window and the title of its strip |
 | the steps of the zoom | `screen.test.ts` | width, height and zoom of each step |
 
+Two more rules go with these lists:
+
+- A literal that left its component must leave `COLOURS`, `RADII` or `FONTS`. A component that no longer exists must leave them too.
+- Only `PopWindow` may write a veil, the frame of a dialog or `aria-modal`.
+
 What a developer does:
 
-- A new literal colour, rounded corner or font in a component goes into the list of `localStyles.test.ts`, with its reason. A variable of `style.css` is preferred.
-- `localStyles.test.ts` refuses a literal colour written in three components or more. Such a colour gets a variable.
-- A new dialog is built on `PopWindow` and added to the list of `style.test.ts`.
-- A new window of a tab is added to the list of its view in `windows.test.ts`.
+- Prefer a variable of `style.css` to a literal colour, rounded corner or font in a component.
+- Add a new literal to its list in `localStyles.test.ts`, with its reason.
+- `localStyles.test.ts` refuses a literal colour written in three components or more. Give such a colour a variable.
+- Build a new dialog on `PopWindow`. Add it to the list of `style.test.ts`.
+- Add a new window of a tab to the list of its view in `windows.test.ts`.
 
 #### Windows and layouts are looked at in a browser
 
-happy-dom renders no layout. It gives no size and no position to an element, and applies no media query. It does not move the focus when Tab is pressed either.
+happy-dom renders no layout. It gives no size and no position to an element. It applies no media query. It does not move the focus when Tab is pressed.
 
-So a change that touches a window or a layout is looked at in a real browser before its merge, with the [visual check](#test-levels) of the application on a copy of the saves:
+So look at a change of a window or of a layout in a real browser before its merge. Use the [visual check](#test-levels) of the application, on a copy of the saves. Look at:
 
 - a window that opens over the page, its place and its scroll;
 - the layout of a tab at several widths;
-- the path of the keyboard focus: Tab, Shift+Tab, the focus given back when a window closes.
+- the path of the keyboard focus with Tab and Shift+Tab;
+- the focus given back when a window closes.
 
-The tests still pin what they can read: the rules as text, the attributes, the element that has the focus after a call, and the handler of Tab called with a key event.
+The tests still pin what they can read:
+
+- the rules as text;
+- the attributes;
+- the element that has the focus after a call;
+- the handler of Tab, called with a key event.
 
 ## Work organisation: orchestrator and agents
 
