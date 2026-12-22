@@ -515,7 +515,7 @@ select.on {
   max-height: 0;
   overflow: hidden;
   border-radius: var(--radius);
-  background: #2a2118;
+  background: var(--chosen-bg);
   border: 1px solid transparent;
   transition:
     max-height 0.18s,

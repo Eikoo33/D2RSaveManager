@@ -437,7 +437,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   padding: 5px 6px;
 }
 .seg button.on {
-  background: #2a2118;
+  background: var(--chosen-bg);
   border-color: var(--gold-dim);
   color: var(--gold);
 }
@@ -464,7 +464,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .chip.on {
   border-color: var(--gold);
-  background: #2a2118;
+  background: var(--chosen-bg);
 }
 .chip .n {
   color: var(--faint);

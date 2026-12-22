@@ -167,11 +167,11 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   /* item smaller than the slot: centred */
   align-items: center;
   justify-content: center;
-  border: 1px solid #000;
-  background: #080706;
+  border: 1px solid var(--black);
+  background: var(--well);
   /* the rim is drawn in the gap between two slots */
   box-shadow:
-    inset 0 2px 6px #000,
+    inset 0 2px 6px var(--black),
     0 0 0 1px #3f3933;
 }
 /* footprint of the dragged item: white slot if it is free and accepts the item, red otherwise */
@@ -211,7 +211,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   top: 1px;
   right: 1px;
   padding: 1px;
-  background: rgba(8, 7, 6, 0.8);
+  background: var(--mark-bg);
 }
 /* duplicated game identifier: its mark in the top left corner */
 .tile .corner-left {

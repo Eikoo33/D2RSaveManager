@@ -692,7 +692,7 @@ header {
   flex: none;
   border: 2px solid var(--border-strong);
   object-fit: cover;
-  background: #000;
+  background: var(--black);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 .portrait.abbr {

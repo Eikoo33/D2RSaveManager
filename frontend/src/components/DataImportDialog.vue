@@ -235,7 +235,7 @@ onMounted(() => cancelButton.value!.focus({ preventScroll: true }))
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--veil);
   display: grid;
   place-items: center;
   z-index: 95;
@@ -303,9 +303,9 @@ li + li {
 /* warning: yellow, like the other warnings */
 .fewer,
 .won {
-  border-left: 3px solid #ffcc66;
+  border-left: 3px solid var(--warn);
   padding-left: 8px;
-  color: #ffcc66;
+  color: var(--warn);
 }
 /* choice between the dated collections: a frame, one radio button per answer */
 .dated-choice {

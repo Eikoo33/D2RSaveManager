@@ -370,7 +370,7 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   padding: 8px 12px;
   border: 1px solid var(--gold-dim);
   border-radius: var(--radius);
-  background: #2a2118;
+  background: var(--chosen-bg);
 }
 .backup-banner .label {
   flex: 1;
@@ -388,7 +388,7 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   gap: 4px;
   font-size: 16px;
   font-weight: 600;
-  color: #9fd49a;
+  color: var(--ok);
 }
 .restored p {
   margin: 0;

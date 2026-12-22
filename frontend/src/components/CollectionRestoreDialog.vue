@@ -201,7 +201,7 @@ onMounted(async () => {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--veil);
   display: grid;
   place-items: center;
   z-index: 90;
@@ -263,7 +263,7 @@ onMounted(async () => {
 /* warning: yellow, like the other warnings */
 .won {
   flex-basis: 100%;
-  color: #ffcc66;
+  color: var(--warn);
 }
 /* choice between two dated collections: a frame under the list, one radio button per collection */
 .dated-choice {

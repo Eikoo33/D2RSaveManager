@@ -44,14 +44,10 @@ const localFonts = (text: string) =>
 type Allowed = Record<string, Record<string, string>>
 
 // reasons shared by several literals
-const SUCCESS = 'green of a success, no variable'
-const WARNING = 'yellow of a warning, no variable'
-const TRIGGER = 'colour of the badge of a trigger, no variable'
-const AUTOMATIC = 'blue of an automatic or modified entry, no variable'
-const VEIL = 'black veil over the page, behind a window'
+const TRIGGER = 'colour of the badge of a trigger'
+const AUTOMATIC = 'blue of an automatic or modified entry'
 const SHADOW = 'black shadow'
-const CHOSEN = 'warm background of what is chosen, value of the mockups, no variable'
-const FREE_ROOM = 'green of the free room, no variable'
+const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
 const CHEST = 'drawing of the chest: wood and lock'
 const BANNER = 'background and text of a full-width message'
 const TOAST = 'background, frame and text of a success or of a failure'
@@ -60,12 +56,10 @@ const HARDCORE = 'drawing of the hardcore banner'
 const TURQUOISE = 'turquoise of the new version banner, kept by its mockup'
 const WELL = 'recessed cells of the grids: background, lines and rim'
 const TILE = 'background of an item tile, at rest and hovered'
-const MARK = 'dark background under a mark of an item'
 const PORTRAIT = 'background of the portrait'
 const NESTED = 'row of a floating menu: its corner follows the one of the menu, 4 px inside'
 
 const COLOURS: Allowed = {
-  AboutDialog: { 'rgba(0, 0, 0, 0.6)': VEIL },
   App: {
     '#211d1a': HEADER,
     '#161412': HEADER,
@@ -81,27 +75,18 @@ const COLOURS: Allowed = {
     '#7a2e28': TOAST,
     '#ffd5d0': TOAST,
   },
-  BackupRestore: { '#2a2118': CHOSEN, '#9fd49a': SUCCESS },
   BackupSettings: {
-    '#9fd49a': SUCCESS,
-    '#35603a': 'border of a green badge, no variable',
-    '#ffcc66': TRIGGER,
-    '#6b5320': TRIGGER,
     '#9fc7e8': TRIGGER,
     '#2f4a61': TRIGGER,
     '#6b2f2a': 'border of the red badge of a git error',
   },
-  BufferPanel: { '#ffcc66': WARNING },
-  CarryConflicts: { '#ffcc66': WARNING },
   CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },
   CharacterDetail: {
-    '#000': PORTRAIT,
     '#3a2d20': PORTRAIT,
     '#19140f': PORTRAIT,
     'rgba(0, 0, 0, 0.45)': SHADOW,
   },
   CharactersView: {
-    '#2a2118': CHOSEN,
     '#7a4e2a': CHEST,
     '#5e3a1e': CHEST,
     '#f0d77a': CHEST,
@@ -110,56 +95,29 @@ const COLOURS: Allowed = {
     'rgba(24, 92, 38, 0.35)': FREE_ROOM,
     'rgba(0, 0, 0, 0.35)': SHADOW,
   },
-  CollectionBar: { '#9fd49a': SUCCESS },
-  CollectionRestoreDialog: { '#ffcc66': WARNING, 'rgba(0, 0, 0, 0.6)': VEIL },
-  CollectionStats: { '#9fd49a': SUCCESS },
-  CollectionTile: { '#080706': WELL },
-  CollectionWall: { '#2a2118': CHOSEN },
-  DataImportDialog: { '#ffcc66': WARNING, 'rgba(0, 0, 0, 0.6)': VEIL },
-  DialogHost: { 'rgba(0, 0, 0, 0.6)': VEIL },
   EquipmentDoll: {
-    '#000': WELL,
-    '#080706': WELL,
     '#3f3933': WELL,
     'rgba(30, 25, 19, 0.85)': TILE,
     'rgba(60, 48, 34, 0.9)': TILE,
-    'rgba(8, 7, 6, 0.8)': MARK,
   },
   ExportMenu: { 'rgba(0, 0, 0, 0.5)': SHADOW },
   FavouriteListMenu: { 'rgba(0, 0, 0, 0.5)': SHADOW },
-  FreeSpacePanel: { '#3f9a4c': FREE_ROOM },
   HardcoreBanner: { '#d42a1c': HARDCORE, '#7d140c': HARDCORE, '#f4ecdc': HARDCORE, '#3b0d08': HARDCORE },
   ItemBadges: { '#9fc4d6': 'spectral blue of the ethereal state' },
   ItemGrid: {
-    '#000': WELL,
-    '#080706': WELL,
     '#12100e': WELL,
     '#2a251f': WELL,
     '#3f3933': WELL,
     'rgba(30, 25, 19, 0.85)': TILE,
     'rgba(60, 48, 34, 0.9)': TILE,
-    'rgba(8, 7, 6, 0.8)': MARK,
     'rgba(120, 100, 70, 0.18)': 'hatching of a cell taken by a hidden item',
-    '#3f9a4d': FREE_ROOM,
-    'rgba(60, 170, 80, 0.06)': FREE_ROOM,
   },
-  ItemMoveDialog: { '#ffcc66': WARNING, 'rgba(0, 0, 0, 0.6)': VEIL },
-  ItemTile: { 'rgba(8, 7, 6, 0.8)': MARK },
-  ItemsView: { '#2a2118': CHOSEN, 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
-  LogPanel: { '#ffcc66': WARNING },
-  MoveView: { '#ffcc66': WARNING },
+  ItemsView: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
   PickMark: { '#1a1408': 'dark tick on its gold plate' },
-  QuestDetails: { '#ffcc66': WARNING },
-  QuestsPanel: { '#ffcc66': WARNING },
   ScansView: {
-    '#9fd49a': SUCCESS,
     '#9fc7e8': AUTOMATIC,
     '#2f4a61': AUTOMATIC,
-    '#ffcc66': WARNING,
-    '#6b5320': WARNING,
   },
-  SettingsDialog: { 'rgba(0, 0, 0, 0.6)': VEIL },
-  StashDetail: { '#2a2118': CHOSEN },
   UpdateBanner: { '#0f3236': TURQUOISE, '#8fe3dc': TURQUOISE, '#b5f0ea': TURQUOISE },
 }
 
@@ -195,6 +153,29 @@ describe('lists of the allowed literals', () => {
   it('name only components that exist', () => {
     const listed = [COLOURS, RADII, FONTS].flatMap(Object.keys)
     expect(listed.filter((component) => !(component in sources))).toEqual([])
+  })
+})
+
+describe('variables of the colours shared by the components', () => {
+  it.each([
+    ['--ok', '#9fd49a'],
+    ['--ok-border', '#35603a'],
+    ['--warn', '#ffcc66'],
+    ['--warn-border', '#6b5320'],
+    ['--chosen-bg', '#2a2118'],
+    ['--spot-line', '#3f9a4c'],
+    ['--spot-bg', 'rgba(60, 170, 80, 0.06)'],
+    ['--veil', 'rgba(0, 0, 0, 0.6)'],
+    ['--well', '#080706'],
+    ['--mark-bg', 'rgba(8, 7, 6, 0.8)'],
+    ['--black', '#000'],
+  ])('gives %s its value', (variable, value) => {
+    expect(css).toContain(`\n  ${variable}: ${value};\n`)
+  })
+
+  it('leaves no literal in three components or more: such a colour has a variable', () => {
+    const uses = Object.keys(sources).flatMap((component) => colours(source(component)))
+    expect(uses.filter((colour) => uses.filter((other) => other === colour).length >= 3)).toEqual([])
   })
 })
 

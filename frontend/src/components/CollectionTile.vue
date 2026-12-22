@@ -79,7 +79,7 @@ const pictures = computed(() =>
   min-height: 86px;
   padding: 6px 4px 5px;
   border: 1px solid var(--border);
-  background: #080706;
+  background: var(--well);
   color: var(--text);
   font: inherit;
   text-align: center;

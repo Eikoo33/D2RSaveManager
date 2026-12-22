@@ -102,7 +102,7 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
   color: var(--muted);
 }
 .complete .percent {
-  color: #9fd49a;
+  color: var(--ok);
 }
 /* the list scrolls in its block, so that the wall stays close */
 .last-finds {

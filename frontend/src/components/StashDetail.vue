@@ -477,7 +477,7 @@ h2 {
 }
 .chip.on {
   border-color: var(--gold);
-  background: #2a2118;
+  background: var(--chosen-bg);
   color: var(--gold);
 }
 .chip.empty:not(.on) {

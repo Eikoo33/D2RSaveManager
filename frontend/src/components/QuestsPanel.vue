@@ -185,7 +185,7 @@ tbody tr:not(.act):hover {
 }
 .reward {
   margin-left: 4px;
-  color: #ffcc66;
+  color: var(--warn);
   cursor: help;
 }
 .state {

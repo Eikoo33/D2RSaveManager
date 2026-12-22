@@ -38,6 +38,12 @@
   --game-red: #ff4d4d;
   /* text of the error messages: contrast ≥ 5.7:1 on the panels and on the red background of the banners */
   --error: #ff6b5e;
+  /* what went well (backup made, collection complete, new entry), and the border of its badge */
+  --ok: #9fd49a;
+  --ok-border: #35603a;
+  /* warning, that does not stop the action, and the border of its badge */
+  --warn: #ffcc66;
+  --warn-border: #6b5320;
   /* items of the move buffer: button and mark, distinct from the gold (chosen) and from the blue (shown) */
   --buffer: #4fc3d9;
   /* duplicated game identifier (duped item): orange mark, distinct from the gold (chosen), from the cyan (buffer) and
@@ -50,6 +56,18 @@
   /* item shown (its card open): blue outline, distinct from the gold (chosen), from the cyan (buffer, arrival), from
      the white (footprint) and from the red (unusable) */
   --selected: #4d8dff;
+  /* warm background of what is chosen or open: segment, chip, bar of the chosen characters, backup shown */
+  --chosen-bg: #2a2118;
+  /* free room of a size in the grids: dashed line (and the size hovered), very light fill */
+  --spot-line: #3f9a4c;
+  --spot-bg: rgba(60, 170, 80, 0.06);
+  /* veil over the page, behind a window */
+  --veil: rgba(0, 0, 0, 0.6);
+  /* recessed cells: grids, slots of the equipment, tiles of the collection; the black of their edges */
+  --well: #080706;
+  --black: #000;
+  /* background of a mark in the corner of an item */
+  --mark-bg: rgba(8, 7, 6, 0.8);
   --blue: #6a8fd8;
   /* charm source of the compositions (statistics, skills): dark blue, distinct from --blue (level raised by the items)
      and from --q-magic; contrast 4.1:1 on the background of the tooltips, 3.9:1 on --panel, 3.6:1 on --panel-2 */
@@ -222,7 +240,7 @@ button.primary {
     0 6px
   );
   color: #f6ecd4;
-  text-shadow: 0 1px 0 #000;
+  text-shadow: 0 1px 0 var(--black);
   letter-spacing: 0.05em;
 }
 
@@ -554,8 +572,8 @@ input::placeholder {
 }
 
 .badge.warn {
-  color: #ffcc66;
-  border-color: #6b5320;
+  color: var(--warn);
+  border-color: var(--warn-border);
 }
 
 /* line of a charm source in a composition (charmTones.ts): charm in dark blue, Hellfire Torch in orange (like a crafted

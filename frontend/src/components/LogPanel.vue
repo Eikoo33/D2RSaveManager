@@ -188,7 +188,7 @@ tr.entry {
 }
 /* warning: the yellow of the warnings (ui-design.md) */
 .level.warn {
-  color: #ffcc66;
+  color: var(--warn);
 }
 .message {
   overflow-wrap: anywhere;

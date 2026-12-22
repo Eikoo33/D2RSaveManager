@@ -210,7 +210,7 @@ p {
 }
 .notice .text {
   flex: 1;
-  color: #ffcc66;
+  color: var(--warn);
 }
 /* three rows of tiles high; beyond, the list scrolls */
 .entries {

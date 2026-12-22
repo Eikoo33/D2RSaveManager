@@ -679,7 +679,7 @@ details.plain summary .when-col {
   color: var(--muted);
 }
 .ok {
-  color: #9fd49a;
+  color: var(--ok);
 }
 .badge.trig {
   justify-self: start;
@@ -695,13 +695,13 @@ details.plain summary .when-col {
 .badge.trig.game_start,
 .badge.trig.game,
 .badge.trig.game_stop {
-  color: #ffcc66;
-  border-color: #6b5320;
+  color: var(--warn);
+  border-color: var(--warn-border);
 }
 .badge.new {
   margin-left: 6px;
-  color: #9fd49a;
-  border-color: #35603a;
+  color: var(--ok);
+  border-color: var(--ok-border);
 }
 .files {
   padding: 4px 12px 12px 36px;
@@ -716,8 +716,8 @@ details.plain summary .when-col {
 }
 .badge.git.pushed,
 .badge.git.committed {
-  color: #9fd49a;
-  border-color: #35603a;
+  color: var(--ok);
+  border-color: var(--ok-border);
 }
 .badge.git.error {
   color: var(--error);
