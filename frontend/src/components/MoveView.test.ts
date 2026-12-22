@@ -45,8 +45,10 @@ const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
     ownerType: 'character',
     ownerId: '/Azula',
     ownerName: 'Azula',
+    ownerClass: 'Sorceress',
     folder: '',
     location,
+    locationLabel: { inventory: 'Inventory', stash: 'Personal stash' }[location],
     x,
     y,
   }) as ItemRecord
@@ -662,6 +664,19 @@ describe('Transfer tab: drop on its own place', () => {
 const itemCard = (w: VueWrapper) => w.get('.move-view > aside.item-card')
 const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
 
+/** lines of the band at the top of the card */
+const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip > div').map((d) => d.text())
+/** translation of the card */
+const cardMove = (w: VueWrapper) => itemCard(w).get<HTMLElement>('.card-column').element.style.transform
+/** moves the card by its band, 20 px to the right and 15 px down: it follows */
+async function dragCard(w: VueWrapper) {
+  const band = itemCard(w).get('.grip')
+  await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+  await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+  await band.trigger('pointerup')
+  expect(cardMove(w)).toBe('translate(20px, 15px)')
+}
+
 describe('Transfer tab: card of the hovered items', () => {
   beforeEach(endItemDrag)
 
@@ -696,6 +711,25 @@ describe('Transfer tab: card of the hovered items', () => {
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Ruby Small Charm')
     expect(w.findAll('.tooltip')).toHaveLength(1)
+  })
+
+  it('names the owner and the place of the hovered item in the band that moves its card', async () => {
+    const w = await open()
+    await tile(w, 'Shako').trigger('mouseenter')
+    expect(bandLines(w)).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory', 'Inventory size: 1 × 1 cells'])
+    await dragCard(w)
+    // the last place of the card stays for the next item
+    await tile(w, 'Ring').trigger('mouseenter')
+    expect(bandLines(w)[1]).toBe('Location: Personal stash')
+    expect(cardMove(w)).toBe('translate(20px, 15px)')
+  })
+
+  it('gives the size of an item of the buffer in the band of its card, by which the card is moved', async () => {
+    bufferRead.mockResolvedValue(bufferView({ entries: [CHARM] }))
+    const w = await open()
+    await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
+    expect(bandLines(w)).toEqual(['Inventory size: 1 × 1 cells'])
+    await dragCard(w)
   })
 
   it('keeps the card of an item of the buffer when it is read again, clears it when it leaves the buffer', async () => {
@@ -828,6 +862,7 @@ describe('Transfer tab: card of the hovered items', () => {
     const w = await open()
     await w.get('.favourites-panel .entry').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Harlequin Crest')
+    expect(bandLines(w).slice(0, 2)).toEqual(['Owner: Azula (Sorceress)', 'Location: Personal stash'])
     const lists = itemCard(w).get('.item-favourite-lists')
     expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
     expect(itemCard(w).get('.description').element.nextElementSibling).toBe(lists.element)

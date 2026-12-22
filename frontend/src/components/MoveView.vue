@@ -68,15 +68,17 @@ const ownerItems = ref<ItemRecord[][]>([[], []])
 type HoverKey = { id: string } | { reference: string } | { favourite: string }
 /** last hovered item, whose card is shown */
 const hoveredKey = ref<HoverKey | null>(null)
-const hovered = computed<{ id: string; item: DescribedItem } | undefined>(() => {
+const withPlace = (r?: ItemRecord) => r && { id: r.id, item: r.item, place: r }
+/** the hovered item; its place is not given for an item of the buffer, whose tile already names it */
+const hovered = computed<{ id: string; item: DescribedItem; place?: ItemRecord } | undefined>(() => {
   const k = hoveredKey.value
   if (!k) return undefined
-  if ('id' in k) return ownerItems.value.flat().find((r) => r.id === k.id)
+  if ('id' in k) return withPlace(ownerItems.value.flat().find((r) => r.id === k.id))
   if ('reference' in k) {
     const e = moveBuffer.entries.find((e) => e.reference === k.reference)
     return e && { id: e.itemId, item: e.item }
   }
-  return favourites.lists.flatMap((l) => l.entries).find((e) => e.id === k.favourite)?.copies[0]
+  return withPlace(favourites.lists.flatMap((l) => l.entries).find((e) => e.id === k.favourite)?.copies[0])
 })
 // the hovered item leaves its owner (new reading, other owner) or the buffer, or the favourite has no copy left: its
 // card goes too, even if it comes back
@@ -189,7 +191,14 @@ async function putDragged() {
       </div>
     </div>
     <aside class="item-card">
-      <ItemCardColumn v-if="hovered" :item="hovered.item" :item-id="hovered.id" :copies="false" floating />
+      <ItemCardColumn
+        v-if="hovered"
+        :item="hovered.item"
+        :item-id="hovered.id"
+        :place="hovered.place"
+        :copies="false"
+        floating
+      />
       <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
     </aside>
   </div>
@@ -225,6 +234,8 @@ p {
   align-self: start;
   position: sticky;
   top: 0;
+  /* a card moved over the windows is drawn above their frames */
+  z-index: 5;
 }
 /* the two owners side by side, each in its window, both as high as the taller one */
 .panels {

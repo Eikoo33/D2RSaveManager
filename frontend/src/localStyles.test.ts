@@ -233,6 +233,11 @@ describe('elements that float', () => {
     expect(shared('.grip')).toContain('touch-action: none;')
   })
 
+  it.each(['MoveView', 'FavouritesView'])('draws the card moved over the windows of %s above their frames', (view) => {
+    expect(css).toMatch(/\.window::before,[^}]*z-index: 2;/)
+    expect(rule(view, '.item-card')).toContain('z-index: 5;')
+  })
+
   it('squares the frame of a collection entry docked in its page', () => {
     expect(rule('CollectionEntryDetail', '.entry-detail:not(.floats)')).toContain('border: 1px solid var(--gold-deep);')
     expect(source('CollectionEntryDetail')).not.toContain('radius')
