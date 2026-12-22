@@ -732,3 +732,78 @@ describe('square corners of the items', () => {
     expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
   })
 })
+
+describe('page with a settings column', () => {
+  it('gives the settings a column of their own width on the right, at the full height of the tab', () => {
+    const grid = rule(css, '.settings-grid')
+    expect(grid).toContain('grid-template-columns: minmax(0, 1fr) var(--side-width);')
+    expect(grid).toContain('height: 100%;')
+    expect(grid).toContain('gap: var(--window-gap);')
+    // the row never grows with its windows: each one scrolls inside its frame
+    expect(grid).toContain('grid-template-rows: minmax(0, 1fr);')
+  })
+
+  it('narrows the settings column on the width of the page, not of the browser window', () => {
+    const page = rule(css, '.settings-page')
+    expect(page).toContain('container: settings-page / inline-size;')
+    expect(page).toContain('height: 100%;')
+    // a padding here would shift the threshold: the query measures the page without it
+    expect(page).not.toContain('padding')
+    const [wide, narrow] = css.split('@container settings-page (width <= 1300px) {')
+    expect(rule(wide, '.settings-grid')).toBeDefined()
+    expect(rule(narrow.split('\n}')[0], '.settings-grid')).toContain(
+      'grid-template-columns: minmax(0, 1fr) var(--side-width-narrow);',
+    )
+  })
+
+  it('keeps the foot of a window under the content that scrolls, on a thin line', () => {
+    const foot = rule(css, '.window-foot')
+    expect(foot).toContain('flex: none;')
+    expect(foot).toContain('justify-content: flex-end;')
+    expect(foot).toContain('border-top: 1px solid var(--border);')
+  })
+
+  it('stacks the label, the input and the hint of a field, its texts in the readable secondary colour', () => {
+    expect(rule(css, '.form-field')).toContain('display: grid;')
+    // a long path wraps or scrolls in its input: it never widens the column
+    expect(rule(css, '.form-field')).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(rule(css, ".form-field > input[type='text']")).toContain('width: 100%;')
+    expect(rule(css, '.field-label')).toContain('color: var(--muted);')
+    expect(rule(css, '.field-hint')).toContain('color: var(--muted);')
+  })
+
+  it('writes the important part of a hint in the colour of the text', () => {
+    expect(rule(css, '.field-hint strong')).toContain('color: var(--text);')
+  })
+
+  it('writes the facts of a state in two columns, the value brighter than its label', () => {
+    expect(rule(css, '.state-facts')).toContain('grid-template-columns: auto minmax(0, 1fr);')
+    expect(rule(css, '.state-facts dt')).toContain('color: var(--muted);')
+    const value = rule(css, '.state-facts dd')
+    expect(value).toContain('margin: 0;')
+    expect(value).toContain('font-weight: 600;')
+    expect(rule(css, '.state-facts .badge')).toContain('font-weight: normal;')
+  })
+
+  it('marks the history row of a failure with a red bar on its left', () => {
+    expect(rule(css, '.history-row')).toContain('border-bottom: 1px solid var(--border);')
+    expect(rule(css, '.history-row.error')).toContain('box-shadow: inset 2px 0 0 var(--game-red);')
+  })
+
+  it('writes the cause of a failure on a second line of its row, in the red of the game', () => {
+    const cause = rule(css, '.history-cause')
+    expect(cause).toContain('color: var(--game-red);')
+    expect(cause).toContain('grid-column: 3 / -1;')
+    // the cause names a file, sometimes by a long path without a space
+    expect(cause).toContain('overflow-wrap: anywhere;')
+  })
+
+  it.each([
+    ['.trigger-badge.manual', '--gold-pale', '--gold-deep'],
+    ['.trigger-badge:is(.daily, .scheduled)', '--automatic', '--automatic-border'],
+    ['.trigger-badge:is(.game_start, .game, .game_stop, .live)', '--warn', '--warn-border'],
+  ])('gives the badge %s the colours of its trigger', (selector, text, border) => {
+    expect(rule(css, selector)).toContain(`color: var(${text});`)
+    expect(rule(css, selector)).toContain(`border-color: var(${border});`)
+  })
+})
