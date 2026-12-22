@@ -817,6 +817,21 @@ describe('search', () => {
       expect(w.findAll('.row.child')).toHaveLength(0)
     })
 
+    it('a click beside the banner, in its empty column of buttons, also opens and closes the group', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      const [banner, plain] = w.findAll('.list > .result')
+      for (const beside of [banner.get('.row-buttons'), banner]) {
+        await beside.trigger('click')
+        expect(w.get('.group-row').attributes('aria-expanded')).toBe('true')
+        await beside.trigger('click')
+        expect(w.get('.group-row').attributes('aria-expanded')).toBe('false')
+      }
+      // beside a plain row, it selects nothing
+      await plain.get('.row-buttons').trigger('click')
+      expect(w.find('.row.sel').exists()).toBe(false)
+    })
+
     it('each copy of an open group shows the lines that differ, not a result alone', async () => {
       const shako = (id: string, defense: number) =>
         rec(id, { name: 'Harlequin Crest', defense, properties: ['+2 to All Skills'] })
@@ -1309,6 +1324,26 @@ describe('search', () => {
       await buttons(w, 'Shako').find('.star').trigger('click')
       expect(buttons(w, 'Shako').find('[role="menu"]').exists()).toBe(true)
       expect(w.find('.row.sel').exists()).toBe(false)
+    })
+
+    it('keeps the keys typed in this menu away from the results; Escape closes it alone, back to its star', async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      const w = await view(document.body)
+      await w.findAll('.list .row')[0].trigger('click')
+      const selected = () => text(w.get('.row.sel .item-name').text())
+      const star = buttons(w, 'Cap').get<HTMLElement>('.star')
+      star.element.focus()
+      await star.trigger('click')
+      for (const target of ['input[type="checkbox"]', '.create-form input']) {
+        for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
+          await buttons(w, 'Cap').get(`.menu ${target}`).trigger('keydown', { key })
+          expect([target, key, selected()]).toEqual([target, key, 'Cap'])
+        }
+      }
+      await buttons(w, 'Cap').get('.create-form input').trigger('keydown', { key: 'Escape' })
+      expect(w.find('[role="menu"]').exists()).toBe(false)
+      expect(document.activeElement).toBe(star.element)
+      expect(selected()).toBe('Cap')
     })
 
     it('adds the item to the checked list', async () => {

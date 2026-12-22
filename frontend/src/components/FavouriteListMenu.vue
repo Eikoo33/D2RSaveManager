@@ -12,7 +12,8 @@ import { t, tCount } from '../i18n'
  *   is in its list (`toggle`);
  * - without it (several items): a line is a button (`add`);
  * - then the field that creates a list (`create`, name without spaces around it, empty refused);
- * - Escape emits `escape`.
+ * - Escape emits `escape`. The keys typed in the menu do not reach the list behind it, and the up and down arrows do
+ *   nothing. A click on its band gives it the focus, which would otherwise go to that list.
  * When it opens, it comes whole into view and its first element takes the focus. It keeps the focus, and gives it back
  * to its button when it closes (focusTrap.ts).
  */
@@ -37,6 +38,14 @@ onUnmounted(() => release())
 
 const size = ({ entries }: FavouriteList) => tCount('count.items', entries.length, { n: entries.length })
 
+/** Tab goes on to the page, where trapFocus listens to it. An arrow would scroll the list behind */
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Tab') return
+  e.stopPropagation()
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault()
+  else if (e.key === 'Escape') emit('escape')
+}
+
 function create() {
   const trimmed = name.value.trim()
   if (trimmed) emit('create', trimmed)
@@ -44,7 +53,14 @@ function create() {
 </script>
 
 <template>
-  <div ref="menu" class="menu floats" role="menu" :aria-label="t('favourite.listsTitle')" @keydown.esc="emit('escape')">
+  <div
+    ref="menu"
+    class="menu floats"
+    role="menu"
+    tabindex="-1"
+    :aria-label="t('favourite.listsTitle')"
+    @keydown="onKey"
+  >
     <div class="card-band">
       <span><span class="star" aria-hidden="true">★</span>{{ ' ' }}{{ t('favourite.listsTitle') }}</span>
     </div>
