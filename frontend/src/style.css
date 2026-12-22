@@ -570,6 +570,11 @@ input::placeholder {
   font-weight: normal;
   color: var(--muted);
 }
+/* images of a title band and of the pieces of a set: always the small square, over the height that ItemTypeIcon writes on
+   a tall item (inline, hence !important) */
+.card-block .type-icon.small {
+  height: 26px !important;
+}
 /* names shown as chips, in the title band of a block */
 .chip-list {
   display: flex;

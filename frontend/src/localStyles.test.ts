@@ -274,6 +274,10 @@ describe('card of an item, a column of blocks', () => {
     expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
   })
 
+  it('keeps the images of a block in the same small square: the header of a runeword is like the one of a unique', () => {
+    expect(shared('.card-block .type-icon.small')).toContain('height: 26px !important;')
+  })
+
   it('writes the title band of a block in semi-bold Cinzel', () => {
     expect(shared('.card-band')).toContain('font-family: var(--display);')
     expect(shared('.card-band')).toContain('font-weight: 600;')
