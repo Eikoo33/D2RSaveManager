@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T13:41:12Z'
+updated_date: '2026-12-22T13:57:33Z'
 labels:
   - frontend
   - docs
@@ -336,4 +336,7 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | On the highlighted row of the item shown, the status values take the main text colour (the secondary text had 5.91, 5.12 hovered) | user |
 | 2026-12-22 | Title above the copies of a collection entry: gold with the hairline above it, as in the mockup; two lines in French accepted | user |
 | 2026-12-22 | Dead code removed, two more candidates approved: variable --sapphire; case of a floating card with the size alone in its band | user |
+
+| 2026-12-22 | The faint text stays at 7:1 (#b4ac9e), close to the secondary text; the mockups take the same value | user |
+| 2026-12-22 | The specification asks 5.6:1 for the error text (measured 5.65 on the lightest panel); its colour does not change | user |
 <!-- SECTION:NOTES:END -->
