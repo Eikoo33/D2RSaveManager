@@ -8,8 +8,8 @@ import css from './style.css?raw'
  * removed from them.
  */
 
-// App and every component, read as text
-const files = import.meta.glob<string>(['./App.vue', './components/*.vue'], {
+// App and every component, read as text, with the style sheets that some of them share
+const files = import.meta.glob<string>(['./App.vue', './components/*.{vue,css}'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -17,7 +17,7 @@ const files = import.meta.glob<string>(['./App.vue', './components/*.vue'], {
 
 /** name of each component (`App`, `ItemGrid`…) with its text */
 const sources: Record<string, string> = Object.fromEntries(
-  Object.entries(files).map(([path, text]) => [path.replace(/^.*\/|\.vue$/g, ''), text]),
+  Object.entries(files).map(([path, text]) => [path.replace(/^.*\/|\.(vue|css)$/g, ''), text]),
 )
 
 /** text of a component without its comments; its script and its template are included (an SVG carries colours) */
@@ -106,7 +106,7 @@ const COLOURS: Allowed = {
     'rgba(60, 48, 34, 0.9)': TILE,
     'rgba(120, 100, 70, 0.18)': 'hatching of a cell taken by a hidden item',
   },
-  ItemsView: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
+  ItemResultRow: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
   PickMark: { '#1a1408': 'dark tick on its gold plate' },
   ScansView: {
     '#9fc7e8': AUTOMATIC,
@@ -144,6 +144,10 @@ describe.each(Object.keys(sources))('local styles of %s', (component) => {
 })
 
 describe('lists of the allowed literals', () => {
+  it('read the style sheets shared by components, not only the components', () => {
+    expect(rule('itemRow', '.row')).toContain('display: grid;')
+  })
+
   it('name only components that exist', () => {
     const listed = [COLOURS, RADII, FONTS].flatMap(Object.keys)
     expect(listed.filter((component) => !(component in sources))).toEqual([])

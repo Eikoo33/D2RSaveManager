@@ -2,40 +2,23 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
-import { itemLang, LANGUAGES, t, tCount } from '../i18n'
+import { t, tCount } from '../i18n'
+import { type ItemFilterValues, NO_FILTER } from '../itemFilters'
 import ItemCardColumn from './ItemCardColumn.vue'
 import OwnerLink from './OwnerLink.vue'
-import ItemBadges from './ItemBadges.vue'
+import ItemFilters from './ItemFilters.vue'
+import ItemResultRow from './ItemResultRow.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
-import ViewSelector from './ViewSelector.vue'
 import BufferMark from './BufferMark.vue'
-import BufferToggle from './BufferToggle.vue'
-import ItemFavourites from './ItemFavourites.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
-import FolderBadge from './FolderBadge.vue'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
 import { noSaveInMode } from '../gameMode'
 
 const PAGE_SIZE = 150
-
-/** filters without a value: the starting state, which "Reset the filters" restores (the sort stays) */
-const NO_FILTER = {
-  q: '',
-  category: '',
-  /** base code within the category (cm1, cm2, cm3 for the charms) */
-  code: '',
-  quality: '',
-  scope: 'all' as 'all' | 'active' | 'archived',
-  owner: '',
-  ethereal: false,
-  /** only the items of the move buffer */
-  buffered: false,
-  minSockets: '' as '' | number,
-}
 
 const query = reactive({ ...NO_FILTER, sort: 'name' })
 
@@ -46,7 +29,6 @@ const expanded = ref(new Set<string>())
 const page = ref(0)
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
-const searchInput = ref<HTMLInputElement | null>(null)
 const listEl = ref<HTMLElement | null>(null)
 let requestId = 0
 let timer: number | undefined
@@ -97,22 +79,8 @@ watch(
   },
 )
 
-onMounted(() => {
-  search()
-  searchInput.value?.focus()
-})
+onMounted(() => search())
 
-/** views of the location filter */
-const scopes = computed(() =>
-  (['all', 'active', 'archived'] as const).map((value) => ({ value, label: t(`items.${value}`) })),
-)
-
-function toggleFacet(kind: 'category' | 'quality' | 'code', key: string) {
-  query[kind] = query[kind] === key ? '' : key
-}
-
-/** categories that offer a filter by base type (size of the charms) */
-const SUB_TYPE_CATEGORIES = new Set(['char'])
 // changing the category clears the base type, in a single search
 watch(
   () => query.category,
@@ -122,8 +90,8 @@ watch(
   },
 )
 
-function reset() {
-  Object.assign(query, NO_FILTER)
+function change(filters: Partial<ItemFilterValues>) {
+  Object.assign(query, filters)
 }
 
 /** a banner groups the copies of the same unique / set item; a click opens or closes it */
@@ -164,103 +132,11 @@ const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel')
 followBuffer()
 // favourite buttons (★ and +) on each result
 followFavourites()
-
-const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
 
 <template>
   <div class="layout" @keydown="onKey">
-    <aside class="filters-window window">
-      <div class="filters scroll">
-        <div class="search">
-          <input
-            ref="searchInput"
-            v-model="query.q"
-            type="search"
-            :placeholder="t('items.search')"
-            :aria-label="t('items.searchLabel')"
-          />
-          <div class="help faint" v-html="t('items.help')" />
-          <div class="examples">
-            <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="query.q = ex">{{ ex }}</button>
-          </div>
-        </div>
-
-        <div class="block">
-          <div class="block-title">{{ t('items.location') }}</div>
-          <ViewSelector v-model="query.scope" :label="t('items.location')" wide :options="scopes" />
-        </div>
-
-        <div v-if="result" class="block">
-          <div class="block-title">{{ t('items.quality') }}</div>
-          <div class="chips">
-            <button
-              v-for="f in result.qualities"
-              :key="f.key"
-              class="chip"
-              :class="[{ on: query.quality === f.key }, f.key === 'runeword' ? 'q-runeword' : 'q-' + f.key]"
-              @click="toggleFacet('quality', f.key)"
-            >
-              {{ f.label }} <span class="n">{{ f.count }}</span>
-            </button>
-          </div>
-        </div>
-
-        <div v-if="result" class="block">
-          <div class="block-title">{{ t('items.type') }}</div>
-          <div class="chips">
-            <button
-              v-for="f in result.categories"
-              :key="f.key"
-              class="chip"
-              :class="{ on: query.category === f.key }"
-              @click="toggleFacet('category', f.key)"
-            >
-              {{ f.label }} <span class="n">{{ f.count }}</span>
-            </button>
-          </div>
-          <div v-if="SUB_TYPE_CATEGORIES.has(query.category) && result.codes?.length" class="chips sub-types">
-            <button
-              v-for="f in result.codes"
-              :key="f.key"
-              class="chip"
-              :class="{ on: query.code === f.key }"
-              @click="toggleFacet('code', f.key)"
-            >
-              <ItemTypeIcon
-                :code="f.key.split(',')[0]"
-                :category="query.category"
-                :category-label="f.label"
-                quality="normal"
-                small
-              />
-              {{ f.label }} <span class="n">{{ f.count }}</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="block">
-          <div class="block-title">{{ t('items.options') }}</div>
-          <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
-          <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
-          <label class="opt">
-            {{ t('items.minSockets') }}
-            <select v-model="query.minSockets">
-              <option value="">—</option>
-              <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
-            </select>
-          </label>
-          <label class="opt">
-            {{ t('items.owner') }}
-            <select v-model="query.owner" class="owner">
-              <option value="">{{ t('items.all') }}</option>
-              <option v-for="o in result?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
-            </select>
-          </label>
-        </div>
-        <button @click="reset">{{ t('items.reset') }}</button>
-      </div>
-    </aside>
+    <ItemFilters :filters="query" :facets="result" @change="change" @reset="change(NO_FILTER)" />
 
     <main class="results window">
       <div class="toolbar">
@@ -315,33 +191,14 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             </div>
             </div>
           </button>
-          <div v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items" :key="r.id" class="result">
-            <button class="row" :class="{ sel: selected?.id === r.id, child: isGroup(g) }" @click="selected = r">
-              <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
-              <div class="col-name">
-                <div :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="item-name">
-                  {{ r.item.name }}
-                  <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
-                  <BufferMark :item-id="r.id" />
-                  <FavouriteMark :item-id="r.id" />
-                  <DuplicateMark v-if="r.duplicateId" />
-                </div>
-                <div class="faint small">
-                  {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
-                </div>
-              </div>
-              <div class="col-props"><ItemBadges :item="r.item" /></div>
-              <div class="col-owner">
-                <div>
-                  <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
-                  <template v-if="r.archived">{{ ' ' }}<FolderBadge>{{ r.folder }}</FolderBadge></template>
-                </div>
-                <div class="faint small">{{ r.locationLabel }}</div>
-              </div>
-            </button>
-            <BufferToggle :item="r" />
-            <ItemFavourites :item="r" />
-          </div>
+          <ItemResultRow
+            v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
+            :key="r.id"
+            :record="r"
+            :selected="selected?.id === r.id"
+            :child="isGroup(g)"
+            @select="selected = r"
+          />
         </template>
         <div v-if="result && entries.length < result.entryTotal" class="more">
           <button :disabled="loading" @click="search(false)">
@@ -360,6 +217,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   </div>
 </template>
 
+<style scoped src="./itemRow.css"></style>
 <style scoped>
 .layout {
   display: grid;
@@ -368,79 +226,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   height: 100%;
   min-height: 0;
   padding: var(--window-gap);
-}
-.filters {
-  flex: 1;
-  min-height: 0;
-  padding: 14px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.search input {
-  width: 100%;
-  padding: 9px 12px;
-  font-size: 15px;
-}
-.help {
-  font-size: 11.5px;
-  margin-top: 6px;
-}
-.examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-}
-.block-title {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--faint);
-  margin-bottom: 6px;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.sub-types {
-  margin-top: 6px;
-  padding-left: 8px;
-  border-left: 2px solid var(--border);
-}
-.sub-types .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.chip {
-  padding: 3px 9px;
-  font-size: 12.5px;
-  background: var(--panel-2);
-  border-color: var(--border);
-}
-.chip.on {
-  border-color: var(--gold);
-  background: var(--chosen-bg);
-}
-.chip .n {
-  color: var(--faint);
-  font-size: 11px;
-  margin-left: 2px;
-}
-.opt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  color: var(--muted);
-}
-.opt select {
-  flex: 1;
-}
-.owner {
-  max-width: 180px;
 }
 .toolbar {
   display: flex;
@@ -456,47 +241,9 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   flex: 1;
   min-height: 0;
 }
-.row {
-  display: grid;
-  grid-template-columns: 34px minmax(180px, 1.2fr) minmax(0, 1.6fr) minmax(150px, 1fr);
-  gap: 14px;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-  padding: 8px 16px;
-}
-/* result: the row, then the buffer button on the right, 16 px from the edge so that the scrollbar does not cover it;
-   the background (hover, copy, selection) is the one of the whole result, button included */
-.result {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-right: 16px;
-  border-bottom: 1px solid var(--border);
-}
-.result > .row,
-.result > .row:hover:not(:disabled) {
-  flex: 1;
-  min-width: 0;
-  border-bottom: 0;
-  background: transparent;
-}
 .group-row:hover,
-.result:hover {
-  background: var(--panel-2);
-}
 .group-row.open {
   background: var(--panel-2);
-}
-.row.child {
-  padding-left: 34px;
-}
-.result:has(> .row.child) {
-  background: rgba(8, 7, 6, 0.35);
 }
 /* chevron of the banner, drawn: the character "▾" fell small on the baseline and read as a comma once rotated */
 .chevron {
@@ -524,19 +271,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.small {
-  font-size: 12px;
-}
-.col-icon {
-  display: flex;
-}
-.col-props {
-  min-width: 0;
-  overflow: hidden;
-}
-.col-owner {
-  min-width: 0;
-}
 .more {
   padding: 16px;
   text-align: center;
@@ -553,12 +287,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 @media (max-width: 1200px) {
   .layout {
     grid-template-columns: 250px minmax(0, 1fr) 300px;
-  }
-  .col-props {
-    display: none;
-  }
-  .row {
-    grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr);
   }
 }
 </style>

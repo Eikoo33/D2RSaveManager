@@ -7,8 +7,12 @@ import css from './style.css?raw'
 // files of the fonts folder: only the keys matter, none is loaded
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
 
-// every component, read as text
-const components = import.meta.glob<string>('./**/*.vue', { eager: true, query: '?raw', import: 'default' })
+// every component, and the style sheets that some of them share, read as text
+const components = import.meta.glob<string>(['./**/*.vue', './components/*.css'], {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
 
 /** declarations of the first rule whose selector is exactly `selector` */
 const rule = (source: string, selector: string) => {
@@ -660,7 +664,15 @@ describe('marks of the item shown and of the item picked', () => {
   const tile = '#app .tile:is(.sel, .picked, .shown)'
   const row = '#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel))'
   const child = '#app .result:has(> .row.child.sel)'
-  const owners = ['ItemGrid', 'EquipmentDoll', 'CollectionTile', 'ItemsView', 'CharacterDetail', 'StashDetail']
+  const owners = [
+    'ItemGrid',
+    'EquipmentDoll',
+    'CollectionTile',
+    'ItemsView',
+    'ItemResultRow',
+    'CharacterDetail',
+    'StashDetail',
+  ]
 
   it('gives the same gold frame to the item shown and to the item picked', () => {
     const mark = rule(css, tile)
@@ -724,6 +736,7 @@ describe('square corners of the items', () => {
     'CharacterLayout',
     'CollectionTile',
     'ItemMoveDialog',
+    'ItemResultRow',
     'ItemTile',
     'ItemsView',
     'MoveSelectionBar',

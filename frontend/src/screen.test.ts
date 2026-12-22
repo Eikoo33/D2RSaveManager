@@ -9,8 +9,12 @@ import css from './style.css?raw'
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '')
 const sheet = withoutComments(css)
 
-// App and every component, read as text
-const components = import.meta.glob<string>('./**/*.vue', { eager: true, query: '?raw', import: 'default' })
+// App, every component and the style sheets that some of them share, read as text
+const components = import.meta.glob<string>(['./**/*.vue', './components/*.css'], {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
 
 describe('page that grows with the screen', () => {
   it('enlarges the page by steps, on the width and the height of the window', () => {
