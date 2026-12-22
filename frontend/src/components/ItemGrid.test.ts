@@ -152,6 +152,14 @@ describe('items picked for a move', () => {
     ])
     expect(w.get('.pick-mark').attributes('aria-hidden')).toBe('true')
   })
+
+  it('shows no pick on a read-only grid (backup copy), whose items have the ids of the live ones', () => {
+    togglePick({ ...AXE, location: 'inventory', ownerId: '/Azula' })
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4, readOnly: true } })
+    expect(w.find('.pick-mark').exists()).toBe(false)
+    expect(w.get('.tile').classes()).not.toContain('picked')
+    expect(w.get('.tile').attributes('aria-pressed')).toBe('false')
+  })
 })
 
 describe('drag and drop (Transfer tab)', () => {

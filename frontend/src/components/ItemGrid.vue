@@ -32,7 +32,7 @@ const props = defineProps<{
   arriving?: string[]
   /** ids of the unusable items (requirements not met): red background, as in the game */
   unusable?: string[]
-  /** backup copy (read only): neither the buffer mark nor the favourites mark, as on its rows */
+  /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks, as on its rows */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{
@@ -57,6 +57,8 @@ function dragStart(e: DragEvent, r: ItemRecord) {
 const cells = computed(() =>
   Array.from({ length: props.cols * props.rows }, (_, i) => ({ x: i % props.cols, y: Math.floor(i / props.cols) })),
 )
+/** true if the item is picked for a move; never on a backup copy, whose items have the ids of the live ones */
+const picked = (id: string) => !props.readOnly && isPicked(id)
 /** colour of the border of a tile: the one of the quality, without the orange of the runes (kept for their name) */
 const tileTone = (r: ItemRecord) => qualityClass(r.item.quality, r.item.runeword, '')
 /** place of the item: one cell when its size is unknown */
@@ -126,10 +128,10 @@ const footprint = computed(() => {
       :key="r.id"
       type="button"
       class="tile"
-      :class="[tileTone(r), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
+      :class="[tileTone(r), { sel: r.id === selectedId, picked: picked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
       :style="placed(r)"
       :title="r.item.name"
-      :aria-pressed="isPicked(r.id)"
+      :aria-pressed="picked(r.id)"
       :aria-current="r.id === selectedId || undefined"
       :draggable="movable"
       @click="emit('select', r)"
@@ -146,7 +148,7 @@ const footprint = computed(() => {
         <FavouriteMark class="corner corner-bottom" :item-id="r.id" />
       </template>
       <DuplicateMark v-if="r.duplicateId" class="corner corner-left" />
-      <PickMark v-if="isPicked(r.id)" class="corner corner-left corner-bottom" />
+      <PickMark v-if="picked(r.id)" class="corner corner-left corner-bottom" />
     </button>
   </div>
 </template>
