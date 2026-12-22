@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T06:59:06Z'
+updated_date: '2026-12-22T07:14:18Z'
 labels:
   - frontend
   - docs
@@ -113,4 +113,9 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Scope of the shared components (criteria 13 and 14): TASK-104 writes and tests each shared component and wires it only where the element already exists today. The new placements stay in the layout tasks TASK-105 to TASK-131 | user |
 | 2026-12-22 | Item shown and item picked in a grid: the user chooses on a mockup of the Transfer tab that draws two variants (two different gold marks, or the same gold). The increment of the marks waits for this choice | user |
 | 2026-12-22 | Marcellus SC is not shipped: criterion 2 names Cinzel and Source Sans 3 only | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Marks in a grid, chosen on the pages t108-marks-a and t108-marks-b of doc/design/transfer-tab-mockup/: the item shown and the item picked have the same gold frame and gold background, and only a picked item carries a gold tick in its corner. Never a blue frame | user |
+| 2026-12-22 | Language of the code: every comment, test name and identifier added or modified in frontend/ is in English, and each task translates the French comments and test names of the files it touches (rule written in CLAUDE.md) | user |
 <!-- SECTION:NOTES:END -->
