@@ -691,6 +691,13 @@ describe('marks of the item shown and of the item picked', () => {
     expect(rule(scoped('ItemBadges'), '.item-badge')).not.toContain('--badge-color')
   })
 
+  it('leaves the colour of a status mark to the mark itself, not to its box', () => {
+    expect(rule(scoped('ItemBadges'), '.item-badge')).not.toMatch(/(?:^|[;\s])color:/)
+    for (const mark of ['.badge-ethereal', '.badge-skilltab', '.badge-sockets']) {
+      expect(rule(scoped('ItemBadges'), mark)).toMatch(/(?:^|[;\s])color:/)
+    }
+  })
+
   it('puts the gold mark of a copy after the indent, on the line of its group', () => {
     expect(rule(css, child)).toMatch(/background-position:\s*20px 0,/)
     expect(rule(css, child)).toMatch(/background-size:\s*3px 100%,\s*calc\(100% - 20px\) 100%;/)
