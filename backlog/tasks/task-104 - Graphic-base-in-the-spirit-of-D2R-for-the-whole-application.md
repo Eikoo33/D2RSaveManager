@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T07:21:00Z'
+updated_date: '2026-12-22T07:52:25Z'
 labels:
   - frontend
   - docs
@@ -29,6 +29,8 @@ modified_files:
   - doc/design/transfer-tab-mockup/t108-marks-b.html
   - doc/design/transfer-tab-mockup/t108-marks-b.png
   - doc/design/transfer-tab-mockup/t108.html
+  - frontend/src/App.test.ts
+  - frontend/src/App.vue
   - frontend/src/assets/fonts/cinzel-OFL.txt
   - frontend/src/assets/fonts/cinzel-var.ttf
   - frontend/src/assets/fonts/sourcesans3-OFL.txt
@@ -36,6 +38,7 @@ modified_files:
   - frontend/src/classIcons.test.ts
   - frontend/src/classIcons.ts
   - frontend/src/components/BackupSettings.vue
+  - frontend/src/components/BackupView.vue
   - frontend/src/components/CharacterDetail.vue
   - frontend/src/components/CollectionEntryDetail.vue
   - frontend/src/components/CollectionWall.vue
@@ -47,8 +50,10 @@ modified_files:
   - frontend/src/components/QuestsPanel.vue
   - frontend/src/components/ScansView.vue
   - frontend/src/components/SetPanel.vue
+  - frontend/src/components/SettingsDialog.vue
   - frontend/src/components/SkillDetails.vue
   - frontend/src/components/StashDetail.vue
+  - frontend/src/components/TransferView.vue
   - frontend/src/style.css
   - frontend/src/style.test.ts
   - frontend/vitest.config.ts
@@ -100,7 +105,7 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 0 | 1 | frontend-developer | Variables of style.css from mockup E (common/base.css, e.css): colours, radius 0, game red #ff4d4d; fonts Cinzel and Source Sans 3 shipped with their OFL text, tabular figures, no font loaded from the network; comments of the touched files translated | 25110613 / 90b54c43 | green: 107 files, 2047 tests, 100% lines and branches, build passes | done |
 | 1 | 2 | frontend-developer | Frame of the panels and of the dialogs: gold double hairline, corner flourish without extra markup, centred title strip (common/b.css) | | | to do |
 | 1 | 3 | frontend-developer | Buttons: gold bevelled main button with gems, red-framed dangerous button, gold hairline text buttons, ghost icon buttons; thin gold scroll bars (components.css, d2.css) | | | to do |
-| 1 | 4 | frontend-developer | Header: plain text tabs, gold open tab with its line and blue gem, same gem on the open sub-tab, double hairline under the header (d.css, components.css) | | | to do |
+| 1 | 4 | frontend-developer | Header: plain text tabs, gold open tab with its line and blue gem, same gem on the open sub-tab, double hairline under the header, look of the locked game mode (d.css, components.css); comments and test names of the touched files translated | d474bf5f / e6b3f43b | green: 107 files, 2064 tests, 100% lines and branches, build passes | done |
 | 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), by groups of components with disjoint files | | | to do |
 | 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | | | to do |
 | 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, same gold frame and background, gold tick on a picked item only, kept inside the grid | | | to do |
@@ -158,4 +163,10 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | --- | --- | --- |
 | 2026-12-22 | Marks in a grid, chosen on the pages t108-marks-a and t108-marks-b of doc/design/transfer-tab-mockup/: the item shown and the item picked have the same gold frame and gold background, and only a picked item carries a gold tick in its corner. Never a blue frame | user |
 | 2026-12-22 | Language of the code: every comment, test name and identifier added or modified in frontend/ is in English, and each task translates the French comments and test names of the files it touches (rule written in CLAUDE.md) | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The gem and the gold line of the open tab are one shared rule on button[role=tab]; the four sub-tab bars use the class subtabs and lose their local copies | developer, to be accepted by the user |
+| 2026-12-22 | Open, to ask on the first screenshot of the application: the header on two lines at 1440 px in French with the badge of the new finds; the tip of the locked game mode (new texts); how much Cinzel; the names still in Georgia | orchestrator |
+| 2026-12-22 | Dead-code candidate, not removed: the class on of the tabs styles nothing any more, only tests use it | developer |
 <!-- SECTION:NOTES:END -->
