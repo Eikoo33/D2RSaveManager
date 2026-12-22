@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T09:53:42Z'
+updated_date: '2026-12-22T09:58:37Z'
 labels:
   - frontend
   - docs
@@ -257,4 +257,8 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-22 | Accepted on the screenshot transfer-picked.png: the tick of a picked item sits in the bottom left corner of its tile | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Header: the tabs take their tighter sizes up to 1345 px of width instead of 1300 px, so that the French header stays on one line in its widest state. Chosen on the screenshots header-1320.png and header-1320-ex.png | user |
 <!-- SECTION:NOTES:END -->
