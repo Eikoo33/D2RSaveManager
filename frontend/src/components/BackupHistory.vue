@@ -152,36 +152,6 @@ summary {
   padding: 7px 12px;
   font-size: 13px;
 }
-/* narrow page: date, trigger and duration on the first line, then the target folder and the result, then each cause of
-   a failure on its own line */
-@container settings-page (width <= 1300px) {
-  summary {
-    grid-template-columns: 162px minmax(0, 1fr) 60px;
-    grid-template-areas:
-      'when trig dur'
-      'target result result';
-  }
-  .when-col {
-    grid-area: when;
-  }
-  .trigger-badge {
-    grid-area: trig;
-  }
-  .target {
-    grid-area: target;
-    padding-left: 12px;
-  }
-  .result {
-    grid-area: result;
-  }
-  .dur {
-    grid-area: dur;
-  }
-  .history-cause {
-    grid-column: 1 / -1;
-    padding-left: 12px;
-  }
-}
 summary {
   cursor: pointer;
   list-style: none;
@@ -275,5 +245,37 @@ code {
 }
 .files ul.names {
   columns: 3 220px;
+}
+/* narrow page: date, trigger and duration on the first line, then the target folder and the result, then each cause of
+   a failure on its own line */
+@container settings-page (width <= 1300px) {
+  summary {
+    grid-template-columns: 162px minmax(0, 1fr) 60px;
+    grid-template-areas:
+      'when trig dur'
+      'target result result';
+  }
+  .when-col {
+    grid-area: when;
+  }
+  .trigger-badge {
+    grid-area: trig;
+  }
+  .target {
+    grid-area: target;
+    padding-left: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .result {
+    grid-area: result;
+  }
+  .dur {
+    grid-area: dur;
+  }
+  .history-cause {
+    grid-column: 1 / -1;
+    padding-left: 12px;
+  }
 }
 </style>

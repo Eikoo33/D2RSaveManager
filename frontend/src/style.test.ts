@@ -769,6 +769,11 @@ describe('page of the backups', () => {
   it('folds the rows of the history on the width of the page, not of the browser window', () => {
     expect(scoped('BackupHistory')).not.toContain('@media')
     expect(rule(narrow('BackupHistory'), 'summary')).toContain('grid-template-areas:')
+    // the badge of a new folder goes under the name of the folder: the column is too narrow for both. The wide rule
+    // comes first, otherwise it would win
+    const [wide, folded] = scoped('BackupHistory').split('@container settings-page')
+    expect(rule(wide, '.target')).toContain('white-space: nowrap;')
+    expect(rule(folded, '.target')).toContain('white-space: normal;')
   })
 })
 
