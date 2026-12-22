@@ -489,7 +489,7 @@ The top band of the card shows the same lines for every hovered item:
 | Hovered item | Owner and place shown |
 |---|---|
 | a tile of an owner panel | those of the item |
-| an entry of the buffer | those of the item of the entry, given by `bufferPlace` (see [Place of a buffer entry](#place-of-a-buffer-entry-bufferplacets)) |
+| an entry of the buffer | those that `bufferPlace` gives: [Place of a buffer entry](#place-of-a-buffer-entry-bufferplacets) |
 | an entry of the favourites panel | those of its first copy |
 
 The band holds, in order:
@@ -701,7 +701,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 
 ### Place of a buffer entry (`bufferPlace.ts`)
 
-The buffer gives only the id of the owner of an entry. `bufferPlace(entry, characters, stashes)` of `bufferPlace.ts` finds the rest. It returns an `ItemPlace`: where the item is, as a tile or a card shows it.
+The buffer gives only the id of the owner of an entry. `bufferPlace(entry, characters, stashes)` of `bufferPlace.ts` finds the rest. It returns an `ItemPlace`. An `ItemPlace` says where the item is, as a tile or a card shows it.
 
 | Argument | What it is |
 |---|---|
@@ -709,18 +709,20 @@ The buffer gives only the id of the owner of an entry. `bufferPlace(entry, chara
 | `characters` | the characters read by the page (`CharacterInfo[]`) |
 | `stashes` | the shared stashes read by the page (`StashInfo[]`) |
 
-`ItemPlace` is a type of the same module. It holds eight fields of an `ItemRecord`, so an `ItemRecord` is an `ItemPlace` too.
+`ItemPlace` is a type of the same module. It holds eight fields of an `ItemRecord`. So an `ItemRecord` is an `ItemPlace` too.
 
 | Field of the result | Value for a buffer entry |
 |---|---|
 | `id` | `entry.itemId`: the item to open on the sheet of the owner |
-| `ownerType` | `stash` when `entry.location` starts with `stash-`, the places of a shared stash. `character` otherwise: the personal stash of a character is `stash` |
+| `ownerType` | `stash` when `entry.location` starts with `stash-`, `character` otherwise |
 | `ownerId` | `entry.ownerId` |
 | `ownerName` | the name of the character or of the shared stash with that id. The id itself until the owners are read |
 | `ownerClass` | the `className` of the character. Null for a shared stash, and until the owners are read |
 | `folder` | `entry.folder` |
 | `archived` | the `archived` of the character. False for a shared stash, and until the owners are read |
 | `locationLabel` | `entry.locationLabel` |
+
+The values of `entry.location` tell the two stashes apart. A tab of a shared stash starts with `stash-`. The personal stash of a character is `stash`, without a dash.
 
 | Caller | What it does with the result |
 |---|---|

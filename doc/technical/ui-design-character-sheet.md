@@ -140,14 +140,14 @@ A grid under the tab bar. It takes the remaining height, never less than its con
 | under 800 px | one column, over the full width: the tab shown, then the card column, 14 px under it |
 
 - The width of the sheet is measured inside its padding, as for the tabs.
-- In the drawer of the Characters tab, 800 px of sheet is a window of about 1418 px.
+- In the drawer of the Characters tab, the sheet is 800 px wide in a window of about 1418 px.
 - The sheet of a backup is as wide as its page. It keeps two columns down to a window of about 846 px.
 - The other sections call the second column the "card column" or the "right column", whatever its place.
 
-**Why 800 px.** A row of the item list is the widest content of the left column. It needs 384 px. Narrower, its status values and its buttons cover its name.
+**Why 800 px.** A row of the item list is the widest content of the left column. It needs 384 px. In a narrower row, the status values and the buttons cover the name.
 
 - 384 px + the 32 px gap + the 360 px card column + the 10 px scroll bar of the sheet = 786 px.
-- This is rounded up to 800 px, the width under which the tabs take their small size.
+- This is rounded up to 800 px. Under that width, the tabs also take their small size.
 
 **Columns of the two-column body** *(mercenary information)*:
 
@@ -156,7 +156,7 @@ A grid under the tab bar. It takes the remaining height, never less than its con
 | more than 1200 px | `minmax(0, 1fr)`: all the width the card column leaves | **360 px** | 32 |
 | **1200 px or less** | the same | 300 px | 14 |
 
-The second row only shows on the sheet of a backup. In the drawer of the Characters tab, a window of 1200 px or less gives a sheet under 800 px, in one column.
+The second row only applies to the sheet of a backup. In the drawer of the Characters tab, a window of 1200 px or less gives a sheet under 800 px. That sheet is in one column.
 
 **Left column** *(character sheet in tabs)*, top → bottom, gap 10:
 
@@ -167,16 +167,20 @@ While the sheet is read, every tab but Items shows "Loading…".
 
 **Card column.** It holds the blocks of the item card (see "Card column of the character sheet").
 
-| Body | Card column | Item list of the Items tab |
+| | Body in two columns | Body in one column |
 |---|---|---|
-| two columns | It spans the whole height of the body. Its top is level with the top of the left column. Its content is sticky | It takes the rest of the height, 300 px at least (`--list-min-height`). Below that, the whole sheet scrolls |
-| one column | It takes the full width and the height of its content. It is not sticky: it scrolls with the sheet | It is 300 px high. So choosing an item does not resize it |
+| place of the card column | its top is level with the top of the left column | under the tab, over the full width |
+| height of the card column | the whole height of the body | the height of its content |
+| content of the card column | sticky | not sticky, scrolls with the sheet |
+| height of the item list (Items tab) | the rest of the height, 300 px at least (`--list-min-height`) | 300 px |
 
-In one column, choosing an item does not scroll the sheet to its card. The card may be out of view, under a long tab.
+- In two columns, the whole sheet scrolls when less than 300 px is left for the item list.
+- In one column, the item list always has the same height. So choosing an item does not resize it.
+- In one column, choosing an item does not scroll the sheet to its card. The card may be out of view, under a long tab.
 
 ### Tabs
 
-The tab bar goes across the whole sheet. It sits under the files line and above the two columns of the body. Roles `role="tablist"` / `tab` / `tabpanel`.
+The tab bar goes across the whole sheet. It sits under the files line and above the body. Roles `role="tablist"` / `tab` / `tabpanel`.
 
 **Look of the bar** (`.subtabs`). It is the look of the tabs of the application header, described in [ui-design.md](ui-design.md):
 
@@ -235,7 +239,7 @@ A tab has 6 px of padding above its text and 8 px below.
 
 ### Layout panels
 
-`CharacterLayout`, in the Overview tab, with no collapsible title. The `MoveSelectionBar` *(item move)* is at the top of the left column, above the tab shown.
+`CharacterLayout`, in the Overview tab, with no collapsible title. The `MoveSelectionBar` *(item move)* is above the tab shown: at the top of the left column, or at the top of the body when it has one column.
 
 **Panels in columns.** Flex, wrapping, aligned to the top. Gap 12 between rows of columns, 16 between columns, 10 px below.
 
@@ -372,10 +376,11 @@ In the Items tab, under the action bar. It scrolls. Its 12 px right padding keep
 | State | Look |
 |---|---|
 | hover | `--panel-3` background |
-| shown item | a gold highlight over the whole row (a gradient from `rgba(120, 92, 40, 0.42)` to `rgba(70, 54, 26, 0.3)`), and a 3 px `--gold` mark on its left edge. The value of every status icon takes `--text`. Its pictogram and its border keep their colour |
+| shown item | a gold highlight over the whole row (a gradient from `rgba(120, 92, 40, 0.42)` to `rgba(70, 54, 26, 0.3)`), and a 3 px `--gold` mark on its left edge |
 | picked item | its ticked checkbox, and no other mark |
 
-A row never has a blue frame.
+- On the row of the shown item, the value of every status icon takes `--text`. The pictogram and the border of the icon keep their colour.
+- A row never has a blue frame.
 
 ### Character tab
 

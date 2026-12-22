@@ -156,12 +156,12 @@ The interface is a web application, served on the user's machine by the backend,
   - **Hidden items** ([RG-OBJ-01](#rg-obj-01)) in the layout: drawn with their image (a quiver on the doll, in its weapon set), selectable with their card and movable, never counted ([RG-DEP-18](#rg-dep-18)).
   - **Items that do not count**: an item does not count when its wearer cannot use it ([`RG-PERS-01`](#rg-pers-01)). It is drawn on a red background, as in the game. This covers an equipped item of the weapon set displayed, a charm of the inventory, an item of the mercenary. The red background is shown in the Overview, Character and Mercenary tabs, never in the Transfer tab.
   - **List of the Items tab**: the items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem), with a local filter. The groups are collapsible, and their state is remembered. The belt is collapsed by default, and the equipment too for a mule.
-  - **Preview of the selected item** (§ 4.5): in a column of the sheet, under the bar of the tabs. Every tab shows it. The place of the column depends on the width of the sheet:
+  - **Preview of the selected item** (§ 4.5): in a column of the sheet, under the bar of the tabs. Every tab shows it, except Skills and Quests and Waypoints, which use this column for their own detail. The place of the column depends on the width of the sheet:
 
-    | Width of the sheet | Column of the preview |
-    |---|---|
-    | enough for a row of the item list beside the preview | on the right of the tab. The preview stays at the top of the visible part when the sheet scrolls |
-    | narrower | under the tab, over the whole width. The preview scrolls with the sheet |
+    | Width of the sheet | Place of the column | When the sheet scrolls |
+    |---|---|---|
+    | enough for a row of the item list beside the preview | on the right of the tab | the preview stays at the top of the visible part |
+    | narrower | under the tab, over the whole width | the preview scrolls with the sheet |
 
     In a narrow sheet, selecting an item does not scroll the sheet to its preview.
   - **Files**: the files associated with the character.
@@ -240,7 +240,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Requirements**: an item whose requirements it does not meet gives none ([`RG-PERS-01`](#rg-pers-01)).
   - **Its own aura** (the variant of an act 2 mercenary) stays in its card ([`EF-PERS-10`](#ef-pers-10)).
   - **No panel** when it has no item aura.
-  - **Detail of an aura**: a click on the icon of an aura chooses it and highlights it in gold. Without an image, a click on its name does the same, and so do Enter / Space. Its detail then shows in the column of the item preview, instead of an item card, like the Skills tab ([`RG-SKL-03`](#rg-skl-03)):
+  - **Detail of an aura**: a click on the icon of an aura chooses it and highlights it in gold. Without an image, a click on its name does the same, and so do Enter / Space. Its detail then replaces the item card in the column of the preview. The Skills tab uses this column in the same way ([`RG-SKL-03`](#rg-skl-03)). The detail holds:
     - icon and name;
     - "Aura given by an item";
     - its type: the element of its damage in its game colour, none without one;
@@ -388,7 +388,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The levels of a same aura given by several items add up, its composition one line per item.
   - **Rules and sources**: [business-rules.md](business-rules.md), "Skills".
 
-- <a id="rg-skl-03"></a>**RG-SKL-03** Summary and detail of the skills. On the **Skills** tab, they take the column where the other tabs show the item card. This column is on the right of the tab, or under it in a narrow sheet. It never shows an item card there.
+- <a id="rg-skl-03"></a>**RG-SKL-03** Summary and detail of the skills. On the **Skills** tab, they take the column where the other tabs show the item card. This column is on the right of the tab, or under it in a narrow sheet. On this tab, the column never shows an item card.
   - **Summary**, shown by default:
     - the points invested per tree and in total;
     - then the skill bonuses of the items for the weapon set displayed, one line per bonus with the item or set that gives it, or a line saying there is none;
@@ -432,14 +432,16 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-cof-02"></a>**EF-COF-02** The content of a stash is displayed:
   - by tab, numbered as in the game, empty ones included, with a filter per tab and a search;
   - with a collapsible "Layout" block: the 10 × 10 grids of the normal tabs, all side by side or the chosen tab larger;
-  - with the card of the selected item. There is no card on the Runes, Gems and Materials tabs. The place of the card depends on the width of the sheet, with the same rule whether all tabs or one tab is shown:
+  - with the card of the selected item. There is no card on the Runes, Gems and Materials tabs. The place of the card depends on the width of the sheet. The rule is the same whether all tabs or one tab is shown:
 
-    | Width of the sheet | Card |
-    |---|---|
-    | enough for two layout grids beside the card | in a column on the right. The column runs from the top of the "Layout" block down the whole sheet, beside the layout and the list. The card stays at the top of the visible part when the sheet scrolls |
-    | narrower | under the list. The sheet is one column over the whole width: the "Layout" block, the list, then the card. The card scrolls with the sheet |
+    | Width of the sheet | Place of the card | When the sheet scrolls |
+    |---|---|---|
+    | enough for two layout grids beside the card | in a column on the right, beside the layout and the list | the card stays at the top of the visible part |
+    | narrower | under the list, over the whole width | the card scrolls with the sheet |
 
-    In a narrow sheet, selecting an item does not scroll the sheet to its card.
+    The column on the right runs from the top of the "Layout" block down the whole sheet.
+
+    A narrow sheet is one column over the whole width: the "Layout" block, the list, then the card. Selecting an item there does not scroll the sheet to its card.
 
   - with, in the header, the stash's total gold (sum of the tabs).
 

@@ -307,7 +307,7 @@ The ratios below follow the relative luminance formula of WCAG 2. They are compu
 
 **The faint text (`--faint`) reaches 7:1 on every background of the palette too.** Its lowest ratio is 7.02:1, on `--panel-3` and on `--chosen-bg`. It is under 7:1 in one place that is not a panel: the gold highlight of the row of the item shown.
 
-These places are in the table of the pairs under 7:1.
+These places are listed below, with the pairs under 7:1.
 
 | Text | `--bg` | `--panel` | `--panel-2` | `--panel-3` | `--well` | floating | `--chosen-bg` | item card |
 |---|---|---|---|---|---|---|---|---|
@@ -378,11 +378,7 @@ Other backgrounds a text sits on:
 
 | Text | Background, and ratio | Where | Reason |
 |---|---|---|---|
-| `--muted` | the gold highlight of the row of the item shown: 5.91 over `--panel` at its left end, 7.82 at its right end. Hovered: 5.50 in the Items tab, 5.12 on a sheet | the hollow ☆ and the "+" of the favourite buttons of the row of the item shown. They stand at its right end | the highlight is a mark laid over the panel, not a panel. It tints one row at a time, the one whose card is open beside it |
-| `--faint` | the gold highlight of the row of the item shown: 5.62 over `--panel` at its left end, 7.44 at its right end. Hovered: 5.23 in the Items tab, 4.87 on a sheet | the "base · quality" line, the owners and the place on the row of the item shown | the highlight is a mark laid over the panel, not a panel. It is a passing state of one row, the one whose card is open beside it |
-| ethereal status icon, `#9fc4d6` | the gold highlight of the row of the item shown: 6.83. Hovered: 6.36 in the Items tab, 5.92 on a sheet | the pictogram of the ethereal status icon on the row of the item shown. This icon has no value | the same highlight. A pictogram is a graphic element: its floor is 3:1. It keeps the spectral blue of the ethereal state |
 | status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`) | the pictogram and the value of a status icon on a row of a list | one colour per statistic: the colour tells the statistics apart |
-| pictogram of a status icon of a statistic, in the same colour | the gold highlight of the row of the item shown, at its left end: 3.99 for `mana`, `manaPerKill` and `manaLeech`, 4.13 for `life` and `lifeLeech`, 4.40 for `magicFind`, 4.89 for `fireResist`, 5.16 for `castRate`, 5.44 for `enhancedDamage`, 6.90 for `coldResist`. Hovered, the lowest is 3.72 in the Items tab and 3.46 on a sheet, for the mana colour | the pictogram alone, on the row of the item shown. The value is in `--text` there | the same highlight. A pictogram is a graphic element: its floor is 3:1. The row does not repaint it, so the colour still tells the statistics apart |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
 | `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the chosen line of the favourite lists, the chosen tab chip of a stash sheet, the date of a backup shown | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
 | `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
@@ -393,9 +389,35 @@ Other backgrounds a text sits on:
 | `--q-magic` | `--panel` 5.98, item card 6.50 | names of magic items, the properties of an item card, the text of the status icon of a skill tab bonus on a row of a list | a colour of the game |
 | `--q-inferior` | `--panel` 5.63, item card 6.11 | names of inferior items, the base name of a runeword or of a normal item on its card | a colour of the game |
 | `--dmg-fire`, `--dmg-cold` | `--panel` 6.06 and 6.11 | a fire or cold damage value | colours of the game |
-| quality colours, `--buffer`, `--duplicate`, `--gold` | the gold highlight of the row of the item shown, at its left end: 5.38 to 6.44, except `--q-magic` at 4.05 and `--q-inferior` at 3.81. Hovered on a sheet: 4.67 to 5.58, `--q-magic` at 3.51 and `--q-inferior` at 3.30. `--q-rare` and `--q-normal` stay above 9, and above 8 hovered | the name and the marks of the item shown, in a list | the same highlight as above. The name is semi-bold |
 | class colours of the Barbarian and of the Assassin | the top of a character card (`--panel-2`): 6.69 and 6.72. On a ticked card (`--panel-3`): 6.11 and 6.13, and 6.56 for the Sorceress | the name of a character on its card | one hue per class. The name is semi-bold, 15.5 px |
 | text of the main button, `#f6ecd4` | its hovered plate, `#57524b` at its lightest: 6.58 | the label of a hovered main button | the lightest stop is the top edge of the plate. Behind the label, in the middle, the ratio is 10.04 |
+
+**Pairs under 7:1 on the row of the item shown.** The background is the gold highlight of the row, over `--panel`. The highlight is a mark laid over the panel, not a panel. It is a passing state. It tints one row at a time, the one whose card is open beside it.
+
+A dash marks a ratio that is not given here.
+
+| Text or pictogram | Left end | Right end | Hovered, Items tab | Hovered, sheet |
+|---|---|---|---|---|
+| `--muted`: the hollow ☆ and the "+" of the favourite buttons, at the right end of the row | 5.91 | 7.82 | 5.50 | 5.12 |
+| `--faint`: the "base · quality" line, the owners and the place | 5.62 | 7.44 | 5.23 | 4.87 |
+| pictogram of the ethereal status icon, `#9fc4d6` | 6.83 | — | 6.36 | 5.92 |
+| pictogram of `mana`, `manaPerKill` and `manaLeech` | 3.99 | — | 3.72 | 3.46 |
+| pictogram of `life` and `lifeLeech` | 4.13 | — | — | — |
+| pictogram of `magicFind` | 4.40 | — | — | — |
+| pictogram of `fireResist` | 4.89 | — | — | — |
+| pictogram of `castRate` | 5.16 | — | — | — |
+| pictogram of `enhancedDamage` | 5.44 | — | — | — |
+| pictogram of `coldResist` | 6.90 | — | — | — |
+| name and marks of the item: quality colours (except the four below), `--buffer`, `--duplicate`, `--gold` | 5.38 to 6.44 | — | — | 4.67 to 5.58 |
+| name in `--q-magic` | 4.05 | — | — | 3.51 |
+| name in `--q-inferior` | 3.81 | — | — | 3.30 |
+| name in `--q-rare` or `--q-normal` | above 9 | — | — | above 8 |
+
+- A pictogram is a graphic element: its floor is 3:1.
+- The pictogram of a statistic keeps the colour that `itemBadges.ts` gives it. The row does not repaint it, so the colour still tells the statistics apart. The mana colour has the lowest ratio, hovered too.
+- The value of a status icon is in `--text` on this row.
+- The ethereal status icon has no value. It keeps the spectral blue of the ethereal state.
+- The name of the item is semi-bold.
 
 States that dim a text are not text levels. They lower any ratio by design:
 
@@ -443,7 +465,7 @@ Two fonts ship with the application, in `frontend/src/assets/fonts/`. Each file 
 | the word "Legend" of a legend row | `.legend-title` |
 | the title above the copies of a collection entry | `.copies-title` |
 
-Everything else is in the body font: names in the lists, on the tiles, on the character cards and on the item card, and the name of a collection entry in its detail.
+Everything else is in the body font: names in the lists, on the tiles, on the character cards and on the item card. The name of a collection entry in its detail is in the body font too.
 
 Three details keep the display font readable:
 
@@ -478,7 +500,8 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 - `--panel` background, a 1 px `--gold` border, square corners.
 - Over the border, a second drawing: a deep gold hairline inside the first one, and a flourish at each corner.
 - This drawing is one image, `assets/frame.svg`. A pseudo-element of the window lays it with `border-image`, cut in nine slices: four corners of 24 px, four sides. It needs no extra markup.
-- The pseudo-element cancels the zoom of the page (`zoom: calc(1 / var(--z))`). Its inset and its border are multiplied by `--z`, so the frame keeps the size it has in the zoomed page. Firefox cuts a `border-image` at the wrong places inside an element zoomed by CSS `zoom`: it stretches the corners along the sides.
+- The pseudo-element cancels the zoom of the page (`zoom: calc(1 / var(--z))`). Inside an element zoomed by CSS `zoom`, Firefox cuts a `border-image` at the wrong places. It stretches the corners along the sides.
+- The inset and the border of the pseudo-element are multiplied by `--z`. So the frame keeps the size it has in the zoomed page.
 - The image cannot read the variables, so its golds are written in it. A test checks that they are those of the palette.
 - A window never sits inside a window.
 - The frame belongs to the window, never to what it holds. An inner block is a panel (below).
@@ -627,7 +650,9 @@ The test file `screen.test.ts` refuses a `vh`, `vw`, `vmin` or `vmax` unit in `A
 | about 1418 px and less | the character sheet of the Characters tab has one column: the card goes under the tab (section 7.3) |
 | about 1394 px and less | the shared stash sheet has one column: layout, list, then card (section 7.4) |
 | 1345 px and less | the tabs of the header tighten (section 7.1) |
-| 1200 px and less | the card column of the Items tab narrows to 300 px (section 7.5), and so does the one of a character sheet in two columns (section 7.3). The sheets take 10 px of side padding |
+| 1200 px and less | the card column of the Items tab narrows to 300 px (section 7.5) |
+| 1200 px and less | the card column of a character sheet in two columns narrows to 300 px (section 7.3) |
+| 1200 px and less | the sheets take 10 px of side padding |
 | 900 px and less | a history row stacks on three lines (section 7.7) |
 
 The screens are checked at 1440 px and at 1100 px of width. Under that, the header and the bars wrap on several lines.
@@ -698,7 +723,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
   - a 3 px `--gold` mark on its left;
   - a gold highlight over the whole line, buffer button included: `rgba(120, 92, 40, 0.42)` on the left to `rgba(70, 54, 26, 0.3)` on the right.
   - On this row, the value of every status icon is written in `--text`. The pictogram and the border of the icon keep their colour.
-  - It applies to a row of a sheet, a row of the Items tab, and a closed group banner that holds the item shown.
+  - The mark and the highlight apply to a row of a sheet, a row of the Items tab, and a closed group banner that holds the item shown.
   - In the Items tab, a copy listed under its group is indented. Its mark and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
 
@@ -1026,7 +1051,7 @@ On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `
 | the statistics, the layout and this minimum do not fit | the **whole sheet scrolls** (`.detail.scroll`) and the list keeps its own scroll |
 | tall enough | nothing changes: the list takes the rest of the height, the sheet does not scroll |
 
-On a sheet in one column, the list is 300 px high and the item card is under it (sections 7.3 and 7.4).
+On a sheet in one column, the list is 300 px high. The item card is under it (sections 7.3 and 7.4).
 
 #### Header of the application
 
@@ -1244,7 +1269,7 @@ Same layout as the character sheet (padding 16 × 18, gap 10), in the sheet wind
 
 #### Body of the stash sheet
 
-A grid, as on the character sheet. On a sheet wide enough, it has two columns, gap 14:
+A grid, as on the character sheet. On a wide sheet, it has two columns, gap 14:
 
 | List column | Card column |
 |---|---|
@@ -1277,8 +1302,13 @@ The placement depends on the width of the sheet. Both views (all tabs, one tab) 
 
 **Wide sheet.**
 
-- 776 px = two layout grids of 190 px (`minmax(190px, 1fr)` of `.layout-grids`) + their 12 px gap + the 14 px column gap of the body + the 360 px card column + the 10 px scroll bar of the sheet, which the query counts.
-- A row of the list needs 384 px. Narrower, its status values and its buttons cover its name. From 776 px, the left column has this width beside the card.
+- 776 px is the sum of these widths:
+  - two layout grids of 190 px (`minmax(190px, 1fr)` of `.layout-grids`);
+  - their 12 px gap;
+  - the 14 px column gap of the body;
+  - the 360 px card column;
+  - the 10 px scroll bar of the sheet, which the query counts.
+- A row of the list needs 384 px. In a narrower row, the status values and the buttons cover the name. From 776 px, the left column has this width beside the card.
 - *(Backlog task TASK-51)* The card column starts level with the layout, just under the selection bar and the "modified" line. It runs beside the layout and the list down the whole sheet, as on the character sheet.
 
 **Narrow sheet.**
@@ -2087,7 +2117,7 @@ The card of an item, wherever the application shows one. It is a column of block
 
 - It carries a mark of six `--gold-deep` dots at its left edge, and the move cursor.
 - The band leaves 20 px on its left for the mark.
-- A floating card has its band when its page gives it the place of the item. The Move and Favourites sub-tabs always do, for an item of the buffer too.
+- A floating card has its band when its page gives it the place of the item. The Move and Favourites sub-tabs always give it, even for an item of the buffer.
 - A card without a band has no grip: it cannot be moved.
 - While the card is moved, its blocks have a full `--gold` line.
 
@@ -2149,11 +2179,18 @@ The third block of the card of an item.
 
 | Block | What it is | Look |
 |---|---|---|
-| `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Each icon has a colour of its own, for its pictogram and its value. A statistic, the ethereal state and a skill tab bonus have a border in that colour, softened to 40 %. The socket icon is in `--text`, with a `--border` line. On the row of the item shown, every value takes `--text` |
+| `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
 | `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 % |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
+
+**`ItemBadges`**:
+
+- Each icon has a colour of its own, for its pictogram and its value.
+- A statistic, the ethereal state and a skill tab bonus have a border in that colour, softened to 40 %.
+- The socket icon is in `--text`, with a `--border` line.
+- On the row of the item shown, every value takes `--text`.
 
 **`BufferMark`**:
 

@@ -212,7 +212,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 2006, in 106 files | 100% | empty |
+| Front end | 2678, in 117 files | 100% | empty |
 | Rust backend | 3338 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -418,11 +418,11 @@ Four test files guard the graphic base of the front end. They test no module of 
 | `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the one-column body of the sheets in a narrow window |
 | `src/localStyles.test.ts` | `style.css`, `App.vue` and every component of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, and no window inside a window |
-| `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app` and cancelled only by the frame of a window, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
+| `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`. So `style.test.ts`, `localStyles.test.ts` and `screen.test.ts` can read it (`import css from './style.css?raw'`).
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`. So `style.test.ts`, `localStyles.test.ts` and `screen.test.ts` can read it. They use `import css from './style.css?raw'`.
 - The tests that read the components find them in their folder with `import.meta.glob`. They cover a new component without any declaration.
 - happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 
@@ -437,7 +437,7 @@ The lists of these tests are exact sets, like the ledgers:
 | the windows of each view | `windows.test.ts` | per view, the name of each window and the title of its strip |
 | the steps of the zoom | `screen.test.ts` | width, height and zoom of each step |
 
-`style.test.ts` also computes the contrast of the texts. It reads the colours from the variables of `:root` in `style.css` and applies the formula of WCAG 2. It checks six backgrounds: `--bg`, `--panel`, `--panel-2`, `--panel-3`, `--well` and `--chosen-bg`.
+`style.test.ts` also computes the contrast of the texts. It reads the colours from the variables of `:root` in `style.css`. It applies the formula of WCAG 2. It checks six backgrounds: `--bg`, `--panel`, `--panel-2`, `--panel-3`, `--well` and `--chosen-bg`.
 
 | Text | Floor on each of the six backgrounds |
 |---|---|
@@ -445,24 +445,24 @@ The lists of these tests are exact sets, like the ledgers:
 | `--error` | 5.6:1 |
 | `--charm` | 3:1 |
 
-- It also checks the order of the three ranks on `--panel`: `--text` above `--muted`, `--muted` above `--faint`.
-- A change of one of these colours, or of one of these backgrounds, must keep the floors. The measured ratios are in [ui-design.md, Contrast of the texts](../technical/ui-design.md#contrast-of-the-texts).
+- On `--panel`, it also checks the order of the three ranks of the text. `--text` has more contrast than `--muted`. `--muted` has more contrast than `--faint`.
+- Keep these floors when you change one of these colours or backgrounds. The measured ratios are in [ui-design.md, Contrast of the texts](../technical/ui-design.md#contrast-of-the-texts).
 
 `style.test.ts` also guards the body of the two sheets, `CharacterDetail` and `StashDetail`, in a narrow window. Each sheet puts its one-column rules in a container query.
 
-- The rules of `.body`, `.preview-column` and `.preview` for the wide sheet are written before the query. None of them follows it, outside a media query. Otherwise a wide rule would win over the narrow one.
-- The threshold of the query is checked against the widths it comes from. Without the 10 px scroll bar (`SCROLL_BAR`), the card (`--preview-width`) and the column gap, it leaves at least `ITEM_ROW` (384 px) to the left column.
-- `ITEM_ROW` is the width under which the name, the status values and the buttons of an item row overlap. It is a measure taken in Edge on the reference saves, in both languages.
+- The component writes the wide rules of `.body`, `.preview-column` and `.preview` before the container query. After it, only a media query may write rules for them. Otherwise a wide rule would win over the narrow one.
+- The test checks the threshold of the query against the widths it comes from. Subtract the 10 px scroll bar (`SCROLL_BAR`), the card (`--preview-width`) and the column gap from the threshold. At least `ITEM_ROW` (384 px) must remain for the left column.
+- Under the width `ITEM_ROW`, the name, the status values and the buttons of an item row overlap. This width was measured in Edge on the reference saves, in both languages.
 - The base width of a quest table, its frame included, stays within `ITEM_ROW`.
 
 `style.test.ts` also guards the status icons (`ItemBadges`) on the row of the item shown. Two tests share the work:
 
 | Test | What it checks |
 |---|---|
-| `writes the value of every status mark of the lit row in the main text colour` | the row sets `--badge-color` to `--text`, and the value (`.text` of `ItemBadges`) reads it |
+| `writes the value of every status mark of the lit row in the main text colour` | the row sets `--badge-color` to `--text`. The value (`.text` of `ItemBadges`) reads it |
 | `keeps the pictogram and the border of a status mark in the colour of its statistic on the lit row` | the box of the icon (`.item-badge`) does not read `--badge-color` |
 
-Two more rules go with these lists:
+Two more rules go with the lists of these tests:
 
 - A literal that left its component must leave `COLOURS`, `RADII` or `FONTS`. A component that no longer exists must leave them too.
 - Only `PopWindow` may write a veil, the frame of a dialog or `aria-modal`.
@@ -474,7 +474,7 @@ What a developer does:
 - `localStyles.test.ts` refuses a literal colour written in three components or more. Give such a colour a variable.
 - Build a new dialog on `PopWindow`. Add it to the list of `style.test.ts`.
 - Add a new window of a tab to the list of its view in `windows.test.ts`.
-- Change the threshold of a sheet together with the widths it is computed from.
+- Change the threshold of a sheet and the widths behind it together.
 
 #### Windows and layouts are looked at in a browser
 
@@ -487,7 +487,7 @@ So look at a change of a window or of a layout in a real browser before its merg
 - the path of the keyboard focus with Tab and Shift+Tab;
 - the focus given back when a window closes.
 
-Look in Firefox too when a change touches the frame of a window or the zoom of the page. Firefox cuts a `border-image` at the wrong places inside an element zoomed by CSS `zoom`. So the frame cancels the zoom and sets its sizes itself (see [frontend.md, Windows of a page](../technical/frontend.md#windows-of-a-page)).
+Look in Firefox too when a change touches the frame of a window or the zoom of the page. Firefox cuts a `border-image` at the wrong places inside an element zoomed by CSS `zoom`. So the frame cancels the zoom and sets its sizes itself. See [frontend.md, Windows of a page](../technical/frontend.md#windows-of-a-page).
 
 The tests still pin what they can read:
 

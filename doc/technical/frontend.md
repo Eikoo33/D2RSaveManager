@@ -232,14 +232,14 @@ The header shows the file name in a `.badge` pill, then the gold of the stash. T
 
 A collapsible "Layout" block shows the normal tabs as 10 × 10 grids (`ItemGrid`, shared with `CharacterLayout`): all of them, or the chosen tab.
 
-Its place depends on the width of the sheet. CSS alone places it. The two columns are the base rules, and the container query `@container stash-sheet (width < 776px)` holds the rules of the narrow sheet. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
+Its place depends on the width of the sheet. CSS alone places it. The base rules give the two columns of the wide sheet. The container query `@container stash-sheet (width < 776px)` holds the rules of the narrow sheet. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
 
 | Width | Arrangement |
 |---|---|
-| wide | two columns from top to bottom: layout then list on the left, item card column on the right, from the top (Backlog task TASK-51) |
+| wide | two columns: the layout then the list on the left, the card column on the right, from the top (Backlog task TASK-51) |
 | narrow | one column over the whole width: the layout, the list, then the card column |
 
-The body has no layout variant class, only `.full` for the Runes, Gems and Materials tabs. The narrow rule leaves `.full` out (`.body:not(.full)`): these tabs have no card, and their list keeps the rest of the height.
+The body has no layout variant class, only `.full` for the Runes, Gems and Materials tabs. The narrow rule leaves `.full` out (`.body:not(.full)`). These tabs have no card. Their list keeps the rest of the height.
 
 ### Items and hidden items
 
@@ -268,7 +268,7 @@ On a narrow sheet (one column):
 
 - The list is 300 px high (`grid-template-rows: auto var(--list-min-height) auto`). It scrolls inside itself.
 - The preview is under the list, 14 px lower, over the whole width. It takes the height of its content (`contain: none` on `.preview-column`).
-- The preview does not stick (`position: static`): it scrolls with the sheet. Selecting an item does not scroll the sheet to it.
+- The preview does not stick (`position: static`). It scrolls with the sheet. Selecting an item does not scroll the sheet to it.
 
 ### Collapsible groups
 
@@ -347,16 +347,16 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 
 | Prop of `CopiesPanel` | Type | What it does |
 |---|---|---|
-| `loading` | `boolean` | "Loading…" is shown while there is no answer yet |
+| `loading` | `boolean` | shows "Loading…" while there is no answer yet |
 | `info` | `{ name, owners }` or null | the name and the copies; null before the answer |
 | `count` | `string` | the text of the count, on the right of the band |
 | `only` | `string` | the sentence shown when there is one copy |
 | `tone` | `'unique' \| 'runeword'` | the quality colour of the name (`q-unique`, `q-runeword`) |
-| `itemId`, `readOnly` | optional | handed to `CopyList` |
+| `itemId`, `readOnly` | optional | given to `CopyList` |
 
 - Its default slot holds the picture of the item, before the name.
-- The global class `card-band` of `style.css` gives its band the display font.
-- `UniquePanel` and `RunewordPanel` use it.
+- The global class `card-band` of `style.css` gives the band the display font.
+- `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
 
 `SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner.
 
@@ -1951,7 +1951,7 @@ It emits no event.
 `PickMark` is the tick of an item picked for a move, on its tile. It is a `span.pick-mark` with a "✓", `aria-hidden`. It has no prop and emits no event.
 
 - `ItemGrid` and `EquipmentDoll` place it in the bottom left corner of the tile (classes `corner corner-left corner-bottom`), only on a picked item (`isPicked` of `selection.ts`).
-- A screen reader reads the state from the tile, not from the mark: `aria-pressed` for a picked item, `aria-current` for the item shown.
+- A screen reader reads the state from the tile, not from the mark. `aria-pressed` tells a picked item. `aria-current` tells the item shown.
 - A read-only sheet of a backup shows no pick. The items of a backup have the ids of the live items, so a pick made elsewhere must not show there.
 - The gold mark shared with the item shown is described in [Marks of the item shown and of the picked items](#marks-of-the-item-shown-and-of-the-picked-items).
 
@@ -1985,9 +1985,9 @@ The top band:
 |---|---|
 | `place` given | the owner, the place, the size and the archive folder (see below) |
 | `size` given, and the item has an inventory size | the size alone |
-| otherwise | no band, floating card included |
+| otherwise | no band, even on a floating card |
 
-A floating card without a band has no grip, so it cannot be moved. Both floating cards of the application get a `place`.
+A floating card without a band has no grip. So it cannot be moved. Both floating cards of the application get a `place`.
 
 With `place`, the band shows:
 
@@ -2158,7 +2158,7 @@ What a component must know:
 - It uses `--screen-width` and `--screen-height` instead. They are the size of the window in the unit of the enlarged page: `calc(100vw / var(--z))` and `calc(100vh / var(--z))`.
 - `App.vue` gives `.app` the height `--screen-height`. `PopWindow` limits its window with both variables.
 - A media query sees the real window, not the enlarged page. From the first step, the page is never narrower than 1565 px (1800 / 1.15).
-- The property `zoom` enlarges once, on `#app`. One other rule writes it, to cancel it: the frame of a window (see [Windows of a page](#windows-of-a-page)).
+- The property `zoom` enlarges the page once, on `#app`. Only one other rule writes `zoom`: the frame of a window, which cancels the zoom of the page (see [Windows of a page](#windows-of-a-page)).
 - A script that compares a pointer distance with a distance of the page divides by the zoom (see [Floating card moved by its band](#floating-card-moved-by-its-band-usedraggablecard)).
 
 ### Windows of a page
@@ -2175,7 +2175,8 @@ A window is a column or a big block of a tab. It has the class `window` of `styl
 | `.dialog` | the window that opens over the page: the same frame, with a shadow. Only `PopWindow` uses it, with its title strip `.dialog-title` |
 
 - The frame is one image, `assets/frame.svg`: two gold hairlines and a flourish at each corner. `border-image` cuts it in nine slices. A pseudo-element `::before` of the window draws it over the 1 px border, so the window needs no extra markup.
-- The `::before` cancels the zoom of the page: `zoom: calc(1 / var(--z))`. Its `inset` (-1 px) and its `border` (24 px) are multiplied by `--z`, so the frame keeps its size in the enlarged page. Firefox cuts a `border-image` at the wrong places inside an element zoomed by CSS `zoom`, and stretches the corners along the sides.
+- The `::before` cancels the zoom of the page: `zoom: calc(1 / var(--z))`. Its `inset` (-1 px) and its `border` (24 px) are multiplied by `--z`. So the frame keeps its size in the enlarged page.
+- The frame cancels the zoom because of Firefox. Inside an element zoomed by CSS `zoom`, it cuts a `border-image` at the wrong places. It then stretches the corners along the sides.
 - An image cannot read the CSS variables. The golds of `frame.svg` are written in the file, and a test checks that they are the golds of the palette.
 - The frame is drawn in the box of the window. It would scroll away with the content, so the content scrolls, not the window.
 - `--window-pad` is the padding of a window: 4 px by default, the inside of the frame. A window sets a larger value for its content. The title strip takes the padding back, so it always touches the frame.
@@ -2252,12 +2253,21 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The row sets `--badge-color` to `--text`. In `ItemBadges`, only the value (`.text`) reads it. So the value of every status icon is in `--text` on this row. The box of the icon (`.item-badge`) does not read it. So the pictogram and the border keep the colour of the icon: a statistic (inline colour), `.badge-ethereal`, `.badge-skilltab`, `.badge-sockets` |
+| a row of the item shown | `.group-row.sel` and `.result:has(> .row.sel)` of `ItemsView`, `.row:has(> .item.sel)` of the sheets | a gold highlight, and a gold mark on its left. The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
 - An unusable item (`.unusable`) keeps its red background under the gold frame.
 - A copy listed under its group (`.row.child.sel`) has its mark after the indent.
 - No mark is a blue frame.
+
+The status icons (`ItemBadges`) on the row of the item shown:
+
+| Part of the icon | Colour on this row | Why |
+|---|---|---|
+| the value (`.text`) | `--text`, for every status icon | the row sets `--badge-color` to `--text`, and the value reads this variable |
+| the pictogram and the border | the colour of the icon, unchanged | the box of the icon (`.item-badge`) does not read `--badge-color` |
+
+The colour of the icon comes from the inline colour of a statistic, or from the class `.badge-ethereal`, `.badge-skilltab` or `.badge-sockets`.
 
 ### Variables
 

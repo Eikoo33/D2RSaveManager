@@ -85,7 +85,7 @@ The character sheet of the web application: its components, their props and even
 
 ### Structure of the sheet
 
-`CharacterDetail` renders one `section.detail`. The tab bar is a child of the sheet, above the body. The body has two columns, or one when the sheet is narrower than 800 px.
+`CharacterDetail` renders one `section.detail`. The tab bar is a child of the sheet, above the body. The body has two columns. It has one column when the sheet is narrower than 800 px.
 
 ```mermaid
 flowchart TD
@@ -150,7 +150,7 @@ Under the header come, in order:
 2. `CarryConflicts`: a warning. It has one line per "one per inventory" group of the game that the inventory holds several times. Each line names the items of the group. Without a conflict, nothing shows (see [Carry-limit warnings](frontend.md#carry-limit-warnings));
 3. the files line;
 4. the tab bar (`div.subtabs`), across the whole sheet;
-5. the body (`.body`): a grid of two columns. The tab shown is on the left (`.tabs-column`). The item preview is on the right (`.preview-column`) and stays visible when scrolling. On a sheet narrower than 800 px, the body has one column: the preview is under the tab (see [Selection and width of the columns](#selection-and-width-of-the-columns)).
+5. the body (`.body`): a grid of two columns. The tab shown is on the left (`.tabs-column`). The item preview is on the right (`.preview-column`) and stays visible when scrolling. On a sheet narrower than 800 px, the body has one column. The preview is then under the tab (see [Selection and width of the columns](#selection-and-width-of-the-columns)).
 
 This document calls `.preview-column` the right column, whatever its place.
 
@@ -545,19 +545,35 @@ The up / down arrows are listened to on this panel only (`@keydown="onKey"`). `o
 #### Shared state of the tabs
 
 - The selected item (`selected`) is shared by every tab.
-- Selecting an item in a doll, the grids or the list shows its preview in the preview column.
+- Selecting an item in a doll, the grids or the list shows its preview in the right column.
 - The selection survives a tab change.
 - An item asked for by another screen (`focus`) switches to the Items tab.
 - The weapon set (`weaponSet`) is shared by the two dolls of the character (Overview and Character) and by the Skills tab.
 
 #### Scrolling
 
+What each element does:
+
 | Element | Sheet of 800 px or more (two columns) | Sheet narrower than 800 px (one column) |
 |---|---|---|
-| the list (`.list.scroll`) | scrolls inside itself; takes the rest of the height of the Items tab, 300 px at least (`flex: 1 0 var(--list-min-height)`, `contain: size`) | scrolls inside itself; is 300 px high, because the rows of the body keep the height of their content (`align-content: start`) |
+| the list (`.list.scroll`) | scrolls inside itself | scrolls inside itself |
+| height of the list | the rest of the height of the Items tab, 300 px at least | 300 px |
 | the whole sheet (`section.detail.scroll`) | scrolls when a tab does not fit in the window | scrolls when the tab and the preview do not fit in the window |
-| the preview column (`.preview-column`) | spans the whole height of the body, without enlarging it (`contain: size`) | is under the tab, 14 px lower (`row-gap`), at the height of its content (`contain: none`) |
-| the preview (`.preview`) | sticks to the top of the visible part (`position: sticky`, `max-height: min(100%, 100cqh)`); scrolls inside itself when the item is longer | scrolls with the sheet (`position: static`, `max-height: none`) |
+| place of the right column (`.preview-column`) | right of the tab | under the tab, 14 px lower |
+| height of the right column | the whole height of the body, without enlarging it | the height of its content |
+| the preview (`.preview`) | sticks to the top of the visible part | scrolls with the sheet |
+| a preview longer than the visible part | scrolls inside itself | scrolls with the sheet |
+
+The CSS that does it:
+
+| Element | Two columns | One column |
+|---|---|---|
+| `.list` | `flex: 1 0 var(--list-min-height)`, `contain: size` | the same |
+| `.body` | | `align-content: start`, `row-gap: 14px` |
+| `.preview-column` | `contain: size` | `contain: none` |
+| `.preview` | `position: sticky`, `max-height: min(100%, 100cqh)` | `position: static`, `max-height: none` |
+
+In one column, `align-content: start` keeps the rows of the body at the height of their content. This is why the list is 300 px high.
 
 In one column, selecting an item does not scroll the sheet to the preview.
 
@@ -578,7 +594,8 @@ The preview has a fixed width of 360 px. In a window 1200 px wide or less, it is
 **One column.** Under 800 px of sheet, the body is a single column (`grid-template-columns: minmax(0, 1fr)` in `@container (width < 800px)`). The preview then takes the full width of the sheet.
 
 - The query measures the content of `section.detail`, its scroll bar included.
-- The threshold leaves 384 px to the left column, the width a row of the item list needs: 384 + 32 (`--column-gap`) + 360 (`--preview-width`) + 10 px of scroll bar = 786 px, rounded up to 800 px.
+- A row of the item list needs 384 px. The threshold leaves this width to the left column.
+- The sum is 384 + 32 (`--column-gap`) + 360 (`--preview-width`) + 10 (scroll bar) = 786 px. It is rounded up to 800 px.
 - In `CharactersView`, the sheet is under 800 px when the window is under about 1418 px.
 - In `BackupRestore`, the sheet is as wide as the page. It keeps two columns down to a window of about 846 px.
 
@@ -1201,7 +1218,7 @@ The card of an item. See [frontend.md, Item card](frontend.md#item-card-itemcard
 `CopyList` lists the copies of an item. `CopiesPanel` is the block of the copies of a unique or of a runeword. See [frontend.md, List of copies](frontend.md#list-of-copies-copylist) and [frontend.md, Copies of a unique or a runeword](frontend.md#copies-of-a-unique-or-a-runeword).
 
 - They show in the third block of the card of the selected item.
-- On the sheet of a backup, `readOnly` reaches `CopyList`: the owners are plain text (see [Layouts and panels](#layouts-and-panels)).
+- On the sheet of a backup, `readOnly` reaches `CopyList`. The owners are then plain text (see [Layouts and panels](#layouts-and-panels)).
 
 #### `GoldLine`
 
