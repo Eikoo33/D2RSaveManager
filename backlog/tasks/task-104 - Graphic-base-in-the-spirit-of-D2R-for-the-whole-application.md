@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T11:59:01Z'
+updated_date: '2026-12-22T12:52:54Z'
 labels:
   - frontend
   - docs
@@ -201,6 +201,7 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | 90ed60f5 / 6da553e2 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | 85129f07 / ce1a032e | PASS: 117 files, 2635 tests, 100% lines and branches, build PASS; focus checked in Edge on the Settings window | done |
 | 4 | 24 | frontend-developer | Fix: the floating card of Transfer and Favourites has no band in the application (no place nor size given), so it cannot be moved; the band exists whenever the card floats | a4b14b26 / cd1f993a | PASS: 117 files, 2657 tests, 100% lines and branches, build PASS; move probed in Edge at zoom 1 and 1.15 (distance exact, stops at the edges, above the panels) | done |
+| 5 | 25 | frontend-developer | Dead code approved by the user removed (seven items); band of a buffer item with its owner and place; title above the copies of a collection entry in Cinzel | | | in progress |
 | 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
@@ -320,4 +321,12 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Probes in Edge on the merged branch: the question window carries its name (aria-label on the box) and gives the focus back; the messages of the last action are dark with the gold hairline, the failure text red; the floating card of Transfer has no band, criterion 14 is not met in the application (increment 24) | orchestrator |
 
 | 2026-12-22 | The floating card of Transfer and Favourites starts in the right column and is dragged from there; opening next to the item belongs to TASK-119 and TASK-129. It stops at the top of its tab, so that its band never slides under the header. Its layer is above the frames of the windows. The band of a buffer item shows the size alone (to ask the user) | developer, accepted by the orchestrator |
+
+| 2026-12-22 | Dead code removed, the seven candidates approved: variable --selected; class picked of the rows of the sheets; class on of the tabs; name sizes smallest / tightest of the collection wall; text keys detail.goldCharacter, detail.goldStash, stash.gold; null value of the role of the shared window; classes ok / info / error of the message of the last action | user |
+| 2026-12-22 | The mockups of doc/design take the new height thresholds of the zoom steps (pages and README) | user |
+| 2026-12-22 | The screenshots of the user guide and its PDF are retaken after the layout tasks, in a task of its own before release 1.8: acceptance criterion 8 leaves TASK-104 | user |
+| 2026-12-22 | The band of the card of a buffer item shows its owner and place too, like the other cards | user |
+| 2026-12-22 | Sub-tabs of the sheet: side padding that follows the width (7 px at 1440 px) accepted | user |
+| 2026-12-22 | Look of the floating card (12 px corners, shadow, band with the grip mark) accepted | user |
+| 2026-12-22 | The title above the copies of a collection entry takes Cinzel now, as in the mockup | user |
 <!-- SECTION:NOTES:END -->
