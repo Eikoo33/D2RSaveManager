@@ -25,6 +25,7 @@ import FreeSpacePanel from './FreeSpacePanel.vue'
 import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
 import { useFloatingCards } from '../floatingCards'
+import { rereadItem } from '../rereadItem'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import MoveMenu from './MoveMenu.vue'
@@ -111,7 +112,15 @@ const layout = ref<InstanceType<typeof CharacterLayout> | null>(null)
  * floating cards of the Overview, beside the grid or the doll that holds their item, otherwise beside the whole layout
  * (an item that it does not draw: belt, weapon set not shown…)
  */
-const { cards, front, open: openCard, closeUnpinned, closeAll, bind: bindCard } = useFloatingCards<ItemRecord>({
+const {
+  cards,
+  front,
+  open: openCard,
+  closeUnpinned,
+  hold: holdCards,
+  refresh: refreshCards,
+  bind: bindCard,
+} = useFloatingCards<ItemRecord>({
   origin: () => body.value!,
   bar: () => bar.value!,
   opener: (id) => {
@@ -145,6 +154,7 @@ const read = (folder: string, name: string) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
 async function load() {
+  holdCards()
   loading.value = true
   try {
     const res = await read(props.character.folder, props.character.name)
@@ -158,8 +168,10 @@ async function load() {
     experience.value = res.experience
     quests.value = res.quests
     skills.value = res.skills
-    closeAll()
-    if (!readOnly) prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
+    const all = [...res.items, ...res.hiddenItems]
+    // the cards of another character all close: none of their items is its own
+    refreshCards((r) => rereadItem(r, all))
+    if (!readOnly) prunePicks(props.character.id, all)
   } catch (e) {
     toastError(e)
   } finally {

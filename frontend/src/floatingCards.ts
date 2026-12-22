@@ -24,6 +24,8 @@ export interface FloatingCard<T> {
   place: Place
   /** move by its band since then */
   offset: Ref<Offset>
+  /** drawn when its page was read again: it is drawn again at the same place */
+  held: boolean
 }
 
 /** what the cards need from their page */
@@ -49,13 +51,16 @@ const GAP = 10
  * The page draws `cards` with `v-for`, keyed by the id of the item, in `ItemCardColumn` with `v-bind="bind(card)"`.
  * `front` is the card that had the focus last: it is drawn above the others and Escape closes it. A click outside
  * closes the cards that are not pinned. A page that no longer draws its cards keeps them open, and finds them again as
- * they were; meanwhile neither Escape nor a click closes them.
+ * they were; meanwhile neither Escape nor a click closes them. A page that reads its items again calls `hold` before,
+ * then `refresh`: the cards of the items still there stay as they were.
  */
 export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   /** open cards, the oldest one first */
   const cards = shallowRef<FloatingCard<T>[]>([])
-  /** elements of the cards that the page draws, by id of item */
-  const drawn = new Map<string, HTMLElement>()
+  /** elements of the cards that the page draws */
+  const drawn = new Map<FloatingCard<T>, HTMLElement>()
+  /** card that had the focus when the page was read again */
+  let focused: FloatingCard<T> | undefined
   let lastRank = 0
   const front = computed(() =>
     cards.value.reduce<FloatingCard<T> | null>((top, c) => (top && top.rank > c.rank ? top : c), null),
@@ -71,7 +76,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     const already = cards.value.find((c) => c.item.id === item.id)
     if (already) {
       bringToFront(already)
-      drawn.get(item.id)?.focus({ preventScroll: true })
+      drawn.get(already)?.focus({ preventScroll: true })
       return
     }
     const replaced = lastUnpinned()
@@ -81,6 +86,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       rank: ++lastRank,
       place: { left: '0px', top: '0px' },
       offset: ref(null),
+      held: false,
     })
     const limit = config.settings?.maxFloatingCards ?? 10
     cards.value = [...cards.value.filter((c) => c !== replaced), card].slice(-limit)
@@ -94,23 +100,40 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   function closeUnpinned() {
     cards.value = cards.value.filter((c) => c.pinned)
   }
-  function closeAll() {
-    cards.value = []
+
+  /** before a new read of the items, which takes the cards away: remembers the drawn cards and the focused one */
+  function hold() {
+    // already away for a read that has not ended
+    if (!drawn.size) return
+    for (const card of drawn.keys()) card.held = true
+    focused = [...drawn].find(([, el]) => el.contains(document.activeElement))?.[0]
+  }
+  /** after a new read of the items: each card shows its item as `find` gives it now, or closes when it gives none */
+  function refresh(find: (item: T) => T | undefined) {
+    cards.value = cards.value.filter((card) => {
+      const item = find(card.item)
+      if (item) card.item = item
+      return item
+    })
   }
 
   /**
-   * Card just drawn: placed beside its anchor, unless it had been moved before the page took it away. It takes the
-   * focus from what has opened it, not from the control that shows it again.
+   * Card just drawn: placed beside its anchor, unless it had been moved before the page took it away, or it is back
+   * after a new read. It takes the focus from what has opened it, not from the control that shows it again; after a new
+   * read, the card that had the focus has it again, unless something else took it meanwhile.
    */
   function onDrawn(card: FloatingCard<T>, el: HTMLElement) {
     const opener = page.opener(card.item.id)
-    if (!card.offset.value) {
-      const taken = cards.value.filter((c) => drawn.has(c.item.id) && !c.offset.value).map((c) => c.place)
+    if (!card.offset.value && !card.held) {
+      const taken = cards.value.filter((c) => drawn.has(c) && !c.offset.value).map((c) => c.place)
       const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
       card.place = floatingPlace({ ...measures, gap: GAP, taken })
     }
-    drawn.set(card.item.id, el)
-    if (opener && opener === document.activeElement) el.focus({ preventScroll: true })
+    card.held = false
+    drawn.set(card, el)
+    const giver = card === focused ? document.body : opener
+    if (giver && giver === document.activeElement) el.focus({ preventScroll: true })
+    if (card === focused) focused = undefined
   }
 
   /** attributes and listeners of the `ItemCardColumn` that shows a card */
@@ -131,7 +154,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       onMousedown: toFront,
       onVnodeMounted: (node: VNode) => onDrawn(card, node.el as HTMLElement),
       onVnodeBeforeUnmount: () => {
-        drawn.delete(card.item.id)
+        drawn.delete(card)
       },
     }
   }
@@ -168,5 +191,5 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     document.removeEventListener('click', onPageClick)
   })
 
-  return { cards, front, open, closeUnpinned, closeAll, bind }
+  return { cards, front, open, closeUnpinned, hold, refresh, bind }
 }
