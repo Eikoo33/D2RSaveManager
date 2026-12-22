@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import { api, type DescribedItem, type FavouriteList, type ItemRecord, type Status } from '../api'
 import { favourites } from '../favourites'
 import { store } from '../store'
@@ -174,6 +175,47 @@ describe('floating card of an item, a dialog', () => {
     expect(column({ place: record(), ...props }).find('button.close').exists()).toBe(false)
   })
 
+  it('is pinned by the button beside the cross, which does not start a move', async () => {
+    const onPin = vi.fn()
+    const w = column({ place: record(), floating: true, onClose: () => {}, onPin })
+    const [pin, close] = w.findAll('.where button.ghost')
+    expect(close.classes()).toContain('close')
+    expect(pin.attributes()).toMatchObject({
+      type: 'button',
+      title: 'Pin this card',
+      'aria-label': 'Pin this card',
+      'aria-pressed': 'false',
+    })
+    expect(pin.find('svg[aria-hidden="true"]').exists()).toBe(true)
+    await pin.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    expect(w.get('.card-column').classes()).not.toContain('dragging')
+    await pin.trigger('click')
+    expect(onPin).toHaveBeenCalledOnce()
+  })
+
+  it('offers to unpin a pinned card, whose button is pressed', () => {
+    const pin = column({ place: record(), floating: true, pinned: true, onPin: () => {} }).get('button.pin')
+    expect(pin.attributes()).toMatchObject({
+      title: 'Unpin this card',
+      'aria-label': 'Unpin this card',
+      'aria-pressed': 'true',
+    })
+  })
+
+  it('names the pin in French', () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const label = (pinned: boolean) =>
+      column({ place: record(), floating: true, pinned, onPin: () => {} }).get('button.pin').attributes('aria-label')
+    expect([label(false), label(true)]).toEqual(['Épingler cette fiche', 'Détacher cette fiche'])
+  })
+
+  it.each([
+    ['its page does not listen to the pin', { floating: true, onClose: () => {} }],
+    ['it is docked', { onPin: () => {} }],
+  ])('has no pin when %s', (_, props) => {
+    expect(column({ place: record(), ...props }).find('button.pin').exists()).toBe(false)
+  })
+
   it('is a plain part of its page when it is docked', () => {
     const card = column({ place: record() }).get('.card-column')
     expect(card.attributes('role')).toBeUndefined()
@@ -194,6 +236,17 @@ describe('floating card of an item moved by its band', () => {
     await drag(w)
     expect(w.get('.card-column').classes()).toContain('dragging')
     expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('translate(20px, 15px)')
+  })
+
+  it('takes again the move that its page has kept, brought back inside a window made smaller meanwhile', () => {
+    const offset = ref<{ x: number; y: number } | null>({ x: 20, y: 15 })
+    const w = column({ place: record(), floating: true, offset })
+    expect(w.get<HTMLElement>('.card-column').element.style.transform).toBe('translate(20px, 15px)')
+    w.unmount()
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(innerWidth - 290, 0, 300, 200))
+    column({ place: record(), floating: true, offset })
+    expect(offset.value).toEqual({ x: 10, y: 15 })
+    vi.mocked(Element.prototype.getBoundingClientRect).mockRestore()
   })
 
   it('comes back inside the window when the next item makes it higher', async () => {

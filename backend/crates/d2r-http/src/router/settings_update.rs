@@ -14,7 +14,8 @@ use crate::ports::ApiState;
 use crate::views::{SettingsView, Status};
 
 /// Body of `PUT /api/settings`: each field absent or `null` is
-/// unchanged.
+/// unchanged. `maxFloatingCards`, set only in the file of the settings, is ignored like an
+/// unknown field.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct SettingsBody {
@@ -186,7 +187,7 @@ mod tests {
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":10,"settingsVersion":8}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -239,6 +240,26 @@ mod tests {
             let expected = error_now("BAD_REQUEST", message).to_string();
             assert_eq!(answer.body, expected);
             assert!(app.settings_commands.received.lock().unwrap().is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn the_number_of_floating_cards_of_the_body_is_ignored_and_the_one_in_use_served() {
+        let mut app = FakeApp::new();
+        app.settings.max_floating_cards = 6;
+        let app = Arc::new(app);
+        for value in ["3", "null", r#""text""#] {
+            let body = format!(r#"{{"hardcore":true,"maxFloatingCards":{value}}}"#);
+            let answer = put_settings(&app, &body).await;
+            assert_eq!(answer.status, 200, "{body}");
+            let served: Value = serde_json::from_str(&answer.body).unwrap();
+            assert_eq!(served["maxFloatingCards"], 6, "{body}");
+            let received = app.settings_commands.received.lock().unwrap().pop();
+            let update = SettingsUpdate {
+                hardcore: Some(true),
+                ..SettingsUpdate::default()
+            };
+            assert_eq!(received, Some(SettingsCommand::Update(update)), "{body}");
         }
     }
 
@@ -593,6 +614,12 @@ mod tests {
                     "/api/settings",
                     json,
                     Some(r#"{"logLevel":"trace"}"#),
+                ),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"maxFloatingCards":3}"#),
                 ),
                 ("PUT", "/api/settings", json, Some("{")),
                 ("PUT", "/api/settings", None, Some("{}")),

@@ -2315,8 +2315,8 @@ describe('item card of the Overview, floating beside the grids', () => {
     expect(card(w).exists()).toBe(false)
     await open(w, 'Épée')
     expect(card(w).classes()).toEqual(expect.arrayContaining(['floating', 'item-card']))
-    // the positioned element from which its place is measured
-    expect(card(w).element.parentElement).toBe(w.get('.body').element)
+    // above the frames of the page, at the corner of the positioned element from which its place is measured
+    expect(card(w).element.parentElement).toBe(w.get('.body > .item-cards').element)
     expect(shown(w)).toBe('Épée')
     expect(w.findAll('.where > div').map((d) => d.text())).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory'])
     expect(w.get('.where').findComponent({ name: 'ItemSize' }).props('item')).toMatchObject({ name: 'Épée' })
@@ -2498,6 +2498,99 @@ describe('item card of the Overview, floating beside the grids', () => {
     await open(w, 'Épée')
     expect(w.get('.where').text()).toContain('Azula')
     expect(w.find('.where .owner-link').exists()).toBe(false)
+  })
+
+  describe('several cards at the same time', () => {
+    const cards = (w: W) => w.findAll<HTMLElement>('.item-cards .card-column')
+    /** names of the items of the cards, in the order of their opening */
+    const names = (w: W) => w.findAllComponents({ name: 'ItemTooltip' }).map((c) => c.props('item').name)
+    const pin = (w: W, i: number) => click(cards(w)[i].get('button.pin').element)
+    const places = (w: W) => cards(w).map((c) => [c.element.style.left, c.element.style.top, c.element.style.transform])
+    const chosen = (w: W) => w.findAll('.tile.sel').map((t) => t.attributes('title'))
+    /** sheet with the cards of the sword, pinned, and of the ring */
+    async function two(props: Record<string, unknown> = {}) {
+      const w = await overview(props)
+      await open(w, 'Épée')
+      await pin(w, 0)
+      await open(w, 'Anneau')
+      return w
+    }
+
+    it('keeps the pinned card and opens the next one, shifted when their places are the same', async () => {
+      const w = await two()
+      expect(names(w)).toEqual(['Épée', 'Anneau'])
+      expect(places(w)).toEqual([
+        ['330px', '120px', ''],
+        ['354px', '144px', ''],
+      ])
+      await open(w, 'Jah')
+      expect(names(w)).toEqual(['Épée', 'Jah'])
+    })
+
+    it('marks only the tile of the card focused last', async () => {
+      const w = await two()
+      expect(chosen(w)).toEqual(['Anneau'])
+      await click(cards(w)[0].get('.description').element)
+      expect(chosen(w)).toEqual(['Épée'])
+      await press(document.activeElement!, 'Escape')
+      expect(names(w)).toEqual(['Anneau'])
+      expect(chosen(w)).toEqual(['Anneau'])
+    })
+
+    it('gives the focus back to the tile of the closed card, whichever is in front', async () => {
+      const w = await two()
+      await cards(w)[0].get('button.close').trigger('click')
+      expect(names(w)).toEqual(['Anneau'])
+      expect(document.activeElement).toBe(tile(w, 'Épée').element)
+    })
+
+    it('finds the cards again after another tab, pinned and where they had been moved', async () => {
+      const w = await two()
+      await drag(w)
+      const before = places(w)
+      expect(before[0]).toEqual(['330px', '120px', 'translate(20px, 15px)'])
+      await click(tabButton(w, 'Character').element)
+      expect(cards(w)).toHaveLength(0)
+      await press(document.body, 'Escape')
+      await click(tabButton(w, 'Overview').element)
+      expect(names(w)).toEqual(['Épée', 'Anneau'])
+      expect(cards(w).map((c) => c.get('button.pin').attributes('aria-pressed'))).toEqual(['true', 'false'])
+      // the ring takes the place that the sword has left
+      expect(places(w)).toEqual([before[0], ['330px', '120px', '']])
+    })
+
+    it('judges the requirements of each item for its own wearer', async () => {
+      const belt = { ...at(full('Ceinture', 'mercenary'), 1), ownerId: '/Azula' }
+      vi.mocked(api.character).mockResolvedValue({
+        ...EMPTY_SHEET,
+        items: [...PLACED, belt],
+        mercenaryStats: { level: 70, equipped: statValues({ strength: 90, dexterity: 80 }) },
+      } as never)
+      const w = await overview()
+      await open(w, 'Épée')
+      await pin(w, 0)
+      await open(w, 'Ceinture')
+      const wearers = w.findAllComponents({ name: 'ItemTooltip' }).map((c) => c.props('wearer').classId)
+      expect(wearers).toEqual([1, null])
+    })
+
+    it('closes every card when the character is read again', async () => {
+      const w = await two()
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(cards(w)).toHaveLength(0)
+    })
+
+    it('does the same on the sheet of a backup copy', async () => {
+      vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, items: PLACED } as never)
+      expect(names(await two({ backupDay: '20261216-ROTW' }))).toEqual(['Épée', 'Anneau'])
+    })
+
+    it('has no pin on the docked card of the other tabs', async () => {
+      const w = await two()
+      await openTab(w, 'Items')
+      expect(w.get('.preview .card-column').find('button.pin').exists()).toBe(false)
+    })
   })
 })
 
