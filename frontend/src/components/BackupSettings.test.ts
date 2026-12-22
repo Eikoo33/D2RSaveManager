@@ -59,6 +59,7 @@ function run(id: number, over: Partial<BackupRun> = {}): BackupRun {
     unchangedFiles: 5,
     copiedBytes: 0,
     failedFiles: 0,
+    failures: over.error ? [over.error] : [],
     copiedNames: null,
     error: null,
     gitStatus: null,

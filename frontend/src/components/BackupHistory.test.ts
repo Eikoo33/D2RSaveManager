@@ -1,19 +1,14 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { api, type BackupRun, type RunPage, type Status } from '../api'
-import { backups, causes, newBackups } from '../backups'
+import { backups, newBackups } from '../backups'
 import { store } from '../store'
 import BackupHistory from './BackupHistory.vue'
 import source from './BackupHistory.vue?raw'
 
-// the real module, its causes observable: a run with several of them can be described
-vi.mock('../backups', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../backups')>()
-  return { ...real, causes: vi.fn(real.causes) }
-})
-
 const NOW = new Date(2026, 11, 8, 9, 5, 7)
 
+/** a run; its causes of failure are `error` alone, unless `failures` gives them all */
 function run(id: number, over: Partial<BackupRun> = {}): BackupRun {
   return {
     id,
@@ -27,6 +22,7 @@ function run(id: number, over: Partial<BackupRun> = {}): BackupRun {
     unchangedFiles: 5,
     copiedBytes: 0,
     failedFiles: 0,
+    failures: over.error ? [over.error] : [],
     copiedNames: null,
     error: null,
     gitStatus: null,
@@ -218,12 +214,10 @@ describe('history of the backups', () => {
   })
 
   it('writes every cause of a run, one line each', async () => {
-    vi.mocked(causes).mockReturnValueOnce(['C.d2s: locked', 'D.d2s: access denied'])
-    runs.mockResolvedValue(pageOf([run(1, { failedFiles: 2, error: 'C.d2s: locked' })]))
-    expect((await view()).findAll('summary > .history-cause').map((c) => c.text())).toEqual([
-      'C.d2s: locked',
-      'D.d2s: access denied',
-    ])
+    // the API cuts a long list and ends it with “…”: the number of failed files never adds a line
+    const failures = ['C.d2s: locked', 'D.d2s: access denied', '…']
+    runs.mockResolvedValue(pageOf([run(1, { failedFiles: 60, error: 'C.d2s: locked', failures })]))
+    expect((await view()).findAll('summary > .history-cause').map((c) => c.text())).toEqual(failures)
   })
 
   it('gives the causes the whole width of a narrow row, whose third column is the duration', () => {
