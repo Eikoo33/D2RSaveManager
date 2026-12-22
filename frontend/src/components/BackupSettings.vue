@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { api, instantMs, type BackupOverview, type BackupRun, type BackupSettings } from '../api'
+import { instantMs, type BackupRun, type BackupSettings } from '../api'
+import { backups, keepOverview, readBackups, runBackup } from '../backups'
 import HistoryPager from './HistoryPager.vue'
-import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
 import { store, toast, toastError } from '../store'
 import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
@@ -11,7 +11,7 @@ import { formatBytes, formatDate, formatDuration, formatNumber, t, tCount, type 
 // Settings sub-tab of the Backups tab: copy of the saves into a dated folder per mode, settings and history.
 
 // ------------------------------------------------------------------ state
-const overview = ref<BackupOverview | null>(null)
+const overview = computed(() => backups.overview)
 
 // backup form: filled from the kept configuration; when it is read again later (another language saved), only an
 // unmodified commit message follows it
@@ -143,28 +143,15 @@ function gitLabel(r: BackupRun): string {
   return t(`backup.gitStatus.${r.gitStatus}` as Key, { commit: r.gitCommit ?? '' })
 }
 
-// paged history: 20 lines by default, size remembered
-const {
-  history: runs,
-  page,
-  size,
-  load: loadRuns,
-  setPage,
-  setSize,
-} = usePagedHistory<BackupRun>('d2r.backupPageSize', (p, s) => api.backupRuns(p, s))
+const runs = computed(() => backups.runs.history)
 
 /**
- * Reads the state (last copy, git repository, next copies) and the history (current page). The route also serves the
- * settings, ignored here: the form is only filled from the kept configuration.
+ * Reads the state and the history. The route of the state also serves the settings, ignored here: the form is only
+ * filled from the kept configuration.
  */
-async function readState() {
-  const [o] = await Promise.all([api.backup(), loadRuns()])
-  overview.value = o
-}
-
 async function load() {
   try {
-    await readState()
+    await readBackups()
   } catch (e) {
     toastError(e)
   }
@@ -173,7 +160,7 @@ async function load() {
 /** refreshes the state and the history, without touching the form */
 async function refresh() {
   try {
-    await readState()
+    await readBackups()
   } catch {
     // backend stopped: the banner of the header already says so
   }
@@ -196,7 +183,7 @@ async function saveBackup() {
       gitSshKey: gitSshKey.value.trim(),
       keptCopies: Number(keptCopies.value) || 0,
     })
-    overview.value = o
+    keepOverview(o)
     fillBackupForm(o)
     toast(t('backup.saved'))
   } catch (e) {
@@ -209,15 +196,10 @@ async function saveBackup() {
   }
 }
 
-async function runBackup() {
+async function backUpNow() {
   runningBackup.value = true
   try {
-    const o = await api.runBackup()
-    overview.value = o
-    page.value = 0
-    await loadRuns()
-    // a manual copy is always recorded: lastRun is the one that has just taken place
-    const last = o.lastRun as BackupRun
+    const last = await runBackup()
     if (last.error) toastError(new Error(last.error))
     else
       toast(
@@ -363,7 +345,7 @@ function copiedList(names: string): string[] {
             </fieldset>
 
             <div class="actions">
-              <button type="button" :disabled="runningBackup || !overview?.dir || overview?.running" @click="runBackup">
+              <button type="button" :disabled="runningBackup || !overview?.dir || overview?.running" @click="backUpNow">
                 {{ runningBackup ? t('backup.running') : t('backup.runNow') }}
               </button>
               <button type="submit" class="primary" :disabled="savingBackup">
@@ -459,9 +441,9 @@ function copiedList(names: string): string[] {
             v-if="runs && runs.total > 0"
             :total="runs.total"
             :page="runs.page"
-            :size="size"
-            @update:page="setPage"
-            @update:size="setSize"
+            :size="backups.runs.size"
+            @update:page="backups.runs.setPage"
+            @update:size="backups.runs.setSize"
           />
         </div>
       </section>
