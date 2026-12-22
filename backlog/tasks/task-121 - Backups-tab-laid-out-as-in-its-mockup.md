@@ -4,7 +4,7 @@ title: Backups tab laid out as in its mockup
 status: To Do
 assignee: []
 created_date: '2026-12-21T17:04:35Z'
-updated_date: '2026-12-22T00:15:58Z'
+updated_date: '2026-12-22T00:20:28Z'
 labels:
   - frontend
   - docs
@@ -55,4 +55,8 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | --- | --- | --- |
 | 2026-12-22 | Deletion of a dated backup: question with a dangerous button (doc/design/dialogs-mockup/confirm-danger) | user |
 | 2026-12-22 | Proposal, not confirmed by the user: an open backup lists its characters by folder inside the Restore window, with the way back (page backups-restore). Where the read-only sheet opens is not drawn | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Accepted: an open backup lists its characters by folder inside the Restore window, as simple rows, with the way back to the backups (page backups-restore). The window grows and the history shrinks. Still not drawn: where the read-only sheet of the character opens | user |
 <!-- SECTION:NOTES:END -->
