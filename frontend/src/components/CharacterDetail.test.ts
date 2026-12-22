@@ -1108,13 +1108,17 @@ describe('sheet of the character', () => {
       expect(tabPanel(w).text()).toBe('')
     })
 
-    it('reads the items again and clears the selection when the character is loaded again', async () => {
+    it('reads the items again, the chosen one staying chosen while it is there', async () => {
       const w = await sheet()
       await w.findAll('.list .item')[1].trigger('click')
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Épée' })
       await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
       expect(api.character).toHaveBeenCalledTimes(2)
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Épée' })
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [ITEMS[0]] } as never)
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
       expect(tooltipItem(w).exists()).toBe(false)
     })
   })
@@ -2574,11 +2578,96 @@ describe('item card of the Overview, floating beside the grids', () => {
       expect(wearers).toEqual([1, null])
     })
 
-    it('closes every card when the character is read again', async () => {
-      const w = await two()
-      await w.setProps({ character: { ...CHARACTER } })
-      await flushPromises()
-      expect(cards(w)).toHaveLength(0)
+    describe('after a new read of the sheet', () => {
+      /** reads the sheet again, with these items */
+      async function reread(w: W, items: ItemRecord[], character: Partial<CharacterInfo> = {}) {
+        vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+        await w.setProps({ character: { ...CHARACTER, ...character } })
+        await flushPromises()
+      }
+      const pins = (w: W) => cards(w).map((c) => c.get('button.pin').attributes('aria-pressed'))
+
+      it('keeps the cards of the items still there, their pins, their places and their order', async () => {
+        const w = await two()
+        await click(cards(w)[0].get('.description').element)
+        const before = places(w)
+        await reread(w, [...PLACED])
+        expect(names(w)).toEqual(['Épée', 'Anneau'])
+        expect(pins(w)).toEqual(['true', 'false'])
+        // the ring was shifted to leave the sword visible: it stays there
+        expect(before[1]).toEqual(['354px', '144px', ''])
+        expect(places(w)).toEqual(before)
+        expect(chosen(w)).toEqual(['Épée'])
+        await press(document.body, 'Escape')
+        expect(names(w)).toEqual(['Anneau'])
+      })
+
+      it('shows the item as it is now, at its new place in the save', async () => {
+        const w = await two()
+        const before = places(w)
+        const moved = { ...PLACED[1], location: 'stash', locationLabel: 'Personal stash', x: 5 }
+        await reread(w, [{ ...moved, item: { ...moved.item, name: 'Épée +1' } }, PLACED[2]])
+        expect(names(w)).toEqual(['Épée +1', 'Anneau'])
+        expect(cards(w)[0].get('.where').text()).toContain('Personal stash')
+        expect(places(w)).toEqual(before)
+      })
+
+      it('closes only the card whose item is gone', async () => {
+        const w = await two()
+        await reread(w, [PLACED[2]])
+        expect(names(w)).toEqual(['Anneau'])
+      })
+
+      it('keeps the card of a hidden item', async () => {
+        vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [], hiddenItems: [PLACED[1]] } as never)
+        const w = await overview()
+        await open(w, 'Épée')
+        await w.setProps({ character: { ...CHARACTER } })
+        await flushPromises()
+        expect(names(w)).toEqual(['Épée'])
+      })
+
+      it('gives the focus back to the card that had it', async () => {
+        const w = await two()
+        cards(w)[0].element.focus()
+        await reread(w, [...PLACED])
+        expect(document.activeElement).toBe(cards(w)[0].element)
+      })
+
+      it('gives the focus back too when a second read starts before the end of the first', async () => {
+        const w = await two()
+        vi.mocked(api.character).mockReturnValue(new Promise(() => {}))
+        await w.setProps({ character: { ...CHARACTER } })
+        await reread(w, [...PLACED])
+        expect(document.activeElement).toBe(cards(w)[1].element)
+      })
+
+      it('leaves the focus on the page when the card that had it is closed', async () => {
+        const w = await two()
+        expect(document.activeElement).toBe(cards(w)[1].element)
+        await reread(w, [PLACED[1]])
+        expect(names(w)).toEqual(['Épée'])
+        expect(document.activeElement).toBe(document.body)
+      })
+
+      it('leaves the focus on what took it during the read', async () => {
+        const w = await two()
+        vi.mocked(api.character).mockImplementation(async () => {
+          w.get<HTMLElement>('.subtabs button').element.focus()
+          return { ...EMPTY_SHEET, items: PLACED } as never
+        })
+        await w.setProps({ character: { ...CHARACTER } })
+        await flushPromises()
+        expect(names(w)).toEqual(['Épée', 'Anneau'])
+        expect(document.activeElement).toBe(tabButton(w, 'Overview').element)
+      })
+
+      it('closes every card when another character is read', async () => {
+        const w = await two()
+        const theirs = PLACED.map((r) => ({ ...r, ownerId: '/Bob' }))
+        await reread(w, theirs, { id: '/Bob', name: 'Bob' })
+        expect(cards(w)).toHaveLength(0)
+      })
     })
 
     it('does the same on the sheet of a backup copy', async () => {
