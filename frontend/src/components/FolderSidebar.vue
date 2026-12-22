@@ -95,7 +95,7 @@ async function remove(f: FolderInfo) {
 </script>
 
 <template>
-  <aside class="sidebar window">
+  <aside class="sidebar window side">
     <div class="window-title">{{ t('sidebar.title') }}</div>
     <div class="window-body">
       <ul>

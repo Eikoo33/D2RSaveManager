@@ -1,0 +1,177 @@
+/* texture layer: stone, worn metal, ornament band and gold strip, laid over the rules of style.css, which it follows.
+   A texture is written here and nowhere else.
+   - The files of assets/textures are twice as fine as the size they are drawn at: they stay sharp when the page grows
+     by 1.45 (--z). A tile has a size in px, that never follows the window.
+   - A veil over a tile only darkens it: no text loses contrast.
+   - Stays flat what holds texts too dark for a texture (panels, filters, choices) and what opens over the page (dialogs,
+     menus, messages).
+   - #app in a selector makes the rule win over the scoped ones of the components, as in style.css */
+:root {
+  /* plate of a button: the veil over its stone, from top to bottom, and its relief. Only its states change them */
+  --plate-top: rgba(0, 0, 0, 0);
+  --plate-bottom: rgba(0, 0, 0, 0.3);
+  /* a dark groove along the border, light on the top and left edges, shade on the bottom one */
+  --plate-relief:
+    inset 0 0 0 1px var(--black), inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 2px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* page: dark stone behind the windows. On the root of the application rather than on body, which the zoom leaves out */
+#app > .app {
+  background: var(--well) url('./assets/textures/stone-page.webp') 0 0 / 512px 512px;
+}
+
+/* header: worn metal, closed by a gold strip that replaces its double line */
+#app > .app > .top {
+  border-bottom-color: var(--black);
+  background:
+    url('./assets/textures/gold-trim.webp') left bottom / 128px 3px repeat-x,
+    linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)),
+    var(--panel-2) url('./assets/textures/metal-worn.webp') 0 0 / 512px 512px;
+  box-shadow: none;
+}
+
+/* window of a page: dark stone with pale veins. Two wide dark veils, with other periods than the tile, hide its repeat
+   in a large window */
+.window {
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.34)) 0 0 / 1310px 890px,
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 65%) 300px 200px / 870px 1430px,
+    var(--panel) url('./assets/textures/stone-window.webp') 0 0 / 768px 768px;
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.55);
+}
+/* the next window starts at another place of the tile: two neighbours do not show the same veins */
+.window ~ .window {
+  background-position:
+    0 0,
+    300px 200px,
+    -64px -310px;
+}
+
+/* side window of a page (.window.side: places, list, search): worn metal */
+.window.side {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)),
+    var(--panel-2) url('./assets/textures/metal-worn.webp') 0 0 / 512px 512px;
+}
+.window.side ~ .window.side {
+  background-position:
+    0 0,
+    -230px -180px;
+}
+/* its open row: a dark veil through which the metal shows. A row that receives a drop keeps its gold */
+.window.side li:is(.active, .on):not(.drop) {
+  background: rgba(0, 0, 0, 0.42);
+}
+#app .gold-line {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* title band of a window: a row of embossed ornaments, as high as the band, closed by a gold strip between two dark
+   lines. The strip takes the place of the gold border: the height does not change */
+.window > :is(.window-title, .title-strip) {
+  padding-bottom: 9px;
+  border-bottom: 0;
+  background:
+    url('./assets/textures/gold-trim.webp') left bottom 1px / 128px 2px repeat-x,
+    linear-gradient(var(--black), var(--black)) left bottom / 100% 4px no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 74%, rgba(0, 0, 0, 0.55)),
+    var(--bg) url('./assets/textures/band-ornament.webp') center / auto 100% repeat-x;
+  box-shadow:
+    inset 0 1px 0 var(--black),
+    0 3px 0 -2px var(--gold-deep);
+  text-shadow:
+    0 1px 2px var(--black),
+    0 0 6px var(--black);
+}
+/* title band of a card block: the same ornaments, over its own thin gold line */
+.card-band {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 82%, rgba(0, 0, 0, 0.55)),
+    var(--bg) url('./assets/textures/band-ornament.webp') center / auto 100% repeat-x;
+  box-shadow:
+    inset 0 1px 0 var(--black),
+    inset 0 -1px 0 var(--black);
+  text-shadow:
+    0 1px 2px var(--black),
+    0 0 6px var(--black);
+}
+
+/* button: a plate of lighter stone in a dark groove. The ones listed stay flat: tabs, icons, links, rows and items; the
+   choices (.chip, .stash-owner, .trigger, .views) and .danger, whose texts are too dark for this stone. The main button
+   has its own plate below. A new button without a plate goes into this list (guard test in textures.test.ts) */
+#app :not(.views) > :is(button, a.button):not(
+    [role='tab'], .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .layout-tab-title, .layout-title, .link,
+    .pick, .primary, .row, .stash-owner, .tile, .trigger
+  ) {
+  background:
+    linear-gradient(var(--plate-top), var(--plate-bottom)),
+    var(--panel-3) url('./assets/textures/stone-button.webp') 0 0 / 256px 256px;
+  box-shadow: var(--plate-relief);
+  text-shadow: 0 1px 1px var(--black);
+}
+#app :is(button, a.button):hover:not(:disabled) {
+  --plate-relief:
+    inset 0 0 0 1px var(--black), inset 0 2px 0 rgba(255, 255, 255, 0.3), inset 2px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.7);
+}
+/* pressed: the plate sinks, darker, the light of its edges goes */
+#app :is(button, a.button):active:not(:disabled) {
+  --plate-top: rgba(0, 0, 0, 0.5);
+  --plate-bottom: rgba(0, 0, 0, 0.28);
+  --plate-relief: inset 0 2px 5px 1px var(--black), inset 0 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+/* main button: the same stone in its gold frame, the two gradients of style.css */
+#app button.primary {
+  --rim: linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d);
+  background:
+    linear-gradient(var(--plate-top), var(--plate-bottom)) padding-box,
+    url('./assets/textures/stone-button.webp') 40px 60px / 256px 256px padding-box,
+    var(--rim) border-box;
+}
+#app button.primary:hover:not(:disabled) {
+  --rim: linear-gradient(135deg, #fff0b4, #c08a36 28%, #ffe08a 50%, #94661f 74%, #f0cb6e);
+}
+#app button.primary:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px var(--black),
+    inset 0 3px 6px var(--black);
+}
+
+/* grid of items: one stone slot per cell. The slot follows the width of its cell, 18 to 34 px, for a file of 64 px */
+#app .grid.cells {
+  background:
+    linear-gradient(to right, var(--black) 1px, transparent 1px) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows)),
+    linear-gradient(to bottom, var(--black) 1px, transparent 1px) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows)),
+    var(--well) url('./assets/textures/cell-slot.png') 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows));
+}
+
+/* floating card of an item or of a collection entry: very dark stone. Docked in its page, it stays flat */
+.card-column.floating > .card-block,
+.entry-detail.floats {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)),
+    var(--well) url('./assets/textures/stone-page.webp') -120px -40px / 512px 512px;
+}
+
+/* dividers: a strip of worn gold between two dark lines, in the height of the line and the gap it replaces */
+.section-title {
+  padding-bottom: 5px;
+  border-bottom: 0;
+  background:
+    url('./assets/textures/gold-trim.webp') left bottom 1px / 128px 2px repeat-x,
+    linear-gradient(var(--black), var(--black)) left bottom / 100% 4px no-repeat;
+}
+.subtabs {
+  background:
+    url('./assets/textures/gold-trim.webp') left bottom 1px / 128px 2px repeat-x content-box,
+    linear-gradient(var(--black), var(--black)) left bottom / 100% 4px no-repeat content-box;
+}
+/* the gold line and the gem of the open tab lie on the strip, 1 px higher than on the plain line */
+.subtabs button[role='tab'][aria-selected='true']::before {
+  bottom: 1px;
+}
+.subtabs button[role='tab'][aria-selected='true']::after {
+  bottom: -2px;
+}

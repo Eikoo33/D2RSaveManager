@@ -146,7 +146,7 @@ function hover(e: FavouriteItem) {
 
 <template>
   <div class="favourites-view centred-page">
-    <aside class="lists-column window">
+    <aside class="lists-column window side">
       <h2 class="window-title">{{ t('favourites.title') }}</h2>
       <div v-if="itemFilter !== null" class="item-filter">
         {{ t('favourites.itemFilter') }}
