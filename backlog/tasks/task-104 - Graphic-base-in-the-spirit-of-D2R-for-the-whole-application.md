@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T08:41:28Z'
+updated_date: '2026-12-22T09:20:28Z'
 labels:
   - frontend
   - docs
@@ -41,16 +41,20 @@ modified_files:
   - frontend/src/collectionWall.test.ts
   - frontend/src/collectionWall.ts
   - frontend/src/components/AboutDialog.vue
+  - frontend/src/components/BackupRestore.vue
   - frontend/src/components/BackupSettings.vue
   - frontend/src/components/BackupView.vue
   - frontend/src/components/BufferPanel.vue
   - frontend/src/components/CharacterCard.vue
   - frontend/src/components/CharacterDetail.vue
+  - frontend/src/components/CharacterLayout.test.ts
   - frontend/src/components/CharacterLayout.vue
+  - frontend/src/components/CharactersView.test.ts
   - frontend/src/components/CharactersView.vue
   - frontend/src/components/CollectionBar.vue
   - frontend/src/components/CollectionEntryDetail.vue
   - frontend/src/components/CollectionRestoreDialog.vue
+  - frontend/src/components/CollectionStats.vue
   - frontend/src/components/CollectionTile.test.ts
   - frontend/src/components/CollectionTile.vue
   - frontend/src/components/CollectionView.vue
@@ -66,6 +70,7 @@ modified_files:
   - frontend/src/components/FavouriteListMenu.vue
   - frontend/src/components/FavouritesPanel.vue
   - frontend/src/components/FavouritesView.vue
+  - frontend/src/components/FolderSidebar.test.ts
   - frontend/src/components/FolderSidebar.vue
   - frontend/src/components/FreeSpacePanel.vue
   - frontend/src/components/ItemBadges.test.ts
@@ -82,6 +87,10 @@ modified_files:
   - frontend/src/components/MercenaryAuras.vue
   - frontend/src/components/MercenaryCard.vue
   - frontend/src/components/MoveSelectionBar.vue
+  - frontend/src/components/MoveView.test.ts
+  - frontend/src/components/MoveView.vue
+  - frontend/src/components/OwnerPanel.test.ts
+  - frontend/src/components/OwnerPanel.vue
   - frontend/src/components/PickMark.vue
   - frontend/src/components/QuestDetails.vue
   - frontend/src/components/QuestsPanel.vue
@@ -96,8 +105,11 @@ modified_files:
   - frontend/src/components/TransferView.vue
   - frontend/src/localStyles.test.ts
   - frontend/src/localStylesB.test.ts
+  - frontend/src/locales/en.ts
+  - frontend/src/locales/fr.ts
   - frontend/src/style.css
   - frontend/src/style.test.ts
+  - frontend/src/windows.test.ts
   - frontend/vitest.config.ts
 type: enhancement
 ordinal: 112000
@@ -151,9 +163,9 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), two halves with disjoint files, guard tests localStyles.test.ts and localStylesB.test.ts, name widths of the collection wall measured again for Source Sans 3 | aeb74e1c, 1b4a7031 / 06ba41a4; 2cd140c8 / 73f5cacd | green on the three results of the wave joined: 109 files, 2299 tests, 100% lines and branches, build passes | done |
 | 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | 5b160472 / 955f1527 | green: 108 files, 2229 tests, 100% lines and branches, build passes | done |
 | 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, same gold frame and background, gold tick on a picked item only, kept inside the grid, bottom left corner (component PickMark) | 5be88d10 / 955f1527 | same run | done |
-| 2b | 18 | frontend-developer | Correction asked by the user on the first screenshot: the gold frame and the title strip go to the windows of the page, as the mockups draw them (the columns of a tab: Locations, list, sheet; three or four per screen, class win of the mockups), not to each inner panel. The grids of a sheet lose their frame and their strip: a plain small-capitals title above a recessed grid | | | to do |
-| 2b | 19 | frontend-developer | Header: under about 1560 px of width the title D2R Save Manager leaves and the logo stays alone (today under 1300 px), so that the header stays on one line; tip on the padlock of the locked game mode, in English and in French | | | to do |
-| 2b | 20 | frontend-developer | Consolidation of the cleaning: one guard test for every component, the files of the grids and marks under it (names still in Georgia, literal colours), variables --ok and --warn, guard of the tick on a read-only sheet | | | to do, after increment 18 |
+| 2b | 18 | frontend-developer | Correction asked by the user on the first screenshot: the gold frame and the title strip go to the windows of the page, as the mockups draw them (the columns of a tab: Locations, list, sheet; three or four per screen, class win of the mockups), not to each inner panel. The grids of a sheet lose their frame and their strip: a plain small-capitals title above a recessed grid; shared classes window and dialog, test windows.test.ts | 3f90fe50, c68a1f40 / cfce63b3 | green on the result merged with increment 19: 110 files, 2328 tests, 100% lines and branches, build passes | done |
+| 2b | 19 | frontend-developer | Header: under about 1560 px of width the title D2R Save Manager leaves and the logo stays alone (today under 1300 px), so that the header stays on one line; tip on the padlock of the locked game mode, in English and in French (threshold 1560 px, key gameMode.locked) | 0c85b24a / fc4eb9cd | green: 109 files, 2303 tests, 100% lines and branches, build passes | done |
+| 2b | 20 | frontend-developer | Consolidation of the cleaning: one guard test for every component, the files of the grids and marks under it (names still in Georgia, literal colours), variables --ok and --warn, guard of the tick on a read-only sheet, threshold of the title raised to 1600 px, sub-tabs of the sheet on one line at 1440 px | | | to do |
 | 3 | 8 | frontend-developer | Shared window that opens over a page, wired in Settings and About | | | to do |
 | 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), wired in DialogHost | | | to do |
 | 3 | 10 | frontend-developer | Choice among views with their counts, wired where such a choice exists today | | | to do |
@@ -228,4 +240,10 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | The tick of a picked item sits in the bottom left corner of its tile, the only free corner (duplicate top left, buffer top right, favourite bottom right); the mockup drew it top left. To be shown to the user on a screenshot | developer, to be accepted by the user |
 | 2026-12-22 | Floating elements share the variable --radius-float (12 px) | developer |
 | 2026-12-22 | Dead-code candidates, not removed: the variable --selected and its comment; the class picked of the rows of the two sheets; the class on of the tabs; the name sizes smallest and tightest of the collection wall with their two rules | developers |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | The frame is carried by the shared classes window and dialog; panel is a thin box. Each tab frames the blocks it has today; where the mockup has more or fewer windows (Items 2 for 3, Collection 3 for 1, Favourites 3 for 2, Scans 2 for 1), the layout tasks settle it | developer, to be accepted by the user |
+| 2026-12-22 | Side effect: the long list of the collection restore window now scrolls (the defect of TASK-146), checked by the developer at 500 px of height | developer |
+| 2026-12-22 | Header: between 1300 and 1344 px the French header still wraps in its widest state, as before the task; open question to the user (tabs tighter from 1345 px) | orchestrator |
 <!-- SECTION:NOTES:END -->
