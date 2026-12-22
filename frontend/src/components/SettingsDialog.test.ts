@@ -51,10 +51,17 @@ beforeEach(() => {
 })
 
 describe('settings', () => {
+  it('opens as a dialog, named by its title', async () => {
+    const w = await open()
+    const box = w.get('.dialog')
+    expect([box.attributes('role'), box.attributes('aria-modal')]).toEqual(['dialog', 'true'])
+    expect(w.get(`[id="${box.attributes('aria-labelledby')}"]`).text()).toBe('Settings')
+  })
+
   it('offers in both lists one option per language of the list, with its name in its own language', async () => {
     // one more language in the list is enough to offer it
-    const langues = LANGUAGES as Record<string, (typeof LANGUAGES)['en']>
-    langues.xx = { ...LANGUAGES.en, name: 'Xxlingua' }
+    const languages = LANGUAGES as Record<string, (typeof LANGUAGES)['en']>
+    languages.xx = { ...LANGUAGES.en, name: 'Xxlingua' }
     try {
       const w = await open()
       const options = w.findAll('select').map((s) => s.findAll('option').map((o) => [o.attributes('value'), o.text()]))
@@ -65,7 +72,7 @@ describe('settings', () => {
       ]
       expect(options.slice(0, 2)).toEqual([attendu, attendu])
     } finally {
-      delete langues.xx
+      delete languages.xx
     }
   })
 
@@ -417,10 +424,9 @@ describe('tabs', () => {
     expect(save).toHaveBeenCalledOnce()
   })
 
-  it('takes neither the focus nor the role of a dialog, and stays at the top of the page', async () => {
+  it('takes the focus without giving it to a field, and stays at the top of the page', async () => {
     const w = await open()
-    expect(document.activeElement).toBe(document.body)
-    expect(w.get('.dialog').attributes('role')).toBeUndefined()
+    expect(document.activeElement).toBe(w.get('.dialog').element)
     expect(w.get('.backdrop').classes()).toContain('at-top')
   })
 
@@ -493,8 +499,9 @@ describe('tabs', () => {
     Object.defineProperty(input.element, 'files', { value: [new File(['PK'], 'export.zip')] })
     await input.trigger('change')
     await flushPromises()
-    await w.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
-    expect(w.find('[role="dialog"]').exists()).toBe(false)
+    await w.get('[role="dialog"] [role="dialog"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="dialog"] [role="dialog"]').exists()).toBe(false)
+    expect(w.get('.dialog').element.contains(document.activeElement)).toBe(true)
     expect(w.emitted('close')).toBeUndefined()
   })
 })

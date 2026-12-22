@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T10:56:15Z'
+updated_date: '2026-12-22T11:23:03Z'
 labels:
   - frontend
   - docs
@@ -198,8 +198,8 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 3 | 13 | frontend-developer | Floating elements rounded (cards, buffer and favourites entries, toast, star menu, open list, tip); floating card moved by its top band, kept inside the window (useDraggableCard) | f7a2bc19 / 38d75ad5 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
 | 3b | 21 | frontend-developer | Decisions of the user: the bar of the sub-tabs of the sheet goes across the whole sheet, above its two columns; the message of the last action is dark with a gold hairline, the text of a failure in red; Cinzel only where the mockup puts it (window titles, tabs, titles of grids and groups), every name in Source Sans 3 | | | in progress |
 | 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css): zoom steps of the page, no vh / vw in the components, header tabs tighter up to 1345 px, class at-top of the shared window (Settings window centred again) | ac196e5b / 08953e4c | PASS: 114 files, 2544 tests, 100% lines and branches, build PASS | done |
-| 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | | | in progress |
-| 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | | | in progress |
+| 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | 90ed60f5 / 6da553e2 | PASS: 116 files, 2604 tests, 100% lines and branches, build PASS | done |
+| 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | 85129f07 / ce1a032e | PASS: 117 files, 2635 tests, 100% lines and branches, build PASS; focus checked in Edge on the Settings window | done |
 | 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
@@ -309,4 +309,7 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px: a maximised browser on a 1920 x 1080 screen is about 950 px high and stayed at 100% | user |
 | 2026-12-22 | The keyboard and screen reader help of the dialogs (dialog role, label, focus kept inside, focus given back) is done in TASK-104, in the shared window | user |
 | 2026-12-22 | New texts accepted: Gold / Or (image of the gold), Weapon set / Jeu d'armes (group of the buttons I / II) | user |
+
+| 2026-12-22 | A press on the veil closes the window and its default action is prevented, so that the focus goes back to the opener; when the opener is gone or disabled, the focus goes to the window underneath; the listener of Tab is on the document, so Tab comes back into the window when the focus was lost; the box focused by program has no outline | developer, accepted by the orchestrator |
+| 2026-12-22 | Settings and Move to… take the focus when they open (Escape closes them at once): behaviour change | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

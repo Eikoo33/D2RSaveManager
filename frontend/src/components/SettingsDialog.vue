@@ -89,7 +89,7 @@ async function save() {
 
 <template>
   <!-- same width on every tab: the table of the Log needs it, the window does not change from one tab to another -->
-  <PopWindow :title="t('settings.title')" :width="1000" :role="null" top @close="emit('close')">
+  <PopWindow :title="t('settings.title')" :width="1000" top @close="emit('close')">
     <template #head>
       <!-- tab bar: shared style of style.css (.subtabs) -->
       <div class="subtabs" role="tablist">
