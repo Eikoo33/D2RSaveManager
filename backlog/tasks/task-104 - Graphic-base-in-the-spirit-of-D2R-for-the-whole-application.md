@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T10:34:52Z'
+updated_date: '2026-12-22T10:50:03Z'
 labels:
   - frontend
   - docs
@@ -197,7 +197,9 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 3 | 12 | frontend-developer | Card of an item in three blocks, wired where the card exists today | | | to do |
 | 3 | 13 | frontend-developer | Floating elements rounded (cards, buffer and favourites entries, toast, star menu, open list, tip); floating card moved by its top band, kept inside the window | | | to do |
 | 3b | 21 | frontend-developer | Decisions of the user: the bar of the sub-tabs of the sheet goes across the whole sheet, above its two columns; the message of the last action is dark with a gold hairline, the text of a failure in red; Cinzel only where the mockup puts it (window titles, tabs, titles of grids and groups), every name in Source Sans 3 | | | to do, after wave 3 |
-| 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css) | | | to do |
+| 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css): zoom steps of the page, no vh / vw in the components, header tabs tighter up to 1345 px, class at-top of the shared window (Settings window centred again) | ac196e5b / 08953e4c | PASS: 114 files, 2544 tests, 100% lines and branches, build PASS | done |
+| 4 | 22 | frontend-developer | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px, so that a maximised browser is enlarged on a 1080p, 1440p and 4K screen | | | in progress |
+| 4 | 23 | frontend-developer | Keyboard and screen reader help of the shared window: dialog role, label from the title, focus kept inside, focus given back to the element that opened it | | | in progress |
 | 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
@@ -300,4 +302,11 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | Not added, to ask the user: focus kept inside a dialog, focus given back at closing, label read from the title, and a dialog role for the Settings window (none of them exists today) | orchestrator |
 | 2026-12-22 | New texts to confirm: alternative text of the gold picture (Gold / Or), name of the weapon set choice (Weapon set / Jeu d armes) | developer, to be accepted by the user |
 | 2026-12-22 | Dead-code candidates, not removed: the i18n keys detail.goldCharacter, detail.goldStash and stash.gold, replaced by GoldLine | developer |
+
+| 2026-12-22 | The shared window names its top placement at-top: the class top took the scoped header rule of App.vue (window off-centre, no veil); a guard test checks that no style of App.vue nor of the dialogs reaches the veil | developer, accepted by the orchestrator |
+| 2026-12-22 | An increment that touches a window or a layout is looked at on a screenshot of the application before its merge | orchestrator |
+
+| 2026-12-22 | Height thresholds of the zoom steps lowered to 900, 1100, 1250, 1500 and 1900 px: a maximised browser on a 1920 x 1080 screen is about 950 px high and stayed at 100% | user |
+| 2026-12-22 | The keyboard and screen reader help of the dialogs (dialog role, label, focus kept inside, focus given back) is done in TASK-104, in the shared window | user |
+| 2026-12-22 | New texts accepted: Gold / Or (image of the gold), Weapon set / Jeu d'armes (group of the buttons I / II) | user |
 <!-- SECTION:NOTES:END -->

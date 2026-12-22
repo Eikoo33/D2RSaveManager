@@ -309,9 +309,12 @@ describe('header in a narrow window', () => {
     expect(source).not.toMatch(/h1 \{\s*display: none/)
   })
 
-  it('keeps the size of the tabs down to 1300 px', () => {
+  it('keeps the size of the tabs down to 1346 px: tighter up to 1345 px, the French header stays on one line', () => {
     expect(upTo(1600)).not.toContain('.tabs')
-    expect(upTo(1300)).toContain('--tab-inset: 7px;')
+    expect(upTo(1345)).toContain('--header-gap: 10px;')
+    expect(upTo(1345)).toContain('--tab-inset: 7px;')
+    const thresholds = [...source.matchAll(/@media \(max-width: (\d+)px\)/g)].map(([, width]) => width)
+    expect(thresholds).toEqual(['1600', '1345'])
   })
 })
 

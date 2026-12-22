@@ -153,7 +153,7 @@ watch([level, category], load)
   margin: 0;
 }
 .table-wrap {
-  max-height: 60vh;
+  max-height: calc(0.6 * var(--screen-height));
   overflow: auto;
   border: 1px solid var(--border);
 }

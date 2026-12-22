@@ -2,6 +2,9 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import PopWindow from './PopWindow.vue'
 
+// the application and every component, read as text
+const sources = import.meta.glob<string>(['../App.vue', './*.vue'], { eager: true, query: '?raw', import: 'default' })
+
 /** opens a window 500 px wide with one button in its foot */
 const open = (props: object = {}, slots: object = {}, attrs: Record<string, unknown> = {}) =>
   mount(PopWindow, {
@@ -96,9 +99,22 @@ describe('window that opens over a page', () => {
     expect(plain.attributes('aria-modal')).toBeUndefined()
   })
 
+  it('has a veil that no scoped style of a component around it reaches: they apply to the root of a child', () => {
+    const veil = open({ top: true, above: true }).classes()
+    const around = Object.entries(sources).filter(
+      ([path, text]) => path === '../App.vue' || text.includes('<PopWindow'),
+    )
+    expect(around).toHaveLength(7)
+    for (const [path, text] of around) {
+      const style = text.split('<style scoped>')[1]
+      const styled = veil.filter((name) => new RegExp(`\\.${name}(?![\\w-])`).test(style))
+      expect([path, styled]).toEqual([path, []])
+    }
+  })
+
   it('can stay at the top of the page, or open above the other windows', () => {
     expect(open().classes()).toEqual(['backdrop'])
-    expect(open({ top: true }).classes()).toEqual(['backdrop', 'top'])
+    expect(open({ top: true }).classes()).toEqual(['backdrop', 'at-top'])
     expect(open({ above: true }).classes()).toEqual(['backdrop', 'above'])
   })
 })
