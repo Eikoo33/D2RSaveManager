@@ -770,6 +770,10 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 }
 .tip-open { position: relative; color: var(--gold-pale) !important; }
 
+/* ---------- title of a legend row: the word Legend before the samples, so that the small squares and marks read as
+   samples, not as boxes to tick. Used by the wall of the Collection and by the layouts of a sheet. ---------- */
+.legend-t { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
+
 /* ---------- layer TASK-127: the sub-tabs of the character sheet and the sheet of a shared stash ---------- */
 .dir-e { --q-set: #5fd35f; --q-rare: #f2e35a; --blue: #8f8fff; --notice: #ffcc66; --panel: #100e0c; }
 .dir-e .subtabs { flex-wrap: nowrap; white-space: nowrap; }
@@ -782,6 +786,11 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .help { margin: 0 0 10px; font-size: 12.5px; color: var(--ash); }
 .help .sw { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin: 0 4px 0 10px; border: 1px solid #7a2a2a; background: rgba(150, 24, 24, 0.6); }
 .help .sw.first { margin-left: 0; }
+/* the help line of the layouts is a legend row, then the hint */
+.help.keyline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.help.keyline > span { white-space: nowrap; }
+.help.keyline .fav-k { color: var(--gold); }
+.help.keyline .tail { margin-left: auto; }
 
 /* a tab pane: the content, and a side window of fixed width */
 .pane { display: flex; gap: 16px; align-items: flex-start; }

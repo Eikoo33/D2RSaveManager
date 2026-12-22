@@ -770,6 +770,10 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 }
 .tip-open { position: relative; color: var(--gold-pale) !important; }
 
+/* ---------- title of a legend row: the word Legend before the samples, so that the small squares and marks read as
+   samples, not as boxes to tick. Used by the wall of the Collection and by the layouts of a sheet. ---------- */
+.legend-t { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
+
 /* ---------- TASK-107: Collection tab in the graphic base of mockup E ---------- */
 .tab-collection {
   --q-set: #4fd04f;
@@ -854,8 +858,6 @@ body.dir-e.tab-collection .content { grid-template-columns: 232px minmax(0, 1fr)
   font-size: 12.5px;
   color: var(--ash);
 }
-/* the row says what it is: the small squares are samples of the tiles, not boxes to tick */
-.c-legend .c-legend-t { font-family: var(--display, 'Cinzel', serif); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
 .c-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .c-legend i { position: relative; display: inline-block; width: 16px; height: 16px; border: 1px solid #5a4733; background: #0a0908; }
 .c-legend i.k-owned { border-color: #8a6d3b; background: #6e5630; }
@@ -1058,7 +1060,7 @@ body > .app { height: calc(100vh / var(--z)); }
           <div class="c-fold"><button class="small">Expand all</button><button class="small">Collapse all</button></div>
         </div>
         <div class="c-legend" role="note" aria-label="Legend">
-          <span class="c-legend-t">Legend</span>
+          <span class="legend-t">Legend</span>
           <span><i class="k-owned"></i>Found</span>
           <span><i class="k-gone"></i>Found, no longer owned: no copy left in the saves</span>
           <span><i class="k-missing"></i>Missing</span>

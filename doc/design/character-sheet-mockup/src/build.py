@@ -165,7 +165,7 @@ def overview(archived=False):
   <label class="field"><span>Filter items…</span><input type="text" placeholder="Name, base or property"></label>
   {WSET}
 </div>
-<p class="help"><span class="sw first"></span>Red: requirements not met. ★ Favourite. Click an item to see its properties.</p>
+<p class="help keyline"><span class="legend-t">Legend</span><span><span class="sw first"></span>Requirements not met</span><span><span class="fav-k">★</span> Favourite</span><span class="tail">Click an item to see its properties.</span></p>
 <div class="cols">
   <div class="col">{equipment(EIKAR_WORN)}{merc}</div>
   <div class="col">{grid('Inventory', 12, 10, 4, inv)}{grid('Horadric Cube', 0, 3, 4, [])}</div>

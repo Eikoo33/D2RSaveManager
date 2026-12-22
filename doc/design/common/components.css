@@ -268,3 +268,7 @@
   font-family: var(--body); font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--gold-pale);
 }
 .tip-open { position: relative; color: var(--gold-pale) !important; }
+
+/* ---------- title of a legend row: the word Legend before the samples, so that the small squares and marks read as
+   samples, not as boxes to tick. Used by the wall of the Collection and by the layouts of a sheet. ---------- */
+.legend-t { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
