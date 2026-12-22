@@ -2222,6 +2222,285 @@ describe('choice of the items to move, on the character sheet', () => {
   })
 })
 
+describe('item card of the Overview, floating beside the grids', () => {
+  const CARD_STUBS = STUBS.filter((s) => s !== 'CharacterLayout')
+  const at = (r: ItemRecord, x: number, y = 0) => ({ ...r, x, y })
+  const HELM = at(full('Shako', 'equipped', {}, 'Equipment — Head'), 1)
+  const SWORD = at(full('Épée', 'inventory', {}, 'Inventory'), 0)
+  const RING = at(full('Anneau', 'inventory'), 3)
+  const RUNE = at(full('Jah', 'stash'), 2)
+  const POTION = at(full('potion', 'belt'), 0)
+  const PLACED = [HELM, SWORD, RING, RUNE, POTION].map((r) => ({
+    ...r,
+    ownerType: 'character',
+    ownerId: '/Azula',
+    ownerName: 'Azula',
+    ownerClass: 'Sorceress',
+  })) as ItemRecord[]
+
+  /**
+   * what a browser would measure in a window of 1440 × 900 px: the doll scrolled above the tab bar, the inventory with
+   * room on its right, the stash without
+   */
+  function rect(this: Element) {
+    if (this.matches('.card-column')) return new DOMRect(0, 0, 300, 400)
+    if (this.matches('.subtabs')) return new DOMRect(540, 220, 860, 40)
+    if (this.matches('.body')) return new DOMRect(540, 260, 860, 600)
+    if (this.matches('.layout-panels')) return new DOMRect(540, 350, 400, 400)
+    if (this.matches('.doll')) return new DOMRect(540, 100, 100, 200)
+    const rows = (this as HTMLElement).style.getPropertyValue('--rows')
+    if (rows === '4') return new DOMRect(580, 380, 280, 110)
+    if (rows === '10') return new DOMRect(880, 400, 280, 280)
+    return new DOMRect()
+  }
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.stubGlobal('innerWidth', 1440)
+    vi.stubGlobal('innerHeight', 900)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(rect)
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: PLACED } as never)
+  })
+  afterEach(() => {
+    vi.mocked(Element.prototype.getBoundingClientRect).mockRestore()
+    vi.unstubAllGlobals()
+    document.body.replaceChildren()
+  })
+
+  async function overview(props: Record<string, unknown> = {}) {
+    const w = mount(CharacterDetail, {
+      props: { character: CHARACTER, folders: [], ...props },
+      global: { stubs: CARD_STUBS },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return w
+  }
+  type W = Awaited<ReturnType<typeof overview>>
+  const tile = (w: W, name: string) => w.get<HTMLElement>(`.tile[title="${name}"]`)
+  /** click of the pointer: the press, the focus that the browser gives or takes, then the click */
+  async function click(el: Element) {
+    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    const target = el.closest<HTMLElement>('button, input, [tabindex]')
+    if (target) target.focus()
+    else (document.activeElement as HTMLElement).blur()
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+  }
+  const open = (w: W, name: string) => click(tile(w, name).element)
+  const card = (w: W) => w.find<HTMLElement>('.card-column')
+  const shown = (w: W) => w.findComponent({ name: 'ItemTooltip' }).props('item').name
+  const place = (w: W) => {
+    const { left, top, transform } = card(w).element.style
+    return { left, top, transform }
+  }
+  async function drag(w: W) {
+    const band = w.get('.where')
+    await band.trigger('pointerdown', { button: 0, clientX: 10, clientY: 10 })
+    await band.trigger('pointermove', { clientX: 30, clientY: 25 })
+    await band.trigger('pointerup')
+  }
+
+  it('leaves the whole width to the grids: no right column in the Overview, unlike the other tabs', async () => {
+    const w = await overview()
+    expect(w.find('.preview-column').exists()).toBe(false)
+    expect(w.get('.body').classes()).toContain('whole')
+    await openTab(w, 'Character')
+    expect(w.find('.preview-column').exists()).toBe(true)
+    expect(w.get('.body').classes()).not.toContain('whole')
+  })
+
+  it('floats, its band naming the owner, the place and the size of the item', async () => {
+    const w = await overview()
+    expect(card(w).exists()).toBe(false)
+    await open(w, 'Épée')
+    expect(card(w).classes()).toEqual(expect.arrayContaining(['floating', 'item-card']))
+    // the positioned element from which its place is measured
+    expect(card(w).element.parentElement).toBe(w.get('.body').element)
+    expect(shown(w)).toBe('Épée')
+    expect(w.findAll('.where > div').map((d) => d.text())).toEqual(['Owner: Azula (Sorceress)', 'Location: Inventory'])
+    expect(w.get('.where').findComponent({ name: 'ItemSize' }).props('item')).toMatchObject({ name: 'Épée' })
+  })
+
+  it.each([
+    ['on the right of the grid of the item', 'Épée', { left: '330px', top: '120px' }],
+    ['on the left of a grid without room on its right', 'Jah', { left: '30px', top: '140px' }],
+    ['beside the equipment, never above the tab bar', 'Shako', { left: '110px', top: '-40px' }],
+  ])('opens 10 px away, %s', async (_, name, expected) => {
+    const w = await overview()
+    await open(w, name)
+    expect(place(w)).toMatchObject(expected)
+  })
+
+  it('keeps the place where it was moved while it shows the same item', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await drag(w)
+    await open(w, 'Épée')
+    expect(place(w)).toEqual({ left: '330px', top: '120px', transform: 'translate(20px, 15px)' })
+  })
+
+  it('opens again beside its grid for another item, the move forgotten, even in the same grid', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await drag(w)
+    await open(w, 'Anneau')
+    expect(shown(w)).toBe('Anneau')
+    expect(place(w)).toEqual({ left: '330px', top: '120px', transform: '' })
+    await open(w, 'Jah')
+    expect(place(w)).toEqual({ left: '30px', top: '140px', transform: '' })
+  })
+
+  it('opens beside the whole layout for an item that has no tile, chosen in the Items tab', async () => {
+    localStorage.setItem('d2r.collapsedGroups', '[]')
+    const w = await overview()
+    await openTab(w, 'Items')
+    await w.findAll('.list .item').find((b) => b.text().includes('potion'))!.trigger('click')
+    await openTab(w, 'Overview')
+    expect(shown(w)).toBe('potion')
+    expect(place(w)).toMatchObject({ left: '410px', top: '90px' })
+    // nothing to give the focus back to
+    await w.get('.where button.close').trigger('click')
+    expect(card(w).exists()).toBe(false)
+  })
+
+  it('takes the focus of the tile that opens it, and gives it back when it is closed by its cross', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    expect(document.activeElement).toBe(card(w).element)
+    await click(w.get('.where button.close').element)
+    expect(card(w).exists()).toBe(false)
+    expect(w.find('.tile.sel').exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'Épée').element)
+  })
+
+  it('leaves the focus on the tab that shows it again', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(tabButton(w, 'Character').element)
+    await click(tabButton(w, 'Overview').element)
+    expect(shown(w)).toBe('Épée')
+    expect(document.activeElement).toBe(tabButton(w, 'Overview').element)
+  })
+
+  const press = async (el: Element, key: string) => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await flushPromises()
+  }
+
+  it('is closed by Escape, wherever the focus is, and by no other key', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await press(card(w).element, 'Enter')
+    expect(card(w).exists()).toBe(true)
+    await press(document.body, 'Escape')
+    expect(card(w).exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'Épée').element)
+  })
+
+  it('stays open when Escape closes a window or a menu', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    const dialog = document.createElement('div')
+    dialog.setAttribute('aria-modal', 'true')
+    const menu = document.createElement('div')
+    menu.className = 'floats'
+    for (const above of [dialog, menu]) {
+      document.body.append(above)
+      await press(above, 'Escape')
+      expect(card(w).exists()).toBe(true)
+    }
+  })
+
+  it('is closed by a click outside, which gives the focus back to the tile', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(w.get('.files').element)
+    expect(card(w).exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'Épée').element)
+  })
+
+  it('leaves the focus to the control clicked outside', async () => {
+    const w = await overview()
+    const field = document.body.appendChild(document.createElement('input'))
+    await open(w, 'Épée')
+    await click(field)
+    expect(card(w).exists()).toBe(false)
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('stays open for a press inside it, even released outside, as when a text is selected', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(w.get('.description').element)
+    expect(card(w).exists()).toBe(true)
+    w.get('.description').element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    w.get('.body').element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+    expect(card(w).exists()).toBe(true)
+  })
+
+  it('shows another item chosen with the keyboard after a press on a scroll bar, which makes no click', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    w.get('.detail').element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    tile(w, 'Anneau').element.click()
+    await flushPromises()
+    expect(shown(w)).toBe('Anneau')
+  })
+
+  it('stays the chosen item when another tab is opened', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(tabButton(w, 'Items').element)
+    expect(w.get('.list .item.sel').text()).toContain('Épée')
+  })
+
+  it('is closed by the choice of the other weapon set, which is outside the card', async () => {
+    const bow = { ...at(full('Arc', 'equipped', {}, 'Equipment — Right hand'), 11), ownerId: '/Azula' }
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: [...PLACED, bow] } as never)
+    const w = await overview()
+    await open(w, 'Épée')
+    await click(w.findAll('.swap button')[1].element)
+    expect(w.find('.tile[title="Arc"]').exists()).toBe(true)
+    expect(card(w).exists()).toBe(false)
+  })
+
+  it('leaves the card of the other tabs docked, without a cross, open after a click outside or Escape', async () => {
+    const w = await overview()
+    await click(tabButton(w, 'Character').element)
+    await open(w, 'Shako')
+    await click(w.get('.files').element)
+    await press(document.body, 'Escape')
+    expect(w.get('.preview .card-column').classes()).not.toContain('floating')
+    expect(w.find('.preview button.close').exists()).toBe(false)
+  })
+
+  it('goes away while the character is read again', async () => {
+    const w = await overview()
+    await open(w, 'Épée')
+    vi.mocked(api.character).mockReturnValue(new Promise(() => {}))
+    await w.setProps({ character: { ...CHARACTER } })
+    expect(card(w).exists()).toBe(false)
+  })
+
+  it('stops listening to the page once the sheet is closed', async () => {
+    const removed = vi.spyOn(document, 'removeEventListener')
+    const w = await overview()
+    w.unmount()
+    expect(removed.mock.calls.map(([type]) => type)).toEqual(expect.arrayContaining(['keydown', 'mousedown', 'click']))
+    removed.mockRestore()
+  })
+
+  it('names the owner without a link on the sheet of a backup copy', async () => {
+    vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, items: PLACED } as never)
+    const w = await overview({ backupDay: '20261216-ROTW' })
+    await open(w, 'Épée')
+    expect(w.get('.where').text()).toContain('Azula')
+    expect(w.find('.where .owner-link').exists()).toBe(false)
+  })
+})
+
 describe('sheet of a character of a backup copy, read-only', () => {
   const BACKUP_ITEMS = [
     { ...full('Shako', 'equipped'), id: '/Azula#1' },
