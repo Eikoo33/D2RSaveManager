@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T07:14:18Z'
+updated_date: '2026-12-22T07:21:00Z'
 labels:
   - frontend
   - docs
@@ -12,6 +12,46 @@ milestone: m-11
 dependencies: []
 references:
   - doc/design/characters-tab-mockup/README.md
+modified_files:
+  - .claude/agents/frontend-developer.md
+  - CLAUDE.md
+  - doc/design/common/README.md
+  - doc/design/transfer-tab-mockup/README.md
+  - doc/design/transfer-tab-mockup/src/build.py
+  - doc/design/transfer-tab-mockup/src/t108.css
+  - doc/design/transfer-tab-mockup/t108-card.html
+  - doc/design/transfer-tab-mockup/t108-marks-a-detail-tick.png
+  - doc/design/transfer-tab-mockup/t108-marks-a-detail.png
+  - doc/design/transfer-tab-mockup/t108-marks-a.html
+  - doc/design/transfer-tab-mockup/t108-marks-a.png
+  - doc/design/transfer-tab-mockup/t108-marks-b-detail-tick.png
+  - doc/design/transfer-tab-mockup/t108-marks-b-detail.png
+  - doc/design/transfer-tab-mockup/t108-marks-b.html
+  - doc/design/transfer-tab-mockup/t108-marks-b.png
+  - doc/design/transfer-tab-mockup/t108.html
+  - frontend/src/assets/fonts/cinzel-OFL.txt
+  - frontend/src/assets/fonts/cinzel-var.ttf
+  - frontend/src/assets/fonts/sourcesans3-OFL.txt
+  - frontend/src/assets/fonts/sourcesans3-var.ttf
+  - frontend/src/classIcons.test.ts
+  - frontend/src/classIcons.ts
+  - frontend/src/components/BackupSettings.vue
+  - frontend/src/components/CharacterDetail.vue
+  - frontend/src/components/CollectionEntryDetail.vue
+  - frontend/src/components/CollectionWall.vue
+  - frontend/src/components/CopiesPanel.vue
+  - frontend/src/components/FolderSidebar.vue
+  - frontend/src/components/ItemTooltip.vue
+  - frontend/src/components/ItemsView.vue
+  - frontend/src/components/QuestDetails.vue
+  - frontend/src/components/QuestsPanel.vue
+  - frontend/src/components/ScansView.vue
+  - frontend/src/components/SetPanel.vue
+  - frontend/src/components/SkillDetails.vue
+  - frontend/src/components/StashDetail.vue
+  - frontend/src/style.css
+  - frontend/src/style.test.ts
+  - frontend/vitest.config.ts
 type: enhancement
 ordinal: 112000
 ---
@@ -57,13 +97,13 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 1 | frontend-developer | Variables of style.css from mockup E (common/base.css, e.css): colours, radius 0, game red #ff4d4d; fonts Cinzel and Source Sans 3 shipped with their OFL text, tabular figures, no font loaded from the network | | | to do |
+| 0 | 1 | frontend-developer | Variables of style.css from mockup E (common/base.css, e.css): colours, radius 0, game red #ff4d4d; fonts Cinzel and Source Sans 3 shipped with their OFL text, tabular figures, no font loaded from the network; comments of the touched files translated | 25110613 / 90b54c43 | green: 107 files, 2047 tests, 100% lines and branches, build passes | done |
 | 1 | 2 | frontend-developer | Frame of the panels and of the dialogs: gold double hairline, corner flourish without extra markup, centred title strip (common/b.css) | | | to do |
 | 1 | 3 | frontend-developer | Buttons: gold bevelled main button with gems, red-framed dangerous button, gold hairline text buttons, ghost icon buttons; thin gold scroll bars (components.css, d2.css) | | | to do |
 | 1 | 4 | frontend-developer | Header: plain text tabs, gold open tab with its line and blue gem, same gem on the open sub-tab, double hairline under the header (d.css, components.css) | | | to do |
 | 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), by groups of components with disjoint files | | | to do |
 | 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | | | to do |
-| 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, once the user has chosen on the mockup | | | waits for the user |
+| 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, same gold frame and background, gold tick on a picked item only, kept inside the grid | | | to do |
 | 3 | 8 | frontend-developer | Shared window that opens over a page, wired in Settings and About | | | to do |
 | 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), wired in DialogHost | | | to do |
 | 3 | 10 | frontend-developer | Choice among views with their counts, wired where such a choice exists today | | | to do |
@@ -74,7 +114,7 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 4 | 15 | frontend-developer | Font licences listed with the other licences (About, installer notice) | | | to do |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
-| M | - | general-purpose | Mockup of the Transfer tab with the two variants of the marks shown / picked, for the user's choice | | | to do |
+| M | - | general-purpose | Mockup of the Transfer tab with the two variants of the marks shown / picked, for the user's choice | 1b3b4fbc / e68debb5 | pages seen by the user, variant B with the tick chosen | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
