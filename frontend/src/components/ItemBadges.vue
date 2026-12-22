@@ -45,7 +45,8 @@ const badges = computed(() => itemBadges(props.item))
   gap: 3px;
   padding: 2px 6px;
   border: 1px solid var(--border);
-  color: var(--muted);
+  /* --badge-color: given by the row of the item shown (style.css) */
+  color: var(--badge-color, var(--muted));
   font-size: 11.5px;
   line-height: 1;
 }

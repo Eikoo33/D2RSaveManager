@@ -610,3 +610,8 @@ describe('square corners of the items', () => {
     expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
   })
 })
+  it('writes the status values of the lit row in the main text colour, those that have their own colour excepted', () => {
+    expect(rule(css, row)).toContain('--badge-color: var(--text);')
+    expect(rule(scoped('ItemBadges'), '.item-badge')).toContain('color: var(--badge-color, var(--muted));')
+  })
+

@@ -859,6 +859,7 @@ kbd {
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));
   background-position:
     0 0,
+  --badge-color: var(--text);
     right 0;
   background-size:
     3px 100%,
