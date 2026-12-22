@@ -1,5 +1,5 @@
 /* ---------- screen layer: the page grows with the window ----------
-   Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
+   Everything is enlarged by --z, step by step: 1 under 1800 px of width, 1.45 from 2500 px.
    The application keeps the height of the window, so its height is divided by the same factor. */
 body { --z: 1; }
 @media (min-width: 1800px) and (min-height: 900px) { body { --z: 1.15; } }

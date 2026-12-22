@@ -23,14 +23,17 @@ describe('page that grows with the screen', () => {
       [1800, 900, 1.15],
       [2200, 1100, 1.3],
       [2500, 1250, 1.45],
-      [3000, 1500, 1.7],
-      [3600, 1900, 2],
     ])
   })
 
   it('keeps the page at its size under the first step', () => {
     expect(sheet.match(/--z: [^;]+;/g)?.[0]).toBe('--z: 1;')
-    expect(sheet.match(/--z: /g)).toHaveLength(6)
+    expect(sheet.match(/--z: /g)).toHaveLength(4)
+  })
+
+  it('never enlarges the page more than 1.45 times, even on a 4K screen', () => {
+    const zooms = [...sheet.matchAll(/--z:\s*([^;}]+)/g)].map((zoom) => Number(zoom[1]))
+    expect(Math.max(...zooms)).toBe(1.45)
   })
 
   it('zooms the root of the application, dialogs and notifications included, once; only the frame cancels it', () => {

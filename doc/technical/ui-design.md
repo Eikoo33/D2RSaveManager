@@ -611,7 +611,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
 | `--page-width` | 1180 px | width of the centred pages, `.window-page` and `.centred-page` (section 7.8) |
 | `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 64 / 6 px | the item tiles of `.tile-grid` |
-| `--z` | 1 to 2 | zoom of the page (below) |
+| `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
 
 ### Growth of the page with the screen
@@ -626,8 +626,8 @@ A step needs a window both wide enough and high enough:
 | 1800 px and more | 900 px and more | 1.15 |
 | 2200 px and more | 1100 px and more | 1.3 |
 | 2500 px and more | 1250 px and more | 1.45 |
-| 3000 px and more | 1500 px and more | 1.7 |
-| 3600 px and more | 1900 px and more | 2 |
+
+The zoom stops at 1.45. A larger zoom makes the page too big on a 4K screen.
 
 The heights are those of a maximised browser: about 950 px on a 1920 × 1080 screen.
 

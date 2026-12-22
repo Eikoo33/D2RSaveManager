@@ -935,14 +935,12 @@ body.t126 .content { grid-template-columns: 272px minmax(0, 1fr) 348px; }
 .t126 .results .place { white-space: normal; }
 
 /* ---------- screen layer: the page grows with the window ----------
-   Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
+   Everything is enlarged by --z, step by step: 1 under 1800 px of width, 1.45 from 2500 px.
    The application keeps the height of the window, so its height is divided by the same factor. */
 body { --z: 1; }
 @media (min-width: 1800px) and (min-height: 900px) { body { --z: 1.15; } }
 @media (min-width: 2200px) and (min-height: 1100px) { body { --z: 1.3; } }
 @media (min-width: 2500px) and (min-height: 1250px) { body { --z: 1.45; } }
-@media (min-width: 3000px) and (min-height: 1500px) { body { --z: 1.7; } }
-@media (min-width: 3600px) and (min-height: 1900px) { body { --z: 2; } }
 body > * { zoom: var(--z); }
 body > .app { height: calc(100vh / var(--z)); }
 
