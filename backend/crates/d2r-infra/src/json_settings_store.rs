@@ -68,6 +68,7 @@ pub(crate) fn parse(text: &str) -> Result<StoredSettings, String> {
         game_kind: string(&map, "gameKind"),
         hardcore: boolean(&map, "hardcore"),
         game_mode_locked: boolean(&map, "gameModeLocked"),
+        max_floating_cards: int(&map, "maxFloatingCards"),
         backup_enabled: boolean(&map, "backupEnabled"),
         backup_dir: string(&map, "backupDir"),
         backup_on_startup: boolean(&map, "backupOnStartup"),
@@ -140,6 +141,7 @@ fn json(settings: &Settings) -> String {
         ("gameKind", quoted(settings.game_mode.game_kind.key())),
         ("hardcore", settings.game_mode.hardcore.to_string()),
         ("gameModeLocked", settings.game_mode_locked.to_string()),
+        ("maxFloatingCards", settings.max_floating_cards.to_string()),
         ("backupEnabled", backup.enabled.to_string()),
         ("backupDir", quoted(&backup.dir)),
         ("backupOnStartup", backup.on_startup.to_string()),
@@ -231,6 +233,7 @@ mod tests {
             log_level: LogLevel::Debug,
             game_mode: GameMode::new(GameKind::Expansion, true),
             game_mode_locked: true,
+            max_floating_cards: 6,
             backup: Backup {
                 enabled: true,
                 dir: "D:\\Copies".to_owned(),
@@ -271,6 +274,7 @@ mod tests {
                 "  \"gameKind\" : \"expansion\",",
                 "  \"hardcore\" : true,",
                 "  \"gameModeLocked\" : true,",
+                "  \"maxFloatingCards\" : 6,",
                 "  \"backupEnabled\" : true,",
                 "  \"backupDir\" : \"D:\\\\Copies\",",
                 "  \"backupOnStartup\" : false,",
@@ -345,6 +349,7 @@ mod tests {
                 game_kind: Some("expansion".to_owned()),
                 hardcore: Some(true),
                 game_mode_locked: Some(true),
+                max_floating_cards: Some(6),
                 backup_enabled: Some(true),
                 backup_dir: Some("D:\\Copies".to_owned()),
                 backup_on_startup: Some(false),
@@ -491,6 +496,7 @@ mod tests {
               "gameKind" : 1,
               "hardcore" : "true",
               "gameModeLocked" : 1,
+              "maxFloatingCards" : "6",
               "unknown" : true
             }"#,
         );

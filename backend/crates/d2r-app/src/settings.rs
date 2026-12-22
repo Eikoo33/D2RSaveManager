@@ -40,6 +40,8 @@ pub const DEFAULT_MULE_REGEX: &str = "^(Mule|Toto)";
 pub const MAX_GIT_MESSAGE: usize = 200;
 /// Number of dated backups kept of each game mode, by default.
 pub const DEFAULT_KEPT_COPIES: u32 = 10;
+/// Highest number of item cards shown at once by the interface, by default.
+const DEFAULT_FLOATING_CARDS: u32 = 10;
 /// Time of the daily copy when the configured one is invalid.
 const DEFAULT_DAILY_TIME: TimeOfDay = TimeOfDay {
     hour: 22,
@@ -72,6 +74,9 @@ pub struct Settings {
     pub game_mode: GameMode,
     /// The mode shown is locked: a change of it is refused until it is unlocked.
     pub game_mode_locked: bool,
+    /// Highest number of item cards the interface shows at once, at least 1. Only the file of
+    /// the settings sets it: no update of the interface changes it.
+    pub max_floating_cards: u32,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -251,6 +256,7 @@ impl<S: SettingsStore> AppSettings<S> {
             log_level: LogLevel::default(),
             game_mode: GameMode::default(),
             game_mode_locked: false,
+            max_floating_cards: DEFAULT_FLOATING_CARDS,
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -875,6 +881,10 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     if let Some(locked) = stored.game_mode_locked {
         settings.game_mode_locked = locked;
     }
+    if let Some(cards) = stored.max_floating_cards {
+        // zero or a negative number: one card
+        settings.max_floating_cards = u32::try_from(cards).unwrap_or(0).max(1);
+    }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
         backup.enabled = enabled;
@@ -1212,6 +1222,7 @@ mod tests {
                 log_level: LogLevel::Info,
                 game_mode: GameMode::new(Warlock, false),
                 game_mode_locked: false,
+                max_floating_cards: 10,
                 backup: default_backup(),
             }
         );
@@ -1274,6 +1285,7 @@ mod tests {
                 log_level: LogLevel::Info,
                 game_mode: GameMode::new(Warlock, false),
                 game_mode_locked: false,
+                max_floating_cards: 10,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1338,6 +1350,7 @@ mod tests {
             game_kind: Some("expansion".to_owned()),
             hardcore: Some(true),
             game_mode_locked: Some(true),
+            max_floating_cards: Some(4),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -1362,6 +1375,7 @@ mod tests {
                 log_level: LogLevel::Debug,
                 game_mode: GameMode::new(Expansion, true),
                 game_mode_locked: true,
+                max_floating_cards: 4,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1513,6 +1527,52 @@ mod tests {
         );
     }
 
+    /// The store of a file whose only key is `maxFloatingCards`, of value `cards`.
+    fn holding_floating_cards(cards: i32) -> FakeSettingsStore {
+        FakeSettingsStore::holding(StoredSettings {
+            max_floating_cards: Some(cards),
+            ..StoredSettings::default()
+        })
+    }
+
+    #[test]
+    fn the_highest_number_of_floating_cards_is_at_least_one() {
+        for (stored, read) in [(-3, 1), (0, 1), (1, 1), (2, 2), (500, 500)] {
+            let store = holding_floating_cards(stored);
+            let settings = settings(&configured(""), &store);
+            assert_eq!(settings.max_floating_cards, read, "{stored}");
+        }
+    }
+
+    #[test]
+    fn a_change_from_the_interface_keeps_the_number_of_floating_cards_of_the_file() {
+        for (store, kept) in [
+            (holding_floating_cards(4), 4),
+            // absent from the file: written with its default value
+            (FakeSettingsStore::holding(StoredSettings::default()), 10),
+        ] {
+            let settings = AppSettings::new(&configured(""), store.clone(), detected);
+            let update = SettingsUpdate {
+                live_scan_seconds: Some(30),
+                ..SettingsUpdate::default()
+            };
+            assert_eq!(settings.update(&update), Ok(()));
+            let backup = BackupUpdate {
+                kept_copies: Some(5),
+                ..BackupUpdate::default()
+            };
+            assert_eq!(settings.update_backup(&backup), Ok(()));
+            let written: Vec<u32> = store
+                .saved()
+                .iter()
+                .map(|settings| settings.max_floating_cards)
+                .collect();
+            assert_eq!(written, [kept, kept]);
+            let reloaded = AppSettings::new(&configured(""), store, detected).current();
+            assert_eq!(reloaded.max_floating_cards, kept);
+        }
+    }
+
     #[test]
     fn an_unreadable_file_keeps_the_configured_values_with_a_warning() {
         let store = FakeSettingsStore::unreadable("settings.json: expected value");
@@ -1593,6 +1653,7 @@ mod tests {
             log_level: LogLevel::Warn,
             game_mode: GameMode::new(Expansion, true),
             game_mode_locked: false,
+            max_floating_cards: 10,
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
