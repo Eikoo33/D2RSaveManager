@@ -891,6 +891,7 @@ const messages: Record<Key, string> = {
   'items.archivedIn': 'Archivé dans « {folder} »',
   'items.pick': 'Sélectionnez un objet pour afficher sa description complète.<br />Flèches ↑ ↓ pour naviguer.',
 
+  'itemCard.label': "Carte de l'objet",
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptionnel',
   'tier.elite': 'Élite',
