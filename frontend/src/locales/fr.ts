@@ -651,6 +651,7 @@ const messages: Record<Key, string> = {
   'detail.archived': 'Archivé : {folder}',
   'detail.goldCharacter': 'Or sur le personnage : {gold}',
   'detail.goldStash': 'Or dans le coffre personnel : {gold}',
+  'legend.title': 'Légende',
   'gold.picture': 'Or',
   'gold.character': 'Personnage :',
   'gold.personalStash': 'Coffre personnel :',

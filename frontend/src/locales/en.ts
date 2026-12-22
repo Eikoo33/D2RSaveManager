@@ -649,6 +649,7 @@ const messages = {
   'detail.archived': 'Archived: {folder}',
   'detail.goldCharacter': 'Gold on character: {gold}',
   'detail.goldStash': 'Gold in personal stash: {gold}',
+  'legend.title': 'Legend',
   'gold.picture': 'Gold',
   'gold.character': 'Character:',
   'gold.personalStash': 'Personal stash:',
