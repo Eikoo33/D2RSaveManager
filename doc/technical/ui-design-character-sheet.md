@@ -7,6 +7,8 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
 ## Contents
 
 - [7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)](#73-character-sheet-characterdetail-characterlayout-equipmentdoll-itemgrid-freespacepanel)
+  - [Frames of the character sheet](#frames-of-the-character-sheet)
+  - [Fonts of the character sheet](#fonts-of-the-character-sheet)
   - [Header of the character sheet](#header-of-the-character-sheet)
   - [Carry-limit warnings](#carry-limit-warnings)
   - [Free-space strip (`FreeSpacePanel`)](#free-space-strip-freespacepanel)
@@ -32,26 +34,61 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
 
 ## 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
 
-The sheet is a column of the drawer height (padding 16 × 18, gap 10). Top → bottom:
+The sheet is a column of the drawer height (padding 16 × 18, gap 10). In a window 1200 px wide or less, its side padding is 10 px. Top → bottom:
 
 1. **Header** (below).
 2. The partial-read error line (`.error-text`), when the save was read partially. Then the **carry-limit warnings** (below).
 3. **Files line** (12 px, faint): file names and date.
-4. **Free-space strip** (below).
-5. **Body** (below).
+4. **Tab bar**, across the whole sheet (see "Tabs" below).
+5. **Body** (below): the tab shown on the left, the card column on the right.
 
-The action bar is in the **Items** tab (see "Tabs" below).
+The free-space strip is in the **Overview** tab. The action bar is in the **Items** tab.
+
+### Frames of the character sheet
+
+The sheet has three kinds of frames. Corners are square everywhere (`--radius` is 0). Only what floats over the page is rounded.
+
+| Frame | Where | Look |
+|---|---|---|
+| window | around the whole sheet: the drawer of the Characters tab, the sheet of a backup | the gold frame of the windows of a page (`.window`, [ui-design.md](ui-design.md)) |
+| thin box (`.panel`) | statistics columns, Auras, skill trees, skills from items, quest and waypoint tables, panels of the right column of the Skills and Quests tabs | 1 px `--border` border, `--panel` background, padding 10 × 12 |
+| recessed grid | inventory, cube, personal stash, slots of the dolls | no box: a title above a dark well (see "Layout panels") |
+
+The blocks of the item card have their own frame (see "Card column of the character sheet").
+
+**Title of a thin box or of a grid** (`.panel-title`):
+
+- the display font, 12.5 px, `--gold`, letter spacing 0.1em, 6 px below;
+- a count in parentheses after it is in the body font, faint.
+
+### Fonts of the character sheet
+
+The sheet uses the two fonts of the application: the display font (`--display`, Cinzel) and the body font (`--body`, Source Sans 3).
+
+| In the display font | Where |
+|---|---|
+| the name of the character | header of the sheet |
+| the labels of the tabs | tab bar |
+| the titles of the thin boxes and of the grids | every tab |
+| the titles of the groups of the item list | Items tab |
+| the act titles of the quest and waypoint tables | Quests and Waypoints tab |
+| the name of the mercenary | mercenary card |
+| the name of a skill, of an aura or of a quest | its detail in the right column |
+| the small titles of the right column: a difficulty, "Level composition" | Skills and Quests tabs |
+| the title bands of the item card: the name of a set, of a unique or of a runeword, "Favourite lists" | card column |
+
+Everything else is in the body font: the names of items in the list, on the card and in the copies, the names of skills in the trees, the names of quests in the tables, the values and the labels.
 
 ### Header of the character sheet
 
 Left → right, aligned to the top, gap 14:
 
-1. **Class portrait**, 76 px: radius 10, 2 px border in the class colour, shadow. When there is no image, the abbreviation at 26 px.
+1. **Class portrait**, 76 px: square, 2 px border in the class colour, shadow. When there is no image, the abbreviation at 26 px.
 2. **Title block** (takes the rest), top → bottom:
-   - the name (h2, 22 px, class colour);
+   - the name (h2, 22 px, class colour, display font, letter spacing 0.04em);
    - "class · level · game version" (muted);
-   - a line of state badges (mule, dead, ladder, archived in…), gap 6, wrapping, 8 px above;
-   - the two **gold pills** (character, personal stash), on their own line.
+   - a line of state badges (mule, dead, ladder, archived in…, then the badge of a character present in several folders), gap 6, wrapping, 8 px above;
+   - the two **gold lines** (character, personal stash), on their own line, 6 px under the badges.
 3. On an archived character, the **button that puts it back in play** ("Back to active mules" / "Back to active characters"):
    - a framed `primary` button, aligned to the top like the rest, visible on every tab;
    - it takes at most 40 % of the header width. In a narrow sheet, its label wraps onto two lines rather than squeezing the name and the badges;
@@ -59,51 +96,76 @@ Left → right, aligned to the top, gap 14:
 4. On a hardcore character, the **hardcore banner**: 26 × 37 px, with the drawing and colours of section 7.2. It hangs from the top edge of the sheet, just before ✕.
 5. ✕ (`ghost`) at the top right.
 
+**Gold line** (`GoldLine`). One line per place where the character keeps gold. Left → right:
+
+1. the picture of the gold, 20 px. It is the gold button of the game. Its text for screen readers is "Gold" / « Or »;
+2. the place: "Character:" / « Personnage : », or "Personal stash:" / « Coffre personnel : »;
+3. the amount, semi-bold, in `--gold-pale`.
+
+The line is a small box: 1 px `--border` border, `--panel-2` background, padding 1 × 8, 13 px, muted, never wrapped.
+
 ### Carry-limit warnings
 
 *(item move)* `CarryConflicts`, `p.carry-conflict`.
 
 - One line per game "carry1" group held several times in the inventory. A "carry1" group is the value of the `carry1` column of the game table `uniqueitems.txt`. The game lets a character carry only one unique of the same group.
-- Warning yellow `#ffcc66`, a 3 px yellow bar on the left, padding-left 10, like the partial-move warning of "Move to…".
+- Warning yellow `--warn`, a 3 px bar of the same yellow on the left, padding-left 10, like the partial-move warning of "Move to…".
 - Nothing when there is no conflict.
 
 ### Free-space strip (`FreeSpacePanel`)
 
 Mules only. In the **Overview** tab, above the grids.
 
-- Full width, framed (radius 8, `--panel-2`), padding 8 × 10, 13 px.
+- Full width, in a 1 px `--border` border on a `--panel-2` background, padding 8 × 10, 13 px.
 - First wrapping line: "N free cells of M" in bold, then "Inventory a / b · Stash c / d" (muted).
 - Second wrapping line: "Fits:" followed by one entry per item size (gap 12, 12 px). An entry shows:
   - the size drawn cell by cell (5 px cells);
   - "w×h";
   - the count in bold.
 - A size that fits nowhere is at 45 % opacity.
-- Hovering or focusing a size draws its free spots in the grids.
+- Hovering or focusing a size draws its free spots in the grids. The size itself turns to the green of the spots (`--spot-line`).
 
 ### Body of the character sheet
 
-A two-column grid that takes the remaining height, never less than its content (`flex: 1 0 auto`). The **tabs** are on the left. The item list of the Items tab keeps its minimum height (`--list-min-height`, 300 px). Below that, the whole sheet scrolls.
+A two-column grid under the tab bar. It takes the remaining height, never less than its content (`flex: 1 0 auto`). The **tab shown** is on the left. The item list of the Items tab keeps its minimum height (`--list-min-height`, 300 px). Below that, the whole sheet scrolls.
 
 **Columns** *(mercenary information)*:
 
 | Window width | Left column | Card column (right) | Gap |
 |---|---|---|---|
-| 1200 px and more | `minmax(0, 1fr)`: all the width the card column leaves | **360 px** | 32 |
-| **under 1200 px** | the same | 300 px | 20 |
+| more than 1200 px | `minmax(0, 1fr)`: all the width the card column leaves | **360 px** | 32 |
+| **1200 px or less** | the same | 300 px | 14 |
 
-**Left column** *(character sheet in tabs)*, top → bottom:
+**Left column** *(character sheet in tabs)*, top → bottom, gap 10:
 
-1. the tab bar;
-2. the `MoveSelectionBar` (the bar of the picked items), right under it, whatever the tab;
-3. the panel of the tab shown.
+1. the `MoveSelectionBar` (the bar of the picked items), whatever the tab;
+2. the panel of the tab shown.
 
-Without a layout (still loading), the list is alone in the left column.
+While the sheet is read, every tab but Items shows "Loading…".
 
-**Card column.** It spans the whole height of the body, its top level with the tab bar. Its content is sticky: card, size, set and unique panels (see "Card column of the character sheet").
+**Card column.** It spans the whole height of the body, its top level with the top of the left column. Its content is sticky: the blocks of the item card (see "Card column of the character sheet").
 
 ### Tabs
 
-In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`). Roles `role="tablist"` / `tab` / `tabpanel`.
+The tab bar goes across the whole sheet. It sits under the files line and above the two columns of the body. Roles `role="tablist"` / `tab` / `tabpanel`.
+
+**Look of the bar** (`.subtabs`). It is the look of the tabs of the application header, described in [ui-design.md](ui-design.md):
+
+- plain text in the display font, muted, with no slab behind it;
+- a tab turns `--gold-pale` when hovered;
+- the open tab is `--gold-pale`. A 2 px gold line runs under it, with a blue gem set in gold in its middle;
+- a 1 px `--border` line runs under the whole bar;
+- the bar wraps onto a second line when its tabs do not fit.
+
+**Sizes of the tabs.** The letters keep the size of the mockup. The side padding follows the width of the sheet, so that the six French tabs hold on one line. The width of the sheet is measured inside its padding.
+
+| Width of the sheet | Letters | Letter spacing | Padding on each side of a tab |
+|---|---|---|---|
+| 868 px or more | 13.5 px | 0.1em | 12 px |
+| from 800 to 868 px | 13.5 px | 0.1em | a twelfth of what the sheet has beyond 724 px: from about 6 to 12 px |
+| under 800 px | 12 px | 0.04em | 7 px |
+
+A tab has 6 px of padding above its text and 8 px below.
 
 | Tab (en / fr) | Absent when | Content |
 |---|---|---|
@@ -117,14 +179,14 @@ In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`)
 - The sheet always opens on **Overview**, also when another character is opened. The tab is not remembered.
 - A Mercenary tab that disappears falls back on Overview.
 - An item asked for by another view (`focus`) opens the Items tab to show its row.
-- The selection and the weapon set are shared by the tabs.
+- The selected item and the weapon set are shared by the tabs.
 - The statistics and the layout are not collapsible.
 
 **Overview**:
 
 - the free-space strip of a mule;
 - then three columns, as the owner layout of the Transfer tab:
-  1. the equipment doll of the character (weapon sets I / II), with the doll of the mercenary right below it (no doll for a mule);
+  1. the equipment doll of the character, with its weapon-set toggle I / II, and the doll of the mercenary right below it (no doll for a mule);
   2. the inventory, with the cube below it;
   3. the personal stash.
 - The three columns sit on one row, with no empty band. They wrap on a narrow window.
@@ -144,40 +206,48 @@ In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`)
 
 ### Layout panels
 
-`CharacterLayout`, in the Overview tab, with no collapsible title. The `MoveSelectionBar` *(item move)* is under the tab bar.
+`CharacterLayout`, in the Overview tab, with no collapsible title. The `MoveSelectionBar` *(item move)* is at the top of the left column, above the tab shown.
 
 **Panels in columns.** Flex, wrapping, aligned to the top. Gap 12 between rows of columns, 16 between columns, 10 px below.
 
 | Where | Column order |
 |---|---|
-| sheet | [equipment] [mercenary] [inventory, then the Horadric Cube right below] [personal stash] |
-| Transfer tab (`movable`) | [equipment, then the mercenary right below] [inventory + cube] [personal stash] |
+| sheet | [equipment, then the mercenary right below] [inventory, then the Horadric Cube right below] [personal stash] |
+| Transfer tab (`movable`) | the same |
 
 Which panels appear:
 
 | Panel | When |
 |---|---|
-| equipment, mercenary | on the sheet, never for a mule (`hide-equipment`) |
+| equipment, mercenary | on the sheet, never for a mule |
 | equipment | in the Transfer tab, never for a mule |
 | mercenary | when the character has a mercenary or mercenary items. In the Transfer tab, a mule's mercenary (when it has one) stays alone in the first column |
 | cube | only for a non-mule character who owns a Horadric Cube (item code `box`), in the inventory or the personal stash |
 
-**Panels inside a column.** Each panel is framed (`.panel`, section 3). Inside a column the panels stack (gap 12).
+**Panels inside a column.** A panel is a title above its grid or its doll, with no box around them. Inside a column the panels stack (gap 12).
 
 - The first panel gives the column its width.
-- The following ones take their share of its content, frame excluded: `calc((100% − --panel-frame) × cols / first panel cols + --panel-frame)`.
-- So the cube (3 columns) has 30 % of the inventory's content width, and both have the same cell size.
+- The following ones take their share of it: `calc(100% × cols / first panel cols)`.
+- So the cube (3 columns) has 30 % of the inventory's width, and both have the same cell size.
+- The title of the cube is wider than its three cells. It stays on one line and goes past them.
 
 **Cell size.** Cells are **34 px at most and 18 px at least**, the same in every column, Layout grids and dolls alike.
 
-- On the sheet, each column starts from the width of the panel frame (`flex-basis: var(--panel-frame)`). It grows in proportion to its number of cell columns (`flex-grow: cols`). Its width stays between `cols × 18` px and `cols × max` px, plus the frame.
+- On the sheet, each column starts from nothing (`flex-basis: 0`). It grows in proportion to its number of cell columns (`flex-grow: cols`). Its width stays between `cols × 18` px and `cols × 34` px.
 - Past 18 px the columns wrap to the next line.
 - Larger cells (64 px) would be too big: they push the item list out of reach.
-- In the Transfer tab, the columns have a fixed width of `cols × 34` px plus the frame, and wrap without shrinking.
+- In the Transfer tab, the columns have a fixed width of `cols × 34` px, and wrap without shrinking.
 - The left column of the body has a width of its own. So the Layout columns reach their 34 px width by themselves.
-- The dolls of the wearer blocks force their ideal width with `width: 100vw` on `.column`, whose `flex-basis` is fixed. So their `max-content` is the 34 px width.
+- The dolls of the wearer blocks force their ideal width. Their `.column` gets the width of the screen (`--screen-width`: the width of the window divided by the zoom of the page), capped by its maximum width. So their `max-content` is the 34 px width.
 
-**Panel title.** 11.5 px, upper case, muted, 5 px below, followed by the count in parentheses. The equipment title carries the **I / II** weapon-set toggle on its right end. The toggle appears only when a secondary weapon exists. Its buttons are `ghost small`, 1 × 8 px, the active one gold.
+**Panel title.** The title of a grid (`.panel-title`, see "Frames of the character sheet"), followed by the count in parentheses.
+
+**Weapon-set toggle of the doll.** The equipment title carries the **I / II** weapon-set toggle on its right end. The toggle appears only when a secondary weapon exists.
+
+- It is the shared view selector (`ViewSelector`) in its low size: two joined buttons, 20 px high, padding 0 × 8, 11 px.
+- The button of the set shown has the `--chosen-bg` background, a `--gold` border and its text in `--gold-pale`.
+- The group of the two buttons is named "Weapon set" / « Jeu d'armes » for screen readers. Each button has its full name as a tooltip: "Weapon set I", "Weapon set II".
+- The buttons carry no count.
 
 **Equipment doll** (`EquipmentDoll`). A grid of **8 × 7** square cells, gap 3 px. The height follows the width through `aspect-ratio`. The slots, left → right as in the game:
 
@@ -196,7 +266,7 @@ Which panels appear:
 
 - The **mercenary** doll is **6 × 5**: weapon 2 × 4, head 2 × 2 above torso 2 × 3, shield 2 × 4.
 - It falls back to the full 8 × 7 doll when the mercenary holds an item outside these four slots.
-- Each slot is framed (radius 4).
+- Each slot is a recessed well, like a grid: `--well` background, 1 px black border, a shadow under its top edge, and a 1 px `#3f3933` rim drawn in the gap between two slots.
 - The item tile keeps its inventory size inside the slot (a 1 × 3 weapon in a 2 × 4 hand slot), centred, never larger than the slot.
 
 **Grids** (`ItemGrid`):
@@ -207,11 +277,29 @@ Which panels appear:
 | cube | **3 × 4** |
 | personal stash | **10 × 10** |
 
-- Square cells (`aspect-ratio`), gap 1 px, grid lines drawn by the background, framed (radius 4).
+- Square cells (`aspect-ratio`), gap 1 px.
+- The grid is recessed, with no box around it:
+  - a `--well` background, each cell a little lighter in its middle;
+  - grid lines in `#2a251f`, drawn by the background;
+  - a shadow under the top edge;
+  - a 1 px black border, then a rim of three lines around it: black, `#3f3933`, black. The rim is drawn outside the size of the grid.
 - Each item is a tile placed at its position and spanning its size.
+- A tile has a 1 px border in the colour of the quality of its item, on a dark background (`rgba(30, 25, 19, 0.85)`), lighter when hovered. In a grid, a rune takes the border of its quality, not the orange of its name.
 - The tile picture fits inside: a pictogram is 80 % of the tile, 26 px at most.
 - A potion of a character's grid is a tile like the others, with its image. The cells of a potion that is not served stay hatched.
 - Hidden potion cells, free spots, the drag footprint and the marks are layered in the same grid (section 4).
+
+**Item shown and items picked.** A tile of a grid or of a doll never has a blue frame.
+
+| State of the tile | Look |
+|---|---|
+| the item shown (its card is open) | a `--gold` border doubled by a 1 px gold line inside, on a gold background (a gradient from `rgba(120, 92, 40, 0.55)` to `rgba(70, 54, 26, 0.35)`) |
+| an item picked for a move | the same gold frame and background, and a tick in its bottom left corner (`PickMark`) |
+| an unusable item, shown or picked | the gold frame, on its red background (`--unusable-bg`) |
+
+- The tick is a dark ✓ on an 11 px `--gold-pale` plate.
+- The four corners of a tile each hold one mark: the buffer mark at the top right, the favourite mark at the bottom right, the mark of a duplicated identifier at the top left, the tick at the bottom left.
+- The sheet of a backup shows no tick.
 
 ### Item list
 
@@ -219,26 +307,29 @@ In the Items tab, under the action bar. It scrolls. Its 12 px right padding keep
 
 **Groups** by location:
 
-- Each **group title** is a full-width button: 10 px chevron (turned −90° when collapsed), upper-case label (11.5 px, muted), count in parentheses.
+- Each **group title** is a full-width button: 10 px chevron (turned −90° when collapsed), upper-case label in the display font (11.5 px, muted, `--text` when hovered), count in parentheses in the body font.
 - 12 px between groups.
 - The collapsed state is remembered. The belt is collapsed by default, and so is the equipment of a mule.
 
-**Row.** Left → right, gap 4, padding 0 × 4, 1 px transparent border, radius 6:
+**Row.** Left → right, gap 4, padding 0 × 4, 1 px transparent border, square corners:
 
-1. the pick checkbox (16 px), or an empty 16 px place, so that rows stay aligned when the item cannot be picked;
+1. the pick checkbox (16 px, ticked in gold), or an empty 16 px place, so that rows stay aligned when the item cannot be picked;
 2. the item button. It takes the rest: padding 5 × 8, gap 8, no border nor background of its own. It holds:
    - a 26 px type icon;
-   - a text column: the name in its quality colour, followed by the `BufferMark` and *(favourite lists)* the `FavouriteMark`. Under it, at 12 px faint, the base name or category, and for an equipped item " · slot";
+   - a text column: the name in its quality colour, in the body font, followed by the `BufferMark`, *(favourite lists)* the `FavouriteMark` and, for a duplicated identifier, the `DuplicateMark`. Under it, at 12 px faint, the base name or category, and for an equipped item " · slot";
    - `ItemBadges` (the status icons) on the right: 45 % of the row at most, wrapping;
-3. the `BufferToggle` *(item move)*.
+3. the `BufferToggle` *(item move)*;
+4. *(favourite lists)* the favourite buttons (`ItemFavourites`).
 
-**States of the row.** The **whole row** carries the states. Checkbox and buffer button are inside the highlighted line.
+**States of the row.** The **whole row** carries the states. Checkbox, buffer button and favourite buttons are inside the highlighted line.
 
 | State | Look |
 |---|---|
 | hover | `--panel-3` background |
-| shown item | `#2a2118` background, gold-dim border |
-| picked item | gold border (it wins over gold-dim) |
+| shown item | a gold highlight over the whole row (a gradient from `rgba(120, 92, 40, 0.42)` to `rgba(70, 54, 26, 0.3)`), and a 3 px `--gold` mark on its left edge |
+| picked item | its ticked checkbox, and no other mark |
+
+A row never has a blue frame.
 
 ### Character tab
 
@@ -268,15 +359,15 @@ Widths of the statistics columns, with the gaps of the grid (16 px between colum
 **Level and experience bar**. Drawn exactly as on the mercenary card, at the same width (460 px at most):
 
 - "Level 90";
-- the 6 px bar;
+- the 6 px bar, with square ends;
 - "Experience: 96,746,406 (28%)";
 - full bar and "(max level)" at level 99.
 
-**Framed statistics**. Each statistics column of the Character and Mercenary tabs is a framed panel exactly like the equipment panel next to it (`.panel`).
+**Framed statistics**. Each statistics column of the Character and Mercenary tabs is a thin box (`.panel`, see "Frames of the character sheet").
 
-- Its title is inside the frame, in the panel-title style (11.5 px, upper case, `--muted`).
-- It is aligned at the top with the equipment panel.
-- The widths above include the frame.
+- Its title is inside the box, in the panel-title style: the same title as above the equipment doll next to it.
+- It is aligned at the top with the title of the equipment.
+- The widths above include the border and the padding of the box.
 
 ### Wearer blocks
 
@@ -290,17 +381,17 @@ Widths of the statistics columns, with the gaps of the grid (16 px between colum
 
 `MercenaryCard`, 460 px wide at most, so that the experience bar stays close to its labels. Top → bottom:
 
-1. **Name** in gold (17 px), with the `dead` badge pill when dead, as on the character header.
+1. **Name** in gold (17 px, display font, letter spacing 0.04em), with the `dead` badge when dead, as on the character header.
 2. **"Desert Mercenary · Act 2 · Hell"**: the hire difficulty at its end.
 3. **Variant skill**:
-   - its icon: 32 px, 1 px `--border` border, radius 4, centred on the line;
+   - its icon: 32 px, square, 1 px `--border` border, centred on the line;
    - the variant name as the tooltip of the icon;
    - then the level of that skill with its items: "lvl 20", in `--text`, in `--blue` when the items raise it, `help` cursor;
    - hovering the level opens the detail block of the statistics (`StatSources`). The left edge of the block is aligned on the left edge of the level. The level sits near the left of the card, so the block extends to the right;
    - "Prayer lvl 20" as text when the skill has no image;
    - the line is absent without variant nor level.
 4. **"Level 94"** (13 px).
-5. **Experience bar**, 6 px: a pill, `--panel-2` background, `--border` border, filled in `--gold-dim`. Under it, at 12 px in tabular figures, "Experience: 1,250,000 (50%)". Full bar and "(max level)" at the maximum level.
+5. **Experience bar**, 6 px: square ends, `--panel-2` background, `--border` border, filled in `--gold-dim`. Under it, at 12 px in tabular figures, "Experience: 1,250,000 (50%)". Full bar and "(max level)" at the maximum level.
 
 **Statistics of the mercenary.** They are laid out as the character's:
 
@@ -344,7 +435,7 @@ How the largest elemental part is chosen:
 
 ### Statistics
 
-*(character statistics)* `StatsPanel` draws the three statistics tables of a wearer, each in its framed column of the Character or Mercenary tab. In order: main statistics, resistances, then speeds, find and reductions (Others).
+*(character statistics)* `StatsPanel` draws the three statistics tables of a wearer, each in its thin box of the Character or Mercenary tab. In order: main statistics, resistances, then speeds, find and reductions (Others).
 
 - 12.5 px, tabular figures, full width of their column.
 - The Others table has no "Base" column, because its base is always 0. It shows only the label and the "With items" value, under its own "With items" header. It shows a faint `—` when every row is 0.
@@ -382,7 +473,8 @@ For a resistance, the colour applies to the "with items" value only.
 
 **Look**:
 
-- the frame of `ItemTooltip`: near-black `rgba(8, 7, 6, 0.96)` background, `--border-strong` border, radius 8, shadow, as what floats;
+- the page background `--bg` at 96 % opacity, a 1 px `--border-strong` border, a shadow (`--shadow`);
+- rounded corners of 12 px (`--radius-float`), as what floats over the page;
 - a compact padding of 6 × 10;
 - text in `--text` (not the blue / red of the value), 12.5 px, tabular figures.
 
@@ -393,8 +485,8 @@ For a resistance, the colour applies to the "with items" value only.
 | own set bonus | set green (`q-set`) |
 | whole set | the game's gold (`q-set-bonus`, `--q-set-bonus`, the game's `ÿc4`) |
 | a charm source (whole row) | dark blue (`--charm`) |
-| the Hellfire Torch | orange |
-| Annihilus | yellow |
+| the Hellfire Torch | orange (`--q-crafted`) |
+| Annihilus | yellow (`--q-rare`) |
 | last row "Total" | semi-bold, under a 1 px `--border` rule |
 
 The same rows have the same colours in the skill compositions and the skills summary.
@@ -407,7 +499,7 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 ### Auras of the mercenary
 
-*(mercenary auras)* `MercenaryAuras`. On the Mercenary tab, a framed panel like the statistics panels, titled "Auras" (`.panel-title`).
+*(mercenary auras)* `MercenaryAuras`. On the Mercenary tab, a thin box like the statistics columns (`.panel`), titled "Auras" (`.panel-title`).
 
 **Place:**
 
@@ -425,7 +517,8 @@ The same rows have the same colours in the skill compositions and the skills sum
 **Choice:**
 
 - The icon (or the name, without an image) is a `button.pick` (`aria-pressed`).
-- The chosen aura is `.selected`. It has a gold frame and glow, as a chosen skill of `SkillTreesPanel`, and its name is in gold.
+- Hovered, the icon takes a `--gold-dim` border.
+- The chosen aura is `.selected`. Its icon has a `--gold` border and a 1 px gold halo, as a chosen skill of `SkillTreesPanel`, and its name is in gold.
 - Its detail in the right column is `SkillDetails`.
 
 **Width of the panel.** It is the row's, never past the right edge of the statistics panel. The body of the Mercenary tab has an explicit width per tier of the tab.
@@ -433,20 +526,26 @@ The same rows have the same colours in the skill compositions and the skills sum
 | Width of the container | Rows | Width of the body | The Auras panel ends at |
 |---|---|---|---|
 | 796 px or more (default) | the second row (440 + 16 + 340) has Resistances and Others side by side | at most 796 px | the right edge of Others |
-| under 796 px | the second row wraps | at most 586 px: the first row (doll of 6 columns, 230 px, + 16 + 340) | |
-| under 796 px, mule without doll | | at most 440 px: the Resistances | the right edge of Resistances |
-| under 586 px | the first row wraps too: doll, then Statistics under it | at most 440 px, with or without doll | the right edge of Resistances, or of the tab when it is narrower |
+| under 796 px | the second row wraps | at most 560 px: the first row (doll of 6 columns, 204 px, + 16 + 340) | the right edge of Statistics |
+| under 796 px, mule without doll | the second row wraps | at most 440 px: the Resistances | the right edge of Resistances |
+| under 560 px | the first row wraps too: doll, then Statistics under it | at most 440 px, with or without doll | the right edge of Resistances, or of the tab when it is narrower |
 
-- Under 586 px, the Resistances are the widest panel: wider than the doll, even with 8 columns.
+- Under 560 px, the Resistances are the widest panel: wider than the doll, even with 8 columns (272 px).
 - A width that fits the content is not used. It would count Resistances at their content width. Others would then wrap under Resistances, and the Auras panel would pass the Statistics panel.
-- Known limit: the full 8-column doll (298 px) appears when a mercenary item is outside its four slots. With that doll and a tab between 654 and 796 px wide, the doll is slightly shrunk to fit the 586 px.
-- The CSS rules that set these widths: [frontend.md](frontend.md).
+- Known limit: the full 8-column doll (272 px) appears when a mercenary item is outside its four slots. Its first row needs 628 px (272 + 16 + 340). In a tab between 628 and 796 px wide, the body is still limited to 560 px, so that row does not get the width it needs.
+- The CSS rules that set these widths: [frontend-character-sheet.md, `MercenaryAuras`](frontend-character-sheet.md#mercenaryauras).
 
 ### Skills tab
 
 *(skill trees)* `SkillTreesPanel`. Labelled "Skills" / "Compétences", between Mercenary and Quests and Waypoints. Not offered for a mule.
 
-**Weapon-set toggle.** Above the trees sits the I / II weapon-set toggle of the equipment doll. It has the same buttons, with the shown set in `--gold` and a `--gold-dim` border. It is shared with the other tabs.
+**Weapon-set toggle.** Above the trees sits the I / II weapon-set toggle of the equipment doll. It is the same shared view selector (`ViewSelector`), in its normal size:
+
+- its name, "Weapon set" / « Jeu d'armes », is written above the buttons (12 px, muted);
+- the two joined buttons are 31 px high;
+- the button of the set shown has the `--chosen-bg` background, a `--gold` border and its text in `--gold-pale`.
+
+The set shown is shared with the other tabs.
 
 - It is **right-aligned on the right edge of the block of trees**, above the last tree of the first row, whatever the width. So it stays close to the trees on a wide window.
 - The toggle and the trees share a block as wide as the trees (`width: fit-content`).
@@ -463,7 +562,7 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 **The three trees side by side, as in the game.**
 
-- Each tree is a framed `.panel`, of fixed width. Its panel title, centred, is the tree name.
+- Each tree is a thin box (`.panel`), of fixed width. Its panel title, centred, is the tree name.
 - Each is a grid of 3 columns of 64 px × 6 rows of 84 px.
 - They wrap onto several lines when the tab is narrower than the three (about 690 px), like the tables of the Quests tab (`flex-wrap`, gap 16).
 
@@ -477,13 +576,13 @@ Why rows of 84 px:
 
 ### A skill in a tree
 
-**Icon.** 40 px, 1 px `--border` frame, 4 px radius, `--panel-2` behind, 4 px from the top of its cell. The name is in the `title`. Without an image, the skill name is written small (9 px, muted) in the same frame.
+**Icon.** 40 px, square, 1 px `--border` frame, `--panel-2` behind, 4 px from the top of its cell. The name is in the `title`. Without an image, the skill name is written small (9 px, muted) in the same frame.
 
 **States of the icon:**
 
 | State | Look |
 |---|---|
-| level 0 in the shown set | dimmed: partly greyed and darkened (`brightness(0.45)`), like an unlearned skill in the game. Never transparent, so that the arrows stay hidden under it |
+| level 0 in the shown set | dimmed: partly greyed and darkened (`grayscale(0.7) brightness(0.45)`), like an unlearned skill in the game. Never transparent, so that the arrows stay hidden under it |
 | level **only from items** (no point invested, level above 0 in the shown set) | icon **half-dimmed** (`grayscale(0.35) brightness(0.72)`, between the normal icon and the level-0 state); level square **dashed**, blue number kept |
 
 **Arrows**:
@@ -499,7 +598,7 @@ Why rows of 84 px:
 
 - 11 px, semi-bold, tabular figures;
 - in a **small square in the interface colours**:
-  - opaque `--panel-3` background, 1 px `--gold-dim` frame, 3 px radius;
+  - opaque `--panel-3` background, 1 px `--gold-dim` frame, square corners;
   - 16 px high and at least 16 px wide, so the square has the same size for 1 or 2 digits;
   - the number centred;
 - painted over the arrows, so that an arrow passes behind it.
@@ -531,7 +630,7 @@ Centred under a skill of the first or last column, it would go past the edge of 
 
 A frame below the three tree frames, inside the block of the trees. So it has its width and follows the same container layout: stacked under the trees when they wrap.
 
-- In the style of a tree frame (`panel`, title centred): "Skills from items" / « Compétences des objets ».
+- In the style of a tree box (`.panel`, title centred): "Skills from items" / « Compétences des objets ».
 - Shown only when items give skills outside the class with a level for the shown weapon set.
 - A skill whose level is 0 in the shown set (given only by an item of the other set) is not shown at all.
 - The frame disappears when none is left. The I / II toggle updates it.
@@ -565,22 +664,22 @@ The tooltip is anchored left in the first cell of a row, right in the last, cent
 
 ### Quests tab
 
-*(quests and waypoints)* `QuestsPanel`. Labelled "Quests and Waypoints" / "Quêtes et points de passage". It is the longest label of the tab bar, which wraps onto a second line when the column is too narrow.
+*(quests and waypoints)* `QuestsPanel`. Labelled "Quests and Waypoints" / "Quêtes et points de passage". It is the longest label of the tab bar.
 
 **Two tables**: the quests, then the waypoints.
 
 - They sit side by side when the tab is wide enough for both, stacked otherwise. This is CSS only (`flex-wrap` on the panel), so it follows the width of the tab, not the window. The tab shares the sheet with the item card.
 - Each table is `flex: 1 1 calc(340px + var(--panel-frame))`, at most `620px + var(--panel-frame)` wide, gap 16.
-- They sit side by side from a 748 px tab, which is about a 1720 px window with the character list open. Below, they are stacked.
+- They sit side by side from a 748 px tab. Below, they are stacked.
 - Both tables always have the same width.
 
-At the threshold, the name column keeps 148 px, and no quest or waypoint name, French or English, takes more than two lines. At a 1800 px window (tab of about 828 px), the name column has 188 px.
+At the threshold, the name column keeps 148 px, and no quest or waypoint name, French or English, takes more than two lines. In a tab of 828 px, the name column has 188 px.
 
-**Frame**. Each table is framed like the panels of the sheet. The look of `.panel` is rewritten on the `table` itself:
+**Frame**. Each table is a thin box, like the statistics columns. The `table` itself carries the class `panel`:
 
-- `--panel` background, 1 px `--border` border, `--radius` radius, padding 10 × 12;
-- `border-collapse: separate` with no spacing, since a collapsed table loses its radius;
-- the column headers and the act titles are inside the frame.
+- `--panel` background, 1 px `--border` border, square corners, padding 10 × 12;
+- `border-collapse: separate` with no spacing, since a collapsed table loses the padding of its box;
+- the column headers and the act titles are inside the box.
 
 **Inside**, the tables keep the style of the statistics tables:
 
@@ -595,7 +694,7 @@ At the threshold, the name column keeps 148 px, and no quest or waypoint name, F
 - a fixed width lines them up from one table to the other;
 - the name column takes the rest.
 
-**Act title row.** Each act opens with a title row: Georgia, `--gold`, 10 px above, 1 px `--border` rule below. "Act I" … "Act V".
+**Act title row.** Each act opens with a title row: display font, semi-bold, `--gold`, 10 px above, 1 px `--border` rule below. "Act I" … "Act V".
 
 **Quest row:**
 
@@ -610,7 +709,7 @@ At the threshold, the name column keeps 148 px, and no quest or waypoint name, F
   | **✔** | done | `--text` |
   | **◐** | started | `--muted` |
   | nothing | not started | |
-  | **★**, 4 px after the mark | a reward still to collect | the notice yellow `#ffcc66` |
+  | **★**, 4 px after the mark | a reward still to collect | the notice yellow `--warn` |
 
 - Every mark carries its meaning in words, in a `title` (help cursor) and an `aria-label` (`role="img"`).
 
@@ -628,29 +727,29 @@ Without quests read: a muted line.
 
 *(quests and waypoints)* `QuestDetails`, instead of the item card: a summary, or the detail of the quest clicked.
 
-**Summary** (nothing chosen): two framed panels (`.panel`, gap 10), titled "Rewards to collect" then "Unfinished quests" (panel titles).
+**Summary** (nothing chosen): two thin boxes (`.panel`, gap 10), titled "Rewards to collect" then "Unfinished quests" (panel titles).
 
-- In each, one block per difficulty that has something, under a small Georgia `--gold` title (12.5 px), like the act titles.
-- Reward line: ★ in the notice yellow `#ffcc66`, the quest name, and the reward label under it (11.5 px, muted, indented 16 px).
+- In each, one block per difficulty that has something, under a small `--gold` title in the display font (12.5 px), like the act titles.
+- Reward line: ★ in the notice yellow `--warn`, the quest name, and the reward label under it (11.5 px, muted, indented 16 px).
 - Unfinished line: ◐ started or ○ not started (muted, `title` in words), then the name.
 - A difficulty never started (no quest started nor done) holds one muted line, "27 quests not started", rather than 27 lines.
 - A panel with nothing to show holds a muted line: "All rewards have been collected", "All quests are completed".
 
-**Detail** (a quest chosen): one framed panel, top → bottom:
+**Detail** (a quest chosen): one thin box, top → bottom:
 
 1. the small framed button "← Summary". A click on the chosen row does the same;
-2. the quest icon at 64 px, next to its name (Georgia 16 px, `--gold`) and its act (muted);
+2. the quest icon at 64 px, next to its name (display font, 16 px, `--gold`, letter spacing 0.04em) and its act (muted);
 3. what the quest gives (13 px);
 4. one row per difficulty: the difficulty (muted, 30 %), then the state in words, then " · " and the reward to collect. Rows are separated by 1 px `--border` rules.
 
-**Legend**. A third framed panel (`.panel`) sits on the right, below the summary and below the detail alike (gap 10). It is titled "Legend" / "Légende" (panel title, like the summary panels). It holds one line per mark. Each mark is in its colour of the tables, and the label is muted:
+**Legend**. A third thin box (`.panel`) sits on the right, below the summary and below the detail alike (gap 10). It is titled "Legend" / "Légende" (panel title, like the summary panels). It holds one line per mark. Each mark is in its colour of the tables, and the label is muted:
 
 | Mark | Colour | Label |
 |---|---|---|
 | **✔** | `--text` | "Completed (waypoint: activated)" |
 | **◐** | `--muted` | "Started" |
 | **○** | `--muted` | "Not started" |
-| **★** | notice yellow `#ffcc66` | "Reward to collect" |
+| **★** | notice yellow `--warn` | "Reward to collect" |
 
 - The tables show nothing for "not started". The legend uses the ○ of the summary, so the mark it explains is the one the column shows.
 - The marks are decorative there: no `title`, default cursor, hidden from screen readers. The text says it.
@@ -663,7 +762,7 @@ Without quests read: a muted line.
 **Summary** (no skill chosen). It is built like the summary of the quests:
 
 1. The muted invitation "Click a skill to see the detail of its level." (12.5 px).
-2. Two framed panels (`.panel`, gap 10), under panel titles:
+2. Two thin boxes (`.panel`, gap 10), under panel titles:
    - **"Points invested" / « Points investis »**: one row per tree (its name, then its points right-aligned in tabular figures), then a semi-bold "Total" row;
    - **"Skill bonuses from items, weapon set I" / « Bonus de compétences des objets, jeu d'armes I »**: one row per bonus of the shown set, or a muted line "No skill bonus from items." when there is none.
 
@@ -679,10 +778,10 @@ The colours are those of the set lines of the statistics detail. A clickable sou
 
 Rows are 12.5 px, separated by 1 px `--border` rules, like the detail of a quest.
 
-**Detail** (a skill chosen). One framed panel, built like the detail of a quest:
+**Detail** (a skill chosen). One thin box, built like the detail of a quest:
 
 1. The small framed button "Close" / « Fermer ».
-2. The skill icon at 64 px, in a 1 px `--border` frame with a 6 px radius. Without an image, its name is written in the frame. Next to it, its name (Georgia 16 px, `--gold`) and its origin (muted):
+2. The skill icon at 64 px, in a square 1 px `--border` frame. Without an image, its name is written in the frame. Next to it, its name (display font, 16 px, `--gold`, letter spacing 0.04em) and its origin (muted):
    - the tree name;
    - or "Given by items" / « Donnée par les objets »;
    - or "Aura given by an item" / « Aura donnée par un objet », for an item aura (no "Points invested" row).
@@ -699,8 +798,8 @@ Rows are 12.5 px, separated by 1 px `--border` rules, like the detail of a quest
    - The "Type" row gives the element: "Fire", "Cold", "Lightning", "Poison", "Magic" / « Feu », « Froid », « Foudre », « Poison », « Magique ». It is in the game colour of that damage (`--dmg-*`), as in the damage detail of the mercenary. There is no row for a skill without such damage.
    - The level row of the shown set is highlighted like a chosen quest row: `--panel-3` background, 2 px `--gold` rule on the left.
 4. Last, when the shown set gives a level:
-   - a small Georgia `--gold` title, "Level composition, weapon set I" / « Composition du niveau, jeu d'armes I »;
-   - the block of the level tooltip (`StatSources`: one line per source, then the total), laid in the column instead of floating;
+   - a small `--gold` title in the display font (12.5 px), "Level composition, weapon set I" / « Composition du niveau, jeu d'armes I »;
+   - the block of the level tooltip (`StatSources`: one line per source, then the total), laid in the column instead of floating, with square corners and no shadow;
    - as wide as its text and aligned left (`width: fit-content`, same padding);
    - there, unlike in the tooltip, the item names are clickable links (`button.link`). They open the item in the Items tab. The base and a whole-set bonus stay text.
 
@@ -708,12 +807,42 @@ The hover tooltips of the trees stay non-interactive.
 
 ### Card column of the character sheet
 
-The right column, top → bottom:
+The right column shows the card of the selected item. The card is the shared card of the application (`ItemCardColumn`): a column of three blocks, gap 8, each in its own frame.
 
-1. `ItemTooltip` (the item card);
-2. `ItemSize`: a "Size: w × h" line, 13 px, 8 px above;
-3. `SetPanel` (the set of the item);
-4. `UniquePanel` (the copies of a unique);
-5. `RunewordPanel` (the copies of a runeword on a base of the same family).
+| Block | Content | Absent when |
+|---|---|---|
+| 1. description | a band with the size of the item (`ItemSize`), then the description of the item (`ItemTooltip`) | never. Without a known size, the band alone is absent |
+| 2. favourite lists *(favourite lists)* | one band: "★ Favourite lists", then one chip per list that holds the item (`ItemFavouriteLists`) | no list holds the item; the sheet of a backup |
+| 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
-Before a choice, an invitation (centred, faint).
+**Frame of a block** (`.card-block`). On the sheet the card is docked in its page, so its blocks are square:
+
+- a 1 px `--gold-deep` border, with a 1 px black line around it;
+- a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.
+
+**Band of the size.** At the top of the description block: "Inventory size: w × h cells", 13.5 px, on the `--panel` background, with a 1 px `--border` line under it.
+
+**Title band** of the second and third blocks (`.card-band`):
+
+- the name on the left, in the display font: 14 px, letter spacing 0.06em, `--gold-pale`, on a dark gradient;
+- the name of a set, of a unique or of a runeword keeps the colour of its quality. A unique and a runeword have their 26 px picture before the name;
+- the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For a unique or a runeword, the number of copies;
+- a 1 px `--gold-deep` line under the band.
+
+**Copies** (`CopyList`). Under the band of a unique or of a runeword, and under each piece of a set:
+
+- one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
+- the owner, then the place of the item (muted). The owner is a link to its sheet;
+- the folder badge of an archived owner;
+- a line never wraps: a long place is cut with an ellipsis;
+- the copy whose card is shown is bold, in `--gold-pale`.
+
+**Pieces of a set.** One row per piece, separated by 1 px `--border` rules:
+
+- its 26 px picture, its name (set green, 13.5 px, semi-bold) and its base (12 px, faint);
+- its copies, or "Not owned" in italics;
+- the piece whose card is shown has a 3 px set-green bar on its left and a light green background.
+
+The description and the other looks of these blocks are in [ui-design.md, 7.9 Recurring blocks](ui-design.md#79-recurring-blocks).
+
+Before a choice, an invitation (centred, faint): "Click an item to see its properties.".
