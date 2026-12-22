@@ -844,6 +844,7 @@ const messages: Record<Key, string> = {
 
   'items.search': 'Rechercher un objet, une propriété…',
   'items.searchLabel': 'Recherche',
+  'items.clearSearch': 'Vider la recherche',
   'items.help':
     'Mots = ET · <kbd>|</kbd> = OU · <kbd>-mot</kbd> exclut · <kbd>"…"</kbd> expression exacte. Accents ignorés.',
   'items.location': 'Emplacement',

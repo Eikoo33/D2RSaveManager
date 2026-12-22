@@ -844,6 +844,7 @@ const messages = {
   // items
   'items.search': 'Search an item, a property…',
   'items.searchLabel': 'Search',
+  'items.clearSearch': 'Clear the search',
   'items.help':
     'Words = AND · <kbd>|</kbd> = OR · <kbd>-word</kbd> excludes · <kbd>"…"</kbd> exact phrase. Accents ignored.',
   'items.location': 'Location',

@@ -32,6 +32,11 @@ const owner = field('owner')
 
 const searchInput = ref<HTMLInputElement | null>(null)
 onMounted(() => searchInput.value!.focus())
+/** the cross disappears with the text: the cursor goes back to the field */
+function clearSearch() {
+  q.value = ''
+  searchInput.value!.focus()
+}
 
 /** views of the location filter */
 const scopes = computed(() =>
@@ -70,13 +75,24 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
     <h2 class="window-title">{{ t('items.searchLabel') }}</h2>
     <div class="filters scroll">
       <div class="search">
-        <input
-          ref="searchInput"
-          v-model="q"
-          type="search"
-          :placeholder="t('items.search')"
-          :aria-label="t('items.searchLabel')"
-        />
+        <div class="search-field">
+          <input
+            ref="searchInput"
+            v-model="q"
+            type="search"
+            :placeholder="t('items.search')"
+            :aria-label="t('items.searchLabel')"
+          />
+          <button
+            v-if="q"
+            class="ghost"
+            :title="t('items.clearSearch')"
+            :aria-label="t('items.clearSearch')"
+            @click="clearSearch"
+          >
+            ✕
+          </button>
+        </div>
         <div class="help faint" v-html="t('items.help')" />
         <div class="examples">
           <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="q = ex">{{ ex }}</button>
@@ -138,20 +154,24 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
         <div class="block-title">{{ t('items.options') }}</div>
         <label class="opt"><input v-model="ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
         <label class="opt"><input v-model="buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
-        <label class="opt">
-          {{ t('items.minSockets') }}
-          <select v-model="minSockets">
-            <option value="">—</option>
-            <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
-          </select>
-        </label>
-        <label class="opt">
-          {{ t('items.owner') }}
-          <select v-model="owner" class="owner">
-            <option value="">{{ t('items.all') }}</option>
-            <option v-for="o in facets?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
-          </select>
-        </label>
+        <div class="pair">
+          <label class="opt">
+            {{ t('items.minSockets') }}
+            <select v-model="minSockets">
+              <option value="">—</option>
+              <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </label>
+          <label class="opt">
+            {{ t('items.owner') }}
+            <select v-model="owner" class="owner">
+              <option value="">{{ t('items.all') }}</option>
+              <option v-for="o in facets?.owners ?? []" :key="o.key" :value="o.key">
+                {{ o.label }} ({{ o.count }})
+              </option>
+            </select>
+          </label>
+        </div>
       </div>
       <button @click="emit('reset')">{{ t('items.reset') }}</button>
     </div>
@@ -167,10 +187,23 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   flex-direction: column;
   gap: 16px;
 }
-.search input {
+.search-field {
+  position: relative;
+}
+.search-field input {
   width: 100%;
-  padding: 9px 12px;
+  padding: 9px 34px 9px 12px;
   font-size: 15px;
+}
+/* the browser draws its own cross, without a name nor the style of the application */
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-field button {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
 }
 .help {
   font-size: 11.5px;
@@ -212,7 +245,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .chip.on {
   border-color: var(--gold);
-  background: var(--chosen-bg);
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 /* a value without item stays in its place, dimmed (the disabled button is dimmed further) */
 .chip.zero {
@@ -230,11 +263,21 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   margin-bottom: 8px;
   color: var(--muted);
 }
-.opt select {
-  flex: 1;
+.pair {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 6px;
+  align-items: end;
 }
-.owner {
-  max-width: 180px;
+.pair .opt {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.pair select {
+  width: 100%;
+  font-size: 14px;
 }
 .small {
   font-size: 12px;

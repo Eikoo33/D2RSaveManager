@@ -4,6 +4,7 @@ import { api, type ItemPage, type Status } from '../api'
 import { NO_FILTER } from '../itemFilters'
 import { store } from '../store'
 import ItemFilters from './ItemFilters.vue'
+import source from './ItemFilters.vue?raw'
 
 const FACETS = {
   qualities: [
@@ -238,6 +239,53 @@ describe('values without item', () => {
     await flushPromises()
     expect(values(w).slice(0, 3)).toEqual(['Unique 3', 'Set 0', 'Runeword 2'])
     expect(store.toasts).toEqual([])
+    w.unmount()
+  })
+})
+
+describe('look of the filters', () => {
+  /** body of a rule of the style of the component */
+  const rule = (selector: string) => source.split(`\n${selector} {`)[1]?.split('}')[0]
+
+  it.each([
+    ['en', 'Clear the search'],
+    ['fr', 'Vider la recherche'],
+  ] as const)('empties the search field with its cross and keeps the cursor in it (%s)', async (language, name) => {
+    store.status = { ...store.status!, language }
+    const w = show({ q: 'shako', quality: 'unique' })
+    const cross = w.get('.search-field button.ghost')
+    expect(cross.text()).toBe('✕')
+    expect([cross.attributes('title'), cross.attributes('aria-label')]).toEqual([name, name])
+    ;(cross.element as HTMLElement).focus()
+    await cross.trigger('click')
+    expect(w.emitted('change')).toEqual([[{ q: '' }]])
+    expect(document.activeElement).toBe(w.get('input[type=search]').element)
+    w.unmount()
+  })
+
+  it('shows no cross in an empty search field, and never the one of the browser', () => {
+    const w = show()
+    expect(w.find('.search-field button').exists()).toBe(false)
+    expect(rule('.search-field input::-webkit-search-cancel-button')).toContain('display: none;')
+    w.unmount()
+  })
+
+  it('outlines a chosen value with gold, without a fill', () => {
+    const chosen = rule('.chip.on')
+    expect(chosen).toContain('border-color: var(--gold);')
+    expect(chosen).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+    expect(chosen).not.toContain('background')
+  })
+
+  it('puts the sockets and the owner side by side, each under its label', () => {
+    const w = show()
+    expect(w.findAll('.pair > label').map((l) => l.element.firstChild!.textContent!.trim())).toEqual([
+      'Min. sockets',
+      'Owner',
+    ])
+    expect(w.findAll('.pair > label > select')).toHaveLength(2)
+    expect(rule('.pair')).toContain('grid-template-columns: 84px minmax(0, 1fr);')
+    expect(rule('.pair .opt')).toContain('display: grid;')
     w.unmount()
   })
 })
