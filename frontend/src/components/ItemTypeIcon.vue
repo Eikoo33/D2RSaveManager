@@ -6,8 +6,8 @@ import type { ImageHints } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
- * Ce que l'icône lit d'un objet : un objet décrit, ou l'instantané d'un favori (`FavouriteItem`), sans libellé de
- * catégorie ni mot runique
+ * What the icon reads of an item: a described item, or the snapshot of a favourite (`FavouriteItem`), without category
+ * label nor runeword
  */
 type IconItem = Pick<
   DescribedItem,
@@ -16,9 +16,9 @@ type IconItem = Pick<
   Partial<Pick<DescribedItem, 'categoryLabel' | 'runeword'>>
 
 /**
- * Icône du type d'objet (image réelle ou pictogramme de catégorie), teintée selon la qualité.
- * Avec un objet décrit (`item`), ou avec son code, sa catégorie et sa qualité (objets d'un set, par exemple), et ses
- * indices d'image (`hints` : variante, unique, pièce de set ; instantané d'un favori).
+ * Icon of the type of an item (real image or pictogram of its category), tinted by its quality.
+ * With a described item (`item`), or with its code, its category and its quality (items of a set, for instance), and
+ * its image hints (`hints`: variant, unique, set piece; snapshot of a favourite).
  */
 const props = defineProps<{
   item?: IconItem
@@ -27,7 +27,7 @@ const props = defineProps<{
   categoryLabel?: string
   quality?: string
   hints?: ImageHints
-  /** variante compacte, pour les listes étroites */
+  /** compact variant, for the narrow lists */
   small?: boolean
 }>()
 
@@ -39,10 +39,10 @@ const tint = computed(() =>
 )
 const icon = computed(() => itemTypeIcon(code.value, category.value, props.item ?? props.hints))
 
-/** hauteur d'une case de l'inventaire dans l'icône : l'image d'un objet haut (épée, armure…) garde ses proportions */
+/** height of an inventory cell in the icon: the image of a tall item (sword, armour…) keeps its proportions */
 const CELL_PX = 16
 const CELL_PX_SMALL = 13
-/** image réelle d'un objet décrit : la hauteur suit sa taille dans l'inventaire, et la ligne grandit avec elle */
+/** real image of a described item: the height follows its size in the inventory, and the row grows with it */
 const boxStyle = computed(() => {
   const rows = props.item?.invHeight ?? 1
   if (icon.value.kind !== 'image' || rows <= 2) return undefined
@@ -67,16 +67,14 @@ const boxStyle = computed(() => {
   flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 6px;
   border: 1px solid var(--border);
-  background: rgba(8, 7, 6, 0.55);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
 }
 .type-icon.small {
   width: 26px;
   height: 26px;
-  border-radius: 5px;
 }
-/* l'image tient dans le cadre (hauteur fixée), sans déborder, en gardant ses proportions */
+/* the image fits in the frame (fixed height), without overflowing, and keeps its proportions */
 img {
   max-width: 82%;
   max-height: 82%;

@@ -7,29 +7,29 @@ import { skillKey } from '../skillKeys'
 import StatSources from './StatSources.vue'
 
 /**
- * Onglet Compétences de la fiche : les trois arbres de la classe côte à côte (passant à la ligne quand l'onglet est
- * étroit), chacun dans sa grille de 6 lignes × 3 colonnes comme dans le jeu, une flèche de chaque prérequis vers la
- * compétence, le choix du jeu d'armes au-dessus de leur bord droit ; sous chaque compétence son niveau pour le jeu
- * d'armes affiché (rien à 0, en bleu quand les objets le montent, dans un carré en pointillés quand il ne vient que
- * des objets), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, dans
- * un cadre comme le leur, les compétences données par les objets hors de la classe qui ont un niveau pour le jeu d'armes
- * affiché (le cadre disparaît quand aucune n'en a), chacune comme dans un arbre et son nom dessous ; une aura donnée
- * par un objet y figure aussi, à son niveau, la mention « Aura » sous son nom. Les textes de l'onglet suivent la langue
- * des objets (`tItem`, compositions comprises), sauf le choix du jeu d'armes et la mention « Aura », de l'interface.
- * L'icône d'une compétence est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche
- * (`SkillDetails`). Le choix est une clé (`skillKey`) : une compétence et l'aura de même id se choisissent à part.
+ * Skills tab of the sheet: the three trees of the class side by side (wrapping when the tab is narrow), each in its
+ * grid of 6 rows × 3 columns as in the game, an arrow from each prerequisite to the skill, the choice of the weapon set
+ * above their right edge; under each skill its level for the weapon set shown (nothing at 0, in blue when the items
+ * raise it, in a dashed square when it comes from the items only), its composition on hover or focus (`StatSources`,
+ * like the statistics). Under the trees, in a frame like theirs, the skills given by the items outside the class that
+ * have a level for the weapon set shown (the frame disappears when none has one), each as in a tree with its name
+ * below; an aura given by an item is there too, at its level, with the mention "Aura" under its name. The texts of the
+ * tab follow the language of the items (`tItem`, compositions included), except the choice of the weapon set and the
+ * mention "Aura", which follow the interface. The icon of a skill is a button: it chooses the skill, detailed in the
+ * right column of the sheet (`SkillDetails`). The choice is a key (`skillKey`): a skill and the aura of the same id are
+ * chosen separately.
  */
 const props = defineProps<{ skills: SkillTrees; selectedId?: string | null }>()
-/** clé de la compétence choisie ; null quand on choisit de nouveau celle qui l'est déjà */
+/** key of the chosen skill; null when the one already chosen is chosen again */
 const emit = defineEmits<{ select: [key: string | null] }>()
 const choose = (key: string) => emit('select', key === props.selectedId ? null : key)
-/** jeu d'armes affiché (0 = I, 1 = II), partagé avec les autres onglets de la fiche */
+/** weapon set shown (0 = I, 1 = II), shared with the other tabs of the sheet */
 const weaponSet = defineModel<number>('weaponSet', { required: true })
 
 /**
- * grille d'un arbre, en pixels : colonnes de 64, lignes de 84, icône de 40 à 4 du haut de sa case. Une case occupe
- * 58 px (icône, écart de 2, carré du niveau de 16) : les 26 restants laissent voir la flèche vers la ligne suivante
- * (retour de l'utilisateur, 2026-12-15 : 72 trop serré, 96 trop étiré)
+ * grid of a tree, in pixels: columns of 64, rows of 84, icon of 40 at 4 from the top of its cell. A cell takes 58 px
+ * (icon, gap of 2, level square of 16): the 26 left let the arrow to the next row show (user feedback, 2026-12-15: 72
+ * too tight, 96 too stretched)
  */
 const COLUMN = 64
 const ROW = 84
@@ -38,17 +38,16 @@ const ICON_TOP = 4
 const WIDTH = 3 * COLUMN
 const HEIGHT = 6 * ROW
 
-/** centre d'une icône : celui de sa colonne, à mi-hauteur de l'icône de sa ligne */
+/** centre of an icon: the one of its column, at mid-height of the icon of its row */
 const centerX = (column: number) => (column - 0.5) * COLUMN
 const centerY = (row: number) => (row - 1) * ROW + ICON_TOP + ICON / 2
 
 /**
- * flèches d'un arbre : du centre de l'icône de chaque prérequis (le trait passe sous les icônes, il semble en sortir)
- * jusqu'au bord de celle de la compétence, là où le segment entre les deux centres entre dans son carré : sa pointe
- * reste visible. Le segment est ramené vers le centre d'arrivée dans le rapport demi-côté / plus grand écart. Une
- * flèche vers une compétence sans point investi est grisée (`inactive`, trait et pointe), même si les objets lui
- * donnent un niveau : sa couleur ne dépend pas du jeu d'armes affiché. Un prérequis absent de l'arbre ne donne pas
- * de flèche
+ * arrows of a tree: from the centre of the icon of each prerequisite (the line passes under the icons, it seems to come
+ * out of them) to the edge of the icon of the skill, where the segment between the two centres enters its square: its
+ * head stays visible. The segment is pulled back towards the centre of arrival by the ratio half-side / largest gap. An
+ * arrow to a skill without a point spent is greyed (`inactive`, line and head), even if the items give it a level: its
+ * colour does not depend on the weapon set shown. A prerequisite missing from the tree gives no arrow
  */
 const arrows = (tree: SkillTree) =>
   tree.skills.flatMap((s) =>
@@ -62,30 +61,30 @@ const arrows = (tree: SkillTree) =>
     }),
   )
 
-/** niveau survolé ou focalisé (clé de sa compétence) : sa composition est montrée */
+/** level hovered or focused (key of its skill): its composition is shown */
 const shown = ref<string | null>(null)
 const hide = () => (shown.value = null)
 
 /**
- * niveau du jeu d'armes affiché, vrai si les objets le montent au-dessus des points investis, et vrai s'il ne vient
- * que des objets (aucun point investi)
+ * level of the weapon set shown, true if the items raise it above the points spent, and true if it comes from the items
+ * only (no point spent)
  */
 const level = (s: SkillCell | ItemSkillLine) => s.levels[weaponSet.value]
 const raised = (s: SkillCell) => level(s) > s.base
 const fromItems = (s: SkillCell) => !s.base && raised(s)
 
 /**
- * compétences des objets hors de la classe montrées : celles qui ont un niveau pour le jeu d'armes affiché (demande de
- * l'utilisateur, 2026-12-15 : une compétence donnée par un objet de l'autre jeu n'apparaît pas). Leur niveau ne vient
- * que des objets : chacune est montrée comme une compétence d'un arbre au niveau venu des seuls objets
+ * skills of the items outside the class that are shown: those that have a level for the weapon set shown (user request,
+ * 2026-12-15: a skill given by an item of the other set does not appear). Their level comes from the items only: each
+ * one is shown like a skill of a tree whose level comes from the items only
  */
 const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)))
 </script>
 
 <template>
   <div class="skill-trees">
-    <!-- le choix du jeu d'armes et les arbres dans un bloc à la largeur des arbres : le choix reste au-dessus du bord
-         droit des arbres de la première ligne, quelle que soit la largeur de l'onglet -->
+    <!-- the choice of the weapon set and the trees in a block as wide as the trees: the choice stays above the right
+         edge of the trees of the first line, whatever the width of the tab -->
     <div class="trees-block">
       <div class="swap">
         <button
@@ -104,10 +103,10 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
         <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
           <h4 class="panel-title">{{ tree.name }}</h4>
           <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px`, '--row': `${ROW}px` }">
-            <!-- les flèches d'abord : les cases des compétences, positionnées, sont peintes par-dessus -->
+            <!-- the arrows first: the cells of the skills, positioned, are painted over them -->
             <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
               <defs>
-                <!-- pointes de flèche, normale et grisée, une paire par arbre (identifiants uniques dans la page) -->
+                <!-- arrow heads, normal and greyed, one pair per tree (identifiers unique in the page) -->
                 <marker
                   v-for="suffix in ['', '-inactive']"
                   :id="`skill-arrow-${k}${suffix}`"
@@ -180,9 +179,9 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
           </div>
         </section>
       </div>
-      <!-- compétences données par les objets hors de la classe, pour le jeu d'armes affiché : un cadre comme un arbre,
-           chacune comme dans un arbre (icône, carré du niveau), son nom écrit dessous faute de place dans un arbre pour
-           la reconnaître ; une aura d'un objet, la mention « Aura » sous son nom -->
+      <!-- skills given by the items outside the class, for the weapon set shown: a frame like a tree, each one as in
+           a tree (icon, level square), its name written below since no tree helps to recognise it; for an aura of an item, the
+           mention "Aura" under its name -->
       <section v-if="itemSkills.length" class="item-skills panel">
         <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
         <div class="cells">
@@ -240,10 +239,10 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   flex-direction: column;
   gap: 12px;
 }
-/* bloc du choix du jeu d'armes et des arbres, à la largeur des arbres (retour de l'utilisateur, 2026-12-15 : le choix,
-   au bord droit de l'onglet, était loin des arbres). Un bloc dont les arbres passent à la ligne prendrait toute la
-   largeur de l'onglet : sa largeur est bornée à celle des arbres qui tiennent sur une ligne (arbre de 218 px : grille
-   de 192, marges et cadre du panneau ; écart de 16) */
+/* block of the choice of the weapon set and of the trees, as wide as the trees (user feedback, 2026-12-15: the choice,
+   at the right edge of the tab, was far from the trees). A block whose trees wrap would take the whole width of the
+   tab: its width is limited to the one of the trees that fit on a line (tree of 218 px: grid of 192, padding and frame
+   of the panel; gap of 16) */
 .trees-block {
   display: flex;
   flex-direction: column;
@@ -260,7 +259,7 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
     max-width: 218px;
   }
 }
-/* choix du jeu d'armes, comme sur la poupée de l'onglet Personnage, aligné à droite au-dessus des arbres */
+/* choice of the weapon set, as on the doll of the Character tab, aligned on the right above the trees */
 .swap {
   display: flex;
   justify-content: flex-end;
@@ -274,14 +273,14 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   border-color: var(--gold-dim);
   color: var(--gold);
 }
-/* trois arbres de largeur fixe (la grille du jeu), côte à côte, passant à la ligne quand l'onglet est étroit */
+/* three trees of fixed width (the grid of the game), side by side, wrapping when the tab is narrow */
 .trees {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 16px;
 }
-/* largeur de la grille (un titre plus long passe à la ligne) : celle que suppose la borne du bloc */
+/* width of the grid (a longer title wraps): the one the limit of the block relies on */
 .tree {
   flex: none;
   width: min-content;
@@ -289,13 +288,13 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 .tree .panel-title {
   text-align: center;
 }
-/* grille de 6 lignes × 3 colonnes ; les flèches dessous, dans un SVG de la taille de la grille : chaque trait part du
-   centre de l'icône du prérequis, caché par elle (opaque), et s'arrête sur le bord de l'icône de la compétence */
+/* grid of 6 rows × 3 columns; the arrows under it, in an SVG of the size of the grid: each line starts from the centre
+   of the icon of the prerequisite, hidden by it (opaque), and stops at the edge of the icon of the skill */
 .grid {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 64px);
-  grid-template-rows: repeat(6, var(--row)); /* hauteur de ligne donnée par ROW */
+  grid-template-rows: repeat(6, var(--row)); /* row height given by ROW */
 }
 .arrows {
   position: absolute;
@@ -309,14 +308,14 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
 marker path {
   fill: var(--gold-dim);
 }
-/* flèche vers une compétence sans niveau pour le jeu d'armes affiché : grisée, sa pointe (second marqueur) aussi */
+/* arrow to a skill without a level for the weapon set shown: greyed, its head (second marker) too */
 .arrow.inactive {
   stroke: var(--faint);
 }
 marker.inactive path {
   fill: var(--faint);
 }
-/* case d'une compétence : son icône à 4 px du haut, son niveau dessous */
+/* cell of a skill: its icon at 4 px from the top, its level below */
 .skill {
   position: relative;
   display: flex;
@@ -325,13 +324,12 @@ marker.inactive path {
   gap: 2px;
   padding-top: 4px;
 }
-/* icône carrée, coins arrondis comme dans le jeu ; sans image, le nom écrit dans le même cadre */
+/* square icon; without an image, the name written in the same frame */
 .skill-icon {
   width: 40px;
   height: 40px;
   flex: none;
   border: 1px solid var(--border);
-  border-radius: 4px;
   background: var(--panel-2);
 }
 .no-image {
@@ -343,13 +341,12 @@ marker.inactive path {
   text-align: center;
   color: var(--muted);
 }
-/* icône cliquable : un bouton sans cadre ni fond, l'icône faisant le visuel ;
-   survolée, son cadre passe à l'or terni ; choisie (détaillée à droite), cadre d'or et halo, comme une quête choisie */
+/* clickable icon: a button without frame nor background, the icon being the visual;
+   hovered, its frame turns dim gold; chosen (detailed on the right), gold frame and halo, like a chosen quest */
 .pick {
   display: flex;
   padding: 0;
   border: 0;
-  border-radius: 4px;
   background: none;
 }
 .pick:hover:not(:disabled) {
@@ -362,17 +359,17 @@ marker.inactive path {
   border-color: var(--gold);
   box-shadow: 0 0 0 1px var(--gold);
 }
-/* compétence sans niveau : estompée, comme dans le jeu, assombrie plutôt que transparente pour que les flèches
-   restent cachées dessous */
+/* skill without a level: faded, as in the game, darkened rather than transparent so that the arrows stay hidden under
+   it */
 .unlearned .skill-icon {
   filter: grayscale(0.7) brightness(0.45);
 }
-/* niveau venu des seuls objets, sans point investi (décision de l'utilisateur, 2026-12-15) : icône à demi estompée,
-   entre l'icône normale et celle d'une compétence de niveau 0, et carré du niveau en pointillés */
+/* level that comes from the items only, without a point spent (user decision, 2026-12-15): half-faded icon, between the
+   normal icon and the one of a skill of level 0, and dashed level square */
 .from-items .skill-icon {
   filter: grayscale(0.35) brightness(0.72);
 }
-/* niveau : couleur du texte, bleu quand les objets le montent (comme les statistiques) ; composition au survol */
+/* level: text colour, blue when the items raise it (like the statistics); composition on hover */
 .level {
   position: relative;
   font-size: 13px;
@@ -384,9 +381,8 @@ marker.inactive path {
 .raised {
   color: var(--blue);
 }
-/* niveau d'un arbre (décision de l'utilisateur, 2026-12-15) : petit carré aux couleurs de l'interface, opaque,
-   cadré d'or terni, le nombre centré (bleu quand les objets le montent) ; peint par-dessus les flèches, qui passent
-   derrière lui */
+/* level in a tree (user decision, 2026-12-15): small square in the colours of the interface, opaque, framed in dim
+   gold, the number centred (blue when the items raise it); painted over the arrows, which pass behind it */
 .skill .level {
   display: grid;
   place-items: center;
@@ -394,7 +390,6 @@ marker.inactive path {
   height: 16px;
   padding: 0;
   border: 1px solid var(--gold-dim);
-  border-radius: 3px;
   background: var(--panel-3);
   font-size: 11px;
   line-height: 1;
@@ -402,8 +397,8 @@ marker.inactive path {
 .from-items .level {
   border-style: dashed;
 }
-/* composition centrée sous le niveau ; ancrée à gauche dans la première colonne, à droite dans la dernière, pour
-   rester dans l'onglet (sa colonne défile, elle couperait ce qui en dépasse) */
+/* composition centred under the level; anchored on the left in the first column, on the right in the last one, to stay
+   in the tab (its column scrolls, it would cut what goes beyond it) */
 .level :deep(.sources) {
   right: auto;
   left: 50%;
@@ -418,9 +413,9 @@ marker.inactive path {
   right: 0;
   transform: none;
 }
-/* compétences des objets hors de la classe : un cadre comme un arbre, à la largeur du bloc des arbres, ses cases de
-   la taille de celles d'un arbre en rangées de 10, 6 ou 3 (la largeur d'une, deux ou trois rangées d'arbres). La
-   composition est ancrée à gauche dans la première case d'une rangée, à droite dans la dernière, comme dans un arbre */
+/* skills of the items outside the class: a frame like a tree, as wide as the block of the trees, its cells of the size
+   of those of a tree in rows of 10, 6 or 3 (the width of one, two or three rows of trees). The composition is anchored
+   on the left in the first cell of a row, on the right in the last one, as in a tree */
 .item-skills .panel-title {
   text-align: center;
 }
@@ -468,7 +463,7 @@ marker.inactive path {
     transform: none;
   }
 }
-/* nom sous le carré du niveau, petit, à la largeur de la case */
+/* name under the level square, small, as wide as the cell */
 .item-skill .name {
   max-width: 64px;
   font-size: 10px;
@@ -480,7 +475,7 @@ marker.inactive path {
 .item-skill.selected .name {
   color: var(--gold);
 }
-/* mention « Aura » d'une aura d'un objet, sous son nom : plus petite, estompée, en petites capitales */
+/* mention "Aura" of an aura of an item, under its name: smaller, faded, in small capitals */
 .item-skill .aura {
   font-size: 9px;
   line-height: 1.1;

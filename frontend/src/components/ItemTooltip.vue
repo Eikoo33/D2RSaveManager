@@ -111,9 +111,9 @@ function meta(item: DescribedItem): string {
 
 <style scoped>
 .tooltip {
-  background: rgba(8, 7, 6, 0.96);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-float);
   padding: 14px 16px;
   text-align: center;
   font-size: 13.5px;
@@ -140,7 +140,6 @@ function meta(item: DescribedItem): string {
   stroke-linejoin: round;
 }
 .name {
-  font-family: Georgia, serif;
   font-size: 16px;
   font-weight: 600;
 }
@@ -161,7 +160,6 @@ function meta(item: DescribedItem): string {
   color: var(--q-crafted, var(--gold));
 }
 .base {
-  font-family: Georgia, serif;
   margin-top: 1px;
 }
 .meta {

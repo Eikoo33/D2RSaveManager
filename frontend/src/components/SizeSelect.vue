@@ -5,9 +5,9 @@ import { ITEM_SIZES } from '../freeSpace'
 import { t } from '../i18n'
 
 /**
- * Choix d'une taille d'objet (« 2x2 ») pour la recherche de place sur les mules, '' = aucune.
- * Liste déroulante faite maison : une liste native ne peut pas dessiner la forme de chaque taille, case par case.
- * Clavier : flèches, Début / Fin, Entrée ou Espace pour choisir, Échap pour fermer.
+ * Choice of an item size ("2x2") to search for room on the mules, '' = none.
+ * Home-made drop-down list: a native list cannot draw the shape of each size, cell by cell.
+ * Keyboard: arrows, Home / End, Enter or Space to choose, Escape to close.
  */
 const props = defineProps<{ modelValue: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -119,7 +119,7 @@ function onListKey(e: KeyboardEvent) {
   position: relative;
   display: inline-flex;
 }
-/* même allure qu'un champ select */
+/* same look as a select field */
 .trigger {
   display: inline-flex;
   align-items: center;
@@ -128,7 +128,6 @@ function onListKey(e: KeyboardEvent) {
   padding: 6px 10px;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
 }
 .trigger:hover:not(:disabled) {
   background: var(--panel);
@@ -157,8 +156,8 @@ function onListKey(e: KeyboardEvent) {
   list-style: none;
   background: var(--panel);
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow);
   outline: none;
 }
 .options li {
@@ -167,7 +166,7 @@ function onListKey(e: KeyboardEvent) {
   justify-content: space-between;
   gap: 14px;
   padding: 5px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -177,7 +176,7 @@ function onListKey(e: KeyboardEvent) {
 .options li.selected {
   color: var(--gold);
 }
-/* forme de l'objet, case par case (comme dans le bandeau de place libre d'une mule) */
+/* shape of the item, cell by cell (as in the free space strip of a mule) */
 .shape {
   display: inline-grid;
   flex: none;
@@ -186,10 +185,8 @@ function onListKey(e: KeyboardEvent) {
   gap: 1px;
   padding: 1px;
   border: 1px solid currentColor;
-  border-radius: 2px;
 }
 .cell {
-  border-radius: 1px;
   background: currentColor;
   opacity: 0.5;
 }
