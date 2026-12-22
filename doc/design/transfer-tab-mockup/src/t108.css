@@ -221,3 +221,34 @@ body.t108 { --z: 1; }
 .t108 .win.favs .win-body, .t108 .free-space, .t108 .owner .fits-help, .t108 .drop-result, .t108 .grid-title,
 .t108 .toast, .t108 .tooltip, .t108 .cardcol.float { zoom: var(--z); }
 .t108 .cardcol.float .tooltip { zoom: 1; }
+
+/* ---------- pages of the marks (t108-marks-a.html, t108-marks-b.html): how a grid marks the item shown
+   and the items picked for a move. Never a blue frame. The rules apply only under .marks-a or .marks-b. ---------- */
+/* the outline of a picked item of the other pages is put aside */
+.t108.marks-a .item.picked, .t108.marks-b .item.picked { outline: none; background: rgba(30, 25, 19, 0.85); }
+/* variant A, item shown: gold frame and gold background, the look of .item.selected of the shared components */
+.t108.marks-a .item.shown {
+  border-color: var(--gold);
+  background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* variant A, item picked: a gold line inside the tile, above its image, without the gold background.
+   An item shown and picked has both: the two rules add up */
+.t108.marks-a .item.picked::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--gold-pale);
+  pointer-events: none;
+}
+/* variant B: the same gold mark for the item shown and for a picked item */
+.t108.marks-b .item.shown, .t108.marks-b .item.picked {
+  border-color: var(--gold);
+  background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* line that names the cases of a side, above its grids */
+.t108 .marks-caption { margin: 0 0 4px; font-size: 12.5px; line-height: 1.35; color: var(--text); zoom: var(--z); }
+.t108 .marks-caption b { color: var(--gold-pale); font-weight: 600; }
+.t108 .marks-caption i { font-style: normal; color: var(--gold); }
+.t108 .marks-caption span { white-space: nowrap; margin-left: 6px; }
