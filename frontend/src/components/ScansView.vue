@@ -234,7 +234,6 @@ function triggerLabel(trigger: string): string {
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
   padding: 18px 20px;
 }
 .card-head {
@@ -301,7 +300,6 @@ function triggerLabel(trigger: string): string {
   margin: 0;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
 }
 .run {
   border-bottom: 1px solid var(--border);
@@ -310,7 +308,7 @@ function triggerLabel(trigger: string): string {
   border-bottom: none;
 }
 .run.error {
-  background: rgba(217, 83, 74, 0.06);
+  background: color-mix(in srgb, var(--red) 6%, transparent);
 }
 .row {
   display: grid;
@@ -442,7 +440,7 @@ li.rewritten .status {
   color: #9fc7e8;
 }
 li.removed .status {
-  color: #e5c88f;
+  color: var(--gold-pale);
 }
 li.error .status {
   color: var(--error);

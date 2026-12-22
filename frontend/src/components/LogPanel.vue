@@ -5,18 +5,18 @@ import { toastError } from '../store'
 import { config } from '../config'
 import { t } from '../i18n'
 
-// Onglet Journal des réglages : dernières lignes du journal, la plus récente en haut comme les historiques,
-// filtrées par niveau minimal (le niveau choisi et les plus graves) et par catégorie.
+// Log tab of the settings: last lines of the log, the most recent on top like the histories, filtered by minimum level
+// (the chosen level and the more serious ones) and by category.
 const level = ref<LogLevel>('debug')
 const category = ref('')
 const view = ref<LogView | null>(null)
 const error = ref('')
-/** niveau que le backend écrit actuellement (réglage gardé par le front), null tant qu'il n'est pas connu */
+/** level the backend writes at present (setting kept by the front end), null as long as it is not known */
 const written = computed(() => config.settings?.logLevel ?? null)
-/** entrées dépliées, par indice dans la réponse */
+/** unfolded entries, by index in the response */
 const expanded = ref(new Set<number>())
 
-/** entrées avec leur indice dans la réponse, la plus récente d'abord */
+/** entries with their index in the response, the most recent first */
 function newestFirst(entries: LogEntry[]) {
   return entries.map((entry, index) => ({ entry, index })).reverse()
 }
@@ -31,7 +31,7 @@ async function load() {
   expanded.value = new Set()
 }
 
-/** libellé d'une entrée du filtre, marqué si le niveau est moins grave que celui écrit actuellement */
+/** label of an entry of the filter, marked when the level is less serious than the one written at present */
 function levelLabel(l: LogLevel) {
   const label = t(`log.minLevel.${l}`)
   return written.value && LOG_LEVELS.indexOf(l) > LOG_LEVELS.indexOf(written.value)
@@ -156,7 +156,6 @@ watch([level, category], load)
   max-height: 60vh;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 8px;
 }
 table {
   width: 100%;
@@ -166,7 +165,7 @@ table {
 th {
   position: sticky;
   top: 0;
-  background: var(--panel-2);
+  background: var(--panel);
   color: var(--muted);
   font-weight: normal;
   text-align: left;
@@ -187,7 +186,7 @@ tr.entry {
 .category {
   white-space: nowrap;
 }
-/* avertissement : le jaune des avertissements (ui-design.md) */
+/* warning: the yellow of the warnings (ui-design.md) */
 .level.warn {
   color: #ffcc66;
 }
