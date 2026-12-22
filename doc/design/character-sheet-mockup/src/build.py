@@ -55,7 +55,7 @@ BACKUP_BADGE = f'<span class="badge archived">{FOLDER}Backup of Saturday, Decemb
 RESTORE = '<button class="primary back">Restore</button>'
 
 
-def archived_frame():
+def archived_frame(shown='Zanya'):
     # the folder "Retired" is open in the left menu, the list shows its characters
     t = TOP.replace('<li class="on">', '<li>').replace('<span>9 active</span><span>0 archived</span>', '<span>9 active</span><span>3 archived</span>')
     i = t.index('</ul>', t.index('<ul class="folders">'))
@@ -79,9 +79,9 @@ def archived_frame():
         <div class="bulk"><button class="small">☑ Select all</button><button class="small">☐ Unselect all</button></div>
         <h3 class="group">Played characters <span class="count">(2)</span></h3>
         {card('Baltazar', '#f3e7c4', 'paladin', 92)}
-        {card('Zanya', '#d9b04e', 'amazon', 88, True)}
+        {card('Zanya', '#d9b04e', 'amazon', 88, shown == 'Zanya')}
         <h3 class="group">Mules <span class="count">(1)</span></h3>
-        {card('Mule-Helmets', '#9bd17a', 'necromancer', 1)}
+        {card('Mule-Helmets', '#9bd17a', 'necromancer', 1, shown == 'Mule-Helmets')}
       </div>
     </main>'''
     return t[:a] + lst + t[b:]
@@ -504,10 +504,27 @@ def stash():
     return stash_frame() + body + END
 
 
+def archived_mule():
+    """An archived mule: the sheet of a mule (three sub-tabs, the free room) with the mark and the button of an archived character."""
+    m = open('../../characters-tab-mockup/src/body-e-nocard.html').read()
+    m = m[m.index('<section class="sheet win">'):]
+    for a, b in [('src="img/sorceress.webp"', 'src="img/necromancer.webp"'), ('#6fa8ff', '#9bd17a'), ('Mule-OneHand', 'Mule-Helmets'),
+                 ('Sorceress level 1', 'Necromancer level 1')]:
+        assert a in m, a
+        m = m.replace(a, b)
+    a = '<span class="badge mule">Mule</span>'
+    assert m.count(a) == 1
+    m = m.replace(a, a + '\n              ' + ARCHIVED_BADGE)
+    a = '        </div>\n        <div class="file"'
+    assert m.count(a) == 1
+    return archived_frame('Mule-Helmets') + m.replace(a, f'          {BACK}\n' + a)
+
+
 PAGES = {'overview': overview, 'character': character, 'mercenary': mercenary, 'skills': skills, 'quests': lambda: quests('q'),
-         'waypoints': lambda: quests('w'), 'items': items, 'stash': stash, 'archived': lambda: overview(True), 'restore-sheet': lambda: overview(backup=True)}
+         'waypoints': lambda: quests('w'), 'items': items, 'stash': stash, 'archived': lambda: overview(True), 'restore-sheet': lambda: overview(backup=True), 'archived-mule': archived_mule}
 TITLES = {'overview': 'Overview', 'character': 'Character', 'mercenary': 'Mercenary', 'skills': 'Skills', 'quests': 'Quests and Waypoints, quests',
-          'waypoints': 'Quests and Waypoints, waypoints', 'items': 'Items', 'stash': 'Shared stash', 'archived': 'Overview of an archived character', 'restore-sheet': 'Overview of a character of a dated backup, shown inside the Backups mockup'}
+          'waypoints': 'Quests and Waypoints, waypoints', 'items': 'Items', 'stash': 'Shared stash', 'archived': 'Overview of an archived character', 'restore-sheet': 'Overview of a character of a dated backup, shown inside the Backups mockup',
+          'archived-mule': 'Overview of an archived mule'}
 for k, f in PAGES.items():
     html = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-127 mockup, character sheet: {TITLES[k]}</title>\n<style>\n{CSS}\n</style></head>\n'
             f'<body class="dir-b dir-d dir-d2 dir-e">\n{f()}</body></html>\n')
