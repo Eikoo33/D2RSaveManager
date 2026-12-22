@@ -843,9 +843,8 @@ A bar changes the look of its tabs with variables only:
 
 **Sub-tabs of the character sheet.** Their bar runs across the whole sheet, above its two columns.
 
-- The letters keep their size, 13.5 px.
-- The side padding of each tab follows the width of the sheet: 12 px at most, 6 px at least. The twelve sides of the six tabs share the room left by the letters. So both languages hold on one line.
-- Under a sheet of 800 px, the tabs take a small size: 12 px, letter spacing 0.04em, 7 px on each side. Narrower still, the bar wraps.
+- The side padding of each tab follows the width of the sheet, so that both languages hold on one line.
+- The sizes are in ["Tabs" of ui-design-character-sheet.md](ui-design-character-sheet.md#tabs).
 
 ### Choice among views
 
@@ -921,7 +920,7 @@ Colours of a `trig` badge:
   It has the box of a badge: `--border`, `--panel-2`, 13 px. A character sheet shows two of them, a stash sheet one.
 - Stash cards carry quality-coloured badges: Runes, Gems, Materials, Uniques, Sets, Runewords, Gold. Each one is shown only when non-zero.
 - Numbers go through `formatNumber` (`i18n.ts`), with the separators of the interface language.
-- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. No screen uses it yet.
+- **The legend row** (`LegendRow`) starts with the word "Legend", in the display font and `--gold-pale`, before a row of samples. So the small squares and marks read as samples, not as boxes to tick. The row is 12.5 px, `--muted`, between two `--border` lines. No screen uses it.
 
 ## 7. Screen layout
 
@@ -1020,7 +1019,7 @@ Its content:
 
 1. **Brand**: the 30 px logo, then the application name: display font, 19 px, `--gold-pale`, gap 10.
 2. **Tabs** (gap 2): Characters, Items, Collection, *(item move)* Transfer, Backups, Scans.
-   - Each tab is plain text. The open one is gold, over a gold line that carries a blue gem (section 5).
+   - Each tab is plain text. The open one is pale gold, over a gold line that carries a blue gem (section 5).
    - Collection carries the badge of its **novelties** (`novelties`, section 6), after its label and a space. The badge counts the finds of the collection of the mode shown that the user has not seen yet.
    - The badge is absent at 0. It disappears as soon as the user consults the tab. This holds also when a scan records a find while the tab is shown.
 3. A spacer pushes the rest to the right.
@@ -1349,7 +1348,7 @@ In the centre. Top → bottom:
 
 **Group banner.** Several copies of one unique, set item, runeword… share a banner. It has the same grid:
 
-- a 14 px chevron before the name, drawn in SVG (`.chevron`): a stroked `--faint` "v", 2.5 px stroke, 2 px right margin, turned −90° while closed. *(TASK-26)* It is drawn because the character "▾" fell small on the baseline and read as a comma once turned;
+- a 14 px chevron before the name, drawn in SVG (`.chevron`): a stroked `--faint` "v", 2.5 px stroke, 2 px right margin, turned −90° while closed. *(TASK-26)* It is a drawing, not the character "▾": the character sits small on the baseline and reads as a comma once turned;
 - `BufferMark` and `FavouriteMark`, with `×N`;
 - the badges column is empty;
 - the owner column shows a gold "N copies" badge, and under it the owners on one line (ellipsis, "+N" for the rest);
@@ -1597,7 +1596,7 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 | **Settings** / « Paramétrage » | first, opened by default: the backup settings, the next backup, the history and git, described below |
 | **Restore** / « Restauration » | the dated backups and their characters |
 
-- The bar is a shared sub-tab bar (`.subtabs`, section 5): plain text tabs, the open one gold over its gold line and its blue gem.
+- The bar is a shared sub-tab bar (`.subtabs`, section 5): plain text tabs, the open one pale gold over its gold line and its blue gem.
 - Roles `role="tablist"` / `tab` / `tabpanel`.
 - The bar is aligned on the page below it (1180 px at most, centred, padding 14 22 0). It stays in place: only the panel under it scrolls.
 - The last sub-tab chosen is remembered.
@@ -2332,7 +2331,7 @@ A missing tile opens nothing: its only information, its name, is already on the 
 
 - A 300 px column on the right of the wall, 16 px apart. The wall keeps the rest, and its tiles wrap again. Without an open entry, the wall takes the whole width.
 - The column sticks to the top of the page while the wall scrolls (`position: sticky`, 12 px from the top). It scrolls by itself when it is taller than the visible part of the window.
-- A block docked in its page: square, a 1 px `--gold-deep` line, `--well` background, padding 12 × 16 × 14, 13.5 px. The same block can float: it then has the look of what floats, and a grip in its head (section 3).
+- A block docked in its page: square, a 1 px `--gold-deep` line, `--well` background, padding 12 × 16 × 14, 13.5 px. The component can also float, with the look of what floats and a grip in its head (section 3). No screen shows it floating.
 - Top → bottom:
   1. the name (body font, 17 px, semi-bold, colour of its quality) and the ✕ (`ghost`) on the right;
   2. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
@@ -2694,7 +2693,7 @@ The floating card of an item (Transfer › Move and Favourites) can be moved, so
 - **The distance is exact on a zoomed page**: the card follows the pointer at every zoom step (section 3).
 - **Pointer only.** The card has no keyboard way to be moved. It hides no control: it shows the item the pointer is on.
 
-The card of a collection entry moves the same way when it floats.
+The card of a collection entry can move the same way. No screen shows it floating.
 
 ### Favourite lists
 
