@@ -189,7 +189,7 @@ async function save() {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--veil);
   display: grid;
   /* at the top, not in the middle: the window does not move when the height of the tab changes */
   justify-items: center;

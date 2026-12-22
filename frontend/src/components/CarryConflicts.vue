@@ -3,12 +3,12 @@ import type { CarryConflict, ItemRecord } from '../api'
 import { t } from '../i18n'
 
 /**
- * avertissement, une ligne par groupe « un seul par inventaire » du jeu que l'inventaire d'un personnage contient
- * plusieurs fois (état que l'application ne produit pas), avec le nom de ses objets ; rien sans conflit
+ * Warning, one line per "only one per inventory" group of the game that the inventory of a character holds several
+ * times (a state the application never produces), with the names of its items; nothing without a conflict.
  */
 const props = defineProps<{ conflicts: CarryConflict[]; items: ItemRecord[] }>()
 
-/** noms des objets du groupe, dans la langue des objets comme les listes */
+/** names of the items of the group, in the language of the items like the lists */
 const names = (c: CarryConflict) => c.itemIds.map((id) => props.items.find((r) => r.id === id)!.item.name).join(', ')
 </script>
 
@@ -19,12 +19,11 @@ const names = (c: CarryConflict) => c.itemIds.map((id) => props.items.find((r) =
 </template>
 
 <style scoped>
-/* un avertissement, pas une erreur : le jaune des avertissements, barre à gauche comme l'avertissement de
-   déplacement partiel */
+/* a warning, not an error: the yellow of the warnings, a bar on the left like the warning of a partial move */
 .carry-conflict {
   margin: 0;
   padding-left: 10px;
-  border-left: 3px solid #ffcc66;
-  color: #ffcc66;
+  border-left: 3px solid var(--warn);
+  color: var(--warn);
 }
 </style>

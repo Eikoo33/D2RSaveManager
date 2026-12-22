@@ -301,8 +301,8 @@ describe('header in a narrow window', () => {
   /** rules of the scoped style that apply up to `width` px */
   const upTo = (width: number) => source.split(`@media (max-width: ${width}px) {`)[1]?.split('\n}')[0]
 
-  it('up to 1560 px, takes the title off the screen, still read by a screen reader next to the logo', () => {
-    const title = /\.brand h1 \{([^}]*)\}/.exec(upTo(1560) ?? '')?.[1]
+  it('up to 1600 px, takes the title off the screen, still read by a screen reader next to the logo', () => {
+    const title = /\.brand h1 \{([^}]*)\}/.exec(upTo(1600) ?? '')?.[1]
     expect(title).toContain('position: absolute;')
     expect(title).toContain('width: 1px;')
     expect(title).toContain('clip-path: inset(50%);')
@@ -310,7 +310,7 @@ describe('header in a narrow window', () => {
   })
 
   it('keeps the size of the tabs down to 1300 px', () => {
-    expect(upTo(1560)).not.toContain('.tabs')
+    expect(upTo(1600)).not.toContain('.tabs')
     expect(upTo(1300)).toContain('--tab-inset: 7px;')
   })
 })

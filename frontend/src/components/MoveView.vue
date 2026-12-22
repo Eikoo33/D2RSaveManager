@@ -220,7 +220,7 @@ p {
 .warnings {
   margin: 4px 0 0;
   padding-left: 18px;
-  color: #ffcc66;
+  color: var(--warn);
 }
 /* the column of the card stops under its content and stays in view, at the top, while the tab scrolls */
 .item-card {

@@ -43,7 +43,7 @@ const props = defineProps<{
   unusable?: string[][]
   /** ids of the unusable items of the mercenary: red background on its doll */
   mercenaryUnusable?: string[]
-  /** backup copy (read only): neither the buffer mark nor the favourites mark on its tiles */
+  /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks on its tiles */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{

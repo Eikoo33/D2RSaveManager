@@ -79,7 +79,7 @@ const pictures = computed(() =>
   min-height: 86px;
   padding: 6px 4px 5px;
   border: 1px solid var(--border);
-  background: #080706;
+  background: var(--well);
   color: var(--text);
   font: inherit;
   text-align: center;
@@ -123,7 +123,7 @@ button.tile:hover {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-family: Georgia, serif;
+  font-family: var(--body);
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.2;

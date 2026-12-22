@@ -188,7 +188,7 @@ async function close() {
   display: inline-flex;
 }
 .seg button.on {
-  background: #2a2118;
+  background: var(--chosen-bg);
   border-color: var(--gold-dim);
   color: var(--gold);
 }

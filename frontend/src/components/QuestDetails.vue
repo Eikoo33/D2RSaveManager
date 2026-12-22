@@ -160,7 +160,7 @@ li {
 }
 /* reward: the star in the yellow of the notices of the grid, its label under the name of the quest */
 .reward {
-  color: #ffcc66;
+  color: var(--warn);
 }
 .what {
   display: block;

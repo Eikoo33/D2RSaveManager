@@ -142,6 +142,15 @@ describe('items picked for a move, on the doll', () => {
     expect(tiles.map((t) => t.find('.pick-mark').exists())).toEqual([true, false])
     expect(w.get('.pick-mark').classes()).toEqual(expect.arrayContaining(['corner', 'corner-left', 'corner-bottom']))
   })
+
+  it('shows no pick on a read-only doll (backup copy), whose items have the ids of the live ones', () => {
+    const head = equipped('h', 1)
+    togglePick({ ...head, ownerId: '/Azula' })
+    const w = doll([head], { readOnly: true })
+    expect(w.find('.pick-mark').exists()).toBe(false)
+    expect(w.get('.tile').classes()).not.toContain('picked')
+    expect(w.get('.tile').attributes('aria-pressed')).toBe('false')
+  })
 })
 
 describe('drag and drop on the doll (Transfer tab)', () => {

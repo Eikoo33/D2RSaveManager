@@ -490,7 +490,7 @@ async function move() {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--veil);
   display: grid;
   place-items: center;
   /* under the boxes of DialogHost (100): the alert of the running game shows above */
@@ -576,12 +576,12 @@ p {
   flex-direction: column;
   gap: 4px;
   padding-left: 10px;
-  border-left: 3px solid #ffcc66;
-  color: #ffcc66;
+  border-left: 3px solid var(--warn);
+  color: var(--warn);
 }
 .warnings {
   padding-left: 24px;
-  color: #ffcc66;
+  color: var(--warn);
 }
 .actions {
   display: flex;

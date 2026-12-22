@@ -58,7 +58,7 @@ defineProps<{
   top: -2px;
   left: -2px;
   padding: 1px;
-  background: rgba(8, 7, 6, 0.8);
+  background: var(--mark-bg);
 }
 .text {
   display: flex;

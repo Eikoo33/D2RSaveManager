@@ -82,7 +82,7 @@ const space = computed(() => freeSpace(props.items, props.hidden))
 }
 .fit:not(.none):hover,
 .fit:not(.none):focus-visible {
-  color: #3f9a4c;
+  color: var(--spot-line);
   outline: none;
 }
 .fit strong {

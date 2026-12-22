@@ -41,7 +41,7 @@ const props = defineProps<{
   arriving?: string[]
   /** ids of the unusable items (requirements not met): red background, as in the game */
   unusable?: string[]
-  /** backup copy (read only): neither the buffer mark nor the favourites mark, as on its rows */
+  /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks, as on its rows */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{
@@ -60,6 +60,9 @@ const slotLocation = (slot: DollSlot) => slot.locations[Math.min(props.weaponSet
 function slotItem(slot: DollSlot): ItemRecord | undefined {
   return props.items.find((r) => r.x === slotLocation(slot))
 }
+
+/** true if the item is picked for a move; never on a backup copy, whose items have the ids of the live ones */
+const picked = (id: string) => !props.readOnly && isPicked(id)
 
 /** hovering of a slot: accepted only with drag and drop */
 function dragOver(e: DragEvent) {
@@ -126,10 +129,10 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
         v-if="slotItem(slot)"
         type="button"
         class="tile"
-        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword, slotItem(slot)!.item.category), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
+        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword, slotItem(slot)!.item.category), { sel: slotItem(slot)!.id === selectedId, picked: picked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
-        :aria-pressed="isPicked(slotItem(slot)!.id)"
+        :aria-pressed="picked(slotItem(slot)!.id)"
         :aria-current="slotItem(slot)!.id === selectedId || undefined"
         :draggable="movable"
         @click="emit('select', slotItem(slot)!)"
@@ -146,7 +149,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
           <FavouriteMark class="corner corner-bottom" :item-id="slotItem(slot)!.id" />
         </template>
         <DuplicateMark v-if="slotItem(slot)!.duplicateId" class="corner corner-left" />
-        <PickMark v-if="isPicked(slotItem(slot)!.id)" class="corner corner-left corner-bottom" />
+        <PickMark v-if="picked(slotItem(slot)!.id)" class="corner corner-left corner-bottom" />
       </button>
     </div>
   </div>
@@ -167,11 +170,11 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   /* item smaller than the slot: centred */
   align-items: center;
   justify-content: center;
-  border: 1px solid #000;
-  background: #080706;
+  border: 1px solid var(--black);
+  background: var(--well);
   /* the rim is drawn in the gap between two slots */
   box-shadow:
-    inset 0 2px 6px #000,
+    inset 0 2px 6px var(--black),
     0 0 0 1px #3f3933;
 }
 /* footprint of the dragged item: white slot if it is free and accepts the item, red otherwise */
@@ -211,7 +214,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   top: 1px;
   right: 1px;
   padding: 1px;
-  background: rgba(8, 7, 6, 0.8);
+  background: var(--mark-bg);
 }
 /* duplicated game identifier: its mark in the top left corner */
 .tile .corner-left {

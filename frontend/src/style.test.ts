@@ -390,6 +390,22 @@ describe('tabs of the header and sub-tabs', () => {
     expect(styleOf(path)).not.toMatch(/tabs button|role='tab'/)
   })
 
+  it('lets a bar reduce the size of its tabs, unchanged for the other bars', () => {
+    const tab = rule(css, "button[role='tab']")
+    expect(tab).toContain('padding: 6px var(--tab-side, 14px) 8px;')
+    expect(tab).toContain('font-size: var(--tab-size, 13.5px);')
+    expect(tab).toContain('letter-spacing: var(--tab-spacing, 0.1em);')
+  })
+
+  it('gives the tabs of the character sheet the sizes of the mockup, the small ones in a narrow sheet', () => {
+    const sheet = styleOf('./components/CharacterDetail.vue')
+    expect(rule(sheet, '.subtabs')).toContain('--tab-side: 12px;')
+    const narrow = sheet.split('@container (width < 1250px) {')[1]?.split('\n}')[0]
+    expect(narrow).toContain('--tab-side: 7px;')
+    expect(narrow).toContain('--tab-size: 12px;')
+    expect(narrow).toContain('--tab-spacing: 0.04em;')
+  })
+
   it('leaves the gem and the gold line of the header to the shared rules', () => {
     expect(styleOf('./App.vue')).not.toMatch(/radial-gradient|content:/)
   })
@@ -404,18 +420,17 @@ describe('tabs of the header and sub-tabs', () => {
 describe('recessed grids', () => {
   it('sinks the grid of the items into the page, without a rounded corner', () => {
     const well = rule(scoped('ItemGrid'), '.cells')
-    expect(well).toContain('border: 1px solid #000;')
-    expect(well).toContain('background-color: #080706;')
-    expect(well).toMatch(
-      /box-shadow:\s*inset 0 3px 8px #000,\s*0 0 0 1px #000,\s*0 0 0 2px #3f3933,\s*0 0 0 3px #000;/,
-    )
+    expect(well).toContain('border: 1px solid var(--black);')
+    expect(well).toContain('background-color: var(--well);')
+    expect(well).toMatch(/box-shadow:\s*inset 0 3px 8px var\(--black\),\s*0 0 0 1px var\(--black\),/)
+    expect(well).toMatch(/,\s*0 0 0 2px #3f3933,\s*0 0 0 3px var\(--black\);/)
   })
 
   it('sinks each slot of the equipment, in the gap between two slots', () => {
     const slot = rule(scoped('EquipmentDoll'), '.slot')
-    expect(slot).toContain('border: 1px solid #000;')
-    expect(slot).toContain('background: #080706;')
-    expect(slot).toMatch(/box-shadow:\s*inset 0 2px 6px #000,\s*0 0 0 1px #3f3933;/)
+    expect(slot).toContain('border: 1px solid var(--black);')
+    expect(slot).toContain('background: var(--well);')
+    expect(slot).toMatch(/box-shadow:\s*inset 0 2px 6px var\(--black\),\s*0 0 0 1px #3f3933;/)
   })
 
   it('keeps the border of an item in the colour of its quality', () => {
@@ -426,8 +441,8 @@ describe('recessed grids', () => {
 
   it('outlines the free spots of a size with green dashes, over a very light fill', () => {
     const spot = rule(scoped('ItemGrid'), '.spot')
-    expect(spot).toContain('border: 2px dashed #3f9a4d;')
-    expect(spot).toContain('background: rgba(60, 170, 80, 0.06);')
+    expect(spot).toContain('border: 2px dashed var(--spot-line);')
+    expect(spot).toContain('background: var(--spot-bg);')
   })
 
   it.each(['ItemGrid', 'EquipmentDoll'])('leaves no rounded corner in %s', (component) => {

@@ -437,7 +437,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   padding: 5px 6px;
 }
 .seg button.on {
-  background: #2a2118;
+  background: var(--chosen-bg);
   border-color: var(--gold-dim);
   color: var(--gold);
 }
@@ -464,7 +464,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 }
 .chip.on {
   border-color: var(--gold);
-  background: #2a2118;
+  background: var(--chosen-bg);
 }
 .chip .n {
   color: var(--faint);
@@ -540,8 +540,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .result:has(> .row.child) {
   background: rgba(8, 7, 6, 0.35);
 }
-/* chevron of the banner, drawn: the character "▾", missing from Georgia, fell small on the baseline and read as a comma
-   once rotated */
+/* chevron of the banner, drawn: the character "▾" fell small on the baseline and read as a comma once rotated */
 .chevron {
   width: 14px;
   height: 14px;
@@ -566,10 +565,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.item-name {
-  font-family: Georgia, serif;
-  font-weight: 600;
 }
 .small {
   font-size: 12px;

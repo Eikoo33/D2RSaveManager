@@ -345,7 +345,7 @@ function triggerLabel(trigger: string): string {
   color: var(--muted);
 }
 .ok {
-  color: #9fd49a;
+  color: var(--ok);
 }
 .badge.trig {
   justify-self: start;
@@ -355,8 +355,8 @@ function triggerLabel(trigger: string): string {
   border-color: #2f4a61;
 }
 .badge.trig.live {
-  color: #ffcc66;
-  border-color: #6b5320;
+  color: var(--warn);
+  border-color: var(--warn-border);
 }
 .list-empty {
   padding: 10px 0;
@@ -415,7 +415,7 @@ code {
   color: var(--muted);
 }
 li.new .status {
-  color: #9fd49a;
+  color: var(--ok);
 }
 li.modified .status,
 li.rewritten .status {

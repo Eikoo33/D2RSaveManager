@@ -39,6 +39,6 @@ defineProps<{
   background: var(--gold-dim);
 }
 .complete .fill {
-  background: #9fd49a;
+  background: var(--ok);
 }
 </style>
