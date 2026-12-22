@@ -44,6 +44,7 @@ const TITLES = [
   '.sub-title',
   '.act-title',
   '.block-title',
+  '.copies-title',
   '.layout-title',
   '.layout-tab-title',
   '.legend-title',
@@ -128,6 +129,14 @@ describe('fonts', () => {
     expect(users[0][1].trim().split(/,\n/)).toEqual(TITLES)
     expect(users[0][2]).toContain('font-weight: 600;')
     for (const source of Object.values(components)) expect(source).not.toContain('var(--display)')
+  })
+
+  it('gives the title above the copies of a collection entry the size of the mockup, its weight to the shared rule', () => {
+    const title = rule(scoped('CollectionEntryDetail'), '.copies-title')
+    expect(title).toContain('margin: 12px 0 4px;')
+    expect(title).toContain('font-size: 12.5px;')
+    expect(title).toContain('letter-spacing: 0.08em;')
+    expect(title).not.toMatch(/font-weight|text-transform/)
   })
 
   it('leaves a heading that is not a title in the body font, semi-bold', () => {

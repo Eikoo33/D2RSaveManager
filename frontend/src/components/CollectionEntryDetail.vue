@@ -126,11 +126,9 @@ dd {
   margin: 0;
 }
 .copies-title {
-  margin: 14px 0 6px;
-  font-size: 11px;
-  font-weight: normal;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  margin: 12px 0 4px;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
   color: var(--faint);
 }
 .copies {
