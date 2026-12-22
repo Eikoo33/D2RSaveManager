@@ -60,7 +60,8 @@ async function search(reset = true) {
 }
 
 function rememberLabels({ qualities, categories, codes = [], owners }: ItemPage) {
-  for (const [filter, facets] of Object.entries({ quality: qualities, category: categories, code: codes, owner: owners }))
+  const offered = { quality: qualities, category: categories, code: codes, owner: owners }
+  for (const [filter, facets] of Object.entries(offered))
     for (const { key, label } of facets) labels.set(`${filter}:${key}`, label)
 }
 
@@ -119,7 +120,7 @@ const activeFilters = computed(() => {
   return all.filter(({ filter, value }) => query[filter] !== NO_FILTER[filter] && value)
 })
 
-/** removes filters from their line; the button clicked may leave with them, so the list takes the focus for the arrows */
+/** removes filters; the button clicked may leave with them, so the list takes the focus for the arrows */
 function clear(filters: Partial<ItemFilterValues>) {
   change(filters)
   listEl.value!.focus()
