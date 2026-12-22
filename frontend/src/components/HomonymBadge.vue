@@ -3,13 +3,14 @@ import { computed } from 'vue'
 import { t } from '../i18n'
 
 /**
- * Badge d'un personnage présent dans plusieurs dossiers (`CharacterInfo.homonymFolders`) : « ⧉ n exemplaires » en
- * orange, les autres dossiers en infobulle ('' : les personnages actifs, nommés comme dans la barre latérale).
- * Le parent ne le place que si la liste n'est pas vide.
+ * Badge of a character present in several folders (`CharacterInfo.homonymFolders`): "⧉ n copies" in orange, the other
+ * folders in a tooltip ('': the active characters, named as in the sidebar). With `compact` (row of a list), the sign
+ * alone. The parent only places it when the list is not empty.
  */
 const props = defineProps<{
-  /** les autres dossiers qui ont un personnage du même nom */
+  /** the other folders that hold a character of the same name */
   folders: string[]
+  compact?: boolean
 }>()
 
 const copies = computed(() => t('badge.homonymCopies', { n: props.folders.length + 1 }))
@@ -19,7 +20,9 @@ const also = computed(() =>
 </script>
 
 <template>
-  <span class="badge homonym" role="img" :title="also" :aria-label="`${copies}. ${also}`">⧉ {{ copies }}</span>
+  <span class="badge homonym" role="img" :title="also" :aria-label="`${copies}. ${also}`"
+    >⧉<template v-if="!compact">{{ ' ' }}{{ copies }}</template></span
+  >
 </template>
 
 <style scoped>
