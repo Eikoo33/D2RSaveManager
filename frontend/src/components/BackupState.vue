@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { api, instantMs } from '../api'
-import { backups, runBackup, triggerLabel } from '../backups'
+import { backups, nothingCopied, runBackup, triggerLabel } from '../backups'
 import { formatDate, t, tCount } from '../i18n'
 import { toastError } from '../store'
 
@@ -28,13 +28,14 @@ const blocked = computed(() => {
 const ended = computed(() => (asked.value || overview.value?.running ? null : (overview.value?.lastRun ?? null)))
 
 /**
- * files copied by the last run, with the backup folder alone: the History window lists the dated folders filled. The
- * folder is rendered apart, between the text before it and after it; a dash when nothing was filled or no folder is set
+ * files copied by the last run, null when it copied none or failed. The backup folder alone is named: the History window
+ * lists the dated folders filled. The folder is rendered apart, between the text before it and after it; a dash when the
+ * run names no dated folder or no folder is set
  */
 const copied = computed(() => {
   const o = overview.value
   const run = ended.value
-  if (!o || !run || run.error) return null
+  if (!o || !run || run.error || !run.copiedFiles) return null
   const [before, after] = tCount('backup.done', run.copiedFiles, { copied: run.copiedFiles }).split('{dir}')
   return { before, dir: (run.targetDirs.length && o.dir) || '—', after }
 })
@@ -101,11 +102,12 @@ async function openFolder() {
       <button type="button" class="run" :disabled="!!blocked" @click="backUpNow">{{ t('backup.runNow') }}</button>
       <p v-if="blocked" class="run-reason field-hint">{{ blocked }}</p>
       <template v-if="ended">
-        <p v-if="copied" class="run-result">
+        <p v-if="copied" class="run-result copied">
           {{ copied.before }}<code>{{ copied.dir }}</code
           >{{ copied.after }}
         </p>
-        <p v-else class="run-result error-text">{{ ended.error }}</p>
+        <p v-else-if="ended.error" class="run-result error-text">{{ ended.error }}</p>
+        <p v-else class="run-result">{{ nothingCopied(ended) }}</p>
         <p v-if="ended.gitStatus === 'ERROR'" class="run-result error-text">{{ ended.gitMessage }}</p>
       </template>
 
@@ -138,7 +140,7 @@ async function openFolder() {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.run-result:not(.error-text) {
+.run-result.copied {
   color: var(--ok);
 }
 .run-result code {

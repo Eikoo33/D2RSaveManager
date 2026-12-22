@@ -159,7 +159,18 @@ describe('result of the last run, under the button', () => {
     const w = view({ dir: 'D:\\Backups', lastRun })
     expect(result(w)).toEqual(['2 files copied to D:\\Backups'])
     expect(w.get('.run-result code').text()).toBe('D:\\Backups')
-    expect(w.get('.run-result').classes()).not.toContain('error-text')
+    expect(w.get('.run-result').classes()).toEqual(['run-result', 'copied'])
+  })
+
+  it.each([
+    ['en', 'No change (19 files up to date)'],
+    ['fr', 'Aucun changement (19 fichiers à jour)'],
+  ])('in %s, a run that copied no file gives the sentence of the history, not in green', (language, line) => {
+    store.status = { language } as Status
+    const w = view({ lastRun: backupRun(1, { copiedFiles: 0, unchangedFiles: 19 }) })
+    expect(result(w)).toEqual([line])
+    expect(w.find('.run-result code').exists()).toBe(false)
+    expect(w.get('.run-result').classes()).toEqual(['run-result'])
   })
 
   it('names the backup folder once, whatever the number of dated folders filled', () => {
@@ -169,19 +180,23 @@ describe('result of the last run, under the button', () => {
   })
 
   it.each([
-    ['no game mode had files', { lastRun: backupRun(1, { targetDirs: [] }) }, '0 files copied to —'],
+    [
+      'the run names no dated folder',
+      { lastRun: backupRun(1, { copiedFiles: 2, targetDirs: [] }) },
+      '2 files copied to —',
+    ],
     ['no folder is set any more', { dir: '', lastRun: backupRun(1, { copiedFiles: 2 }) }, '2 files copied to —'],
   ])('writes a dash in place of the folder when %s', (_case, over, line) => {
     expect(result(view(over))).toEqual([line])
   })
 
   it.each([
-    ['en', ['0 files copied to /b', '1 file copied to /b', '2 files copied to /b']],
-    ['fr', ['0 fichier copié dans /b', '1 fichier copié dans /b', '2 fichiers copiés dans /b']],
+    ['en', ['1 file copied to /b', '2 files copied to /b']],
+    ['fr', ['1 fichier copié dans /b', '2 fichiers copiés dans /b']],
   ])('agrees with the number of copied files in %s', (language, texts) => {
     store.status = { language } as Status
-    const written = [0, 1, 2].flatMap((n) =>
-      result(view({ dir: '/b', lastRun: backupRun(n + 1, { copiedFiles: n }) })),
+    const written = [1, 2].flatMap((n) =>
+      result(view({ dir: '/b', lastRun: backupRun(n, { copiedFiles: n }) })),
     )
     expect(written).toEqual(texts)
   })

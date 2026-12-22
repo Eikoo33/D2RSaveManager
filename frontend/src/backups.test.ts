@@ -1,6 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type BackupOverview, type BackupRun, type Status } from './api'
-import { backups, causes, copyDay, keepOverview, newBackups, readBackups, readOverview, runBackup } from './backups'
+import {
+  backups,
+  causes,
+  copyDay,
+  keepOverview,
+  newBackups,
+  nothingCopied,
+  readBackups,
+  readOverview,
+  runBackup,
+} from './backups'
 import { store } from './store'
 
 /** state of the backups whose last run is `lastRun` (its number), or none yet */
@@ -120,6 +130,18 @@ describe('Back up now', () => {
     expect(backups.overview).toEqual(overview(1))
     expect(backups.finishedRuns).toBe(0)
     expect(runs).not.toHaveBeenCalled()
+  })
+})
+
+describe('result of a run that copied no file', () => {
+  it.each([
+    ['en', 1, 'No change (1 file up to date)'],
+    ['en', 1234, 'No change (1,234 files up to date)'],
+    ['fr', 1, 'Aucun changement (1 fichier à jour)'],
+    ['fr', 19, 'Aucun changement (19 fichiers à jour)'],
+  ])('in %s, gives the number of files up to date (%d)', (language, unchangedFiles, sentence) => {
+    store.status = { language } as Status
+    expect(nothingCopied({ unchangedFiles } as BackupRun)).toBe(sentence)
   })
 })
 
