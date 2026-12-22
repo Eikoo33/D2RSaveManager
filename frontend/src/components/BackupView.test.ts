@@ -189,6 +189,20 @@ describe('windows that follow each other', () => {
   })
 })
 
+describe('height of the Restore window', () => {
+  it('follows .copy-head, which the window shows only while a backup is open', async () => {
+    copies.mockResolvedValue([{ day: '20261217-ROTW', date: '2026-12-17', characterCount: 1 }])
+    vi.spyOn(api, 'backupCharacters').mockResolvedValue([AZULA])
+    const w = await view()
+    expect(w.find('.work .copy-head').exists()).toBe(false)
+    await w.get('.restore .copy').trigger('click')
+    await flushPromises()
+    expect(w.find('.work .copy-head').exists()).toBe(true)
+    await w.get('.copy-head button.back').trigger('click')
+    expect(w.find('.work .copy-head').exists()).toBe(false)
+  })
+})
+
 describe('sheet of a character of a backup', () => {
   /** the tab with the sheet of Azula opened from its row, which has the focus */
   async function sheetOpen() {
