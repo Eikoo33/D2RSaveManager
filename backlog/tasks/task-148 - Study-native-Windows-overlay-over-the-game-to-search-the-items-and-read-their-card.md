@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-22T18:09:49Z'
+updated_date: '2026-12-22T18:26:12Z'
 labels:
   - backend
   - frontend
@@ -95,4 +95,6 @@ Interface the user has in mind (2026-12-22, first sketch in words, to draw as a 
 | Click on a row of the list | a small card of the item appears, independent of the band |
 
 This answers three open points of the description: the overlay is always visible as a small band (not only on a shortcut), its place is the top of the screen, and it shows the search, a short list and the card of an item. Still open: whether the band can be moved or hidden, a keyboard shortcut to open it, how the card closes and whether several cards can stay open, what the list shows per row (name, owner, place), and whether it can put an item in the buffer.
+
+Mockup of the four states (2026-12-22): doc/design/overlay-mockup/ (pages overlay-rest, overlay-search, overlay-results, overlay-card, overlay-all, screenshots at 1920 x 1080). Drawing choices of the mockup still to be validated by the user: bar at rest 124 x 20 px, magnifier in the field, group row with its owners and a x4 chip, line 'Saves read at 21:14', a click on a group opens the card of the first copy, card without the favourite lists block, card 16 px right of the bar. Open points listed in its README.
 <!-- SECTION:NOTES:END -->
