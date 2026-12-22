@@ -389,7 +389,7 @@ async function restore() {
     <!-- two columns: the tabs on the left; card of the item on the right, over the full height -->
     <div class="body">
       <div class="tabs-column">
-        <div class="tabs" role="tablist">
+        <div class="subtabs" role="tablist">
           <button
             v-for="k in tabs"
             :key="k"
@@ -772,23 +772,6 @@ h2 {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-}
-/* tab bar: the style of the tabs of the application header */
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.tabs button {
-  background: transparent;
-  border: 1px solid transparent;
-  padding: 6px 14px;
-  color: var(--muted);
-}
-.tabs button.on {
-  color: var(--gold);
-  border-color: var(--border-strong);
-  background: var(--panel-3);
 }
 .tab-panel {
   flex: 1 0 auto;
