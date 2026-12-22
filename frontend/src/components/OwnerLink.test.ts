@@ -9,8 +9,8 @@ beforeEach(() => {
   store.navigate = null
 })
 
-describe('lien vers le propriétaire', () => {
-  it("affiche le nom du personnage et ouvre sa fiche au clic, sur l'objet choisi", async () => {
+describe('link to the owner', () => {
+  it('shows the name of the character and opens its sheet on click, on the chosen item', async () => {
     const link = mount(OwnerLink, { props: { ownerType: 'character', ownerId: 'Mules/Azula', name: 'Azula', itemId: 'i7' } })
     expect(link.text()).toBe('Azula')
     expect(link.attributes('title')).toBe('Open the character sheet')
@@ -18,7 +18,7 @@ describe('lien vers le propriétaire', () => {
     expect(store.navigate).toEqual({ kind: 'character', id: 'Mules/Azula', itemId: 'i7' })
   })
 
-  it('montre le détail dans le lien et ouvre un coffre partagé avec la touche Entrée', async () => {
+  it('shows the detail in the link and opens a shared stash with the Enter key', async () => {
     const link = mount(OwnerLink, { props: { ownerType: 'stash', ownerId: 's1', name: 'Coffre', detail: 'Onglet 2' } })
     expect(link.text()).toBe('Coffre · Onglet 2')
     expect(link.attributes('title')).toBe('Open the shared stash')
@@ -28,7 +28,7 @@ describe('lien vers le propriétaire', () => {
     expect(store.navigate).toEqual({ kind: 'stash', id: 's1', itemId: undefined })
   })
 
-  it('ne transmet ni le clic ni la touche Entrée à la ligne qui le contient', async () => {
+  it('passes neither the click nor the Enter key to the row that holds it', async () => {
     const row = mount({
       components: { OwnerLink },
       data: () => ({ events: 0 }),
@@ -40,7 +40,7 @@ describe('lien vers le propriétaire', () => {
     expect(store.navigate).toEqual({ kind: 'character', id: 'a', itemId: undefined })
   })
 
-  it('en simple texte (fiche en lecture seule), montre le nom et le détail sans rien ouvrir', async () => {
+  it('shows the name and the detail as plain text on a read-only sheet, and opens nothing', async () => {
     const owner = mount(OwnerLink, {
       props: { ownerType: 'character', ownerId: 'a', name: 'Azula', itemId: 'i7', detail: 'Inventory', plain: true },
     })

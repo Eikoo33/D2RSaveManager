@@ -659,6 +659,26 @@ describe('recessed grids', () => {
   })
 })
 
+describe('name of an owner', () => {
+  const style = scoped('OwnerLink')
+
+  it('has a permanent thin underline, in the dark gold of the lines', () => {
+    const name = rule(style, '.owner-link .name')
+    expect(name).toContain('text-decoration: underline 1px var(--gold-deep);')
+    expect(name).toContain('text-underline-offset: 3px;')
+  })
+
+  it('underlines the place that follows it only on hover and focus', () => {
+    expect(rule(style, '.owner-link .detail')).toContain('text-decoration: underline 1px transparent;')
+  })
+
+  it('turns the whole link to gold, underline included, on hover and focus', () => {
+    const lit = rule(style, '.owner-link:is(:hover, :focus-visible) :is(.name, .detail)')
+    expect(lit).toContain('color: var(--gold);')
+    expect(lit).toContain('text-decoration-color: currentColor;')
+  })
+})
+
 describe('marks of the item shown and of the item picked', () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
