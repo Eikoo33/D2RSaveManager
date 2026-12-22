@@ -749,6 +749,10 @@ describe('page of the backups', () => {
     expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-rows: minmax(0, 1fr);')
   })
 
+  it('writes the result of a backup and its folder on the same line', () => {
+    expect(rule(scoped('BackupState'), '.run-result code')).not.toContain('display:')
+  })
+
   it('puts the state next to the backups to restore, narrower in a narrow page', () => {
     expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-columns: 372px minmax(0, 1fr);')
     expect(rule(narrow('BackupView'), '.top-row')).toContain('grid-template-columns: 256px minmax(0, 1fr);')

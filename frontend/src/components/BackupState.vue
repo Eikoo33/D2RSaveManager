@@ -27,12 +27,16 @@ const blocked = computed(() => {
 /** last run, whose result is written under the button; hidden while the next one is running */
 const ended = computed(() => (asked.value || overview.value?.running ? null : (overview.value?.lastRun ?? null)))
 
-/** files copied by the last run: the folders filled are rendered apart, between the text before them and after them */
+/**
+ * files copied by the last run, with the backup folder alone: the History window lists the dated folders filled. The
+ * folder is rendered apart, between the text before it and after it; a dash when nothing was filled or no folder is set
+ */
 const copied = computed(() => {
+  const o = overview.value
   const run = ended.value
-  if (!run || run.error) return null
+  if (!o || !run || run.error) return null
   const [before, after] = tCount('backup.done', run.copiedFiles, { copied: run.copiedFiles }).split('{dir}')
-  return { before, dirs: run.targetDirs.join(', ') || '—', after }
+  return { before, dir: (run.targetDirs.length && o.dir) || '—', after }
 })
 
 async function backUpNow() {
@@ -98,7 +102,7 @@ async function openFolder() {
       <p v-if="blocked" class="run-reason field-hint">{{ blocked }}</p>
       <template v-if="ended">
         <p v-if="copied" class="run-result">
-          {{ copied.before }}<code>{{ copied.dirs }}</code
+          {{ copied.before }}<code>{{ copied.dir }}</code
           >{{ copied.after }}
         </p>
         <p v-else class="run-result error-text">{{ ended.error }}</p>
@@ -137,9 +141,7 @@ async function openFolder() {
 .run-result:not(.error-text) {
   color: var(--ok);
 }
-/* the full path of the folders filled, on its own lines */
 .run-result code {
-  display: block;
   font-size: 12px;
 }
 /* narrow page: each value under its label */
