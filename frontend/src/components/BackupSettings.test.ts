@@ -14,6 +14,7 @@ import { config } from '../config'
 import { backups, keepOverview, newBackups } from '../backups'
 import { backupOverview, DEFAULT_MESSAGE } from '../backups.fixture'
 import BackupSettings from './BackupSettings.vue'
+import source from './BackupSettings.vue?raw'
 
 /** default commit message served by the backend when the interface is in French */
 const DEFAULT_MESSAGE_FR = 'Sauvegarde D2R du {date} à {time} ({trigger})'
@@ -90,11 +91,10 @@ describe('Settings window of the backups', () => {
     )
     // enabled, folder, kept backups, startup, interval, daily, hour, minute, git, message, key
     expect(values(w)).toEqual([true, '/backups', '10', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
-    expect(w.get('.field small').text()).toBe(
+    expect(w.get('.form-field .field-hint').text()).toBe(
       'Absolute path, outside the saves folder. Each backup goes into /backups/20261208-ROTW.',
     )
     expect(w.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
-    expect(w.find('.time').classes()).not.toContain('off')
     // Save is the main button of the tab, alone in the foot of the window: it stays visible while the form scrolls
     expect(w.findAll('button.primary').map((b) => b.text())).toEqual(['Save'])
     expect(w.findAll('.window-foot button')).toHaveLength(1)
@@ -105,27 +105,42 @@ describe('Settings window of the backups', () => {
   it('disables the “When” and “Git” blocks while the box of the automatic backup is not checked', async () => {
     const off = await view({ enabled: false })
     expect(off.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual(['', ''])
-    expect(off.get('fieldset:nth-of-type(2) small').text()).toBe(
-      'Only with automatic backups enabled (box at the top).',
-    )
+    // the reason, first line of each block
+    expect(off.findAll('fieldset').map((f) => f.get('legend + *').text())).toEqual([
+      'Automatic backups are off.',
+      'Automatic backups are off.',
+    ])
     await off.get('.check.main input').setValue(true)
     expect(off.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
-    expect(off.text()).not.toContain('Only with automatic backups enabled')
+    expect(off.text()).not.toContain('Automatic backups are off.')
+  })
+
+  it('gives the reason of the disabled blocks in French', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await view({ enabled: false })
+    expect(w.findAll('fieldset .block-off').map((e) => e.text())).toEqual([
+      'Les backups automatiques sont désactivés.',
+      'Les backups automatiques sont désactivés.',
+    ])
+  })
+
+  it('dims the controls of a disabled block only: its texts stay readable', () => {
+    const dimmed = [...source.matchAll(/\n([^\n{}]+) \{[^}]*opacity:/g)].map(([, selector]) => selector)
+    expect(dimmed).toEqual([':is(input, select):disabled'])
   })
 
   it('shows the example of the folder of the day without its parent when no folder is typed', async () => {
-    expect((await view({ dir: '' })).get('.field code').text()).toBe('…/20261208-ROTW')
+    expect((await view({ dir: '' })).get('.form-field code').text()).toBe('…/20261208-ROTW')
   })
 
   it('shows no git repository until the state is read', async () => {
     const w = mount(BackupSettings)
     expect(w.get('.git-repo').text()).toBe('')
-    expect(w.get('.git-repo').classes()).toContain('faint')
   })
 
   it('shows the example of the folder of the day with the separator of the typed path', async () => {
     const w = await view({ dir: 'D:\\D2R Backups\\' })
-    const code = () => w.get('.field code').text()
+    const code = () => w.get('.form-field code').text()
     expect(code()).toBe('D:\\D2R Backups\\20261208-ROTW')
     await w.get('input[type="text"]').setValue('E:/copies')
     expect(code()).toBe('E:/copies\\20261208-ROTW')
@@ -140,21 +155,20 @@ describe('Settings window of the backups', () => {
     [{ gameKind: 'expansion', hardcore: true }, '20261208-EXPANSION-HC'],
   ] as const)('the example shows the folder of the game mode shown (%o): %s', async (gameMode, folder) => {
     store.status = { language: 'en', gameMode } as Status
-    expect((await view()).get('.field code').text()).toBe(`/backups/${folder}`)
+    expect((await view()).get('.form-field code').text()).toBe(`/backups/${folder}`)
   })
 
   it('the example follows a change of the game mode shown', async () => {
     const w = await view()
     store.status = { language: 'en', gameMode: { gameKind: 'expansion', hardcore: true } } as Status
     await flushPromises()
-    expect(w.get('.field code').text()).toBe('/backups/20261208-EXPANSION-HC')
+    expect(w.get('.form-field code').text()).toBe('/backups/20261208-EXPANSION-HC')
   })
 
   it('shows the daily backup off with its lists disabled on 22:00', async () => {
     const w = await view({ dailyTime: '' })
     expect(values(w).slice(5, 6)).toEqual([false])
     expect(values(w).slice(6, 8)).toEqual(['22', '00'])
-    expect(w.get('.time').classes()).toContain('off')
     expect(w.findAll('.time select').map((s) => s.attributes('disabled'))).toEqual(['', ''])
     expect(w.findAll('.time select').map((s) => s.attributes('aria-label'))).toEqual(['Hour', 'Minute'])
   })
@@ -188,7 +202,7 @@ describe('Settings window of the backups', () => {
         'Au-delà du nombre de backups gardés, les plus anciens backups datés de chaque mode de jeu sont ' +
         'supprimés.',
     )
-    expect(w.get('.msg-line + small').text()).toBe(
+    expect(w.get('.msg-line + .field-hint').text()).toBe(
       '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. ' +
         'Exemple : Sauvegarde D2R du 08/12/2026 à 09:05:07 (Manuelle)',
     )
@@ -247,10 +261,10 @@ describe('kept backups', () => {
 
   it('a whole number, at least 0, with its visible help: count per game mode, deletion, 0', async () => {
     const w = await view({ keptCopies: 7 })
-    expect(w.get('.kept .label').text()).toBe('Dated backups kept per game mode')
+    expect(w.get('.kept .field-label').text()).toBe('Dated backups kept per game mode')
     expect(kept(w).element.value).toBe('7')
     expect(kept(w).attributes()).toMatchObject({ type: 'number', min: '0', step: '1' })
-    expect(w.get('.kept small').text()).toBe(
+    expect(w.get('.kept .field-hint').text()).toBe(
       'Counted per game mode: each game mode keeps its most recent dated backups, up to this number. After each ' +
         'backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all backups.',
     )
@@ -259,11 +273,21 @@ describe('kept backups', () => {
   it('is translated into French', async () => {
     store.status = { language: 'fr' } as Status
     const w = await view()
-    expect(w.get('.kept .label').text()).toBe('Backups datés gardés par mode de jeu')
-    expect(w.get('.kept small').text()).toBe(
+    expect(w.get('.kept .field-label').text()).toBe('Backups datés gardés par mode de jeu')
+    expect(w.get('.kept .field-hint').text()).toBe(
       'Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce ' +
         'nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la ' +
         'corbeille). 0 = garder tous les backups.',
+    )
+  })
+
+  it('brings out the sentence about the permanent deletion', async () => {
+    expect((await view()).get('.kept .field-hint strong').text()).toBe(
+      'After each backup, the older ones are permanently deleted (not sent to the Recycle Bin).',
+    )
+    store.status = { language: 'fr' } as Status
+    expect((await view()).get('.kept .field-hint strong').text()).toBe(
+      'Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille).',
     )
   })
 
@@ -362,21 +386,18 @@ describe('line of the git repository', () => {
     const { text, classes } = await gitLine({ gitFound: false })
     expect(text).toBe('git command not found on the machine running the application.')
     expect(classes).toContain('error-text')
-    expect(classes).not.toContain('faint')
   })
 
   it('error while detecting the repository: message in red', async () => {
     const { text, classes } = await gitLine({ error: 'fatal: dubious ownership' })
     expect(text).toBe('fatal: dubious ownership')
     expect(classes).toContain('error-text')
-    expect(classes).not.toContain('faint')
   })
 
-  it('folder outside a repository, without error: information in grey', async () => {
+  it('folder outside a repository, without error: in the colour of the text', async () => {
     const { text, classes } = await gitLine({})
     expect(text).toBe('The saves folder is not in a git repository.')
-    expect(classes).toContain('faint')
-    expect(classes).not.toContain('error-text')
+    expect(classes).toEqual(['git-repo'])
   })
 
   it('usable repository: in green, with the branch and the remote branch', async () => {
@@ -421,7 +442,7 @@ describe('commit message', () => {
     expect(input.element.value).toBe(english)
     expect(w.get('.msg-line button').attributes('disabled')).toBe('')
     await input.setValue('')
-    expect(w.get('.msg-line + small').text()).toContain('Example: D2R backup of 08/12/2026 at 09:05:07 (Manual)')
+    expect(w.get('.msg-line + .field-hint').text()).toContain('Example: D2R backup of 08/12/2026 at 09:05:07 (Manual)')
   })
 
   it('“Default message” is a framed button (not “ghost”) that puts the default message back', async () => {
@@ -471,12 +492,11 @@ describe('commit message', () => {
     const w = await view({ gitMessage: 'my message' })
     expect(w.get('.msg-line input').attributes('disabled')).toBe('')
     expect(w.get('.msg-line button').attributes('disabled')).toBe('')
-    expect(w.findAll('.field.off')).toHaveLength(2)
   })
 
   it('shows the example of the message at the current date, of the default one when the field is empty', async () => {
     const w = await view({ git: true, gitMessage: 'D2R {trigger} {date}' })
-    const example = () => w.get('.msg-line + small').text().replace(/^.*Example: /, '')
+    const example = () => w.get('.msg-line + .field-hint').text().replace(/^.*Example: /, '')
     expect(example()).toBe('D2R Manual 08/12/2026')
     await w.get('.msg-line input').setValue('   ')
     expect(example()).toBe('D2R backup of 08/12/2026 at 09:05:07 (Manual)')
@@ -484,7 +504,7 @@ describe('commit message', () => {
   it('in French, the example keeps the trigger as the backend writes it', async () => {
     store.status = { language: 'fr' } as Status
     const w = await view({ git: true, gitMessage: DEFAULT_MESSAGE_FR, defaultGitMessage: DEFAULT_MESSAGE_FR })
-    expect(w.get('.msg-line + small').text()).toContain('(Manuelle)')
+    expect(w.get('.msg-line + .field-hint').text()).toContain('(Manuelle)')
   })
 })
 
@@ -492,13 +512,13 @@ describe('SSH key of the push', () => {
   it('shows the value received, with its label, its example and its help', async () => {
     const w = await view({ git: true, gitSshKey: 'C:\\keys\\id_ed25519' })
     const field = w.get('.ssh-key')
-    expect(field.get('.label').text()).toBe('SSH key (push)')
+    expect(field.get('.field-label').text()).toBe('SSH key (push)')
     const input = field.get<HTMLInputElement>('input')
     expect(input.element.value).toBe('C:\\keys\\id_ed25519')
     expect(input.attributes('placeholder')).toBe('C:\\Users\\<you>\\.ssh\\id_ed25519')
     expect(input.attributes('spellcheck')).toBe('false')
     expect(input.element.disabled).toBe(false)
-    expect(field.get('small').text()).toBe(
+    expect(field.get('.field-hint').text()).toBe(
       'Path of the private key (without a passphrase) used for the push. '
         + 'Empty: SSH configuration of the account running the application.',
     )

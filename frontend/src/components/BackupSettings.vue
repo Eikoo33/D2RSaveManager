@@ -138,11 +138,11 @@ const gitRepoLine = computed(() => {
   return `${line} · ${r.upstream ? t('backup.gitUpstream', { upstream: r.upstream }) : t('backup.gitNoUpstream')}`
 })
 const gitUsable = computed(() => !!overview.value?.gitRepo?.repo)
-/** green if the repository is usable, red if git is missing or in error, grey otherwise (not in a repository) */
+/** green if the repository is usable, red if git is missing or in error, plain text otherwise (not in a repository) */
 const gitRepoClass = computed(() => {
   const r = overview.value?.gitRepo
   if (gitUsable.value) return 'ok'
-  return r && (!r.gitFound || r.error) ? 'error-text' : 'faint'
+  return r && (!r.gitFound || r.error) ? 'error-text' : ''
 })
 
 // ------------------------------------------------------------------ actions
@@ -194,23 +194,27 @@ async function saveBackup() {
           <span>{{ t('backup.enabled') }}</span>
         </label>
 
-        <label class="field">
-          <span class="label">{{ t('backup.dir') }}</span>
+        <label class="form-field">
+          <span class="field-label">{{ t('backup.dir') }}</span>
           <input v-model="dir" type="text" spellcheck="false" placeholder="D:\D2R Backups" />
-          <small class="faint">
+          <small class="field-hint">
             {{ t('backup.dirHint') }} <code>{{ example }}</code>.
           </small>
         </label>
 
-        <!-- outside the greyed frames: the immediate copy also deletes the oldest copies -->
-        <label class="field kept">
-          <span class="label">{{ t('backup.keptCopies') }}</span>
+        <!-- outside the disabled blocks: the immediate copy also deletes the oldest copies -->
+        <label class="form-field kept">
+          <span class="field-label">{{ t('backup.keptCopies') }}</span>
           <input v-model.number="keptCopies" type="number" min="0" step="1" class="num" />
-          <small class="faint">{{ t('backup.keptCopiesHint') }}</small>
+          <small class="field-hint">
+            {{ t('backup.keptCopiesHint') }} <strong>{{ t('backup.keptCopiesDeleted') }}</strong>
+            {{ t('backup.keptCopiesAll') }}
+          </small>
         </label>
 
-        <fieldset class="when" :disabled="!enabled">
-          <legend class="label">{{ t('backup.when') }}</legend>
+        <fieldset class="block" :disabled="!enabled">
+          <legend class="group-title">{{ t('backup.when') }}</legend>
+          <small v-if="!enabled" class="block-off field-hint">{{ t('backup.automaticOff') }}</small>
           <label class="check">
             <input v-model="onStartup" type="checkbox" />
             <span>{{ t('backup.onStartup') }}</span>
@@ -219,14 +223,14 @@ async function saveBackup() {
             <span>{{ t('backup.game') }}</span>
             <input v-model.number="gameInterval" type="number" min="0" max="1440" step="1" class="num" />
             <span>{{ t('backup.gameAfter') }}</span>
-            <small class="faint">{{ t('backup.gameHint') }}</small>
           </div>
+          <small class="field-hint">{{ t('backup.gameHint') }}</small>
           <div class="line">
             <label class="check">
               <input v-model="dailyOn" type="checkbox" />
               <span>{{ t('backup.daily') }}</span>
             </label>
-            <span class="time" :class="{ off: !dailyOn }">
+            <span class="time">
               <select v-model="dailyHour" :disabled="!dailyOn" :aria-label="t('backup.hour')">
                 <option v-for="h in HOURS" :key="h" :value="h">{{ h }}</option>
               </select>
@@ -235,21 +239,21 @@ async function saveBackup() {
                 <option v-for="m in MINUTES" :key="m" :value="m">{{ m }}</option>
               </select>
             </span>
-            <small class="faint">{{ t('backup.dailyHint') }}</small>
+            <small class="field-hint">{{ t('backup.dailyHint') }}</small>
           </div>
         </fieldset>
 
-        <!-- git follows the checkbox of the automatic copy: greyed while it is not checked -->
-        <fieldset class="when" :disabled="!enabled">
-          <legend class="label">{{ t('backup.git') }}</legend>
+        <!-- git follows the checkbox of the automatic backup: disabled while it is not checked -->
+        <fieldset class="block" :disabled="!enabled">
+          <legend class="group-title">{{ t('backup.git') }}</legend>
+          <small v-if="!enabled" class="block-off field-hint">{{ t('backup.automaticOff') }}</small>
           <label class="check">
             <input v-model="git" type="checkbox" :disabled="!gitUsable && !git" />
             <span>{{ t('backup.gitEnabled') }}</span>
           </label>
-          <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
           <small class="git-repo" :class="gitRepoClass">{{ gitRepoLine }}</small>
-          <label class="field" :class="{ off: !git }">
-            <span class="label">{{ t('backup.gitMessage') }}</span>
+          <label class="form-field">
+            <span class="field-label">{{ t('backup.gitMessage') }}</span>
             <span class="msg-line">
               <input
                 v-model="gitMessage"
@@ -268,10 +272,10 @@ async function saveBackup() {
                 {{ t('backup.gitMessageReset') }}
               </button>
             </span>
-            <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
+            <small class="field-hint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
           </label>
-          <label class="field ssh-key" :class="{ off: !git }">
-            <span class="label">{{ t('backup.gitSshKey') }}</span>
+          <label class="form-field ssh-key">
+            <span class="field-label">{{ t('backup.gitSshKey') }}</span>
             <input
               v-model="gitSshKey"
               type="text"
@@ -279,9 +283,9 @@ async function saveBackup() {
               :disabled="!git"
               :placeholder="t('backup.gitSshKeyPlaceholder')"
             />
-            <small class="faint">{{ t('backup.gitSshKeyHint') }}</small>
+            <small class="field-hint">{{ t('backup.gitSshKeyHint') }}</small>
           </label>
-          <small class="faint">{{ t('backup.gitHint') }}</small>
+          <small class="field-hint">{{ t('backup.gitHint') }}</small>
         </fieldset>
       </form>
     </div>
@@ -297,7 +301,12 @@ async function saveBackup() {
 
 <style scoped>
 .window-body {
-  padding: 14px 16px 18px;
+  padding: 10px 16px;
+}
+@container settings-page (width <= 1300px) {
+  .window-body {
+    padding: 10px 12px;
+  }
 }
 /* line that unfolds the introduction, with the chevron of the foldable titles */
 .intro-line {
@@ -320,18 +329,10 @@ async function saveBackup() {
 .form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 0 0;
+  gap: 7px;
+  padding-top: 8px;
   /* a long path wraps: it never widens the window */
   overflow-wrap: anywhere;
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.label {
-  color: var(--muted);
 }
 .check {
   display: inline-flex;
@@ -341,48 +342,50 @@ async function saveBackup() {
 }
 .check.main {
   font-weight: 600;
+  font-size: 15px;
 }
 .check input {
+  flex: none;
   accent-color: var(--gold);
   width: 15px;
   height: 15px;
 }
-.when {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 14px 12px;
-  margin: 0;
-  /* a fieldset is otherwise never narrower than its content */
-  min-width: 0;
+/* group of settings under its title, without a frame */
+.block {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  /* a fieldset is otherwise never narrower than its content */
+  min-width: 0;
 }
-.when:disabled {
-  opacity: 0.5;
+.group-title {
+  width: 100%;
+  margin-bottom: 7px;
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--gold);
 }
-.when legend {
-  padding: 0 6px;
+/* of a disabled block or field, only the controls are dimmed (the buttons are in style.css): the texts stay readable */
+:is(input, select):disabled {
+  opacity: 0.45;
 }
 .line {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-}
-.line small {
-  margin-left: 6px;
+  gap: 5px 8px;
 }
 .num {
-  width: 80px;
+  width: 64px;
 }
 .time {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.time.off {
-  opacity: 0.5;
 }
 .time select {
   padding: 5px 6px;
@@ -390,6 +393,27 @@ async function saveBackup() {
 }
 code {
   font-size: 11.5px;
+}
+.msg-line {
+  display: flex;
+  gap: 6px;
+}
+.msg-line input {
+  flex: 1;
+  min-width: 0;
+}
+.msg-line button {
+  white-space: nowrap;
+}
+.git-repo {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.git-repo:not(.ok, .error-text) {
+  font-weight: 600;
+}
+.ok {
+  color: var(--ok);
 }
 /* mark of the changes not saved: at the left of the foot, it wraps in a narrow window */
 .unsaved {
@@ -401,25 +425,5 @@ code {
   content: '●';
   margin-right: 8px;
   color: var(--gold);
-}
-.ok {
-  color: var(--ok);
-}
-.field.off {
-  opacity: 0.6;
-}
-.msg-line {
-  display: flex;
-  gap: 8px;
-}
-.msg-line input {
-  flex: 1;
-  min-width: 0;
-}
-.msg-line button {
-  white-space: nowrap;
-}
-.git-repo {
-  word-break: break-all;
 }
 </style>

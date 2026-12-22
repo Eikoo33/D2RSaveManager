@@ -360,7 +360,9 @@ const messages = {
   'backup.dirHint': 'Absolute path, outside the saves folder. Each backup goes into',
   'backup.keptCopies': 'Dated backups kept per game mode',
   'backup.keptCopiesHint':
-    'Counted per game mode: each game mode keeps its most recent dated backups, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all backups.',
+    'Counted per game mode: each game mode keeps its most recent dated backups, up to this number.',
+  'backup.keptCopiesDeleted': 'After each backup, the older ones are permanently deleted (not sent to the Recycle Bin).',
+  'backup.keptCopiesAll': '0 = keep all backups.',
   'backup.keepFewerTitle': 'Keep fewer dated backups?',
   'backup.keepFewerText':
     'Each game mode will keep its {n} most recent dated backups. The older ones will be permanently deleted at the next backup. They will not go to the Recycle Bin.',
@@ -399,7 +401,7 @@ const messages = {
   'backup.files': 'Copied files',
   'backup.git': 'Git',
   'backup.gitEnabled': 'After each backup, commit and push the game saves folder',
-  'backup.gitOff': 'Only with automatic backups enabled (box at the top).',
+  'backup.automaticOff': 'Automatic backups are off.',
   'backup.gitMessage': 'Commit message',
   'backup.gitMessageHint': '{date}, {time} and {trigger} are replaced. Empty: default message. Example: {example}',
   'backup.gitMessageExampleTrigger': 'Manual',

@@ -362,7 +362,9 @@ const messages: Record<Key, string> = {
   'backup.dirHint': 'Chemin absolu, en dehors du dossier des sauvegardes. Chaque backup va dans',
   'backup.keptCopies': 'Backups datés gardés par mode de jeu',
   'backup.keptCopiesHint':
-    'Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille). 0 = garder tous les backups.',
+    'Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre.',
+  'backup.keptCopiesDeleted': 'Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille).',
+  'backup.keptCopiesAll': '0 = garder tous les backups.',
   'backup.keepFewerTitle': 'Garder moins de backups datés ?',
   'backup.keepFewerText':
     'Chaque mode de jeu gardera ses {n} backups datés les plus récents. Les plus anciens seront supprimés définitivement au prochain backup. Ils ne passeront pas par la corbeille.',
@@ -401,7 +403,7 @@ const messages: Record<Key, string> = {
   'backup.files': 'Fichiers copiés',
   'backup.git': 'Git',
   'backup.gitEnabled': 'Après chaque backup, commit et push du dossier des sauvegardes du jeu',
-  'backup.gitOff': 'Seulement avec le backup automatique activé (case en haut).',
+  'backup.automaticOff': 'Les backups automatiques sont désactivés.',
   'backup.gitMessage': 'Message du commit',
   'backup.gitMessageHint': '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. Exemple : {example}',
   'backup.gitMessageExampleTrigger': 'Manuelle',
