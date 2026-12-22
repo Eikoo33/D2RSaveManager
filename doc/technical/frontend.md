@@ -232,14 +232,14 @@ The header shows the file name in a `.badge` pill, then the gold of the stash. T
 
 A collapsible "Layout" block shows the normal tabs as 10 × 10 grids (`ItemGrid`, shared with `CharacterLayout`): all of them, or the chosen tab.
 
-Its place depends on the width of the sheet (Backlog task TASK-51). CSS alone places it, with the container query `@container stash-sheet (width >= 766px)`. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
+Its place depends on the width of the sheet (Backlog task TASK-51). CSS alone places it. The two columns are the base rules, and the container query `@container stash-sheet (width < 776px)` holds the rules of the narrow sheet. `.detail` is the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
 
 | Width | Arrangement |
 |---|---|
 | wide | two columns from top to bottom: layout then list on the left, item card column on the right, from the top |
-| narrow | the layout over the whole width, then the list and the card column side by side |
+| narrow | one column over the whole width: the layout, the list, then the card column |
 
-The body has no layout variant class, only `.full` for the Runes, Gems and Materials tabs.
+The body has no layout variant class, only `.full` for the Runes, Gems and Materials tabs. The narrow rule leaves `.full` out (`.body:not(.full)`): these tabs have no card, and their list keeps the rest of the height.
 
 ### Items and hidden items
 
@@ -258,9 +258,17 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 
 ### Preview and scrolling
 
-- The item preview is as wide as on the character sheet: 360 px, and 300 px below 1200 px of width. The list takes the rest.
+On a wide sheet (two columns):
+
+- The item preview is 360 px wide, as on the character sheet. The list takes the rest.
 - As on the character sheet, the list scrolls inside itself (300 px at least).
 - The whole sheet scrolls when the layout and that minimum do not fit. The preview sticks at the top of the visible part (`.preview-column`).
+
+On a narrow sheet (one column):
+
+- The list is 300 px high (`grid-template-rows: auto var(--list-min-height) auto`). It scrolls inside itself.
+- The preview is under the list, 14 px lower, over the whole width. It takes the height of its content (`contain: none` on `.preview-column`).
+- The preview does not stick (`position: static`): it scrolls with the sheet. Selecting an item does not scroll the sheet to it.
 
 ### Collapsible groups
 

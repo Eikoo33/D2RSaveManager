@@ -415,7 +415,7 @@ Four test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items |
+| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the one-column body of the sheets in a narrow window |
 | `src/localStyles.test.ts` | `style.css`, `App.vue` and every component of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app` and cancelled only by the frame of a window, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
@@ -448,6 +448,13 @@ The lists of these tests are exact sets, like the ledgers:
 - It also checks the order of the three ranks on `--panel`: `--text` above `--muted`, `--muted` above `--faint`.
 - A change of one of these colours, or of one of these backgrounds, must keep the floors. The measured ratios are in [ui-design.md, Contrast of the texts](../technical/ui-design.md#contrast-of-the-texts).
 
+`style.test.ts` also guards the body of the two sheets, `CharacterDetail` and `StashDetail`, in a narrow window. Each sheet puts its one-column rules in a container query.
+
+- The rules of `.body`, `.preview-column` and `.preview` for the wide sheet are written before the query. None of them follows it, outside a media query. Otherwise a wide rule would win over the narrow one.
+- The threshold of the query is checked against the widths it comes from. Without the 10 px scroll bar (`SCROLL_BAR`), the card (`--preview-width`) and the column gap, it leaves at least `ITEM_ROW` (384 px) to the left column.
+- `ITEM_ROW` is the width under which the name, the status values and the buttons of an item row overlap. It is a measure taken in Edge on the reference saves, in both languages. Take it again when the content of an item row changes.
+- The base width of a quest table, its frame included, stays within `ITEM_ROW`.
+
 Two more rules go with these lists:
 
 - A literal that left its component must leave `COLOURS`, `RADII` or `FONTS`. A component that no longer exists must leave them too.
@@ -460,6 +467,7 @@ What a developer does:
 - `localStyles.test.ts` refuses a literal colour written in three components or more. Give such a colour a variable.
 - Build a new dialog on `PopWindow`. Add it to the list of `style.test.ts`.
 - Add a new window of a tab to the list of its view in `windows.test.ts`.
+- Change the threshold of a sheet together with the widths it is computed from.
 
 #### Windows and layouts are looked at in a browser
 
