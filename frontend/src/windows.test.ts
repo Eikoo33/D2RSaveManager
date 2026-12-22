@@ -73,10 +73,16 @@ describe('windows of the tabs', () => {
 
   it.each([
     ['Collection', CollectionView, 'Collection'],
-    ['Backups', BackupSettings, 'Backup of the saves'],
     ['Scans', ScansView, 'Scans of the saves'],
   ])('frames the page of the %s tab as one window', (_tab, view, title) => {
     expect(windows(show(view))).toEqual([['card', title]])
+  })
+
+  it('frames the settings of the backups, then their history', () => {
+    expect(windows(show(BackupSettings))).toEqual([
+      ['card', 'Backup of the saves'],
+      ['history', 'History'],
+    ])
   })
 
   it('frames the list of the backups to restore', () => {
