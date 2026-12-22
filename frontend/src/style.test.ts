@@ -385,3 +385,65 @@ describe('recessed grids', () => {
     expect(scoped(component)).not.toContain('border-radius')
   })
 })
+
+describe('marks of the item shown and of the item picked', () => {
+  // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
+  const tile = '#app .tile:is(.sel, .picked, .shown)'
+  const row = '#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel))'
+  const child = '#app .result:has(> .row.child.sel)'
+  const owners = ['ItemGrid', 'EquipmentDoll', 'CollectionTile', 'ItemsView', 'CharacterDetail', 'StashDetail']
+
+  it('gives the same gold frame to the item shown and to the item picked', () => {
+    const mark = rule(css, tile)
+    expect(mark).toContain('border-color: var(--gold);')
+    expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+  })
+
+  it('fills a marked tile with gold, except an unusable item, which keeps the red of the game', () => {
+    expect(rule(css, `${tile}:not(.unusable)`)).toContain('background: linear-gradient(')
+    expect(rule(scoped('ItemGrid'), '.tile.unusable')).toContain('background: var(--unusable-bg);')
+    expect(rule(scoped('EquipmentDoll'), '.tile.unusable')).toContain('background: var(--unusable-bg);')
+  })
+
+  it('lights the row of the item shown, with a gold mark on its left', () => {
+    const mark = rule(css, row)
+    expect(mark).toMatch(
+      /background-image:\s*linear-gradient\(var\(--gold\), var\(--gold\)\),\s*linear-gradient\(90deg,/,
+    )
+    expect(mark).toMatch(/background-size:\s*3px 100%,/)
+  })
+
+  it('puts the gold mark of a copy after the indent, on the line of its group', () => {
+    expect(rule(css, child)).toMatch(/background-position:\s*20px 0,/)
+    expect(rule(css, child)).toMatch(/background-size:\s*3px 100%,\s*calc\(100% - 20px\) 100%;/)
+  })
+
+  it.each(owners)('leaves the marks of %s to the shared rules', (component) => {
+    expect(scoped(component)).not.toMatch(/\.(sel|picked|shown)\b/)
+  })
+
+  it('uses the blue of the former mark nowhere', () => {
+    for (const source of [css, ...Object.values(components)]) expect(source).not.toContain('var(--selected)')
+  })
+
+  it('ticks the picked rows in gold', () => {
+    for (const component of ['CharacterDetail', 'StashDetail']) {
+      expect(rule(scoped(component), '.pick')).toContain('accent-color: var(--gold);')
+    }
+  })
+})
+
+describe('square corners of the items', () => {
+  it.each([
+    'CharacterDetail',
+    'CharacterLayout',
+    'CollectionTile',
+    'ItemMoveDialog',
+    'ItemTile',
+    'ItemsView',
+    'MoveSelectionBar',
+    'StashDetail',
+  ])('leaves no rounded corner in %s', (component) => {
+    expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
+  })
+})

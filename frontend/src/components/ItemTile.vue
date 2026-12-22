@@ -5,11 +5,11 @@ import DuplicateMark from './DuplicateMark.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Contenu d'une tuile d'objet (tampon et panneau des favoris de l'onglet Transfert, objets de « Déplacer vers… ») :
- * image réduite, puis le nom dans la couleur de sa qualité, le propriétaire et le contenant, chacun sur une ligne.
- * L'objet est un objet décrit ou l'instantané d'un favori. Le cadre et les actions de la tuile restent à son
- * conteneur (`.tile-grid` de style.css pour une grille de tuiles). Un identifiant du jeu en double (`duplicateId`) est
- * marqué dans le coin haut gauche de l'image ; un nombre d'exemplaires (`times`) suit le nom (×N).
+ * Content of an item tile (buffer and favourites panel of the Transfer tab, items of "Move to…"): reduced image, then
+ * the name in the colour of its quality, the owner and the container, each on one line. The item is a described item or
+ * the snapshot of a favourite. The frame and the actions of the tile belong to its container (`.tile-grid` of style.css
+ * for a grid of tiles). A duplicated game identifier (`duplicateId`) is marked in the top left corner of the image; a
+ * number of copies (`times`) follows the name (×N).
  */
 defineProps<{
   item: DescribedItem | FavouriteItem
@@ -47,7 +47,7 @@ defineProps<{
   flex: 1;
   min-width: 0;
 }
-/* l'image, et la marque d'identifiant en double posée dans son coin haut gauche */
+/* the image, and the mark of a duplicated identifier in its top left corner */
 .icon-box {
   position: relative;
   display: flex;
@@ -58,7 +58,6 @@ defineProps<{
   top: -2px;
   left: -2px;
   padding: 1px;
-  border-radius: 3px;
   background: rgba(8, 7, 6, 0.8);
 }
 .text {
@@ -74,12 +73,12 @@ defineProps<{
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* nombre d'exemplaires d'un favori, après son nom */
+/* number of copies of a favourite, after its name */
 .times {
   margin-left: 6px;
   color: var(--duplicate);
 }
-/* le propriétaire, puis la place dessous, plus petits : trois lignes tiennent dans une tuile de 64 px */
+/* the owner, then the place below, smaller: three lines fit in a tile of 64 px */
 .owner,
 .place {
   font-size: 12px;

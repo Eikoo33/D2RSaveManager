@@ -9,6 +9,7 @@ import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, outOfFile, startRe
 import BufferMark from './BufferMark.vue'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
+import PickMark from './PickMark.vue'
 
 /**
  * Item grid as in the game (inventory, personal stash, tab of a shared stash): each item takes its real size
@@ -128,6 +129,8 @@ const footprint = computed(() => {
       :class="[tileTone(r), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
       :style="placed(r)"
       :title="r.item.name"
+      :aria-pressed="isPicked(r.id)"
+      :aria-current="r.id === selectedId || undefined"
       :draggable="movable"
       @click="emit('select', r)"
       @mouseenter="emit('hover', r)"
@@ -143,6 +146,7 @@ const footprint = computed(() => {
         <FavouriteMark class="corner corner-bottom" :item-id="r.id" />
       </template>
       <DuplicateMark v-if="r.duplicateId" class="corner corner-left" />
+      <PickMark v-if="isPicked(r.id)" class="corner corner-left corner-bottom" />
     </button>
   </div>
 </template>
@@ -208,18 +212,10 @@ const footprint = computed(() => {
 .tile:hover {
   background: rgba(60, 48, 34, 0.9);
 }
-.tile.sel {
-  outline: 2px solid var(--selected);
-  outline-offset: -1px;
-  background: rgba(24, 40, 78, 0.9);
-}
-/* unusable item: red background of the game, kept on hover and when the item is shown (rule placed after .sel) */
+/* unusable item: red background of the game, kept on hover and under the gold mark of the item shown
+   or picked (style.css) */
 .tile.unusable {
   background: var(--unusable-bg);
-}
-/* item picked for a move: gold inner edge, distinct from the item shown (sel) */
-.tile.picked {
-  box-shadow: inset 0 0 0 2px var(--gold);
 }
 /* item of the buffer: its mark in the top right corner of the image */
 .tile .corner {

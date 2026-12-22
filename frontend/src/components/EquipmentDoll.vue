@@ -9,6 +9,7 @@ import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, outOfFile, startRe
 import BufferMark from './BufferMark.vue'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
+import PickMark from './PickMark.vue'
 
 /** slot of the doll: position and size in cells; numbers of the game (main weapon, then secondary) */
 export interface DollSlot {
@@ -128,6 +129,8 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
         :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword, slotItem(slot)!.item.category), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
+        :aria-pressed="isPicked(slotItem(slot)!.id)"
+        :aria-current="slotItem(slot)!.id === selectedId || undefined"
         :draggable="movable"
         @click="emit('select', slotItem(slot)!)"
         @mouseenter="emit('hover', slotItem(slot)!)"
@@ -143,6 +146,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
           <FavouriteMark class="corner corner-bottom" :item-id="slotItem(slot)!.id" />
         </template>
         <DuplicateMark v-if="slotItem(slot)!.duplicateId" class="corner corner-left" />
+        <PickMark v-if="isPicked(slotItem(slot)!.id)" class="corner corner-left corner-bottom" />
       </button>
     </div>
   </div>
@@ -196,18 +200,10 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
 .tile:hover {
   background: rgba(60, 48, 34, 0.9);
 }
-.tile.sel {
-  outline: 2px solid var(--selected);
-  outline-offset: -1px;
-  background: rgba(24, 40, 78, 0.9);
-}
-/* unusable item: red background of the game, kept on hover and when the item is shown (rule placed after .sel) */
+/* unusable item: red background of the game, kept on hover and under the gold mark of the item shown
+   or picked (style.css) */
 .tile.unusable {
   background: var(--unusable-bg);
-}
-/* item picked for a move: gold inner edge, distinct from the item shown (sel) */
-.tile.picked {
-  box-shadow: inset 0 0 0 2px var(--gold);
 }
 /* item of the buffer: its mark in the top right corner of the image */
 .tile .corner {

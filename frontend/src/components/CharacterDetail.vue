@@ -690,7 +690,6 @@ header {
   width: 76px;
   height: 76px;
   flex: none;
-  border-radius: 10px;
   border: 2px solid var(--border-strong);
   object-fit: cover;
   background: #000;
@@ -699,7 +698,7 @@ header {
 .portrait.abbr {
   display: grid;
   place-items: center;
-  font-family: Georgia, serif;
+  font-family: var(--display);
   font-size: 26px;
   font-weight: 700;
   background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
@@ -850,14 +849,14 @@ h2 {
   flex: none;
   max-width: 45%;
 }
-/* the whole row (checkbox, item, buffer button) carries the frame: hover, selection, checked item */
+/* the whole row (checkbox, item, buffer button) is lit: hover, item shown (gold mark of style.css). A picked item is told
+   by its ticked checkbox */
 .row {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 0 4px;
   border: 1px solid transparent;
-  border-radius: 6px;
 }
 .row .item,
 .row .item:hover:not(:disabled) {
@@ -870,18 +869,10 @@ h2 {
   flex: none;
   width: 16px;
   margin: 0;
+  accent-color: var(--gold);
 }
 .row:hover {
   background: var(--panel-3);
-}
-.row:has(> .item.sel) {
-  background: #2a2118;
-}
-.row:has(> .item.sel):not(.picked) {
-  border-color: var(--gold-dim);
-}
-.row.picked {
-  border-color: var(--gold);
 }
 .small {
   font-size: 12px;

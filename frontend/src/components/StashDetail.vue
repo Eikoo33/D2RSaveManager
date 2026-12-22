@@ -472,13 +472,12 @@ h2 {
 .chip {
   padding: 3px 9px;
   font-size: 12.5px;
-  border-radius: 999px;
   background: var(--panel-2);
   border-color: var(--border);
 }
 .chip.on {
   border-color: var(--gold);
-  background: #3a2b1c;
+  background: #2a2118;
   color: var(--gold);
 }
 .chip.empty:not(.on) {
@@ -653,14 +652,14 @@ h2 {
   flex: none;
   max-width: 45%;
 }
-/* the whole row (checkbox, item, buffer button) carries the frame: hover, selection, checked item */
+/* the whole row (checkbox, item, buffer button) is lit: hover, item shown (gold mark of style.css). A picked item is told
+   by its ticked checkbox */
 .row {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 0 4px;
   border: 1px solid transparent;
-  border-radius: 6px;
 }
 .row .item,
 .row .item:hover:not(:disabled) {
@@ -673,18 +672,10 @@ h2 {
   flex: none;
   width: 16px;
   margin: 0;
+  accent-color: var(--gold);
 }
 .row:hover {
   background: var(--panel-3);
-}
-.row:has(> .item.sel) {
-  background: #2a2118;
-}
-.row:has(> .item.sel):not(.picked) {
-  border-color: var(--gold-dim);
-}
-.row.picked {
-  border-color: var(--gold);
 }
 .small {
   font-size: 12px;
@@ -712,7 +703,6 @@ h2 {
   justify-content: space-between;
   gap: 8px;
   padding: 5px 8px;
-  border-radius: 6px;
   background: var(--panel-2);
   border: 1px solid var(--border);
   text-align: left;

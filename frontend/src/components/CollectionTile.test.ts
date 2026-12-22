@@ -5,7 +5,7 @@ import { itemIcon, itemImage } from '../itemIcons'
 import { store } from '../store'
 import CollectionTile from './CollectionTile.vue'
 
-/** entrée du mur : un unique possédé, sauf ce que `over` change */
+/** entry of the wall: an owned unique, except what `over` changes */
 function entry(over: Partial<CollectionEntry> = {}): CollectionEntry {
   return {
     key: 'unique:0',
@@ -28,8 +28,8 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
 })
 
-describe('tuile du mur de la collection', () => {
-  it('montre une entrée trouvée par son image et son nom, dans un bouton qui dit son état', () => {
+describe('tile of the collection wall', () => {
+  it('shows a found entry by its image and its name, in a button that tells its state', () => {
     const w = mount(CollectionTile, { props: { entry: entry() } })
     const button = w.get('button')
     expect(button.classes()).toContain('owned')
@@ -42,13 +42,13 @@ describe('tuile du mur de la collection', () => {
     expect(w.find('.new').exists()).toBe(false)
   })
 
-  it('n’ouvre rien au clic sur une entrée manquante', async () => {
+  it('opens nothing on a click on a missing entry', async () => {
     const w = mount(CollectionTile, { props: { entry: missing() } })
     await w.get('.tile').trigger('click')
     expect(w.emitted('open')).toBeUndefined()
   })
 
-  it('montre une entrée manquante grisée, sans bouton, avec son nom et son état', () => {
+  it('shows a missing entry greyed, without a button, with its name and its state', () => {
     const w = mount(CollectionTile, { props: { entry: missing({ key: 'set:139', name: 'Codex', setItemId: 139 }) } })
     expect(w.find('button').exists()).toBe(false)
     const tile = w.get('.tile')
@@ -58,7 +58,7 @@ describe('tuile du mur de la collection', () => {
     expect(w.get('.name').classes()).toContain('q-set')
   })
 
-  it('marque discrètement une entrée trouvée qui n’est plus possédée', () => {
+  it('marks discreetly a found entry that is no longer owned', () => {
     const w = mount(CollectionTile, { props: { entry: entry({ state: 'notOwned' }) } })
     const button = w.get('button')
     expect(button.classes()).toContain('notOwned')
@@ -66,7 +66,7 @@ describe('tuile du mur de la collection', () => {
     expect(w.get('.gone').attributes('aria-hidden')).toBe('true')
   })
 
-  it('marque une nouveauté, et la dit dans le nom accessible', () => {
+  it('marks a new find, and tells it in the accessible name', () => {
     const find = { foundAt: 1, origin: 'chronicle' as const, source: null, novelty: true }
     const w = mount(CollectionTile, { props: { entry: entry({ find }) } })
     expect(w.get('button').classes()).toContain('novelty')
@@ -74,7 +74,7 @@ describe('tuile du mur de la collection', () => {
     expect(w.get('.new').text()).toBe('New')
   })
 
-  it('dessine un mot runique par ses runes côte à côte, dans l’ordre, et son nom dessous', () => {
+  it('draws a runeword by its runes side by side, in order, and its name below', () => {
     const runeword = entry({
       key: 'runeword:spirit',
       name: 'Spirit',
@@ -90,7 +90,7 @@ describe('tuile du mur de la collection', () => {
     expect(w.get('.name').classes()).toContain('q-runeword')
   })
 
-  it('dessine le pictogramme de sa catégorie pour une rune ou un objet sans image', () => {
+  it('draws the pictogram of its category for a rune or an item without an image', () => {
     const w = mount(CollectionTile, {
       props: { entry: missing({ key: 'runeword:x', code: null, category: null, runes: ['zzz'] }) },
     })
@@ -103,27 +103,30 @@ describe('tuile du mur de la collection', () => {
     expect(rune.findAll('svg.pic-svg')).toHaveLength(1)
   })
 
-  it('émet l’ouverture avec son bouton, et se dit affichée', async () => {
+  it('emits the opening with its button, and tells that it is shown', async () => {
     const w = mount(CollectionTile, { props: { entry: entry(), shown: true } })
     expect(w.get('button').classes()).toContain('shown')
+    expect(w.get('button').attributes('aria-current')).toBe('true')
+    const closed = mount(CollectionTile, { props: { entry: entry() } })
+    expect(closed.get('button').attributes('aria-current')).toBeUndefined()
     await w.get('button').trigger('click')
     expect(w.emitted('open')).toEqual([[w.get('button').element]])
   })
 
-  it('écrit plus petit un nom dont un mot sortirait de la tuile, et garde la taille des autres', () => {
+  it('writes smaller a name with a word that would leave the tile, and keeps the size of the others', () => {
     const long = mount(CollectionTile, { props: { entry: entry({ name: 'Messerschmidt’s Reaver' }) } })
     expect(long.get('.name').classes()).toContain('tightest')
     const short = mount(CollectionTile, { props: { entry: entry() } })
     expect(short.get('.name').classes()).toEqual(['name', 'q-unique'])
   })
 
-  it('garde la taille du nom d’un mot runique, dont la tuile s’élargit', () => {
+  it('keeps the size of the name of a runeword, whose tile widens', () => {
     const runeword = entry({ key: 'runeword:x', name: 'Messerschmidt’s Reaver', runes: ['r07'] })
     const w = mount(CollectionTile, { props: { entry: runeword } })
     expect(w.get('.name').classes()).toEqual(['name', 'q-runeword'])
   })
 
-  it('suit la langue de l’interface pour son état', () => {
+  it('follows the language of the interface for its state', () => {
     store.status!.language = 'fr'
     const w = mount(CollectionTile, { props: { entry: entry({ state: 'notOwned' }) } })
     expect(w.get('button').attributes('aria-label')).toBe('The Gnasher (trouvé, plus possédé)')
