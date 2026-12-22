@@ -139,6 +139,7 @@ followFavourites()
     <ItemFilters :filters="query" :facets="result" @change="change" @reset="change(NO_FILTER)" />
 
     <main class="results window">
+      <h2 class="window-title">{{ t('tab.items') }}</h2>
       <div class="toolbar">
         <div>
           <b>{{ result?.total ?? '…' }}</b> {{ result ? tCount('items.count', result.total) : t('items.count') }}
@@ -156,64 +157,66 @@ followFavourites()
         </label>
         <ExportMenu />
       </div>
-      <div ref="listEl" class="list scroll">
-        <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
-        <template v-for="g in entries" :key="g.key">
-          <button
-            v-if="isGroup(g)"
-            class="row group-row"
-            :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
-            :aria-expanded="expanded.has(g.key)"
-            @click="toggleGroup(g)"
-          >
-            <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
-            <div class="col-name">
-              <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
-                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
-                >{{ g.items[0].item.name }}
-                <BufferMark :item-id="g.items.map((r) => r.id)" />
-                <FavouriteMark :item-id="g.items.map((r) => r.id)" />
-                <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
+      <div class="card-beside">
+        <div ref="listEl" class="list scroll">
+          <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
+          <template v-for="g in entries" :key="g.key">
+            <button
+              v-if="isGroup(g)"
+              class="row group-row"
+              :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
+              :aria-expanded="expanded.has(g.key)"
+              @click="toggleGroup(g)"
+            >
+              <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
+              <div class="col-name">
+                <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
+                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
+                  >{{ g.items[0].item.name }}
+                  <BufferMark :item-id="g.items.map((r) => r.id)" />
+                  <FavouriteMark :item-id="g.items.map((r) => r.id)" />
+                  <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
+                </div>
+                <div class="faint small">
+                  {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                </div>
               </div>
-              <div class="faint small">
-                {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+              <div class="col-props" />
+              <div class="col-owner">
+                <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
+                <div class="faint small owners-summary">
+                <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
+                  <template v-if="i">, </template>
+                  <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
+                </template>
+                <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
               </div>
-            </div>
-            <div class="col-props" />
-            <div class="col-owner">
-              <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
-              <div class="faint small owners-summary">
-              <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
-                <template v-if="i">, </template>
-                <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
-              </template>
-              <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
-            </div>
-            </div>
-          </button>
-          <ItemResultRow
-            v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
-            :key="r.id"
-            :record="r"
-            :selected="selected?.id === r.id"
-            :child="isGroup(g)"
-            @select="selected = r"
-          />
-        </template>
-        <div v-if="result && entries.length < result.entryTotal" class="more">
-          <button :disabled="loading" @click="search(false)">
-            {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
-          </button>
+              </div>
+            </button>
+            <ItemResultRow
+              v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
+              :key="r.id"
+              :record="r"
+              :selected="selected?.id === r.id"
+              :child="isGroup(g)"
+              @select="selected = r"
+            />
+          </template>
+          <div v-if="result && entries.length < result.entryTotal" class="more">
+            <button :disabled="loading" @click="search(false)">
+              {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
+            </button>
+          </div>
         </div>
+        <ItemCardColumn
+          v-if="selected"
+          :item="selected.item"
+          :item-id="selected.id"
+          :place="selected"
+          @close="selected = null"
+        />
       </div>
     </main>
-
-    <aside class="preview-window window">
-      <div class="preview scroll">
-        <ItemCardColumn v-if="selected" :item="selected.item" :item-id="selected.id" :place="selected" />
-        <div v-else class="empty faint" v-html="t('items.pick')" />
-      </div>
-    </aside>
   </div>
 </template>
 
@@ -221,7 +224,7 @@ followFavourites()
 <style scoped>
 .layout {
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr) 360px;
+  grid-template-columns: 264px minmax(0, 1fr);
   gap: var(--window-gap);
   height: 100%;
   min-height: 0;
@@ -236,10 +239,6 @@ followFavourites()
 }
 .spacer {
   flex: 1;
-}
-.list {
-  flex: 1;
-  min-height: 0;
 }
 .group-row:hover,
 .group-row.open {
@@ -283,10 +282,5 @@ followFavourites()
 .preview {
   min-height: 0;
   padding: 12px;
-}
-@media (max-width: 1200px) {
-  .layout {
-    grid-template-columns: 250px minmax(0, 1fr) 300px;
-  }
 }
 </style>

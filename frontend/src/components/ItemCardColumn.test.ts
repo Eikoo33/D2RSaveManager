@@ -137,6 +137,14 @@ describe('card of an item, docked or floating', () => {
     expect(column().get('.card-column').classes()).toEqual(['card-column'])
   })
 
+  it('is closed by the button of its band when it is docked in a page that listens to the closing', async () => {
+    const onClose = vi.fn()
+    const w = column({ place: record(), onClose })
+    expect(w.get('.where').classes()).toEqual(['where', 'closable'])
+    await w.get('.where button.close').trigger('click')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('floats when its page says so', () => {
     expect(column({ floating: true }).get('.card-column').classes()).toEqual(['card-column', 'floating'])
   })
@@ -162,9 +170,9 @@ describe('floating card of an item, a dialog', () => {
   })
 
   it.each([
-    ['its page does not listen to the closing', { floating: true }],
-    ['it is docked', { onClose: () => {} }],
-  ])('has no close button when %s', (_, props) => {
+    ['floating', { floating: true }],
+    ['docked', {}],
+  ])('has no close button when it is %s and its page does not listen to the closing', (_, props) => {
     expect(column({ place: record(), ...props }).find('button.close').exists()).toBe(false)
   })
 

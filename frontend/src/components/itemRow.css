@@ -26,11 +26,13 @@
 .col-owner {
   min-width: 0;
 }
-@media (max-width: 1200px) {
-  .col-props {
+/* window of 1300 px or less (.card-beside of style.css) with a card open: the status marks give their place to the card,
+   and come back when it closes */
+@container card-beside (width <= 1002px) {
+  .card-beside:has(> .card-column) .col-props {
     display: none;
   }
-  .row {
+  .card-beside:has(> .card-column) .row {
     grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr);
   }
 }

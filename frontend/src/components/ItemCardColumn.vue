@@ -15,13 +15,14 @@ import UniquePanel from './UniquePanel.vue'
 
 /**
  * Card of an item, wherever the application shows one: a column of three blocks, each in its frame.
- * 1. the description, never cut; above it a band with the owner, the place and the size of the item (`place`), or its
- *    size alone (`size`), or no band;
+ * 1. the description, the last block to scroll; above it a band with the owner, the place and the size of the item
+ *    (`place`), or its size alone (`size`), or no band;
  * 2. the favourite lists that hold the item, except on a read-only sheet;
  * 3. the pieces of its set, or the copies of the unique or of the runeword, unless `copies` is false.
  * Docked in its page by default, with the square frame of the panels; `floating` gives it the rounded look of what
- * floats, and its band becomes the grip that moves the card. A floating card is a dialog, and its band has a ✕ when the
- * page listens to `close`. The page places the column and gives its width.
+ * floats, and its band becomes the grip that moves the card. A floating card is a dialog. The band has a ✕ when the page
+ * listens to `close`. The page places the column and gives its width, or puts it beside a list with `.card-beside`
+ * (style.css).
  */
 const props = withDefaults(
   defineProps<{
@@ -59,11 +60,11 @@ watch(() => props.item, keepInside, { flush: 'post' })
       <div
         v-if="place || (size && item.invWidth && item.invHeight)"
         class="where"
-        :class="{ grip: floating, closable: floating && onClose }"
+        :class="{ grip: floating, closable: onClose }"
         @pointerdown="startDrag"
       >
         <button
-          v-if="floating && onClose"
+          v-if="onClose"
           type="button"
           class="ghost close"
           :title="t('close')"
@@ -116,7 +117,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
   /* room for the mark of the grip */
   padding-left: 20px;
 }
-/* whatever the height of the column, the description keeps its own */
+/* whatever the height of the column, the description keeps its own, except beside a list (.card-beside of style.css) */
 .description {
   flex: none;
 }
@@ -130,6 +131,7 @@ watch(() => props.item, keepInside, { flush: 'post' })
 }
 /* room for the close button, in the corner of the band */
 .where.closable {
+  position: relative;
   padding-right: 40px;
 }
 .close {
