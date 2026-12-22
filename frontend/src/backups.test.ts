@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type BackupOverview, type BackupRun } from './api'
-import { backups, causes, keepOverview, newBackups, readBackups, readOverview, runBackup } from './backups'
+import { api, type BackupOverview, type BackupRun, type Status } from './api'
+import { backups, causes, copyDay, keepOverview, newBackups, readBackups, readOverview, runBackup } from './backups'
+import { store } from './store'
 
 /** state of the backups whose last run is `lastRun` (its number), or none yet */
 const overview = (lastRun: number | null, dir = 'D:\\Backups') =>
@@ -119,5 +120,15 @@ describe('Back up now', () => {
     expect(backups.overview).toEqual(overview(1))
     expect(backups.finishedRuns).toBe(0)
     expect(runs).not.toHaveBeenCalled()
+  })
+})
+
+describe('day of a dated backup', () => {
+  it.each([
+    ['en', 'Wednesday, December 16, 2026'],
+    ['fr', 'mercredi 16 décembre 2026'],
+  ] as const)('is written in full in the language of the interface (%s)', (language, written) => {
+    store.status = { language } as Status
+    expect(copyDay({ day: '20261216-ROTW', date: '2026-12-16', characterCount: 1 })).toBe(written)
   })
 })

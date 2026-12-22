@@ -317,6 +317,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
   it('opens every dialog in the shared window', () => {
     expect(using(/<PopWindow\b/)).toEqual([
       'AboutDialog',
+      'BackupSheet',
       'CollectionRestoreDialog',
       'DataImportDialog',
       'DialogHost',
@@ -776,13 +777,18 @@ describe('page of the backups', () => {
     expect(rule(scoped('BackupRestore'), '.character-row :deep(.check)')).toContain('display: none;')
   })
 
-  it('hides the four windows behind the sheet of a character, which covers the page', () => {
-    expect(rule(scoped('BackupView'), '.backup-view')).toContain('position: relative;')
-    expect(rule(scoped('BackupView'), '.settings-grid:has(.backup-sheet)')).toContain('visibility: hidden;')
-    const sheet = rule(scoped('BackupRestore'), '.backup-sheet')
-    expect(sheet).toContain('position: absolute;')
-    expect(sheet).toContain('inset: 0;')
-    expect(sheet).toContain('visibility: visible;')
+  it('writes the result of a restore in a band of the full width, under the header of the sheet', () => {
+    expect(rule(scoped('CharacterDetail'), 'header')).toContain('flex-wrap: wrap;')
+    const band = rule(scoped('BackupSheet'), '.outcome')
+    expect(band).toContain('flex: 0 0 100%;')
+    // after ✕, the last element of the header
+    expect(band).toContain('order: 1;')
+    // the path where the character was set aside has no space
+    expect(band).toContain('overflow-wrap: anywhere;')
+  })
+
+  it('shows the keyboard focus on a row of the characters of a backup', () => {
+    expect(rule(scoped('BackupRestore'), '.character:focus-visible')).toContain('outline: 2px solid var(--gold);')
   })
 
   it('folds the rows of the history on the width of the page, not of the browser window', () => {

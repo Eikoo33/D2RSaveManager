@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
-import { api, type BackupOverview, type BackupRun } from './api'
-import { t, type Key } from './i18n'
+import { api, type BackupCopy, type BackupOverview, type BackupRun } from './api'
+import { locale, t, type Key } from './i18n'
 import { usePagedHistory } from './pagedHistory'
 
 // State of the backups shared by the views of the Backups tab: each view reads it here, none keeps its own copy.
@@ -44,6 +44,11 @@ export async function readBackups() {
 /** why files, or the whole run, could not be copied: every cause as the API serves it, empty without a failure */
 export function causes(run: BackupRun): string[] {
   return run.failures
+}
+
+/** day of a dated backup (`2026-12-16`) in full, in the language of the interface */
+export function copyDay(copy: BackupCopy): string {
+  return new Date(`${copy.date}T00:00:00`).toLocaleDateString(locale.value, { dateStyle: 'full' })
 }
 
 /** what started a run, as its badge says it */

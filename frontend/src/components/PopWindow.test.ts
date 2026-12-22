@@ -172,7 +172,7 @@ describe('window that opens over a page', () => {
     const around = Object.entries(sources).filter(
       ([path, text]) => path === '../App.vue' || text.includes('<PopWindow'),
     )
-    expect(around).toHaveLength(7)
+    expect(around).toHaveLength(8)
     for (const [path, text] of around) {
       const style = text.split('<style scoped>')[1]
       const styled = veil.filter((name) => new RegExp(`\\.${name}(?![\\w-])`).test(style))
