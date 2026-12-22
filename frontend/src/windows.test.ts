@@ -78,9 +78,10 @@ describe('windows of the tabs', () => {
     expect(windows(show(view))).toEqual([['card', title]])
   })
 
-  it('frames the settings of the backups, then their history', () => {
+  it('frames the state of the backups, their settings, then their history', () => {
     expect(windows(show(BackupSettings))).toEqual([
-      ['card', 'Backup of the saves'],
+      ['state', 'Backup of the saves'],
+      ['card', 'Settings'],
       ['history', 'History'],
     ])
   })

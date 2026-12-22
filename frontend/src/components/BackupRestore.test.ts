@@ -86,6 +86,11 @@ async function view() {
 }
 
 describe('list of the backups', () => {
+  it('leaves the opening of the whole backup folder to the state window', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    expect((await view()).text()).not.toContain('Open the backup folder')
+  })
+
   it('lists the dated backups, the most recent first, with their date and their number of characters', async () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
@@ -659,84 +664,27 @@ describe('restore', () => {
   })
 })
 
-describe('opening of the backup folder', () => {
-  it('the header opens the backup folder in the Explorer', async () => {
-    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
-    const open = vi.spyOn(api, 'openBackupFolder').mockResolvedValue(undefined)
-    const w = await view()
-    const button = w.find('.restore-head button.open-folder')
-    expect(button.text()).toBe('Open the backup folder')
-    expect(button.classes()).not.toContain('ghost')
-    expect(button.attributes('disabled')).toBeUndefined()
-    await button.trigger('click')
-    await flushPromises()
-    expect(open).toHaveBeenCalledOnce()
-    expect(w.find('.error-text').exists()).toBe(false)
-  })
-
-  it('a refused opening: the message of the backend, cleared by the next successful try', async () => {
-    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
-    const open = vi
-      .spyOn(api, 'openBackupFolder')
-      .mockRejectedValueOnce(new ApiError(500, 'OPEN_FAILED', 'The Explorer could not be started.'))
-      .mockResolvedValueOnce(undefined)
-    const w = await view()
-    await w.find('button.open-folder').trigger('click')
-    await flushPromises()
-    expect(w.find('.action-error').text()).toBe('The Explorer could not be started.')
-    expect(w.find('.action-error').classes()).toContain('error-text')
-    expect(w.findAll('.copy')).toHaveLength(2)
-    await w.find('button.open-folder').trigger('click')
-    await flushPromises()
-    expect(open).toHaveBeenCalledTimes(2)
-    expect(w.find('.action-error').exists()).toBe(false)
-  })
-
-  it('no folder set: the button of the header is disabled and its tooltip says why', async () => {
-    vi.spyOn(api, 'backup').mockResolvedValue({ dir: '', dirExists: false } as BackupOverview)
-    vi.spyOn(api, 'backupCopies').mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'No backup folder is set.'))
-    const w = await view()
-    const button = w.find('button.open-folder')
-    expect(button.attributes('disabled')).toBeDefined()
-    expect(button.attributes('title')).toBe('No backup folder is set: choose one in the Settings sub-tab.')
-  })
-
-  it('folder set but missing on the disk: the button is disabled and its tooltip names it', async () => {
-    vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:\\Backups', dirExists: false } as BackupOverview)
-    vi.spyOn(api, 'backupCopies').mockResolvedValue([])
-    const w = await view()
-    const button = w.find('button.open-folder')
-    expect(button.attributes('disabled')).toBeDefined()
-    expect(button.attributes('title')).toBe('The backup folder D:\\Backups was not found on the disk.')
-  })
-
-  it('unreadable state of the backups: the backups stay listed and the button stays enabled', async () => {
+describe('folder of a backup', () => {
+  it('unreadable state of the backups: the backups stay listed, without an error', async () => {
     vi.spyOn(api, 'backup').mockRejectedValue(new Error('Server unreachable'))
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
     expect(w.findAll('.copy')).toHaveLength(2)
-    expect(w.find('button.open-folder').attributes('disabled')).toBeUndefined()
     expect(w.find('.error-text').exists()).toBe(false)
   })
 
-  it('reads the state again when the sub-tab comes back: a folder set meanwhile enables the button', async () => {
-    const state = vi
-      .spyOn(api, 'backup')
-      .mockResolvedValueOnce({ dir: '', dirExists: false } as BackupOverview)
-      .mockResolvedValueOnce(BACKUP)
+  it('reads the state of the backups again when the sub-tab comes back', async () => {
+    const state = vi.mocked(api.backup)
     vi.spyOn(api, 'backupCopies').mockResolvedValue([])
     const shown = ref(true)
-    const Host = defineComponent(() => () => h(KeepAlive, null, [shown.value ? h(BackupRestore) : h('p')]))
-    const w = mount(Host)
+    mount(defineComponent(() => () => h(KeepAlive, null, [shown.value ? h(BackupRestore) : h('p')])))
     await flushPromises()
-    expect(w.find('button.open-folder').attributes('disabled')).toBeDefined()
     shown.value = false
     await flushPromises()
+    expect(state).toHaveBeenCalledTimes(1)
     shown.value = true
     await flushPromises()
     expect(state).toHaveBeenCalledTimes(2)
-    expect(w.find('button.open-folder').attributes('disabled')).toBeUndefined()
-    expect(w.find('button.open-folder').attributes('title')).toBeUndefined()
   })
 
   it('each dated backup has its 📂 button that opens its folder, without opening the backup', async () => {

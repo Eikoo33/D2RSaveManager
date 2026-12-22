@@ -153,8 +153,8 @@ export interface BackupRun {
   copiedBytes: number
   failedFiles: number
   /**
-   * every cause of failure, `error` first; empty when `error` is null. At most 50 causes, then a last element “…”. A run
-   * recorded before this list has its `error` alone, even when several files failed
+   * every cause of failure, `error` first; empty when `error` is null. At most 50 causes, then a last element “…”.
+   * A run recorded before this list has its `error` alone, even when several files failed
    */
   failures: string[]
   /** relative paths copied, one per line (truncated) */

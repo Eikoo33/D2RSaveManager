@@ -35,26 +35,19 @@ const restoring = ref(false)
 const restored = ref<{ done: string; setAside: { before: string; path: string; after: string } | null } | null>(null)
 const restoreError = ref('')
 
-/** reads the state of the backups (folder set, present on the disk, last run) */
+/** reads the state of the backups: a new last run makes the list be read again */
 async function readState() {
   try {
     await readOverview()
   } catch {
-    // backend stopped: the banner of the header already says so, and the opening will answer its own refusal
+    // backend stopped: the banner of the header already says so
   }
 }
 
-/** why the backup folder cannot be opened, or '' when it can */
-const folderBlocked = computed(() => {
-  const o = backups.overview
-  if (!o || o.dirExists) return ''
-  return o.dir ? t('restore.folderMissing', { dir: o.dir }) : t('restore.folderNotSet')
-})
-
-/** refused action on the backup folder (opening, deletion): the message of the API, cleared at the next try */
+/** refused action on a dated backup (folder opened, deletion): the message of the API, cleared at the next try */
 const actionError = ref('')
 
-/** runs an action on a backup folder, its refusal shown above the list */
+/** runs an action on a dated backup, its refusal shown above the list */
 async function act(action: () => Promise<void>) {
   actionError.value = ''
   try {
@@ -256,17 +249,6 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
     <div v-else class="window-page">
       <div class="page-window window">
         <div class="page window-body">
-          <div class="restore-head">
-            <button
-              type="button"
-              class="open-folder"
-              :disabled="!!folderBlocked"
-              :title="folderBlocked || undefined"
-              @click="act(api.openBackupFolder)"
-            >
-              {{ t('restore.openFolder') }}
-            </button>
-          </div>
           <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
           <div v-if="loading" class="empty">{{ t('loading') }}</div>
           <template v-else-if="error">
@@ -320,12 +302,6 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
 }
 .page > p {
   margin: 0 0 6px;
-}
-/* head of the sub-tab: the button that opens the backup folder, on the right */
-.restore-head {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 14px;
 }
 /* list of the backups: one line per backup (date on the left, number of characters, 📂 then 🗑 on the right) */
 .copies {

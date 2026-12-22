@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { api, type BackupOverview, type BackupRun } from './api'
+import { t, type Key } from './i18n'
 import { usePagedHistory } from './pagedHistory'
 
 // State of the backups shared by the views of the Backups tab: each view reads it here, none keeps its own copy.
@@ -43,6 +44,11 @@ export async function readBackups() {
 /** why files, or the whole run, could not be copied: every cause as the API serves it, empty without a failure */
 export function causes(run: BackupRun): string[] {
   return run.failures
+}
+
+/** what started a run, as its badge says it */
+export function triggerLabel(run: BackupRun): string {
+  return t(`backup.trigger.${run.triggerType}` as Key)
 }
 
 /** backs up now with the saved settings, then shows the first page of the history; returns the run */

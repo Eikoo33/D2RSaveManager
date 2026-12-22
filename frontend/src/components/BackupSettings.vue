@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { BackupSettings } from '../api'
-import { backups, keepOverview, readBackups, runBackup } from '../backups'
+import { backups, keepOverview, readBackups } from '../backups'
 import BackupHistory from './BackupHistory.vue'
+import BackupState from './BackupState.vue'
 import { usePolling } from '../polling'
 import { store, toast, toastError } from '../store'
 import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
-import { formatDate, t, tCount } from '../i18n'
+import { t } from '../i18n'
 
-// Settings sub-tab of the Backups tab: copy of the saves into a dated folder per mode, and its settings.
+// Settings sub-tab of the Backups tab: the state of the backups, the settings of the copy of the saves into a dated
+// folder per mode, and the history.
 
 // ------------------------------------------------------------------ state
 const overview = computed(() => backups.overview)
@@ -52,7 +54,6 @@ const dailyMinute = computed({
   set: (m: string) => (dailyTime.value = `${dailyHour.value}:${m}`),
 })
 const savingBackup = ref(false)
-const runningBackup = ref(false)
 
 /**
  * suffix of the folder of a mode (`ROTW`, `EXPANSION-HC`…): the one of the mode shown, Reign of the Warlock without a
@@ -72,17 +73,6 @@ const today = computed(() => {
 })
 const sep = computed(() => (dir.value.includes('\\') || /^[A-Za-z]:/.test(dir.value) ? '\\' : '/'))
 const example = computed(() => `${dir.value.replace(/[\\/]+$/, '') || '…'}${sep.value}${today.value}`)
-
-const backupStatus = computed(() => {
-  const o = overview.value
-  if (!o) return []
-  if (o.running) return [t('backup.running')]
-  if (!o.enabled || !o.dir) return [t('backup.off')]
-  const lines: string[] = []
-  if (o.nextGameAt) lines.push(t('backup.nextGame', { date: formatDate(o.nextGameAt) }))
-  if (o.nextDailyAt) lines.push(t('backup.nextDaily', { date: formatDate(o.nextDailyAt) }))
-  return lines
-})
 
 // ------------------------------------------------------------------ loading
 /** true once the form is filled: a configuration read afterwards only changes the unmodified message */
@@ -187,38 +177,19 @@ async function saveBackup() {
     savingBackup.value = false
   }
 }
-
-async function backUpNow() {
-  runningBackup.value = true
-  try {
-    const last = await runBackup()
-    if (last.error) toastError(new Error(last.error))
-    else
-      toast(
-        tCount('backup.done', last.copiedFiles, { copied: last.copiedFiles, dir: last.targetDirs.join(', ') || '—' }),
-      )
-    // a git error always carries its message (GitSync.commitAndPush)
-    if (last.gitStatus === 'ERROR') toastError(new Error(last.gitMessage as string))
-  } catch (e) {
-    toastError(e)
-  } finally {
-    runningBackup.value = false
-  }
-}
 </script>
 
 <template>
   <div class="backup-settings">
     <div class="window-page">
+      <BackupState />
+
       <!-- ============================================================ copies -->
       <section class="card window">
-        <h2 class="window-title">{{ t('backup.title') }}</h2>
+        <h2 class="window-title">{{ t('backup.tab.settings') }}</h2>
         <div class="window-body">
           <header class="card-head">
             <p class="intro muted">{{ t('backup.intro') }}</p>
-            <div class="state">
-              <span v-for="line in backupStatus" :key="line" class="state-line">{{ line }}</span>
-            </div>
           </header>
 
           <form class="form" @submit.prevent="saveBackup">
@@ -318,9 +289,6 @@ async function backUpNow() {
             </fieldset>
 
             <div class="actions">
-              <button type="button" :disabled="runningBackup || !overview?.dir || overview?.running" @click="backUpNow">
-                {{ runningBackup ? t('backup.running') : t('backup.runNow') }}
-              </button>
               <button type="submit" class="primary" :disabled="savingBackup">
                 {{ t('backup.save') }}
               </button>
@@ -341,14 +309,14 @@ async function backUpNow() {
 .window-page {
   gap: var(--window-gap);
 }
+/* the state keeps the height of its content, the settings and the history share the rest */
+.window-page > .state {
+  flex: none;
+}
 .window-body {
   padding: 14px 16px 18px;
 }
 .card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
@@ -356,17 +324,6 @@ async function backUpNow() {
   margin: 0;
   max-width: 720px;
   font-size: 13px;
-}
-.state {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  font-size: 12.5px;
-  color: var(--muted);
-  text-align: right;
-  flex-shrink: 0;
-  max-width: 380px;
 }
 .form {
   display: flex;

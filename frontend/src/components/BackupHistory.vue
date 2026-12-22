@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { instantMs, type BackupRun } from '../api'
-import { backups, causes } from '../backups'
+import { backups, causes, triggerLabel } from '../backups'
 import HistoryPager from './HistoryPager.vue'
 import { formatBytes, formatDate, formatDuration, formatNumber, t, tCount, type Key } from '../i18n'
 
@@ -13,10 +13,6 @@ function gitLabel(r: BackupRun): string {
   if (r.gitStatus === 'PUSHED' && !r.gitCommit) return t('backup.gitStatus.PUSHED_ONLY')
   if (r.gitStatus === 'ERROR' && r.gitCommit) return t('backup.gitStatus.PUSH_FAILED', { commit: r.gitCommit })
   return t(`backup.gitStatus.${r.gitStatus}` as Key, { commit: r.gitCommit ?? '' })
-}
-
-function triggerLabel(trigger: string): string {
-  return t(`backup.trigger.${trigger}` as Key)
 }
 
 /** last folder of the path (YYYYMMDD-ROTW) */
@@ -52,7 +48,7 @@ function copiedList(names: string): string[] {
             <summary>
               <span class="when-col">{{ formatDate(instantMs(r.startedAt)) }}</span>
               <span class="badge trigger-badge" :class="r.triggerType.toLowerCase()">{{
-                triggerLabel(r.triggerType)
+                triggerLabel(r)
               }}</span>
               <span class="target" :title="r.targetDirs.join('\n') || undefined">
                 {{ targetNames(r.targetDirs) }}
