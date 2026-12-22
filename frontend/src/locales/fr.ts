@@ -355,6 +355,7 @@ const messages: Record<Key, string> = {
   'restore.setAside': 'Le personnage remplacé a été mis de côté dans {path}.',
   'restore.notReplaced': "Aucun personnage actuel n'a été remplacé.",
   'backup.title': 'Backup des sauvegardes',
+  'backup.introLine': 'Comment fonctionnent les backups',
   'backup.intro': "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans le backup du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. Au-delà du nombre de backups gardés, les plus anciens backups datés de chaque mode de jeu sont supprimés.",
   'backup.enabled': 'Faire un backup des sauvegardes automatiquement',
   'backup.dir': 'Dossier des backups',
@@ -362,6 +363,11 @@ const messages: Record<Key, string> = {
   'backup.keptCopies': 'Backups datés gardés par mode de jeu',
   'backup.keptCopiesHint':
     'Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la corbeille). 0 = garder tous les backups.',
+  'backup.keepFewerTitle': 'Garder moins de backups datés ?',
+  'backup.keepFewerText':
+    'Chaque mode de jeu gardera ses {n} backups datés les plus récents. Les plus anciens seront supprimés définitivement au prochain backup. Ils ne passeront pas par la corbeille.',
+  'backup.keepFewerTextOne':
+    'Chaque mode de jeu gardera {n} backup daté, le plus récent. Les plus anciens seront supprimés définitivement au prochain backup. Ils ne passeront pas par la corbeille.',
   'backup.when': 'Quand',
   'backup.onStartup': "Au démarrage de l'application",
   'backup.game': 'Pendant le jeu : au lancement, toutes les',

@@ -8,6 +8,7 @@ import {
   type Settings,
   type Status,
 } from '../api'
+import { dialog } from '../dialogs'
 import { store } from '../store'
 import { config } from '../config'
 import { backups, keepOverview, newBackups } from '../backups'
@@ -31,6 +32,7 @@ beforeEach(() => {
   Object.assign(backups, newBackups())
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
+  dialog.current = null
   config.backup = null
   config.version = undefined
   vi.spyOn(api, 'settings')
@@ -58,6 +60,7 @@ type W = Pick<Awaited<ReturnType<typeof view>>, 'get' | 'find' | 'findAll' | 'te
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 const saveButton = (w: W) => w.get('.window-foot button[type="submit"]')
 const mark = (w: W) => w.find('.window-foot .unsaved')
+const introLine = (w: W) => w.get('.window-body > :first-child button.intro-line')
 const folder = (w: W) => w.get<HTMLInputElement>('form input[type="text"]')
 /** values of the form in the order of the page: checked or not for a box, the value otherwise */
 const values = (w: W) =>
@@ -77,6 +80,7 @@ describe('Settings window of the backups', () => {
   it('shows its title, the introduction and the settings received, in English', async () => {
     const w = await view()
     expect(w.get('h2.window-title').text()).toBe('Settings')
+    await introLine(w).trigger('click')
     expect(w.get('.intro').text()).toBe(
       'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
         'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
@@ -175,6 +179,7 @@ describe('Settings window of the backups', () => {
       defaultGitMessage: DEFAULT_MESSAGE_FR,
     })
     expect(w.get('h2.window-title').text()).toBe('Paramétrage')
+    await introLine(w).trigger('click')
     expect(w.get('.intro').text()).toBe(
       "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du " +
         'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
@@ -206,8 +211,39 @@ describe('Settings window of the backups', () => {
   })
 })
 
+describe('introduction', () => {
+  it('is folded behind one line at the top of the window, which unfolds it', async () => {
+    const w = await view()
+    expect(introLine(w).text()).toBe('How the backups work')
+    expect(introLine(w).attributes('aria-expanded')).toBe('false')
+    expect(w.find('.intro').exists()).toBe(false)
+    await introLine(w).trigger('click')
+    expect(introLine(w).attributes('aria-expanded')).toBe('true')
+    expect(w.get('.intro').text()).toContain('Copies the saves of each game mode')
+  })
+
+  it('is kept unfolded, then folded, by the browser', async () => {
+    await introLine(await view()).trigger('click')
+    const again = await view()
+    expect(again.find('.intro').exists()).toBe(true)
+    await introLine(again).trigger('click')
+    expect((await view()).find('.intro').exists()).toBe(false)
+  })
+
+  it('is translated into French', async () => {
+    store.status = { language: 'fr' } as Status
+    expect(introLine(await view()).text()).toBe('Comment fonctionnent les backups')
+  })
+})
+
 describe('kept backups', () => {
   const kept = (w: W) => w.get<HTMLInputElement>('.kept input')
+  /** types the number of kept backups, then submits the form */
+  async function submitKept(w: W, n: string) {
+    await kept(w).setValue(n)
+    await w.get('form').trigger('submit')
+    await flushPromises()
+  }
 
   it('a whole number, at least 0, with its visible help: count per game mode, deletion, 0', async () => {
     const w = await view({ keptCopies: 7 })
@@ -239,11 +275,85 @@ describe('kept backups', () => {
   it('Save sends the number typed', async () => {
     const save = vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), keptCopies: 3 })
     const w = await view()
-    await kept(w).setValue('3')
-    await w.get('form').trigger('submit')
+    await submitKept(w, '3')
+    dialog.current!.resolve('ok')
     await flushPromises()
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ keptCopies: 3 }))
     expect(kept(w).element.value).toBe('3')
+  })
+
+  it('a lower number is saved only after a confirmation, whose button is the dangerous one', async () => {
+    const save = vi.spyOn(api, 'saveBackup').mockResolvedValue(overview({}))
+    await submitKept(await view(), '3')
+    expect(dialog.current).toMatchObject({
+      kind: 'confirm',
+      title: 'Keep fewer dated backups?',
+      message:
+        'Each game mode will keep its 3 most recent dated backups. The older ones will be permanently deleted at the ' +
+        'next backup. They will not go to the Recycle Bin.',
+      okLabel: 'Save',
+      danger: true,
+    })
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('names a single kept backup in the singular, in English and in French', async () => {
+    await submitKept(await view(), '1')
+    expect(dialog.current?.message).toBe(
+      'Each game mode will keep 1 dated backup, the most recent one. The older ones will be permanently deleted at ' +
+        'the next backup. They will not go to the Recycle Bin.',
+    )
+    store.status = { language: 'fr' } as Status
+    await submitKept(await view(), '1')
+    expect(dialog.current).toMatchObject({
+      title: 'Garder moins de backups datés ?',
+      message:
+        'Chaque mode de jeu gardera 1 backup daté, le plus récent. Les plus anciens seront supprimés définitivement ' +
+        'au prochain backup. Ils ne passeront pas par la corbeille.',
+      okLabel: 'Enregistrer',
+    })
+    await submitKept(await view(), '3')
+    expect(dialog.current?.message).toBe(
+      'Chaque mode de jeu gardera ses 3 backups datés les plus récents. Les plus anciens seront supprimés ' +
+        'définitivement au prochain backup. Ils ne passeront pas par la corbeille.',
+    )
+  })
+
+  it('Cancel leaves the form as typed, not saved', async () => {
+    const save = vi.spyOn(api, 'saveBackup')
+    const w = await view()
+    await folder(w).setValue('/other')
+    await submitKept(w, '3')
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(save).not.toHaveBeenCalled()
+    expect(values(w).slice(1, 3)).toEqual(['/other', '3'])
+    expect(mark(w).exists()).toBe(true)
+    expect(saveButton(w).attributes('disabled')).toBeUndefined()
+    expect(toasts()).toEqual([])
+  })
+
+  it.each([
+    ['from 0 (all kept) to a number', 0, '50', true],
+    ['to a higher number', 10, '11', false],
+    ['to 0 (all kept)', 10, '0', false],
+    ['to the same number', 10, '10', false],
+  ])('%s, from %i to %s: asks first = %s', async (_, before, after, asks) => {
+    const save = vi.spyOn(api, 'saveBackup').mockResolvedValue(overview({}))
+    await submitKept(await view({ keptCopies: before }), after)
+    expect(!!dialog.current).toBe(asks)
+    expect(save).toHaveBeenCalledTimes(asks ? 0 : 1)
+  })
+
+  it('compares with the number saved elsewhere since the form was filled', async () => {
+    const save = vi.spyOn(api, 'saveBackup')
+    const w = await view()
+    await folder(w).setValue('/other')
+    config.backup = { ...overview({}), keptCopies: 20 }
+    await flushPromises()
+    await submitKept(w, '15')
+    expect(dialog.current).not.toBeNull()
+    expect(save).not.toHaveBeenCalled()
   })
 })
 

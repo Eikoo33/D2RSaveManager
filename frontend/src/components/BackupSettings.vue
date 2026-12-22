@@ -4,9 +4,19 @@ import type { BackupSettings } from '../api'
 import { backups, keepOverview } from '../backups'
 import { store, toast, toastError } from '../store'
 import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
-import { t } from '../i18n'
+import { confirmDialog } from '../dialogs'
+import { t, tCount } from '../i18n'
 
 // Settings window of the Backups tab: the settings of the copy of the saves into a dated folder per mode.
+
+// ------------------------------------------------------------------ introduction
+// folded behind one line, choice remembered in the browser
+const INTRO_KEY = 'backupIntro'
+const introOpen = ref(localStorage.getItem(INTRO_KEY) === 'open')
+function toggleIntro() {
+  introOpen.value = !introOpen.value
+  localStorage.setItem(INTRO_KEY, introOpen.value ? 'open' : 'closed')
+}
 
 // ------------------------------------------------------------------ state
 const overview = computed(() => backups.overview)
@@ -136,7 +146,20 @@ const gitRepoClass = computed(() => {
 })
 
 // ------------------------------------------------------------------ actions
+/**
+ * asks first when fewer dated backups will be kept (0 keeps them all): the next backup deletes the others for good.
+ * The number compared is the one of the kept configuration, which another page may have changed
+ */
+async function confirmKeptCopies(): Promise<boolean> {
+  const before = config.backup!.keptCopies
+  const after = typed.value.keptCopies
+  if (after === 0 || (before !== 0 && after >= before)) return true
+  const text = tCount('backup.keepFewerText', after, { n: after })
+  return confirmDialog(t('backup.keepFewerTitle'), text, t('backup.save'), true)
+}
+
 async function saveBackup() {
+  if (!(await confirmKeptCopies())) return
   savingBackup.value = true
   try {
     const o = await saveBackupSettings(typed.value)
@@ -158,8 +181,11 @@ async function saveBackup() {
   <section class="settings window">
     <h2 class="window-title">{{ t('backup.tab.settings') }}</h2>
     <div class="window-body">
-      <header class="card-head">
-        <p class="intro muted">{{ t('backup.intro') }}</p>
+      <header class="intro-head">
+        <button type="button" class="link intro-line" :aria-expanded="introOpen" @click="toggleIntro">
+          {{ t('backup.introLine') }}
+        </button>
+        <p v-if="introOpen" class="intro muted">{{ t('backup.intro') }}</p>
       </header>
 
       <form id="backup-settings-form" class="form" @submit.prevent="saveBackup">
@@ -273,13 +299,22 @@ async function saveBackup() {
 .window-body {
   padding: 14px 16px 18px;
 }
-.card-head {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+/* line that unfolds the introduction, with the chevron of the foldable titles */
+.intro-line {
+  color: var(--muted);
+  font-size: 13px;
+}
+.intro-line::before {
+  content: '▾';
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s;
+}
+.intro-line[aria-expanded='false']::before {
+  transform: rotate(-90deg);
 }
 .intro {
-  margin: 0;
-  max-width: 720px;
+  margin: 6px 0 0;
   font-size: 13px;
 }
 .form {
