@@ -639,7 +639,7 @@ describe('narrow list of the characters beside an open sheet', () => {
     expect(rule(view, '.layout.stash-view')).toContain('--list-width: 300px;')
   })
 
-  it('puts the two labelled filters side by side, at equal widths, never narrower than their values', () => {
+  it('puts the two labelled filters side by side, never narrower than their values', () => {
     const field = rule(view, '.layout.has-drawer .form-field')!
     expect(field).toContain('flex: 1 1 0;')
     expect(field).not.toContain('min-width')
@@ -649,6 +649,13 @@ describe('narrow list of the characters beside an open sheet', () => {
     // height of a select, even with the tallest shape (2×4)
     expect(rule(scoped('SizeSelect'), '.trigger')).toMatch(/min-height: 36px;\s*padding: 5px 10px;/)
     expect(rule(view, '.layout.has-drawer .toolbar > :is(input, select)')).toContain('flex: 1 1 100%;')
+  })
+
+  it('tightens the two labelled filters in a narrow window, so that they stay side by side', () => {
+    const narrow = view.split('@media (max-width: 1300px) {')[1]!
+    expect(narrow).toMatch(
+      /\.form-field select,\s*\.layout.has-drawer .form-field :deep\(.trigger\) \{\s*gap: 6px;\s*padding-inline: 4px;/,
+    )
   })
 
   it('hides the class of a row, instead of cutting it to a letter or two, where 4 letters do not fit', () => {

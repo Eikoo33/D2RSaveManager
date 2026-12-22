@@ -480,7 +480,7 @@ const messages: Record<Key, string> = {
   'chars.allClasses': 'Toutes les classes',
   'sort.name': 'Nom',
   'sort.level': 'Niveau',
-  'sort.date': 'Date',
+  'sort.date': 'Dernière partie',
   'chars.selectAll': 'Tout cocher',
   'chars.unselectAll': 'Tout décocher',
   'chars.selected': '{n} sélectionnés',
