@@ -24,7 +24,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 <template>
   <p v-if="!quests.length" class="none muted">{{ t('quests.none') }}</p>
   <div v-else class="quests-panel">
-    <table class="quests">
+    <table class="panel quests">
       <thead>
         <tr>
           <th>{{ t('quests.quest') }}</th>
@@ -69,7 +69,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
         </tr>
       </tbody>
     </table>
-    <table class="waypoints">
+    <table class="panel waypoints">
       <thead>
         <tr>
           <th>{{ t('quests.waypoints') }}</th>
@@ -98,12 +98,12 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 </template>
 
 <style scoped>
-/* two grids in the style of the statistics tables, each framed like a panel of the sheet (.panel: background, border,
-   radius, padding), side by side when the panel has room for both (2 × (340 + frame) + 16 = 748 px), otherwise one
-   under the other: the wrapping follows the width of the panel, not the one of the window. Base of 340 px (360 before
-   Q13): at the threshold, the column of the names keeps 148 px and no name takes more than two lines. Same base and
-   same maximum (620 px of content) for both: they always have the same width. Separate borders (no spacing): only they
-   keep the radius of the frame */
+/* two grids in the style of the statistics tables, each framed like a panel of the sheet (class panel), side by side
+   when the panel has room for both (2 × (340 + frame) + 16 = 748 px), otherwise one under the other: the wrapping
+   follows the width of the panel, not the one of the window. Base of 340 px (360 before Q13): at the threshold, the
+   column of the names keeps 148 px and no name takes more than two lines. Same base and same maximum (620 px of
+   content) for both: they always have the same width. Separate borders (no spacing): only they keep the padding of the
+   frame */
 .quests-panel {
   display: flex;
   flex-wrap: wrap;
@@ -118,10 +118,6 @@ table {
   border-spacing: 0;
   table-layout: fixed;
   font-size: 12.5px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
 }
 /* columns of the difficulties: the width of their widest content, the header « Cauchemar » (55 px at 11 px; "Nightmare"
    52) in front of "✔ ★" (26 px), plus the padding; a fixed width aligns them from one grid to the other, the column of

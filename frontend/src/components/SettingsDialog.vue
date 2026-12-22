@@ -89,7 +89,7 @@ async function save() {
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
     <div class="dialog">
-      <h3>{{ t('settings.title') }}</h3>
+      <h3 class="dialog-title">{{ t('settings.title') }}</h3>
       <!-- tab bar: shared style of style.css (.subtabs) -->
       <div class="subtabs" role="tablist">
         <button
@@ -203,14 +203,7 @@ async function save() {
   margin-top: var(--edge);
   max-height: calc(100vh - 2 * var(--edge));
   width: min(1000px, calc(100vw - 32px));
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
   gap: 16px;
-  box-shadow: var(--shadow);
 }
 .tab-panel {
   min-height: 0;
@@ -259,13 +252,13 @@ code {
 .invalid {
   border-color: var(--red);
 }
-/* buttons stuck to the bottom of the scrolling panel; opaque background and 16 px above (the gap turned into padding) */
+/* buttons stuck to the bottom of the scrolling panel; opaque background and 16 px above (the gap as padding) */
 .actions {
   position: sticky;
   bottom: 0;
   margin-top: -16px;
   padding-top: 16px;
-  background: var(--panel-2);
+  background: var(--panel);
   display: flex;
   justify-content: flex-end;
   gap: 8px;

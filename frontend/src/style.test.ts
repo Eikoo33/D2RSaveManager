@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
+import frame from './assets/frame.svg?raw'
 import tooltip from './components/ItemTooltip.vue?raw'
 import css from './style.css?raw'
 
@@ -18,6 +19,13 @@ const rule = (source: string, selector: string) => {
 /** value of a declaration (variable or property) of `:root` */
 const root = (name: string) =>
   new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, ':root')!)?.[1]
+
+/** scoped style of a component */
+const scoped = (component: string) => components[`./components/${component}.vue`].split('<style scoped>')[1]
+
+/** template of a component */
+const template = (component: string) =>
+  components[`./components/${component}.vue`].split('</script>')[1].split('<style scoped>')[0]
 
 describe('palette of the graphic base', () => {
   it.each([
@@ -129,6 +137,165 @@ describe('fonts', () => {
   ])('leaves the global title font to %s (%s)', (component, selector) => {
     const style = components[`./components/${component}.vue`].split('<style scoped>')[1]
     expect(rule(style, selector)).not.toContain('font-family')
+  })
+})
+
+describe('frames of the panels and of the dialogs', () => {
+  const dialogs = Object.keys(components)
+    .filter((path) => /class="dialog[ "]/.test(components[path]))
+    .map((path) => path.split('/').pop()!.replace('.vue', ''))
+    .sort()
+
+  it('draws the frame of every panel and dialog with a pseudo-element, over a gold border', () => {
+    const box = rule(css, '.panel,\n.dialog')
+    expect(box).toContain('position: relative;')
+    expect(box).toContain('border: 1px solid var(--gold);')
+    expect(box).toContain('border-radius: var(--radius);')
+    const corners = rule(css, '.panel::before,\n.dialog::before')
+    expect(corners).toContain('inset: -1px;')
+    expect(corners).toContain("border-image: url('./assets/frame.svg') 24;")
+    expect(corners).toContain('pointer-events: none;')
+  })
+
+  it('takes the golds of the frame from the palette', () => {
+    const golds = ['--gold', '--gold-pale', '--gold-dim', '--gold-deep'].map(root)
+    const used = new Set([...frame.matchAll(/#[0-9a-f]{6}/g)].map(([colour]) => colour))
+    expect([...used].sort()).toEqual(golds.sort())
+  })
+
+  // a browser draws nothing of an SVG image that is not valid XML, for instance with "--" inside a comment
+  it('writes the image of the frame as valid XML', () => {
+    for (const [, comment] of frame.matchAll(/<!--([\s\S]*?)-->/g)) expect(comment).not.toContain('--')
+    expect(frame.trim()).toMatch(/<\/svg>$/)
+  })
+
+  it('lists the dialogs of the application', () => {
+    expect(dialogs).toEqual([
+      'AboutDialog',
+      'CollectionRestoreDialog',
+      'DataImportDialog',
+      'DialogHost',
+      'ItemMoveDialog',
+      'SettingsDialog',
+    ])
+  })
+
+  it.each(dialogs)('leaves the shared frame to %s', (component) => {
+    expect(rule(scoped(component), '.dialog')).not.toMatch(/border|background|box-shadow|position/)
+  })
+
+  // a pseudo-element would scroll away with the content: the window carries the image as its own border
+  it('keeps the frame of a window that scrolls as a whole around its visible part', () => {
+    expect(rule(css, '.dialog.scrolling')).toContain("border-image: url('./assets/frame.svg') 24 / 24px;")
+    expect(rule(css, '.dialog.scrolling::before')).toContain('content: none;')
+    const scrolling = dialogs.filter((component) => /overflow/.test(rule(scoped(component), '.dialog')!))
+    expect(scrolling).toEqual(['CollectionRestoreDialog', 'ItemMoveDialog'])
+    for (const component of dialogs) {
+      expect(template(component).includes('class="dialog scrolling"')).toBe(scrolling.includes(component))
+    }
+  })
+
+  it('centres the title of a panel or of a dialog in a strip', () => {
+    const strip = rule(css, '.panel > .panel-title,\n.panel > .title-strip,\n.dialog > .dialog-title')
+    expect(strip).toContain('text-align: center;')
+    expect(strip).toContain('color: var(--gold-pale);')
+    expect(strip).toContain('border-bottom: 1px solid var(--gold);')
+  })
+
+  it.each(dialogs.filter((component) => component !== 'DialogHost'))('puts the title of %s in a strip', (component) => {
+    expect(template(component)).toMatch(/class="dialog[^>]*>\s*<h3 class="dialog-title">/)
+  })
+
+  it('writes a question as the first line of its window, without a strip', () => {
+    expect(template('DialogHost')).not.toContain('dialog-title')
+    expect(rule(scoped('DialogHost'), 'h3')).toContain('color: var(--gold-pale);')
+    expect(rule(scoped('DialogHost'), 'h3')).toContain('font-family: var(--body);')
+  })
+
+  it.each(['BufferPanel', 'FavouritesPanel'])('puts the title row of %s in the strip', (component) => {
+    expect(template(component)).toContain('<div class="head title-strip">')
+    expect(rule(scoped(component), '.head')).toContain('grid-template-columns: 1fr auto 1fr;')
+  })
+
+  it('keeps the title of the equipment clear of the choice of the weapon set', () => {
+    expect(rule(scoped('CharacterLayout'), '.swap')).toContain('position: absolute;')
+    expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
+  })
+
+  it('narrows the title of the Horadric Cube, whose panel is only three cells wide', () => {
+    expect(template('CharacterLayout')).toContain('<div class="panel-title" :class="{ narrow: p.cols < 4 }">')
+    expect(rule(scoped('CharacterLayout'), '.panel-title.narrow')).toContain('font-size: 11px;')
+  })
+
+  it('outlines the whole buffer in white under a dragged item, its gold frame hidden', () => {
+    expect(rule(scoped('BufferPanel'), '.buffer-panel.drop-target::before')).toContain('content: none;')
+  })
+
+  it('frames the two grids of the quests like the panels', () => {
+    expect(template('QuestsPanel').match(/<table class="panel /g)).toHaveLength(2)
+    expect(rule(scoped('QuestsPanel'), 'table')).not.toMatch(/border:|background|padding/)
+  })
+})
+
+describe('buttons', () => {
+  // :where() adds no specificity: the scoped rules of the components still win over the plate
+  const text = "button:where(:not([role='tab']))"
+
+  it('draws a text button as a dark square plate with one gold hairline', () => {
+    const plate = rule(css, `${text},\na.button`)
+    expect(plate).toContain('background: #100e0c;')
+    expect(plate).toContain('border: 1px solid var(--gold-deep);')
+    expect(plate).toContain('border-radius: var(--radius);')
+    expect(rule(css, `${text}:hover:not(:disabled),\na.button:hover`)).toContain('border-color: var(--gold);')
+  })
+
+  it('leaves the tabs out of the plate: they have their own look', () => {
+    const shared = rule(css, 'button,\na.button')
+    expect(shared).toContain('cursor: pointer;')
+    expect(shared).not.toMatch(/(background|border|border-radius|padding):/)
+    expect(css).not.toMatch(/(^|\n)button:hover/)
+  })
+
+  it('draws the main button as a plate in a bevelled gold frame with cut corners', () => {
+    const main = rule(css, 'button.primary')
+    expect(main).toMatch(/linear-gradient\([^;]*padding-box,[^;]*linear-gradient\([^;]*border-box;/)
+    expect(main).toContain('clip-path: polygon(')
+    expect(main).not.toContain('url(')
+  })
+
+  it('sets a blue gem at each end of the main button, and only there', () => {
+    expect(rule(css, 'button.primary::before,\nbutton.primary::after')).toContain('radial-gradient(')
+    expect(rule(css, 'button.primary::before')).toContain('left: 10px;')
+    expect(rule(css, 'button.primary::after')).toContain('right: 10px;')
+    expect(css).not.toMatch(/button(\.danger)?::(before|after)/)
+  })
+
+  // the cut corners cut what is drawn outside the button, its focus outline included
+  it('keeps the keyboard focus of the main button visible, inside its frame', () => {
+    expect(rule(css, 'button.primary:focus-visible')).toMatch(/outline-offset: -\d+px;/)
+  })
+
+  it('keeps the other buttons of a dialog at their own height next to the main button, which is taller', () => {
+    expect(rule(css, '.dialog .actions')).toContain('align-items: center;')
+  })
+
+  it('gives a dangerous button a red frame, also when hovered', () => {
+    expect(rule(css, 'button.danger')).toContain('border-color: #8a332d;')
+    expect(rule(css, 'button.danger:hover:not(:disabled)')).toContain('border-color: var(--red);')
+  })
+})
+
+describe('scroll bars', () => {
+  it('shows a thin gold bar on every part that scrolls', () => {
+    const all = rule(css, '*')
+    expect(all).toContain('scrollbar-width: thin;')
+    expect(all).toContain('scrollbar-color: var(--gold-deep) #0a0908;')
+  })
+
+  it('leaves no other colour of scroll bar', () => {
+    for (const source of [css, ...Object.values(components)]) {
+      expect(source.match(/scrollbar-(color|width):/g) ?? []).toHaveLength(source === css ? 2 : 0)
+    }
   })
 })
 

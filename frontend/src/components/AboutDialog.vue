@@ -13,14 +13,14 @@ const LINKS = [
   { href: `${REPOSITORY}/issues`, label: 'about.issues' },
 ] as const
 
-// le focus dans la fenêtre : Échap la ferme aussitôt
+// the focus goes into the window: Escape closes it at once
 onMounted(() => closeButton.value!.focus())
 </script>
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
     <div class="dialog" role="dialog" aria-modal="true">
-      <h3>{{ t('about') }}</h3>
+      <h3 class="dialog-title">{{ t('about') }}</h3>
       <header>
         <img class="logo" src="/favicon.svg" alt="" aria-hidden="true" />
         <h2 class="name">D2R Save Manager</h2>
@@ -65,14 +65,7 @@ onMounted(() => closeButton.value!.focus())
 }
 .dialog {
   width: min(460px, calc(100vw - 32px));
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
-  box-shadow: var(--shadow);
 }
 .dialog p {
   margin: 0;

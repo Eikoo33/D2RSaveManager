@@ -24,7 +24,7 @@ const ZIP = new File([new Uint8Array([80, 75, 3, 4])], 'export.zip', { type: 'ap
 const ROTW = { gameKind: 'rotw', hardcore: false } as const
 const EXP_HC = { gameKind: 'expansion', hardcore: true } as const
 
-/** collection importée de `found` trouvailles, la collection actuelle du mode étant commencée avec `current` */
+/** imported collection of `found` finds, the current collection of the mode being started with `current` */
 const started = (found: number, current: number): ImportedCollection => ({
   mode: ROTW,
   startedAt: STARTED,
@@ -56,14 +56,14 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
   config.settings = { language: 'en', datedCollections: true } as Settings
-  // relectures qui suivent un import qui a écrit
+  // readings that follow an import that has written
   vi.spyOn(api, 'settings').mockResolvedValue({ language: 'en', settingsVersion: 1 } as Settings)
   vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 1 } as BackupOverview)
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
 })
 
-describe('contenu du fichier', () => {
-  it('donne la date et la version de l’export, puis les deux règles de l’import', () => {
+describe('content of the file', () => {
+  it('gives the date and the version of the export, then the two rules of the import', () => {
     const w = open()
     expect(w.get('[role="dialog"] h3').text()).toBe('Import data')
     expect(w.get('.origin').text()).toBe(`Export of ${formatDate(EXPORTED)}, made by D2R Save Manager 1.4.0.`)
@@ -73,7 +73,7 @@ describe('contenu du fichier', () => {
     )
   })
 
-  it('dit si les réglages sont remplacés, chemins compris, ou gardés', async () => {
+  it('says whether the settings are replaced, paths included, or kept', async () => {
     const w = open()
     expect(w.get('.settings').text()).toBe(
       'Settings: replace the current settings; the paths of another computer are imported as they are',
@@ -82,7 +82,7 @@ describe('contenu du fichier', () => {
     expect(w.get('.settings').text()).toBe('Settings: not in the file, the current settings are kept')
   })
 
-  it('compare chaque collection à celle du mode, commencée, pas commencée ou illisible', () => {
+  it('compares each collection with the one of the mode, started, not started or unreadable', () => {
     const w = open(
       inspection({
         collections: [
@@ -120,14 +120,14 @@ describe('contenu du fichier', () => {
     expect(w.find('.fewer').exists()).toBe(false)
   })
 
-  it('avertit quand une collection importée a moins de trouvailles que l’actuelle', () => {
+  it('warns when an imported collection has fewer finds than the current one', () => {
     const w = open(inspection({ collections: [started(12, 40)] }))
     expect(w.get('.collections li .fewer').text()).toBe(
       'Warning: the imported collection holds fewer finds (12) than the current one (40).',
     )
   })
 
-  it('marque chaque liste de favoris et chaque historique remplacés ou nouveaux', () => {
+  it('marks each favourite list and each history as replaced or new', () => {
     const w = open(
       inspection({
         favouriteLists: [
@@ -153,7 +153,7 @@ describe('contenu du fichier', () => {
     ])
   })
 
-  it('sans collection, liste ni historique, ne montre pas leurs parties', () => {
+  it('without a collection, list or history, does not show their parts', () => {
     const w = open()
     expect(w.find('.collections').exists()).toBe(false)
     expect(w.find('.lists').exists()).toBe(false)
@@ -161,8 +161,8 @@ describe('contenu du fichier', () => {
   })
 })
 
-describe('fermeture sans import', () => {
-  it('prend le focus sur Annuler ; Annuler, Échap et un clic dehors ferment sans rien envoyer', async () => {
+describe('closing without an import', () => {
+  it('focuses Cancel; Cancel, Escape and a click outside close without sending anything', async () => {
     const send = vi.spyOn(api, 'importData')
     const w = open()
     const cancel = w.get<HTMLButtonElement>('.actions .cancel')
@@ -177,22 +177,23 @@ describe('fermeture sans import', () => {
     expect(send).not.toHaveBeenCalled()
   })
 
-  it('s’ouvre en haut : Annuler prend le focus sans défiler ; les boutons restent sous le contenu', () => {
+  it('opens at the top: Cancel takes the focus without scrolling; the title and the buttons stay visible', () => {
     const focus = vi.spyOn(HTMLElement.prototype, 'focus')
     const w = open()
     expect(focus).toHaveBeenCalledOnce()
     expect(focus.mock.contexts[0]).toBe(w.get('.actions .cancel').element)
     expect(focus).toHaveBeenCalledWith({ preventScroll: true })
-    // le contenu défile seul ; le pied (boutons, avancement, refus) est hors de lui
+    // the content scrolls alone; the title strip and the foot (buttons, progress, refusal) are outside it
     const body = w.get('.dialog > .body')
-    expect(body.find('h3').exists()).toBe(true)
+    expect(body.find('h3').exists()).toBe(false)
+    expect(w.find('.dialog > h3').exists()).toBe(true)
     expect(body.find('.origin').exists()).toBe(true)
     expect(body.find('.rules').exists()).toBe(true)
     expect(body.find('.actions').exists()).toBe(false)
     expect(w.find('.dialog > .footer > .actions').exists()).toBe(true)
   })
 
-  it('Échap ne remonte pas à la fenêtre qui la contient', async () => {
+  it('does not pass Escape on to the window that contains it', async () => {
     const outer = vi.fn()
     const w = open()
     w.element.parentElement!.addEventListener('keydown', outer)
@@ -204,7 +205,7 @@ describe('fermeture sans import', () => {
 const DATED_START = Date.UTC(2026, 11, 5, 20, 0)
 const OTHER_START = Date.UTC(2026, 10, 20, 8, 0)
 
-/** collection datée d'un mode apportée par le zip, commencée à `DATED_START`, sans collection datée en cours */
+/** dated collection of a mode brought by the zip, started at `DATED_START`, without a current dated collection */
 const dated = (over: Partial<ImportedDatedCollection> = {}): ImportedDatedCollection => ({
   mode: ROTW,
   startedAt: DATED_START,
@@ -216,8 +217,8 @@ const dated = (over: Partial<ImportedDatedCollection> = {}): ImportedDatedCollec
   ...over,
 })
 
-describe('collections datées du fichier', () => {
-  it('dit, par mode, la collection datée du fichier et ce qu’elle devient', () => {
+describe('dated collections of the file', () => {
+  it('says, per mode, the dated collection of the file and what becomes of it', () => {
     const w = open(
       inspection({
         datedCollections: [
@@ -251,12 +252,12 @@ describe('collections datées du fichier', () => {
     expect(w.find('.dated .won').exists()).toBe(false)
   })
 
-  it('dit la collection datée en cours de même date de début remplacée', () => {
+  it('says that the current dated collection with the same start date is replaced', () => {
     const w = open(inspection({ datedCollections: [dated({ currentStartedAt: DATED_START })] }))
     expect(w.get('.dated li .fate').text()).toBe('replaces the one in progress, which has the same start date')
   })
 
-  it('avertit que la collection datée en cours prend fin, même quand le fichier n’apporte que des trophées', () => {
+  it('warns that the current dated collection ends, even when the file only brings trophies', () => {
     const w = open(
       inspection({
         datedCollections: [
@@ -275,25 +276,25 @@ describe('collections datées du fichier', () => {
     expect(trophiesOnly.get('.won').text()).toBe(won)
   })
 
-  it('sans collection datée dans le fichier, n’en dit rien', () => {
+  it('without a dated collection in the file, says nothing of it', () => {
     expect(open().find('.dated').exists()).toBe(false)
   })
 
   it.each([
-    ['réglage coupé', () => (config.settings = { language: 'en', datedCollections: false } as Settings)],
-    ['réglages pas encore lus', () => (config.settings = null)],
-  ])('%s : ne dit rien des collections datées', (_name, set) => {
+    ['setting off', () => (config.settings = { language: 'en', datedCollections: false } as Settings)],
+    ['settings not read yet', () => (config.settings = null)],
+  ])('%s: says nothing of the dated collections', (_name, set) => {
     set()
     expect(open(inspection({ datedCollections: [dated()] })).find('.dated').exists()).toBe(false)
   })
 })
 
-describe('trophées du fichier', () => {
-  /** lignes de la partie des trophées : mode, nombre du fichier, nouveaux */
+describe('trophies of the file', () => {
+  /** lines of the part of the trophies: mode, number of the file, new ones */
   const rows = (w: ReturnType<typeof open>) =>
     w.findAll('.trophies li').map((r) => [r.get('.mode').text(), r.get('.count').text(), r.get('.fate').text()])
 
-  it('dit, par mode, les trophées du fichier et combien sont nouveaux, même sans collection datée du mode', () => {
+  it('says, per mode, the trophies of the file and how many are new, even without a dated collection', () => {
     const w = open(
       inspection({
         datedCollections: [dated()],
@@ -312,7 +313,7 @@ describe('trophées du fichier', () => {
     ])
   })
 
-  it('en français, au singulier et au pluriel', async () => {
+  it('in French, in the singular and in the plural', async () => {
     store.status = { language: 'fr' } as Status
     const w = open(
       inspection({
@@ -331,7 +332,7 @@ describe('trophées du fichier', () => {
     ])
   })
 
-  it('ne montre pas un mode sans trophée dans le fichier, ni la partie quand aucun n’en a', () => {
+  it('does not show a mode without a trophy in the file, nor the part when none has any', () => {
     const w = open(
       inspection({
         trophies: [
@@ -347,16 +348,16 @@ describe('trophées du fichier', () => {
   })
 
   it.each([
-    ['réglage coupé', () => (config.settings = { language: 'en', datedCollections: false } as Settings)],
-    ['réglages pas encore lus', () => (config.settings = null)],
-  ])('%s : ne dit rien des trophées', (_name, set) => {
+    ['setting off', () => (config.settings = { language: 'en', datedCollections: false } as Settings)],
+    ['settings not read yet', () => (config.settings = null)],
+  ])('%s: says nothing of the trophies', (_name, set) => {
     set()
     const w = open(inspection({ trophies: [{ mode: ROTW, trophies: 3, trophiesAdded: 2 }] }))
     expect(w.find('.trophies').exists()).toBe(false)
   })
 })
 
-describe('choix entre les collections datées du fichier et celles en cours', () => {
+describe('choice between the dated collections of the file and the current ones', () => {
   const RESULT: DataImportResult = {
     settings: false,
     collections: 1,
@@ -369,7 +370,7 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     datedCollections: [dated({ currentStartedAt: OTHER_START, choiceRequired: true }), dated({ mode: EXP_HC })],
   })
 
-  it('un choix pour tout le fichier, demandé avant l’import : la réponse part avec lui', async () => {
+  it('one choice for the whole file, asked before the import: the answer goes with it', async () => {
     const run = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
     const w = open(CONFLICT)
     const choice = w.get('.dated-choice')
@@ -390,7 +391,7 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('réglage coupé : le choix reste demandé, sans le reste des collections datées', () => {
+  it('setting off: the choice is still asked, without the rest of the dated collections', () => {
     config.settings = { language: 'en', datedCollections: false } as Settings
     const w = open(CONFLICT)
     expect(w.find('.dated').exists()).toBe(false)
@@ -398,7 +399,7 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     expect(w.get<HTMLButtonElement>('.actions .danger').element.disabled).toBe(true)
   })
 
-  it('le backend demande le choix (état changé) : la question vient, puis le choix part', async () => {
+  it('the backend asks for the choice (state changed): the question comes, then the choice goes', async () => {
     const run = vi
       .spyOn(api, 'importData')
       .mockRejectedValueOnce(new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose. Nothing was written.'))
@@ -418,17 +419,17 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('la question demandée par le backend prend le focus', async () => {
+  it('the question asked by the backend takes the focus', async () => {
     vi.spyOn(api, 'importData').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose.'))
     const w = open(inspection({ datedCollections: [dated()] }))
     await w.get('.actions .danger').trigger('click')
     await flushPromises()
     expect(document.activeElement).toBe(w.get('.dated-choice input[value="keep"]').element)
-    // la question vient dans le contenu qui défile, et s'y montre en prenant le focus
+    // the question comes in the content that scrolls, and comes into view by taking the focus
     expect(w.find('.body .dated-choice').exists()).toBe(true)
   })
 
-  it('choix envoyé, mais encore refusé : le message du backend', async () => {
+  it('choice sent, but refused again: the message of the backend', async () => {
     vi.spyOn(api, 'importData').mockRejectedValue(new ApiError(409, 'DATED_COLLECTION_CHOICE_REQUIRED', 'Choose.'))
     const w = open(CONFLICT)
     await w.get('.dated-choice input[value="keep"]').setValue()
@@ -437,14 +438,14 @@ describe('choix entre les collections datées du fichier et celles en cours', ()
     expect(w.get('.import-error.error-text').text()).toBe('Choose.')
   })
 
-  it('aucun choix demandé quand aucune collection datée en cours n’est en conflit', () => {
+  it('no choice asked when no current dated collection is in conflict', () => {
     const w = open(inspection({ datedCollections: [dated()] }))
     expect(w.find('.dated-choice').exists()).toBe(false)
     expect(w.get<HTMLButtonElement>('.actions .danger').element.disabled).toBe(false)
   })
 })
 
-describe('ce que dit l’import des collections datées', () => {
+describe('what the import says of the dated collections', () => {
   const DONE = 'Data imported: settings kept; collections: 1; favourite lists: 0; histories: 0.'
   const result = (
     datedCollections: DataImportResult['datedCollections'],
@@ -466,7 +467,7 @@ describe('ce que dit l’import des collections datées', () => {
     [{ mode: ROTW, trophiesAdded: 2 }],
   )
 
-  /** importe le fichier de l'inspection `i`, l'import répondant `r` ; renvoie le texte du toast */
+  /** imports the file of the inspection `i`, the import answering `r`; returns the text of the toast */
   async function toastOf(r: DataImportResult, i = inspection()) {
     vi.spyOn(api, 'importData').mockResolvedValue(r)
     const w = open(i)
@@ -475,7 +476,7 @@ describe('ce que dit l’import des collections datées', () => {
     return store.toasts.map((t) => t.text)
   }
 
-  it('dit, par mode, ce qu’est devenue la collection datée', async () => {
+  it('says, per mode, what became of the dated collection', async () => {
     expect(await toastOf(OUTCOMES)).toEqual([
       `${DONE} Game mode Reign of the Warlock, Softcore. The dated collection in progress is replaced. ` +
         'It was set aside in C:\\s\\a.json. Trophies added: 2. ' +
@@ -485,7 +486,7 @@ describe('ce que dit l’import des collections datées', () => {
     ])
   })
 
-  it('dit les trophées ajoutés avec les phrases de leur mode, ou seuls sans collection datée', async () => {
+  it('says the added trophies with the sentences of their mode, or alone without a dated collection', async () => {
     const r = result(
       [
         { mode: ROTW, dated: 'replaced', setAside: 'C:\\s\\a.json', wonAsTrophy: false },
@@ -506,24 +507,24 @@ describe('ce que dit l’import des collections datées', () => {
     ])
   })
 
-  it('en français, les trophées ajoutés', async () => {
+  it('in French, the added trophies', async () => {
     vi.mocked(api.status).mockResolvedValue({ language: 'fr' } as Status)
     const [said] = await toastOf(result([], [{ mode: ROTW, trophiesAdded: 1 }]))
     expect(said).toMatch(/ Mode de jeu Reign of the Warlock, Softcore\. Trophées ajoutés : 1\.$/)
   })
 
-  it('en français', async () => {
+  it('in French', async () => {
     vi.mocked(api.status).mockResolvedValue({ language: 'fr' } as Status)
     const [said] = await toastOf(result([{ mode: ROTW, dated: 'kept', setAside: null, wonAsTrophy: false }]))
     expect(said).toMatch(/ Mode de jeu Reign of the Warlock, Softcore\. La collection datée en cours est gardée\.$/)
   })
 
-  it('réglage coupé : n’en dit rien', async () => {
+  it('setting off: says nothing of them', async () => {
     config.settings = { language: 'en', datedCollections: false } as Settings
     expect(await toastOf(OUTCOMES)).toEqual([DONE])
   })
 
-  it('réglage coupé, choix demandé : dit ce qu’elles sont devenues', async () => {
+  it('setting off, choice asked: says what became of them', async () => {
     config.settings = { language: 'en', datedCollections: false } as Settings
     vi.spyOn(api, 'importData').mockResolvedValue(
       result([{ mode: ROTW, dated: 'kept', setAside: null, wonAsTrophy: false }], [{ mode: EXP_HC, trophiesAdded: 1 }]),
@@ -549,7 +550,7 @@ describe('import', () => {
     trophies: [],
   }
 
-  it('Importer (danger) envoie le même fichier ; réussi, un toast donne les nombres, la fenêtre se ferme', async () => {
+  it('Import (danger) sends the same file; on success, a toast gives the numbers and the window closes', async () => {
     const run = vi.spyOn(api, 'importData').mockResolvedValue(RESULT)
     const w = open()
     const ok = w.get('.actions .danger')
@@ -557,14 +558,14 @@ describe('import', () => {
     await ok.trigger('click')
     await flushPromises()
     expect(run).toHaveBeenCalledWith(ZIP, undefined)
-    // long, le message reste jusqu'à ce que l'utilisateur le ferme
+    // long, the message stays until the user closes it
     expect(store.toasts.map((t) => [t.kind, t.text, t.closable])).toEqual([
       ['ok', 'Data imported: settings replaced; collections: 2; favourite lists: 1; histories: 0.', true],
     ])
     expect(w.emitted('close')).toHaveLength(1)
   })
 
-  it('dit les réglages gardés quand le fichier n’en avait pas', async () => {
+  it('says that the settings are kept when the file had none', async () => {
     vi.spyOn(api, 'importData').mockResolvedValue({ ...RESULT, settings: false })
     const w = open()
     await w.get('.actions .danger').trigger('click')
@@ -572,7 +573,7 @@ describe('import', () => {
     expect(store.toasts[0].text).toBe('Data imported: settings kept; collections: 2; favourite lists: 1; histories: 0.')
   })
 
-  it('pendant l’import, les boutons sont désactivés et la fenêtre le dit', async () => {
+  it('during the import, the buttons are disabled and the window says so', async () => {
     let done!: (r: DataImportResult) => void
     vi.spyOn(api, 'importData').mockReturnValue(new Promise((r) => (done = r)))
     const w = open()
@@ -584,7 +585,7 @@ describe('import', () => {
     expect(w.find('.progress').exists()).toBe(false)
   })
 
-  it('refusé, le message reste dans la fenêtre, ouverte ; un nouvel essai l’efface', async () => {
+  it('refused, the message stays in the open window; a new try clears it', async () => {
     const run = vi
       .spyOn(api, 'importData')
       .mockRejectedValueOnce(new ApiError(500, 'DATA_IMPORT_WRITE_FAILED', 'Écriture impossible'))
@@ -602,7 +603,7 @@ describe('import', () => {
     await flushPromises()
   })
 
-  it('refusé pendant la suppression d’un backup : le message du backend dans la fenêtre, qui reste ouverte', async () => {
+  it('refused during the deletion of a backup: the message of the backend in the open window', async () => {
     vi.spyOn(api, 'importData').mockRejectedValue(
       new ApiError(409, 'BACKUP_DELETION_RUNNING', 'A backup is being deleted.'),
     )

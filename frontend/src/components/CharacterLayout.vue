@@ -10,68 +10,65 @@ import type { Spot } from '../freeSpace'
 import { unservedCells } from '../hiddenItems'
 
 /**
- * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), équipement du mercenaire,
- * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (10 × 10). Les panneaux
- * sont rangés en trois colonnes : les poupées (le mercenaire sous l'équipement), l'inventaire et le cube, le coffre
- * personnel ; ainsi dans la Vue globale de la fiche et, en glisser-déposer, dans l'onglet Transfert. Un clic sur un
- * objet le sélectionne. Les objets cachés (objets divers non listés : potions, tomes, carquois…) y sont dessinés
- * comme des objets, dans leur grille ou sur la poupée, hors du compte de leur panneau.
- * `part` n'en montre qu'une partie : les onglets Personnage et Mercenaire de la fiche y placent la poupée de leur
- * porteur.
+ * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
+ * Horadric Cube (3 × 4) just under the inventory, and personal stash (10 × 10). The panels are arranged in three
+ * columns: the dolls (the mercenary under the equipment), the inventory and the cube, the personal stash; so in the
+ * Overview of the sheet and, with drag and drop, in the Transfer tab. A click on an item selects it. The hidden items
+ * (miscellaneous items not listed: potions, tomes, quivers…) are drawn there like items, in their grid or on the doll,
+ * outside the count of their panel.
+ * `part` shows only a part of it: the Character and Mercenary tabs of the sheet place the doll of their wearer there.
  */
 const props = defineProps<{
-  /** nom du personnage : jamais de cube pour une mule, ni d'équipement en glisser-déposer */
+  /** name of the character: never a cube for a mule, nor equipment with drag and drop */
   name: string
   items: ItemRecord[]
   hidden?: OccupiedCells[]
-  /** objets cachés des grilles et de l'équipement : dessinés et déplaçables comme des objets, jamais comptés */
+  /** hidden items of the grids and of the equipment: drawn and movable like items, never counted */
   hiddenItems?: ItemRecord[]
   selectedId?: string | null
-  /** partie seule : poupée du personnage ou poupée du mercenaire ; sans elle, tous les panneaux */
+  /** part alone: doll of the character or doll of the mercenary; without it, every panel */
   part?: 'equipment' | 'mercenary'
-  /** affiche la poupée du mercenaire, même vide (le personnage a un mercenaire) */
+  /** shows the doll of the mercenary, even empty (the character has a mercenary) */
   hasMercenary?: boolean
-  /** emplacements libres à montrer en vert (survol d'une taille dans le bandeau de place libre) */
+  /** free places to show in green (hovering of a size in the free-space strip) */
   highlight?: Spot[]
-  /** glisser-déposer (onglet Transfert) : objets déplaçables, cases et emplacements où déposer */
+  /** drag and drop (Transfer tab): movable items, cells and slots where to drop */
   movable?: boolean
-  /** propriétaire des cases et emplacements (onglet Transfert) : un objet compact d'un autre n'y tiendrait pas */
+  /** owner of the cells and slots (Transfer tab): a compact item of another one would not fit there */
   owner?: string
   /**
-   * ids des objets du personnage inutilisables (conditions non remplies), une liste par jeu d'armes : ceux du jeu
-   * affiché ont le fond rouge du jeu (objets portés, charmes de l'inventaire) ; fiche du personnage seulement
+   * ids of the unusable items of the character (requirements not met), one list per weapon set: those of the set shown
+   * have the red background of the game (worn items, charms of the inventory); sheet of the character only
    */
   unusable?: string[][]
-  /** ids des objets du mercenaire inutilisables : fond rouge sur sa poupée */
+  /** ids of the unusable items of the mercenary: red background on its doll */
   mercenaryUnusable?: string[]
-  /** copie de sauvegarde (lecture seule) : ni marque du tampon ni marque des favoris sur ses tuiles */
+  /** backup copy (read only): neither the buffer mark nor the favourites mark on its tiles */
   readOnly?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
-  /** objet saisi */
+  /** item held */
   drag: [item: ItemRecord]
-  /** objet survolé */
+  /** item hovered */
   hover: [item: ItemRecord]
-  /** place où l'objet est déposé : emplacement d'équipement ou case d'une grille */
+  /** place where the item is dropped: equipment slot or cell of a grid */
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
 
 /**
- * taille des cases, la même pour toutes les parties (poupées seules ou layout entier) : les panneaux
- * rétrécissent jusqu'à MIN puis passent à la ligne plutôt que de descendre en dessous, et ne grossissent pas au-delà
- * de MAX (en glisser-déposer, toujours MAX)
+ * size of the cells, the same for every part (dolls alone or whole layout): the panels shrink down to MIN then wrap
+ * rather than going below it, and do not grow beyond MAX (with drag and drop, always MAX)
  */
 const MIN_CELL_PX = 18
 const MAX_CELL_PX = 34
-/** cadre d'un panneau (marge intérieure et bordure, `--panel-frame` de style.css), ajouté à la largeur de ses cases */
+/** frame of a panel (padding and border, `--panel-frame` of style.css), added to the width of its cells */
 const FRAME = 'var(--panel-frame)'
 const framed = (px: number) => `calc(${px}px + ${FRAME})`
 /**
- * largeur d'une colonne selon le nombre de colonnes de cases de son premier panneau (les suivants en prennent leur
- * part) : cases de même taille d'un panneau à l'autre. La colonne part de la largeur du cadre et grandit selon ses
- * cases. En glisser-déposer (onglet Transfert), largeur fixe à la plus grande taille de case : les colonnes passent
- * à la ligne sans rétrécir.
+ * width of a column by the number of columns of cells of its first panel (the next ones take their share of it): cells
+ * of the same size from one panel to the other. The column starts from the width of the frame and grows by its cells.
+ * With drag and drop (Transfer tab), fixed width at the largest cell size: the columns wrap without shrinking.
  */
 const columnStyle = (cols: number) =>
   props.movable
@@ -82,35 +79,35 @@ const columnStyle = (cols: number) =>
         minWidth: framed(cols * MIN_CELL_PX),
         maxWidth: framed(cols * MAX_CELL_PX),
       }
-/** part du panneau dans sa colonne, cadre exclu : `cols` colonnes de cases sur les `first` du premier panneau */
+/** share of the panel in its column, frame excluded: `cols` columns of cells out of the `first` of the first panel */
 const panelWidth = (cols: number, first: number) => ({
   width: `calc((100% - ${FRAME}) * ${cols} / ${first} + ${FRAME})`,
 })
 /**
- * jeu d'armes affiché : 0 = principal (I), 1 = secondaire (II) ; suivi par la fiche du personnage (`v-model`),
- * pour le porteur de l'aperçu et les statistiques
+ * weapon set shown: 0 = main (I), 1 = secondary (II); followed by the sheet of the character (`v-model`), for the
+ * wearer of the preview and the statistics
  */
 const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 /**
- * objets inutilisables du jeu d'armes affiché ; donnés aussi aux grilles, où seuls les charmes de l'inventaire
- * peuvent y figurer
+ * unusable items of the weapon set shown; also given to the grids, where only the charms of the inventory can appear in
+ * it
  */
 const ownUnusable = computed(() => props.unusable?.[weaponSet.value])
 
 const inLocation = (loc: string) => props.items.filter((r) => r.location === loc)
 const equipped = computed(() => inLocation('equipped'))
 const hiddenIn = (loc: string) => (props.hiddenItems ?? []).filter((r) => r.location === loc)
-/** objets de la poupée du personnage, objets cachés équipés (carquois) compris */
+/** items of the doll of the character, equipped hidden items (quiver) included */
 const worn = computed(() => [...equipped.value, ...hiddenIn('equipped')])
 const merc = computed(() => inLocation('mercenary'))
-/** cases cachées de la grille, sauf celles d'un objet caché dessiné */
+/** hidden cells of the grid, except those of a hidden item that is drawn */
 const hiddenCellsIn = (loc: string) =>
   unservedCells(props.hidden ?? [], hiddenIn(loc)).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
 const hasSwap = computed(() => worn.value.some((r) => r.x === 11 || r.x === 12))
 
 const showMerc = computed(() => props.hasMercenary || merc.value.length > 0)
-/** objet du mercenaire hors des quatre emplacements habituels : poupée complète */
+/** item of the mercenary outside the four usual slots: complete doll */
 const mercFullDoll = computed(() => merc.value.some((r) => !MERC_SLOTS.some((s) => s.locations.includes(r.x))))
 const mercDoll = computed(() =>
   mercFullDoll.value
@@ -118,7 +115,7 @@ const mercDoll = computed(() =>
     : { slots: MERC_SLOTS, cols: MERC_COLS, rows: MERC_ROWS },
 )
 
-/** cube horadrique (code `box`) possédé, dans l'inventaire ou le coffre personnel ; jamais pour une mule */
+/** Horadric Cube (code `box`) owned, in the inventory or the personal stash; never for a mule */
 const showCube = computed(() => props.items.some((r) => r.item.code === 'box') && !isMule(props.name))
 
 type GridKey = 'inventory' | 'stash' | 'cube'
@@ -134,9 +131,9 @@ const grid = (key: GridKey, title: string, cols: number, rows: number): Panel =>
   list: inLocation(key),
 })
 /**
- * panneaux, colonne par colonne : équipement puis mercenaire juste dessous, inventaire puis cube, coffre personnel ;
- * ceux de la partie demandée seulement. Une mule n'a ni équipement ni cube : sur sa fiche, aucune poupée ; en
- * glisser-déposer, seul son mercenaire, s'il en a un, reste où déposer
+ * panels, column by column: equipment then mercenary just under it, inventory then cube, personal stash; those of the
+ * requested part only. A mule has neither equipment nor cube: no doll on its sheet; with drag and drop, only its
+ * mercenary, if it has one, remains a place where to drop
  */
 const columns = computed(() => {
   const equipment: Panel = { key: 'equipped', cols: DOLL_COLS }
@@ -189,7 +186,7 @@ const columns = computed(() => {
           />
         </template>
         <template v-else-if="p.key === 'mercenary'">
-          <!-- dans le bloc du mercenaire, sa poupée est son équipement -->
+          <!-- in the block of the mercenary, its doll is its equipment -->
           <div class="panel-title">
             {{ part === 'mercenary' ? t('layout.equipment') : t('group.mercenary') }}
             <span class="faint">({{ merc.length }})</span>
@@ -211,7 +208,9 @@ const columns = computed(() => {
           />
         </template>
         <template v-else>
-          <div class="panel-title">{{ p.title }} <span class="faint">({{ p.list.length }})</span></div>
+          <div class="panel-title" :class="{ narrow: p.cols < 4 }">
+            {{ p.title }} <span class="faint">({{ p.list.length }})</span>
+          </div>
           <ItemGrid
             :items="[...p.list, ...hiddenIn(p.key)]"
             :cols="p.cols"
@@ -235,7 +234,7 @@ const columns = computed(() => {
 </template>
 
 <style scoped>
-/* colonnes côte à côte ; chacune grandit selon le nombre de colonnes de cases de son premier panneau */
+/* columns side by side; each one grows by the number of columns of cells of its first panel */
 .layout-panels {
   display: flex;
   flex-wrap: wrap;
@@ -243,21 +242,27 @@ const columns = computed(() => {
   gap: 12px 16px;
   margin-bottom: 10px;
 }
-/* colonne de panneaux : le premier en donne la largeur, les suivants en prennent leur part */
+/* column of panels: the first one gives its width, the next ones take their share of it */
 .column {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
 }
-/* titre de panneau (.panel-title de style.css) suivi du choix du jeu d'armes */
-.panel-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* panel title (.panel-title of style.css): the one of the equipment leaves the right of its strip to the choice of the
+   weapon set, placed in the panel; the one of the cube fits in three cells */
+.panel-title:has(.swap) {
+  padding-right: 62px;
+}
+.panel-title.narrow {
+  padding-inline: 0;
+  font-size: 11px;
+  letter-spacing: 0;
 }
 .swap {
-  margin-left: auto;
+  position: absolute;
+  top: 9px;
+  right: 12px;
   display: inline-flex;
   gap: 4px;
 }

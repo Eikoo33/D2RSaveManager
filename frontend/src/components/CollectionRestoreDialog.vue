@@ -12,37 +12,37 @@ import { confirmDialog } from '../dialogs'
 import { formatDate, formatDay, formatNumber, t, tCount } from '../i18n'
 import { toast } from '../store'
 
-// Fenêtre « Restaurer une copie… » de l'onglet Collection : les copies de la collection du mode affiché gardées par les
-// copies des sauvegardes, la plus récente d'abord. Choisir une copie lisible demande une confirmation qui la compare à
-// la collection actuelle (`current`, celle que l'onglet a lue) ; la restauration réussie est dite dans un toast et
-// ferme la fenêtre, un refus s'affiche dans la fenêtre, qui reste ouverte.
+// Window "Restore a copy…" of the Collection tab: the copies of the collection of the mode shown, kept by the copies of
+// the saves, the most recent first. Choosing a readable copy asks for a confirmation that compares it with the current
+// collection (`current`, the one the tab has read); a successful restore is told in a toast and closes the window, a
+// refusal is shown in the window, which stays open.
 const props = defineProps<{ current: CollectionView }>()
 const emit = defineEmits<{ close: [] }>()
 
 const closeButton = ref<HTMLButtonElement | null>(null)
-/** premier bouton radio du choix entre deux collections datées : il prend le focus quand la question vient */
+/** first radio button of the choice between two dated collections: it takes the focus when the question comes */
 const firstChoice = ref<HTMLInputElement | null>(null)
 const copies = ref<CollectionBackup[]>([])
 const loading = ref(true)
-/** lecture des copies refusée : le message de l'API */
+/** reading of the copies refused: the message of the API */
 const error = ref('')
-/** une restauration est en cours */
+/** a restore is running */
 const restoring = ref(false)
-/** restauration refusée : le message de l'API, effacé à la restauration suivante */
+/** restore refused: the message of the API, cleared by the next restore */
 const restoreError = ref('')
 /**
- * les collections datées se montrent, comme dans l'onglet : réglage actif et collection datée lue. Sinon, rien d'elles
- * n'est dit des copies
+ * the dated collections are shown, as in the tab: setting on and dated collection read. Otherwise, nothing is said of
+ * those of the copies
  */
 const datedShown = computed(() => collection.dated?.enabled === true)
-/** copie dont la restauration attend le choix entre sa collection datée et celle en cours ; null hors de ce choix */
+/** copy whose restore waits for the choice between its dated collection and the current one; otherwise null */
 const choosing = ref<CollectionBackup | null>(null)
-/** collection datée gardée, choisie par l'utilisateur ; null tant qu'il n'a pas choisi */
+/** dated collection kept, chosen by the user; null until they choose */
 const datedChoice = ref<DatedChoice | null>(null)
 
 /**
- * la copie `c` garde une autre collection datée que celle en cours, lue par l'onglet : la restauration demande laquelle
- * garder. Pas quand un trophée de la copie finit celle en cours, ni quand celle de la copie est déjà un trophée
+ * the copy `c` keeps another dated collection than the current one, read by the tab: the restore asks which one to
+ * keep. Not when a trophy of the copy ends the current one, nor when the one of the copy is already a trophy
  */
 function choiceNeeded(c: CollectionBackup): boolean {
   const d = collection.dated
@@ -52,8 +52,8 @@ function choiceNeeded(c: CollectionBackup): boolean {
 }
 
 /**
- * demande laquelle des deux collections datées garder ; la restauration part sur « Restaurer ». Le focus va à la
- * question : elle se montre, et Échap ferme toujours la fenêtre
+ * asks which of the two dated collections to keep; the restore starts on "Restore". The focus goes to the question: it
+ * comes into view, and Escape still closes the window
  */
 async function askChoice(c: CollectionBackup) {
   datedChoice.value = null
@@ -62,7 +62,7 @@ async function askChoice(c: CollectionBackup) {
   firstChoice.value!.focus()
 }
 
-/** restaure la copie choisie, après une confirmation qui la compare à la collection actuelle */
+/** restores the chosen copy, after a confirmation that compares it with the current collection */
 async function choose(c: CollectionBackup) {
   const date = formatDay(c.date)
   let message = t('collection.restore.confirmText', {
@@ -80,11 +80,11 @@ async function choose(c: CollectionBackup) {
   else await restore(c)
 }
 
-/** restaure la copie `c`, avec le choix `dated` entre deux collections datées s'il a été demandé */
+/** restores the copy `c`, with the choice `dated` between two dated collections if it was asked */
 async function restore(c: CollectionBackup, dated?: DatedChoice) {
   const date = formatDay(c.date)
-  // dit ce qu'est devenue la collection datée quand elle se montre, ou quand l'utilisateur a choisi : lu avant la
-  // restauration, qui relit la collection datée
+  // tells what became of the dated collection when it is shown, or when the user has chosen: read before the restore,
+  // which reads the dated collection again
   const tellDated = datedShown.value || dated !== undefined
   choosing.value = null
   restoring.value = true
@@ -98,12 +98,12 @@ async function restore(c: CollectionBackup, dated?: DatedChoice) {
       const count = r.trophiesAdded
       if (count > 0) said.push(t('collection.restore.trophiesAdded', { count: formatNumber(count) }))
     }
-    // long : il reste jusqu'à ce que l'utilisateur le ferme
+    // long: it stays until the user closes it
     toast(said.join(' '), 'ok', null)
     emit('close')
   } catch (e) {
-    // le backend demande le choix (réglage coupé, ou collection datée changée depuis sa lecture) : la question vient,
-    // sauf si le choix vient d'être envoyé (son message dit alors le refus)
+    // the backend asks for the choice (setting off, or dated collection changed since it was read): the question comes,
+    // unless the choice has just been sent (its message then tells the refusal)
     const choiceRequired = e instanceof ApiError && e.code === 'DATED_COLLECTION_CHOICE_REQUIRED'
     if (choiceRequired && dated === undefined) await askChoice(c)
     else restoreError.value = (e as Error).message
@@ -113,7 +113,7 @@ async function restore(c: CollectionBackup, dated?: DatedChoice) {
 }
 
 onMounted(async () => {
-  // le focus dans la fenêtre : Échap la ferme aussitôt
+  // the focus goes into the window: Escape closes it at once
   closeButton.value!.focus()
   try {
     copies.value = await api.collectionCopies()
@@ -127,8 +127,8 @@ onMounted(async () => {
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <div class="dialog" role="dialog" aria-modal="true">
-      <h3>{{ t('collection.restore.title') }}</h3>
+    <div class="dialog scrolling" role="dialog" aria-modal="true">
+      <h3 class="dialog-title">{{ t('collection.restore.title') }}</h3>
       <p class="intro muted">{{ t('collection.restore.intro') }}</p>
       <p v-if="loading" class="loading muted">{{ t('loading') }}</p>
       <p v-else-if="error" class="error-text">{{ error }}</p>
@@ -208,19 +208,12 @@ onMounted(async () => {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   overflow-y: auto;
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
-  box-shadow: var(--shadow);
 }
 .dialog p {
   margin: 0;
 }
-/* liste des copies : un cadre, une ligne par copie (date à gauche, début et trouvailles à droite) */
+/* list of the copies: one frame, one line per copy (date on the left, start and finds on the right) */
 .copies {
   list-style: none;
   margin: 0;
@@ -254,7 +247,7 @@ onMounted(async () => {
 .summary {
   color: var(--muted);
 }
-/* sous la date : la collection datée et les trophées de la copie, sur une ligne à part, séparés par un point « · » */
+/* under the date: the dated collection and the trophies of the copy, on a line of their own, separated by a dot "·" */
 .extra {
   flex-basis: 100%;
   display: flex;
@@ -266,12 +259,12 @@ onMounted(async () => {
 .extra:empty {
   display: none;
 }
-/* avertissement : jaune, comme les autres avertissements */
+/* warning: yellow, like the other warnings */
 .won {
   flex-basis: 100%;
   color: #ffcc66;
 }
-/* choix entre deux collections datées : un cadre sous la liste, un bouton radio par collection */
+/* choice between two dated collections: a frame under the list, one radio button per collection */
 .dated-choice {
   display: flex;
   flex-direction: column;
@@ -291,7 +284,7 @@ onMounted(async () => {
   justify-content: flex-end;
   gap: 8px;
 }
-/* un refus peut donner un chemin sans espace ni tiret : il passe à la ligne n'importe où, comme les toasts */
+/* a refusal can hold a path without space nor hyphen: it wraps anywhere, like the toasts */
 .restore-error {
   overflow-wrap: anywhere;
 }

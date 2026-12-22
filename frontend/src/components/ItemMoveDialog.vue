@@ -24,25 +24,24 @@ import ItemGrid from './ItemGrid.vue'
 import ItemTile from './ItemTile.vue'
 
 /**
- * Fenêtre « Déplacer vers… » des objets choisis : propriétaire (personnage ou coffre partagé), puis place (une grille,
- * l'équipement, celui du mercenaire ou un onglet). L'aperçu de la série (un seul appel) place chaque objet après les
- * précédents, à la première case libre ou au premier emplacement libre qui l'accepte (choisi par le serveur) ; la place
- * choisie est dessinée (grille ou poupée) avec ses objets et les objets arrivants, entourés de la couleur du tampon,
- * qu'on peut glisser vers une autre case ou un autre emplacement. Les objets de la série sont montrés en tuiles, tous
- * inclus d'abord ; un clic exclut ou réinclut une tuile, et l'aperçu est redemandé pour les seuls objets inclus (un
- * objet exclu n'est pas déplacé et reste coché). Seuls les avertissements et les refus sont écrits, sous la tuile,
- * grisée, de leur objet, qui n'est pas déplacé. Dès qu'un objet inclus est déplaçable, le déplacement est disponible :
- * un avertissement nomme alors ceux qui partiront et renvoie aux tuiles grisées pour les autres. Les objets
- * déplaçables partent un par un, dans l'ordre de pose, chacun à la place de son aperçu, et le premier refus arrête la
- * série. Un objet déjà à la place se glisse aussi vers une autre case ou un autre emplacement : c'est une
- * réorganisation, demandée et exécutée avant la série, dans l'ordre des dépôts.
+ * Window "Move to…" of the chosen items: owner (character or shared stash), then place (a grid, the equipment, the one
+ * of the mercenary or a tab). The preview of the series (a single call) places each item after the previous ones, on
+ * the first free cell or in the first free slot that accepts it (chosen by the server); the chosen place is drawn (grid
+ * or doll) with its items and the arriving items, outlined in the colour of the buffer, which can be dragged to another
+ * cell or another slot. The items of the series are shown as tiles, all included at first; a click excludes a tile or
+ * includes it again, and the preview is asked again for the included items only (an excluded item is not moved and
+ * stays ticked). Only the warnings and the refusals are written, under the tile, greyed, of their item, which is not
+ * moved. As soon as one included item can be moved, the move is available: a warning then names those that will go and
+ * refers to the greyed tiles for the others. The movable items go one by one, in the order of placement, each to the
+ * place of its preview, and the first refusal stops the series. An item already in the place can also be dragged to
+ * another cell or another slot: it is a rearrangement, asked and done before the series, in the order of the drops.
  */
 const props = defineProps<{ items: ItemRecord[] }>()
 const emit = defineEmits<{ close: [] }>()
 
-/** taille des grilles du personnage ; un onglet de coffre partagé fait 10 × 10 */
+/** size of the grids of the character; a tab of a shared stash is 10 × 10 */
 const GRID_SIZES: Record<string, [number, number]> = { inventory: [10, 4], stash: [10, 10], cube: [3, 4] }
-/** taille d'une case de l'aperçu, en px (celle des grilles de l'onglet Transfert) */
+/** size of a cell of the preview, in px (the one of the grids of the Transfer tab) */
 const CELL_PX = 34
 
 interface PlaceOption {
@@ -54,34 +53,34 @@ const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
 const owner = ref('')
 const place = ref('')
-/** aperçus acceptés (place d'arrivée, avertissements) et refusés (raison, écrite sous la tuile), par id d'objet */
+/** previews accepted (arrival place, warnings) and refused (reason, written under the tile), by item id */
 const previews = ref(new Map<string, MovePreview>())
 const refusals = ref(new Map<string, string>())
 const running = ref(false)
-/** message de la série arrêtée par un refus */
+/** message of the series stopped by a refusal */
 const stopped = ref<string | null>(null)
-/** les propriétaires n'ont pas pu être lus : aucune destination n'est proposée */
+/** the owners could not be read: no destination is offered */
 const loadError = ref<string | null>(null)
-/** objets (objets cachés compris) et cases cachées du propriétaire choisi, ou l'erreur de leur lecture */
+/** items (hidden items included) and hidden cells of the chosen owner, or the error of their reading */
 const ownerItems = ref<ItemRecord[]>([])
 const ownerHidden = ref<OccupiedCells[]>([])
 const layoutError = ref<string | null>(null)
-/** case ou emplacement choisi en glissant, par id d'objet ; oublié quand la destination change */
+/** cell or slot chosen by dragging, by item id; forgotten when the destination changes */
 const chosen = ref(new Map<string, Omit<MoveSeriesItem, 'itemId'>>())
 /**
- * réorganisations : objets déjà à la place glissés ailleurs, avec leur case ou emplacement choisi, dans l'ordre des
- * dépôts (un objet redéposé passe en dernier) ; oubliées quand la place change
+ * rearrangements: items already in the place dragged elsewhere, with their chosen cell or slot, in the order of the
+ * drops (an item dropped again goes last); forgotten when the place changes
  */
 const rearranged = ref(new Map<string, { item: ItemRecord; at: Omit<MoveSeriesItem, 'itemId'> }>())
-/** places d'arrivée des réorganisations acceptées sans avertissement, par id d'objet */
+/** arrival places of the rearrangements accepted without a warning, by item id */
 const moved = ref(new Map<string, MovePreview>())
-/** réorganisations annulées par le serveur (refus ou avertissement), écrites au-dessus de l'aperçu */
+/** rearrangements cancelled by the server (refusal or warning), written above the preview */
 const rearrangeErrors = ref<string[]>([])
-/** objet saisi dans l'aperçu, à sa place dessinée */
+/** item held in the preview, at the place where it is drawn */
 const dragged = ref<ItemRecord | null>(null)
-/** ids des objets exclus de la série : ni dans l'aperçu, ni déplacés */
+/** ids of the items excluded from the series: neither in the preview nor moved */
 const excluded = ref(new Set<string>())
-/** objets inclus, dans l'ordre de la sélection */
+/** included items, in the order of the selection */
 const included = computed(() => props.items.filter((r) => !excluded.value.has(r.id)))
 
 onMounted(async () => {
@@ -98,17 +97,17 @@ const title = computed(() =>
     : t('itemMove.title', { n: props.items.length }),
 )
 
-/** personnages de la liste des propriétaires, les actifs puis les mules, chacun dans l'ordre reçu */
+/** characters of the list of owners, the active ones then the mules, each in the order received */
 const activeCharacters = computed(() => characters.value.filter((c) => !isMule(c.name)))
 const mules = computed(() => characters.value.filter((c) => isMule(c.name)))
 const character = computed(() => characters.value.find((c) => c.id === owner.value))
 const stash = computed(() => stashes.value.find((s) => s.id === owner.value))
 
 /**
- * places du personnage : ses grilles (le cube s'il en a un, sauf pour une mule), son équipement (sauf pour une mule)
- * et celui de son mercenaire s'il en a un, sans emplacement (le serveur pose chaque objet au premier emplacement libre
- * qui l'accepte) ;
- * ou onglets normaux du coffre partagé
+ * places of the character: its grids (the cube if it has one, except for a mule), its equipment (except for a mule) and
+ * the one of its mercenary if it has one, without a slot (the server puts each item in the first free slot that accepts
+ * it);
+ * or normal tabs of the shared stash
  */
 const places = computed<PlaceOption[]>(() => {
   const c = character.value
@@ -127,12 +126,12 @@ const places = computed<PlaceOption[]>(() => {
     label: t('stash.tabN', { n: i + 1 }),
   }))
 })
-/** destination choisie, sans case ni emplacement : ceux de chaque objet viennent de son aperçu ou du glisser */
+/** chosen destination, without cell nor slot: those of each item come from its preview or from the dragging */
 const destination = (): MoveDestination => ({ owner: owner.value, place: place.value })
 
 const isGameRunning = (e: unknown) => (e as ApiError).code === 'GAME_RUNNING'
 const warnGameRunning = () => alertDialog(t('move.gameTitle'), t('itemMove.gameText'))
-/** refus qui nomme l'objet : « Shako: <raison du backend> » */
+/** refusal that names the item: "Shako: <reason of the backend>" */
 const refusal = (r: ItemRecord, e: unknown) =>
   t('itemMove.refused', { name: r.item.name, message: (e as Error).message })
 
@@ -140,7 +139,7 @@ watch(owner, () => {
   place.value = ''
 })
 
-/** lit les objets du propriétaire choisi, pour dessiner la place */
+/** reads the items of the chosen owner, to draw the place */
 async function readOwner() {
   try {
     const res = character.value
@@ -154,8 +153,8 @@ async function readOwner() {
 }
 
 /**
- * clé de pose d'un objet : sa place est choisie, sinon sa hauteur et sa surface (les plus grands d'abord), sinon il est
- * sans taille
+ * placement key of an item: its place is chosen, otherwise its height and its area (the largest first), otherwise it
+ * has no size
  */
 function placingKey(r: ItemRecord): number[] {
   const { invWidth: w, invHeight: h } = r.item
@@ -164,9 +163,9 @@ function placingKey(r: ItemRecord): number[] {
 }
 
 /**
- * ordre de pose de la série, celui de l'aperçu et du déplacement (le serveur pose chaque objet sans place choisie sur
- * la première case libre) : les places choisies, puis les plus grands, puis les objets sans taille ; à égalité, l'ordre
- * de la série (tri stable)
+ * order of placement of the series, the one of the preview and of the move (the server puts each item without a chosen
+ * place on the first free cell): the chosen places, then the largest, then the items without a size; when equal, the
+ * order of the series (stable sort)
  */
 function inPlacingOrder(items: ItemRecord[]): ItemRecord[] {
   return [...items].sort((a, b) => {
@@ -176,10 +175,10 @@ function inPlacingOrder(items: ItemRecord[]): ItemRecord[] {
 }
 
 /**
- * aperçu des réorganisations, dans l'ordre des dépôts, puis de la série des objets inclus, dans l'ordre de pose, avec
- * les places choisies en glissant ; une erreur de la requête refuse chaque objet de la série. Une réorganisation
- * refusée ou avertie est annulée, son message écrit, et l'aperçu redemandé sans elle. Sans objet à demander, rien
- * n'est demandé (le serveur refuse une série vide) : rien n'arrive.
+ * preview of the rearrangements, in the order of the drops, then of the series of included items, in the order of
+ * placement, with the places chosen by dragging; an error of the request refuses each item of the series. A
+ * rearrangement refused or warned about is cancelled, its message written, and the preview asked again without it.
+ * Without an item to ask for, nothing is asked (the server refuses an empty series): nothing arrives.
  */
 async function previewSeries(): Promise<void> {
   const settled = [...rearranged.value.values()]
@@ -235,8 +234,8 @@ watch(place, async () => {
 })
 
 /**
- * inclut ou exclut l'objet (qui perd alors sa place choisie), puis redemande l'aperçu de la série ; un objet réinclus
- * n'est plus une réorganisation : il arrive avec la série
+ * includes or excludes the item (which then loses its chosen place), then asks for the preview of the series again; an
+ * item included again is no longer a rearrangement: it arrives with the series
  */
 async function toggle(r: ItemRecord) {
   if (excluded.value.delete(r.id)) rearranged.value.delete(r.id)
@@ -247,10 +246,10 @@ async function toggle(r: ItemRecord) {
   if (place.value !== '') await previewSeries()
 }
 
-/** objets déplaçables : aperçu accepté sans avertissement, dans l'ordre de la série */
+/** movable items: preview accepted without a warning, in the order of the series */
 const movable = computed(() => props.items.filter((r) => previews.value.get(r.id)?.warnings.length === 0))
 const canMove = computed(() => !running.value && stopped.value === null && movable.value.length > 0)
-/** infobulle de « Move » : ce qu'il fait, ou pourquoi il est grisé */
+/** tooltip of "Move": what it does, or why it is disabled */
 const moveHint = computed(() =>
   running.value
     ? t('itemMove.submitRunning')
@@ -260,7 +259,7 @@ const moveHint = computed(() =>
         ? t('itemMove.submitNoRoom')
         : t('itemMove.submitHint'),
 )
-/** une partie seulement de la série sera déplacée : l'avertissement nomme les objets qui partiront */
+/** only a part of the series will be moved: the warning names the items that will go */
 const partial = computed(() => movable.value.length > 0 && movable.value.length < included.value.length)
 const partialMoved = computed(() =>
   t('itemMove.partialMoved', {
@@ -278,18 +277,18 @@ const doll = computed(() =>
 )
 const gridSize = computed(() => GRID_SIZES[place.value] ?? [10, 10])
 const layoutCols = computed(() => (isDoll.value ? doll.value.cols : gridSize.value[0]))
-/** objets arrivants, chacun à la place de son aperçu */
+/** arriving items, each at the place of its preview */
 const arriving = computed(() =>
   props.items.flatMap((r) => {
     const p = previews.value.get(r.id)
     return p ? [{ ...r, location: p.location, x: p.x, y: p.y }] : []
   }),
 )
-/** objets déjà à cette place (les objets inclus n'y sont dessinés qu'à leur arrivée), à leur place d'origine */
+/** items already in this place (the included items are only drawn there at their arrival), at their original place */
 const settledItems = computed(() =>
   ownerItems.value.filter((r) => r.location === place.value && !included.value.some((p) => p.id === r.id)),
 )
-/** objets déjà à cette place, les réorganisés à leur nouvelle place, puis les arrivants */
+/** items already in this place, the rearranged ones at their new place, then the arriving ones */
 const layoutItems = computed(() => [
   ...settledItems.value.map((r) => {
     const p = moved.value.get(r.id)
@@ -297,18 +296,19 @@ const layoutItems = computed(() => [
   }),
   ...arriving.value,
 ])
-/** un objet qui arrive dans une main du second jeu d'armes (11, 12) montre le jeu II */
+/** an item that arrives in a hand of the second weapon set (11, 12) shows set II */
 const weaponSet = computed(() => (arriving.value.some((r) => r.x > 10) ? 1 : 0))
 const arrivingIds = computed(() => arriving.value.map((r) => r.id))
 const hiddenHere = computed(() => ownerHidden.value.filter((c) => c.location === place.value))
 
-/** objet saisi dans l'aperçu : un arrivant, ou un objet déjà à la place */
+/** item held in the preview: an arriving one, or an item already in the place */
 function drag(r: ItemRecord) {
   dragged.value = r
 }
 /**
- * dépôt de l'objet saisi, rien sur sa place dessinée : un arrivant y prend sa place choisie ; un objet déjà à la place
- * y devient une réorganisation, la dernière, annulée s'il est redéposé à sa place d'origine. L'aperçu est redemandé.
+ * drop of the held item, nothing on the place where it is drawn: an arriving item takes its chosen place there; an item
+ * already in the place becomes a rearrangement, the last one, cancelled if it is dropped back on its original place.
+ * The preview is asked again.
  */
 async function drop(choice: Omit<MoveSeriesItem, 'itemId'>) {
   const r = dragged.value
@@ -324,13 +324,13 @@ async function drop(choice: Omit<MoveSeriesItem, 'itemId'>) {
   await previewSeries()
 }
 
-/** destination d'un objet : la case (grille) ou l'emplacement (poupée) de son aperçu */
+/** destination of an item: the cell (grid) or the slot (doll) of its preview */
 function arrivalOf(p: MovePreview): MoveDestination {
   const { owner, place } = destination()
   return isDoll.value ? { owner, place, slot: p.x } : { owner, place, cell: { x: p.x, y: p.y } }
 }
 
-/** objets actuels du propriétaire de l'objet choisi, objets cachés compris */
+/** current items of the owner of the chosen item, hidden items included */
 async function itemsOfOwner(picked: ItemRecord): Promise<ItemRecord[]> {
   const res =
     picked.ownerType === 'stash'
@@ -340,9 +340,9 @@ async function itemsOfOwner(picked: ItemRecord): Promise<ItemRecord[]> {
 }
 
 /**
- * L'objet choisi tel qu'il est maintenant chez son propriétaire : les ids sont des numéros d'ordre, qu'un
- * déplacement précédent a pu décaler. Il est retrouvé par son empreinte ; parmi des objets identiques, on écarte ceux
- * que la série vient de poser chez ce propriétaire (`done` : places d'arrivée).
+ * The chosen item as it is now at its owner: the ids are sequence numbers, which a previous move may have shifted. It
+ * is found again by its fingerprint; among identical items, those that the series has just put at this owner are set
+ * aside (`done`: arrival places).
  */
 async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRecord> {
   const items = await itemsOfOwner(picked)
@@ -354,9 +354,9 @@ async function current(picked: ItemRecord, done: MovePreview[]): Promise<ItemRec
 }
 
 /**
- * exécute les réorganisations, dans l'ordre des dépôts, puis les objets déplaçables de la série, dans l'ordre de pose,
- * chacun à la place de son aperçu ; le premier refus arrête tout. Seuls les objets arrivants quittent la sélection et
- * sont comptés par le toast.
+ * runs the rearrangements, in the order of the drops, then the movable items of the series, in the order of placement,
+ * each to the place of its preview; the first refusal stops everything. Only the arriving items leave the selection and
+ * are counted by the toast.
  */
 async function move() {
   running.value = true
@@ -397,8 +397,8 @@ async function move() {
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <div class="dialog" role="dialog" aria-modal="true">
-      <h3>{{ title }}</h3>
+    <div class="dialog scrolling" role="dialog" aria-modal="true">
+      <h3 class="dialog-title">{{ title }}</h3>
       <ul class="series">
         <li
           v-for="r in items"
@@ -491,21 +491,14 @@ async function move() {
   background: rgba(0, 0, 0, 0.6);
   display: grid;
   place-items: center;
-  /* sous les boîtes de DialogHost (100) : l'alerte du jeu en cours s'affiche par-dessus */
+  /* under the boxes of DialogHost (100): the alert of the running game shows above */
   z-index: 90;
 }
 .dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   overflow: auto;
-  background: var(--panel-2);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
   gap: 14px;
-  box-shadow: var(--shadow);
 }
 h3,
 p {
@@ -519,7 +512,7 @@ p {
 .destination select {
   flex: 1 1 200px;
 }
-/* tuiles des objets de la série, comme celles du tampon : colonnes de 220 px au moins qui remplissent la largeur */
+/* tiles of the items of the series, like those of the buffer: columns of at least 220 px that fill the width */
 .series {
   list-style: none;
   margin: 0;
@@ -534,7 +527,7 @@ p {
   flex-direction: column;
   gap: 3px;
 }
-/* la tuile entière inclut ou exclut l'objet (sa case) ; incluse : bordure or atténué */
+/* the whole tile includes or excludes the item (its checkbox); included: dimmed gold border */
 .member label {
   display: flex;
   align-items: center;
@@ -554,12 +547,12 @@ p {
   margin: 0;
   accent-color: var(--gold);
 }
-/* exclue : bordure pointillée neutre, tuile atténuée */
+/* excluded: neutral dashed border, dimmed tile */
 .member.excluded label {
   border: 1px dashed var(--border);
   opacity: 0.45;
 }
-/* refusée ou avertie : image et texte grisés ; la raison, dessous, garde sa couleur */
+/* refused or warned about: image and text greyed; the reason, under it, keeps its colour */
 .member.blocked .item-tile {
   filter: grayscale(1);
   opacity: 0.6;
@@ -573,11 +566,11 @@ p {
   max-width: 100%;
   align-self: center;
 }
-/* pendant le glisser, les tuiles laissent passer le pointeur : le dépôt atteint les cases et les emplacements */
+/* during the dragging, the tiles let the pointer through: the drop reaches the cells and the slots */
 .preview-layout.dragging :deep(.tile) {
   pointer-events: none;
 }
-/* avertissement du déplacement partiel : jaune des avertissements, filet à gauche ; les raisons sont sous les tuiles */
+/* warning of the partial move: yellow of the warnings, line on the left; the reasons are under the tiles */
 .partial {
   display: flex;
   flex-direction: column;
