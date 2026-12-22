@@ -68,6 +68,8 @@ export interface Settings {
    * enregistré
    */
   datedCollections: boolean
+  /** most floating item cards open at the same time, at least 1; changed in settings.json only */
+  maxFloatingCards: number
   /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
   logLevel: LogLevel
   /** mode choisi (type de partie), celui que le statut affiche (`Status.gameMode`) */

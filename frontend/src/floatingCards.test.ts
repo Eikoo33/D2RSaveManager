@@ -1,0 +1,228 @@
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent } from 'vue'
+import type { Settings } from './api'
+import { config } from './config'
+import { useFloatingCards } from './floatingCards'
+
+/**
+ * page of buttons that open a card each, without a bar above the cards; its cards are plain boxes with the buttons and
+ * the band of the item card
+ */
+const Page = defineComponent({
+  setup() {
+    const opener = (id: string) => document.getElementById(id)
+    const floating = useFloatingCards<{ id: string }>({
+      origin: () => document.querySelector('.page')!,
+      anchor: (opened) => opened ?? document.querySelector('.page')!,
+      opener,
+      keep: '.opener',
+    })
+    return { ...floating, ids: Array.from({ length: 12 }, (_, i) => `i${i + 1}`) }
+  },
+  template: `
+    <div class="page">
+      <button v-for="id in ids" :id="id" :key="id" class="opener" @click="open({ id })" />
+      <p class="text" />
+      <div v-for="card in cards" :key="card.item.id" class="card-column floating" :data-card="card.item.id" v-bind="bind(card)">
+        <button class="pin" @click="bind(card).onPin()" />
+        <button class="cross" @click="bind(card).onClose()" />
+      </div>
+    </div>`,
+})
+
+enableAutoUnmount(afterEach)
+beforeEach(() => {
+  config.settings = null
+})
+afterEach(() => {
+  config.settings = null
+  document.body.replaceChildren()
+})
+
+/** page where these cards are opened in this order, those of `pinned` being pinned at once */
+async function page(ids: string[] = [], pinned: string[] = []) {
+  const w = mount(Page, { attachTo: document.body })
+  for (const id of ids) {
+    await click(document.getElementById(id)!)
+    if (pinned.includes(id)) await pin(id)
+  }
+  return w
+}
+/** click of the pointer: the press, the focus that the browser gives or takes, then the click */
+async function click(el: Element) {
+  el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+  const target = el.closest<HTMLElement>('button, [tabindex]')
+  if (target) target.focus()
+  else (document.activeElement as HTMLElement).blur()
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  await flushPromises()
+}
+const open = (id: string) => click(document.getElementById(id)!)
+const card = (id: string) => document.querySelector<HTMLElement>(`[data-card="${id}"]`)!
+const pin = (id: string) => click(card(id).querySelector('.pin')!)
+const cross = (id: string) => click(card(id).querySelector('.cross')!)
+const outside = () => click(document.querySelector('.text')!)
+async function escape() {
+  document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await flushPromises()
+}
+/** ids of the cards, in the order of their opening */
+const ids = () => [...document.querySelectorAll<HTMLElement>('[data-card]')].map((el) => el.dataset.card)
+/** ids of the cards, from the one drawn above the others to the one under them */
+const stack = () =>
+  [...document.querySelectorAll<HTMLElement>('[data-card]')]
+    .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))
+    .map((el) => el.dataset.card)
+
+describe('floating cards: pin', () => {
+  it('replaces the card that is not pinned', async () => {
+    await page(['i1', 'i2'])
+    expect(ids()).toEqual(['i2'])
+  })
+
+  it('keeps a pinned card and opens another one', async () => {
+    await page(['i1', 'i2', 'i3'], ['i1', 'i2'])
+    expect(ids()).toEqual(['i1', 'i2', 'i3'])
+  })
+
+  it('replaces the card that is not pinned, even with the focus on a pinned one', async () => {
+    await page(['i1', 'i2'], ['i1'])
+    await click(card('i1'))
+    await open('i3')
+    expect(ids()).toEqual(['i1', 'i3'])
+  })
+
+  it('keeps shown an unpinned card: the next item replaces the one opened last', async () => {
+    await page(['i1', 'i2'], ['i1'])
+    await pin('i1')
+    expect(ids()).toEqual(['i1', 'i2'])
+    await open('i3')
+    expect(ids()).toEqual(['i1', 'i3'])
+  })
+
+  it('replaces an unpinned card when the cards opened after it are pinned', async () => {
+    await page(['i1', 'i2'], ['i1', 'i2'])
+    await pin('i1')
+    await open('i3')
+    expect(ids()).toEqual(['i2', 'i3'])
+  })
+})
+
+describe('floating cards: limit', () => {
+  const ALL = Array.from({ length: 11 }, (_, i) => `i${i + 1}`)
+
+  it('closes the oldest of 10 cards, even pinned, when the settings are not read yet', async () => {
+    await page(ALL.slice(0, 10), ALL)
+    expect(ids()).toEqual(ALL.slice(0, 10))
+    await open('i11')
+    expect(ids()).toEqual(ALL.slice(1))
+  })
+
+  it('takes the number of the settings', async () => {
+    config.settings = { maxFloatingCards: 2 } as Settings
+    await page(['i1', 'i2', 'i3'], ['i1', 'i2'])
+    expect(ids()).toEqual(['i2', 'i3'])
+  })
+})
+
+describe('floating cards: focus', () => {
+  it('draws above the others the card opened last, then the one that is clicked or takes the focus', async () => {
+    await page(['i1', 'i2', 'i3'], ['i1', 'i2'])
+    expect(stack()).toEqual(['i3', 'i2', 'i1'])
+    await click(card('i1'))
+    expect(stack()).toEqual(['i1', 'i3', 'i2'])
+    card('i2').querySelector<HTMLElement>('.cross')!.focus()
+    await flushPromises()
+    expect(stack()).toEqual(['i2', 'i1', 'i3'])
+  })
+
+  it('brings to the front a card pressed while it already has the focus', async () => {
+    const w = await page(['i1'], ['i1'])
+    card('i1').focus()
+    w.vm.open({ id: 'i2' })
+    await flushPromises()
+    expect(stack()).toEqual(['i2', 'i1'])
+    await click(card('i1'))
+    expect(stack()).toEqual(['i1', 'i2'])
+  })
+
+  it('opens no second card for an item: its card comes to the front with the focus', async () => {
+    await page(['i1', 'i2'], ['i1'])
+    await open('i1')
+    expect(ids()).toEqual(['i1', 'i2'])
+    expect(stack()).toEqual(['i1', 'i2'])
+    expect(document.activeElement).toBe(card('i1'))
+  })
+})
+
+describe('floating cards: closing', () => {
+  it('closes with Escape the card that had the focus last, one after the other', async () => {
+    await page(['i1', 'i2', 'i3'], ['i1', 'i2'])
+    await click(card('i1'))
+    await escape()
+    expect(ids()).toEqual(['i2', 'i3'])
+    expect(document.activeElement!.id).toBe('i1')
+    await escape()
+    expect(ids()).toEqual(['i2'])
+    await escape()
+    expect(ids()).toEqual([])
+    await escape()
+    expect(ids()).toEqual([])
+  })
+
+  it('closes with its cross one card alone, even pinned, and gives the focus back to what opened it', async () => {
+    await page(['i1', 'i2'], ['i1'])
+    await cross('i1')
+    expect(ids()).toEqual(['i2'])
+    expect(document.activeElement!.id).toBe('i1')
+  })
+
+  it('closes with a click outside the cards that are not pinned, and only them', async () => {
+    await page(['i1', 'i2', 'i3'], ['i1', 'i2'])
+    await pin('i1')
+    await outside()
+    expect(ids()).toEqual(['i2'])
+    expect(document.activeElement!.id).toBe('i3')
+  })
+
+  it('leaves the focus where it is for a click outside while every card is pinned', async () => {
+    await page(['i1'], ['i1'])
+    await outside()
+    expect(ids()).toEqual(['i1'])
+    expect(document.activeElement).toBe(document.body)
+  })
+})
+
+describe('floating cards: place', () => {
+  const place = (id: string) => [card(id).style.left, card(id).style.top]
+
+  beforeEach(() => {
+    vi.stubGlobal('innerWidth', 1000)
+    vi.stubGlobal('innerHeight', 700)
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.matches('.card-column')) return new DOMRect(0, 0, 300, 200)
+      return this.matches('.opener') ? new DOMRect(100, 50, 40, 40) : new DOMRect()
+    })
+  })
+  afterEach(() => {
+    vi.mocked(Element.prototype.getBoundingClientRect).mockRestore()
+    vi.unstubAllGlobals()
+  })
+
+  it('shifts a card that would open exactly on another one', async () => {
+    await page(['i1', 'i2', 'i3'], ['i1', 'i2'])
+    expect(['i1', 'i2', 'i3'].map(place)).toEqual([
+      ['150px', '50px'],
+      ['174px', '74px'],
+      ['198px', '98px'],
+    ])
+  })
+
+  it('takes the place left by a card that has been moved', async () => {
+    const w = await page(['i1'], ['i1'])
+    w.vm.cards[0].offset.value = { x: 200, y: 0 }
+    await open('i2')
+    expect(place('i2')).toEqual(['150px', '50px'])
+  })
+})
