@@ -77,6 +77,7 @@
   --q-inferior: #8d8d8d;
 
   --radius: 0;
+  --radius-float: 12px;
   /* width taken by the frame of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
   --panel-frame: 26px;
   /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps

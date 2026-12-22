@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Carte d'un personnage : portrait, nom teinté par la classe, classe et niveau, badges d'état, date de la sauvegarde.
- * Sélectionnable (case à cocher au survol) et déplaçable dans l'onglet Characters ; sans ces options, en lecture
- * seule (personnages d'une sauvegarde). Le parent décide de ce que font le clic, la coche et le glisser.
+ * Card of a character: portrait, name in the colour of the class, class and level, state badges, date of the save.
+ * It can be selected (checkbox on hover) and dragged in the Characters tab; without these options, it is read-only
+ * (characters of a backup). The parent decides what the click, the checkbox and the drag do.
  */
 import type { CharacterInfo } from '../api'
 import { isMule } from '../store'
@@ -13,18 +13,18 @@ import HardcoreBanner from './HardcoreBanner.vue'
 
 defineProps<{
   character: CharacterInfo
-  /** case à cocher de sélection */
+  /** selection checkbox */
   selectable?: boolean
-  /** la carte peut être glissée (vers un dossier) */
+  /** the card can be dragged (to a folder) */
   draggable?: boolean
   selected?: boolean
-  /** sa fiche est ouverte */
+  /** its sheet is open */
   open?: boolean
 }>()
 
 defineEmits<{
   click: [event: MouseEvent]
-  /** clic sur la case à cocher */
+  /** click on the checkbox */
   toggle: [event: MouseEvent]
   dragstart: [event: DragEvent]
 }>()
@@ -38,7 +38,7 @@ defineEmits<{
     @dragstart="$emit('dragstart', $event)"
     @click="$emit('click', $event)"
   >
-    <!-- hardcore : le bandeau rouge du jeu, suspendu au coin haut droit (il remplace la pastille « HC ») -->
+    <!-- hardcore: the red banner of the game, hanging from the top right corner (it replaces the "HC" badge) -->
     <HardcoreBanner v-if="character.hardcore" />
     <label v-if="selectable" class="check hover-check" @click.stop>
       <input type="checkbox" :checked="selected" @click="$emit('toggle', $event)" />
@@ -60,7 +60,7 @@ defineEmits<{
       <div class="muted">{{ character.className }} · {{ t('chars.level', { n: character.level }) }}</div>
       <div class="tags">
         <span v-if="isMule(character.name)" class="badge mule">{{ t('mule.badge') }}</span>
-        <!-- badge propre au parent (place libre d'une mule) -->
+        <!-- badge of the parent (free room of a mule) -->
         <slot />
         <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
         <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
@@ -97,7 +97,7 @@ defineEmits<{
 }
 .card.selected {
   border-color: var(--gold);
-  background: linear-gradient(180deg, #2c2218, #1d1712);
+  background: linear-gradient(180deg, var(--panel-3), var(--panel-2));
 }
 .card.open {
   box-shadow: 0 0 0 1px var(--gold-dim) inset;
@@ -107,7 +107,7 @@ defineEmits<{
   top: 8px;
   right: 8px;
 }
-/* bandeau hardcore : collé au bord haut, à 8 px du bord droit ; la case à cocher passe à sa gauche */
+/* hardcore banner: against the top edge, 8 px from the right edge; the checkbox moves to its left */
 .hc-banner {
   position: absolute;
   top: -1px;
@@ -130,23 +130,21 @@ defineEmits<{
   flex: none;
   display: grid;
   place-items: center;
-  font-family: Georgia, serif;
   font-size: 17px;
   font-weight: 700;
-  border-radius: 8px;
-  background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
+  border-radius: var(--radius);
+  background: radial-gradient(circle at 30% 30%, var(--panel-3), var(--panel));
   border: 1px solid var(--border-strong);
 }
 img.avatar {
   object-fit: cover;
-  background: #000;
+  background: var(--bg);
 }
 .info {
   min-width: 0;
   flex: 1;
 }
 .name {
-  font-family: Georgia, serif;
   font-size: 15.5px;
   font-weight: 600;
   color: var(--gold);
@@ -155,7 +153,7 @@ img.avatar {
   white-space: nowrap;
   padding-right: 18px;
 }
-/* ni la case à cocher ni le bandeau ne couvrent le nom */
+/* neither the checkbox nor the banner covers the name */
 .card.hardcore .name {
   padding-right: 44px;
 }

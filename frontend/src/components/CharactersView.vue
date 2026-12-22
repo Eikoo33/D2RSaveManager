@@ -18,24 +18,23 @@ const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
 const folder = ref('')
 const filter = ref('')
-/** -1 = toutes les classes */
+/** -1 = all the classes */
 const classFilter = ref(-1)
-/** personnages actifs : tous, joués seulement ou mules seulement */
+/** active characters: all, played only or mules only */
 const kindFilter = ref<'all' | 'played' | 'mules'>('all')
 const sort = ref<'name' | 'level' | 'date'>('name')
 const selection = ref<Set<string>>(new Set())
 const opened = ref<CharacterInfo | null>(null)
 const stashes = ref<StashInfo[]>([])
 const openedStash = ref<StashInfo | null>(null)
-/** objet à sélectionner dans la fiche ouverte (navigation depuis un autre écran) ; seq relance la sélection */
+/** item to select in the open sheet (navigation from another screen); seq starts the selection again */
 const focus = ref<{ itemId: string; seq: number } | null>(null)
 let focusSeq = 0
 const loading = ref(true)
 
 /**
- * Recherche de place sur les mules : taille d'objet choisie (« 2x2 »), '' = aucune. Le nombre d'emplacements de chaque
- * mule est calculé comme dans son bandeau de place libre (freeSpace.ts), à partir de sa fiche ; les fiches lues sont
- * gardées jusqu'au prochain scan.
+ * Search for room on the mules: chosen item size ("2x2"), '' = none. The number of spots of each mule is computed as in
+ * its free space panel (freeSpace.ts), from its sheet; the sheets read are kept until the next scan.
  */
 const spaceSize = ref('')
 const spaceCounts = ref(new Map<string, Record<string, number>>())
@@ -63,7 +62,7 @@ async function loadSpaces(list: CharacterInfo[]) {
     spaceLoading.value = false
   }
 }
-/** forme de la taille choisie, pour le badge des cartes */
+/** shape of the chosen size, for the badge of the cards */
 const shapeStyle = computed(() => {
   const [w, h] = spaceSize.value.split('x').map(Number)
   return { '--w': w, '--h': h }
@@ -72,7 +71,7 @@ const shapeCells = computed(() => {
   const [w, h] = spaceSize.value.split('x').map(Number)
   return w * h
 })
-/** nombre d'emplacements de la taille choisie sur une mule ; undefined tant que sa fiche n'est pas lue */
+/** number of spots of the chosen size on a mule; undefined until its sheet is read */
 const spaceFor = (c: CharacterInfo) => spaceCounts.value.get(c.id)?.[spaceSize.value]
 
 async function load() {
@@ -83,7 +82,7 @@ async function load() {
     stashes.value = st
     if (openedStash.value) openedStash.value = st.find((x) => x.id === openedStash.value!.id) ?? null
     if (folder.value !== STASH_VIEW && !f.some((x) => x.name === folder.value)) folder.value = ''
-    // conserve la sélection et le panneau ouvert s'ils existent encore
+    // keeps the selection and the open panel if they still exist
     const ids = new Set(c.map((x) => x.id))
     selection.value = new Set([...selection.value].filter((id) => ids.has(id)))
     if (opened.value) opened.value = c.find((x) => x.id === opened.value!.id) ?? null
@@ -102,11 +101,11 @@ watch(folder, () => {
   openedStash.value = null
 })
 
-// vue « Stash » : les coffres partagés (.d2i) du dossier des sauvegardes, par nom
+// "Stash" view: the shared stashes (.d2i) of the saves folder, by name
 const stashView = computed(() => folder.value === STASH_VIEW)
 const sortedStashes = computed(() => [...stashes.value].sort((a, b) => a.name.localeCompare(b.name)))
 
-/** ouvre la fiche demandée depuis un autre écran (nom cliquable), une fois les listes chargées */
+/** opens the sheet asked by another screen (clickable name), once the lists are loaded */
 async function applyNavigation() {
   const nav = store.navigate
   if (!nav || loading.value) return
@@ -121,7 +120,7 @@ async function applyNavigation() {
     classFilter.value = -1
     filter.value = ''
   } else return
-  // le changement de dossier ferme le panneau : on ouvre la fiche après lui
+  // the change of folder closes the panel: the sheet is opened after it
   await nextTick()
   if (s) openStash(s)
   if (c) openCharacter(c)
@@ -147,7 +146,7 @@ function openStash(s: StashInfo) {
 }
 
 
-// classes présentes dans les sauvegardes, avec leur nombre de personnages dans le dossier courant
+// classes present in the saves, with their number of characters in the current folder
 const classes = computed(() => {
   const map = new Map<number, { id: number; name: string; count: number }>()
   for (const c of characters.value) {
@@ -165,7 +164,7 @@ const visible = computed(() => {
       c.folder === folder.value &&
       (classFilter.value < 0 || c.classId === classFilter.value) &&
       (!f || normalizeSearchText(c.name).includes(f)) &&
-      // recherche de place : seulement les mules où la taille choisie tient encore
+      // search for room: only the mules where the chosen size still fits
       (!spaceSize.value || (isMule(c.name) && (spaceFor(c) ?? 0) > 0)),
   )
   const cmp: Record<string, (a: CharacterInfo, b: CharacterInfo) => number> = {
@@ -173,27 +172,27 @@ const visible = computed(() => {
     level: (a, b) => b.level - a.level || a.name.localeCompare(b.name, locale.value),
     date: (a, b) => b.lastModified - a.lastModified,
   }
-  // recherche de place : les mules les plus libres d'abord
+  // search for room: the mules with the most room first
   if (spaceSize.value) return list.sort((a, b) => spaceFor(b)! - spaceFor(a)! || cmp.name(a, b))
   return list.sort(cmp[sort.value])
 })
-/** mules du dossier courant (filtres de nom et de classe compris), dont il faut lire la place libre */
+/** mules of the current folder (name and class filters included), whose free room has to be read */
 const folderMules = computed(() =>
   characters.value.filter(
     (c) => c.folder === folder.value && isMule(c.name) && (classFilter.value < 0 || c.classId === classFilter.value),
   ),
 )
 watch([spaceSize, folderMules], () => loadSpaces(folderMules.value))
-// la vue « Personnages joués » n'a pas de mules : la recherche de place s'arrête
+// the "Played characters" view has no mules: the search for room stops
 watch(kindFilter, (k) => {
   if (k === 'played') spaceSize.value = ''
 })
 
 const currentFolder = computed(() => folders.value.find((f) => f.name === folder.value))
 
-/** motif des mules (réglage), null si vide ou invalide */
+/** pattern of the mules (setting), null if empty or invalid */
 const muleRe = computed(() => muleRegex())
-/** personnages actifs : joués puis mules ; un dossier d'archive reste une seule liste */
+/** active characters: played then mules; an archive folder stays a single list */
 const sections = computed(() => {
   const re = muleRe.value
   if (!re || !currentFolder.value?.active) return [{ key: 'all', title: '', items: visible.value }]
@@ -203,11 +202,11 @@ const sections = computed(() => {
     { key: 'played', title: t('chars.played'), items: played },
     { key: 'mules', title: t('chars.mules'), items: mules },
   ]
-    // une seule catégorie affichée : son nom est déjà le titre de la page
+    // a single category shown: its name is already the title of the page
     .map((sec) => (kindFilter.value === 'all' ? sec : { ...sec, title: '' }))
     .filter((sec) => sec.items.length > 0 && (kindFilter.value === 'all' || kindFilter.value === sec.key))
 })
-/** nombre de personnages actifs joués / mules, pour le menu ; null si aucun motif de mules */
+/** number of active characters, played / mules, for the menu; null without a mule pattern */
 const kindCounts = computed(() => {
   const re = muleRe.value
   const active = folders.value.find((f) => f.active)
@@ -216,7 +215,7 @@ const kindCounts = computed(() => {
   const mules = list.filter((c) => re.test(c.name)).length
   return { played: list.length - mules, mules }
 })
-/** entrée sélectionnée dans le menu : « Played characters » / « Mules » sont des vues du dossier actif */
+/** entry selected in the menu: "Played characters" / "Mules" are views of the active folder */
 const sidebarSelection = computed(() => {
   if (kindCounts.value && currentFolder.value?.active && kindFilter.value !== 'all') {
     return kindFilter.value === 'played' ? PLAYED_VIEW : MULES_VIEW
@@ -232,7 +231,7 @@ function selectEntry(value: string) {
     kindFilter.value = 'all'
   }
 }
-/** ordre d'affichage, pour la sélection d'une plage avec Maj */
+/** display order, for the selection of a range with Shift */
 const ordered = computed(() => sections.value.flatMap((sec) => sec.items))
 const selectedRefs = computed<CharacterRef[]>(() =>
   characters.value.filter((c) => selection.value.has(c.id)).map((c) => ({ folder: c.folder, name: c.name })),
@@ -251,13 +250,13 @@ function toggle(c: CharacterInfo, e: MouseEvent) {
 }
 let lastClicked: string | null = null
 
-/** clic sur une carte : Ctrl ou Maj coche (plage avec Maj) sans ouvrir la fiche, sinon ouvre la fiche */
+/** click on a card: Ctrl or Shift ticks it (a range with Shift) without opening the sheet, otherwise the sheet opens */
 function onCardClick(c: CharacterInfo, e: MouseEvent) {
   if (e.ctrlKey || e.shiftKey) toggle(c, e)
   else openCharacter(c)
 }
 
-/** sélectionne toutes les cartes affichées (filtres respectés) */
+/** selects all the cards shown (filters respected) */
 function selectAll() {
   selection.value = new Set(ordered.value.map((c) => c.id))
 }
@@ -265,7 +264,7 @@ function selectAll() {
 function unselectAll() {
   selection.value = new Set()
 }
-/** toutes les cartes affichées sont déjà sélectionnées (ou il n'y en a aucune) */
+/** all the cards shown are already selected (or there is none) */
 const allSelected = computed(() => ordered.value.every((c) => selection.value.has(c.id)))
 
 function onDragStart(c: CharacterInfo, e: DragEvent) {
@@ -276,7 +275,7 @@ function onDragStart(c: CharacterInfo, e: DragEvent) {
   dt.effectAllowed = 'move'
 }
 
-/** Pastilles d'une carte de coffre partagé (quantités, couleur de qualité), affichées si non nulles. */
+/** Badges of the card of a shared stash (quantities, quality colour), shown when not zero. */
 const STASH_COUNTS = [
   ['runes', ''],
   ['gems', ''],
@@ -326,9 +325,11 @@ function onMoved() {
           >
             <div class="avatar chest" aria-hidden="true">
               <svg viewBox="0 0 32 32">
-                <path d="M5 14 C5 8 9 6 16 6 C23 6 27 8 27 14 Z" fill="#7a4e2a" stroke="#d4ad62" stroke-width="1.2" />
-                <rect x="5" y="14" width="22" height="12" rx="1.5" fill="#5e3a1e" stroke="#d4ad62" stroke-width="1.2" />
-                <path d="M5 14 H27 M10 6.8 V26 M22 6.8 V26" stroke="#d4ad62" stroke-width="1.2" />
+                <g stroke="currentColor" stroke-width="1.2">
+                  <path d="M5 14 C5 8 9 6 16 6 C23 6 27 8 27 14 Z" fill="#7a4e2a" />
+                  <rect x="5" y="14" width="22" height="12" rx="1.5" fill="#5e3a1e" />
+                  <path d="M5 14 H27 M10 6.8 V26 M22 6.8 V26" />
+                </g>
                 <rect x="14" y="12" width="4" height="5" rx="1" fill="#f0d77a" />
               </svg>
             </div>
@@ -427,7 +428,7 @@ function onMoved() {
                   tCount('chars.spaceCount', spaceFor(c)!, { n: spaceFor(c)!, size: spaceSize.replace('x', '×') })
                 "
               >
-                <!-- forme de l'objet, case par case, puis le nombre d'emplacements en clair -->
+                <!-- shape of the item, cell by cell, then the number of spots in plain text -->
                 <span class="shape" :style="shapeStyle" aria-hidden="true">
                   <span v-for="i in shapeCells" :key="i" class="cell" />
                 </span>
@@ -455,8 +456,7 @@ function onMoved() {
   height: 100%;
   min-height: 0;
 }
-/* fiche ouverte (personnage ou coffre) : la liste passe sur une seule colonne étroite de 300px, la fiche prend
-   le reste */
+/* open sheet (character or stash): the list becomes a single narrow column of 300px, the sheet takes the rest */
 .layout.has-drawer {
   grid-template-columns: 240px 300px minmax(0, 1fr);
 }
@@ -482,13 +482,13 @@ function onMoved() {
 .toolbar h2 {
   font-size: 20px;
 }
-/* les deux boutons de sélection ne sont jamais séparés par le retour à la ligne */
+/* the two selection buttons are never separated by the line wrap */
 .select-actions {
   display: flex;
   gap: 10px;
   flex: none;
 }
-/* boutons encadrés, icône avant le libellé, même hauteur que les listes déroulantes voisines */
+/* framed buttons, icon before the label, same height as the selectors next to them */
 .select-actions button {
   display: inline-flex;
   align-items: center;
@@ -496,7 +496,7 @@ function onMoved() {
   padding: 7px 10px;
   white-space: nowrap;
 }
-/* fiche ouverte (liste étroite) : ils prennent leur propre ligne, sous les filtres, alignés à gauche */
+/* open sheet (narrow list): they take their own line, under the filters, aligned to the left */
 .layout.has-drawer .select-actions {
   flex-basis: 100%;
 }
@@ -515,7 +515,7 @@ select.on {
   padding: 0 12px;
   max-height: 0;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: #2a2118;
   border: 1px solid transparent;
   transition:
@@ -528,9 +528,9 @@ select.on {
   padding: 8px 12px;
   border-color: var(--gold-dim);
 }
-/* Coffres sans fiche ouverte : une carte par ligne, toutes de la largeur de la plus large (au moins 230px),
-   le nom du coffre en entier sur une seule ligne (pas d'ellipse). Fiche ouverte, la règle .layout.has-drawer .grid
-   l'emporte : colonne de 300px, badges sur plusieurs lignes. */
+/* Stashes without an open sheet: one card per line, all as wide as the widest (at least 230px), the name of the stash
+   in full on one line (no ellipsis). With an open sheet, the rule .layout.has-drawer .grid wins: column of 300px,
+   badges on several lines. */
 .stash-view .grid {
   grid-template-columns: max-content;
   justify-content: start;
@@ -544,10 +544,13 @@ select.on {
   overflow: visible;
   text-overflow: clip;
 }
-/* fiche ouverte (colonne de 300px) : le nom du coffre passe à la ligne plutôt que de déborder de la carte */
+/* open sheet (column of 300px): the name of the stash wraps instead of overflowing the card */
 .layout.has-drawer .card.stash .name {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+.chest {
+  color: var(--gold);
 }
 .chest svg {
   width: 30px;
@@ -576,7 +579,7 @@ select.on {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
 }
-/* carte de coffre partagé (celle d'un personnage est CharacterCard, dont elle reprend l'apparence) */
+/* card of a shared stash (the one of a character is CharacterCard, whose look it takes) */
 .card {
   position: relative;
   display: flex;
@@ -606,11 +609,10 @@ select.on {
   flex: none;
   display: grid;
   place-items: center;
-  font-family: Georgia, serif;
   font-size: 17px;
   font-weight: 700;
-  border-radius: 8px;
-  background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
+  border-radius: var(--radius);
+  background: radial-gradient(circle at 30% 30%, var(--panel-3), var(--panel));
   border: 1px solid var(--border-strong);
 }
 .info {
@@ -618,7 +620,6 @@ select.on {
   flex: 1;
 }
 .name {
-  font-family: Georgia, serif;
   font-size: 15.5px;
   font-weight: 600;
   color: var(--gold);
@@ -637,7 +638,7 @@ select.on {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-/* forme de l'objet, case par case (comme dans le bandeau de place libre d'une mule) */
+/* shape of the item, cell by cell (as in the free space panel of a mule) */
 .badge.space .shape {
   display: inline-grid;
   grid-template-columns: repeat(var(--w), 4px);
@@ -645,10 +646,8 @@ select.on {
   gap: 1px;
   padding: 1px;
   border: 1px solid currentColor;
-  border-radius: 2px;
 }
 .badge.space .cell {
-  border-radius: 1px;
   background: currentColor;
   opacity: 0.5;
 }
@@ -663,12 +662,12 @@ select.on {
   margin-top: 6px;
 }
 .drawer {
-  /* ne sert qu'à la fermeture : la mise en page quitte has-drawer tout de suite et la fiche qui sort tombe dans
-     la colonne auto, où sa largeur max-content (panneaux du layout à 100vw) écraserait la liste */
+  /* only used while closing: the layout leaves has-drawer at once and the sheet that goes out falls into the auto
+     column, where its max-content width (panels of the layout at 100vw) would crush the list */
   width: min(720px, 55vw);
   min-width: 0;
   border-left: 1px solid var(--border);
-  background: rgba(20, 17, 13, 0.97);
+  background: color-mix(in srgb, var(--panel) 97%, transparent);
   min-height: 0;
   height: 100%;
   overflow: hidden;

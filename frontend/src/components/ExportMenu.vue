@@ -5,9 +5,9 @@ import { useDropdown } from '../dropdown'
 import { t } from '../i18n'
 
 /**
- * Bouton « Export complet » (« Full export ») de l'onglet Objets et menu des formats, sous le bouton (comme la liste de SizeSelect).
- * Chaque format est un lien de téléchargement : le navigateur suit l'URL et le backend nomme le fichier.
- * L'export contient tout l'inventaire, quels que soient la recherche et les filtres : le bouton est toujours actif.
+ * "Full export" button of the Items tab and menu of the formats, under the button (like the list of SizeSelect).
+ * Each format is a download link: the browser follows the URL and the backend names the file.
+ * The export holds the whole inventory, whatever the search and the filters: the button is always active.
  */
 const root = ref<HTMLElement | null>(null)
 const { open, show, close } = useDropdown(root)
@@ -38,11 +38,11 @@ const { open, show, close } = useDropdown(root)
   position: relative;
   display: inline-flex;
 }
-/* libellé court à côté d'un champ : toujours sur une ligne */
+/* short label next to a field: always on one line */
 .export {
   white-space: nowrap;
 }
-/* même liste que celle de SizeSelect, alignée sur le bord droit du bouton (fin de la barre d'outils) */
+/* same list as the one of SizeSelect, aligned with the right edge of the button (end of the toolbar) */
 .options {
   position: absolute;
   top: calc(100% + 4px);
@@ -54,13 +54,13 @@ const { open, show, close } = useDropdown(root)
   list-style: none;
   background: var(--panel);
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-float);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .options a {
   display: block;
   padding: 5px 8px;
-  border-radius: 4px;
+  border-radius: calc(var(--radius-float) - 4px);
   white-space: nowrap;
   color: inherit;
   text-decoration: none;

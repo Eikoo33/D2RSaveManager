@@ -483,7 +483,7 @@ function copiedList(names: string): string[] {
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 18px 20px;
 }
 .card-head {
@@ -545,7 +545,7 @@ function copiedList(names: string): string[] {
 }
 .when {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 10px 14px 12px;
   margin: 0;
   display: flex;
@@ -605,7 +605,7 @@ code {
   margin: 0;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .run {
   border-bottom: 1px solid var(--border);
@@ -614,7 +614,7 @@ code {
   border-bottom: none;
 }
 .run.error {
-  background: rgba(217, 83, 74, 0.06);
+  background: color-mix(in srgb, var(--red) 6%, transparent);
 }
 summary {
   display: grid;

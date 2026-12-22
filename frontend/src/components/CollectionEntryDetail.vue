@@ -70,12 +70,12 @@ const place = (c: CollectionCopy) =>
 </template>
 
 <style scoped>
-/* framed block of the card column, like the one of the Items tab */
+/* card of a collection entry: rounded like every floating card */
 .entry-detail {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-float);
   padding: 14px 16px;
-  background: rgba(8, 7, 6, 0.5);
+  background: color-mix(in srgb, var(--bg) 50%, transparent);
   font-size: 13px;
 }
 .entry-detail:focus-visible {
