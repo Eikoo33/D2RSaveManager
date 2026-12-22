@@ -1,0 +1,66 @@
+---
+id: TASK-148
+title: >-
+  Study: native Windows overlay over the game to search the items and read their
+  card
+status: To Do
+assignee: []
+created_date: '2026-12-22T17:57:31Z'
+labels:
+  - backend
+  - frontend
+  - installer
+dependencies: []
+references:
+  - doc/technical/architecture.md
+priority: low
+type: spike
+ordinal: 156000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Long-term idea of the user (2026-12-22), not decided: a native Windows interface that shows above the game, with transparency, to search the items and read the card of one of them. The goal is to know quickly what is in stock without leaving the game.
+
+What the user asked for:
+- a native Windows window, shown above Diablo II: Resurrected, partly transparent;
+- at least: the item search and the card of an item.
+
+This task is a study: it says whether the overlay is feasible, what it costs and how it would be built. It writes no feature code. A feature task follows if the user keeps the idea.
+
+Related: TASK-41 (Tauri desktop client) studies a native window for the whole application. The two ideas may share the same shell.
+
+Open points to ask the user when the task is launched:
+- how the overlay is called and dismissed: a global keyboard shortcut, the notification-area icon, always visible in a corner;
+- what it shows beyond the search and the card: the copies of an item, the favourite lists, the free room of the mules;
+- whether it only reads, or can also put an item in the buffer;
+- its size and its place: a narrow band at the side, a centred window, movable or not;
+- whether it must take the keyboard (typing a search steals the keys from the game) or stay click-through until called.
+
+Points the study must check:
+- display modes of the game: an always-on-top transparent window shows above a borderless or windowed game; exclusive full screen may hide it or minimise the game;
+- the overlay must be a separate window that reads the saves through the existing backend. It must not inject into the game process nor read its memory: that would break the terms of the game and the rule of the project (saves read from the files only);
+- the saves on disk are only up to date when the game writes them (save and exit, periodic save): what the overlay shows during a game session may be older than the game;
+- technology: a small WebView2 window showing a dedicated page of the Vue front end (with TASK-41 or without it), or a native window drawn in Rust; global shortcut, transparency, click-through and focus on Windows; the `unsafe_code = forbid` rule of the backend and the allowed licences;
+- how it starts: with the notification-area executable, launched at logon, or on demand;
+- cost in memory and in start-up time, measured with `cargo xtask measure`.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A document of doc/ says whether an always-on-top transparent window shows above the game in each of its display modes, checked by hand on the user's machine
+- [ ] #2 The study compares at least two ways to build the overlay (WebView2 page of the Vue front end, native Rust window) with their cost, their dependencies and their licences
+- [ ] #3 The study states what the overlay reads and how fresh it is during a game session, and that it never touches the game process
+- [ ] #4 The open points of the description are asked to the user and their answers recorded in the task
+- [ ] #5 The study ends with a recommendation and, if the user keeps the idea, a feature task with its acceptance criteria
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
