@@ -118,6 +118,15 @@ describe('window of a question', () => {
     expect(host.findAll('form.dialog > .dialog-foot button').map((b) => b.text())).toEqual(['Cancel', 'OK'])
   })
 
+  it('answers without letting the browser send the form, which would load the page again', async () => {
+    const answer = confirmDialog('Delete?', '')
+    await flushPromises()
+    const submit = new Event('submit', { cancelable: true })
+    host.get('form.dialog').element.dispatchEvent(submit)
+    expect(submit.defaultPrevented).toBe(true)
+    expect(await answer).toBe(true)
+  })
+
   it('opens above the other windows', async () => {
     void confirmDialog('Delete?', '')
     await flushPromises()

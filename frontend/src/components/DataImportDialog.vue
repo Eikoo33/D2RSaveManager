@@ -127,7 +127,7 @@ async function confirm() {
 </script>
 
 <template>
-  <PopWindow nested :title="t('data.import.title')" :width="560" @close="emit('close')">
+  <PopWindow nested :title="t('data.import.title')" :width="640" @close="emit('close')">
     <p class="origin muted">
       {{
         t('data.import.origin', { date: formatDate(inspection.exportedAt), version: inspection.applicationVersion })
