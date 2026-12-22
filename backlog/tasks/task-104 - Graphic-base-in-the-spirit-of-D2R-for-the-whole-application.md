@@ -1,10 +1,10 @@
 ---
 id: TASK-104
 title: Graphic base in the spirit of D2R for the whole application
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T00:47:20Z'
+updated_date: '2026-12-22T06:59:06Z'
 labels:
   - frontend
   - docs
@@ -50,6 +50,33 @@ The user finds the look of the application much too close to the default look of
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch: feature/graphic-base. Events to log: none (front end and documents only).
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | frontend-developer | Variables of style.css from mockup E (common/base.css, e.css): colours, radius 0, game red #ff4d4d; fonts Cinzel and Source Sans 3 shipped with their OFL text, tabular figures, no font loaded from the network | | | to do |
+| 1 | 2 | frontend-developer | Frame of the panels and of the dialogs: gold double hairline, corner flourish without extra markup, centred title strip (common/b.css) | | | to do |
+| 1 | 3 | frontend-developer | Buttons: gold bevelled main button with gems, red-framed dangerous button, gold hairline text buttons, ghost icon buttons; thin gold scroll bars (components.css, d2.css) | | | to do |
+| 1 | 4 | frontend-developer | Header: plain text tabs, gold open tab with its line and blue gem, same gem on the open sub-tab, double hairline under the header (d.css, components.css) | | | to do |
+| 2 | 5 | frontend-developer x N | Local values of the components that contradict the variables (radius, colours, fonts), by groups of components with disjoint files | | | to do |
+| 2 | 6 | frontend-developer | Recessed item grids, red of unmet requirements and of the Warlock class | | | to do |
+| 2 | 7 | frontend-developer | Marks of the item shown and of the item picked, once the user has chosen on the mockup | | | waits for the user |
+| 3 | 8 | frontend-developer | Shared window that opens over a page, wired in Settings and About | | | to do |
+| 3 | 9 | frontend-developer | Window of a question (confirm, alert, prompt, dangerous action), wired in DialogHost | | | to do |
+| 3 | 10 | frontend-developer | Choice among views with their counts, wired where such a choice exists today | | | to do |
+| 3 | 11 | frontend-developer | Legend row and gold line with the picture of the gold, wired where they exist today | | | to do |
+| 3 | 12 | frontend-developer | Card of an item in three blocks, wired where the card exists today | | | to do |
+| 3 | 13 | frontend-developer | Floating elements rounded (cards, buffer and favourites entries, toast, star menu, open list, tip); floating card moved by its top band, kept inside the window | | | to do |
+| 4 | 14 | frontend-developer | Growth of the layouts and of the text at 1920, 2560 and 3840 px (common/screen.css) | | | to do |
+| 4 | 15 | frontend-developer | Font licences listed with the other licences (About, installer notice) | | | to do |
+| 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
+| 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
+| M | - | general-purpose | Mockup of the Transfer tab with the two variants of the marks shown / picked, for the user's choice | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -80,4 +107,10 @@ Decisions of 2026-12-22 on the mockups (doc/design/, shared base in doc/design/c
 | 2026-12-22 | The limit "original drawings only, no texture nor frame of the game" is lifted: pictures and textures of the game may be used in the graphic base. First use: the gold button before the gold of a character. Three menu textures given by the user wait for their use. The fonts stay free fonts shipped with the application | user |
 | 2026-12-22 | Gold of a character: the picture of the gold, then Character or Personal stash, then the amount | user |
 | 2026-12-22 | The choice among a few views is one shared selector (label above, joined buttons, the open one gold): Collection filter, Quests and Waypoints, weapon set, location of the Items tab | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-22 | Scope of the shared components (criteria 13 and 14): TASK-104 writes and tests each shared component and wires it only where the element already exists today. The new placements stay in the layout tasks TASK-105 to TASK-131 | user |
+| 2026-12-22 | Item shown and item picked in a grid: the user chooses on a mockup of the Transfer tab that draws two variants (two different gold marks, or the same gold). The increment of the marks waits for this choice | user |
+| 2026-12-22 | Marcellus SC is not shipped: criterion 2 names Cinzel and Source Sans 3 only | orchestrator |
 <!-- SECTION:NOTES:END -->
