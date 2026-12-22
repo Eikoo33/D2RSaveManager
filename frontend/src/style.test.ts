@@ -215,9 +215,18 @@ describe('frame of the windows of the page and of the dialogs', () => {
     expect(box).toContain('border: 1px solid var(--gold);')
     expect(box).toContain('border-radius: var(--radius);')
     const corners = rule(css, '.window::before,\n.dialog::before')
-    expect(corners).toContain('inset: -1px;')
     expect(corners).toContain("border-image: url('./assets/frame.svg') 24;")
     expect(corners).toContain('pointer-events: none;')
+  })
+
+  // Firefox cuts the image of a border at the wrong places inside an element enlarged by `zoom`: the drawing of the
+  // corners is stretched along the sides
+  it('draws the frame outside the zoom of the page, its sizes enlarged by hand', () => {
+    const corners = rule(css, '.window::before,\n.dialog::before')
+    expect(corners).toContain('zoom: calc(1 / var(--z));')
+    expect(corners).toContain('inset: calc(-1px * var(--z));')
+    expect(corners).toContain('border: calc(24px * var(--z)) solid transparent;')
+    expect(corners!.replace(/calc\([^;]*;/g, '')).not.toMatch(/\d+px/)
   })
 
   it('draws the image of the frame nowhere else', () => {

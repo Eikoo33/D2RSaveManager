@@ -492,8 +492,11 @@ input::placeholder {
   content: '';
   position: absolute;
   z-index: 2;
-  inset: -1px;
-  border: 24px solid transparent;
+  /* drawn outside the zoom of the page (#app), at the same size: inside an enlarged element, Firefox cuts the image of a
+     border at the wrong places and stretches the drawing of the corners along the sides */
+  zoom: calc(1 / var(--z));
+  inset: calc(-1px * var(--z));
+  border: calc(24px * var(--z)) solid transparent;
   border-image: url('./assets/frame.svg') 24;
   pointer-events: none;
 }
