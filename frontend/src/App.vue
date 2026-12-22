@@ -137,10 +137,19 @@ onUnmounted(() => clearTimeout(poll))
       <div v-if="store.status" class="mode" :class="{ locked: modeLocked }">
         <!-- the mode shown, always written from the status: a choice not confirmed yet is not mixed up with it -->
         <div class="mode-shown" :title="t('gameMode.shown')">
-          <svg v-if="modeLocked" class="padlock" viewBox="0 0 16 16" aria-hidden="true">
-            <rect x="3" y="7" width="10" height="7" rx="1" />
-            <path d="M5 7V5a3 3 0 0 1 6 0v2" />
-          </svg>
+          <!-- the tip is on a span: a browser ignores the title attribute of an svg -->
+          <span
+            v-if="modeLocked"
+            class="padlock"
+            role="img"
+            :title="t('gameMode.locked')"
+            :aria-label="t('gameMode.locked')"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="3" y="7" width="10" height="7" rx="1" />
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" />
+            </svg>
+          </span>
           {{ t(`gameMode.kind.${store.status.gameMode.gameKind}`) }} ·
           {{ t(`gameMode.hardcore.${store.status.gameMode.hardcore}`) }}
         </div>
@@ -298,6 +307,9 @@ onUnmounted(() => clearTimeout(poll))
   font-size: 15px;
 }
 .padlock {
+  display: flex;
+}
+.padlock svg {
   width: 13px;
   height: 13px;
   fill: none;
@@ -383,13 +395,21 @@ onUnmounted(() => clearTimeout(poll))
   opacity: 0;
   transform: translateY(8px);
 }
-/* narrow window: the logo alone, tighter tabs */
+/* the logo alone: with its title, the header needs up to 1560 px to stay on one line (French, new finds, game
+   running). The title only leaves the screen: a screen reader still reads it */
+@media (max-width: 1560px) {
+  .brand h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* narrow window: tighter tabs */
 @media (max-width: 1300px) {
   .top {
     --header-gap: 10px;
-  }
-  .brand h1 {
-    display: none;
   }
   .tabs {
     --tab-inset: 7px;
