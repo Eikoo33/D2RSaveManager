@@ -2092,9 +2092,9 @@ These options have no `count`.
 
 ## Global styles
 
-(`style.css`, imported by `main.ts`)
+(`style.css` then `textures.css`, imported by `main.ts`)
 
-`style.css` holds what every screen shares: the fonts, the variables, the zoom of the page, and the shared classes. A component keeps in its scoped style only what is its own. The values and the meaning of the colours are in [ui-design.md](ui-design.md).
+`style.css` holds what every screen shares: the fonts, the variables, the zoom of the page, and the shared classes. A component keeps in its scoped style only what is its own. `textures.css` lays the textures over these rules (see [Texture layer](#texture-layer)). The values and the meaning of the colours are in [ui-design.md](ui-design.md).
 
 ### Fonts
 
@@ -2166,11 +2166,12 @@ A window is a column or a big block of a tab. It has the class `window` of `styl
 | Class | What it is |
 |---|---|
 | `.window` | a window of a page: the gold frame. It never scrolls by itself |
+| `.window.side` | a side window: `side` comes after `window`. `textures.css` gives it the worn metal instead of the stone |
 | `.window-title` | the title strip of a window, a direct child of `.window` |
 | `.title-strip` | a title strip that holds a title (`h2`, `h3` or `.panel-title`) and a button, a direct child of `.window` |
 | `.window-body` | the part of a window that scrolls inside its frame |
 | `.window-page` | the page of a tab that is a single window: centred, as high as the tab, `--page-width` wide at most |
-| `.dialog` | the window that opens over the page: the same frame, with a shadow. Only `PopWindow` uses it, with its title strip `.dialog-title` |
+| `.dialog` | the window that opens over the page: the same frame, with a shadow. Only `PopWindow` uses it, with its title strip `.dialog-title`. The strip has the ornament band of `.window-title`. The rest of the dialog has no texture |
 
 - The frame is one image, `assets/frame.svg`: two gold hairlines and a flourish at each corner. `border-image` cuts it in nine slices. A pseudo-element `::before` of the window draws it over the 1 px border, so the window needs no extra markup.
 - The `::before` cancels the zoom of the page: `zoom: calc(1 / var(--z))`. Its `inset` (-1 px) and its `border` (24 px) are multiplied by `--z`. So the frame keeps its size in the enlarged page.
@@ -2190,17 +2191,25 @@ The windows of each tab:
 | `MoveView` | the buffer, the favourites panel and the two owner panels. The card of the hovered item is not a window |
 | `FavouritesView` | the lists column and the items column. The card of the hovered item is not a window |
 
+Four of these windows are side windows:
+
+| View | Side windows | Element |
+|---|---|---|
+| `CharactersView` | `FolderSidebar` and the list | `aside.sidebar`, `main.main` |
+| `ItemsView` | the filters | `aside.filters-window` |
+| `FavouritesView` | the lists column | `aside.lists-column` |
+
 ### Shared classes
 
 | Class | What it gives |
 |---|---|
 | `.panel` | a block inside a window: a thin border, no gold frame and no title strip. Its title is a `.panel-title` |
 | `.panel-title` | the title of an inner block: a panel, a grid of items, the favourite lists of an item |
-| `.section-title` | the title of a part of a window, on a thin line: a group of characters, a history |
+| `.section-title` | the title of a part of a window, on a divider: a group of characters, a history |
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
 | `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
 | `.chip-list` | names shown as chips, in the title band of a block: the favourite lists of an item |
-| `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule |
+| `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
 | `.tile-grid` | a grid of item tiles: the buffer, the favourites panel |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
@@ -2210,6 +2219,50 @@ The windows of each tab:
 
 A floating card being moved has the class `dragging`, on `.floats` or on `.card-column`.
 
+### Texture layer
+
+(`textures.css`, imported by `main.ts` right after `style.css`)
+
+`textures.css` lays the textures over the rules of `style.css`. A texture is written in this file and nowhere else. The look, the table of the textured elements and the sources of the tiles are in [ui-design.md, Textures](ui-design.md#textures).
+
+What the file holds:
+
+| Part | What it does |
+|---|---|
+| `--plate-top`, `--plate-bottom`, `--plate-relief` | variables of `:root`: the veil and the relief of the plate of a button. The hovered and pressed states only change these variables |
+| `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
+| `.window`, `.window.side` | the stone of a window, the metal of a side window |
+| `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title`, `.card-band` | the ornament band of the title strips and of the title band of a card block |
+| the button rule | the stone plate of `button` and `a.button`. Its `:not(…)` list names the buttons that keep no plate |
+| `#app button.primary` | the stone plate of the main button, in the gold frame of `style.css` |
+| `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |
+| `.card-column.floating > .card-block`, `.entry-detail.floats` | the very dark stone of a floating card |
+| `.section-title`, `.subtabs` | the gold strip of the dividers |
+
+How it is written:
+
+- The files of the tiles are in `src/assets/textures/`: six `.webp` files and `cell-slot.png`. The layer uses every file of the folder, and no other image.
+- A selector that must win over the scoped rule of a component starts with `#app`, as in `style.css`.
+- The layer writes no text colour. Its only colours are the variables, black veils, white lights and the gold frame of the main button, copied from `style.css`.
+- The layer uses no unit that follows the window (`vh`, `vw`) and no `--screen-` variable.
+
+The `:not(…)` list of the button rule:
+
+| Entry | Buttons left without a plate |
+|---|---|
+| `[role='tab']` | the tabs |
+| `.ghost`, `.link` | the icon buttons, the buttons presented as links |
+| `.primary` | the main button, which has its own rule |
+| `.danger` | the buttons of an action that cannot be undone |
+| `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPanel`, the button of `SizeSelect` |
+| `.copy`, `.fold`, `.group-title`, `.item`, `.layout-tab-title`, `.layout-title`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
+| `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
+
+Two rules for a new screen:
+
+1. A new side window gets the class `side` after `window`. Add it to the test of the side windows in `windows.test.ts`.
+2. A new button that its component draws without a plate goes into the `:not(…)` list. A test of `textures.test.ts` fails otherwise (see [testing.md](../development/testing.md#guard-tests-of-the-styles)).
+
 ### Tabs and sub-tabs
 
 One rule of `style.css` gives the look of a tab. It is on the attribute of the button, not on a class:
@@ -2218,7 +2271,7 @@ One rule of `style.css` gives the look of a tab. It is on the attribute of the b
 |---|---|
 | `button[role='tab']` | a tab: plain text in the display font, without the plate of the other buttons |
 | `button[role='tab'][aria-selected='true']` | the open tab: its colour, the gold line under it (`::before`) and the gem in the middle of the line (`::after`) |
-| `.subtabs` | a bar of sub-tabs, on a thin line |
+| `.subtabs` | a bar of sub-tabs, on a thin line. `textures.css` turns the line into a gold strip. It moves the gold line and the gem of the open tab up by 1 px, onto the strip |
 
 So a tab bar only needs `role="tablist"`, and `role="tab"` with `aria-selected` on its buttons. The tabs carry no class for their state.
 

@@ -223,15 +223,22 @@ backend/
   xtask/          development tasks                                                → d2r-replay and xtask
 
 frontend/src/
-  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css (global styles, see ui-design.md)
+  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css
+                    (global styles, see ui-design.md)
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
+  textures.css      texture layer, read right after style.css: stone, worn metal, ornament band and gold strip on
+                    the page, the header, the windows, the title strips, the buttons, the grids of items, the
+                    floating cards and the dividers (see frontend.md, Texture layer)
   assets/fonts/     the fonts shipped with the application, each with its licence.
                     Titles and tabs: cinzel-var.ttf and cinzel-OFL.txt.
                     Text and numbers: sourcesans3-var.ttf and sourcesans3-OFL.txt
   assets/frame.svg  gold frame of the windows and of the dialogs; border-image cuts it in 9 slices (style.css)
   assets/gold.png   picture of the gold, shown by GoldLine
+  assets/textures/  the seven tiles of textures.css, all under CC0 1.0 (sources in ui-design.md, Textures):
+                    stone-page.webp, stone-window.webp, stone-button.webp, metal-worn.webp, gold-trim.webp,
+                    band-ornament.webp and cell-slot.png
   api.ts            TypeScript types of the DTOs + REST client
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
                     on the lists of an item), muleRegex()/isMule()
@@ -304,14 +311,16 @@ frontend/src/
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
   *.test.ts         Vitest tests next to the module under test (freeSpace.test.ts, store.test.ts…)
-  style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts
-                    guard tests of the graphic base (see testing.md). They read style.css and the components as text.
+  style.test.ts, localStyles.test.ts, windows.test.ts, screen.test.ts, textures.test.ts
+                    guard tests of the graphic base (see testing.md). They read style.css, textures.css and the
+                    components as text.
                     style.test.ts: palette, fonts, frames, buttons, tabs and marks.
                     localStyles.test.ts: local colours, corners and fonts of each component.
-                    windows.test.ts: windows of each tab.
-                    screen.test.ts: zoom of the page
+                    windows.test.ts: windows and side windows of each tab.
+                    screen.test.ts: zoom of the page.
+                    textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
-frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css for style.test.ts
+frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css and textures.css for the guard tests
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
 frontend/public/user-guide.pdf   the user guide as a PDF, generated and committed, served at /user-guide.pdf

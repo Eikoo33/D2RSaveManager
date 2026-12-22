@@ -165,7 +165,8 @@ Style of the bar:
 | Rule | Where | What it does |
 |---|---|---|
 | `button[role='tab']` | `style.css`, global | the look of a tab, shared with the tabs of the application header: plain text in the display font, the gold line and the gem of the open tab |
-| `.subtabs` | `style.css`, global | a wrapping flex, on a 1 px line as wide as its content |
+| `.subtabs` | `style.css`, global | a wrapping flex, on a line as wide as its content |
+| `.subtabs` | `textures.css`, global | the line becomes a gold strip, 4 px high. The gold line and the gem of the open tab move up by 1 px to lie on it |
 | `.subtabs` | scoped style of `CharacterDetail` | the sizes of the tabs of the sheet, through the variables below |
 
 The global rule reads three variables. The sheet sets them:

@@ -187,7 +187,7 @@ The tab bar goes across the whole sheet. It sits under the files line and above 
 - plain text in the display font, muted, with no slab behind it;
 - a tab turns `--gold-pale` when hovered;
 - the open tab is `--gold-pale`. A 2 px gold line runs under it, with a blue gem set in gold in its middle;
-- a 1 px `--border` line runs under the whole bar;
+- a divider runs under the whole bar: a strip of worn gold between two dark lines;
 - the bar wraps onto a second line when its tabs do not fit.
 
 **Sizes of the tabs.** The letters keep the size of the mockup. The side padding follows the width of the sheet, so that the six French tabs hold on one line. The width of the sheet is measured inside its padding.
