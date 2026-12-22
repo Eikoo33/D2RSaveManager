@@ -298,3 +298,56 @@ describe('scroll bars', () => {
     }
   })
 })
+
+describe('tabs of the header and sub-tabs', () => {
+  const open = "button[role='tab'][aria-selected='true']"
+  const styleOf = (path: string) => components[path].split('<style scoped>')[1]
+  const tabBars = Object.keys(components).filter((path) => components[path].includes('role="tablist"')).sort()
+  const subTabBars = tabBars.filter((path) => path !== './App.vue')
+
+  it('knows every tab bar of the application', () => {
+    expect(tabBars).toEqual([
+      './App.vue',
+      './components/BackupView.vue',
+      './components/CharacterDetail.vue',
+      './components/SettingsDialog.vue',
+      './components/TransferView.vue',
+    ])
+  })
+
+  it('sets one blue gem in gold in the middle of the gold line of the open tab', () => {
+    expect(rule(css, `${open}::before`)).toContain('background: var(--gold);')
+    const gem = rule(css, `${open}::after`)
+    expect(gem).toContain('left: 50%;')
+    expect(gem).toContain('radial-gradient(')
+    expect(css.split(`${open}::after`)).toHaveLength(2)
+  })
+
+  it('writes a tab as plain text in semi-bold Cinzel, without a slab', () => {
+    const tab = rule(css, "button[role='tab']")
+    expect(tab).toContain('font-family: var(--display);')
+    expect(tab).toContain('font-weight: 600;')
+    expect(tab).toContain('background: none;')
+    expect(tab).toContain('border: 0;')
+    expect(rule(css, "button[role='tab']:hover:not(:disabled)")).toContain('background: none;')
+  })
+
+  it.each(tabBars)('marks the open tab of %s by the attribute the gem relies on', (path) => {
+    expect(components[path]).toMatch(/role="tab"[^>]*:aria-selected="/)
+  })
+
+  it.each(subTabBars)('gives %s the shared sub-tab bar, without a local style of its tabs', (path) => {
+    expect(components[path]).toMatch(/class="subtabs[ "][^>]*role="tablist"/)
+    expect(styleOf(path)).not.toMatch(/tabs button|role='tab'/)
+  })
+
+  it('leaves the gem and the gold line of the header to the shared rules', () => {
+    expect(styleOf('./App.vue')).not.toMatch(/radial-gradient|content:/)
+  })
+
+  it('draws the double gold line under the header', () => {
+    const header = rule(styleOf('./App.vue'), '.top')
+    expect(header).toContain('border-bottom: 1px solid var(--gold);')
+    expect(header).toMatch(/box-shadow:\s*inset 0 -2px 0 #0c0b0a,\s*inset 0 -3px 0 var\(--gold-deep\);/)
+  })
+})

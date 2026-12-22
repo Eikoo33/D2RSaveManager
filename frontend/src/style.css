@@ -626,3 +626,60 @@ kbd {
 .checking .hover-check {
   opacity: 1;
 }
+
+/* tabs of the header (App.vue) and sub-tabs (.subtabs): plain text, no slab. A bar changes their look with --tab-color,
+   --tab-open-color and --tab-inset (gap between the sides of the open tab and its gold line) */
+button[role='tab'] {
+  position: relative;
+  padding: 6px 14px 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tab-color, var(--muted));
+  font-family: var(--display);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+button[role='tab']:hover:not(:disabled) {
+  background: none;
+  color: var(--gold-pale);
+}
+button[role='tab'][aria-selected='true'],
+button[role='tab'][aria-selected='true']:hover:not(:disabled) {
+  color: var(--tab-open-color, var(--gold-pale));
+}
+/* gold line under the open tab */
+button[role='tab'][aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  right: var(--tab-inset, 0);
+  bottom: 0;
+  left: var(--tab-inset, 0);
+  height: 2px;
+  background: var(--gold);
+}
+/* gem of the open tab: a blue stone set in gold, in the middle of the gold line */
+button[role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  transform: rotate(45deg);
+  background: radial-gradient(circle at 30% 30%, #eaf3ff 0 12%, #7fb4ff 28%, #2f6fd6 58%, #123a86);
+  box-shadow:
+    0 0 0 1px #0a0908,
+    0 0 0 2px #d8b35a,
+    0 0 0 3px #3a2a0e,
+    0 0 6px 1px rgba(70, 130, 255, 0.4);
+}
+/* sub-tab bar, on a thin line as wide as its content (the padding of the bar left out) */
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  background: linear-gradient(var(--border), var(--border)) left bottom / 100% 1px no-repeat content-box;
+}

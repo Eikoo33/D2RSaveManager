@@ -22,7 +22,7 @@ import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
 import GameModePicker from './components/GameModePicker.vue'
-// même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
+// same resolution as the src of the template: '/favicon.svg' in the build, its inlined content under Vitest
 import favicon from '/favicon.svg'
 
 const VIEWS = {
@@ -59,7 +59,7 @@ function status(over: Partial<Status> = {}): Status {
   }
 }
 
-/** collection commencée du mode affiché, avec `novelties` nouveautés */
+/** started collection of the mode shown, with `novelties` new finds */
 function collectionView(novelties: number): Collection {
   return {
     gameMode: { gameKind: 'rotw', hardcore: false },
@@ -75,7 +75,7 @@ function collectionView(novelties: number): Collection {
   }
 }
 
-/** application montée, vues filles remplacées par des bouchons, premier statut lu */
+/** application mounted, child views replaced by stubs, first status read */
 async function open() {
   const w = mount(App, {
     global: {
@@ -97,7 +97,7 @@ async function open() {
 }
 type Wrapper = Awaited<ReturnType<typeof open>>
 
-/** vue affichée dans le contenu */
+/** view shown in the content */
 const shownView = (w: Wrapper) =>
   (Object.keys(VIEWS) as (keyof typeof VIEWS)[]).filter((k) => w.findComponent(VIEWS[k]).exists())
 
@@ -111,7 +111,7 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   localStorage.clear()
-  // langue de l'interface tant que le statut n'est pas lu
+  // language of the interface until the status is read
   localStorage.setItem('lang', 'en')
   store.status = null
   store.offline = false
@@ -120,12 +120,12 @@ beforeEach(() => {
   store.navigate = null
   store.openFavourites = null
   vi.spyOn(api, 'status').mockResolvedValue(status())
-  // mode non verrouillé : les sélecteurs du mode sont montrés
+  // mode not locked: the selectors of the mode are shown
   vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false, settingsVersion: 1 } as Settings)
   vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:/copies', settingsVersion: 1 } as BackupOverview)
-  // la vue Collection, seule montée telle quelle : sa collection, sans nouveauté
+  // the Collection view, the only one mounted as is: its collection, without a new find
   vi.spyOn(api, 'collection').mockResolvedValue(collectionView(0))
-  // réglage des collections datées coupé : rien d'elles ne se montre
+  // setting of the dated collections turned off: nothing of them is shown
   vi.spyOn(api, 'datedCollections').mockResolvedValue({
     enabled: false,
     total: 688,
@@ -142,8 +142,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('en-tête', () => {
-  it("affiche l'icône de l'application, la même que celle de l'onglet", async () => {
+describe('header', () => {
+  it('shows the icon of the application, the same as the one of the browser tab', async () => {
     const w = await open()
     const logo = w.find('.brand img.logo')
     expect(logo.attributes('src')).toBe(favicon)
@@ -151,14 +151,14 @@ describe('en-tête', () => {
     expect(w.get('.brand h1').text()).toBe('D2R Save Manager')
   })
 
-  it('affiche les compteurs du statut, dans la langue de l’interface', async () => {
+  it('shows the counters of the status, in the language of the interface', async () => {
     const w = await open()
     expect(w.get('.stats').text()).toBe('12 active · 3 archived · 4,567 items')
     const tabs = w.findAll('[role="tab"]').map((b) => b.text())
     expect(tabs).toEqual(['Characters', 'Items', 'Collection', 'Transfer', 'Backups', 'Scans'])
   })
 
-  it('les affiche en français et règle la langue du document', async () => {
+  it('shows them in French and sets the language of the document', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
     const w = await open()
     expect(w.get('.stats').text()).toBe('12 actifs · 3 archivés · 4 567 objets')
@@ -174,12 +174,12 @@ describe('en-tête', () => {
     ['en', 0, '0 active · 0 archived · 0 items'],
     ['fr', 1, '1 actif · 1 archivé · 1 objet'],
     ['fr', 0, '0 actif · 0 archivé · 0 objet'],
-  ] as const)('accorde chaque compteur en %s pour %i', async (language, n, said) => {
+  ] as const)('uses the right plural for each counter in %s for %i', async (language, n, said) => {
     vi.mocked(api.status).mockResolvedValue(status({ language, characterCount: n, archivedCount: n, itemCount: n }))
     expect((await open()).get('.stats').text().replace(/\s+/g, ' ')).toBe(said)
   })
 
-  it("n'affiche ni compteurs ni badge tant que le statut n'est pas connu", async () => {
+  it('shows neither counters nor badge until the status is known', async () => {
     vi.mocked(api.status).mockReturnValue(new Promise(() => {}))
     const w = await open()
     expect(w.find('.stats').exists()).toBe(false)
@@ -188,14 +188,14 @@ describe('en-tête', () => {
     expect(rescanButton(w).attributes('title')).toBe('Reload saves')
   })
 
-  it('écrit le mode affiché en toutes lettres, au-dessus de ses sélecteurs et des compteurs', async () => {
+  it('writes the mode shown in full, above its selectors and the counters', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ gameMode: { gameKind: 'expansion', hardcore: true } }))
     const w = await open()
     const header = w.get('header.top')
     const picker = header.findComponent(GameModePicker)
     expect((picker.get('select.kind').element as HTMLSelectElement).value).toBe('expansion')
     expect((picker.get('select.hardcore').element as HTMLSelectElement).value).toBe('true')
-    // un bloc à droite des onglets : le mode affiché, les sélecteurs, puis les compteurs
+    // a block on the right of the tabs: the mode shown, the selectors, then the counters
     const block = header.get('.spacer + .mode')
     expect([...block.element.children]).toEqual([
       block.get('.mode-shown').element,
@@ -206,8 +206,8 @@ describe('en-tête', () => {
     expect(block.get('.mode-shown').attributes('title')).toBe('Game mode shown')
   })
 
-  it('mode verrouillé : le mode affiché reste écrit, sans sélecteurs ni bouton', async () => {
-    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true } as Settings)
+  it('locked mode: the mode shown stays written, without selectors nor button', async () => {
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 1 } as Settings)
     const w = await open()
     expect(w.get('.mode-shown').text()).toBe('Reign of the Warlock · Softcore')
     expect(w.find('.mode select').exists()).toBe(false)
@@ -215,7 +215,25 @@ describe('en-tête', () => {
     expect(w.get('.mode .stats').text()).toBe('12 active · 3 archived · 4,567 items')
   })
 
-  it('le mode affiché suit le statut, pas un choix non validé des sélecteurs, et se lit en français', async () => {
+  it('locked mode: marked by a padlock, which leaves with the lock', async () => {
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 1 } as Settings)
+    const w = await open()
+    expect(w.get('.mode').classes()).toContain('locked')
+    expect(w.get('.mode-shown svg.padlock').attributes('aria-hidden')).toBe('true')
+    config.settings = { gameModeLocked: false } as Settings
+    await flushPromises()
+    expect(w.get('.mode').classes()).not.toContain('locked')
+    expect(w.find('.padlock').exists()).toBe(false)
+  })
+
+  it('shows no padlock while the settings are not read', async () => {
+    vi.mocked(api.settings).mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    expect(w.get('.mode').classes()).not.toContain('locked')
+    expect(w.find('.padlock').exists()).toBe(false)
+  })
+
+  it('the mode shown follows the status, not an unconfirmed choice of the selectors, and reads in French', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
     const w = await open()
     await w.get('select.kind').setValue('expansion')
@@ -228,7 +246,7 @@ describe('en-tête', () => {
     expect(w.get('.mode-shown').text()).toBe('Expansion · Softcore')
   })
 
-  it('signale que le jeu est lancé', async () => {
+  it('tells that the game is running', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ gameRunning: true }))
     const w = await open()
     const badge = w.get('.badge.warn')
@@ -236,12 +254,12 @@ describe('en-tête', () => {
     expect(badge.attributes('title')).toBe('Close the game before moving characters')
   })
 
-  it('ne le signale pas quand le jeu est fermé', async () => {
+  it('does not tell it when the game is closed', async () => {
     const w = await open()
     expect(w.find('.badge').exists()).toBe(false)
   })
 
-  it('propose le guide utilisateur en PDF, à côté des réglages', async () => {
+  it('offers the user guide as a PDF, next to the settings', async () => {
     const w = await open()
     const guide = w.get('header a.ghost')
     expect(guide.text()).toBe('?')
@@ -252,7 +270,12 @@ describe('en-tête', () => {
     expect(guide.element.nextElementSibling).toBe(settingsButton(w).element)
   })
 
-  it('signale en français que le guide est en anglais', async () => {
+  it('keeps its four buttons in one group, which goes to the next line as a whole in a narrow window', async () => {
+    const w = await open()
+    expect(w.findAll('header .icons > .ghost').map((b) => b.text())).toEqual(['⟳', '?', '⚙', 'ⓘ'])
+  })
+
+  it('tells in French that the guide is in English', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
     const w = await open()
     const guide = w.get('header a.ghost')
@@ -261,15 +284,15 @@ describe('en-tête', () => {
   })
 })
 
-describe('bulle du bouton de relecture', () => {
+describe('tooltip of the reload button', () => {
   const last = () => `Last scan: ${formatDate(Date.UTC(2026, 11, 8, 10, 30))}`
 
-  it('indique le dernier scan et le scan automatique désactivé', async () => {
+  it('gives the last scan and the disabled automatic scan', async () => {
     const w = await open()
     expect(rescanButton(w).attributes('title')).toBe(`Reload saves\n${last()}\nautomatic scan disabled`)
   })
 
-  it('indique la date du prochain scan automatique', async () => {
+  it('gives the date of the next automatic scan', async () => {
     const next = Date.UTC(2026, 11, 8, 10, 35)
     vi.mocked(api.status).mockResolvedValue(status({ nextScanAt: next, scanIntervalMinutes: 5 }))
     const w = await open()
@@ -278,7 +301,7 @@ describe('bulle du bouton de relecture', () => {
     )
   })
 
-  it('indique le scan en continu pendant que le jeu tourne', async () => {
+  it('gives the continuous scan while the game runs', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ liveScan: true, nextScanAt: Date.UTC(2026, 11, 8, 10, 35) }))
     const w = await open()
     expect(rescanButton(w).attributes('title')).toBe(
@@ -287,15 +310,15 @@ describe('bulle du bouton de relecture', () => {
   })
 })
 
-describe('onglets', () => {
-  it("ouvre l'onglet Characters par défaut", async () => {
+describe('tabs', () => {
+  it('opens the Characters tab by default', async () => {
     const w = await open()
     expect(shownView(w)).toEqual(['characters'])
     expect(tabButton(w, 'Characters').classes()).toContain('on')
     expect(tabButton(w, 'Items').classes()).not.toContain('on')
   })
 
-  it('change de vue au clic et retient l’onglet choisi', async () => {
+  it('changes the view on click and remembers the tab chosen', async () => {
     const w = await open()
     for (const [label, view] of [
       ['Items', 'items'],
@@ -309,43 +332,45 @@ describe('onglets', () => {
       expect(shownView(w)).toEqual([view])
       expect(tabButton(w, label).classes()).toContain('on')
       expect(w.findAll('[role="tab"].on')).toHaveLength(1)
+      expect(w.findAll('[role="tab"][aria-selected="true"]').map((tab) => tab.text())).toEqual([label])
+      expect(w.findAll('[role="tab"][aria-selected="false"]')).toHaveLength(5)
       expect(localStorage.getItem('tab')).toBe(view)
     }
   })
 
-  it("place l'onglet Transfert après les objets, dans la langue de l'interface", async () => {
+  it('places the Transfer tab after the items, in the language of the interface', async () => {
     const labels = async () => (await open()).findAll('[role="tab"]').map((b) => b.text())
     expect(await labels()).toEqual(['Characters', 'Items', 'Collection', 'Transfer', 'Backups', 'Scans'])
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
     expect(await labels()).toEqual(['Personnages', 'Objets', 'Collection', 'Transfert', 'Sauvegardes', 'Scans'])
   })
 
-  it("rouvre l'onglet Collection retenu", async () => {
+  it('reopens the remembered Collection tab', async () => {
     localStorage.setItem('tab', 'collection')
     const w = await open()
     expect(shownView(w)).toEqual(['collection'])
     expect(tabButton(w, 'Collection').classes()).toContain('on')
   })
 
-  it("rouvre l'onglet Transfert retenu", async () => {
+  it('reopens the remembered Transfer tab', async () => {
     localStorage.setItem('tab', 'transfer')
     expect(shownView(await open())).toEqual(['transfer'])
   })
 
-  it('rouvre le dernier onglet retenu', async () => {
+  it('reopens the last remembered tab', async () => {
     localStorage.setItem('tab', 'backup')
     const w = await open()
     expect(shownView(w)).toEqual(['backup'])
     expect(tabButton(w, 'Backups').classes()).toContain('on')
   })
 
-  it('ignore un onglet retenu inconnu', async () => {
+  it('ignores an unknown remembered tab', async () => {
     localStorage.setItem('tab', 'bidon')
     const w = await open()
     expect(shownView(w)).toEqual(['characters'])
   })
 
-  it("revient à l'onglet Characters pour ouvrir une fiche demandée ailleurs", async () => {
+  it('goes back to the Characters tab to open a sheet requested elsewhere', async () => {
     const w = await open()
     await tabButton(w, 'Items').trigger('click')
     store.navigate = { kind: 'stash', id: 's1' }
@@ -354,7 +379,7 @@ describe('onglets', () => {
     expect(localStorage.getItem('tab')).toBe('characters')
   })
 
-  it("passe à l'onglet Transfer pour ouvrir les favoris demandés ailleurs", async () => {
+  it('switches to the Transfer tab to open the favourites requested elsewhere', async () => {
     const w = await open()
     await tabButton(w, 'Items').trigger('click')
     openFavourites('1a2b3c4d')
@@ -363,7 +388,7 @@ describe('onglets', () => {
     expect(localStorage.getItem('tab')).toBe('transfer')
   })
 
-  it("reste sur l'onglet courant quand la demande d'ouverture des favoris est effacée", async () => {
+  it('stays on the current tab when the request to open the favourites is cleared', async () => {
     openFavourites()
     const w = await open()
     await tabButton(w, 'Scans').trigger('click')
@@ -372,7 +397,7 @@ describe('onglets', () => {
     expect(shownView(w)).toEqual(['scans'])
   })
 
-  it("reste sur l'onglet courant quand la demande de navigation est effacée", async () => {
+  it('stays on the current tab when the navigation request is cleared', async () => {
     store.navigate = { kind: 'character', id: 'c1' }
     const w = await open()
     await tabButton(w, 'Scans').trigger('click')
@@ -382,10 +407,10 @@ describe('onglets', () => {
   })
 })
 
-describe("pastille des nouveautés de l'onglet Collection", () => {
+describe('badge of the new finds of the Collection tab', () => {
   const collectionTab = (w: Wrapper) => w.findAll('[role="tab"]')[2]
 
-  it('montre le nombre de trouvailles pas encore vues, annoncé en toutes lettres', async () => {
+  it('shows the number of finds not seen yet, announced in full', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ collectionNovelties: 3 }))
     const w = await open()
     const badge = collectionTab(w).get('.badge.novelties')
@@ -401,19 +426,19 @@ describe("pastille des nouveautés de l'onglet Collection", () => {
     ['en', 1, '1 new find'],
     ['fr', 1, '1 nouvelle trouvaille'],
     ['fr', 2, '2 nouvelles trouvailles'],
-  ] as const)('accorde le nombre en %s : %i', async (language, n, text) => {
+  ] as const)('uses the right plural in %s: %i', async (language, n, text) => {
     vi.mocked(api.status).mockResolvedValue(status({ language, collectionNovelties: n }))
     const badge = collectionTab(await open()).get('.badge.novelties')
     expect([badge.attributes('aria-label'), badge.attributes('title')]).toEqual([text, text])
   })
 
-  it("n'apparaît pas sans nouveauté", async () => {
+  it('does not appear without a new find', async () => {
     const w = await open()
     expect(collectionTab(w).text()).toBe('Collection')
     expect(w.find('.badge.novelties').exists()).toBe(false)
   })
 
-  it("disparaît quand l'onglet Collection est consulté, et reste tant qu'il ne l'est pas", async () => {
+  it('disappears when the Collection tab is opened, and stays until then', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ collectionNovelties: 3 }))
     vi.mocked(api.collection).mockResolvedValue(collectionView(3))
     const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
@@ -429,8 +454,8 @@ describe("pastille des nouveautés de l'onglet Collection", () => {
   })
 })
 
-describe('relecture des sauvegardes', () => {
-  it('relit les sauvegardes, recharge les vues et le confirme', async () => {
+describe('reload of the saves', () => {
+  it('reads the saves again, reloads the views and confirms it', async () => {
     let done!: (s: Status) => void
     const rescan = vi.spyOn(api, 'rescan').mockReturnValue(new Promise((r) => (done = r)))
     const w = await open()
@@ -448,7 +473,7 @@ describe('relecture des sauvegardes', () => {
     expect(w.find('.toast').exists()).toBe(false)
   })
 
-  it("affiche l'erreur et réactive le bouton si la relecture échoue", async () => {
+  it('shows the error and enables the button again when the reload fails', async () => {
     vi.spyOn(api, 'rescan').mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'Le jeu est lancé'))
     const w = await open()
     await rescanButton(w).trigger('click')
@@ -459,8 +484,8 @@ describe('relecture des sauvegardes', () => {
   })
 })
 
-describe('suivi du statut', () => {
-  it('relit le statut toutes les 10 s quand le jeu est fermé', async () => {
+describe('status polling', () => {
+  it('reads the status every 10 s when the game is closed', async () => {
     await open()
     expect(api.status).toHaveBeenCalledTimes(1)
     await vi.advanceTimersByTimeAsync(9999)
@@ -469,7 +494,7 @@ describe('suivi du statut', () => {
     expect(api.status).toHaveBeenCalledTimes(2)
   })
 
-  it('toutes les 2 s pendant que le jeu tourne', async () => {
+  it('every 2 s while the game runs', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ gameRunning: true }))
     await open()
     await vi.advanceTimersByTimeAsync(1999)
@@ -478,14 +503,14 @@ describe('suivi du statut', () => {
     expect(api.status).toHaveBeenCalledTimes(2)
   })
 
-  it('continue de le relire quand le backend ne répond pas', async () => {
+  it('keeps reading it when the backend does not answer', async () => {
     vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
     await open()
     await vi.advanceTimersByTimeAsync(10000)
     expect(api.status).toHaveBeenCalledTimes(2)
   })
 
-  it('recharge les vues quand les sauvegardes ont changé, pas à la première lecture', async () => {
+  it('reloads the views when the saves have changed, not at the first reading', async () => {
     vi.mocked(api.status)
       .mockResolvedValueOnce(status({ revision: 'a' }))
       .mockResolvedValueOnce(status({ revision: 'a' }))
@@ -498,7 +523,7 @@ describe('suivi du statut', () => {
     expect(store.revision).toBe(1)
   })
 
-  it("lit la configuration une seule fois au chargement de l'interface", async () => {
+  it('reads the configuration only once when the interface loads', async () => {
     await open()
     expect(config.settings).toEqual({ gameModeLocked: false, settingsVersion: 1 })
     expect(config.backup).toEqual({ dir: 'D:/copies', settingsVersion: 1 })
@@ -508,7 +533,7 @@ describe('suivi du statut', () => {
     expect(api.backup).toHaveBeenCalledTimes(1)
   })
 
-  it('relit la configuration une fois quand le statut annonce une autre version, sans message', async () => {
+  it('reads the configuration again once when the status announces another version, without a message', async () => {
     await open()
     vi.mocked(api.status).mockResolvedValue(status({ settingsVersion: 2 }))
     vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 2 } as Settings)
@@ -522,7 +547,7 @@ describe('suivi du statut', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it('relecture en échec : retentée au statut suivant, une fois par statut', async () => {
+  it('failed reading: tried again at the next status, once per status', async () => {
     await open()
     vi.mocked(api.status).mockResolvedValue(status({ settingsVersion: 2 }))
     vi.mocked(api.settings).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
@@ -537,7 +562,7 @@ describe('suivi du statut', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it('backend arrêté au chargement : la configuration est lue dès que le statut répond de nouveau', async () => {
+  it('backend stopped at load: the configuration is read as soon as the status answers again', async () => {
     vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
     vi.mocked(api.settings).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
     await open()
@@ -551,7 +576,7 @@ describe('suivi du statut', () => {
     expect(store.toasts).toEqual([])
   })
 
-  it("arrête de relire le statut une fois l'application fermée", async () => {
+  it('stops reading the status once the application is closed', async () => {
     const w = await open()
     w.unmount()
     await vi.advanceTimersByTimeAsync(60000)
@@ -559,8 +584,8 @@ describe('suivi du statut', () => {
   })
 })
 
-describe('bandeaux et réglages', () => {
-  it("signale que le backend ne répond pas", async () => {
+describe('banners and settings', () => {
+  it('tells that the backend does not answer', async () => {
     vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
     const w = await open()
     const banner = w.get('.banner.error')
@@ -568,7 +593,7 @@ describe('bandeaux et réglages', () => {
     expect(w.find('.banner.warn').exists()).toBe(false)
   })
 
-  it("signale un dossier de sauvegardes introuvable et propose d'en changer", async () => {
+  it('tells that the saves folder is not found and offers to change it', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ savesDirExists: false, savesDir: '/introuvable' }))
     const w = await open()
     const banner = w.get('.banner.warn')
@@ -580,7 +605,7 @@ describe('bandeaux et réglages', () => {
     expect(w.findComponent(SettingsDialog).exists()).toBe(true)
   })
 
-  it('place le bandeau de nouvelle version après les bandeaux rouge et jaune, avant le contenu', async () => {
+  it('places the banner of a new version after the red and yellow banners, before the content', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ savesDirExists: false }))
     const w = await open()
     const banner = w.findComponent(UpdateBanner).element
@@ -588,12 +613,12 @@ describe('bandeaux et réglages', () => {
     expect(banner.nextElementSibling).toBe(w.get('.content').element)
   })
 
-  it("n'affiche aucun bandeau quand tout va bien", async () => {
+  it('shows no banner when all is well', async () => {
     const w = await open()
     expect(w.find('.banner').exists()).toBe(false)
   })
 
-  it('ouvre les réglages par le bouton ⚙ et les ferme à leur demande', async () => {
+  it('opens the settings with the ⚙ button and closes them at their request', async () => {
     const w = await open()
     expect(settingsButton(w).attributes('title')).toBe('Settings')
     expect(w.findComponent(SettingsDialog).exists()).toBe(false)
@@ -605,7 +630,7 @@ describe('bandeaux et réglages', () => {
     expect(w.findComponent(SettingsDialog).exists()).toBe(false)
   })
 
-  it('ouvre la fenêtre À propos par le bouton ⓘ, juste après ⚙, et la ferme à sa demande', async () => {
+  it('opens the About window with the ⓘ button, just after ⚙, and closes it at its request', async () => {
     const w = await open()
     const icons = w.findAll('header button.ghost').map((b) => b.text())
     expect(icons.slice(icons.indexOf('⚙'))).toEqual(['⚙', 'ⓘ'])
@@ -622,7 +647,7 @@ describe('bandeaux et réglages', () => {
 })
 
 describe('notifications', () => {
-  it('une notification gardée a un bouton de fermeture nommé, pris au clavier ; les autres n’en ont pas', async () => {
+  it('a notification that stays has a named close button, reachable with the keyboard; the others have none', async () => {
     const w = await open()
     toast('Collection restored.', 'ok', null)
     toast('Saves reloaded', 'info')
@@ -637,7 +662,7 @@ describe('notifications', () => {
     expect(w.findAll('.toast').map((t) => t.text())).toEqual(['Saves reloaded'])
   })
 
-  it('en français', async () => {
+  it('in French', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
     const w = await open()
     toast('Collection restaurée.', 'ok', null)
