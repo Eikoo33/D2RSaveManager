@@ -4,7 +4,7 @@ title: 'Study: textures of the game in the interface'
 status: In Progress
 assignee: []
 created_date: '2026-12-22T19:40:36Z'
-updated_date: '2026-12-22T20:10:24Z'
+updated_date: '2026-12-22T20:27:35Z'
 labels:
   - frontend
   - docs
@@ -69,4 +69,13 @@ Deeper search and mockup (2026-12-22): doc/design/textured-mockup/ (pages textur
 | Advice of the agent | Variant A (restrained), with the very dark stone of the floating card of B |
 
 Questions open for the user: variant A, B or a mix; sources accepted; credit in the About window; ornament band drawn or kept; lighter stone; textures into the application or not.
+
+Decisions:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | Variant B (stronger) is the one kept | user |
+| 2026-12-22 | The tabs of the header and the secondary tabs stay without plate: plain small capitals, gold line and gem of the open tab. Mockup updated (5aa65fd7) | user |
+
+Questions still open for the user: sources accepted; credit in the About window; ornament band drawn or kept; lighter stone; textures into the application or not.
 <!-- SECTION:NOTES:END -->
