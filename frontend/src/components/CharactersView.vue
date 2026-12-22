@@ -308,7 +308,7 @@ function onMoved() {
       @select="selectEntry"
     />
 
-    <main v-if="stashView" class="main window">
+    <main v-if="stashView" class="main window side">
       <h2 class="window-title">{{ t('stash.section') }}</h2>
       <div class="grid-wrap scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
@@ -348,7 +348,7 @@ function onMoved() {
       </div>
     </main>
 
-    <main v-else class="main window">
+    <main v-else class="main window side">
       <h2 class="window-title">
         {{
           sidebarSelection === PLAYED_VIEW

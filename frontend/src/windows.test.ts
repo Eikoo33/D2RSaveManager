@@ -105,6 +105,20 @@ describe('windows of the tabs', () => {
     ])
   })
 
+  // class `side`: worn metal instead of stone (textures.css)
+  it('marks the side windows: the places and the list of Characters, the search of Items, the favourite lists', () => {
+    const sides = (view: Component) => {
+      const w = show(view)
+      const names = w.findAll('.window.side').map((f) => f.classes()[0])
+      w.unmount()
+      return names
+    }
+    expect(sides(CharactersView)).toEqual(['sidebar', 'main'])
+    expect(sides(ItemsView)).toEqual(['filters-window'])
+    expect(sides(FavouritesView)).toEqual(['lists-column'])
+    for (const view of [CollectionView, BackupView, ScansView, MoveView]) expect(sides(view)).toEqual([])
+  })
+
   it('never puts a window inside a window', async () => {
     for (const view of [CharactersView, ItemsView, CollectionView, BackupView, ScansView, MoveView]) {
       const w = show(view)

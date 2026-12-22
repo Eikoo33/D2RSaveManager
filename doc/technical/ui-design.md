@@ -40,6 +40,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [Panels](#panels)
   - [Radii and shadow](#radii-and-shadow)
   - [Floating elements](#floating-elements)
+  - [Textures](#textures)
   - [Size variables](#size-variables)
   - [Growth of the page with the screen](#growth-of-the-page-with-the-screen)
   - [Scrolling and empty lists](#scrolling-and-empty-lists)
@@ -98,7 +99,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
 
 ## 1. Principles
 
-- **A dark interface in the spirit of the game.** Near-black panels, gold hairlines, a gold double frame around each window, titles in a display font, item names in the colours of the game qualities.
+- **A dark interface in the spirit of the game.** Near-black panels, gold hairlines, a gold double frame around each window, titles in a display font, item names in the colours of the game qualities. Stone, worn metal and an ornament band dress the main surfaces (section 3, [Textures](#textures)).
 - **One meaning per colour.** A colour is never reused for another meaning (section 4):
 
   | Colour | Meaning |
@@ -123,7 +124,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 
 | Variable | Value | Use |
 |---|---|---|
-| `--bg` | `#0b0a09` | page background, under two faint radial gradients: warm red at the top left, gold at the top right |
+| `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, panels, text fields, lists |
 | `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history |
 | `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of a tile, a chosen line |
@@ -285,7 +286,7 @@ A component keeps a literal colour only when `localStyles.test.ts` lists it with
 
 | Colour | Where | Meaning |
 |---|---|---|
-| `#211d1a` → `#161412`, `#0c0b0a` | the header (`App`) | its dark plate, and the dark line under it |
+| `#211d1a` → `#161412`, `#0c0b0a` | the header (`App`) | its plain plate, and the dark line under it. The worn metal and the gold strip cover them ([Textures](#textures)) |
 | `#c9b48c`, `#f0d48a` | the tabs of the header | a tab at rest, the open tab |
 | `#3a1714` with text `#ffb3ab` | banner "backend unreachable" | an error over the full width |
 | `#33280f` with text `#ffd98a` | banner "saves folder missing" | a warning over the full width |
@@ -431,6 +432,13 @@ States that dim a text are not text levels. They lower any ratio by design:
 | an empty tab chip of a stash sheet | 55 % |
 | a size without free room, in the free-space strip of a mule | 45 % |
 
+**On a texture.** The ratios above hold on the plain colours of the palette. A texture has lighter and darker points.
+
+- The texture layer changes no text colour.
+- The stone and the metal that carry text are darkened, so that the red of the game keeps 4.5:1 on their lightest point.
+- The ratios on each tile were measured on the mockup the look comes from: see [Contrast](../design/textured-mockup/README.md#contrast) in its document.
+- A surface whose texts would lose too much contrast keeps its plain background ([Textures](#textures)).
+
 ## 3. Typography and general shapes
 
 ### Fonts
@@ -482,7 +490,7 @@ Other text styles:
 | application name | `--gold-pale`, 19 px, letter spacing 0.06em, next to the 30 px logo |
 | title of a window, in its strip | `--gold-pale`, 15 px, letter spacing 0.1em, centred |
 | panel titles (`.panel-title`) | `--gold`, 12.5 px, letter spacing 0.1em, 6 px below |
-| section titles (`.section-title`) | `--gold`, 13 px, letter spacing 0.1em, on a 1 px `--border` line |
+| section titles (`.section-title`) | `--gold`, 13 px, letter spacing 0.1em, on a divider: a strip of worn gold between two dark lines ([Textures](#textures)) |
 | *(favourite lists, TASK-26)* item names in a list (`.item-name`) | body font, weight 600 |
 | keys (`kbd`) | monospace 11.5 px, framed in `--border-strong`, bottom border 2 px, `--panel-2` background |
 
@@ -500,6 +508,7 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 **The frame.**
 
 - `--panel` background, a 1 px `--gold` border, square corners.
+- Over the background, a texture: dark stone with pale veins. A side window is in worn metal instead ([Textures](#textures)).
 - Over the border, a second drawing: a deep gold hairline inside the first one, and a flourish at each corner.
 - This drawing is one image, `assets/frame.svg`. A pseudo-element of the window lays it with `border-image`, cut in nine slices: four corners of 24 px, four sides. It needs no extra markup.
 - The pseudo-element cancels the zoom of the page (`zoom: calc(1 / var(--z))`). Inside an element zoomed by CSS `zoom`, Firefox cuts a `border-image` at the wrong places. It stretches the corners along the sides.
@@ -512,7 +521,9 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 
 - The strip runs between the inner hairlines, over the whole width.
 - The title is centred: display font, 15 px, `--gold-pale`, letter spacing 0.1em.
-- Its background is a near-black gradient (`#0f0d0b` to `#080706`). A `--gold` line closes it, with a `--gold-deep` line under it.
+- Its background is the ornament band: a row of embossed ornaments, as high as the strip, darker at its top and bottom.
+- A strip of worn gold closes it, between two dark lines. A `--gold-deep` line runs under them.
+- The title has a black shadow, so that it reads on the ornaments.
 - `.window-title` is a strip that holds the title alone.
 - `.title-strip` is a strip that also holds a button: the buffer, the favourites panel, a favourite list. The button stays on one line. A long title wraps.
 
@@ -539,6 +550,16 @@ The windows of each tab:
 | Transfer › Favourites | the lists, the chosen list | "Favourite lists"; the name of the list |
 | Backups | the state, the restore, the history, the settings | "Backup of the saves", "Restore", "History", "Settings" |
 | Scans | one | "Scans of the saves" |
+
+**Side windows.** A side window carries the class `side` after `window`.
+
+| Tab | Side windows |
+|---|---|
+| Characters | the left menu, the list |
+| Items | the filters |
+| Transfer › Favourites | the lists |
+
+No other tab has a side window.
 
 The floating card of an item is never a window (section 7.9).
 
@@ -588,8 +609,8 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the message of the last action (section 9) | `.floats`, with a full `--gold` border |
 | the open list of a selector: `SizeSelect` | `.floats` |
 | the menus: `ExportMenu`, `FavouriteListMenu` | `.floats` |
-| the blocks of a floating item card, in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule |
-| the card of a collection entry, when it floats | `.floats`. In the wall it is docked, with a square `--gold-deep` frame |
+| the blocks of a floating item card, in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
+| the card of a collection entry, when it floats | `.floats`, on the same very dark stone. In the wall it is docked, with a square `--gold-deep` frame and no texture |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and has no shadow |
 | the entries of a favourite list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
 | the composition of a value, shown on hover (`StatSources`) | rounded, `--border-strong`, the shadow `--shadow`. Placed in the column of the Skills tab, it is square and has no shadow |
@@ -597,6 +618,95 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 A floating element being moved has a full `--gold` border (`.dragging`).
 
 Windows that open over the page are not floating elements: Settings, About and the questions keep the square frame.
+
+### Textures
+
+A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone, worn metal, an ornament band and a gold strip.
+
+- The application reads it right after `style.css`, whose rules it completes.
+- A texture is written in this layer and nowhere else.
+- The layer changes backgrounds and shadows. It changes no text colour and no size.
+- The look is variant B of the [textured mockup](../design/textured-mockup/README.md).
+
+**Textured elements.** A tile is one image file of `frontend/src/assets/textures/`, repeated over its surface.
+
+| Element | Selector | Tile | Drawn size of one tile |
+|---|---|---|---|
+| page background | `#app > .app` | `stone-page.webp`, dark stone | 512 × 512 px |
+| header | `#app > .app > .top` | `metal-worn.webp`, worn metal, under a dark veil | 512 × 512 px |
+| bottom edge of the header | the same | `gold-trim.webp`, a strip of worn gold | 128 × 3 px |
+| window of a page | `.window` | `stone-window.webp`, dark stone with pale veins | 768 × 768 px |
+| side window | `.window.side` | `metal-worn.webp`, under a light dark veil | 512 × 512 px |
+| title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
+| bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
+| title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
+| button | `button` and `a.button`, except the buttons without a plate (below) | `stone-button.webp`, a lighter stone | 256 × 256 px |
+| main button | `button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
+| grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |
+| floating item card, floating collection entry | `.card-column.floating > .card-block`, `.entry-detail.floats` | `stone-page.webp`, under a dark veil | 512 × 512 px |
+| divider under a group title | `.section-title` | `gold-trim.webp` | 128 × 2 px |
+| divider under a bar of sub-tabs | `.subtabs` | `gold-trim.webp` | 128 × 2 px |
+
+**Sizes.**
+
+- Each file is twice as fine as its drawn size. So a tile stays sharp when the page grows by 1.45 (`--z`).
+- A tile has a size in px. It never follows the size of the window.
+- Two tiles follow their element instead. The ornament band is as high as its strip. The slot is as wide as its cell, 18 to 34 px, for a file of 64 px.
+
+**Veils.** A veil is a black gradient laid over a tile. It only darkens the tile, so no light text loses contrast.
+
+- A large window would show its tile as a regular pattern. Two wide dark veils shade the stone of a window. Their periods (1310 × 890 px and 870 × 1430 px) differ from the period of the tile.
+- A window that follows another one starts at another place of the tile. So two neighbours do not show the same veins.
+- A dark inner shadow follows the edges of a window.
+
+**Gold strip.** The strip of worn gold lies between two dark lines, 4 px high in all.
+
+- It takes the place of the line that closed the element in `style.css`. The height of the element does not change.
+- Under the header, it replaces the double line.
+
+**Veils in place of a plain background.** Three plain backgrounds become a dark veil. The texture shows through it.
+
+| Element | Veil | What shows through |
+|---|---|---|
+| the current entry of the left menu, the chosen favourite list | 42 % black | the metal of their side window |
+| the gold line (`GoldLine`, section 6), wherever it stands | 45 % black | the stone of the sheet that holds it |
+
+An entry of the left menu that receives a drop keeps its gold background.
+
+**Surfaces without a texture.** The layer leaves these surfaces as `style.css` and their component draw them.
+
+| Surface | Why |
+|---|---|
+| the tabs of the header and the sub-tabs | a tab has no plate: plain text, the gold line and the gem of the open tab (section 5) |
+| the `ghost` icon buttons, a button presented as a link (`button.link`) | they have no background |
+| the chips (`.chip`), the choices of a view selector (`.views`), the shared stash button of an owner panel (`.stash-owner`), the button of `SizeSelect` (`.trigger`), the `danger` buttons | their texts are too dark for the button stone. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1 |
+| the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`, `.layout-title`, `.layout-tab-title`) | they are not plates |
+| the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
+| menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
+| panels (`.panel`), fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
+| an item card docked in its page, a docked collection entry | only a floating card is in stone |
+| equipment slots, the grid of the skills | only a grid of items (`.grid.cells`) has the stone slot |
+
+A table, a list or a text without a background of its own stands on the stone or the metal of its window.
+
+**Rules for a new screen.**
+
+1. A new side window carries the class `side` after `window`. It then gets the worn metal.
+2. A new button without a plate goes into the `:not(…)` list of the button rule of `textures.css`. Otherwise the plate covers the background that its component gives it. A guard test fails in that case (see [testing.md](../development/testing.md#guard-tests-of-the-styles)).
+
+**Sources and licences of the tiles.** The seven tiles come from the internet. No file comes from the game. Every tile is under CC0 1.0, which requires no attribution. No credit appears in the interface.
+
+| File | Source | Author | Licence | Change made |
+|---|---|---|---|---|
+| `stone-page.webp` | [Rock035, ambientCG](https://ambientcg.com/a/Rock035) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 1024 px, grey levels darkened to 0-36, warm tint |
+| `stone-window.webp` | [Rock030, ambientCG](https://ambientcg.com/a/Rock030) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 1536 px, grey levels darkened to 4-43, warm tint |
+| `stone-button.webp` | [Marble012, ambientCG](https://ambientcg.com/a/Marble012) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 512 px, grey levels darkened to 26-91 |
+| `metal-worn.webp` | [Metal013, ambientCG](https://ambientcg.com/a/Metal013) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 1024 px, grey levels darkened to 9-45, cold tint |
+| `gold-trim.webp` | [Metal048C, ambientCG](https://ambientcg.com/a/Metal048C) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 512 px, a strip of 16 rows kept, gold tint |
+| `band-ornament.webp` | [Floral Jacquard, Poly Haven](https://polyhaven.com/a/floral_jacquard) | colormass (photography), Rico Cilliers (processing) | CC0 1.0 | colour map at 2048 × 3106 px reduced to 256 px of width, one row of motifs of 96 rows kept, grey levels darkened to 5-62, warm tint |
+| `cell-slot.png` | [RPG Inventory, OpenGameArt](https://opengameart.org/content/rpg-inventory), file `BlankSlot.png` | itsmars | CC0 1.0 | none: 64 × 64 px, as downloaded |
+
+The files are those of the folder `img/` of the mockup. Its document tells how to rebuild them.
 
 ### Size variables
 
@@ -678,7 +788,7 @@ The grids of items are sunk into the page.
 
 | Part | Look |
 |---|---|
-| grid (`.cells` of `ItemGrid`) | `--well` background, lighter in the middle of each cell (`#12100e`), cell lines `#2a251f`. A 1 px black border, a black shadow under the top edge, and a double rim around it: black, `#3f3933`, black |
+| grid (`.cells` of `ItemGrid`) | one stone slot per cell, over a `--well` background, with a black line between the cells ([Textures](#textures)). A 1 px black border, a black shadow under the top edge, and a double rim around it: black, `#3f3933`, black |
 | equipment slot (`.slot` of `EquipmentDoll`) | each slot is a well of its own: `--well` background, black border, black inner shadow, and a `#3f3933` rim drawn in the 3 px gap between two slots |
 | item tile | a 1 px border in the colour of its quality, a dark brown background `rgba(30, 25, 19, 0.85)`, lighter on hover |
 | corners | square everywhere |
@@ -785,25 +895,37 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 | Kind | Look | Used for |
 |---|---|---|
-| text button (`button` of `style.css`) | a dark plate `#100e0c` with one `--gold-deep` hairline, square. On hover the hairline turns `--gold` and the plate lightens (`#1c1813`) | every button that carries text |
+| text button (`button` of `style.css`) | a plate of lighter stone with one `--gold-deep` hairline, square (below). On hover the hairline turns `--gold` | every button that carries text |
 | `primary` | the main button (below) | the main action of a screen, of a form or of a window |
 | `danger` | a red frame `#8a332d` on a dark red plate `#1c0f0d`, light text `#ffb3ad`, no gem. On hover the frame turns `--red` | an action that cannot be undone from its window |
 | `small` | the compact version: padding 3×8 px, 12.5 px | compact buttons |
 | `ghost` | transparent, muted, no frame. On hover: `--text`, `--panel-3` background, `--border` frame | icon-only buttons |
-| `small buffer-toggle` (`BufferToggle`) | icon-only but with the hairline of a text button | the buffer button *(item move)* |
+| `small buffer-toggle` (`BufferToggle`) | icon-only but with the plate and the hairline of a text button | the buffer button *(item move)* |
 | `a.button` | the plate and the hairline of `button` | a link presented as a button |
 | `button.link` | no frame, gold underline on hover | a button presented as a link |
 
 A tab is a button too, with its own look (below). The rule of the text buttons leaves the tabs out.
 
-**The main button** (`button.primary`). It is drawn in CSS: no image.
+**The plate of a text button.** The texture layer draws it ([Textures](#textures)).
 
-- **Plate**: a grey stone gradient, `#4b4741` at the top to `#262320` at the bottom.
+| State | Look |
+|---|---|
+| at rest | the button stone, darker towards the bottom. A dark groove follows the border. The top and left edges catch the light, the bottom edge is in the shade |
+| hovered | the light of the top edge is stronger |
+| pressed | the plate sinks: the stone is darker, a black inner shadow replaces the light of the edges |
+
+- The text has a thin black shadow.
+- Some buttons keep the flat plate `#100e0c` of `style.css` or the background of their component. They are listed in [Textures](#textures).
+
+**The main button** (`button.primary`). Its frame, its corners and its gems are drawn in CSS. Its plate is a texture.
+
+- **Plate**: the button stone, darker towards the bottom ([Textures](#textures)).
 - **Frame**: 3 px, bevelled. It is a gold gradient at 135°, from light gold to dark gold and back. A dark line and a faint gold line follow inside it.
 - **Cut corners**: each corner is cut at 6 px (`clip-path`).
 - **Gems**: a round blue gem set in gold at each end, 11 px, 10 px from the edge. Only the main button has gems.
 - **Text**: `#f6ecd4`, letter spacing 0.05em, with a black shadow under it. Padding 8 × 34, so that the text clears the gems.
-- **Hover**: the plate and the frame lighten.
+- **Hover**: the frame lightens.
+- **Pressed**: the plate sinks, darker, under a black inner shadow.
 - **Focus**: the cut corners would cut an outline drawn outside. So the gold outline is drawn inside the frame, in `--gold-pale`.
 - **Disabled**: it keeps its full opacity, and turns grey and darker (`grayscale(0.7) brightness(0.75)`).
 - It is taller than the other buttons. In the foot of a window, each button keeps its own height, centred on the line.
@@ -830,7 +952,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - muted when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
 - **A link presented as a button** (`a.button`, global rule of `style.css`, About window):
-  - the same plate, hover, focus and `small` variant as `button`;
+  - the same stone plate, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
 - **A button presented as a link** (`button.link`, global rule of `style.css`). It is used for the item names of the right column of the Skills tab. It is an exception to "a button that carries text has the hairline".
@@ -870,7 +992,7 @@ A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws ever
 
 The gem and the line rely on `aria-selected`: a test checks that every tab bar sets it.
 
-**Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a 1 px `--border` line as wide as their content. The three bars are those of the Transfer tab, the Settings window and the character sheet. None styles its tabs locally.
+**Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a divider as wide as their content. The divider is a strip of worn gold between two dark lines, 4 px high ([Textures](#textures)). The gold line and the gem of the open tab lie on it. The three bars are those of the Transfer tab, the Settings window and the character sheet. None styles its tabs locally.
 
 A bar changes the look of its tabs with variables only:
 
@@ -883,7 +1005,7 @@ A bar changes the look of its tabs with variables only:
 | `--tab-size` | size of the letters | 13.5 px |
 | `--tab-spacing` | spacing of the letters | 0.1em |
 
-**Tabs of the header.** They are larger than the sub-tabs, on the dark plate of the header. They are 38 px high, with 11 px on each side. Their letters are 15.5 px, with a spacing of 0.03em. Their text is `#c9b48c` at rest and `#f0d48a` when open. Their gold line stops 11 px from each side. Section 7.1 gives the widths at which they tighten.
+**Tabs of the header.** They are larger than the sub-tabs, on the worn metal of the header. Like the sub-tabs, they have no plate. They are 38 px high, with 11 px on each side. Their letters are 15.5 px, with a spacing of 0.03em. Their text is `#c9b48c` at rest and `#f0d48a` when open. Their gold line stops 11 px from each side. Section 7.1 gives the widths at which they tighten.
 
 **Sub-tabs of the character sheet.** Their bar runs across the whole sheet, above its body.
 
@@ -966,7 +1088,7 @@ Colours of a `trigger-badge`:
 
 ### Other badges and rows
 
-- **The gold line** (`GoldLine`) gives the gold of a character or of a shared stash, on one line:
+- **The gold line** (`GoldLine`) gives the gold of a character or of a shared stash, on one line. Its background is a dark veil (45 % black) over what lies under it:
   - the picture of the gold, 20 px: the gold button of the game (`assets/gold.png`). Its text alternative is "Gold";
   - where the gold is: "Character:", "Personal stash:" or "Stash:", in `--muted`;
   - the amount, semi-bold, in `--gold-pale`.
@@ -1071,8 +1193,8 @@ On a sheet in one column, the list is 300 px high. The item card is under it (se
 
 Left → right, vertically centred, 80 px high at least. Gap 18 (8 between lines), padding 4 × 16 × 7.
 
-- **Background**: a dark plate, a gradient from `#211d1a` to `#161412`.
-- **Under it, a double line**: 1 px `--gold`, 2 px dark, 1 px `--gold-deep`.
+- **Background**: worn metal, darker towards the bottom ([Textures](#textures)).
+- **Along its bottom edge**: a strip of worn gold, 3 px high, above a 1 px black line.
 
 Its content:
 
@@ -1165,7 +1287,7 @@ There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever
 
 #### Left menu (`FolderSidebar`)
 
-A window with the title strip "Locations". Its content is a column: padding 12 × 6, gap 8.
+A side window, in worn metal (section 3), with the title strip "Locations". Its content is a column: padding 12 × 6, gap 8.
 
 - It holds within the tab height. The page never grows.
 - Its content scrolls inside the frame when its entries exceed the window height: many folders, or a small window.
@@ -1191,12 +1313,12 @@ States of an entry:
 | State | Look |
 |---|---|
 | hovered | `--panel-3` background |
-| current entry | `--panel-2` background, gold text |
+| current entry | a dark veil over the metal (42 % black), gold text |
 | drop target | dashed gold border on a faint gold background |
 
 #### List column (`main`)
 
-A window. Its title strip names what is listed: the folder, "Played", "Mules", or "Shared stash". Top → bottom:
+A side window, in worn metal (section 3). Its title strip names what is listed: the folder, "Played", "Mules", or "Shared stash". Top → bottom:
 
 1. **Toolbar**: one wrapping line (padding 12 14 8, gap 10, centred). Left → right:
    1. the "invisible" badge, for an archive folder;
@@ -1374,7 +1496,7 @@ A grid, full height. Each column is a window without a title strip (section 3). 
 
 #### Filters column
 
-On the left. Its content scrolls inside the frame. Padding 14 × 10, gap 16. Top → bottom:
+On the left. It is a side window, in worn metal (section 3). Its content scrolls inside the frame. Padding 14 × 10, gap 16. Top → bottom:
 
 1. **Search**: the search field (full width, 15 px, padding 9 × 12), the syntax help (11.5 px, faint), then the **example buttons** (`small`, wrapping, gap 4).
 2. **Location**: a view selector (`ViewSelector`, section 5) of three buttons that share the width: All, Active, Archived.
@@ -1443,10 +1565,10 @@ Every dialog opens in the shared window `PopWindow`. No other component draws a 
 | Part | Look |
 |---|---|
 | veil | fixed over the whole window, `--veil` (60 % black) |
-| window | the gold double frame of the windows of a page (section 3), square, with a deep shadow. Centred, except the Settings window |
+| window | the gold double frame of the windows of a page (section 3), square, with a deep shadow. Its background is the plain `--panel`, without texture. Centred, except the Settings window |
 | width | its own width in px, or the window width minus 32 px when that is less |
 | height | the window height minus 32 px at most |
-| title strip | the centred title, as on a window of a page. A question has none |
+| title strip | the centred title, as on a window of a page: the ornament band, closed by the gold strip. A question has none |
 | head | optional, above the content: the tab bar of the Settings window |
 | content | one column, gap 12, padding 16 × 18. It scrolls alone, inside the frame |
 | foot | under a 1 px `--border` line, padding 10 × 18 × 12. It stays visible while the content scrolls |
@@ -1615,7 +1737,7 @@ Top → bottom:
 
 #### Confirmation, alert, prompt
 
-`DialogHost`: the window of a question. It opens with a fade of 0.15 s, above the other windows. It has no title strip: the question is the first line of the window. Top → bottom:
+`DialogHost`: the window of a question. It opens with a fade of 0.15 s, above the other windows. It has no title strip: the question is the first line of the window. So it carries no texture. Top → bottom:
 
 1. the question: 17 px, semi-bold, `--gold-pale`, in the body font;
 2. the message (muted, line height 1.5);
@@ -2065,7 +2187,7 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 | the items of the chosen list | the rest |
 | the card column | 360 px plus the frame, as in Move: it ends with its content and sticks to the top |
 
-**Lists column**: a window with the title strip "Favourite lists", and 12 px of padding. Top → bottom:
+**Lists column**: a side window, in worn metal (section 3), with the title strip "Favourite lists", and 12 px of padding. Top → bottom:
 
 1. the read error;
 2. the filter of an item asked by ★, as a small **box**: square, `--border-strong` border, gold text, 12 px, padding 2 4 2 10, gap 4. It reads "Lists of this item", then a `ghost small` ✕;
@@ -2086,7 +2208,7 @@ The parts of a line, left → right:
 
 | State | Look |
 |---|---|
-| chosen list | gold text, `--border-strong` border, `--panel-3` background |
+| chosen list | gold text, `--border-strong` border, a dark veil over the metal (42 % black) |
 | being renamed | the line is a field |
 
 The two tool buttons:
@@ -2249,7 +2371,7 @@ It is read-only: no button, since the card follows the hover.
 
 The third block of the card of an item.
 
-**Title band** (`.card-band` of `style.css`): a near-black gradient under a `--gold-deep` line, padding 6 × 12, display font, 14 px, letter spacing 0.06em.
+**Title band** (`.card-band` of `style.css`): the ornament band (section 3, [Textures](#textures)) over a `--gold-deep` line, padding 6 × 12, display font, 14 px, letter spacing 0.06em. Its texts have a black shadow.
 
 - the name on the left, in its colour: set green, unique gold, runeword colour. The unique and the runeword have their 26 px icon;
 - the count on the right, in the body font, 12 px, muted: "n of N owned" / "N copies" / "Family · N copies" (the family of the base: weapon, body armour, helm, shield).
@@ -2705,7 +2827,7 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 ### Dialogs
 
-Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then a square framed window with its title strip, its content and its foot.
+Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then a square framed window with its title strip, its content and its foot. The title strip has the ornament band of a window of a page. The content and the foot stay plain.
 
 | Dialog | `z-index` | Notes |
 |---|---|---|
