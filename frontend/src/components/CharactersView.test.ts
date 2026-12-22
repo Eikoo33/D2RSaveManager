@@ -523,7 +523,7 @@ describe('Characters tab', () => {
     it.each([
       ['en', 'Sort', ['Name', 'Level', 'Date']],
       ['fr', 'Trier', ['Nom', 'Niveau', 'Date']],
-    ])('writes a label above the sort list, tied to it, and short values (%s)', async (language, label, values) => {
+    ] as const)('writes a label above the sort list, tied to it, and short values (%s)', async (language, label, values) => {
       store.status = { ...store.status!, language }
       const w = await page()
       const field = w.get('.toolbar label.form-field')
@@ -844,7 +844,7 @@ describe('Characters tab', () => {
     it.each([
       ['en', 'Free space'],
       ['fr', 'Place libre'],
-    ])('writes a label above the list of the sizes, tied to it, before the sort list (%s)', async (language, text) => {
+    ] as const)('writes a label above the list of the sizes, tied to it, before the sort list (%s)', async (language, text) => {
       store.status = { ...store.status!, language }
       const w = await page()
       const fields = w.findAll('.toolbar .form-field')
