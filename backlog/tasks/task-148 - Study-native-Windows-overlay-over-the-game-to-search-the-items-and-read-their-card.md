@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-22T18:26:12Z'
+updated_date: '2026-12-22T18:42:47Z'
 labels:
   - backend
   - frontend
@@ -97,4 +97,28 @@ Interface the user has in mind (2026-12-22, first sketch in words, to draw as a 
 This answers three open points of the description: the overlay is always visible as a small band (not only on a shortcut), its place is the top of the screen, and it shows the search, a short list and the card of an item. Still open: whether the band can be moved or hidden, a keyboard shortcut to open it, how the card closes and whether several cards can stay open, what the list shows per row (name, owner, place), and whether it can put an item in the buffer.
 
 Mockup of the four states (2026-12-22): doc/design/overlay-mockup/ (pages overlay-rest, overlay-search, overlay-results, overlay-card, overlay-all, screenshots at 1920 x 1080). Drawing choices of the mockup still to be validated by the user: bar at rest 124 x 20 px, magnifier in the field, group row with its owners and a x4 chip, line 'Saves read at 21:14', a click on a group opens the card of the first copy, card without the favourite lists block, card 16 px right of the bar. Open points listed in its README.
+
+Screenshots of the mockup (1920 x 1080), in doc/design/overlay-mockup/: overlay-all-1920.png (the four states side by side), overlay-rest-1920.png (1. at rest), overlay-search-1920.png (2. after a click on the arrow), overlay-results-1920.png (3. while typing), overlay-card-1920.png (4. after a click on a row).
+
+Ideas of other elements proposed by the orchestrator (2026-12-22), none decided by the user yet. All of them use our backend and the saves only.
+
+| # | Element | What it brings in game |
+|---|---|---|
+| 1 | Do I already have it? | The user types the name of a found item; one line answers: number of copies and their owners |
+| 2 | Compare with my copies | The card shows the differences between two copies (properties, defense), as in the Items tab |
+| 3 | Free room of the mules | A short list: each mule and the largest item it can still receive |
+| 4 | Runes and gems in stock | A compact table of the quantities, all characters together |
+| 5 | Runewords that can be made | The runewords the runes in stock allow; a new rule to write in the backend |
+| 6 | Missing items of the Collection | The user types a unique or set item name: found or missing |
+| 7 | Favourite lists | A list selector instead of the search: the marked items with their place |
+| 8 | Recent searches | The last five queries under the empty field; a click runs the search again |
+| 9 | Quick filters | Three or four chips under the field: Uniques, Sets, Runes, With sockets |
+| 10 | Pinned card | A pinned card stays shown while the bar is folded |
+| 11 | Freshness of the data | A coloured dot on the bar at rest: green when the saves were just read, grey otherwise |
+| 12 | Keyboard shortcut | A key opens the bar with the cursor in the field; Escape closes it and gives the keyboard back to the game |
+| 13 | Move and hide | The bar slides along the top edge; a right click hides it until the next shortcut |
+| 14 | Opacity setting | A transparency setting |
+
+Limit to keep in mind: the game writes its saves only at times, so the overlay shows the state of the last save, not the present instant (element 11 makes it visible).
+Advice of the orchestrator for a first version: 1, 8, 11, 12 and 13; then 3, 4 and 7 as views of the same bar.
 <!-- SECTION:NOTES:END -->
