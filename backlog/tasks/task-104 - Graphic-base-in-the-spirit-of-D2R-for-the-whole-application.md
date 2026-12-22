@@ -4,7 +4,7 @@ title: Graphic base in the spirit of D2R for the whole application
 status: In Progress
 assignee: []
 created_date: '2026-12-21T11:27:22Z'
-updated_date: '2026-12-22T14:59:10Z'
+updated_date: '2026-12-22T15:12:25Z'
 labels:
   - frontend
   - docs
@@ -205,6 +205,7 @@ Branch: feature/graphic-base. Events to log: none (front end and documents only)
 | 5 | 27 | frontend-developer | Fix: in a narrow window the body of the character sheet (under 800 px of sheet) and of the shared stash (under 776 px) goes to one column, the card under the tab; found on the screenshots of criterion 6 | 53a0e014 / 374941ea | PASS: 117 files, 2677 tests, 100% lines and branches, build PASS; screenshots at 1100 and 1280 px seen | done |
 | 5 | 28 | frontend-developer | Fix: on the row of the item shown the value of every status mark takes the main text colour, the pictogram and the border keep the colour of the statistic (increment 26 changed no mark that has a colour of its own; found by the documentation pass) | 1a5c2fae / 97e067a6 | PASS on the second pass: 117 files, 2668 tests, 100%, build PASS (first pass: one test file not started by Vitest, no failed test); screenshot of the Items tab seen | done |
 | 5 | 29 | frontend-developer | Dead code 10 approved by the user removed (--preview-width of the 1200 px block of StashDetail.vue) | aa101cd0 / e56c38f5 | PASS on the second pass: 117 files, 2677 tests, 100%, build PASS. Full check of the branch at e56c38f5: 117 files, 2678 tests, 100% lines and branches, build PASS, one pass | done |
+| 5 | 30 | frontend-developer | Dead code 11 approved by the user removed (color: var(--muted) of .item-badge in ItemBadges.vue: every mark has its own colour); test that the box sets no colour and each mark class sets one | 5fc920f5 / 8d26932c | PASS in one pass: 117 files, 2679 tests, 100% lines and branches, ledger empty, build PASS | done |
 | 4 | 15 | orchestrator | Font licences shipped by the installer as LICENSE-Cinzel.txt and LICENSE-SourceSans3.txt, listed in the README; manual test of the installer completed | 24da1682 | no test: installer script and documents; the setup was not built | done |
 | 5 | 16 | orchestrator + doc-reviewer | ui-design.md (palette, fonts, frames, buttons, contrast pairs computed), frontend.md, testing.md | | | to do |
 | 5 | 17 | orchestrator | Screenshots of every tab and dialog at 1440 and 1100 px on a test server; user guide screenshots, PDF, README gallery | | | to do |
@@ -364,4 +365,14 @@ Checks of the acceptance criteria (branch feature/graphic-base at 8337b2d7):
 Not verified: a real mouse drag of an item under the page zoom; the frame fix in the user's own Firefox (checked in headless Firefox only); the native lists of the selectors under zoom. Rust: cargo xtask verify --without-mutants GATES OK, 3338 passed, no backend source changed.
 
 Correction of the evidence table above: its rows use the numbers of the original list (1 to 15). The rows labelled 13, 14 and 15 are the original criteria 13 (shared components), 14 (floating card) and 15 (growth with the screen); ignore the "was" labels. Since criterion 8 left, the original 9 to 15 are numbered 8 to 14.
+
+Decisions of 2026-12-22 on the four open points of the final report:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-22 | Transfer tab: the sub-tab bar stays centred on the page width on both sub-tabs, inset above the full-width content of Move (as ui-design.md describes) | user |
+| 2026-12-22 | Names of magic (4.05:1) and inferior (3.81:1) items on the row of the item shown: left as they are, listed in the contrast table of ui-design.md | user |
+| 2026-12-22 | "Active characters" in English on the French screenshot: no defect, the capture page switched the language in the browser only and the backend still labelled in English | orchestrator |
+| 2026-12-22 | Dead code 11 (color: var(--muted) of .item-badge) removed: increment 30 | user |
+| 2026-12-22 | --preview-width: 300px of the 1200 px block of CharacterDetail.vue is not a dead-code candidate until checked: the restore sheet may still read it | orchestrator |
 <!-- SECTION:NOTES:END -->
