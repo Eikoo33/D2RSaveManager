@@ -682,9 +682,13 @@ describe('marks of the item shown and of the item picked', () => {
     expect(mark).toMatch(/background-size:\s*3px 100%,/)
   })
 
-  it('writes the status values of the lit row in the main text colour, those that have their own colour excepted', () => {
+  it('writes the value of every status mark of the lit row in the main text colour', () => {
     expect(rule(css, row)).toContain('--badge-color: var(--text);')
-    expect(rule(scoped('ItemBadges'), '.item-badge')).toContain('color: var(--badge-color, var(--muted));')
+    expect(rule(scoped('ItemBadges'), '.text')).toContain('color: var(--badge-color, currentColor);')
+  })
+
+  it('keeps the pictogram and the border of a status mark in the colour of its statistic on the lit row', () => {
+    expect(rule(scoped('ItemBadges'), '.item-badge')).not.toContain('--badge-color')
   })
 
   it('puts the gold mark of a copy after the indent, on the line of its group', () => {
