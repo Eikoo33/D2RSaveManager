@@ -2,8 +2,11 @@
 // The card keeps its new place until it is closed. It never leaves the window.
 // Only a floating card (class float) moves. The column of the Items tab and of the Items sub-tab of a sheet is
 // part of its page: it does not move.
-document.querySelectorAll('.cardcol.float').forEach(function (col) {
-  var grip = col.querySelector('.cwhere');
+// The card of a collection entry moves the same way: its handle is its head (picture and name).
+[['.cardcol.float', '.cwhere'], ['.c-card:not(.docked)', '.c-card-head']].forEach(function (kind) {
+  document.querySelectorAll(kind[0]).forEach(function (col) { movable(col, col.querySelector(kind[1])); });
+});
+function movable(col, grip) {
   if (!grip) return;
   col.classList.add('movable');
   var dx = 0, dy = 0;
@@ -30,4 +33,4 @@ document.querySelectorAll('.cardcol.float').forEach(function (col) {
     grip.addEventListener('pointerup', up);
     down.preventDefault();
   });
-});
+}

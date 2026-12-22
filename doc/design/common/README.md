@@ -10,7 +10,7 @@ This folder holds what every mockup of `doc/design/` shares: the style layers an
 | `b.css`, `d.css`, `d2.css`, `e.css` | the layers of mockup E, in this order: the windows with a gold line, the header, the slab main button, the layout decisions |
 | `components.css` | the components shared by the tabs: see the table below |
 | `screen.css` | the growth of a page with the window. The mockup of the Transfer tab does not load it: it has its own rules |
-| `drag.js` | the script that lets the pointer move a floating card. The build scripts of the Characters, Transfer and Favourites mockups put it in their pages |
+| `drag.js` | the script that lets the pointer move a floating card. The build scripts of the Characters, Transfer, Favourites and Collection mockups put it in their pages |
 | `cards.py` | the function `column()` that writes the floating card of an item for the build scripts, and the text of `drag.js` |
 | `svgs.py` | the drawings the build scripts put in the style sheets: corner flourishes, bosses, noise |
 
@@ -34,7 +34,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 | Look of a floating card | `.cardcol:not(.docked)`: rounded blocks, a lighter gold rim, a deeper shadow, the lists as round chips. A column docked in its page (`.docked`) keeps the square frames of the panels: the rounded corners are kept for what floats | floating in Characters, Transfer, Favourites; docked in Items and in the character sheet |
 | Other floating elements | `.c-card`, `.toast`, `.starmenu`: rounded corners for the card of a collection entry, the message of the last action and the menu of the star | Collection, Transfer, Favourites, Items |
 | Windows that open over the page | The Settings and About windows keep the square frame with corner ornaments of the panels. The rounded corners are kept for the cards of an item | Settings, About |
-| Moving a floating card | `.cardcol.movable`, `.cardcol.dragging`: the top band of the card is the handle. Press it and drag. The card stops at the edges of the window | Characters, Transfer, Favourites |
+| Moving a floating card | `.cardcol.movable`, `.cardcol.dragging`: the top band of the card is the handle. Press it and drag. The card stops at the edges of the window. The card of a collection entry (`.c-card.movable`) moves the same way, by its head | Characters, Transfer, Favourites, Collection |
 | Card of an item in a list | `.entry`, `.entry .thumb`, `.drop-hint`: rounded corners for the entries of the buffer, of the favourites strip and of a favourite list, and for the zone where an item is dropped | Transfer, Favourites |
 | Copies of an item | `.cblock .copies`, `.cscroll`: one short line per copy, the copy shown in gold | Items, character sheet |
 | Pieces of a set | `.members`, `.member`, `.m-icon`: each piece with its copies | Items |

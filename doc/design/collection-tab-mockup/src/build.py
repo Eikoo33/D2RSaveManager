@@ -6,6 +6,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'common'))  # the shared layers
 import svgs  # noqa: E402
+from cards import DRAG  # noqa: E402  the card of an entry can be moved
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -328,7 +329,7 @@ if (e && w && e.offsetTop + 225 > w.clientHeight) w.scrollTop = e.offsetTop + 22
 def page(name, body, extra=''):
     html = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-107 mockup: {TITLES[name]}</title>\n'
             f'<style>\n{css}\n</style>{extra}</head>\n<body class="dir-b dir-d dir-d2 dir-e tab-collection">\n'
-            f'{header()}  <div class="content">\n{body}  </div>\n</div>\n{SCRIPT}\n</body></html>\n')
+            f'{header()}  <div class="content">\n{body}  </div>\n</div>\n{SCRIPT}\n<script>\n{DRAG}</script>\n</body></html>\n')
     return html
 
 

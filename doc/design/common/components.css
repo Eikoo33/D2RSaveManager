@@ -134,6 +134,8 @@
 .cardcol.movable .cwhere { position: relative; cursor: move; user-select: none; touch-action: none; }
 .cardcol.movable .cwhere::before { content: '⠿'; position: absolute; left: 3px; top: 8px; font-size: 11px; line-height: 1; color: var(--gold-deep); }
 .cardcol.dragging { z-index: 20; opacity: 0.96; }
+.c-card.movable .c-card-head { cursor: move; user-select: none; touch-action: none; }
+.c-card.dragging { z-index: 20; opacity: 0.96; border-color: var(--gold); }
 .cardcol.dragging .fcard, .cardcol.dragging .cblock { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.9); border-color: var(--gold); }
 
 /* ---------- a floating card is not a fixed panel: rounded blocks, a soft gold rim, a deeper shadow.

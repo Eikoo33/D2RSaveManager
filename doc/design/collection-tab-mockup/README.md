@@ -8,7 +8,7 @@ The mockup is a set of static pages. It is not part of the application, and noth
 
 | File | What it shows |
 |---|---|
-| `collection.html`, `collection.png` | the global collection with one entry shown: its card opens next to its tile, at 1440 × 900. The tile shown has a gold highlight. The card lists the copies on one short line each, the owner then its place |
+| `collection.html`, `collection.png` | the global collection with one entry shown: its card opens next to its tile, at 1440 × 900. The tile shown has a gold highlight. The card lists the copies on one short line each, the owner then its place. Press the head of the card and drag to move it: a screenshot cannot show this, open the page to try it |
 | `collection-dated.html`, `collection-dated.png` | the dated collection, filtered on the entries found, at 1440 × 900 |
 | `collection-docked.html`, `collection-docked.png` | a variant that was not kept: the card of the entry is docked at the top of the Statistics window |
 | `collection-closeup.html`, `collection-detail.png` | a close-up at scale 2 of the selected tile and of its card |

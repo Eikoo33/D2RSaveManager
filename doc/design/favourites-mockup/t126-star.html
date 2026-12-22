@@ -635,6 +635,8 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 .cardcol.movable .cwhere { position: relative; cursor: move; user-select: none; touch-action: none; }
 .cardcol.movable .cwhere::before { content: '⠿'; position: absolute; left: 3px; top: 8px; font-size: 11px; line-height: 1; color: var(--gold-deep); }
 .cardcol.dragging { z-index: 20; opacity: 0.96; }
+.c-card.movable .c-card-head { cursor: move; user-select: none; touch-action: none; }
+.c-card.dragging { z-index: 20; opacity: 0.96; border-color: var(--gold); }
 .cardcol.dragging .fcard, .cardcol.dragging .cblock { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.9); border-color: var(--gold); }
 
 /* ---------- a floating card is not a fixed panel: rounded blocks, a soft gold rim, a deeper shadow.
@@ -720,6 +722,11 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
   border-color: #8a6d3b; outline: 0;
   box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(201, 164, 92, 0.18);
 }
+
+/* ---------- header, game mode locked: no selector, the mode shown is larger, with a small padlock before it ---------- */
+.mode.locked { gap: 4px; align-content: center; }
+.mode.locked .mode-shown { font-size: 15px; align-items: center; }
+.mode.locked .padlock { width: 13px; height: 13px; fill: none; stroke: var(--gold); stroke-width: 1.5; }
 
 /* ---------- layer TASK-126: the Favourites sub-tab of the Transfer tab, on the base of mockup E ---------- */
 .t126 { --q-set: #4fd04f; --q-rare: #f2e35a; --buffer: #4fc3d9; --warn: #ffcc66; --duplicate: #ff9d4d; }
@@ -944,10 +951,14 @@ body > .app { height: calc(100vh / var(--z)); }
 <script>
 // Floating item cards can be moved: press the band at the top of the card (owner and place) and drag.
 // The card keeps its new place until it is closed. It never leaves the window.
-// A column that sits in the flow of its page (the Items sub-tab of a sheet) does not move.
-document.querySelectorAll('.cardcol').forEach(function (col) {
-  var grip = col.querySelector('.cwhere');
-  if (!grip || getComputedStyle(col).position !== 'absolute') return;
+// Only a floating card (class float) moves. The column of the Items tab and of the Items sub-tab of a sheet is
+// part of its page: it does not move.
+// The card of a collection entry moves the same way: its handle is its head (picture and name).
+[['.cardcol.float', '.cwhere'], ['.c-card:not(.docked)', '.c-card-head']].forEach(function (kind) {
+  document.querySelectorAll(kind[0]).forEach(function (col) { movable(col, col.querySelector(kind[1])); });
+});
+function movable(col, grip) {
+  if (!grip) return;
   col.classList.add('movable');
   var dx = 0, dy = 0;
   grip.addEventListener('pointerdown', function (down) {
@@ -973,6 +984,6 @@ document.querySelectorAll('.cardcol').forEach(function (col) {
     grip.addEventListener('pointerup', up);
     down.preventDefault();
   });
-});
+}
 </script>
 </body></html>
