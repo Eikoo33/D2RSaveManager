@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
-import { t } from '../i18n'
+import { onMounted, onUnmounted, ref } from 'vue'
+import type { FavouriteList } from '../api'
+import { trapFocus } from '../focusTrap'
+import { t, tCount } from '../i18n'
 
 /**
- * Menu of the favourite lists, opened under a button (+ of an item row, "Add to a list…" of the selection bar); the
+ * Menu of the favourite lists, opened under a button (star of an item row, "Add to a list…" of the selection bar); the
  * parent shows and closes it. Pure component: it receives the lists and emits the actions.
- * - with `checked` (lists that hold the item, + of a row): one checkbox per list, ticked when the item is in it
- *   (`toggle`);
- * - without it (several items): one button per list (`add`);
- * - then "New list…", which shows a field and "Create" (`create`, name without spaces around it, empty refused);
- * - Escape emits `escape`.
- * When it opens, the keyboard takes its first element.
+ * - a title band, then one line per list with its number of items;
+ * - with `checked` (names of the lists that hold the item, star of a row): a line is a checkbox, ticked when the item
+ *   is in its list (`toggle`);
+ * - without it (several items): a line is a button (`add`);
+ * - then the field that creates a list (`create`, name without spaces around it, empty refused);
+ * - Escape emits `escape`. The keys typed in the menu do not reach the list behind it, and the up and down arrows do
+ *   nothing. A click on its band gives it the focus, which would otherwise go to that list.
+ * When it opens, it comes whole into view and its first element takes the focus. It keeps the focus, and gives it back
+ * to its button when it closes (focusTrap.ts).
  */
-defineProps<{ lists: string[]; checked?: string[] }>()
+defineProps<{ lists: FavouriteList[]; checked?: string[] }>()
 const emit = defineEmits<{
   toggle: [list: string, on: boolean]
   add: [list: string]
@@ -21,18 +26,26 @@ const emit = defineEmits<{
 }>()
 
 const menu = ref<HTMLElement | null>(null)
-const nameInput = ref<HTMLInputElement | null>(null)
-/** the field of the name of a new list is shown */
-const naming = ref(false)
 const name = ref('')
+let release: () => void
 
-onMounted(() => menu.value!.querySelector<HTMLElement>('input, button')!.focus())
+onMounted(() => {
+  const box = menu.value!
+  release = trapFocus(box, box.querySelector<HTMLElement>('input, button')!, false)
+  box.scrollIntoView({ block: 'nearest' })
+})
+onUnmounted(() => release())
 
-async function startNaming() {
-  naming.value = true
-  await nextTick()
-  nameInput.value!.focus()
+const size = ({ entries }: FavouriteList) => tCount('count.items', entries.length, { n: entries.length })
+
+/** Tab goes on to the page, where trapFocus listens to it. An arrow would scroll the list behind */
+function onKey(e: KeyboardEvent) {
+  if (e.key === 'Tab') return
+  e.stopPropagation()
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault()
+  else if (e.key === 'Escape') emit('escape')
 }
+
 function create() {
   const trimmed = name.value.trim()
   if (trimmed) emit('create', trimmed)
@@ -40,76 +53,129 @@ function create() {
 </script>
 
 <template>
-  <div ref="menu" class="menu floats" role="menu" @keydown.esc="emit('escape')">
-    <template v-if="checked">
-      <label v-for="list in lists" :key="list" role="menuitemcheckbox" :aria-checked="checked.includes(list)">
-        <input
-          type="checkbox"
-          :checked="checked.includes(list)"
-          @change="emit('toggle', list, ($event.target as HTMLInputElement).checked)"
-        />
-        {{ list }}
-      </label>
-    </template>
-    <template v-else>
-      <button
-        v-for="list in lists"
-        :key="list"
-        type="button"
-        class="ghost list"
-        role="menuitem"
-        @click="emit('add', list)"
-      >
-        {{ list }}
-      </button>
-    </template>
-    <button v-if="!naming" type="button" class="ghost new" role="menuitem" @click="startNaming">
-      {{ t('favourite.newList') }}
-    </button>
-    <form v-else class="create-form" @submit.prevent="create">
-      <input ref="nameInput" v-model="name" type="text" :aria-label="t('favourite.newList')" />
+  <div
+    ref="menu"
+    class="menu floats"
+    role="menu"
+    tabindex="-1"
+    :aria-label="t('favourite.listsTitle')"
+    @keydown="onKey"
+  >
+    <div class="card-band">
+      <span><span class="star" aria-hidden="true">★</span>{{ ' ' }}{{ t('favourite.listsTitle') }}</span>
+    </div>
+    <div class="lines">
+      <template v-if="checked">
+        <label
+          v-for="list in lists"
+          :key="list.name"
+          class="line"
+          :class="{ on: checked.includes(list.name) }"
+          role="menuitemcheckbox"
+          :aria-checked="checked.includes(list.name)"
+        >
+          <input
+            type="checkbox"
+            :checked="checked.includes(list.name)"
+            @change="emit('toggle', list.name, ($event.target as HTMLInputElement).checked)"
+          />
+          <span class="name">{{ list.name }}</span>
+          <span class="size">{{ size(list) }}</span>
+        </label>
+      </template>
+      <template v-else>
+        <button
+          v-for="list in lists"
+          :key="list.name"
+          type="button"
+          class="ghost line"
+          role="menuitem"
+          @click="emit('add', list.name)"
+        >
+          <span class="name">{{ list.name }}</span>
+          <span class="size">{{ size(list) }}</span>
+        </button>
+      </template>
+    </div>
+    <form class="create-form" @submit.prevent="create">
+      <input
+        v-model="name"
+        type="text"
+        :placeholder="t('favourites.newPlaceholder')"
+        :aria-label="t('favourites.newPlaceholder')"
+      />
       <button type="submit" class="small create" :disabled="!name.trim()">{{ t('favourite.create') }}</button>
     </form>
   </div>
 </template>
 
 <style scoped>
-/* the frame is the one of what floats (.floats of style.css); under the button, aligned with its right edge */
+/* the frame is the one of what floats (.floats of style.css); under the button, aligned with its right edge. What it
+   holds stays inside its rounded corners */
 .menu {
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
   z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 180px;
-  padding: 4px;
+  width: 264px;
+  overflow: hidden;
+  font-size: 13.5px;
 }
-.menu label,
-.menu .list,
-.menu .new {
+.star {
+  font-size: 12px;
+  color: var(--gold);
+}
+/* about nine lists; beyond, they scroll and the field that creates a list stays visible */
+.lines {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.line {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border-radius: calc(var(--radius-float) - 4px);
-  white-space: nowrap;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  color: var(--text);
   text-align: left;
+  cursor: pointer;
 }
-.menu label:hover,
-.menu label:focus-within,
-.menu .list:hover,
-.menu .list:focus-visible,
-.menu .new:hover,
-.menu .new:focus-visible {
-  background: var(--chosen-bg);
+.line + .line {
+  border-top: 1px solid var(--border);
+}
+.line.on {
   color: var(--gold-pale);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+.menu .line.on,
+.menu .line:hover,
+.menu .line:focus-within {
+  background: var(--chosen-bg);
+}
+/* inside its line: the menu cuts what goes over its edges */
+.line:focus-visible {
+  outline-offset: -2px;
+}
+.line input {
+  flex: none;
+  margin: 0;
+}
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.size {
+  flex: none;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
 }
 .create-form {
   display: flex;
-  gap: 4px;
-  padding: 4px;
+  gap: 6px;
+  padding: 8px 10px 9px;
+  border-top: 1px solid var(--gold-deep);
 }
 .create-form input {
   flex: 1;

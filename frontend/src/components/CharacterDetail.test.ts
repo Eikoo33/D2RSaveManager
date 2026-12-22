@@ -2164,10 +2164,10 @@ describe('choice of the items to move, on the character sheet', () => {
 
     beforeEach(() => {
       vi.mocked(api.favourites).mockResolvedValue(LISTS)
-      store.openFavourites = null
+      Element.prototype.scrollIntoView = () => {}
     })
 
-    it('shows ★ and + at the end of each row, after the buffer: a golden ★ when the item is in a list', async () => {
+    it('shows a star at the end of each row, after the buffer: a golden ★ when the item is in a list', async () => {
       const w = await sheet()
       // a single reading, although the sheet and its selection bar both follow them
       expect(api.favourites).toHaveBeenCalledOnce()
@@ -2175,7 +2175,7 @@ describe('choice of the items to move, on the character sheet', () => {
       expect(last.classList.contains('favourite-buttons')).toBe(true)
       expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
       expect(buttons(w, 'Épée').find('.star').attributes('title')).toBe('In: Build')
-      expect(buttons(w, 'Jah').find('.star').attributes('title')).toBe('In no favourite list')
+      expect(buttons(w, 'Jah').find('.star').attributes('title')).toBe('Add to a favourite list')
     })
 
     it('marks with a golden ★, after the mark of the buffer, the name of an item of a list, and only it', async () => {
@@ -2187,36 +2187,35 @@ describe('choice of the items to move, on the character sheet', () => {
       expect(row(w, 'Jah')!.find('.favourite-mark').exists()).toBe(false)
     })
 
-    it('disables them on a compact item', async () => {
+    it('disables it on a compact item', async () => {
       const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
       vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
       const w = await sheet()
-      expect(buttons(w, 'Jah').find('.add').attributes('disabled')).toBeDefined()
-      expect(buttons(w, 'Épée').find('.add').attributes('disabled')).toBeUndefined()
+      expect(buttons(w, 'Jah').find('.star').attributes('disabled')).toBeDefined()
+      expect(buttons(w, 'Épée').find('.star').attributes('disabled')).toBeUndefined()
     })
 
-    it('★ opens Transfer › Favourites on the lists of the item', async () => {
+    it('opens the menu of the lists, without selecting the item', async () => {
       const w = await sheet()
       await buttons(w, 'Épée').find('.star').trigger('click')
-      expect(store.openFavourites).toEqual({ itemId: '/Azula#4' })
+      expect(buttons(w, 'Épée').find('[role="menu"]').exists()).toBe(true)
       expect(w.find('.item.sel').exists()).toBe(false)
     })
 
-    it('+ removes the item from the unticked list, by the game identifier of the list', async () => {
+    it('removes the item from the unticked list, by the game identifier of the list', async () => {
       const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(LISTS)
       const w = await sheet()
-      await buttons(w, 'Épée').find('.add').trigger('click')
+      await buttons(w, 'Épée').find('.star').trigger('click')
       await buttons(w, 'Épée').findAll('.menu input[type="checkbox"]')[0].setValue(false)
       await flushPromises()
       expect(remove).toHaveBeenCalledWith('Build', '0000aaaa')
     })
 
-    it('+ creates a list and adds the item to it', async () => {
+    it('creates a list and adds the item to it', async () => {
       const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await sheet()
-      await buttons(w, 'Jah').find('.add').trigger('click')
-      await buttons(w, 'Jah').find('.menu .new').trigger('click')
+      await buttons(w, 'Jah').find('.star').trigger('click')
       await buttons(w, 'Jah').find('.create-form input').setValue('Neuve')
       await buttons(w, 'Jah').find('.create-form').trigger('submit')
       await flushPromises()

@@ -729,7 +729,7 @@ input::placeholder {
 .card-block .type-icon.small {
   height: 26px !important;
 }
-/* names shown as chips, in the title band of a block */
+/* names shown as chips */
 .chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -762,6 +762,59 @@ input::placeholder {
 }
 .card-column.floating .chip-list > li {
   border-radius: var(--radius-float);
+}
+/* list and, at its right, the docked card of the chosen item: .card-beside holds the list, then ItemCardColumn. It takes
+   the height left in its window; the list and the card scroll apart, and without a card the list has the whole width.
+   The threshold is the room of the list and the card together, so the zoom of the page does not matter: 1002 px in the
+   Items tab for a window of 1300 px, less the search (264), the gaps (3 × 8) and the frame of the window (10) */
+.card-beside {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  container: card-beside / inline-size;
+}
+.card-beside > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+/* the padding leaves room for the outline of the blocks; the column scrolls only when its blocks are all at their
+   lowest */
+.card-beside > .card-column {
+  flex: none;
+  box-sizing: content-box;
+  width: 336px;
+  padding: 6px 8px 8px;
+  overflow-y: auto;
+}
+/* the copies give their height first, down to their band and two lines; only then the description scrolls. The
+   favourite lists, three lines at most, keep their height */
+.card-beside > .card-column > .card-block {
+  flex: 0 1000 auto;
+  min-height: 38px;
+  overflow-y: auto;
+}
+.card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *) {
+  min-height: 93px;
+}
+.card-beside > .card-column > .item-favourite-lists {
+  flex: none;
+  min-height: 0;
+}
+.card-beside > .card-column > .description {
+  flex-shrink: 1;
+  min-height: 160px;
+}
+.card-beside > .card-column .card-band {
+  flex: none;
+}
+.card-beside > .card-column > .card-block > ul {
+  min-height: 0;
+  overflow-y: auto;
+}
+@container card-beside (width <= 1002px) {
+  .card-beside > .card-column {
+    width: 306px;
+  }
 }
 /* floating card being moved (useDraggableCard) */
 .floats.dragging,
@@ -965,7 +1018,7 @@ kbd {
 }
 /* row of the item shown: gold highlight, a gold mark on its left, and the values of its status marks (ItemBadges) in the
    main text colour, readable on the highlight */
-#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel)) {
+#app :is(.result:has(> .row.sel), .row:has(> .item.sel)) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));

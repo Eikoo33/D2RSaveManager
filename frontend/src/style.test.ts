@@ -7,8 +7,12 @@ import css from './style.css?raw'
 // files of the fonts folder: only the keys matter, none is loaded
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
 
-// every component, read as text
-const components = import.meta.glob<string>('./**/*.vue', { eager: true, query: '?raw', import: 'default' })
+// every component, and the style sheets that some of them share, read as text
+const components = import.meta.glob<string>(['./**/*.vue', './components/*.css'], {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
 
 /** declarations of the first rule whose selector is exactly `selector` */
 const rule = (source: string, selector: string) => {
@@ -722,12 +726,61 @@ describe('recessed grids', () => {
   })
 })
 
+describe('name of an owner', () => {
+  const style = scoped('OwnerLink')
+
+  it('has a permanent thin underline, in the dark gold of the lines', () => {
+    const name = rule(style, '.owner-link .name')
+    expect(name).toContain('text-decoration: underline 1px var(--gold-deep);')
+    expect(name).toContain('text-underline-offset: 3px;')
+  })
+
+  it('underlines the place that follows it only on hover and focus', () => {
+    expect(rule(style, '.owner-link .detail')).toContain('text-decoration: underline 1px transparent;')
+  })
+
+  it('turns the whole link to gold, underline included, on hover and focus', () => {
+    const lit = rule(style, '.owner-link:is(:hover, :focus-visible) :is(.name, .detail)')
+    expect(lit).toContain('color: var(--gold);')
+    expect(lit).toContain('text-decoration-color: currentColor;')
+  })
+})
+
+describe('words of the status marks', () => {
+  const style = scoped('ItemBadges')
+  /** content of the query of the container `badge-words` from `width` */
+  const from = (width: number) =>
+    style.split(`@container badge-words (width >= ${width}px) {`)[1]?.split('\n}')[0] ?? ''
+
+  it('are hidden, unless a parent is a container named badge-words', () => {
+    expect(rule(style, '.words')).toContain('display: none;')
+  })
+
+  it('show from 200 px for one or two marks, from 360 px for more', () => {
+    expect(rule(from(200), '.item-badges:not(:has(> :nth-child(3))) .words')).toContain('display: inline;')
+    expect(rule(from(360), '.words')).toContain('display: inline;')
+  })
+
+  it('never break inside a mark, and take the colour of the mark, or the main text colour on the lit row', () => {
+    expect(rule(style, '.words')).toContain('white-space: nowrap;')
+    expect(rule(style, '.words')).toContain('color: var(--badge-color, currentColor);')
+  })
+})
+
 describe('marks of the item shown and of the item picked', () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.group-row.sel, .result:has(> .row.sel), .row:has(> .item.sel))'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel))'
   const child = '#app .result:has(> .row.child.sel)'
-  const owners = ['ItemGrid', 'EquipmentDoll', 'CollectionTile', 'ItemsView', 'CharacterDetail', 'StashDetail']
+  const owners = [
+    'ItemGrid',
+    'EquipmentDoll',
+    'CollectionTile',
+    'ItemsView',
+    'ItemResultRow',
+    'CharacterDetail',
+    'StashDetail',
+  ]
 
   it('gives the same gold frame to the item shown and to the item picked', () => {
     const mark = rule(css, tile)
@@ -791,6 +844,7 @@ describe('square corners of the items', () => {
     'CharacterLayout',
     'CollectionTile',
     'ItemMoveDialog',
+    'ItemResultRow',
     'ItemTile',
     'ItemsView',
     'MoveSelectionBar',

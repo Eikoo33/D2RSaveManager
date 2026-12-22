@@ -1,10 +1,10 @@
 ---
 id: TASK-117
 title: Items tab laid out as in its mockup
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T16:06:57Z'
-updated_date: '2026-12-22T15:55:51Z'
+updated_date: '2026-12-22T19:33:35Z'
 labels:
   - frontend
   - docs
@@ -53,6 +53,26 @@ Review of the readability and of the journeys of the Items tab (TASK-106): 14 fi
 - [ ] #4 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | 0 | frontend-developer | Extraction without a change of the render: ItemFilters.vue, ItemResultRow.vue, itemRow.css, itemFilters.ts | f979e73d / into the branch | PASS, 2717 tests | Done |
+| 2 | 1 | frontend-developer | Windows Search and Items, card column only with a chosen item, cross, .card-beside, threshold 1002 px of the container | a0c69f1e / eebcb12f | PASS, 2741 tests | Done |
+| 2 | 6 | frontend-developer | Words of the status marks, hidden until a parent switches them on | 62876fdf / eebcb12f | PASS, 2741 tests | Done |
+| 2 | 8 | frontend-developer | Permanent thin underline of an owner | 47156660 / eebcb12f | PASS, 2741 tests | Done |
+| 3 | 2 | frontend-developer | Results bar: items and rows, chips of the active filters, fixed foot, help line | 6c45ca87, 2968e4b4, 0a5249c3, 96bbb204 / d4714d96 | PASS, 2776 tests | Done |
+| 3 | 9 | frontend-developer | Filter values without item kept, disabled unless chosen; cross of the search field; chosen value outlined; two lists side by side | 9479dee4, 76d9d038 / d4714d96 | PASS, 2776 tests | Done |
+| 4 | 10, 11 | frontend-developer | Export at the bottom of the Search window, second Reset removed; block renamed Saves; readable syntax help | running | - | In progress |
+| - | 3 | frontend-developer | Fixed last column for the buttons; words of the marks switched on where the room exists | - | - | To do |
+| - | 4 | frontend-developer | Lines that differ between copies (properties and defense) | - | - | To do |
+| - | 5 | frontend-developer | Opening a group selects nothing; folding removes the selection | - | - | To do |
+| - | 7 | frontend-developer | One star that opens the menu of the lists | - | - | To do |
+| - | 12 | frontend-developer | Card: lists block always there with its count, runeword header with the category, copies block third | - | - | To do |
+| - | 13 | - | Documents, wording review, screenshots against the mockup | - | - | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -76,4 +96,27 @@ Decisions of 2026-12-22 at the launch of the layout tasks:
 | 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
 | 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
 | 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
+
+Decisions (2026-12-22):
+
+| Decision | By |
+|---|---|
+| Each green layout task is merged into main and pushed, its branch deleted; the user guide is entirely in TASK-147 | user |
+| The block All / Active / Archived is named Saves / Sauvegardes | user |
+| Status marks: short words per statistic, in English and French | user |
+| The copies block is always the third block of the card, as the mockup (criterion 3 to reword) | user |
+| Lines compared between copies: properties and defense | user |
+| A single star, which opens the menu of the lists; no button to the Favourites (criterion 6 to reword) | user |
+| Keyboard unchanged; folding a group removes the selection | user |
+| No card column before a click; the cross closes the card | user |
+| A filter value at 0 is disabled unless chosen: types, qualities, charm sizes; not the owners; reference query, no backend change | user |
+| The runeword header keeps the category | user |
+| Mockup extras followed: widths and threshold, lists block always there and star menu, filters (cross in the field, chosen value outlined in gold, Min. sockets and Owner side by side); not followed: a copy titled by its base | user |
+| Texts accepted: Filters:, No filter., '12 items · 7 rows', '7 of 7 rows shown' always visible, 'Click a row to see the item. ↑ ↓ to navigate.'; window titles Search and Items | user |
+| The searched text counts as an active filter, with its chip | developer, as the mockup |
+| Two reference queries, the second inside the charm category, because the charm sizes are served there only | developer |
+| The second Reset filters button, at the bottom of the Search window, is removed (cut by the frame, the mockup keeps the one of the bar) | orchestrator, told to the user |
+| The branch holds the closable card of TASK-105 (c83f030b), the same commit on both branches | developer |
+
+Still to ask the user: the table of the words of the marks and its two widths; the texts 'Clear the search' and 'Remove this filter'; whether the focus goes back to the row after the cross of the card; the dead-code candidates (key items.pick, rules .preview-window and .preview of ItemsView.vue, event open of FavouriteButtons).
 <!-- SECTION:NOTES:END -->

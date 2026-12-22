@@ -8,8 +8,8 @@ import css from './style.css?raw'
  * removed from them.
  */
 
-// App and every component, read as text
-const files = import.meta.glob<string>(['./App.vue', './components/*.vue'], {
+// App and every component, read as text, with the style sheets that some of them share
+const files = import.meta.glob<string>(['./App.vue', './components/*.{vue,css}'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -17,7 +17,7 @@ const files = import.meta.glob<string>(['./App.vue', './components/*.vue'], {
 
 /** name of each component (`App`, `ItemGrid`…) with its text */
 const sources: Record<string, string> = Object.fromEntries(
-  Object.entries(files).map(([path, text]) => [path.replace(/^.*\/|\.vue$/g, ''), text]),
+  Object.entries(files).map(([path, text]) => [path.replace(/^.*\/|\.(vue|css)$/g, ''), text]),
 )
 
 /** text of a component without its comments; its script and its template are included (an SVG carries colours) */
@@ -101,7 +101,7 @@ const COLOURS: Allowed = {
     'rgba(60, 48, 34, 0.9)': TILE,
     'rgba(120, 100, 70, 0.18)': 'hatching of a cell taken by a hidden item',
   },
-  ItemsView: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
+  ItemResultRow: { 'rgba(8, 7, 6, 0.35)': 'darker background of the copies under their group' },
   PickMark: { '#1a1408': 'dark tick on its gold plate' },
   ScansView: {
     '#9fc7e8': AUTOMATIC,
@@ -112,7 +112,6 @@ const COLOURS: Allowed = {
 
 const RADII: Allowed = {
   ExportMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
-  FavouriteListMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
   SizeSelect: { '6px': 'row lit inside the rounded open list, value of the mockup' },
 }
 
@@ -139,6 +138,10 @@ describe.each(Object.keys(sources))('local styles of %s', (component) => {
 })
 
 describe('lists of the allowed literals', () => {
+  it('read the style sheets shared by components, not only the components', () => {
+    expect(rule('itemRow', '.row')).toContain('display: grid;')
+  })
+
   it('name only components that exist', () => {
     const listed = [COLOURS, RADII, FONTS].flatMap(Object.keys)
     expect(listed.filter((component) => !(component in sources))).toEqual([])
@@ -280,7 +283,20 @@ describe('card of an item, a column of blocks', () => {
     },
   )
 
-  it('never cuts nor scrolls the description', () => {
+  it('shows the favourite lists on three lines at most, then scrolls, never cutting a line', () => {
+    const px = (text: string, property: string) => Number(new RegExp(`\\b${property}: (\\d+)px;`).exec(text)?.[1])
+    const lists = rule('ItemFavouriteLists', '.lists')
+    const chip = rule('ItemFavouriteLists', '.lists > li')
+    expect(lists).toMatch(/box-sizing: content-box;[^}]*overflow-y: auto;/)
+    expect(px(lists, 'max-height')).toBe(3 * px(chip, 'height') + 2 * px(shared('.chip-list'), 'gap'))
+    expect(chip).toContain('white-space: nowrap;')
+  })
+
+  it('keeps its close button in the corner of its band, docked or floating', () => {
+    expect(rule('ItemCardColumn', '.where.closable')).toContain('position: relative;')
+  })
+
+  it('never cuts nor scrolls the description, unless the column is as high as a list (.card-beside)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
     expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
   })
@@ -288,7 +304,70 @@ describe('card of an item, a column of blocks', () => {
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
     expect(shared('.card-block .type-icon.small')).toContain('height: 26px !important;')
   })
+})
 
+describe('card of an item docked beside a list', () => {
+  /** body of a rule of `text`; its selector is at the start of a line, indented or not */
+  const body = (text: string, selector: string) =>
+    text.replace(/\n +/g, '\n').split(`\n${selector} {`)[1]?.split('}')[0] ?? ''
+  const narrow = '@container card-beside (width <= 1002px) {'
+
+  it('gives the list the width that the card leaves, over the height of the window', () => {
+    expect(body(css, '.card-beside')).toContain('container: card-beside / inline-size;')
+    expect(body(css, '.card-beside')).toContain('min-height: 0;')
+    expect(body(css, '.card-beside > :first-child')).toMatch(/flex: 1;\s*min-width: 0;/)
+  })
+
+  it('is 336 px wide, 306 px in a narrow window', () => {
+    expect(body(css, '.card-beside > .card-column')).toMatch(/flex: none;\s*box-sizing: content-box;\s*width: 336px;/)
+    expect(body(css.split(narrow)[1], '.card-beside > .card-column')).toContain('width: 306px;')
+  })
+
+  it('takes the height of the copies before the one of the description', () => {
+    const block = body(css, '.card-beside > .card-column > .card-block')
+    // a title band alone is 38 px high: lower, the block would scroll for nothing
+    expect(block).toMatch(/flex: 0 1000 auto;\s*min-height: 38px;\s*overflow-y: auto;/)
+    expect(body(css, '.card-beside > .card-column > .description')).toMatch(/flex-shrink: 1;\s*min-height: 160px;/)
+    // the copies scroll under their title
+    expect(body(css, '.card-beside > .card-column > .card-block > ul')).toMatch(/min-height: 0;\s*overflow-y: auto;/)
+    expect(body(css, '.card-beside > .card-column .card-band')).toContain('flex: none;')
+  })
+
+  it('keeps the favourite lists whole beside a list, without the height kept for two copies', () => {
+    expect(body(css, '.card-beside > .card-column > .item-favourite-lists')).toMatch(/flex: none;\s*min-height: 0;/)
+    expect(css).toContain('.card-block:not(.item-favourite-lists):has(> .card-band + *)')
+  })
+
+  it('hides the status marks of the rows in a narrow window, only while a card is open', () => {
+    expect(body(sources.itemRow.split(narrow)[1], '.card-beside:has(> .card-column) .col-props')).toContain(
+      'display: none;',
+    )
+    expect(sources.itemRow).not.toContain('@media')
+  })
+
+  it('keeps the buttons of a row in a last column of fixed width, never cut since a menu hangs from it', () => {
+    // two buttons of 32 px and their gap
+    expect(rule('itemRow', '.row-buttons')).toContain('flex: 0 0 68px;')
+    expect(rule('itemRow', '.row-buttons')).toContain('justify-content: flex-end;')
+    expect(rule('itemRow', '.row-buttons')).not.toContain('overflow')
+  })
+
+  it('allows the words of the status marks, by the width of their column', () => {
+    expect(rule('itemRow', '.col-props')).toContain('container: badge-words / inline-size;')
+  })
+
+  it('keeps there the lines that differ between copies, under the name, without the status marks', () => {
+    const shared = sources.itemRow.split(narrow)[1]
+    expect(body(shared, '.card-beside:has(> .card-column) .col-props:has(> .differences)')).toMatch(
+      /display: flex;\s*grid-area: 2 \/ 2 \/ auto \/ -1;/,
+    )
+    expect(body(shared, '.card-beside:has(> .card-column) .item-badges')).toContain('display: none;')
+  })
+
+  it('leaves the width of the card to the shared rules in the Items tab', () => {
+    expect(rule('ItemsView', '.layout')).toContain('grid-template-columns: 264px minmax(0, 1fr);')
+    expect(sources.ItemsView).not.toContain('@media')
+  })
 })
 
 describe('shared style sheet', () => {

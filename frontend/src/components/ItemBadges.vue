@@ -3,7 +3,10 @@ import { computed } from 'vue'
 import type { DescribedItem } from '../api'
 import { itemBadges } from '../itemBadges'
 
-/** Status icons of an item (ethereal, sockets…), defined in itemBadges.ts. */
+/**
+ * Status icons of an item (ethereal, sockets…), defined in itemBadges.ts. Their words are hidden, unless a parent
+ * allows them with `container: badge-words / inline-size;`: they then show when that parent is wide enough.
+ */
 const props = defineProps<{ item: DescribedItem }>()
 const badges = computed(() => itemBadges(props.item))
 </script>
@@ -25,6 +28,7 @@ const badges = computed(() => itemBadges(props.item))
         <path v-for="(d, i) in b.paths" :key="i" :d="d" :style="b.fills?.[i] ? { fill: b.fills[i], stroke: 'none' } : undefined" />
       </svg>
       <span v-if="b.text" class="text">{{ b.text }}</span>
+      <span v-if="b.words" class="words">{{ b.words }}</span>
     </span>
   </span>
 </template>
@@ -65,12 +69,17 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* --badge-color: given by the row of the item shown (style.css), for the value alone; the pictogram and the border keep
-   the colour of the statistic */
+/* --badge-color: given by the row of the item shown (style.css), for the value and its words; the pictogram and the
+   border keep the colour of the statistic */
 .text {
   color: var(--badge-color, currentColor);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+.words {
+  display: none;
+  color: var(--badge-color, currentColor);
+  white-space: nowrap;
 }
 /* border in the colour of the text, softened: works with any colour, a variable included */
 .tinted,
@@ -93,5 +102,17 @@ svg {
 }
 .badge-sockets {
   color: var(--text);
+}
+/* the words need a parent that is a container of this name. The longest mark is under 200 px; from three marks on, they
+   wait for a wider parent, so that they do not pile up on many lines */
+@container badge-words (width >= 200px) {
+  .item-badges:not(:has(> :nth-child(3))) .words {
+    display: inline;
+  }
+}
+@container badge-words (width >= 360px) {
+  .words {
+    display: inline;
+  }
 }
 </style>

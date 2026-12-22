@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import type { ItemRecord } from '../api'
 import { useDropdown } from '../dropdown'
-import { addToFavouriteList, followFavourites, listNames } from '../favourites'
+import { addToFavouriteList, favourites, followFavourites } from '../favourites'
 import { t, tCount } from '../i18n'
 import { clearPicks, pickCount, pickedItems } from '../selection'
 import FavouriteListMenu from './FavouriteListMenu.vue'
@@ -13,21 +13,16 @@ import ItemMoveDialog from './ItemMoveDialog.vue'
  * the row of each item, or by dragging an item onto its panel) and "Add to a list…".
  * The move window receives the items picked when it opens; it stays open even if the selection empties during the move
  * (its stop message must stay readable).
- * "Add to a list…" opens the menu of the favourite lists (`FavouriteListMenu`, one button per list, then "New list…"):
- * the chosen or created list receives the picked items (`addToFavouriteList`, which sums up in a toast). The menu
- * closes with Escape, with a click elsewhere and after each action; the selection stays.
+ * "Add to a list…" opens the menu of the favourite lists (`FavouriteListMenu`, one button per list, then the field
+ * that creates a list): the chosen or created list receives the picked items (`addToFavouriteList`, which sums up in a
+ * toast). The menu closes with Escape, with a click elsewhere and after each action; the selection stays.
  */
 const moving = ref<ItemRecord[] | null>(null)
 
 followFavourites()
 const root = ref<HTMLElement | null>(null)
-const addButton = ref<HTMLButtonElement | null>(null)
 const dropdown = useDropdown(root)
 
-function escape() {
-  dropdown.close()
-  addButton.value!.focus()
-}
 function addTo(list: string, create = false) {
   dropdown.close()
   void addToFavouriteList(list, pickedItems(), create)
@@ -45,7 +40,6 @@ function addTo(list: string, create = false) {
     </button>
     <span ref="root" class="add-to-list-menu">
       <button
-        ref="addButton"
         type="button"
         class="small add-to-list"
         :title="t('favourite.addSelectionHint')"
@@ -57,10 +51,10 @@ function addTo(list: string, create = false) {
       </button>
       <FavouriteListMenu
         v-if="dropdown.open.value"
-        :lists="listNames()"
+        :lists="favourites.lists"
         @add="addTo"
         @create="(name) => addTo(name, true)"
-        @escape="escape"
+        @escape="dropdown.close"
       />
     </span>
   </div>

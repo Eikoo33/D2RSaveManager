@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import {
   api,
   type BufferedItem,
@@ -31,13 +31,13 @@ const EMPTY: ItemPage = {
   owners: [],
 }
 
-/** vue du tampon renvoyée par l'API */
+/** view of the buffer answered by the API */
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
-/** objet du tampon qui a cet id */
+/** item of the buffer that has this id */
 const buffered = (itemId: string) => ({ reference: `ref|${itemId}`, name: itemId, itemId }) as BufferedItem
 
 beforeEach(() => {
-  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  // game mode shown that has saves (the case of an empty mode is tested apart)
   store.status = { language: 'en', itemLanguage: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   moveBuffer.entries = []
   vi.spyOn(api, 'items').mockResolvedValue(EMPTY)
@@ -46,29 +46,27 @@ beforeEach(() => {
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
-describe('boutons à texte des filtres', () => {
-  it('les exemples de recherche et « Reset » sont encadrés (pas « ghost »)', async () => {
+describe('text buttons of the filters', () => {
+  it('the search examples are framed (not “ghost”)', async () => {
     const w = mount(ItemsView)
     await flushPromises()
     const examples = w.findAll('.examples button')
     expect(examples.map((b) => b.text())).toEqual(LANGUAGES.en.searchExamples)
     for (const b of examples) expect(b.classes()).toEqual(['small'])
-    const reset = w.findAll('.filters > button').at(-1)!
-    expect(reset.text()).toBe('Reset filters')
-    expect(reset.classes()).not.toContain('ghost')
   })
 })
 
-describe("export de l'inventaire", () => {
-  it("met le bouton « Full export » dans la barre d'outils, actif même quand la recherche ne trouve rien", async () => {
+describe('export of the inventory', () => {
+  it('puts the “Full export” button in the search window only, active even when the search finds nothing', async () => {
     const w = mount(ItemsView)
     await flushPromises()
     expect(w.get('.empty').text()).toBe('No item matches the search.')
-    const button = w.get('.toolbar button.export')
+    expect(w.findAll('button.export')).toHaveLength(1)
+    const button = w.get('.filters-window button.export')
     expect(button.text()).toBe('Full export')
     expect(button.attributes('disabled')).toBeUndefined()
     await button.trigger('click')
-    expect(w.findAll('.toolbar a[download]').map((a) => a.attributes('href'))).toEqual([
+    expect(w.findAll('.filters-window a[download]').map((a) => a.attributes('href'))).toEqual([
       '/api/items/export?format=csv',
       '/api/items/export?format=json',
       '/api/items/export?format=xlsx',
@@ -90,7 +88,7 @@ function record(id: string): ItemRecord {
   return { id, item, ownerType: 'character', ownerId: 'c', ownerName: 'Perso' } as ItemRecord
 }
 
-describe('navigation au clavier', () => {
+describe('keyboard navigation', () => {
   const PAGE: ItemPage = {
     ...EMPTY,
     total: 2,
@@ -101,7 +99,7 @@ describe('navigation au clavier', () => {
     ],
   }
 
-  it('fait défiler la liste jusqu\'à la ligne sélectionnée par les flèches, pas au clic', async () => {
+  it('scrolls the list to the row selected by the arrows, not on a click', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(PAGE)
     if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {}
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
@@ -129,7 +127,7 @@ describe('navigation au clavier', () => {
 
 const STUBS = ['ItemTooltip', 'SetPanel', 'UniquePanel', 'RunewordPanel', 'ItemBadges', 'ItemTypeIcon']
 
-/** paramètres de la recherche par défaut, première page */
+/** parameters of the default search, first page */
 const DEFAULTS = {
   q: '',
   category: '',
@@ -145,7 +143,7 @@ const DEFAULTS = {
   size: 150,
 }
 
-/** un objet trouvé, propriétaire et emplacement compris */
+/** an item found, with its owner and its location */
 function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemRecord> = {}): ItemRecord {
   return {
     id,
@@ -158,6 +156,8 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
       qualityLabel: 'Normal',
       runeword: false,
       quantity: null,
+      defense: null,
+      properties: [],
       invWidth: null,
       invHeight: null,
       ...item,
@@ -179,7 +179,7 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
   }
 }
 
-/** page de résultats : chaque groupe est une liste d'objets (un seul objet : ligne simple) */
+/** page of results: each group is a list of items (a single item: a plain row) */
 function page(groups: ItemRecord[][], extra: Partial<ItemPage> = {}): ItemPage {
   return {
     ...EMPTY,
@@ -190,7 +190,7 @@ function page(groups: ItemRecord[][], extra: Partial<ItemPage> = {}): ItemPage {
   }
 }
 
-/** promesse résolue ou rejetée à la main, pour les réponses qui se croisent */
+/** promise resolved or rejected by hand, for the answers that cross */
 function deferred<T>() {
   let resolve!: (v: T) => void
   let reject!: (e: unknown) => void
@@ -201,16 +201,18 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-describe('recherche', () => {
-  // une vue restée montée relancerait sa recherche à chaque nouveau scan des tests suivants
+describe('search', () => {
+  // a view left mounted would search again at each new scan of the next tests
   enableAutoUnmount(afterEach)
 
-  let items: MockInstance<typeof api.items>
+  /** the searches of the tab, without those that read every value of the filters (one item per page) */
+  let items: Mock<typeof api.items>
 
   beforeEach(() => {
     store.toasts.splice(0)
     store.revision = 0
-    items = vi.spyOn(api, 'items').mockImplementation(async () => ({ ...EMPTY, entries: [] }))
+    items = vi.fn<typeof api.items>(async () => ({ ...EMPTY, entries: [] }))
+    vi.spyOn(api, 'items').mockImplementation(async (p) => (p.size === 1 ? EMPTY : items(p)))
   })
 
   async function view(attachTo?: HTMLElement) {
@@ -222,70 +224,67 @@ describe('recherche', () => {
   const text = (s: string) => s.replace(/\s+/g, ' ').trim()
   const lastQuery = () => items.mock.calls.at(-1)![0]
   const chip = (w: W, label: string) => w.findAll('.chip').find((c) => text(c.text()).startsWith(label + ' '))!
-  /** nom et ligne de dessous de chaque ligne de la liste, séparés par « | » */
+  /** name and lower line of each row of the list, separated by “|” */
   const names = (row: ReturnType<W['get']>) => row.findAll('.col-name > div').map((d) => text(d.text())).join(' | ')
   const rows = (w: W) => w.findAll('.list .row').map(names)
-  /** propriétaire et emplacement (ou nombre d'exemplaires et propriétaires), séparés par « | » */
+  /** owner and location (or number of copies and owners), separated by “|” */
   const owner = (row: ReturnType<W['get']>) => row.findAll('.col-owner > div').map((d) => text(d.text())).join(' | ')
-  const preview = (w: W) => w.findAll('.preview .where > div').map((d) => text(d.text()))
+  const preview = (w: W) => w.findAll('.results .card-column .where > div').map((d) => text(d.text()))
 
-  describe('au montage', () => {
-    it('lance la recherche par défaut et place le curseur dans le champ de recherche', async () => {
+  describe('when it opens', () => {
+    it('runs the default search and puts the cursor in the search field', async () => {
       const w = await view(document.body)
       expect(items).toHaveBeenCalledTimes(1)
       expect(lastQuery()).toEqual(DEFAULTS)
       expect(document.activeElement).toBe(w.get('input[type=search]').element)
     })
 
-    it("affiche « … » et « searching… » tant que la réponse n'est pas arrivée", async () => {
+    it('shows “…” and “searching…” until the answer arrives', async () => {
       items.mockReturnValue(new Promise(() => {}))
       const w = await view()
       expect(text(w.get('.toolbar > div').text())).toBe('… items · searching…')
       expect(w.find('.list .empty').exists()).toBe(false)
-      expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Location', 'Options'])
+      expect(w.findAll('.block-title').map((b) => b.text())).toEqual(['Saves', 'Options'])
       expect(w.findAll('select.owner option').map((o) => o.text())).toEqual(['All'])
     })
 
-    it('affiche le nombre d\'objets, ou « No item matches the search. » sans résultat', async () => {
+    it('shows the number of items and of rows, or “No item matches the search.” without a result', async () => {
       const w = await view()
-      expect(text(w.get('.toolbar > div').text())).toBe('0 items')
+      expect(text(w.get('.toolbar > div').text())).toBe('0 items · 0 rows')
       expect(w.get('.list .empty').text()).toBe('No item matches the search.')
-      expect(w.find('.more').exists()).toBe(false)
-      expect(w.get('.preview .empty').text()).toBe(
-        'Select an item to see its full description.Arrow keys ↑ ↓ to navigate.',
-      )
+      expect(w.find('.results-foot button').exists()).toBe(false)
     })
     it.each([
-      ['en', ['0 items', '1 item', '2 items']],
-      ['fr', ['0 objet', '1 objet', '2 objets']],
-    ] as const)('accorde le nombre d’objets trouvés en %s', async (language, texts) => {
+      ['en', ['0 items · 0 rows', '1 item · 1 row', '3 items · 1 row', '12 items · 7 rows']],
+      ['fr', ['0 objet · 0 ligne', '1 objet · 1 ligne', '3 objets · 1 ligne', '12 objets · 7 lignes']],
+    ] as const)('agrees the numbers of items and of rows found in %s', async (language, texts) => {
       store.status = { ...store.status!, language }
       const shown = []
-      for (const total of [0, 1, 2]) {
-        items.mockResolvedValue({ ...EMPTY, total })
+      for (const [total, entryTotal] of [[0, 0], [1, 1], [3, 1], [12, 7]]) {
+        items.mockResolvedValue({ ...EMPTY, total, entryTotal })
         shown.push(text((await view()).get('.toolbar > div').text()))
       }
       expect(shown).toEqual(texts)
     })
 
-    it('en français, « … objets » tant que la réponse n’est pas arrivée', async () => {
+    it('in French, “… objets” until the answer arrives', async () => {
       store.status = { ...store.status!, language: 'fr' }
       items.mockReturnValue(new Promise(() => {}))
       expect(text((await view()).get('.toolbar > div').text())).toBe('… objets · recherche…')
     })
 
-    it('mode affiché sans aucune sauvegarde : le dit au lieu de « No item matches the search. »', async () => {
+    it('says that the game mode shown has no save, instead of “No item matches the search.”', async () => {
       store.status = { ...store.status!, gameMode: { gameKind: 'expansion', hardcore: false }, gameModes: [ROTW] }
       const w = await view()
       expect(w.get('.list .empty').text()).toBe('No save in Expansion, Softcore.')
     })
   })
 
-  describe('texte cherché', () => {
+  describe('searched text', () => {
     beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }))
     afterEach(() => vi.useRealTimers())
 
-    it('attend 220 ms après la dernière frappe avant de chercher', async () => {
+    it('waits 220 ms after the last keystroke before searching', async () => {
       const w = await view()
       await w.get('input[type=search]').setValue('sha')
       await vi.advanceTimersByTimeAsync(200)
@@ -297,7 +296,7 @@ describe('recherche', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, q: 'shako' })
     })
 
-    it('un exemple remplit le champ de recherche', async () => {
+    it('an example fills the search field', async () => {
       const w = await view()
       await w.findAll('.examples button')[1].trigger('click')
       expect((w.get('input[type=search]').element as HTMLInputElement).value).toBe('ber|jah')
@@ -306,7 +305,7 @@ describe('recherche', () => {
     })
   })
 
-  describe('filtres', () => {
+  describe('filters', () => {
     const FACETS = page([], {
       qualities: [
         { key: 'unique', label: 'Unique', count: 3 },
@@ -327,9 +326,9 @@ describe('recherche', () => {
       items.mockImplementation(async () => ({ ...FACETS, entries: [] }))
     })
 
-    it('chooses the location of the items', async () => {
+    it('chooses the saves searched', async () => {
       const w = await view()
-      expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe('Location')
+      expect(w.get('.filters [role="group"]').attributes('aria-label')).toBe('Saves')
       const seg = w.findAll('.filters [role="group"] button')
       expect(seg.map((b) => b.text())).toEqual(['All', 'Active', 'Archived'])
       expect(seg.map((b) => b.classes('on'))).toEqual([true, false, false])
@@ -345,7 +344,7 @@ describe('recherche', () => {
       expect(lastQuery()).toEqual(DEFAULTS)
     })
 
-    it('les pastilles de qualité ont la couleur de leur qualité et filtrent, un second clic les retire', async () => {
+    it('the quality chips have the colour of their quality and filter, a second click removes them', async () => {
       const w = await view()
       const unique = chip(w, 'Unique')
       expect(text(unique.text())).toBe('Unique 3')
@@ -361,7 +360,7 @@ describe('recherche', () => {
       expect(items).toHaveBeenCalledTimes(3)
     })
 
-    it('une pastille de type filtre par catégorie ; les charmes proposent leurs tailles', async () => {
+    it('a type chip filters by category; the charms offer their sizes', async () => {
       const w = await view()
       expect(w.find('.sub-types').exists()).toBe(false)
       await chip(w, 'Weapons').trigger('click')
@@ -383,7 +382,7 @@ describe('recherche', () => {
       expect(w.findAll('.sub-types .chip').map((c) => c.classes('on'))).toEqual([false, true])
     })
 
-    it('changer de catégorie efface la taille de charme, en une seule recherche', async () => {
+    it('changing the category clears the charm size, in a single search', async () => {
       const w = await view()
       await chip(w, 'Charms').trigger('click')
       await flushPromises()
@@ -396,7 +395,7 @@ describe('recherche', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, category: 'weap' })
     })
 
-    it('masque les tailles de charme quand la catégorie n\'en a pas', async () => {
+    it('hides the charm sizes when the category has none', async () => {
       items.mockImplementation(async () => ({ ...FACETS, entries: [], codes: [] }))
       const w = await view()
       await chip(w, 'Charms').trigger('click')
@@ -404,7 +403,7 @@ describe('recherche', () => {
       expect(w.find('.sub-types').exists()).toBe(false)
     })
 
-    it('filtre les éthérés, le nombre de châsses, le propriétaire, et trie', async () => {
+    it('filters the ethereal items, the number of sockets, the owner, and sorts', async () => {
       const w = await view()
       await w.get('input[type=checkbox]').setValue(true)
       await flushPromises()
@@ -428,7 +427,7 @@ describe('recherche', () => {
       expect(lastQuery()).toEqual({ ...DEFAULTS, ethereal: true, minSockets: 4, owner: 'c1', sort: 'level' })
     })
 
-    it('« In the buffer only » ne garde que les objets du tampon, combiné au texte et aux autres filtres', async () => {
+    it('“In the buffer only” keeps the items of the buffer, with the text and the other filters', async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
       const w = await view()
       const option = w.findAll('label.opt').find((l) => text(l.text()) === 'In the buffer only')!
@@ -458,14 +457,181 @@ describe('recherche', () => {
       expect(lastQuery()).toMatchObject({ q: 'rune', scope: 'archived', quality: 'unique', ethereal: true })
       expect(lastQuery()).toMatchObject({ buffered: true })
 
-      await w.findAll('.filters > button').at(-1)!.trigger('click')
+      await w.get('.filter-strip .active > button').trigger('click')
       await vi.advanceTimersByTimeAsync(220)
       expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
       vi.useRealTimers()
     })
   })
 
-  it('relance la recherche après un nouveau scan', async () => {
+  describe('active filters, above the results', () => {
+    const FACETS = page([], {
+      qualities: [{ key: 'unique', label: 'Unique', count: 3 }],
+      categories: [{ key: 'char', label: 'Charms', count: 5 }],
+      codes: [{ key: 'cm1', label: 'Small Charm', count: 2 }],
+      owners: [{ key: 'c1', label: 'Lydia', count: 7 }],
+    })
+    const strip = (w: W) => text(w.get('.filter-strip .active').text())
+    const chips = (w: W) => w.findAll('.filter-strip li')
+    const chipTexts = (w: W) => chips(w).map((c) => text(c.text()))
+    const cross = (w: W, label: string) => chips(w).find((c) => text(c.text()).startsWith(label))!.get('button')
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+      items.mockImplementation(async () => ({ ...FACETS, entries: [] }))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    /** sets every filter of the search window */
+    async function setAll(w: W) {
+      await w.get('input[type=search]').setValue(' shako ')
+      await w.findAll('.filters [role="group"] button')[1].trigger('click')
+      await chip(w, 'Unique').trigger('click')
+      await chip(w, 'Charms').trigger('click')
+      await flushPromises()
+      await chip(w, 'Small Charm').trigger('click')
+      const [ethereal, buffered] = w.findAll('.filters input[type=checkbox]')
+      await ethereal.setValue(true)
+      await buffered.setValue(true)
+      const [sockets, owner] = w.findAll('.opt select')
+      ;(sockets.element as HTMLSelectElement).selectedIndex = 3
+      await sockets.trigger('change')
+      await owner.setValue('c1')
+      await vi.advanceTimersByTimeAsync(220)
+    }
+
+    it.each([
+      ['en', 'No filter.'],
+      ['fr', 'Aucun filtre.'],
+    ] as const)('says in %s that there is none; the sort and blank text are not filters', async (language, said) => {
+      store.status = { ...store.status!, language }
+      const w = await view()
+      await w.get('.toolbar select').setValue('owner')
+      await w.get('input[type=search]').setValue('  ')
+      expect(strip(w)).toBe(said)
+      expect(chips(w)).toEqual([])
+      expect(w.find('.filter-strip button').exists()).toBe(false)
+    })
+
+    it('shows one chip per filter, its name and its value, in the order of the search window', async () => {
+      const w = await view()
+      await setAll(w)
+      expect(strip(w)).toMatch(/^Filters: /)
+      expect(chipTexts(w)).toEqual([
+        'Search shako ✕',
+        'Saves Active ✕',
+        'Quality Unique ✕',
+        'Type Charms ✕',
+        'Type Small Charm ✕',
+        'Ethereal only ✕',
+        'In the buffer only ✕',
+        'Min. sockets 3 ✕',
+        'Owner Lydia ✕',
+      ])
+    })
+
+    it('says “Filtres :” in French', async () => {
+      store.status = { ...store.status!, language: 'fr' }
+      const w = await view()
+      await w.get('.filters input[type=checkbox]').setValue(true)
+      expect(strip(w)).toBe('Filtres : Éthérés uniquement ✕ Réinitialiser les filtres')
+      expect(cross(w, 'Éthérés').attributes('title')).toBe('Retirer ce filtre')
+    })
+
+    it('the cross of a chip removes its filter alone', async () => {
+      const w = await view()
+      await setAll(w)
+      const all = {
+        ...DEFAULTS,
+        q: ' shako ',
+        scope: 'active',
+        quality: 'unique',
+        category: 'char',
+        code: 'cm1',
+        ethereal: true,
+        buffered: true,
+        minSockets: 3,
+        owner: 'c1',
+      }
+      expect(lastQuery()).toEqual(all)
+      const left: Record<string, unknown> = { ...all }
+      for (const [label, name] of [
+        ['Search', 'q'],
+        ['Saves', 'scope'],
+        ['Quality', 'quality'],
+        ['Type Small', 'code'],
+        ['Ethereal', 'ethereal'],
+        ['In the buffer', 'buffered'],
+        ['Min. sockets', 'minSockets'],
+        ['Owner', 'owner'],
+        ['Type Charms', 'category'],
+      ] as const) {
+        expect(cross(w, label).attributes('title')).toBe('Remove this filter')
+        await cross(w, label).trigger('click')
+        await vi.advanceTimersByTimeAsync(220)
+        left[name] = DEFAULTS[name]
+        expect(lastQuery()).toEqual(left)
+      }
+      expect(strip(w)).toBe('No filter.')
+    })
+
+    it('the cross of the type also removes the size of the charms, in a single search', async () => {
+      const w = await view()
+      await setAll(w)
+      const before = items.mock.calls.length
+      await cross(w, 'Type Charms').trigger('click')
+      await flushPromises()
+      expect(items.mock.calls.length).toBe(before + 1)
+      expect(lastQuery()).toMatchObject({ category: '', code: '', quality: 'unique' })
+    })
+
+    it('“Reset filters” removes them all and keeps the sort', async () => {
+      const w = await view()
+      await w.get('.toolbar select').setValue('owner')
+      await setAll(w)
+      const reset = w.get('.filter-strip .active > button')
+      expect(reset.text()).toBe('Reset filters')
+      await reset.trigger('click')
+      await vi.advanceTimersByTimeAsync(220)
+      expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
+      expect(strip(w)).toBe('No filter.')
+    })
+
+    it('keeps the name of a value that the last results no longer offer', async () => {
+      const w = await view()
+      await setAll(w)
+      items.mockResolvedValue(EMPTY)
+      store.revision++
+      await flushPromises()
+      expect(chipTexts(w)).toEqual(
+        expect.arrayContaining(['Quality Unique ✕', 'Type Charms ✕', 'Type Small Charm ✕', 'Owner Lydia ✕']),
+      )
+    })
+
+    it('gives the focus to the list once a chip or the reset is gone, so that the arrows still work', async () => {
+      const w = await view(document.body)
+      const list = w.get('.list').element
+      await setAll(w)
+      await cross(w, 'Quality').trigger('click')
+      expect(document.activeElement).toBe(list)
+      w.get<HTMLInputElement>('input[type=search]').element.focus()
+      await w.get('.filter-strip .active > button').trigger('click')
+      expect(document.activeElement).toBe(list)
+    })
+
+    it.each([
+      ['en', 'Click a row to see the item. ↑ ↓ to navigate.'],
+      ['fr', "Cliquez sur une ligne pour voir l'objet. ↑ ↓ pour naviguer."],
+    ] as const)('gives the help of the list in %s, with or without a filter', async (language, help) => {
+      store.status = { ...store.status!, language }
+      const w = await view()
+      expect(w.get('.filter-strip .help').text()).toBe(help)
+      await w.get('.filters input[type=checkbox]').setValue(true)
+      expect(w.get('.filter-strip .help').text()).toBe(help)
+    })
+  })
+
+  it('searches again after a new scan', async () => {
     await view()
     store.revision++
     await flushPromises()
@@ -473,8 +639,8 @@ describe('recherche', () => {
     expect(lastQuery()).toEqual(DEFAULTS)
   })
 
-  describe('lignes', () => {
-    it("affiche le nom, la quantité d'une pile, la base, la qualité, le propriétaire et l'emplacement", async () => {
+  describe('rows', () => {
+    it('shows the name, the quantity of a stack, the base, the quality, the owner and the location', async () => {
       items.mockResolvedValue(
         page([
           [rec('Cap')],
@@ -505,10 +671,10 @@ describe('recherche', () => {
       expect(r[3].getComponent(FolderBadge).text()).toBe('old')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
-      expect(text(w.get('.toolbar > div').text())).toBe('5 items')
+      expect(text(w.get('.toolbar > div').text())).toBe('5 items · 5 rows')
     })
 
-    it('le nom du propriétaire ouvre sa fiche, sur l\'objet', async () => {
+    it('the name of the owner opens its sheet, on the item', async () => {
       items.mockResolvedValue(page([[rec('Key', {}, { ownerType: 'stash', ownerId: 's1', ownerName: 'Shared' })]]))
       const w = await view()
       await w.get('.list .row .owner-link').trigger('click')
@@ -517,8 +683,8 @@ describe('recherche', () => {
     })
   })
 
-  describe('aperçu', () => {
-    it("un clic sélectionne l'objet et affiche sa fiche, son propriétaire et son emplacement", async () => {
+  describe('card of the item', () => {
+    it('a click selects the item and shows its card, its owner and its location', async () => {
       items.mockResolvedValue(
         page([
           [rec('Shako', {}, { ownerClass: 'Sorceress' })],
@@ -531,7 +697,7 @@ describe('recherche', () => {
       expect(r.map((x) => x.classes('sel'))).toEqual([true, false])
       expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
       expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Shako')
-      // l'encadré des listes de favoris vient après les lignes du propriétaire, de l'emplacement et de la taille
+      // the block of the favourite lists comes after the lines of the owner, of the location and of the size
       const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
       expect(w.get('.where').element.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(w.findComponent({ name: 'SetPanel' }).props()).toMatchObject({ itemId: 'Shako' })
@@ -544,10 +710,10 @@ describe('recherche', () => {
 
       await r[1].trigger('click')
       expect(preview(w)).toEqual(['Owner: Lydia', 'Location: Cube', 'Inventory size: 1 × 1 cells', 'Archived in “old”'])
-      expect(w.get('.preview .where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
+      expect(w.get('.where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
     })
 
-    it("garde l'objet sélectionné après une nouvelle recherche s'il est toujours trouvé, sinon le retire", async () => {
+    it('keeps the selected item after a new search if it is still found, otherwise clears it', async () => {
       items.mockImplementation(async () => page([[rec('a')], [rec('b')]]))
       const w = await view()
       await w.findAll('.list .row')[1].trigger('click')
@@ -560,17 +726,36 @@ describe('recherche', () => {
       store.revision++
       await flushPromises()
       expect(w.find('item-tooltip-stub').exists()).toBe(false)
-      expect(w.find('.preview .empty').exists()).toBe(true)
+      expect(w.find('.card-column').exists()).toBe(false)
+    })
+
+    it('has no column until an item is chosen, then docks the card at the right of the rows', async () => {
+      items.mockResolvedValue(page([[rec('a')]]))
+      const w = await view()
+      const beside = () => [...w.get('.results > .card-beside').element.children].map((e) => e.classList[0])
+      expect(beside()).toEqual(['list'])
+      await w.get('.list .row').trigger('click')
+      expect(beside()).toEqual(['list', 'card-column'])
+      expect(w.get('.card-column').classes()).toEqual(['card-column'])
+    })
+
+    it('✕ closes the card and clears the selection', async () => {
+      items.mockResolvedValue(page([[rec('a')]]))
+      const w = await view()
+      await w.get('.list .row').trigger('click')
+      await w.get('.card-column button.close').trigger('click')
+      expect(w.find('.card-column').exists()).toBe(false)
+      expect(w.get('.list .row').classes('sel')).toBe(false)
     })
   })
 
-  describe('exemplaires regroupés', () => {
+  describe('grouped copies', () => {
     const lydia = { ownerId: 'c1', ownerName: 'Lydia' }
-    // mot runique inconnu des données du jeu : le backend le nomme comme sa base
+    // runeword unknown to the game data: the backend names it like its base
     const unknownRuneword = { name: 'Monarch', baseName: 'Monarch', runeword: true, qualityLabel: 'Runeword' }
     const GROUP = [rec('s1', unknownRuneword, lydia), rec('s2', unknownRuneword, lydia)]
 
-    it('un bandeau résume le groupe : nom, type de base commun, qualité, nombre et propriétaires', async () => {
+    it('a banner sums up the group: name, common base type, quality, count and owners', async () => {
       const owners = ['A', 'B', 'C', 'D', 'E']
       const harle = (i: number) =>
         rec('h' + i, { name: 'Harlequin Crest', baseName: 'Shako', quality: 'unique', qualityLabel: 'Unique' }, {
@@ -593,7 +778,7 @@ describe('recherche', () => {
         'Spirit | Runeword',
         'Monarch | Runeword',
       ])
-      // le chevron est dessiné (pas un caractère « ▾ », que la police des noms réduisait à une virgule)
+      // the chevron is drawn (not a “▾” character, which the font of the names reduced to a comma)
       const chevrons = banners.map((b) => b.get('.item-name .chevron').element.tagName.toLowerCase())
       expect(chevrons).toEqual(['svg', 'svg', 'svg'])
       expect(banners[0].get('.chevron').attributes('aria-hidden')).toBe('true')
@@ -603,32 +788,85 @@ describe('recherche', () => {
       expect(w.findAll('.row.child')).toHaveLength(0)
     })
 
-    it('un clic déplie le groupe et sélectionne le premier exemplaire ; un second clic le replie', async () => {
+    it('the banner has the same column of buttons as a result, empty', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      const results = w.findAll('.list > .result')
+      expect(results.map((r) => [...r.element.children].map((c) => c.classList[0]))).toEqual([
+        ['row', 'row-buttons'],
+        ['row', 'row-buttons'],
+      ])
+      expect(results[0].get('.row').classes()).toContain('group-row')
+      expect(results[0].get('.row-buttons').element.children).toHaveLength(0)
+    })
+
+    it('a click opens the group without selecting a copy; a second click closes it', async () => {
       items.mockResolvedValue(page([GROUP, [rec('x')]]))
       const w = await view()
       const banner = w.get('.group-row')
       await banner.trigger('click')
       expect(banner.attributes('aria-expanded')).toBe('true')
-      expect(banner.classes()).toEqual(expect.arrayContaining(['open']))
-      expect(banner.classes('sel')).toBe(false)
-      const children = w.findAll('.row.child')
-      expect(children).toHaveLength(2)
-      expect(children.map((c) => c.classes('sel'))).toEqual([true, false])
-      expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
+      expect(banner.classes('open')).toBe(true)
+      expect(w.findAll('.row.child')).toHaveLength(2)
+      expect(w.find('.row.sel').exists()).toBe(false)
+      expect(w.find('.card-column').exists()).toBe(false)
 
-      await children[1].trigger('click')
-      expect(w.findAll('.row.child').map((c) => c.classes('sel'))).toEqual([false, true])
-
-      // replié, le bandeau porte la sélection, ramenée au premier exemplaire
       await banner.trigger('click')
       expect(banner.attributes('aria-expanded')).toBe('false')
       expect(banner.classes('open')).toBe(false)
-      expect(banner.classes('sel')).toBe(true)
       expect(w.findAll('.row.child')).toHaveLength(0)
-      expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('s1')
     })
 
-    it("replier un groupe garde la sélection prise hors du groupe", async () => {
+    it('a click beside the banner, in its empty column of buttons, also opens and closes the group', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      const [banner, plain] = w.findAll('.list > .result')
+      for (const beside of [banner.get('.row-buttons'), banner]) {
+        await beside.trigger('click')
+        expect(w.get('.group-row').attributes('aria-expanded')).toBe('true')
+        await beside.trigger('click')
+        expect(w.get('.group-row').attributes('aria-expanded')).toBe('false')
+      }
+      // beside a plain row, it selects nothing
+      await plain.get('.row-buttons').trigger('click')
+      expect(w.find('.row.sel').exists()).toBe(false)
+    })
+
+    it('each copy of an open group shows the lines that differ, not a result alone', async () => {
+      const shako = (id: string, defense: number) =>
+        rec(id, { name: 'Harlequin Crest', defense, properties: ['+2 to All Skills'] })
+      items.mockResolvedValue(
+        page([[shako('h1', 141), shako('h2', 98)], [rec('x', { defense: 12, properties: ['+1 to Light Radius'] })]]),
+      )
+      const w = await view()
+      expect(w.find('.differences').exists()).toBe(false)
+      await w.get('.group-row').trigger('click')
+      expect(w.findAll('.row.child .differences').map((d) => d.text())).toEqual(['Defense: 141', 'Defense: 98'])
+      expect(w.findAll('.differences')).toHaveLength(2)
+    })
+
+    it('opening a group keeps the item shown', async () => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      await w.findAll('.list .row')[1].trigger('click')
+      await w.get('.group-row').trigger('click')
+      expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('x')
+    })
+
+    it.each([0, 1])('closing a group removes the selection of its copy %i and closes the card', async (copy) => {
+      items.mockResolvedValue(page([GROUP, [rec('x')]]))
+      const w = await view()
+      await w.get('.group-row').trigger('click')
+      await w.findAll('.row.child')[copy].trigger('click')
+      expect(w.findAll('.row.child').map((c) => c.classes('sel'))).toEqual([copy === 0, copy === 1])
+      expect(w.find('.card-column').exists()).toBe(true)
+
+      await w.get('.group-row').trigger('click')
+      expect(w.find('.row.sel').exists()).toBe(false)
+      expect(w.find('.card-column').exists()).toBe(false)
+    })
+
+    it('closing a group keeps a selection made outside the group', async () => {
       items.mockResolvedValue(page([GROUP, [rec('x')]]))
       const w = await view()
       await w.get('.group-row').trigger('click')
@@ -638,19 +876,21 @@ describe('recherche', () => {
       expect(w.get('.group-row').classes('sel')).toBe(false)
     })
 
-    it('une nouvelle recherche replie les groupes', async () => {
+    it('a new search closes the groups', async () => {
       items.mockImplementation(async () => page([GROUP.map((r) => ({ ...r }))]))
       const w = await view()
       await w.get('.group-row').trigger('click')
       expect(w.findAll('.row.child')).toHaveLength(2)
+      await w.findAll('.row.child')[1].trigger('click')
       store.revision++
       await flushPromises()
       expect(w.findAll('.row.child')).toHaveLength(0)
+      // the copy shown is still found: the closed banner carries the selection
       expect(w.get('.group-row').classes('sel')).toBe(true)
     })
   })
 
-  describe('clavier', () => {
+  describe('keyboard', () => {
     beforeEach(() => {
       Element.prototype.scrollIntoView = () => {}
     })
@@ -660,13 +900,13 @@ describe('recherche', () => {
     }
     const selected = (w: W) => w.findComponent({ name: 'SetPanel' }).props('itemId')
 
-    it('sans résultat, les flèches ne font rien', async () => {
+    it('without a result, the arrows do nothing', async () => {
       const w = await view()
       await key(w, 'ArrowDown')
       expect(w.find('item-tooltip-stub').exists()).toBe(false)
     })
 
-    it('la flèche bas part du premier objet et s\'arrête au dernier ; les autres touches sont ignorées', async () => {
+    it('the down arrow starts at the first item and stops at the last one; the other keys are ignored', async () => {
       const GROUP = [rec('s1', { name: 'Shako' }), rec('s2', { name: 'Shako' })]
       items.mockResolvedValue(page([[rec('a')], GROUP, [rec('b')]]))
       const w = await view()
@@ -674,7 +914,7 @@ describe('recherche', () => {
       expect(w.find('item-tooltip-stub').exists()).toBe(false)
       await key(w, 'ArrowDown')
       expect(selected(w)).toBe('a')
-      // groupe replié : une seule étape, sur le premier exemplaire
+      // closed group: a single step, on the first copy
       await key(w, 'ArrowDown')
       expect(selected(w)).toBe('s1')
       await key(w, 'ArrowDown')
@@ -684,7 +924,7 @@ describe('recherche', () => {
       await key(w, 'ArrowUp')
       expect(selected(w)).toBe('s1')
 
-      // groupe déplié : chaque exemplaire est une étape
+      // open group: each copy is a step
       await w.get('.group-row').trigger('click')
       await key(w, 'ArrowDown')
       expect(selected(w)).toBe('s2')
@@ -692,14 +932,95 @@ describe('recherche', () => {
       expect(selected(w)).toBe('b')
     })
 
-    it('la flèche haut part aussi du premier objet', async () => {
+    it('the up arrow starts at the first item too', async () => {
       items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
       const w = await view()
       await key(w, 'ArrowUp')
       expect(selected(w)).toBe('a')
     })
 
-    it('laisse les flèches aux listes déroulantes (châsses, propriétaire, tri)', async () => {
+    describe('once the cross has closed the card', () => {
+      /** the tab in the document, for the focus: the row `index` clicked */
+      const chosen = async (index: number) => {
+        const w = await view(document.body)
+        await w.findAll('.list .row')[index].trigger('click')
+        return w
+      }
+      const close = (w: W) => w.get('.card-column button.close').trigger('click')
+
+      it.each([
+        ['ArrowDown', 'c'],
+        ['ArrowUp', 'a'],
+      ])('the row of the item has the focus, without being chosen, and %s goes on from it to %s', async (k, next) => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')], [rec('c')]]))
+        const w = await chosen(1)
+        await close(w)
+        expect(document.activeElement).toBe(w.findAll('.list .row')[1].element)
+        expect(w.find('.row.sel').exists()).toBe(false)
+        expect(w.find('.card-column').exists()).toBe(false)
+        await key(w, k)
+        expect(selected(w)).toBe(next)
+      })
+
+      it('the arrows start at the first item again when the focus has left this row', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')], [rec('c')]]))
+        const w = await chosen(1)
+        await close(w)
+        w.get<HTMLInputElement>('input[type=search]').element.focus()
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('a')
+      })
+
+      it('the banner of a closed group has the focus when the arrows had stopped on it', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('s1'), rec('s2')], [rec('b')]]))
+        const w = await chosen(0)
+        await key(w, 'ArrowDown')
+        await close(w)
+        expect(document.activeElement).toBe(w.get('.group-row').element)
+        await key(w, 'ArrowDown')
+        expect(selected(w)).toBe('b')
+      })
+
+      it('the list has the focus when the copy shown has no row, its group being closed', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('s1'), rec('s2')]]))
+        const w = await view(document.body)
+        await w.get('.group-row').trigger('click')
+        await w.findAll('.row.child')[1].trigger('click')
+        store.revision++
+        await flushPromises()
+        expect(w.find('.row.child').exists()).toBe(false)
+        await close(w)
+        expect(document.activeElement).toBe(w.get('.list').element)
+      })
+
+      it('the focus stays on the row while the results keep it, then goes to the list', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
+        const w = await chosen(1)
+        await close(w)
+        store.revision++
+        await flushPromises()
+        expect(document.activeElement).toBe(w.findAll('.list .row')[1].element)
+
+        items.mockResolvedValue(page([[rec('a')]]))
+        store.revision++
+        await flushPromises()
+        expect(document.activeElement).toBe(w.get('.list').element)
+      })
+
+      it('new results leave the focus where it is when it is not on this row', async () => {
+        items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
+        const w = await chosen(1)
+        await close(w)
+        const field = w.get<HTMLInputElement>('input[type=search]').element
+        field.focus()
+        items.mockResolvedValue(page([[rec('a')]]))
+        store.revision++
+        await flushPromises()
+        expect(document.activeElement).toBe(field)
+      })
+    })
+
+    it('leaves the arrows to the drop-down lists (sockets, owner, sort)', async () => {
       items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
       const w = await view()
       const selects = w.findAll('select')
@@ -713,7 +1034,7 @@ describe('recherche', () => {
           expect(w.find('item-tooltip-stub').exists()).toBe(false)
         }
       }
-      // depuis le champ de recherche, les flèches parcourent toujours les résultats
+      // from the search field, the arrows always go through the results
       const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
       w.get('input[type="search"]').element.dispatchEvent(ev)
       await flushPromises()
@@ -722,21 +1043,50 @@ describe('recherche', () => {
     })
   })
 
-  describe('pages suivantes', () => {
+  describe('next pages', () => {
+    const foot = (w: W) => text(w.get('.results > .results-foot').text())
+
+    it.each([
+      ['en', ['0 of 0 rows shown', '1 of 1 row shown', '7 of 7 rows shown']],
+      ['fr', ['0 ligne affichée sur 0', '1 ligne affichée sur 1', '7 lignes affichées sur 7']],
+    ] as const)('the foot of the window says in %s that every row is shown', async (language, texts) => {
+      store.status = { ...store.status!, language }
+      const shown = []
+      for (const n of [0, 1, 7]) {
+        items.mockResolvedValue(page(Array.from({ length: n }, (_, i) => [rec(`i${i}`)])))
+        shown.push(foot(await view()))
+      }
+      expect(shown).toEqual(texts)
+    })
+
+    it('the foot counts the rows shown, not the copies of an open group', async () => {
+      items.mockResolvedValue(page([[rec('a'), rec('b')], [rec('c')]], { total: 9, entryTotal: 5 }))
+      const w = await view()
+      expect(foot(w)).toBe('2 of 5 rows shown Show more (3 remaining)')
+      await w.get('.group-row').trigger('click')
+      expect(foot(w)).toBe('2 of 5 rows shown Show more (3 remaining)')
+      expect(w.find('.list .results-foot').exists()).toBe(false)
+    })
+
+    it('the foot is empty until the first answer', async () => {
+      items.mockReturnValue(new Promise(() => {}))
+      expect(foot(await view())).toBe('')
+    })
+
     it.each([
       [1, 'Afficher plus (1 restant)'],
       [2, 'Afficher plus (2 restants)'],
-    ])('accorde en français le nombre de résultats restants : %i', async (left, said) => {
+    ])('agrees in French the number of results left: %i', async (left, said) => {
       store.status = { ...store.status!, language: 'fr' }
       items.mockResolvedValueOnce(page([[rec('a')]], { total: 1 + left, entryTotal: 1 + left }))
-      expect((await view()).get('.more button').text()).toBe(said)
+      expect((await view()).get('.results-foot button').text()).toBe(said)
     })
 
-    it('« Show more » charge la page suivante et l\'ajoute à la liste', async () => {
+    it('“Show more” loads the next page and adds it to the list', async () => {
       items.mockResolvedValueOnce(page([[rec('a')], [rec('b')]], { total: 3, entryTotal: 3 }))
       const w = await view()
       expect(rows(w)).toEqual(['a | Normal', 'b | Normal'])
-      const more = w.get('.more button')
+      const more = w.get('.results-foot button')
       expect(more.text()).toBe('Show more (1 remaining)')
 
       const next = deferred<ItemPage>()
@@ -747,14 +1097,14 @@ describe('recherche', () => {
       next.resolve(page([[rec('c')]], { total: 3, entryTotal: 3 }))
       await flushPromises()
       expect(rows(w)).toEqual(['a | Normal', 'b | Normal', 'c | Normal'])
-      expect(w.find('.more').exists()).toBe(false)
+      expect(w.find('.results-foot button').exists()).toBe(false)
     })
 
-    it('une nouvelle recherche repart de la première page', async () => {
+    it('a new search starts again from the first page', async () => {
       items.mockResolvedValueOnce(page([[rec('a')]], { total: 2, entryTotal: 2 }))
       const w = await view()
       items.mockResolvedValueOnce(page([[rec('b')]], { total: 2, entryTotal: 2 }))
-      await w.get('.more button').trigger('click')
+      await w.get('.results-foot button').trigger('click')
       await flushPromises()
       items.mockResolvedValueOnce(page([[rec('z')]], { total: 2, entryTotal: 2 }))
       store.revision++
@@ -764,8 +1114,8 @@ describe('recherche', () => {
     })
   })
 
-  describe('réponses croisées et erreurs', () => {
-    it('ignore la réponse d\'une recherche dépassée', async () => {
+  describe('crossed answers and errors', () => {
+    it('ignores the answer of an outdated search', async () => {
       const first = deferred<ItemPage>()
       const second = deferred<ItemPage>()
       items.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
@@ -780,7 +1130,7 @@ describe('recherche', () => {
       expect(w.find('.toolbar .faint').exists()).toBe(false)
     })
 
-    it('garde « searching… » tant que la dernière recherche n\'a pas répondu', async () => {
+    it('keeps “searching…” until the last search has answered', async () => {
       const first = deferred<ItemPage>()
       const second = deferred<ItemPage>()
       items.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
@@ -793,7 +1143,7 @@ describe('recherche', () => {
       expect(rows(w)).toEqual([])
     })
 
-    it("affiche l'erreur de la dernière recherche, pas celle d'une recherche dépassée", async () => {
+    it('shows the error of the last search, not the one of an outdated search', async () => {
       const first = deferred<ItemPage>()
       const second = deferred<ItemPage>()
       items.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
@@ -810,14 +1160,14 @@ describe('recherche', () => {
     })
   })
 
-  describe('tampon, depuis chaque résultat', () => {
-    /** résultat (ligne et bouton du tampon) de l'objet de ce nom */
+  describe('buffer, from each result', () => {
+    /** result (row and buffer button) of the item of this name */
     const result = (w: W, name: string) =>
       w.findAll('.list .result').find((r) => text(r.get('.item-name').text()).startsWith(name))
     const toggle = (w: W, name: string) => result(w, name)?.find('button.buffer-toggle')
     const mark = (w: W, name: string) => result(w, name)?.find('.item-name .buffer-mark')
 
-    it("offre un bouton par résultat dont l'objet peut partir, pas pour la ceinture ni les piles de runes", async () => {
+    it('offers a button on each result whose item can leave, not for the belt nor the stacks of runes', async () => {
       items.mockResolvedValue(
         page([
           [rec('Cap')],
@@ -838,7 +1188,7 @@ describe('recherche', () => {
       }
     })
 
-    it("n'en met pas sur un objet compact (rune, gemme…), qui ne quitte pas son fichier", async () => {
+    it('puts none on a compact item (rune, gem…), which does not leave its file', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Ist Rune', {}, { compact: true })]]))
       const w = await view()
       expect(toggle(w, 'Cap')?.exists()).toBe(true)
@@ -846,14 +1196,14 @@ describe('recherche', () => {
       expect(toggle(w, 'Ist Rune')!.exists()).toBe(false)
     })
 
-    it("marque d'un « ⧉ » orange, après son nom, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+    it('marks with an orange “⧉”, after its name, only the item whose game identifier is duplicated', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako', {}, { duplicateId: true })]]))
       const w = await view()
       expect(result(w, 'Shako')!.find('.item-name .duplicate-mark').exists()).toBe(true)
       expect(result(w, 'Cap')!.find('.duplicate-mark').exists()).toBe(false)
     })
 
-    it("marque aussi d'un « ⧉ » le bandeau d'exemplaires regroupés dont au moins un a l'identifiant en double", async () => {
+    it('also marks with a “⧉” the banner of grouped copies when at least one has a duplicated identifier', async () => {
       const spirit = (id: string, duplicateId = false) => rec(id, { name: 'Spirit' }, { duplicateId })
       const shako = (id: string) => rec(id, { name: 'Shako' })
       items.mockResolvedValue(page([[spirit('s1'), spirit('s2', true)], [shako('h1'), shako('h2')]]))
@@ -866,7 +1216,7 @@ describe('recherche', () => {
       expect(banners[1].find('.duplicate-mark').exists()).toBe(false)
     })
 
-    it("n'en met pas sur le bandeau d'exemplaires regroupés, mais sur chaque exemplaire déplié", async () => {
+    it('puts none on the banner of grouped copies, but one on each copy of the open group', async () => {
       items.mockResolvedValue(page([[rec('s1', { name: 'Spirit' }), rec('s2', { name: 'Spirit' })]]))
       const w = await view()
       expect(w.findAll('.list button.buffer-toggle')).toHaveLength(0)
@@ -874,7 +1224,7 @@ describe('recherche', () => {
       expect(w.findAll('.list button.buffer-toggle')).toHaveLength(2)
     })
 
-    it('marque le bandeau des exemplaires regroupés du nombre de ceux qui sont dans le tampon', async () => {
+    it('marks the banner of the grouped copies with the number of those in the buffer', async () => {
       const spirit = (id: string) => rec(id, { name: 'Spirit' })
       items.mockResolvedValue(page([[spirit('s1'), spirit('s2'), spirit('s3')], [spirit('t1'), spirit('t2')]]))
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('s1'), buffered('s3')] }))
@@ -886,7 +1236,7 @@ describe('recherche', () => {
       expect(banners[1].find('.buffer-mark').exists()).toBe(false)
       expect(banners[0].find('button.buffer-toggle').exists()).toBe(false)
 
-      // chaque exemplaire déplié garde sa propre marque, sans nombre, et son bouton
+      // each copy of the open group keeps its own mark, without a number, and its button
       await banners[0].trigger('click')
       const children = w.findAll('.result').filter((r) => r.find('.row.child').exists())
       expect(children.map((c) => c.find('.item-name .buffer-mark').exists())).toEqual([true, false, true])
@@ -902,7 +1252,7 @@ describe('recherche', () => {
       ])
     })
 
-    it("met l'objet dans le tampon, le confirme et le marque à côté de son nom, sans le sélectionner", async () => {
+    it('puts the item in the buffer, confirms it and marks it beside its name, without selecting it', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
       const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
       const w = await view()
@@ -919,7 +1269,7 @@ describe('recherche', () => {
       expect(w.find('.list .row.sel').exists()).toBe(false)
     })
 
-    it("retire du tampon, par sa référence, l'objet qui y est", async () => {
+    it('removes from the buffer, by its reference, the item that is in it', async () => {
       items.mockResolvedValue(page([[rec('Shako')]]))
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
       const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
@@ -930,15 +1280,15 @@ describe('recherche', () => {
       expect(mark(w, 'Shako')!.exists()).toBe(false)
     })
 
-    describe('« In the buffer only »', () => {
-      /** coche ou décoche l'option ; renvoie le nombre de recherches faites jusque-là */
+    describe('“In the buffer only”', () => {
+      /** checks or unchecks the option; returns the number of searches made so far */
       async function onlyBuffer(w: W, on: boolean) {
         await w.findAll('input[type=checkbox]')[1].setValue(on)
         await flushPromises()
         return items.mock.calls.length
       }
 
-      it('cochée, relit les résultats quand un objet entre dans le tampon ou en sort', async () => {
+      it('checked, reads the results again when an item enters or leaves the buffer', async () => {
         items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
         vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
         vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
@@ -956,7 +1306,7 @@ describe('recherche', () => {
         expect(lastQuery()).toEqual({ ...DEFAULTS, buffered: true })
       })
 
-      it('décochée, un changement du tampon ne relit pas les résultats', async () => {
+      it('unchecked, a change of the buffer does not read the results again', async () => {
         items.mockResolvedValue(page([[rec('Shako')]]))
         vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
         const w = await view()
@@ -969,7 +1319,7 @@ describe('recherche', () => {
       })
     })
 
-    it("lit le tampon à l'ouverture de l'onglet, et le relit quand les sauvegardes changent", async () => {
+    it('reads the buffer when the tab opens, and again when the saves change', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
       const w = await view()
@@ -984,11 +1334,11 @@ describe('recherche', () => {
     })
   })
 
-  describe('favoris, depuis chaque résultat', () => {
+  describe('favourites, from each result', () => {
     const result = (w: W, name: string) =>
       w.findAll('.list .result').find((r) => text(r.get('.item-name').text()).startsWith(name))
     const buttons = (w: W, name: string) => result(w, name)!.find('.favourite-buttons')
-    /** objet d'une liste, porté par ces résultats */
+    /** item of a list, held by these results */
     const entry = (id: string, ...copies: string[]) =>
       ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
     const LISTS = {
@@ -1000,22 +1350,22 @@ describe('recherche', () => {
 
     beforeEach(() => {
       vi.mocked(api.favourites).mockResolvedValue(LISTS)
-      store.openFavourites = null
+      Element.prototype.scrollIntoView = () => {}
     })
 
-    it("montre ★ et + au bout de chaque résultat, après le tampon, pas sur le bandeau d'exemplaires", async () => {
+    it('shows a star at the end of each result, after the buffer, not on the banner of the copies', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')], [rec('s1', { name: 'Spirit' }), rec('s2')]]))
       const w = await view()
       expect(api.favourites).toHaveBeenCalledOnce()
-      const last = result(w, 'Shako')!.element.lastElementChild!
+      const last = result(w, 'Shako')!.get('.row-buttons').element.lastElementChild!
       expect(last.classList.contains('favourite-buttons')).toBe(true)
       expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
       expect(buttons(w, 'Shako').find('.star').attributes('title')).toBe('In: Build')
-      expect(buttons(w, 'Cap').find('.star').attributes('title')).toBe('In no favourite list')
+      expect(buttons(w, 'Cap').find('.star').attributes('title')).toBe('Add to a favourite list')
       expect(w.find('.group-row .favourite-buttons').exists()).toBe(false)
     })
 
-    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un résultat d'une liste, et lui seul", async () => {
+    it('marks with a gold ★, after the mark of the buffer, only the name of a result of a list', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
       vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
       const w = await view()
@@ -1025,7 +1375,7 @@ describe('recherche', () => {
       expect(result(w, 'Cap')!.find('.favourite-mark').exists()).toBe(false)
     })
 
-    it('marque le bandeau des exemplaires regroupés du nombre de ceux qui sont dans une liste', async () => {
+    it('marks the banner of the grouped copies with the number of those in a list', async () => {
       const spirit = (id: string) => rec(id, { name: 'Spirit' })
       items.mockResolvedValue(page([[spirit('s1'), spirit('s2')], [spirit('t1'), spirit('t2')]]))
       vi.mocked(api.favourites).mockResolvedValue({
@@ -1042,38 +1392,57 @@ describe('recherche', () => {
       expect(banners[1].find('.favourite-mark').exists()).toBe(false)
     })
 
-    it('les désactive sur un objet compact', async () => {
+    it('disables it on a compact item', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Ist Rune', {}, { compact: true })]]))
       const w = await view()
       expect(buttons(w, 'Ist Rune').find('.star').attributes('disabled')).toBeDefined()
       expect(buttons(w, 'Cap').find('.star').attributes('disabled')).toBeUndefined()
     })
 
-    it("★ ouvre Transfert › Favoris sur les listes de l'objet, sans le sélectionner", async () => {
+    it('opens the menu of the lists, without selecting the item', async () => {
       items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
       const w = await view()
       await buttons(w, 'Shako').find('.star').trigger('click')
-      expect(store.openFavourites).toEqual({ itemId: 'Shako' })
+      expect(buttons(w, 'Shako').find('[role="menu"]').exists()).toBe(true)
       expect(w.find('.row.sel').exists()).toBe(false)
     })
 
-    it("+ ajoute l'objet à la liste cochée", async () => {
+    it('keeps the keys typed in this menu away from the results; Escape closes it alone, back to its star', async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      const w = await view(document.body)
+      await w.findAll('.list .row')[0].trigger('click')
+      const selected = () => text(w.get('.row.sel .item-name').text())
+      const star = buttons(w, 'Cap').get<HTMLElement>('.star')
+      star.element.focus()
+      await star.trigger('click')
+      for (const target of ['input[type="checkbox"]', '.create-form input']) {
+        for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
+          await buttons(w, 'Cap').get(`.menu ${target}`).trigger('keydown', { key })
+          expect([target, key, selected()]).toEqual([target, key, 'Cap'])
+        }
+      }
+      await buttons(w, 'Cap').get('.create-form input').trigger('keydown', { key: 'Escape' })
+      expect(w.find('[role="menu"]').exists()).toBe(false)
+      expect(document.activeElement).toBe(star.element)
+      expect(selected()).toBe('Cap')
+    })
+
+    it('adds the item to the checked list', async () => {
       items.mockResolvedValue(page([[rec('Cap')]]))
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await view()
-      await buttons(w, 'Cap').find('.add').trigger('click')
+      await buttons(w, 'Cap').find('.star').trigger('click')
       await buttons(w, 'Cap').findAll('.menu input[type="checkbox"]')[1].setValue(true)
       await flushPromises()
       expect(add).toHaveBeenCalledWith('Runes', 'Cap')
     })
 
-    it("+ crée une liste et y ajoute l'objet", async () => {
+    it('creates a list and adds the item to it', async () => {
       items.mockResolvedValue(page([[rec('Cap')]]))
       const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
       const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
       const w = await view()
-      await buttons(w, 'Cap').find('.add').trigger('click')
-      await buttons(w, 'Cap').find('.menu .new').trigger('click')
+      await buttons(w, 'Cap').find('.star').trigger('click')
       await buttons(w, 'Cap').find('.create-form input').setValue('Neuve')
       await buttons(w, 'Cap').find('.create-form').trigger('submit')
       await flushPromises()

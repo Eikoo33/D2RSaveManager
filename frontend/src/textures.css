@@ -105,7 +105,7 @@
    has its own plate below. A new button without a plate goes into this list (guard test in textures.test.ts) */
 #app :not(.views) > :is(button, a.button):not(
     [role='tab'], .chip, .copy, .danger, .fold, .ghost, .group-title, .item, .layout-tab-title, .layout-title, .link,
-    .pick, .primary, .row, .stash-owner, .tile, .trigger
+    .pick, .primary, .row, .star, .stash-owner, .tile, .trigger
   ) {
   background:
     linear-gradient(var(--plate-top), var(--plate-bottom)),

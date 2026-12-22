@@ -141,6 +141,7 @@ describe('textured elements', () => {
       'a row of a list opened from a side window',
       '<div class="window side"><ul class="options floats"><li class="active" data-it></li></ul></div>',
     ],
+    ['the star of the favourite lists', '<button class="small star" data-it></button>'],
     ['a menu', '<ul class="options floats" data-it></ul>'],
     ['a message of the last action', '<div class="toast floats" data-it></div>'],
     ['a card docked in its page', '<div class="card-column"><div class="card-block" data-it></div></div>'],

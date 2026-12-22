@@ -62,11 +62,10 @@ describe('windows of the tabs', () => {
     ])
   })
 
-  it('frames the search, the results and the card of the Items tab, which have no title', () => {
+  it('frames the search and the results of the Items tab', () => {
     expect(windows(show(ItemsView))).toEqual([
-      ['filters-window', null],
-      ['results', null],
-      ['preview-window', null],
+      ['filters-window', 'Search'],
+      ['results', 'Items'],
     ])
   })
 

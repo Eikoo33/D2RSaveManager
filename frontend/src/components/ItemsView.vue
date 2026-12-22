@@ -1,41 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
-import { itemLang, LANGUAGES, t, tCount } from '../i18n'
+import { t, tCount } from '../i18n'
+import { type ItemFilterValues, NO_FILTER } from '../itemFilters'
 import ItemCardColumn from './ItemCardColumn.vue'
 import OwnerLink from './OwnerLink.vue'
-import ItemBadges from './ItemBadges.vue'
+import ItemFilters from './ItemFilters.vue'
+import ItemResultRow from './ItemResultRow.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
-import ExportMenu from './ExportMenu.vue'
-import ViewSelector from './ViewSelector.vue'
 import BufferMark from './BufferMark.vue'
-import BufferToggle from './BufferToggle.vue'
-import ItemFavourites from './ItemFavourites.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
-import FolderBadge from './FolderBadge.vue'
+import { copyDifferences } from '../copyDifferences'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
 import { noSaveInMode } from '../gameMode'
 
 const PAGE_SIZE = 150
-
-/** filters without a value: the starting state, which "Reset the filters" restores (the sort stays) */
-const NO_FILTER = {
-  q: '',
-  category: '',
-  /** base code within the category (cm1, cm2, cm3 for the charms) */
-  code: '',
-  quality: '',
-  scope: 'all' as 'all' | 'active' | 'archived',
-  owner: '',
-  ethereal: false,
-  /** only the items of the move buffer */
-  buffered: false,
-  minSockets: '' as '' | number,
-}
 
 const query = reactive({ ...NO_FILTER, sort: 'name' })
 
@@ -46,8 +29,9 @@ const expanded = ref(new Set<string>())
 const page = ref(0)
 const loading = ref(false)
 const selected = ref<ItemRecord | null>(null)
-const searchInput = ref<HTMLInputElement | null>(null)
 const listEl = ref<HTMLElement | null>(null)
+/** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
+const labels = reactive(new Map<string, string>())
 let requestId = 0
 let timer: number | undefined
 
@@ -59,9 +43,11 @@ async function search(reset = true) {
     const res = await api.items({ ...query, page: p, size: PAGE_SIZE })
     if (id !== requestId) return
     result.value = res
+    rememberLabels(res)
     page.value = p
     entries.value = reset ? res.entries : [...entries.value, ...res.entries]
     if (reset) {
+      if (resumeFrom()) void nextTick(keepFocus)
       expanded.value = new Set()
       if (selected.value && !res.entries.some((g) => g.items.some((r) => r.id === selected.value!.id))) {
         selected.value = null
@@ -72,6 +58,12 @@ async function search(reset = true) {
   } finally {
     if (id === requestId) loading.value = false
   }
+}
+
+function rememberLabels({ qualities, categories, codes = [], owners }: ItemPage) {
+  const offered = { quality: qualities, category: categories, code: codes, owner: owners }
+  for (const [filter, facets] of Object.entries(offered))
+    for (const { key, label } of facets) labels.set(`${filter}:${key}`, label)
 }
 
 watch(
@@ -97,22 +89,8 @@ watch(
   },
 )
 
-onMounted(() => {
-  search()
-  searchInput.value?.focus()
-})
+onMounted(() => search())
 
-/** views of the location filter */
-const scopes = computed(() =>
-  (['all', 'active', 'archived'] as const).map((value) => ({ value, label: t(`items.${value}`) })),
-)
-
-function toggleFacet(kind: 'category' | 'quality' | 'code', key: string) {
-  query[kind] = query[kind] === key ? '' : key
-}
-
-/** categories that offer a filter by base type (size of the charms) */
-const SUB_TYPE_CATEGORIES = new Set(['char'])
 // changing the category clears the base type, in a single search
 watch(
   () => query.category,
@@ -122,22 +100,48 @@ watch(
   },
 )
 
-function reset() {
-  Object.assign(query, NO_FILTER)
+function change(filters: Partial<ItemFilterValues>) {
+  Object.assign(query, filters)
 }
 
-/** a banner groups the copies of the same unique / set item; a click opens or closes it */
+/** filters that have a value, in the order of the search window: the name of the filter, if its value needs it */
+const activeFilters = computed(() => {
+  const label = (filter: 'quality' | 'category' | 'code' | 'owner') => labels.get(`${filter}:${query[filter]}`)
+  const all: { filter: keyof ItemFilterValues; name?: string; value?: string }[] = [
+    { filter: 'q', name: t('items.searchLabel'), value: query.q.trim() },
+    { filter: 'scope', name: t('items.location'), value: t(`items.${query.scope}`) },
+    { filter: 'quality', name: t('items.quality'), value: label('quality') },
+    { filter: 'category', name: t('items.type'), value: label('category') },
+    { filter: 'code', name: t('items.type'), value: label('code') },
+    { filter: 'ethereal', value: t('items.etherealOnly') },
+    { filter: 'buffered', value: t('items.bufferedOnly') },
+    { filter: 'minSockets', name: t('items.minSockets'), value: String(query.minSockets) },
+    { filter: 'owner', name: t('items.owner'), value: label('owner') },
+  ]
+  return all.filter(({ filter, value }) => query[filter] !== NO_FILTER[filter] && value)
+})
+
+/** removes filters; the button clicked may leave with them, so the list takes the focus for the arrows */
+function clear(filters: Partial<ItemFilterValues>) {
+  change(filters)
+  listEl.value!.focus()
+}
+
+/**
+ * a banner groups the copies of the same unique / set item / runeword; a click opens or closes it. Opening selects
+ * nothing; closing removes the selection of a copy that leaves the list with it
+ */
 function toggleGroup(g: ItemGroup) {
   const next = new Set(expanded.value)
-  if (next.delete(g.key)) {
-    if (selected.value && g.items.some((r) => r.id === selected.value!.id)) selected.value = g.items[0]
-  } else {
-    next.add(g.key)
-    selected.value = g.items[0]
-  }
+  if (!next.delete(g.key)) next.add(g.key)
+  else if (groupSelected(g)) selected.value = null
   expanded.value = next
 }
 const isGroup = (g: ItemGroup) => g.items.length > 1
+/** lines that differ between the copies of each open group, by the id of the copy */
+const differences = computed(
+  () => new Map(entries.value.filter((g) => expanded.value.has(g.key)).flatMap((g) => [...copyDifferences(g.items)])),
+)
 /** base type of the banner, only if all the copies share it (a runeword can have different bases) */
 function bannerBase(g: ItemGroup): string {
   const first = g.items[0].item
@@ -152,120 +156,56 @@ function ownersSummary(g: ItemGroup) {
   const owners = [...seen.values()]
   return { shown: owners.slice(0, 3), more: Math.max(0, owners.length - 3) }
 }
+/** items found and rows that show them: a group is one row, whatever its copies unfolded */
+const counts = computed(() => {
+  if (!result.value) return t('items.count', { n: '…' })
+  const { total, entryTotal } = result.value
+  return `${tCount('items.count', total, { n: total })} · ${tCount('items.rows', entryTotal, { n: entryTotal })}`
+})
+
 /** visible selectable rows, for the keyboard navigation */
 const navigable = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
 )
 
+/** item whose card was closed by its cross, and its row, which took the focus */
+let closed: { record: ItemRecord; row: HTMLElement } | null = null
+/** this item, as long as its row keeps the focus: the arrows go on from it */
+const resumeFrom = () => (closed?.row === document.activeElement ? closed!.record : null)
+
+/** the cross leaves with the card: the row of the item takes the focus, or the list when the item has no row */
+function closeCard() {
+  const record = navigable.value.find((r) => r.id === selected.value!.id)
+  if (record) {
+    closed = { record, row: listEl.value!.querySelector<HTMLElement>('.row.sel')! }
+    closed.row.focus()
+  } else listEl.value!.focus()
+  selected.value = null
+}
+
+/** new results removed the row that had the focus: the list takes it */
+function keepFocus() {
+  if (!resumeFrom()) listEl.value!.focus()
+}
+
 /** keyboard arrows on the results; the drop-down lists of the tab keep their own */
-const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel')
+const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel', resumeFrom)
 
 // buffer button and mark on each result
 followBuffer()
-// favourite buttons (★ and +) on each result
+// star of the favourite lists on each result
 followFavourites()
-
-const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
 
 <template>
   <div class="layout" @keydown="onKey">
-    <aside class="filters-window window side">
-      <div class="filters scroll">
-        <div class="search">
-          <input
-            ref="searchInput"
-            v-model="query.q"
-            type="search"
-            :placeholder="t('items.search')"
-            :aria-label="t('items.searchLabel')"
-          />
-          <div class="help faint" v-html="t('items.help')" />
-          <div class="examples">
-            <button v-for="ex in EXAMPLES" :key="ex" class="small" @click="query.q = ex">{{ ex }}</button>
-          </div>
-        </div>
-
-        <div class="block">
-          <div class="block-title">{{ t('items.location') }}</div>
-          <ViewSelector v-model="query.scope" :label="t('items.location')" wide :options="scopes" />
-        </div>
-
-        <div v-if="result" class="block">
-          <div class="block-title">{{ t('items.quality') }}</div>
-          <div class="chips">
-            <button
-              v-for="f in result.qualities"
-              :key="f.key"
-              class="chip"
-              :class="[{ on: query.quality === f.key }, f.key === 'runeword' ? 'q-runeword' : 'q-' + f.key]"
-              @click="toggleFacet('quality', f.key)"
-            >
-              {{ f.label }} <span class="n">{{ f.count }}</span>
-            </button>
-          </div>
-        </div>
-
-        <div v-if="result" class="block">
-          <div class="block-title">{{ t('items.type') }}</div>
-          <div class="chips">
-            <button
-              v-for="f in result.categories"
-              :key="f.key"
-              class="chip"
-              :class="{ on: query.category === f.key }"
-              @click="toggleFacet('category', f.key)"
-            >
-              {{ f.label }} <span class="n">{{ f.count }}</span>
-            </button>
-          </div>
-          <div v-if="SUB_TYPE_CATEGORIES.has(query.category) && result.codes?.length" class="chips sub-types">
-            <button
-              v-for="f in result.codes"
-              :key="f.key"
-              class="chip"
-              :class="{ on: query.code === f.key }"
-              @click="toggleFacet('code', f.key)"
-            >
-              <ItemTypeIcon
-                :code="f.key.split(',')[0]"
-                :category="query.category"
-                :category-label="f.label"
-                quality="normal"
-                small
-              />
-              {{ f.label }} <span class="n">{{ f.count }}</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="block">
-          <div class="block-title">{{ t('items.options') }}</div>
-          <label class="opt"><input v-model="query.ethereal" type="checkbox" /> {{ t('items.etherealOnly') }}</label>
-          <label class="opt"><input v-model="query.buffered" type="checkbox" /> {{ t('items.bufferedOnly') }}</label>
-          <label class="opt">
-            {{ t('items.minSockets') }}
-            <select v-model="query.minSockets">
-              <option value="">—</option>
-              <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
-            </select>
-          </label>
-          <label class="opt">
-            {{ t('items.owner') }}
-            <select v-model="query.owner" class="owner">
-              <option value="">{{ t('items.all') }}</option>
-              <option v-for="o in result?.owners ?? []" :key="o.key" :value="o.key">{{ o.label }} ({{ o.count }})</option>
-            </select>
-          </label>
-        </div>
-        <button @click="reset">{{ t('items.reset') }}</button>
-      </div>
-    </aside>
+    <ItemFilters :filters="query" :facets="result" @change="change" />
 
     <main class="results window">
+      <h2 class="window-title">{{ t('tab.items') }}</h2>
       <div class="toolbar">
         <div>
-          <b>{{ result?.total ?? '…' }}</b> {{ result ? tCount('items.count', result.total) : t('items.count') }}
+          {{ counts }}
           <span v-if="loading" class="faint"> · {{ t('items.searching') }}</span>
         </div>
         <div class="spacer" />
@@ -278,225 +218,161 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <option value="level">{{ t('sort.levelReq') }}</option>
           </select>
         </label>
-        <ExportMenu />
       </div>
-      <div ref="listEl" class="list scroll">
-        <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
-        <template v-for="g in entries" :key="g.key">
-          <button
-            v-if="isGroup(g)"
-            class="row group-row"
-            :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
-            :aria-expanded="expanded.has(g.key)"
-            @click="toggleGroup(g)"
-          >
-            <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
-            <div class="col-name">
-              <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
-                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
-                >{{ g.items[0].item.name }}
-                <BufferMark :item-id="g.items.map((r) => r.id)" />
-                <FavouriteMark :item-id="g.items.map((r) => r.id)" />
-                <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
-              </div>
-              <div class="faint small">
-                {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
-              </div>
-            </div>
-            <div class="col-props" />
-            <div class="col-owner">
-              <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
-              <div class="faint small owners-summary">
-              <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
-                <template v-if="i">, </template>
-                <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
-              </template>
-              <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
-            </div>
-            </div>
-          </button>
-          <div v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items" :key="r.id" class="result">
-            <button class="row" :class="{ sel: selected?.id === r.id, child: isGroup(g) }" @click="selected = r">
-              <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
-              <div class="col-name">
-                <div :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="item-name">
-                  {{ r.item.name }}
-                  <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
-                  <BufferMark :item-id="r.id" />
-                  <FavouriteMark :item-id="r.id" />
-                  <DuplicateMark v-if="r.duplicateId" />
+      <div class="filter-strip">
+        <div class="active">
+          <template v-if="activeFilters.length">
+            <span>{{ t('items.filters') }}</span>
+            {{ ' ' }}
+            <ul class="chip-list">
+              <li v-for="{ filter, name, value } in activeFilters" :key="filter">
+                <span v-if="name" class="muted">{{ name }}{{ ' ' }}</span>
+                {{ value }}
+                <button
+                  class="ghost remove"
+                  :title="t('items.removeFilter')"
+                  @click="clear({ [filter]: NO_FILTER[filter] })"
+                >
+                  ✕
+                </button>
+              </li>
+            </ul>
+            {{ ' ' }}
+            <button class="small" @click="clear(NO_FILTER)">{{ t('items.reset') }}</button>
+          </template>
+          <template v-else>{{ t('items.noFilter') }}</template>
+        </div>
+        <div class="help">{{ t('items.listHelp') }}</div>
+      </div>
+      <div class="card-beside">
+        <div ref="listEl" class="list scroll" tabindex="-1">
+          <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
+          <template v-for="g in entries" :key="g.key">
+            <!-- the whole line opens the group, its empty column of buttons included; the button serves the keyboard -->
+            <div v-if="isGroup(g)" class="result" @click="toggleGroup(g)">
+              <button
+                class="row group-row"
+                :class="{ sel: groupSelected(g) && !expanded.has(g.key), open: expanded.has(g.key) }"
+                :aria-expanded="expanded.has(g.key)"
+              >
+                <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
+                <div class="col-name">
+                  <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
+                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
+                    >{{ g.items[0].item.name }}
+                    <BufferMark :item-id="g.items.map((r) => r.id)" />
+                    <FavouriteMark :item-id="g.items.map((r) => r.id)" />
+                    <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
+                  </div>
+                  <div class="faint small">
+                    {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
+                  </div>
                 </div>
-                <div class="faint small">
-                  {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}
+                <div class="col-props" />
+                <div class="col-owner">
+                  <div><span class="badge copies">{{ t('items.copies', { n: g.items.length }) }}</span></div>
+                  <div class="faint small owners-summary">
+                    <template v-for="(o, i) in ownersSummary(g).shown" :key="o.ownerId">
+                      <template v-if="i">, </template>
+                      <OwnerLink :owner-type="o.ownerType" :owner-id="o.ownerId" :name="o.ownerName" />
+                    </template>
+                    <template v-if="ownersSummary(g).more"> +{{ ownersSummary(g).more }}</template>
+                  </div>
                 </div>
-              </div>
-              <div class="col-props"><ItemBadges :item="r.item" /></div>
-              <div class="col-owner">
-                <div>
-                  <OwnerLink :owner-type="r.ownerType" :owner-id="r.ownerId" :name="r.ownerName" :item-id="r.id" />
-                  <template v-if="r.archived">{{ ' ' }}<FolderBadge>{{ r.folder }}</FolderBadge></template>
-                </div>
-                <div class="faint small">{{ r.locationLabel }}</div>
-              </div>
-            </button>
-            <BufferToggle :item="r" />
-            <ItemFavourites :item="r" />
-          </div>
-        </template>
-        <div v-if="result && entries.length < result.entryTotal" class="more">
-          <button :disabled="loading" @click="search(false)">
+              </button>
+              <div class="row-buttons" />
+            </div>
+            <ItemResultRow
+              v-for="r in isGroup(g) ? (expanded.has(g.key) ? g.items : []) : g.items"
+              :key="r.id"
+              :record="r"
+              :selected="selected?.id === r.id"
+              :child="isGroup(g)"
+              :differences="differences.get(r.id)"
+              @select="selected = r"
+            />
+          </template>
+        </div>
+        <ItemCardColumn
+          v-if="selected"
+          :item="selected.item"
+          :item-id="selected.id"
+          :place="selected"
+          @close="closeCard"
+        />
+      </div>
+      <div class="results-foot">
+        <template v-if="result">
+          <span>
+            {{ tCount('items.rowsShown', result.entryTotal, { shown: entries.length, total: result.entryTotal }) }}
+          </span>
+          {{ ' ' }}
+          <button v-if="entries.length < result.entryTotal" class="small" :disabled="loading" @click="search(false)">
             {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
           </button>
-        </div>
+        </template>
       </div>
     </main>
-
-    <aside class="preview-window window">
-      <div class="preview scroll">
-        <ItemCardColumn v-if="selected" :item="selected.item" :item-id="selected.id" :place="selected" />
-        <div v-else class="empty faint" v-html="t('items.pick')" />
-      </div>
-    </aside>
   </div>
 </template>
 
+<style scoped src="./itemRow.css"></style>
 <style scoped>
 .layout {
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr) 360px;
+  grid-template-columns: 264px minmax(0, 1fr);
   gap: var(--window-gap);
   height: 100%;
   min-height: 0;
   padding: var(--window-gap);
 }
-.filters {
-  flex: 1;
-  min-height: 0;
-  padding: 14px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.search input {
-  width: 100%;
-  padding: 9px 12px;
-  font-size: 15px;
-}
-.help {
-  font-size: 11.5px;
-  margin-top: 6px;
-}
-.examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-}
-.block-title {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--faint);
-  margin-bottom: 6px;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.sub-types {
-  margin-top: 6px;
-  padding-left: 8px;
-  border-left: 2px solid var(--border);
-}
-.sub-types .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.chip {
-  padding: 3px 9px;
-  font-size: 12.5px;
-  background: var(--panel-2);
-  border-color: var(--border);
-}
-.chip.on {
-  border-color: var(--gold);
-  background: var(--chosen-bg);
-}
-.chip .n {
-  color: var(--faint);
-  font-size: 11px;
-  margin-left: 2px;
-}
-.opt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  color: var(--muted);
-}
-.opt select {
-  flex: 1;
-}
-.owner {
-  max-width: 180px;
-}
 .toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 8px 16px 6px;
+}
+/* active filters, then the help of the list at the right; the help goes under them when the width is too short */
+.filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 0 16px 7px;
   border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+.filter-strip .active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.filter-strip .chip-list {
+  color: var(--text);
+}
+.filter-strip .remove {
+  padding: 0 4px;
+  font-size: 12px;
+}
+.filter-strip .help {
+  margin-left: auto;
+  font-size: 12.5px;
+}
+/* the focus given to the list only serves the arrows: the selected row is the mark */
+.list:focus {
+  outline: none;
 }
 .spacer {
   flex: 1;
 }
-.list {
-  flex: 1;
-  min-height: 0;
+.result:has(> .group-row) {
+  cursor: pointer;
 }
-.row {
-  display: grid;
-  grid-template-columns: 34px minmax(180px, 1.2fr) minmax(0, 1.6fr) minmax(150px, 1fr);
-  gap: 14px;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-  padding: 8px 16px;
-}
-/* result: the row, then the buffer button on the right, 16 px from the edge so that the scrollbar does not cover it;
-   the background (hover, copy, selection) is the one of the whole result, button included */
-.result {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-right: 16px;
-  border-bottom: 1px solid var(--border);
-}
-.result > .row,
-.result > .row:hover:not(:disabled) {
-  flex: 1;
-  min-width: 0;
-  border-bottom: 0;
-  background: transparent;
-}
-.group-row:hover,
-.result:hover {
+.result:has(> .group-row.open) {
   background: var(--panel-2);
-}
-.group-row.open {
-  background: var(--panel-2);
-}
-.row.child {
-  padding-left: 34px;
-}
-.result:has(> .row.child) {
-  background: rgba(8, 7, 6, 0.35);
 }
 /* chevron of the banner, drawn: the character "▾" fell small on the baseline and read as a comma once rotated */
 .chevron {
@@ -524,22 +400,18 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.small {
-  font-size: 12px;
-}
-.col-icon {
+/* foot of the window, under the list that scrolls; its height is the same with and without the button */
+.results-foot {
   display: flex;
-}
-.col-props {
-  min-width: 0;
-  overflow: hidden;
-}
-.col-owner {
-  min-width: 0;
-}
-.more {
-  padding: 16px;
-  text-align: center;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
 }
 /* the window of the card takes the height of its content, without exceeding the tab: the card then scrolls in it */
 .preview-window {
@@ -549,16 +421,5 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .preview {
   min-height: 0;
   padding: 12px;
-}
-@media (max-width: 1200px) {
-  .layout {
-    grid-template-columns: 250px minmax(0, 1fr) 300px;
-  }
-  .col-props {
-    display: none;
-  }
-  .row {
-    grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1fr);
-  }
 }
 </style>
