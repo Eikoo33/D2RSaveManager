@@ -406,8 +406,9 @@ onUnmounted(() => clearTimeout(poll))
     clip-path: inset(50%);
   }
 }
-/* narrow window: tighter tabs */
-@media (max-width: 1300px) {
+/* narrow window: tighter tabs. At their normal size, the header needs up to 1344 px to stay on one line (French, new
+   finds, game running) */
+@media (max-width: 1345px) {
   .top {
     --header-gap: 10px;
   }
