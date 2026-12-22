@@ -497,7 +497,6 @@ describe('tabs of the header and sub-tabs', () => {
   it('knows every tab bar of the application', () => {
     expect(tabBars).toEqual([
       './App.vue',
-      './components/BackupView.vue',
       './components/CharacterDetail.vue',
       './components/SettingsDialog.vue',
       './components/TransferView.vue',
@@ -730,6 +729,51 @@ describe('square corners of the items', () => {
     'StashDetail',
   ])('leaves no rounded corner in %s', (component) => {
     expect(scoped(component)).not.toMatch(/border-radius: [^;]*[1-9]/)
+  })
+})
+
+describe('page of the backups', () => {
+  /** rules of a component in a narrow page */
+  const narrow = (component: string) =>
+    scoped(component).split('@container settings-page (width <= 1300px) {')[1]?.split('\n}')[0] ?? ''
+
+  it('gives the settings the column of the mockup, narrower in a narrow page', () => {
+    const page = rule(scoped('BackupView'), '.backup-view')
+    expect(page).toContain('--side-width: 488px;')
+    expect(page).toContain('--side-width-narrow: 380px;')
+  })
+
+  it('leaves the history at least half of the height, whatever the number of dated backups', () => {
+    expect(rule(scoped('BackupView'), '.work')).toContain('grid-template-rows: fit-content(50%) minmax(0, 1fr);')
+    // without it, the row would never be lower than its windows
+    expect(rule(scoped('BackupView'), '.top-row')).toContain('min-height: 0;')
+    expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-rows: minmax(0, 1fr);')
+  })
+
+  it('puts the state next to the backups to restore, narrower in a narrow page', () => {
+    expect(rule(scoped('BackupView'), '.top-row')).toContain('grid-template-columns: 372px minmax(0, 1fr);')
+    expect(rule(narrow('BackupView'), '.top-row')).toContain('grid-template-columns: 256px minmax(0, 1fr);')
+    // the label of a fact, then its value under it: both do not fit on one line of 256 px
+    expect(rule(narrow('BackupState'), '.state-facts')).toContain('grid-template-columns: minmax(0, 1fr);')
+  })
+
+  it('hides the four windows behind the sheet of a character, which covers the page', () => {
+    expect(rule(scoped('BackupView'), '.backup-view')).toContain('position: relative;')
+    expect(rule(scoped('BackupView'), '.settings-grid:has(.backup-sheet)')).toContain('visibility: hidden;')
+    const sheet = rule(scoped('BackupRestore'), '.backup-sheet')
+    expect(sheet).toContain('position: absolute;')
+    expect(sheet).toContain('inset: 0;')
+    expect(sheet).toContain('visibility: visible;')
+  })
+
+  it('folds the rows of the history on the width of the page, not of the browser window', () => {
+    expect(scoped('BackupHistory')).not.toContain('@media')
+    expect(rule(narrow('BackupHistory'), 'summary')).toContain('grid-template-areas:')
+    // the badge of a new folder goes under the name of the folder: the column is too narrow for both. The wide rule
+    // comes first, otherwise it would win
+    const [wide, folded] = scoped('BackupHistory').split('@container settings-page')
+    expect(rule(wide, '.target')).toContain('white-space: nowrap;')
+    expect(rule(folded, '.target')).toContain('white-space: normal;')
   })
 })
 

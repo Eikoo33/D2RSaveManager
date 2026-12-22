@@ -2,8 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Component } from 'vue'
 import { api, type FavouriteItem, type Status } from './api'
-import BackupRestore from './components/BackupRestore.vue'
-import BackupSettings from './components/BackupSettings.vue'
+import BackupView from './components/BackupView.vue'
 import CharactersView from './components/CharactersView.vue'
 import CollectionView from './components/CollectionView.vue'
 import FavouritesView from './components/FavouritesView.vue'
@@ -78,16 +77,13 @@ describe('windows of the tabs', () => {
     expect(windows(show(view))).toEqual([['card', title]])
   })
 
-  it('frames the state of the backups, their settings, then their history', () => {
-    expect(windows(show(BackupSettings))).toEqual([
+  it('frames the state of the backups, the backups to restore, their history and their settings', () => {
+    expect(windows(show(BackupView))).toEqual([
       ['state', 'Backup of the saves'],
-      ['card', 'Settings'],
+      ['restore', 'Restore'],
       ['history', 'History'],
+      ['settings', 'Settings'],
     ])
-  })
-
-  it('frames the list of the backups to restore', () => {
-    expect(windows(show(BackupRestore))).toEqual([['page-window', null]])
   })
 
   it('frames the buffer, the favourites and the two owners of the Transfer tab, not the card of an item', () => {
@@ -110,7 +106,7 @@ describe('windows of the tabs', () => {
   })
 
   it('never puts a window inside a window', async () => {
-    for (const view of [CharactersView, ItemsView, CollectionView, BackupSettings, ScansView, MoveView]) {
+    for (const view of [CharactersView, ItemsView, CollectionView, BackupView, ScansView, MoveView]) {
       const w = show(view)
       expect(w.find('.window .window').exists()).toBe(false)
       w.unmount()

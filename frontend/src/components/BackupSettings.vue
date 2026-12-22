@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { BackupSettings } from '../api'
-import { backups, keepOverview, readBackups } from '../backups'
-import BackupHistory from './BackupHistory.vue'
-import BackupState from './BackupState.vue'
-import { usePolling } from '../polling'
+import { backups, keepOverview } from '../backups'
 import { store, toast, toastError } from '../store'
 import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
 import { t } from '../i18n'
 
-// Settings sub-tab of the Backups tab: the state of the backups, the settings of the copy of the saves into a dated
-// folder per mode, and the history.
+// Settings window of the Backups tab: the settings of the copy of the saves into a dated folder per mode.
 
 // ------------------------------------------------------------------ state
 const overview = computed(() => backups.overview)
@@ -127,29 +123,6 @@ const gitRepoClass = computed(() => {
   return r && (!r.gitFound || r.error) ? 'error-text' : 'faint'
 })
 
-/**
- * Reads the state and the history. The route of the state also serves the settings, ignored here: the form is only
- * filled from the kept configuration.
- */
-async function load() {
-  try {
-    await readBackups()
-  } catch (e) {
-    toastError(e)
-  }
-}
-
-/** refreshes the state and the history, without touching the form */
-async function refresh() {
-  try {
-    await readBackups()
-  } catch {
-    // backend stopped: the banner of the header already says so
-  }
-}
-
-usePolling(load, refresh)
-
 // ------------------------------------------------------------------ actions
 async function saveBackup() {
   savingBackup.value = true
@@ -180,139 +153,120 @@ async function saveBackup() {
 </script>
 
 <template>
-  <div class="backup-settings">
-    <div class="window-page">
-      <BackupState />
+  <section class="settings window">
+    <h2 class="window-title">{{ t('backup.tab.settings') }}</h2>
+    <div class="window-body">
+      <header class="card-head">
+        <p class="intro muted">{{ t('backup.intro') }}</p>
+      </header>
 
-      <!-- ============================================================ copies -->
-      <section class="card window">
-        <h2 class="window-title">{{ t('backup.tab.settings') }}</h2>
-        <div class="window-body">
-          <header class="card-head">
-            <p class="intro muted">{{ t('backup.intro') }}</p>
-          </header>
+      <form class="form" @submit.prevent="saveBackup">
+        <label class="check main">
+          <input v-model="enabled" type="checkbox" />
+          <span>{{ t('backup.enabled') }}</span>
+        </label>
 
-          <form class="form" @submit.prevent="saveBackup">
-            <label class="check main">
-              <input v-model="enabled" type="checkbox" />
-              <span>{{ t('backup.enabled') }}</span>
+        <label class="field">
+          <span class="label">{{ t('backup.dir') }}</span>
+          <input v-model="dir" type="text" spellcheck="false" placeholder="D:\D2R Backups" />
+          <small class="faint">
+            {{ t('backup.dirHint') }} <code>{{ example }}</code>.
+          </small>
+        </label>
+
+        <!-- outside the greyed frames: the immediate copy also deletes the oldest copies -->
+        <label class="field kept">
+          <span class="label">{{ t('backup.keptCopies') }}</span>
+          <input v-model.number="keptCopies" type="number" min="0" step="1" class="num" />
+          <small class="faint">{{ t('backup.keptCopiesHint') }}</small>
+        </label>
+
+        <fieldset class="when" :disabled="!enabled">
+          <legend class="label">{{ t('backup.when') }}</legend>
+          <label class="check">
+            <input v-model="onStartup" type="checkbox" />
+            <span>{{ t('backup.onStartup') }}</span>
+          </label>
+          <div class="line">
+            <span>{{ t('backup.game') }}</span>
+            <input v-model.number="gameInterval" type="number" min="0" max="1440" step="1" class="num" />
+            <span>{{ t('backup.gameAfter') }}</span>
+            <small class="faint">{{ t('backup.gameHint') }}</small>
+          </div>
+          <div class="line">
+            <label class="check">
+              <input v-model="dailyOn" type="checkbox" />
+              <span>{{ t('backup.daily') }}</span>
             </label>
+            <span class="time" :class="{ off: !dailyOn }">
+              <select v-model="dailyHour" :disabled="!dailyOn" :aria-label="t('backup.hour')">
+                <option v-for="h in HOURS" :key="h" :value="h">{{ h }}</option>
+              </select>
+              <span>:</span>
+              <select v-model="dailyMinute" :disabled="!dailyOn" :aria-label="t('backup.minute')">
+                <option v-for="m in MINUTES" :key="m" :value="m">{{ m }}</option>
+              </select>
+            </span>
+            <small class="faint">{{ t('backup.dailyHint') }}</small>
+          </div>
+        </fieldset>
 
-            <label class="field">
-              <span class="label">{{ t('backup.dir') }}</span>
-              <input v-model="dir" type="text" spellcheck="false" placeholder="D:\D2R Backups" />
-              <small class="faint">
-                {{ t('backup.dirHint') }} <code>{{ example }}</code>.
-              </small>
-            </label>
-
-            <!-- outside the greyed frames: the immediate copy also deletes the oldest copies -->
-            <label class="field kept">
-              <span class="label">{{ t('backup.keptCopies') }}</span>
-              <input v-model.number="keptCopies" type="number" min="0" step="1" class="num" />
-              <small class="faint">{{ t('backup.keptCopiesHint') }}</small>
-            </label>
-
-            <fieldset class="when" :disabled="!enabled">
-              <legend class="label">{{ t('backup.when') }}</legend>
-              <label class="check">
-                <input v-model="onStartup" type="checkbox" />
-                <span>{{ t('backup.onStartup') }}</span>
-              </label>
-              <div class="line">
-                <span>{{ t('backup.game') }}</span>
-                <input v-model.number="gameInterval" type="number" min="0" max="1440" step="1" class="num" />
-                <span>{{ t('backup.gameAfter') }}</span>
-                <small class="faint">{{ t('backup.gameHint') }}</small>
-              </div>
-              <div class="line">
-                <label class="check">
-                  <input v-model="dailyOn" type="checkbox" />
-                  <span>{{ t('backup.daily') }}</span>
-                </label>
-                <span class="time" :class="{ off: !dailyOn }">
-                  <select v-model="dailyHour" :disabled="!dailyOn" :aria-label="t('backup.hour')">
-                    <option v-for="h in HOURS" :key="h" :value="h">{{ h }}</option>
-                  </select>
-                  <span>:</span>
-                  <select v-model="dailyMinute" :disabled="!dailyOn" :aria-label="t('backup.minute')">
-                    <option v-for="m in MINUTES" :key="m" :value="m">{{ m }}</option>
-                  </select>
-                </span>
-                <small class="faint">{{ t('backup.dailyHint') }}</small>
-              </div>
-            </fieldset>
-
-            <!-- git follows the checkbox of the automatic copy: greyed while it is not checked -->
-            <fieldset class="when" :disabled="!enabled">
-              <legend class="label">{{ t('backup.git') }}</legend>
-              <label class="check">
-                <input v-model="git" type="checkbox" :disabled="!gitUsable && !git" />
-                <span>{{ t('backup.gitEnabled') }}</span>
-              </label>
-              <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
-              <small class="git-repo" :class="gitRepoClass">{{ gitRepoLine }}</small>
-              <label class="field" :class="{ off: !git }">
-                <span class="label">{{ t('backup.gitMessage') }}</span>
-                <span class="msg-line">
-                  <input
-                    v-model="gitMessage"
-                    type="text"
-                    maxlength="200"
-                    spellcheck="false"
-                    :disabled="!git"
-                    :placeholder="defaultGitMessage"
-                  />
-                  <button
-                    type="button"
-                    class="small"
-                    :disabled="!git || gitMessage === defaultGitMessage"
-                    @click="gitMessage = defaultGitMessage"
-                  >
-                    {{ t('backup.gitMessageReset') }}
-                  </button>
-                </span>
-                <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
-              </label>
-              <label class="field ssh-key" :class="{ off: !git }">
-                <span class="label">{{ t('backup.gitSshKey') }}</span>
-                <input
-                  v-model="gitSshKey"
-                  type="text"
-                  spellcheck="false"
-                  :disabled="!git"
-                  :placeholder="t('backup.gitSshKeyPlaceholder')"
-                />
-                <small class="faint">{{ t('backup.gitSshKeyHint') }}</small>
-              </label>
-              <small class="faint">{{ t('backup.gitHint') }}</small>
-            </fieldset>
-
-            <div class="actions">
-              <button type="submit" class="primary" :disabled="savingBackup">
-                {{ t('backup.save') }}
+        <!-- git follows the checkbox of the automatic copy: greyed while it is not checked -->
+        <fieldset class="when" :disabled="!enabled">
+          <legend class="label">{{ t('backup.git') }}</legend>
+          <label class="check">
+            <input v-model="git" type="checkbox" :disabled="!gitUsable && !git" />
+            <span>{{ t('backup.gitEnabled') }}</span>
+          </label>
+          <small v-if="!enabled" class="faint">{{ t('backup.gitOff') }}</small>
+          <small class="git-repo" :class="gitRepoClass">{{ gitRepoLine }}</small>
+          <label class="field" :class="{ off: !git }">
+            <span class="label">{{ t('backup.gitMessage') }}</span>
+            <span class="msg-line">
+              <input
+                v-model="gitMessage"
+                type="text"
+                maxlength="200"
+                spellcheck="false"
+                :disabled="!git"
+                :placeholder="defaultGitMessage"
+              />
+              <button
+                type="button"
+                class="small"
+                :disabled="!git || gitMessage === defaultGitMessage"
+                @click="gitMessage = defaultGitMessage"
+              >
+                {{ t('backup.gitMessageReset') }}
               </button>
-            </div>
-          </form>
-        </div>
-      </section>
+            </span>
+            <small class="faint">{{ t('backup.gitMessageHint', { example: gitMessageExample }) }}</small>
+          </label>
+          <label class="field ssh-key" :class="{ off: !git }">
+            <span class="label">{{ t('backup.gitSshKey') }}</span>
+            <input
+              v-model="gitSshKey"
+              type="text"
+              spellcheck="false"
+              :disabled="!git"
+              :placeholder="t('backup.gitSshKeyPlaceholder')"
+            />
+            <small class="faint">{{ t('backup.gitSshKeyHint') }}</small>
+          </label>
+          <small class="faint">{{ t('backup.gitHint') }}</small>
+        </fieldset>
 
-      <BackupHistory />
+        <div class="actions">
+          <button type="submit" class="primary" :disabled="savingBackup">
+            {{ t('backup.save') }}
+          </button>
+        </div>
+      </form>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.backup-settings {
-  height: 100%;
-}
-.window-page {
-  gap: var(--window-gap);
-}
-/* the state keeps the height of its content, the settings and the history share the rest */
-.window-page > .state {
-  flex: none;
-}
 .window-body {
   padding: 14px 16px 18px;
 }
@@ -329,8 +283,9 @@ async function saveBackup() {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px 0 18px;
-  border-bottom: 1px solid var(--border);
+  padding: 16px 0 0;
+  /* a long path wraps: it never widens the window */
+  overflow-wrap: anywhere;
 }
 .field {
   display: flex;
@@ -359,6 +314,8 @@ async function saveBackup() {
   border-radius: var(--radius);
   padding: 10px 14px 12px;
   margin: 0;
+  /* a fieldset is otherwise never narrower than its content */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -413,6 +370,7 @@ code {
 }
 .msg-line input {
   flex: 1;
+  min-width: 0;
 }
 .msg-line button {
   white-space: nowrap;

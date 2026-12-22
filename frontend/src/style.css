@@ -103,7 +103,7 @@
   /* minimum height of the item list of a sheet (character, shared stash): in a window that is too low, the list keeps
      this height and the whole sheet scrolls (.detail.scroll) to reach it */
   --list-min-height: 300px;
-  /* maximum width of the centred pages (the one of the Backups and Scans tabs, reused by Transfer › Favourites) */
+  /* maximum width of the centred pages (the one of the Collection and Scans tabs, reused by Transfer › Favourites) */
   --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   /* rim and deep shadow of what floats over the page */

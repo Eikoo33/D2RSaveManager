@@ -1,12 +1,11 @@
 <script setup lang="ts">
-// Restore sub-tab of the Backups tab: the dated backups (the most recent first), the characters of a backup, then the
-// read-only sheet of one of them.
+// Restore window of the Backups tab: the dated backups (the most recent first), then the characters of a backup. The
+// read-only sheet of one of them takes the place of the whole page.
 import { computed, onActivated, onDeactivated, onMounted, ref, watch } from 'vue'
 import { api, ApiError, type BackupCopy, type CharacterInfo } from '../api'
-import { backups, readOverview } from '../backups'
+import { backups } from '../backups'
 import { confirmDialog, folderLabel } from '../dialogs'
 import { locale, t, tCount } from '../i18n'
-import { usePolling } from '../polling'
 import { changed, store } from '../store'
 import { noSaveInMode } from '../gameMode'
 import CharacterCard from './CharacterCard.vue'
@@ -16,7 +15,7 @@ const copies = ref<BackupCopy[]>([])
 const loading = ref(true)
 /** reading of the backups refused: the message of the API */
 const error = ref('')
-/** no backup folder set (`BAD_REQUEST`): sends to the Settings sub-tab */
+/** no backup folder set (`BAD_REQUEST`): sends to the Settings window */
 const noFolder = ref(false)
 
 /** open backup, its characters and their reading */
@@ -34,15 +33,6 @@ const restoring = ref(false)
  */
 const restored = ref<{ done: string; setAside: { before: string; path: string; after: string } | null } | null>(null)
 const restoreError = ref('')
-
-/** reads the state of the backups: a new last run makes the list be read again */
-async function readState() {
-  try {
-    await readOverview()
-  } catch {
-    // backend stopped: the banner of the header already says so
-  }
-}
 
 /** refused action on a dated backup (folder opened, deletion): the message of the API, cleared at the next try */
 const actionError = ref('')
@@ -69,7 +59,7 @@ async function deleteCopy(c: BackupCopy) {
   if (!ok) return
   await act(async () => {
     await api.deleteBackupCopy(c.day)
-    await reload()
+    await readCopies()
   })
 }
 
@@ -100,17 +90,8 @@ async function readCopies() {
   }
 }
 
-/** reads the backups again, with their state */
-async function reload() {
-  void readState()
-  await readCopies()
-}
-
-// the state is read every 5 seconds while the sub-tab is shown: it tells the end of an automatic run
-usePolling(readState, readState)
-
-// the backups are read again each time the sub-tab comes back (kept alive): a backup made or a folder set in the
-// meantime appears; and when a run ends while they are shown
+// the backups are read again each time the tab comes back (kept alive): a backup made in the meantime appears; and,
+// while they are shown, when a run ends or when another backup folder is set
 let shown = true
 onMounted(readCopies)
 onActivated(() => {
@@ -120,9 +101,11 @@ onActivated(() => {
 })
 onDeactivated(() => (shown = false))
 watch(
-  () => backups.finishedRuns,
-  () => {
-    if (shown) void readCopies()
+  [() => backups.finishedRuns, () => backups.overview?.dir],
+  ([runs, dir], [runsBefore, dirBefore]) => {
+    // the first state known names the folder whose backups are already being read
+    const otherFolder = dirBefore !== undefined && dir !== dirBefore
+    if (shown && (runs !== runsBefore || otherFolder)) void readCopies()
   },
 )
 
@@ -158,7 +141,7 @@ watch(
   () => {
     copy.value = null
     opened.value = null
-    void reload()
+    void readCopies()
   },
 )
 
@@ -200,99 +183,97 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
 </script>
 
 <template>
-  <div class="backup-restore">
-    <!-- read-only sheet of a character of the backup, under the banner of the backup -->
-    <template v-if="copy && opened">
-      <div class="backup-banner">
-        <button type="button" class="back small" @click="opened = null">← {{ t('restore.backToCharacters') }}</button>
-        <span class="label">{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</span>
-        <button type="button" class="restore primary" :disabled="restoring" @click="restore(opened, copy)">
-          {{ t('restore.restore') }}
-        </button>
-      </div>
-      <div v-if="restored" class="outcome restored">
-        <p>{{ restored.done }}</p>
-        <p v-if="restored.setAside">
-          {{ restored.setAside.before }}<code class="path">{{ restored.setAside.path }}</code
-          >{{ restored.setAside.after }}
-        </p>
-        <p v-else>{{ t('restore.notReplaced') }}</p>
-      </div>
-      <p v-if="restoreError" class="outcome error-text">{{ restoreError }}</p>
-      <div class="sheet window">
-        <CharacterDetail :character="opened" :backup-day="copy.day" :folders="[]" @close="opened = null" />
-      </div>
-    </template>
-    <!-- characters of the backup -->
-    <div v-else-if="copy" class="window-page">
-      <div class="page-window window">
-        <div class="head title-strip">
-          <button type="button" class="back small" @click="copy = null">← {{ t('restore.backToCopies') }}</button>
-          <h2>{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</h2>
-        </div>
-        <div class="page window-body">
-          <div v-if="charactersLoading" class="empty">{{ t('loading') }}</div>
-          <p v-else-if="charactersError" class="error-text">{{ charactersError }}</p>
-          <div v-else-if="characters.length === 0" class="empty">{{ t('restore.noCharacters') }}</div>
-          <section v-for="sec in sections" :key="sec.folder" class="section">
-            <h3 class="section-title">
-              {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
-            </h3>
-            <div class="grid">
-              <CharacterCard v-for="c in sec.items" :key="c.id" :character="c" @click="openCharacter(c)" />
-            </div>
-          </section>
-        </div>
-      </div>
+  <!-- read-only sheet of a character of the backup, under the banner of the backup: it covers the page -->
+  <div v-if="copy && opened" class="backup-sheet">
+    <div class="backup-banner">
+      <button type="button" class="back small" @click="opened = null">← {{ t('restore.backToCharacters') }}</button>
+      <span class="label">{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</span>
+      <button type="button" class="restore primary" :disabled="restoring" @click="restore(opened, copy)">
+        {{ t('restore.restore') }}
+      </button>
     </div>
-    <!-- dated backups -->
-    <div v-else class="window-page">
-      <div class="page-window window">
-        <div class="page window-body">
-          <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
-          <div v-if="loading" class="empty">{{ t('loading') }}</div>
-          <template v-else-if="error">
-            <p class="error-text">{{ error }}</p>
-            <p v-if="noFolder" class="hint muted">{{ t('restore.noFolder') }}</p>
-          </template>
-          <div v-else-if="copies.length === 0" class="empty">{{ noSaveInMode ?? t('restore.none') }}</div>
-          <div v-else class="copies">
-            <div v-for="c in copies" :key="c.day" class="copy-row">
-              <button type="button" class="copy" @click="openCopy(c)">
-                <span class="date">{{ formatDay(c.date) }}</span>
-                <span class="count muted">{{
-                  tCount('count.characters', c.characterCount, { n: c.characterCount })
-                }}</span>
-              </button>
-              <button
-                type="button"
-                class="ghost open-copy-folder"
-                :title="t('restore.openCopyFolder', { date: formatDay(c.date) })"
-                :aria-label="t('restore.openCopyFolder', { date: formatDay(c.date) })"
-                @click="act(() => api.openBackupCopyFolder(c.day))"
-              >
-                📂
-              </button>
-              <button
-                type="button"
-                class="ghost delete-copy"
-                :title="t('restore.deleteCopy', { date: formatDay(c.date) })"
-                :aria-label="t('restore.deleteCopy', { date: formatDay(c.date) })"
-                @click="deleteCopy(c)"
-              >
-                🗑
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div v-if="restored" class="outcome restored">
+      <p>{{ restored.done }}</p>
+      <p v-if="restored.setAside">
+        {{ restored.setAside.before }}<code class="path">{{ restored.setAside.path }}</code
+        >{{ restored.setAside.after }}
+      </p>
+      <p v-else>{{ t('restore.notReplaced') }}</p>
+    </div>
+    <p v-if="restoreError" class="outcome error-text">{{ restoreError }}</p>
+    <div class="sheet window">
+      <CharacterDetail :character="opened" :backup-day="copy.day" :folders="[]" @close="opened = null" />
     </div>
   </div>
+  <!-- characters of the backup -->
+  <section v-else-if="copy" class="restore window">
+    <div class="head title-strip">
+      <button type="button" class="back small" @click="copy = null">← {{ t('restore.backToCopies') }}</button>
+      <h2>{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</h2>
+    </div>
+    <div class="page window-body">
+      <div v-if="charactersLoading" class="empty">{{ t('loading') }}</div>
+      <p v-else-if="charactersError" class="error-text">{{ charactersError }}</p>
+      <div v-else-if="characters.length === 0" class="empty">{{ t('restore.noCharacters') }}</div>
+      <section v-for="sec in sections" :key="sec.folder" class="section">
+        <h3 class="section-title">
+          {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
+        </h3>
+        <div class="grid">
+          <CharacterCard v-for="c in sec.items" :key="c.id" :character="c" @click="openCharacter(c)" />
+        </div>
+      </section>
+    </div>
+  </section>
+  <!-- dated backups -->
+  <section v-else class="restore window">
+    <h2 class="window-title">{{ t('backup.tab.restore') }}</h2>
+    <div class="page window-body">
+      <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
+      <div v-if="loading" class="empty">{{ t('loading') }}</div>
+      <template v-else-if="error">
+        <p class="error-text">{{ error }}</p>
+        <p v-if="noFolder" class="hint muted">{{ t('restore.noFolder') }}</p>
+      </template>
+      <div v-else-if="copies.length === 0" class="empty">{{ noSaveInMode ?? t('restore.none') }}</div>
+      <div v-else class="copies">
+        <div v-for="c in copies" :key="c.day" class="copy-row">
+          <button type="button" class="copy" @click="openCopy(c)">
+            <span class="date">{{ formatDay(c.date) }}</span>
+            <span class="count muted">{{
+              tCount('count.characters', c.characterCount, { n: c.characterCount })
+            }}</span>
+          </button>
+          <button
+            type="button"
+            class="ghost open-copy-folder"
+            :title="t('restore.openCopyFolder', { date: formatDay(c.date) })"
+            :aria-label="t('restore.openCopyFolder', { date: formatDay(c.date) })"
+            @click="act(() => api.openBackupCopyFolder(c.day))"
+          >
+            📂
+          </button>
+          <button
+            type="button"
+            class="ghost delete-copy"
+            :title="t('restore.deleteCopy', { date: formatDay(c.date) })"
+            :aria-label="t('restore.deleteCopy', { date: formatDay(c.date) })"
+            @click="deleteCopy(c)"
+          >
+            🗑
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.backup-restore {
-  height: 100%;
+/* over the four windows, which BackupView hides */
+.backup-sheet {
+  position: absolute;
+  inset: 0;
+  visibility: visible;
   display: flex;
   flex-direction: column;
 }

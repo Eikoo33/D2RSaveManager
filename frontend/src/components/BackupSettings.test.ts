@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
@@ -10,47 +10,45 @@ import {
 } from '../api'
 import { store } from '../store'
 import { config } from '../config'
-import { backups, newBackups } from '../backups'
-import { backupOverview, backupRun, DEFAULT_MESSAGE, runPage } from '../backups.fixture'
+import { backups, keepOverview, newBackups } from '../backups'
+import { backupOverview, DEFAULT_MESSAGE } from '../backups.fixture'
 import BackupSettings from './BackupSettings.vue'
 
 /** default commit message served by the backend when the interface is in French */
 const DEFAULT_MESSAGE_FR = 'Sauvegarde D2R du {date} à {time} ({trigger})'
 const NOW = new Date(2026, 11, 8, 9, 5, 7)
-const NEXT_DAILY = new Date(2026, 11, 8, 22, 0).getTime()
 
 /** state of the backups with this git repository, the fields not given being those of a folder outside a repository */
 const overview = (gitRepo: Partial<GitRepo>): BackupOverview =>
   backupOverview({ gitRepo: { ...backupOverview().gitRepo, ...gitRepo } })
 
-let runs: MockInstance<typeof api.backupRuns>
-
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+  vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
   localStorage.clear()
   Object.assign(backups, newBackups())
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
-  runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(runPage([]))
   config.backup = null
   config.version = undefined
   vi.spyOn(api, 'settings')
+  vi.spyOn(api, 'backup')
 })
 
 afterEach(() => {
   vi.useRealTimers()
-  // the settings come from the kept configuration: the sub-tab never reads those of the application again
+  // the settings come from the kept configuration, the state from the tab: this window reads neither
   expect(api.settings).not.toHaveBeenCalled()
+  expect(api.backup).not.toHaveBeenCalled()
 })
 
-/** the sub-tab mounted: kept settings and state served by the API, both taken from `o` */
+/** the window mounted: kept settings and state read by the tab, both taken from `o` */
 async function view(o: Partial<BackupOverview> = {}) {
   config.backup = { ...overview({}), ...o }
   config.version = 1
-  vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), ...o })
+  keepOverview({ ...overview({}), ...o })
   const w = mount(BackupSettings)
   await flushPromises()
   return w
@@ -58,10 +56,6 @@ async function view(o: Partial<BackupOverview> = {}) {
 type W = Awaited<ReturnType<typeof view>>
 
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
-/** facts of the state window: the label and the value of each */
-const facts = (w: W) =>
-  w.findAll('.state-facts dt').map((dt, i) => [dt.text(), w.findAll('.state-facts dd')[i].text()])
-const runButton = (w: W) => w.get('.state button.run')
 const saveButton = (w: W) => w.get('form button[type="submit"]')
 /** values of the form in the order of the page: checked or not for a box, the value otherwise */
 const values = (w: W) =>
@@ -70,7 +64,6 @@ const values = (w: W) =>
     .map((e) =>
       e.element instanceof HTMLInputElement && e.element.type === 'checkbox' ? e.element.checked : e.element.value,
     )
-const rows = (w: W) => w.findAll('.history-row')
 
 async function gitLine(gitRepo: Partial<GitRepo>) {
   const w = await view({ gitRepo: overview(gitRepo).gitRepo })
@@ -78,14 +71,10 @@ async function gitLine(gitRepo: Partial<GitRepo>) {
   return { text: line.text(), classes: line.classes() }
 }
 
-describe('Settings sub-tab of the backups', () => {
-  it('shows the state window, then the title, the introduction and the settings received, in English', async () => {
-    const w = await view({ nextDailyAt: NEXT_DAILY })
-    expect(facts(w)).toEqual([
-      ['Last backup:', 'No backup yet.'],
-      ['Next daily backup:', '12/08/2026, 10:00 PM'],
-    ])
-    expect(w.get('.card h2').text()).toBe('Settings')
+describe('Settings window of the backups', () => {
+  it('shows its title, the introduction and the settings received, in English', async () => {
+    const w = await view()
+    expect(w.get('h2.window-title').text()).toBe('Settings')
     expect(w.get('.intro').text()).toBe(
       'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
         'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
@@ -103,8 +92,6 @@ describe('Settings sub-tab of the backups', () => {
     // Save is the main button of the tab, alone at the foot of the form
     expect(w.findAll('button.primary').map((b) => b.text())).toEqual(['Save'])
     expect(w.findAll('.actions button')).toHaveLength(1)
-    expect(w.get('.list-empty').text()).toBe('No backup yet.')
-    expect(w.find('.pager').exists()).toBe(false)
   })
 
   it('disables the “When” and “Git” blocks while the box of the automatic backup is not checked', async () => {
@@ -123,9 +110,7 @@ describe('Settings sub-tab of the backups', () => {
   })
 
   it('shows no git repository until the state is read', async () => {
-    vi.spyOn(api, 'backup').mockReturnValue(new Promise(() => {}))
     const w = mount(BackupSettings)
-    await flushPromises()
     expect(w.get('.git-repo').text()).toBe('')
     expect(w.get('.git-repo').classes()).toContain('faint')
   })
@@ -185,7 +170,7 @@ describe('Settings sub-tab of the backups', () => {
       gitMessage: DEFAULT_MESSAGE_FR,
       defaultGitMessage: DEFAULT_MESSAGE_FR,
     })
-    expect(w.get('.card h2').text()).toBe('Paramétrage')
+    expect(w.get('h2.window-title').text()).toBe('Paramétrage')
     expect(w.get('.intro').text()).toBe(
       "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du " +
         'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
@@ -201,11 +186,8 @@ describe('Settings sub-tab of the backups', () => {
     expect(w.text()).toContain('Faire un backup des sauvegardes automatiquement')
   })
 
-  it('shows the error of the reading of the state; default form without a configuration', async () => {
-    vi.spyOn(api, 'backup').mockRejectedValue(new ApiError(500, 'IO', 'Server unavailable'))
+  it('keeps its default values until the settings are read', async () => {
     const w = mount(BackupSettings)
-    await flushPromises()
-    expect(toasts()).toEqual([['error', 'Server unavailable']])
     expect(values(w)).toEqual([false, '', '10', true, '30', true, '22', '00', false, '', ''])
     // configuration read afterwards (backend reached again): the form is filled
     config.backup = overview({})
@@ -213,14 +195,10 @@ describe('Settings sub-tab of the backups', () => {
     expect(values(w)).toEqual([true, '/backups', '10', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
   })
 
-  it('fills the form from the kept configuration, not from the state read on mount', async () => {
+  it('fills the form from the kept configuration, not from the state that the tab has read', () => {
     config.backup = { ...overview({}), dir: '/kept' }
-    const backup = vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), dir: '/read/again' })
-    const w = mount(BackupSettings)
-    await flushPromises()
-    // a single call, for the state (last backup, git repository, next backups)
-    expect(backup).toHaveBeenCalledOnce()
-    expect(values(w)[1]).toBe('/kept')
+    keepOverview({ ...overview({}), dir: '/read/again' })
+    expect(values(mount(BackupSettings))[1]).toBe('/kept')
   })
 })
 
@@ -345,18 +323,16 @@ describe('commit message', () => {
     expect(button.attributes('disabled')).toBe('')
   })
 
-  it('follows the default message of the answers of “Save” and “Back up now”', async () => {
+  it('follows the default message of the answer of “Save”, then of the state read again', async () => {
     const w = await view({ git: true })
     const placeholder = () => w.get('.msg-line input').attributes('placeholder')
     vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), git: true, defaultGitMessage: 'after the save' })
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(placeholder()).toBe('after the save')
-    const answer = { ...overview({}), defaultGitMessage: 'after the backup', lastRun: backupRun(1) }
-    vi.spyOn(api, 'runBackup').mockResolvedValue(answer)
-    await runButton(w).trigger('click')
+    keepOverview({ ...overview({}), defaultGitMessage: 'read again' })
     await flushPromises()
-    expect(placeholder()).toBe('after the backup')
+    expect(placeholder()).toBe('read again')
   })
 
   it('a field not edited follows, alone, the message of the configuration read again (language saved)', async () => {
@@ -375,17 +351,6 @@ describe('commit message', () => {
     config.backup = { ...overview({}), git: true, gitMessage: 'new one' }
     await flushPromises()
     expect(input.element.value).toBe('my message')
-  })
-
-  it('neither the refresh nor “Back up now” changes the message of the field', async () => {
-    const w = await view({ git: true, gitMessage: 'old one' })
-    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'read again' })
-    vi.advanceTimersByTime(5000)
-    await flushPromises()
-    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), gitMessage: 'copied', lastRun: backupRun(1) })
-    await runButton(w).trigger('click')
-    await flushPromises()
-    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('old one')
   })
 
   it('disables the message and its button when git is not checked', async () => {
@@ -478,14 +443,14 @@ describe('saving of the settings', () => {
       git: true,
       gitMessage: 'Copy {date}',
       keptCopies: 0,
-      nextDailyAt: NEXT_DAILY,
+      gitRepo: { ...overview({}).gitRepo, repo: '/saves', branch: 'main' },
     })
     await flushPromises()
     expect(values(w)).toEqual([true, '/mnt/d/copies', '0', false, '0', false, '22', '00', true, 'Copy {date}', ''])
     // the answer replaces the kept configuration
     expect(config.backup).toEqual(expect.objectContaining({ dir: '/mnt/d/copies', gitMessage: 'Copy {date}' }))
-    // … and the state window follows it
-    expect(facts(w)[1]).toEqual(['Next daily backup:', '12/08/2026, 10:00 PM'])
+    // … and the state shared with the other windows
+    expect(backups.overview?.gitRepo.repo).toBe('/saves')
     expect(toasts()).toEqual([['ok', 'Backup settings saved']])
     expect(saveButton(w).attributes('disabled')).toBeUndefined()
   })
@@ -517,96 +482,8 @@ describe('settings changed elsewhere', () => {
     expect(toasts()).toEqual([['error', message]])
     expect(values(w)).toEqual([true, '/others', '10', true, '30', true, '22', '00', false, 'Elsewhere', ''])
     expect(config.version).toBe(2)
-    // read again by the kept configuration, because of the refusal: the only case where this sub-tab causes it
+    // read again by the kept configuration, because of the refusal: the only case where this window causes it
     vi.mocked(api.settings).mockClear()
-  })
-})
-
-describe('Back up now', () => {
-  it('goes back to the first page of the history', async () => {
-    runs.mockResolvedValue(runPage([backupRun(1)], 45))
-    const w = await view()
-    await w.get('.pager button[title="Next page"]').trigger('click')
-    await flushPromises()
-    const last = backupRun(2, { copiedFiles: 3 })
-    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), lastRun: last })
-    runs.mockResolvedValue(runPage([last, backupRun(1)], 46))
-    await runButton(w).trigger('click')
-    await flushPromises()
-    expect(runs).toHaveBeenLastCalledWith(0, 20)
-    expect(rows(w)).toHaveLength(2)
-  })
-})
-
-describe('history', () => {
-  it('stays in its own window, under the ones of the state and of the settings', async () => {
-    runs.mockResolvedValue(runPage([backupRun(1), backupRun(2)], 45))
-    const w = await view()
-    expect(w.findAll('.window').map((f) => f.get('h2').text())).toEqual(['Backup of the saves', 'Settings', 'History'])
-    expect(w.findAll('.history .history-row')).toHaveLength(2)
-  })
-
-  it('takes the remembered page size, or 20 when it is unreadable', async () => {
-    localStorage.setItem('d2r.backupPageSize', '50')
-    // the size is read once, when the interface is loaded
-    Object.assign(backups, newBackups())
-    await view()
-    expect(runs).toHaveBeenLastCalledWith(0, 50)
-    localStorage.setItem('d2r.backupPageSize', 'abc')
-    Object.assign(backups, newBackups())
-    await view()
-    expect(runs).toHaveBeenLastCalledWith(0, 20)
-  })
-})
-
-describe('refresh', () => {
-  it('reads the state and the history every 5 s without touching the form, and stops when unmounted', async () => {
-    const w = await view()
-    const backup = vi.mocked(api.backup)
-    expect(backup).toHaveBeenCalledTimes(1)
-    await w.get('input[type="text"]').setValue('/being/typed')
-    backup.mockResolvedValue({ ...overview({}), dir: '/other', running: true })
-    runs.mockResolvedValue(runPage([backupRun(8)]))
-    vi.advanceTimersByTime(5000)
-    await flushPromises()
-    expect(backup).toHaveBeenCalledTimes(2)
-    expect(w.get('.run-reason').text()).toBe('Backup in progress…')
-    expect(rows(w)).toHaveLength(1)
-    expect(values(w)[1]).toBe('/being/typed')
-    backup.mockRejectedValue(new ApiError(0, 'OFFLINE', 'offline'))
-    vi.advanceTimersByTime(5000)
-    await flushPromises()
-    expect(backup).toHaveBeenCalledTimes(3)
-    expect(toasts()).toEqual([])
-    expect(w.get('.run-reason').text()).toBe('Backup in progress…')
-    w.unmount()
-    vi.advanceTimersByTime(20000)
-    expect(backup).toHaveBeenCalledTimes(3)
-  })
-
-  it('stops when the tab is hidden and starts again at once when it comes back', async () => {
-    config.backup = overview({})
-    const backup = vi.spyOn(api, 'backup').mockResolvedValue(overview({}))
-    const Host = {
-      components: { BackupSettings },
-      data: () => ({ show: true }),
-      template: '<KeepAlive><BackupSettings v-if="show" /></KeepAlive>',
-    }
-    const host = mount(Host)
-    await flushPromises()
-    expect(backup).toHaveBeenCalledTimes(1)
-    const vm = host.vm as unknown as { show: boolean }
-    vm.show = false
-    await flushPromises()
-    vi.advanceTimersByTime(20000)
-    expect(backup).toHaveBeenCalledTimes(1)
-    vm.show = true
-    await flushPromises()
-    expect(backup).toHaveBeenCalledTimes(2)
-    vi.advanceTimersByTime(5000)
-    expect(backup).toHaveBeenCalledTimes(3)
-    host.unmount()
-    vi.advanceTimersByTime(20000)
-    expect(backup).toHaveBeenCalledTimes(3)
+    vi.mocked(api.backup).mockClear()
   })
 })

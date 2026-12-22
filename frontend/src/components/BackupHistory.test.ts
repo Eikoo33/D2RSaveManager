@@ -192,7 +192,7 @@ describe('history of the backups', () => {
   })
 
   it('gives the causes the whole width of a narrow row, whose third column is the duration', () => {
-    const narrow = source.split('@media (max-width: 900px) {')[1].split('\n}')[0]
+    const narrow = source.split('@container settings-page (width <= 1300px) {')[1].split('\n}')[0]
     expect(narrow).toContain('.history-cause {\n    grid-column: 1 / -1;')
   })
 
