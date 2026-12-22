@@ -681,6 +681,20 @@ describe('banners and settings', () => {
 })
 
 describe('notifications', () => {
+  it('writes the text of a failure in the red of the errors, the text of the other messages in the ordinary colour', async () => {
+    const w = await open()
+    toast('Folder created', 'ok')
+    toast('Saves reloaded', 'info')
+    toast('Disk full', 'error')
+    await flushPromises()
+    expect(w.get('.toasts').attributes('aria-live')).toBe('polite')
+    expect(w.findAll('.toast .text').map((x) => [x.text(), x.classes('error-text')])).toEqual([
+      ['Folder created', false],
+      ['Saves reloaded', false],
+      ['Disk full', true],
+    ])
+  })
+
   it('a notification that stays has a named close button, reachable with the keyboard; the others have none', async () => {
     const w = await open()
     toast('Collection restored.', 'ok', null)

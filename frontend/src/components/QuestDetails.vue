@@ -86,7 +86,7 @@ const unfinished = computed(() =>
       <section class="rewards panel">
         <h4 class="panel-title">{{ t('quests.summary.rewards') }}</h4>
         <div v-for="g in rewards" :key="g.d" class="difficulty">
-          <h5>{{ t(`stats.${g.d}`) }}</h5>
+          <h5 class="sub-title">{{ t(`stats.${g.d}`) }}</h5>
           <ul>
             <li v-for="l in g.lines" :key="l.id">
               <span class="reward">★</span>{{ ' ' }}<span class="name">{{ l.name }}</span>{{ ' ' }}
@@ -99,7 +99,7 @@ const unfinished = computed(() =>
       <section class="unfinished panel">
         <h4 class="panel-title">{{ t('quests.summary.unfinished') }}</h4>
         <div v-for="g in unfinished" :key="g.d" class="difficulty">
-          <h5>{{ t(`stats.${g.d}`) }}</h5>
+          <h5 class="sub-title">{{ t(`stats.${g.d}`) }}</h5>
           <ul>
             <li v-if="g.untouched" class="untouched muted">
               {{ t('quests.summary.untouched', { count: g.lines.length }) }}
@@ -142,11 +142,9 @@ const unfinished = computed(() =>
 }
 /* summary: two framed panels one under the other; each difficulty under a small gold title, like the acts of the
    grid */
-h5 {
+.sub-title {
   margin: 6px 0 2px;
-  font-family: var(--display);
   font-size: 12.5px;
-  font-weight: 600;
   color: var(--gold);
 }
 ul {
@@ -203,7 +201,6 @@ li {
 }
 .quest-title h4 {
   margin: 0;
-  font-family: var(--display);
   font-size: 16px;
   font-weight: 600;
   color: var(--gold);

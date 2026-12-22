@@ -111,7 +111,7 @@ onUnmounted(() => clearTimeout(poll))
     <header class="top">
       <div class="brand">
         <img class="logo" src="/favicon.svg" alt="" aria-hidden="true" />
-        <h1>D2R Save Manager</h1>
+        <h1 class="app-name">D2R Save Manager</h1>
       </div>
       <!-- badge of Collection: its finds not seen yet, cleared when the tab is opened (collection.ts) -->
       <nav class="tabs" role="tablist">
@@ -202,8 +202,8 @@ onUnmounted(() => clearTimeout(poll))
 
     <div class="toasts" aria-live="polite">
       <TransitionGroup name="toast">
-        <div v-for="n in store.toasts" :key="n.id" class="toast" :class="n.kind">
-          <span class="text">{{ n.text }}</span>
+        <div v-for="n in store.toasts" :key="n.id" class="toast floats" :class="n.kind">
+          <span class="text" :class="{ 'error-text': n.kind === 'error' }">{{ n.text }}</span>
           <button
             v-if="n.closable"
             type="button"
@@ -358,15 +358,14 @@ onUnmounted(() => clearTimeout(poll))
   z-index: 200;
   max-width: 440px;
 }
+/* message of the last action: the dark plate of what floats (.floats of style.css), one gold hairline whatever its kind;
+   only the text of a failure is red (.error-text) */
 .toast {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: var(--radius-float);
-  background: #22301f;
-  border: 1px solid #3f6b37;
-  box-shadow: var(--shadow-float);
+  border-color: var(--gold);
 }
 /* for a notification that stays, its close button at the top right */
 .toast .text {
@@ -376,15 +375,6 @@ onUnmounted(() => clearTimeout(poll))
 .toast .close {
   flex: none;
   margin: -4px -6px 0 0;
-}
-.toast.error {
-  background: #3a1714;
-  border-color: #7a2e28;
-  color: #ffd5d0;
-}
-.toast.info {
-  background: var(--panel-3);
-  border-color: var(--border-strong);
 }
 .toast-enter-active,
 .toast-leave-active {

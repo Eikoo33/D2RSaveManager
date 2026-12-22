@@ -17,7 +17,7 @@ const LINKS = [
   <PopWindow :title="t('about')" :width="540" @close="emit('close')">
     <header>
       <img class="logo" src="/favicon.svg" alt="" aria-hidden="true" />
-      <h2 class="name">D2R Save Manager</h2>
+      <h2 class="name app-name">D2R Save Manager</h2>
       <span v-if="store.status" class="version badge">
         {{ t('about.version', { version: store.status.version }) }}
       </span>
@@ -65,6 +65,7 @@ header {
 }
 .name {
   font-size: 22px;
+  letter-spacing: 0.02em;
   color: var(--gold);
 }
 .license,

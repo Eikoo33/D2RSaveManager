@@ -65,10 +65,8 @@ function cancel() {
 }
 /* the question is the first line of the window, without a title strip */
 h3 {
-  font-family: var(--body);
   font-size: 17px;
   line-height: 1.3;
-  letter-spacing: 0;
   color: var(--gold-pale);
 }
 p {

@@ -180,15 +180,30 @@ body {
 h1,
 h2,
 h3 {
-  letter-spacing: 0.02em;
   margin: 0;
+  font-weight: 600;
 }
 
-h1,
-h2,
-h3,
+/* titles of windows, of grids and of groups, and tabs: the only ones in the display font. A name (character, item, quest,
+   skill, collection entry…) keeps the body font, even in a heading: a heading is a title by its class, never by its
+   tag */
+.app-name,
 .window-title,
-.panel-title {
+.title-strip > :is(h2, h3),
+.dialog-title,
+.section-title,
+.panel-title,
+.card-band,
+.group-title,
+.subgroup-title,
+.sub-title,
+.act-title,
+.block-title,
+.layout-title,
+.layout-tab-title,
+.legend-title,
+.depth-0 > .group-head,
+button[role='tab'] {
   font-family: var(--display);
   font-weight: 600;
 }
@@ -576,9 +591,7 @@ input::placeholder {
   padding: 6px 12px;
   border-bottom: 1px solid var(--gold-deep);
   background: linear-gradient(#17130f, #0c0a09);
-  font-family: var(--display);
   font-size: 14px;
-  font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--gold-pale);
 }
@@ -616,8 +629,8 @@ input::placeholder {
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
-/* what floats over the page (.floats: open list, menu, card of a collection entry; the blocks of a floating card):
-   rounded corners, a lighter gold rim, a deep shadow. The message of the last action keeps its own colours (App) */
+/* what floats over the page (.floats: open list, menu, card of a collection entry, message of the last action; the
+   blocks of a floating card): rounded corners, a lighter gold rim, a deep shadow */
 .floats,
 .card-column.floating > .card-block {
   border: 1px solid var(--gold-dim);
@@ -652,7 +665,7 @@ input::placeholder {
 }
 
 /* title of an inner block (panel, grid of items, favourite lists of an item): plain small capitals in gold, its count
-   in the font of the numbers; margins reset for an h4, title font set by the rule of h1, h2, h3 */
+   in the font of the numbers; margins reset for an h4 */
 .panel-title {
   margin: 0 0 6px;
   font-size: 12.5px;
@@ -749,10 +762,11 @@ input::placeholder {
   color: var(--q-inferior);
 }
 /* name of an item in a list (Items tab, favourites, item search): semi-bold, so that the colour of its quality reads (a
-   unique, almost white in a thin stroke) */
+   unique, almost white in a thin stroke). In a title band (copies of the item), it leaves the font of the titles */
 .item-name {
   font-family: var(--body);
   font-weight: 600;
+  letter-spacing: normal;
 }
 
 .scroll {
@@ -863,9 +877,7 @@ button[role='tab'] {
   background: none;
   box-shadow: none;
   color: var(--tab-color, var(--muted));
-  font-family: var(--display);
   font-size: var(--tab-size, 13.5px);
-  font-weight: 600;
   letter-spacing: var(--tab-spacing, 0.1em);
 }
 button[role='tab']:hover:not(:disabled) {

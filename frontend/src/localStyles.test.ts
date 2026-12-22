@@ -32,7 +32,8 @@ const found = (text: string, pattern: RegExp) =>
   [...new Set([...text.matchAll(pattern)].map(([, value]) => value.trim()))].sort()
 
 const SHARED_RADII = ['0', 'var(--radius)', 'var(--radius-float)', '50%']
-const SHARED_FONTS = ['var(--body)', 'var(--display)']
+// the display font belongs to the shared rule of the titles (style.css), never to a component
+const SHARED_FONTS = ['var(--body)']
 
 const colours = (text: string) => found(text, /(#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\))/gi)
 const localRadii = (text: string) =>
@@ -50,7 +51,6 @@ const SHADOW = 'black shadow'
 const FREE_ROOM = 'badge of the free room of a card: text, frame and background'
 const CHEST = 'drawing of the chest: wood and lock'
 const BANNER = 'background and text of a full-width message'
-const TOAST = 'background, frame and text of a success or of a failure'
 const HEADER = 'stone plate of the header and text of its tabs, values of the mockup'
 const HARDCORE = 'drawing of the hardcore banner'
 const TURQUOISE = 'turquoise of the new version banner, kept by its mockup'
@@ -70,10 +70,6 @@ const COLOURS: Allowed = {
     '#ffb3ab': BANNER,
     '#33280f': BANNER,
     '#ffd98a': BANNER,
-    '#22301f': TOAST,
-    '#3f6b37': TOAST,
-    '#7a2e28': TOAST,
-    '#ffd5d0': TOAST,
   },
   BackupSettings: {
     '#9fc7e8': TRIGGER,
@@ -190,11 +186,8 @@ describe('fixes of the local styles', () => {
 })
 
 describe('elements that float', () => {
-  it.each([
-    ['App', '.toast'],
-    ['StatSources', '.sources'],
-  ])('rounds the corners of %s (%s)', (component, selector) => {
-    expect(rule(component, selector)).toContain('border-radius: var(--radius-float);')
+  it('rounds the corners of the composition of a value', () => {
+    expect(rule('StatSources', '.sources')).toContain('border-radius: var(--radius-float);')
   })
 
   /** body of a rule of style.css; its selector is at the start of a line */
@@ -217,8 +210,12 @@ describe('elements that float', () => {
     expect(rule(component, selector)).not.toMatch(/border|background|box-shadow/)
   })
 
-  it('keeps the colours of the message of the last action, under the shared shadow', () => {
-    expect(rule('App', '.toast')).toContain('box-shadow: var(--shadow-float);')
+  it('gives every message of the last action the shared floating look, whatever its kind', () => {
+    expect(source('App')).toContain('class="toast floats"')
+    // its hairline is the full gold of the mockup, over the page
+    expect(rule('App', '.toast')).toContain('border-color: var(--gold);')
+    expect(rule('App', '.toast')).not.toMatch(/background|box-shadow|radius|[^-]color:/)
+    expect(source('App')).not.toMatch(/\.toast\.(ok|info|error)\b/)
   })
 
   it('rounds the entries of the buffer and of the favourites', () => {
@@ -278,10 +275,6 @@ describe('card of an item, a column of blocks', () => {
     expect(shared('.card-block .type-icon.small')).toContain('height: 26px !important;')
   })
 
-  it('writes the title band of a block in semi-bold Cinzel', () => {
-    expect(shared('.card-band')).toContain('font-family: var(--display);')
-    expect(shared('.card-band')).toContain('font-weight: 600;')
-  })
 })
 
 describe('shared style sheet', () => {

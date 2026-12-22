@@ -383,23 +383,25 @@ async function restore() {
       {{ t('detail.files', { files: character.files.join(', '), date: formatDate(character.lastModified) }) }}
     </div>
 
-    <!-- two columns: the tabs on the left; card of the item on the right, over the full height -->
+    <!-- tab bar, across the whole sheet -->
+    <div class="subtabs" role="tablist">
+      <button
+        v-for="k in tabs"
+        :key="k"
+        type="button"
+        role="tab"
+        :class="{ on: shownTab === k }"
+        :aria-selected="shownTab === k"
+        @click="tab = k"
+      >
+        {{ t(`detail.tab.${k}`) }}
+      </button>
+    </div>
+
+    <!-- two columns: the tab on the left; card of the item on the right, over the full height -->
     <div class="body">
       <div class="tabs-column">
-        <div class="subtabs" role="tablist">
-          <button
-            v-for="k in tabs"
-            :key="k"
-            type="button"
-            role="tab"
-            :class="{ on: shownTab === k }"
-            :aria-selected="shownTab === k"
-            @click="tab = k"
-          >
-            {{ t(`detail.tab.${k}`) }}
-          </button>
-        </div>
-        <!-- bar of the selection of items to move: under the tabs, whatever the tab -->
+        <!-- bar of the selection of items to move: above the tab, whatever it is -->
         <MoveSelectionBar v-if="!readOnly" />
         <!-- Items: action bar (move, filter) then the list by group -->
         <div v-if="shownTab === 'items'" class="tab-panel items" role="tabpanel" @keydown="onKey">
@@ -695,7 +697,6 @@ header {
 .portrait.abbr {
   display: grid;
   place-items: center;
-  font-family: var(--display);
   font-size: 26px;
   font-weight: 700;
   background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
@@ -757,24 +758,24 @@ h2 {
      window that is too low, the whole sheet scrolls */
   flex: 1 0 auto;
   display: grid;
-  /* on the left, the tabs take all the width left by the card of the item; the card, on the right, over the full
+  /* on the left, the tab takes all the width left by the card of the item; the card, on the right, over the full
      height, has a bounded width like the preview of the Items tab */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
 }
-/* from top to bottom: tab bar, selection bar, panel of the tab (which takes the rest of the height) */
+/* from top to bottom: selection bar, panel of the tab (which takes the rest of the height) */
 .tabs-column {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
 }
-/* tabs at the sizes of the mockup: the small ones as long as the six tabs, in French, do not fit on one line beside the
-   column of the item card */
+/* tabs at the sizes of the mockup: the small ones as long as the six tabs, in French, do not fit on one line of the
+   sheet (853 px at the full size, 661 px at the small one); a narrower sheet wraps them */
 .subtabs {
   --tab-side: 12px;
 }
-@container (width < 1250px) {
+@container (width < 860px) {
   .subtabs {
     --tab-side: 7px;
     --tab-size: 12px;
@@ -817,8 +818,6 @@ h2 {
   padding: 2px 0;
   cursor: pointer;
   text-align: left;
-  font-family: var(--display);
-  font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;

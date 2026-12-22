@@ -29,9 +29,7 @@ import { t } from '../i18n'
 .legend-title {
   padding-right: 12px;
   border-right: 1px solid var(--border);
-  font-family: var(--display);
   font-size: 12px;
-  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold-pale);
