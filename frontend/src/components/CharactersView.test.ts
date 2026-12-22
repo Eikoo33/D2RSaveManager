@@ -521,14 +521,14 @@ describe('Characters tab', () => {
     })
 
     it.each([
-      ['en', 'Sort', ['Name', 'Level', 'Date']],
-      ['fr', 'Trier', ['Nom', 'Niveau', 'Date']],
-    ] as const)('writes a label above the sort list, tied to it, and short values (%s)', async (language, label, values) => {
+      ['en', 'Sort', ['Name', 'Level', 'Last played']],
+      ['fr', 'Trier', ['Nom', 'Niveau', 'Dernière partie']],
+    ] as const)('writes a label above the sort list, tied to it, full values (%s)', async (language, label, all) => {
       store.status = { ...store.status!, language }
       const w = await page()
       const field = w.get('.toolbar label.form-field')
       expect(field.get('.field-label').text()).toBe(label)
-      expect(field.findAll('select option').map((o) => o.text())).toEqual(values)
+      expect(field.findAll('select option').map((o) => o.text())).toEqual(all)
     })
 
     it('filters by name, whatever the accents and the case', async () => {

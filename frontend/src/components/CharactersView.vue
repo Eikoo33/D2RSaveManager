@@ -727,5 +727,11 @@ select.on {
   .layout {
     --list-width: 236px;
   }
+  /* the longest values of the two labelled filters fit side by side only with tighter fields */
+  .layout.has-drawer .form-field select,
+  .layout.has-drawer .form-field :deep(.trigger) {
+    gap: 6px;
+    padding-inline: 4px;
+  }
 }
 </style>

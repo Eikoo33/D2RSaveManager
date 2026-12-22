@@ -480,7 +480,7 @@ const messages = {
   'chars.allClasses': 'All classes',
   'sort.name': 'Name',
   'sort.level': 'Level',
-  'sort.date': 'Date',
+  'sort.date': 'Last played',
   'chars.selectAll': 'Select all',
   'chars.unselectAll': 'Unselect all',
   'chars.selected': '{n} selected',
