@@ -112,6 +112,12 @@ describe('top band of the card of an item', () => {
     expect(store.navigate).toEqual({ kind: 'character', id: 'Lydia', itemId: 'i1' })
   })
 
+  it('names the owner without a link on a read-only sheet', () => {
+    const w = column({ place: record(), readOnly: true })
+    expect(band(w)[0]).toBe('Owner: Lydia (Sorceress)')
+    expect(w.find('.where .owner-link').exists()).toBe(false)
+  })
+
   it('names the folder of an archived owner, and no class for a stash', () => {
     const w = column({ place: record({ ownerClass: null, archived: true, folder: 'old' }) })
     expect(band(w)[0]).toBe('Owner: Lydia')

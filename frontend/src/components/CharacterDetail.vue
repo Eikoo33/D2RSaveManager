@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   api,
   type CarryConflict,
@@ -24,6 +24,7 @@ import CharacterLayout from './CharacterLayout.vue'
 import FreeSpacePanel from './FreeSpacePanel.vue'
 import GoldLine from './GoldLine.vue'
 import type { Spot } from '../freeSpace'
+import { floatingPlace, measureFloating } from '../floatingPlace'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import MoveMenu from './MoveMenu.vue'
@@ -294,6 +295,72 @@ const wearer = computed<Wearer | undefined>(() => {
   }
 })
 
+/** what the floating card of the Overview is measured from: the tab bar, the body that places it, the layout */
+const bar = ref<HTMLElement | null>(null)
+const body = ref<HTMLElement | null>(null)
+const layout = ref<InstanceType<typeof CharacterLayout> | null>(null)
+/** floating card of the Overview, a new one for each item: the move of the previous one is forgotten */
+const card = ref<InstanceType<typeof ItemCardColumn> | null>(null)
+const cardPlace = ref({ left: '0px', top: '0px' })
+/** gap between the card and the grid of its item, in px */
+const CARD_GAP = 10
+/** tile of the chosen item; none for an item that the layout does not draw (belt, weapon set not shown…) */
+const chosenTile = () => (layout.value!.$el as HTMLElement).querySelector<HTMLElement>('.tile.sel')
+
+/**
+ * Card just opened: placed once, beside the grid or the doll that holds its item, otherwise beside the whole layout.
+ * It takes the focus from the tile that has opened it, not from the tab that shows it again.
+ */
+watch(
+  card,
+  (opened) => {
+    if (!opened) return
+    const el = opened.$el as HTMLElement
+    const tile = chosenTile()
+    const anchor = tile?.closest('.grid') ?? layout.value!.$el
+    cardPlace.value = floatingPlace({ ...measureFloating(el, anchor, body.value!, bar.value!), gap: CARD_GAP })
+    if (tile && tile === document.activeElement) el.focus({ preventScroll: true })
+  },
+  { flush: 'post' },
+)
+
+/** closes the floating card: its item is no longer chosen, and its tile has the focus again */
+function closeCard() {
+  chosenTile()?.focus({ preventScroll: true })
+  selected.value = null
+}
+
+/** Escape closes the card, unless it closes a window or a menu above the page */
+function onEscape(e: KeyboardEvent) {
+  if (card.value && e.key === 'Escape' && !(e.target as Element).closest('[aria-modal], .floats')) closeCard()
+}
+
+/** a tile chooses its item, and a tab of the sheet keeps the chosen item, which every tab shares */
+const isOutside = (e: MouseEvent) => !(e.target as Element).closest('.item-card, .tile, .subtabs')
+/**
+ * Click outside the card: it closes, and a control that has been clicked keeps the focus. The press counts as much as
+ * the click: a text selected in the card can end outside.
+ */
+let pressedOutside = false
+function onPress(e: MouseEvent) {
+  pressedOutside = isOutside(e)
+}
+function onPageClick(e: MouseEvent) {
+  if (!card.value || !pressedOutside || !isOutside(e)) return
+  if (document.activeElement === document.body) closeCard()
+  else selected.value = null
+}
+onMounted(() => {
+  document.addEventListener('keydown', onEscape)
+  document.addEventListener('mousedown', onPress)
+  document.addEventListener('click', onPageClick)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onEscape)
+  document.removeEventListener('mousedown', onPress)
+  document.removeEventListener('click', onPageClick)
+})
+
 /** aura chosen in the panel of the mercenary's auras (null: back): the chosen item no longer is */
 function chooseAura(skill: string | null) {
   selectedAura.value = skill
@@ -385,7 +452,7 @@ async function restore() {
     </div>
 
     <!-- tab bar, across the whole sheet -->
-    <div class="subtabs" role="tablist">
+    <div ref="bar" class="subtabs" role="tablist">
       <button
         v-for="k in tabs"
         :key="k"
@@ -399,8 +466,8 @@ async function restore() {
     </div>
 
     <!-- two columns: the tab on the left; card of the item on the right, over the full height; narrow sheet: the card
-         under the tab -->
-    <div class="body">
+         under the tab. The Overview has one column: the card of its item floats beside the grids -->
+    <div ref="body" class="body" :class="{ whole: shownTab === 'overview' }">
       <div class="tabs-column">
         <!-- bar of the selection of items to move: above the tab, whatever it is -->
         <MoveSelectionBar v-if="!readOnly" />
@@ -482,6 +549,7 @@ async function restore() {
         <div v-else-if="shownTab === 'overview'" class="tab-panel" role="tabpanel">
           <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
           <CharacterLayout
+            ref="layout"
             :name="character.name"
             :items="items"
             :hidden="hiddenCells"
@@ -619,7 +687,23 @@ async function restore() {
           </section>
         </div>
       </div>
-      <div class="preview-column">
+      <!-- not while the sheet is read: the layout beside which it floats is not there -->
+      <ItemCardColumn
+        v-if="shownTab === 'overview' && selected && !loading"
+        ref="card"
+        :key="selected.id"
+        class="item-card"
+        :style="cardPlace"
+        tabindex="-1"
+        :item="selected.item"
+        :item-id="selected.id"
+        :place="selected"
+        :wearer="wearer"
+        :read-only="readOnly"
+        floating
+        @close="closeCard"
+      />
+      <div v-if="shownTab !== 'overview'" class="preview-column">
         <!-- on the quests tab, their summary or the chosen quest; on the skills tab, the chosen skill or their summary,
              never the card of an item; on the mercenary tab, the chosen aura; elsewhere, the card of the chosen
              item -->
@@ -752,6 +836,8 @@ h2 {
   margin: 0;
 }
 .body {
+  /* the floating card counts its place from here */
+  position: relative;
   --preview-width: 360px;
   --column-gap: 32px;
   /* all the free height of the sheet, never less than its content (the list counting for --list-min-height): in a
@@ -762,6 +848,19 @@ h2 {
      height, has a bounded width like the preview of the Items tab */
   grid-template-columns: minmax(0, 1fr) var(--preview-width);
   column-gap: var(--column-gap);
+}
+/* Overview: no right column, the grids take its room */
+.body.whole {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* floating card of the Overview, above the grids; its place is computed when it opens */
+.item-card {
+  position: absolute;
+  z-index: 5;
+  width: 300px;
+}
+.item-card:focus {
+  outline: none;
 }
 /* from top to bottom: selection bar, panel of the tab (which takes the rest of the height) */
 .tabs-column {
@@ -998,6 +1097,11 @@ h2 {
    first one like two wrapped columns (vertical gap of .stats-columns) */
 .stats-row {
   margin-top: 12px;
+}
+@media (max-width: 1300px) {
+  .item-card {
+    width: 268px;
+  }
 }
 @media (max-width: 1200px) {
   .body {
