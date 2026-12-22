@@ -170,7 +170,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 
 <template>
   <div class="layout" @keydown="onKey">
-    <aside class="filters-window window">
+    <aside class="filters-window window side">
       <div class="filters scroll">
         <div class="search">
           <input

@@ -15,6 +15,7 @@ import {
 import { t } from '../i18n'
 import { notFoundText, recordPlace } from '../ownerLabel'
 import { qualityClass, store } from '../store'
+import BinIcon from './BinIcon.vue'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
@@ -146,7 +147,7 @@ function hover(e: FavouriteItem) {
 
 <template>
   <div class="favourites-view centred-page">
-    <aside class="lists-column window">
+    <aside class="lists-column window side">
       <h2 class="window-title">{{ t('favourites.title') }}</h2>
       <div v-if="itemFilter !== null" class="item-filter">
         {{ t('favourites.itemFilter') }}
@@ -173,17 +174,7 @@ function hover(e: FavouriteItem) {
                 ✎
               </button>
               <button type="button" class="ghost small delete" :title="t('favourites.deleteHint')" @click="remove(l)">
-                <svg
-                  class="bin"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.8 9.5h6.4L12 4M6.8 6.5v4.5M9.2 6.5v4.5" />
-                </svg>
+                <BinIcon class="bin" />
               </button>
             </span>
           </template>

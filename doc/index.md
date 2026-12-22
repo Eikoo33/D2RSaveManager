@@ -63,6 +63,8 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Mockup of the About window and of the new version notice](design/about-window-mockup/README.md) | the mockup kept as the reference of the new About window and of the new version notice |
 | [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | the mockup kept as the reference of the new Favourites sub-tab of the Transfer tab |
 | [Mockup of the character sheet](design/character-sheet-mockup/README.md) | the mockup kept as the reference of the new character sheet and of the shared stash sheet |
+| [Mockup of the overlay above the game](design/overlay-mockup/README.md) | a first sketch of the small window shown above the game, in four states; nothing of it is built |
+| [Textured mockup of the Characters tab](design/textured-mockup/README.md) | a study of the interface dressed with free textures, in two variants; nothing of it is built |
 | [Interface design](technical/ui-design.md) | colours and their meaning, typography, buttons, layout, interaction patterns |
 | [Interface design: character sheet](technical/ui-design-character-sheet.md) | the layout of the character sheet and of its tabs |
 

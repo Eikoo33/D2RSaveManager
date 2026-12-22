@@ -40,6 +40,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [Panels](#panels)
   - [Radii and shadow](#radii-and-shadow)
   - [Floating elements](#floating-elements)
+  - [Textures](#textures)
   - [Size variables](#size-variables)
   - [Growth of the page with the screen](#growth-of-the-page-with-the-screen)
   - [Scrolling and empty lists](#scrolling-and-empty-lists)
@@ -66,7 +67,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.4 Shared stash sheet (`StashDetail`)](#74-shared-stash-sheet-stashdetail)
   - [7.5 Items tab (`ItemsView`)](#75-items-tab-itemsview)
   - [7.6 Dialogs (`SettingsDialog`, `AboutDialog`, `DialogHost`, `ItemMoveDialog`)](#76-dialogs-settingsdialog-aboutdialog-dialoghost-itemmovedialog)
-  - [7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupsettings-backuprestore-scansview-historypager)
+  - [7.7 Backups and Scans tabs (`BackupView`, `BackupState`, `BackupRestore`, `BackupHistory`, `BackupSettings`, `BackupSheet`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupstate-backuprestore-backuphistory-backupsettings-backupsheet-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
   - [7.10 Collection tab: collection not started yet](#710-collection-tab-collection-not-started-yet)
@@ -98,7 +99,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
 
 ## 1. Principles
 
-- **A dark interface in the spirit of the game.** Near-black panels, gold hairlines, a gold double frame around each window, titles in a display font, item names in the colours of the game qualities.
+- **A dark interface in the spirit of the game.** Near-black panels, gold hairlines, a gold double frame around each window, titles in a display font, item names in the colours of the game qualities. Stone, worn metal and an ornament band dress the main surfaces (section 3, [Textures](#textures)).
 - **One meaning per colour.** A colour is never reused for another meaning (section 4):
 
   | Colour | Meaning |
@@ -123,7 +124,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 
 | Variable | Value | Use |
 |---|---|---|
-| `--bg` | `#0b0a09` | page background, under two faint radial gradients: warm red at the top left, gold at the top right |
+| `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
 | `--panel` | `#141210` | windows, panels, text fields, lists |
 | `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history |
 | `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of a tile, a chosen line |
@@ -150,6 +151,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--error` | `#ff6b5e` | text of an error message only |
 | `--ok` / `--ok-border` | `#9fd49a` / `#35603a` | what went well, and the border of its badge |
 | `--warn` / `--warn-border` | `#ffcc66` / `#6b5320` | a warning that does not stop the action, and the border of its badge |
+| `--automatic` / `--automatic-border` | `#9fc7e8` / `#2f4a61` | what the application does by itself, and the border of its badge |
 | `--duplicate` | `#ff9a3c` | something duplicated |
 | `--buffer` | `#4fc3d9` | *(item move)* the move buffer |
 | `--footprint` | `#f4f1ea` | *(item move)* where a dragged item would land |
@@ -179,12 +181,13 @@ Where each one is used:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
   - "Unidentified" on a card;
   - a statistic lowered by the items: `.lowered` of `StatsPanel`;
-  - the faint background of a history run with an error (6 % of `--red`).
-- **`--game-red`**: the red the game writes with, colour code `ÿc1`. The colour code is what the game puts in a text to switch to that colour. It is used in two places:
+  - the faint background of a scan of the history with an error (6 % of `--red`).
+- **`--game-red`**: the red the game writes with, colour code `ÿc1`. The colour code is what the game puts in a text to switch to that colour. It is used in three places:
+  - a failed run of the history of the backups: the causes of the failure, the bar on the left of the row and its faint background (7 % of `--game-red`);
   - a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip` (the item card);
   - the Warlock class: the name of a Warlock and the border of its portrait (`CLASS_COLOR` of `classIcons.ts`).
 - **`--error`**: the text of an error message (`.error-text`). Its ratios are in [Contrast of the texts](#contrast-of-the-texts) ([`ENF-06`](../functional/functional-specification.md#enf-06)).
-- **`--ok`**: the detected git repository of the Backups settings, the outcome of a restore, a history run that changed something, the bar and the percentage of a complete collection or category. A soft green, paler than the green of sets.
+- **`--ok`**: the detected git repository of the Backups settings, the result of a backup that copied files, the outcome of a restore, a history run that changed something, the bar and the percentage of a complete collection or category. A soft green, paler than the green of sets.
 - **`--warn`**: the text of a notice, of a `warn` badge and of a warning line; the ★ of a quest reward still to collect. It is never the gold of what is chosen.
 - **`--duplicate`**:
   - *(TASK-49)* the duplicated identifier mark ⧉ (`DuplicateMark`);
@@ -201,7 +204,7 @@ Where each one is used:
   - It is kept on hover.
   - An unusable item that is also shown or picked keeps this red background inside its gold frame.
   - Character sheet only (Overview, Character and Mercenary tabs), never in the Transfer tab.
-- **`--chosen-bg`**: the open view of a view selector, a chosen chip, the bar of the ticked characters, the banner of a backup shown, the hovered line of a floating menu.
+- **`--chosen-bg`**: the open view of a view selector, a chosen chip, the bar of the ticked characters, the hovered line of a floating menu.
 - **`--spot-line`, `--spot-bg`**: the free spots of a size in the grids of a mule (section 4). The hovered size of the free-space strip takes `--spot-line` too.
 - **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. Also the level of a skill or of an aura raised by the items.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
@@ -283,12 +286,12 @@ A component keeps a literal colour only when `localStyles.test.ts` lists it with
 
 | Colour | Where | Meaning |
 |---|---|---|
-| `#211d1a` → `#161412`, `#0c0b0a` | the header (`App`) | its dark plate, and the dark line under it |
+| `#211d1a` → `#161412`, `#0c0b0a` | the header (`App`) | its plain plate, and the dark line under it. The worn metal and the gold strip cover them ([Textures](#textures)) |
 | `#c9b48c`, `#f0d48a` | the tabs of the header | a tab at rest, the open tab |
 | `#3a1714` with text `#ffb3ab` | banner "backend unreachable" | an error over the full width |
 | `#33280f` with text `#ffd98a` | banner "saves folder missing" | a warning over the full width |
 | `#0f3236` with text `#8fe3dc`, link `#b5f0ea` | new version banner (`UpdateBanner`) | a notice, in turquoise |
-| `#9fc7e8` on a `#2f4a61` border | `mule` badge, scheduled or daily trigger, a modified file of a scan | a light blue, for what is automatic |
+| `#9fc7e8` on a `#2f4a61` border | `mule` badge, scheduled trigger of a scan, a modified file of a scan | a light blue, for what is automatic. The trigger badge of a backup takes the same blue from `--automatic` |
 | `#a6e0a6` on `#2f7a3a`, background `rgba(24, 92, 38, 0.35)` | free-room badge of a mule card | free room |
 | `#9fc4d6` | ethereal status icon | the spectral blue of the ethereal state |
 | `#f6ecd4` | text of the main button | light, on its plate |
@@ -380,9 +383,9 @@ Other backgrounds a text sits on:
 |---|---|---|---|
 | status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`) | the pictogram and the value of a status icon on a row of a list | one colour per statistic: the colour tells the statistics apart |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
-| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the chosen line of the favourite lists, the chosen tab chip of a stash sheet, the date of a backup shown | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
+| `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the chosen line of the favourite lists, the chosen tab chip of a stash sheet | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
 | `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
-| `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock | a colour of the game, kept as the game writes it |
+| `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock, the cause of a failed backup in the history | a colour of the game, kept as the game writes it |
 | `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items | the red of the game for these two lines |
 | `--blue` | `--panel` 5.81, `--panel-3` 4.91 | a statistic or a level raised by the items | the blue of the game's character screen |
 | `--charm` | `--panel` 3.88, `--panel-2` 3.59, the composition of a value 4.08 | the line of a charm source in a composition | a dark blue, kept distinct from `--blue` and from `--q-magic` |
@@ -428,6 +431,13 @@ States that dim a text are not text levels. They lower any ratio by design:
 | an excluded tile of "Move to…" | 45 % |
 | an empty tab chip of a stash sheet | 55 % |
 | a size without free room, in the free-space strip of a mule | 45 % |
+
+**On a texture.** The ratios above hold on the plain colours of the palette. A texture has lighter and darker points.
+
+- The texture layer changes no text colour.
+- The stone and the metal that carry text are darkened, so that the red of the game keeps 4.5:1 on their lightest point.
+- The ratios on each tile were measured on the mockup the look comes from: see [Contrast](../design/textured-mockup/README.md#contrast) in its document.
+- A surface whose texts would lose too much contrast keeps its plain background ([Textures](#textures)).
 
 ## 3. Typography and general shapes
 
@@ -480,7 +490,7 @@ Other text styles:
 | application name | `--gold-pale`, 19 px, letter spacing 0.06em, next to the 30 px logo |
 | title of a window, in its strip | `--gold-pale`, 15 px, letter spacing 0.1em, centred |
 | panel titles (`.panel-title`) | `--gold`, 12.5 px, letter spacing 0.1em, 6 px below |
-| section titles (`.section-title`) | `--gold`, 13 px, letter spacing 0.1em, on a 1 px `--border` line |
+| section titles (`.section-title`) | `--gold`, 13 px, letter spacing 0.1em, on a divider: a strip of worn gold between two dark lines ([Textures](#textures)) |
 | *(favourite lists, TASK-26)* item names in a list (`.item-name`) | body font, weight 600 |
 | keys (`kbd`) | monospace 11.5 px, framed in `--border-strong`, bottom border 2 px, `--panel-2` background |
 
@@ -498,6 +508,7 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 **The frame.**
 
 - `--panel` background, a 1 px `--gold` border, square corners.
+- Over the background, a texture: dark stone with pale veins. A side window is in worn metal instead ([Textures](#textures)).
 - Over the border, a second drawing: a deep gold hairline inside the first one, and a flourish at each corner.
 - This drawing is one image, `assets/frame.svg`. A pseudo-element of the window lays it with `border-image`, cut in nine slices: four corners of 24 px, four sides. It needs no extra markup.
 - The pseudo-element cancels the zoom of the page (`zoom: calc(1 / var(--z))`). Inside an element zoomed by CSS `zoom`, Firefox cuts a `border-image` at the wrong places. It stretches the corners along the sides.
@@ -510,9 +521,11 @@ A window is a column or a big block of a tab. It carries the class `.window` (`s
 
 - The strip runs between the inner hairlines, over the whole width.
 - The title is centred: display font, 15 px, `--gold-pale`, letter spacing 0.1em.
-- Its background is a near-black gradient (`#0f0d0b` to `#080706`). A `--gold` line closes it, with a `--gold-deep` line under it.
+- Its background is the ornament band: a row of embossed ornaments, as high as the strip, darker at its top and bottom.
+- A strip of worn gold closes it, between two dark lines. A `--gold-deep` line runs under them.
+- The title has a black shadow, so that it reads on the ornaments.
 - `.window-title` is a strip that holds the title alone.
-- `.title-strip` is a strip that also holds a button: the buffer, the favourites panel, a favourite list, the characters of a backup. The button stays on one line. A long title wraps.
+- `.title-strip` is a strip that also holds a button: the buffer, the favourites panel, a favourite list. The button stays on one line. A long title wraps.
 
 **Scrolling.** A window never scrolls: its frame would scroll away. Its content scrolls inside the frame, in `.window-body`.
 
@@ -535,9 +548,18 @@ The windows of each tab:
 | Collection | one | "Collection" |
 | Transfer › Move | the buffer, the favourites panel, each of the two owners | "Buffer (N)", "Favourites"; none on the owners |
 | Transfer › Favourites | the lists, the chosen list | "Favourite lists"; the name of the list |
-| Backups › Settings | one | "Backup of the saves" |
-| Backups › Restore | one; the sheet of a backup character is another one | the day of the backup, while its characters are listed |
+| Backups | the state, the restore, the history, the settings | "Backup of the saves", "Restore", "History", "Settings" |
 | Scans | one | "Scans of the saves" |
+
+**Side windows.** A side window carries the class `side` after `window`.
+
+| Tab | Side windows |
+|---|---|
+| Characters | the left menu, the list |
+| Items | the filters |
+| Transfer › Favourites | the lists |
+
+No other tab has a side window.
 
 The floating card of an item is never a window (section 7.9).
 
@@ -587,8 +609,8 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the message of the last action (section 9) | `.floats`, with a full `--gold` border |
 | the open list of a selector: `SizeSelect` | `.floats` |
 | the menus: `ExportMenu`, `FavouriteListMenu` | `.floats` |
-| the blocks of a floating item card, in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule |
-| the card of a collection entry, when it floats | `.floats`. In the wall it is docked, with a square `--gold-deep` frame |
+| the blocks of a floating item card, in Transfer › Move and Favourites | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
+| the card of a collection entry, when it floats | `.floats`, on the same very dark stone. In the wall it is docked, with a square `--gold-deep` frame and no texture |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and has no shadow |
 | the entries of a favourite list, in the Favourites sub-tab | rounded only, like the entries of the buffer |
 | the composition of a value, shown on hover (`StatSources`) | rounded, `--border-strong`, the shadow `--shadow`. Placed in the column of the Skills tab, it is square and has no shadow |
@@ -596,6 +618,95 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 A floating element being moved has a full `--gold` border (`.dragging`).
 
 Windows that open over the page are not floating elements: Settings, About and the questions keep the square frame.
+
+### Textures
+
+A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone, worn metal, an ornament band and a gold strip.
+
+- The application reads it right after `style.css`, whose rules it completes.
+- A texture is written in this layer and nowhere else.
+- The layer changes backgrounds and shadows. It changes no text colour and no size.
+- The look is variant B of the [textured mockup](../design/textured-mockup/README.md).
+
+**Textured elements.** A tile is one image file of `frontend/src/assets/textures/`, repeated over its surface.
+
+| Element | Selector | Tile | Drawn size of one tile |
+|---|---|---|---|
+| page background | `#app > .app` | `stone-page.webp`, dark stone | 512 × 512 px |
+| header | `#app > .app > .top` | `metal-worn.webp`, worn metal, under a dark veil | 512 × 512 px |
+| bottom edge of the header | the same | `gold-trim.webp`, a strip of worn gold | 128 × 3 px |
+| window of a page | `.window` | `stone-window.webp`, dark stone with pale veins | 768 × 768 px |
+| side window | `.window.side` | `metal-worn.webp`, under a light dark veil | 512 × 512 px |
+| title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
+| bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
+| title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
+| button | `button` and `a.button`, except the buttons without a plate (below) | `stone-button.webp`, a lighter stone | 256 × 256 px |
+| main button | `button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
+| grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |
+| floating item card, floating collection entry | `.card-column.floating > .card-block`, `.entry-detail.floats` | `stone-page.webp`, under a dark veil | 512 × 512 px |
+| divider under a group title | `.section-title` | `gold-trim.webp` | 128 × 2 px |
+| divider under a bar of sub-tabs | `.subtabs` | `gold-trim.webp` | 128 × 2 px |
+
+**Sizes.**
+
+- Each file is twice as fine as its drawn size. So a tile stays sharp when the page grows by 1.45 (`--z`).
+- A tile has a size in px. It never follows the size of the window.
+- Two tiles follow their element instead. The ornament band is as high as its strip. The slot is as wide as its cell, 18 to 34 px, for a file of 64 px.
+
+**Veils.** A veil is a black gradient laid over a tile. It only darkens the tile, so no light text loses contrast.
+
+- A large window would show its tile as a regular pattern. Two wide dark veils shade the stone of a window. Their periods (1310 × 890 px and 870 × 1430 px) differ from the period of the tile.
+- A window that follows another one starts at another place of the tile. So two neighbours do not show the same veins.
+- A dark inner shadow follows the edges of a window.
+
+**Gold strip.** The strip of worn gold lies between two dark lines, 4 px high in all.
+
+- It takes the place of the line that closed the element in `style.css`. The height of the element does not change.
+- Under the header, it replaces the double line.
+
+**Veils in place of a plain background.** Three plain backgrounds become a dark veil. The texture shows through it.
+
+| Element | Veil | What shows through |
+|---|---|---|
+| the current entry of the left menu, the chosen favourite list | 42 % black | the metal of their side window |
+| the gold line (`GoldLine`, section 6), wherever it stands | 45 % black | the stone of the sheet that holds it |
+
+An entry of the left menu that receives a drop keeps its gold background.
+
+**Surfaces without a texture.** The layer leaves these surfaces as `style.css` and their component draw them.
+
+| Surface | Why |
+|---|---|
+| the tabs of the header and the sub-tabs | a tab has no plate: plain text, the gold line and the gem of the open tab (section 5) |
+| the `ghost` icon buttons, a button presented as a link (`button.link`) | they have no background |
+| the chips (`.chip`), the choices of a view selector (`.views`), the shared stash button of an owner panel (`.stash-owner`), the button of `SizeSelect` (`.trigger`), the `danger` buttons | their texts are too dark for the button stone. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1 |
+| the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`, `.layout-title`, `.layout-tab-title`) | they are not plates |
+| the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
+| menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
+| panels (`.panel`), fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
+| an item card docked in its page, a docked collection entry | only a floating card is in stone |
+| equipment slots, the grid of the skills | only a grid of items (`.grid.cells`) has the stone slot |
+
+A table, a list or a text without a background of its own stands on the stone or the metal of its window.
+
+**Rules for a new screen.**
+
+1. A new side window carries the class `side` after `window`. It then gets the worn metal.
+2. A new button without a plate goes into the `:not(…)` list of the button rule of `textures.css`. Otherwise the plate covers the background that its component gives it. A guard test fails in that case (see [testing.md](../development/testing.md#guard-tests-of-the-styles)).
+
+**Sources and licences of the tiles.** The seven tiles come from the internet. No file comes from the game. Every tile is under CC0 1.0, which requires no attribution. No credit appears in the interface.
+
+| File | Source | Author | Licence | Change made |
+|---|---|---|---|---|
+| `stone-page.webp` | [Rock035, ambientCG](https://ambientcg.com/a/Rock035) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 1024 px, grey levels darkened to 0-36, warm tint |
+| `stone-window.webp` | [Rock030, ambientCG](https://ambientcg.com/a/Rock030) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 1536 px, grey levels darkened to 4-43, warm tint |
+| `stone-button.webp` | [Marble012, ambientCG](https://ambientcg.com/a/Marble012) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 512 px, grey levels darkened to 26-91 |
+| `metal-worn.webp` | [Metal013, ambientCG](https://ambientcg.com/a/Metal013) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 1024 px, grey levels darkened to 9-45, cold tint |
+| `gold-trim.webp` | [Metal048C, ambientCG](https://ambientcg.com/a/Metal048C) | ambientCG | CC0 1.0 | colour map at 2048 px reduced to 512 px, a strip of 16 rows kept, gold tint |
+| `band-ornament.webp` | [Floral Jacquard, Poly Haven](https://polyhaven.com/a/floral_jacquard) | colormass (photography), Rico Cilliers (processing) | CC0 1.0 | colour map at 2048 × 3106 px reduced to 256 px of width, one row of motifs of 96 rows kept, grey levels darkened to 5-62, warm tint |
+| `cell-slot.png` | [RPG Inventory, OpenGameArt](https://opengameart.org/content/rpg-inventory), file `BlankSlot.png` | itsmars | CC0 1.0 | none: 64 × 64 px, as downloaded |
+
+The files are those of the folder `img/` of the mockup. Its document tells how to rebuild them.
 
 ### Size variables
 
@@ -677,7 +788,7 @@ The grids of items are sunk into the page.
 
 | Part | Look |
 |---|---|
-| grid (`.cells` of `ItemGrid`) | `--well` background, lighter in the middle of each cell (`#12100e`), cell lines `#2a251f`. A 1 px black border, a black shadow under the top edge, and a double rim around it: black, `#3f3933`, black |
+| grid (`.cells` of `ItemGrid`) | one stone slot per cell, over a `--well` background, with a black line between the cells ([Textures](#textures)). A 1 px black border, a black shadow under the top edge, and a double rim around it: black, `#3f3933`, black |
 | equipment slot (`.slot` of `EquipmentDoll`) | each slot is a well of its own: `--well` background, black border, black inner shadow, and a `#3f3933` rim drawn in the 3 px gap between two slots |
 | item tile | a 1 px border in the colour of its quality, a dark brown background `rgba(30, 25, 19, 0.85)`, lighter on hover |
 | corners | square everywhere |
@@ -784,32 +895,44 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 
 | Kind | Look | Used for |
 |---|---|---|
-| text button (`button` of `style.css`) | a dark plate `#100e0c` with one `--gold-deep` hairline, square. On hover the hairline turns `--gold` and the plate lightens (`#1c1813`) | every button that carries text |
+| text button (`button` of `style.css`) | a plate of lighter stone with one `--gold-deep` hairline, square (below). On hover the hairline turns `--gold` | every button that carries text |
 | `primary` | the main button (below) | the main action of a screen, of a form or of a window |
 | `danger` | a red frame `#8a332d` on a dark red plate `#1c0f0d`, light text `#ffb3ad`, no gem. On hover the frame turns `--red` | an action that cannot be undone from its window |
 | `small` | the compact version: padding 3×8 px, 12.5 px | compact buttons |
 | `ghost` | transparent, muted, no frame. On hover: `--text`, `--panel-3` background, `--border` frame | icon-only buttons |
-| `small buffer-toggle` (`BufferToggle`) | icon-only but with the hairline of a text button | the buffer button *(item move)* |
+| `small buffer-toggle` (`BufferToggle`) | icon-only but with the plate and the hairline of a text button | the buffer button *(item move)* |
 | `a.button` | the plate and the hairline of `button` | a link presented as a button |
 | `button.link` | no frame, gold underline on hover | a button presented as a link |
 
 A tab is a button too, with its own look (below). The rule of the text buttons leaves the tabs out.
 
-**The main button** (`button.primary`). It is drawn in CSS: no image.
+**The plate of a text button.** The texture layer draws it ([Textures](#textures)).
 
-- **Plate**: a grey stone gradient, `#4b4741` at the top to `#262320` at the bottom.
+| State | Look |
+|---|---|
+| at rest | the button stone, darker towards the bottom. A dark groove follows the border. The top and left edges catch the light, the bottom edge is in the shade |
+| hovered | the light of the top edge is stronger |
+| pressed | the plate sinks: the stone is darker, a black inner shadow replaces the light of the edges |
+
+- The text has a thin black shadow.
+- Some buttons keep the flat plate `#100e0c` of `style.css` or the background of their component. They are listed in [Textures](#textures).
+
+**The main button** (`button.primary`). Its frame, its corners and its gems are drawn in CSS. Its plate is a texture.
+
+- **Plate**: the button stone, darker towards the bottom ([Textures](#textures)).
 - **Frame**: 3 px, bevelled. It is a gold gradient at 135°, from light gold to dark gold and back. A dark line and a faint gold line follow inside it.
 - **Cut corners**: each corner is cut at 6 px (`clip-path`).
 - **Gems**: a round blue gem set in gold at each end, 11 px, 10 px from the edge. Only the main button has gems.
 - **Text**: `#f6ecd4`, letter spacing 0.05em, with a black shadow under it. Padding 8 × 34, so that the text clears the gems.
-- **Hover**: the plate and the frame lighten.
+- **Hover**: the frame lightens.
+- **Pressed**: the plate sinks, darker, under a black inner shadow.
 - **Focus**: the cut corners would cut an outline drawn outside. So the gold outline is drawn inside the frame, in `--gold-pale`.
 - **Disabled**: it keeps its full opacity, and turns grey and darker (`grayscale(0.7) brightness(0.75)`).
 - It is taller than the other buttons. In the foot of a window, each button keeps its own height, centred on the line.
 
 ### Rules
 
-- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question.
+- **The main action of a screen or of a window is `primary`.** Examples: "Save" of a form, "Move" of "Move to…", "Restore" of a backup character, the confirm button of a question. In the Backups tab, the main action is "Save" of the settings. "Back up now" is a plain framed button.
 - **A dangerous action is `danger`, never `primary`.** Examples: the deletion of a folder, of a backup or of a dated collection, the import of the data.
 - **A button that carries text has the hairline.** A short label next to a field takes `white-space: nowrap`. The tests check that a text button never has the `ghost` class.
 - **`ghost` is reserved for icon-only buttons**:
@@ -822,14 +945,14 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - ✕ that removes an entry from its list;
   - ✕ of the item filter;
   - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads);
-  - 📂 and 🗑 of a dated backup, in the Restore sub-tab of the Backups tab.
+  - the drawn folder and the drawn bin of a dated backup, in the Restore window of the Backups tab.
 - **The I / II choice of the weapon set** is a view selector (below), not a pair of `ghost` buttons.
 - **Exception: the buffer button** *(item move)*. `BufferToggle` is icon-only but **framed** (`small buffer-toggle`):
   - an 18 px inbox icon, about 28 px high;
   - muted when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
 - **A link presented as a button** (`a.button`, global rule of `style.css`, About window):
-  - the same plate, hover, focus and `small` variant as `button`;
+  - the same stone plate, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
 - **A button presented as a link** (`button.link`, global rule of `style.css`). It is used for the item names of the right column of the Skills tab. It is an exception to "a button that carries text has the hairline".
@@ -859,7 +982,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 ### Tabs and sub-tabs
 
-A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws every tab of the application: the six tabs of the header and the four sub-tab bars.
+A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws every tab of the application: the six tabs of the header and the three sub-tab bars.
 
 | State | Look |
 |---|---|
@@ -869,7 +992,7 @@ A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws ever
 
 The gem and the line rely on `aria-selected`: a test checks that every tab bar sets it.
 
-**Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a 1 px `--border` line as wide as their content. The four bars are those of the Backups tab, the Transfer tab, the Settings window and the character sheet. None styles its tabs locally.
+**Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a divider as wide as their content. The divider is a strip of worn gold between two dark lines, 4 px high ([Textures](#textures)). The gold line and the gem of the open tab lie on it. The three bars are those of the Transfer tab, the Settings window and the character sheet. None styles its tabs locally.
 
 A bar changes the look of its tabs with variables only:
 
@@ -882,7 +1005,7 @@ A bar changes the look of its tabs with variables only:
 | `--tab-size` | size of the letters | 13.5 px |
 | `--tab-spacing` | spacing of the letters | 0.1em |
 
-**Tabs of the header.** They are larger than the sub-tabs, on the dark plate of the header. They are 38 px high, with 11 px on each side. Their letters are 15.5 px, with a spacing of 0.03em. Their text is `#c9b48c` at rest and `#f0d48a` when open. Their gold line stops 11 px from each side. Section 7.1 gives the widths at which they tighten.
+**Tabs of the header.** They are larger than the sub-tabs, on the worn metal of the header. Like the sub-tabs, they have no plate. They are 38 px high, with 11 px on each side. Their letters are 15.5 px, with a spacing of 0.03em. Their text is `#c9b48c` at rest and `#f0d48a` when open. Their gold line stops 11 px from each side. Section 7.1 gives the widths at which they tighten.
 
 **Sub-tabs of the character sheet.** Their bar runs across the whole sheet, above its body.
 
@@ -929,6 +1052,7 @@ Badges are small square boxes `.badge`: 11.5 px, padding 1 × 7, `--panel-2` bac
 | `archived` | `--gold-pale`, border `--gold-deep` |
 | `mule` | light blue `#9fc7e8`, border `#2f4a61` |
 | `warn` | `--warn`, border `--warn-border` |
+| `trigger-badge` | the trigger of a backup, in the state window and in the history of the Backups tab (`BackupState`, `BackupHistory`). Its colours are given below, after those of the `trig` badge |
 
 A badge that names an archive folder (`FolderBadge`) starts with the folder pictogram of the folder sidebar: 1em high, in the colour of its text, 4 px before the text.
 
@@ -940,7 +1064,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | `space` | `CharactersView` | free-room count of a mule card, with the item shape | light green `#a6e0a6` on a dark green |
 | `copies` | Items tab | "N copies" of a group | `--gold` on a `--gold-dim` border |
 | `novelties` | header (`App.vue`) | on the Collection tab, the number of finds of the collection not seen yet. Tooltip and label: "N new finds", or "1 new find" | `--gold` on a `--gold-dim` border, like `copies`, in the body font. The count draws the eye but is not a warning |
-| `trig` | `ScansView`, `BackupSettings` | trigger of a history row | see below |
+| `trig` | `ScansView` | trigger of a scan of the history | see below |
 | `new` | backup history | "new folder" of a backup run | `--ok`, border `--ok-border` |
 | `git` | backup history | git outcome of a backup run | `--ok` when committed or pushed, `--error` on an error |
 | `origin` | `CollectionStats` | origin of a find, in the list of the last finds | the plain badge, smaller (11 px) |
@@ -950,12 +1074,21 @@ Colours of a `trig` badge:
 | Trigger | Colour |
 |---|---|
 | manual | `--gold` |
-| scheduled, daily | light blue `#9fc7e8` |
-| live, game | `--warn` |
+| scheduled | light blue `#9fc7e8` |
+| live | `--warn` |
+
+Colours of a `trigger-badge`:
+
+| Trigger | Who started the backup | Colour, border |
+|---|---|---|
+| manual | the user | `--gold-pale`, `--gold-deep` |
+| daily | the application alone | `--automatic`, `--automatic-border` |
+| game launched, during the game, game closed | the game | `--warn`, `--warn-border` |
+| start-up | | the plain badge |
 
 ### Other badges and rows
 
-- **The gold line** (`GoldLine`) gives the gold of a character or of a shared stash, on one line:
+- **The gold line** (`GoldLine`) gives the gold of a character or of a shared stash, on one line. Its background is a dark veil (45 % black) over what lies under it:
   - the picture of the gold, 20 px: the gold button of the game (`assets/gold.png`). Its text alternative is "Gold";
   - where the gold is: "Character:", "Personal stash:" or "Stash:", in `--muted`;
   - the amount, semi-bold, in `--gold-pale`.
@@ -1000,7 +1133,9 @@ All are files of `frontend/src/components/`.
 | `DialogHost` | the confirmation, alert and prompt dialogs |
 | `ItemMoveDialog` | the "Move to…" window |
 | `UpdateBanner` | the new version banner |
-| `BackupView`, `BackupSettings`, `BackupRestore` | the Backups tab, its Settings and Restore sub-tabs |
+| `BackupView` | the Backups tab: one page of four windows |
+| `BackupState`, `BackupRestore`, `BackupHistory`, `BackupSettings` | the four windows of the Backups tab: the state with "Back up now", the dated backups and their characters, the history, the settings |
+| `BackupSheet` | the window over the Backups tab that holds the read-only sheet of a character of a backup |
 | `ScansView` | the Scans tab |
 | `HistoryPager` | the pager of a history |
 | `TransferView` | the Transfer tab and its sub-tabs |
@@ -1042,7 +1177,8 @@ Whatever the window height, every region whose content can exceed it scrolls, wi
 - the character and stash sheets;
 - the Items filters, list and preview;
 - the two sub-tabs of the Transfer tab: each scrolls as a whole;
-- the Collection, Backups and Scans tabs: the content of their window scrolls inside its frame.
+- the Collection and Scans tabs: the content of their window scrolls inside its frame;
+- the Backups tab: each of its four windows scrolls inside its frame.
 
 On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `style.css`) instead of collapsing to 0:
 
@@ -1057,8 +1193,8 @@ On a sheet in one column, the list is 300 px high. The item card is under it (se
 
 Left → right, vertically centred, 80 px high at least. Gap 18 (8 between lines), padding 4 × 16 × 7.
 
-- **Background**: a dark plate, a gradient from `#211d1a` to `#161412`.
-- **Under it, a double line**: 1 px `--gold`, 2 px dark, 1 px `--gold-deep`.
+- **Background**: worn metal, darker towards the bottom ([Textures](#textures)).
+- **Along its bottom edge**: a strip of worn gold, 3 px high, above a 1 px black line.
 
 Its content:
 
@@ -1151,7 +1287,7 @@ There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever
 
 #### Left menu (`FolderSidebar`)
 
-A window with the title strip "Locations". Its content is a column: padding 12 × 6, gap 8.
+A side window, in worn metal (section 3), with the title strip "Locations". Its content is a column: padding 12 × 6, gap 8.
 
 - It holds within the tab height. The page never grows.
 - Its content scrolls inside the frame when its entries exceed the window height: many folders, or a small window.
@@ -1177,12 +1313,12 @@ States of an entry:
 | State | Look |
 |---|---|
 | hovered | `--panel-3` background |
-| current entry | `--panel-2` background, gold text |
+| current entry | a dark veil over the metal (42 % black), gold text |
 | drop target | dashed gold border on a faint gold background |
 
 #### List column (`main`)
 
-A window. Its title strip names what is listed: the folder, "Played", "Mules", or "Shared stash". Top → bottom:
+A side window, in worn metal (section 3). Its title strip names what is listed: the folder, "Played", "Mules", or "Shared stash". Top → bottom:
 
 1. **Toolbar**: one wrapping line (padding 12 14 8, gap 10, centred). Left → right:
    1. the "invisible" badge, for an archive folder;
@@ -1360,7 +1496,7 @@ A grid, full height. Each column is a window without a title strip (section 3). 
 
 #### Filters column
 
-On the left. Its content scrolls inside the frame. Padding 14 × 10, gap 16. Top → bottom:
+On the left. It is a side window, in worn metal (section 3). Its content scrolls inside the frame. Padding 14 × 10, gap 16. Top → bottom:
 
 1. **Search**: the search field (full width, 15 px, padding 9 × 12), the syntax help (11.5 px, faint), then the **example buttons** (`small`, wrapping, gap 4).
 2. **Location**: a view selector (`ViewSelector`, section 5) of three buttons that share the width: All, Active, Archived.
@@ -1429,10 +1565,10 @@ Every dialog opens in the shared window `PopWindow`. No other component draws a 
 | Part | Look |
 |---|---|
 | veil | fixed over the whole window, `--veil` (60 % black) |
-| window | the gold double frame of the windows of a page (section 3), square, with a deep shadow. Centred, except the Settings window |
+| window | the gold double frame of the windows of a page (section 3), square, with a deep shadow. Its background is the plain `--panel`, without texture. Centred, except the Settings window |
 | width | its own width in px, or the window width minus 32 px when that is less |
 | height | the window height minus 32 px at most |
-| title strip | the centred title, as on a window of a page. A question has none |
+| title strip | the centred title, as on a window of a page: the ornament band, closed by the gold strip. A question has none |
 | head | optional, above the content: the tab bar of the Settings window |
 | content | one column, gap 12, padding 16 × 18. It scrolls alone, inside the frame |
 | foot | under a 1 px `--border` line, padding 10 × 18 × 12. It stays visible while the content scrolls |
@@ -1452,6 +1588,7 @@ Escape or a press on the veil closes the window.
 | Confirmation, alert, prompt (`DialogHost`) | 100 | 500 px | centred |
 | *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | 560 px | centred |
 | Restore of a backup of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | 520 px | centred |
+| Sheet of a backup character (`BackupSheet`, section 7.7) | 90 | 900 px, and 730 px high | centred |
 
 Position of the Settings window:
 
@@ -1600,7 +1737,7 @@ Top → bottom:
 
 #### Confirmation, alert, prompt
 
-`DialogHost`: the window of a question. It opens with a fade of 0.15 s, above the other windows. It has no title strip: the question is the first line of the window. Top → bottom:
+`DialogHost`: the window of a question. It opens with a fade of 0.15 s, above the other windows. It has no title strip: the question is the first line of the window. So it carries no texture. Top → bottom:
 
 1. the question: 17 px, semi-bold, `--gold-pale`, in the body font;
 2. the message (muted, line height 1.5);
@@ -1637,155 +1774,234 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 7. **The error that stopped a move.**
 8. **Cancel / Move** (`primary`), in the foot. "Move" is available as soon as one included item can be moved.
 
-### 7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)
+### 7.7 Backups and Scans tabs (`BackupView`, `BackupState`, `BackupRestore`, `BackupHistory`, `BackupSettings`, `BackupSheet`, `ScansView`, `HistoryPager`)
 
-#### Sub-tabs of the Backups tab
+#### Page of the Backups tab
 
-*(restore from a backup)* At the top of the tab, a sub-tab bar:
+The tab is one screen without sub-tabs. It shows four windows together, each with its title strip:
 
-| Sub-tab (en / fr) | Content |
-|---|---|
-| **Settings** / « Paramétrage » | first, opened by default: the backup settings, the next backup, the history and git, described below |
-| **Restore** / « Restauration » | the dated backups and their characters |
+| Window | Title (en / fr) | Place |
+|---|---|---|
+| state | "Backup of the saves" / « Backup des sauvegardes » | top left |
+| restore | "Restore" / « Restauration » | top, right of the state |
+| history | "History" / « Historique » | under the state and the restore |
+| settings | "Settings" / « Paramétrage » | a column on the right, at the full height of the tab |
 
-- The bar is a shared sub-tab bar (`.subtabs`, section 5): plain text tabs, the open one pale gold over its gold line and its blue gem.
-- Roles `role="tablist"` / `tab` / `tabpanel`.
-- The bar is aligned on the page below it (1180 px at most, centred, padding 14 22 0). It stays in place: only the panel under it scrolls.
-- The last sub-tab chosen is remembered.
+- The page fills the tab. The same gap (`--window-gap`) surrounds the windows and separates them.
+- The settings column is 488 px wide. The state window is 372 px wide. The restore window takes the rest of the row.
+- **Narrow page.** In a page of 1300 px or less, the settings column is 380 px wide and the state window 256 px. This width is that of the page, not of the browser window.
+- **Heights.** The first row is as high as its content. It takes half of the height at most. The history takes the rest. While a backup is open, the first row takes the height that its characters need. The history then keeps at least its title, three rows and its pager.
+- Each window scrolls inside its frame. The page never scrolls.
 
-#### Restore sub-tab
+#### State window of the Backups tab
 
-*(restore from a backup)* The lists sit in one window, placed like the one of the Settings sub-tab: 1180 px at most, centred (`.window-page`). The content of the window scrolls inside its frame (padding 14 16 18).
+A column (padding 12 × 14, gap 10), top → bottom:
 
-**Header.** One line above the list, 14 px below, aligned right. It holds the framed text button "Open the backup folder" ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03)), like "Open the logs folder" of the Log tab of the Settings window.
+1. **The facts**, one per line, 14 px. The label is in `--muted`. The value follows in semi-bold.
 
-- The button is disabled when the folder cannot be opened: none is set, or it is missing on the disk.
-- Its `title` then says why.
+   | Fact | Value |
+   |---|---|
+   | "Last backup:" | its date, then the badge of its trigger (section 6). "No backup yet." without one |
+   | "Next daily backup:" | its date. Shown only when one is planned |
+   | "Next backup during the game:" | its date. Shown only when one is planned |
+
+   In a narrow page, each value goes under its label.
+2. "Automatic backup disabled", a hint line, while the automatic backups are off.
+3. **Back up now**: a plain framed text button. It is not `primary`: the main button of the tab is "Save".
+4. **The reason of a disabled button.** While **Back up now** is disabled, a hint line under it gives one of these reasons:
+   - the state is being read;
+   - a backup is in progress;
+   - no backup folder is set.
+5. **The result of the last backup**, 13.5 px, under the button. It stays until the next backup.
+
+   | Last backup | Line |
+   |---|---|
+   | it copied files and did not fail | in the success green `--ok`: the number of files copied and the backup folder. The folder is a 12 px `code` on the same line |
+   | it failed, as a whole or for some files | its first cause, in `.error-text` |
+   | it copied nothing | "No change (N files up to date)", in the colour of the text |
+   | git failed | one more `.error-text` line with the git message |
+
+   No toast tells the result of a backup.
+6. **"Open the backup folder"**, a `small` text button at the bottom of the window. It looks like "Open the logs folder" of the Log tab of the Settings window.
+   - The button is disabled when no folder is set, or when the folder is missing on the disk. Its `title` then says why.
+   - A refused opening shows one 13 px `.error-text` line under the button.
+
+#### Restore window of the Backups tab
+
+*(restore from a backup)* The content of the window scrolls inside its frame (padding 14 16 18, 12 × 10 in a narrow page).
+
+**Game mode.** The list holds the backups of one game mode. The first line names this mode: the game, then softcore or hardcore. It is 13 px, in `--gold-pale`. A thin `--border-strong` line separates the two names.
+
+**Help line.** Under it, a hint line says what a click does: "Click a backup to see its characters and restore one." It is not shown when the list is empty.
 
 **Dated backups.** One list in the window, without a box of its own: one `--border` separator between two backups.
 
-- Each dated backup is a row (padding right 8):
-  1. a button without its own frame (padding 9 × 14) that takes the rest of the row: the date in full on the left, the number of characters on the right (muted);
-  2. a 📂 icon-only `ghost` button that opens the folder of the backup ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03)), with a `title` and an `aria-label` naming its date;
-  3. a 🗑 icon-only `ghost` button that deletes the backup ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04)), with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder. The confirmation names the day and says the backup goes to the Windows Recycle Bin.
-- Hover of the row: `--panel-3` background, and the date in gold.
+- Each dated backup is a row (gap 8):
+  1. a button without its own frame. It takes the rest of the row. It holds the date in full (14.5 px, 600), the number of characters (13 px, muted) and the mark "›" in `--gold`. The mark says that the row opens;
+  2. a folder, an icon-only `ghost` button. It opens the folder of the backup ([`EF-RST-03`](../functional/functional-specification.md#ef-rst-03));
+  3. a bin, an icon-only `ghost` button. It deletes the backup ([`EF-RST-04`](../functional/functional-specification.md#ef-rst-04)).
+- The folder and the bin each have a `title` and an `aria-label` that name the date of the backup.
+- The deletion asks a confirmation. Its OK button is `danger`, like the one for the deletion of a folder. The confirmation names the day. It says that the backup goes to the Windows Recycle Bin.
+- The folder and the bin are drawn icons of 18 px, in a button of 30 × 28 px. They have the colour of the text, `--text`, so they read as well as the text of the row. A hovered icon is in `--gold-pale`.
+- Hover of the row: `--panel-3` background, and the date in `--gold-pale`.
+- A long date is cut with an ellipsis. The mark and the two icons keep their place at every width.
 - The empty state is the `.empty` text.
-- An error of the list is its `.error-text`, then the muted hint.
-- A refused opening of a folder and a refused deletion of a backup share one `.error-text` line, under the header.
+- An error of the list shows its `.error-text`, then the muted hint.
+- One `.error-text` line above the list serves two refusals: the opening of a folder and the deletion of a backup.
 
-**Characters of a backup.**
+**Characters of a backup.** A click on a dated backup lists its characters inside the same window, in place of the backups.
 
-- The title strip of the window: "← All backups" (text button, `small`) at its left edge, and the title "Backup of {date}" centred.
-- Then the sections and cards of the Characters tab. The section titles are `.section-title`, with their count and a bottom rule.
-- The cards are on a grid `repeat(auto-fill, minmax(230px, 1fr))`, gap 10.
-- The cards are read-only.
+- Under the game mode, one line (gap 12): "← All backups" (text button, `small`), then "Backup of {date}" (14.5 px, `--gold-pale`).
+- Then a hint line: "Click a character to see its sheet as it was that day, and restore it."
+- Then one section per folder: the active characters, then each archive folder. The section titles are `.section-title`, with their count and a bottom rule. Sections are 12 px apart.
+- Each character is a row, with one `--border` separator between two rows:
+  - a portrait of 24 px framed in the class colour;
+  - the name in the class colour (14.5 px, 600);
+  - the class (12 px, faint). It gives up its room before the name does;
+  - the alert marks: ☠ for a dead hardcore character, ⚠ for a save partly read, ⧉ for a character present in several folders;
+  - the level (13 px, muted);
+  - the mark "›" in `--gold`.
+- The rows are read-only: no checkbox, no drag.
+- Hover of a row: `--panel-2` background. A row that has the keyboard focus has a 2 px `--gold` outline inside its edges. Enter and Space open it like a click.
+- The window grows with the characters. The history shrinks, down to its three rows.
 
-**Sheet of a backup character.**
+#### Sheet of a backup character
 
-A **backup banner** across the top: square, margin 12 18 0, padding 8 × 12. It has the warm background `--chosen-bg` and the `--gold-dim` border of the selection bar. Left → right, gap 12:
+A click on a character opens its sheet in a window over the tab (`PopWindow`, section 7.6). The window is 900 px wide and 730 px high, the size of the sheet. It shrinks when the page is too small. It does not fill the screen. The tab stays visible around it, under the veil.
 
-1. "← Characters of the backup" (text button, `small`);
-2. "Backup of {date}", in gold, 600 (it takes the rest);
-3. **Restore** (`primary`): the main action of the screen. Not `danger`: the restore removes nothing.
+- The window has no title strip and no foot. The sheet fills it and scrolls inside it, as in the drawer of the Characters tab.
+- The header of the sheet holds, after the status badges of the character:
+  1. the day of the backup, "Backup of {date}", in a folder badge;
+  2. the mark "Read only" / « Lecture seule », a badge in `--gold-pale` on a `--gold-deep` border, like "Archived in…".
+- **Restore** (`primary`) is the main action of the window. It sits right of the title block, before the hardcore banner and ✕. It is not `danger`: the restore removes nothing.
+- ✕, Escape and a press on the veil close the window. The focus returns to the row of the character.
 
-Under it (8 px, margin 0 18), the outcome:
+**Result of a restore.** The result shows in a band across the header of the sheet, under everything else. The band is square: padding 8 × 12, `--panel-2` background, 14 px.
 
-| Outcome | Shown |
+| Result | Band |
 |---|---|
-| success | two lines (below) |
-| refusal | one 13 px `.error-text` line |
+| success | `--ok-border` border, two lines 4 px apart, in the success green `--ok`, 600 |
+| refusal | `--red` border, the message in `.error-text` |
 
-On success, the outcome is in the success green `--ok`, the green of a positive state. The detected git repository of the Settings sub-tab has the same green. The outcome has two lines 4 px apart, both 16 px, 600:
+The two lines of a success:
 
 1. "{name} restored to {folder}.";
 2. where the replaced character was set aside, or that none was replaced:
    - the line names the set-aside folder by its full path;
-   - the path is in a 14 px `code` that wraps anywhere and can be selected;
+   - the path is in a `code` that wraps anywhere and can be selected;
    - the user must keep the path, so it stays on screen rather than in a toast.
 
-The sheet takes the rest of the height, in a window of its own, 8 px from the edges. It scrolls inside its frame, as in the drawer of the Characters tab.
+#### Settings window of the Backups tab
 
-#### Common frame of the Backups and Scans pages
+The body of the window scrolls (padding 10 × 16, 10 × 12 in a narrow page). The foot stays visible under it.
 
-Both tabs share one frame:
+**Introduction.** The first line, "How the backups work", is a link button in `--muted`, 13 px. A chevron ▾ stands before it. The chevron points to the right while the introduction is folded. A click unfolds the introduction under the line (13 px, muted). The introduction is folded at first. The choice is remembered.
+
+**Form.** A column (gap 7), top → bottom:
+
+1. The main checkbox "Back up the saves automatically" (600, 15 px).
+2. The backup folder: label, full-width field, hint with an example.
+3. The number of dated backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)): label, number field (64 px), then its hint under it, always visible.
+   - The hint has three sentences:
+     - the count is per game mode, in `--muted`;
+     - the older dated backups are permanently deleted after each backup, in the colour of the text, semi-bold;
+     - 0 keeps them all, in `--muted`.
+   - The field is outside the two blocks and never disabled: **Back up now** also deletes the older dated backups.
+4. The **"When"** block. It holds:
+   - the "at start-up" checkbox;
+   - a line "While the game is running: at launch, every [number, 64 px] minutes and when it closes", with its hint;
+   - a line "Every day at" (checkbox), then [hour] : [minute] (two lists), with its hint.
+5. The **Git** block. It holds:
+   - the checkbox;
+   - the repository line (12.5 px). It breaks anywhere. It is green `--ok` for a usable repository, `.error-text` for an error, semi-bold otherwise;
+   - the commit message: a field taking the line, then a small "default" button on the same line, then the hint;
+   - the SSH key: field and hint;
+   - the general hint.
+
+Shapes of the form:
+
+- **A field** is a label (12.5 px, `--muted`) above its input, then its hint (12.5 px, `--muted`) under it.
+- **A block** has no frame. Its title is in `--gold`, 13 px, on a 1 px `--border` line as wide as the block.
+- **A disabled block.** Both blocks are disabled while the automatic backup is off. Each then starts with a reason line: "Automatic backups are off." Only the fields and lists are dimmed (45 % opacity). The labels, the hints and the reason line keep their colour, so they stay readable.
+- The fields of the commit message and of the SSH key are dimmed the same way while Git is off.
+- A long path wraps anywhere. It never widens the window.
+
+**Foot.** One line under a `--border` line (padding 8 × 14, 13 px):
+
+- on the left, the mark "Changes not saved" in `--gold-pale`, after a `--gold` dot ●. It shows while a setting is changed and not saved. It wraps in a narrow window;
+- on the right, **Save** (`primary`): the main button of the tab. It is disabled while nothing is changed.
+
+**Confirmation of a lower number.** When the number of dated backups kept goes down, "Save" first asks a confirmation (`DialogHost`, section 9). A change from 0 to any number counts too, because 0 keeps them all. The OK button of the confirmation is "Save", `danger`: the next backup deletes the older dated backups for good.
+
+#### History window of the Backups tab
+
+The runs are in one list, with one `--border` separator between two runs. The pager is the foot of the window.
+
+- A run that copied nothing and did not fail has its date and its folders in `--muted`.
+- A run with an error has a faint red background (7 % of `--game-red`) and a 2 px `--game-red` bar on its left.
+- A hovered run that expands has a `--panel-2` background.
+
+**Run row**: 13 px, padding 7 × 12, gap 12, on the grid of the run rows (below, [History of the Scans tab and run row](#history-of-the-scans-tab-and-run-row)).
+
+**Causes of a failure.** Every cause is written under the row, not only the first one. Each cause has its own line, which starts at the third column. It is 13 px, in the game red `--game-red`. A long cause wraps anywhere.
+
+**Expanded run**: its detail is indented 36 px. It holds the folders filled, the copied files in columns (`columns: 3 220px`), the error and the git message. A run with nothing to detail does not expand.
+
+**Narrow page.** In a page of 1300 px or less, a row takes two lines (grid **162 · minmax(0, 1fr) · 60**):
+
+1. date, trigger badge and duration;
+2. the dated folders, which wrap, then the result.
+
+Each cause then takes the full width of the row.
+
+#### Frame of the Scans page
 
 - a page **1180 px wide at most, centred** (`.window-page`): 22 px on each side, 8 px above and below;
-- it holds one window, as high as the tab, with a title strip: "Backup of the saves", "Scans of the saves";
+- it holds one window, as high as the tab, with the title strip "Scans of the saves";
 - the content of the window scrolls inside its frame (padding 14 16 18).
 
-#### Card head
+#### Card head of the Scans tab
 
 The first block of the window. Bottom border, 14 px below, gap 24:
 
 - on the left, the introduction (13 px, muted, 720 px at most);
 - on the right, the **status lines**: right-aligned, one per line, 12.5 px, muted, 380 px at most, never shrinking.
 
-#### Form
+#### Form of the Scans tab
 
-A column (gap 14, padding 16 0 18, bottom border).
-
-**Backups**, top → bottom:
-
-1. The main checkbox "Back up the saves automatically" (bold).
-2. The backup folder: label, full-width field, hint with an example.
-3. The number of dated backups kept per game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04)): label, number field (80 px), then its hint under it, always visible.
-   - The hint says three things: the count is per game mode, the older dated backups are permanently deleted after each backup, and 0 keeps them all.
-   - The field is outside the fieldsets and never greyed out: **Back up now** also deletes the older dated backups.
-4. The **"When"** fieldset: a square `--border` line, padding 10 14 12, gap 10. It is at 50 % opacity and disabled while the automatic backup is off. It holds:
-   - the "at start-up" checkbox;
-   - a line "While the game is running: at launch, every [number, 80 px] minutes and when it closes", with its hint;
-   - a line "Every day at" (checkbox), then [hour] : [minute] (two lists), with its hint.
-5. The **Git** fieldset: the same frame, disabled while the automatic backup is off. It holds:
-   - the checkbox;
-   - the repository line (it breaks anywhere);
-   - the commit message: a field taking the line, then a small "default" button on the same line, then the hint;
-   - the SSH key: field and hint;
-   - the general hint.
-
-   The fields of the Git fieldset are at 60 % opacity while Git is off.
-
-**Scans**: two lines, each with its hint:
+A column (gap 14, padding 16 0 18, bottom border). Two lines, each with its hint:
 
 - "Automatic scan every [number, 80 px] minutes";
 - "Continuous scan while the game is running, every [number, 80 px] seconds".
 
-**Common to both:**
-
 - Hints sit at the end of their line (6 px before them) and wrap with it.
-- Actions are **aligned right**: "Back up now" / "Scan now" (text button), then "Save" (`primary`).
+- Actions are **aligned right**: "Scan now" (text button), then "Save" (`primary`).
 
-#### History
+#### History of the Scans tab and run row
 
 A section title (`.section-title`, 16 px above), then the runs in one list, one `--border` separator between two runs. A run with an error has a faint red background. A hovered run that expands has a `--panel-2` background.
 
-**Run row**: 13 px, padding 7 × 12, gap 12, on a grid **150 · 120 · minmax(120px, 1fr) · minmax(200px, 2fr) · 60**:
+**Run row**, in both tabs: 13 px, padding 7 × 12, gap 12, on a grid **150 · 120 · minmax(120px, 1fr) · minmax(200px, 2fr) · 60**:
 
 | Column | Backups | Scans |
 |---|---|---|
 | 1 | date, with ▸ / ▾ when the run expands | the same |
 | 2 | trigger badge | the same |
-| 3 | target folder (ellipsis, "new folder" badge) | content counts |
+| 3 | dated folders (ellipsis, "new folder" badge) | content counts |
 | 4 | result | the same |
 | 5 | duration, right-aligned | the same |
 
-**Expanded run**: its detail is indented 36 px.
+**Expanded scan**: its detail is indented 36 px. It holds the re-read / cached line, and the files with their status (status label 74 px wide, `columns: 2 320px`).
 
-| Tab | Detail |
-|---|---|
-| Backups | the copied files in columns (`columns: 3 220px`), the error and the git message |
-| Scans | the re-read / cached line, and the files with their status (status label 74 px wide, `columns: 2 320px`) |
-
-A Backups run with nothing to detail does not expand.
-
-**Narrow window.** The row needs about 810 px of window. **Under 900 px** of width, it stacks on three lines (grid **150 · minmax(0, 1fr) · 60**, 4 px between lines):
+**Narrow window.** The row of a scan needs about 810 px of window. **Under 900 px** of width, it stacks on three lines (grid **150 · minmax(0, 1fr) · 60**, 4 px between lines):
 
 1. date, trigger badge and duration;
-2. the target folder (Backups) or the content counts (Scans);
+2. the content counts;
 3. the result.
 
 #### Pager (`HistoryPager`)
 
-Under the list, one line (gap 16, 8 px above, 12.5 px):
+The pager is one line under the list, below a 1 px `--border` line (gap 14, padding 8 × 14, 13 px). In the Backups tab, it is the foot of the History window. It stays visible while the runs scroll.
 
 - on the left, "21–40 of 57" (faint);
 - then, pushed to the right, « ‹ "page X / Y" (90 px, centred) › » (`small`);
@@ -1802,7 +2018,7 @@ Under the list, one line (gap 16, 8 px above, 12.5 px):
 | **Move** / « Déplacer » | first, opened by default: the screen described below |
 | **Favourites** / « Favoris » | the Favourites sub-tab, at the end of this section |
 
-- The bar is a shared sub-tab bar (`.subtabs`, section 5), as in the Backups tab.
+- The bar is a shared sub-tab bar (`.subtabs`, section 5).
 - It is aligned on the content of the sub-tab shown (padding top 14).
 - The bar stays in place, and only the panel under it scrolls.
 - The last sub-tab chosen is remembered.
@@ -1811,9 +2027,9 @@ Under the list, one line (gap 16, 8 px above, 12.5 px):
 
 | Part | Width |
 |---|---|
-| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`, the width of the Backups and Scans pages). At least 22 px on each side, as the Backups pages |
+| content of **Favourites** | **centred**, **1180 px** at most (`--page-width`, the width of the Collection and Scans pages). At least 22 px on each side, as these pages |
 | content of **Move** | the **whole width** of the window (padding 14 × 18). It shows two owner windows side by side, plus the buffer and the card column |
-| sub-tab bar | centred on 1180 px on both sub-tabs, like the Backups pages. It lines up with the content of Favourites, not with the full-width content of Move |
+| sub-tab bar | centred on 1180 px on both sub-tabs, like the Scans page. It lines up with the content of Favourites, not with the full-width content of Move |
 
 - The centring widens the side padding of the scroll container (`.centred-page` of `style.css`). So the scroll bar stays at the edge of the window.
 - The columns keep their behaviour on a narrow window: the layouts wrap inside their half.
@@ -1971,7 +2187,7 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 | the items of the chosen list | the rest |
 | the card column | 360 px plus the frame, as in Move: it ends with its content and sticks to the top |
 
-**Lists column**: a window with the title strip "Favourite lists", and 12 px of padding. Top → bottom:
+**Lists column**: a side window, in worn metal (section 3), with the title strip "Favourite lists", and 12 px of padding. Top → bottom:
 
 1. the read error;
 2. the filter of an item asked by ★, as a small **box**: square, `--border-strong` border, gold text, 12 px, padding 2 4 2 10, gap 4. It reads "Lists of this item", then a `ghost small` ✕;
@@ -1992,7 +2208,7 @@ The parts of a line, left → right:
 
 | State | Look |
 |---|---|
-| chosen list | gold text, `--border-strong` border, `--panel-3` background |
+| chosen list | gold text, `--border-strong` border, a dark veil over the metal (42 % black) |
 | being renamed | the line is a field |
 
 The two tool buttons:
@@ -2155,7 +2371,7 @@ It is read-only: no button, since the card follows the hover.
 
 The third block of the card of an item.
 
-**Title band** (`.card-band` of `style.css`): a near-black gradient under a `--gold-deep` line, padding 6 × 12, display font, 14 px, letter spacing 0.06em.
+**Title band** (`.card-band` of `style.css`): the ornament band (section 3, [Textures](#textures)) over a `--gold-deep` line, padding 6 × 12, display font, 14 px, letter spacing 0.06em. Its texts have a black shadow.
 
 - the name on the left, in its colour: set green, unique gold, runeword colour. The unique and the runeword have their 26 px icon;
 - the count on the right, in the body font, 12 px, muted: "n of N owned" / "N copies" / "Family · N copies" (the family of the base: weapon, body armour, helm, shield).
@@ -2430,7 +2646,7 @@ It shares the common frame of the dialogs (section 7.6). Top → bottom:
 6. the message of a refused restore, `.error-text`. It wraps anywhere, so a long path stays in the window. The window stays open;
 7. "Close", a text button, in the foot. It has the focus at opening.
 
-The list of the backups takes the look of the list of the Restore sub-tab of the Backups tab (section 7.7):
+The look of the list of the backups:
 
 - a boxed block: a square `--border` line, `--panel` background;
 - one row per backup;
@@ -2611,7 +2827,7 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 ### Dialogs
 
-Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then a square framed window with its title strip, its content and its foot.
+Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then a square framed window with its title strip, its content and its foot. The title strip has the ornament band of a window of a page. The content and the foot stay plain.
 
 | Dialog | `z-index` | Notes |
 |---|---|---|
@@ -2619,6 +2835,7 @@ Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then 
 | Settings | 90 | under them |
 | *(item move)* "Move to…" | 90 | under them, so that the alert of a running game shows above it |
 | Restore of a backup of the collection | 90 | under them, so that its confirmation shows above it |
+| Sheet of a backup character | 90 | under them, so that the confirmation of a restore shows above it. It has no title strip and no foot |
 | Import of the data | 90 | inside the Settings window, above it. Escape and a press on its veil close it alone |
 
 **Stacked windows.** Two windows can be open at once: a question over "Move to…", the import of the data over the Settings.
@@ -2634,7 +2851,7 @@ Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then 
 | Aspect | Behaviour |
 |---|---|
 | role | `role="dialog"` and `aria-modal="true"`. An alert has `role="alertdialog"` |
-| name | the title of the strip names the window (`aria-labelledby`). A question has no strip: its first line names it (`aria-label`) |
+| name | the title of the strip names the window (`aria-labelledby`). A question has no strip: its first line names it (`aria-label`). The sheet of a backup character has no strip either: the name of the character and the day of the backup name it |
 | focus at opening | the element of the content marked for it takes the focus (below). Without such an element, the window itself takes it |
 | no outline on the window | the window that took the focus by itself shows no outline. A button or a field that has the focus keeps its gold outline |
 | Tab kept inside | Tab and Shift+Tab stay in the window on top. From its last element, Tab goes to its first one. When the focus was lost outside the window, Tab brings it back inside |
@@ -2653,7 +2870,7 @@ The element marked to take the focus at opening:
 | question | the confirm button |
 | prompt | its field, whose text is selected |
 
-The Settings window and "Move to…" take the focus when they open, so Escape closes them at once.
+The Settings window, "Move to…" and the sheet of a backup character take the focus when they open, so Escape closes them at once.
 
 ### Toasts
 
@@ -2803,7 +3020,7 @@ The card of a collection entry can move the same way. No screen shows it floatin
 
 ### Periodic refresh
 
-- The status and the current page of a history refresh every 5 s while their tab is shown.
+- The state and the current page of a history refresh every 5 s while their tab is shown. In the Backups tab, two parts are updated when a backup ends: the result under "Back up now" and the list of the dated backups.
 - A form being typed is never overwritten.
 
 ## 11. Accessibility (`ENF-06`)

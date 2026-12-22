@@ -32,7 +32,7 @@ impl BackupTarget for FsBackupTarget {
         let mut left = Vec::new();
         for (index, file) in files.iter().enumerate() {
             if let Err(error) = fs::create_dir_all(target.join(file).parent().unwrap_or(target)) {
-                report.aborted.get_or_insert_with(|| error.to_string());
+                report.add_aborted(error.to_string());
                 left.extend_from_slice(&files[index..]);
                 return left;
             }
@@ -211,7 +211,7 @@ mod tests {
         let first = copy.run(&["Azula.d2s", "Archive\\MuleA.d2s"]);
         assert_eq!((first.copied, first.unchanged, first.bytes), (2, 0, 6));
         assert_eq!(first.names, "Azula.d2s\nArchive/MuleA.d2s");
-        assert_eq!((first.failed, &first.first_failure), (0, &None));
+        assert_eq!((first.failed, first.failures), (0, Vec::new()));
         assert_eq!(copy.copied("Azula.d2s"), "v1");
         assert_eq!(copy.copied("Archive\\MuleA.d2s"), "mule");
         // only the files asked
@@ -255,7 +255,7 @@ mod tests {
         copy.save("C.d2s", "c");
         let report = copy.run(&["Gone.d2s", "C.d2s"]);
         assert_eq!((report.copied, report.failed), (1, 1));
-        let failure = report.first_failure.expect("failure");
+        let failure = report.failures.into_iter().next().expect("failure");
         assert_eq!(failure.file, "Gone.d2s");
         assert!(!failure.reason.is_empty());
         assert_eq!(failure.temporary_left, None);
@@ -273,7 +273,7 @@ mod tests {
         assert_eq!((report.copied, report.failed), (1, 1));
         assert_eq!(report.names, "C.d2s");
         assert_eq!(copy.copied("C.d2s"), "c");
-        let failure = report.first_failure.expect("failure");
+        let failure = report.failures.into_iter().next().expect("failure");
         assert_eq!(failure.file, "A.d2s");
         assert!(!failure.reason.is_empty());
         assert_eq!(failure.temporary_left, None);
@@ -289,7 +289,7 @@ mod tests {
         fs::create_dir_all(temporary.join("x")).expect("folder");
         let report = copy.run(&["Archive\\Azula.d2s"]);
         assert_eq!((report.copied, report.failed), (0, 1));
-        let failure = report.first_failure.expect("failure");
+        let failure = report.failures.into_iter().next().expect("failure");
         assert_eq!(failure.file, "Archive\\Azula.d2s");
         assert!(
             failure
@@ -365,7 +365,7 @@ mod tests {
             .expect("locked");
         let report = copy.run(&["Azula.d2s"]);
         assert_eq!((report.copied, report.failed), (0, 1));
-        let failure = report.first_failure.expect("failure");
+        let failure = report.failures.into_iter().next().expect("failure");
         assert_eq!(
             (failure.file.as_str(), failure.temporary_left),
             ("Azula.d2s", None)
@@ -381,23 +381,29 @@ mod tests {
         fs::create_dir_all(&copy.day).expect("day");
         fs::write(copy.day.join("Archive"), "a file").expect("written");
         let report = copy.run(&["Archive\\Mule.d2s", "Zed.d2s"]);
-        assert!(report.aborted.is_some_and(|reason| !reason.is_empty()));
+        assert!(
+            report
+                .aborted
+                .first()
+                .is_some_and(|reason| !reason.is_empty())
+        );
         assert_eq!(report.copied, 0);
         // the dated folder itself
         let blocked = Copy::new();
         blocked.save("Azula.d2s", "v1");
         fs::create_dir_all(blocked.day.parent().expect("backups")).expect("backups");
         fs::write(&blocked.day, "a file").expect("written");
-        assert!(blocked.run(&["Azula.d2s"]).aborted.is_some());
-        // the reason of an earlier stop is kept
+        assert_eq!(blocked.run(&["Azula.d2s"]).aborted.len(), 1);
+        // the reason of an earlier stop is kept, before the new one
         let mut report = CopyReport::default();
-        report.aborted = Some("first".to_owned());
+        report.add_aborted("first".to_owned());
         FsBackupTarget.copy_files(
             &blocked.saves,
             &[PathBuf::from("Azula.d2s")],
             &blocked.day,
             &mut report,
         );
-        assert_eq!(report.aborted.as_deref(), Some("first"));
+        assert_eq!(report.aborted.len(), 2);
+        assert_eq!(report.aborted[0], "first");
     }
 }

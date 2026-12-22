@@ -1,0 +1,124 @@
+/* ---------- texture layer (study of TASK-150) ----------
+   The tiles of img/ are twice as fine as the size they are drawn at: they stay sharp when the page grows by 1.45.
+   A veil over a texture only darkens it: the contrast measured on the tile is the lowest one.
+   Every size is in px: the textures never follow the size of the window. */
+
+/* ===== variant A: restrained ===== */
+
+/* page background: dark stone, behind the three windows */
+body.tex .content { background: #080706 url(img/stone-page.webp) 0 0 / 512px 512px; }
+
+/* window background: dark stone with pale veins. Each window starts at another place of the tile.
+   Two wide dark veils with other periods than the tile shade it, so that a large window does not show a regular pattern. */
+body.tex .win {
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.34)) 0 0 / 1310px 890px,
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0) 65%) 300px 200px / 870px 1430px,
+    #15130f url(img/stone-window.webp) 0 0 / 768px 768px;
+  box-shadow: inset 0 0 0 3px #0b0a09, inset 0 0 0 4px var(--gold-deep), inset 0 0 46px rgba(0, 0, 0, 0.55);
+}
+body.tex .win.list { background-position: -400px -300px, 100px -500px, -190px -96px; }
+body.tex .win.sheet { background-position: 0 0, 300px 200px, -64px -310px; }
+
+/* title band: a row of embossed ornaments between two dark lines, the gold line under it kept */
+body.tex .win-title, body.tex .cblock-h {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 82%, rgba(0, 0, 0, 0.55)),
+    #0c0b0a url(img/band-ornament.webp) center / auto 100% repeat-x;
+  box-shadow: inset 0 1px 0 #000, inset 0 -1px 0 #000, 0 3px 0 -2px var(--gold-deep);
+  text-shadow: 0 1px 2px #000, 0 0 6px #000;
+}
+body.tex .cblock-h { box-shadow: inset 0 1px 0 #000, inset 0 -1px 0 #000; }
+
+/* buttons: a plate of lighter stone in a dark groove */
+body.tex button:not(.ghost):not([role='tab']):not(.primary) {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.3)),
+    #3c3c3e url(img/stone-button.webp) 0 0 / 256px 256px;
+  border: 1px solid #050404;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 1px 0 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.7), 0 0 0 1px var(--gold-deep);
+  color: #f3e8cf;
+  text-shadow: 0 1px 1px #000;
+}
+body.tex button:not(.ghost):not([role='tab']):not(.primary):hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.7), 0 0 0 1px var(--gold); }
+/* pressed: the plate sinks, darker, the light of its top edge goes */
+body.tex button:not(.ghost):not([role='tab']):not(.primary):active,
+body.tex button.pressed:not(.ghost):not([role='tab']):not(.primary) {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.28)),
+    #3c3c3e url(img/stone-button.webp) 0 1px / 256px 256px;
+  box-shadow: inset 0 2px 4px #000, inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--gold);
+  padding-top: 4px;
+  padding-bottom: 2px;
+}
+body.tex button:not(.ghost):not([role='tab']):not(.primary):disabled { filter: brightness(0.7); }
+
+/* main button: the plate of the gold frame is the same stone */
+body.tex.dir-e button.primary:not(.ghost):not([role='tab']) {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.35)) padding-box,
+    url(img/stone-button.webp) 40px 60px / 256px 256px padding-box,
+    linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d) border-box;
+}
+body.tex.dir-e button.primary:not(.ghost):not([role='tab']):active,
+body.tex.dir-e button.primary.pressed:not(.ghost):not([role='tab']) {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.3)) padding-box,
+    url(img/stone-button.webp) 40px 61px / 256px 256px padding-box,
+    linear-gradient(135deg, #f4dc93, #a9772b 28%, #ecca72 50%, #7d5519 74%, #dcb75d) border-box;
+  box-shadow: inset 0 0 0 1px #0a0908, inset 0 3px 6px #000;
+}
+
+/* grid cells: one stone slot per cell */
+body.tex .grid {
+  background:
+    linear-gradient(to right, #000 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    linear-gradient(to bottom, #000 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    #080706 url(img/cell-slot.png) 0 0 / var(--cell) var(--cell);
+}
+
+/* rows and marks that had a flat fill: a dark veil, so that the stone still shows */
+body.tex .card.on, body.tex .folders li.on { background: rgba(0, 0, 0, 0.42); }
+body.tex .card { border-bottom-color: rgba(0, 0, 0, 0.45); }
+body.tex .gold-line { background: rgba(0, 0, 0, 0.45); }
+
+/* ===== variant B: stronger. Also the header, the side panels and the dividers ===== */
+
+/* header: worn metal, closed by a gold strip */
+body.tex-b .top {
+  background:
+    url(img/gold-trim.webp) left bottom / 128px 3px repeat-x,
+    linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)),
+    #1a1815 url(img/metal-worn.webp) 0 0 / 512px 512px;
+  border-bottom: 1px solid #000;
+}
+/* tabs of the header and of the sheet: no plate. They keep the plain small capitals of the current look, with the
+   gold line and the gem of the open tab. Only the divider under the tabs of the sheet changes (see below). */
+
+/* side panels: the two windows of the left are worn metal, the sheet stays stone */
+body.tex-b .win.sidebar, body.tex-b .win.list { background: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), #1a1815 url(img/metal-worn.webp) 0 0 / 512px 512px; }
+body.tex-b .win.list { background-position: 0 0, -230px -180px; }
+
+/* floating card: very dark stone instead of a flat fill */
+body.tex-b .cardcol:not(.docked) .fcard, body.tex-b .cardcol:not(.docked) .cblock {
+  background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)), #080706 url(img/stone-page.webp) -120px -40px / 512px 512px;
+}
+
+/* dividers: a strip of worn gold between two dark lines */
+body.tex-b .subtabs, body.tex-b .group {
+  border-bottom: 0;
+  padding-bottom: 5px;
+  background: url(img/gold-trim.webp) left bottom 1px / 128px 2px repeat-x, linear-gradient(#000, #000) left bottom / 100% 4px no-repeat;
+}
+body.tex-b .subtabs { padding-bottom: 4px; }
+body.tex-b .subtabs button { margin-bottom: 0; }
+body.tex-b .subtabs button.on::after { bottom: -8px; }
+body.tex-b .win-title {
+  border-bottom: 0;
+  padding-bottom: 11px;
+  background:
+    url(img/gold-trim.webp) left bottom 1px / 128px 2px repeat-x,
+    linear-gradient(#000, #000) left bottom / 100% 4px no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 74%, rgba(0, 0, 0, 0.55)),
+    #0c0b0a url(img/band-ornament.webp) center / auto 100% repeat-x;
+}

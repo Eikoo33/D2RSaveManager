@@ -104,6 +104,7 @@ mod tests {
                     failed_files: 0,
                     copied_names: Some("Azula.d2s\nShared.d2i".to_owned()),
                     error: None,
+                    failures: Vec::new(),
                     git: None,
                 },
             }],

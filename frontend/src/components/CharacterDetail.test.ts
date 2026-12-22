@@ -2716,6 +2716,21 @@ describe('sheet of a character of a backup copy, read-only', () => {
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })
 
+  it('leaves room in its header for the marks and the actions of the window that shows it', async () => {
+    const w = mount(CharacterDetail, {
+      props: { character: { ...CHARACTER, hardcore: true }, folders: [], backupDay: '20261216-ROTW' },
+      slots: { marks: '<span class="badge mine">That day</span>', actions: '<button class="mine">Act</button>' },
+      global: { stubs: STUBS },
+    })
+    await flushPromises()
+    // a character without any state of its own: the marks have the row of the states, before the gold
+    expect(w.get('header .badges:not(.gold)').text()).toBe('That day')
+    expect(w.get('header button.mine').element.previousElementSibling).toBe(w.get('header .title').element)
+    expect(w.get('header button.mine').element.nextElementSibling).toBe(w.get('header .hc-banner').element)
+    // without marks, no empty row
+    expect((await backupSheet({ ...CHARACTER })).find('header .badges:not(.gold)').exists()).toBe(false)
+  })
+
   it('offers no restoring, no moving, no picking, no buffer and no favourites', async () => {
     const w = await backupSheet()
     expect(w.find('header button.restore').exists()).toBe(false)

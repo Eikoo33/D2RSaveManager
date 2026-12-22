@@ -48,6 +48,18 @@ describe('window that opens over a page', () => {
     expect(open({ width: 560 }).get<HTMLElement>('.dialog').element.style.getPropertyValue('--pop-w')).toBe('560px')
   })
 
+  it('with a height, takes both sizes and leaves its room to a content that scrolls by itself: no foot', () => {
+    const w = open({ width: 900, height: 730 })
+    const style = w.get<HTMLElement>('.dialog.sized').element.style
+    expect([style.getPropertyValue('--pop-w'), style.getPropertyValue('--pop-h')]).toEqual(['900px', '730px'])
+    expect(w.find('.dialog-body > .content').exists()).toBe(true)
+    expect(w.find('.dialog-foot').exists()).toBe(false)
+    // the other windows have the height of their content
+    const other = open()
+    expect(other.get('.dialog').classes()).toEqual(['dialog'])
+    expect(other.get<HTMLElement>('.dialog').element.style.getPropertyValue('--pop-h')).toBe('')
+  })
+
   it('keeps a tab bar above the content, and a message above the buttons', () => {
     const w = open({}, { head: '<nav>Tabs</nav>', message: '<p class="refusal">Refused</p>' })
     expect(w.find('.dialog > nav + .dialog-body').exists()).toBe(true)
@@ -160,7 +172,7 @@ describe('window that opens over a page', () => {
     const around = Object.entries(sources).filter(
       ([path, text]) => path === '../App.vue' || text.includes('<PopWindow'),
     )
-    expect(around).toHaveLength(7)
+    expect(around).toHaveLength(8)
     for (const [path, text] of around) {
       const style = text.split('<style scoped>')[1]
       const styled = veil.filter((name) => new RegExp(`\\.${name}(?![\\w-])`).test(style))

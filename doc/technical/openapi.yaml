@@ -2105,7 +2105,7 @@ components:
       type: object
       additionalProperties: false
       required: [id, startedAt, durationMs, triggerType, sourceDir, targetDirs, createdFolder, copiedFiles,
-                 unchangedFiles, copiedBytes, failedFiles, copiedNames, error, gitStatus, gitCommit, gitMessage]
+                 unchangedFiles, copiedBytes, failedFiles, failures, copiedNames, error, gitStatus, gitCommit, gitMessage]
       properties:
         id: { type: integer, format: int64, minimum: 1 }
         startedAt: { type: string, format: date-time, description: 'RFC 3339 UTC, three fraction digits: 2026-01-01T10:15:30.120Z' }
@@ -2121,6 +2121,10 @@ components:
         unchangedFiles: { type: integer, format: int32, minimum: 0 }
         copiedBytes: { type: integer, format: int64, minimum: 0 }
         failedFiles: { type: integer, format: int32, minimum: 0 }
+        failures:
+          type: array
+          items: { type: string, maxLength: 1000 }
+          description: 'every cause of failure, `error` first: the reasons that stopped the backup of a mode (not counted in failedFiles), then the failure of each file; at most 50 causes, then a last item "…" when there were more; empty when error is null. A backup recorded before this list has its error alone, even when several files failed'
         copiedNames:
           type: [string, 'null']
           description: relative paths copied, one per line (truncated, "…"); null if none
