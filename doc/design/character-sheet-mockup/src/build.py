@@ -98,8 +98,8 @@ def sheet(c, tab, body, foot='', badges='', back=''):
             <div class="cname" style="color:{c['color']}">{c['name']}</div>
             <div class="subline"><span>{c['line']}</span><span>Reign of the Warlock</span></div>
             <div class="badges">
-              {badges}<span class="gold-line">Gold on character: <b>{c['gold'][0]}</b></span>
-              <span class="gold-line">Gold in personal stash: <b>{c['gold'][1]}</b></span>
+              {badges}<span class="gold-line"><img src="img/gold.png" alt="Gold">Character: <b>{c['gold'][0]}</b></span>
+              <span class="gold-line"><img src="img/gold.png" alt="Gold">Personal stash: <b>{c['gold'][1]}</b></span>
             </div>
           </div>
           {back}
@@ -492,7 +492,7 @@ def stash():
         <div class="head"><div class="id">
           <div class="cname" style="color:var(--gold-pale)">Shared stash SC</div>
           <div class="subline"><span>8 tabs</span><span>187 items</span></div>
-          <div class="badges"><span class="gold-line">Gold in stash: <b>9,671,529</b></span></div>
+          <div class="badges"><span class="gold-line"><img src="img/gold.png" alt="Gold">Stash: <b>9,671,529</b></span></div>
         </div></div>
         <div class="file" title="ModernSharedStashSoftCoreV2.d2i">modified 12/19/2026, 08:06 PM</div>
         <nav class="subtabs" role="tablist">{tabs}</nav>

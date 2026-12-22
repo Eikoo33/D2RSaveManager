@@ -204,6 +204,9 @@ input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; m
 .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ash); }
 .gold-line { padding: 1px 8px; border: 1px solid var(--rule); background: var(--stone); color: var(--ash); }
 .gold-line b { color: var(--gold-pale); font-weight: 600; }
+/* the picture of the gold comes first, then where the gold is, then the amount */
+.gold-line { display: inline-flex; align-items: center; gap: 5px; }
+.gold-line img { width: 18px; height: 18px; object-fit: contain; margin: -2px 0; }
 .badge.mule {
   font-size: 12px;
   padding: 1px 8px;
@@ -516,6 +519,8 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 /* ---------- the item whose card is open: gold highlight ---------- */
 /* a row of a list */
 .irow.sel, .irow.child.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
+/* a copy listed under its group keeps its indent: its gold line sits on the line of the list, not at the edge */
+.irow.child.sel { box-shadow: inset 20px 0 0 var(--slab), inset 23px 0 0 var(--gold); }
 .t108 .entry.hovered, .t126 .entry.hovered { border-color: var(--gold-deep); }
 /* a tile of a wall or of a grid */
 /* no blue frame anywhere: the item shown and the items selected for a move have the same gold */
@@ -770,6 +775,24 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 }
 .tip-open { position: relative; color: var(--gold-pale) !important; }
 
+/* ---------- title of a legend row: the word Legend before the samples, so that the small squares and marks read as
+   samples, not as boxes to tick. Used by the wall of the Collection and by the layouts of a sheet. ---------- */
+.legend-t { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-pale); padding-right: 12px; border-right: 1px solid var(--rule); }
+
+/* ---------- choice among a few views, with the count of each: a label above, joined buttons, the open one gold with
+   a gold count. Used by the filter of the Collection wall and by the Quests and Waypoints views of a sheet. ---------- */
+.c-field { display: grid; gap: 2px; }
+.c-field > span { font-size: 12px; color: var(--ash); }
+.c-seg { display: inline-flex; }
+.c-seg button { margin-left: -1px; white-space: nowrap; height: 31px; }
+.c-seg button:first-child { margin-left: 0; }
+.c-seg button b { font-weight: 400; color: var(--ash); margin-left: 4px; }
+.c-seg button.on { position: relative; z-index: 1; background: #2a2118 !important; border-color: var(--gold) !important; color: var(--gold-pale); }
+.c-seg button.on b { color: var(--gold); }
+/* the same choice over the full width of its column: the buttons share the width */
+.c-seg.wide { display: flex; }
+.c-seg.wide button { flex: 1; padding-left: 4px; padding-right: 4px; }
+
 /* ---------- screen layer: the page grows with the window ----------
    Everything is enlarged by --z, step by step: 1 under 1800 px of width, 2 from 3600 px.
    The application keeps the height of the window, so its height is divided by the same factor. */
@@ -926,8 +949,8 @@ body > .app { height: calc(100vh / var(--z)); }
             <div class="subline"><span>Sorceress level 1</span><span>Reign of the Warlock</span></div>
             <div class="badges">
               <span class="badge mule">Mule</span>
-              <span class="gold-line">Gold on character: <b>0</b></span>
-              <span class="gold-line">Gold in personal stash: <b>0</b></span>
+              <span class="gold-line"><img src="../characters-tab-mockup/img/gold.png" alt="Gold">Character: <b>0</b></span>
+              <span class="gold-line"><img src="../characters-tab-mockup/img/gold.png" alt="Gold">Personal stash: <b>0</b></span>
             </div>
           </div>
         </div>

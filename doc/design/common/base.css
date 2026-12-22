@@ -201,6 +201,9 @@ input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; m
 .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ash); }
 .gold-line { padding: 1px 8px; border: 1px solid var(--rule); background: var(--stone); color: var(--ash); }
 .gold-line b { color: var(--gold-pale); font-weight: 600; }
+/* the picture of the gold comes first, then where the gold is, then the amount */
+.gold-line { display: inline-flex; align-items: center; gap: 5px; }
+.gold-line img { width: 20px; height: 20px; object-fit: cover; margin: -1px 0 -1px -4px; border: 1px solid var(--gold-deep); }
 .badge.mule {
   font-size: 12px;
   padding: 1px 8px;

@@ -204,6 +204,9 @@ input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; m
 .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ash); }
 .gold-line { padding: 1px 8px; border: 1px solid var(--rule); background: var(--stone); color: var(--ash); }
 .gold-line b { color: var(--gold-pale); font-weight: 600; }
+/* the picture of the gold comes first, then where the gold is, then the amount */
+.gold-line { display: inline-flex; align-items: center; gap: 5px; }
+.gold-line img { width: 18px; height: 18px; object-fit: contain; margin: -2px 0; }
 .badge.mule {
   font-size: 12px;
   padding: 1px 8px;
@@ -516,6 +519,8 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 /* ---------- the item whose card is open: gold highlight ---------- */
 /* a row of a list */
 .irow.sel, .irow.child.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
+/* a copy listed under its group keeps its indent: its gold line sits on the line of the list, not at the edge */
+.irow.child.sel { box-shadow: inset 20px 0 0 var(--slab), inset 23px 0 0 var(--gold); }
 .t108 .entry.hovered, .t126 .entry.hovered { border-color: var(--gold-deep); }
 /* a tile of a wall or of a grid */
 /* no blue frame anywhere: the item shown and the items selected for a move have the same gold */
@@ -1071,7 +1076,7 @@ body > .app { height: calc(100vh / var(--z)); }
         <div class="head"><div class="id">
           <div class="cname" style="color:var(--gold-pale)">Shared stash SC</div>
           <div class="subline"><span>8 tabs</span><span>187 items</span></div>
-          <div class="badges"><span class="gold-line">Gold in stash: <b>9,671,529</b></span></div>
+          <div class="badges"><span class="gold-line"><img src="img/gold.png" alt="Gold">Stash: <b>9,671,529</b></span></div>
         </div></div>
         <div class="file" title="ModernSharedStashSoftCoreV2.d2i">modified 12/19/2026, 08:06 PM</div>
         <nav class="subtabs" role="tablist"><button role="tab" class=on>Overview <span class="n">106</span></button><button role="tab">Items <span class="n">106</span></button><button role="tab">Runes <span class="n">29</span></button><button role="tab">Gems <span class="n">35</span></button><button role="tab">Materials <span class="n">17</span></button></nav>

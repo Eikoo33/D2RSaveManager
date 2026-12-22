@@ -204,6 +204,9 @@ input[type='checkbox'] { accent-color: var(--gold); width: 15px; height: 15px; m
 .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ash); }
 .gold-line { padding: 1px 8px; border: 1px solid var(--rule); background: var(--stone); color: var(--ash); }
 .gold-line b { color: var(--gold-pale); font-weight: 600; }
+/* the picture of the gold comes first, then where the gold is, then the amount */
+.gold-line { display: inline-flex; align-items: center; gap: 5px; }
+.gold-line img { width: 18px; height: 18px; object-fit: contain; margin: -2px 0; }
 .badge.mule {
   font-size: 12px;
   padding: 1px 8px;
@@ -516,6 +519,8 @@ body.dir-e .content { grid-template-columns: 232px minmax(220px, 264px) minmax(0
 /* ---------- the item whose card is open: gold highlight ---------- */
 /* a row of a list */
 .irow.sel, .irow.child.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
+/* a copy listed under its group keeps its indent: its gold line sits on the line of the list, not at the edge */
+.irow.child.sel { box-shadow: inset 20px 0 0 var(--slab), inset 23px 0 0 var(--gold); }
 .t108 .entry.hovered, .t126 .entry.hovered { border-color: var(--gold-deep); }
 /* a tile of a wall or of a grid */
 /* no blue frame anywhere: the item shown and the items selected for a move have the same gold */
@@ -1004,8 +1009,8 @@ body > .app { height: calc(100vh / var(--z)); }
             <div class="cname" style="color:#ff4d4d">Eikar</div>
             <div class="subline"><span>Warlock level 95</span><span>Reign of the Warlock</span></div>
             <div class="badges">
-              <span class="badge archived"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>Backup of Saturday, December 19, 2026</span><span class="badge archived">Read only</span><span class="gold-line">Gold on character: <b>123,191</b></span>
-              <span class="gold-line">Gold in personal stash: <b>2,500,000</b></span>
+              <span class="badge archived"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>Backup of Saturday, December 19, 2026</span><span class="badge archived">Read only</span><span class="gold-line"><img src="img/gold.png" alt="Gold">Character: <b>123,191</b></span>
+              <span class="gold-line"><img src="img/gold.png" alt="Gold">Personal stash: <b>2,500,000</b></span>
             </div>
           </div>
           <button class="primary back">Restore</button>

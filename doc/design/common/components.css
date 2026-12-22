@@ -15,6 +15,8 @@
 /* ---------- the item whose card is open: gold highlight ---------- */
 /* a row of a list */
 .irow.sel, .irow.child.sel, .row.on, .t108 .entry.hovered, .t126 .entry.hovered { background: linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3)); box-shadow: inset 3px 0 0 var(--gold); }
+/* a copy listed under its group keeps its indent: its gold line sits on the line of the list, not at the edge */
+.irow.child.sel { box-shadow: inset 20px 0 0 var(--slab), inset 23px 0 0 var(--gold); }
 .t108 .entry.hovered, .t126 .entry.hovered { border-color: var(--gold-deep); }
 /* a tile of a wall or of a grid */
 /* no blue frame anywhere: the item shown and the items selected for a move have the same gold */
