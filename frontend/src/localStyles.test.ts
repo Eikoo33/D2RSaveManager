@@ -275,6 +275,15 @@ describe('card of an item, a column of blocks', () => {
     },
   )
 
+  it('shows the favourite lists on three lines at most, then scrolls, never cutting a line', () => {
+    const px = (text: string, property: string) => Number(new RegExp(`\\b${property}: (\\d+)px;`).exec(text)?.[1])
+    const lists = rule('ItemFavouriteLists', '.lists')
+    const chip = rule('ItemFavouriteLists', '.lists > li')
+    expect(lists).toMatch(/box-sizing: content-box;[^}]*overflow-y: auto;/)
+    expect(px(lists, 'max-height')).toBe(3 * px(chip, 'height') + 2 * px(shared('.chip-list'), 'gap'))
+    expect(chip).toContain('white-space: nowrap;')
+  })
+
   it('keeps its close button in the corner of its band, docked or floating', () => {
     expect(rule('ItemCardColumn', '.where.closable')).toContain('position: relative;')
   })
@@ -306,14 +315,19 @@ describe('card of an item docked beside a list', () => {
     expect(body(css.split(narrow)[1], '.card-beside > .card-column')).toContain('width: 306px;')
   })
 
-  it('takes the height of the favourite lists and of the copies before the one of the description', () => {
+  it('takes the height of the copies before the one of the description', () => {
     const block = body(css, '.card-beside > .card-column > .card-block')
-    // one line of favourite lists is 38 px high: lower, the block would scroll for nothing
+    // a title band alone is 38 px high: lower, the block would scroll for nothing
     expect(block).toMatch(/flex: 0 1000 auto;\s*min-height: 38px;\s*overflow-y: auto;/)
     expect(body(css, '.card-beside > .card-column > .description')).toMatch(/flex-shrink: 1;\s*min-height: 160px;/)
     // the copies scroll under their title
     expect(body(css, '.card-beside > .card-column > .card-block > ul')).toMatch(/min-height: 0;\s*overflow-y: auto;/)
     expect(body(css, '.card-beside > .card-column .card-band')).toContain('flex: none;')
+  })
+
+  it('keeps the favourite lists whole beside a list, without the height kept for two copies', () => {
+    expect(body(css, '.card-beside > .card-column > .item-favourite-lists')).toMatch(/flex: none;\s*min-height: 0;/)
+    expect(css).toContain('.card-block:not(.item-favourite-lists):has(> .card-band + *)')
   })
 
   it('hides the status marks of the rows in a narrow window, only while a card is open', () => {

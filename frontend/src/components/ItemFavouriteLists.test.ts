@@ -24,6 +24,25 @@ describe('block of the favourite lists of an item, under its description', () =>
     expect(box.findAll('button')).toHaveLength(0)
   })
 
+  it.each([
+    ['en', '1 list', '2 lists'],
+    ['fr', '1 liste', '2 listes'],
+  ])('counts the lists in its title band, their chips under it (%s)', async (language, one, two) => {
+    store.status = { language, itemLanguage: 'en' } as Status
+    favourites.lists = [list('Runes', 'a')]
+    const w = mount(ItemFavouriteLists, { props: { itemId: 'a' } })
+    expect(w.get('.card-band > .faint').text()).toBe(one)
+    expect(w.findAll('.card-band + ul > li').map((li) => li.text())).toEqual(['Runes'])
+    favourites.lists = [list('Runes', 'a'), list('Sorc', 'a')]
+    await w.vm.$nextTick()
+    expect(w.get('.card-band > .faint').text()).toBe(two)
+  })
+
+  it('gives the whole name of a list on hover, since a long one is shortened', () => {
+    favourites.lists = [list('Runes', 'a')]
+    expect(mount(ItemFavouriteLists, { props: { itemId: 'a' } }).get('li').attributes('title')).toBe('Runes')
+  })
+
   it('follows the lists when they change', async () => {
     favourites.lists = [list('Runes', 'a')]
     const w = mount(ItemFavouriteLists, { props: { itemId: 'a' } })
@@ -32,9 +51,12 @@ describe('block of the favourite lists of an item, under its description', () =>
     expect(w.findAll('li').map((li) => li.text())).toEqual(['Runes', 'Sorc'])
   })
 
-  it('does not appear for an item in no list', () => {
+  it('stays there for an item in no list, and says so in its title band', () => {
     favourites.lists = [list('Runes', 'a')]
-    expect(mount(ItemFavouriteLists, { props: { itemId: 'z' } }).find('section').exists()).toBe(false)
+    const box = mount(ItemFavouriteLists, { props: { itemId: 'z' } }).get('section.item-favourite-lists')
+    expect(box.get('.title').text()).toBe('★ Favourite lists')
+    expect(box.get('.card-band > .faint').text()).toBe('In no list')
+    expect(box.find('ul').exists()).toBe(false)
   })
 
   it('has its title in the language of the interface', () => {

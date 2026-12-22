@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { listsOf } from '../favourites'
-import { t } from '../i18n'
+import { t, tCount } from '../i18n'
 
 /**
  * Block of the favourite lists that hold an item read (`itemId`: `ItemRecord.id`), second block of its card
- * (`ItemCardColumn`): a single band, its title with a golden ★, then one chip per list, in the order of the lists.
- * Absent when no list holds the item; read-only. The view that shows it follows the favourites (`followFavourites()`).
+ * (`ItemCardColumn`): the title band, with a golden ★ and the number of lists, then one chip per list, in the order of
+ * the lists. Always there: the band says when no list holds the item. Read-only. The view that shows it follows the favourites (`followFavourites()`).
  */
 const props = defineProps<{ itemId: string }>()
 
@@ -14,13 +14,15 @@ const lists = computed(() => listsOf(props.itemId))
 </script>
 
 <template>
-  <section v-if="lists.length" class="card-block item-favourite-lists">
+  <section class="card-block item-favourite-lists">
     <div class="card-band">
       <h4 class="title"><span class="star" aria-hidden="true">★</span>{{ ' ' }}{{ t('favourite.listsTitle') }}</h4>
-      <ul class="chip-list">
-        <li v-for="name in lists" :key="name">{{ name }}</li>
-      </ul>
+      <span v-if="lists.length" class="faint">{{ tCount('favourite.listCount', lists.length, { n: lists.length }) }}</span>
+      <span v-else class="faint none">{{ t('favourite.inNoList') }}</span>
     </div>
+    <ul v-if="lists.length" class="chip-list lists">
+      <li v-for="name in lists" :key="name" :title="name">{{ name }}</li>
+    </ul>
   </section>
 </template>
 
@@ -32,5 +34,23 @@ const lists = computed(() => listsOf(props.itemId))
 .star {
   font-size: 12px;
   color: var(--gold);
+}
+.none {
+  font-style: italic;
+}
+/* three whole lines of chips at most, then they scroll */
+.lists {
+  box-sizing: content-box;
+  max-height: 88px;
+  padding: 8px 12px 9px;
+  overflow-y: auto;
+}
+/* one height for every chip: a long name is shortened, and given whole on hover */
+.lists > li {
+  height: 26px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>
