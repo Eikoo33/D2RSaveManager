@@ -113,6 +113,8 @@ const rec = (id: string, location: string, item: Partial<ItemRecord['item']> = {
       runeword: false,
       categoryLabel: 'Misc',
       quantity: null,
+      invWidth: 1,
+      invHeight: 1,
       ...item,
     },
   }) as unknown as ItemRecord

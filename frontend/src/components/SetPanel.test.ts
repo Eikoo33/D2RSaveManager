@@ -46,7 +46,7 @@ const SIGHT: SetInfo = {
 
 const OTHER: SetInfo = { key: '4', name: "Sigon's Complete Steel", members: [member(20, "Sigon's Gage", [])] }
 
-/** promesse à résoudre plus tard, pour observer le chargement */
+/** promise resolved later, to watch the loading */
 function deferred<T>() {
   let resolve!: (v: T) => void
   const promise = new Promise<T>((r) => (resolve = r))
@@ -62,15 +62,15 @@ beforeEach(() => {
   store.navigate = null
 })
 
-describe("objets d'un set", () => {
-  it("n'affiche rien et ne demande rien hors objet de set", () => {
+describe('items of a set', () => {
+  it('shows nothing and asks for nothing for an item outside a set', () => {
     const set = vi.spyOn(api, 'set')
     const w = mount(SetPanel, { props: { item: item(null) } })
     expect(w.find('.set-panel').exists()).toBe(false)
     expect(set).not.toHaveBeenCalled()
   })
 
-  it('indique le chargement, puis liste les objets du set, leurs propriétaires et ce qui est possédé', async () => {
+  it('tells the loading, then lists the items of the set, their owners and what is owned', async () => {
     const pending = deferred<SetInfo>()
     const set = vi.spyOn(api, 'set').mockReturnValue(pending.promise)
     const w = mount(SetPanel, { props: { item: item('3', 12), itemId: 'i2' } })
@@ -100,7 +100,7 @@ describe("objets d'un set", () => {
     expect(members[1].get('.none').text()).toBe('Not owned')
   })
 
-  it('le dit en français', async () => {
+  it('says it in French', async () => {
     store.status = { language: 'fr' } as Status
     vi.spyOn(api, 'set').mockResolvedValue(SIGHT)
     const w = mount(SetPanel, { props: { item: item('3') } })
@@ -113,9 +113,9 @@ describe("objets d'un set", () => {
   it.each([
     [1, '1 sur 2 possédé'],
     [0, '0 sur 2 possédé'],
-  ])('accorde « possédé » au singulier en français pour %i objet du set', async (n, said) => {
+  ])('agrees "possédé" in the singular in French for %i item of the set', async (n, said) => {
     store.status = { language: 'fr' } as Status
-    // les deux derniers objets du set : un seul possédé, ou aucun
+    // the last two items of the set: only one owned, or none
     const members = SIGHT.members.slice(1).map((m) => (n ? m : { ...m, owners: [] }))
     vi.spyOn(api, 'set').mockResolvedValue({ ...SIGHT, members })
     const w = mount(SetPanel, { props: { item: item('3') } })
@@ -123,7 +123,7 @@ describe("objets d'un set", () => {
     expect(w.get('.title .faint').text()).toBe(said)
   })
 
-  it("ouvre la fiche du propriétaire sur l'objet choisi", async () => {
+  it('opens the sheet of the owner on the chosen item', async () => {
     vi.spyOn(api, 'set').mockResolvedValue(SIGHT)
     const w = mount(SetPanel, { props: { item: item('3') } })
     await flushPromises()
@@ -131,7 +131,7 @@ describe("objets d'un set", () => {
     expect(store.navigate).toEqual({ kind: 'stash', id: 'id-MuleSet', itemId: 'i2' })
   })
 
-  it('en lecture seule, liste les objets du set et leurs propriétaires sans lien vers eux', async () => {
+  it('lists the items of the set and their owners without a link to them when it is read-only', async () => {
     vi.spyOn(api, 'set').mockResolvedValue(SIGHT)
     const w = mount(SetPanel, { props: { item: item('3', 12), readOnly: true } })
     await flushPromises()
@@ -150,7 +150,7 @@ describe("objets d'un set", () => {
     expect(store.navigate).toBeNull()
   })
 
-  it("affiche l'erreur du chargement et laisse le panneau vide", async () => {
+  it('shows the error of the loading and leaves the panel empty', async () => {
     vi.spyOn(api, 'set').mockRejectedValue(new Error('Backend injoignable'))
     const w = mount(SetPanel, { props: { item: item('3') } })
     await flushPromises()
@@ -158,7 +158,7 @@ describe("objets d'un set", () => {
     expect(w.get('.set-panel').text()).toBe('')
   })
 
-  it("ne redemande pas un set déjà chargé tant que les sauvegardes n'ont pas changé", async () => {
+  it('does not ask again for a set already loaded as long as the saves have not changed', async () => {
     const set = vi.spyOn(api, 'set').mockImplementation(async (key) => (key === '3' ? SIGHT : OTHER))
     const w = mount(SetPanel, { props: { item: item('3', 10) } })
     await flushPromises()
@@ -171,7 +171,7 @@ describe("objets d'un set", () => {
     expect(set.mock.calls).toEqual([['3'], ['4']])
   })
 
-  it("garde l'ancien affichage pendant qu'il recharge le set après une modification des sauvegardes", async () => {
+  it('keeps the former display while it loads the set again after a change of the saves', async () => {
     const reload = deferred<SetInfo>()
     const set = vi.spyOn(api, 'set').mockResolvedValueOnce(SIGHT).mockReturnValueOnce(reload.promise)
     const w = mount(SetPanel, { props: { item: item('3') } })
@@ -185,7 +185,7 @@ describe("objets d'un set", () => {
     expect(w.get('.title .faint').text()).toBe('1 of 2 owned')
   })
 
-  it("ignore la réponse d'un set qui n'est plus affiché, et la garde pour plus tard", async () => {
+  it('ignores the answer for a set no longer shown, and keeps it for later', async () => {
     const first = deferred<SetInfo>()
     const set = vi.spyOn(api, 'set').mockReturnValueOnce(first.promise).mockResolvedValueOnce(OTHER)
     const w = mount(SetPanel, { props: { item: item('3') } })
@@ -199,7 +199,7 @@ describe("objets d'un set", () => {
     expect(set).toHaveBeenCalledTimes(2)
   })
 
-  it("se vide quand l'objet affiché n'est plus d'un set", async () => {
+  it('empties when the item shown is no longer of a set', async () => {
     vi.spyOn(api, 'set').mockResolvedValue(SIGHT)
     const w = mount(SetPanel, { props: { item: item('3') } })
     await flushPromises()

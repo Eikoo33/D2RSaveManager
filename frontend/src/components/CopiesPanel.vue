@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import type { SetOwner } from '../api'
 import { t } from '../i18n'
-import OwnerLink from './OwnerLink.vue'
-import FolderBadge from './FolderBadge.vue'
+import CopyList from './CopyList.vue'
 
 /**
- * Box of the copies of an item (unique, runeword): the title (the icon in the default slot, the name in the quality
- * colour `tone`, `count` discreet), the sentence `only` when it is the only one, then each owner, the copy `itemId`
- * marked, behind a line of the colour `tone`. `info` is null as long as the answer is not there. With `readOnly`, the
- * owners as plain text, without a link.
+ * Block of the copies of an item (unique, runeword) under its card: the title band (the icon in the default slot, the
+ * name in the quality colour `tone`, `count` discreet), the sentence `only` when it is the only one, then the copies
+ * (`CopyList`). `info` is null as long as the answer is not there.
  */
 defineProps<{
   loading: boolean
@@ -22,80 +20,34 @@ defineProps<{
 </script>
 
 <template>
-  <section class="copies-panel">
-    <div v-if="loading && !info" class="faint small">{{ t('loading') }}</div>
+  <section class="copies-panel card-block">
+    <div v-if="loading && !info" class="note faint">{{ t('loading') }}</div>
     <template v-else-if="info">
-      <div class="title">
+      <div class="title card-band">
         <span class="name">
           <slot />
           <span :class="`q-${tone}`">{{ info.name }}</span>
         </span>
         <span class="faint">{{ count }}</span>
       </div>
-      <div v-if="info.owners.length === 1" class="faint small">{{ only }}</div>
-      <ul class="owners" :style="{ borderLeftColor: `var(--q-${tone})` }">
-        <li v-for="o in info.owners" :key="o.itemId" :class="{ self: o.itemId === itemId }">
-          <OwnerLink
-            class="owner"
-            :owner-type="o.ownerType"
-            :owner-id="o.ownerId"
-            :name="o.ownerName"
-            :item-id="o.itemId"
-            :detail="o.locationLabel"
-            :plain="readOnly"
-          />
-          <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
-        </li>
-      </ul>
+      <div v-if="info.owners.length === 1" class="note faint">{{ only }}</div>
+      <CopyList :owners="info.owners" :item-id="itemId" :read-only="readOnly" />
     </template>
   </section>
 </template>
 
 <style scoped>
-.copies-panel {
-  margin-top: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-  background: color-mix(in srgb, var(--bg) 50%, transparent);
-  font-size: 13px;
-}
-.title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--display);
-  font-size: 14.5px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
 .name {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
-.title .faint {
-  font-size: 11.5px;
-  font-weight: normal;
+/* loading, or the only copy */
+.note {
+  padding: 7px 12px 0;
+  font-size: 12px;
 }
-.owners {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 8px;
-  border-left: 2px solid;
-}
-.owners li {
-  font-size: 12.5px;
-}
-.owners li.self .owner {
-  color: var(--gold);
-  font-weight: 600;
-}
-.badge {
-  margin-left: 6px;
-}
-.small {
-  font-size: 11.5px;
+.note:last-child {
+  padding-bottom: 7px;
 }
 </style>

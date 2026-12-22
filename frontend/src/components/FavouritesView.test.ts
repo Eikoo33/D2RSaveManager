@@ -20,7 +20,7 @@ import FavouritesView from './FavouritesView.vue'
 
 enableAutoUnmount(afterEach)
 
-/** objet décrit, comme `ItemRecord.item` */
+/** described item, like `ItemRecord.item` */
 const described = (over: Partial<DescribedItem>): DescribedItem =>
   ({
     name: '',
@@ -42,7 +42,7 @@ const described = (over: Partial<DescribedItem>): DescribedItem =>
     ...over,
   }) as DescribedItem
 
-/** objet lu : un exemplaire d'un favori */
+/** item read: a copy of a favourite */
 const record = (over: Partial<ItemRecord>): ItemRecord =>
   ({
     id: '1a2b3c4d',
@@ -62,7 +62,7 @@ const record = (over: Partial<ItemRecord>): ItemRecord =>
     ...over,
   }) as ItemRecord
 
-/** favori : l'instantané de l'objet et ses exemplaires */
+/** favourite: the snapshot of the item and its copies */
 const entry = (over: Partial<FavouriteItem>): FavouriteItem => ({
   id: '1a2b3c4d',
   name: 'Venom Grip',
@@ -128,8 +128,8 @@ const lists = (w: Wrapper) => w.findAll('.lists li').map((li) => li.get('.list-n
 const chosen = (w: Wrapper) => w.findAll('.lists li.on').map((li) => li.get('.list-name').text())
 const entries = (w: Wrapper) => w.findAll('.entries li')
 
-describe('FavouritesView, listes et objets', () => {
-  it('montre les listes dans leur ordre, avec leur nombre d’objets, la première choisie', async () => {
+describe('FavouritesView, lists and items', () => {
+  it('shows the lists in their order, with their number of items, the first one chosen', async () => {
     const w = await view()
     expect(favourites).toHaveBeenCalledTimes(1)
     expect(w.get('h2').text()).toBe('Favourite lists')
@@ -139,14 +139,14 @@ describe('FavouritesView, listes et objets', () => {
     expect(w.find('.empty').exists()).toBe(false)
   })
 
-  it('dit ne pas encore avoir de liste', async () => {
+  it('says that there is no list yet', async () => {
     favourites.mockResolvedValue({ lists: [] })
     const w = await view()
     expect(w.get('.empty').text()).toBe('No favourite list yet.')
     expect(w.find('.entries-head').exists()).toBe(false)
   })
 
-  it('montre chaque objet : image, nom dans la couleur de sa qualité, exemplaires, introuvable grisé', async () => {
+  it('shows each item: image, name in the colour of its quality, copies, greyed when not found', async () => {
     const w = await view()
     const [grip, shako, ring] = entries(w)
     expect(grip.get('.type-icon').classes()).toContain('q-unique')
@@ -170,7 +170,7 @@ describe('FavouritesView, listes et objets', () => {
     expect(ring.findAll('.copy')).toHaveLength(0)
   })
 
-  it('donne le dernier endroit où un introuvable a été vu', async () => {
+  it('gives the last place where an item not found was seen', async () => {
     const lastSeen: FavouriteLastSeen = {
       ownerType: 'character',
       ownerId: 'Season 1/Lydia',
@@ -188,18 +188,18 @@ describe('FavouritesView, listes et objets', () => {
     )
   })
 
-  it('écrit les noms dans la police des noms d’objets de l’onglet Objets', async () => {
+  it('writes the names in the font of the item names of the Items tab', async () => {
     const w = await view()
     expect(entries(w).every((e) => e.get('.name').classes().includes('item-name'))).toBe(true)
   })
 
-  it("montre l'image propre d'un introuvable d'après son instantané", async () => {
+  it('shows the own image of an item not found from its snapshot', async () => {
     favourites.mockResolvedValue({ lists: [list('Build', [entry({ code: 'hax', category: 'weap', uniqueId: 0 })])] })
     const w = await view()
     expect(entries(w)[0].get('img').attributes('src')).toMatch(/\/uniques\/thegnasher\.png$/)
   })
 
-  it('choisit une autre liste, vide, et la garde', async () => {
+  it('chooses another list, empty, and keeps it', async () => {
     const w = await view()
     await w.findAll('.lists li')[1].trigger('click')
     expect(chosen(w)).toEqual(['runes'])
@@ -212,7 +212,7 @@ describe('FavouritesView, listes et objets', () => {
     expect(chosen(w)).toEqual(['runes'])
   })
 
-  it('revient à la première liste quand la liste choisie a disparu', async () => {
+  it('goes back to the first list when the chosen one is gone', async () => {
     const w = await view()
     await w.findAll('.lists li')[1].trigger('click')
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP])] })
@@ -221,14 +221,14 @@ describe('FavouritesView, listes et objets', () => {
     expect(chosen(w)).toEqual(['Build'])
   })
 
-  it('montre la fiche du premier exemplaire de l’objet survolé, rien pour un introuvable', async () => {
+  it('shows the card of the first copy of the hovered item, nothing for an item not found', async () => {
     const w = await view()
     expect(w.get('.hover-hint').text()).toBe('Hover an item to see its card')
     await entries(w)[1].trigger('mouseenter')
     expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
     const lists = w.get('.item-card .item-favourite-lists')
     expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
-    expect(w.get('.item-card .tooltip').element.nextElementSibling).toBe(lists.element)
+    expect(w.get('.item-card .description').element.nextElementSibling).toBe(lists.element)
     await entries(w)[2].trigger('mouseenter')
     expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP, entry({ ...SHAKO, copies: [] })])] })
@@ -237,7 +237,7 @@ describe('FavouritesView, listes et objets', () => {
     expect(w.find('.hover-hint').exists()).toBe(true)
   })
 
-  it("n'affiche pas l'échec de la lecture dans sa colonne : le toast du module suffit", async () => {
+  it('does not show the failure of the reading in its column: the toast of the module is enough', async () => {
     favourites.mockRejectedValueOnce(new Error('backend offline'))
     const w = await view()
     expect(w.find('.lists-column').text()).not.toContain('backend offline')
@@ -248,17 +248,17 @@ describe('FavouritesView, listes et objets', () => {
   })
 })
 
-/** vue du tampon renvoyée par l'API */
+/** view of the buffer returned by the API */
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
 
-describe('FavouritesView, gestion des listes', () => {
+describe('FavouritesView, management of the lists', () => {
   beforeEach(() => {
     dialog.current = null
     moveBuffer.entries = []
     moveBuffer.notices = []
   })
 
-  it('crée une liste au nom saisi (sans les espaces autour), puis la choisit', async () => {
+  it('creates a list with the name typed (without the spaces around it), then chooses it', async () => {
     const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [...VIEW.lists, list('Sets')] })
     const w = await view()
     const button = w.get('.new-list button')
@@ -277,7 +277,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect((w.get('.new-list input').element as HTMLInputElement).value).toBe('')
   })
 
-  it('ne crée rien pour un nom vide', async () => {
+  it('creates nothing for an empty name', async () => {
     const create = vi.spyOn(api, 'createFavouriteList')
     const w = await view()
     await w.get('.new-list input').setValue('   ')
@@ -285,7 +285,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(create).not.toHaveBeenCalled()
   })
 
-  it("affiche le refus de l'API sous les listes, effacé par l'action suivante", async () => {
+  it('shows the refusal of the API under the lists, cleared by the next action', async () => {
     const create = vi
       .spyOn(api, 'createFavouriteList')
       .mockRejectedValueOnce(new Error('A favourite list is already named Build.'))
@@ -303,7 +303,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(w.find('.refused').exists()).toBe(false)
   })
 
-  it('renomme une liste sur place : Entrée valide, la liste choisie suit son nouveau nom', async () => {
+  it('renames a list in place: Enter confirms, the chosen list follows its new name', async () => {
     const rename = vi
       .spyOn(api, 'renameFavouriteList')
       .mockResolvedValue({ lists: [list('Gear', [GRIP, SHAKO, RING]), list('runes')] })
@@ -327,7 +327,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(chosen(w)).toEqual(['Gear'])
   })
 
-  it("garde la liste choisie quand une autre est renommée", async () => {
+  it('keeps the chosen list when another one is renamed', async () => {
     vi.spyOn(api, 'renameFavouriteList').mockResolvedValue({ lists: [list('Build', [GRIP]), list('Runes')] })
     const w = await view()
     await w.findAll('.lists li')[1].get('button.rename').trigger('click')
@@ -339,7 +339,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(chosen(w)).toEqual(['Build'])
   })
 
-  it('abandonne le renommage avec Échap, ou sans changement de nom, ou avec un nom vide', async () => {
+  it('gives up the renaming with Escape, or without a change of name, or with an empty name', async () => {
     const rename = vi.spyOn(api, 'renameFavouriteList')
     const w = await view()
     const pen = () => w.findAll('.lists li')[0].get('button.rename')
@@ -355,7 +355,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(rename).not.toHaveBeenCalled()
   })
 
-  it('affiche le refus du renommage et garde le champ ouvert', async () => {
+  it('shows the refusal of the renaming and keeps the field open', async () => {
     vi.spyOn(api, 'renameFavouriteList').mockRejectedValue(new Error('A favourite list is already named runes.'))
     const w = await view()
     await w.findAll('.lists li')[0].get('button.rename').trigger('click')
@@ -366,11 +366,11 @@ describe('FavouritesView, gestion des listes', () => {
     expect(w.find('input.rename-input').exists()).toBe(true)
   })
 
-  it('supprime une liste après confirmation ; la première liste est alors choisie', async () => {
+  it('deletes a list after a confirmation; the first list is then chosen', async () => {
     const remove = vi.spyOn(api, 'deleteFavouriteList').mockResolvedValue({ lists: [list('runes')] })
     const w = await view()
     const bin = w.findAll('.lists li')[0].get('button.delete')
-    // une corbeille dessinée dans la couleur du bouton (l'émoji 🗑 n'était qu'un pavé sombre)
+    // a bin drawn in the colour of the button (the emoji 🗑 was only a dark block)
     expect(bin.text()).toBe('')
     expect(bin.get('svg.bin').attributes('stroke')).toBe('currentColor')
     expect(bin.classes()).toContain('ghost')
@@ -391,7 +391,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(chosen(w)).toEqual(['runes'])
   })
 
-  it('ne supprime rien sans confirmation, et affiche un refus', async () => {
+  it('deletes nothing without a confirmation, and shows a refusal', async () => {
     const remove = vi.spyOn(api, 'deleteFavouriteList').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await view()
     await w.findAll('.lists li')[0].get('button.delete').trigger('click')
@@ -406,14 +406,14 @@ describe('FavouritesView, gestion des listes', () => {
   })
 })
 
-describe('FavouritesView, objets de la liste', () => {
+describe('FavouritesView, items of the list', () => {
   beforeEach(() => {
     moveBuffer.entries = []
     moveBuffer.notices = []
     store.toasts = []
   })
 
-  it('retire un objet de la liste avec ✕', async () => {
+  it('removes an item from the list with ✕', async () => {
     const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [list('Build', [GRIP, RING]), list('runes')] })
     const w = await view()
     const cross = entries(w)[1].get('button.remove')
@@ -426,7 +426,7 @@ describe('FavouritesView, objets de la liste', () => {
     expect(entries(w).map((e) => e.get('.name').text())).toEqual(['Venom Grip', 'Bul-Kathos Wedding Band'])
   })
 
-  it('affiche le refus du retrait au-dessus des objets', async () => {
+  it('shows the refusal of the removal above the items', async () => {
     vi.spyOn(api, 'removeFavourite').mockRejectedValue(new Error('Not in the list.'))
     const w = await view()
     await entries(w)[0].get('button.remove').trigger('click')
@@ -434,7 +434,7 @@ describe('FavouritesView, objets de la liste', () => {
     expect(w.get('.entries-column .refused.error-text').text()).toBe('Not in the list.')
   })
 
-  it('met la liste choisie dans le tampon par le module (sort des objets : favourites.test.ts)', async () => {
+  it('puts the chosen list in the buffer through the module (what happens to the items: favourites.test.ts)', async () => {
     const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '1a2b3c4d' } as BufferedItem
     const toBuffer = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
       favourites: { lists: [list('Build', [GRIP])] },
@@ -459,7 +459,7 @@ describe('FavouritesView, objets de la liste', () => {
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Put in the buffer: Venom Grip.']])
   })
 
-  it('affiche le refus de la mise dans le tampon, et ne la propose pas pour une liste vide', async () => {
+  it('shows the refusal of the buffer, and does not offer it for an empty list', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await view()
     await w.get('button.to-buffer').trigger('click')
@@ -470,20 +470,20 @@ describe('FavouritesView, objets de la liste', () => {
     expect(w.find('.entries-column .refused').exists()).toBe(false)
   })
 
-  it("ne propose pas la mise dans le tampon d'une liste dont aucun objet n'est trouvé", async () => {
+  it('does not offer the buffer for a list none of whose items is found', async () => {
     favourites.mockResolvedValue({ lists: [list('Lost', [RING])] })
     const w = await view()
     expect(w.get('button.to-buffer').attributes('disabled')).toBeDefined()
   })
 })
 
-describe("FavouritesView, listes d'un objet (openFavourites)", () => {
+describe('FavouritesView, lists of an item (openFavourites)', () => {
   const VIEW3: View = {
     lists: [list('Build', [GRIP, SHAKO]), list('Gear', [RING, entry({ ...SHAKO })]), list('runes')],
   }
   beforeEach(() => favourites.mockResolvedValue(VIEW3))
 
-  it("ne montre que les listes qui contiennent l'objet demandé, et le met en évidence", async () => {
+  it('shows only the lists that hold the asked item, and highlights it', async () => {
     openFavourites('Archive/Lydia#0badc0de')
     const w = await view()
     const chip = w.get('.item-filter')
@@ -497,7 +497,7 @@ describe("FavouritesView, listes d'un objet (openFavourites)", () => {
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, true])
   })
 
-  it('garde la liste choisie si elle contient l’objet, sinon prend la première qui le contient', async () => {
+  it('keeps the chosen list if it holds the item, otherwise takes the first one that holds it', async () => {
     const w = await view()
     await w.findAll('.lists li')[1].trigger('click')
     openFavourites('1a2b3c4d')
@@ -512,7 +512,7 @@ describe("FavouritesView, listes d'un objet (openFavourites)", () => {
     expect(chosen(w)).toEqual(['Gear'])
   })
 
-  it("dit qu'un objet n'est dans aucune liste, puis montre toutes les listes avec ✕", async () => {
+  it('says that an item is in no list, then shows every list with ✕', async () => {
     openFavourites('cafebabe')
     const w = await view()
     expect(w.findAll('.lists li')).toHaveLength(0)
@@ -525,7 +525,7 @@ describe("FavouritesView, listes d'un objet (openFavourites)", () => {
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, false])
   })
 
-  it("montre toutes les listes pour une demande sans objet", async () => {
+  it('shows every list for a request without an item', async () => {
     openFavourites('1a2b3c4d')
     const w = await view()
     openFavourites()
@@ -535,7 +535,7 @@ describe("FavouritesView, listes d'un objet (openFavourites)", () => {
   })
 })
 
-describe('FavouritesView, ajout par la recherche', () => {
+describe('FavouritesView, adding from the search', () => {
   const page = (items: ItemRecord[]): ItemPage => ({
     total: items.length,
     entryTotal: items.length,
@@ -548,10 +548,10 @@ describe('FavouritesView, ajout par la recherche', () => {
   })
   const RUNE = record({ id: '/Eikar#r1', item: described({ name: 'Ber Rune', code: 'r30' }), compact: true })
   const OTHER = record({ id: '/Eikar#cafebabe', item: described({ name: 'Arachnid Mesh' }) })
-  /** l'objet déjà dans la liste Build, par l'un de ses exemplaires */
+  /** the item already in the Build list, by one of its copies */
   const HELD = SHAKO.copies[1]
 
-  /** tape `q` dans la recherche de la liste choisie et laisse passer la temporisation et la réponse */
+  /** types `q` in the search of the chosen list and lets the delay and the answer go by */
   async function searched(w: Wrapper, q: string) {
     await w.get('.add-items input[type=search]').setValue(q)
     vi.advanceTimersByTime(220)
@@ -565,19 +565,19 @@ describe('FavouritesView, ajout par la recherche', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('propose la recherche sous les objets de la liste choisie, seulement quand une liste est choisie', async () => {
+  it('offers the search under the items of the chosen list, only when a list is chosen', async () => {
     const w = await view()
     const column = w.get('.entries-column')
     expect(column.get('.add-items h4').text()).toBe('Add items')
     expect(column.element.lastElementChild).toBe(w.get('.add-items').element)
-    // les listes sont partagées : la vue sans liste est ouverte seule, pour qu'elle les relise
+    // the lists are shared: the view without a list is opened alone, so that it reads them again
     w.unmount()
     favourites.mockResolvedValue({ lists: [] })
     const empty = await view()
     expect(empty.find('.add-items').exists()).toBe(false)
   })
 
-  it('ne refuse qu’un objet compact ; un objet déjà dans la liste montrée est marqué ✓, sans être grisé', async () => {
+  it('refuses only a compact item; an item already in the list shown is marked ✓, without being greyed', async () => {
     const w = await view()
     await searched(w, 'x')
     expect(results(w).map((r) => [r.get('.item-name').text(), r.get('button.pick').attributes('title')])).toEqual([
@@ -591,7 +591,7 @@ describe('FavouritesView, ajout par la recherche', () => {
     expect(results(w)[2].get('.mark').text()).toBe('✓ Already in the list')
   })
 
-  it('un clic sur un résultat l’ajoute directement à la liste montrée, sans menu', async () => {
+  it('adds a result to the list shown directly on a click, without a menu', async () => {
     const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
     const w = await view()
     await searched(w, 'mesh')
@@ -601,7 +601,7 @@ describe('FavouritesView, ajout par la recherche', () => {
     expect(w.find('[role="menu"]').exists()).toBe(false)
   })
 
-  it('un objet déjà dans la liste montrée ne s’ajoute pas ; dans une autre liste, il y est ajouté', async () => {
+  it('does not add an item already in the list shown; one of another list is added to it', async () => {
     const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
     const w = await view()
     await searched(w, 'x')
@@ -615,14 +615,14 @@ describe('FavouritesView, ajout par la recherche', () => {
     expect(add).toHaveBeenCalledWith('runes', HELD.id)
   })
 
-  it('en français, la marque dit « Déjà dans la liste »', async () => {
+  it('says "Déjà dans la liste" in the mark, in French', async () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = await view()
     await searched(w, 'x')
     expect(results(w)[2].get('.mark').text()).toBe('✓ Déjà dans la liste')
   })
 
-  it("montre le refus de l'ajout dans un toast d'erreur, comme le + des lignes", async () => {
+  it('shows the refusal of the adding in an error toast, like the + of the rows', async () => {
     store.toasts.splice(0)
     vi.spyOn(api, 'addFavourite').mockRejectedValue(new Error('Unknown item.'))
     const w = await view()
@@ -633,7 +633,7 @@ describe('FavouritesView, ajout par la recherche', () => {
     expect(w.find('.entries-column .refused').exists()).toBe(false)
   })
 
-  it('montre la fiche du résultat survolé ou pris par le clavier, puis revient à la précédente', async () => {
+  it('shows the card of the result hovered or taken by the keyboard, then goes back to the previous one', async () => {
     const w = await view()
     await searched(w, 'x')
     await results(w)[0].trigger('mouseenter')

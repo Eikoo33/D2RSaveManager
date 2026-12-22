@@ -194,8 +194,6 @@ describe('fixes of the local styles', () => {
 describe('elements that float', () => {
   it.each([
     ['App', '.toast'],
-    ['ItemFavouriteLists', '.item-favourite-lists'],
-    ['ItemTooltip', '.tooltip'],
     ['SizeSelect', '.options'],
     ['StatSources', '.sources'],
   ])('rounds the corners of %s (%s)', (component, selector) => {
@@ -204,6 +202,41 @@ describe('elements that float', () => {
 
   it('squares the composition of a skill placed in its column, which does not float', () => {
     expect(rule('SkillDetails', '.composition :deep(.sources)')).toContain('border-radius: var(--radius);')
+  })
+})
+
+describe('card of an item, a column of blocks', () => {
+  /** body of a rule of style.css; its selector is at the start of a line */
+  const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]
+
+  it('keeps the square frame of the panels when it is docked in its page', () => {
+    expect(shared('.card-block')).toContain('border: 1px solid var(--gold-deep);')
+    expect(shared('.card-block')).not.toContain('radius')
+  })
+
+  it('rounds its blocks and the chips of its lists only when it floats', () => {
+    const floating = shared('.card-column.floating > .card-block')
+    expect(floating).toContain('border-radius: var(--radius-float);')
+    expect(floating).toContain('border-color: var(--gold-dim);')
+    expect(floating).toContain('box-shadow: var(--shadow-float);')
+    expect(shared('.card-column.floating .chip-list > li')).toContain('border-radius: var(--radius-float);')
+  })
+
+  it.each(['CopiesPanel', 'CopyList', 'ItemCardColumn', 'ItemFavouriteLists', 'ItemTooltip', 'SetPanel'])(
+    'leaves the frame of the blocks of %s to the shared rules',
+    (component) => {
+      expect(source(component)).not.toMatch(/border-radius|box-shadow/)
+    },
+  )
+
+  it('never cuts nor scrolls the description', () => {
+    expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
+    expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
+  })
+
+  it('writes the title band of a block in semi-bold Cinzel', () => {
+    expect(shared('.card-band')).toContain('font-family: var(--display);')
+    expect(shared('.card-band')).toContain('font-weight: 600;')
   })
 })
 

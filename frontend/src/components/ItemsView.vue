@@ -3,11 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { itemLang, LANGUAGES, t, tCount } from '../i18n'
-import ItemFavouriteLists from './ItemFavouriteLists.vue'
-import ItemTooltip from './ItemTooltip.vue'
-import SetPanel from './SetPanel.vue'
-import UniquePanel from './UniquePanel.vue'
-import RunewordPanel from './RunewordPanel.vue'
+import ItemCardColumn from './ItemCardColumn.vue'
 import OwnerLink from './OwnerLink.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -355,33 +351,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 
     <aside class="preview-window window">
       <div class="preview scroll">
-        <template v-if="selected">
-          <ItemTooltip :item="selected.item" />
-          <div class="where">
-            <div>
-              <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}
-              <OwnerLink
-                :owner-type="selected.ownerType"
-                :owner-id="selected.ownerId"
-                :name="selected.ownerName"
-                :item-id="selected.id"
-              />
-              <span v-if="selected.ownerClass" class="faint">{{ ' ' }}({{ selected.ownerClass }})</span>
-            </div>
-            <div><span class="muted">{{ t('items.locationLabel') }}</span> {{ selected.locationLabel }}</div>
-            <div v-if="selected.item.invWidth && selected.item.invHeight">
-              <span class="muted">{{ t('items.sizeLabel') }}</span>
-              {{ t('items.sizeValue', { w: selected.item.invWidth, h: selected.item.invHeight }) }}
-            </div>
-            <div v-if="selected.archived">
-              <FolderBadge>{{ t('items.archivedIn', { folder: selected.folder }) }}</FolderBadge>
-            </div>
-          </div>
-          <ItemFavouriteLists :item-id="selected.id" />
-          <SetPanel :item="selected.item" :item-id="selected.id" />
-          <UniquePanel :item="selected.item" :item-id="selected.id" />
-          <RunewordPanel :item="selected.item" :item-id="selected.id" />
-        </template>
+        <ItemCardColumn v-if="selected" :item="selected.item" :item-id="selected.id" :place="selected" />
         <div v-else class="empty faint" v-html="t('items.pick')" />
       </div>
     </aside>
@@ -591,13 +561,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .preview {
   min-height: 0;
   padding: 12px;
-}
-.where {
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
 }
 @media (max-width: 1200px) {
   .layout {

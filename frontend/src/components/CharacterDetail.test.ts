@@ -191,7 +191,12 @@ const tabPanel = (w: VueWrapper) => w.get('[role="tabpanel"]')
 
 /** objet minimal : les composants d'affichage sont remplacés par des bouchons */
 const record = (id: string, location: string) =>
-  ({ id, location, locationLabel: location, item: { name: id, baseName: id, properties: [] } }) as unknown as ItemRecord
+  ({
+    id,
+    location,
+    locationLabel: location,
+    item: { name: id, baseName: id, properties: [], invWidth: 1, invHeight: 1 },
+  }) as unknown as ItemRecord
 
 describe('navigation au clavier dans la liste des objets', () => {
   const STUBS = [
@@ -337,7 +342,17 @@ const full = (id: string, location: string, over: Partial<ItemRecord['item']> = 
     id,
     location,
     locationLabel,
-    item: { name: id, baseName: id, properties: [], quality: 'normal', runeword: false, categoryLabel: 'Cat', ...over },
+    item: {
+      name: id,
+      baseName: id,
+      properties: [],
+      quality: 'normal',
+      runeword: false,
+      categoryLabel: 'Cat',
+      invWidth: 1,
+      invHeight: 1,
+      ...over,
+    },
   }) as unknown as ItemRecord
 
 const ITEMS = [

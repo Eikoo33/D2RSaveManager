@@ -5,14 +5,9 @@ import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t, tCount } from '../i18n'
 import { normalizeSearchText } from '../searchText'
-import ItemFavouriteLists from './ItemFavouriteLists.vue'
-import ItemTooltip from './ItemTooltip.vue'
-import ItemSize from './ItemSize.vue'
+import ItemCardColumn from './ItemCardColumn.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
-import SetPanel from './SetPanel.vue'
-import UniquePanel from './UniquePanel.vue'
-import RunewordPanel from './RunewordPanel.vue'
 import ItemGrid from './ItemGrid.vue'
 import { unservedCells } from '../hiddenItems'
 import { useCollapsedGroups } from '../collapsedGroups'
@@ -411,12 +406,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
       </div>
       <div v-if="!specialOnly" class="preview-column">
         <div class="preview">
-          <ItemTooltip v-if="selected" :item="selected.item" />
-          <ItemSize v-if="selected" :item="selected.item" />
-          <ItemFavouriteLists v-if="selected" :item-id="selected.id" />
-          <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-          <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-          <RunewordPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <ItemCardColumn v-if="selected" :item="selected.item" :item-id="selected.id" size />
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>
       </div>

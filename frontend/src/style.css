@@ -106,6 +106,9 @@
   /* maximum width of the centred pages (the one of the Backups and Scans tabs, reused by Transfer › Favourites) */
   --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  /* rim and deep shadow of what floats over the page */
+  --shadow-float:
+    0 0 0 1px var(--black), 0 14px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 color-mix(in srgb, var(--gold) 18%, transparent);
   /* titles, then text and numbers */
   --display: 'Cinzel', Georgia, serif;
   --body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
@@ -525,6 +528,79 @@ input::placeholder {
 .tile-grid > li:hover {
   background: var(--panel-3);
 }
+
+/* card of an item (ItemCardColumn): a column of blocks, each in its own frame. Docked in its page, it has the square
+   frame of the panels; only a floating card is rounded, with a lighter gold rim and a deeper shadow */
+.card-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--gold-deep);
+  outline: 1px solid var(--black);
+  background: rgba(6, 5, 5, 0.97);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.75);
+}
+/* nothing to show: the reading of the copies failed */
+.card-block:empty {
+  display: none;
+}
+/* title band of a block: its name on the left, its count or its content on the right */
+.card-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--gold-deep);
+  background: linear-gradient(#17130f, #0c0a09);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--gold-pale);
+}
+.card-band:last-child {
+  border-bottom: 0;
+}
+.card-band .faint {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--muted);
+}
+/* names shown as chips, in the title band of a block */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip-list > li {
+  min-width: 0;
+  padding: 1px 10px 2px;
+  border: 1px solid var(--gold-deep);
+  background: #14110e;
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: normal;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.card-column.floating > .card-block {
+  overflow: hidden;
+  border-color: var(--gold-dim);
+  border-radius: var(--radius-float);
+  outline: 0;
+  background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
+  box-shadow: var(--shadow-float);
+}
+.card-column.floating .chip-list > li {
+  border-radius: var(--radius-float);
+}
+
 /* title of an inner block (panel, grid of items, favourite lists of an item): plain small capitals in gold, its count
    in the font of the numbers; margins reset for an h4, title font set by the rule of h1, h2, h3 */
 .panel-title {
