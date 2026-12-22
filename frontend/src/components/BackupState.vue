@@ -142,6 +142,16 @@ async function openFolder() {
   display: block;
   font-size: 12px;
 }
+/* narrow page: each value under its label */
+@container settings-page (width <= 1300px) {
+  .state-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .state-facts dd {
+    margin-bottom: 4px;
+  }
+}
 /* at the bottom of the window, whatever its height */
 .folder {
   margin-top: auto;

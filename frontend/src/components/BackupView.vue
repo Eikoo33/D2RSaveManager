@@ -1,63 +1,79 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import BackupHistory from './BackupHistory.vue'
 import BackupRestore from './BackupRestore.vue'
 import BackupSettings from './BackupSettings.vue'
-import { t } from '../i18n'
+import BackupState from './BackupState.vue'
+import { readBackups } from '../backups'
+import { usePolling } from '../polling'
+import { toastError } from '../store'
 
-// Backups tab: two sub-tabs, Settings (by default) and Restore; the last one chosen is remembered.
+// Backups tab: one page of four windows. The state, the backups to restore and the history on the left, the settings
+// on the right. The tab reads the state and the history for all of them (backups.ts).
 
-type SubTab = 'restore' | 'settings'
-const SUB_TABS: SubTab[] = ['settings', 'restore']
-const TAB_KEY = 'backupTab'
-const saved = localStorage.getItem(TAB_KEY) as SubTab | null
-const tab = ref<SubTab>(saved && SUB_TABS.includes(saved) ? saved : 'settings')
-
-function choose(k: SubTab) {
-  tab.value = k
-  localStorage.setItem(TAB_KEY, k)
+async function load() {
+  try {
+    await readBackups()
+  } catch (e) {
+    toastError(e)
+  }
 }
+
+async function refresh() {
+  try {
+    await readBackups()
+  } catch {
+    // backend stopped: the banner of the header already says so
+  }
+}
+
+usePolling(load, refresh)
 </script>
 
 <template>
-  <div class="backup-view">
-    <!-- sub-tab bar: shared style of style.css (.subtabs) -->
-    <div class="subtabs" role="tablist">
-      <button
-        v-for="k in SUB_TABS"
-        :key="k"
-        type="button"
-        role="tab"
-        :aria-selected="tab === k"
-        @click="choose(k)"
-      >
-        {{ t(`backup.tab.${k}`) }}
-      </button>
-    </div>
-    <div class="tab-panel" role="tabpanel">
-      <!-- KeepAlive: the unsaved input of the settings survives a visit to Restore -->
-      <KeepAlive>
-        <BackupSettings v-if="tab === 'settings'" />
-        <BackupRestore v-else />
-      </KeepAlive>
+  <div class="backup-view settings-page">
+    <div class="settings-grid">
+      <div class="work">
+        <div class="top-row">
+          <BackupState />
+          <BackupRestore />
+        </div>
+        <BackupHistory />
+      </div>
+      <BackupSettings />
     </div>
   </div>
 </template>
 
 <style scoped>
+/* position: the sheet of a character of a backup (BackupRestore) covers the page */
 .backup-view {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+  --side-width: 488px;
+  --side-width-narrow: 380px;
+  position: relative;
 }
-/* bar aligned with the settings page (same maximum width, centred) */
-.subtabs {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 14px 22px 0;
+/* the windows under the sheet keep their place, out of sight and out of reach of the keyboard */
+.settings-grid:has(.backup-sheet) {
+  visibility: hidden;
 }
-.tab-panel {
-  flex: 1;
+/* the first row has the height of its content, half of the page at most: beyond, its windows scroll. The history takes
+   the rest */
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: fit-content(50%) minmax(0, 1fr);
+  gap: var(--window-gap);
   min-height: 0;
+}
+.top-row {
+  display: grid;
+  grid-template-columns: 372px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--window-gap);
+  min-height: 0;
+}
+@container settings-page (width <= 1300px) {
+  .top-row {
+    grid-template-columns: 256px minmax(0, 1fr);
+  }
 }
 </style>

@@ -103,7 +103,7 @@ describe('Back up now', () => {
 
   it.each([
     ['a backup is running', { running: true }, 'Backup in progress…'],
-    ['no folder is set', { dir: '' }, 'No backup folder is set: choose one in the Settings sub-tab.'],
+    ['no folder is set', { dir: '' }, 'No backup folder is set. Choose one in the Settings window.'],
   ])('is disabled when %s, with the reason under it', (_case, over, why) => {
     const w = view(over)
     expect(runButton(w).attributes('disabled')).toBe('')
@@ -119,7 +119,7 @@ describe('Back up now', () => {
   it('in French, gives the reason of the missing folder', () => {
     store.status = { language: 'fr' } as Status
     expect(reason(view({ dir: '' }))).toEqual([
-      'Aucun dossier des backups n’est réglé : choisissez-en un dans le sous-onglet Paramétrage.',
+      'Aucun dossier des backups n’est réglé. Choisissez-en un dans la fenêtre Paramétrage.',
     ])
   })
 
@@ -237,7 +237,7 @@ describe('opening of the backup folder', () => {
   it('no folder set: the button is disabled and its tooltip says why', () => {
     const button = openButton(view({ dir: '', dirExists: false }))
     expect(button.attributes('disabled')).toBe('')
-    expect(button.attributes('title')).toBe('No backup folder is set: choose one in the Settings sub-tab.')
+    expect(button.attributes('title')).toBe('No backup folder is set. Choose one in the Settings window.')
   })
 
   it('folder set but missing on the disk: the button is disabled and its tooltip names it', () => {

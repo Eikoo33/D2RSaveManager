@@ -298,7 +298,7 @@ const messages = {
   'collection.detail.copiesOne': '{n} copy in the saves',
   'collection.detail.noCopy': 'No copy left in the saves.',
   'collection.detail.socketedIn': 'socketed in {item}',
-  // sub-tabs of the Backups tab
+  // titles of two windows of the Backups tab
   'backup.tab.restore': 'Restore',
   'backup.tab.settings': 'Settings',
   'transfer.tab.move': 'Move',
@@ -330,9 +330,9 @@ const messages = {
   'favourites.panelShow': 'Show the favourite lists',
   'favourites.panelHide': 'Hide the favourite lists',
   'favourites.panelList': 'Favourite list',
-  'restore.noFolder': 'Choose the backup folder in the Settings sub-tab.',
+  'restore.noFolder': 'Choose the backup folder in the Settings window.',
   'restore.folderMissing': 'The backup folder {dir} was not found on the disk.',
-  'restore.folderNotSet': 'No backup folder is set: choose one in the Settings sub-tab.',
+  'restore.folderNotSet': 'No backup folder is set. Choose one in the Settings window.',
   'restore.openCopyFolder': 'Open the folder of the backup of {date}',
   'restore.openFolder': 'Open the backup folder',
   'restore.deleteCopy': 'Delete the backup of {date}',

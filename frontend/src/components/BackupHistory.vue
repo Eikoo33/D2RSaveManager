@@ -152,17 +152,14 @@ summary {
   padding: 7px 12px;
   font-size: 13px;
 }
-/* narrow window (the line needs a window of about 810 px): date, trigger and duration on the first line, then the
-   target folder, the result and each cause of a failure on its own line */
-@media (max-width: 900px) {
-  summary,
-  .row {
-    grid-template-columns: 150px minmax(0, 1fr) 60px;
+/* narrow page: date, trigger and duration on the first line, then the target folder and the result, then each cause of
+   a failure on its own line */
+@container settings-page (width <= 1300px) {
+  summary {
+    grid-template-columns: 162px minmax(0, 1fr) 60px;
     grid-template-areas:
       'when trig dur'
-      'target target target'
-      'result result result';
-    row-gap: 4px;
+      'target result result';
   }
   .when-col {
     grid-area: when;
@@ -172,6 +169,7 @@ summary {
   }
   .target {
     grid-area: target;
+    padding-left: 12px;
   }
   .result {
     grid-area: result;
@@ -181,6 +179,7 @@ summary {
   }
   .history-cause {
     grid-column: 1 / -1;
+    padding-left: 12px;
   }
 }
 summary {

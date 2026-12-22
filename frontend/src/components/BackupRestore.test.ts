@@ -75,10 +75,9 @@ beforeEach(() => {
   Object.assign(backups, newBackups())
   // the game mode shown has saves (the case of an empty mode is tested apart)
   store.status = statusIn('en')
-  vi.spyOn(api, 'backup').mockResolvedValue(BACKUP)
 })
 
-/** the sub-tab, with the sheet (tested apart) replaced by a stub */
+/** the window, with the sheet (tested apart) replaced by a stub */
 async function view() {
   const w = mount(BackupRestore, { global: { stubs: { CharacterDetail: true } } })
   await flushPromises()
@@ -86,6 +85,13 @@ async function view() {
 }
 
 describe('list of the backups', () => {
+  it('leaves the reading of the state to the tab', async () => {
+    const state = vi.spyOn(api, 'backup')
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    await view()
+    expect(state).not.toHaveBeenCalled()
+  })
+
   it('leaves the opening of the whole backup folder to the state window', async () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     expect((await view()).text()).not.toContain('Open the backup folder')
@@ -117,12 +123,12 @@ describe('list of the backups', () => {
     expect((await view()).find('.copy .count').text()).toBe('0 personnage')
   })
 
-  it('without a backup folder: the message of the API and a pointer to the Settings sub-tab', async () => {
+  it('without a backup folder: the message of the API and a pointer to the Settings window', async () => {
     const message = 'No backup folder is set.'
     vi.spyOn(api, 'backupCopies').mockRejectedValue(new ApiError(400, 'BAD_REQUEST', message))
     const w = await view()
     expect(w.find('.error-text').text()).toBe(message)
-    expect(w.find('.hint').text()).toBe('Choose the backup folder in the Settings sub-tab.')
+    expect(w.find('.hint').text()).toBe('Choose the backup folder in the Settings window.')
     expect(w.findAll('.copy')).toHaveLength(0)
   })
 
@@ -147,7 +153,7 @@ describe('list of the backups', () => {
     expect(w.find('.empty').text()).toBe('No save in Reign of the Warlock, Hardcore.')
   })
 
-  it('reads the backups again each time the sub-tab comes back (backup folder set meanwhile)', async () => {
+  it('reads the backups again each time the tab comes back (backup made meanwhile)', async () => {
     const read = vi
       .spyOn(api, 'backupCopies')
       .mockRejectedValueOnce(new ApiError(400, 'BAD_REQUEST', 'No backup folder is set.'))
@@ -181,24 +187,15 @@ describe('backup finished while the list is shown', () => {
   const NEW_COPY: BackupCopy = { day: '20261217-ROTW', date: '2026-12-17', characterCount: 3 }
   const days = (w: Awaited<ReturnType<typeof view>>) => w.findAll('.copy .date').map((d) => d.text())
 
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  it('reads the backups again when an automatic run ends, seen within 5 seconds, and only then', async () => {
-    vi.mocked(api.backup).mockResolvedValue(after(1))
+  it('reads the backups again when a run ends, and only then', async () => {
+    keepOverview(after(1))
     const read = vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
-    vi.advanceTimersByTime(5000)
+    keepOverview(after(1))
     await flushPromises()
-    expect(api.backup).toHaveBeenCalledTimes(2)
     expect(read).toHaveBeenCalledTimes(1)
-    vi.mocked(api.backup).mockResolvedValue(after(2))
     read.mockResolvedValue([NEW_COPY, ...COPIES])
-    vi.advanceTimersByTime(5000)
+    keepOverview(after(2))
     await flushPromises()
     expect(read).toHaveBeenCalledTimes(2)
     expect(days(w)).toEqual([
@@ -208,30 +205,29 @@ describe('backup finished while the list is shown', () => {
     ])
   })
 
-  it('stays silent when the state can no longer be read', async () => {
+  it('reads the backups again when another backup folder is set, not when the state is first known', async () => {
     const read = vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
-    vi.mocked(api.backup).mockRejectedValue(new Error('Server unreachable'))
-    vi.advanceTimersByTime(5000)
+    keepOverview(after(1))
     await flushPromises()
-    expect(api.backup).toHaveBeenCalledTimes(2)
     expect(read).toHaveBeenCalledTimes(1)
-    expect(w.find('.error-text').exists()).toBe(false)
-    expect(days(w)).toHaveLength(2)
+    read.mockResolvedValue([NEW_COPY])
+    keepOverview({ ...after(1), dir: 'E:\\Copies' })
+    await flushPromises()
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(days(w)).toEqual(['Thursday, December 17, 2026'])
   })
 
-  it('a run that ends while the sub-tab is hidden: the backups are read once, when it comes back', async () => {
-    vi.mocked(api.backup).mockResolvedValue(after(1))
+  it('a run that ends while the tab is hidden: the backups are read once, when it comes back', async () => {
+    keepOverview(after(1))
     const read = vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const shown = ref(true)
     mount(defineComponent(() => () => h(KeepAlive, null, [shown.value ? h(BackupRestore) : h('p')])))
     await flushPromises()
     shown.value = false
     await flushPromises()
-    // the Settings sub-tab sees the end of the run
-    vi.mocked(api.backup).mockResolvedValue(after(2))
+    // answer of a “Back up now” asked before the tab was left
     keepOverview(after(2))
-    vi.advanceTimersByTime(20000)
     await flushPromises()
     expect(read).toHaveBeenCalledTimes(1)
     shown.value = true
@@ -665,28 +661,6 @@ describe('restore', () => {
 })
 
 describe('folder of a backup', () => {
-  it('unreadable state of the backups: the backups stay listed, without an error', async () => {
-    vi.spyOn(api, 'backup').mockRejectedValue(new Error('Server unreachable'))
-    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
-    const w = await view()
-    expect(w.findAll('.copy')).toHaveLength(2)
-    expect(w.find('.error-text').exists()).toBe(false)
-  })
-
-  it('reads the state of the backups again when the sub-tab comes back', async () => {
-    const state = vi.mocked(api.backup)
-    vi.spyOn(api, 'backupCopies').mockResolvedValue([])
-    const shown = ref(true)
-    mount(defineComponent(() => () => h(KeepAlive, null, [shown.value ? h(BackupRestore) : h('p')])))
-    await flushPromises()
-    shown.value = false
-    await flushPromises()
-    expect(state).toHaveBeenCalledTimes(1)
-    shown.value = true
-    await flushPromises()
-    expect(state).toHaveBeenCalledTimes(2)
-  })
-
   it('each dated backup has its 📂 button that opens its folder, without opening the backup', async () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const read = vi.spyOn(api, 'backupCharacters')
