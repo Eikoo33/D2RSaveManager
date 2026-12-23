@@ -716,8 +716,7 @@ h2 {
   align-content: stretch;
   min-height: calc(var(--list-min-height) + 48px);
 }
-/* side window of Skills, Quests and waypoints, Mercenary: narrow, at the same width in every window, it leaves their
-   room to the three trees, to two columns of acts */
+/* side window of Skills, Quests and waypoints, Mercenary: narrow, at the same width in every window */
 .body.beside-summary {
   --preview-width: 250px;
 }
@@ -799,6 +798,22 @@ h2 {
 /* detail of an aura, under the panel of the auras */
 .aura-detail {
   margin-top: 10px;
+}
+/* Skills tab: the side window stays at the side while the columns of the trees have 76 px (three trees of 242 px); in a
+   narrower sheet, it goes under the trees, which take the whole width. 724 + 16 + 250 + 10 px of scroll bar */
+@container (width < 1000px) {
+  .body.beside-trees {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 14px;
+  }
+  .beside-trees > .preview-column {
+    contain: none;
+  }
+  .beside-trees .preview {
+    position: static;
+    max-height: none;
+  }
 }
 /* narrow sheet: one column, the side window under the tab, over the full width, as in the mockup, at the width under
    which the tabs take their small size. The Items tab keeps its card beside its list (SheetItems) */

@@ -203,16 +203,29 @@ describe('Skills and Quests tabs beside their summary, 250 px wide', () => {
   const px = (component: string, selector: string, property: string) =>
     Number(new RegExp(`(?:^|[\\s;])${property}: (\\d+)px`).exec(rule(component, selector))![1])
 
-  it('holds the three trees on one line at 1440 px beside the summary, and at 1100 px above it', () => {
-    // three columns of 60 px in each tree, the borders shared
+  it('keeps the summary beside the trees only where their columns have 76 px, otherwise puts it under them', () => {
+    // three trees of three columns of 76 px, with their margins and their frame, the borders shared
+    const trees = 3 * (3 * 76 + 2 * px('SkillTreesPanel', '.tree', 'padding-inline') + 2) - 2
+    const summary = px('CharacterDetail', '.body.beside-summary', '--preview-width')
+    const gap = px('CharacterDetail', '.body.beside-trees', '--column-gap')
+    // the query counts the 10 px of the scroll bar
+    const [, threshold, narrow] = /@container \(width < (\d+)px\) \{\n  \.body\.beside-trees \{([\s\S]*?)\n\}/.exec(
+      source('CharacterDetail'),
+    )!
+    expect(Number(threshold)).toBe(trees + gap + summary + 10)
+    expect(narrow).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(narrow).toMatch(/\.beside-trees > \.preview-column \{\s*contain: none;/)
+    expect(narrow).toMatch(/\.beside-trees \.preview \{\s*position: static;\s*max-height: none;/)
+  })
+
+  it('holds the three trees on one line down to a window of 1100 px, then wraps them', () => {
+    // three columns of 60 px in each tree
     const trees = 3 * 182 - 2
     expect(source('SkillTreesPanel')).toContain(`@container skill-trees (width < ${trees}px)`)
     expect(rule('SkillTreesPanel', '.tree + .tree')).toContain('margin-left: -1px;')
     // narrower, they wrap, all three of the same width
     expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*\.tree \{\s*flex: 0 0 182px;/)
-    // widths of the sheet without its scroll bar, 848 px at 1440 and 552 px at 1100; 844 px in the window of a backup
-    const summary = px('CharacterDetail', '.body.beside-summary', '--preview-width')
-    expect(844 - px('CharacterDetail', '.body.beside-trees', '--column-gap') - summary).toBeGreaterThanOrEqual(trees)
+    // width of the sheet at 1100 px, without its scroll bar
     expect(552).toBeGreaterThanOrEqual(trees)
   })
 
@@ -232,8 +245,8 @@ describe('Skills and Quests tabs beside their summary, 250 px wide', () => {
     // a word is never cut: the longest ones take their whole column
     expect(rule('SkillTreesPanel', '.name')).toContain('min-width: min-content;')
     expect(rule('SkillTreesPanel', '.name')).not.toContain('overflow-wrap')
-    // at 1100 px, two long words side by side ("Concentration" and "Immobilisation") would touch
-    expect(source('SkillTreesPanel')).toMatch(/\(width < 556px\) \{[^@]*\.tree \.name \{\s*letter-spacing: -0\.2px;/)
+    // columns under 62 px (window of 1100 px): "Concentration" and "Immobilisation", side by side, would touch
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 562px\) \{[^@]*\.tree \.name \{\s*letter-spacing: -0\.2px;/)
   })
 
   it('lays the level on the corner of its icon, which stays clickable under it', () => {

@@ -148,18 +148,20 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   min-width: 182px;
   display: flex;
   flex-direction: column;
-  padding-inline: 2px;
+  padding-inline: 6px;
 }
 /* a single line between two trees */
 .tree + .tree {
   margin-left: -1px;
 }
-/* no room for a margin inside the trees; the letters of the names are a little closer, so that two long words side by
-   side do not touch */
-@container skill-trees (width < 556px) {
+/* no room for a margin inside the trees */
+@container skill-trees (width < 580px) {
   .tree {
     padding-inline: 0;
   }
+}
+/* columns under 62 px: the letters of the names are a little closer, so that two long words side by side do not touch */
+@container skill-trees (width < 562px) {
   .tree .name {
     letter-spacing: -0.2px;
   }
