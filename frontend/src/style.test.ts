@@ -190,6 +190,17 @@ describe('fonts', () => {
     expect(title).not.toMatch(/font-weight|text-transform/)
   })
 
+  it('writes each copy of a collection entry on one line: the owner in pale gold, its place in grey, shortened when too long', () => {
+    const style = scoped('CollectionEntryDetail')
+    expect(rule(style, '.copies li')).toContain('display: flex;')
+    const owner = rule(style, '.owner')
+    for (const text of ['min-width: 0;', 'overflow: hidden;', 'text-overflow: ellipsis;', 'white-space: nowrap;']) {
+      expect(owner).toContain(text)
+    }
+    expect(rule(style, '.owner :deep(.name)')).toContain('color: var(--gold-pale);')
+    expect(rule(style, '.owner :deep(.detail)')).toContain('color: var(--muted);')
+  })
+
   it('leaves a heading that is not a title in the body font, semi-bold', () => {
     const heading = rule(css, 'h1,\nh2,\nh3')
     expect(heading).toContain('font-weight: 600;')
@@ -772,6 +783,60 @@ describe('recessed grids', () => {
 
   it.each(['ItemGrid', 'EquipmentDoll'])('leaves no rounded corner in %s', (component) => {
     expect(scoped(component)).not.toContain('border-radius')
+  })
+})
+
+describe('page of the collection', () => {
+  const page = rule(scoped('CollectionView'), '.layout')
+
+  it('gives the wall the width left by its two side windows, the right one narrower in a narrow page', () => {
+    expect(page).toContain('grid-template-columns: 232px minmax(0, 1fr) var(--statistics-width);')
+    expect(page).toContain('--statistics-width: 264px;')
+    const narrow = scoped('CollectionView').split('@media (max-width: 1300px) {')[1] ?? ''
+    expect(narrow).toContain('--statistics-width: 244px;')
+  })
+
+  it('fills the height of the tab: each window scrolls inside its frame, the bar of the wall stays', () => {
+    expect(page).toContain('height: 100%;')
+    expect(page).toContain('grid-template-rows: minmax(0, 1fr);')
+    const wall = scoped('CollectionWall')
+    expect(rule(wall, '.wall')).toMatch(/display: flex;\s*flex-direction: column;\s*flex: 1;\s*min-height: 0;/)
+    expect(rule(wall, '.body')).toMatch(/flex: 1;\s*min-height: 0;\s*overflow: auto;/)
+  })
+})
+
+describe('cards of the entries over the collection wall', () => {
+  it('float over the tiles, and scroll with them: the wall never moves', () => {
+    const wall = scoped('CollectionWall')
+    expect(rule(wall, '.body')).toContain('position: relative;')
+    expect(rule(wall, '.card')).toMatch(/position: absolute;\s*width: 292px;/)
+    expect(wall).not.toContain('grid-template-columns')
+  })
+
+  it('keep a long list of copies low enough: it scrolls inside its card', () => {
+    expect(rule(scoped('CollectionEntryDetail'), '.copies')).toMatch(/max-height: \d+px;\s*overflow-y: auto;/)
+  })
+})
+
+describe('titles of the collection wall', () => {
+  const style = scoped('CollectionWall')
+
+  it('writes the count of a complete group in green', () => {
+    expect(rule(style, '.count.complete')).toContain('color: var(--ok);')
+  })
+
+  it('draws a vertical rule per level on the left of a group, without a gap between two groups', () => {
+    const group = rule(style, '.group')!
+    expect(group).toMatch(/repeating-linear-gradient\(\s*90deg,\s*var\(--border\) 0 1px,/)
+    expect(group).toContain('padding: 10px 0 0 calc(var(--level) * var(--step));')
+    expect(group).not.toContain('margin')
+    const levels = [1, 2, 3].map((n) => rule(style, `.group.depth-${n}`))
+    expect(levels).toEqual([1, 2, 3].map((n) => expect.stringContaining(`--level: ${n};`)))
+  })
+
+  it('aligns the tiles under the chevron of their title', () => {
+    expect(rule(style, '.fold')).toContain('padding: 2px 4px;')
+    expect(rule(style, '.tiles')).toMatch(/margin: 0;\s*padding: 6px 0 4px 4px;/)
   })
 })
 

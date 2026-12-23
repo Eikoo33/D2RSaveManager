@@ -6,6 +6,9 @@ import { config } from './config'
 import { useFloatingCards } from './floatingCards'
 import { stubResizeObserver } from './resizeObserver.fixture'
 
+/** element that places the cards, when it is not the page */
+let origin: Element | null = null
+
 /**
  * page of buttons that open a card each, without a bar above the cards; its cards are plain boxes with the buttons and
  * the band of the item card
@@ -14,7 +17,7 @@ const Page = defineComponent({
   setup() {
     const opener = (id: string) => document.getElementById(id)
     const floating = useFloatingCards<{ id: string }>({
-      origin: () => document.querySelector('.page')!,
+      origin: () => origin ?? document.querySelector('.page')!,
       anchor: (opened) => opened ?? document.querySelector('.page')!,
       opener,
       keep: '.opener',
@@ -41,6 +44,7 @@ const Page = defineComponent({
 enableAutoUnmount(afterEach)
 beforeEach(() => {
   config.settings = null
+  origin = null
 })
 afterEach(() => {
   config.settings = null
@@ -201,19 +205,49 @@ describe('floating cards: closing', () => {
   })
 })
 
+describe('floating cards: card with a look of its own', () => {
+  // card of a collection entry: no .card-column, and the class of what floats over the page
+  const entryCard = async (id: string) => {
+    await page([id])
+    card(id).className = 'entry-detail floats'
+  }
+
+  it('stays open on a click inside it', async () => {
+    await entryCard('i1')
+    await click(card('i1'))
+    expect(ids()).toEqual(['i1'])
+  })
+
+  it('closes with Escape pressed inside it, not inside a menu open over it', async () => {
+    await entryCard('i1')
+    const menu = document.createElement('div')
+    menu.className = 'floats'
+    menu.tabIndex = -1
+    card('i1').append(menu)
+    menu.focus()
+    await escape()
+    expect(ids()).toEqual(['i1'])
+    card('i1').focus()
+    await escape()
+    expect(ids()).toEqual([])
+  })
+})
+
 describe('floating cards: place', () => {
   const place = (id: string) => [card(id).style.left, card(id).style.top]
   let height: number
+  let openerLeft: number
   let openerTop: number
 
   beforeEach(() => {
     height = 200
+    openerLeft = 100
     openerTop = 50
     vi.stubGlobal('innerWidth', 1000)
     vi.stubGlobal('innerHeight', 700)
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       if (this.matches('.card-column')) return new DOMRect(0, 0, 300, height)
-      return this.matches('.opener') ? new DOMRect(100, openerTop, 40, 40) : new DOMRect()
+      return this.matches('.opener') ? new DOMRect(openerLeft, openerTop, 40, 40) : new DOMRect()
     })
   })
   afterEach(() => {
@@ -286,6 +320,52 @@ describe('floating cards: place', () => {
     w.vm.cards[0].offset.value = { x: 0, y: -300 }
     await grow('i1', 300, resized)
     expect(place('i1')).toEqual(['150px', '450px'])
+  })
+
+  describe('when the page moves what opens the cards', () => {
+    /** the page puts the openers somewhere else, then makes the cards follow */
+    async function moveOpeners(w: Awaited<ReturnType<typeof page>>, to: { left?: number; top?: number }) {
+      openerLeft = to.left ?? openerLeft
+      openerTop = to.top ?? openerTop
+      w.vm.follow()
+      await flushPromises()
+    }
+
+    it('follows its item, on the side that has room, even out of view', async () => {
+      const w = await page(['i1'])
+      await moveOpeners(w, { left: 800, top: 900 })
+      expect(place('i1')).toEqual(['490px', '900px'])
+      await moveOpeners(w, { left: 100, top: 50 })
+      expect(place('i1')).toEqual(['150px', '50px'])
+    })
+
+    it('keeps its height beside its item, without passing the top of the page', async () => {
+      openerTop = 650
+      const w = await page(['i1'])
+      expect(place('i1')).toEqual(['150px', '500px'])
+      await moveOpeners(w, { top: 550 })
+      expect(place('i1')).toEqual(['150px', '400px'])
+      await moveOpeners(w, { top: 50 })
+      expect(place('i1')).toEqual(['150px', '0px'])
+    })
+
+    it('stays where the user has moved it', async () => {
+      const w = await page(['i1'])
+      w.vm.cards[0].offset.value = { x: 10, y: 10 }
+      await moveOpeners(w, { top: 300 })
+      expect(place('i1')).toEqual(['150px', '50px'])
+    })
+
+    it('stays while the page does not draw its item, or is itself out of the document', async () => {
+      const w = await page(['i1'])
+      document.getElementById('i1')!.id = 'gone'
+      await moveOpeners(w, { top: 300 })
+      expect(place('i1')).toEqual(['150px', '50px'])
+      document.getElementById('gone')!.id = 'i1'
+      origin = document.createElement('div')
+      await moveOpeners(w, { top: 0 })
+      expect(place('i1')).toEqual(['150px', '50px'])
+    })
   })
 
   it('stops watching the size of a card that closes', async () => {

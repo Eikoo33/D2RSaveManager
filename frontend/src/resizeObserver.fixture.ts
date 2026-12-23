@@ -6,7 +6,7 @@ import { vi } from 'vitest'
  * whether it still has one.
  */
 export function stubResizeObserver() {
-  const observed = new Map<ResizeObserver, { el: Element; tell: () => void }>()
+  const observed = new Map<ResizeObserver, { elements: Element[]; tell: () => void }>()
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -15,14 +15,15 @@ export function stubResizeObserver() {
         this.tell = tell
       }
       observe(el: Element) {
-        observed.set(this as unknown as ResizeObserver, { el, tell: this.tell })
+        const elements = observed.get(this as unknown as ResizeObserver)?.elements ?? []
+        observed.set(this as unknown as ResizeObserver, { elements: [...elements, el], tell: this.tell })
       }
       disconnect() {
         observed.delete(this as unknown as ResizeObserver)
       }
     },
   )
-  const observersOf = (el: Element) => [...observed.values()].filter((o) => o.el === el)
+  const observersOf = (el: Element) => [...observed.values()].filter((o) => o.elements.includes(el))
   return {
     resized: (el: Element) => observersOf(el).forEach((o) => o.tell()),
     isObserved: (el: Element) => observersOf(el).length > 0,

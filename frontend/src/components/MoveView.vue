@@ -317,6 +317,7 @@ async function putDragged() {
         :item-id="card.item.id"
         :place="card.item.place"
         :copies="false"
+        floating
         v-bind="bindCard(card)"
       />
     </div>

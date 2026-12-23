@@ -69,11 +69,16 @@ describe('windows of the tabs', () => {
     ])
   })
 
-  it.each([
-    ['Collection', CollectionView, 'Collection'],
-    ['Scans', ScansView, 'Scans of the saves'],
-  ])('frames the page of the %s tab as one window', (_tab, view, title) => {
-    expect(windows(show(view))).toEqual([['card', title]])
+  it('frames the collections, the wall and the statistics of the Collection tab', () => {
+    expect(windows(show(CollectionView))).toEqual([
+      ['collections', 'Collections'],
+      ['wall-window', 'Global collection'],
+      ['statistics', 'Statistics'],
+    ])
+  })
+
+  it('frames the page of the Scans tab as one window', () => {
+    expect(windows(show(ScansView))).toEqual([['card', 'Scans of the saves']])
   })
 
   it('frames the state of the backups, the backups to restore, their history and their settings', () => {
@@ -105,7 +110,7 @@ describe('windows of the tabs', () => {
   })
 
   // class `side`: worn metal instead of stone (textures.css)
-  it('marks the side windows: the places and the list of Characters, the search of Items, the favourite lists', () => {
+  it('marks the side windows: the places, the lists, the search, and what is around the wall of the Collection', () => {
     const sides = (view: Component) => {
       const w = show(view)
       const names = w.findAll('.window.side').map((f) => f.classes()[0])
@@ -114,8 +119,9 @@ describe('windows of the tabs', () => {
     }
     expect(sides(CharactersView)).toEqual(['sidebar', 'main'])
     expect(sides(ItemsView)).toEqual(['filters-window'])
+    expect(sides(CollectionView)).toEqual(['collections', 'statistics'])
     expect(sides(FavouritesView)).toEqual(['lists-column'])
-    for (const view of [CollectionView, BackupView, ScansView, MoveView]) expect(sides(view)).toEqual([])
+    for (const view of [BackupView, ScansView, MoveView]) expect(sides(view)).toEqual([])
   })
 
   it('never puts a window inside a window', async () => {

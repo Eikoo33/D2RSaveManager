@@ -1,10 +1,10 @@
 ---
 id: TASK-131
 title: Character sheet and shared stash sheet laid out as in their mockup
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-21T17:48:03Z'
-updated_date: '2026-12-22T15:55:51Z'
+updated_date: '2026-12-23T08:58:14Z'
 labels:
   - frontend
   - docs
@@ -34,14 +34,12 @@ Review of the readability and of the journeys of the character sheet (TASK-127):
 - [ ] #9 Skills shows the three trees side by side at 1440 px and at 1100 px, with the name under each icon, the composition of a level in the side detail only, and the same word to go back to the summary as in Quests
 - [ ] #10 Quests and Waypoints has a switch with the count of each, one view at a time, in compact blocks per act where what is done is dimmed and what is left stands out, and a legend that changes with the view shown
 - [ ] #11 The action that archives the character sits in the action bar of the Overview sub-tab, at the place it has today in Items
-- [ ] #12 The sheet of a shared stash has sub-tabs like a character (Overview with its grids and the dimming filter, Items, Runes, Gems, Materials) and the same short header line
-- [ ] #13 The column that offered the choice of the shared stash is gone: there is only one per game mode, and its location opens the sheet directly
-- [ ] #14 The windows fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
-- [ ] #15 In the Items sub-tab the card of the item is a column docked at the right of the list, with square frames, the favourite lists and the copies, like the Items tab
-- [ ] #16 An archived character or mule shows the mark Archived in <folder> and the main button Back to active characters
-- [ ] #17 The help line of the layouts is a legend row that starts with the word Legend, between two rules
-- [ ] #18 The gold of a character is written with the picture of the gold, then Character or Personal stash, then the amount
-- [ ] #19 Quests / Waypoints and the weapon set use the shared selector of the Collection wall
+- [ ] #12 The windows fill the height of the browser window: each list shows as many rows as the screen allows and scrolls inside its window, at 1440 x 900, at 1100 px of width and on a taller screen
+- [ ] #13 In the Items sub-tab the card of the item is a column docked at the right of the list, with square frames, the favourite lists and the copies, like the Items tab
+- [ ] #14 An archived character or mule shows the mark Archived in <folder> and the main button Back to active characters
+- [ ] #15 The help line of the layouts is a legend row that starts with the word Legend, between two rules
+- [ ] #16 The gold of a character is written with the picture of the gold, then Character or Personal stash, then the amount
+- [ ] #17 Quests / Waypoints and the weapon set use the shared selector of the Collection wall
 <!-- AC:END -->
 
 ## Definition of Done
@@ -74,4 +72,6 @@ Decisions of 2026-12-22 at the launch of the layout tasks:
 | 2026-12-22 | When the task is green (runners, screenshots compared with its mockup) its branch is merged into main, pushed, then deleted, without a further request | user |
 | 2026-12-22 | The user guide (text, screenshots, PDF) is not touched by this task: TASK-147 brings it in line once, after the layouts. The Definition of Done item about the user guide is removed here | user |
 | 2026-12-22 | Three layout tasks run at a time, each on its own branch and worktree; merges into main one at a time | user |
+
+Split on the user's decision of 2026-12-23: the shared stash (former criteria 12 and 13, increments 13 to 17 of the audit) moves to TASK-153. User answers of 2026-12-23 are recorded in the decisions table at the first validated increment.
 <!-- SECTION:NOTES:END -->
