@@ -3019,7 +3019,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - **By its band.** The user presses the top band of the card and drags. The band shows a grip of six dots and the move cursor (section 7.9). A link or a button of the band keeps its click.
 - **It stops at the edges.** The card stays inside the window. It also stops at the edges of its sheet or of its sub-tab, which would cut it there. So its band never slides under the header.
 - **The band stays in reach.** For a card taller than its room, the left and top edges win: the band stays in view.
-- **It keeps the place** where the user moved it. When the window gets smaller, or the card taller, the card is brought back inside.
+- **It keeps the place** where the user moved it. When the window gets smaller, or the card taller, the card is brought back inside. A card that still fits does not move.
 - **The distance is exact on a zoomed page**: the card follows the pointer at every zoom step (section 3).
 - **Pointer only.** The card has no keyboard way to be moved.
 
@@ -3044,6 +3044,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - At most 10 cards are open. The next one closes the oldest, even pinned. The number is changed [in the settings file only](configuration.md#number-of-floating-cards).
 - A card takes the keyboard focus when it opens. Closed, it gives the focus back to the item in the layout.
 - After a scan, the cards of the items still there stay as they were.
+- A card never moved goes up when its content grows past the bottom, just enough to show it. A card taller than its room starts at the top, never above the tab bar, and passes the bottom.
 
 The card of a collection entry can move the same way. No screen shows it floating.
 

@@ -270,13 +270,15 @@ frontend/src/
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
                     When the window closes, the focus goes back to the element that had it. Called by PopWindow
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
-                    and inside the part of the page that scrolls. The move takes the zoom of the page into account.
+                    and inside the part of the page that scrolls, also when it grows (ResizeObserver). The move takes the zoom of the page into account.
                     Shared by ItemCardColumn and CollectionEntryDetail. visibleRoom() and cssZoom(): the part of the
                     page where a card can be seen, and its zoom. Shared with floatingPlace.ts
   floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
-                    measureFloating(): the measures it needs, read in the page
+                    raisedPlace(): higher place of an open card that grows. measureFloating(): the measures they
+                    need, read in the page
   floatingCards.ts  useFloatingCards(): the floating item cards of a page. Pin, limit (setting maxFloatingCards), front
-                    card, focus, closing by the cross, Escape or a click outside, cards kept after a new read.
+                    card, focus, closing by the cross, Escape or a click outside, cards kept after a new read,
+                    card raised when it grows.
                     Used by CharacterDetail on its Overview
   rereadItem.ts     rereadItem(): an item found again in a new read of its owner, by its game identifier, otherwise by
                     its place and its content. Used by CharacterDetail after a scan
@@ -330,6 +332,7 @@ frontend/src/
                     textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
+  resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css and textures.css for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)

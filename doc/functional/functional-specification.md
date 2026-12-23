@@ -303,6 +303,13 @@ The interface is a web application, served on the user's machine by the backend,
     | the layout does not draw the item | beside the whole layout |
 
   - **Move**: the user drags the card by its top band. The card stays inside the visible part of the sheet. A card taller than this part keeps its band in view and passes the bottom.
+  - **A card that grows** stays inside the window. Its content can grow after the opening: the copies arrive, or the item enters a favourite list.
+
+    | Card | What happens |
+    |---|---|
+    | it passes the bottom | it goes up, just enough to show its bottom |
+    | it is taller than the room | it starts at the top and passes the bottom. Its band stays in view |
+    | it still fits | it keeps its place |
   - **Pin**: a button of the band, "Pin this card" / "Épingler cette fiche", then "Unpin this card" / "Détacher cette fiche". It keeps the card open when another item is chosen. So several cards can be open at the same time.
   - **Another item clicked**:
 

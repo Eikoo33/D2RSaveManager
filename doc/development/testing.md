@@ -409,6 +409,9 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
+- `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
+  - `resized(el)` tells the observers of an element that its size has changed;
+  - `isObserved(el)` tells whether the element is still watched.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
   - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.

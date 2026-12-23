@@ -1196,6 +1196,7 @@ On the Overview, `CharacterDetail` draws one floating [`ItemCardColumn`](#itemca
 - An item without a tile has its card beside the whole layout. Examples: an item of the belt, or of the weapon set not shown.
 - The layout highlights the tile of `selected` only.
 - `load` keeps the cards of the items still there, with `hold`, `refresh` and `rereadItem`.
+- A card that grows stays inside the visible part of the sheet. `useFloatingCards` raises a card never moved, never above `.subtabs`. `useDraggableCard` brings back a moved one.
 
 ### Preview
 

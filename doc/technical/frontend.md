@@ -2357,7 +2357,7 @@ A line is a `li`. It holds:
 | `startDrag` | the handler of `pointerdown` on the band |
 | `style` | the style of the card: its translation (`transform: translate(…)`), null until the card is moved |
 | `dragging` | true while the card is moved; the card takes the class `dragging` |
-| `keepInside` | to call when the content of the card changes: it brings a moved card back inside |
+| `keepInside` | brings a moved card back inside. The composable calls it itself when the size of the card changes. A component can also call it when it changes the content of the card |
 
 How a move runs:
 
@@ -2374,7 +2374,9 @@ The limits of the move:
 - The card stays inside the window of the browser.
 - Some elements around the card scroll or cut their content (`overflow` `auto`, `scroll`, `hidden` or `clip`). The card also stays inside each of them. Such an element would cut the band. In the Transfer tab this is the tab itself, so the band never slides under the header.
 - The left and top edges win. A card taller than its room keeps its band in view.
-- A window made smaller brings a moved card back inside (`resize` of the window). A card that was never moved stays where its page puts it.
+- A window made smaller brings a moved card back inside (`resize` of the window).
+- A card that grows brings a moved card back inside too. A `ResizeObserver` watches the size of the card, from its mount to its unmount. A card that still fits keeps its place.
+- `useDraggableCard` leaves a card that was never moved where its page puts it. For the cards of the Overview, `useFloatingCards` raises it (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
 The zoom of the page:
 
@@ -2402,6 +2404,7 @@ The module also exports two functions, shared with `floatingPlace.ts`:
 | Function | What it does |
 |---|---|
 | `floatingPlace({ anchor, card, room, ceiling, gap, taken })` | computes the place of the card, as its style (`left`, `top`). It reads no element of the page |
+| `raisedPlace(place, { card, room, ceiling })` | gives the place of an open card whose height has changed: the same `left`, and the same `top` or a higher one. It reads no element of the page |
 | `measureFloating(card, anchor, origin, bar)` | measures these values in the page, in pixels before the zoom, from the element `origin` that places the card |
 
 | Value | What it is |
@@ -2419,6 +2422,14 @@ How `floatingPlace` chooses:
 2. level with the top of the anchor, or higher when the card would pass the bottom;
 3. never above the ceiling, nor out of the left and top edges of the room. A card taller than the room starts at its top and passes its bottom;
 4. when another card has this place, 24 px further right and down, step by step. Near an edge, the shift goes the other way. Without a free place, the card covers the other.
+
+How `raisedPlace` chooses the `top`:
+
+| Card | `top` |
+|---|---|
+| its bottom is in the room | unchanged |
+| it passes the bottom of the room | raised just enough to show its bottom |
+| it is taller than the room | the top of the room, or the ceiling when it is lower. The card passes the bottom |
 
 ### Several floating cards (`useFloatingCards`)
 
@@ -2438,7 +2449,7 @@ How `floatingPlace` chooses:
 
 | Result | What it is |
 |---|---|
-| `cards` | the open cards, the oldest first. Each one has its `item`, `pinned`, `rank`, `place` and `offset` |
+| `cards` | the open cards, the oldest first. Each one has its `item`, `pinned`, `rank`, `place`, `offset`, `height` (the height for which its place was chosen) and `held` (drawn when its page was read again) |
 | `front` | the card that had the focus last. It is drawn above the others |
 | `open(item)` | opens the card of an item (diagram below) |
 | `closeUnpinned()` | closes the cards without a pin |
@@ -2462,7 +2473,15 @@ flowchart TD
 ```
 
 - The limit is [`maxFloatingCards`](configuration.md#maxfloatingcards) of `config.settings`. While the settings are not read, it is 10.
-- The place is computed once, when the card is drawn (`floatingPlace`, gap 10 px). A new item gets a new card, so the move of the replaced card is forgotten.
+- The place is computed when the card is drawn (`floatingPlace`, gap 10 px). A new item gets a new card, so the move of the replaced card is forgotten.
+
+**A card grows** (its copies arrive, a list is added): a `ResizeObserver` watches the size of each drawn card.
+
+| Card | What happens |
+|---|---|
+| never moved, higher than its `height` by 1 px or more | `raisedPlace` gives its new place, and `height` takes the new value |
+| never moved, not higher | it keeps its place. This is also the case of a tab left then shown again |
+| moved by its band | `useDraggableCard` brings it back inside |
 
 **A card closes:**
 
