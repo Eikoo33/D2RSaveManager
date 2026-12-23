@@ -1454,7 +1454,11 @@ A late read never replaces a newer state. A read becomes outdated when one of th
 - the answer of a save of the backup settings arrives;
 - the answer of "Back up now" arrives.
 
-`readBackups` drops the answer or the failure of an outdated read. `keepOverview` always keeps the answer of a save or of "Back up now".
+`readBackups` drops the state of an outdated read. It does not pass on the failure of an outdated read. `keepOverview` always keeps the answer of a save or of "Back up now".
+
+The page of the history read in the same call follows its own rule: only its last request started counts (`usePagedHistory`, see [Shared composables](#shared-composables)). So an outdated read can still bring a new page of the history.
+
+Known limit: the backend can prepare the answer of a save before the end of a backup. This answer can arrive after a read, or after the answer of "Back up now", that already showed this backup. The older state then comes back until the next read, and `finishedRuns` counts this backup again.
 
 ### Shared state of the backups (`backups.ts`)
 
