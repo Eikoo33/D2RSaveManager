@@ -297,7 +297,8 @@ frontend/src/
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
                     hover() alone decides whether a card opens. After a new read, refresh() shows
                     each item as the page gives it, and closes the card of an item that is gone.
-                    justMoved(): the items just moved, whose card stays closed until the pointer leaves them.
+                    justMoved(): names the items just moved. Hovering one opens no card until the pointer
+                    has left it. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
                     useHoverCards() is used by MoveView and FavouritesView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
