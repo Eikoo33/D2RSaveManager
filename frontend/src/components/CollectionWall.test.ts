@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CollectionEntry, CollectionGroup, CollectionView, EntryState, Status } from '../api'
 import { store } from '../store'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
@@ -286,51 +286,6 @@ describe('wall of the collection', () => {
     expect(JSON.parse(localStorage.getItem('d2r.collapsedGroups.collection')!)).toEqual([])
   })
 
-  it('opens the detail of a found entry next to the wall, and moves the focus to it', async () => {
-    const w = mountWall()
-    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
-    await tile(w, 'unique:3').trigger('click')
-    await flushPromises()
-    const detail = w.getComponent(CollectionEntryDetail)
-    expect(detail.props('entry').key).toBe('unique:3')
-    expect(detail.props('originLabels')).toEqual(view().originLabels)
-    expect(w.get('.body').classes()).toContain('open')
-    expect(tile(w, 'unique:3').classes()).toContain('shown')
-    expect(document.activeElement).toBe(detail.element)
-  })
-
-  it('closes the detail with Escape and gives the focus back to the tile', async () => {
-    const w = mountWall()
-    await tile(w, 'unique:2').trigger('click')
-    await flushPromises()
-    await w.get('.entry-detail').trigger('keydown', { key: 'Escape' })
-    await flushPromises()
-    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
-    expect(document.activeElement).toBe(tile(w, 'unique:2').element)
-  })
-
-  it('closes the detail with ✕ and gives the focus back to the tile', async () => {
-    const w = mountWall()
-    await tile(w, 'unique:2').trigger('click')
-    await flushPromises()
-    await w.get('button.close').trigger('click')
-    await flushPromises()
-    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
-    expect(document.activeElement).toBe(tile(w, 'unique:2').element)
-  })
-
-  it('closes the detail of an entry that is no longer found in the view read again', async () => {
-    const w = mountWall()
-    await tile(w, 'unique:2').trigger('click')
-    await flushPromises()
-    await w.setProps({ view: view([group('runes', 'Runes', 0, 1, [entry('unique:2', 'missing')])]) })
-    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
-    const before = document.activeElement
-    await w.get('.wall').trigger('keydown', { key: 'Escape' })
-    await flushPromises()
-    expect(document.activeElement).toBe(before)
-  })
-
   it('finds under 1%: “< 1%” in the title and on hover, “< 1 %” in French', () => {
     const v = view([group('weapons', 'Weapons', 2, 212, [entry('unique:1', 'owned')])])
     const w = mountWall(v)
@@ -364,5 +319,102 @@ describe('wall of the collection', () => {
     const fold = w.findAll('.fold-all button')
     expect(fold.map((b) => b.text())).toEqual(['Tout déplier', 'Tout replier'])
     expect(heads(w)[0]).toBe('H3 Uniques 2 / 3 (66 %)')
+  })
+})
+
+describe('cards of the entries, over the wall', () => {
+  /** click of the pointer on a tile: the press, the focus, then the click */
+  async function click(el: Element) {
+    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    const target = el.closest<HTMLElement>('button')
+    if (target) target.focus()
+    else (document.activeElement as HTMLElement).blur()
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+  }
+  const openCard = (w: ReturnType<typeof mountWall>, key: string) => click(tile(w, key).element)
+  const cards = (w: ReturnType<typeof mountWall>) => w.findAllComponents(CollectionEntryDetail)
+  /** keys of the entries whose card is open */
+  const keys = (w: ReturnType<typeof mountWall>) => cards(w).map((c) => c.props('entry').key)
+  const escape = async () => {
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+  }
+
+  it('opens the floating card of a found entry, marks its tile and moves the focus to the card', async () => {
+    const w = mountWall()
+    expect(keys(w)).toEqual([])
+    await openCard(w, 'unique:3')
+    expect(keys(w)).toEqual(['unique:3'])
+    expect(cards(w)[0].props()).toMatchObject({ floating: true, originLabels: view().originLabels })
+    expect(tile(w, 'unique:3').classes()).toContain('shown')
+    expect(document.activeElement).toBe(cards(w)[0].element)
+  })
+
+  it('replaces the card by the one of the next entry, and keeps a pinned one', async () => {
+    const w = mountWall()
+    await openCard(w, 'unique:3')
+    await openCard(w, 'unique:2')
+    expect(keys(w)).toEqual(['unique:2'])
+    await click(w.get('button.pin').element)
+    await openCard(w, 'unique:3')
+    expect(keys(w)).toEqual(['unique:2', 'unique:3'])
+    // the tile marked is the one of the card in front
+    expect(w.findAll('.tile.shown').map((t) => t.attributes('data-key'))).toEqual(['unique:3'])
+  })
+
+  it('closes the card with Escape or ✕, the focus back on its tile, and with a click elsewhere', async () => {
+    const w = mountWall()
+    await openCard(w, 'unique:2')
+    await escape()
+    expect(keys(w)).toEqual([])
+    expect(document.activeElement).toBe(tile(w, 'unique:2').element)
+    await openCard(w, 'unique:2')
+    await click(w.get('button.close').element)
+    expect(keys(w)).toEqual([])
+    expect(document.activeElement).toBe(tile(w, 'unique:2').element)
+    await openCard(w, 'unique:2')
+    await click(w.get('.legend-row').element)
+    expect(keys(w)).toEqual([])
+  })
+
+  it('shows the entry of the view read again, and closes the card of an entry no longer found', async () => {
+    const w = mountWall()
+    await openCard(w, 'unique:2')
+    const again = { ...entry('unique:2', 'notOwned'), name: 'Read again' }
+    await w.setProps({ view: view([group('runes', 'Runes', 1, 1, [again])]) })
+    expect(cards(w)[0].props('entry').name).toBe('Read again')
+    await w.setProps({ view: view([group('runes', 'Runes', 0, 1, [entry('unique:2', 'missing')])]) })
+    expect(keys(w)).toEqual([])
+  })
+
+  it('leaves its card open when the filter hides its tile', async () => {
+    const w = mountWall()
+    await openCard(w, 'unique:2')
+    await click(w.get('button.pin').element)
+    await click(filterButton(w, 'Missing').element)
+    expect(keys(w)).toEqual(['unique:2'])
+    await click(w.get('button.close').element)
+    expect(keys(w)).toEqual([])
+  })
+
+  it('opens the card on the right of its tile, on the left at the right edge, inside the wall', async () => {
+    let left = 100
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.matches('.entry-detail')) return new DOMRect(0, 0, 292, 200)
+      if (this.matches('.tile')) return new DOMRect(left, 250, 86, 86)
+      return new DOMRect(0, 0, 700, 400)
+    })
+    const w = mountWall()
+    w.get<HTMLElement>('.body').element.style.overflow = 'auto'
+    const place = () => {
+      const { style } = cards(w)[0].element as HTMLElement
+      return [style.left, style.top]
+    }
+    await openCard(w, 'unique:2')
+    expect(place()).toEqual(['196px', '200px'])
+    left = 500
+    await openCard(w, 'unique:3')
+    expect(place()).toEqual(['198px', '200px'])
   })
 })

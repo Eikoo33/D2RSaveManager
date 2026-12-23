@@ -175,6 +175,9 @@ dd {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
+  /* about ten copies; beyond, they scroll and the card stays in the window */
+  max-height: 232px;
+  overflow-y: auto;
   font-size: 12.5px;
 }
 /* never more than one line per copy: a long place is shortened, before what follows it */

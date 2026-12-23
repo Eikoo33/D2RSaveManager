@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { collectionPercentText } from '../collection'
 import { filterByName, filterGroups, findFound, groupCount, type WallFilter } from '../collectionWall'
+import { useFloatingCards } from '../floatingCards'
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionTile from './CollectionTile.vue'
@@ -13,9 +14,10 @@ import ViewSelector from './ViewSelector.vue'
 
 /**
  * Wall of the started collection: the tree of `view.categories` rendered as the backend gives it, at any depth (a title
- * per group, its counts and its percentage, then its tiles), a filter, a search by name, a legend of the tiles, and the
- * detail of the opened found entry, in a column on the right. The folded groups are remembered in the browser
- * (`d2r.collapsedGroups.collection`, by path of keys).
+ * per group, its counts and its percentage, then its tiles), a filter, a search by name, a legend of the tiles. A click
+ * on a found entry opens its card, which floats beside its tile and scrolls with it, several at once when they are
+ * pinned (`useFloatingCards`). The folded groups are remembered in the browser (`d2r.collapsedGroups.collection`, by
+ * path of keys).
  */
 const props = defineProps<{ view: CollectionView }>()
 
@@ -108,31 +110,38 @@ const rows = computed(() => {
   return out
 })
 
-/** found entry whose detail is open, looked up in each view read again; closed if it is no longer found there */
-const shownKey = ref<string | null>(null)
-const shown = computed(() => (shownKey.value === null ? null : findFound(props.view.categories, shownKey.value)))
-/** tile that opened the detail: it takes the focus back on closing */
-let opener: HTMLElement | null = null
-const detail = useTemplateRef<InstanceType<typeof CollectionEntryDetail>>('detail')
+/** part of the wall that scrolls: its tiles, and the cards over them */
+const body = useTemplateRef<HTMLElement>('body')
+/** tile of a found entry, by its key; none when its group is folded or the filter hides it */
+const tileOf = (key: string) =>
+  [...body.value!.querySelectorAll<HTMLElement>('button.tile')].find((tile) => tile.dataset.key === key)
 
-async function open(entry: CollectionEntry, tile: HTMLElement) {
-  shownKey.value = entry.key
-  opener = tile
-  await nextTick()
-  const panel: HTMLElement = detail.value!.$el
-  panel.focus()
+/** what a card shows: a found entry, told apart by its key */
+interface Shown {
+  id: string
+  entry: CollectionEntry
 }
-
-async function close() {
-  if (!shown.value) return
-  shownKey.value = null
-  await nextTick()
-  opener!.focus()
-}
+const { cards, front, open, refresh, bind } = useFloatingCards<Shown>({
+  origin: () => body.value!,
+  opener: tileOf,
+  // a card is always opened by its tile
+  anchor: (tile) => tile!,
+  keep: 'button.tile',
+})
+const openCard = (entry: CollectionEntry) => open({ id: entry.key, entry })
+// each card shows its entry as the view read again gives it, or closes when it is no longer found there
+watch(
+  () => props.view,
+  ({ categories }) =>
+    refresh(({ id }) => {
+      const entry = findFound(categories, id)
+      return entry ? { id, entry } : undefined
+    }),
+)
 </script>
 
 <template>
-  <div class="wall" @keydown.esc="close">
+  <div class="wall">
     <div class="bar">
       <ViewSelector
         v-model="filter"
@@ -170,37 +179,41 @@ async function close() {
         {{ t(`collection.wall.legend.${look}`) }}
       </span>
     </LegendRow>
-    <div class="body" :class="{ open: shown }">
-      <div class="groups">
-        <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
-        <section v-for="r in rows" :key="r.path" class="group" :class="`depth-${Math.min(r.depth, 3)}`">
-          <component :is="`h${Math.min(r.depth + 3, 6)}`" class="group-head">
-            <button
-              type="button"
-              class="fold"
-              :title="r.count.title"
-              :aria-expanded="!r.collapsed"
-              @click="toggle(r.path)"
-            >
-              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 l6 6 6 -6" /></svg>
-              <span class="label">{{ r.group.label }}</span>
-              {{ ' ' }}<span class="count" :class="{ complete: r.count.complete }">{{ r.count.text }}</span>
-            </button>
-          </component>
-          <div v-if="!r.collapsed && r.group.entries.length > 0" class="tiles">
-            <CollectionTile
-              v-for="e in r.group.entries"
-              :key="e.key"
-              :entry="e"
-              :shown="e.key === shown?.key"
-              @open="open(e, $event)"
-            />
-          </div>
-        </section>
-      </div>
-      <aside v-if="shown" class="side">
-        <CollectionEntryDetail ref="detail" :entry="shown" :origin-labels="view.originLabels" @close="close" />
-      </aside>
+    <div ref="body" class="body">
+      <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
+      <section v-for="r in rows" :key="r.path" class="group" :class="`depth-${Math.min(r.depth, 3)}`">
+        <component :is="`h${Math.min(r.depth + 3, 6)}`" class="group-head">
+          <button
+            type="button"
+            class="fold"
+            :title="r.count.title"
+            :aria-expanded="!r.collapsed"
+            @click="toggle(r.path)"
+          >
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 l6 6 6 -6" /></svg>
+            <span class="label">{{ r.group.label }}</span>
+            {{ ' ' }}<span class="count" :class="{ complete: r.count.complete }">{{ r.count.text }}</span>
+          </button>
+        </component>
+        <div v-if="!r.collapsed && r.group.entries.length > 0" class="tiles">
+          <CollectionTile
+            v-for="e in r.group.entries"
+            :key="e.key"
+            :entry="e"
+            :data-key="e.key"
+            :shown="e.key === front?.item.id"
+            @open="openCard(e)"
+          />
+        </div>
+      </section>
+      <CollectionEntryDetail
+        v-for="card in cards"
+        :key="card.item.id"
+        class="card"
+        :entry="card.item.entry"
+        :origin-labels="view.originLabels"
+        v-bind="bind(card)"
+      />
     </div>
   </div>
 </template>
@@ -214,26 +227,23 @@ async function close() {
   min-height: 0;
   padding: 12px 12px 0;
 }
-/* the open detail takes a column on the right, stuck at the top while the wall scrolls */
+/* it places the cards of the entries, which scroll with the tiles */
 .body {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
   padding: 2px 0 14px;
 }
-.body.open {
-  grid-template-columns: minmax(0, 1fr) 300px;
+/* over the tiles, beside its own; its place and its order are computed (floatingCards.ts) */
+.card {
+  position: absolute;
+  width: 292px;
 }
-.side {
-  position: sticky;
-  top: 0;
-  /* height of the scrolled part of the window, under the header, the title strip, the filter and the legend */
-  max-height: calc(var(--screen-height) - 290px);
-  overflow-y: auto;
+@media (max-width: 1300px) {
+  .card {
+    width: 272px;
+  }
 }
 .empty {
   margin: 8px 0;

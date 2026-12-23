@@ -756,6 +756,19 @@ describe('page of the collection', () => {
   })
 })
 
+describe('cards of the entries over the collection wall', () => {
+  it('float over the tiles, and scroll with them: the wall never moves', () => {
+    const wall = scoped('CollectionWall')
+    expect(rule(wall, '.body')).toContain('position: relative;')
+    expect(rule(wall, '.card')).toMatch(/position: absolute;\s*width: 292px;/)
+    expect(wall).not.toContain('grid-template-columns')
+  })
+
+  it('keep a long list of copies low enough: it scrolls inside its card', () => {
+    expect(rule(scoped('CollectionEntryDetail'), '.copies')).toMatch(/max-height: \d+px;\s*overflow-y: auto;/)
+  })
+})
+
 describe('titles of the collection wall', () => {
   const style = scoped('CollectionWall')
 
