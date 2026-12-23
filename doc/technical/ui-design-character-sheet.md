@@ -698,7 +698,7 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 **Name.** Under the icon, 10 px, centred:
 
-- It leaves 3 px of its column free. A long name wraps, so it does not touch its neighbours.
+- It leaves 8 px of its column free. A long name wraps, so it stays apart from its neighbours.
 - A word is never cut. The longest ones, as « Immobilisation », take their whole column.
 - In a tab narrower than 556 px, its letters are 0.2 px closer.
 - It is `--faint` at level 0 and `--gold` on the chosen skill.
