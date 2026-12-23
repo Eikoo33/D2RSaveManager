@@ -13,7 +13,7 @@ use crate::scan::items_dto::OwnerKind;
 pub struct FavouriteList {
     /// Name of the list, as typed (trimmed).
     pub name: String,
-    /// Its entries, in the order they were added.
+    /// Its entries, in the order of the list.
     pub entries: Vec<StoredFavourite>,
 }
 

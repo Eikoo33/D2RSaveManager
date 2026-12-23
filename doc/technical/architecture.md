@@ -1709,7 +1709,7 @@ The favourite lists (Backlog task TASK-26).
 
 `favourite_list`:
 
-- `FavouriteList`: a name and its entries, in the order they were added.
+- `FavouriteList`: a name and its entries, in the order of the list.
 - `StoredFavourite`: an entry, serialised in camelCase. It holds:
   - the game identifier of its item, in 8 lower-case hexadecimal digits;
   - a snapshot of the item: name, base name, quality, code, category, image variant, unique and set item ids, inventory size;
@@ -1727,7 +1727,7 @@ The favourite lists (Backlog task TASK-26).
 
 - The lists are sorted by name, regardless of case.
 - Create, rename, delete a list.
-- Add an entry. An identifier already in the list changes nothing.
+- Add an entry, at a position or at the end. An identifier already in the list changes nothing.
 - Remove an entry.
 - `refresh` writes the lists a scan changed. A failure is logged.
 - Every change runs under the `writing` lock, shared by the facade and the step after the scans.

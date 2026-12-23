@@ -168,7 +168,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/buffer/remove` | `{ reference }` → `BufferView`: removes one reference |
 | GET / POST | `/favourites` | the favourite lists: `FavouritesView`. POST `{ name }` → **201** + `FavouritesView`: creates an empty list. See [Favourite lists](#favourite-lists) |
 | PATCH / DELETE | `/favourites/{name}` | `{ newName }` → `FavouritesView`: renames the list `name`, found regardless of case. DELETE deletes it → `FavouritesView` |
-| POST | `/favourites/{name}/items` | `{ itemId }` → `FavouritesView`: adds an item of the last scan at the end of the list |
+| POST | `/favourites/{name}/items` | `{ itemId, position? }` → `FavouritesView`: adds an item of the last scan to the list, at the end or at `position` |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
 | GET | `/collection?which=&started=` | `CollectionView`: the collection of the game mode shown, its dated collection or one of its trophies (see [Collection](#collection)) |
@@ -1139,10 +1139,19 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
   - It must be unique regardless of case, the names of the files that cannot be read included.
 - **`PATCH /favourites/{name}` `{ newName }`**: renames the list, same rules for `newName`. A change of case only is allowed, and the same name changes nothing.
 - **`DELETE /favourites/{name}`**: deletes the list. Its items stay in their saves.
-- **`POST /favourites/{name}/items` `{ itemId }`**: adds the item `itemId` of the last scan at the end of the list.
+- **`POST /favourites/{name}/items` `{ itemId, position? }`**: adds the item `itemId` of the last scan to the list.
   - `itemId` is an `ItemRecord.id`, read like the `itemId` of the item move.
   - The item is kept as the scan describes it, in the item language of the settings (`FavouriteItem`).
-  - An item whose game identifier is already in the list changes nothing (answered 200).
+  - `position` is optional. It is the index of the entry in the list once added, from 0:
+
+    | `position` | Where the entry goes |
+    |---|---|
+    | absent or `null` | at the end |
+    | from 0 to the number of entries | at this index; the entries from there on move down by one |
+    | greater than the number of entries | at the end |
+    | negative, decimal or a text | nowhere: the body is refused ([`MALFORMED_BODY`](#malformed-body), 400) |
+
+  - An item whose game identifier is already in the list changes nothing, whatever `position` is (answered 200). The entry keeps its place.
   - The item is looked for among the listed items and the hidden items served to the layouts.
   - Checks, in this order:
     1. The list is looked for. An unknown list answers [`NOT_FOUND`](#not-found) (404), whatever the item.
@@ -1189,7 +1198,7 @@ Only a failure to write the buffer fails the request ([`IO_ERROR`](#io-error), 5
 | 500 | [`IO_ERROR`](#io-error) | the folder of the lists cannot be listed / a list cannot be written | `The favourite lists could not be read.` / `Les listes de favoris n'ont pas pu être lues.`; `The favourite list could not be written.` / `La liste de favoris n'a pas pu être écrite.` |
 | 500 | [`IO_ERROR`](#io-error) | the buffer cannot be written (put in the buffer) | `The buffer could not be written.` (the message of the buffer) |
 
-A 500 is logged once with its technical detail (`Favourite lists action failed: …`), which the message does not give. The golden files record 18 exchanges of the favourite lists, between `items-buffered-empty` and `item-move` (see `backend/testdata/golden/README.md`).
+A 500 is logged once with its technical detail (`Favourite lists action failed: …`), which the message does not give. The golden files record 19 exchanges of the favourite lists, between `items-buffered-empty` and `item-move` (see `backend/testdata/golden/README.md`).
 
 ### Collection
 

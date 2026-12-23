@@ -214,6 +214,7 @@ Requirement: [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02).
 | Refresh after each scan | `RecordedScans::after_each_scan`. The field `lastSeen` holds the last known location |
 | A list put in the buffer | one write through `BufferService::add_items`. The answer reports `alreadyInBuffer`, `notFound` and `firstCopyOnly` |
 | List names | `d2r_core::save_files::validate_windows_name` |
+| Order of a list | the order of `entries` in the file of the list. `FavouritesService::add` takes an optional position, the field `position` of `POST /api/favourites/{name}/items`, bounded by the length of the list |
 | Removing an entry | `FavouritesService::remove` compares the identifier regardless of ASCII case: `F4A3BC82` removes `f4a3bc82` |
 
 ## Game modes
