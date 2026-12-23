@@ -910,10 +910,10 @@ describe('Items tab of the character sheet', () => {
     const rest = 252
     // from the first width, the words of two marks show beside the smallest name
     expect(Number(from)).toBe(name + few + rest)
-    // window of 1440 px without a card (list of 822 px, less its padding and its scroll bar): the words of every mark
+    // window of 1440 px without a card (list of 858 px, less its padding and its scroll bar): the words of every mark
     expect(rule(wide, '.item > .item-badges')).toContain(`flex: 1 1 ${many}px;`)
     expect(rule(wide, '.item-text')).toContain(`flex-basis: ${name}px;`)
-    expect(822 - 12 - 10).toBeGreaterThanOrEqual(name + many + rest)
+    expect(858 - 12 - 10).toBeGreaterThanOrEqual(name + many + rest)
   })
 })
 
