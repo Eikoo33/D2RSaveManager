@@ -255,6 +255,20 @@ describe('Transfer tab: owners', () => {
   })
 })
 
+describe('Transfer tab: help of the free room', () => {
+  /** for each side, left then right: its free room is explained */
+  const explained = (w: VueWrapper) => panels(w).map((p) => p.find('.fits-help').exists())
+
+  it('explains the free room once: on the right, or on the left when the right shows no character', async () => {
+    const w = await open()
+    expect(explained(w)).toEqual([true, false])
+    await panels(w)[1].findAll('select.owner')[0].setValue('/Azula')
+    await flushPromises()
+    expect(panels(w).map((p) => p.find('.free-space').exists())).toEqual([true, true])
+    expect(explained(w)).toEqual([false, true])
+  })
+})
+
 describe('Transfer tab: owners remembered', () => {
   const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
   const BOB = { ...CHARACTERS[0], id: '/Bob', name: 'Bob' }

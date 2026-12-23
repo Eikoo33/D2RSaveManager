@@ -207,6 +207,9 @@ watch(
   },
 )
 
+/** side that explains the free room, once for both: the right one, or the left one when the right shows no character */
+const helpSide = computed(() => (characters.value.some((c) => c.id === owners.value[1]) ? 1 : 0))
+
 /** choice of the owner of a side, remembered for the mode shown */
 function choose(i: number, id: string) {
   owners.value[i] = id
@@ -298,6 +301,7 @@ async function putDragged() {
           :stashes="stashes"
           :refusal="ownerRefusal?.side === i ? ownerRefusal : undefined"
           :shown-id="front?.item.id"
+          :space-help="i === helpSide"
           @update:owner="choose(i, $event)"
           @drag="fromOwner"
           @hover="hover({ side: i, record: $event })"

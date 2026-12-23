@@ -617,6 +617,15 @@ describe('panel of an owner: free space of a character', () => {
     expect(w.find('.free-space').exists()).toBe(false)
   })
 
+  it('writes the free room without a frame, with its help only when asked for', async () => {
+    const w = open()
+    await choose(w, '/Azula')
+    expect(w.get('.free-space').classes()).toContain('plain')
+    expect(w.find('.fits-help').exists()).toBe(false)
+    await w.setProps({ spaceHelp: true })
+    expect(w.find('.fits-help').exists()).toBe(true)
+  })
+
   it('shows in green the free spots of the hovered size, forgotten with the owner', async () => {
     const w = open()
     await choose(w, '/Azula')

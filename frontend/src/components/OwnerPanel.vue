@@ -33,6 +33,8 @@ const props = defineProps<{
   refusal?: DropRefusal & { place: string }
   /** API id of the item whose card is shown: its tile is marked in gold */
   shownId?: string
+  /** explains the free room of a character: the tab says it once for both sides */
+  spaceHelp?: boolean
 }>()
 const emit = defineEmits<{
   /** dragged item */
@@ -143,6 +145,8 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         v-if="character && loaded"
         :items="items"
         :hidden="hidden"
+        plain
+        :help="spaceHelp"
         @highlight="highlight = $event"
       />
       <CharacterLayout
@@ -183,11 +187,11 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
 
 <style scoped>
 /* --cell: size of the cells of every grid of the owner, from 24 to 34 px. It follows the width of the window, so that
-   the equipment (8 cells) and the inventory (10) stay side by side, 16 px apart, one more pixel for the rounding; in a
-   narrower window, the columns wrap */
+   the equipment (8 cells) and the inventory (10) stay side by side as long as a cell keeps 24 px; in a narrower window,
+   the columns wrap. The 28 px: 16 between the columns, 10 for the scroll bar, which 100cqi counts, 2 for the rounding */
 .window-body {
   container-type: inline-size;
-  --cell: clamp(24px, calc((100cqi - 17px) / 18), 34px);
+  --cell: clamp(24px, calc((100cqi - 28px) / 18), 34px);
   display: flex;
   flex-direction: column;
   gap: 10px;

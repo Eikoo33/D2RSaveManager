@@ -8,13 +8,23 @@ import { freeSpace, type Spot } from '../freeSpace'
  * Free room of a character: free cells of the inventory and of the personal stash, and items that can still be put there.
  * When a size is hovered, its free spots are sent to the layout (`highlight`), which shows them in green.
  */
-const props = defineProps<{ items: ItemRecord[]; hidden?: OccupiedCells[] }>()
+const props = withDefaults(
+  defineProps<{
+    items: ItemRecord[]
+    hidden?: OccupiedCells[]
+    /** without a frame, on compact lines (Transfer tab) */
+    plain?: boolean
+    /** says under the sizes what their numbers mean */
+    help?: boolean
+  }>(),
+  { help: true },
+)
 const emit = defineEmits<{ highlight: [spots: Spot[]] }>()
 const space = computed(() => freeSpace(props.items, props.hidden))
 </script>
 
 <template>
-  <div class="free-space">
+  <div class="free-space" :class="{ plain }">
     <div class="line">
       <strong>{{
         tCount('mule.free', space.free, { n: formatNumber(space.free), total: formatNumber(space.total) })
@@ -46,7 +56,7 @@ const space = computed(() => freeSpace(props.items, props.hidden))
         {{ f.w }}×{{ f.h }} <strong>{{ f.n }}</strong>
       </span>
     </div>
-    <p class="fits-help muted">{{ t('mule.fitsHelp') }}</p>
+    <p v-if="help" class="fits-help muted">{{ t('mule.fitsHelp') }}</p>
   </div>
 </template>
 
@@ -62,6 +72,13 @@ const space = computed(() => freeSpace(props.items, props.hidden))
   background: var(--panel-2);
   font-size: 13px;
 }
+.free-space.plain {
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
 .line {
   display: flex;
   flex-wrap: wrap;
@@ -71,6 +88,9 @@ const space = computed(() => freeSpace(props.items, props.hidden))
 .fits {
   font-size: 12px;
   gap: 12px;
+}
+.plain .fits {
+  gap: 4px 6px;
 }
 .fits-help {
   margin: 0;
