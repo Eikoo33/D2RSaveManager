@@ -1054,6 +1054,12 @@ kbd {
     calc(100% - 20px) 100%;
 }
 
+/* line under every row of a list of items: the Items tab (ItemsView, ItemResultRow) and the Items tab of a sheet
+   (SheetItems). The id makes it win over the transparent border of a row of a sheet */
+#app .item-line {
+  border-bottom: 1px solid var(--border);
+}
+
 /* tabs of the header (App.vue) and sub-tabs (.subtabs): plain text, no slab. A bar changes their look with --tab-color,
    --tab-open-color, --tab-inset (gap between the sides of the open tab and its gold line), --tab-side (padding on each
    side), --tab-size and --tab-spacing (size and spacing of the letters) */

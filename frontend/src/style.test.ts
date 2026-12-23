@@ -897,6 +897,24 @@ describe('Items tab of the character sheet', () => {
     expect(rule(narrow, '.row')).toContain('flex-wrap: wrap;')
     expect(rule(narrow, '.row .item')).toContain('flex: 1 1 calc(100% - 20px);')
   })
+
+  it('writes the words of the status marks as in the general Items tab, in a list that has the room', () => {
+    const [, from, wide] = /@container item-rows \(width >= (\d+)px\) \{([\s\S]*?)\n\}/.exec(list) ?? []
+    expect(rule(wide ?? '', '.item > .item-badges')).toContain('container: badge-words / inline-size;')
+    // widths from which ItemBadges writes the words: one or two marks, then more
+    const [few, many] = [...scoped('ItemBadges').matchAll(/@container badge-words \(width >= (\d+)px\)/g)].map(
+      ([, width]) => Number(width),
+    )
+    const name = pixels(rule(wide, '.item-text')!, 'min-width')
+    // rest of a row, as measured: checkbox, type icon, place, buttons, gaps and paddings
+    const rest = 252
+    // from the first width, the words of two marks show beside the smallest name
+    expect(Number(from)).toBe(name + few + rest)
+    // window of 1440 px without a card (list of 858 px, less its padding and its scroll bar): the words of every mark
+    expect(rule(wide, '.item > .item-badges')).toContain(`flex: 1 1 ${many}px;`)
+    expect(rule(wide, '.item-text')).toContain(`flex-basis: ${name}px;`)
+    expect(858 - 12 - 10).toBeGreaterThanOrEqual(name + many + rest)
+  })
 })
 
 describe('quests and waypoints of the sheet', () => {
@@ -1355,6 +1373,23 @@ describe('marks of the item shown and of the item picked', () => {
 
   it('ticks the picked rows in gold', () => {
     expect(rule(scoped('SheetItems'), '.pick')).toContain('accent-color: var(--gold);')
+  })
+})
+
+describe('line between the rows of a list of items', () => {
+  // the lists of the Items tab and of the two sheets
+  const rows = ['ItemsView', 'ItemResultRow', 'SheetItems']
+  const LINE = '#app .item-line'
+
+  it('is drawn by one rule, whose id wins over the transparent border of a row of a sheet', () => {
+    expect(rule(css, LINE)?.trim()).toBe('border-bottom: 1px solid var(--border);')
+    expect(rule(components['./components/itemRow.css'], '.result')).not.toContain('border')
+    expect(rule(scoped('SheetItems'), '.row')).not.toContain('border-bottom')
+  })
+
+  it.each(rows)('is under every row of %s', (component) => {
+    const elements = [...template(component).matchAll(/<div\b[^>]*?\sclass="((?:result|row)(?: [^"]*)?)"/g)]
+    expect(elements.map(([, classes]) => classes.split(' ').includes('item-line'))).toEqual([true])
   })
 })
 

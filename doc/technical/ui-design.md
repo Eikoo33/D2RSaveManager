@@ -1555,7 +1555,7 @@ Top → bottom, gap 10:
 
 #### Items tab of the stash sheet
 
-It is the same as the Items tab of the character sheet. It holds the filter, its help sentence and the list by group. The docked card is at the right.
+It is the same as the Items tab of the character sheet. It holds the filter, its help sentence and the list by group, with the same line under every row. The docked card is at the right.
 
 - Each tab of the stash has its own group. Each unknown place also has its own group, after those of the tabs.
 - No group is collapsed by default. The browser remembers the collapsed groups. A search expands every group.
@@ -1643,7 +1643,8 @@ The buttons follow in a last column of 68 px: the buffer button, then the star, 
 
 - The column is always there, even empty. It is the same on every row and on a group banner. So the owners start at the same place on every row.
 - The buttons are at the right of the column. A missing buffer button leaves its hole on the left.
-- A `div.result` wraps the row and this column. It carries the bottom rule and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole line, buttons included.
+- A `div.result` wraps the row and this column. It carries the line under the row and the background: hover `--panel-2`, the darker background of a copy, the selection. So the highlight covers the whole width, buttons included.
+- The line is 1 px. The rows of the character sheet and of the stash sheet have the same one (`.item-line` of `style.css`).
 - Selected row: the gold highlight and the 2 px gold bar on its left (section 4).
 
 **In a window of 1300 px or less**:
@@ -2827,7 +2828,7 @@ The third block of the card of an item.
 - A statistic, the ethereal state and a skill tab bonus have a border in that colour, softened to 40 %.
 - The socket icon is in `--text`, with a `--border` line.
 - On the row of the item shown, every value and its words take `--text`.
-- In the results of the Items tab, short words follow the number: "faster cast", "life", "2 sockets". They show when the column is wide enough: 200 px for one or two icons, 360 px from three icons on. A skill tab icon has no words, since its text says it.
+- In the results of the Items tab and in the list of a sheet, short words follow the number: "faster cast", "life", "2 sockets". They show when the column is wide enough: 200 px for one or two icons, 360 px from three icons on. A skill tab icon has no words, since its text says it.
 
 **`BufferMark`**:
 

@@ -28,7 +28,7 @@ describe('row of a result', () => {
 
   it('holds the row, then the column of the buffer and favourite buttons beside it, never inside', () => {
     const w = show()
-    expect(w.classes()).toEqual(['result'])
+    expect(w.classes()).toEqual(['result', 'item-line'])
     expect(children(w.element)).toEqual(['row', 'row-buttons'])
     expect(children(w.get('.row-buttons').element)).toEqual(['buffer-toggle', 'favourite-buttons'])
     expect(w.find('.row button').exists()).toBe(false)

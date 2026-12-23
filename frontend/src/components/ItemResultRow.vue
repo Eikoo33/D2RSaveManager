@@ -28,7 +28,7 @@ const emit = defineEmits<{ select: [] }>()
 </script>
 
 <template>
-  <div class="result">
+  <div class="result item-line">
     <button class="row" :class="{ sel: selected, child }" @click="emit('select')">
       <div class="col-icon"><ItemTypeIcon :item="record.item" /></div>
       <div class="col-name">

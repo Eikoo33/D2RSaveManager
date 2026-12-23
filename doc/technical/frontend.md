@@ -570,14 +570,17 @@ A new search closes every group. "Show more" leaves them open.
 
 `ItemBadge.words` of `itemBadges.ts` is the meaning of an icon in short words (keys `badge.words.*`): "faster cast", "life", "sockets". `ItemBadges` writes it after the number, in `span.words`. The badge of a skill tree has no words: its text already says it.
 
-The words are hidden, unless a parent declares `container: badge-words / inline-size;`. They then follow the width of this parent:
+The words are hidden, unless a container declares `container: badge-words / inline-size;`. They then follow the width of this container:
 
 | Icons of the item | The words show from |
 |---|---|
 | one or two | 200 px |
 | three or more | 360 px |
 
-Only the results of the Items tab declare this container.
+Two lists declare this container:
+
+- the results of the Items tab, on `.col-props` (`itemRow.css`);
+- the list of a sheet, on the element of `ItemBadges` itself, when its rows are 632 px wide or more (`SheetItems`, see [List of items by location](frontend-character-sheet.md#list-of-items-by-location)).
 
 ### Copies of a unique or a runeword
 
@@ -3652,6 +3655,7 @@ Seven of these windows are side windows:
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |
 | `.card-band` | the title band of a `.card-block`: its name on the left, its count or its content on the right |
 | `.chip-list` | names shown as chips: the favourite lists of an item, the active filters of the Items tab |
+| `.item-line` | the line under a row of a list of items: 1 px, `--border`. It is on the results and the group banners of the Items tab (`ItemResultRow`, `ItemsView`) and on the rows of a sheet (`SheetItems`). Its rule starts with `#app`: it wins over the transparent border of a row of a sheet |
 | `.help-line` | the help sentence of a tab of the character sheet: 12.5 px, `--muted`, no margin |
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |

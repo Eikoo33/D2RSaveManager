@@ -1029,6 +1029,8 @@ The Items tab (`SheetItems`) lists the items by location, in collapsible groups.
 4. the place of the item in its group (`.place`, 84 px, on the right), given by `itemPlace` of `itemPlace.ts`;
 5. the buttons of the buffer (`BufferToggle`) and of the favourites (`ItemFavourites`).
 
+The row has the global class `item-line`. This class draws the line under the row, as in the Items tab of the application (see [Shared classes](frontend.md#shared-classes)).
+
 `itemPlace` gives:
 
 | Location of the item | Text |
@@ -1036,6 +1038,8 @@ The Items tab (`SheetItems`) lists the items by location, in collapsible groups.
 | worn by the character or by the mercenary | the name of the slot (`slotName` of `ownerLabel.ts`) |
 | a grid: inventory, personal stash, cube, tab of a shared stash | `detail.place`: "column {x}, row {y}" / « colonne {x}, ligne {y} ». Both numbers start at 1 |
 | anywhere else | nothing |
+
+**In a wide list** (`@container item-rows (width >= 632px)`), `ItemBadges` takes a column of its own. This column is the query container `badge-words`. The words of the icons then show as in the Items tab of the application (see [Words of the status icons](frontend.md#words-of-the-status-icons)). In a list under 632 px, the icons have no words.
 
 **In a narrow list**, a container query on the list (`@container item-rows (width < 454px)`) changes the row. This happens in a narrow window, when the card is beside the list.
 

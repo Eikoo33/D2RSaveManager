@@ -122,7 +122,7 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
           <div
             v-for="r in isCollapsed(g.key) ? [] : g.items"
             :key="r.id"
-            class="row hover-check-host"
+            class="row item-line hover-check-host"
           >
             <template v-if="!readOnly">
               <input
@@ -287,6 +287,19 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
 }
 .small {
   font-size: 12px;
+}
+/* room for the words of the status marks (ItemBadges) beside a name of 180 px: from 200 px for one or two marks. The
+   marks then have a column, like in the Items tab of the application; from 360 px, it holds the words of every mark */
+@container item-rows (width >= 632px) {
+  .item-text {
+    flex-basis: 180px;
+    min-width: 180px;
+  }
+  .item > .item-badges {
+    flex: 1 1 360px;
+    max-width: none;
+    container: badge-words / inline-size;
+  }
 }
 /* no room for a whole row (384 px without its place, 8 of gap, 84 of place, less the padding of the list and its scroll
    bar): the list beside the card in a narrow window. The name takes the room of the status marks, the place goes under

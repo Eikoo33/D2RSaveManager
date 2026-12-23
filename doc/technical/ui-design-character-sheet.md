@@ -465,7 +465,7 @@ In the Items tab, under the filter. It scrolls on its own. Its 12 px right paddi
 - 12 px between groups.
 - The collapsed state is remembered. The belt is collapsed by default, and so is the equipment of a mule.
 
-**Row.** Left → right, gap 4, padding 0 × 4, 1 px transparent border, square corners:
+**Row.** Left → right, gap 4, padding 0 × 4, square corners. Its border is 1 px, transparent on three sides. The bottom side is the line under the row (below):
 
 1. the pick checkbox (16 px, ticked in gold). When the item cannot be picked, an empty 16 px place keeps the rows aligned;
 2. the item button. It takes the rest: padding 5 × 8, gap 8, no border nor background of its own. It holds:
@@ -473,10 +473,35 @@ In the Items tab, under the filter. It scrolls on its own. Its 12 px right paddi
    - a text column:
      - the name in its quality colour, in the body font. The marks follow it: the `BufferMark`, *(favourite lists)* the `FavouriteMark` and, for a duplicated identifier, the `DuplicateMark`;
      - under it, at 12 px faint, the base name or category;
-   - `ItemBadges` (the status icons) on the right: 45 % of the row at most, wrapping;
+   - `ItemBadges` (the status icons), with their words when the list is wide enough (below);
    - the **place** of the item in its group, in a column of 84 px, 12 px faint, right-aligned. It is the name of the slot for a worn item, "column 3, row 2" / « colonne 3, ligne 2 » in a grid. A long place wraps;
 3. the `BufferToggle` *(item move)*;
 4. *(favourite lists)* the star (`ItemFavourites`), framed like the buffer button.
+
+**Line under a row.** A 1 px `--border` line stands under every row. The last row of a group has it too. The rows of the general Items tab have the same line ([ui-design.md, section 7.5](ui-design.md#75-items-tab-itemsview)). One rule draws both (`.item-line` of `style.css`). The line stays the same on a hovered row and on the row of the shown item.
+
+**Words of the status icons.** The words are those of the general Items tab: "faster cast", "life", "sockets". The width of the rows decides:
+
+| Width of the rows | Status icons |
+|---|---|
+| under 632 px | without words, on the right of the item, 45 % of its width at most, wrapping |
+| 632 px and more | in a column on the right of the name, aligned left in this column. The name keeps 180 px at least |
+
+In this column, the words show from the same widths as in the general Items tab ([ui-design.md, section 7.9](ui-design.md#79-recurring-blocks)): 200 px for one or two icons, 360 px for three or more.
+
+On the character sheet, the words therefore need a wide window. The table gives its smallest width:
+
+| Card of an item | Words of one or two icons | Words of three or more icons |
+|---|---|---|
+| closed | about 1210 px | about 1400 px |
+| open | about 1560 px | about 1750 px |
+
+These widths are measured without the zoom of the page. Two examples:
+
+- At 1440 px, the words show while no card is open.
+- At 1920 × 1080, the page is enlarged. With a card open, only the items with one or two icons keep their words.
+
+The sheet of the shared stash uses the same list. It is wider, so its words show in narrower windows. At 1440 px with a card open, only the items with one or two icons keep their words.
 
 **Narrow list.** A list under 454 px has no room for a whole row. This is the case beside the card in a narrow window. The row then changes:
 
